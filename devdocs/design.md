@@ -377,6 +377,10 @@ it is in) and `positions` (the places in `label` of the letters the query matche
 chooser ignores the last four. `mnemonic` (the letter that picks the row) and `repeat` (a held
 key picks it again) are for a presenter with keys.
 
+The hierarchy is in the pickers, not in the presenter: a pick can lead to more rows, and back
+goes up. A list and a panel are two ways to show the same levels, so no presenter keeps a
+hierarchy of its own.
+
 A picker can name its presenter. Actions, a question with a few fixed answers and Yes or No are
 then drawn by it too; a question that searches or takes text goes to the list. The host brings
 one, `keyPanel` (`host/keypanel.js`): tiles with an icon, a name, a state and a key. A row

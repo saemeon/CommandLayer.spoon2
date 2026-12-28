@@ -50,6 +50,19 @@ describe("the home panel", () => {
         assert.equal(kernel.isOpen(), false)
     })
 
+    it("is the same hierarchy in the list, when the settings take its presenter away", async () => {
+        const { kernel, host, panel, problems } = launcher({ settings: '{ "pickers": { "home": { "presenter": "" } } }' })
+        assert.deepEqual(problems, [])
+        kernel.executeCommand("workbench.showHome")
+        await tick()
+        assert.deepEqual([panel.view, host.visible, host.labels()[7]], [null, true, "All Commands"])
+        await host.pick("All Commands")
+        assert.equal(host.view.placeholder, "Run a command")
+        await host.escape()
+        await tick()
+        assert.equal(host.labels()[7], "All Commands")
+    })
+
     it("leaves out a view whose plugin is off, and shows the person's own list", async () => {
         const off = launcher({ settings: '{ "media.enabled": false }' })
         assert.deepEqual(off.problems, [])
