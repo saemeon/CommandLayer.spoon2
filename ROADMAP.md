@@ -48,7 +48,7 @@ Built (`devdocs/log.md`): `host/keypanel.js`, a picker's `presenter` and `comman
 - [x] Media: Show Controls works (owner, 2026-12-28)
 - [ ] the key guide: `ctrl+alt+k` and then the keys of the README's example; it appears after a moment, and known keys act before it does
 - [x] View: Show Home Panel: one key goes down, escape and backspace go up a level (owner, 2026-12-28)
-- [ ] Window: Show Controls (W in the home panel): one key moves the window in front and the panel closes
+- [x] Window: Show Controls (W in the home panel): one key moves the window in front and the panel closes (owner, 2026-12-28)
 - [ ] app icons on tiles look right (a picture made of the panel was grey with one)
 - [ ] a view for the private media control plugin: plain commands, with the owner's choice of keys
 
