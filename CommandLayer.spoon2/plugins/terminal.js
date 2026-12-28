@@ -105,6 +105,13 @@ function plugin(cl) {
         if (line === "") { cl.alert(`Failed: ${what}`); return }
         const found = chosen()
         if (!found) return
+        // A window that closes at once says nothing. The login shell is asked, since its PATH
+        // is the one the command gets. A text can be anything the shell reads, so only a
+        // list names its program.
+        if (Array.isArray(cmd)) {
+            const there = await cl.exec(shell(), ["-lc", `command -v ${quote(cmd[0])}`])
+            if (there.code !== 0) { cl.alert(`${cmd[0]} is not installed`); return }
+        }
         const dir = folder(target)
         if (!found.bin) {
             const typed = `cd ${quote(dir)} && ${line}${keepOpen === false ? "\nexit" : ""}`

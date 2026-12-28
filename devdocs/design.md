@@ -365,7 +365,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open`, `browser.searchWeb` |
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
-| `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder |
+| `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window |
 | `system` | | | `system.open`, `system.reveal`, `system.copy`, `system.paste` |
 | `lazygit` | | | `lazygit.open` with `{ folder }` (an item with `path`) |
 | `brew` | | | `brew.install`, `brew.search`, `brew.info` with `{ query }` |

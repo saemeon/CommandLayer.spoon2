@@ -18,8 +18,10 @@ function launcher({ settings, installed = [WEZTERM], running = [] } = {}) {
             applications: { running: () => running.map((id) => ({ id })), launchOrFocus: async (id) => { focused.push(id); return true } },
         },
     })
-    const calls = () => made.host.execs.map((call) => [call.command, call.args])
-    return { ...made, focused, calls }
+    const isCheck = (call) => call.args[0] === "-lc" && call.args[1].startsWith("command -v ")
+    const calls = () => made.host.execs.filter((call) => !isCheck(call)).map((call) => [call.command, call.args])
+    const checks = () => made.host.execs.filter(isCheck).map((call) => [call.command, call.args])
+    return { ...made, focused, calls, checks }
 }
 
 describe("terminal", () => {
@@ -79,6 +81,31 @@ describe("terminal", () => {
         const { kernel, calls } = launcher({ settings: '{ "terminal.application": "wezterm" }', running: ["com.github.wez.wezterm"] })
         await kernel.executeCommand("terminal.run", { cmd: "lazygit", target: "/r", keepOpen: false })
         assert.deepEqual(calls(), [[WEZTERM, ["cli", "spawn", "--cwd", "/r", "--", "/bin/zsh", "-lc", "lazygit"]]])
+    })
+
+    it("asks the login shell for the program of a list, and runs it when it is there", async () => {
+        const { kernel, host, calls, checks } = launcher()
+        await kernel.executeCommand("terminal.run", { cmd: ["lazy git", "-p"], target: "/r" })
+        assert.deepEqual(checks(), [["/bin/zsh", ["-lc", "command -v 'lazy git'"]]])
+        assert.equal(calls().length, 1)
+        assert.deepEqual(host.alerts, [])
+    })
+
+    it("says so when the program is not installed, and opens no terminal", async () => {
+        const { kernel, host, calls } = launcher()
+        host.answers = (command) => command === "/bin/zsh" ? { code: 1, stdout: "", stderr: "" } : { code: 0, stdout: "", stderr: "" }
+        await kernel.executeCommand("terminal.run", { cmd: ["lazygit"], target: "/r", title: "Open in lazygit" })
+        assert.deepEqual(calls(), [])
+        assert.deepEqual(host.alerts, ["lazygit is not installed"])
+    })
+
+    it("uses the shell the setting names for the check, and checks no text command", async () => {
+        const { kernel, calls, checks } = launcher({ settings: '{ "terminal.shell": "/bin/bash" }' })
+        await kernel.executeCommand("terminal.run", { cmd: ["ls"], target: "/r" })
+        assert.deepEqual(checks(), [["/bin/bash", ["-lc", "command -v 'ls'"]]])
+        await kernel.executeCommand("terminal.run", { cmd: "nosuch | wc -l", target: "/r" })
+        assert.equal(checks().length, 1)
+        assert.equal(calls().length, 2)
     })
 
     it("says so when the chosen terminal is not installed, and uses no other", async () => {

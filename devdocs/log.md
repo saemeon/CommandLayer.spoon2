@@ -360,3 +360,11 @@ What the batch showed, and what was done about it:
 Open: no plugin says so when its program is not installed (a question on the roadmap).
 Not seen on screen: either plugin in the launcher.
 
+## [2026-12-28] decision | terminal.run says so when the program is not installed
+The owner agreed. Before it opens a window, `terminal.run` asks the login shell
+(`<shell> -lc "command -v <program>"`) for the first word of a `cmd` list and alerts
+"<program> is not installed" when the shell does not find it. One place for git, brew,
+lazygit and every later plugin. The login shell is asked because its PATH is the one the
+command gets; `cl.exec` has another. A `cmd` text is not checked: it can be anything the
+shell reads. Cost: one login shell start for each run. Five broken copies, all caught.
+

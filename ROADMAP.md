@@ -99,10 +99,7 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - checked in the app through `hs2`: `shell.run` with a list and with a text, `applescript.run`, `spoons.call`, the Spoons list, three SF Symbols
 - [x] first batch of satellites, `lazygit` and `brew`, merged; next are batches of four, started on the owner's word
 - to see on screen: `cmd+k` on a project shows Open in lazygit and it opens lazygit there; `brew install wget` typed in the launcher shows one row, Brew: Install wget (owner)
-- Q: Shall `terminal.run` say so when the program is not installed?
-  - why: git, brew and lazygit all dispatch to `terminal.run`. When the program is missing, the terminal window opens and closes with no message. The Lua launcher said "lazygit not found".
-  - options: (a) `terminal.run` checks the first word of `cmd` through the login shell and alerts; (b) each plugin checks for itself; (c) leave it
-  - proposed: (a), one place for every plugin, and the login shell is the PATH the terminal uses
+- [x] `terminal.run` says "<program> is not installed" for a `cmd` list whose program the login shell does not find, and opens no window
 
 ### Plugins for workers
 One item per extension of the Lua launcher that is not ported yet. A worker takes one item.
