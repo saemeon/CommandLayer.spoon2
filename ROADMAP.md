@@ -48,6 +48,7 @@ Built (`devdocs/log.md`): `host/keypanel.js`, a picker's `presenter` and `comman
 - [x] Media: Show Controls works (owner, 2026-12-28)
 - [ ] the key guide: `ctrl+alt+k` and then the keys of the README's example; it appears after a moment, and known keys act before it does
 - [x] View: Show Home Panel: one key goes down, escape and backspace go up a level (owner, 2026-12-28)
+- [ ] Window: Show Controls (W in the home panel): one key moves the window in front and the panel closes
 - [ ] app icons on tiles look right (a picture made of the panel was grey with one)
 - [ ] a view for the private media control plugin: plain commands, with the owner's choice of keys
 
@@ -55,7 +56,6 @@ Built (`devdocs/log.md`): `host/keypanel.js`, a picker's `presenter` and `comman
 done when: the owner has chosen which ideas to take, and those are built
 From a web search (2026-12-28) of which-key, transient, hydra, Spacemacs, LeaderKey.app and PopClip, read through page summaries, not checked again; and from the code of MenuHammer (MIT), read in full where menus are drawn. The four small ones are built (`devdocs/log.md`); the rest waits until the owner has used the panels.
 - [ ] `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer)
-- [ ] more shipped views from commands that exist: windows, system (MenuHammer's menus)
 - [ ] a key such as `/` that opens the same rows in the list, to search them (vscode-which-key)
 - [ ] actions that depend on what the text is, such as a URL or an email address (PopClip)
 

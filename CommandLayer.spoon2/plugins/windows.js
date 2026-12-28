@@ -72,6 +72,12 @@ const PROVIDERS = {
     },
 }
 
+// The keys of the panel. E, S, D and F lie as the halves do; J, K and L are the thirds.
+const KEYS = {
+    leftHalf: "s", rightHalf: "f", topHalf: "e", bottomHalf: "d", leftThird: "j", middleThird: "k", rightThird: "l", leftTwoThirds: "u",
+    maximise: "m", centre: "c", moveToNextScreen: "n", toggleFullScreen: "t",
+}
+
 const FOCUS_SECONDS = 0.05
 const FOCUS_TRIES = 20
 
@@ -198,6 +204,10 @@ function plugin(cl) {
             { id: "windows.focus", title: "Focus", category: "Window", icon: { symbol: "macwindow" }, args: { window: asked }, run: ({ window: win }) => {
                 if (!cl.host.windows.focus(win.window)) cl.alert(`${win.label} is gone`)
             } },
+            {
+                id: "windows.showControls", title: "Show Controls", category: "Window", icon: { symbol: "macwindow" },
+                run: () => cl.executeCommand("quickOpen", { picker: "windows.controls" }),
+            },
             command("close", "Close", (win) => cl.host.windows.close(win.window), { symbol: "xmark" }),
             command("minimize", "Minimise", (win) => cl.host.windows.minimize(win.window), { symbol: "minus" }),
             command("toggleFullScreen", "Toggle Full Screen", (win) => dispatch(win, { id: "toggleFullScreen", title: "Toggle Full Screen" },
@@ -215,7 +225,14 @@ function plugin(cl) {
         sources: {
             windows: { mode: "list", kinds: ["window"], pickers: ["root", "windows", "recent"], rows },
         },
-        pickers: [{ name: "windows", prefix: "windows ", placeholder: "Focus a window", empty: "No windows" }],
+        pickers: [
+            { name: "windows", prefix: "windows ", placeholder: "Focus a window", empty: "No windows" },
+            // One key moves the window you are in, and the panel is gone again.
+            {
+                name: "windows.controls", title: "Window", presenter: "keyPanel",
+                commands: Object.entries(KEYS).map(([id, mnemonic]) => ({ command: `windows.${id}`, mnemonic })),
+            },
+        ],
         dispose() { disposed = true },
         context: {
             // The window you were in when the launcher opened.

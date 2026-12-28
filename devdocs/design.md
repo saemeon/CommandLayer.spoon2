@@ -415,7 +415,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `git` | `branch`, `stash` | item key `gitRepository` | sources `git.repositories` (`owner/name`), `git.branches`, `git.stashes` for a question after `repository` |
 | `github` | `url` | item key `githubRepository` | `github.openIssue`, `github.openPullRequest` with `{ repository }`, `github.cloneRepository` with a `url` or `tab` item; sources `github.myRepositories`, `github.myPullRequests`, `github.myIssues` |
 | `zoxide` | `folder` | | `zoxide.open` with `{ folder }` (an item or a path), which counts the visit; both this and `projects` read through `lib/zoxide.js` |
-| `windows` | `window` | `focusedWindow` | `windows.move` with `{ layout }`; the setting `windows.provider` sends the moves to Rectangle, yabai, AeroSpace or Raycast |
+| `windows` | `window` | `focusedWindow` | `windows.move` with `{ layout }`; `windows.showControls`: the view `windows.controls` in the key panel; the setting `windows.provider` sends the moves to Rectangle, yabai, AeroSpace or Raycast |
 | `appmenus` | `menu` | | `appmenus.select` with `{ app, path }` |
 | `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open`, `browser.searchWeb`; the `history ` picker is behind its prefix only and its rows save no URL |
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |

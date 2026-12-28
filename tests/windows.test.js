@@ -72,6 +72,29 @@ describe("windows", () => {
         assert.deepEqual(actions(), [["setFrame", 11, { x: 1512, y: 25, w: 720, h: 875 }, 0.2]])
     })
 
+    it("moves the window you are in with one key of its panel, and closes", async () => {
+        const { kernel, host, actions, problems } = launcher()
+        assert.deepEqual(problems, [])
+        const panel = host.presenters.keyPanel
+        const press = async (letter) => {
+            kernel.executeCommand("windows.showControls")
+            await tick()
+            panel.onPick(panel.view.rows.findIndex((row) => row.mnemonic === letter), [])
+            await tick()
+            assert.equal(kernel.isOpen(), false)
+        }
+        kernel.executeCommand("windows.showControls")
+        await tick()
+        assert.deepEqual(panel.view.rows.map((row) => `${row.mnemonic} ${row.label}`), [
+            "s Left Half", "f Right Half", "e Top Half", "d Bottom Half", "j Left Third", "k Middle Third", "l Right Third", "u Left Two Thirds",
+            "m Maximise", "c Centre", "n Move to Next Screen", "t Toggle Full Screen",
+        ])
+        kernel.hide()
+        await press("f")
+        await press("n")
+        assert.deepEqual(actions(), [["setFrame", 11, { x: 2232, y: 25, w: 720, h: 875 }, 0], ["moveToNextScreen", 11, 0]])
+    })
+
     it("asks which window when none has focus, and always for Focus", async () => {
         const none = launcher({ focused: null })
         none.kernel.executeCommand("windows.close")

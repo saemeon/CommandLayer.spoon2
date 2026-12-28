@@ -754,3 +754,8 @@ problem shown, except commands with a `when`, which may take turns.
 The owner tried it: it works, but is not useful, as `cmd+.` and `cmd+k` give the same actions. It is
 removed with the arguments `item` and `presenter` of `quickOpen`, which only it used. It is in Git
 (`git show 3dcaecf`). The home panel works (owner).
+
+## [2026-12-28] done | A panel for windows
+Asked by the owner. The view `windows.controls` holds commands that existed; it is a tile of the
+home panel. It closes after a move: the next screen changes what a layout means, and the item of
+the window in front is read once per opening. The four corners are left to the list.

@@ -57,6 +57,7 @@ module.exports = (cl) => {
                 name: "home", title: "Home", presenter: "keyPanel",
                 commands: [
                     { picker: "media.controls", icon: { symbol: "play" }, mnemonic: "m" },
+                    { picker: "windows.controls", icon: { symbol: "macwindow" }, mnemonic: "w" },
                     { picker: "context", icon: { symbol: "scope" }, mnemonic: "c" },
                     { picker: "recent", icon: { symbol: "clock" }, mnemonic: "r" },
                     { picker: "keepawake", icon: { symbol: "eye" }, mnemonic: "k" },

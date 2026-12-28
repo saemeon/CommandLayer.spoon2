@@ -127,7 +127,7 @@ and a key for it in `keybindings.json`:
 { "key": "ctrl+alt+s", "command": "quickOpen", "args": { "picker": "sound" }, "global": true }
 ```
 
-`mnemonic` is the letter; without one a free letter is chosen. `"after": "stay"` keeps the panel open, and `"repeat"` runs the command again while its key is held. Without `presenter` a view is a list. Media: Show Controls is a view that comes with the launcher.
+`mnemonic` is the letter; without one a free letter is chosen. `"after": "stay"` keeps the panel open, and `"repeat"` runs the command again while its key is held. Without `presenter` a view is a list. Media: Show Controls and Window: Show Controls are views that come with the launcher.
 
 The home panel shows views as tiles: one key goes down to a view, escape or backspace goes up again. Open it with View: Show Home Panel or a key of your own, and choose its tiles in `settings.json`:
 
@@ -200,7 +200,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.27.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.28.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
