@@ -468,3 +468,10 @@ the clone (readme and code), not run.
 - `hs_window-gt` (2358 lines) is no renderer. It moves and resizes windows, with undo; a
   target to route to.
 
+## [2026-12-28] decision | Reuse a Spoon only where it saves real work
+The owner, by voice: reuse existing Spoons where it makes sense, but a plugin of some 30 to 40
+lines is better written here than taken from another Spoon. Coordinator's reading: route when
+the Spoon keeps state, draws a window or speaks a protocol (clipboard history, text
+expansion, window undo, Teams); write it here when it is a few dispatches (media keys,
+snippets search, lazygit). The rule is in `devdocs/design.md`, "Other Spoons".
+

@@ -158,7 +158,10 @@ row, in the forms `hs.spoons` takes: a plain function, or an object with `presse
 `released`. An action without a `message` is shown by its name as words. `spoons.call` runs
 any method of a Spoon by name. What either returns is waited for, so a promise that fails
 gives an alert. Before a plugin is written, look for a Spoon that does the job:
-`devdocs/awesome-hs2-review.md` lists 80. A specific plugin is written only
+`devdocs/awesome-hs2-review.md` lists 80. Route to a Spoon when it saves real work: state it
+keeps, a window it draws, a protocol it speaks. A job of some 30 to 40 lines is written as a
+plugin here, since another Spoon is one more thing to install, to keep up to date and to
+trust. A specific plugin is written only
 where rows or state are wanted.
 
 ## Not in v2
