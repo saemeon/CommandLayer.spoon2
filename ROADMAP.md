@@ -98,10 +98,8 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - to see on screen: `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette (owner)
 - checked in the app through `hs2`: `shell.run` with a list and with a text, `applescript.run`, `spoons.call`, the Spoons list, three SF Symbols
 - [x] the Lua launcher's keys while open: `cmd+p` for files and `cmd+o` for the palette ship; `cmd+r` and `cmd+.` come with the rerun and context plugins
-- Q: May I copy your version 1 `keybindings.json` to `~/.config/Hammerspoon2/commandlayer/keybindings.json`?
-  - why: your own keys (`cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19`) are in `~/.hammerspoon/commandlayer/keybindings.json`. The version 2 kernel reads that file unchanged with no problem (checked in Node), and Hammerspoon 2 knows the three key names. No such file is there for version 2 yet.
-  - options: (a) I copy it; (b) you copy it; (c) leave it
-  - proposed: (a)
+- [x] the owner's version 1 `keybindings.json` copied unchanged to `~/.config/Hammerspoon2/commandlayer/keybindings.json`, on the owner's word
+- to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
 - [x] first batch of satellites, `lazygit` and `brew`, merged; next are batches of four, started on the owner's word
 - to see on screen: `cmd+k` on a project shows Open in lazygit and it opens lazygit there; `brew install wget` typed in the launcher shows one row, Brew: Install wget (owner)
 - [x] `terminal.run` says "<program> is not installed" for a `cmd` list whose program the login shell does not find, and opens no window
