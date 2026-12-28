@@ -342,3 +342,21 @@ Limits: a glyph image has one grey, it does not follow light and dark as SF Symb
 window layouts for thirds and corners have no codicon and keep their SF Symbol.
 Not seen: the theme switched on in the launcher. The contract is now `contract-3`.
 
+## [2026-12-28] done | First batch of satellites: lazygit and brew
+Two Opus worker sessions, each in its own worktree, wrote `plugins/lazygit.js` (25 lines, 7
+tests) and `plugins/brew.js` (34 lines, 16 tests) against contract 3. Neither needed a change
+to the kernel. The coordinator read both, reran the tests in each worktree (348 and 357 pass)
+and merged the branches into `main`.
+What the batch showed, and what was done about it:
+- A fresh worktree has no `types/hammerspoon.d.ts`, so two tooling tests are skipped until
+  `npm run typecheck` downloads it. The worker instructions now say to run it first.
+- The instructions did not say whether to keep the Lua original's alerts. They now say to.
+- `devdocs/design.md` did not define a text command in one place, left the font glyph out of
+  the Row table, and did not say that an argument given by id is not checked against `kind`
+  or that `terminal.run` takes the home folder without `target`. All four are written in.
+- With a command's `prefix` typed, the field's placeholder was the raw title, `${query}`
+  included. It is now the text argument's `placeholder`, or the title with `…`. Test first.
+- Five SF Symbols that brew names had no codicon; they are in the table now.
+Open: no plugin says so when its program is not installed (a question on the roadmap).
+Not seen on screen: either plugin in the launcher.
+

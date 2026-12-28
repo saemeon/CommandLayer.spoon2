@@ -61,6 +61,11 @@ const CODICONS = {
     "rectangle.tophalf.filled": ["layout-panel", 0xebf2],
     "rectangle.bottomhalf.filled": ["layout-panel", 0xebf2],
     "rectangle.center.inset.filled": ["layout-centered", 0xebf7],
+    "shippingbox": ["package", 0xeb29],
+    "info.circle": ["info", 0xea74],
+    "arrow.up.circle": ["arrow-circle-up", 0xebff],
+    "list.bullet": ["list-unordered", 0xeb17],
+    "stethoscope": ["pulse", 0xeb31],
 }
 
 /**

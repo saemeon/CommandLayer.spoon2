@@ -1367,3 +1367,24 @@ describe("icon themes", () => {
         assert.deepEqual(broken.kernel.getProblems().map((entry) => entry.message), ['the icon theme "letters" failed: bad table'])
     })
 })
+
+describe("a command's prefix", () => {
+    it("shows the text argument's placeholder in the field, or the title without its ${query}", async () => {
+        const typed = () => ({
+            name: "x",
+            configurationDefaults: { "quickOpen.defaultPicker": "p" },
+            commands: [
+                { id: "x.a", title: "Install ${query}", prefix: "a ", args: { query: { text: true, placeholder: "Formula" } }, run: () => {} },
+                { id: "x.b", title: "Find ${query}", prefix: "b ", args: { query: { text: true } }, run: () => {} },
+            ],
+            pickers: [{ name: "p" }],
+        })
+        const { kernel, host } = setup([typed])
+        kernel.enter()
+        await tick()
+        await host.type("a ")
+        assert.equal(host.view.placeholder, "Formula")
+        await host.type("b ")
+        assert.equal(host.view.placeholder, "Find …")
+    })
+})

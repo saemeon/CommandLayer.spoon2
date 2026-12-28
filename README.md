@@ -31,7 +31,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.5.0 | A keyboard launcher shaped like VS Code's command palette. |
+| [CommandLayer](#commandlayer) | 0.6.0 | A keyboard launcher shaped like VS Code's command palette. |
 
 ### CommandLayer
 

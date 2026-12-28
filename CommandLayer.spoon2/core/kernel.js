@@ -550,7 +550,8 @@ function create(host, options = {}) {
             if (best) return { spec: best, text: level.query.slice(best.prefix.length) }
             for (const command of commands.values()) {
                 if (command.prefix && level.query.startsWith(command.prefix)) {
-                    return { spec: { name: command.id, command: command.id, placeholder: command.title }, text: level.query.slice(command.prefix.length) }
+                    const placeholder = Object.values(command.args ?? {}).find((arg) => arg.text)?.placeholder ?? String(command.title ?? "").replace("${query}", "…")
+                    return { spec: { name: command.id, command: command.id, placeholder }, text: level.query.slice(command.prefix.length) }
                 }
             }
         }

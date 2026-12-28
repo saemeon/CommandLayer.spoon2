@@ -97,14 +97,20 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] contract frozen at the git tag `contract-3`
 - to see on screen: `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette (owner)
 - checked in the app through `hs2`: `shell.run` with a list and with a text, `applescript.run`, `spoons.call`, the Spoons list, three SF Symbols
-- first batch of satellites, started on the owner's word: `lazygit` and `brew`, each an Opus session in its own worktree; then batches of four
+- [x] first batch of satellites, `lazygit` and `brew`, merged; next are batches of four, started on the owner's word
+- to see on screen: `cmd+k` on a project shows Open in lazygit and it opens lazygit there; `brew install wget` typed in the launcher shows one row, Brew: Install wget (owner)
+- Q: Shall `terminal.run` say so when the program is not installed?
+  - why: git, brew and lazygit all dispatch to `terminal.run`. When the program is missing, the terminal window opens and closes with no message. The Lua launcher said "lazygit not found".
+  - options: (a) `terminal.run` checks the first word of `cmd` through the login shell and alerts; (b) each plugin checks for itself; (c) leave it
+  - proposed: (a), one place for every plugin, and the login shell is the PATH the terminal uses
 
 ### Plugins for workers
 One item per extension of the Lua launcher that is not ported yet. A worker takes one item.
 
 How to do an item:
+- Run `npm run typecheck` first: it downloads `types/hammerspoon.d.ts`, and two tests are skipped without it.
 - Read `devdocs/design.md` (the Reference section is the contract) and the reference plugin named in the item, with its test.
-- Read the Lua original, `~/Git/Commandlayer.spoon/extensions/<name>.lua`, and its part of `~/Git/Commandlayer.spoon/docs/behaviour.md`. Port the behaviour, not the code. The Lua repository is read-only.
+- Read the Lua original, `~/Git/Commandlayer.spoon/extensions/<name>.lua`, and its part of `~/Git/Commandlayer.spoon/docs/behaviour.md`. Port the behaviour, not the code: keep the alerts the Lua original shows for a wrong input (no folder, nothing selected). The Lua repository is read-only.
 - Write `CommandLayer.spoon2/plugins/<name>.js` and `tests/<name>.test.js`. A plugin that needs Hammerspoon adds `CommandLayer.spoon2/host/services/<name>.js` and checks each `hs.*` call against `types/hammerspoon.d.ts`.
 - Every item's `done when` also means: each new test was seen failing once on broken code, and `npm test`, `npm run lint` and `npm run typecheck` pass.
 - If the contract does not fit, write a `Q!:` on the item with a proposal and stop. Do not change `core/`.
@@ -113,6 +119,7 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the extensions that are not ported: an item each below
+- built by workers and merged, so without an item now: brew, lazygit
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
 - [x] parts of the daily set that were left out: items "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
@@ -167,12 +174,6 @@ done when: `tests/audio.test.js` covers Set Output Deviceâ€¦, Set Input Deviceâ€
 - uses: commands with `options`, a host service over `hs.audiodevice`
 - reference: `plugins/windows.js` with `host/services/windows.js`; `lib/panel.js` if a panel reads better
 
-#### Plugin: brew
-done when: `tests/brew.test.js` covers Install (a text command with the prefix `brew install `), Search, Info, Update, Upgrade, Outdated, Cleanup and Doctor, each run in the terminal
-- Lua: `brew.lua` (54 lines)
-- uses: text commands with `prefix`, `terminal.run`
-- reference: `plugins/git.js` (`inTerminal`), `plugins/browser.js` (`browser.searchWeb`)
-
 #### Plugin: calculator
 done when: `tests/calculator.test.js` covers typed arithmetic answered by `bc` as one late row in the root picker (`2+3*4` gives `14`), nothing for text that is not arithmetic, and Copy on the row
 - Lua: `calculator.lua` (137 lines)
@@ -223,12 +224,6 @@ done when: `tests/keybindings.test.js` covers a Keyboard Shortcuts picker that l
 - uses: `cl.getKeybindings`, `cl.getCommands`, `workbench.openKeybindings`
 - reference: `plugins/workbench.js`
 - note: the Lua original changes and removes bindings. `devdocs/design.md` says the launcher does not write the person's files ("Not in v2"), so this item is the read-only list
-
-#### Plugin: lazygit
-done when: `tests/lazygit.test.js` covers Open in lazygit on a folder or project: `terminal.run` with `keepOpen: false`
-- Lua: `lazygit.lua` (39 lines)
-- uses: a command on `folder` and `project` items, `terminal.run`
-- reference: `plugins/git.js` (`inTerminal`)
 
 #### Plugin: maccy
 done when: `tests/maccy.test.js` covers Clipboard History: Maccy's own window opened, and a problem said when Maccy is not installed

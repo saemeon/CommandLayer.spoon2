@@ -246,7 +246,7 @@ Every row is an item. `label` is required.
 | `command`, `args` | What picking the row runs. The row itself is given to the first argument of the command that takes its kind. |
 | `picker` | A picker that picking the row opens, with the row as its item. |
 | `keywords` | Texts matched beside the label (at most 160 characters in all). The description is never matched. |
-| `icon` | `{ app: bundleId }`, `{ file: path }`, `{ fileType: uti }`, `{ symbol: sfSymbolName }` or `{ path: imageFile }`. |
+| `icon` | `{ app: bundleId }`, `{ file: path }`, `{ fileType: uti }`, `{ symbol: sfSymbolName }`, `{ path: imageFile }` or `{ font: name, glyph: text }`. |
 | `alwaysShow` | Kept whatever is typed, after the matching rows. |
 | `enabled: false` | Shown faded; picking it does nothing. |
 | `when` | The row is shown only while the clause holds. |
@@ -267,11 +267,16 @@ Every row is an item. `label` is required.
 | `prefix` | A text command's own prefix: typing it shows the command alone with the rest as its text. |
 | `run(values, ctx)` | May return a promise. An exception is one alert. |
 
+A text command is a command with an argument that has `text: true`. The palette offers it
+with what is typed as its text; a picker with `textCommands: "fallback"` (the root) offers
+every text command when nothing else matches; with a `prefix`, typing the prefix shows the
+command alone. `plugins/brew.js` is the model.
+
 ### Argument
 
 | Field | Meaning |
 |---|---|
-| `kind` | The item kind it takes, or a list of kinds. |
+| `kind` | The item kind it takes, or a list of kinds. It decides what is offered and asked; a value given by id (a key's `args`, a call) is not checked against it, so `run` checks what it needs. |
 | `when` | A clause over the item: `viewItem` is its kind, its fields are keys, item context keys are computed for it. |
 | `pick` | Where the question's rows come from: a source name, a picker name, or a list. Without it, an item argument asks every source whose `kinds` it takes. |
 | `options` | Choices: values, rows, or `(values, ctx) => rows` or a promise of them. `values` holds the answers given before. Use `pick` when a source already has the rows. |
@@ -360,8 +365,10 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open`, `browser.searchWeb` |
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
-| `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }` |
+| `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder |
 | `system` | | | `system.open`, `system.reveal`, `system.copy`, `system.paste` |
+| `lazygit` | | | `lazygit.open` with `{ folder }` (an item with `path`) |
+| `brew` | | | `brew.install`, `brew.search`, `brew.info` with `{ query }` |
 | `shell` | `shellCommand` | | `shell.run` with `{ cmd, title, cwd }`: a list runs as it is, a text through `zsh -lc` |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |
 | `spoons` | `spoonAction` | | `spoons.run` with `{ spoon, action }`, `spoons.call` with `{ spoon, method, args, fallback }` |
