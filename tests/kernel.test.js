@@ -121,6 +121,20 @@ describe("plugins", () => {
         const { problems } = setup([() => { throw new Error("boom") }, () => ({}), () => ({ name: "a" }), () => ({ name: "a" })])
         assert.deepEqual(problems.map((p) => p.message), ["a plugin did not load: boom", "a plugin has no name", "the name is used twice"])
     })
+
+    it("names the plugin in a problem that is reported while it loads", () => {
+        const { problems } = setup([
+            (cl) => { cl.problem("early"); return { name: "good" } },
+            (cl) => { cl.problem("before it fails"); throw new Error("boom") },
+        ])
+        assert.deepEqual(problems.map(({ source, message }) => [source, message]), [
+            ["plugin good", "early"], ["plugin", "before it fails"], ["plugin", "a plugin did not load: boom"],
+        ])
+    })
+
+    it("takes settings and keybindings of only comments as empty files", () => {
+        assert.deepEqual(setup([], { settings: "// later", keybindings: "/* later */" }).problems, [])
+    })
 })
 
 describe("settings", () => {

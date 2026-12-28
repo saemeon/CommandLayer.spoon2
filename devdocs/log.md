@@ -633,3 +633,10 @@ same here. With `bindings` it is a row once it is loaded; the others need `spoon
   (blagerweij) could open the launcher with a double tap of a modifier; RangeLock (hugoh);
   ObjInfo (trypsynth) for the focused element.
 - Seen in passing: an app's name can hold invisible characters, so compare by bundle id.
+
+## [2026-12-28] done | Three small faults
+- A `settings.json` or `keybindings.json` of only comments is an empty file, not an error.
+- Every JSON file of the person is watched, also one folder down (`sites/`), without what the
+  launcher writes itself. The host gives them as one text (`host.userFiles()`), so no plugin is
+  named. A plugin's own code still needs a reload of Hammerspoon.
+- A problem that a plugin reports while it loads carries the plugin's name.

@@ -9,6 +9,9 @@ const presenterModule = require("./presenter.js")
 // Where command line tools are looked for, since Hammerspoon has no login shell's PATH.
 const PATH = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
 
+// What the launcher writes in the person's folder.
+const WRITTEN = ["state.json", "settings.schema.json"]
+
 /**
  * Runs a program and resolves with its exit code and output. It never rejects.
  * @param {string} command A full path, or a name looked up on the PATH
@@ -81,7 +84,7 @@ function create(spoon) {
             else console.log(`[CommandLayer] ${text}`)
         },
 
-        // Files of the person: settings.json, keybindings.json, state.json, plugins/.
+        // Files of the person: settings.json, keybindings.json, state.json, plugins/, sites/.
         userDir: () => resolved(spoon.userDir),
         readUserFile(name) {
             const path = resolved(`${spoon.userDir}/${name}`)
@@ -92,6 +95,14 @@ function create(spoon) {
             const dir = resolved(spoon.userDir)
             if (!hs.fs.isDirectory(dir)) hs.fs.mkdir(dir)
             return hs.fs.write(resolved(`${dir}/${name}`), text)
+        },
+        // The JSON files of the person as one text, to tell whether a save changed anything:
+        // those in the folder and one level below, without what the launcher writes itself.
+        userFiles() {
+            const dir = host.userDir()
+            const names = (folder) => host.fs.list(folder).filter((name) => !name.startsWith(".")).sort()
+            const paths = names(dir).flatMap((name) => host.fs.isDirectory(`${dir}/${name}`) ? names(`${dir}/${name}`).map((inner) => `${name}/${inner}`) : [name])
+            return JSON.stringify(paths.filter((name) => /\.jsonc?$/.test(name) && !WRITTEN.includes(name)).map((name) => [name, host.readUserFile(name)]))
         },
         saveState: (state) => host.writeUserFile("state.json", JSON.stringify(state)),
 

@@ -97,7 +97,7 @@ They are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder you give as
 
 - `settings.json`: settings in VS Code's shape, such as `"quickOpen.iconTheme": "codicons"`.
 - `keybindings.json`: a list of `{ "key", "command", "args", "when" }`.
-- `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL. Reload after a change.
+- `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL.
 - `plugins/`: your own plugins, one file each.
 
 A mistake in a file shows in one alert, and the files load again when you save.
@@ -136,7 +136,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.20.1 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.20.2 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
@@ -146,8 +146,9 @@ Commands run by id, `when` clauses over context keys, `settings.json` and
 `keybindings.json`, and pickers with prefixes. The launcher dispatches to tools that
 exist: macOS, other Spoons and command line tools.
 
-Your files are in `userDir`: `settings.json`, `keybindings.json` and `plugins/`. The
+Your files are in `userDir`: `settings.json`, `keybindings.json`, `sites/` and `plugins/`. The
 launcher reads them, shows mistakes in one alert, and loads them again when you save.
+A change to a plugin needs a reload of Hammerspoon.
 
 ```js
 hs.spoons.use("CommandLayer", {

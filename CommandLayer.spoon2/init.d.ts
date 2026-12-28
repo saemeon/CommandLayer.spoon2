@@ -5,8 +5,9 @@
  * `keybindings.json`, and pickers with prefixes. The launcher dispatches to tools that
  * exist: macOS, other Spoons and command line tools.
  *
- * Your files are in `userDir`: `settings.json`, `keybindings.json` and `plugins/`. The
+ * Your files are in `userDir`: `settings.json`, `keybindings.json`, `sites/` and `plugins/`. The
  * launcher reads them, shows mistakes in one alert, and loads them again when you save.
+ * A change to a plugin needs a reload of Hammerspoon.
  *
  * @example
  * hs.spoons.use("CommandLayer", {

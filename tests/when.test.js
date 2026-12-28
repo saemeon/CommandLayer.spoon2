@@ -93,6 +93,12 @@ describe("when", () => {
 })
 
 describe("jsonc", () => {
+    it("takes a text of only comments as an empty one", () => {
+        for (const text of ["// nothing yet\n", "/* a\n b */", "  \n// a\n/* b */\n"]) {
+            assert.deepEqual(jsonc.parse(text), { value: undefined, error: null }, text)
+        }
+    })
+
     it("reads comments and trailing commas", () => {
         const text = `{
             // a line comment

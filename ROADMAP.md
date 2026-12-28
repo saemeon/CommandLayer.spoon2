@@ -4,7 +4,6 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 ## In progress
 ## Todo
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
-- [ ] [Small faults](#small-faults)
 - [ ] [Improvements from the awesome-hs2 review](#improvements-from-the-awesome-hs2-review)
 - [ ] [Ready to be found](#ready-to-be-found) (owner)
 ## Review
@@ -44,12 +43,6 @@ done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
   - why: they are offered only while VS Code is in front; the Lua launcher offered them everywhere
   - options: (a) everywhere; (b) only in VS Code
   - proposed: (a), they are most useful from another app
-
-#### Small faults
-done when: each has a test that failed before the fix
-- [ ] a `settings.json` or `keybindings.json` that holds only comments is reported as an error (`lib/jsonc.js`)
-- [ ] a saved file in `sites/` needs a reload by hand, as `init.js` watches only `settings.json` and `keybindings.json`
-- [ ] a problem reported while a plugin loads is shown without the plugin's name
 
 #### Improvements from the awesome-hs2 review
 done when: each is built with a test, or dropped with a reason in `devdocs/log.md`

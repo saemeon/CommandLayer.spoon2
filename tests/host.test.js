@@ -61,3 +61,37 @@ describe("the host's files, behind symbolic links", () => {
         assert.equal(host.readUserFile("new.json"), "x")
     })
 })
+
+describe("the host's copy of the person's files", () => {
+    it("changes with each JSON file, also in a folder, and not with what the launcher writes", () => {
+        const userDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "commandlayer-")))
+        const write = (name, text) => {
+            fs.mkdirSync(path.dirname(path.join(userDir, name)), { recursive: true })
+            fs.writeFileSync(path.join(userDir, name), text)
+        }
+        globalThis.hs = /** @type {any} */ ({ fs: fakeFs })
+        try {
+            const host = require("../CommandLayer.spoon2/host/index.js").create({ userDir, width: 0.4, rows: 10 })
+            let before = host.userFiles()
+            const changed = () => { const now = host.userFiles(); const is = now !== before; before = now; return is }
+            assert.equal(changed(), false)
+            for (const name of ["settings.json", "keybindings.json", "sites/player.jsonc"]) {
+                write(name, "{}")
+                assert.equal(changed(), true, `${name} is new`)
+                write(name, "[]")
+                assert.equal(changed(), true, `${name} says something new`)
+                write(name, "[]")
+                assert.equal(changed(), false, `${name} is saved unchanged`)
+            }
+            for (const name of ["state.json", "settings.schema.json", "notes.txt", ".git/x.json"]) {
+                write(name, "{}")
+                assert.equal(changed(), false, name)
+            }
+            fs.rmSync(path.join(userDir, "sites/player.jsonc"))
+            assert.equal(changed(), true, "a file is gone")
+        } finally {
+            fs.rmSync(userDir, { recursive: true })
+            delete globalThis.hs
+        }
+    })
+})

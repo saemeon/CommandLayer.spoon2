@@ -55,9 +55,11 @@ function strip(text) {
  * @returns {{ value: any, error: string | null }} The value, or what is wrong with the text
  */
 function parse(text) {
-    if (text.trim() === "") return { value: undefined, error: null }
+    const json = strip(text)
+    // A file with everything commented out is an empty one, which is no mistake.
+    if (json.trim() === "") return { value: undefined, error: null }
     try {
-        return { value: JSON.parse(strip(text)), error: null }
+        return { value: JSON.parse(json), error: null }
     } catch (error) {
         return { value: undefined, error: error.message }
     }

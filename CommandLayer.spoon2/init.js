@@ -5,8 +5,9 @@
  * `keybindings.json`, and pickers with prefixes. The launcher dispatches to tools that
  * exist: macOS, other Spoons and command line tools.
  *
- * Your files are in `userDir`: `settings.json`, `keybindings.json` and `plugins/`. The
+ * Your files are in `userDir`: `settings.json`, `keybindings.json`, `sites/` and `plugins/`. The
  * launcher reads them, shows mistakes in one alert, and loads them again when you save.
+ * A change to a plugin needs a reload of Hammerspoon.
  *
  * @example
  * hs.spoons.use("CommandLayer", {
@@ -187,9 +188,10 @@ function pluginFactories() {
 
 // Reads the files, loads every plugin from nothing and binds the keys.
 function load() {
+    // First, so a save while the files are read loads them once more.
+    lastRead = host.userFiles()
     const settings = host.readUserFile("settings.json")
     const keybindings = host.readUserFile("keybindings.json")
-    lastRead = JSON.stringify([settings, keybindings])
     const problems = kernel.start({ settings, keybindings })
     bind()
     const schema = JSON.stringify(kernel.settingsSchema(), null, 2)
@@ -239,7 +241,7 @@ function bind() {
     }
 }
 
-// Loads again when settings.json or keybindings.json says something new.
+// Loads again when a JSON file of the person says something new.
 function watch() {
     const dir = host.userDir()
     if (!hs.fs.isDirectory(dir)) hs.fs.mkdir(dir)
@@ -247,8 +249,7 @@ function watch() {
     watcher.setCallback(() => {
         settle?.stop()
         settle = hs.timer.doAfter(0.3, () => {
-            const now = JSON.stringify([host.readUserFile("settings.json"), host.readUserFile("keybindings.json")])
-            if (now !== lastRead) load()
+            if (host.userFiles() !== lastRead) load()
         })
     })
     watcher.start()

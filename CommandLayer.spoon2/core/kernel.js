@@ -282,7 +282,10 @@ function create(host, options = {}) {
             executeCommand,
             setContext: (key, value) => { staticContext.set(key, value); redraw() },
             contextValue: (ctx, key) => contextValue(ctx, key),
-            problem: (message) => problem(`plugin ${plugin.name}`, message),
+            problem: (message) => {
+                problem(plugin.name ? `plugin ${plugin.name}` : "plugin", message)
+                if (!plugin.name) plugin.unnamed.push(problems[problems.length - 1])
+            },
             getCommands: () => [...commands.values()],
             getPickers: () => [...pickers.values()],
             getKeybindings: () => keybindings.slice(),
@@ -294,7 +297,8 @@ function create(host, options = {}) {
     const owns = (plugin, id) => id === plugin.name || id.startsWith(plugin.name + ".")
 
     function loadPlugin(factory, raw) {
-        const plugin = { name: "", declaration: null }
+        // `unnamed`: the problems reported while it loads, before its name is known.
+        const plugin = { name: "", declaration: null, unnamed: [] }
         let declaration
         try {
             declaration = factory(facade(plugin))
@@ -307,6 +311,7 @@ function create(host, options = {}) {
             problem("plugin", "a plugin has no name")
             return
         }
+        for (const entry of plugin.unnamed) entry.source = `plugin ${name}`
         if (plugins.has(name)) {
             problem(`plugin ${name}`, "the name is used twice")
             return

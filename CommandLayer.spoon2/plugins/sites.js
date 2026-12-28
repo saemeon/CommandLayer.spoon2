@@ -109,8 +109,7 @@ function checkCommand(command, say) {
  * @returns {{ name: string, match: string, commands: any[] }[]}
  */
 function parseSites(text, say) {
-    // A file with everything commented out holds no sites, which is no mistake.
-    const { value, error } = jsonc.parse(jsonc.strip(text))
+    const { value, error } = jsonc.parse(text)
     if (error) { say(error); return [] }
     if (value === undefined) return []
     if (!isObject(value) && !Array.isArray(value)) { say("must hold a site or a list of sites"); return [] }
