@@ -75,7 +75,7 @@ const spoon = module.exports = {
         enter: [["alt"], "space"],
     },
 
-    start, stop, shutdown, enter, executeCommand,
+    start, stop, shutdown, enter, isOpen, executeCommand,
 }
 
 /**
@@ -87,6 +87,14 @@ function enter() {
     if (kernel.isOpen()) kernel.hide()
     else kernel.enter()
     return spoon
+}
+
+/**
+ * Whether the launcher is on screen.
+ * @returns {boolean} `true` while a picker is open
+ */
+function isOpen() {
+    return kernel ? kernel.isOpen() : false
 }
 
 /**

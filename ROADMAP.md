@@ -2,14 +2,14 @@
 A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 
 ## In progress
-- [ ] [Host and first launch](#host-and-first-launch) (owner)
+- [ ] [Daily set](#daily-set) (owner)
 ## Todo
-- [ ] [Daily set](#daily-set)
 - [ ] [Plugin items for workers](#plugin-items-for-workers)
 ## Review
 - [ ] [Repository setup](#repository-setup)
 - [ ] [Kernel](#kernel)
 - [ ] [Spike in the app](#spike-in-the-app)
+- [ ] [Host and first launch](#host-and-first-launch) (owner)
 ## Ideas
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change.
 - An in-launcher editor for settings and keybindings.
@@ -48,10 +48,10 @@ done when: the Node tests cover commands, `when`, the argument loop, sources wit
 
 #### Host and first launch
 done when: seen on screen: `cmd+space` opens the launcher in Hammerspoon 2 and return on an app's row brings it forward (owner)
-- [ ] chooser presenter, hotkeys, tasks, files, alerts
-- [ ] `init.js`: `start`, `stop`, `shutdown`, `bindings.enter`
-- [ ] apps plugin
-- [ ] Command Layer switched off in `~/.hammerspoon/init.lua` when v2 first opens
+- [x] chooser presenter, hotkeys, tasks, files, alerts
+- [x] `init.js`: `start`, `stop`, `shutdown`, `bindings.enter`
+- [x] apps plugin
+- [x] Command Layer switched off in `~/.hammerspoon/init.lua` when v2 first opens
 
 #### Daily set
 done when: seen on screen: one command of each plugin below runs from the launcher (owner)

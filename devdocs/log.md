@@ -140,3 +140,20 @@ Silicon Mac; times in milliseconds from `hs.timer.absoluteTime()`.
   adds Homebrew's folders. There is no `setTimeout`, `queueMicrotask` or `performance`;
   `AbortController` exists. Return with `cmd` held selects and `currentModifiers()` reads
   `["cmd"]`. The chooser panel does not change the frontmost app.
+
+## [2026-12-28] done | Host and first launch, as far as a script can see
+`host/` holds the chooser presenter, `exec`, the person's files and one file per service in
+`host/services/`. `init.js` has `start`, `stop`, `shutdown`, `enter`, `isOpen`,
+`executeCommand` and `bindings.enter`; it binds global chords always and the other chords,
+with escape, only while the launcher is open. Checked in the app by a script through `hs2`:
+`enter()` returned after 34 ms with the launcher open, ten typed letters ("calculator") and
+return closed it, and `hs.application.frontmost()` was Calculator. Not checked by a person
+yet: how it looks, and `cmd+space` pressed by hand.
+
+## [2026-12-28] decision | Hammerspoon 2 holds cmd+space; the Lua launcher is off
+In `~/.hammerspoon/init.lua` the lines `hs.loadSpoon("CommandLayer")`, `bindHotkeys`,
+`addExtension` and `start` are commented out, and Hammerspoon 1 was reloaded. The
+`require("media_control")` line stays. `~/.config/Hammerspoon2/init.js` loads the Spoon from
+this repository with `hotkeys: { enter: [["cmd"], "space"] }`. Known effect: the remote's keys
+that opened Lua pickers (`media_control.lua` line 1124, `browser_remote.lua` line 122) call
+`spoon.CommandLayer`, which is now nil, and fail when pressed until those scripts are ported.

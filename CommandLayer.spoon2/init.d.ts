@@ -74,6 +74,7 @@ declare const _exports: {
                 stop: typeof stop;
                 shutdown: typeof shutdown;
                 enter: typeof enter;
+                isOpen: typeof isOpen;
                 executeCommand: typeof executeCommand;
             };
             message: string;
@@ -90,6 +91,7 @@ declare const _exports: {
     stop: typeof stop;
     shutdown: typeof shutdown;
     enter: typeof enter;
+    isOpen: typeof isOpen;
     executeCommand: typeof executeCommand;
 };
 export = _exports;
@@ -127,6 +129,7 @@ declare const spoon: {
     stop: typeof stop;
     shutdown: typeof shutdown;
     enter: typeof enter;
+    isOpen: typeof isOpen;
     executeCommand: typeof executeCommand;
 };
 /**
@@ -134,6 +137,11 @@ declare const spoon: {
  * @returns {typeof spoon} The Spoon, so calls can be chained
  */
 declare function enter(): typeof spoon;
+/**
+ * Whether the launcher is on screen.
+ * @returns {boolean} `true` while a picker is open
+ */
+declare function isOpen(): boolean;
 /**
  * Runs a command by id. Arguments that are missing are asked for in the launcher.
  * @param {string} id The command's id, such as `apps.open`
