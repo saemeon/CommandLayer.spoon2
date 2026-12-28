@@ -125,3 +125,138 @@ describe("windows", () => {
         assert.deepEqual(host.alerts, ['There is no layout "nowhere"', "Could not move Inbox"])
     })
 })
+
+describe("windows.provider", () => {
+    // The tools are installed at the paths given, and focus arrives `delay` timers after it is asked for.
+    function provided(provider, { installed, delay = 1, answers, ok = true, settings = {}, focused = 11 } = {}) {
+        const log = []
+        let current = focused
+        let wanted = null
+        const made = setup([plugin("workbench"), plugin("windows")], {
+            settings: JSON.stringify({ "windows.provider": provider, ...settings }),
+            services: {
+                fs: { exists: (path) => installed.includes(path) },
+                after: (seconds, fn) => setImmediate(() => {
+                    if (wanted !== null && delay-- <= 1) { current = wanted; wanted = null }
+                    fn()
+                }),
+                windows: {
+                    list: () => WINDOWS,
+                    focused: () => WINDOWS.find((each) => each.id === current),
+                    focus: (id) => { log.push(["focus", id]); if (ok) wanted = id; return ok },
+                    setFrame: (...args) => { log.push(["setFrame", ...args]); return true },
+                    toggleFullScreen: (id) => { log.push(["toggleFullScreen", id]); return true },
+                    moveToNextScreen: (id) => { log.push(["moveToNextScreen", id]); return true },
+                },
+            },
+        })
+        made.host.answers = (command, args) => { log.push([command, ...args, `focus on ${current}`]); return answers }
+        return Object.assign(made, { log })
+    }
+    const messages = (kernel) => kernel.getProblems().map((problem) => problem.message)
+    const RECTANGLE = "/Applications/Rectangle.app"
+    const RAYCAST = "/Applications/Raycast.app"
+    const YABAI = "/opt/homebrew/bin/yabai"
+    const AEROSPACE = "/usr/local/bin/aerospace"
+
+    it("sends a layout to Rectangle's URL scheme, in the background", async () => {
+        const { kernel, log } = provided("rectangle", { installed: [RECTANGLE] })
+        await kernel.executeCommand("windows.leftTwoThirds")
+        await kernel.executeCommand("windows.moveToNextScreen")
+        await tick()
+        assert.deepEqual(log, [
+            ["/usr/bin/open", "-g", "rectangle://execute-action?name=first-two-thirds", "focus on 11"],
+            ["/usr/bin/open", "-g", "rectangle://execute-action?name=next-display", "focus on 11"],
+        ])
+        assert.deepEqual(messages(kernel), [])
+    })
+
+    it("sends a layout to Raycast's deeplinks", async () => {
+        const { kernel, log } = provided("raycast", { installed: [RAYCAST] })
+        await kernel.executeCommand("windows.topLeft")
+        await kernel.executeCommand("windows.toggleFullScreen")
+        assert.deepEqual(log.map((call) => call[2]), [
+            "raycast://extensions/raycast/window-management/top-left-quarter",
+            "raycast://extensions/raycast/window-management/toggle-fullscreen",
+        ])
+    })
+
+    it("sends a layout to yabai with the window's id, without focusing it", async () => {
+        const { kernel, log } = provided("yabai", { installed: [YABAI], focused: 12 })
+        const window = { kind: "window", id: "14", window: 14, label: "Old" }
+        await kernel.executeCommand("windows.rightThird", { window })
+        await kernel.executeCommand("windows.move", { window, layout: "centre" })
+        await kernel.executeCommand("windows.moveToNextScreen", { window })
+        await kernel.executeCommand("windows.toggleFullScreen", { window })
+        assert.deepEqual(log, [
+            [YABAI, "-m", "window", "14", "--grid", "1:3:2:0:1:1", "focus on 12"],
+            [YABAI, "-m", "window", "14", "--grid", "10:20:3:1:14:8", "focus on 12"],
+            [YABAI, "-m", "window", "14", "--display", "next", "focus on 12"],
+            [YABAI, "-m", "window", "14", "--toggle", "native-fullscreen", "focus on 12"],
+        ])
+    })
+
+    it("sends the next screen and full screen to AeroSpace, and says it has no layouts", async () => {
+        const { kernel, host, log } = provided("aerospace", { installed: [AEROSPACE] })
+        await kernel.executeCommand("windows.moveToNextScreen")
+        await kernel.executeCommand("windows.toggleFullScreen")
+        await kernel.executeCommand("windows.leftHalf")
+        assert.deepEqual(log, [
+            [AEROSPACE, "move-node-to-monitor", "--window-id", "11", "--wrap-around", "next", "focus on 11"],
+            [AEROSPACE, "macos-native-fullscreen", "--window-id", "11", "focus on 11"],
+        ])
+        assert.deepEqual(host.alerts, ['AeroSpace has no "Left Half"'])
+    })
+
+    it("waits until a picked window has focus before a tool that moves the focused one", async () => {
+        const { kernel, log } = provided("rectangle", { installed: [RECTANGLE], delay: 4 })
+        await kernel.executeCommand("windows.leftHalf", { window: { kind: "window", id: "14", window: 14, label: "Old" } })
+        assert.deepEqual(log, [["focus", 14], ["/usr/bin/open", "-g", "rectangle://execute-action?name=left-half", "focus on 14"]])
+    })
+
+    it("moves nothing when the picked window is gone or never gets focus", async () => {
+        const window = { kind: "window", id: "14", window: 14, label: "Old" }
+        const gone = provided("raycast", { installed: [RAYCAST], ok: false })
+        await gone.kernel.executeCommand("windows.leftHalf", { window })
+        assert.deepEqual([gone.host.execs, gone.host.alerts], [[], ["Old is gone"]])
+        const stuck = provided("raycast", { installed: [RAYCAST], delay: 1000 })
+        await stuck.kernel.executeCommand("windows.leftHalf", { window })
+        assert.deepEqual([stuck.host.execs, stuck.host.alerts], [[], ["Could not focus Old"]])
+    })
+
+    it("says so when the tool does not have the layout, one of your own included", async () => {
+        const settings = { "windows.layouts": [{ title: "Reading", unit: [0.25, 0, 0.5, 1] }] }
+        const { kernel, host, log } = provided("rectangle", { installed: [RECTANGLE], settings })
+        await kernel.executeCommand("windows.centre")
+        await kernel.executeCommand("windows.toggleFullScreen")
+        await kernel.executeCommand("windows.move", { layout: "reading" })
+        assert.deepEqual(host.alerts, ['Rectangle has no "Centre"', 'Rectangle has no "Toggle Full Screen"', 'Rectangle has no "Reading"'])
+        assert.deepEqual(log, [])
+    })
+
+    it("reports a tool that is not installed, and uses no other in its place", async () => {
+        const { kernel, host, log } = provided("yabai", { installed: [RECTANGLE, RAYCAST, AEROSPACE] })
+        await tick()
+        assert.deepEqual(messages(kernel), ['windows.provider is "yabai", but yabai is not installed, so the layout commands do nothing'])
+        await kernel.executeCommand("windows.leftHalf")
+        await kernel.executeCommand("windows.moveToNextScreen")
+        assert.deepEqual(host.alerts, ["yabai is not installed", "yabai is not installed"])
+        assert.deepEqual(log, [])
+    })
+
+    it("reports nothing while the plugin is off or the moves are Hammerspoon's", async () => {
+        const off = provided("yabai", { installed: [], settings: { "windows.enabled": false } })
+        const own = provided("hammerspoon", { installed: [] })
+        await tick()
+        assert.deepEqual([messages(off.kernel), messages(own.kernel)], [[], []])
+        await own.kernel.executeCommand("windows.toggleFullScreen")
+        assert.deepEqual(own.log, [["toggleFullScreen", 11]])
+    })
+
+    it("says so when the tool fails", async () => {
+        const { kernel, host } = provided("yabai", { installed: [YABAI], answers: { code: 1, stderr: "could not locate the next display" } })
+        await kernel.executeCommand("windows.moveToNextScreen")
+        assert.deepEqual(host.alerts, ["yabai failed: Move to Next Screen"])
+        assert.match(host.logs.join("\n"), /could not locate the next display/)
+    })
+})
