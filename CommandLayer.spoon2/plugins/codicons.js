@@ -397,8 +397,29 @@ function codicon(icon) {
     return found ? { font: "codicon", glyph: String.fromCodePoint(found[1]) } : undefined
 }
 
-function plugin() {
-    return { name: "codicons", iconThemes: { codicons: codicon } }
+function plugin(cl) {
+    // Every icon the table knows, for a person who looks for the name to write. The codicon is
+    // drawn whatever the theme; without the font the host draws the SF Symbol.
+    const rows = () => Object.entries(CODICONS).map(([symbol, [name]]) => ({
+        kind: "icon", id: symbol, label: symbol, description: `codicon ${name}`, keywords: [name],
+        icon: { ...codicon({ symbol }), fallback: { symbol } }, command: "codicons.copyName",
+    }))
+
+    return {
+        name: "codicons",
+        iconThemes: { codicons: codicon },
+        commands: [{
+            id: "codicons.copyName", title: "Copy Icon Name", category: "Icons", icon: { symbol: "doc.on.doc" }, palette: false,
+            args: { icon: { kind: "icon", placeholder: "Which icon" } },
+            run: async ({ icon }) => {
+                const name = typeof icon === "string" ? icon : icon.id
+                await cl.executeCommand("system.copy", { text: name })
+                cl.alert(`Copied ${name}`)
+            },
+        }],
+        sources: { "codicons.icons": { mode: "list", kinds: ["icon"], pickers: ["icons"], rows } },
+        pickers: [{ name: "icons", title: "Icons", prefix: "icons ", placeholder: "Find an icon by its SF Symbol or codicon name", empty: "No such icon" }],
+    }
 }
 
 module.exports = Object.assign(plugin, { codicon, CODICONS })

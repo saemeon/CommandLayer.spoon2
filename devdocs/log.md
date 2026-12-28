@@ -412,3 +412,20 @@ glyph is the right picture, and that an older `codicon.ttf` has the newest glyph
 A worker names the SF Symbol that fits and never edits the table; a symbol without a codicon
 is drawn as the SF Symbol, and the first test shows the gap at the merge.
 
+## [2026-12-28] done | The icons picker
+The owner asked for a view to find an icon's name. `plugins/codicons.js` now has a picker
+with the prefix `icons `: one row for each of the 377 table entries, labelled with the SF
+Symbol name, described with the codicon name, found by either, drawn as the codicon whatever
+the theme (the SF Symbol is the fallback). A pick copies the SF Symbol name. Six broken
+copies, all caught. It also lets a person check by eye that each pair means the same.
+
+## [2026-12-28] finding | Review of the 80 Spoons on awesome-hs2
+An Opus agent cloned and read every listed Spoon, read only; the report is
+`devdocs/awesome-hs2-review.md`. Checked against our code by the coordinator: the Spoons
+bridge keeps only bindings with `.pressed` (Hammerspoon also takes a plain function and
+`released`), and Finder is outside `apps.searchPaths`. Not checked: everything else,
+above all that the launcher stays on its first screen. The review corrects two notes
+here: menu shortcuts can be read through `hs.ax`, and "offers the bindings of every loaded
+Spoon" was not true. Confirmed by the app's source: no styled row text in the chooser.
+The findings are one Todo item on the roadmap, with two questions for the owner.
+

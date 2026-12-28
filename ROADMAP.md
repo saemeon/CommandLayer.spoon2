@@ -3,6 +3,7 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 
 ## In progress
 ## Todo
+- [ ] [Findings from the awesome-hs2 review](#findings-from-the-awesome-hs2-review)
 ## Review
 - [ ] [Enabling plugins](#enabling-plugins) (owner)
 - [ ] [Core gaps and the presenter](#core-gaps-and-the-presenter) (owner)
@@ -14,7 +15,7 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - [ ] [Host and first launch](#host-and-first-launch) (owner)
 ## Ideas
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
-- A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it.
+- A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser (`devdocs/awesome-hs2-review.md`, finding 6).
 - List the Spoon on https://github.com/hugoh/awesome-hs2 once it is ready for others. Until then stay compatible with what the list and its Spoons expect (layout, `spoon.json`, README, licence). Adding the entry is a public step: the owner decides.
 - A presenter for one picker: an optional `presenter` field on a picker, falling back to the active one. To build when a real plugin needs it.
 - An in-launcher editor for settings and keybindings.
@@ -110,6 +111,28 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] first batch of satellites, `lazygit` and `brew`, merged; next are batches of four, started on the owner's word
 - to see on screen: `cmd+k` on a project shows Open in lazygit and it opens lazygit there; `brew install wget` typed in the launcher shows one row, Brew: Install wget (owner)
 - [x] `terminal.run` says "<program> is not installed" for a `cmd` list whose program the login shell does not find, and opens no window
+
+#### Findings from the awesome-hs2 review
+done when: each finding below is fixed with a test, or dropped with a reason in `devdocs/log.md`
+- source: `devdocs/awesome-hs2-review.md` (80 Spoons read; nothing was run)
+- [ ] the Spoons bridge drops actions written as a plain function or with only `released` (checked: `host/services/spoons.js` keeps only `.pressed`); a rejected promise from an action gives no alert
+- [ ] Finder is not in the app list (checked: `/System/Library/CoreServices/Finder.app` is outside `apps.searchPaths`)
+- [ ] the launcher stays on the screen where it first opened; set `chooser.frame` before each show (not checked on screen)
+- [ ] `spoons.methods` in settings: rows for a Spoon's methods, with `args` and one typed `${query}`, as `shell.commands` does; 40 of the 80 Spoons have no `bindings`
+- [ ] menu shortcuts through `hs.ax` (`AXMenuItemCmdChar`), which `devdocs/log.md` called not possible
+- [ ] windows: recent-use order, minimised and other Spaces through `hs.windowfilter`; `focused()` checks `isStandard`; `focus()` then `raise()`
+- [ ] keepawake through `hs.power.preventSleep` in place of a `caffeinate` child
+- [ ] processes: CPU from the difference between two reads; check start time and name before a signal
+- [ ] `system.paste` waits for released modifiers
+- [ ] glyph colour from `hs.hostinfo.interfaceStyle()`; chord symbols (⌃⌥⇧⌘) in place of the raw chord
+- Q: Which planned plugins shall be dropped and routed to a listed Spoon?
+  - why: the review found Spoons that already do the job. Routing needs no code from us once the bridge is fixed.
+  - options: (a) snippets to treyg's Snippets Spoon, clipboard to ClipHistory in place of Maccy, and no undo, stepping or saved layouts in our windows plugin (route to WindowSteps, hs_window-gt, windOh); (b) keep Maccy and Raycast snippets, route only the window extras; (c) build all as planned
+  - proposed: (b), because you use Maccy and Raycast today; the window extras were never planned
+- Q: Shall the GitHub topic `hammerspoon2-spoon` stay on the repository?
+  - why: the list's job finds repositories by that topic twice a month and opens a report issue, so the Spoon may be found before you choose. The review says the topic is set; I did not check it on GitHub.
+  - options: (a) remove it until the Spoon is ready; (b) leave it
+  - proposed: (a)
 
 ### Plugins for workers
 One item per extension of the Lua launcher that is not ported yet. A worker takes one item.

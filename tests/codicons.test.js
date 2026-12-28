@@ -57,4 +57,31 @@ describe("codicons", () => {
         assert.deepEqual(await open('{ "quickOpen.iconTheme": "codicons" }'), { font: "codicon", glyph: "\ueb37", fallback: { symbol: "arrow.clockwise" } })
         assert.deepEqual(await open(null), { symbol: "arrow.clockwise" })
     })
+
+    it("lists every icon behind the prefix, found by either name, and copies the SF Symbol name on a pick", async () => {
+        const copied = []
+        const system = () => ({ name: "system", commands: [{ id: "system.copy", run: ({ text }) => { copied.push(text) } }] })
+        const { kernel, host, problems } = setup([plugin("workbench"), system, plugin("codicons")])
+        assert.deepEqual(problems, [])
+        kernel.enter({ query: "icons " })
+        await tick()
+        assert.equal(host.view.rows.length, Object.keys(plugin("codicons").CODICONS).length)
+        // The codicon is drawn whatever the theme, so the two can be compared; the SF Symbol is the fallback.
+        const row = host.view.rows.find((each) => each.label === "arrow.triangle.branch")
+        assert.equal(row.description, "codicon git-branch")
+        assert.deepEqual(row.icon, { font: "codicon", glyph: "\uea68", fallback: { symbol: "arrow.triangle.branch" } })
+        await host.type("icons git-stash-pop")
+        assert.deepEqual(host.labels(), ["tray.and.arrow.up"])
+        await host.pick("tray.and.arrow.up")
+        assert.deepEqual(copied, ["tray.and.arrow.up"])
+        assert.equal(host.alerts.at(-1), "Copied tray.and.arrow.up")
+    })
+
+    it("shows no icon rows in the root", async () => {
+        const { kernel, host } = setup([plugin("workbench"), plugin("codicons")])
+        kernel.enter()
+        await tick()
+        await host.type("arrow.triangle.branch")
+        assert.ok(!host.labels().includes("arrow.triangle.branch"))
+    })
 })
