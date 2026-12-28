@@ -36,7 +36,6 @@ launchers in detail. Its ideas came along to this one.
   the pin on a tile.
 - **[hs_menu-gt](https://github.com/dmgerman/hammer2spoons)** (dmgerman). A grid of tiles with a
   letter each, for Hammerspoon 2, which also drives a Stream Deck. The key panel has the same look.
-- **[PopClip](https://www.popclip.app)**. Actions beside a selection, as the panel at the pointer has.
 - **[LeaderKey](https://github.com/mikker/LeaderKey.app)** and
   **[spacehammer](https://github.com/agzam/spacehammer)**. Trees of keys for macOS.
 

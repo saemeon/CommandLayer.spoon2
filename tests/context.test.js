@@ -125,39 +125,6 @@ describe("context", () => {
         assert.deepEqual(state.copied, ["two\nlines "])
     })
 
-    it("shows the actions of the most specific thing in small tiles at the pointer", async () => {
-        const { host, kernel, state } = launcher({ text: "word" })
-        const run = async () => { kernel.executeCommand("context.showActionsAtPointer"); await settled() }
-        await run()
-        const panel = host.presenters.pointerPanel
-        assert.equal(host.visible, false)
-        assert.equal(panel.view.placeholder, "Actions for Selected text")
-        assert.deepEqual(panel.view.rows.map((row) => row.label).sort(), ["Copy", "Look Up", "Search the Web"])
-        panel.onPick(panel.view.rows.findIndex((row) => row.label === "Copy"), [])
-        await settled()
-        assert.deepEqual([state.copied, kernel.isOpen(), panel.view], [["word"], false, null])
-        // From the first level, back closes.
-        await run()
-        kernel.escape()
-        await settled()
-        assert.equal(kernel.isOpen(), false)
-    })
-
-    it("does so when picked in the launcher too, and says when there is nothing", async () => {
-        const made = launcher({ focused: null })
-        made.kernel.enter({ query: ">at pointer" })
-        await settled()
-        await made.host.pick("Context: Show Actions at Pointer")
-        await settled()
-        assert.deepEqual(made.host.alerts, ["Nothing is in front"])
-        const other = launcher()
-        other.kernel.enter({ query: ">at pointer" })
-        await settled()
-        await other.host.pick("Context: Show Actions at Pointer")
-        await settled()
-        assert.equal(other.host.presenters.pointerPanel.view.placeholder, "Actions for Notes")
-    })
-
     it("says so when there is nothing", async () => {
         const { host } = await open({ focused: null })
         assert.deepEqual(host.view.rows.map((row) => [row.label, row.enabled]), [["Nothing in front", false]])

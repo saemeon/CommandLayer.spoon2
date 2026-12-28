@@ -1,7 +1,6 @@
 // The key panel: a presenter that draws a picker's rows as tiles, each with a key that picks it.
 // It has no text field, so it fits a short, fixed list. The app in front stays in front.
-// It comes in shapes: large tiles in the middle, or small ones beside the pointer or along the
-// lower edge.
+// It comes in shapes: large tiles in the middle, or small ones along the lower edge.
 
 "use strict"
 
@@ -10,13 +9,11 @@ const GAP = 8
 const PAD = 14
 const LINE = 22
 
-const within = (value, least, most) => Math.max(least, Math.min(value, most))
-
 /**
  * How a panel looks: the size of a tile, how many stand side by side, and where the panel is.
  * @typedef {{
  *   tile: { w: number, h: number }, small?: boolean, columns: (count: number) => number,
- *   place: (size: { w: number, h: number }, screen: { x: number, y: number, w: number, h: number }, pointer: { x: number, y: number }) => { x: number, y: number },
+ *   place: (size: { w: number, h: number }, screen: { x: number, y: number, w: number, h: number }) => { x: number, y: number },
  * }} Shape
  */
 
@@ -32,14 +29,6 @@ const SHAPES = {
         tile: { w: 230, h: 32 }, small: true,
         columns: (count) => Math.max(1, Math.min(count, 4)),
         place: ({ w, h }, screen) => ({ x: screen.x + (screen.w - w) / 2, y: screen.y + screen.h - h - 4 * GAP }),
-    },
-    pointer: {
-        tile: { w: 230, h: 32 }, small: true,
-        columns: (count) => Math.max(1, Math.ceil(count / 12)),
-        // A little off the pointer, so that a click which opened the panel picks nothing.
-        place: ({ w, h }, screen, pointer) => ({
-            x: within(pointer.x + GAP, screen.x, screen.x + screen.w - w), y: within(pointer.y + GAP, screen.y, screen.y + screen.h - h),
-        }),
     },
 }
 
@@ -71,11 +60,10 @@ function assignKeys(rows) {
  * @param {number} selected The tile that has to be in sight
  * @param {{ x: number, y: number, w: number, h: number }} screen
  * @param {Shape} [shape]
- * @param {{ x: number, y: number }} [pointer]
  * @returns {{ frame: { x: number, y: number, w: number, h: number }, columns: number, first: number, last: number, top: number }}
  *   Tiles `first` to before `last` are shown, from `top` down
  */
-function layout(count, lines, selected, screen, shape = SHAPES.middle, pointer = { x: 0, y: 0 }) {
+function layout(count, lines, selected, screen, shape = SHAPES.middle) {
     const { tile } = shape
     const columns = shape.columns(count)
     const top = PAD + lines * LINE + GAP
@@ -85,7 +73,7 @@ function layout(count, lines, selected, screen, shape = SHAPES.middle, pointer =
     const start = Math.max(0, Math.floor(selected / columns) - rows + 1)
     const w = 2 * PAD + columns * tile.w + (columns - 1) * GAP
     const h = top + rows * tile.h + Math.max(0, rows - 1) * GAP + PAD
-    const { x, y } = shape.place({ w, h }, screen, pointer)
+    const { x, y } = shape.place({ w, h }, screen)
     return {
         frame: { x: Math.round(x), y: Math.round(y), w, h },
         columns, first: start * columns, last: Math.min(count, (start + rows) * columns), top,
@@ -99,8 +87,6 @@ function layout(count, lines, selected, screen, shape = SHAPES.middle, pointer =
  */
 function create(imageOf, shape = SHAPES.middle) {
     const { tile: size, small } = shape
-    /** @type {any} Where the pointer was when the panel opened */
-    let pointer = null
     /** @type {HSCanvas | null} */
     let canvas = null
     /** @type {any} What is drawn: the kernel's view */
@@ -209,10 +195,8 @@ function create(imageOf, shape = SHAPES.middle) {
 
     function paint() {
         const lines = [view.placeholder, ...view.rows.filter((row) => !row.enabled).map((row) => [row.label, row.description].filter(Boolean).join(": "))]
-        const holds = ({ x, y, w, h }) => pointer.x >= x && pointer.x < x + w && pointer.y >= y && pointer.y < y + h
-        const under = pointer && hs.screen.all().find((each) => holds(each.frame))
-        const screen = (under || hs.screen.main())?.frame ?? { x: 0, y: 0, w: 1440, h: 900 }
-        const place = layout(tiles.length, lines.length, selected, screen, shape, pointer ?? undefined)
+        const screen = hs.screen.main()?.frame ?? { x: 0, y: 0, w: 1440, h: 900 }
+        const place = layout(tiles.length, lines.length, selected, screen, shape)
         columns = place.columns
         canvas ??= hs.canvas.create(place.frame).level("modalPanel").clickActivating(false)
             .mouseCallback((_, message, id) => { if (message === "mouseUp" && typeof id === "number") pick(id) })
@@ -262,7 +246,6 @@ function create(imageOf, shape = SHAPES.middle) {
 
     function show(next) {
         const opening = !canvas
-        if (opening && shape === SHAPES.pointer) pointer = hs.mouse.absolutePosition()
         draw(next)
         if (!opening) return
         takeKeys()

@@ -997,13 +997,9 @@ function create(host, options = {}) {
         })
     }
 
-    function actionsLevel(current, row, presenter) {
-        const spec = { placeholder: `Actions for ${row.label}`, rows: actionRows(row, current.ctx), empty: "No actions for this row", presenter }
-        return newLevel(spec, { item: row, actions: true })
-    }
-
     async function showActions(current, row) {
-        const result = await navigate(current, actionsLevel(current, row, current.level?.spec.presenter))
+        const spec = { placeholder: `Actions for ${row.label}`, rows: actionRows(row, current.ctx), empty: "No actions for this row", presenter: current.level?.spec.presenter }
+        const result = await navigate(current, newLevel(spec, { item: row, actions: true }))
         return result === BACK ? STAY : result
     }
 
@@ -1237,19 +1233,17 @@ function create(host, options = {}) {
     // The first level of an opening, or nothing when there is no such picker.
     function levelFor(current, request) {
         if (request.keys) return guideLevel(current, request.keys)
-        if (request.item) return actionsLevel(current, request.item, request.presenter)
         const name = request.picker ?? settings["quickOpen.defaultPicker"]
         const spec = pickers.get(name)
-        if (spec) return newLevel(request.presenter ? { ...spec, presenter: request.presenter } : spec, { switches: true, query: request.query ?? "" })
+        if (spec) return newLevel(spec, { switches: true, query: request.query ?? "" })
         host.alert(name ? `There is no picker "${name}".` : "No picker is set as quickOpen.defaultPicker.")
         return null
     }
 
     /**
      * Opens the launcher and returns when it has closed.
-     * @param {{ picker?: string, query?: string, item?: Row, keys?: string, presenter?: string }} [args] The
-     *   picker to open and the text typed into it, or an item whose actions are shown, or the
-     *   first keys of a sequence; and the presenter that draws it this time
+     * @param {{ picker?: string, query?: string, keys?: string }} [args] The picker to open and the
+     *   text typed into it, or the first keys of a sequence
      * @returns {Promise<void>}
      */
     async function enter(args = {}) {

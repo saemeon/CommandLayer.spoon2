@@ -749,3 +749,8 @@ Taken from which-key, transient and MenuHammer, on the owner's word. Commands ru
 kernel only describes more (`next` on a row, `delay` on a view, the settings `quickOpen.keyGroups`
 and `quickOpen.guideDelay`) and the panel draws it. Two entries of a view with one letter are a
 problem shown, except commands with a `when`, which may take turns.
+
+## [2026-12-28] decision | No panel at the pointer
+The owner tried it: it works, but is not useful, as `cmd+.` and `cmd+k` give the same actions. It is
+removed with the arguments `item` and `presenter` of `quickOpen`, which only it used. It is in Git
+(`git show 3dcaecf`). The home panel works (owner).

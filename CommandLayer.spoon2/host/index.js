@@ -73,7 +73,6 @@ function create(spoon) {
         presenters: {
             keyPanel: keypanelModule.create(presenterModule.imageOf),
             keyGuide: keypanelModule.create(presenterModule.imageOf, keypanelModule.SHAPES.bottom),
-            pointerPanel: keypanelModule.create(presenterModule.imageOf, keypanelModule.SHAPES.pointer),
         },
         home,
         expand,
