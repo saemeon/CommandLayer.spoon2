@@ -165,7 +165,7 @@ slower and took focus), a presenter for one picker only.
 
 ## Reference
 
-Contract 2, frozen at the git tag `contract-2` (contract 1 with a command's `icon`). A plugin is written against this section. A
+Contract 3, frozen at the git tag `contract-3` (contract 1 with a command's `icon` and icon themes). A plugin is written against this section. A
 worker that needs something it does not give stops and asks the coordinator; it changes no
 file that exists in `core/`, `host/` or `lib/`. A plugin that needs Hammerspoon adds its own
 `host/services/<name>.js`. A later change to this section is a `decision` entry in
@@ -192,6 +192,7 @@ the world through `cl`.
 | `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |
 | `context` | `{ key: getter }` or `{ key: { get, when, item } }`. |
 | `presenters` | `{ "<name>": presenter }`, see "Presenter" below. |
+| `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
 
 ### `cl`
@@ -372,8 +373,17 @@ with its quotes in a script. A plugin whose rows come from a setting or a file f
 `plugins/shell.js`: one command, and each row carries its `args`.
 
 A row's `icon` is `{ app: bundleID }`, `{ file: path }`, `{ fileType: uti }`,
-`{ symbol: name }` (an SF Symbol) or `{ path: imageFile }`. A command's `icon` is the same
-descriptor; the shipped commands name SF Symbols, which come with macOS.
+`{ symbol: name }` (an SF Symbol), `{ path: imageFile }` or `{ font: name, glyph: text }`
+(one glyph of an installed font). A command's `icon` is the same descriptor.
+
+SF Symbol names are the one vocabulary: plugins and commands name SF Symbols, which come with
+macOS. An icon theme is a plugin's function from an icon to another icon, or to nothing for
+an icon it does not replace: `iconThemes: { "<name>": (icon) => icon or undefined }`. The
+setting `quickOpen.iconTheme` names the one in use; with none, icons are drawn as they are.
+The kernel puts the replaced icon into the new one as `fallback`, and the host draws the
+fallback when it cannot draw the theme's (a kind it does not know, a font that is not
+installed). A theme that is missing or throws is a problem shown, and the icons stay.
+`plugins/codicons.js` is the model: VS Code's codicons from the font `codicon.ttf`.
 
 A getter that returns a promise gives `undefined` to another getter that reads it through
 `ctx`. Two keys from one slow read share the promise in the plugin (`activeTab` in

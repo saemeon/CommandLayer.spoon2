@@ -65,7 +65,7 @@ const settingsFile = require("./settings.js")
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "dispose"],
+    plugin: ["name", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "iconThemes", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
@@ -121,6 +121,8 @@ function create(host, options = {}) {
     const sources = new Map()
     /** @type {Map<string, Presenter>} */
     const presenters = new Map()
+    /** @type {Map<string, (icon: any) => any>} */
+    const iconThemes = new Map()
     /** @type {Presenter} The presenter of the open session */
     let active = host.presenter
     /** @type {Map<string, any>} */
@@ -151,6 +153,7 @@ function create(host, options = {}) {
 
     const KERNEL_SETTINGS = {
         "quickOpen.defaultPicker": { type: "string", description: "The picker the launcher opens with." },
+        "quickOpen.iconTheme": { type: "string", default: "", description: "The icon theme that draws icons in place of the built-in ones, by the name a plugin gave it. Empty for none." },
         "quickOpen.presenter": { type: "string", default: "", description: "The presenter that draws the launcher, by the name a plugin gave it. Empty for the built-in one." },
         "pickers": { type: "object", default: {}, description: "Changes to pickers by name, and pickers of your own." },
     }
@@ -348,6 +351,7 @@ function create(host, options = {}) {
             sources.set(sourceName, { ...source, name: sourceName, plugin: name })
         }
         for (const [presenterName, presenter] of Object.entries(declaration.presenters ?? {})) presenters.set(presenterName, presenter)
+        for (const [themeName, theme] of Object.entries(declaration.iconThemes ?? {})) iconThemes.set(themeName, theme)
         for (const picker of declaration.pickers ?? []) {
             if (typeof picker.name !== "string" || picker.name === "") { problem(where, "a picker has no name"); continue }
             known("picker", picker, `the picker "${picker.name}": `)
@@ -379,6 +383,7 @@ function create(host, options = {}) {
         sources.clear()
         pickers.clear()
         presenters.clear()
+        iconThemes.clear()
         contextKeys.clear()
         staticContext.clear()
         declared = {}
@@ -670,6 +675,23 @@ function create(host, options = {}) {
         return { spec, text, rows }
     }
 
+    // What the chosen icon theme draws for an icon; the icon itself where the theme has nothing.
+    // The icon it replaces goes along, for a host that cannot draw the theme's.
+    function themed(icon) {
+        const name = settings["quickOpen.iconTheme"]
+        if (!icon || !name) return icon
+        const once = (message) => { if (!problems.some((entry) => entry.message === message)) problem("settings.json", message) }
+        const theme = iconThemes.get(name)
+        if (!theme) { once(`there is no icon theme "${name}"; icons are drawn as they are`); return icon }
+        try {
+            const own = theme(icon)
+            return own ? { ...own, fallback: icon } : icon
+        } catch (error) {
+            once(`the icon theme "${name}" failed: ${error.message}`)
+            return icon
+        }
+    }
+
     function draw(level, first) {
         // Shown again after another level, a level takes up the row it was left on.
         const before = first ? level.left : level.shown[active.highlighted()]
@@ -689,7 +711,7 @@ function create(host, options = {}) {
             query: level.query,
             selected,
             rows: rows.map((row) => {
-                const shown = { label: row.label, description: row.description, icon: row.icon, enabled: row.enabled !== false }
+                const shown = { label: row.label, description: row.description, icon: themed(row.icon), enabled: row.enabled !== false }
                 // What only a richer presenter draws is there when the row has it.
                 const more = { kind: row.kind, id: row.id, section: row.section, positions: level.positions.get(row) }
                 for (const [key, value] of Object.entries(more)) if (value !== undefined) shown[key] = value

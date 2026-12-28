@@ -1303,3 +1303,67 @@ describe("command icons", () => {
         assert.deepEqual(icons(), { Act: { symbol: "bolt" } })
     })
 })
+
+describe("icon themes", () => {
+    const themed = (theme) => () => ({
+        name: "t",
+        configurationDefaults: { "quickOpen.defaultPicker": "p" },
+        commands: [{ id: "t.go", title: "Go", icon: { symbol: "bolt" }, run: () => {} }],
+        sources: { "t.rows": { mode: "list", pickers: ["p"], rows: () => [
+            { label: "known", key: "k", icon: { symbol: "arrow.down" } }, { label: "other", key: "o", icon: { symbol: "star" } },
+            { label: "app", key: "a", icon: { app: "com.apple.finder" } }, { label: "none", key: "n" },
+        ] } },
+        pickers: [{ name: "p", sources: ["commands"], order: "given" }],
+        iconThemes: { letters: theme },
+    })
+    const letters = (icon) => icon.symbol === "arrow.down" ? { font: "letters", glyph: "D" } : icon.symbol === "bolt" ? { font: "letters", glyph: "B" } : undefined
+    const icons = (host) => Object.fromEntries(host.view.rows.map((row) => [row.label, row.icon]))
+
+    it("leaves icons as they are when no theme is chosen", async () => {
+        const { kernel, host, problems } = setup([themed(letters)])
+        assert.deepEqual(problems, [])
+        kernel.enter()
+        await tick()
+        assert.deepEqual(icons(host).known, { symbol: "arrow.down" })
+        assert.deepEqual(kernel.getProblems(), [])
+    })
+
+    it("forgets the theme of a plugin that was switched off", async () => {
+        const other = () => ({ name: "o", configurationDefaults: { "quickOpen.defaultPicker": "q" }, sources: { "o.rows": { mode: "list", pickers: ["q"], rows: () => [{ label: "row", icon: { symbol: "arrow.down" } }] } }, pickers: [{ name: "q" }] })
+        const { kernel, host } = setup([themed(letters), other], { settings: '{ "quickOpen.iconTheme": "letters" }' })
+        kernel.start({ settings: '{ "quickOpen.iconTheme": "letters", "t.enabled": false }', keybindings: null })
+        kernel.enter()
+        await tick()
+        assert.deepEqual(icons(host).row, { symbol: "arrow.down" })
+        assert.match(kernel.getProblems()[0].message, /no icon theme "letters"/)
+    })
+
+    it("lets the chosen theme draw the icons it knows, with the icon it replaces as the fallback", async () => {
+        const { kernel, host } = setup([themed(letters)], { settings: '{ "quickOpen.iconTheme": "letters" }' })
+        kernel.enter()
+        await tick()
+        assert.deepEqual(icons(host), {
+            known: { font: "letters", glyph: "D", fallback: { symbol: "arrow.down" } },
+            other: { symbol: "star" }, app: { app: "com.apple.finder" }, none: undefined,
+            Go: { font: "letters", glyph: "B", fallback: { symbol: "bolt" } },
+        })
+    })
+
+    it("keeps the icons and shows a problem when the theme is missing or breaks", async () => {
+        const missing = setup([themed(letters)], { settings: '{ "quickOpen.iconTheme": "nope" }' })
+        missing.kernel.enter()
+        await tick()
+        assert.deepEqual(icons(missing.host).known, { symbol: "arrow.down" })
+        assert.deepEqual(missing.kernel.getProblems().map((entry) => entry.message), ['there is no icon theme "nope"; icons are drawn as they are'])
+        missing.kernel.hide()
+        missing.kernel.enter()
+        await tick()
+        assert.equal(missing.kernel.getProblems().length, 1)
+
+        const broken = setup([themed(() => { throw new Error("bad table") })], { settings: '{ "quickOpen.iconTheme": "letters" }' })
+        broken.kernel.enter()
+        await tick()
+        assert.deepEqual(icons(broken.host).known, { symbol: "arrow.down" })
+        assert.deepEqual(broken.kernel.getProblems().map((entry) => entry.message), ['the icon theme "letters" failed: bad table'])
+    })
+})

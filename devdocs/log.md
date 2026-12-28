@@ -325,3 +325,20 @@ checked before drawing. `types/hammerspoon.d.ts` has no call that loads a font f
 the copy inside VS Code's app cannot be used where it lies. Not tested: the image as a row's
 icon in the chooser.
 
+## [2026-12-28] decision | Icon themes: SF Symbols are the vocabulary, a plugin maps them
+The owner's design: the icon is part of what the launcher draws, so the seam belongs in the
+core, and Apple's names are the single source of truth. A plugin gives `iconThemes`, each a
+function from an icon to another icon; the setting `quickOpen.iconTheme` picks one. The kernel
+applies it when it builds the view and carries the replaced icon as `fallback`; the host
+draws the fallback when it cannot draw the theme's icon. The host got one icon kind,
+`{ font, glyph }`, drawn through a canvas, and tells a font that is not installed by
+measuring: such a font measures like the system font. `plugins/codicons.js` maps 54 SF Symbol
+names to codicons by their place in `codicon.ttf` (read from VS Code's own `codicon.css`);
+the font is not shipped. Kernel: about 20 lines. `npm test`: 341 pass; 12 broken copies, all
+caught after two added tests.
+In the app through `hs2`: all 54 glyphs draw (70 ms together), a missing font and an unknown
+kind give the fallback's image, and a chooser took the glyph images as row images.
+Limits: a glyph image has one grey, it does not follow light and dark as SF Symbols do; the
+window layouts for thirds and corners have no codicon and keep their SF Symbol.
+Not seen: the theme switched on in the launcher. The contract is now `contract-3`.
+

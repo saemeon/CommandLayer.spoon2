@@ -8,10 +8,39 @@ const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]
 /** @type {Map<string, HSImage | null>} One image per icon, made once. */
 const images = new Map()
 
+const GLYPH = 64
+// Neither black nor white: an image has one colour, and the chooser is light or dark.
+const GLYPH_COLOR = { red: 0.5, green: 0.5, blue: 0.55, alpha: 1 }
+
+/**
+ * Draws one glyph of an installed font as an image.
+ * @param {string} font The font's PostScript name
+ * @param {string} glyph
+ * @returns {HSImage | null} Null when the font is not installed
+ */
+function glyphImage(font, glyph) {
+    const canvas = hs.canvas.create({ x: 0, y: 0, w: GLYPH, h: GLYPH })
+    try {
+        // A font that is not installed is drawn in the system font, which shows a boxed
+        // question mark for a private glyph. The two then measure the same.
+        const size = /** @type {any} */ (canvas.minimumTextSize({ textFont: font, textSize: GLYPH }, glyph))
+        const system = /** @type {any} */ (canvas.minimumTextSize({ textSize: GLYPH }, glyph))
+        if (size.w === system.w && size.h === system.h) return null
+        canvas.appendElements([{
+            type: "text", text: glyph, textFont: font, textSize: GLYPH * 0.8, textAlignment: "center", textColor: GLYPH_COLOR,
+            frame: { x: 0, y: GLYPH * 0.06, w: GLYPH, h: GLYPH },
+        }])
+        return canvas.imageFromCanvas()
+    } finally {
+        canvas.destroy()
+    }
+}
+
 /**
  * Makes the image for a row's icon.
- * @param {any} icon `{ app: bundleID }`, `{ file: path }`, `{ fileType: uti }`, `{ symbol: name }`
- *   or `{ path: imageFile }`
+ * @param {any} icon `{ app: bundleID }`, `{ file: path }`, `{ fileType: uti }`, `{ symbol: name }`,
+ *   `{ path: imageFile }` or `{ font: name, glyph: text }`. Its `fallback` is drawn when this
+ *   one cannot be: a kind not known here, a font that is not installed
  * @returns {HSImage | null}
  */
 function imageOf(icon) {
@@ -24,7 +53,8 @@ function imageOf(icon) {
         else if (icon.fileType) image = HSImage.iconForFileType(icon.fileType)
         else if (icon.symbol) image = HSImage.fromSymbol(icon.symbol)
         else if (icon.path) image = HSImage.fromPath(icon.path)
-        images.set(key, image)
+        else if (icon.font && icon.glyph) image = glyphImage(icon.font, icon.glyph)
+        images.set(key, image ?? imageOf(icon.fallback))
     }
     return images.get(key) ?? null
 }
@@ -141,4 +171,4 @@ function create(options) {
     return presenter
 }
 
-module.exports = { create, imageOf }
+module.exports = { create, imageOf, glyphImage }

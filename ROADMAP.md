@@ -16,7 +16,7 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - A presenter for one picker: an optional `presenter` field on a picker, falling back to the active one. To build when a real plugin needs it.
 - An in-launcher editor for settings and keybindings.
-- Pluggable icons: a plugin gives a resolver for an icon kind of its own (`{ codicon: name }`) that answers with a kind the host draws. Hammerspoon 2 can draw one glyph of an installed font as an image (`devdocs/log.md`), so codicons need the host to draw a glyph and the font `codicon.ttf` in `~/Library/Fonts`; VS Code being installed is not enough.
+- Icon themes beyond codicons, and a codicon for the window layouts that have none (thirds, corners): each is a table in a plugin like `plugins/codicons.js`.
 - Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. To try after the core is settled; check first that its `hs.chooser` mock covers what `host/presenter.js` uses.
 - A sign that a command is still running (AppLauncher.spoon2 shows a menu bar dot after 0.2 s). The launcher no longer waits for a slow command that stays, so no time limit is needed; only the sign is open.
 - Focusing a running app with `app.activate(true)` and using `launchOrFocus` only when it is not running or has no window, as AppLauncher.spoon2 does. Compare the two in the app before changing `host/services/applications.js`.
@@ -92,7 +92,9 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] `plugins/shell.js` and `plugins/applescript.js`: commands as data, in settings and in keybindings; `lib/fill.js` fills `${key}`
 - [x] `plugins/spoons.js` with `host/services/spoons.js`: every loaded Spoon's `bindings` as rows, `spoons.call` for a method by name
 - [x] icons: rows and commands carry icon descriptors; the 78 shipped commands with a title name SF Symbols; codicon names are dropped (`devdocs/log.md`)
-- [x] contract frozen at the git tag `contract-2`
+- [x] icon themes: SF Symbol names are the one vocabulary, a plugin maps them to its own icons, the setting `quickOpen.iconTheme` picks one; `plugins/codicons.js` is the first
+- [x] contract frozen at the git tag `contract-3`
+- to see on screen: `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette (owner)
 - checked in the app through `hs2`: `shell.run` with a list and with a text, `applescript.run`, `spoons.call`, the Spoons list, three SF Symbols
 - Q: May I start the first two satellite sessions?
   - why: the parent session's rule is that you see the list and the batch size first. Each worker is an Opus session in its own worktree and branch; it writes one plugin file and one test file, proves them with the Node tests, and changes no existing file in `core/`, `host/` or `lib/` (a host service of its own is a new file). I review and merge; nobody pushes. The first batch is two, to find what the brief or the contract got wrong; then batches of four.
