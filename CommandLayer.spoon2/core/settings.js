@@ -3,7 +3,7 @@
 
 "use strict"
 
-const jsonc = require("./jsonc.js")
+const jsonc = require("../lib/jsonc.js")
 const when = require("./when.js")
 
 /** @typedef {{ source: string, message: string }} Problem */
