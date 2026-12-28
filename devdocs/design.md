@@ -409,6 +409,8 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `secureinput` | | `secureInput`, `secureInputApp` | while it is on, `system` and `media` warn in place of a key press that macOS would drop |
 | `sites` | | | a command per entry of `sites/*.jsonc`, `sites.<site>.<title>`, offered while `url` matches; it presses the site's keys or runs its JavaScript |
 | `webview` | | | `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape |
+| `wezterm` | `weztermPane` | | `wezterm.focusPane` with `{ pane }` (an item or its number); no rows and no process while WezTerm is not running |
+| `yabai` | `yabaiSpace` | | `yabai.focusSpace` with `{ space }` (an item, a number or a label); no rows without its socket |
 | `help` | `picker` | | the `?` picker; its rows run `quickOpen` with `{ query }` |
 | `codicons` | `icon` | | the icon theme `codicons`, the `icons ` picker, `codicons.copyName`, `codicons.showTable` (writes one HTML page of every icon through `host.pages.write(name, text)` and opens it) |
 | `lazygit` | | | `lazygit.open` with `{ folder }` (an item with `path`) |

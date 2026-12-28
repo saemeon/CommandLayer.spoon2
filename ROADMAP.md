@@ -108,7 +108,8 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] fifth batch merged: `keybindings`, `grep`, `selection`, `vscode`, `urlhandler`
 - finished plugins are merged without asking, once checked (owner, 2026-12-28)
 - sixth batch: `context`, `Open With`, `github`, `zoxide` and `browser history` merged; `ambient` merged
-- seventh batch: `window providers`, `secureinput`, `browser sites` and `webview` merged; `wezterm` and `yabai` with a worker
+- seventh batch: `window providers`, `secureinput`, `browser sites`, `webview`, `wezterm` and `yabai` merged
+- to see on screen: with WezTerm open, its panes are rows in the launcher and a pick focuses that pane; with WezTerm closed there are none (owner). yabai is not on this Mac
 - to see on screen: with a site file, a key command reaches the page in Brave, a `js` command runs, and with "Allow JavaScript from Apple Events" off the alert says where to turn it on (owner)
 - to see on screen: `webview.open` shows a page in the middle with the focus, a second page replaces it, escape closes it and the focus goes back (owner)
 - gap: a saved file in `sites/` needs a reload by hand, as `init.js` watches only `settings.json` and `keybindings.json`
@@ -186,7 +187,7 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the extensions that are not ported: an item each below
-- built by workers and merged, so without an item now: ambient, audio, brew, calculator, context, github (lists), grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, secureinput, selection, shortcuts, sites, snippets, ssh, systemsettings, urlhandler, vscode, webview, zoxide
+- built by workers and merged, so without an item now: ambient, audio, brew, calculator, context, github (lists), grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, secureinput, selection, shortcuts, sites, snippets, ssh, systemsettings, urlhandler, vscode, webview, wezterm, yabai, zoxide
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
 - [x] parts of the daily set that were left out: "Open With" and "browser history" (merged), "window providers" and "browser sites" (merged), items "browser session files and favicons", "Safari tabs"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
@@ -238,18 +239,6 @@ done when: `tests/vscodebridge.test.js` covers the commands answered by the Comm
 - uses: `configurationDefaults` (`"vscodebridge.enabled": false`), commands with `when`, `cl.exec` or `cl.host.open` with a `vscode://` URL
 - reference: `plugins/editor.js`
 - note: a default of `false` for `<name>.enabled` does not keep the kernel from loading a plugin; check the setting as `plugins/urlhandler.js` does
-
-#### Plugin: wezterm
-done when: `tests/wezterm.test.js` covers WezTerm's panes from `wezterm cli list --format json` as rows, each focused when picked
-- Lua: `wezterm.lua` (81 lines), `behaviour.md` "WezTerm panes and yabai spaces"
-- uses: a `list` source with late rows, `cl.exec`
-- reference: `plugins/browser.js` (tabs), `plugins/terminal.js` (where WezTerm's program is)
-
-#### Plugin: yabai
-done when: `tests/yabai.test.js` covers yabai's spaces from `yabai -m query --spaces` as rows, each focused when picked, and no rows when yabai is not installed
-- Lua: `yabai.lua` (75 lines)
-- uses: a `list` source with late rows, `cl.exec`
-- reference: `plugins/browser.js` (tabs)
 
 #### Plugin: zotero
 done when: `tests/zotero.test.js` covers a search of the Zotero library through its local interface, opening the PDF of a row and copying its citation key, and no rows when Zotero is not running

@@ -597,3 +597,8 @@ runs. `webview.open` shows one window. The Lua version's `css` and `js` are not 
 ## [2026-12-28] finding | `npm run lint` on main also checks the workers' folders
 The worktrees are in `.claude/worktrees`, inside the repository, so an unfinished file of a
 worker gives errors on `main`. `npx eslint --ignore-pattern '.claude/**' .` checks `main` alone.
+
+## [2026-12-28] done | WezTerm panes and yabai spaces
+Both are on by default, unlike in the Lua launcher, and start no process while their tool is not
+running. `hs.fs.attributes` gives a date for a socket, checked in the app, so yabai's can be seen.
+yabai is not on this Mac: its plugin has run against invented answers only.
