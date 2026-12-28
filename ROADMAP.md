@@ -52,6 +52,19 @@ Built (`devdocs/log.md`): `host/keypanel.js`, a picker's `presenter` and `comman
 - [ ] app icons on tiles look right (a picture made of the panel was grey with one)
 - [ ] a view for the private media control plugin: plain commands, with the owner's choice of keys
 
+#### Ideas for the key guide and the panels
+done when: the owner has chosen which ideas to take, and those are built
+From a web search (2026-12-28) of which-key, transient, hydra, Spacemacs, LeaderKey.app and PopClip; read through page summaries, not checked again.
+- [ ] a name and an icon for a group of keys (which-key), in place of the joined titles
+- [ ] draw the guide after about 0.2 s, but take its keys at once (which-key), so that known keys show nothing
+- [ ] a small mark on a tile that keeps the panel open (transient, hydra)
+- [ ] a key such as `/` that opens the same rows in the list, to search them (vscode-which-key)
+- [ ] actions that depend on what the text is, such as a URL or an email address (PopClip)
+- Q: Which of these shall be built?
+  - why: the panels are on trial, and each idea adds code
+  - options: (a) the first three, which are small; (b) none until the panels have been used for some days; (c) all
+  - proposed: (a)
+
 #### Improvements from the awesome-hs2 review
 done when: each is built with a test, or dropped with a reason in `devdocs/log.md`
 Taken from the code of other Spoons, which was read and not run (`devdocs/log.md`, "Spoons worth using").
