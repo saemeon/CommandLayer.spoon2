@@ -1213,3 +1213,66 @@ describe("presenters", () => {
         assert.equal(broken.kernel.isOpen(), true)
     })
 })
+
+describe("review fixes", () => {
+    const things = (more = {}) => () => ({
+        name: "t",
+        configurationDefaults: { "quickOpen.defaultPicker": "p" },
+        commands: [{ id: "t.act", title: "Act", args: { target: { kind: "thing" } }, run: () => {} }],
+        sources: {
+            "t.rows": { mode: "list", pickers: ["p"], kinds: ["thing"], rows: () => [
+                { label: "to other", key: "s", command: "quickOpen", args: { picker: "other", query: "in" } },
+                { label: "thing", kind: "thing", id: "t" },
+                { label: "plain", key: "plain" },
+                { label: "hide", key: "h", command: "quickOpen.hide" },
+            ] },
+            "t.other": { mode: "list", pickers: ["other"], rows: () => [{ label: "in other", key: "o", command: "quickOpen.back" }, { label: "far", key: "f" }] },
+        },
+        pickers: [{ name: "p" }, { name: "other" }],
+        ...more,
+    })
+
+    it("lets a picked row run the picker's own controls", async () => {
+        const { kernel, host } = setup([things()])
+        kernel.enter()
+        await tick()
+        await host.pick("to other")
+        assert.deepEqual(host.labels(), ["in other"])
+        assert.equal(host.view.query, "in")
+        await host.pick("in other")
+        assert.equal(kernel.isOpen(), false)
+        kernel.enter()
+        await tick()
+        await host.pick("hide")
+        assert.equal(kernel.isOpen(), false)
+    })
+
+    it("opens the actions of a picked row that has no command, when it has actions", async () => {
+        const { kernel, host } = setup([things()])
+        kernel.enter()
+        await tick()
+        await host.pick("thing")
+        assert.deepEqual(host.labels(), ["Act"])
+        assert.equal(host.view.placeholder, "Actions for thing")
+        await host.escape()
+        await host.pick("plain")
+        // Nothing can be done with it, so the picker stays as it is.
+        assert.deepEqual(host.labels().sort(), ["hide", "plain", "thing", "to other"])
+        assert.equal(host.view.placeholder, "")
+    })
+
+    it("reports a field it does not know, with the place it is in", () => {
+        const wrong = () => ({
+            name: "w", surprise: 1,
+            commands: [{ id: "w.go", title: "Go", afterwards: "stay", args: { x: { options: ["a"], choices: [] } }, run: () => {} }],
+            sources: { "w.rows": { mode: "list", row: () => [], rows: () => [] } },
+            pickers: [{ name: "w", orders: "given" }],
+        })
+        const { problems } = setup([wrong])
+        assert.deepEqual(problems.map((entry) => entry.message), [
+            'there is no field "surprise"', 'w.go: there is no field "afterwards"', 'w.go, argument x: there is no field "choices"',
+            'the source "w.rows": there is no field "row"', 'the picker "w": there is no field "orders"',
+        ])
+        assert.equal(problems[0].source, "plugin w")
+    })
+})

@@ -21,7 +21,7 @@ function launcher(root = true) {
             ],
         })
         state.changed = parts.changed
-        return { name: "lamp", ...parts }
+        return { name: "lamp", commands: parts.commands, sources: parts.sources, pickers: parts.pickers }
     }])
     return Object.assign(made, { state })
 }

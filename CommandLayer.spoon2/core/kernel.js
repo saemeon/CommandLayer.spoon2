@@ -63,6 +63,15 @@ const settingsFile = require("./settings.js")
  * @property {(seconds: number, fn: () => void) => void} [after] A timer; without one a search source's `delay` is not waited
  */
 
+// The fields each part of a declaration may have. Another one is a mistake that is shown.
+const FIELDS = {
+    plugin: ["name", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "dispose"],
+    command: ["id", "title", "category", "palette", "when", "args", "confirm", "after", "prefix", "run"],
+    argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
+    source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
+    picker: ["name", "title", "placeholder", "empty", "prefix", "sources", "sections", "textCommands", "order"],
+}
+
 const CLOSE = "close"
 const STAY = "stay"
 const POP = "pop"
@@ -305,6 +314,12 @@ function create(host, options = {}) {
         if (raw[`${name}.enabled`] === false) return
         plugins.set(name, plugin)
         const where = `plugin ${name}`
+        const known = (part, value, place) => {
+            for (const key of Object.keys(value ?? {})) {
+                if (!FIELDS[part].includes(key)) problem(where, `${place}there is no field "${key}"`)
+            }
+        }
+        known("plugin", declaration, "")
         for (const [key, value] of Object.entries(declaration.configurationDefaults ?? {})) {
             plugin.defaults = { ...(plugin.defaults ?? {}), [key]: value }
         }
@@ -315,6 +330,8 @@ function create(host, options = {}) {
             }
             const wrong = command.when ? when.check(command.when) : null
             if (wrong) { problem(where, `${command.id}: when: ${wrong}`); continue }
+            known("command", command, `${command.id}: `)
+            for (const [argument, spec] of Object.entries(command.args ?? {})) known("argument", spec, `${command.id}, argument ${argument}: `)
             commands.set(command.id, { ...command, plugin: name })
         }
         for (const [sourceName, source] of Object.entries(declaration.sources ?? {})) {
@@ -326,11 +343,13 @@ function create(host, options = {}) {
                 problem(where, `the source "${sourceName}" needs mode "list" or "search"`)
                 continue
             }
+            known("source", source, `the source "${sourceName}": `)
             sources.set(sourceName, { ...source, name: sourceName, plugin: name })
         }
         for (const [presenterName, presenter] of Object.entries(declaration.presenters ?? {})) presenters.set(presenterName, presenter)
         for (const picker of declaration.pickers ?? []) {
             if (typeof picker.name !== "string" || picker.name === "") { problem(where, "a picker has no name"); continue }
+            known("picker", picker, `the picker "${picker.name}": `)
             pickers.set(picker.name, { ...picker, plugin: name })
         }
         for (const [key, value] of Object.entries(declaration.context ?? {})) {
@@ -805,11 +824,21 @@ function create(host, options = {}) {
             const result = await navigate(current, newLevel(spec, { item: row, given: { item: row } }))
             return result === BACK ? STAY : result
         }
-        if (!row.command) return STAY
+        // A row with nothing of its own to do shows what can be done with it.
+        if (!row.command) return actionRows(row, current.ctx).length && !level.actions ? showActions(current, row) : STAY
+        if (row.command === "quickOpen" || row.command.startsWith("quickOpen.")) {
+            return handleKey(current, level, { entry: { command: row.command, args: row.args }, row })
+        }
         return runCommand(current, row.command, row.args, row.textCommand ? { text, via: "pick" } : { item: row, via: "pick" })
     }
 
-    // A key pressed while a level is shown.
+    async function showActions(current, row) {
+        const spec = { placeholder: `Actions for ${row.label}`, rows: actionRows(row, current.ctx), empty: "No actions for this row" }
+        const result = await navigate(current, newLevel(spec, { item: row, actions: true }))
+        return result === BACK ? STAY : result
+    }
+
+    // A key pressed while a level is shown, or a picked row that runs one of the picker's controls.
     async function handleKey(current, level, outcome) {
         const { entry, row } = outcome
         const args = entry.args ?? {}
@@ -822,10 +851,7 @@ function create(host, options = {}) {
         if (entry.command === "quickOpen.hide") return CLOSE
         if (entry.command === "quickOpen.showActions") {
             if (!row || level.answering || row.enabled === false) return STAY
-            const rows = actionRows(row, current.ctx)
-            const spec = { placeholder: `Actions for ${row.label}`, rows, empty: "No actions for this row" }
-            const result = await navigate(current, newLevel(spec, { item: row, actions: true }))
-            return result === BACK ? STAY : result
+            return showActions(current, row)
         }
         if (level.answering) return STAY
         return runCommand(current, entry.command, entry.args, { item: row, via: "id" })
