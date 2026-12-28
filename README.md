@@ -14,7 +14,11 @@ flowchart LR
     you(["You"])
     presenter["Presenter<br>shows the list"]
     kernel["Kernel<br>finds and ranks,<br>runs your pick"]
-    plugins["Plugins<br>apps, files, windows,<br>tabs, git, ..."]
+    subgraph plugins [Plugins]
+        direction TB
+        apps[Apps] ~~~ windows[Windows] ~~~ git[Git]
+        files[Files] ~~~ tabs[Tabs] ~~~ more[...]
+    end
     macos["macOS"]
     spoons["Other Spoons"]
     cli["Command line tools"]
@@ -22,11 +26,14 @@ flowchart LR
     you -- "a key, typed text,<br>a pick" --> presenter
     presenter -- "typed text,<br>picked item" --> kernel
     kernel -- "ranked list<br>to show" --> presenter
-    plugins -- "available commands<br>and items" --> kernel
     kernel -- "run the<br>picked command" --> plugins
+    kernel <-- "available commands<br>and items" --> plugins
     plugins -- "dispatch" --> macos
     plugins -- "dispatch" --> spoons
     plugins -- "dispatch" --> cli
+
+    %% A real arrow back would move the plugins to the left, so this one hides its front head.
+    linkStyle 8 marker-end:none
 ```
 
 - The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
