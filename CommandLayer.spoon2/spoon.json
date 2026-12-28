@@ -1,0 +1,6 @@
+{
+    "name": "CommandLayer",
+    "author": "Simon Niederberger",
+    "version": "0.1.0",
+    "description": "A keyboard launcher shaped like VS Code's command palette."
+}

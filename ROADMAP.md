@@ -2,14 +2,14 @@
 A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 
 ## In progress
-- [ ] [Repository setup](#repository-setup)
-## Todo
 - [ ] [Spike in the app](#spike-in-the-app)
+## Todo
 - [ ] [Kernel](#kernel)
 - [ ] [Host and first launch](#host-and-first-launch)
 - [ ] [Daily set](#daily-set)
 - [ ] [Plugin items for workers](#plugin-items-for-workers)
 ## Review
+- [ ] [Repository setup](#repository-setup)
 ## Ideas
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change.
 - An in-launcher editor for settings and keybindings.
@@ -24,8 +24,8 @@ The contract is `devdocs/design.md`. Built in the coordinating session.
 done when: `npm run lint`, `npm test` and `npm run typecheck` pass with `CommandLayer.spoon2/` in place of the two example Spoons
 - [x] repository from the template, settings on GitHub
 - [x] design, log and roadmap written
-- [ ] `CommandLayer.spoon2/` with `spoon.json` and an empty `init.js`; example Spoons removed
-- [ ] README introduction, LICENSE copyright line, CLAUDE.md
+- [x] `CommandLayer.spoon2/` with `spoon.json` and an empty `init.js`; example Spoons removed
+- [x] README introduction, LICENSE copyright line, CLAUDE.md
 
 #### Spike in the app
 done when: each unknown below has a measured answer in `devdocs/log.md`

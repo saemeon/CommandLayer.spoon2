@@ -65,3 +65,8 @@ chooser's own keys, speed with 1,500 rows, whether the JIT is on.
 ## [2026-12-28] finding | Spoons export their actions
 A Spoon that follows the guide exports `bindings`: named actions with a message and a
 function, left on the loaded object. One plugin can offer them all as commands.
+
+## [2026-12-28] finding | Hammerspoon 2 was already running with the default config
+`~/.config/Hammerspoon2/` existed (default `init.js`, `bundle.js`, `package.json`, dated
+2026-12-26) and the app was running. The command line tool `hs2` is installed at
+`/opt/homebrew/bin/hs2`.
