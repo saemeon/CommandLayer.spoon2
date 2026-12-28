@@ -669,3 +669,9 @@ nothing. `bookmarks ` now says so once, as `history ` did.
 ## [2026-12-28] decision | No Full Disk Access for now
 The owner leaves it off, so `bookmarks ` and `history ` stay empty; `tabs ` does not need it. The
 permission would cover all files for every script that Hammerspoon 2 runs.
+
+## [2026-12-28] finding | An error in the console each time the launcher opened
+Found by the owner. `hs.fs.attributes` logs an error for a file that is missing, such as the
+bookmarks of a browser that is not installed. The host now looks whether the file is there first.
+One error stays: `hs.fs.read` on Brave's bookmarks, "Operation not permitted", as long as
+Hammerspoon 2 has no Full Disk Access.

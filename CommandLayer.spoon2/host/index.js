@@ -111,7 +111,8 @@ function create(spoon) {
             exists: (path) => hs.fs.exists(expand(path)),
             isDirectory: (path) => hs.fs.isDirectory(resolved(path)),
             list: (path) => hs.fs.isDirectory(resolved(path)) ? hs.fs.list(resolved(path)) ?? [] : [],
-            modified: (path) => hs.fs.attributes(resolved(path))?.modificationDate ?? 0,
+            // Like hs.fs.read, hs.fs.attributes logs an error for a file that is missing.
+            modified: (path) => hs.fs.exists(resolved(path)) ? hs.fs.attributes(resolved(path))?.modificationDate ?? 0 : 0,
         },
 
         after: (seconds, fn) => hs.timer.doAfter(seconds, fn),

@@ -18,7 +18,11 @@ const fakeFs = {
     write: (file, text) => { fs.writeFileSync(`${file}.new`, text); fs.renameSync(`${file}.new`, file); return true },
     list: (file) => file.endsWith("/services") ? [] : fs.readdirSync(file),
     mkdir: (file) => { fs.mkdirSync(file); return true },
-    attributes: (file) => { const found = lstat(file); return found ? { modificationDate: found.mtimeMs } : null },
+    attributes: (file) => {
+        const found = lstat(file)
+        if (!found) throw new Error(`hs.fs.attributes logs an error for ${file}`)
+        return { modificationDate: found.mtimeMs }
+    },
     pathToAbsolute: (file) => fs.existsSync(file) ? fs.realpathSync(file) : null,
 }
 
