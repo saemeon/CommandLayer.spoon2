@@ -475,3 +475,14 @@ the Spoon keeps state, draws a window or speaks a protocol (clipboard history, t
 expansion, window undo, Teams); write it here when it is a few dispatches (media keys,
 snippets search, lazygit). The rule is in `devdocs/design.md`, "Other Spoons".
 
+## [2026-12-28] done | spoons.methods
+The setting `spoons.methods` makes rows of methods of Spoons that export no `bindings` (40 of
+the 80 listed). Three forms: fixed `args`; `${query}` in `args`, asked as text or a number;
+`{ list, pick }`, which shows what `list()` returns in the chooser's shape and calls `pick`
+with the value. A wrong entry is one problem. The text question's placeholder is fixed
+("Text for the method"), since a placeholder cannot depend on an earlier answer.
+The owner widened the reuse rule by voice: dispatch is written here also at 100 lines or
+more; only logic a Spoon already has is not written again.
+`tests/spoons.test.js`: 16 pass; 14 broken copies, all caught after one added assert.
+Not run against a real Spoon: only CommandLayer is loaded in the app.
+

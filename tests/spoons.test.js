@@ -9,7 +9,7 @@ function launcher(settings) {
     const opened = []
     const loaded = {
         CommandLayer: { actions: [{ name: "enter", message: "Open the launcher" }] },
-        Caffeine: { actions: [{ name: "toggle", message: "Toggle caffeine" }, { name: "break", message: "" }, { name: "later", message: "" }], methods: ["start", "boom", "slow"] },
+        Caffeine: { actions: [{ name: "toggle", message: "Toggle caffeine" }, { name: "break", message: "" }, { name: "later", message: "" }], methods: ["start", "boom", "slow", "ports", "report", "names"] },
         Plain: { actions: [], methods: ["show"] },
     }
     const spoons = {
@@ -25,7 +25,10 @@ function launcher(settings) {
             if (!loaded[name]?.methods?.includes(method)) return { found: false }
             if (method === "boom") return { found: true, error: "it broke" }
             if (method === "slow") return { found: true, value: Promise.reject(new Error("timed out")) }
-            calls.push(`${name}.${method}(${args.join(",")})`)
+            if (method === "ports") return { found: true, value: Promise.resolve([{ text: "Left port", subText: "USB 3", value: { id: 7 } }, { name: "right", doc: "Empty" }]) }
+            if (method === "names") return { found: true, value: ["a", 2] }
+            if (method === "report") { calls.push(["report", ...args]); return { found: true } }
+            calls.push(`${name}.${method}(${args.map((each) => JSON.stringify(each)).join(",")})`)
             return { found: true, value: 42 }
         },
     }
@@ -82,7 +85,7 @@ describe("spoons", () => {
         const { kernel, host, calls } = launcher()
         assert.equal(await kernel.executeCommand("spoons.call", { spoon: "Caffeine", method: "start", args: [1, "a"] }), 42)
         await kernel.executeCommand("spoons.call", { spoon: "Plain", method: "show" })
-        assert.deepEqual(calls, ["Caffeine.start(1,a)", "Plain.show()"])
+        assert.deepEqual(calls, ['Caffeine.start(1,"a")', "Plain.show()"])
         assert.deepEqual(host.alerts, [])
     })
 
@@ -137,5 +140,109 @@ describe("spoons, the forms Hammerspoon takes", () => {
         assert.equal(value, undefined)
         assert.deepEqual(host.alerts, ["Caffeine: later failed", "Caffeine.slow() failed"])
         assert.equal(await kernel.executeCommand("spoons.call", { spoon: "Caffeine", method: "start", args: [1] }), 42)
+    })
+})
+
+describe("spoons.methods", () => {
+    const methods = (entries) => launcher(JSON.stringify({ "spoons.methods": entries }))
+    const open = async (made, query = "spoons ") => { made.kernel.enter({ query }); await tick() }
+
+    it("offers a method with its arguments as a row, in the root too, and calls it", async () => {
+        const made = methods([{ title: "Caffeine for 25 min", spoon: "Caffeine", method: "start", args: [25, "quiet"] }])
+        assert.deepEqual(made.problems, [])
+        await open(made)
+        const row = made.host.view.rows.find((each) => each.label === "Caffeine for 25 min")
+        assert.equal(row.description, "Spoon method")
+        await made.host.pick("Caffeine for 25 min")
+        await tick()
+        assert.deepEqual(made.calls, ['Caffeine.start(25,"quiet")'])
+        await open(made, "")
+        assert.ok(made.host.labels().includes("Caffeine for 25 min"))
+    })
+
+    it("asks for the text of an entry with ${query} and fills it, as a number where the entry says so", async () => {
+        const made = methods([
+            { title: "Caffeine for…", spoon: "Caffeine", method: "start", args: ["${query}", "m-${query}"], type: "number" },
+            { title: "Say", spoon: "Caffeine", method: "start", args: ["${query}"] },
+        ])
+        await open(made)
+        await made.host.pick("Caffeine for…")
+        assert.equal(made.host.view.placeholder, "Text for the method")
+        await made.host.type("soon")
+        await made.host.pick(0)
+        assert.deepEqual(made.host.alerts, ["Type a number"])
+        await made.host.type("25")
+        await made.host.pick("25")
+        await tick()
+        assert.deepEqual(made.calls, ['Caffeine.start(25,"m-25")'])
+        await open(made)
+        await made.host.pick("Say")
+        await made.host.type("25")
+        await made.host.pick("25")
+        await tick()
+        assert.deepEqual(made.calls.at(-1), 'Caffeine.start("25")')
+    })
+
+    it("shows what a list method returns and calls pick with the value of the row picked", async () => {
+        const made = methods([
+            { title: "Cable Report", spoon: "Caffeine", list: "ports", pick: "report", args: ["full"] },
+            { title: "Names", spoon: "Caffeine", list: "names", pick: "report" },
+        ])
+        await open(made)
+        await made.host.pick("Cable Report")
+        await tick()
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [["Left port", "USB 3"], ["right", "Empty"]])
+        await made.host.pick("Left port")
+        await tick()
+        assert.deepEqual(made.calls, [["report", { id: 7 }, "full"]])
+        await open(made)
+        await made.host.pick("Cable Report")
+        await tick()
+        await made.host.pick("right")
+        await tick()
+        assert.deepEqual(made.calls.at(-1), ["report", { name: "right", doc: "Empty" }, "full"])
+        await open(made)
+        await made.host.pick("Names")
+        await tick()
+        assert.deepEqual(made.host.labels(), ["a", "2"])
+        await made.host.pick("2")
+        await tick()
+        assert.deepEqual(made.calls.at(-1), ["report", 2])
+    })
+
+    it("says so when the list method fails, is not there, or gives no list", async () => {
+        const made = methods([
+            { title: "Broken", spoon: "Caffeine", list: "boom", pick: "report" },
+            { title: "Gone", spoon: "Nowhere", list: "ports", pick: "report" },
+            { title: "No list", spoon: "Caffeine", list: "start", pick: "report" },
+        ])
+        await open(made)
+        await made.host.pick("Broken")
+        await tick()
+        assert.equal(made.kernel.isOpen(), false)
+        await open(made)
+        await made.host.pick("Gone")
+        await tick()
+        await open(made)
+        await made.host.pick("No list")
+        await tick()
+        assert.deepEqual(made.host.alerts, ["Caffeine.boom() failed", "The Spoon Nowhere is not loaded", "Caffeine.start() gave no list"])
+        assert.deepEqual(made.calls.filter((each) => Array.isArray(each)), [])
+    })
+
+    it("shows each wrong entry as one problem and keeps the others", async () => {
+        const made = methods([
+            { title: "Fine", spoon: "Plain", method: "show" },
+            { spoon: "Plain", method: "show" },
+            { title: "Half a list", spoon: "Plain", list: "items" },
+            { title: "Both", spoon: "Plain", method: "show", list: "items", pick: "show" },
+            { title: "Bad args", spoon: "Plain", method: "show", args: "x" },
+            "text",
+        ])
+        await open(made)
+        await open(made)
+        assert.deepEqual(made.host.view.rows.filter((row) => row.description === "Spoon method").map((row) => row.label), ["Fine"])
+        assert.deepEqual(made.kernel.getProblems().map((each) => each.message), [2, 3, 4, 5, 6].map((n) =>
+            `spoons.methods, entry ${n}: needs a title, a spoon, and either a method or a list with a pick; args is a list`))
     })
 })

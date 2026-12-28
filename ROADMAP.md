@@ -121,7 +121,7 @@ done when: each finding below is fixed with a test, or dropped with a reason in 
 - [x] the Spoons bridge takes a plain function and a binding with only `released`; a promise that fails gives an alert; an action without a message is shown as words
 - [x] Finder is in the app list
 - [x] the launcher is placed on the screen with the focused window on each show (in the app a chooser moved to the frame it was given; with two screens: to see, owner)
-- [ ] `spoons.methods` in settings: rows for a Spoon's methods, with `args` and one typed `${query}`, as `shell.commands` does; 40 of the 80 Spoons have no `bindings`
+- [x] `spoons.methods` in settings: rows for a Spoon's methods, with `args`, typed `${query}`, and a list method with a pick (to see with a real Spoon: owner)
 - [ ] menu shortcuts through `hs.ax` (`AXMenuItemCmdChar`), which `devdocs/log.md` called not possible
 - [ ] windows: recent-use order, minimised and other Spaces through `hs.windowfilter`; `focused()` checks `isStandard`; `focus()` then `raise()`
 - [ ] keepawake through `hs.power.preventSleep` in place of a `caffeinate` child

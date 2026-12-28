@@ -1,5 +1,6 @@
 // The other Spoons that are loaded: each action a Spoon exports in `bindings` is a row that
-// runs it, and any plugin or key can call a Spoon's method by name.
+// runs it, any plugin or key can call a Spoon's method by name, and `spoons.methods` makes rows
+// of the methods a person names.
 
 "use strict"
 
@@ -10,7 +11,73 @@
  */
 const words = (name) => name.replace(/_/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/(^| )([a-z])/g, (found, space, letter) => space + letter.toUpperCase())
 
+const HOLE = "${query}"
+const isText = (value) => typeof value === "string" && value !== ""
+
+/**
+ * The row of one element of what a list method returned: a text, a number, or an object in the
+ * chooser's shape (`text`, `subText`, `value`) or with a `name` and a `doc`.
+ * @param {any} element
+ * @param {number} index
+ * @returns {{ key: string, label: string, description?: string, value: any }}
+ */
+function choiceRow(element, index) {
+    if (typeof element !== "object" || element === null) return { key: String(index), label: String(element), value: element }
+    const text = [element.text, element.label, element.title, element.name].find(isText)
+    const description = [element.subText, element.description, element.doc].find(isText)
+    return { key: String(index), label: text ?? JSON.stringify(element), description, value: "value" in element ? element.value : element }
+}
+
 function plugin(cl) {
+    const reported = new Set()
+
+    // The person's entries that read. A wrong entry is a problem, shown once.
+    function readMethods() {
+        const entries = []
+        for (const [index, entry] of cl.setting("methods").entries()) {
+            const called = isText(entry?.method) && entry.list === undefined && entry.pick === undefined
+            const listed = isText(entry?.list) && isText(entry.pick) && entry.method === undefined
+            if (isText(entry?.title) && isText(entry.spoon) && (called || listed) && (entry.args === undefined || Array.isArray(entry.args))) {
+                entries.push(entry)
+                continue
+            }
+            const message = `spoons.methods, entry ${index + 1}: needs a title, a spoon, and either a method or a list with a pick; args is a list`
+            if (!reported.has(message)) cl.problem(message)
+            reported.add(message)
+        }
+        return entries
+    }
+
+    const takesText = (entry) => (entry.args ?? []).some((each) => typeof each === "string" && each.includes(HOLE))
+
+    // A row with fixed arguments calls at once. The others are the item of a command that asks first.
+    function methodRows() {
+        return readMethods().map((entry) => {
+            const row = { id: entry.title, label: entry.title, description: "Spoon method", spoon: entry.spoon, method: entry.method, methodArgs: entry.args ?? [] }
+            if (entry.list) return { ...row, kind: "spoonList", list: entry.list, pick: entry.pick, command: "spoons.pickFrom" }
+            if (takesText(entry)) return { ...row, kind: "spoonTextMethod", number: entry.type === "number", command: "spoons.callWithText" }
+            return { ...row, kind: "spoonMethod", command: "spoons.call", args: { spoon: entry.spoon, method: entry.method, args: entry.args, fallback: entry.fallback } }
+        })
+    }
+
+    const notThere = (spoon, method) => cl.alert(cl.host.spoons.list().some((each) => each.name === spoon)
+        ? `The Spoon ${spoon} has no ${method}()` : `The Spoon ${spoon} is not loaded`)
+
+    // The rows of a list method. With no list there is nothing to ask, so the launcher closes.
+    async function choices({ entry }) {
+        const result = cl.host.spoons.call(entry.spoon, entry.list, [])
+        if (!result.found) notThere(entry.spoon, entry.list)
+        const value = result.found ? await settled(`${entry.spoon}.${entry.list}()`, result) : undefined
+        if (Array.isArray(value)) return value.map(choiceRow)
+        if (result.found && !result.error && value !== undefined) cl.alert(`${entry.spoon}.${entry.list}() gave no list`)
+        cl.executeCommand("quickOpen.hide")
+        return []
+    }
+
+    function callWithText({ entry, query }) {
+        const fill = (each) => each === HOLE ? (entry.number ? Number(query) : query) : typeof each === "string" ? each.split(HOLE).join(query) : each
+        return call({ spoon: entry.spoon, method: entry.method, args: entry.methodArgs.map(fill) })
+    }
     const spoons = () => cl.host.spoons.list().filter((spoon) => !cl.setting("skip").includes(spoon.name))
 
     function rows() {
@@ -55,8 +122,7 @@ function plugin(cl) {
         const result = cl.host.spoons.call(spoon, method, Array.isArray(args) ? args : [])
         if (result.found) return settled(`${spoon}.${method}()`, result)
         if (fallback) return cl.executeCommand("system.open", { target: fallback })
-        cl.alert(cl.host.spoons.list().some((each) => each.name === spoon)
-            ? `The Spoon ${spoon} has no ${method}()` : `The Spoon ${spoon} is not loaded`)
+        notThere(spoon, method)
         return undefined
     }
 
@@ -64,14 +130,34 @@ function plugin(cl) {
         name: "spoons",
         configuration: {
             skip: { type: "array", default: ["CommandLayer"], description: "Spoons whose actions are not offered." },
+            methods: { type: "array", default: [], description: "Rows for methods of Spoons. { title, spoon, method, args } calls the method; a ${query} in args takes typed text, as a number with type: \"number\". { title, spoon, list, pick, args } shows what list() returns and calls pick with the value picked, then args." },
         },
         commands: [
             { id: "spoons.run", run },
             { id: "spoons.call", run: call },
+            {
+                id: "spoons.callWithText",
+                args: {
+                    entry: { kind: "spoonTextMethod", pick: "spoons.methods", placeholder: "Which method" },
+                    query: { text: true, placeholder: "Text for the method", validate: (text, values) => values.entry?.number && (text.trim() === "" || !Number.isFinite(Number(text))) ? "Type a number" : undefined },
+                },
+                run: callWithText,
+            },
+            {
+                id: "spoons.pickFrom",
+                args: {
+                    entry: { kind: "spoonList", pick: "spoons.methods", placeholder: "Which list" },
+                    choice: { options: choices, empty: "The list is empty" },
+                },
+                run: ({ entry, choice }) => call({ spoon: entry.spoon, method: entry.pick, args: [choice, ...entry.methodArgs] }),
+            },
         ],
-        sources: { "spoons.actions": { mode: "list", kinds: ["spoonAction"], pickers: ["root", "spoons"], rows } },
+        sources: {
+            "spoons.actions": { mode: "list", kinds: ["spoonAction"], pickers: ["root", "spoons"], rows },
+            "spoons.methods": { mode: "list", kinds: ["spoonMethod", "spoonTextMethod", "spoonList"], pickers: ["root", "spoons"], rows: methodRows },
+        },
         pickers: [{ name: "spoons", title: "Spoons", prefix: "spoons ", placeholder: "Run an action of a Spoon", empty: "No other Spoon exports actions" }],
     }
 }
 
-module.exports = Object.assign(plugin, { words })
+module.exports = Object.assign(plugin, { words, choiceRow })
