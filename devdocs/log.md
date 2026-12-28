@@ -657,3 +657,11 @@ Found by the owner: `cmd+k` failed "now and then" in the list of projects. A tra
 showed two lists with the same rows: `projects `, where it worked, and the question of Open
 Project, where the kernel ignored the key. The app in front had no part in it. The kernel now
 shows the actions of an item in a question; a plain answer has none. No change to a declaration.
+
+## [2026-12-28] finding | `tabs ` was always empty, and `bookmarks ` did not say why
+Found by the owner. Inside `tell application` to Brave the word `tab` is Brave's own tab, so the
+fields came back joined by the text "tab" and no line was read: 70 lines, 0 tabs. The script now
+takes the character by its number; in the app it gives 70 of 70. The tests give the browser's
+answer themselves, so they could not see it. The bookmarks and the history are files that macOS
+gives to Hammerspoon 2 only with Full Disk Access: it shows the file, with its size, and reads
+nothing. `bookmarks ` now says so once, as `history ` did.

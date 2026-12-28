@@ -76,7 +76,7 @@ The launcher itself:
 - [x] `?` lists the prefixes and a pick types one (2026-12-28)
 - [ ] `keybindings ` lists the keys and a pick opens the file
 - [x] in `awake ` a row keeps its place and its highlight after a pick (2026-12-28)
-- [ ] `cmd+k` on a project in the question of Open Project shows its actions
+- [x] `cmd+k` on a project in the question of Open Project shows its actions (2026-12-28)
 - [ ] with two screens, the launcher opens on the one with the focused window
 - [ ] `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette; Show Icon Table opens the page with the glyphs drawn
 
@@ -84,23 +84,28 @@ Files, projects and git:
 - [x] `files ` finds a file and return opens it; a project opens in VS Code (2026-12-28)
 - [x] Open With… on a file: the default app is first and the pick opens it (2026-12-28)
 - [ ] Open With… for a folder, a URL (once with Safari) and several files selected in Finder
-- [ ] Search In… on a folder shows lines while you type and opens the right one
+- [x] Search In… on a project shows lines while you type and opens the right one (2026-12-28)
 - [x] Git: Checkout to… asks for a repository and then for one of its branches, and says so (2026-12-28)
-- [ ] `cmd+k` on a project, Open in lazygit, opens it there
-- [ ] `repos `, `prs ` and `issues ` list rows and a pick opens the browser; `cmd+k` on a repository clones it
-- [ ] `zoxide ` lists your folders and return opens one
+- [x] `cmd+k` on a project, Open in lazygit, opens it there (2026-12-28)
+- [x] `repos ` lists rows and a pick opens the browser (2026-12-28)
+- [ ] `prs ` and `issues ` too; `cmd+k` on a repository clones it
+- [x] `zoxide ` lists your folders and return opens one (2026-12-28)
 
 Windows and other apps:
-- [ ] Left Half moves the window you are in; a row of `menus ` runs
+- [x] Left Half moves the window you are in; a row of `menus ` runs (2026-12-28)
 - [ ] with `"windows.provider": "raycast"`: Left Half, Left Half through `cmd+k` on another window, Move to Next Screen, Toggle Full Screen. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
-- [ ] Clipboard History opens Maccy, stays open and pastes into the app in front; the two Raycast rows and Search Snippets open Raycast
-- [ ] a pane of System Settings opens; a shortcut runs; `processes ` fills and moves every 2 seconds
+- [x] Clipboard History opens Maccy, which stays open. Return copies, as Maccy does alone; its setting Paste automatically makes it paste (2026-12-28)
+- [ ] the two Raycast rows and Search Snippets open Raycast
+- [ ] a pane of System Settings opens; a shortcut runs
+- [x] `processes ` fills and moves every 2 seconds (2026-12-28)
 - [ ] an SSH host connects in the terminal and in the editor; `brew install wget` shows one row, Brew: Install wget
 - [ ] Hammerspoon: Open Settings and Open Console
 
 Browser and web:
-- [ ] `tabs `, `bookmarks ` and `history ` list rows and a pick opens one; macOS may ask for access to the browser's data the first time
+- [ ] `tabs ` lists your tabs and a pick goes to one (it was always empty until 0.20.6)
+- [ ] `bookmarks ` and `history ` list rows and a pick opens one, once Hammerspoon 2 has Full Disk Access
+- [ ] `media ` shows your own media menu with the right states of the speaker and the TV
 - [ ] a link in `quicklinks.links` opens
 - [ ] with a file in `sites/`: a key command reaches the page in Brave and a `js` command runs; with "Allow JavaScript from Apple Events" off, the alert says where to turn it on
 - [ ] `webview.open` shows a page in the middle with the focus, a second page replaces it, escape closes it and the focus goes back
@@ -118,6 +123,9 @@ Your own files:
 
 - Q: Will you allow Hammerspoon 2 to control Finder and Terminal when macOS asks?
   - why: Finder's selection and `terminal.run` in Terminal.app go through AppleScript. macOS's prompt takes the focus and closes the launcher once. Brave's page already shows in Context
+  - options: done | later | drop
+- Q: Will you give Hammerspoon 2 Full Disk Access?
+  - why: without it macOS gives it nothing of Brave's bookmarks and history. The permission covers all your files, for every script that Hammerspoon 2 runs. Tabs do not need it
   - options: done | later | drop
 - Q: Shall `quicklinks.links` ship the six searches the Lua launcher had as defaults?
   - why: none ship, so the plugin shows nothing until you add links to `settings.json`

@@ -44,7 +44,7 @@ function launcher({ settings, frontmost = BRAVE, running = [BRAVE], answer = {},
             expand: (path) => path,
             env: (name) => name === "TMPDIR" ? "/private/tmp-of-person/" : undefined,
             applications: { running: () => running.map((id) => ({ id })), frontmost: () => ({ id: frontmost, name: "Front" }) },
-            fs: { modified: (path) => state.modified[path] ?? 0, read: () => { state.reads++; return BOOKMARKS } },
+            fs: { modified: (path) => state.modified[path] ?? 0, read: () => { state.reads++; return state.unreadable ? null : BOOKMARKS } },
             open: async (target, options) => { calls.push(["open", target, options]); return { code: 0 } },
             clipboard: { write: (text) => calls.push(["copy", text]) },
         },
@@ -120,7 +120,7 @@ describe("browser", () => {
             ["Page A", "Brave · example.org"], ["News", "Brave · news.example.net"], ["Now\tPlaying", "Brave · example.com"],
         ])
         assert.deepEqual(made.host.view.rows[0].icon, { app: BRAVE })
-        assert.match(made.scripts()[0], /^tell application id "com\.brave\.Browser"/)
+        assert.match(made.scripts()[0], /^set sep to character id 9\ntell application id "com\.brave\.Browser"/)
     })
 
     it("keeps the browser's order while another app is in front, and asks no stopped browser", async () => {
@@ -217,6 +217,29 @@ describe("browser", () => {
         await made.host.type("zzqq café & tea")
         await made.host.pick("Browser: Search the Web for zzqq café & tea")
         assert.deepEqual(made.calls, [["open", "https://search.example/?q=zzqq%20caf%C3%A9%20%26%20tea&x=1", {}]])
+    })
+
+    it("says once when macOS does not let it read the bookmarks, and reads them when it does", async () => {
+        const made = launcher()
+        made.state.modified[FILE] = 1
+        made.state.unreadable = true
+        for (let i = 0; i < 2; i++) {
+            await open(made, "bookmarks ")
+            assert.deepEqual(made.host.labels(), ["No bookmarks"])
+            await made.host.escape()
+        }
+        assert.deepEqual(made.host.alerts, ["Could not read Brave's bookmarks. Allow Hammerspoon 2: System Settings > Privacy & Security > Full Disk Access"])
+        made.state.unreadable = false
+        await open(made, "bookmarks ")
+        assert.equal(made.host.labels()[0], "Wiki")
+    })
+
+    it("separates the tabs' fields with the character, as `tab` is the browser's own word", async () => {
+        const made = launcher()
+        await open(made, "tabs ")
+        const script = made.scripts().find((text) => text.includes("set out to"))
+        assert.match(script, /^set sep to character id 9\ntell application/)
+        assert.doesNotMatch(script, /& tab\b/)
     })
 
     it("lists bookmarks behind their prefix and reads the file again only when written", async () => {

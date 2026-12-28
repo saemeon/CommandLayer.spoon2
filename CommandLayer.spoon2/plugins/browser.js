@@ -29,7 +29,9 @@ const appleScriptString = (text) => `"${String(text).replace(/\\/g, "\\\\").repl
 
 // One line a tab: window, tab, whether it is the window's active tab, URL, title. The URLs
 // and titles of a window are asked for as two lists, which is two Apple Events a window.
-const tabsScript = (bundle) => `tell application id ${appleScriptString(bundle)}
+// Inside the `tell`, AppleScript's own word for the character, `tab`, is the browser's tab.
+const tabsScript = (bundle) => `set sep to character id 9
+tell application id ${appleScriptString(bundle)}
   set out to ""
   set w to 0
   repeat with theWindow in windows
@@ -38,7 +40,7 @@ const tabsScript = (bundle) => `tell application id ${appleScriptString(bundle)}
     set urls to URL of tabs of theWindow
     set titles to title of tabs of theWindow
     repeat with i from 1 to count of urls
-      set out to out & w & tab & i & tab & (i = current) & tab & (item i of urls) & tab & (item i of titles) & linefeed
+      set out to out & w & sep & i & sep & (i = current) & sep & (item i of urls) & sep & (item i of titles) & linefeed
     end repeat
   end repeat
   return out
@@ -146,6 +148,7 @@ function plugin(cl) {
     /** @type {Promise<void> | null} The read that is running */
     let readingHistory = null
     const historyFailed = new Set()
+    let bookmarksFailed = false
     let warned = false
 
     const runningBrowsers = () => {
@@ -203,9 +206,16 @@ function plugin(cl) {
             if (!modified) continue
             let hit = bookmarks.get(file)
             if (!hit || hit.modified !== modified) {
+                const text = cl.host.fs.read(file)
+                // macOS shows that the file is there and gives nothing of it without the permission.
+                if (text === null) {
+                    if (!bookmarksFailed) cl.alert(`Could not read ${browser.name}'s bookmarks. ${FULL_DISK_ACCESS}`)
+                    bookmarksFailed = true
+                    continue
+                }
                 hit = {
                     modified,
-                    rows: parseBookmarks(cl.host.fs.read(file)).map((bookmark) => ({
+                    rows: parseBookmarks(text).map((bookmark) => ({
                         kind: "url", id: bookmark.url, url: bookmark.url, label: bookmark.name,
                         description: [browser.name, bookmark.folder, hostOf(bookmark.url)].filter(Boolean).join(" · "),
                         keywords: [bookmark.url], icon: { app: browser.id }, command: "browser.open",
