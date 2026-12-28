@@ -56,7 +56,7 @@ describe("spoons", () => {
         assert.equal(host.labels().includes("CommandLayer: Open the launcher"), true)
         assert.equal(host.labels().includes("Caffeine: Toggle caffeine"), true)
         // An action is found by its name too, when the message does not hold it.
-        await host.type("spoons enter")
+        await host.type("spoons 'enter")
         assert.deepEqual(host.labels(), ["CommandLayer: Open the launcher"])
     })
 

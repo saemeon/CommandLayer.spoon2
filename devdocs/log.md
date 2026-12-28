@@ -280,3 +280,30 @@ with Brave in front, it was closed again within 0.6 s the first time and stayed 
 time; the cause was not seen (macOS's Automation prompt for Brave is the likely one).
 Not checked: the same by hand in the launcher itself.
 
+## [2026-12-28] done | Enabling plugins: shell, applescript, spoons
+`shell.run` and `applescript.run` take a command as data; the settings `shell.commands` and
+`applescript.scripts` make a person's own commands rows, and a wrong entry is a problem shown
+once. `lib/fill.js` fills `${key}` from the context, quoted for the shell or as an AppleScript
+string. `plugins/spoons.js` offers the `bindings` of every loaded Spoon and calls a method by
+name (`spoons.call`, the Lua `spoon.call`); the Lua rows for every Hammerspoon hotkey are not
+ported. One addition to `cl`: `contextValue(ctx, key)`, because a `run` could not wait for a
+context key whose getter takes time. `npm test`: 333 pass; 38 broken copies, all caught after
+one added assertion. In the app through `hs2`: `shell.run` with a list printed `from shell`,
+with a text printed the app in front, `applescript.run` returned it too, `spoons.call` reached
+this Spoon, and the list held this Spoon alone (no other Spoon is loaded).
+
+## [2026-12-28] decision | Icons: descriptors on rows, no codicons, none on commands
+A row's `icon` is a descriptor the host draws: `{ app }`, `{ file }`, `{ fileType }`,
+`{ symbol }` or `{ path }`. VS Code's `$(name)` codicons (about 100 uses in the Lua launcher,
+most on commands) are dropped: v2 commands carry no icon, the codicon font is not shipped, and
+no table maps codicon names to SF Symbols. The three helpers of `icons.lua` are descriptors
+now. Seen in the app: `HSImage.fromSymbol` gives an image for `gearshape`, `terminal` and
+`arrow.triangle.branch` and none for a name that does not exist. Revisit if rows of commands
+look bare on screen; an optional `icon` on a command would be additive.
+
+## [2026-12-28] decision | Contract 1 is frozen
+The Reference section of `devdocs/design.md` is contract 1, at the git tag `contract-1`.
+Workers write against it and change no existing file in `core/`, `host/` or `lib/`. Still open and
+additive, to build with the plugin that needs each: `cl.getContextKeys`,
+`cl.getConfiguration`, hearing each command run, a store per plugin, `core/jsonc.js` in `lib/`.
+

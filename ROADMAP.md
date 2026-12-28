@@ -3,8 +3,8 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 
 ## In progress
 ## Todo
-- [ ] [Enabling plugins](#enabling-plugins)
 ## Review
+- [ ] [Enabling plugins](#enabling-plugins) (owner)
 - [ ] [Core gaps and the presenter](#core-gaps-and-the-presenter) (owner)
 - [ ] [Daily set](#daily-set) (owner)
 - [ ] [Plugin items for workers](#plugin-items-for-workers)
@@ -87,10 +87,16 @@ done when: seen on screen: in `awake ` a row keeps its place and its highlight a
 - still open from the review, to build with the plugin that needs each: `cl.getContextKeys`, `cl.getConfiguration`, hearing each command run, a store per plugin, `core/jsonc.js` moved to `lib/`
 
 #### Enabling plugins
-done when: `tests/` cover the bridge that offers every loaded Spoon's `bindings` as commands, `applescript.run` and `shell.run` with commands given as data in settings, and a decision on icons is in `devdocs/log.md`
-- built by the coordinator before any satellite starts; the kernel stays free of all of them
-- these replace the worker items "Plugin: spoons", "Plugin: spoon", "Plugin: applescript", "Plugin: shell" and "Plugin: codicons and icons"
-- after it: freeze the contract and mark the commit, try one or two satellites, then small batches; the owner sees the list and the batch size first
+done when: seen on screen: a command you put into `shell.commands` in `settings.json` is a row in the launcher and runs (owner)
+- [x] `plugins/shell.js` and `plugins/applescript.js`: commands as data, in settings and in keybindings; `lib/fill.js` fills `${key}`
+- [x] `plugins/spoons.js` with `host/services/spoons.js`: every loaded Spoon's `bindings` as rows, `spoons.call` for a method by name
+- [x] icons: a decision in `devdocs/log.md` (rows carry icon descriptors, codicon names are dropped)
+- [x] contract frozen at the git tag `contract-1`
+- checked in the app through `hs2`: `shell.run` with a list and with a text, `applescript.run`, `spoons.call`, the Spoons list, three SF Symbols
+- Q: May I start the first two satellite sessions?
+  - why: the parent session's rule is that you see the list and the batch size first. Each worker is an Opus session in its own worktree and branch; it writes one plugin file and one test file, proves them with the Node tests, and changes no existing file in `core/`, `host/` or `lib/` (a host service of its own is a new file). I review and merge; nobody pushes. The first batch is two, to find what the brief or the contract got wrong; then batches of four.
+  - options: start two (`lazygit`, `brew`) | start two others | not yet
+  - proposed: start two (`lazygit`, `brew`): small, no host service, and each uses a different part of the contract
 
 ### Plugins for workers
 One item per extension of the Lua launcher that is not ported yet. A worker takes one item.
@@ -105,7 +111,8 @@ How to do an item:
 
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
-- [x] the 40 extensions that are not ported: an item each below (`codicons` and `icons` share one)
+- [x] the extensions that are not ported: an item each below
+- built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
 - [x] parts of the daily set that were left out: items "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
 
@@ -153,12 +160,6 @@ done when: `tests/ambient.test.js` covers the context keys `clipboard`, `hostNam
 - uses: `context` getters, a host service for the host name and the network state
 - reference: `plugins/apps.js` (context keys), `host/services/applications.js`
 
-#### Plugin: applescript
-done when: `tests/applescript.test.js` covers `applescript.run` with `{ script }`: run by `osascript` in its own process, `${key}` filled from the context as an escaped AppleScript string, and one alert when it fails or macOS refuses control
-- Lua: `applescript.lua` (58 lines)
-- uses: a command run by id, `cl.exec`
-- reference: `plugins/terminal.js` (`appleScriptString`, the refusal alert)
-
 #### Plugin: audio
 done when: `tests/audio.test.js` covers Set Output Device…, Set Input Device… (each asks from the devices, the current one marked) and Toggle Microphone Mute
 - Lua: `audio.lua` (124 lines)
@@ -176,13 +177,6 @@ done when: `tests/calculator.test.js` covers typed arithmetic answered by `bc` a
 - Lua: `calculator.lua` (137 lines)
 - uses: a `search` source that returns a promise and honours `signal`, a command on the row's kind
 - reference: `plugins/files.js` (`files.search`), `plugins/browser.js` (`browser.typedUrl`)
-
-#### Plugin: codicons and icons
-done when: a `decision` entry in `devdocs/log.md` says how VS Code's `$(icon)` names map to SF Symbols for `icon: { symbol }`, or that they are dropped
-- Lua: `codicons.lua` (85 lines), `icons.lua` (49 lines)
-- uses: the row field `icon`; `host/presenter.js` draws it
-- reference: `host/presenter.js`
-- note: v2 rows carry icon descriptors and the chooser draws SF Symbols, so the codicon font may not be needed
 
 #### Plugin: context
 done when: `tests/context.test.js` covers a picker on its own global key that lists what the world points at now (Finder's selection, the page in front, the selected text, the window in front), each row opening its actions
@@ -292,12 +286,6 @@ done when: `tests/settings.test.js` covers a Settings picker that lists every pl
 - reference: `plugins/workbench.js`
 - note: the Lua original flips switches. `devdocs/design.md` says the launcher does not write the person's files, so this item is the read-only list. Propose the missing `cl` member in a `Q!:` first
 
-#### Plugin: shell
-done when: `tests/shell.test.js` covers `shell.run` with `{ cmd }`: a list runs as it is with no shell, a text runs through `zsh -lc`, `${key}` values are quoted, and the last line printed is one alert
-- Lua: `shell.lua` (69 lines)
-- uses: a command run by id, `cl.exec`
-- reference: `plugins/terminal.js` (`quote`, `commandLine`), `plugins/git.js` (`inTask`)
-
 #### Plugin: shortcuts
 done when: `tests/shortcuts.test.js` covers the Shortcuts app's shortcuts as rows from `shortcuts list`, kept and read again behind an open, each run with `shortcuts run`
 - Lua: `shortcuts.lua` (77 lines)
@@ -309,18 +297,6 @@ done when: `tests/snippets.test.js` covers Search Snippets, which opens Raycast'
 - Lua: `snippets.lua` (72 lines)
 - uses: a command, `cl.host.open` with a deeplink
 - reference: `plugins/system.js`
-
-#### Plugin: spoon
-done when: `tests/spoon.test.js` covers `spoon.call` with `{ spoon, method, args, fallback }`: the method of a loaded Spoon is called, and the fallback URL opens when the Spoon is not loaded
-- Lua: `spoon.lua` (40 lines)
-- uses: a command run by id, a host service over `hs.spoons`
-- reference: `plugins/system.js`
-
-#### Plugin: spoons
-done when: `tests/spoons.test.js` covers every action in the `bindings` of every loaded Spoon offered as a row that runs it
-- Lua: `spoons.lua` (103 lines), `behaviour.md` "Spoons and hotkeys", `devdocs/design.md` "Other Spoons"
-- uses: a `list` source, a host service that lists `Object.keys(hs.spoons)` and each `bindings` (measured in the spike, `devdocs/log.md`)
-- reference: `plugins/appmenus.js` with `host/services/menus.js`
 
 #### Plugin: ssh
 done when: `tests/ssh.test.js` covers the hosts of `~/.ssh/config` (with `Include`) as rows; Connect runs `ssh` in the terminal and Connect in Editor opens a remote window

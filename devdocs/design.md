@@ -153,8 +153,9 @@ the app in front gets the focus back a moment later, which is why `plugins/syste
 
 ## Other Spoons
 
-One plugin reads the `bindings` of every loaded Spoon and offers each action as a command.
-A specific plugin is written only where rows or state are wanted.
+`plugins/spoons.js` reads the `bindings` of every loaded Spoon and offers each action as a
+row; `spoons.call` runs any method of a Spoon by name. A specific plugin is written only
+where rows or state are wanted.
 
 ## Not in v2
 
@@ -163,6 +164,12 @@ a second presenter of our own (the seam is there; the webview built for the Lua 
 slower and took focus), a presenter for one picker only.
 
 ## Reference
+
+Contract 1, frozen at the git tag `contract-1`. A plugin is written against this section. A
+worker that needs something it does not give stops and asks the coordinator; it changes no
+file that exists in `core/`, `host/` or `lib/`. A plugin that needs Hammerspoon adds its own
+`host/services/<name>.js`. A later change to this section is a `decision` entry in
+`devdocs/log.md` and a new tag.
 
 What `core/kernel.js` accepts. `plugins/apps.js` with `tests/apps.test.js` is the model plugin.
 
@@ -197,6 +204,7 @@ the world through `cl`.
 | `cl.executeCommand(id, args)` | Runs a command; resolves with what `run` returned. |
 | `cl.alert(text)`, `cl.log(level, text)` | An alert on screen; a line in the console (`"error"` or `"info"`). |
 | `cl.setContext(key, value)` | Sets a context key that has no getter. |
+| `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
 | `cl.getCommands()`, `cl.getPickers()`, `cl.getKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. |
 | `cl.host` | The host's services, below. |
@@ -222,6 +230,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.windows.list(source)`, `.focused()` | `{ id, title, app, appId, minimized, frame, screen }`; `screen` is the usable area of the window's screen. |
 | `host.windows.focus(id)`, `.close`, `.minimize`, `.toggleFullScreen`, `.setFrame(id, frame, seconds)`, `.moveToNextScreen` | By window id. |
 | `host.menus.items(id)`, `.activate(id)`, `.select(id, path)` | An app's menu tree as `{ title, enabled, separator, items }`; `items` blocks while the app answers. |
+| `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. |
 | `host.after(seconds, fn)` | A timer. |
 | `host.restart()` | Reads the files and loads every plugin again. |
 
@@ -351,6 +360,18 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
 | `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }` |
 | `system` | | | `system.open`, `system.reveal`, `system.copy`, `system.paste` |
+| `shell` | `shellCommand` | | `shell.run` with `{ cmd, title, cwd }`: a list runs as it is, a text through `zsh -lc` |
+| `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |
+| `spoons` | `spoonAction` | | `spoons.run` with `{ spoon, action }`, `spoons.call` with `{ spoon, method, args, fallback }` |
+
+Commands as data: the settings `shell.commands` and `applescript.scripts` hold a person's own
+commands, and a keybinding can name `shell.run` or `applescript.run` with its `args`. `${key}`
+in them is a context key, filled by `lib/fill.js`: one quoted word in a shell text, a string
+with its quotes in a script. A plugin whose rows come from a setting or a file follows
+`plugins/shell.js`: one command, and each row carries its `args`.
+
+A row's `icon` is `{ app: bundleID }`, `{ file: path }`, `{ fileType: uti }`,
+`{ symbol: name }` (an SF Symbol) or `{ path: imageFile }`. Commands carry no icon.
 
 A getter that returns a promise gives `undefined` to another getter that reads it through
 `ctx`. Two keys from one slow read share the promise in the plugin (`activeTab` in
