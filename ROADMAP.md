@@ -54,15 +54,18 @@ Built (`devdocs/log.md`): `host/keypanel.js`, a picker's `presenter` and `comman
 
 #### Ideas for the key guide and the panels
 done when: the owner has chosen which ideas to take, and those are built
-From a web search (2026-12-28) of which-key, transient, hydra, Spacemacs, LeaderKey.app and PopClip; read through page summaries, not checked again.
+From a web search (2026-12-28) of which-key, transient, hydra, Spacemacs, LeaderKey.app and PopClip, read through page summaries, not checked again; and from the code of MenuHammer (MIT), read in full where menus are drawn.
 - [ ] a name and an icon for a group of keys (which-key), in place of the joined titles
 - [ ] draw the guide after about 0.2 s, but take its keys at once (which-key), so that known keys show nothing
-- [ ] a small mark on a tile that keeps the panel open (transient, hydra)
+- [ ] a small mark on a tile: one that leads to another panel (MenuHammer's `→`), one that keeps the panel open (transient, hydra)
+- [ ] two entries of a person's view with the same letter are a problem shown (MenuHammer stops at one); now the second gets another letter without a word
+- [ ] `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer)
+- [ ] more shipped views from commands that exist: windows, system (MenuHammer's menus)
 - [ ] a key such as `/` that opens the same rows in the list, to search them (vscode-which-key)
 - [ ] actions that depend on what the text is, such as a URL or an email address (PopClip)
 - Q: Which of these shall be built?
   - why: the panels are on trial, and each idea adds code
-  - options: (a) the first three, which are small; (b) none until the panels have been used for some days; (c) all
+  - options: (a) the first four, which are small; (b) none until the panels have been used for some days; (c) all
   - proposed: (a)
 
 #### Improvements from the awesome-hs2 review
