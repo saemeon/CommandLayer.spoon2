@@ -39,6 +39,41 @@ function parseRepositories(stdout) {
 }
 
 // The last line a program printed that is not blank.
+const BRANCH_FORMAT = "%(refname)%09%(HEAD)%09%(committerdate:relative)%09%(subject)"
+
+/**
+ * Reads `git branch --all` in BRANCH_FORMAT.
+ * @param {string} stdout
+ * @returns {{ name: string, remote: boolean, current: boolean, description: string }[]} A remote
+ *   branch is left out when a local branch has its name; `name` is what `git switch` takes
+ */
+function parseBranches(stdout) {
+    const branches = []
+    for (const line of stdout.split("\n")) {
+        const [ref, head, date, subject] = line.split("\t")
+        const local = /^refs\/heads\/(.+)$/.exec(ref ?? "")
+        const remote = /^refs\/remotes\/([^/]+)\/(.+)$/.exec(ref ?? "")
+        if (!local && (!remote || remote[2] === "HEAD")) continue
+        const current = head === "*"
+        const about = [current ? "current" : remote ? remote[1] : "", date, subject].filter(Boolean).join(" · ")
+        branches.push({ name: local ? local[1] : remote[2], remote: !local, current, description: about })
+    }
+    const locals = new Set(branches.filter((branch) => !branch.remote).map((branch) => branch.name))
+    const kept = branches.filter((branch) => !branch.remote || !locals.has(branch.name))
+    return kept
+}
+
+/**
+ * Reads `git stash list --format=%gd%x09%gs`.
+ * @param {string} stdout
+ * @returns {{ ref: string, description: string }[]}
+ */
+function parseStashes(stdout) {
+    const stashes = stdout.split("\n").map((line) => line.split("\t")).filter((parts) => /^stash@\{\d+\}$/.test(parts[0]))
+        .map(([ref, description]) => ({ ref, description: description ?? "" }))
+    return stashes
+}
+
 const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 
 function plugin(cl) {
@@ -62,6 +97,23 @@ function plugin(cl) {
         const known = new Set(mine.map((row) => row.value.toLowerCase()))
         const found = result.code === 0 ? parseRepositories(result.stdout).filter((row) => !known.has(row.value.toLowerCase())) : []
         return [...mine, ...found]
+    }
+
+    // The rows of a question after the repository's: `given` holds the repository picked before.
+    const branchRows = (localOnly) => async (query, ctx, signal, given) => {
+        const path = given.repository?.path
+        if (!path) return []
+        const result = await cl.exec("git", ["-C", path, "branch", "--all", "--sort=-committerdate", `--format=${BRANCH_FORMAT}`], { signal })
+        const branches = result.code === 0 ? parseBranches(result.stdout) : []
+        return branches.filter((branch) => !localOnly || !branch.remote).filter((branch) => !localOnly || !branch.current)
+            .map((branch) => ({ kind: "branch", id: `${path}:${branch.name}`, label: branch.name, description: branch.description, value: branch.name }))
+    }
+    async function stashRows(query, ctx, signal, given) {
+        const path = given.repository?.path
+        if (!path) return []
+        const result = await cl.exec("git", ["-C", path, "stash", "list", "--format=%gd%x09%gs"], { signal })
+        const stashes = result.code === 0 ? parseStashes(result.stdout) : []
+        return stashes.map((stash) => ({ kind: "stash", id: `${path}:${stash.ref}`, label: stash.description || stash.ref, description: stash.ref, value: stash.ref }))
     }
 
     async function clone({ repository, into }) {
@@ -99,9 +151,13 @@ function plugin(cl) {
         validate: (text) => /^[\w./-]+$/.test(text) ? null : "A branch name has letters, digits, . _ / and - only",
     }
 
+    const branch = { pick: "git.branches", placeholder: "Which branch", empty: "No branches" }
+    const stash = { pick: "git.stashes", placeholder: "Which stash", empty: "No stashes" }
+    const destructive = (question) => (values) => cl.setting("confirmDestructive") ? question(values) : null
+
     // Runs git in a task and says the last line it printed.
     const inTask = (id, title, args, more = {}) => ({
-        id: `git.${id}`, title, category: "Git", args: { repository, ...(more.args ?? {}) },
+        id: `git.${id}`, title, category: "Git", args: { repository, ...(more.args ?? {}) }, confirm: more.confirm,
         run: async (values) => {
             const given = typeof args === "function" ? args(values) : args
             const result = await cl.exec("git", ["-C", values.repository.path, ...given])
@@ -122,6 +178,7 @@ function plugin(cl) {
             cloneRoots: { type: "array", default: [], description: "Folders offered to clone into; ~ is your home folder." },
             searchLimit: { type: "number", default: 25, description: "The most repositories gh finds for a clone." },
             confirmPush: { type: "boolean", default: true, description: "Ask before pushing." },
+            confirmDestructive: { type: "boolean", default: true, description: "Ask before deleting a branch or dropping a stash." },
         },
         commands: [
             {
@@ -156,9 +213,24 @@ function plugin(cl) {
             inTask("branch", "Create Branch…", ({ name }) => ["checkout", "-b", name], { args: { name: branchName } }),
             inTask("renameBranch", "Rename Branch…", ({ name }) => ["branch", "--move", name], { args: { name: branchName } }),
             inTask("undoCommit", "Undo Last Commit", ["reset", "--soft", "HEAD~1"]),
+            inTask("checkout", "Checkout to…", (values) => ["switch", values.branch], { args: { branch } }),
+            inTask("merge", "Merge Branch…", (values) => ["merge", values.branch], { args: { branch } }),
+            inTask("rebase", "Rebase Branch…", (values) => ["rebase", values.branch], { args: { branch } }),
+            inTask("deleteBranch", "Delete Branch…", (values) => ["branch", "--delete", values.branch], {
+                args: { branch: { ...branch, pick: "git.localBranches" } },
+                confirm: destructive((values) => `Delete the branch ${values.branch}?`),
+            }),
+            inTask("stashPop", "Pop Stash…", (values) => ["stash", "pop", values.stash], { args: { stash } }),
+            inTask("stashApply", "Apply Stash…", (values) => ["stash", "apply", values.stash], { args: { stash } }),
+            inTask("stashDrop", "Drop Stash…", (values) => ["stash", "drop", values.stash], {
+                args: { stash }, confirm: destructive((values) => `Drop ${values.stash}?`),
+            }),
         ],
         sources: {
             "git.repositories": { mode: "search", rows: searchRepositories },
+            "git.branches": { mode: "list", rows: branchRows(false) },
+            "git.localBranches": { mode: "list", rows: branchRows(true) },
+            "git.stashes": { mode: "list", rows: stashRows },
         },
         context: {
             gitRepository: { item: true, get: (ctx, item) => typeof item?.path === "string" && cl.host.fs.exists(`${item.path}/.git`) },
@@ -166,4 +238,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { parseRepository, parseRepositories })
+module.exports = Object.assign(plugin, { parseRepository, parseRepositories, parseBranches, parseStashes })

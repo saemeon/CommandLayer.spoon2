@@ -13,6 +13,15 @@ const FOUND = JSON.stringify([
     { fullName: "other/wiki-tools", description: "Tools" },
 ])
 
+const BRANCHES = [
+    "refs/heads/main\t*\t2 days ago\tFix the parser",
+    "refs/heads/feature\t \t3 weeks ago\tStart",
+    "refs/remotes/origin/HEAD\t \t2 days ago\tFix the parser",
+    "refs/remotes/origin/main\t \t2 days ago\tFix the parser",
+    "refs/remotes/origin/review\t \t5 days ago\tAsk",
+    "",
+].join("\n")
+
 function launcher({ settings, existing = [] } = {}) {
     const calls = []
     const paths = ["/r/repo/.git", "/Users/me/Git", ...existing]
@@ -39,6 +48,8 @@ function launcher({ settings, existing = [] } = {}) {
     made.host.answers = (command, args) => {
         if (command === "gh" && args[1] === "list") return { stdout: OWN }
         if (command === "gh" && args[0] === "search") return { stdout: FOUND }
+        if (command === "git" && args.includes("--all") && args.includes("branch")) return { code: args[1] === "/r/repo" ? 0 : 128, stdout: BRANCHES }
+        if (command === "git" && args.includes("list")) return { stdout: "stash@{0}\tWIP on main: 1a2b3c4 Fix\nstash@{1}\tOn feature: half done\n" }
         if (command === "git" && args.includes("fetch")) return { stdout: "", stderr: "" }
         if (command === "git" && args.includes("stash")) return { stdout: "Saved working directory\n\nand index state WIP on main\n" }
         if (command === "git" && args.includes("-b")) return { code: 128, stderr: "fatal: a branch named 'x' already exists\n" }
@@ -192,5 +203,86 @@ describe("git", () => {
         await host.pick(0)
         assert.deepEqual(host.alerts, ["Not a folder"])
         assert.deepEqual(ran(), [])
+    })
+
+    it("reads branches, a remote one only when no local branch has its name", () => {
+        const { parseBranches, parseStashes } = plugin("git")
+        assert.deepEqual(parseBranches(BRANCHES), [
+            { name: "main", remote: false, current: true, description: "current · 2 days ago · Fix the parser" },
+            { name: "feature", remote: false, current: false, description: "3 weeks ago · Start" },
+            { name: "review", remote: true, current: false, description: "origin · 5 days ago · Ask" },
+        ])
+        assert.deepEqual(parseStashes("stash@{0}\tWIP on main\nnoise\n"), [{ ref: "stash@{0}", description: "WIP on main" }])
+    })
+
+    it("asks for a branch of the repository picked before, and switches to it", async () => {
+        const { kernel, host, ran } = launcher()
+        kernel.executeCommand("git.checkout")
+        await tick()
+        await host.pick("repo")
+        await tick()
+        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [
+            ["main", "current · 2 days ago · Fix the parser"], ["feature", "3 weeks ago · Start"], ["review", "origin · 5 days ago · Ask"],
+        ])
+        assert.deepEqual(ran()[0].slice(0, 5), ["git", "-C", "/r/repo", "branch", "--all"])
+        await host.pick("review")
+        await tick()
+        assert.deepEqual(ran().at(-1), ["git", "-C", "/r/repo", "switch", "review"])
+    })
+
+    it("merges and rebases a picked branch", async () => {
+        const { kernel, host, repo, ran } = launcher()
+        for (const [id, word] of [["git.merge", "merge"], ["git.rebase", "rebase"]]) {
+            kernel.executeCommand(id, { repository: repo })
+            await tick()
+            await tick()
+            await host.pick("feature")
+            await tick()
+            assert.deepEqual(ran().at(-1), ["git", "-C", "/r/repo", word, "feature"])
+        }
+    })
+
+    it("deletes a local branch that is not the current one, after a yes", async () => {
+        const { kernel, host, repo, ran } = launcher()
+        kernel.executeCommand("git.deleteBranch", { repository: repo })
+        await tick()
+        await tick()
+        assert.deepEqual(host.labels(), ["feature"])
+        await host.pick("feature")
+        assert.equal(host.view.placeholder, "Delete the branch feature?")
+        await host.pick("No")
+        assert.equal(ran().some((call) => call.includes("--delete")), false)
+        await tick()
+        await host.pick("feature")
+        await host.pick("Yes")
+        await tick()
+        assert.deepEqual(ran().at(-1), ["git", "-C", "/r/repo", "branch", "--delete", "feature"])
+    })
+
+    it("pops, applies and drops a picked stash, and asks before a drop unless told not to", async () => {
+        const { kernel, host, repo, ran } = launcher({ settings: '{ "git.confirmDestructive": false }' })
+        for (const [id, word] of [["git.stashPop", "pop"], ["git.stashApply", "apply"], ["git.stashDrop", "drop"]]) {
+            kernel.executeCommand(id, { repository: repo })
+            await tick()
+            await tick()
+            assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [["WIP on main: 1a2b3c4 Fix", "stash@{0}"], ["On feature: half done", "stash@{1}"]])
+            await host.pick("On feature: half done")
+            await tick()
+            assert.deepEqual(ran().at(-1), ["git", "-C", "/r/repo", "stash", word, "stash@{1}"])
+        }
+        const asking = launcher()
+        asking.kernel.executeCommand("git.stashDrop", { repository: asking.repo })
+        await tick()
+        await tick()
+        await asking.host.pick(0)
+        assert.equal(asking.host.view.placeholder, "Drop stash@{0}?")
+    })
+
+    it("says so when a repository has no branches to offer", async () => {
+        const { kernel, host } = launcher()
+        kernel.executeCommand("git.merge", { repository: { kind: "project", path: "/r/other" } })
+        await tick()
+        await tick()
+        assert.deepEqual(host.labels(), ["No branches"])
     })
 })
