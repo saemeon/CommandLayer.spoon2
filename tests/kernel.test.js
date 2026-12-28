@@ -1626,6 +1626,38 @@ describe("a key made of several keys", () => {
         assert.equal(kernel.press("ctrl+k"), false)
     })
 
+    it("names a group of keys as the settings say, and waits before it is drawn", async () => {
+        const { kernel, labels, panel, press, problems } = guide(KEYS, { "quickOpen.keyGroups": { "alt+ctrl+K M": { title: "Media", icon: { symbol: "play" } } } })
+        assert.deepEqual(problems, [])
+        kernel.press("ctrl+alt+k")
+        await tick()
+        assert.equal(labels()[0], "m Media")
+        assert.deepEqual(panel.view.rows[0].icon, { symbol: "play" })
+        assert.equal(panel.view.delay, 0.2)
+        await press("m")
+        assert.equal(panel.view.placeholder, "Media")
+        const off = guide(KEYS, { "quickOpen.guideDelay": 0 })
+        off.kernel.press("ctrl+alt+k")
+        await tick()
+        assert.equal("delay" in off.panel.view, false)
+    })
+
+    it("says which name belongs to no key, and which has no title", () => {
+        const group = { title: "x" }
+        const { problems } = guide(KEYS, { "quickOpen.keyGroups": { "ctrl+alt+k z": group, "ctrl+alt+k": group, "a b c+": group, "ctrl+alt+k m": "Media" } })
+        assert.deepEqual(problems.map((entry) => entry.message), [
+            'quickOpen.keyGroups: no key goes on from "ctrl+alt+k z"', 'quickOpen.keyGroups: no key goes on from "ctrl+alt+k"',
+            'quickOpen.keyGroups: no key goes on from "a b c+"', 'quickOpen.keyGroups: "ctrl+alt+k m" has no title',
+        ])
+    })
+
+    it("tells the presenter what a pick leads to: more rows, or the same ones", async () => {
+        const { kernel, panel } = guide()
+        kernel.press("ctrl+alt+k")
+        await tick()
+        assert.deepEqual(panel.view.rows.map((row) => [row.mnemonic, row.next]), [["m", "level"], ["l", "level"], ["q", "level"], ["t", "stay"], ["v", undefined]])
+    })
+
     it("can be removed, and is shown by the presenter the setting names", async () => {
         const { kernel, host } = guide([...KEYS, { key: "ctrl+alt+k m p", command: "-m.play" }], { "quickOpen.guidePresenter": "gone" })
         kernel.press("ctrl+alt+k")
@@ -1682,6 +1714,11 @@ describe("a picker that names its commands", () => {
         assert.deepEqual(host.labels(), ["On"])
         await host.pick("On")
         assert.deepEqual(host.labels(), ["Off"])
+    })
+
+    it("says when two entries have the same key, but not for commands that are there in turn", () => {
+        const { problems } = view([{ command: "m.play", mnemonic: "p" }, { picker: "media", mnemonic: "P" }, { command: "m.on", mnemonic: "o" }, { command: "m.off", mnemonic: "o" }])
+        assert.deepEqual(problems.map((entry) => entry.message), ['m.play and media have the same key "p"'])
     })
 
     it("names a picker or a field there is not", () => {

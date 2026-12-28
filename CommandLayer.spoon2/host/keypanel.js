@@ -113,6 +113,8 @@ function create(imageOf, shape = SHAPES.middle) {
     let keys = []
     /** @type {HSEventTap | null} */
     let clicks = null
+    /** @type {HSTimer | null} Runs until a panel that waits is drawn */
+    let waiting = null
     /** @type {Map<string, HSImage | null>} */
     const tinted = new Map()
 
@@ -155,6 +157,12 @@ function create(imageOf, shape = SHAPES.middle) {
             type: "rectangle", action: "strokeAndFill", frame: { x: 0.5, y: 0.5, w: place.frame.w - 1, h: place.frame.h - 1 }, roundedRectRadii: 14,
             fillColor: { white: dark ? 0.13 : 0.96, alpha: 0.97 }, strokeColor: ink(0.2), strokeWidth: 1,
         }]
+        // What a pick does to the panel: an arrow leads to another one, a pin keeps it open.
+        const mark = (row, x, y) => {
+            const symbol = { level: "chevron.right", stay: "pin" }[row.next]
+            const image = symbol && iconOf({ symbol }, dark)
+            if (image) drawn.push({ type: "image", image, imageAlpha: 0.6, frame: { x, y, w: 11, h: 11 }, imageScaling: "scaleProportionally" })
+        }
         const badge = (key, x, y, side, letter) => {
             drawn.push(
                 { type: "rectangle", action: "fill", frame: { x, y, w: side, h: side }, roundedRectRadii: 6, fillColor: ink(0.14) },
@@ -178,13 +186,15 @@ function create(imageOf, shape = SHAPES.middle) {
                 // One line: the key, the icon, the name.
                 if (key) badge(key, x + 5, y + 5, 22, 13)
                 if (image) drawn.push({ type: "image", image, frame: { x: x + 35, y: y + 7, w: 18, h: 18 }, imageScaling: "scaleProportionally" })
-                drawn.push(text(row.label, { x: x + 61, y: y + 7, w: size.w - 69, h: 20 }, 13, 0.95, { textAlignment: "left" }))
+                drawn.push(text(row.label, { x: x + 61, y: y + 7, w: size.w - 85, h: 20 }, 13, 0.95, { textAlignment: "left" }))
+                mark(row, x + size.w - 18, y + 11)
                 continue
             }
             if (image) drawn.push({ type: "image", image, frame: { x: x + 12, y: y + 12, w: 28, h: 28 }, imageScaling: "scaleProportionally" })
             if (key) badge(key, x + size.w - 38, y + 12, 26, 15)
             drawn.push(text(row.label, { x: x + 10, y: y + 52, w: size.w - 20, h: 20 }, 13, 0.95, { textAlignment: "left" }))
-            if (row.description) drawn.push(text(row.description, { x: x + 10, y: y + 73, w: size.w - 20, h: 18 }, 11, 0.6, { textAlignment: "left" }))
+            mark(row, x + size.w - 21, y + 77)
+            if (row.description) drawn.push(text(row.description, { x: x + 10, y: y + 73, w: size.w - 34, h: 18 }, 11, 0.6, { textAlignment: "left" }))
         }
         return drawn
     }
@@ -244,7 +254,7 @@ function create(imageOf, shape = SHAPES.middle) {
         clicks = hs.eventtap.addWatcher([hs.eventtap.eventTypes.leftMouseDown], (event) => {
             const at = event.location
             const frame = canvas?.frame()
-            if (frame && (at.x < frame.x || at.y < frame.y || at.x > frame.x + frame.w || at.y > frame.y + frame.h)) presenter.onDismiss?.("away")
+            if (frame && (waiting || at.x < frame.x || at.y < frame.y || at.x > frame.x + frame.w || at.y > frame.y + frame.h)) presenter.onDismiss?.("away")
             return true
         }, true)
         clicks?.start()
@@ -256,13 +266,17 @@ function create(imageOf, shape = SHAPES.middle) {
         draw(next)
         if (!opening) return
         takeKeys()
-        canvas?.show()
+        // The keys work from the start, so a person who knows them sees nothing.
+        if (view.delay) waiting = hs.timer.doAfter(view.delay, () => { waiting = null; canvas?.show() })
+        else canvas?.show()
     }
 
     function hide() {
         for (const key of keys.splice(0)) { key.disable(); key.destroy() }
         if (clicks) hs.eventtap.removeWatcher(clicks.stop())
         clicks = null
+        waiting?.stop()
+        waiting = null
         canvas?.destroy()
         canvas = null
     }

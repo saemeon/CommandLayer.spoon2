@@ -175,6 +175,8 @@ function create(host, options = {}) {
         "quickOpen.defaultPicker": { type: "string", description: "The picker the launcher opens with." },
         "quickOpen.iconTheme": { type: "string", default: "", description: "The icon theme that draws icons in place of the built-in ones, by the name a plugin gave it. Empty for none." },
         "quickOpen.guidePresenter": { type: "string", default: "keyGuide", description: "The presenter that shows the keys that can follow the first key of a sequence." },
+        "quickOpen.guideDelay": { type: "number", default: 0.2, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
+        "quickOpen.keyGroups": { type: "object", default: {}, description: "Names for the keys that more keys follow: { \"ctrl+alt+k m\": { \"title\": \"Media\", \"icon\": { \"symbol\": \"play\" } } }." },
         "quickOpen.presenter": { type: "string", default: "", description: "The presenter that draws the launcher, by the name a plugin gave it. Empty for the built-in one." },
         "pickers": { type: "object", default: {}, description: "Changes to pickers by name, and pickers of your own." },
     }
@@ -468,11 +470,26 @@ function create(host, options = {}) {
             const shorter = keybindings.find((other) => other.global && !other.when && entry.chord.startsWith(`${other.chord} `))
             if (shorter) problem(entry.source, `${entry.chord}: ${shorter.chord} already runs ${shorter.command}`)
         }
+        for (const [keys, group] of Object.entries(settings["quickOpen.keyGroups"])) {
+            const chord = settingsFile.normalizeKey(keys)
+            if (typeof group?.title !== "string") problem("settings.json", `quickOpen.keyGroups: "${keys}" has no title`)
+            else if (!chord?.includes(" ") || !keybindings.some((entry) => entry.chord.startsWith(`${chord} `))) {
+                problem("settings.json", `quickOpen.keyGroups: no key goes on from "${keys}"`)
+            }
+        }
         for (const picker of pickers.values()) {
             for (const name of list(picker.sources)) {
                 if (!sources.has(name)) problem(`picker ${picker.name}`, `there is no source "${name}"`)
             }
+            const letters = new Map()
             for (const entry of entriesOf(picker)) {
+                const letter = entry.mnemonic?.toString().toLowerCase()
+                // Commands with a `when` may share a letter, as only one of them is there at a time.
+                if (letter && !commands.get(entry.command)?.when) {
+                    const other = letters.get(letter)
+                    if (other) problem(`picker ${picker.name}`, `${other} and ${entry.picker ?? entry.command} have the same key "${letter}"`)
+                    letters.set(letter, entry.picker ?? entry.command)
+                }
                 const missing = entry.picker ? !pickers.has(entry.picker) && `there is no picker "${entry.picker}"`
                     : !commands.has(entry.command) && `there is no command "${entry.command}"`
                 // A shipped view may name what the person switched off; only their own list is their mistake.
@@ -769,6 +786,12 @@ function create(host, options = {}) {
         }
     }
 
+    // What a pick does to the launcher when it does not close it: it leads to more rows, or stays.
+    function nextOf(row) {
+        if (row.picker || row.keys || row.command === "quickOpen") return "level"
+        return (row.after ?? commands.get(row.command)?.after) === STAY ? "stay" : undefined
+    }
+
     function draw(level, first) {
         // Shown again after another level, a level takes up the row it was left on.
         const before = first ? level.left : level.shown[active.highlighted()]
@@ -787,10 +810,11 @@ function create(host, options = {}) {
             placeholder: spec.placeholder ?? spec.title ?? "",
             query: level.query,
             selected,
+            ...(spec.delay ? { delay: spec.delay } : {}),
             rows: rows.map((row) => {
                 const shown = { label: row.label, description: row.description, icon: themed(row.icon), enabled: row.enabled !== false }
                 // What only a richer presenter draws is there when the row has it.
-                const more = { kind: row.kind, id: row.id, section: row.section, mnemonic: row.mnemonic, repeat: row.repeat, positions: level.positions.get(row) }
+                const more = { kind: row.kind, id: row.id, section: row.section, mnemonic: row.mnemonic, repeat: row.repeat, next: nextOf(row), positions: level.positions.get(row) }
                 for (const [key, value] of Object.entries(more)) if (value !== undefined) shown[key] = value
                 return shown
             }),
@@ -960,13 +984,17 @@ function create(host, options = {}) {
             group?.push(nameOf(entry))
             steps.set(step, { entry, group })
         }
+        const named = new Map(Object.entries(settings["quickOpen.keyGroups"]).map(([key, group]) => [settingsFile.normalizeKey(key), group]))
         const rows = [...steps].map(([step, { entry, group }]) => {
             const row = { kind: "command", key: `keys:${keys} ${step}`, mnemonic: step }
-            if (group) return { ...row, keys: `${keys} ${step}`, label: `${group.join(", ")}…`, icon: { symbol: "ellipsis" } }
+            if (group) return { ...row, keys: `${keys} ${step}`, label: named.get(`${keys} ${step}`)?.title ?? `${group.join(", ")}…`, icon: named.get(`${keys} ${step}`)?.icon ?? { symbol: "ellipsis" } }
             const command = commands.get(entry.command)
             return { ...row, id: command.id, command: command.id, args: entry.args, when: command.when, label: nameOf(entry), icon: command.icon }
         })
-        return newLevel({ placeholder: keys, rows, empty: "No key follows this one here", presenter: settings["quickOpen.guidePresenter"] })
+        return newLevel({
+            placeholder: named.get(keys)?.title ?? keys, rows, empty: "No key follows this one here",
+            presenter: settings["quickOpen.guidePresenter"], delay: settings["quickOpen.guideDelay"],
+        })
     }
 
     function actionsLevel(current, row, presenter) {

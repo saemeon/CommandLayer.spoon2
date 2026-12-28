@@ -66,6 +66,7 @@ function hammerspoon(taken = []) {
             enable: () => { if (taken.includes(name)) return false; app.keys.set(name, { pressed, repeated }); app.takes++; return true },
             disable: () => app.keys.delete(name), destroy() {},
         }) },
+        timer: { doAfter: (seconds, fn) => { app.timer = { seconds, fn }; return { stop() { app.timer = null } } } },
         eventtap: {
             eventTypes: { leftMouseDown: 1 }, addWatcher: (types, fn) => ({ start() { app.click = fn }, stop() { app.click = null; return this } }),
             removeWatcher() {},
@@ -140,6 +141,33 @@ describe("the key panel", () => {
         assert.equal(presenter.highlighted(), 1)
         app.keys.get("k").pressed()
         assert.deepEqual(reports, [0])
+    })
+
+    it("marks a tile that leads on and one that stays", () => {
+        const symbols = []
+        const app = hammerspoon()
+        create((icon) => { symbols.push(icon.symbol); return /** @type {any} */ ("image") }).show({ placeholder: "", selected: 0, rows: [row("A", { next: "level" }), row("B", { next: "stay" }), row("C")] })
+        assert.deepEqual(symbols, ["chevron.right", "pin"])
+        assert.equal(app.elements.filter((each) => each.type === "image").length, 2)
+    })
+
+    it("takes its keys at once and is drawn after its delay, or never when it is left before", () => {
+        const { app, reports, presenter, view } = opened(ROWS)
+        presenter.hide()
+        presenter.show(view({ delay: 0.2 }))
+        assert.deepEqual([app.canvas.shown, app.timer.seconds], [false, 0.2])
+        app.keys.get("k").pressed()
+        // A click where the panel is not yet drawn is a click elsewhere.
+        app.click({ location: { x: app.canvas.at.x + 5, y: app.canvas.at.y + 5 } })
+        assert.deepEqual(reports, [2, "away"])
+        app.timer.fn()
+        assert.equal(app.canvas.shown, true)
+        app.click({ location: { x: app.canvas.at.x + 5, y: app.canvas.at.y + 5 } })
+        assert.equal(reports.length, 2)
+        presenter.hide()
+        presenter.show(view({ delay: 0.2 }))
+        presenter.hide()
+        assert.equal(app.timer, null)
     })
 
     it("goes up a level with backspace", () => {

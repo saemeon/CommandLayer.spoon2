@@ -743,3 +743,9 @@ pointer for the actions of the selection, a guide for keys in a row, and a home 
 are views (as Spacemacs has a tree of keys). `cmd+space` stays the way into the list. All three are
 one drawing in `host/keypanel.js` in other shapes; the kernel got the sequences in
 `keybindings.json`, `{ picker }` in a view, and `quickOpen` with `item`, `keys` and `presenter`.
+
+## [2026-12-28] done | Group names, a delay, marks and a warning for the panels
+Taken from which-key, transient and MenuHammer, on the owner's word. Commands run as before: the
+kernel only describes more (`next` on a row, `delay` on a view, the settings `quickOpen.keyGroups`
+and `quickOpen.guideDelay`) and the panel draws it. Two entries of a view with one letter are a
+problem shown, except commands with a `when`, which may take turns.

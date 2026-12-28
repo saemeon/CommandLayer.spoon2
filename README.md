@@ -160,6 +160,14 @@ A key in `keybindings.json` can go on with letters or digits. After the first ke
 { "key": "ctrl+alt+k r", "command": "quickOpen", "args": { "query": "recent " }, "global": true }
 ```
 
+The guide is drawn after 0.2 seconds (`quickOpen.guideDelay`), but its keys work at once: if you know them, you see nothing. Name a group of keys in `settings.json`:
+
+```json
+"quickOpen.keyGroups": { "ctrl+alt+k m": { "title": "Media", "icon": { "symbol": "play" } } }
+```
+
+An arrow on a tile leads to another panel, and a pin keeps the panel open.
+
 ## Other Spoons
 
 Each action that another loaded Spoon exports in `bindings` is a row. A Spoon without `bindings` gets rows through the setting `spoons.methods`:
@@ -194,7 +202,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.25.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.26.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

@@ -129,7 +129,8 @@ key, `in`, `not in`, and numeric comparison. `=~` takes a JavaScript regular exp
   with `global: true`. Only the first chord is bound. It opens the guide: the keys that can
   follow, drawn by the presenter that `quickOpen.guidePresenter` names (`keyGuide`). A key with
   more keys behind it leads to those, and back comes to the keys before. No letter is a hotkey
-  until the guide is open. A chord that runs a command itself cannot start a sequence.
+  until the guide is open. `quickOpen.keyGroups` names a key that more keys follow, and
+  `quickOpen.guideDelay` is the wait before the guide is drawn. A chord that runs a command itself cannot start a sequence.
 - The Spoon exports one action, `enter`, with `alt+space` as its suggested hotkey.
 
 ## Matching and ranking
@@ -375,7 +376,9 @@ without `global` wins over a `global` entry of the same key.
 and `enabled`, and, when the row has them, `kind`, `id`, `section` (the title of the section
 it is in) and `positions` (the places in `label` of the letters the query matched). The
 chooser ignores the last four. `mnemonic` (the letter that picks the row) and `repeat` (a held
-key picks it again) are for a presenter with keys.
+key picks it again) are for a presenter with keys. `next` says what a pick does when it does not
+close the launcher: `"level"` leads to more rows, `"stay"` keeps these. A view with `delay` is
+drawn after so many seconds, but takes its keys at once.
 
 The hierarchy is in the pickers, not in the presenter: a pick can lead to more rows, and back
 goes up. A list and a panel are two ways to show the same levels, so no presenter keeps a
