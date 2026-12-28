@@ -35,7 +35,7 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 ## Topics
 
 ### Core
-The contract is `devdocs/design.md`, frozen at the git tag `contract-3`; since then only the optional row field `first` was added. Finished work is in `devdocs/log.md`. Finished plugins are merged without asking, once checked (owner, 2026-12-28).
+The contract is `devdocs/design.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`. Finished plugins are merged without asking, once checked (owner, 2026-12-28).
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
@@ -143,37 +143,22 @@ done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Se
 #### Plugin: developer
 done when: `tests/developer.test.js` covers Show Logs, Set Log Level…, Inspect Context Keys (the keys and their values now, as rows) and Show Performance
 - Lua: `developer.lua` (150 lines)
-- uses: `cl.getCommands`, context, a picker of rows; a way to read every context key (`cl.getContextKeys`), which `cl` does not have yet
+- uses: `cl.getContextKeys`, `cl.contextValue`, `cl.getPerformance`, `cl.resetPerformance`, `cl.getLogLevels`, `cl.setLogLevel`
 - reference: `plugins/workbench.js`
-- Q!: Shall `cl` get `getContextKeys(ctx)`, `setLogLevel(level)` and `performance()`?
-  - why: Developer shows the context keys, the log level and the slowest sources, and `cl` gives none of them
-  - options: (a) all three; (b) the context keys only; (c) drop the plugin
-  - proposed: (a)
 
 #### Plugin: rerun
 done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Command…, each with the arguments the command had
 - Lua: `rerun.lua` (105 lines)
-- uses: a record of each run command with its arguments, which `cl` does not have yet
+- uses: the hook `picked` of a declaration, `cl.executeCommand`
 - reference: `plugins/workbench.js`
-- Q!: Shall a plugin's declaration get a hook `picked(row)`, called after a row was picked?
-  - why: Rerun has to know each picked command and its arguments; the Lua launcher had this hook
-  - options: (a) add the hook; (b) drop the plugin
-  - proposed: (a); it answers the zoxide question below too
-- Q: Shall a folder opened from another list or with `cmd+k` also count as a visit for zoxide?
-  - why: the Lua launcher counted those; here only a pick in `zoxide ` counts, as a plugin cannot see picks made elsewhere
-  - options: (a) add a hook for "a row was picked" to the core; (b) leave it
-  - proposed: (b) for now, and (a) together with this plugin, which needs a similar record
+- [ ] a folder opened from another list or with `cmd+k` also counts as a visit for zoxide, through the same hook
 
 #### Plugin: settings
 done when: `tests/settings.test.js` covers a Settings picker that lists every plugin and every setting with its value now and its description, and opens `settings.json` on a pick
 - Lua: `settings.lua` (160 lines)
-- uses: the settings schema (`cl.getConfiguration`), which `cl` does not expose yet; `workbench.openSettings`
+- uses: `cl.getConfiguration`, `workbench.openSettings`
 - reference: `plugins/workbench.js`
 - note: the Lua original flips switches. `devdocs/design.md` says the launcher does not write the person's files, so this item is the read-only list.
-- Q!: Shall `cl` get `getConfiguration()`, which gives every setting with its value, default and description?
-  - why: the list is made of it, and the kernel already has it for `settings.schema.json`
-  - options: (a) add it; (b) drop the plugin, as `settings.schema.json` gives the same in VS Code
-  - proposed: (a)
 
 #### Plugin: zotero
 done when: `tests/zotero.test.js` covers a search of the Zotero library through its local interface, opening the PDF of a row and copying its citation key, and no rows when Zotero is not running

@@ -717,3 +717,9 @@ each caught by a test. Safari's scripts were compiled, not run: Safari was not o
   `rm -r ${workspaceFolder}/build` would have been another command.
 - `vscodebridge`: off as shipped, as in the Lua launcher.
 - Safari is asked only while it is in front, and keeps its last answer.
+
+## [2026-12-28] decision | Core parts for Rerun, Developer and Settings
+Agreed by the owner. All are optional additions to contract 3: the hook `picked` in a declaration,
+and `cl.getConfiguration`, `getContextKeys`, `getPerformance`, `resetPerformance`, `getLogLevels`,
+`getLogLevel`, `setLogLevel`. `picked` gives the command with every answered argument, not only the
+row, so a command can be run again without its questions. Times are of sources and context keys.

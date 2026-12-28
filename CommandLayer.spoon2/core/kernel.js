@@ -7,6 +7,7 @@
 const when = require("./when.js")
 const match = require("./match.js")
 const frecencyStore = require("./frecency.js")
+const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
 
 /**
@@ -66,7 +67,7 @@ const settingsFile = require("./settings.js")
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "iconThemes", "dispose"],
+    plugin: ["name", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "iconThemes", "picked", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
@@ -77,6 +78,9 @@ const CLOSE = "close"
 const STAY = "stay"
 const POP = "pop"
 const BACK = "back"
+
+// How much reaches the console: each level with the ones before it.
+const LOG_LEVELS = ["off", "error", "info"]
 
 const isThenable = (value) => value !== null && typeof value === "object" && typeof value.then === "function"
 // A chord that opens another picker replaces every level: `{ replace: { picker, query } }`.
@@ -143,10 +147,20 @@ function create(host, options = {}) {
     /** @type {settingsFile.Problem[]} */
     let problems = []
     const frecency = frecencyStore.create(options.state?.frecency)
+    const performance = performanceStore.create()
+    let logLevel = "info"
+    /** @type {Record<string, any>} What settings.json holds, before the defaults */
+    let written = {}
     /** @type {any} The open launcher, or null */
     let session = null
     /** @type {Set<string> | null} The context keys read while a source runs */
     let reading = null
+
+    const log = (level, text) => {
+        // A level that is not known is an error's.
+        const rank = Math.max(LOG_LEVELS.indexOf(level), 1)
+        if (rank <= LOG_LEVELS.indexOf(logLevel)) host.log(level, text)
+    }
 
     const problem = (source, message) => { problems.push({ source, message }) }
 
@@ -191,18 +205,22 @@ function create(host, options = {}) {
                         return undefined
                     }
                     let value
+                    const started = host.now()
+                    const taken = () => performance.add(`context key ${key}`, host.now() - started)
                     try {
                         value = declaration.get(ctx)
                     } catch (error) {
-                        host.log("error", `context key ${key}: ${error.message}`)
+                        log("error", `context key ${key}: ${error.message}`)
                     }
                     if (!isThenable(value)) {
+                        taken()
                         state.values.set(key, value)
                         return value
                     }
                     state.pending.set(key, Promise.resolve(value).catch((error) => {
-                        host.log("error", `context key ${key}: ${error.message}`)
+                        log("error", `context key ${key}: ${error.message}`)
                     }).then((late) => {
+                        taken()
                         state.values.set(key, late)
                         state.pending.delete(key)
                         contextResolved(ctx, key)
@@ -245,7 +263,7 @@ function create(host, options = {}) {
                 try {
                     return declaration.get(ctx, item)
                 } catch (error) {
-                    host.log("error", `context key ${key}: ${error.message}`)
+                    log("error", `context key ${key}: ${error.message}`)
                     return undefined
                 }
             }
@@ -277,7 +295,7 @@ function create(host, options = {}) {
             host,
             exec: (command, args, opts) => host.exec(command, args, opts),
             alert: (text) => host.alert(text),
-            log: (level, text) => host.log(level, `${plugin.name}: ${text}`),
+            log: (level, text) => log(level, `${plugin.name}: ${text}`),
             setting: (key) => settings[key.includes(".") ? key : `${plugin.name}.${key}`],
             invalidate,
             executeCommand,
@@ -292,6 +310,14 @@ function create(host, options = {}) {
             getKeybindings: () => keybindings.slice(),
             getProblems: () => problems.slice(),
             isOpen: () => session !== null,
+            getConfiguration: () => Object.entries(declared).sort(([a], [b]) => a.localeCompare(b))
+                .map(([key, declaration]) => ({ ...declaration, key, value: settings[key], modified: key in written })),
+            getContextKeys: () => [...new Set([...[...contextKeys].filter(([, entry]) => !entry.item).map(([key]) => key), ...staticContext.keys()])].sort(),
+            getPerformance: () => performance.timings(),
+            resetPerformance: () => performance.reset(),
+            getLogLevels: () => LOG_LEVELS.slice(),
+            getLogLevel: () => logLevel,
+            setLogLevel: (level) => { if (LOG_LEVELS.includes(level)) logLevel = level },
         }
     }
 
@@ -381,7 +407,7 @@ function create(host, options = {}) {
             try {
                 plugin.declaration.dispose?.()
             } catch (error) {
-                host.log("error", `${plugin.name}: dispose: ${error.message}`)
+                log("error", `${plugin.name}: dispose: ${error.message}`)
             }
         }
         plugins.clear()
@@ -394,6 +420,7 @@ function create(host, options = {}) {
         staticContext.clear()
         declared = {}
         settings = {}
+        written = {}
         keybindings = []
         problems = []
     }
@@ -419,6 +446,7 @@ function create(host, options = {}) {
         }
         const resolved = settingsFile.resolveSettings(read.values, declared)
         settings = resolved.values
+        written = read.values
         problems.push(...resolved.problems)
         applyPickerSettings()
 
@@ -583,16 +611,19 @@ function create(host, options = {}) {
             state.rows = Array.isArray(rows) ? rows : []
             state.pending = false
             level.combined = null
+            performance.add(`source ${name}`, host.now() - started)
             return true
         }
+        let started = 0
         const call = (waited) => {
+            started = host.now()
             let result
             reading = state.reads
             try {
                 // `given` is what is known here: the answers before a question, or the row that opened the picker.
                 result = source.rows(search ? text : "", ctx, state.controller.signal, level.given ?? {})
             } catch (error) {
-                host.log("error", `source ${name}: ${error.message}`)
+                log("error", `source ${name}: ${error.message}`)
                 result = []
             } finally {
                 reading = null
@@ -602,7 +633,7 @@ function create(host, options = {}) {
                 return
             }
             Promise.resolve(result).catch((error) => {
-                host.log("error", `source ${name}: ${error.message}`)
+                log("error", `source ${name}: ${error.message}`)
                 return []
             }).then((rows) => {
                 if (land(rows) && session?.level === level) redraw()
@@ -862,7 +893,7 @@ function create(host, options = {}) {
         if (row.command === "quickOpen" || row.command.startsWith("quickOpen.")) {
             return handleKey(current, level, { entry: { command: row.command, args: row.args }, row, picked: true })
         }
-        return runCommand(current, row.command, row.args, row.textCommand ? { text, via: "pick" } : { item: row, via: "pick" })
+        return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), row, via: "pick" })
     }
 
     async function showActions(current, row) {
@@ -920,7 +951,7 @@ function create(host, options = {}) {
             empty: spec.empty,
         }, { answering: true, given: { ...values }, waiting: isThenable(options) })
         if (isThenable(options)) {
-            Promise.resolve(options).catch((error) => { host.log("error", `${command.id} ${name}: ${error.message}`) }).then((late) => {
+            Promise.resolve(options).catch((error) => { log("error", `${command.id} ${name}: ${error.message}`) }).then((late) => {
                 level.spec.rows = optionRows(late)
                 level.waiting = false
                 level.combined = null
@@ -953,7 +984,7 @@ function create(host, options = {}) {
      * @param {any} current The open session, or null
      * @param {string} id
      * @param {Record<string, any>} [given] Arguments that were given
-     * @param {{ item?: Row, text?: string, via?: "pick" | "id" | "call", ctx?: Record<string, any> }} [how]
+     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", ctx?: Record<string, any> }} [how]
      * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
      */
     async function runCommand(current, id, given, how = {}) {
@@ -1034,8 +1065,9 @@ function create(host, options = {}) {
         const after = command.after ?? CLOSE
         if (current && after === CLOSE) closeSession(current)
         frecency.add(`command:${id}`, host.now())
+        if (how.via === "pick") tellPicked({ command: id, args: { ...values }, row: how.row })
         const failed = (error) => {
-            host.log("error", `${id}: ${error.stack ?? error.message}`)
+            log("error", `${id}: ${error.stack ?? error.message}`)
             host.alert(`Could not run ${command.title ?? id}: ${error.message}`)
         }
         let result
@@ -1052,6 +1084,17 @@ function create(host, options = {}) {
         if (!current || after === CLOSE) return CLOSE
         if (own) return leave(CLOSE)
         return after === BACK ? POP : STAY
+    }
+
+    // Tells the plugins what a pick runs, before it runs: a reload would unload them.
+    function tellPicked(pick) {
+        for (const plugin of plugins.values()) {
+            try {
+                plugin.declaration.picked?.(pick)
+            } catch (error) {
+                log("error", `${plugin.name}: picked: ${error.message}`)
+            }
+        }
     }
 
     let lastResult

@@ -1478,3 +1478,112 @@ describe("a command that takes an item and text", () => {
         assert.deepEqual(host.labels(), ["Find … in it"])
     })
 })
+
+describe("what a plugin can learn about the launcher", () => {
+    // A plugin that keeps its `cl` and every pick, beside one it watches.
+    function watched(more = {}, options) {
+        const picks = []
+        const got = {}
+        const watcher = (cl) => { got.cl = cl; return { name: "watcher", picked: (pick) => { picks.push(pick) } } }
+        const other = (cl) => ({
+            name: "z",
+            configuration: { size: { type: "number", default: 3, description: "How big." } },
+            configurationDefaults: { "quickOpen.defaultPicker": "p" },
+            commands: [
+                { id: "z.go", title: "Go", args: { thing: { kind: "thing" }, how: { options: ["fast", "slow"] } }, run: (args) => { args.how = "changed" } },
+                { id: "z.outer", title: "Outer", run: () => cl.executeCommand("z.inner") },
+                { id: "z.inner", run: () => {} },
+                { id: "z.find", title: "Find ${query}", args: { query: { text: true } }, run: () => {} },
+            ],
+            sources: { "z.rows": { mode: "list", kinds: ["thing"], pickers: ["p"], rows: () => [{ kind: "thing", id: "one", label: "one", command: "z.go" }] } },
+            pickers: [{ name: "p", sources: ["commands"], textCommands: "fallback" }],
+            keybindings: [{ key: "cmd+i", command: "z.inner" }],
+            ...more,
+        })
+        return { ...setup([watcher, other], options), picks, got }
+    }
+
+    it("tells of a picked command with every answer, before the command can change them", async () => {
+        const { kernel, host, picks } = watched()
+        kernel.enter()
+        await tick()
+        await host.pick("one")
+        assert.deepEqual(picks, [])
+        await host.pick("slow")
+        assert.deepEqual(picks.map(({ command, args, row }) => [command, args.thing.id, args.how, row.label]), [["z.go", "one", "slow", "one"]])
+    })
+
+    it("tells of typed text, and not of keys or of commands that commands run", async () => {
+        const { kernel, host, picks } = watched()
+        kernel.enter()
+        await tick()
+        await host.type("zzqq")
+        await host.pick("Find zzqq")
+        kernel.enter()
+        await tick()
+        await host.pick("Outer")
+        kernel.enter()
+        await tick()
+        kernel.press("cmd+i")
+        await tick()
+        await kernel.executeCommand("z.inner")
+        assert.deepEqual(picks.map((pick) => [pick.command, pick.args]), [["z.find", { query: "zzqq" }], ["z.outer", {}]])
+    })
+
+    it("runs the command when a plugin fails to hear of it", async () => {
+        const { kernel, host } = watched({ picked: () => { throw new Error("deaf") } })
+        kernel.enter()
+        await tick()
+        await host.pick("Outer")
+        assert.deepEqual(host.alerts, [])
+        assert.deepEqual(host.logs, ["error: z: picked: deaf"])
+    })
+
+    it("lists every setting with its value and whether settings.json sets it", () => {
+        const { got } = watched({}, { settings: '{ "z.size": 5, "watcher.enabled": true }' })
+        const all = got.cl.getConfiguration()
+        assert.deepEqual(all.find((entry) => entry.key === "z.size"), { key: "z.size", value: 5, modified: true, type: "number", default: 3, description: "How big." })
+        assert.equal(all.find((entry) => entry.key === "z.enabled").modified, false)
+        assert.equal(all.find((entry) => entry.key === "quickOpen.defaultPicker").value, "p")
+        assert.deepEqual(all.map((entry) => entry.key), all.map((entry) => entry.key).toSorted((a, b) => a.localeCompare(b)))
+    })
+
+    it("names the context keys, without those of a row", () => {
+        const { got } = watched({ context: { front: () => "a", ofRow: { item: true, get: () => 1 } } })
+        got.cl.setContext("mode", "b")
+        assert.deepEqual(got.cl.getContextKeys(), ["front", "mode"])
+    })
+
+    it("times each source and context key until its answer is there", async () => {
+        const made = watched({
+            context: { slow: async () => { await tick(); made.host.time += 40; return 1 } },
+            sources: { "z.rows": { mode: "list", pickers: ["p"], rows: (query, ctx) => { made.host.time += 7; return ctx.slow ? [{ label: "one" }] : [] } } },
+        })
+        made.kernel.enter()
+        for (let i = 0; i < 4; i++) await tick()
+        const figures = Object.fromEntries(made.got.cl.getPerformance().map((entry) => [entry.name, entry]))
+        assert.deepEqual(figures["source z.rows"], { name: "source z.rows", count: 2, total: 14, max: 7, last: 7, median: 7, p90: 7 })
+        assert.ok(figures["context key slow"].last >= 40)
+        assert.equal(made.got.cl.getPerformance()[0].name, "context key slow")
+        made.got.cl.resetPerformance()
+        assert.deepEqual(made.got.cl.getPerformance(), [])
+    })
+
+    it("works out the figures from the latest hundred times", () => {
+        const store = require("../CommandLayer.spoon2/core/performance.js").create()
+        store.add("a", 1000)
+        for (let i = 1; i <= 100; i++) store.add("a", i)
+        assert.deepEqual(store.timings(), [{ name: "a", count: 101, total: 6050, max: 1000, last: 100, median: 50, p90: 90 }])
+    })
+
+    it("lets only the chosen levels reach the console", () => {
+        const { host, got: { cl } } = watched()
+        const both = () => { host.logs.length = 0; cl.log("error", "e"); cl.log("info", "i"); return host.logs.length }
+        assert.equal(both(), 2)
+        for (const [level, count] of [["error", 1], ["loud", 1], ["off", 0], ["info", 2]]) {
+            cl.setLogLevel(level)
+            assert.equal(both(), count, level)
+        }
+        assert.deepEqual([cl.getLogLevels(), cl.getLogLevel()], [["off", "error", "info"], "info"])
+    })
+})

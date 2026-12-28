@@ -211,6 +211,7 @@ the world through `cl`.
 | `context` | `{ key: getter }` or `{ key: { get, when, item } }`. |
 | `presenters` | `{ "<name>": presenter }`, see "Presenter" below. |
 | `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
+| `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
 
 ### `cl`
@@ -226,6 +227,10 @@ the world through `cl`.
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
 | `cl.getCommands()`, `cl.getPickers()`, `cl.getKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. |
+| `cl.getConfiguration()` | Every setting by key, those of plugins that are off too: `{ key, value, modified, type, default, enum, description }`. `modified`: `settings.json` sets it. |
+| `cl.getContextKeys()` | The names of the context keys, without those of a row (`item`). Read a value with `cl.contextValue(ctx, key)`. |
+| `cl.getPerformance()`, `cl.resetPerformance()` | How long each source and context key took: `{ name, count, total, max, last, median, p90 }` in milliseconds, the longest `max` first. |
+| `cl.getLogLevels()`, `cl.getLogLevel()`, `cl.setLogLevel(level)` | How much reaches the console: `off`, `error` or `info`. Until Hammerspoon 2 reloads. |
 | `cl.host` | The host's services, below. |
 
 ### Host services
