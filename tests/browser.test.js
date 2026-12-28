@@ -1,0 +1,228 @@
+"use strict"
+
+const { describe, it } = require("node:test")
+const assert = require("node:assert/strict")
+const { setup, tick, plugin } = require("./fakehost.js")
+
+const BRAVE = "com.brave.Browser"
+const TABS = [
+    "1\t1\tfalse\thttps://example.org/a\tPage A",
+    "1\t2\ttrue\thttps://www.example.com/watch?v=1\tNow\tPlaying",
+    "2\t1\ttrue\thttps://news.example.net/\tNews",
+    "not a tab line",
+    "",
+].join("\n")
+const BOOKMARKS = JSON.stringify({ roots: {
+    bookmark_bar: { type: "folder", name: "Bookmarks", children: [
+        { type: "url", name: "Wiki", url: "https://wiki.example.org/" },
+        { type: "folder", name: "Work", children: [{ type: "url", name: "", url: "https://tracker.example.com/board" }] },
+    ] },
+    other: { type: "folder", name: "", children: [
+        { type: "url", name: "Loose", url: "https://loose.example/" },
+        { type: "folder", name: "Deep", children: [{ type: "url", name: "Down", url: "https://down.example/" }] },
+    ] },
+    sync_transaction_version: "1",
+} })
+const FILE = "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Bookmarks"
+
+function launcher({ settings, frontmost = BRAVE, running = [BRAVE], answer = {}, modified = { [FILE]: 5 } } = {}) {
+    const calls = []
+    const state = { tabs: TABS, reads: 0, modified }
+    const made = setup([plugin("workbench"), plugin("apps"), plugin("browser")], {
+        settings,
+        services: {
+            expand: (path) => path,
+            applications: { running: () => running.map((id) => ({ id })), frontmost: () => ({ id: frontmost, name: "Front" }) },
+            fs: { modified: (path) => state.modified[path] ?? 0, read: () => { state.reads++; return BOOKMARKS } },
+            open: async (target, options) => { calls.push(["open", target, options]); return { code: 0 } },
+            clipboard: { write: (text) => calls.push(["copy", text]) },
+        },
+    })
+    made.host.answers = (command, args) => {
+        if (command !== "/usr/bin/osascript") return null
+        const script = args[1]
+        if (script.includes("set out to")) return answer.tabs ?? { stdout: state.tabs }
+        if (script.includes("active tab of front window")) return answer.active ?? { stdout: "https://www.example.com/watch?v=1\nNow Playing\n" }
+        return answer.onTab ?? { stdout: "ok\n" }
+    }
+    const scripts = () => made.host.execs.filter((call) => call.command === "/usr/bin/osascript").map((call) => call.args[1])
+    return Object.assign(made, { calls, state, scripts })
+}
+
+// Opens a picker and lets the tabs that are read behind it land.
+async function open(made, query) {
+    made.kernel.enter({ query })
+    await tick()
+    await tick()
+}
+
+describe("browser", () => {
+    it("loads without problems", () => {
+        assert.deepEqual(launcher().problems, [])
+    })
+
+    it("writes a value into AppleScript with its quotes and backslashes escaped", () => {
+        assert.equal(plugin("browser").appleScriptString('a"b\\c'), '"a\\"b\\\\c"')
+    })
+
+    it("reads the tab lines, a tab inside a title kept", () => {
+        assert.deepEqual(plugin("browser").parseTabs(TABS), [
+            { window: 1, index: 1, active: false, url: "https://example.org/a", title: "Page A" },
+            { window: 1, index: 2, active: true, url: "https://www.example.com/watch?v=1", title: "Now\tPlaying" },
+            { window: 2, index: 1, active: true, url: "https://news.example.net/", title: "News" },
+        ])
+    })
+
+    it("reads typed text as an address only when it is one", () => {
+        const { parseUrl } = plugin("browser")
+        assert.equal(parseUrl("https://example.org/a b"), null)
+        assert.equal(parseUrl(" https://example.org/{x} "), "https://example.org/%7Bx%7D")
+        assert.equal(parseUrl("www.example.org"), "https://www.example.org")
+        assert.equal(parseUrl("example.org/path"), "https://example.org/path")
+        assert.equal(parseUrl("example.org"), null)
+        assert.equal(parseUrl("file:///tmp/x"), "file:///tmp/x")
+        assert.equal(parseUrl("a.b"), null)
+        assert.equal(parseUrl("notes.md"), null)
+    })
+
+    it("reads bookmarks with the folders above them", () => {
+        assert.deepEqual(plugin("browser").parseBookmarks(BOOKMARKS), [
+            { name: "Wiki", url: "https://wiki.example.org/", folder: "Bookmarks" },
+            { name: "https://tracker.example.com/board", url: "https://tracker.example.com/board", folder: "Bookmarks ▸ Work" },
+            { name: "Loose", url: "https://loose.example/", folder: "" },
+            { name: "Down", url: "https://down.example/", folder: "Deep" },
+        ])
+        assert.deepEqual(plugin("browser").parseBookmarks("{"), [])
+    })
+
+    it("lists a running browser's tabs late, the one you are on last", async () => {
+        const made = launcher()
+        // What the picker showed first, before the read landed.
+        const show = made.host.presenter.show
+        let first
+        made.host.presenter.show = (view) => { first = view.rows.map((row) => row.label); show(view) }
+        await open(made, "tabs ")
+        assert.deepEqual(first, ["No tabs"])
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [
+            ["Page A", "Brave · example.org"], ["News", "Brave · news.example.net"], ["Now\tPlaying", "Brave · example.com"],
+        ])
+        assert.deepEqual(made.host.view.rows[0].icon, { app: BRAVE })
+        assert.match(made.scripts()[0], /^tell application id "com\.brave\.Browser"/)
+    })
+
+    it("keeps the browser's order while another app is in front, and asks no stopped browser", async () => {
+        const made = launcher({ frontmost: "com.apple.finder" })
+        await open(made, "tabs ")
+        assert.deepEqual(made.host.labels(), ["Page A", "Now\tPlaying", "News"])
+        const stopped = launcher({ running: [] })
+        await open(stopped, "tabs ")
+        assert.deepEqual(stopped.scripts(), [])
+        assert.deepEqual(stopped.host.labels(), ["No tabs"])
+    })
+
+    it("finds a tab in the root by a word of its URL and goes to it by URL", async () => {
+        const made = launcher()
+        await open(made, "")
+        await made.host.type("watch")
+        await made.host.pick("Now\tPlaying")
+        await tick()
+        const script = made.scripts().at(-1)
+        assert.match(script, /if item i of urls is "https:\/\/www\.example\.com\/watch\?v=1" then/)
+        assert.match(script, /set active tab index of theWindow to i\n\s+set index of theWindow to 1\n\s+activate/)
+        assert.deepEqual(made.calls, [])
+    })
+
+    it("opens the URL when the tab is gone", async () => {
+        const made = launcher({ answer: { onTab: { stdout: "gone\n" } }, settings: '{ "browser.application": "com.google.Chrome" }' })
+        await made.kernel.executeCommand("browser.goToTab", { tab: { kind: "tab", url: "https://example.org/a", browser: BRAVE } })
+        assert.deepEqual(made.calls, [["open", "https://example.org/a", { bundle: "com.google.Chrome" }]])
+        assert.deepEqual(made.host.alerts, [])
+    })
+
+    it("says once how to allow control when macOS refuses it, and opens the URL", async () => {
+        const refusal = { code: 1, stderr: "execution error: Not authorized to send Apple events to Brave Browser. (-1743)" }
+        const made = launcher({ answer: { onTab: refusal, tabs: refusal } })
+        await open(made, "tabs ")
+        await made.kernel.executeCommand("browser.goToTab", { tab: { kind: "tab", url: "https://example.org/a", browser: BRAVE } })
+        assert.equal(made.host.alerts.length, 1)
+        assert.match(made.host.alerts[0], /Automation/)
+        assert.deepEqual(made.calls, [["open", "https://example.org/a", {}]])
+    })
+
+    it("closes the tab in front without asking, and says when it is gone", async () => {
+        const made = launcher()
+        await made.kernel.executeCommand("browser.closeTab")
+        assert.match(made.scripts().find((script) => script.includes("close tab")), /is "https:\/\/www\.example\.com\/watch\?v=1" then\n\s+close tab i of theWindow/)
+        const gone = launcher({ answer: { onTab: { stdout: "gone\n" } } })
+        await gone.kernel.executeCommand("browser.closeTab")
+        assert.deepEqual(gone.host.alerts, ["That tab is gone"])
+    })
+
+    it("copies the URL of the page in front, plain and as a Markdown link", async () => {
+        const made = launcher({ answer: { active: { stdout: "https://example.org/a\nA [draft] page\n" } } })
+        await made.kernel.executeCommand("browser.copyUrl")
+        await made.kernel.executeCommand("browser.copyMarkdownLink")
+        assert.deepEqual(made.calls, [["copy", "https://example.org/a"], ["copy", "[A \\[draft\\] page](https://example.org/a)"]])
+    })
+
+    it("asks which page when no browser is in front", async () => {
+        const made = launcher({ frontmost: "com.apple.finder" })
+        made.kernel.executeCommand("browser.copyUrl")
+        await tick()
+        await tick()
+        assert.equal(made.host.visible, true)
+        assert.equal(made.scripts().some((script) => script.includes("active tab of front window")), false)
+        await made.host.pick("Wiki")
+        assert.deepEqual(made.calls, [["copy", "https://wiki.example.org/"]])
+    })
+
+    it("gives the page in front as url and pageTitle to a when clause", async () => {
+        const made = launcher()
+        made.kernel.use(() => ({
+            name: "probe",
+            commands: [{ id: "probe.onVideo", title: "On Video", when: "url =~ /example\\.com\\/watch/ && pageTitle == 'Now Playing'", run: () => {} }],
+        }))
+        made.kernel.start({ settings: null, keybindings: null })
+        await open(made, ">On Video")
+        await tick()
+        assert.deepEqual(made.host.labels(), ["On Video"])
+        assert.equal(made.scripts().filter((script) => script.includes("active tab of front window")).length, 1)
+    })
+
+    it("offers a typed address in the root and opens it", async () => {
+        const made = launcher()
+        await open(made, "")
+        await made.host.type("example.org/docs")
+        assert.equal(made.host.labels().at(-1), "https://example.org/docs")
+        await made.host.pick("https://example.org/docs")
+        assert.deepEqual(made.calls, [["open", "https://example.org/docs", {}]])
+    })
+
+    it("searches the web for typed text that matches nothing", async () => {
+        const made = launcher({ settings: '{ "browser.searchUrl": "https://search.example/?q=%s&x=1" }' })
+        await open(made, "")
+        await made.host.type("zzqq café & tea")
+        await made.host.pick("Browser: Search the Web for zzqq café & tea")
+        assert.deepEqual(made.calls, [["open", "https://search.example/?q=zzqq%20caf%C3%A9%20%26%20tea&x=1", {}]])
+    })
+
+    it("lists bookmarks behind their prefix and reads the file again only when written", async () => {
+        const made = launcher()
+        await open(made, "bookmarks ")
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [
+            ["Wiki", "Brave · Bookmarks · wiki.example.org"],
+            ["https://tracker.example.com/board", "Brave · Bookmarks ▸ Work · tracker.example.com"],
+            ["Loose", "Brave · loose.example"],
+            ["Down", "Brave · Deep · down.example"],
+        ])
+        await made.host.escape()
+        await open(made, "bookmarks ")
+        assert.equal(made.state.reads, 1)
+        await made.host.escape()
+        made.state.modified[FILE] = 6
+        await open(made, "bookmarks ")
+        assert.equal(made.state.reads, 2)
+        await made.host.pick("Loose")
+        assert.deepEqual(made.calls, [["open", "https://loose.example/", {}]])
+    })
+})
