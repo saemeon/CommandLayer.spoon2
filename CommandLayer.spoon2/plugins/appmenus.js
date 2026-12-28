@@ -2,6 +2,9 @@
 
 "use strict"
 
+const SELECT_SECONDS = 0.08
+const SELECT_TRIES = 12
+
 /**
  * Lists the items of a menu tree that can be chosen, each with the path of titles to it.
  * @param {{ title: string, enabled?: boolean, separator?: boolean, items?: any[] }[]} menus
@@ -58,13 +61,17 @@ function plugin(cl) {
         }))
     }
 
-    // The app has to be in front before one of its menu items can be chosen.
+    // The app has to be in front before one of its menu items can be chosen, and how long that
+    // takes varies: the item is tried again for up to a second.
     function select({ menu, app = menu?.app, path = menu?.path }) {
         if (!app || !Array.isArray(path)) return
         if (!cl.host.menus.activate(app)) { cl.alert("No longer running"); return }
-        cl.host.after(0.08, () => {
-            if (!cl.host.menus.select(app, path)) cl.alert("Menu item unavailable")
+        const attempt = (left) => cl.host.after(SELECT_SECONDS, () => {
+            if (cl.host.menus.select(app, path)) return
+            if (left > 1) attempt(left - 1)
+            else cl.alert("Menu item unavailable")
         })
+        attempt(SELECT_TRIES)
     }
 
     return {

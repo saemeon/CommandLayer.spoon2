@@ -37,7 +37,7 @@ function launcher({ settings, frontmost = { id: "com.apple.finder", name: "Finde
             menus: {
                 items: (app) => { calls.push(["items", app]); return state.menus },
                 activate: (app) => { calls.push(["activate", app]); return running },
-                select: (app, path) => { calls.push(["select", app, path]); return selects },
+                select: (app, path) => { calls.push(["select", app, path]); return typeof selects === "function" ? selects() : selects },
             },
             clipboard: { write: (text) => calls.push(["copy", text]) },
             after: (seconds, fn) => timers.push([seconds, fn]),
@@ -47,6 +47,30 @@ function launcher({ settings, frontmost = { id: "com.apple.finder", name: "Finde
     const elapse = () => { for (const [, fn] of timers.splice(0)) fn() }
     return Object.assign(made, { calls, timers, state, elapse })
 }
+
+describe("the menus service", () => {
+    function service({ front = "a", enabled = true } = {}) {
+        const clicks = []
+        const app = {
+            findMenuItemByPath: () => enabled === null ? null : { title: "x", enabled },
+            selectMenuItemByPath: (path) => { clicks.push(path); return true },
+        }
+        globalThis.hs = { application: { matchingBundleID: (id) => id === "a" ? app : null, frontmost: () => ({ bundleID: front }) } }
+        return { menus: require("../CommandLayer.spoon2/host/services/menus.js")({}).menus, clicks }
+    }
+
+    it("clicks an item only when its app is in front and the item is enabled", () => {
+        const ready = service()
+        assert.equal(ready.menus.select("a", ["x"]), true)
+        assert.deepEqual(ready.clicks, [["x"]])
+        for (const options of [{ front: "b" }, { enabled: false }, { enabled: null }]) {
+            const not = service(options)
+            assert.equal(not.menus.select("a", ["x"]), false)
+            assert.deepEqual(not.clicks, [])
+        }
+        assert.equal(service().menus.select("gone", ["x"]), false)
+    })
+})
 
 describe("appmenus", () => {
     it("loads without problems", () => {
@@ -148,11 +172,24 @@ describe("appmenus", () => {
         assert.deepEqual(calls, [["activate", "com.apple.mail"], ["select", "com.apple.mail", ["Mailbox", "Get All New Mail"]]])
     })
 
+    it("tries again while the app is still coming to the front, and chooses once", async () => {
+        const answers = [false, false, true]
+        const { kernel, host, calls, timers, elapse } = launcher({ selects: () => answers.shift() })
+        await kernel.executeCommand("appmenus.select", { app: "a", path: ["x"] })
+        for (let turn = 0; turn < 5; turn++) elapse()
+        assert.equal(calls.filter((call) => call[0] === "select").length, 3)
+        assert.deepEqual(timers, [])
+        assert.deepEqual(host.alerts, [])
+    })
+
     it("says so when the item cannot be chosen or the app is gone", async () => {
         const first = launcher({ selects: false })
         await first.kernel.executeCommand("appmenus.select", { app: "a", path: ["x"] })
+        for (let turn = 0; turn < 11; turn++) first.elapse()
+        assert.deepEqual(first.host.alerts, [])
         first.elapse()
         assert.deepEqual(first.host.alerts, ["Menu item unavailable"])
+        assert.deepEqual(first.timers, [])
         const second = launcher({ running: false })
         await second.kernel.executeCommand("appmenus.select", { app: "a", path: ["x"] })
         assert.deepEqual(second.host.alerts, ["No longer running"])

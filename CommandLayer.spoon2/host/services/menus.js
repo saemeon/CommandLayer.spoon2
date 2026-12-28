@@ -21,6 +21,11 @@ module.exports = (host) => ({
         items: (bundleId) => plainMenus(hs.application.matchingBundleID(bundleId)?.getMenuItems()),
         // Brings the application to the front; false when it is not running.
         activate: (bundleId) => hs.application.matchingBundleID(bundleId)?.activate() ?? false,
-        select: (bundleId, path) => hs.application.matchingBundleID(bundleId)?.selectMenuItemByPath(path) ?? false,
+        // False until the item can be chosen: an app that is still coming to the front has its items disabled.
+        select: (bundleId, path) => {
+            const app = hs.application.matchingBundleID(bundleId)
+            if (!app || hs.application.frontmost()?.bundleID !== bundleId) return false
+            return app.findMenuItemByPath(path)?.enabled === true && app.selectMenuItemByPath(path)
+        },
     },
 })

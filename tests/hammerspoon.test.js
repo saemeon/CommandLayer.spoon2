@@ -72,7 +72,8 @@ describe("hammerspoon", () => {
     it("says so when the settings menu item cannot be chosen", async () => {
         const made = launcher({ selects: false })
         await pick(made, "Open Settings")
-        made.elapse()
+        // The item is tried for up to a second.
+        for (let turn = 0; turn < 12; turn++) made.elapse()
         assert.deepEqual(made.host.alerts, ["Menu item unavailable"])
     })
 
