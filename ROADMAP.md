@@ -105,6 +105,8 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] the owner's version 1 `keybindings.json` copied unchanged to `~/.config/Hammerspoon2/commandlayer/keybindings.json`, on the owner's word
 - to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
 - to see on screen: Show Icon Table opens the page in your browser, with the glyphs drawn (owner)
+- [x] fourth batch merged: `media`, `hammerspoon`, `maccy`, `raycast`, `ssh`
+- to see on screen: Play/Pause and the track commands act on a player; Hammerspoon: Open Settings and Open Console; Maccy: Clipboard History opens, stays open and pastes into the app in front; the two Raycast rows open; an SSH host connects in the terminal and in the editor (owner)
 - [x] third batch merged: `snippets`, `systemsettings`, `help`
 - to see on screen: `?` lists the prefixes and a pick types one; a pane of System Settings opens; Search Snippets opens Raycast (owner)
 - [x] second batch merged: `audio`, `calculator`, `processes`, `quicklinks`, `shortcuts`
@@ -151,7 +153,7 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the extensions that are not ported: an item each below
-- built by workers and merged, so without an item now: audio, brew, calculator, help, lazygit, processes, quicklinks, shortcuts, snippets, systemsettings
+- built by workers and merged, so without an item now: audio, brew, calculator, hammerspoon, help, lazygit, maccy, media, processes, quicklinks, raycast, shortcuts, snippets, ssh, systemsettings
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
 - [x] parts of the daily set that were left out: items "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
@@ -227,36 +229,12 @@ done when: `tests/grep.test.js` covers Search In…: a folder or file is picked,
 - reference: `plugins/files.js` (`files.search`)
 - note: the search reads the folder picked before from `given`, the fourth parameter of `rows`
 
-#### Plugin: hammerspoon
-done when: `tests/hammerspoon.test.js` covers Reload, Open Console, Open Settings and Open Config Folder for Hammerspoon 2
-- Lua: `hammerspoon.lua` (46 lines)
-- uses: commands, a host service over `hs.reload` and the console
-- reference: `plugins/system.js`, `plugins/workbench.js`
-
 #### Plugin: keybindings
 done when: `tests/keybindings.test.js` covers a Keyboard Shortcuts picker that lists every keybinding in effect with its command's title, and opens `keybindings.json` on a pick
 - Lua: `keybindings.lua` (285 lines)
 - uses: `cl.getKeybindings`, `cl.getCommands`, `workbench.openKeybindings`
 - reference: `plugins/workbench.js`
 - note: the Lua original changes and removes bindings. `devdocs/design.md` says the launcher does not write the person's files ("Not in v2"), so this item is the read-only list
-
-#### Plugin: maccy
-done when: `tests/maccy.test.js` covers Clipboard History: Maccy's own window opened, and a problem said when Maccy is not installed
-- Lua: `maccy.lua` (119 lines)
-- uses: a command, `cl.host.open` or `cl.host.keyStroke`
-- reference: `plugins/system.js`
-
-#### Plugin: media
-done when: `tests/media.test.js` covers Play/Pause, Next and Previous, sent as the media keys
-- Lua: `media.lua` (45 lines)
-- uses: commands, a host service for system keys (check `hs.eventtap` in `types/hammerspoon.d.ts`)
-- reference: `plugins/system.js`, `host/services/system.js`
-
-#### Plugin: raycast
-done when: `tests/raycast.test.js` covers `raycast.open` with a deeplink, and the deeplinks of the setting as rows
-- Lua: `raycast.lua` (147 lines)
-- uses: a command run by id, a `list` source, `cl.host.open`
-- reference: `plugins/system.js`
 
 #### Plugin: rerun
 done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Command…, each with the arguments the command had
@@ -267,7 +245,7 @@ done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Co
 - key: ships `cmd+r` for its picker while the launcher is open, as the Lua launcher did
 
 #### Plugin: secureinput
-done when: `tests/secureinput.test.js` covers a context key `secureInput`, and a warning in place of the key press when a command of `plugins/system.js` would press keys while Secure Input is on
+done when: `tests/secureinput.test.js` covers a context key `secureInput`, and a warning in place of the key press when a command of `plugins/system.js` or `plugins/media.js` would press keys while Secure Input is on
 - Lua: `secureinput.lua` (93 lines)
 - uses: a context key, a host service (check how Hammerspoon 2 reads Secure Input), a change in `plugins/system.js` (`press`)
 - reference: `plugins/system.js`
@@ -284,12 +262,6 @@ done when: `tests/settings.test.js` covers a Settings picker that lists every pl
 - uses: the settings schema, which `cl` does not expose yet; `workbench.openSettings`
 - reference: `plugins/workbench.js`
 - note: the Lua original flips switches. `devdocs/design.md` says the launcher does not write the person's files, so this item is the read-only list. Propose the missing `cl` member in a `Q!:` first
-
-#### Plugin: ssh
-done when: `tests/ssh.test.js` covers the hosts of `~/.ssh/config` (with `Include`) as rows; Connect runs `ssh` in the terminal and Connect in Editor opens a remote window
-- Lua: `ssh.lua` (188 lines)
-- uses: a `list` source over `cl.host.fs.read`, `terminal.run`, `editor.open` with `remote`
-- reference: `plugins/projects.js` (a file read again only when written, remote projects)
 
 #### Plugin: tasks
 done when: `tests/tasks.test.js` covers the tasks of `tasks.json` in the person's folder (VS Code's shape) as rows run in the terminal, Open User Tasks, and a mistake in the file as a problem

@@ -57,6 +57,9 @@ function create(spoon) {
     const presenter = presenterModule.create(spoon)
     const home = hs.fs.homeDirectory()
     const expand = (path) => path === "~" ? home : path.startsWith("~/") ? home + path.slice(1) : path
+    // `isFile`, `isDirectory` and `attributes` do not follow a symbolic link, and dotfiles are
+    // often linked, so a path is resolved first. One that does not exist stays as it is.
+    const resolved = (path) => hs.fs.pathToAbsolute(expand(path)) ?? expand(path)
     /** @type {HSUIAlert | null} */
     let lastAlert = null
 
@@ -79,25 +82,25 @@ function create(spoon) {
         },
 
         // Files of the person: settings.json, keybindings.json, state.json, plugins/.
-        userDir: () => expand(spoon.userDir),
+        userDir: () => resolved(spoon.userDir),
         readUserFile(name) {
-            const path = `${expand(spoon.userDir)}/${name}`
+            const path = resolved(`${spoon.userDir}/${name}`)
             // hs.fs.read logs an error for a file that is missing, and a missing file is normal.
             return hs.fs.isFile(path) ? hs.fs.read(path) : null
         },
         writeUserFile(name, text) {
-            const dir = expand(spoon.userDir)
+            const dir = resolved(spoon.userDir)
             if (!hs.fs.isDirectory(dir)) hs.fs.mkdir(dir)
-            return hs.fs.write(`${dir}/${name}`, text)
+            return hs.fs.write(resolved(`${dir}/${name}`), text)
         },
         saveState: (state) => host.writeUserFile("state.json", JSON.stringify(state)),
 
         fs: {
-            read: (path) => hs.fs.isFile(expand(path)) ? hs.fs.read(expand(path)) : null,
+            read: (path) => hs.fs.isFile(resolved(path)) ? hs.fs.read(resolved(path)) : null,
             exists: (path) => hs.fs.exists(expand(path)),
-            isDirectory: (path) => hs.fs.isDirectory(expand(path)),
-            list: (path) => hs.fs.isDirectory(expand(path)) ? hs.fs.list(expand(path)) ?? [] : [],
-            modified: (path) => hs.fs.attributes(expand(path))?.modificationDate ?? 0,
+            isDirectory: (path) => hs.fs.isDirectory(resolved(path)),
+            list: (path) => hs.fs.isDirectory(resolved(path)) ? hs.fs.list(resolved(path)) ?? [] : [],
+            modified: (path) => hs.fs.attributes(resolved(path))?.modificationDate ?? 0,
         },
 
         after: (seconds, fn) => hs.timer.doAfter(seconds, fn),

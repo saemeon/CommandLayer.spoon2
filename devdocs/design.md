@@ -238,7 +238,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 |---|---|
 | `host.exec`, `host.alert`, `host.log`, `host.now()` | As on `cl`. |
 | `host.home`, `host.expand(path)` | The home folder; `~` expanded. |
-| `host.fs.read(path)`, `.exists`, `.isDirectory`, `.list`, `.modified` | Files, synchronous. `read` gives `null` for a missing file. |
+| `host.fs.read(path)`, `.exists`, `.isDirectory`, `.list`, `.modified` | Files, synchronous. `read` gives `null` for a missing file. A symbolic link is followed. |
 | `host.userDir()`, `host.readUserFile(name)`, `host.writeUserFile(name, text)` | The person's folder. |
 | `host.open(target, { bundle, application, reveal, text })` | `/usr/bin/open`; `target` is a path, a URL or a list. Resolves with `{ code, stdout, stderr }`. |
 | `host.clipboard.read()`, `.write(text)` | The clipboard as text. |
@@ -386,6 +386,11 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `system` | | | `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.copy`, `system.paste` with `{ text }` |
 | `snippets` | | `snippetsInstalled` | `snippets.open` |
 | `systemsettings` | `systemSettingsPane` (with `url`) | | `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }` |
+| `media` | | | `media.playPause`, `media.nextTrack`, `media.previousTrack` (through `host.systemKeyStroke(key)`) |
+| `hammerspoon` | | | `hammerspoon.reload`, `hammerspoon.openConsole`, `hammerspoon.openSettings` (its own menu item, as there is no call), `hammerspoon.openConfigFolder` |
+| `maccy` | | `maccyInstalled` | `maccy.open` |
+| `raycast` | `raycastCommand` | | `raycast.open` with `{ target, title, fallbackText }`; rows from `raycast.commands` and `raycast.scriptDirectories` |
+| `ssh` | `sshHost` (with `host`) | | `ssh.connect` (also takes a `remoteProject`), `ssh.connectInEditor` |
 | `help` | `picker` | | the `?` picker; its rows run `quickOpen` with `{ query }` |
 | `codicons` | `icon` | | the icon theme `codicons`, the `icons ` picker, `codicons.copyName`, `codicons.showTable` (writes one HTML page of every icon through `host.pages.write(name, text)` and opens it) |
 | `lazygit` | | | `lazygit.open` with `{ folder }` (an item with `path`) |

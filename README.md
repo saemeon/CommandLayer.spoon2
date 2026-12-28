@@ -9,44 +9,25 @@ A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/
 
 ## How it works
 
-One launch, from the key you press to the tool that does the work:
-
 ```mermaid
-flowchart TB
-    you(["You"])
-    files[/"Your files<br>settings.json<br>keybindings.json<br>plugins/"/]
+flowchart LR
+    you(["You<br>press a key, type"])
+    presenter["Presenter<br>shows the list"]
+    kernel["Kernel<br>finds and ranks,<br>runs your pick"]
+    plugins["Plugins<br>apps, files, windows,<br>tabs, git, ..."]
+    macos["macOS"]
+    spoons["Other Spoons"]
+    cli["Command line tools"]
 
-    subgraph kernel [Kernel]
-        picker["Choose the picker<br>by key or typed prefix"]
-        rank["Match and rank<br>the rows, drop those<br>whose when is false"]
-        ask["Ask for arguments<br>the command still needs"]
-        run["Run the command<br>by its id"]
-    end
-
-    subgraph plugins [Plugins]
-        sources["Sources<br>apps, files, windows,<br>tabs, menus, ..."]
-        presenter["Presenter<br>draws the list"]
-        commands["Commands<br>open, focus, copy, ..."]
-    end
-
-    subgraph tools [What already exists]
-        macos["macOS"]
-        spoons["Other Spoons"]
-        cli["Command line tools"]
-    end
-
-    you -- "1 key, typed text" --> picker
-    files -. "settings, keys,<br>own plugins" .-> picker
-    picker -- "2 asks for rows" --> sources
-    sources -- "3 rows" --> rank
-    rank -- "4 view" --> presenter
-    presenter -- "5 your pick" --> ask
-    ask -- "6 values" --> run
-    run -- "7 runs" --> commands
-    commands -- "8 dispatch" --> macos & spoons & cli
+    you <--> presenter
+    presenter -- "your pick" --> kernel
+    kernel -- "what to show" --> presenter
+    plugins -- "rows" --> kernel
+    kernel -- "run" --> plugins
+    plugins -- "dispatch" --> macos
+    plugins --> spoons
+    plugins --> cli
 ```
-
-Sources also read from what already exists: Spotlight, the open windows, `git`, your browser.
 
 - The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
 - A **plugin** declares sources, commands, pickers and keys. It holds no logic that a tool already has: it dispatches.
@@ -146,7 +127,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.9.2 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.10.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

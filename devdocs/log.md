@@ -511,3 +511,17 @@ Spoons. The prefixes in the README are read from the plugins' declarations. Open
 screenshot, and the push, both the owner's. Not checked: that the topic is set on GitHub,
 and the list's own rules beyond the review's reading of them.
 
+## [2026-12-28] done | Fourth batch merged, and files behind symbolic links
+Merged from workers: `media`, `hammerspoon`, `maccy`, `raycast` (with Raycast's script
+commands, as the Lua original had) and `ssh`. Checked in the app: Hammerspoon 2's menu has
+"Settings…", which Open Settings selects.
+Found by the ssh worker, confirmed in the app: `hs.fs.isFile`, `isDirectory` and
+`attributes` do not follow a symbolic link, so a linked `settings.json`, plugin folder or
+`~/.ssh/config` read as missing. The host now resolves a path first
+(`hs.fs.pathToAbsolute`), and writes to a link's target, not over the link.
+`tests/host.test.js` covers it; 8 broken copies, all caught. Limit: `userDir` is watched,
+so an edit to a file that is linked from elsewhere is read at the next reload only.
+
+## [2026-12-28] decision | The README chart
+The owner chose, after three rounds of drafts, a short workflow: you, presenter, kernel,
+plugins, and what the plugins dispatch to. No arguments, files or inner steps.

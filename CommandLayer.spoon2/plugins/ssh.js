@@ -101,7 +101,7 @@ function plugin(cl) {
             read: (path) => {
                 note(path)
                 const text = fs.read(path)
-                if (text === null && fs.exists(path)) cl.log("error", `${path} cannot be read as a file; is it a symbolic link?`)
+                if (text === null && fs.exists(path)) cl.log("error", `${path} cannot be read as a file`)
                 return text
             },
             list: (path) => { note(path); return fs.list(path) },
