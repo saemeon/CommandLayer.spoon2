@@ -137,7 +137,7 @@ describe("files", () => {
     })
 
     it("acts on everything selected in Finder", async () => {
-        const { kernel, calls } = withCommands({ selection: "/Users/me/a.txt\n/Users/me/Folder/\n" })
+        const { kernel, host, calls } = withCommands({ selection: "/Users/me/a.txt\n/Users/me/Folder/\n" })
         await kernel.executeCommand("files.copyPath")
         await kernel.executeCommand("files.revealInFinder")
         await kernel.executeCommand("files.openInEditor")
@@ -147,6 +147,9 @@ describe("files", () => {
             ["editor.open", { target: "/Users/me/a.txt" }],
             ["editor.open", { target: "/Users/me/Folder" }],
         ])
+        const script = host.execs.find((call) => call.command === "/usr/bin/osascript").args[1]
+        assert.match(script, /POSIX path of \(f as alias\)/)
+        assert.doesNotMatch(script, /alias list/)
     })
 
     it("takes Finder's front folder as a folder when nothing is selected", async () => {

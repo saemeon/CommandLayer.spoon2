@@ -4,15 +4,16 @@
 "use strict"
 
 // One path a line: every item selected in Finder, or the front window's folder when nothing is.
+// Each item is made an alias by itself, as Finder often refuses to make an `alias list` of them.
 const SELECTION_SCRIPT = `tell application "Finder"
-  set picked to (get selection) as alias list
+  set picked to (get selection)
   if (count of picked) is 0 then
     if not (exists window 1) then return ""
     return POSIX path of (target of front window as alias)
   end if
   set paths to {}
   repeat with f in picked
-    set end of paths to POSIX path of (contents of f)
+    set end of paths to POSIX path of (f as alias)
   end repeat
   set AppleScript's text item delimiters to linefeed
   return paths as text

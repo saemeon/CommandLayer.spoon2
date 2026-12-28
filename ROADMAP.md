@@ -79,7 +79,8 @@ The launcher itself:
 - [x] in `awake ` a row keeps its place and its highlight after a pick (2026-12-28)
 - [x] `cmd+k` on a project in the question of Open Project shows its actions (2026-12-28)
 - [x] with two screens, the launcher opens on the one with the focused window (2026-12-28)
-- [ ] `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette; Show Icon Table opens the page with the glyphs drawn
+- [x] `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette (2026-12-28); the owner stays with Apple's icons
+- [ ] Show Icon Table opens the page with the glyphs drawn
 
 Files, projects and git:
 - [x] `files ` finds a file and return opens it; a project opens in VS Code (2026-12-28)
@@ -94,7 +95,8 @@ Files, projects and git:
 
 Windows and other apps:
 - [x] Left Half moves the window you are in; a row of `menus ` runs (2026-12-28)
-- [ ] with `"windows.provider": "raycast"`: Left Half, Left Half through `cmd+k` on another window, Move to Next Screen, Toggle Full Screen. Rectangle, yabai and AeroSpace are not on this Mac
+- [x] with `"windows.provider": "raycast"`: Left Half and Toggle Full Screen (2026-12-28)
+- [ ] the same: Left Half through `cmd+k` on another window, Move to Next Screen. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
 - [x] Clipboard History opens Maccy, which stays open. Return copies, as Maccy does alone; its setting Paste automatically makes it paste (2026-12-28)
 - [ ] the two Raycast rows and Search Snippets open Raycast
@@ -118,7 +120,7 @@ Text, sound and calculation:
 - [x] a word selected in TextEdit is a row in `cmd+.`, and Look Up or Search the Web acts on it (2026-12-28)
 - [ ] Copy on that word; Copy Path copies three lines for three files selected in Finder
 - [x] Play/Pause acts on a player (2026-12-28)
-- [ ] the track commands act on a player
+- [x] the track commands act on a player (2026-12-28)
 - [x] Set Output Device… lists your devices with Current on the right one (2026-12-28)
 - [ ] with the cursor in a password field: Emoji & Symbols and a screen capture press no key and an alert names the app; Play/Pause gives an alert, and does the music react?
 

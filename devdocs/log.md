@@ -680,3 +680,9 @@ Hammerspoon 2 has no Full Disk Access.
 With many tabs open, a tab that matched stood above the link whose prefix was typed, since found
 rows always came after the matching ones. The owner agreed to one optional row field, `first`,
 for rows of a `search` source. Only `quicklinks` uses it, for a link's own prefix.
+
+## [2026-12-28] finding | Finder's selection did not arrive
+Found by the owner with Copy Path on three files. Finder refused `(get selection) as alias list`
+("Can't make … "), so the launcher saw no selection and asked for a file. Making an alias of each
+item by itself gives all three. This reached every command that takes Finder's selection. Finder's
+own menu item Copy 3 Items as Pathnames is in `menus ` too, and puts the paths on one line.
