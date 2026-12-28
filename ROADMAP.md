@@ -103,8 +103,8 @@ Windows and other apps:
 - [ ] Hammerspoon: Open Settings and Open Console
 
 Browser and web:
-- [ ] `tabs ` lists your tabs and a pick goes to one (it was always empty until 0.20.6)
-- [ ] `bookmarks ` and `history ` list rows and a pick opens one, once Hammerspoon 2 has Full Disk Access
+- [x] `tabs ` lists your tabs and a pick goes to one (2026-12-28)
+- [ ] `bookmarks ` and `history ` list rows and a pick opens one, once Hammerspoon 2 has Full Disk Access; left off for now (owner, 2026-12-28)
 - [ ] `media ` shows your own media menu with the right states of the speaker and the TV
 - [ ] a link in `quicklinks.links` opens
 - [ ] with a file in `sites/`: a key command reaches the page in Brave and a `js` command runs; with "Allow JavaScript from Apple Events" off, the alert says where to turn it on
@@ -123,9 +123,6 @@ Your own files:
 
 - Q: Will you allow Hammerspoon 2 to control Finder and Terminal when macOS asks?
   - why: Finder's selection and `terminal.run` in Terminal.app go through AppleScript. macOS's prompt takes the focus and closes the launcher once. Brave's page already shows in Context
-  - options: done | later | drop
-- Q: Will you give Hammerspoon 2 Full Disk Access?
-  - why: without it macOS gives it nothing of Brave's bookmarks and history. The permission covers all your files, for every script that Hammerspoon 2 runs. Tabs do not need it
   - options: done | later | drop
 - Q: Shall `quicklinks.links` ship the six searches the Lua launcher had as defaults?
   - why: none ship, so the plugin shows nothing until you add links to `settings.json`

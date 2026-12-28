@@ -665,3 +665,7 @@ takes the character by its number; in the app it gives 70 of 70. The tests give 
 answer themselves, so they could not see it. The bookmarks and the history are files that macOS
 gives to Hammerspoon 2 only with Full Disk Access: it shows the file, with its size, and reads
 nothing. `bookmarks ` now says so once, as `history ` did.
+
+## [2026-12-28] decision | No Full Disk Access for now
+The owner leaves it off, so `bookmarks ` and `history ` stay empty; `tabs ` does not need it. The
+permission would cover all files for every script that Hammerspoon 2 runs.
