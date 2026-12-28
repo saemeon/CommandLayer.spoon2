@@ -66,7 +66,7 @@ const settingsFile = require("./settings.js")
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
     plugin: ["name", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "dispose"],
-    command: ["id", "title", "category", "palette", "when", "args", "confirm", "after", "prefix", "run"],
+    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", "title", "placeholder", "empty", "prefix", "sources", "sections", "textCommands", "order"],
@@ -462,7 +462,7 @@ function create(host, options = {}) {
             if (!when.evaluate(command.when, test)) continue
             rows.push({
                 kind: "command", id: command.id, label: titleOf(command).replace("${query}", "…"),
-                description: firstChord(command.id), keywords: [command.id], command: command.id,
+                description: firstChord(command.id), keywords: [command.id], command: command.id, icon: command.icon,
             })
         }
         return rows
@@ -472,7 +472,7 @@ function create(host, options = {}) {
 
     function textCommandRow(command, text) {
         return {
-            kind: "command", id: command.id, key: `text:${command.id}`, command: command.id, textCommand: true,
+            kind: "command", id: command.id, key: `text:${command.id}`, command: command.id, textCommand: true, icon: command.icon,
             label: titleOf(command).includes("${query}") ? titleOf(command).replace("${query}", text || "…")
                 : `${titleOf(command)} ${text}`.trim(),
         }
@@ -508,7 +508,7 @@ function create(host, options = {}) {
             if (!name || !when.evaluate(command.when, lookup(ctx, item))) continue
             rows.push({
                 kind: "command", id: command.id, key: `action:${item.kind}:${command.id}`, label: command.title,
-                keywords: list(command.category), command: command.id, args: { [name]: item },
+                keywords: list(command.category), command: command.id, args: { [name]: item }, icon: command.icon,
             })
         }
         return rows

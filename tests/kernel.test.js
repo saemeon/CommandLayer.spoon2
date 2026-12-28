@@ -1276,3 +1276,30 @@ describe("review fixes", () => {
         assert.equal(problems[0].source, "plugin w")
     })
 })
+
+describe("command icons", () => {
+    it("draws a command's icon on its row in the palette, in the actions and as a text command", async () => {
+        const iconed = () => ({
+            name: "i",
+            configurationDefaults: { "quickOpen.defaultPicker": "p" },
+            commands: [
+                { id: "i.act", title: "Act", icon: { symbol: "bolt" }, args: { target: { kind: "thing" } }, run: () => {} },
+                { id: "i.plain", title: "Plain", run: () => {} },
+                { id: "i.find", title: "Find ${query}", icon: { symbol: "magnifyingglass" }, prefix: "f ", args: { text: { text: true } }, run: () => {} },
+            ],
+            sources: { "i.rows": { mode: "list", pickers: ["p"], kinds: ["thing"], rows: () => [{ label: "thing", kind: "thing", id: "t" }] } },
+            pickers: [{ name: "p", sources: ["commands"] }],
+        })
+        const { kernel, host, problems } = setup([iconed])
+        assert.deepEqual(problems, [])
+        kernel.enter()
+        await tick()
+        const icons = () => Object.fromEntries(host.view.rows.map((row) => [row.label, row.icon]))
+        assert.deepEqual(icons(), { thing: undefined, Act: { symbol: "bolt" }, Plain: undefined, "Find …": { symbol: "magnifyingglass" } })
+        await host.type("f x")
+        assert.deepEqual(icons(), { "Find x": { symbol: "magnifyingglass" } })
+        await host.type("")
+        await host.pick("thing")
+        assert.deepEqual(icons(), { Act: { symbol: "bolt" } })
+    })
+})
