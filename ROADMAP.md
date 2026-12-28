@@ -76,7 +76,9 @@ keys, so they go off before Hammerspoon 1 runs again. First impression of the ow
 - [ ] the volume keys, held too; the remote's keys, in the launcher, in YouTube and on another web page
 - [ ] the menu bar: keep awake with the lid closed, Volume Keys, Reload
 - [x] the private files into the dotfiles, linked from their old place (2026-12-28)
-- [ ] port what the old media control got on another Mac since: updates, system status, a restart menu, library rescan
+- [x] port what the old media control got on another Mac since: updates, system status, a restart menu, library rescan (2026-12-28)
+- [ ] on the Mac with the home server: the look for updates, an update, a restart and Plex at login, each once for real
+- [ ] the volume display over a full-screen app; it may need Hammerspoon 2 set to "Menu bar only" in its settings
 - [ ] switch the other Mac over too; its Hammerspoon 1 uses the same dotfiles
 - [ ] afterwards, on every Mac: the old scripts out of the dotfiles, and the app removed
 

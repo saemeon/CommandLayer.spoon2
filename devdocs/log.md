@@ -812,3 +812,12 @@ leaves a hanging test on a full CPU core. 14 such runs had used a core each for 
 ## [2026-12-28] decision | Dispatching is the preference, not a limit
 The owner: the README should state the core idea of the Spoon, and a plugin can have code of its own. The README has a section
 "The idea"; the window layouts are the example of own code (the calculator dispatches to `bc`).
+
+## [2026-12-28] done | The media control has what the other Mac's version got
+Asked by the owner. Private files. 51 and 16 tests pass, and 23 breaks of the new plugin code were each caught; the scripts of the home
+server were never run, only fakes. A long script runs on its own and writes its exit code to a file, so the launcher finds
+its end after a reload too.
+
+## [2026-12-28] finding | A reload ends running tasks, and a setting's listener is silent
+Seen in Hammerspoon 2.0.1. A program started with `hs.task` ends when the config reloads. One started in the background by
+a shell that has itself ended goes on. `hs.userdefaults.on` did not report a value that the app itself had set 0.5 s earlier.
