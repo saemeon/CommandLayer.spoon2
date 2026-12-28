@@ -4,8 +4,17 @@
 "use strict"
 
 module.exports = (cl) => {
+    // Pressed after the launcher has closed: a password field has its Secure Input back only
+    // then. The host is asked at that moment, as the context key keeps the value it was first
+    // read with. The key exists only while the plugin `secureinput` is on.
+    const press = (key, title, ctx) => cl.host.after(0.1, () => {
+        const held = "secureInput" in ctx ? cl.host.secureInput() : null
+        if (held) cl.alert(`${title} was not pressed: Secure Input is on${held.app ? ` in ${held.app}` : ""}`)
+        else cl.host.systemKeyStroke(key)
+    })
+
     const command = (id, title, symbol, key) => ({
-        id: `media.${id}`, title, category: "Media", icon: { symbol }, run: () => cl.host.systemKeyStroke(key),
+        id: `media.${id}`, title, category: "Media", icon: { symbol }, run: (args, ctx) => press(key, title, ctx),
     })
 
     return {
