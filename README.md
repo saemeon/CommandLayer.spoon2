@@ -6,6 +6,8 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 It opens apps, files, windows and browser tabs, and runs commands, from one text field: press a key, type a few letters, press return. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
+I built it for myself, to replace existing launchers with one whose functions and coverage I can freely configure and extend.
+
 It replaces [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon), which is written in Lua for Hammerspoon 1.
 
 ## What it does
