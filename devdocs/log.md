@@ -263,3 +263,20 @@ text expansion while typing (a Spoon of its own).
 Two ways to give a question its rows remain, `options` and `pick`; `options` for a few
 choices worked out on the spot, `pick` for a source. No concept was found doing two jobs.
 
+## [2026-12-28] decision | Three fixes from the review, built before the freeze
+The owner said to build them. A picked row whose command is one of the picker's controls runs
+it as a key would. A picked row with no command and no picker opens its actions when a command
+takes its kind. A field the kernel does not know is a problem; its first catch was
+`{ name, ...parts }` in a panel test, which carried `changed` into the declaration.
+`npm test`: 315 pass; 9 broken copies, all caught.
+
+## [2026-12-28] finding | A pick that stays, checked in the app
+Through `hs2`, with a scratch `hs.chooser` that does what `host/presenter.js` does: after
+`select(2)` the chooser was hidden inside `onSelect`; `show()` there brought it back, and
+`selectedRow = 2` held (read at once and 0.4 s later); a later `selectedRow = 3` held too. So a
+command that stays comes back on its row, and `quickOpen.selectNext` can move the highlight.
+The running launcher wrote the new settings to its schema after a reload. Opened by script
+with Brave in front, it was closed again within 0.6 s the first time and stayed open the second
+time; the cause was not seen (macOS's Automation prompt for Brave is the likely one).
+Not checked: the same by hand in the launcher itself.
+

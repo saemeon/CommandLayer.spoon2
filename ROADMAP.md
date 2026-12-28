@@ -82,11 +82,9 @@ done when: seen on screen: in `awake ` a row keeps its place and its highlight a
 - [x] replaceable presenter, the chooser as default and fallback
 - [x] `lib/panel.js` for live panels
 - [x] proof: git branches and stashes, `plugins/github.js`, `tests/fixtures/tv.js`
-- [ ] check in the app that a pick that stays shows the chooser again on the same row (started through `hs2`, stopped by the owner)
-- Q: Which gaps from the review go into the core before the contract is frozen?
-  - why: three change what existing fields do, so workers would build on the old behaviour: a picked row cannot run the picker's controls (switch picker, hide, back); a picked row with no command and no picker does nothing; a field the kernel does not know is ignored without a problem. About 20 lines together. The additive ones (`cl.getContextKeys`, `cl.getConfiguration`, hearing each command run, a store per plugin) can wait for the plugin that needs them. Details in `devdocs/log.md`, "Review of the contract".
-  - options: the three now, the additive ones later | all now | none
-  - proposed: the three now, the additive ones later; also move `core/jsonc.js` to `lib/`
+- [x] three fixes from the review: a picked row runs the picker's controls, a row with nothing of its own opens its actions, an unknown field is a problem
+- [x] checked in the app through `hs2`: after a pick the chooser hides, shows again, and keeps the row it is given
+- still open from the review, to build with the plugin that needs each: `cl.getContextKeys`, `cl.getConfiguration`, hearing each command run, a store per plugin, `core/jsonc.js` moved to `lib/`
 
 #### Enabling plugins
 done when: `tests/` cover the bridge that offers every loaded Spoon's `bindings` as commands, `applescript.run` and `shell.run` with commands given as data in settings, and a decision on icons is in `devdocs/log.md`

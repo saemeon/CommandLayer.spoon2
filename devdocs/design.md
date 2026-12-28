@@ -168,7 +168,9 @@ What `core/kernel.js` accepts. `plugins/apps.js` with `tests/apps.test.js` is th
 
 ### Plugin file
 
-`plugins/<name>.js` exports `(cl) => declaration`. A helper the tests need is added with
+`plugins/<name>.js` exports `(cl) => declaration`. A field the kernel does not know, in the
+declaration or in a command, an argument, a source or a picker, is a problem shown: put the
+parts of a helper's result in by name, not with `...`. A helper the tests need is added with
 `module.exports = Object.assign(plugin, { helper })`. The file never touches `hs`; it reaches
 the world through `cl`.
 
@@ -295,7 +297,10 @@ A level that is shown again (after a command that stays, after its actions, afte
 it opened) takes up the row it was left on, and asks a source again when the source was
 invalidated or a context key it read resolved meanwhile.
 
-The picker's own controls are commands for keybindings: `quickOpen` (with `{ picker, query }`),
+A picked row runs its `command` or opens its `picker`. A row with neither opens its actions,
+when a command takes its kind; otherwise the pick does nothing.
+
+The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
 `quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.selectNext`,
 `quickOpen.selectPrevious` and `quickOpen.accept`. While the launcher is open, an entry
 without `global` wins over a `global` entry of the same key.
