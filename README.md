@@ -7,6 +7,43 @@ A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/
 - Pickers with prefixes. A plugin is one file that declares commands, sources and pickers.
 - The launcher dispatches to tools that exist: macOS, other Spoons and command line tools.
 
+## How it works
+
+```mermaid
+flowchart LR
+    you([You press a key<br>and type])
+    files[/"Your files:<br>settings.json<br>keybindings.json<br>plugins/"/]
+
+    subgraph spoon [Command Layer]
+        direction LR
+        kernel["Kernel<br>pickers, prefixes,<br>when clauses, ranking"]
+        presenter["Presenter<br>the list on screen"]
+        plugins["Plugins<br>one file each:<br>sources give rows,<br>commands run by id"]
+    end
+
+    subgraph tools [What already exists]
+        direction TB
+        macos["macOS<br>apps, windows, menus, Spotlight"]
+        spoons["Other Spoons"]
+        cli["Command line tools<br>git, brew, rg, gh"]
+    end
+
+    you --> kernel
+    files --> kernel
+    kernel -- "asks for rows" --> plugins
+    plugins -- "rows" --> kernel
+    kernel -- "view" --> presenter
+    presenter -- "your pick" --> kernel
+    kernel -- "runs the row's command" --> plugins
+    plugins -- "dispatch" --> macos
+    plugins -- "dispatch" --> spoons
+    plugins -- "dispatch" --> cli
+```
+
+- The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
+- A **plugin** declares sources, commands, pickers and keys. It holds no logic that a tool already has: it dispatches.
+- The **presenter** only draws rows and reports a pick, so it can be replaced.
+
 ## Install
 
 Command Layer needs [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), version 2.0.1 or later. It is tested on 2.0.1 only. Add this to your Hammerspoon 2 `init.js`:
