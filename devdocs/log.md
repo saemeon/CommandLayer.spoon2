@@ -651,3 +651,9 @@ Found by the owner: Git: Checkout to… did not say that it asks for a repositor
 `hs.chooser`'s field is emptied and its placeholder changes at the same time, the field goes on
 drawing the old one (seen in pictures of a test chooser). Setting it once more 0.03 s later draws
 the right one; changing the text again does not. The presenter does that for an empty field.
+
+## [2026-12-28] finding | cmd+k did nothing on an item in a question
+Found by the owner: `cmd+k` failed "now and then" in the list of projects. A trace of the presses
+showed two lists with the same rows: `projects `, where it worked, and the question of Open
+Project, where the kernel ignored the key. The app in front had no part in it. The kernel now
+shows the actions of an item in a question; a plain answer has none. No change to a declaration.

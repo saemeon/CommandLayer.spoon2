@@ -9,6 +9,7 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
+- In a Yes/No question `cmd+k` counts as No, as every key with a command does. It should do nothing there.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser: Clipboard (blagerweij) in about 15 lines, ClipHistory (znull) with a wait of 0.25 s before the first preview.
 - List the Spoon on https://github.com/hugoh/awesome-hs2 once it is ready for others. Until then stay compatible with what the list and its Spoons expect (layout, `spoon.json`, README, licence). Adding the entry is a public step: the owner decides. It goes in `data/spoons.yaml` there, category `launchers`; the Spoon must be public and installable with `hs.spoons.use()`. A job of theirs looks for the topic `hammerspoon2-spoon` twice a month, so it may be found before.
@@ -75,7 +76,7 @@ The launcher itself:
 - [x] `?` lists the prefixes and a pick types one (2026-12-28)
 - [ ] `keybindings ` lists the keys and a pick opens the file
 - [x] in `awake ` a row keeps its place and its highlight after a pick (2026-12-28)
-- [ ] `cmd+k` in `projects ` with Claude in front: it failed now and then, but every press that was traced reached the launcher and opened the actions. Does it fail only while a question of Claude is on screen?
+- [ ] `cmd+k` on a project in the question of Open Project shows its actions
 - [ ] with two screens, the launcher opens on the one with the focused window
 - [ ] `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette; Show Icon Table opens the page with the glyphs drawn
 

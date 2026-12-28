@@ -239,6 +239,41 @@ describe("keybindings", () => {
         assert.equal(kernel.isOpen(), true)
     })
 
+    it("shows the actions of an item in a question, and none for a plain answer", async () => {
+        const log = []
+        const { kernel, host } = setup([demo(log), () => ({
+            name: "ask",
+            commands: [{ id: "ask.which", title: "Ask", args: { app: { kind: "app", placeholder: "Which app" } }, run: ({ app }) => { log.push(`ask ${app.label}`) } }],
+        })])
+        kernel.executeCommand("ask.which")
+        await tick()
+        assert.equal(host.view.placeholder, "Which app")
+        host.highlight("Safari")
+        kernel.press("cmd+k")
+        await tick()
+        assert.equal(host.view.placeholder, "Actions for Safari")
+        // Back leads to the question, which still takes its answer.
+        await host.escape()
+        assert.equal(host.view.placeholder, "Which app")
+        host.highlight("Safari")
+        kernel.press("cmd+q")
+        await tick()
+        assert.equal(kernel.isOpen(), true)
+        kernel.press("cmd+k")
+        await tick()
+        await host.pick("Quit")
+        assert.equal(host.view.placeholder, "Quit Safari?")
+        await host.pick("Yes")
+        assert.deepEqual(log, ["quit com.apple.Safari"])
+        assert.equal(kernel.isOpen(), false)
+
+        kernel.executeCommand("demo.size")
+        await tick()
+        kernel.press("cmd+k")
+        await tick()
+        assert.deepEqual(host.labels(), ["1", "2", "3"])
+    })
+
     it("walks a chord's entries newest first and runs the first whose when holds", async () => {
         const log = []
         const { kernel, host } = setup([demo(log)], {

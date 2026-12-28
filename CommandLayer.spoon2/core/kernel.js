@@ -880,7 +880,9 @@ function create(host, options = {}) {
         if (entry.command === "quickOpen.back") return POP
         if (entry.command === "quickOpen.hide") return CLOSE
         if (entry.command === "quickOpen.showActions") {
-            if (!row || level.answering || row.enabled === false) return STAY
+            if (!row || row.enabled === false) return STAY
+            // An item in a question has its actions too; an answer such as Yes has none.
+            if (level.answering && !actionRows(row, current.ctx).length) return STAY
             return showActions(current, row)
         }
         if (level.answering) return STAY

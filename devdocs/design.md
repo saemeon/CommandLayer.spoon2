@@ -68,7 +68,8 @@ A command argument says which items it accepts: a `kind`, or a `when` clause suc
 `viewItem == 'folder' && gitRepository`. From that one declaration the kernel derives both
 ways in:
 
-- `cmd+k` on a matching row offers the command, with the row given.
+- `cmd+k` on a matching row offers the command, with the row given. This also holds for a row
+  of a question; a plain answer has no actions.
 - Picked from the palette, the command asks for the item.
 
 Any plugin can add commands for another plugin's kinds, and add kinds.
