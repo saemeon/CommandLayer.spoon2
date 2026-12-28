@@ -1,6 +1,6 @@
 // Secure Input: while a password is typed, macOS drops the keys a program presses, without a
-// sound. This gives context keys for it. While this plugin is on, `system` and `media` warn
-// in place of the key press.
+// sound. This gives context keys for it. While this plugin is on, `system` warns in place
+// of the key press, and `media` presses its key and warns.
 
 "use strict"
 

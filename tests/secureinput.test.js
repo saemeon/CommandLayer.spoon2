@@ -11,9 +11,13 @@ const PRESSING = [
     ["system.captureSelection", {}, "Capture Selected Portion did not start"],
     ["system.copyScreen", {}, "Copy Entire Screen did not start"],
     ["system.copySelection", {}, "Copy Selected Portion did not start"],
-    ["media.playPause", {}, "Play/Pause was not pressed"],
-    ["media.nextTrack", {}, "Next Track was not pressed"],
-    ["media.previousTrack", {}, "Previous Track was not pressed"],
+]
+
+// A media key may get through Secure Input, so it is pressed all the same.
+const PRESSED_ANYWAY = [
+    ["media.playPause", {}, "Play/Pause may not have arrived"],
+    ["media.nextTrack", {}, "Next Track may not have arrived"],
+    ["media.previousTrack", {}, "Previous Track may not have arrived"],
 ]
 
 // `held` is what the host answers: null while Secure Input is off.
@@ -58,18 +62,18 @@ describe("secureinput", () => {
         assert.deepEqual(await offered({ app: "Bank" }), ["Bank", "On"])
     })
 
-    for (const [id, args, what] of PRESSING) {
-        it(`${id} warns and presses nothing while Secure Input is on, and presses while it is off`, async () => {
+    for (const [id, args, what, count] of [...PRESSING.map((each) => [...each, 0]), ...PRESSED_ANYWAY.map((each) => [...each, 1])]) {
+        it(`${id} warns and presses ${count} keys while Secure Input is on, and presses without a warning while it is off`, async () => {
             const { host, kernel, state, pressed, elapse } = launcher({ app: "Bank" })
             await kernel.executeCommand(id, args)
             elapse()
             assert.deepEqual(host.alerts, [`${what}: Secure Input is on in Bank`])
-            assert.deepEqual(pressed, [])
+            assert.equal(pressed.length, count)
             state.held = null
             await kernel.executeCommand(id, args)
             elapse()
             assert.equal(host.alerts.length, 1)
-            assert.equal(pressed.length, 1)
+            assert.equal(pressed.length, count + 1)
         })
 
         it(`${id} presses as before when the plugin is switched off`, async () => {
@@ -87,7 +91,7 @@ describe("secureinput", () => {
         await kernel.executeCommand("media.playPause")
         elapse()
         assert.deepEqual(host.alerts, [
-            "Capture Entire Screen did not start: Secure Input is on", "Play/Pause was not pressed: Secure Input is on",
+            "Capture Entire Screen did not start: Secure Input is on", "Play/Pause may not have arrived: Secure Input is on",
         ])
     })
 
@@ -99,7 +103,7 @@ describe("secureinput", () => {
     })
 
     // The field lets go of Secure Input while the launcher has the focus.
-    for (const label of ["Screenshot: Capture Entire Screen", "Media: Play/Pause"]) {
+    for (const [label, count] of /** @type {[string, number][]} */ ([["Screenshot: Capture Entire Screen", 0], ["Media: Play/Pause", 1]])) {
         it(`asks once the launcher has closed and the focus is back: ${label}`, async () => {
             const { host, kernel, state, pressed, timers, elapse } = launcher(null)
             kernel.enter({ query: `>${label}` })
@@ -109,7 +113,7 @@ describe("secureinput", () => {
             state.held = { app: "Bank" }
             elapse()
             assert.equal(host.alerts.length, 1)
-            assert.deepEqual(pressed, [])
+            assert.equal(pressed.length, count)
         })
     }
 })

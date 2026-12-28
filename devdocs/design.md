@@ -406,7 +406,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `urlhandler` | | | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; off as shipped |
 | `context` | | | the `context ` picker (`cmd+.`): the items of `finderSelection`, `activeTab`, `selectedText` and `focusedWindow`; a pick opens the actions |
 | `ambient` | | `clipboard` (unset for a private copy), `hostName`, `online` | |
-| `secureinput` | | `secureInput`, `secureInputApp` | while it is on, `system` and `media` warn in place of a key press that macOS would drop |
+| `secureinput` | | `secureInput`, `secureInputApp` | while Secure Input is on, `system` warns in place of a key press that macOS would drop; `media` presses its key and warns |
 | `sites` | | | a command per entry of `sites/*.jsonc`, `sites.<site>.<title>`, offered while `url` matches; it presses the site's keys or runs its JavaScript |
 | `webview` | | | `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape |
 | `wezterm` | `weztermPane` | | `wezterm.focusPane` with `{ pane }` (an item or its number); no rows and no process while WezTerm is not running |

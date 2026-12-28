@@ -602,3 +602,7 @@ worker gives errors on `main`. `npx eslint --ignore-pattern '.claude/**' .` chec
 Both are on by default, unlike in the Lua launcher, and start no process while their tool is not
 running. `hs.fs.attributes` gives a date for a socket, checked in the app, so yabai's can be seen.
 yabai is not on this Mac: its plugin has run against invented answers only.
+
+## [2026-12-28] decision | Media keys are pressed while Secure Input is on
+The owner chose to press them and warn that they may not have arrived, as the Lua launcher did.
+They may get through Secure Input; that is not tested. Other keys stay blocked, with an alert.

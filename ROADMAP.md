@@ -117,10 +117,7 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - fault: a `settings.json` or `keybindings.json` that holds only comments is reported as an error (`lib/jsonc.js`)
 - to see on screen: with `"windows.provider": "raycast"`, Left Half moves the window you are in, Left Half through `cmd+k` moves the picked window, and Move to Next Screen and Toggle Full Screen work (owner). Rectangle, yabai and AeroSpace are not on this Mac
 - to see on screen: with the cursor in a password field, Emoji & Symbols and a screen capture give an alert that names the app and press no key; the media keys work in normal use (owner)
-- Q: Shall the media keys stay blocked while Secure Input is on?
-  - why: they may get through Secure Input, and then blocking them stops Play/Pause for no reason, such as in a terminal with Secure Keyboard Entry on
-  - options: (a) keep them blocked, with an alert; (b) press them and warn that they may not have arrived, as the Lua launcher did
-  - proposed: (b)
+- to see on screen: Play/Pause from the launcher while a password field has the cursor: an alert shows, and does the music react? (owner)
 - fault, open: New Terminal in VS Code is picked and no terminal opens (owner, twice). The menu item is enabled, the click answers true and no shell starts, so the wait added in 0.15.0 is not the cause. Look at it together with the owner, in a VS Code window without work in it
 - to see on screen: a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager (owner)
 - to see on screen: `history ` lists pages, the latest first, and a pick opens one; macOS may ask for access to the browser's data the first time (owner)
