@@ -18,10 +18,23 @@ It replaces [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon),
 - **System**: open a page of System Settings, lock the screen, take screenshots, choose the sound device, control playback and volume, keep the Mac awake, quit processes, run Shortcuts.
 - **Developer tools**: connect to SSH hosts, run tasks and Homebrew commands.
 - **Calculator**: type a sum and copy the result.
-- **Actions**: `cmd+k` shows what can be done with the selected row.
-- **Your own**: add keys, links, shell commands, panels and plugins in text files.
 
 Most of this is done by tools that are already there, such as Spotlight, ripgrep, git and the Shortcuts app. Some features need their tool installed.
+
+Default keys:
+
+| Key | Opens |
+| --- | --- |
+| `alt+space` | The launcher |
+| `cmd+shift+p`, `cmd+o` | Commands |
+| `cmd+p` | Files |
+| `cmd+r` | Recent projects, tabs, windows and apps |
+| `cmd+.` | Context: actions for the page, selection and window in front |
+| `cmd+k` | Actions for the selected row |
+
+`alt+space` is set in `init.js`. The others work while the launcher is open.
+
+All of this can be configured in two text files: `keybindings.json` for keys, `settings.json` for prefixes, the look, links, shell commands and panels. A change takes effect on save. Plugins add more. See [Configuration](#configuration).
 
 ## Install
 
@@ -71,22 +84,12 @@ Without a prefix, the launcher searches apps, commands and other sources togethe
 | `awake ` | Keep awake |
 | `brew install `, `brew search `, `brew info ` | Homebrew |
 
-Keys while the launcher is open:
-
-| Key | Opens |
-| --- | --- |
-| `cmd+k` | Actions for the selected row |
-| `cmd+p` | Files |
-| `cmd+r` | Recent |
-| `cmd+.` | Context |
-| `cmd+shift+p`, `cmd+o` | Commands |
-
 ## Configuration
 
 The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder set as `userDir`.
 
 - `settings.json`: settings as in VS Code, for example `"quickOpen.iconTheme": "codicons"`. `"$schema": "./settings.schema.json"` turns on completion in an editor.
-- `keybindings.json`: a list of `{ "key", "command", "args", "when" }`.
+- `keybindings.json`: a list of `{ "key", "command", "args", "when" }`. An entry whose command starts with `-` removes a default key.
 - `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL.
 - `plugins/`: your own plugins, one file each.
 
