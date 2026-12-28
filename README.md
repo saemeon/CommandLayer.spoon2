@@ -21,20 +21,17 @@ It replaces [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon),
 
 Most of this is done by tools that are already there, such as Spotlight, ripgrep, git and the Shortcuts app. Some features need their tool installed.
 
-Default keys:
+`alt+space` opens the launcher. These keys work only while it is open:
 
 | Key | Opens |
 | --- | --- |
-| `alt+space` | The launcher |
 | `cmd+shift+p`, `cmd+o` | Commands |
 | `cmd+p` | Files |
 | `cmd+r` | Recent projects, tabs, windows and apps |
 | `cmd+.` | Context: actions for the page, selection and window in front |
 | `cmd+k` | Actions for the selected row |
 
-`alt+space` is set in `init.js`. The others work while the launcher is open.
-
-All of this can be configured in two text files: `keybindings.json` for keys, `settings.json` for prefixes, the look, links, shell commands and panels. A change takes effect on save. Plugins add more. See [Configuration](#configuration).
+These are the defaults. `alt+space` is changed in `init.js`, everything else in two text files: `keybindings.json` for keys, `settings.json` for prefixes, the look, links, shell commands and panels. A change takes effect on save. Plugins add more. See [Configuration](#configuration).
 
 ## Install
 
