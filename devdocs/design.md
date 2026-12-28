@@ -154,7 +154,11 @@ the app in front gets the focus back a moment later, which is why `plugins/syste
 ## Other Spoons
 
 `plugins/spoons.js` reads the `bindings` of every loaded Spoon and offers each action as a
-row; `spoons.call` runs any method of a Spoon by name. A specific plugin is written only
+row, in the forms `hs.spoons` takes: a plain function, or an object with `pressed` or
+`released`. An action without a `message` is shown by its name as words. `spoons.call` runs
+any method of a Spoon by name. What either returns is waited for, so a promise that fails
+gives an alert. Before a plugin is written, look for a Spoon that does the job:
+`devdocs/awesome-hs2-review.md` lists 80. A specific plugin is written only
 where rows or state are wanted.
 
 ## Not in v2
@@ -207,7 +211,7 @@ the world through `cl`.
 | `cl.setContext(key, value)` | Sets a context key that has no getter. |
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
-| `cl.getCommands()`, `cl.getPickers()`, `cl.getKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. |
+| `cl.getCommands()`, `cl.getPickers()`, `cl.getKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. |
 | `cl.host` | The host's services, below. |
 
 ### Host services
@@ -260,7 +264,7 @@ Every row is an item. `label` is required.
 | `id`, `title`, `category` | The palette row reads `Category: Title`. A command without a title is in no list. `${query}` in the title is the typed text of a text command. |
 | `icon` | An icon descriptor, drawn on the command's row in the palette, in the actions and as a text command. |
 | `palette: false` | Not in the palette (it is still offered on `cmd+k` and runs by id). |
-| `when` | The command is offered only while the clause holds. |
+| `when` | The command is offered only while the clause holds. A key or a call by id still runs it, so `run` checks what it needs. |
 | `args` | `{ name: argument }`, asked in this order. |
 | `confirm` | A text with `${arg.field}`, or `(values, ctx) => text or null`, which may be a promise. Asked last, Yes or No. |
 | `after` | `"close"` (default: the launcher closes before `run`), `"stay"` (it stays, on the row that was picked) or `"back"` (one level up). With `"stay"` and `"back"` the launcher does not wait for a slow `run`: it takes the next key, and the command calls `cl.invalidate` when its rows changed. `cl.executeCommand` always waits. |
@@ -366,7 +370,11 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
 | `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window |
-| `system` | | | `system.open`, `system.reveal`, `system.copy`, `system.paste` |
+| `system` | | | `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.copy`, `system.paste` with `{ text }` |
+| `snippets` | | `snippetsInstalled` | `snippets.open` |
+| `systemsettings` | `systemSettingsPane` (with `url`) | | `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }` |
+| `help` | `picker` | | the `?` picker; its rows run `quickOpen` with `{ query }` |
+| `codicons` | `icon` | | the icon theme `codicons`, the `icons ` picker, `codicons.copyName` |
 | `lazygit` | | | `lazygit.open` with `{ folder }` (an item with `path`) |
 | `brew` | | | `brew.install`, `brew.search`, `brew.info` with `{ query }` |
 | `audio` | | | `audio.setOutputDevice`, `audio.setInputDevice` with `{ device }` (a UID), `audio.toggleMicrophoneMute` with `{ muted }` |

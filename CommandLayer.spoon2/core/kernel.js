@@ -851,7 +851,7 @@ function create(host, options = {}) {
         // A row with nothing of its own to do shows what can be done with it.
         if (!row.command) return actionRows(row, current.ctx).length && !level.actions ? showActions(current, row) : STAY
         if (row.command === "quickOpen" || row.command.startsWith("quickOpen.")) {
-            return handleKey(current, level, { entry: { command: row.command, args: row.args }, row })
+            return handleKey(current, level, { entry: { command: row.command, args: row.args }, row, picked: true })
         }
         return runCommand(current, row.command, row.args, row.textCommand ? { text, via: "pick" } : { item: row, via: "pick" })
     }
@@ -864,11 +864,12 @@ function create(host, options = {}) {
 
     // A key pressed while a level is shown, or a picked row that runs one of the picker's controls.
     async function handleKey(current, level, outcome) {
-        const { entry, row } = outcome
+        const { entry, row, picked } = outcome
         const args = entry.args ?? {}
         if (entry.command === "quickOpen") {
-            // What was being searched for comes along after the new prefix.
-            const carried = level.switches && typeof args.query === "string" ? (level.text ?? "") : ""
+            // What was being searched for comes along after the new prefix of a key. The text
+            // before a picked row was only typed to find that row.
+            const carried = !picked && level.switches && typeof args.query === "string" ? (level.text ?? "") : ""
             return { replace: { ...args, query: (args.query ?? "") + carried } }
         }
         if (entry.command === "quickOpen.back") return POP

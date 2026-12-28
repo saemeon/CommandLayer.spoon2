@@ -3,6 +3,13 @@
 
 "use strict"
 
+/**
+ * Writes a name in camel case, or with underscores, as words.
+ * @param {string} name
+ * @returns {string}
+ */
+const words = (name) => name.replace(/_/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/(^| )([a-z])/g, (found, space, letter) => space + letter.toUpperCase())
+
 function plugin(cl) {
     const spoons = () => cl.host.spoons.list().filter((spoon) => !cl.setting("skip").includes(spoon.name))
 
@@ -11,7 +18,7 @@ function plugin(cl) {
         for (const spoon of spoons()) {
             for (const action of spoon.actions) {
                 made.push({
-                    kind: "spoonAction", id: `${spoon.name}.${action.name}`, label: `${spoon.name}: ${action.message || action.name}`,
+                    kind: "spoonAction", id: `${spoon.name}.${action.name}`, label: `${spoon.name}: ${action.message || words(action.name)}`,
                     description: "Spoon", keywords: [action.name], command: "spoons.run", args: { spoon: spoon.name, action: action.name },
                 })
             }
@@ -24,10 +31,20 @@ function plugin(cl) {
         cl.log("error", `${what}: ${error}`)
     }
 
-    function run({ spoon, action }) {
+    // What a Spoon's function returned, waited for: it may fail later, in a promise.
+    async function settled(what, result) {
+        if (result.error) return failed(what, result.error)
+        try {
+            return await result.value
+        } catch (error) {
+            return failed(what, String(error?.message ?? error))
+        }
+    }
+
+    async function run({ spoon, action }) {
         const result = cl.host.spoons.run(spoon, action)
-        if (result.error) failed(`${spoon}: ${action}`, result.error)
-        else if (!result.found) cl.alert(`There is no action ${action} in the Spoon ${spoon}`)
+        if (!result.found) cl.alert(`There is no action ${action} in the Spoon ${spoon}`)
+        else await settled(`${spoon}: ${action}`, result)
     }
 
     /**
@@ -36,8 +53,7 @@ function plugin(cl) {
      */
     function call({ spoon, method, args, fallback }) {
         const result = cl.host.spoons.call(spoon, method, Array.isArray(args) ? args : [])
-        if (result.error) return failed(`${spoon}.${method}()`, result.error)
-        if (result.found) return result.value
+        if (result.found) return settled(`${spoon}.${method}()`, result)
         if (fallback) return cl.executeCommand("system.open", { target: fallback })
         cl.alert(cl.host.spoons.list().some((each) => each.name === spoon)
             ? `The Spoon ${spoon} has no ${method}()` : `The Spoon ${spoon} is not loaded`)
@@ -58,4 +74,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = plugin
+module.exports = Object.assign(plugin, { words })

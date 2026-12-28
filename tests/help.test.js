@@ -95,3 +95,14 @@ describe("help", () => {
         assert.deepEqual(host.labels(), ["Search trees"])
     })
 })
+
+describe("help, after narrowing", () => {
+    it("opens the picked picker with its prefix alone, not with the text typed to find it", async () => {
+        const other = () => ({ name: "o", sources: { "o.rows": { mode: "list", pickers: ["things"], rows: () => [{ label: "thing" }] } }, pickers: [{ name: "things", title: "Things", prefix: "things " }] })
+        const { kernel, host } = setup([plugin("workbench"), plugin("help"), other])
+        kernel.enter({ query: "?thin" })
+        await tick()
+        await host.pick("Things")
+        assert.equal(host.view.query, "things ")
+    })
+})

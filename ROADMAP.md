@@ -102,6 +102,8 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] the Lua launcher's keys while open: `cmd+p` for files and `cmd+o` for the palette ship; `cmd+r` and `cmd+.` come with the rerun and context plugins
 - [x] the owner's version 1 `keybindings.json` copied unchanged to `~/.config/Hammerspoon2/commandlayer/keybindings.json`, on the owner's word
 - to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
+- [x] third batch merged: `snippets`, `systemsettings`, `help`
+- to see on screen: `?` lists the prefixes and a pick types one; a pane of System Settings opens; Search Snippets opens Raycast (owner)
 - [x] second batch merged: `audio`, `calculator`, `processes`, `quicklinks`, `shortcuts`
 - to see on screen: `2+3*4` gives `14`; `processes ` fills and moves every 2 seconds; Set Output Device… lists your devices with Current on the right one; a link in `quicklinks.links` opens; a shortcut runs (owner)
 - Q: Shall `quicklinks.links` ship the six searches the Lua launcher had as defaults?
@@ -115,9 +117,9 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 #### Findings from the awesome-hs2 review
 done when: each finding below is fixed with a test, or dropped with a reason in `devdocs/log.md`
 - source: `devdocs/awesome-hs2-review.md` (80 Spoons read; nothing was run)
-- [ ] the Spoons bridge drops actions written as a plain function or with only `released` (checked: `host/services/spoons.js` keeps only `.pressed`); a rejected promise from an action gives no alert
-- [ ] Finder is not in the app list (checked: `/System/Library/CoreServices/Finder.app` is outside `apps.searchPaths`)
-- [ ] the launcher stays on the screen where it first opened; set `chooser.frame` before each show (not checked on screen)
+- [x] the Spoons bridge takes a plain function and a binding with only `released`; a promise that fails gives an alert; an action without a message is shown as words
+- [x] Finder is in the app list
+- [x] the launcher is placed on the screen with the focused window on each show (in the app a chooser moved to the frame it was given; with two screens: to see, owner)
 - [ ] `spoons.methods` in settings: rows for a Spoon's methods, with `args` and one typed `${query}`, as `shell.commands` does; 40 of the 80 Spoons have no `bindings`
 - [ ] menu shortcuts through `hs.ax` (`AXMenuItemCmdChar`), which `devdocs/log.md` called not possible
 - [ ] windows: recent-use order, minimised and other Spaces through `hs.windowfilter`; `focused()` checks `isStandard`; `focus()` then `raise()`
@@ -149,7 +151,7 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the extensions that are not ported: an item each below
-- built by workers and merged, so without an item now: audio, brew, calculator, lazygit, processes, quicklinks, shortcuts
+- built by workers and merged, so without an item now: audio, brew, calculator, help, lazygit, processes, quicklinks, shortcuts, snippets, systemsettings
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
 - [x] parts of the daily set that were left out: items "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
@@ -231,12 +233,6 @@ done when: `tests/hammerspoon.test.js` covers Reload, Open Console, Open Setting
 - uses: commands, a host service over `hs.reload` and the console
 - reference: `plugins/system.js`, `plugins/workbench.js`
 
-#### Plugin: help
-done when: `tests/help.test.js` covers the `?` picker: one row for each picker with a prefix, showing the prefix, and a pick switches to that picker
-- Lua: `help.lua` (47 lines)
-- uses: `cl.getPickers`, a picker with prefix `?`, rows that run `quickOpen` with `{ query }`
-- reference: `plugins/workbench.js` (the `commands` picker and its keybinding)
-
 #### Plugin: keybindings
 done when: `tests/keybindings.test.js` covers a Keyboard Shortcuts picker that lists every keybinding in effect with its command's title, and opens `keybindings.json` on a pick
 - Lua: `keybindings.lua` (285 lines)
@@ -289,23 +285,11 @@ done when: `tests/settings.test.js` covers a Settings picker that lists every pl
 - reference: `plugins/workbench.js`
 - note: the Lua original flips switches. `devdocs/design.md` says the launcher does not write the person's files, so this item is the read-only list. Propose the missing `cl` member in a `Q!:` first
 
-#### Plugin: snippets
-done when: `tests/snippets.test.js` covers Search Snippets, which opens Raycast's snippet search
-- Lua: `snippets.lua` (72 lines)
-- uses: a command, `cl.host.open` with a deeplink
-- reference: `plugins/system.js`
-
 #### Plugin: ssh
 done when: `tests/ssh.test.js` covers the hosts of `~/.ssh/config` (with `Include`) as rows; Connect runs `ssh` in the terminal and Connect in Editor opens a remote window
 - Lua: `ssh.lua` (188 lines)
 - uses: a `list` source over `cl.host.fs.read`, `terminal.run`, `editor.open` with `remote`
 - reference: `plugins/projects.js` (a file read again only when written, remote projects)
-
-#### Plugin: systemsettings
-done when: `tests/systemsettings.test.js` covers the panes of System Settings as rows that open with `x-apple.systempreferences:` URLs, and Copy URL on a row
-- Lua: `systemsettings.lua` (131 lines)
-- uses: a `list` source, `cl.host.open`, a command on the row's kind
-- reference: `plugins/browser.js` (bookmarks)
 
 #### Plugin: tasks
 done when: `tests/tasks.test.js` covers the tasks of `tasks.json` in the person's folder (VS Code's shape) as rows run in the terminal, Open User Tasks, and a mistake in the file as a problem

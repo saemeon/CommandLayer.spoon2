@@ -8,6 +8,18 @@ const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]
 /** @type {Map<string, HSImage | null>} One image per icon, made once. */
 const images = new Map()
 
+/**
+ * Where the chooser goes on a screen: centred, a quarter of the way down, as the app places it
+ * the first time.
+ * @param {{ x: number, y: number, w: number, h: number }} screen The screen's frame
+ * @param {number} width The chooser's width as a share of the screen's
+ * @returns {{ x: number, y: number, w: number }}
+ */
+function placeOn(screen, width) {
+    const w = Math.round(screen.w * width)
+    return { x: Math.round(screen.x + (screen.w - w) / 2), y: Math.round(screen.y + screen.h / 4), w }
+}
+
 const GLYPH = 64
 // Neither black nor white: an image has one colour, and the chooser is light or dark.
 const GLYPH_COLOR = { red: 0.5, green: 0.5, blue: 0.55, alpha: 1 }
@@ -133,6 +145,13 @@ function create(options) {
             chooser.refreshChoices()
         } else {
             frontAtShow = hs.application.frontmost()?.pid ?? null
+            // The chooser stays where it was last placed, so it is placed on each show:
+            // on the screen with the focused window.
+            const screen = hs.screen.main()?.frame
+            if (screen) {
+                const at = placeOn(screen, options.width)
+                chooser.frame = new HSRect(at.x, at.y, at.w, 0)
+            }
             chooser.show()
         }
         chooser.selectedRow = view.selected
@@ -171,4 +190,4 @@ function create(options) {
     return presenter
 }
 
-module.exports = { create, imageOf, glyphImage }
+module.exports = { create, imageOf, glyphImage, placeOn }

@@ -30,6 +30,10 @@ function parseApplications(stdout) {
     return apps
 }
 
+// Apps outside every folder of apps.searchPaths. Their folder is not searched: it holds the
+// system's own helpers.
+const ALWAYS = [{ path: "/System/Library/CoreServices/Finder.app", id: "com.apple.finder", name: "Finder", lastUsed: null }]
+
 function plugin(cl) {
     /** @type {{ path: string, id: string | null, name: string, lastUsed: string | null }[] | null} */
     let installed = null
@@ -49,7 +53,10 @@ function plugin(cl) {
                 cl.log("error", `mdfind: ${result.stderr}`)
                 return installed ?? []
             }
-            const apps = parseApplications(result.stdout).sort((a, b) => a.name.localeCompare(b.name))
+            const found = parseApplications(result.stdout)
+            // One that Spotlight lists too has the same id, and the kernel shows a row once.
+            const extra = ALWAYS.filter((app) => cl.host.fs.exists(app.path))
+            const apps = [...found, ...extra].sort((a, b) => a.name.localeCompare(b.name))
             const changed = installed !== null && JSON.stringify(apps) !== JSON.stringify(installed)
             installed = apps
             if (changed) cl.invalidate("apps")

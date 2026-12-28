@@ -16,6 +16,7 @@ function launcher(extra = {}) {
     const calls = []
     const services = {
         expand: (path) => path.replace(/^~/, "/Users/me"),
+        fs: { exists: () => false },
         open: async (target, options) => { calls.push(["open", target, options]); return { code: 0 } },
         applications: {
             running: () => [{ id: "com.apple.mail", name: "Mail" }, { id: "com.brave.Browser", name: "Brave Browser" }],
@@ -66,6 +67,28 @@ describe("apps", () => {
         assert.deepEqual(rows.Odd, undefined)
         await host.type("odd")
         assert.deepEqual(host.view.rows[0].icon, { file: "/Applications/Odd.app" })
+    })
+
+    it("lists Finder, which is in none of the folders, once and only where it exists", async () => {
+        const finder = "/System/Library/CoreServices/Finder.app"
+        const there = launcher({ fs: { exists: (path) => path === finder } })
+        there.kernel.enter()
+        await tick()
+        const rows = there.host.view.rows.filter((row) => row.label === "Finder")
+        assert.deepEqual(rows.map((row) => [row.id, row.icon]), [["com.apple.finder", { app: "com.apple.finder" }]])
+        await there.host.pick("Finder")
+        assert.deepEqual(there.calls.at(-1), ["launchOrFocus", "com.apple.finder"])
+
+        const listed = launcher({ fs: { exists: () => true } })
+        listed.stdout = `${MDFIND}\n${finder}   kMDItemCFBundleIdentifier = com.apple.finder   kMDItemDisplayName = Finder   kMDItemLastUsedDate = (null)`
+        listed.kernel.enter()
+        await tick()
+        assert.equal(listed.host.view.rows.filter((row) => row.label === "Finder").length, 1)
+
+        const missing = launcher({ fs: { exists: () => false } })
+        missing.kernel.enter()
+        await tick()
+        assert.ok(!missing.host.labels().includes("Finder"))
     })
 
     it("finds an app by its file name and bundle id", async () => {

@@ -429,3 +429,19 @@ here: menu shortcuts can be read through `hs.ax`, and "offers the bindings of ev
 Spoon" was not true. Confirmed by the app's source: no styled row text in the chooser.
 The findings are one Todo item on the roadmap, with two questions for the owner.
 
+## [2026-12-28] done | Third batch merged, and four fixes
+Merged from workers: `snippets` (opens Raycast's snippet search), `systemsettings` (panes read
+off the machine, as the Lua original; the brief's fixed table was wrong) and `help` (the `?`
+picker). Fixes, each test first:
+- Kernel: a picked row that runs `quickOpen` no longer carries the text typed to find it
+  (`?proc` then Processes gave `processes proc`). A key still carries it.
+- Spoons bridge: a binding that is a plain function, or has only `released`, is an action,
+  as in the app's own `hs.spoons.js`; what an action or method returns is waited for.
+- Apps: Finder, which is in none of the search folders, is listed where it exists.
+- Presenter: the chooser's frame is set from `hs.screen.main()` on each show.
+`npm test`: 464 pass. Broken copies: 17, all caught but one, which showed a redundant guard
+(the kernel already shows a row with the same id once); the guard is removed.
+In the app: a scratch chooser moved to the frame it was given, and the launcher opened and
+closed. Not seen: two screens, the three plugins, a Spoon with a function binding (only
+CommandLayer is loaded).
+
