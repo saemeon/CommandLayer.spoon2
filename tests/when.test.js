@@ -3,7 +3,7 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const when = require("../CommandLayer.spoon2/core/when.js")
-const jsonc = require("../CommandLayer.spoon2/core/jsonc.js")
+const jsonc = require("../CommandLayer.spoon2/lib/jsonc.js")
 
 const context = {
     frontmostApplication: "Brave Browser", url: "https://www.youtube.com/watch?v=1", empty: "",
