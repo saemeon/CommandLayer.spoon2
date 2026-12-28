@@ -16,22 +16,18 @@ flowchart LR
     presenter["<b>Presenter</b><br>how it looks<br><br>Searchable list<br>Interactive panel<br>Actions for an item"]
     kernel["<b>Kernel</b><br>finds and ranks,<br>runs your choice"]
     plugins["<b>Plugins</b><br>what it can do<br><br>Apps<br>Files<br>Windows<br>Tabs<br>Git<br>...<br>Presenter, icon theme"]
-    macos["macOS"]
-    spoons["Other Spoons"]
-    cli["Command line tools"]
+    tools["<b>External tools</b><br>do the work<br><br>macOS<br>Other Spoons<br>Command line tools"]
 
     you -- "search and<br>choose" --> presenter
     presenter -- "search text,<br>your choice" --> kernel
     kernel -- "run the<br>chosen command" --> plugins
-    plugins -- "dispatch" --> macos
-    plugins -- "dispatch" --> spoons
-    plugins -- "dispatch" --> cli
+    plugins -- "dispatch" --> tools
     presenter <-- "opens it with<br>a ranked list" --> kernel
     kernel <-- "available commands<br>and items" --> plugins
     presenter <-- "configure" --> plugins
 
     %% Real arrows back would reorder the boxes, so the last three hide their front heads.
-    linkStyle 6,7,8 marker-end:none
+    linkStyle 4,5,6 marker-end:none
 ```
 
 - The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
@@ -74,6 +70,8 @@ Type to search apps, commands and everything else in the root. A prefix opens on
 | `recent ` | Recent projects, tabs, windows and apps |
 | `context ` | What is in front: the page, the selection, the window |
 | `projects ` | Projects |
+| `zoxide ` | Folders you visit, in zoxide's order |
+| `repos `, `prs `, `issues ` | Your GitHub repositories, pull requests and issues |
 | `processes ` | Processes |
 | `shortcuts ` | Shortcuts of the Shortcuts app |
 | `systemsettings ` | Panes of System Settings |
@@ -137,7 +135,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.14.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.15.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

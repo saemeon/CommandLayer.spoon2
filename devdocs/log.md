@@ -555,3 +555,12 @@ into `main` once the coordinator has read it and the checks pass. Pushing stays 
 Merged from a worker. It asks Launch Services through Hammerspoon 2's own calls, not
 `osascript`. An app is opened by its path, as two copies can share a bundle id. Limit: a
 default set for one single file is not seen.
+
+## [2026-12-28] finding | A menu item is disabled until its app is really in front
+The owner picked VS Code's New Terminal and nothing happened. Measured in the app: after
+`activate()` the item became enabled after 36 ms in one run and 81 ms in another, and
+`appmenus.select` clicked once at 80 ms. The host now clicks only an enabled item of the app
+in front, and the plugin tries for up to a second. It also covers every other menu command.
+
+## [2026-12-28] done | github lists and zoxide
+Merged from workers. The README chart now has one box of external tools and one dispatch arrow.

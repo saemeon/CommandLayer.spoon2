@@ -103,12 +103,18 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - checked in the app through `hs2`: `shell.run` with a list and with a text, `applescript.run`, `spoons.call`, the Spoons list, three SF Symbols
 - [x] the Lua launcher's keys while open: `cmd+p` for files, `cmd+o` for the palette and `cmd+r` for Recent and `cmd+.` for Context ship
 - [x] the owner's version 1 `keybindings.json` copied unchanged to `~/.config/Hammerspoon2/commandlayer/keybindings.json`, on the owner's word
-- to see on screen: `cmd+r` opens Recent: three projects, tabs, windows and apps each, then the rest (owner)
 - to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
 - to see on screen: Show Icon Table opens the page in your browser, with the glyphs drawn (owner)
 - [x] fifth batch merged: `keybindings`, `grep`, `selection`, `vscode`, `urlhandler`
 - finished plugins are merged without asking, once checked (owner, 2026-12-28)
-- sixth batch: `context` and `Open With` merged; `github` with a worker. Next: `ambient`, `zoxide`, `browser history`
+- sixth batch: `context`, `Open With`, `github` and `zoxide` merged; `ambient` and `browser history` with workers
+- [x] seen on screen: `cmd+r` opens Recent; `cmd+.` opens Context with Brave's page first (owner, 2026-12-28)
+- to see on screen: New Terminal with VS Code in front, after the fix of the menu click (owner)
+- to see on screen: `repos `, `prs ` and `issues ` list rows and a pick opens the browser; `cmd+k` on a repository clones it; `zoxide ` lists your folders and return opens one (owner)
+- Q: Shall a folder opened from another list or with `cmd+k` also count as a visit for zoxide?
+  - why: the Lua launcher counted those; here only a pick in `zoxide ` counts, as a plugin cannot see picks made elsewhere
+  - options: (a) add a hook for "a row was picked" to the core; (b) leave it
+  - proposed: (b) for now, and (a) together with the rerun plugin, which needs a similar record
 - to see on screen: `cmd+k` on a file, Open With…: the default app is first and the pick opens the file; the same for a folder and a typed URL, once with Safari; several files selected in Finder all open (owner)
 - to see on screen: `cmd+.` opens Context and does not close the launcher, as macOS also uses that key for Cancel; the page is the first row in Brave; a word selected in TextEdit is a row; with three files selected in Finder, Copy Path copies three lines (owner)
 - to see on screen: Search In… on a folder shows lines while you type and opens the right one; Look Up, Search the Web and Copy act on a word selected in TextEdit; Go to File…, New Terminal, Toggle Terminal and Toggle Sidebar act on VS Code; with `urlhandler.enabled` and a harmless command listed, its URL runs it and an unlisted one is refused (owner)
@@ -165,7 +171,7 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the extensions that are not ported: an item each below
-- built by workers and merged, so without an item now: audio, brew, calculator, context, grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, selection, shortcuts, snippets, ssh, systemsettings, urlhandler, vscode
+- built by workers and merged, so without an item now: audio, brew, calculator, context, github (lists), grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, selection, shortcuts, snippets, ssh, systemsettings, urlhandler, vscode, zoxide
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
 - [x] parts of the daily set that were left out: "Open With" (merged), items "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
@@ -214,12 +220,6 @@ done when: `tests/developer.test.js` covers Show Logs, Set Log Level…, Inspect
 - uses: `cl.getCommands`, context, a picker of rows; a way to read every context key, which `cl` does not have yet
 - reference: `plugins/workbench.js`
 - note: propose the missing `cl` member in a `Q!:` first
-
-#### Plugin: github
-done when: `tests/github.test.js` covers, beside the two commands `plugins/github.js` has, your repositories, pull requests and issues through `gh` as rows behind prefixes, each opening in the browser, and Clone Repository on a row whose URL is a GitHub repository
-- Lua: `github.lua` (175 lines), `git.lua` (`git.cloneRepository`, `githubRepository`)
-- uses: `list` sources with kept rows, `cl.exec` (`gh … --json`), an item context key, a command on `url` items
-- reference: `plugins/git.js` (`git.repositories`, `git.clone`), `plugins/apps.js` (a kept list read again behind an open)
 
 #### Plugin: rerun
 done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Command…, each with the arguments the command had
@@ -272,9 +272,3 @@ done when: `tests/yabai.test.js` covers yabai's spaces from `yabai -m query --sp
 - Lua: `yabai.lua` (75 lines)
 - uses: a `list` source with late rows, `cl.exec`
 - reference: `plugins/browser.js` (tabs)
-
-#### Plugin: zoxide
-done when: `tests/zoxide.test.js` covers zoxide's folders as rows of kind `folder` behind a prefix, in zoxide's order, with the files commands offered on them, and a pick counted with `zoxide add`
-- Lua: `zoxide.lua` (216 lines). `plugins/projects.js` already lists zoxide's git folders
-- uses: a `list` source with kept rows, `cl.exec`; move the read out of `plugins/projects.js` or share it
-- reference: `plugins/projects.js`, `plugins/files.js`
