@@ -196,3 +196,70 @@ a level asks again when its count is behind. Regression test in `tests/kernel.te
 45 items under "Plugins for workers". They cover the 40 extensions that are not ported
 (`codicons` and `icons` share one) and 7 parts the daily set left out.
 
+## [2026-12-28] decision | Ten core gaps: what was built, shrunk or rejected
+The owner approved ten gaps to weigh. The kernel grew from 1055 to 1153 lines for all of them
+and the presenter seam together. One mechanism where several gaps met:
+- Gaps 1 and 2 (a question's rows cannot read earlier answers; a picker opened by a row does
+  not know the row): one fourth parameter, `rows(query, ctx, signal, given)`. `options` may
+  also return a promise, and so may `confirm`.
+- Gap 3 and the late context key: a level asks a source again when the session's count of
+  invalidates, or of resolved context keys the source read, is ahead of what it saw. This
+  replaces the stale flag set on the top level only.
+- Gap 4: a level remembers the row it was left on and takes it up when shown again.
+- Gap 5 (a running command asks midway): rejected. A helper command run through
+  `cl.executeCommand` asks in the open launcher and is waited for; a test covers it.
+- Gap 6: a source field `delay`, on `host.after`. Without the field nothing changes.
+- Gap 7: controls `quickOpen.selectNext`, `selectPrevious` and `accept`; while the launcher is
+  open an entry without `global` wins over a global one of the same key.
+- Gap 8: the picker field `order: "given"`. It stays in the kernel as one line: the kernel
+  does the ordering, so a plugin cannot keep an order from outside. What the rows are
+  (toggles, steppers, groups) stays in `lib/panel.js`.
+- Gap 9: all in `lib/panel.js` (`when`, `action`, `sub`, `each`, `refresh`, `every`); the
+  kernel got nothing for it beyond gaps 2, 3, 4 and 8.
+- Gap 10: a command picked with `after: "stay"` or `"back"` is not waited for. The launcher
+  shows again at once and the command invalidates when it is done.
+Proof: git with branch and stash choice (`tests/git.test.js`), the issues of a chosen
+repository (`plugins/github.js`), and a television over made-up state in 30 lines
+(`tests/fixtures/tv.js`); none needs a workaround. `npm test`: 312 pass. Broken copies run
+against the tests: kernel 29, panel 17, git and github 27; all caught after added assertions.
+Not checked: the app. The check of a pick that stays (does the chooser show again and keep
+the row) was started through `hs2` and stopped by the owner; it may have reloaded Hammerspoon 2.
+
+## [2026-12-28] decision | The presenter is replaceable; revisits "Not in v2"
+A plugin's declaration may give `presenters`, and the setting `quickOpen.presenter` names the
+one that draws the whole launcher. The host's chooser is the default and the fallback, with a
+problem shown. The view carries `kind`, `id`, `section` and `positions` where the kernel has
+them. No second real presenter is built, and none per picker (an idea in ROADMAP.md). A
+command that wants its own window opens it from `run`, which runs after the launcher closed.
+
+## [2026-12-28] finding | Review of the contract against every Lua extension and against Raycast and Alfred
+Probed with `tests/fakehost.js`; each line says where the answer belongs.
+Core, changes what existing fields do, so before the contract is frozen:
+- A picked row whose command is one of the picker's controls (`quickOpen` with a picker,
+  `quickOpen.hide`, `quickOpen.back`) does nothing; they work from a key only. `help` and
+  `context` need rows that switch picker. About 6 lines.
+- A picked row with no `command` and no `picker` does nothing. Opening its actions is the
+  natural default (`context`, any item row). About 4 lines.
+- A field the kernel does not know in a declaration is ignored without a word (seen: a key
+  `surprise` gave no problem). A worker's typo, such as `orders`, would be silent. About 10 lines.
+Core, additive, so they can wait for the plugin that needs them:
+- `cl.getContextKeys()` for `developer`, `cl.getConfiguration()` for `settings`: read-only.
+- A way to hear each command run with its arguments, for `rerun`.
+- A small store per plugin kept across reloads (`rerun`, a clipboard history, usage of links).
+Helper, not core:
+- `core/jsonc.js` moved to `lib/`, so `tasks` and browser sites can read a person's file.
+Plugin, no change:
+- Rows from settings or files (`quicklinks`, `tasks`, Raycast deeplinks, window layouts,
+  sites): one command with `args` on each row, and a keybinding names the command with its
+  `args`. `cl.setting` gives nothing while a plugin loads, so a link cannot be a command of
+  its own with a typed prefix; a link with `${query}` asks for the text instead.
+- Live lists (`processes`): a source that invalidates itself on `cl.host.after`.
+- Alfred's script filters (a script prints rows), file actions, a calculator, system
+  commands, fallback searches, a hotkey for one item: sources, commands and keybindings as built.
+Presenter, later: a detail pane, matched letters, tags beside a row, a grid. The view gets a
+field when a presenter draws it.
+Not in scope: an extension store, picking several rows at once, forms beyond the questions,
+text expansion while typing (a Spoon of its own).
+Two ways to give a question its rows remain, `options` and `pick`; `options` for a few
+choices worked out on the spot, `pick` for a source. No concept was found doing two jobs.
+

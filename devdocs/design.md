@@ -134,8 +134,22 @@ frecency, zoxide's algorithm. Neither is a plug point.
 ## The panel helper
 
 `lib/panel.js` turns a description into pickers and rows for state that is shown and
-changed: `status`, `toggle`, `choice`, `stepper` and `group`. It produces ordinary
-declarations and is not part of the kernel.
+changed: `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each` and `group`. It
+produces ordinary declarations and is not part of the kernel.
+
+## The presenter
+
+What draws the picker is replaceable. One presenter is active for the whole launcher, chosen
+by the setting `quickOpen.presenter`; the host's chooser is the default, and it takes over,
+with a problem shown, when the chosen one is missing or fails. A plugin that supplies rows
+does not know how they are drawn. The kernel decides which rows there are and in what order;
+a presenter draws exactly those rows.
+
+A plugin that wants its own surface needs no presenter. A command can open another picker
+(a row with `picker`, or a question). A command with the default `after: "close"` runs after
+the launcher has closed, so its `run` can open a window of its own through a host service;
+the app in front gets the focus back a moment later, which is why `plugins/system.js` waits
+0.1 seconds before it presses keys.
 
 ## Other Spoons
 
@@ -145,7 +159,8 @@ A specific plugin is written only where rows or state are wanted.
 ## Not in v2
 
 Profiles, an in-launcher settings and keybindings editor, swappable matchers and rankers,
-a webview presenter, highlighting of matched letters (the chooser cannot draw it).
+a second presenter of our own (the seam is there; the webview built for the Lua launcher was
+slower and took focus), a presenter for one picker only.
 
 ## Reference
 
@@ -167,6 +182,7 @@ the world through `cl`.
 | `pickers` | A list of pickers. |
 | `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |
 | `context` | `{ key: getter }` or `{ key: { get, when, item } }`. |
+| `presenters` | `{ "<name>": presenter }`, see "Presenter" below. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
 
 ### `cl`
@@ -174,7 +190,7 @@ the world through `cl`.
 | Member | Meaning |
 |---|---|
 | `cl.exec(command, args, { cwd, input, signal, env })` | Runs a program. Resolves with `{ code, stdout, stderr }` and never rejects. A name without `/` is found on the PATH with Homebrew's folders. |
-| `cl.setting(key)` | The plugin's own setting, or `"<other>.<key>"`. Read it when used, not at load. |
+| `cl.setting(key)` | The plugin's own setting, or `"<other>.<key>"`. Read it when used: while a plugin loads it gives nothing. |
 | `cl.invalidate(source)` | The source's rows changed; an open picker that shows it asks again. |
 | `cl.executeCommand(id, args)` | Runs a command; resolves with what `run` returned. |
 | `cl.alert(text)`, `cl.log(level, text)` | An alert on screen; a line in the console (`"error"` or `"info"`). |
@@ -233,8 +249,8 @@ Every row is an item. `label` is required.
 | `palette: false` | Not in the palette (it is still offered on `cmd+k` and runs by id). |
 | `when` | The command is offered only while the clause holds. |
 | `args` | `{ name: argument }`, asked in this order. |
-| `confirm` | A text with `${arg.field}`, or `(values, ctx) => text or null`. Asked last, Yes or No. |
-| `after` | `"close"` (default: the launcher closes before `run`), `"stay"` (it stays on fresh rows after an `invalidate`) or `"back"` (one level up). |
+| `confirm` | A text with `${arg.field}`, or `(values, ctx) => text or null`, which may be a promise. Asked last, Yes or No. |
+| `after` | `"close"` (default: the launcher closes before `run`), `"stay"` (it stays, on the row that was picked) or `"back"` (one level up). With `"stay"` and `"back"` the launcher does not wait for a slow `run`: it takes the next key, and the command calls `cl.invalidate` when its rows changed. `cl.executeCommand` always waits. |
 | `prefix` | A text command's own prefix: typing it shows the command alone with the rest as its text. |
 | `run(values, ctx)` | May return a promise. An exception is one alert. |
 
@@ -245,7 +261,7 @@ Every row is an item. `label` is required.
 | `kind` | The item kind it takes, or a list of kinds. |
 | `when` | A clause over the item: `viewItem` is its kind, its fields are keys, item context keys are computed for it. |
 | `pick` | Where the question's rows come from: a source name, a picker name, or a list. Without it, an item argument asks every source whose `kinds` it takes. |
-| `options` | Fixed choices: values, rows, or `(values, ctx) => rows`. |
+| `options` | Choices: values, rows, or `(values, ctx) => rows` or a promise of them. `values` holds the answers given before. Use `pick` when a source already has the rows. |
 | `text: true` | Takes typed text. `validate(text, values)` returns a reason to refuse it. |
 | `current`, `preferCurrent` | `current` names a context key holding an item or a value. It answers when the command runs by id (a key, a call); with `preferCurrent` also when picked from a list. |
 | `optional` | Not asked when nothing gives it. |
@@ -256,10 +272,11 @@ Every row is an item. `label` is required.
 | Field | Meaning |
 |---|---|
 | `mode` | `"list"`: asked once per open with `""`, filtered by the kernel. `"search"`: asked on each keystroke with the text; its rows are shown as given, after the list rows. |
-| `rows(query, ctx, signal)` | Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
+| `rows(query, ctx, signal, given)` | `given` is what is known where the rows are asked for: in a question, the answers before it by name (`given.repository`); in a picker a row opened, that row as `given.item`; else `{}`. Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
 | `kinds` | The item kinds its rows carry, so a question for that kind asks this source. |
 | `pickers` | The pickers it joins, by name. |
 | `uses` | Context keys it reads, when it reads them after an `await`. Keys read before are tracked. |
+| `delay` | For `"search"`: the seconds without a keystroke before it is asked. Without it, each keystroke asks and the call before is cancelled through `signal`. |
 
 ### Picker
 
@@ -270,8 +287,40 @@ Every row is an item. `label` is required.
 | `sources` | Source names, beside the sources that name the picker. The kernel's own source `commands` is the palette. |
 | `sections` | `[{ source, limit, title }]`: with nothing typed, the first rows of each source, then the rest. |
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
+| `order: "given"` | The rows keep the order the sources give, typed text only filters. Without it rows are ordered by match and by use. |
 
 The shipped pickers are `root` (the default) and `commands` (`>`), in `plugins/workbench.js`.
+
+A level that is shown again (after a command that stays, after its actions, after a picker
+it opened) takes up the row it was left on, and asks a source again when the source was
+invalidated or a context key it read resolved meanwhile.
+
+The picker's own controls are commands for keybindings: `quickOpen` (with `{ picker, query }`),
+`quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.selectNext`,
+`quickOpen.selectPrevious` and `quickOpen.accept`. While the launcher is open, an entry
+without `global` wins over a `global` entry of the same key.
+
+### Presenter
+
+| Member | Meaning |
+|---|---|
+| `show(view)` | Opens the picker, or draws a new level in the open one. |
+| `update(view)` | Draws the open level again: other rows, another highlight. |
+| `hide()` | Closes the picker and reports nothing. |
+| `highlighted()` | The index of the highlighted row. |
+| `onQuery(text)`, `onPick(index, modifiers)`, `onDismiss("escape" or "away")` | Set by the kernel while this presenter is active, `null` otherwise. The presenter calls them. |
+| `escape()` | Optional: closes as escape does, for a host whose escape key is a hotkey. |
+
+`view` is `{ placeholder, query, selected, rows }`. A row has `label`, `description`, `icon`
+and `enabled`, and, when the row has them, `kind`, `id`, `section` (the title of the section
+it is in) and `positions` (the places in `label` of the letters the query matched). The
+chooser ignores the last four.
+
+Who owns which key: the presenter owns the keys inside its own window (typing, arrows,
+return with or without modifiers, escape) and reports them. The chords of `keybindings.json`
+reach the kernel through the host's hotkeys, whichever presenter is active. A presenter
+filters nothing, orders nothing and adds no rows. `tests/kernel.test.js` ("presenters") has
+the smallest one.
 
 ### Context
 
@@ -288,7 +337,8 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `apps` | `app` | `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning` | `apps.open`, `apps.toggle` |
 | `files` | `file`, `folder` (with `path`; `paths` when several) | `finderSelection` | `files.open`, `files.revealInFinder`, `files.copyPath` |
 | `projects` | `project`, `remoteProject` | | `projects.open` |
-| `git` | | item key `gitRepository` | |
+| `git` | `branch`, `stash` | item key `gitRepository` | sources `git.repositories` (`owner/name`), `git.branches`, `git.stashes` for a question after `repository` |
+| `github` | `url` | | `github.openIssue`, `github.openPullRequest` with `{ repository }` |
 | `windows` | `window` | `focusedWindow` | `windows.move` with `{ layout }` |
 | `appmenus` | `menu` | | `appmenus.select` with `{ app, path }` |
 | `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open`, `browser.searchWeb` |
@@ -303,12 +353,28 @@ A getter that returns a promise gives `undefined` to another getter that reads i
 
 ### The panel helper
 
-`lib/panel.js`, used as `panel(cl, { name, title, prefix, root, items })`, returns
-`{ commands, sources, pickers, changed }` for a plugin to put in its declaration. Items are
-made with `panel.status`, `panel.toggle`, `panel.choice`, `panel.stepper` and
-`panel.group(label, items)`; each has `id`, `label`, `get` and `set`. `get` answers at once,
-so the plugin holds the state. Each item's command is `<name>.<id>`, stays open and is not in
-the palette. `changed()` redraws an open panel. `plugins/keepawake.js` is the model.
+`lib/panel.js`, used as `panel(cl, { name, title, prefix, root, value, refresh, every, items })`,
+returns `{ commands, sources, pickers, changed }` for a plugin to put in its declaration.
+`get` answers at once, so the plugin holds the state. Each item's command is `<name>.<id>`,
+stays open and is not in the palette. `changed()` redraws an open panel.
+
+| Item | Fields | Rows |
+|---|---|---|
+| `panel.status` | `label`, `get` | One line that cannot be picked. |
+| `panel.toggle` | `id`, `label`, `get`, `set` | Picking it changes it. |
+| `panel.choice` | `id`, `label`, `get`, `set`, `options` (may be a promise) | Picking it asks which. |
+| `panel.stepper` | `id`, `label`, `get`, `set`, `step`, `min`, `max` | One row up, one row down. |
+| `panel.action` | `id`, `label`, `run`, `value` | Picking it runs it. |
+| `panel.sub` | `id`, `label`, `value`, `items` | Opens a panel of its own; `value` is its state on this row. |
+| `panel.each` | `id`, `entries`, `label(entry)`, `value(entry)`, `key(entry)`, and `run(entry)` or `items` | One row for each entry now. With `items`, a panel for the entry: its items get the entry as last argument. |
+| `panel.group(label, items)` | | The items' rows, with the label before each value. |
+
+Every item takes `when: (entry) => boolean`; its rows are there only while it holds. A panel's
+pickers keep the order written. `refresh` reads the state from outside: it runs when the panel
+opens, at most once a second, and every `every` seconds while the panel is shown; the panel
+draws what it has and draws again when the read is done. A `set` or `run` may return a
+promise: the panel stays open and takes keys meanwhile. `plugins/keepawake.js` is the model
+for a small panel, `tests/fixtures/tv.js` for a live one.
 
 ### Tests
 

@@ -3,7 +3,9 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 
 ## In progress
 ## Todo
+- [ ] [Enabling plugins](#enabling-plugins)
 ## Review
+- [ ] [Core gaps and the presenter](#core-gaps-and-the-presenter) (owner)
 - [ ] [Daily set](#daily-set) (owner)
 - [ ] [Plugin items for workers](#plugin-items-for-workers)
 - [ ] [Repository setup](#repository-setup)
@@ -11,7 +13,8 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - [ ] [Spike in the app](#spike-in-the-app)
 - [ ] [Host and first launch](#host-and-first-launch) (owner)
 ## Ideas
-- Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change.
+- Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
+- A presenter for one picker: an optional `presenter` field on a picker, falling back to the active one. To build when a real plugin needs it.
 - An in-launcher editor for settings and keybindings.
 - The owner's own Hammerspoon 1 scripts (media control, keyboard layer, TV, menubar): ported outside this repository; Hammerspoon 1 retires after them.
 
@@ -57,7 +60,7 @@ done when: seen on screen: `cmd+space` opens the launcher in Hammerspoon 2 and r
 done when: seen on screen: one command of each plugin below runs from the launcher (owner)
 - [x] files (`files `, recent files, search by name, Finder's selection)
 - [x] projects (VS Code's Open Recent, then zoxide's git folders)
-- [x] git (16 commands; those that choose a branch or a stash wait for a question, see "Plugin: git branches and stashes")
+- [x] git (23 commands, with those that choose a branch or a stash)
 - [x] windows (list, focus, 14 layouts, next screen; Hammerspoon's own moves only)
 - [x] system (open, reveal, copy, paste, lock, Emoji & Symbols, screenshots)
 - [x] app menus (`menus `, late rows)
@@ -67,10 +70,24 @@ done when: seen on screen: one command of each plugin below runs from the launch
 - Q: Will you allow Hammerspoon 2 to control Brave, Finder and Terminal when macOS asks?
   - why: tabs, Finder's selection and `terminal.run` in Terminal.app go through AppleScript. The first open of the launcher with Brave running brings up macOS's prompt, which takes focus and closes the launcher once. The scripts compile; they have not run against the real apps.
   - options: done | later | drop
-- Q: Should a picker be able to keep its rows in the order given?
-  - why: the kernel orders every picker's rows by use. In a panel (`awake `) the row picked last moves to the top, so the rows change place after each pick. The contract has no field for a fixed order.
-  - options: a picker field `order: "given"` | leave it
-  - proposed: `order: "given"`, set by `lib/panel.js`
+
+#### Core gaps and the presenter
+done when: seen on screen: in `awake ` a row keeps its place and its highlight after picks, and Git: Checkout to… asks for a repository and then for one of its branches (owner)
+- [x] ten gaps weighed: nine built, one rejected (`devdocs/log.md`)
+- [x] replaceable presenter, the chooser as default and fallback
+- [x] `lib/panel.js` for live panels
+- [x] proof: git branches and stashes, `plugins/github.js`, `tests/fixtures/tv.js`
+- [ ] check in the app that a pick that stays shows the chooser again on the same row (started through `hs2`, stopped by the owner)
+- Q: Which gaps from the review go into the core before the contract is frozen?
+  - why: three change what existing fields do, so workers would build on the old behaviour: a picked row cannot run the picker's controls (switch picker, hide, back); a picked row with no command and no picker does nothing; a field the kernel does not know is ignored without a problem. About 20 lines together. The additive ones (`cl.getContextKeys`, `cl.getConfiguration`, hearing each command run, a store per plugin) can wait for the plugin that needs them. Details in `devdocs/log.md`, "Review of the contract".
+  - options: the three now, the additive ones later | all now | none
+  - proposed: the three now, the additive ones later; also move `core/jsonc.js` to `lib/`
+
+#### Enabling plugins
+done when: `tests/` cover the bridge that offers every loaded Spoon's `bindings` as commands, `applescript.run` and `shell.run` with commands given as data in settings, and a decision on icons is in `devdocs/log.md`
+- built by the coordinator before any satellite starts; the kernel stays free of all of them
+- these replace the worker items "Plugin: spoons", "Plugin: spoon", "Plugin: applescript", "Plugin: shell" and "Plugin: codicons and icons"
+- after it: freeze the contract and mark the commit, try one or two satellites, then small batches; the owner sees the list and the batch size first
 
 ### Plugins for workers
 One item per extension of the Lua launcher that is not ported yet. A worker takes one item.
@@ -86,25 +103,14 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the 40 extensions that are not ported: an item each below (`codicons` and `icons` share one)
-- [x] parts of the daily set that were left out: items "git branches and stashes", "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
+- [x] parts of the daily set that were left out: items "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
-
-#### Plugin: git branches and stashes
-done when: `tests/git.test.js` covers Checkout…, Merge Branch…, Rebase Branch…, Delete Branch…, Pop Stash…, Apply Stash… and Drop Stash…, each asking for a branch or a stash of the repository picked before
-- Lua: `git.lua` (`searchBranches`, `searchStashes`, `destructive`)
-- uses: commands with two arguments, a `search` source, `confirm`, setting `git.confirmDestructive`
-- reference: `plugins/git.js`
-- Q!: How should the rows of a question read the answers given before it?
-  - why: the branches to offer depend on the repository picked one question earlier, and `git branch` takes time. A source's `rows(query, ctx, signal)` does not get the earlier answers, and an argument's `options(values, ctx)` must answer at once. Open With has the same need.
-  - options: a fourth parameter, `rows(query, ctx, signal, values)` | `options` may return a promise | no change: the plugin keeps the answer in `options` and a source reads it
-  - proposed: the fourth parameter
 
 #### Plugin: Open With
 done when: `tests/system.test.js` covers `system.openWith`: the apps that open a picked file, folder or URL are listed with the default first, and the pick opens it in that app
 - Lua: `system.lua` (`HANDLERS_SCRIPT`, `parseHandlers`, `openWithTarget`)
 - uses: a command with two arguments, `cl.exec` (`osascript -l JavaScript`), a list kept for 300 seconds
-- reference: `plugins/system.js`, `plugins/git.js` (a kept list)
-- blocked by the question in "Plugin: git branches and stashes"
+- reference: `plugins/system.js`, `plugins/git.js` (`git.branches`: rows that read `given`)
 
 #### Plugin: browser history
 done when: `tests/browser.test.js` covers a `history ` picker whose rows come from a copy of Chromium's `History` file, read with `sqlite3` only when the file was written since
@@ -189,7 +195,7 @@ done when: `tests/developer.test.js` covers Show Logs, Set Log Level…, Inspect
 - note: propose the missing `cl` member in a `Q!:` first
 
 #### Plugin: github
-done when: `tests/github.test.js` covers your repositories, pull requests and issues through `gh` as rows behind prefixes, each opening in the browser, and Clone Repository on a row whose URL is a GitHub repository
+done when: `tests/github.test.js` covers, beside the two commands `plugins/github.js` has, your repositories, pull requests and issues through `gh` as rows behind prefixes, each opening in the browser, and Clone Repository on a row whose URL is a GitHub repository
 - Lua: `github.lua` (175 lines), `git.lua` (`git.cloneRepository`, `githubRepository`)
 - uses: `list` sources with kept rows, `cl.exec` (`gh … --json`), an item context key, a command on `url` items
 - reference: `plugins/git.js` (`git.repositories`, `git.clone`), `plugins/apps.js` (a kept list read again behind an open)
@@ -199,7 +205,7 @@ done when: `tests/grep.test.js` covers Search In…: a folder or file is picked,
 - Lua: `grep.lua` (262 lines)
 - uses: a `search` source with `signal`, `editor.open` with `line`
 - reference: `plugins/files.js` (`files.search`)
-- blocked by the question in "Plugin: git branches and stashes" (the search reads the folder picked before)
+- note: the search reads the folder picked before from `given`, the fourth parameter of `rows`
 
 #### Plugin: hammerspoon
 done when: `tests/hammerspoon.test.js` covers Reload, Open Console, Open Settings and Open Config Folder for Hammerspoon 2
