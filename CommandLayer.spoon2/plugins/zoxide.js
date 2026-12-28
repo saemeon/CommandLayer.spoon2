@@ -1,8 +1,11 @@
-// The folders you visit, in zoxide's order, and zoxide told about the ones opened here.
+// The folders you visit, in zoxide's order, and zoxide told about the ones picked here.
 
 "use strict"
 
 const zoxide = require("../lib/zoxide.js")
+
+// An app is a folder on disk too, so a path counts only from an item of one of these kinds.
+const FOLDER_KINDS = ["folder", "project"]
 
 function plugin(cl) {
     // The first rows wait for zoxide, so only a later change needs another draw.
@@ -30,18 +33,30 @@ function plugin(cl) {
         return last ? build(last) : next.then(build)
     }
 
+    async function count(path) {
+        if (!cl.setting("learn")) return
+        const result = await cl.exec("zoxide", ["add", path])
+        // Without zoxide there is nothing to count in, and its list says so.
+        if (result.code !== 0 && result.code !== 127) cl.log("error", `zoxide add: ${result.stderr.trim()}`)
+    }
+
     async function open({ folder }) {
         const path = typeof folder === "string" ? folder : folder.path
         await cl.executeCommand("system.open", { target: path })
-        if (!cl.setting("learn")) return
-        const result = await cl.exec("zoxide", ["add", path])
-        if (result.code !== 0) cl.log("error", `zoxide add: ${result.stderr.trim()}`)
+        await count(path)
+    }
+
+    // A folder that another command got. zoxide.open counts its own, also when a key runs it.
+    function picked({ command, args }) {
+        if (command === "zoxide.open") return undefined
+        const folder = Object.values(args).find((value) => FOLDER_KINDS.includes(value?.kind) && typeof value.path === "string")
+        return folder && count(folder.path)
     }
 
     return {
         name: "zoxide",
         configuration: {
-            learn: { type: "boolean", default: true, description: "Count a folder opened from zoxide's list as a visit, with zoxide add." },
+            learn: { type: "boolean", default: true, description: "Count a folder or project that a picked command gets as a visit, with zoxide add." },
         },
         // Without a title: on a folder's actions it would stand beside "Open" of the files plugin.
         commands: [{ id: "zoxide.open", args: { folder: { kind: "folder", pick: "zoxide" } }, run: open }],
@@ -49,6 +64,7 @@ function plugin(cl) {
             zoxide: { mode: "list", kinds: ["folder"], pickers: ["zoxide"], rows },
         },
         pickers: [{ name: "zoxide", title: "zoxide", prefix: "zoxide ", placeholder: "Folders you visit", empty: "No folders", order: "given" }],
+        picked,
     }
 }
 

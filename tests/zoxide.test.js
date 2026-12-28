@@ -6,12 +6,18 @@ const { setup, tick, plugin } = require("./fakehost.js")
 
 const FOLDERS = "/Users/me/work/notes\n/Users/me/Downloads\n/Users/me\n/srv/app\n"
 
-function launcher({ settings, answer = { stdout: FOLDERS }, add } = {}) {
+function launcher({ settings, answer = { stdout: FOLDERS }, add, more } = {}) {
     const calls = []
     const others = ["system", "editor", "terminal"].map((name) => () => ({
         name,
         commands: { system: ["open", "reveal", "copy"], editor: ["open"], terminal: ["open"] }[name]
             .map((id) => ({ id: `${name}.${id}`, run: (args) => { calls.push([`${name}.${id}`, args]) } })),
+    }))
+    // A command of some other plugin, and a row that runs it.
+    if (more) others.push(() => ({
+        name: "more",
+        commands: [{ id: "more.go", title: "More", args: more.args, run: () => {} }],
+        sources: { more: { mode: "list", pickers: ["root"], rows: () => more.row ? [more.row] : [] } },
     }))
     const made = setup([plugin("workbench"), plugin("apps"), plugin("files"), plugin("projects"), plugin("zoxide"), ...others], {
         settings,
@@ -99,6 +105,90 @@ describe("zoxide", () => {
         assert.deepEqual(host.labels().sort(), ["Copy Path", "Open", "Open in Editor", "Open in Terminal", "Reveal in Finder"])
         await host.pick("Open in Terminal")
         assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/work/notes" }]])
+    })
+
+    it("counts a folder once when another command gets it through cmd+k", async () => {
+        const { kernel, host, open, calls, asked } = launcher()
+        await open()
+        host.highlight("notes")
+        kernel.press("cmd+k")
+        await tick()
+        await host.pick("Open in Terminal")
+        await tick()
+        assert.equal(calls.length, 1)
+        assert.deepEqual(asked("add"), [["add", "/Users/me/work/notes"]])
+    })
+
+    it("counts a project opened from the projects list", async () => {
+        const { kernel, host, calls, asked } = launcher()
+        kernel.enter({ query: "projects " })
+        await tick()
+        await tick()
+        await host.pick("app")
+        await tick()
+        assert.deepEqual(calls, [["editor.open", { target: "/srv/app" }]])
+        assert.deepEqual(asked("add"), [["add", "/srv/app"]])
+    })
+
+    it("counts a folder given as the answer to a question", async () => {
+        const { kernel, host, asked } = launcher({ more: { args: { note: { options: ["a"] }, folder: { kind: "folder", pick: "zoxide" } } } })
+        kernel.enter({ query: ">more" })
+        await tick()
+        await host.pick("More")
+        await host.pick("a")
+        await tick()
+        await tick()
+        await host.pick("Downloads")
+        await tick()
+        assert.deepEqual(asked("add"), [["add", "/Users/me/Downloads"]])
+    })
+
+    it("counts one folder for one pick, though the command got two", async () => {
+        const args = { from: { kind: "folder", path: "/srv/a" }, to: { kind: "folder", path: "/srv/b" } }
+        const { kernel, host, asked } = launcher({ more: { row: { label: "two folders", command: "more.go", args } } })
+        kernel.enter()
+        await tick()
+        await host.pick("two folders")
+        await tick()
+        assert.deepEqual(asked("add"), [["add", "/srv/a"]])
+    })
+
+    it("counts no file, app, remote project, folder without a path, or path that is only a text", async () => {
+        for (const thing of [
+            { kind: "file", path: "/srv/a.txt" }, { kind: "app", path: "/Applications/Notes.app" },
+            { kind: "remoteProject", path: "/srv/far" }, { kind: "folder", id: "x" }, "/srv/text", null,
+        ]) {
+            const { kernel, host, asked } = launcher({ more: { row: { label: "thing", command: "more.go", args: { thing } } } })
+            kernel.enter()
+            await tick()
+            await host.pick("thing")
+            await tick()
+            assert.deepEqual(asked("add"), [], JSON.stringify(thing))
+            assert.deepEqual(host.logs.filter((line) => /zoxide|picked/.test(line)), [])
+        }
+    })
+
+    it("counts nothing from another list with zoxide.learn off", async () => {
+        const { kernel, host, calls, asked } = launcher({ settings: '{ "zoxide.learn": false }' })
+        kernel.enter({ query: "projects " })
+        await tick()
+        await tick()
+        await host.pick("app")
+        await tick()
+        assert.equal(calls.length, 1)
+        assert.deepEqual(asked("add"), [])
+    })
+
+    it("logs nothing about a folder it cannot count because zoxide is not installed", async () => {
+        const row = { label: "a folder", command: "more.go", args: { folder: { kind: "folder", path: "/srv/a" } } }
+        const { kernel, host, asked } = launcher({ add: { code: 127, stderr: "env: zoxide: No such file or directory" }, more: { row } })
+        kernel.enter()
+        await tick()
+        await host.pick("a folder")
+        await tick()
+        await tick()
+        assert.equal(asked("add").length, 1)
+        assert.deepEqual(host.logs.filter((line) => /zoxide|picked/.test(line)), [])
     })
 
     it("shows the kept list at once and draws a changed answer", async () => {
