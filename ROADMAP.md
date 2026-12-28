@@ -6,7 +6,7 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
 - [ ] [Improvements from the awesome-hs2 review](#improvements-from-the-awesome-hs2-review)
 - [ ] [Ready to be found](#ready-to-be-found) (owner)
-- [ ] [Switch media control over](#switch-media-control-over) (owner)
+- [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
@@ -76,16 +76,16 @@ done when: the README on GitHub shows the launcher in a screenshot (owner)
   - why: it shows what the Spoon is at a glance; the picture must hold nothing private
   - options: done | later | drop
 
-#### Switch media control over
-done when: the volume keys and the remote work through Hammerspoon 2, and Hammerspoon 1 no longer loads its media control (owner)
-The plugin is private, in the `plugins/` folder of the person's files, and it is loaded with its keys off.
+#### Switch over from Hammerspoon 1
+done when: Hammerspoon 1 is off for some days and nothing is missed (owner)
+Its scripts are ported to private files beside the launcher's: the keyboard layer and the menu bar as modules of
+`init.js`, the browser remote and the media control as plugins. All are switched off, as two apps must not hold the same keys.
+- [ ] switch: quit Hammerspoon 1 and stop it from starting at login, turn the ported parts on, reload
+- [ ] the keyboard layer: symbols with option, function keys with hyper, window mode, F3 for the display, control twice
 - [ ] `media ` shows the right states of the speaker, the TV and the server; then one harmless action of each
-- [ ] in Hammerspoon 1's `init.lua`, comment out `media_control` and its menu bar group, and reload it
-- [ ] `"mediacontrol.volumeKeys": true` and `"mediacontrol.remoteKeys": true` in `settings.json`; then the volume keys, held too, and the remote's three keys
-- [ ] the remote's `f19` shows a row's actions while the launcher is open
-- Q: Does the remote's Back key (`f17`) go back one level, and nothing else, while the launcher is open?
-  - why: Hammerspoon 1's browser remote also binds it, and was not ported; its Search key still opens the old launcher
-  - options: done | later | drop
+- [ ] the volume keys, held too; the remote's keys, in the launcher, in YouTube and on another web page
+- [ ] the menu bar: keep awake with the lid closed, Volume Keys, Reload
+- [ ] afterwards: the private files into the dotfiles, the old ones out, and the app removed
 
 #### See it on screen
 done when: seen on screen: each line below is ticked, or its fault is an item of its own (owner)

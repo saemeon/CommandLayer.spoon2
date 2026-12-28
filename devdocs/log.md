@@ -784,3 +784,9 @@ Asked by the owner: glass with an orange border, in the settings and not in the 
 them, the view carries them, and both presenters draw them. Without it nothing looks different. The panel takes no text
 sizes, as its tiles have a fixed size, and has no glass: `hs.canvas` offers none. The app's source of
 the chooser was read in full: the font, the row spacing and the shadow are fixed there. Seen on screen in pictures.
+
+## [2026-12-28] done | The rest of Hammerspoon 1's scripts is ported
+Asked by the owner. Private files, none in this repository, and all switched off until the switch. The keyboard layer is a
+module of `init.js` and not a plugin, so the keys work when the launcher does not. The browser remote is a plugin, as its
+Back key must go to the launcher while that is open: one app cannot hold a key twice. Its keys for the page are sent to the
+browser itself, past every hotkey. Tests read the bindings from the Lua file and compare them.
