@@ -49,6 +49,20 @@ function normalizeChord(key) {
 }
 
 /**
+ * Writes a key of keybindings.json in one spelling. It is a chord, or a chord and the letters
+ * or digits pressed after it, with a space between them: `ctrl+alt+k m p`.
+ * @param {string} key
+ * @returns {string | null} The key, or null when it does not read
+ */
+function normalizeKey(key) {
+    if (typeof key !== "string") return null
+    const [first, ...then] = key.trim().replace(/\s*\+\s*/g, "+").split(/\s+/)
+    const chord = normalizeChord(first)
+    if (chord === null || !then.every((step) => /^[a-z0-9]$/i.test(step))) return null
+    return [chord, ...then.map((step) => step.toLowerCase())].join(" ")
+}
+
+/**
  * Says whether a chord is one the search field needs.
  * @param {string} chord A chord from `normalizeChord`
  * @returns {boolean}
@@ -150,13 +164,18 @@ function readKeybindings(input, source) {
             return
         }
         const removal = entry.command.startsWith("-")
-        const chord = entry.key === undefined && removal ? null : normalizeChord(entry.key)
+        const chord = entry.key === undefined && removal ? null : normalizeKey(entry.key)
         if (chord === null && !(removal && entry.key === undefined)) {
             problems.push({ source, message: `${where} (${entry.command}): the key ${JSON.stringify(entry.key)} does not read` })
             return
         }
-        if (!removal && editsText(chord)) {
-            problems.push({ source, message: `${where} (${entry.command}): ${chord} is a key the search field needs` })
+        const [first, ...then] = chord?.split(" ") ?? []
+        if (!removal && then.length && entry.global !== true) {
+            problems.push({ source, message: `${where} (${entry.command}): several keys in a row need "global": true` })
+            return
+        }
+        if (!removal && editsText(first)) {
+            problems.push({ source, message: `${where} (${entry.command}): ${first} is a key the search field needs` })
             return
         }
         if (entry.when !== undefined) {
@@ -217,6 +236,6 @@ function settingsSchema(declared) {
 }
 
 module.exports = {
-    normalizeChord, editsText, readSettings, resolveSettings, readKeybindings,
+    normalizeChord, normalizeKey, editsText, readSettings, resolveSettings, readKeybindings,
     effectiveKeybindings, settingsSchema,
 }

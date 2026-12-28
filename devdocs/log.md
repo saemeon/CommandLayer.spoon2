@@ -736,3 +736,10 @@ presenter beside the list, in `host/keypanel.js`, and knows nothing of media.
 ## [2026-12-28] done | Rerun, Developer and Settings
 Built in three side sessions and merged. Every Lua extension of version 1 has its counterpart now,
 except reading Chromium's session files, which needs Full Disk Access.
+
+## [2026-12-28] decision | Three more ways to use the panel
+The owner asked for them, to try and to throw away if they do not serve: small tiles at the
+pointer for the actions of the selection, a guide for keys in a row, and a home panel whose tiles
+are views (as Spacemacs has a tree of keys). `cmd+space` stays the way into the list. All three are
+one drawing in `host/keypanel.js` in other shapes; the kernel got the sequences in
+`keybindings.json`, `{ picker }` in a view, and `quickOpen` with `item`, `keys` and `presenter`.

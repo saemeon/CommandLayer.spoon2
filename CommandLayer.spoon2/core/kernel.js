@@ -76,7 +76,7 @@ const FIELDS = {
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", "title", "placeholder", "empty", "prefix", "sources", "commands", "sections", "textCommands", "order", "presenter"],
-    entry: ["command", "args", "title", "icon", "mnemonic", "after", "repeat"],
+    entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat"],
 }
 
 const CLOSE = "close"
@@ -174,6 +174,7 @@ function create(host, options = {}) {
     const KERNEL_SETTINGS = {
         "quickOpen.defaultPicker": { type: "string", description: "The picker the launcher opens with." },
         "quickOpen.iconTheme": { type: "string", default: "", description: "The icon theme that draws icons in place of the built-in ones, by the name a plugin gave it. Empty for none." },
+        "quickOpen.guidePresenter": { type: "string", default: "keyGuide", description: "The presenter that shows the keys that can follow the first key of a sequence." },
         "quickOpen.presenter": { type: "string", default: "", description: "The presenter that draws the launcher, by the name a plugin gave it. Empty for the built-in one." },
         "pickers": { type: "object", default: {}, description: "Changes to pickers by name, and pickers of your own." },
     }
@@ -464,14 +465,19 @@ function create(host, options = {}) {
         keybindings = settingsFile.effectiveKeybindings(entries)
         for (const entry of keybindings) {
             if (!commands.has(entry.command)) problem(entry.source, `${entry.chord}: there is no command "${entry.command}"`)
+            const shorter = keybindings.find((other) => other.global && !other.when && entry.chord.startsWith(`${other.chord} `))
+            if (shorter) problem(entry.source, `${entry.chord}: ${shorter.chord} already runs ${shorter.command}`)
         }
         for (const picker of pickers.values()) {
             for (const name of list(picker.sources)) {
                 if (!sources.has(name)) problem(`picker ${picker.name}`, `there is no source "${name}"`)
             }
             for (const entry of entriesOf(picker)) {
-                if (!commands.has(entry.command)) problem(`picker ${picker.name}`, `there is no command "${entry.command}"`)
-                for (const key of Object.keys(entry)) if (!FIELDS.entry.includes(key)) problem(`picker ${picker.name}`, `${entry.command}: there is no field "${key}"`)
+                const missing = entry.picker ? !pickers.has(entry.picker) && `there is no picker "${entry.picker}"`
+                    : !commands.has(entry.command) && `there is no command "${entry.command}"`
+                // A shipped view may name what the person switched off; only their own list is their mistake.
+                if (missing && settings.pickers?.[picker.name]?.commands) problem(`picker ${picker.name}`, missing)
+                for (const key of Object.keys(entry)) if (!FIELDS.entry.includes(key)) problem(`picker ${picker.name}`, `${entry.picker ?? entry.command}: there is no field "${key}"`)
             }
             if (picker.presenter && !presenters.has(picker.presenter)) problem(`picker ${picker.name}`, `there is no presenter "${picker.presenter}"`)
         }
@@ -578,9 +584,15 @@ function create(host, options = {}) {
 
     const entriesOf = (spec) => list(spec.commands).map((entry) => typeof entry === "string" ? { command: entry } : entry ?? {})
 
-    // The rows of a picker that names its commands: each command as it is, with what the entry changes.
+    // The rows of a picker that names its commands: each command as it is, with what the
+    // entry changes, or another picker, which goes back to this one.
+    /** @returns {any[]} */
     function namedRows(spec) {
-        return entriesOf(spec).flatMap(({ command: id, args, title, icon, mnemonic, after, repeat }, index) => {
+        return entriesOf(spec).flatMap(({ command: id, picker, args, title, icon, mnemonic, after, repeat }, index) => {
+            if (picker) {
+                const target = pickers.get(picker)
+                return target ? /** @type {any[]} */ ([{ kind: "picker", id: picker, key: `view:${spec.name}:${index}`, picker, mnemonic, label: title ?? target.title ?? picker, icon }]) : []
+            }
             const command = commands.get(id)
             return command ? [{
                 kind: "command", id, key: `view:${spec.name}:${index}`, command: id, args, mnemonic, after, repeat, when: command.when,
@@ -834,13 +846,16 @@ function create(host, options = {}) {
 
     function openSession(ctx) {
         session = { ctx: ctx ?? makeContext(), level: null, resolve: null, closed: false, invalidated: new Map(), resolved: [] }
-        const name = settings["quickOpen.presenter"]
-        if (name && !presenters.has(name) && !problems.some((entry) => entry.message.includes(`presenter "${name}"`))) {
-            problem("settings.json", `there is no presenter "${name}"; the built-in one is used`)
-        }
+        checkPresenter(settings["quickOpen.presenter"])
         attach(defaultPresenter())
         host.onOpenChange?.(true)
         return session
+    }
+
+    function checkPresenter(name) {
+        if (name && !presenters.has(name) && !problems.some((entry) => entry.message.includes(`presenter "${name}"`))) {
+            problem("settings.json", `there is no presenter "${name}"; the built-in one is used`)
+        }
     }
 
     const defaultPresenter = () => presenters.get(settings["quickOpen.presenter"]) ?? host.presenter
@@ -921,12 +936,37 @@ function create(host, options = {}) {
             const result = await navigate(current, newLevel(spec, { item: row, given: { item: row } }))
             return result === BACK ? STAY : result
         }
+        if (row.keys) return navigate(current, guideLevel(current, row.keys))
         // A row with nothing of its own to do shows what can be done with it.
         if (!row.command) return actionRows(row, current.ctx).length && !level.actions ? showActions(current, row) : STAY
         if (row.command === "quickOpen" || row.command.startsWith("quickOpen.")) {
             return handleKey(current, level, { entry: { command: row.command, args: row.args }, row, picked: true })
         }
         return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), row, via: "pick" })
+    }
+
+    // The keys that can follow the ones pressed: each runs its command, or leads on to more keys.
+    function guideLevel(current, keys) {
+        checkPresenter(settings["quickOpen.guidePresenter"])
+        const pickerOf = (args) => pickers.get(args?.picker) ?? [...pickers.values()].find((each) => each.prefix && each.prefix === args?.query)
+        /** @param {{ command: string, args?: any }} entry */
+        const nameOf = ({ command: id, args }) => (id === "quickOpen" && pickerOf(args)?.title) || (commands.get(id)?.title ?? id).replace("${query}", "…")
+        const steps = new Map()
+        for (const entry of keybindings) {
+            if (!entry.chord.startsWith(`${keys} `) || !commands.has(entry.command)) continue
+            if (entry.when && !when.evaluate(entry.when, lookup(current.ctx))) continue
+            const [step, ...more] = entry.chord.slice(keys.length + 1).split(" ")
+            const group = more.length ? steps.get(step)?.group ?? [] : null
+            group?.push(nameOf(entry))
+            steps.set(step, { entry, group })
+        }
+        const rows = [...steps].map(([step, { entry, group }]) => {
+            const row = { kind: "command", key: `keys:${keys} ${step}`, mnemonic: step }
+            if (group) return { ...row, keys: `${keys} ${step}`, label: `${group.join(", ")}…`, icon: { symbol: "ellipsis" } }
+            const command = commands.get(entry.command)
+            return { ...row, id: command.id, command: command.id, args: entry.args, when: command.when, label: nameOf(entry), icon: command.icon }
+        })
+        return newLevel({ placeholder: keys, rows, empty: "No key follows this one here", presenter: settings["quickOpen.guidePresenter"] })
     }
 
     function actionsLevel(current, row, presenter) {
@@ -1168,6 +1208,7 @@ function create(host, options = {}) {
 
     // The first level of an opening, or nothing when there is no such picker.
     function levelFor(current, request) {
+        if (request.keys) return guideLevel(current, request.keys)
         if (request.item) return actionsLevel(current, request.item, request.presenter)
         const name = request.picker ?? settings["quickOpen.defaultPicker"]
         const spec = pickers.get(name)
@@ -1178,9 +1219,9 @@ function create(host, options = {}) {
 
     /**
      * Opens the launcher and returns when it has closed.
-     * @param {{ picker?: string, query?: string, item?: Row, presenter?: string }} [args] The picker
-     *   to open and the text typed into it, or an item whose actions are shown; and the presenter
-     *   that draws it this time
+     * @param {{ picker?: string, query?: string, item?: Row, keys?: string, presenter?: string }} [args] The
+     *   picker to open and the text typed into it, or an item whose actions are shown, or the
+     *   first keys of a sequence; and the presenter that draws it this time
      * @returns {Promise<void>}
      */
     async function enter(args = {}) {
@@ -1234,7 +1275,11 @@ function create(host, options = {}) {
         if (!chord) return false
         const row = session?.level ? session.level.shown[active.highlighted()] ?? null : null
         const entry = resolveKey(chord, row)
-        if (!entry) return false
+        if (!entry) {
+            if (!keybindings.some((each) => each.chord.startsWith(`${chord} `))) return false
+            enter({ keys: chord })
+            return true
+        }
         if (session) {
             const level = session.level
             const step = { "quickOpen.selectNext": 1, "quickOpen.selectPrevious": -1 }[entry.command]
@@ -1263,7 +1308,7 @@ function create(host, options = {}) {
     function chords() {
         const global = new Set()
         const open = new Set()
-        for (const entry of keybindings) (entry.global ? global : open).add(entry.chord)
+        for (const entry of keybindings) (entry.global ? global : open).add(entry.chord.split(" ")[0])
         return { global: [...global], open: [...open].filter((chord) => !chord.endsWith("+enter")) }
     }
 

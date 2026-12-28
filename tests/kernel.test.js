@@ -1542,6 +1542,99 @@ describe("a command that takes an item and text", () => {
     })
 })
 
+describe("a key made of several keys", () => {
+    const KEYS = [
+        { key: "Ctrl + Alt + K m p", command: "m.play", global: true },
+        { key: "ctrl+alt+k m n", command: "m.next", global: true },
+        { key: "ctrl+alt+k L", command: "quickOpen", args: { picker: "root" }, global: true },
+        { key: "ctrl+alt+k q", command: "quickOpen", args: { query: "f " }, global: true },
+        { key: "ctrl+alt+k t", command: "m.on", when: "!on", global: true },
+        { key: "ctrl+alt+k t", command: "m.off", when: "on", global: true },
+        { key: "ctrl+alt+k v", command: "m.volume", args: { by: 2 }, global: true },
+    ]
+    function guide(entries = KEYS, settings = {}) {
+        const log = []
+        const made = setup([(cl) => ({
+            name: "m",
+            commands: [
+                { id: "m.play", title: "Play/Pause", icon: { symbol: "play" }, run: () => { log.push("play") } },
+                { id: "m.next", title: "Next", run: () => { log.push("next") } },
+                { id: "m.volume", title: "Volume", args: { by: { options: [1, 2] } }, run: ({ by }) => { log.push(by) } },
+                { id: "m.on", title: "On", after: "stay", run: () => { cl.setContext("on", true) } },
+                { id: "m.off", title: "Off", run: () => {} },
+            ],
+            pickers: [{ name: "root", title: "Everything", sources: ["commands"] }, { name: "f", title: "Files", prefix: "f " }],
+        })], { settings: JSON.stringify({ "quickOpen.defaultPicker": "root", ...settings }), keybindings: JSON.stringify(entries) })
+        const panel = made.host.presenters.keyGuide
+        const labels = () => panel.view?.rows.map((row) => `${row.mnemonic} ${row.label}`)
+        const press = async (letter) => { panel.onPick(panel.view.rows.findIndex((row) => row.mnemonic === letter), []); await tick() }
+        return Object.assign(made, { log, panel, labels, press })
+    }
+
+    it("binds the first key, and shows what can follow it, by name", async () => {
+        const { kernel, host, labels, panel, problems } = guide()
+        assert.deepEqual(problems, [])
+        assert.deepEqual(kernel.chords(), { global: ["ctrl+alt+k"], open: [] })
+        assert.equal(kernel.press("ctrl+alt+k"), true)
+        await tick()
+        assert.equal(host.visible, false)
+        assert.equal(panel.view.placeholder, "ctrl+alt+k")
+        assert.deepEqual(labels(), ["m Play/Pause, Next…", "l Everything", "q Files", "t On", "v Volume"])
+    })
+
+    it("runs the command at the last key, with its arguments, and goes back a key with escape", async () => {
+        const { kernel, labels, panel, press, log } = guide()
+        kernel.press("ctrl+alt+k")
+        await tick()
+        await press("m")
+        assert.equal(panel.view.placeholder, "ctrl+alt+k m")
+        assert.deepEqual(labels(), ["p Play/Pause", "n Next"])
+        kernel.escape()
+        await tick()
+        assert.equal(labels().length, 5)
+        await press("m")
+        await press("n")
+        assert.equal(kernel.isOpen(), false)
+        kernel.press("ctrl+alt+k")
+        await tick()
+        await press("v")
+        assert.deepEqual(log, ["next", 2])
+    })
+
+    it("opens a picker, also from an open launcher", async () => {
+        const { kernel, host, panel, press } = guide()
+        kernel.enter()
+        await tick()
+        assert.equal(kernel.press("ctrl+alt+k"), true)
+        await tick()
+        assert.equal(host.visible, false)
+        await press("l")
+        assert.deepEqual([panel.view, host.visible, host.view.rows.length], [null, true, 5])
+    })
+
+    it("reads only letters and digits after the first key, and only for every app", () => {
+        const { problems, kernel } = guide([
+            { key: "ctrl+k cmd+p", command: "m.play", global: true }, { key: "ctrl+k p", command: "m.play" }, { key: "k p", command: "m.play", global: true },
+            { key: "ctrl+j", command: "m.next", global: true }, { key: "ctrl+j p", command: "m.play", global: true }, { key: "ctrl+jj p", command: "m.play", global: true },
+        ])
+        assert.deepEqual(problems.map((entry) => entry.message), [
+            'entry 1 (m.play): the key "ctrl+k cmd+p" does not read',
+            'entry 2 (m.play): several keys in a row need "global": true',
+            "entry 3 (m.play): k is a key the search field needs",
+            "ctrl+j p: ctrl+j already runs m.next",
+        ])
+        assert.equal(kernel.press("ctrl+k"), false)
+    })
+
+    it("can be removed, and is shown by the presenter the setting names", async () => {
+        const { kernel, host } = guide([...KEYS, { key: "ctrl+alt+k m p", command: "-m.play" }], { "quickOpen.guidePresenter": "gone" })
+        kernel.press("ctrl+alt+k")
+        await tick()
+        assert.equal(host.labels()[0], "Next…")
+        assert.deepEqual(kernel.getProblems().map((entry) => entry.message), ['there is no presenter "gone"; the built-in one is used'])
+    })
+})
+
 describe("a picker that names its commands", () => {
     function view(entries, more = {}) {
         const log = []
@@ -1589,6 +1682,11 @@ describe("a picker that names its commands", () => {
         assert.deepEqual(host.labels(), ["On"])
         await host.pick("On")
         assert.deepEqual(host.labels(), ["Off"])
+    })
+
+    it("names a picker or a field there is not", () => {
+        const { problems } = view([{ picker: "gone" }, { picker: "media", to: 1 }])
+        assert.deepEqual(problems.map((entry) => entry.message), ['there is no picker "gone"', 'media: there is no field "to"'])
     })
 
     it("says which command or field there is not, and shows the rest", async () => {

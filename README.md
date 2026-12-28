@@ -135,6 +135,31 @@ and a key for it in `keybindings.json`:
 { "key": "ctrl+alt+a", "command": "context.showActionsAtPointer", "global": true }
 ```
 
+The home panel shows views as tiles: one key goes down to a view, escape or backspace goes up again. Open it with View: Show Home Panel or a key of your own, and choose its tiles in `settings.json`:
+
+```json
+"pickers": {
+    "home": {
+        "commands": [
+            { "picker": "media.controls", "mnemonic": "m" },
+            { "picker": "sound", "title": "Sound", "mnemonic": "s" },
+            { "command": "system.lockScreen", "mnemonic": "l" }
+        ]
+    }
+}
+```
+
+## Keys in a row
+
+A key in `keybindings.json` can go on with letters or digits. After the first key a small guide along the lower edge shows what can follow:
+
+```json
+{ "key": "ctrl+alt+k h", "command": "workbench.showHome", "global": true },
+{ "key": "ctrl+alt+k m p", "command": "media.playPause", "global": true },
+{ "key": "ctrl+alt+k m n", "command": "media.nextTrack", "global": true },
+{ "key": "ctrl+alt+k r", "command": "quickOpen", "args": { "query": "recent " }, "global": true }
+```
+
 ## Other Spoons
 
 Each action that another loaded Spoon exports in `bindings` is a row. A Spoon without `bindings` gets rows through the setting `spoons.methods`:
@@ -169,7 +194,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.24.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.25.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

@@ -45,7 +45,10 @@ done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
 #### A key panel that any plugin can fill
 done when: the panel works on screen with the shipped Media view, and media control is a view of its own commands (owner)
 Built (`devdocs/log.md`): `host/keypanel.js`, a picker's `presenter` and `commands`.
-- [ ] Media: Show Controls: the keys act, the panel stays, holding K repeats, escape and a click beside it close it, the app in front stays in front
+- [x] Media: Show Controls works (owner, 2026-12-28)
+- [ ] Context: Show Actions at Pointer: small tiles beside the pointer, for a file, a text and a window
+- [ ] the key guide: `ctrl+alt+k` and then the keys of the README's example
+- [ ] View: Show Home Panel: one key goes down, escape and backspace go up a level
 - [ ] app icons on tiles look right (a picture made of the panel was grey with one)
 - [ ] a view for the private media control plugin: plain commands, with the owner's choice of keys
 

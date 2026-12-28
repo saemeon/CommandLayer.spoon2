@@ -35,6 +35,12 @@ describe("the place of a key panel", () => {
         assert.deepEqual([layout(60, 1, 59, SCREEN).first, layout(60, 1, 59, SCREEN).last], [30, 60])
     })
 
+    it("is along the lower edge for the keys that can follow", () => {
+        // 4 tiles of 230, 3 gaps of 8, 28; 2 rows of 32 with a gap, 44 above, 14 below; 32 off the edge.
+        assert.deepEqual(layout(5, 1, 0, SCREEN, SHAPES.bottom).frame, { x: 314, y: 638, w: 972, h: 130 })
+        assert.equal(layout(1, 1, 0, SCREEN, SHAPES.bottom).columns, 1)
+    })
+
     it("is beside the pointer in small tiles, one below the other, and stays on the screen", () => {
         const at = (x, y, count = 3) => layout(count, 1, 0, SCREEN, SHAPES.pointer, { x, y })
         // 230 wide and 14 on both sides; 44 above, 3 tiles of 32, 2 gaps of 8, 14 below.
@@ -130,10 +136,16 @@ describe("the key panel", () => {
         presenter.show(view({ rows: [row("Kept"), row("Zoom")] }))
         presenter.update(view({ rows: [row("Kept"), row("Zoom")], selected: 1 }))
         assert.equal(app.canvas, window)
-        assert.equal(app.takes, 41)
+        assert.equal(app.takes, 42)
         assert.equal(presenter.highlighted(), 1)
         app.keys.get("k").pressed()
         assert.deepEqual(reports, [0])
+    })
+
+    it("goes up a level with backspace", () => {
+        const { app, reports } = opened(ROWS)
+        app.keys.get("delete").pressed()
+        assert.deepEqual(reports, ["escape"])
     })
 
     it("opens where the pointer is, on its screen, and stays there while it is open", () => {
@@ -151,12 +163,12 @@ describe("the key panel", () => {
 
     it("gives every key back when it hides, and leaves a key that is taken", () => {
         const { app, presenter } = opened(ROWS, { taken: ["q"] })
-        assert.equal(app.keys.size, 39)
+        assert.equal(app.keys.size, 40)
         presenter.hide()
         assert.deepEqual([app.keys.size, app.canvas, app.click], [0, null, null])
         presenter.hide()
         presenter.show({ placeholder: "", query: "", selected: 0, rows: [] })
         assert.equal(presenter.highlighted(), 0)
-        assert.equal(app.keys.size, 39)
+        assert.equal(app.keys.size, 40)
     })
 })

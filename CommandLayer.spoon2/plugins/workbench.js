@@ -32,6 +32,10 @@ module.exports = (cl) => {
                 run: () => openUserFile("keybindings.json", KEYBINDINGS),
             },
             {
+                id: "workbench.showHome", title: "Show Home Panel", category: "View", icon: { symbol: "house" },
+                run: () => cl.executeCommand("quickOpen", { picker: "home" }),
+            },
+            {
                 id: "workbench.reload", title: "Reload", category: "Command Layer", icon: { symbol: "arrow.clockwise" },
                 run: () => cl.host.restart(),
             },
@@ -48,6 +52,20 @@ module.exports = (cl) => {
         pickers: [
             { name: "root", placeholder: "Search apps, commands and more", sources: ["commands"], textCommands: "fallback" },
             { name: "commands", prefix: ">", placeholder: "Run a command", sources: ["commands"], empty: "No matching commands" },
+            // The way down to the other views by single keys; a person lists their own in settings.json.
+            {
+                name: "home", title: "Home", presenter: "keyPanel",
+                commands: [
+                    { picker: "media.controls", icon: { symbol: "play" }, mnemonic: "m" },
+                    { picker: "context", icon: { symbol: "scope" }, mnemonic: "c" },
+                    { picker: "recent", icon: { symbol: "clock" }, mnemonic: "r" },
+                    { picker: "keepawake", icon: { symbol: "eye" }, mnemonic: "k" },
+                    { picker: "shortcuts", icon: { symbol: "bolt" }, mnemonic: "s" },
+                    { picker: "processes", icon: { symbol: "cpu" }, mnemonic: "p" },
+                    { picker: "systemsettings", icon: { symbol: "gearshape" }, mnemonic: "y" },
+                    { picker: "commands", title: "All Commands", icon: { symbol: "terminal" }, mnemonic: "a" },
+                ],
+            },
             // The latest of each kind first; the plugins' sources name this picker themselves.
             {
                 name: "recent", title: "Recent", prefix: "recent ", placeholder: "Search recent projects, tabs, windows and apps", empty: "Nothing recent",

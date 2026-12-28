@@ -125,6 +125,11 @@ key, `in`, `not in`, and numeric comparison. `=~` takes a JavaScript regular exp
   write them. A generated JSON Schema gives completion in an editor.
 - `global: true` marks a chord that works while the launcher is closed. Chords inside a
   picker are active while one is open.
+- A key can be a chord and the letters or digits pressed after it, `"ctrl+alt+k m p"`, always
+  with `global: true`. Only the first chord is bound. It opens the guide: the keys that can
+  follow, drawn by the presenter that `quickOpen.guidePresenter` names (`keyGuide`). A key with
+  more keys behind it leads to those, and back comes to the keys before. No letter is a hotkey
+  until the guide is open. A chord that runs a command itself cannot start a sequence.
 - The Spoon exports one action, `enter`, with `alt+space` as its suggested hotkey.
 
 ## Matching and ranking
@@ -333,13 +338,14 @@ command alone. `plugins/brew.js` is the model.
 | `name`, `title`, `placeholder`, `empty` | Its name, and what the field shows. |
 | `prefix` | Typing it in the entry picker switches to this picker; a word carries its space (`"files "`). |
 | `sources` | Source names, beside the sources that name the picker. The kernel's own source `commands` is the palette. |
-| `commands` | A view: the commands it shows, in this order. Each is an id, or `{ command, args, title, icon, mnemonic, after, repeat }`, where all but `command` change how it is shown or run here. A command keeps its own name, icon and `when`. |
+| `commands` | A view: the commands it shows, in this order. Each is an id, or `{ command, args, title, icon, mnemonic, after, repeat }`, where all but `command` change how it is shown or run here. A command keeps its own name, icon and `when`. `{ picker, title, icon, mnemonic }` leads to another picker; back from there comes to this one. In a list of the person's own a name that does not exist is a problem; in a shipped one the entry is left out, as its plugin may be off. |
 | `presenter` | The presenter that draws it, `"keyPanel"` for the host's key panel. Without one the launcher's own. Typing the picker's prefix goes on in the list. |
 | `sections` | `[{ source, limit, title }]`: with nothing typed, the first rows of each source, then the rest. |
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
 | `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
 
-The shipped pickers are `root` (the default), `commands` (`>`) and `recent` (`recent `), in
+The shipped pickers are `root` (the default), `commands` (`>`), `recent` (`recent `) and `home`
+(a panel whose tiles are other pickers, opened by `workbench.showHome`), in
 `plugins/workbench.js`. A source of things the person used names `recent` in its `pickers`.
 
 A level that is shown again (after a command that stays, after its actions, after a picker
@@ -375,7 +381,8 @@ A picker can name its presenter. Actions, a question with a few fixed answers an
 then drawn by it too; a question that searches or takes text goes to the list. The host brings
 one, `keyPanel` (`host/keypanel.js`): tiles with an icon, a name, a state and a key. A row
 without a `mnemonic` gets a free letter. `pointerPanel` is the same in small tiles beside the
-pointer. `quickOpen` takes a `presenter` for one opening, and an `item` whose actions it shows. Rows that cannot be picked are lines above the tiles.
+pointer. `quickOpen` takes a `presenter` for one opening, and an `item` whose actions it shows. `keyGuide`
+is small tiles along the lower edge. Backspace in a panel goes up a level, as escape does. Rows that cannot be picked are lines above the tiles.
 While it is shown it takes every letter and digit, so a key without a tile does nothing.
 
 Who owns which key: the presenter owns the keys inside its own window (typing, arrows,

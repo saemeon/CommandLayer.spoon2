@@ -1,6 +1,7 @@
 // The key panel: a presenter that draws a picker's rows as tiles, each with a key that picks it.
 // It has no text field, so it fits a short, fixed list. The app in front stays in front.
-// It comes in shapes: large tiles in the middle, or small ones beside the pointer.
+// It comes in shapes: large tiles in the middle, or small ones beside the pointer or along the
+// lower edge.
 
 "use strict"
 
@@ -25,6 +26,12 @@ const SHAPES = {
         tile: { w: 116, h: 104 },
         columns: (count) => Math.max(3, count <= 12 ? Math.min(count, 4) : 6),
         place: ({ w, h }, screen) => ({ x: screen.x + (screen.w - w) / 2, y: screen.y + (screen.h - h) / 3 }),
+    },
+    // The keys that can follow, along the lower edge.
+    bottom: {
+        tile: { w: 230, h: 32 }, small: true,
+        columns: (count) => Math.max(1, Math.min(count, 4)),
+        place: ({ w, h }, screen) => ({ x: screen.x + (screen.w - w) / 2, y: screen.y + screen.h - h - 4 * GAP }),
     },
     pointer: {
         tile: { w: 230, h: 32 }, small: true,
@@ -232,6 +239,8 @@ function create(imageOf, shape = SHAPES.middle) {
             take(name, () => move(by()), () => move(by()))
         }
         take("return", () => pick(selected), null)
+        // Backspace goes up a level, as escape does.
+        take("delete", () => presenter.onDismiss?.("escape"), null)
         clicks = hs.eventtap.addWatcher([hs.eventtap.eventTypes.leftMouseDown], (event) => {
             const at = event.location
             const frame = canvas?.frame()
