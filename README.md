@@ -15,8 +15,8 @@ flowchart LR
     you(["You"])
     presenter["<b>Presenter</b><br>how it looks<br><br>Searchable list<br>Interactive panel<br>Actions for an item"]
     kernel["<b>Kernel</b><br>finds and ranks,<br>runs your choice"]
-    plugins["<b>Plugins</b><br>what it can do<br><br>Apps<br>Files<br>Windows<br>Tabs<br>Git<br>...<br>Presenter, icon theme"]
-    tools["<b>External tools</b><br>do the work<br><br>macOS<br>Other Spoons<br>Command line tools"]
+    plugins["<b>Plugins</b><br>define the commands<br><br>Windows → macOS<br>Tabs → Brave<br>Search In… → ripgrep<br>Git → git, lazygit<br>Help → own code<br>...<br>Presenter, icon theme"]
+    tools["<b>External tools</b><br>do the work<br><br>macOS<br>Apps<br>Command line tools<br>Other Spoons"]
 
     you -- "search and<br>choose" --> presenter
     presenter -- "search text,<br>your choice" --> kernel
