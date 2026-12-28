@@ -108,7 +108,13 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] fifth batch merged: `keybindings`, `grep`, `selection`, `vscode`, `urlhandler`
 - finished plugins are merged without asking, once checked (owner, 2026-12-28)
 - sixth batch: `context`, `Open With`, `github`, `zoxide` and `browser history` merged; `ambient` merged
-- seventh batch with workers: `browser sites`, `window providers`, `secureinput`, `webview`, `wezterm` and `yabai`
+- seventh batch: `window providers` and `secureinput` merged; `browser sites`, `webview`, `wezterm` and `yabai` with workers
+- to see on screen: with `"windows.provider": "raycast"`, Left Half moves the window you are in, Left Half through `cmd+k` moves the picked window, and Move to Next Screen and Toggle Full Screen work (owner). Rectangle, yabai and AeroSpace are not on this Mac
+- to see on screen: with the cursor in a password field, Emoji & Symbols and a screen capture give an alert that names the app and press no key; the media keys work in normal use (owner)
+- Q: Shall the media keys stay blocked while Secure Input is on?
+  - why: they may get through Secure Input, and then blocking them stops Play/Pause for no reason, such as in a terminal with Secure Keyboard Entry on
+  - options: (a) keep them blocked, with an alert; (b) press them and warn that they may not have arrived, as the Lua launcher did
+  - proposed: (b)
 - fault, open: New Terminal in VS Code is picked and no terminal opens (owner, twice). The menu item is enabled, the click answers true and no shell starts, so the wait added in 0.15.0 is not the cause. Look at it together with the owner, in a VS Code window without work in it
 - to see on screen: a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager (owner)
 - to see on screen: `history ` lists pages, the latest first, and a pick opens one; macOS may ask for access to the browser's data the first time (owner)
@@ -175,9 +181,9 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the extensions that are not ported: an item each below
-- built by workers and merged, so without an item now: ambient, audio, brew, calculator, context, github (lists), grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, selection, shortcuts, snippets, ssh, systemsettings, urlhandler, vscode, zoxide
+- built by workers and merged, so without an item now: ambient, audio, brew, calculator, context, github (lists), grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, secureinput, selection, shortcuts, snippets, ssh, systemsettings, urlhandler, vscode, zoxide
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
-- [x] parts of the daily set that were left out: "Open With" and "browser history" (merged), items "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
+- [x] parts of the daily set that were left out: "Open With" and "browser history" (merged), "window providers" (merged), items "browser sites", "browser session files and favicons", "Safari tabs"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
 
 #### Plugin: browser sites
@@ -202,12 +208,6 @@ done when: `tests/browser.test.js` covers Safari's tabs listed and selected thro
 - uses: `cl.exec` (`osascript`), late rows with `cl.invalidate`
 - reference: `plugins/browser.js`
 
-#### Plugin: window providers
-done when: `tests/windows.test.js` covers a setting `windows.provider` that sends the layout commands to Rectangle's URL scheme, `yabai -m window`, `aerospace` or Raycast's deeplinks in place of Hammerspoon's own moves, and a problem when the provider is not installed
-- Lua: `windows.lua` (`M.providers`)
-- uses: settings with `enum`, `cl.exec`, `cl.host.open`, `cl.problem`
-- reference: `plugins/windows.js`, `plugins/terminal.js` (one of several tools, never another in its place)
-
 #### Plugin: developer
 done when: `tests/developer.test.js` covers Show Logs, Set Log Level…, Inspect Context Keys (the keys and their values now, as rows) and Show Performance
 - Lua: `developer.lua` (150 lines)
@@ -221,12 +221,6 @@ done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Co
 - uses: a record of each run command with its arguments, which `cl` does not have yet
 - reference: `plugins/workbench.js`
 - note: propose the missing `cl` member in a `Q!:` first
-
-#### Plugin: secureinput
-done when: `tests/secureinput.test.js` covers a context key `secureInput`, and a warning in place of the key press when a command of `plugins/system.js` or `plugins/media.js` would press keys while Secure Input is on
-- Lua: `secureinput.lua` (93 lines)
-- uses: a context key, a host service (check how Hammerspoon 2 reads Secure Input), a change in `plugins/system.js` (`press`)
-- reference: `plugins/system.js`
 
 #### Plugin: settings
 done when: `tests/settings.test.js` covers a Settings picker that lists every plugin and every setting with its value now and its description, and opens `settings.json` on a pick
@@ -266,3 +260,17 @@ done when: `tests/yabai.test.js` covers yabai's spaces from `yabai -m query --sp
 - Lua: `yabai.lua` (75 lines)
 - uses: a `list` source with late rows, `cl.exec`
 - reference: `plugins/browser.js` (tabs)
+
+#### Plugin: zotero
+done when: `tests/zotero.test.js` covers a search of the Zotero library through its local interface, opening the PDF of a row and copying its citation key, and no rows when Zotero is not running
+- new, not in the Lua launcher. Noted only: the owner decides when it starts (2026-12-28)
+
+#### Plugin: calendar
+done when: `tests/calendar.test.js` covers the next events as rows, joining the meeting link of an event, and adding a reminder from typed text
+- new, not in the Lua launcher. Noted only: the owner decides when it starts (2026-12-28)
+- uses: `hs.eventkit` in a host service; macOS asks for access to calendars and reminders
+
+#### Plugin: screen text
+done when: `tests/screentext.test.js` covers a selected part of the screen whose text is copied, and an alert when there is no text
+- new, not in the Lua launcher. Noted only: the owner decides when it starts (2026-12-28)
+- uses: `screencapture -i`, `hs.ocr.recognizeText` in a host service
