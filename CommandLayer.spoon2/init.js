@@ -22,12 +22,15 @@
  * })
  */
 
-const kernelModule = require("./core/kernel.js")
-const hostModule = require("./host/index.js")
+// Loaded through a variable, so the template's build does not follow the files: it would
+// write a .d.ts beside each, and TypeScript then reads that file in place of the code.
+const load = require
+const kernelModule = load("./core/kernel.js")
+const hostModule = load("./host/index.js")
 
-/** @type {ReturnType<typeof kernelModule.create> | null} */
+/** @type {any} The kernel, while the launcher runs */
 let kernel = null
-/** @type {ReturnType<typeof hostModule.create> | null} */
+/** @type {any} The host, while the launcher runs */
 let host = null
 /** @type {HSHotkey[]} Chords that work everywhere */
 let globalKeys = []

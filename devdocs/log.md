@@ -101,3 +101,11 @@ licence; the only change is a first line `// @ts-nocheck`.
   reach host services through `cl.host`.
 - No `rank` per row, no aliases, no "Recently used" marker, no step counter in prompts. Each
   is small to add when missed.
+
+## [2026-12-28] finding | The template's build freezes the types of required files
+`npm run build` follows `require()` from `init.js` and writes a `.d.ts` beside every file it
+reaches; `build:check` then wants them committed. On the next run TypeScript reads each
+`.d.ts` in place of its `.js`, so the declarations never change again and `npm run typecheck`
+checks `init.js` against stale types. `init.js` therefore loads `core/` and `host/` through
+`const load = require`, which the build does not follow. Only `init.d.ts` is built. Each file
+is still type-checked on its own JSDoc.
