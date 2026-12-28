@@ -165,7 +165,7 @@ slower and took focus), a presenter for one picker only.
 
 ## Reference
 
-Contract 1, frozen at the git tag `contract-1`. A plugin is written against this section. A
+Contract 2, frozen at the git tag `contract-2` (contract 1 with a command's `icon`). A plugin is written against this section. A
 worker that needs something it does not give stops and asks the coordinator; it changes no
 file that exists in `core/`, `host/` or `lib/`. A plugin that needs Hammerspoon adds its own
 `host/services/<name>.js`. A later change to this section is a `decision` entry in
@@ -257,6 +257,7 @@ Every row is an item. `label` is required.
 | Field | Meaning |
 |---|---|
 | `id`, `title`, `category` | The palette row reads `Category: Title`. A command without a title is in no list. `${query}` in the title is the typed text of a text command. |
+| `icon` | An icon descriptor, drawn on the command's row in the palette, in the actions and as a text command. |
 | `palette: false` | Not in the palette (it is still offered on `cmd+k` and runs by id). |
 | `when` | The command is offered only while the clause holds. |
 | `args` | `{ name: argument }`, asked in this order. |
@@ -371,7 +372,8 @@ with its quotes in a script. A plugin whose rows come from a setting or a file f
 `plugins/shell.js`: one command, and each row carries its `args`.
 
 A row's `icon` is `{ app: bundleID }`, `{ file: path }`, `{ fileType: uti }`,
-`{ symbol: name }` (an SF Symbol) or `{ path: imageFile }`. Commands carry no icon.
+`{ symbol: name }` (an SF Symbol) or `{ path: imageFile }`. A command's `icon` is the same
+descriptor; the shipped commands name SF Symbols, which come with macOS.
 
 A getter that returns a promise gives `undefined` to another getter that reads it through
 `ctx`. Two keys from one slow read share the promise in the plugin (`activeTab` in

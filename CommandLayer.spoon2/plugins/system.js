@@ -26,7 +26,7 @@ module.exports = (cl) => {
 
     // macOS's own shortcuts, so the system takes the picture.
     const capture = (id, title, modifiers, key) => ({
-        id: `system.${id}`, title, category: "Screenshot", run: () => press(modifiers, key),
+        id: `system.${id}`, title, category: "Screenshot", icon: { symbol: id.startsWith("copy") ? "doc.on.clipboard" : "camera" }, run: () => press(modifiers, key),
     })
 
     return {
@@ -44,10 +44,10 @@ module.exports = (cl) => {
                     press(["cmd"], "v")
                 },
             },
-            { id: "system.lockScreen", title: "Lock Screen", category: "System", run: () => cl.host.lockScreen() },
-            { id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", run: () => press(["ctrl", "cmd"], "space") },
+            { id: "system.lockScreen", title: "Lock Screen", category: "System", icon: { symbol: "lock" }, run: () => cl.host.lockScreen() },
+            { id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", icon: { symbol: "face.smiling" }, run: () => press(["ctrl", "cmd"], "space") },
             {
-                id: "system.screenshotToolbar", title: "Show Toolbar", category: "Screenshot",
+                id: "system.screenshotToolbar", title: "Show Toolbar", category: "Screenshot", icon: { symbol: "camera.viewfinder" },
                 run: () => open({ bundle: SCREENSHOT_BUNDLE, title: "Screenshot" }, "open", false),
             },
             capture("captureScreen", "Capture Entire Screen", ["cmd", "shift"], "3"),

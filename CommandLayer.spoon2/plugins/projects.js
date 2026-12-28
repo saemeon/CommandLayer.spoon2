@@ -131,7 +131,7 @@ function plugin(cl) {
             opensWith: { type: "string", default: "editor.open", description: "The command that opens a project, given its path as target." },
         },
         commands: [{
-            id: "projects.open", title: "Open Project", category: "Projects", args: { project: { kind: "project", pick: "projects" } },
+            id: "projects.open", title: "Open Project", category: "Projects", icon: { symbol: "folder" }, args: { project: { kind: "project", pick: "projects" } },
             run: ({ project }) => cl.executeCommand(cl.setting("opensWith"), { target: project.path }),
         }],
         sources: {

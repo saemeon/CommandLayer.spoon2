@@ -95,9 +95,9 @@ function plugin(cl) {
         },
         commands: [
             ...parts.commands,
-            { id: "keepawake.on", title: "Keep Awake", category: "Keep Awake", when: "!keepAwake", run: () => { start(null); cl.alert("Keeping awake") } },
-            { id: "keepawake.off", title: "Allow Sleep", category: "Keep Awake", when: "keepAwake", run: () => { stop(); cl.alert("Sleep allowed again") } },
-            { id: "keepawake.holders", title: "What Is Keeping It Awake", category: "Keep Awake", run: holders },
+            { id: "keepawake.on", title: "Keep Awake", category: "Keep Awake", icon: { symbol: "cup.and.saucer.fill" }, when: "!keepAwake", run: () => { start(null); cl.alert("Keeping awake") } },
+            { id: "keepawake.off", title: "Allow Sleep", category: "Keep Awake", icon: { symbol: "moon.zzz" }, when: "keepAwake", run: () => { stop(); cl.alert("Sleep allowed again") } },
+            { id: "keepawake.holders", title: "What Is Keeping It Awake", category: "Keep Awake", icon: { symbol: "questionmark.circle" }, run: holders },
         ],
         sources: parts.sources,
         pickers: parts.pickers,

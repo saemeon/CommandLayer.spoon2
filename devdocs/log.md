@@ -307,3 +307,11 @@ Workers write against it and change no existing file in `core/`, `host/` or `lib
 additive, to build with the plugin that needs each: `cl.getContextKeys`,
 `cl.getConfiguration`, hearing each command run, a store per plugin, `core/jsonc.js` in `lib/`.
 
+## [2026-12-28] decision | Commands carry icons, as SF Symbols; revisits the icons decision
+The owner wanted icons on commands now, and SF Symbols over codicons because nothing has to be
+shipped. A command has an optional `icon`, the same descriptor a row has, drawn on its row in
+the palette, in the actions and as a text command. The 78 shipped commands with a title name
+SF Symbols; the four commands of the keepawake panel have none (they are panel rows, not in
+the palette). Checked in the app: `HSImage.fromSymbol` gives an image for every name used.
+Not seen: how they look in the launcher. The contract is now `contract-2`.
+

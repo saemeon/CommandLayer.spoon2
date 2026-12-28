@@ -229,26 +229,26 @@ function plugin(cl) {
         },
         commands: [
             {
-                id: "browser.goToTab", title: "Go to Tab", category: "Browser", args: { tab: { kind: "tab", pick: "browser.tabs" } },
+                id: "browser.goToTab", title: "Go to Tab", category: "Browser", icon: { symbol: "safari" }, args: { tab: { kind: "tab", pick: "browser.tabs" } },
                 // A tab closed since, or a browser that may not be controlled, opens the URL instead.
                 run: async ({ tab }) => { if (!await onTab(tab, GO_TO)) await open(tab.url) },
             },
             {
-                id: "browser.closeTab", title: "Close Tab", category: "Browser",
+                id: "browser.closeTab", title: "Close Tab", category: "Browser", icon: { symbol: "xmark.square" },
                 args: { tab: { kind: "tab", pick: "browser.tabs", current: "activeTab", preferCurrent: true } },
                 run: async ({ tab }) => {
                     if (!await onTab(tab, CLOSE)) { cl.alert("That tab is gone"); return }
                     readTabs(BROWSERS.find((browser) => browser.id === tab.browser))
                 },
             },
-            { id: "browser.open", title: "Open in Browser", category: "Browser", args: { page: { ...page, current: undefined, preferCurrent: false } }, run: ({ page: item }) => open(item.url) },
-            { id: "browser.copyUrl", title: "Copy URL", category: "Browser", args: { page }, run: ({ page: item }) => cl.host.clipboard.write(item.url) },
+            { id: "browser.open", title: "Open in Browser", category: "Browser", icon: { symbol: "globe" }, args: { page: { ...page, current: undefined, preferCurrent: false } }, run: ({ page: item }) => open(item.url) },
+            { id: "browser.copyUrl", title: "Copy URL", category: "Browser", icon: { symbol: "link" }, args: { page }, run: ({ page: item }) => cl.host.clipboard.write(item.url) },
             {
-                id: "browser.copyMarkdownLink", title: "Copy as Markdown Link", category: "Browser", args: { page },
+                id: "browser.copyMarkdownLink", title: "Copy as Markdown Link", category: "Browser", icon: { symbol: "link" }, args: { page },
                 run: ({ page: item }) => cl.host.clipboard.write(`[${item.label.replace(/[[\]]/g, "\\$&")}](${item.url})`),
             },
             {
-                id: "browser.searchWeb", title: "Search the Web for ${query}", category: "Browser", args: { query: { text: true, placeholder: "Search the web" } },
+                id: "browser.searchWeb", title: "Search the Web for ${query}", category: "Browser", icon: { symbol: "magnifyingglass" }, args: { query: { text: true, placeholder: "Search the web" } },
                 run: ({ query }) => open(cl.setting("searchUrl").replace("%s", encodeURIComponent(query))),
             },
         ],

@@ -34,7 +34,7 @@ function plugin(cl) {
     }
     const repository = { pick: "git.repositories", text: true, placeholder: "Repository: owner/name" }
     const open = (id, title, name, spec) => ({
-        id: `github.${id}`, title, category: "GitHub", args: { repository, [name]: spec },
+        id: `github.${id}`, title, category: "GitHub", icon: { symbol: name === "issue" ? "exclamationmark.circle" : "arrow.triangle.pull" }, args: { repository, [name]: spec },
         run: (values) => cl.executeCommand("system.open", { target: values[name] }),
     })
 

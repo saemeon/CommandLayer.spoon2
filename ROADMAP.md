@@ -90,8 +90,8 @@ done when: seen on screen: in `awake ` a row keeps its place and its highlight a
 done when: seen on screen: a command you put into `shell.commands` in `settings.json` is a row in the launcher and runs (owner)
 - [x] `plugins/shell.js` and `plugins/applescript.js`: commands as data, in settings and in keybindings; `lib/fill.js` fills `${key}`
 - [x] `plugins/spoons.js` with `host/services/spoons.js`: every loaded Spoon's `bindings` as rows, `spoons.call` for a method by name
-- [x] icons: a decision in `devdocs/log.md` (rows carry icon descriptors, codicon names are dropped)
-- [x] contract frozen at the git tag `contract-1`
+- [x] icons: rows and commands carry icon descriptors; the 78 shipped commands with a title name SF Symbols; codicon names are dropped (`devdocs/log.md`)
+- [x] contract frozen at the git tag `contract-2`
 - checked in the app through `hs2`: `shell.run` with a list and with a text, `applescript.run`, `spoons.call`, the Spoons list, three SF Symbols
 - Q: May I start the first two satellite sessions?
   - why: the parent session's rule is that you see the list and the batch size first. Each worker is an Opus session in its own worktree and branch; it writes one plugin file and one test file, proves them with the Node tests, and changes no existing file in `core/`, `host/` or `lib/` (a host service of its own is a new file). I review and merge; nobody pushes. The first batch is two, to find what the brief or the contract got wrong; then batches of four.

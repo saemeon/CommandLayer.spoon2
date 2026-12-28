@@ -121,7 +121,8 @@ function plugin(cl) {
         kind: ["file", "folder", "project"], pick: "files", current: "finderSelection", preferCurrent: true,
         placeholder: "Search files by name",
     }
-    const command = (id, title, run) => ({ id: `files.${id}`, title, category: "File", args: { target }, run: ({ target: item }) => run(item) })
+    const SYMBOLS = { open: "doc", openInEditor: "chevron.left.forwardslash.chevron.right", openInTerminal: "terminal", revealInFinder: "folder", copyPath: "doc.on.doc" }
+    const command = (id, title, run) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target }, run: ({ target: item }) => run(item) })
 
     return {
         name: "files",

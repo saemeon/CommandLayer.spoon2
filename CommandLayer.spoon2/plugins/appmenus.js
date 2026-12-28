@@ -77,9 +77,9 @@ function plugin(cl) {
         },
         commands: [
             // By id with `app` and `path`, for a key; or with a menu row.
-            { id: "appmenus.select", title: "Select Menu Item", category: "App Menus", args: { menu: { kind: "menu", pick: "appmenus", optional: true } }, run: select },
+            { id: "appmenus.select", title: "Select Menu Item", category: "App Menus", icon: { symbol: "filemenu.and.selection" }, args: { menu: { kind: "menu", pick: "appmenus", optional: true } }, run: select },
             {
-                id: "appmenus.copyMenuPath", title: "Copy Menu Path", category: "App Menus", palette: false, args: { menu: { kind: "menu" } },
+                id: "appmenus.copyMenuPath", title: "Copy Menu Path", category: "App Menus", icon: { symbol: "doc.on.doc" }, palette: false, args: { menu: { kind: "menu" } },
                 run: ({ menu }) => cl.host.clipboard.write(menu.path.join(" > ")),
             },
         ],

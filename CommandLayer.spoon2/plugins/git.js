@@ -155,9 +155,18 @@ function plugin(cl) {
     const stash = { pick: "git.stashes", placeholder: "Which stash", empty: "No stashes" }
     const destructive = (question) => (values) => cl.setting("confirmDestructive") ? question(values) : null
 
+    const SYMBOLS = {
+        pull: "arrow.down", pullRebase: "arrow.down", push: "arrow.up", publish: "arrow.up", sync: "arrow.triangle.2.circlepath",
+        fetch: "arrow.down.circle", fetchPrune: "arrow.down.circle", fetchAll: "arrow.down.circle",
+        stash: "tray.and.arrow.down", stashIncludeUntracked: "tray.and.arrow.down", stashPopLatest: "tray.and.arrow.up",
+        stashPop: "tray.and.arrow.up", stashApply: "tray.and.arrow.up", stashDrop: "trash", deleteBranch: "trash",
+        branch: "plus", renameBranch: "pencil", undoCommit: "arrow.uturn.backward", merge: "arrow.triangle.merge",
+    }
+    const icon = (id) => ({ symbol: SYMBOLS[id] ?? "arrow.triangle.branch" })
+
     // Runs git in a task and says the last line it printed.
     const inTask = (id, title, args, more = {}) => ({
-        id: `git.${id}`, title, category: "Git", args: { repository, ...(more.args ?? {}) }, confirm: more.confirm,
+        id: `git.${id}`, title, category: "Git", icon: icon(id), args: { repository, ...(more.args ?? {}) }, confirm: more.confirm,
         run: async (values) => {
             const given = typeof args === "function" ? args(values) : args
             const result = await cl.exec("git", ["-C", values.repository.path, ...given])
@@ -168,7 +177,7 @@ function plugin(cl) {
 
     // Runs a command line in a terminal, where git can ask for a password.
     const inTerminal = (id, title, cmd, confirm) => ({
-        id: `git.${id}`, title, category: "Git", args: { repository }, confirm,
+        id: `git.${id}`, title, category: "Git", icon: icon(id), args: { repository }, confirm,
         run: (values) => cl.executeCommand("terminal.run", { cmd, target: values.repository.path, title: `Git: ${title}` }),
     })
 
@@ -182,7 +191,7 @@ function plugin(cl) {
         },
         commands: [
             {
-                id: "git.clone", title: "Clone…", category: "Git",
+                id: "git.clone", title: "Clone…", category: "Git", icon: { symbol: "square.and.arrow.down" },
                 args: {
                     repository: { pick: "git.repositories", text: true, placeholder: "Repository: owner/name or a URL" },
                     into: {
@@ -194,7 +203,7 @@ function plugin(cl) {
                 run: clone,
             },
             {
-                id: "git.init", title: "Init", category: "Git",
+                id: "git.init", title: "Init", category: "Git", icon: { symbol: "sparkles" },
                 args: { folder: { when: `${folders} && !gitRepository`, pick: ["projects", "files"], placeholder: "Initialise a repository in" } },
                 run: init,
             },

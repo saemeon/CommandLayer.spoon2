@@ -24,19 +24,19 @@ module.exports = (cl) => {
         configurationDefaults: { "quickOpen.defaultPicker": "root" },
         commands: [
             {
-                id: "workbench.openSettings", title: "Open Settings (JSON)", category: "Preferences",
+                id: "workbench.openSettings", title: "Open Settings (JSON)", category: "Preferences", icon: { symbol: "gearshape" },
                 run: () => openUserFile("settings.json", SETTINGS),
             },
             {
-                id: "workbench.openKeybindings", title: "Open Keyboard Shortcuts (JSON)", category: "Preferences",
+                id: "workbench.openKeybindings", title: "Open Keyboard Shortcuts (JSON)", category: "Preferences", icon: { symbol: "keyboard" },
                 run: () => openUserFile("keybindings.json", KEYBINDINGS),
             },
             {
-                id: "workbench.reload", title: "Reload", category: "Command Layer",
+                id: "workbench.reload", title: "Reload", category: "Command Layer", icon: { symbol: "arrow.clockwise" },
                 run: () => cl.host.restart(),
             },
             {
-                id: "workbench.showProblems", title: "Show Problems", category: "Command Layer",
+                id: "workbench.showProblems", title: "Show Problems", category: "Command Layer", icon: { symbol: "exclamationmark.triangle" },
                 run: () => {
                     const problems = cl.getProblems()
                     cl.alert(problems.length

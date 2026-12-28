@@ -113,18 +113,18 @@ function plugin(cl) {
             confirmQuit: { type: "boolean", default: true, description: "Ask before quitting an app." },
         },
         commands: [
-            { id: "apps.open", title: "Launch or Focus", category: "App", palette: false, args: { app: { kind: "app" } }, run: open },
+            { id: "apps.open", title: "Launch or Focus", category: "App", icon: { symbol: "app" }, palette: false, args: { app: { kind: "app" } }, run: open },
             {
-                id: "apps.quit", title: "Quit", category: "App", args: { app: current },
+                id: "apps.quit", title: "Quit", category: "App", icon: { symbol: "power" }, args: { app: current },
                 confirm: ({ app }) => cl.setting("confirmQuit") ? `Quit ${app.label}?` : null,
                 run: ({ app }) => { if (!cl.host.applications.quit(app.id)) cl.alert(`${app.label} is not running`) },
             },
             {
-                id: "apps.hide", title: "Hide", category: "App", args: { app: current },
+                id: "apps.hide", title: "Hide", category: "App", icon: { symbol: "eye.slash" }, args: { app: current },
                 run: ({ app }) => cl.host.applications.hide(app.id),
             },
             {
-                id: "apps.toggle", title: "Toggle", category: "App", palette: false, args: { app: { kind: "app" } },
+                id: "apps.toggle", title: "Toggle", category: "App", icon: { symbol: "app" }, palette: false, args: { app: { kind: "app" } },
                 run: (args, ctx) => {
                     const { app } = args
                     if (!isRunning(ctx, app)) return open(args)
@@ -133,7 +133,7 @@ function plugin(cl) {
                 },
             },
             {
-                id: "apps.revealInFinder", title: "Reveal in Finder", category: "App",
+                id: "apps.revealInFinder", title: "Reveal in Finder", category: "App", icon: { symbol: "folder" },
                 args: { app: { kind: "app", when: "viewItem == 'app' && path" } },
                 run: ({ app }) => cl.host.open(app.path, { reveal: true }),
             },

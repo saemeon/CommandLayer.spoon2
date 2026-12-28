@@ -4,20 +4,20 @@
 
 // A layout is a title and a unit: x, y, width and height in fractions of the screen.
 const LAYOUTS = [
-    { id: "maximise", title: "Maximise", unit: [0, 0, 1, 1] },
-    { id: "leftHalf", title: "Left Half", unit: [0, 0, 0.5, 1] },
-    { id: "rightHalf", title: "Right Half", unit: [0.5, 0, 0.5, 1] },
-    { id: "topHalf", title: "Top Half", unit: [0, 0, 1, 0.5] },
-    { id: "bottomHalf", title: "Bottom Half", unit: [0, 0.5, 1, 0.5] },
-    { id: "leftThird", title: "Left Third", unit: [0, 0, 1 / 3, 1] },
-    { id: "middleThird", title: "Middle Third", unit: [1 / 3, 0, 1 / 3, 1] },
-    { id: "rightThird", title: "Right Third", unit: [2 / 3, 0, 1 / 3, 1] },
-    { id: "leftTwoThirds", title: "Left Two Thirds", unit: [0, 0, 2 / 3, 1] },
-    { id: "topLeft", title: "Top Left", unit: [0, 0, 0.5, 0.5] },
-    { id: "topRight", title: "Top Right", unit: [0.5, 0, 0.5, 0.5] },
-    { id: "bottomLeft", title: "Bottom Left", unit: [0, 0.5, 0.5, 0.5] },
-    { id: "bottomRight", title: "Bottom Right", unit: [0.5, 0.5, 0.5, 0.5] },
-    { id: "centre", title: "Centre", unit: [0.15, 0.1, 0.7, 0.8] },
+    { id: "maximise", title: "Maximise", symbol: "rectangle.inset.filled", unit: [0, 0, 1, 1] },
+    { id: "leftHalf", title: "Left Half", symbol: "rectangle.lefthalf.filled", unit: [0, 0, 0.5, 1] },
+    { id: "rightHalf", title: "Right Half", symbol: "rectangle.righthalf.filled", unit: [0.5, 0, 0.5, 1] },
+    { id: "topHalf", title: "Top Half", symbol: "rectangle.tophalf.filled", unit: [0, 0, 1, 0.5] },
+    { id: "bottomHalf", title: "Bottom Half", symbol: "rectangle.bottomhalf.filled", unit: [0, 0.5, 1, 0.5] },
+    { id: "leftThird", title: "Left Third", symbol: "rectangle.leftthird.inset.filled", unit: [0, 0, 1 / 3, 1] },
+    { id: "middleThird", title: "Middle Third", symbol: "rectangle.center.inset.filled", unit: [1 / 3, 0, 1 / 3, 1] },
+    { id: "rightThird", title: "Right Third", symbol: "rectangle.rightthird.inset.filled", unit: [2 / 3, 0, 1 / 3, 1] },
+    { id: "leftTwoThirds", title: "Left Two Thirds", symbol: "rectangle.leadinghalf.filled", unit: [0, 0, 2 / 3, 1] },
+    { id: "topLeft", title: "Top Left", symbol: "rectangle.inset.topleft.filled", unit: [0, 0, 0.5, 0.5] },
+    { id: "topRight", title: "Top Right", symbol: "rectangle.inset.topright.filled", unit: [0.5, 0, 0.5, 0.5] },
+    { id: "bottomLeft", title: "Bottom Left", symbol: "rectangle.inset.bottomleft.filled", unit: [0, 0.5, 0.5, 0.5] },
+    { id: "bottomRight", title: "Bottom Right", symbol: "rectangle.inset.bottomright.filled", unit: [0.5, 0.5, 0.5, 0.5] },
+    { id: "centre", title: "Centre", symbol: "rectangle.center.inset.filled", unit: [0.15, 0.1, 0.7, 0.8] },
 ]
 
 /**
@@ -69,7 +69,7 @@ function plugin(cl) {
     const asked = { kind: "window", pick: "windows", placeholder: "Which window" }
     const current = { ...asked, current: "focusedWindow", preferCurrent: true }
     const command = (id, title, run, more = {}) => ({
-        id: `windows.${id}`, title, category: "Window", args: { window: current, ...(more.args ?? {}) },
+        id: `windows.${id}`, title, category: "Window", icon: { symbol: more.symbol ?? "macwindow" }, args: { window: current, ...(more.args ?? {}) },
         run: (values) => run(values.window, values),
     })
 
@@ -89,14 +89,14 @@ function plugin(cl) {
         },
         commands: [
             // Focus always asks: focusing the window you were in does nothing.
-            { id: "windows.focus", title: "Focus", category: "Window", args: { window: asked }, run: ({ window: win }) => {
+            { id: "windows.focus", title: "Focus", category: "Window", icon: { symbol: "macwindow" }, args: { window: asked }, run: ({ window: win }) => {
                 if (!cl.host.windows.focus(win.window)) cl.alert(`${win.label} is gone`)
             } },
-            command("close", "Close", (win) => cl.host.windows.close(win.window)),
-            command("minimize", "Minimise", (win) => cl.host.windows.minimize(win.window)),
-            command("toggleFullScreen", "Toggle Full Screen", (win) => cl.host.windows.toggleFullScreen(win.window)),
-            command("moveToNextScreen", "Move to Next Screen", (win) => cl.host.windows.moveToNextScreen(win.window, cl.setting("animationDuration"))),
-            ...LAYOUTS.map((layout) => command(layout.id, layout.title, (win) => move(win, layout))),
+            command("close", "Close", (win) => cl.host.windows.close(win.window), { symbol: "xmark" }),
+            command("minimize", "Minimise", (win) => cl.host.windows.minimize(win.window), { symbol: "minus" }),
+            command("toggleFullScreen", "Toggle Full Screen", (win) => cl.host.windows.toggleFullScreen(win.window), { symbol: "arrow.up.left.and.arrow.down.right" }),
+            command("moveToNextScreen", "Move to Next Screen", (win) => cl.host.windows.moveToNextScreen(win.window, cl.setting("animationDuration")), { symbol: "display.2" }),
+            ...LAYOUTS.map((layout) => command(layout.id, layout.title, (win) => move(win, layout), { symbol: layout.symbol })),
             command("move", "Move to Layout…", (win, { layout }) => {
                 const found = typeof layout === "string"
                     ? [...ownLayouts(), ...LAYOUTS].find((each) => each.title.toLowerCase() === layout.toLowerCase()) : layout
