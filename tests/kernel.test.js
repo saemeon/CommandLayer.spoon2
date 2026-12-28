@@ -157,6 +157,13 @@ describe("settings", () => {
         ])
     })
 
+    it("takes the line that names the schema for an editor", () => {
+        const { kernel, problems } = setup([demo()], { settings: '{ "$schema": "./settings.schema.json", "demo.greeting": "hi" }' })
+        assert.equal(kernel.setting("demo.greeting"), "hi")
+        assert.deepEqual(problems.filter((p) => p.source === "settings.json"), [])
+        assert.deepEqual(kernel.settingsSchema().properties.$schema, { type: "string" })
+    })
+
     it("reports a file that does not parse and loads with defaults", () => {
         const { kernel, problems } = setup([demo()], { settings: '{ "demo.greeting": }' })
         assert.equal(kernel.setting("demo.greeting"), "hello")

@@ -118,7 +118,8 @@ Browser and web:
 Text, sound and calculation:
 - [x] `2+3*4` gives `14` (2026-12-28)
 - [x] a word selected in TextEdit is a row in `cmd+.`, and Look Up or Search the Web acts on it (2026-12-28)
-- [ ] Copy on that word; Copy Path copies three lines for three files selected in Finder
+- [ ] Copy on that word
+- [x] Copy Path copies three lines for three files selected in Finder (2026-12-28)
 - [x] Play/Pause acts on a player (2026-12-28)
 - [x] the track commands act on a player (2026-12-28)
 - [x] Set Output Device… lists your devices with Current on the right one (2026-12-28)

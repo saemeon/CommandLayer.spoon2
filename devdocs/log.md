@@ -686,3 +686,7 @@ Found by the owner with Copy Path on three files. Finder refused `(get selection
 ("Can't make … "), so the launcher saw no selection and asked for a file. Making an alias of each
 item by itself gives all three. This reached every command that takes Finder's selection. Finder's
 own menu item Copy 3 Items as Pathnames is in `menus ` too, and puts the paths on one line.
+
+## [2026-12-28] done | settings.json may name its schema
+A `"$schema": "./settings.schema.json"` line, for completion in an editor, was reported as "not a
+setting". The launcher now takes it, and the schema allows it.

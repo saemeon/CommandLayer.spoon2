@@ -108,6 +108,8 @@ function resolveSettings(values, declared, source = "settings.json") {
         if ("default" in declaration) resolved[key] = declaration.default
     }
     for (const [key, value] of Object.entries(values)) {
+        // Names the schema for an editor.
+        if (key === "$schema") continue
         const declaration = declared[key]
         if (!declaration) {
             problems.push({ source, message: `"${key}" is not a setting` })
@@ -197,7 +199,7 @@ function effectiveKeybindings(entries) {
  * @returns {object}
  */
 function settingsSchema(declared) {
-    const properties = {}
+    const properties = { $schema: { type: "string" } }
     for (const [key, declaration] of Object.entries(declared).sort(([a], [b]) => a.localeCompare(b))) {
         properties[key] = {}
         for (const field of ["type", "default", "enum", "description", "items"]) {
