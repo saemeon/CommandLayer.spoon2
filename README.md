@@ -94,7 +94,7 @@ For the template's maintainers: to release, bump `version` in `.github/spoons2-t
 
 ## The Spoons
 
-📖 **[Read the documentation for all of these Spoons](https://www.hammerspoon.org/Spoons2Template/)**: every setting, hotkey action and method, with examples.
+📖 **[Read the documentation for all of these Spoons](https://saemeon.github.io/CommandLayer.spoon2/)**: every setting, hotkey action and method, with examples.
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
@@ -115,21 +115,21 @@ out the way this repository's README, docs and lint tooling expect.
 
 ```js
 hs.spoons.use("Example", {
-    source: "Hammerspoon/Spoons2Template",
+    source: "saemeon/CommandLayer.spoon2",
     hotkeys: "default",
     start: true,
 })
 
 // or, configured:
 hs.spoons.use("Example", {
-    source: "Hammerspoon/Spoons2Template",
+    source: "saemeon/CommandLayer.spoon2",
     config: { message: "Stand up and stretch!", interval: 45 },
     hotkeys: { remind: [["cmd", "alt", "ctrl"], "b"] },
     start: true,
 })
 ```
 
-[Documentation](https://www.hammerspoon.org/Spoons2Template/Example.html) · [Source](Example.spoon2) · Needs Hammerspoon 2 1.0.0-beta.5 or later
+[Documentation](https://saemeon.github.io/CommandLayer.spoon2/Example.html) · [Source](Example.spoon2) · Needs Hammerspoon 2 1.0.0-beta.5 or later
 
 ### TypeScriptExample
 
@@ -142,18 +142,18 @@ This is the template's example of a Spoon written in TypeScript. `init.ts` is it
 
 ```js
 hs.spoons.use("TypeScriptExample", {
-    source: "Hammerspoon/Spoons2Template",
+    source: "saemeon/CommandLayer.spoon2",
     hotkeys: "default",
 })
 
 // or, configured:
 hs.spoons.use("TypeScriptExample", {
-    source: "Hammerspoon/Spoons2Template",
+    source: "saemeon/CommandLayer.spoon2",
     config: { gap: 8, duration: 0 },
     hotkeys: { left: [["cmd", "alt"], "left"], right: [["cmd", "alt"], "right"] },
 })
 ```
 
-[Documentation](https://www.hammerspoon.org/Spoons2Template/TypeScriptExample.html) · [Source](TypeScriptExample.spoon2) · Needs Hammerspoon 2 1.0.0-beta.5 or later
+[Documentation](https://saemeon.github.io/CommandLayer.spoon2/TypeScriptExample.html) · [Source](TypeScriptExample.spoon2) · Needs Hammerspoon 2 1.0.0-beta.5 or later
 
 <!-- END SPOONS -->
