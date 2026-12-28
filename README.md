@@ -10,40 +10,28 @@ A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/
 ## How it works
 
 ```mermaid
-%%{init: {"flowchart": {"rankSpacing": 22, "nodeSpacing": 18, "padding": 10, "subGraphTitleMargin": {"top": 4, "bottom": 10}}}}%%
+%%{init: {"flowchart": {"rankSpacing": 30, "nodeSpacing": 18, "padding": 10}}}%%
 flowchart LR
     you(["You"])
-    subgraph presenter [Presenter: how it looks]
-        direction TB
-        list["Searchable list"] ~~~ panel["Interactive panel"] ~~~ actions["Actions for an item"]
-    end
-    kernel["Kernel<br>finds and ranks,<br>runs your choice"]
-    subgraph plugins [Plugins: what it can do]
-        apps[Apps]
-        files[Files]
-        windows[Windows]
-        tabs[Tabs]
-        git[Git]
-        more[...]
-        look["Presenter,<br>icon theme"]
-    end
+    presenter["<b>Presenter</b><br>how it looks<br><br>Searchable list<br>Interactive panel<br>Actions for an item"]
+    kernel["<b>Kernel</b><br>finds and ranks,<br>runs your choice"]
+    plugins["<b>Plugins</b><br>what it can do<br><br>Apps<br>Files<br>Windows<br>Tabs<br>Git<br>...<br>Presenter, icon theme"]
     macos["macOS"]
     spoons["Other Spoons"]
     cli["Command line tools"]
 
-    you -- "press the hotkey" --> kernel
     you -- "search and<br>choose" --> presenter
     presenter -- "search text,<br>your choice" --> kernel
     kernel -- "run the<br>chosen command" --> plugins
     plugins -- "dispatch" --> macos
     plugins -- "dispatch" --> spoons
     plugins -- "dispatch" --> cli
-    presenter <-- "open, show the<br>ranked list" --> kernel
+    presenter <-- "opens it with<br>a ranked list" --> kernel
     kernel <-- "available commands<br>and items" --> plugins
-    presenter <-- "configure" --> look
+    presenter <-- "configure" --> plugins
 
     %% Real arrows back would reorder the boxes, so the last three hide their front heads.
-    linkStyle 9,10,11 marker-end:none
+    linkStyle 6,7,8 marker-end:none
 ```
 
 - The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
@@ -83,6 +71,7 @@ Type to search apps, commands and everything else in the root. A prefix opens on
 | `windows ` | Windows |
 | `tabs `, `bookmarks ` | Browser tabs and bookmarks |
 | `menus ` | Menu items of the app in front |
+| `recent ` | Recent projects, tabs, windows and apps |
 | `projects ` | Projects |
 | `processes ` | Processes |
 | `shortcuts ` | Shortcuts of the Shortcuts app |
@@ -99,6 +88,7 @@ Keys while the launcher is open:
 | --- | --- |
 | `cmd+k` | Shows the actions for the selected row |
 | `cmd+p` | Files |
+| `cmd+r` | Recent |
 | `cmd+shift+p`, `cmd+o` | Commands |
 
 ## Your files
@@ -145,7 +135,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.11.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.12.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
