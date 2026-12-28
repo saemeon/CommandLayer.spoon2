@@ -200,6 +200,10 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.clipboard.read()`, `.write(text)` | The clipboard as text. |
 | `host.applications.running()`, `.frontmost()` | `{ id, name, pid, path, hidden }`; `id` is the bundle id. |
 | `host.applications.launchOrFocus(id)`, `.hide(id)`, `.quit(id)` | By bundle id. |
+| `host.env(name)`, `host.keyStroke(modifiers, key)`, `host.lockScreen()` | An environment variable of the app; a key pressed in the app that has focus; the lock. |
+| `host.windows.list(source)`, `.focused()` | `{ id, title, app, appId, minimized, frame, screen }`; `screen` is the usable area of the window's screen. |
+| `host.windows.focus(id)`, `.close`, `.minimize`, `.toggleFullScreen`, `.setFrame(id, frame, seconds)`, `.moveToNextScreen` | By window id. |
+| `host.menus.items(id)`, `.activate(id)`, `.select(id, path)` | An app's menu tree as `{ title, enabled, separator, items }`; `items` blocks while the app answers. |
 | `host.after(seconds, fn)` | A timer. |
 | `host.restart()` | Reads the files and loads every plugin again. |
 
@@ -276,6 +280,35 @@ when read. With `when`, it is computed only while the clause holds. With `item: 
 getter is `(ctx, item) => value`, computed per item for a clause about a row. Keys the kernel
 sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
 `frontmostApp` (an app item), `frontmostAppID`, `frontmostAppName`, and the item key `appRunning`.
+
+### What the shipped plugins give to others
+
+| Plugin | Item kinds | Context keys | Commands run by id |
+|---|---|---|---|
+| `apps` | `app` | `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning` | `apps.open`, `apps.toggle` |
+| `files` | `file`, `folder` (with `path`; `paths` when several) | `finderSelection` | `files.open`, `files.revealInFinder`, `files.copyPath` |
+| `projects` | `project`, `remoteProject` | | `projects.open` |
+| `git` | | item key `gitRepository` | |
+| `windows` | `window` | `focusedWindow` | `windows.move` with `{ layout }` |
+| `appmenus` | `menu` | | `appmenus.select` with `{ app, path }` |
+| `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open`, `browser.searchWeb` |
+| `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
+| `editor` | | | `editor.open` with `{ target, line, remote }` |
+| `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }` |
+| `system` | | | `system.open`, `system.reveal`, `system.copy`, `system.paste` |
+
+A getter that returns a promise gives `undefined` to another getter that reads it through
+`ctx`. Two keys from one slow read share the promise in the plugin (`activeTab` in
+`plugins/browser.js`).
+
+### The panel helper
+
+`lib/panel.js`, used as `panel(cl, { name, title, prefix, root, items })`, returns
+`{ commands, sources, pickers, changed }` for a plugin to put in its declaration. Items are
+made with `panel.status`, `panel.toggle`, `panel.choice`, `panel.stepper` and
+`panel.group(label, items)`; each has `id`, `label`, `get` and `set`. `get` answers at once,
+so the plugin holds the state. Each item's command is `<name>.<id>`, stays open and is not in
+the palette. `changed()` redraws an open panel. `plugins/keepawake.js` is the model.
 
 ### Tests
 

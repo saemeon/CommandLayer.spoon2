@@ -2,10 +2,10 @@
 A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 
 ## In progress
-- [ ] [Daily set](#daily-set) (owner)
 ## Todo
-- [ ] [Plugin items for workers](#plugin-items-for-workers)
 ## Review
+- [ ] [Daily set](#daily-set) (owner)
+- [ ] [Plugin items for workers](#plugin-items-for-workers)
 - [ ] [Repository setup](#repository-setup)
 - [ ] [Kernel](#kernel)
 - [ ] [Spike in the app](#spike-in-the-app)
@@ -55,18 +55,321 @@ done when: seen on screen: `cmd+space` opens the launcher in Hammerspoon 2 and r
 
 #### Daily set
 done when: seen on screen: one command of each plugin below runs from the launcher (owner)
-- [ ] files
-- [ ] projects
-- [ ] git
-- [ ] windows
-- [ ] system
-- [ ] app menus
-- [ ] browser
-- [ ] `lib/panel.js`, proven by one plugin with state
+- [x] files (`files `, recent files, search by name, Finder's selection)
+- [x] projects (VS Code's Open Recent, then zoxide's git folders)
+- [x] git (16 commands; those that choose a branch or a stash wait for a question, see "Plugin: git branches and stashes")
+- [x] windows (list, focus, 14 layouts, next screen; Hammerspoon's own moves only)
+- [x] system (open, reveal, copy, paste, lock, Emoji & Symbols, screenshots)
+- [x] app menus (`menus `, late rows)
+- [x] browser (`tabs `, `bookmarks `, typed URLs, web search)
+- [x] `lib/panel.js`, proven by `plugins/keepawake.js` (`awake `)
+- also built, because the others dispatch to them: `plugins/editor.js`, `plugins/terminal.js`
+- Q: Will you allow Hammerspoon 2 to control Brave, Finder and Terminal when macOS asks?
+  - why: tabs, Finder's selection and `terminal.run` in Terminal.app go through AppleScript. The first open of the launcher with Brave running brings up macOS's prompt, which takes focus and closes the launcher once. The scripts compile; they have not run against the real apps.
+  - options: done | later | drop
+- Q: Should a picker be able to keep its rows in the order given?
+  - why: the kernel orders every picker's rows by use. In a panel (`awake `) the row picked last moves to the top, so the rows change place after each pick. The contract has no field for a fixed order.
+  - options: a picker field `order: "given"` | leave it
+  - proposed: `order: "given"`, set by `lib/panel.js`
 
 ### Plugins for workers
+One item per extension of the Lua launcher that is not ported yet. A worker takes one item.
+
+How to do an item:
+- Read `devdocs/design.md` (the Reference section is the contract) and the reference plugin named in the item, with its test.
+- Read the Lua original, `~/Git/Commandlayer.spoon/extensions/<name>.lua`, and its part of `~/Git/Commandlayer.spoon/docs/behaviour.md`. Port the behaviour, not the code. The Lua repository is read-only.
+- Write `CommandLayer.spoon2/plugins/<name>.js` and `tests/<name>.test.js`. A plugin that needs Hammerspoon adds `CommandLayer.spoon2/host/services/<name>.js` and checks each `hs.*` call against `types/hammerspoon.d.ts`.
+- Every item's `done when` also means: each new test was seen failing once on broken code, and `npm test`, `npm run lint` and `npm run typecheck` pass.
+- If the contract does not fit, write a `Q!:` on the item with a proposal and stop. Do not change `core/`.
+- What has to be seen on screen is reported to the coordinator, who asks the owner.
 
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
-The Lua launcher's 53 extensions are the list. Written when the daily set works, so the
-items point at real reference plugins.
+- [x] the 40 extensions that are not ported: an item each below (`codicons` and `icons` share one)
+- [x] parts of the daily set that were left out: items "git branches and stashes", "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
+- already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
+
+#### Plugin: git branches and stashes
+done when: `tests/git.test.js` covers Checkout…, Merge Branch…, Rebase Branch…, Delete Branch…, Pop Stash…, Apply Stash… and Drop Stash…, each asking for a branch or a stash of the repository picked before
+- Lua: `git.lua` (`searchBranches`, `searchStashes`, `destructive`)
+- uses: commands with two arguments, a `search` source, `confirm`, setting `git.confirmDestructive`
+- reference: `plugins/git.js`
+- Q!: How should the rows of a question read the answers given before it?
+  - why: the branches to offer depend on the repository picked one question earlier, and `git branch` takes time. A source's `rows(query, ctx, signal)` does not get the earlier answers, and an argument's `options(values, ctx)` must answer at once. Open With has the same need.
+  - options: a fourth parameter, `rows(query, ctx, signal, values)` | `options` may return a promise | no change: the plugin keeps the answer in `options` and a source reads it
+  - proposed: the fourth parameter
+
+#### Plugin: Open With
+done when: `tests/system.test.js` covers `system.openWith`: the apps that open a picked file, folder or URL are listed with the default first, and the pick opens it in that app
+- Lua: `system.lua` (`HANDLERS_SCRIPT`, `parseHandlers`, `openWithTarget`)
+- uses: a command with two arguments, `cl.exec` (`osascript -l JavaScript`), a list kept for 300 seconds
+- reference: `plugins/system.js`, `plugins/git.js` (a kept list)
+- blocked by the question in "Plugin: git branches and stashes"
+
+#### Plugin: browser history
+done when: `tests/browser.test.js` covers a `history ` picker whose rows come from a copy of Chromium's `History` file, read with `sqlite3` only when the file was written since
+- Lua: `browser.lua` (history), `behaviour.md` "Browser"
+- uses: a `list` source with kept rows, `cl.exec` (`cp`, `sqlite3`), `cl.host.fs.modified`
+- reference: `plugins/browser.js` (bookmarks)
+
+#### Plugin: browser sites
+done when: `tests/browser.test.js` covers site commands read from `sites/*.jsonc` in the person's folder: each is offered only while the page in front matches, presses the site's keys or runs its JavaScript, and a mistake in a file is a problem naming file, site and command
+- Lua: `browser.lua` (sites), `extensions/browser/sites.jsonc`
+- uses: commands with `when: "url =~ /…/"`, `cl.problem`, `cl.host.keyStroke`, `cl.exec` (`osascript`), `core/jsonc.js` through a host read
+- reference: `plugins/browser.js`, `plugins/system.js` (keys after the launcher closed)
+- note: commands are declared when the plugin loads, so the files are read at load; say so if that does not fit
+
+#### Plugin: browser session files and favicons
+done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database
+- Lua: `extensions/browser/session.lua`, `browser.lua` (favicons)
+- uses: a `list` source with kept rows, a host service that reads a binary file, `cl.exec` (`sqlite3`), icon `{ path }`
+- reference: `plugins/browser.js` (tabs through AppleScript, which this replaces for Chromium)
+- note: needs a golden fixture of a session file; check first that `hs.fs` can read bytes
+
+#### Plugin: Safari tabs
+done when: `tests/browser.test.js` covers Safari's tabs listed and selected through AppleScript (`set current tab`), asked only while Safari is in front
+- Lua: `browser.lua` (`switchScript`, the Safari branch)
+- uses: `cl.exec` (`osascript`), late rows with `cl.invalidate`
+- reference: `plugins/browser.js`
+
+#### Plugin: window providers
+done when: `tests/windows.test.js` covers a setting `windows.provider` that sends the layout commands to Rectangle's URL scheme, `yabai -m window`, `aerospace` or Raycast's deeplinks in place of Hammerspoon's own moves, and a problem when the provider is not installed
+- Lua: `windows.lua` (`M.providers`)
+- uses: settings with `enum`, `cl.exec`, `cl.host.open`, `cl.problem`
+- reference: `plugins/windows.js`, `plugins/terminal.js` (one of several tools, never another in its place)
+
+#### Plugin: ambient
+done when: `tests/ambient.test.js` covers the context keys `clipboard`, `hostName` and `online`, each computed only when a `when` or a source reads it
+- Lua: `ambient.lua` (123 lines). `frontmostApp` is already in `plugins/apps.js`
+- uses: `context` getters, a host service for the host name and the network state
+- reference: `plugins/apps.js` (context keys), `host/services/applications.js`
+
+#### Plugin: applescript
+done when: `tests/applescript.test.js` covers `applescript.run` with `{ script }`: run by `osascript` in its own process, `${key}` filled from the context as an escaped AppleScript string, and one alert when it fails or macOS refuses control
+- Lua: `applescript.lua` (58 lines)
+- uses: a command run by id, `cl.exec`
+- reference: `plugins/terminal.js` (`appleScriptString`, the refusal alert)
+
+#### Plugin: audio
+done when: `tests/audio.test.js` covers Set Output Device…, Set Input Device… (each asks from the devices, the current one marked) and Toggle Microphone Mute
+- Lua: `audio.lua` (124 lines)
+- uses: commands with `options`, a host service over `hs.audiodevice`
+- reference: `plugins/windows.js` with `host/services/windows.js`; `lib/panel.js` if a panel reads better
+
+#### Plugin: brew
+done when: `tests/brew.test.js` covers Install (a text command with the prefix `brew install `), Search, Info, Update, Upgrade, Outdated, Cleanup and Doctor, each run in the terminal
+- Lua: `brew.lua` (54 lines)
+- uses: text commands with `prefix`, `terminal.run`
+- reference: `plugins/git.js` (`inTerminal`), `plugins/browser.js` (`browser.searchWeb`)
+
+#### Plugin: calculator
+done when: `tests/calculator.test.js` covers typed arithmetic answered by `bc` as one late row in the root picker (`2+3*4` gives `14`), nothing for text that is not arithmetic, and Copy on the row
+- Lua: `calculator.lua` (137 lines)
+- uses: a `search` source that returns a promise and honours `signal`, a command on the row's kind
+- reference: `plugins/files.js` (`files.search`), `plugins/browser.js` (`browser.typedUrl`)
+
+#### Plugin: codicons and icons
+done when: a `decision` entry in `devdocs/log.md` says how VS Code's `$(icon)` names map to SF Symbols for `icon: { symbol }`, or that they are dropped
+- Lua: `codicons.lua` (85 lines), `icons.lua` (49 lines)
+- uses: the row field `icon`; `host/presenter.js` draws it
+- reference: `host/presenter.js`
+- note: v2 rows carry icon descriptors and the chooser draws SF Symbols, so the codicon font may not be needed
+
+#### Plugin: context
+done when: `tests/context.test.js` covers a picker on its own global key that lists what the world points at now (Finder's selection, the page in front, the selected text, the window in front), each row opening its actions
+- Lua: `context.lua` (99 lines), `behaviour.md` "Context from the world"
+- uses: a picker, a `list` source that reads context keys (`uses`), rows with `picker`, a keybinding with `global: true`
+- reference: `plugins/files.js` (`finderSelection`), `plugins/browser.js` (`activeTab`), `plugins/windows.js` (`focusedWindow`)
+
+#### Plugin: developer
+done when: `tests/developer.test.js` covers Show Logs, Set Log Level…, Inspect Context Keys (the keys and their values now, as rows) and Show Performance
+- Lua: `developer.lua` (150 lines)
+- uses: `cl.getCommands`, context, a picker of rows; a way to read every context key, which `cl` does not have yet
+- reference: `plugins/workbench.js`
+- note: propose the missing `cl` member in a `Q!:` first
+
+#### Plugin: github
+done when: `tests/github.test.js` covers your repositories, pull requests and issues through `gh` as rows behind prefixes, each opening in the browser, and Clone Repository on a row whose URL is a GitHub repository
+- Lua: `github.lua` (175 lines), `git.lua` (`git.cloneRepository`, `githubRepository`)
+- uses: `list` sources with kept rows, `cl.exec` (`gh … --json`), an item context key, a command on `url` items
+- reference: `plugins/git.js` (`git.repositories`, `git.clone`), `plugins/apps.js` (a kept list read again behind an open)
+
+#### Plugin: grep
+done when: `tests/grep.test.js` covers Search In…: a folder or file is picked, then typed text is searched with `rg` as late rows `file:line`, and a pick opens the editor at that line
+- Lua: `grep.lua` (262 lines)
+- uses: a `search` source with `signal`, `editor.open` with `line`
+- reference: `plugins/files.js` (`files.search`)
+- blocked by the question in "Plugin: git branches and stashes" (the search reads the folder picked before)
+
+#### Plugin: hammerspoon
+done when: `tests/hammerspoon.test.js` covers Reload, Open Console, Open Settings and Open Config Folder for Hammerspoon 2
+- Lua: `hammerspoon.lua` (46 lines)
+- uses: commands, a host service over `hs.reload` and the console
+- reference: `plugins/system.js`, `plugins/workbench.js`
+
+#### Plugin: help
+done when: `tests/help.test.js` covers the `?` picker: one row for each picker with a prefix, showing the prefix, and a pick switches to that picker
+- Lua: `help.lua` (47 lines)
+- uses: `cl.getPickers`, a picker with prefix `?`, rows that run `quickOpen` with `{ query }`
+- reference: `plugins/workbench.js` (the `commands` picker and its keybinding)
+
+#### Plugin: keybindings
+done when: `tests/keybindings.test.js` covers a Keyboard Shortcuts picker that lists every keybinding in effect with its command's title, and opens `keybindings.json` on a pick
+- Lua: `keybindings.lua` (285 lines)
+- uses: `cl.getKeybindings`, `cl.getCommands`, `workbench.openKeybindings`
+- reference: `plugins/workbench.js`
+- note: the Lua original changes and removes bindings. `devdocs/design.md` says the launcher does not write the person's files ("Not in v2"), so this item is the read-only list
+
+#### Plugin: lazygit
+done when: `tests/lazygit.test.js` covers Open in lazygit on a folder or project: `terminal.run` with `keepOpen: false`
+- Lua: `lazygit.lua` (39 lines)
+- uses: a command on `folder` and `project` items, `terminal.run`
+- reference: `plugins/git.js` (`inTerminal`)
+
+#### Plugin: maccy
+done when: `tests/maccy.test.js` covers Clipboard History: Maccy's own window opened, and a problem said when Maccy is not installed
+- Lua: `maccy.lua` (119 lines)
+- uses: a command, `cl.host.open` or `cl.host.keyStroke`
+- reference: `plugins/system.js`
+
+#### Plugin: media
+done when: `tests/media.test.js` covers Play/Pause, Next and Previous, sent as the media keys
+- Lua: `media.lua` (45 lines)
+- uses: commands, a host service for system keys (check `hs.eventtap` in `types/hammerspoon.d.ts`)
+- reference: `plugins/system.js`, `host/services/system.js`
+
+#### Plugin: processes
+done when: `tests/processes.test.js` covers a `processes ` picker fed by `ps`, busiest first, that reads again every few seconds while it is open, with Quit and Force Quit (asked first) on a row
+- Lua: `processes.lua` (107 lines), `behaviour.md` "Processes, a live picker"
+- uses: a `list` source with `cl.invalidate` on a timer (`cl.host.after`), `confirm`, `cl.isOpen`
+- reference: `plugins/appmenus.js` (late rows, timers), `plugins/apps.js` (`apps.quit`)
+
+#### Plugin: quicklinks
+done when: `tests/quicklinks.test.js` covers links named in the setting `quicklinks.links`: one without `${query}` is a row that opens, one with it is a text command, and Copy URL on a row
+- Lua: `quicklinks.lua` (101 lines), `behaviour.md` "Commands that take text"
+- uses: a `list` source, text commands, `browser.open`
+- reference: `plugins/browser.js` (`browser.searchWeb`)
+- note: commands are declared when the plugin loads, but settings are read when used. Say so in a `Q!:` if a link with `${query}` cannot be a command of its own
+
+#### Plugin: raycast
+done when: `tests/raycast.test.js` covers `raycast.open` with a deeplink, and the deeplinks of the setting as rows
+- Lua: `raycast.lua` (147 lines)
+- uses: a command run by id, a `list` source, `cl.host.open`
+- reference: `plugins/system.js`
+
+#### Plugin: rerun
+done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Command…, each with the arguments the command had
+- Lua: `rerun.lua` (105 lines)
+- uses: a record of each run command with its arguments, which `cl` does not have yet
+- reference: `plugins/workbench.js`
+- note: propose the missing `cl` member in a `Q!:` first
+
+#### Plugin: secureinput
+done when: `tests/secureinput.test.js` covers a context key `secureInput`, and a warning in place of the key press when a command of `plugins/system.js` would press keys while Secure Input is on
+- Lua: `secureinput.lua` (93 lines)
+- uses: a context key, a host service (check how Hammerspoon 2 reads Secure Input), a change in `plugins/system.js` (`press`)
+- reference: `plugins/system.js`
+
+#### Plugin: selection
+done when: `tests/selection.test.js` covers the selected text of the app in front as the context key `selectedText` (an item of kind `text`), with Look Up, Search the Web and Copy on it
+- Lua: `selection.lua` (149 lines)
+- uses: a context getter, a host service over `hs.ax`, commands with `current` and `preferCurrent`
+- reference: `plugins/files.js` (`finderSelection`), `plugins/browser.js` (`browser.searchWeb`)
+
+#### Plugin: settings
+done when: `tests/settings.test.js` covers a Settings picker that lists every plugin and every setting with its value now and its description, and opens `settings.json` on a pick
+- Lua: `settings.lua` (160 lines)
+- uses: the settings schema, which `cl` does not expose yet; `workbench.openSettings`
+- reference: `plugins/workbench.js`
+- note: the Lua original flips switches. `devdocs/design.md` says the launcher does not write the person's files, so this item is the read-only list. Propose the missing `cl` member in a `Q!:` first
+
+#### Plugin: shell
+done when: `tests/shell.test.js` covers `shell.run` with `{ cmd }`: a list runs as it is with no shell, a text runs through `zsh -lc`, `${key}` values are quoted, and the last line printed is one alert
+- Lua: `shell.lua` (69 lines)
+- uses: a command run by id, `cl.exec`
+- reference: `plugins/terminal.js` (`quote`, `commandLine`), `plugins/git.js` (`inTask`)
+
+#### Plugin: shortcuts
+done when: `tests/shortcuts.test.js` covers the Shortcuts app's shortcuts as rows from `shortcuts list`, kept and read again behind an open, each run with `shortcuts run`
+- Lua: `shortcuts.lua` (77 lines)
+- uses: a `list` source with kept rows, `cl.exec` (or `hs.shortcuts`, see `types/hammerspoon.d.ts`)
+- reference: `plugins/apps.js`
+
+#### Plugin: snippets
+done when: `tests/snippets.test.js` covers Search Snippets, which opens Raycast's snippet search
+- Lua: `snippets.lua` (72 lines)
+- uses: a command, `cl.host.open` with a deeplink
+- reference: `plugins/system.js`
+
+#### Plugin: spoon
+done when: `tests/spoon.test.js` covers `spoon.call` with `{ spoon, method, args, fallback }`: the method of a loaded Spoon is called, and the fallback URL opens when the Spoon is not loaded
+- Lua: `spoon.lua` (40 lines)
+- uses: a command run by id, a host service over `hs.spoons`
+- reference: `plugins/system.js`
+
+#### Plugin: spoons
+done when: `tests/spoons.test.js` covers every action in the `bindings` of every loaded Spoon offered as a row that runs it
+- Lua: `spoons.lua` (103 lines), `behaviour.md` "Spoons and hotkeys", `devdocs/design.md` "Other Spoons"
+- uses: a `list` source, a host service that lists `Object.keys(hs.spoons)` and each `bindings` (measured in the spike, `devdocs/log.md`)
+- reference: `plugins/appmenus.js` with `host/services/menus.js`
+
+#### Plugin: ssh
+done when: `tests/ssh.test.js` covers the hosts of `~/.ssh/config` (with `Include`) as rows; Connect runs `ssh` in the terminal and Connect in Editor opens a remote window
+- Lua: `ssh.lua` (188 lines)
+- uses: a `list` source over `cl.host.fs.read`, `terminal.run`, `editor.open` with `remote`
+- reference: `plugins/projects.js` (a file read again only when written, remote projects)
+
+#### Plugin: systemsettings
+done when: `tests/systemsettings.test.js` covers the panes of System Settings as rows that open with `x-apple.systempreferences:` URLs, and Copy URL on a row
+- Lua: `systemsettings.lua` (131 lines)
+- uses: a `list` source, `cl.host.open`, a command on the row's kind
+- reference: `plugins/browser.js` (bookmarks)
+
+#### Plugin: tasks
+done when: `tests/tasks.test.js` covers the tasks of `tasks.json` in the person's folder (VS Code's shape) as rows run in the terminal, Open User Tasks, and a mistake in the file as a problem
+- Lua: `tasks.lua` (156 lines)
+- uses: `cl.host.readUserFile`, `core/jsonc.js`, `cl.problem`, `terminal.run`
+- reference: `plugins/workbench.js` (`openUserFile`), `plugins/git.js` (`inTerminal`)
+- note: a plugin may not `require` from `core/`; ask in a `Q!:` how a plugin parses JSON with comments
+
+#### Plugin: urlhandler
+done when: `tests/urlhandler.test.js` covers a `hammerspoon2://` URL (check the scheme in `hs.urlevent`) with `command` and `args` running that command, and a problem for a URL that names no command
+- Lua: `urlhandler.lua` (73 lines)
+- uses: `cl.executeCommand`, a host service over `hs.urlevent`, `dispose`
+- reference: `plugins/keepawake.js` (`dispose`)
+
+#### Plugin: vscode
+done when: `tests/vscode.test.js` covers VS Code driven from outside with nothing installed in it: Go to File…, New Terminal, Toggle Sidebar and the other commands of the Lua original, offered while VS Code is in front
+- Lua: `vscode.lua` (449 lines). Its recent projects are already in `plugins/projects.js`
+- uses: commands with `when: "frontmostAppID == 'com.microsoft.VSCode'"`, `cl.exec` (the `code` CLI), `appmenus.select` or `cl.host.keyStroke`
+- reference: `plugins/editor.js`, `plugins/appmenus.js`
+
+#### Plugin: vscodebridge
+done when: `tests/vscodebridge.test.js` covers the commands answered by the Command Layer extension in VS Code (Quick Open, Find in Files, Run Command…, Run Task…), off unless `vscodebridge.enabled` is set
+- Lua: `vscodebridge.lua` (140 lines), `behaviour.md` "the VS Code bridge"
+- uses: `configurationDefaults` (`"vscodebridge.enabled": false`), commands with `when`, `cl.exec` or `cl.host.open` with a `vscode://` URL
+- reference: `plugins/editor.js`
+
+#### Plugin: webview
+done when: `tests/webview.test.js` covers `webview.open` with a URL, HTML or a file shown in a window of its own, replaced by the next one and closed with escape
+- Lua: `webview.lua` (162 lines)
+- uses: a command run by id, a host service (check what Hammerspoon 2 has for a web view in `types/hammerspoon.d.ts`; if nothing, write a `Q!:`)
+- reference: `host/services/windows.js`
+
+#### Plugin: wezterm
+done when: `tests/wezterm.test.js` covers WezTerm's panes from `wezterm cli list --format json` as rows, each focused when picked
+- Lua: `wezterm.lua` (81 lines), `behaviour.md` "WezTerm panes and yabai spaces"
+- uses: a `list` source with late rows, `cl.exec`
+- reference: `plugins/browser.js` (tabs), `plugins/terminal.js` (where WezTerm's program is)
+
+#### Plugin: yabai
+done when: `tests/yabai.test.js` covers yabai's spaces from `yabai -m query --spaces` as rows, each focused when picked, and no rows when yabai is not installed
+- Lua: `yabai.lua` (75 lines)
+- uses: a `list` source with late rows, `cl.exec`
+- reference: `plugins/browser.js` (tabs)
+
+#### Plugin: zoxide
+done when: `tests/zoxide.test.js` covers zoxide's folders as rows of kind `folder` behind a prefix, in zoxide's order, with the files commands offered on them, and a pick counted with `zoxide add`
+- Lua: `zoxide.lua` (216 lines). `plugins/projects.js` already lists zoxide's git folders
+- uses: a `list` source with kept rows, `cl.exec`; move the read out of `plugins/projects.js` or share it
+- reference: `plugins/projects.js`, `plugins/files.js`

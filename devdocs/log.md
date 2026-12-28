@@ -157,3 +157,42 @@ In `~/.hammerspoon/init.lua` the lines `hs.loadSpoon("CommandLayer")`, `bindHotk
 this repository with `hotkeys: { enter: [["cmd"], "space"] }`. Known effect: the remote's keys
 that opened Lua pickers (`media_control.lua` line 1124, `browser_remote.lua` line 122) call
 `spoon.CommandLayer`, which is now nil, and fail when pressed until those scripts are ported.
+
+## [2026-12-28] done | Daily set, as far as tests and scripts can see
+Plugins `editor`, `terminal`, `system`, `files`, `projects`, `git`, `windows`, `appmenus`,
+`browser` and `keepawake`, the helper `lib/panel.js`, and host services `windows`, `menus`
+and three more calls in `system` (`env`, `keyStroke`, `lockScreen`). `npm test`: 276 pass.
+Each plugin's tests were run against broken copies of its code (163 mutations in all); every
+one is now caught except one in `projects.js` that the kernel's own de-duplication hides.
+In the app, through `hs2`: every plugin and service file loads in JavaScriptCore, the running
+launcher wrote all their settings to `settings.schema.json`, `keepawake.for` started one
+`caffeinate` and `keepawake.toggle` ended it, and Finder's real menu bar gave 53 rows.
+Not checked: anything on screen, and the AppleScripts against the real apps (they compile).
+
+## [2026-12-28] finding | What the daily set measured in the app
+- `hs.window.orderedWindows()` with 14 windows: 282 ms on the first call, then 12 to 32 ms.
+  The windows source answers at once, so an open pays this.
+- `getMenuItems()` for Finder: 86 ms.
+- `hs2 --no-prompt` reads one line at a time; a longer script is a file loaded with `require`.
+
+## [2026-12-28] decision | What the daily set leaves out, and why
+- Git commands that choose a branch or a stash, Open With, and grep: their question's rows
+  depend on an earlier answer and take time, which the contract cannot express. A `Q!:` in
+  ROADMAP.md proposes a fourth parameter to `rows`.
+- Browser tabs come through AppleScript, not Chromium's session file: less code, at the price
+  of macOS's Automation prompt. Session files, favicons, history, sites and Safari are items.
+- Windows use Hammerspoon's own moves only. `windows.layouts` adds layouts to one command,
+  Move to Layout…, because commands are declared before settings are read.
+- Projects read VS Code's list and zoxide; `~/.z` and the `find` scan are not ported.
+- The menu item shortcuts of the Lua launcher are gone: Hammerspoon 2 does not report them.
+- `secureinput` is not ported, so a command that presses keys does not warn under Secure Input.
+
+## [2026-12-28] finding | An invalidate did not reach the picker under a question
+A command with `after: "stay"` that asked a question came back to stale rows, because
+`invalidate` marked only the level on screen. The session now counts invalidates per source and
+a level asks again when its count is behind. Regression test in `tests/kernel.test.js`.
+
+## [2026-12-28] done | One roadmap item per remaining Lua extension
+45 items under "Plugins for workers". They cover the 40 extensions that are not ported
+(`codicons` and `icons` share one) and 7 parts the daily set left out.
+
