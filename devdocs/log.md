@@ -845,3 +845,7 @@ questions of macOS for permissions, as the app has them on this Mac.
 ## [2026-12-28] done | First release, v0.31.0, and a roadmap clean-up
 The owner published the release and a post on Reddit. The roadmap lost what is done (the GIF, the key panels, the port of the old scripts); the ideas
 for the panels and the three plugins that are only noted moved to Ideas.
+
+## [2026-12-28] done | The README shows how to order and add lists
+"Lists and their order": `sections` for `root`, and a new list of two sources, through `settings.json` only. `tests/readme.test.js` runs the example.
+A section whose source is not part of the list is left out without a message.

@@ -113,6 +113,33 @@ The launcher reloads the files when they are saved and shows mistakes in one ale
 - Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it the list is glass), `borderColor`, `textColor`, `subTextColor`, `queryColor`, `placeholderColor`, `selectionColor`.
 - Sizes in points: `borderWidth`, `cornerRadius`, and for the list `textSize`, `subTextSize`, `querySize`.
 
+## Lists and their order
+
+A picker is a list with a name and, usually, a prefix. `pickers` in `settings.json` changes a list or adds one:
+
+```json
+"pickers": {
+    "root": {
+        "sections": [
+            { "source": "projects", "limit": 3, "title": "Projects" },
+            { "source": "browser.tabs", "limit": 3, "title": "Tabs" }
+        ]
+    },
+    "work": {
+        "title": "Work",
+        "prefix": "work ",
+        "sources": ["projects", "browser.tabs"],
+        "order": "given"
+    }
+}
+```
+
+- `root` is the list without a prefix. `sections`: what comes first while nothing is typed; the rest follows. The source has to be part of the list.
+- `work` is a new list with the rows of two sources. With `"order": "given"` they stay in the order of `sources` while nothing is typed; without it, what is used often comes first.
+- Typed text always orders the rows by match.
+
+Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. New kinds of rows come from a [plugin](#write-a-plugin).
+
 ## Views and the key panel
 
 A view is a picker with a fixed set of commands. It is a list, or with `"presenter": "keyPanel"` a panel of tiles in which one key runs a command. The panel does not take the focus from the app in front. In `settings.json`:

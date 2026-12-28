@@ -61,3 +61,35 @@ describe("the plugin in the README", () => {
         assert.deepEqual(opened, ["/tmp/n"])
     })
 })
+
+describe("the lists in the README", () => {
+    const code = /## Lists and their order[\s\S]*?```json\n([\s\S]*?)```/.exec(README)?.[1]
+    const settings = `{ ${code} }`
+
+    it("name sources that exist", () => {
+        const { kernel, problems } = setup(["workbench", "apps", "browser", "files", "projects", "ssh", "windows", "zoxide"].map(plugin), { settings })
+        assert.deepEqual(problems, [])
+        const known = kernel.getSources().map((source) => source.name)
+        const named = /Sources for this include ([^\n]*?)\. New/.exec(README)?.[1].match(/`[^`]+`/g).map((name) => name.slice(1, -1)) ?? []
+        assert.ok(named.length > 5)
+        for (const name of [...named, "projects", "browser.tabs"]) assert.ok(known.includes(name), name)
+    })
+
+    it("put the sections first and add a list of two sources", async () => {
+        const source = (name, labels) => () => ({
+            name: name.split(".")[0],
+            sources: { [name]: { mode: "list", pickers: ["root"], rows: () => labels.map((label) => ({ kind: "test", id: label, label })) } },
+        })
+        const { kernel, host, problems } = setup([
+            source("apps", ["App"]), source("browser.tabs", ["T1", "T2", "T3", "T4"]), source("projects", ["P1", "P2", "P3", "P4"]), plugin("workbench"),
+        ], { settings })
+        assert.deepEqual(problems, [])
+        kernel.enter()
+        await settle()
+        assert.deepEqual(host.labels().slice(0, 6), ["P1", "P2", "P3", "T1", "T2", "T3"])
+        kernel.enter()
+        kernel.enter({ query: "work " })
+        await settle()
+        assert.deepEqual(host.labels(), ["P1", "P2", "P3", "P4", "T1", "T2", "T3", "T4"])
+    })
+})
