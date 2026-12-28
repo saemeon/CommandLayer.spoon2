@@ -164,6 +164,7 @@ function pluginFactories() {
     const factories = []
     const folders = [`${__dirname}/plugins`, `${host.userDir()}/plugins`]
     for (const folder of folders) {
+        if (!hs.fs.isDirectory(folder)) continue
         for (const name of (hs.fs.list(folder) ?? []).filter((file) => file.endsWith(".js")).sort()) {
             try {
                 const factory = requireFile(`${folder}/${name}`)

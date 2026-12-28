@@ -80,7 +80,11 @@ function create(spoon) {
 
         // Files of the person: settings.json, keybindings.json, state.json, plugins/.
         userDir: () => expand(spoon.userDir),
-        readUserFile: (name) => hs.fs.read(`${expand(spoon.userDir)}/${name}`),
+        readUserFile(name) {
+            const path = `${expand(spoon.userDir)}/${name}`
+            // hs.fs.read logs an error for a file that is missing, and a missing file is normal.
+            return hs.fs.isFile(path) ? hs.fs.read(path) : null
+        },
         writeUserFile(name, text) {
             const dir = expand(spoon.userDir)
             if (!hs.fs.isDirectory(dir)) hs.fs.mkdir(dir)
@@ -89,10 +93,10 @@ function create(spoon) {
         saveState: (state) => host.writeUserFile("state.json", JSON.stringify(state)),
 
         fs: {
-            read: (path) => hs.fs.read(expand(path)),
+            read: (path) => hs.fs.isFile(expand(path)) ? hs.fs.read(expand(path)) : null,
             exists: (path) => hs.fs.exists(expand(path)),
             isDirectory: (path) => hs.fs.isDirectory(expand(path)),
-            list: (path) => hs.fs.list(expand(path)) ?? [],
+            list: (path) => hs.fs.isDirectory(expand(path)) ? hs.fs.list(expand(path)) ?? [] : [],
             modified: (path) => hs.fs.attributes(expand(path))?.modificationDate ?? 0,
         },
 

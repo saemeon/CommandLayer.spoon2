@@ -2,14 +2,14 @@
 A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 
 ## In progress
-- [ ] [Spike in the app](#spike-in-the-app)
+- [ ] [Host and first launch](#host-and-first-launch) (owner)
 ## Todo
-- [ ] [Host and first launch](#host-and-first-launch)
 - [ ] [Daily set](#daily-set)
 - [ ] [Plugin items for workers](#plugin-items-for-workers)
 ## Review
 - [ ] [Repository setup](#repository-setup)
 - [ ] [Kernel](#kernel)
+- [ ] [Spike in the app](#spike-in-the-app)
 ## Ideas
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change.
 - An in-launcher editor for settings and keybindings.
@@ -29,16 +29,12 @@ done when: `npm run lint`, `npm test` and `npm run typecheck` pass with `Command
 
 #### Spike in the app
 done when: each unknown below has a measured answer in `devdocs/log.md`
-- [ ] chooser with 1,500 rows: time from key to rows on screen
-- [ ] fzf port inside Hammerspoon 2: time per keystroke, JIT on or off
-- [ ] does a hotkey bound while the chooser is open win over `tab`, `cmd+k`, `cmd+1`, escape
-- [ ] escape against a click on another app: can the two be told apart
-- [ ] `getMenuItems()` on an app with large menus: how long it blocks
-- [ ] listing loaded Spoons at runtime
-- Q!: Grant Hammerspoon 2 Accessibility in System Settings.
-  - why: hotkeys, menus and window reads need it, and only the owner can grant it
-  - options: done | later | drop
-  - proposed: done
+- [x] chooser with 1,500 rows: time from key to rows on screen
+- [x] fzf port inside Hammerspoon 2: time per keystroke, JIT on or off
+- [x] does a hotkey bound while the chooser is open win over `tab`, `cmd+k`, `cmd+1`, escape
+- [x] escape against a click on another app: can the two be told apart
+- [x] `getMenuItems()` on an app with large menus: how long it blocks
+- [x] listing loaded Spoons at runtime
 
 #### Kernel
 done when: the Node tests cover commands, `when`, the argument loop, sources with `list`, `search` and `invalidate`, pickers, settings and keybindings, and pass

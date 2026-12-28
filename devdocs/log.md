@@ -109,3 +109,34 @@ reaches; `build:check` then wants them committed. On the next run TypeScript rea
 checks `init.js` against stale types. `init.js` therefore loads `core/` and `host/` through
 `const requireFile = require`, which the build does not follow. Only `init.d.ts` is built. Each file
 is still type-checked on its own JSDoc.
+
+## [2026-12-28] finding | Spike in Hammerspoon 2.0.1: the six unknowns, measured
+Run inside the app through `hs2`, after the owner granted Accessibility. One run, an Apple
+Silicon Mac; times in milliseconds from `hs.timer.absoluteTime()`.
+- **Chooser with 1,500 rows.** `show()` took 73. A typed key reached `onQueryChange` 38 after
+  it was posted. `refreshChoices()` with a choices function took 0.3 (25 rows), 1.9 to 2.5
+  (482 rows) and 6.4 (1,500 rows). The next timer turn came 20 to 26 later, which is the
+  drawing. So a keystroke is on screen in about 30 plus the kernel's own time.
+- **fzf port, 2,806 rows of long paths.** Building the finder took 3.2. One word: 5.6 to 10.7
+  best of five, 8.8 to 30 on the first call. Several words: 17.9 and 23.3 best, 48 and 29
+  first. No match: 0.8. The JIT is on: 20 million loop additions took 22.6. `jsc` on the
+  command line measured 1 to 10 for the same queries, so the app is about twice as slow, and
+  still below one frame for one word.
+- **A hotkey wins over the chooser's own keys.** With `hs.hotkey.bind` on `tab`, `cmd+k`,
+  `cmd+1`, `cmd+return` and `escape` while the chooser was open, each callback ran once and
+  the chooser did nothing: no selection, no dismissal, the query unchanged. So every key of
+  the launcher can be a keybinding, escape included.
+- **Escape against another app coming to the front.** The chooser reports both as
+  `onSelect(null)`. At that moment `hs.application.frontmost()` is the app that was in front
+  before (escape) or the new app (focus moved). The host also binds escape itself, so a
+  dismissal the chooser reports is known to be focus moving away.
+- **`getMenuItems()`** blocks for 106 to 566: Mail 182 (730 items), Brave 279 (566 items),
+  Terminal 283, Preview 516 (400 items), Calendar 566 (227 items). Too slow to run before the
+  chooser shows; app menus must be late rows.
+- **Loaded Spoons.** `Object.keys(hs.spoons)` lists exactly the loaded Spoons (the module's
+  functions are not enumerable); each object carries its `bindings`. `hs.spoons.installed()`
+  lists only Spoons in `Spoons/`, so one loaded by `path` is not in it.
+- Also seen: `hs.appinfo.environment.PATH` is `/usr/bin:/bin:/usr/sbin:/sbin`, so the host
+  adds Homebrew's folders. There is no `setTimeout`, `queueMicrotask` or `performance`;
+  `AbortController` exists. Return with `cmd` held selects and `currentModifiers()` reads
+  `["cmd"]`. The chooser panel does not change the frontmost app.
