@@ -387,7 +387,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `snippets` | | `snippetsInstalled` | `snippets.open` |
 | `systemsettings` | `systemSettingsPane` (with `url`) | | `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }` |
 | `help` | `picker` | | the `?` picker; its rows run `quickOpen` with `{ query }` |
-| `codicons` | `icon` | | the icon theme `codicons`, the `icons ` picker, `codicons.copyName` |
+| `codicons` | `icon` | | the icon theme `codicons`, the `icons ` picker, `codicons.copyName`, `codicons.showTable` (writes one HTML page of every icon through `host.pages.write(name, text)` and opens it) |
 | `lazygit` | | | `lazygit.open` with `{ folder }` (an item with `path`) |
 | `brew` | | | `brew.install`, `brew.search`, `brew.info` with `{ query }` |
 | `audio` | | | `audio.setOutputDevice`, `audio.setInputDevice` with `{ device }` (a UID), `audio.toggleMicrophoneMute` with `{ muted }` |

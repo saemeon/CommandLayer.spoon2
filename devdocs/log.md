@@ -486,3 +486,20 @@ more; only logic a Spoon already has is not written again.
 `tests/spoons.test.js`: 16 pass; 14 broken copies, all caught after one added assert.
 Not run against a real Spoon: only CommandLayer is loaded in the app.
 
+## [2026-12-28] done | The icon table as an HTML page
+The owner wanted a table of the icons, not a list, and chose the HTML page over a grid
+presenter. `codicons.showTable` (Show Icon Table) writes one page with a tile for each of
+the 377 icons (glyph, SF Symbol name, codicon name), a filter field and copy on click, and
+opens it through `system.open`. New host service `host.pages.write(name, text)`: writes into
+`CommandLayer/` under the user's temporary folder. The font is named as `local("codicon")`
+and by its file path, for a browser that hides installed fonts.
+Seen in the app's browser pane: glyphs drawn, filter and copy work. A first version split
+the filter's words with a regular expression whose backslash the template dropped; found on
+screen, fixed, test added. Not seen: the page in the owner's browser.
+
+## [2026-12-28] decision | Maccy and Raycast stay
+The owner, by voice, on the review's routing question: keep Maccy and Raycast. So the
+planned `maccy` and `raycast` plugins and the `snippets` plugin stay; clipboard history and
+snippets are not routed to another Spoon. Only the window extras that were never planned
+(undo, stepping, saved layouts) go to a Spoon.
+

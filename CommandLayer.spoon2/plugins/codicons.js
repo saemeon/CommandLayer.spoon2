@@ -397,7 +397,66 @@ function codicon(icon) {
     return found ? { font: "codicon", glyph: String.fromCodePoint(found[1]) } : undefined
 }
 
+const escaped = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;")
+
+/**
+ * Writes every icon of the table as one HTML page: a grid of tiles, each the glyph, the SF
+ * Symbol's name and the codicon's name. Typing filters the tiles; a click copies the SF name.
+ * @param {string} fontPath The path of `codicon.ttf`, for a browser that hides installed fonts
+ * @returns {string}
+ */
+function tablePage(fontPath) {
+    const tiles = Object.entries(CODICONS).map(([symbol, [name, place]]) =>
+        `<button class="tile" data-name="${symbol}" data-find="${symbol} ${name}"><i>&#x${place.toString(16)};</i><b>${symbol}</b><span>${name}</span></button>`)
+    const page = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Command Layer icons</title>
+<style>
+@font-face { font-family: "codicon"; src: local("codicon"), url("file://${escaped(encodeURI(fontPath))}"); }
+:root { color-scheme: light dark; }
+body { font: 13px system-ui; margin: 0; padding: 16px; }
+header { position: sticky; top: 0; padding: 8px 0 12px; background: Canvas; display: flex; gap: 12px; align-items: center; }
+input { font: inherit; padding: 6px 10px; width: 320px; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.tile { font: inherit; color: inherit; background: none; border: 1px solid color-mix(in srgb, CanvasText 15%, transparent); border-radius: 8px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; overflow-wrap: anywhere; }
+.tile:hover { background: color-mix(in srgb, CanvasText 8%, transparent); }
+.tile i { font: 32px codicon; font-style: normal; }
+.tile b { font-weight: 600; }
+.tile span { opacity: 0.6; }
+[hidden] { display: none; }
+</style></head><body>
+<header><input id="find" type="search" placeholder="Find an icon" autofocus><span id="said">${tiles.length} icons. The bold name is the SF Symbol to write; a click copies it.</span></header>
+<main>
+${tiles.join("\n")}
+</main>
+<script>
+const tiles = [...document.querySelectorAll(".tile")]
+document.getElementById("find").addEventListener("input", (event) => {
+    const words = event.target.value.toLowerCase().split(" ").filter(Boolean)
+    for (const tile of tiles) tile.hidden = !words.every((word) => tile.dataset.find.includes(word))
+})
+document.querySelector("main").addEventListener("click", (event) => {
+    const tile = event.target.closest(".tile")
+    if (!tile) return
+    const area = document.createElement("textarea")
+    area.value = tile.dataset.name
+    document.body.append(area)
+    area.select()
+    document.execCommand("copy")
+    area.remove()
+    document.getElementById("said").textContent = "Copied " + tile.dataset.name
+})
+</script></body></html>
+`
+    return page
+}
+
 function plugin(cl) {
+    async function showTable() {
+        const path = cl.host.pages.write("icons.html", tablePage(cl.host.expand("~/Library/Fonts/codicon.ttf")))
+        if (!path) { cl.alert("Could not write the icon table"); return undefined }
+        return cl.executeCommand("system.open", { target: path, title: "the icon table" })
+    }
+
     // Every icon the table knows, for a person who looks for the name to write. The codicon is
     // drawn whatever the theme; without the font the host draws the SF Symbol.
     const rows = () => Object.entries(CODICONS).map(([symbol, [name]]) => ({
@@ -409,6 +468,8 @@ function plugin(cl) {
         name: "codicons",
         iconThemes: { codicons: codicon },
         commands: [{
+            id: "codicons.showTable", title: "Show Icon Table", category: "Icons", icon: { symbol: "square.grid.2x2" }, run: showTable,
+        }, {
             id: "codicons.copyName", title: "Copy Icon Name", category: "Icons", icon: { symbol: "doc.on.doc" }, palette: false,
             args: { icon: { kind: "icon", placeholder: "Which icon" } },
             run: async ({ icon }) => {
@@ -422,4 +483,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { codicon, CODICONS })
+module.exports = Object.assign(plugin, { codicon, CODICONS, tablePage })

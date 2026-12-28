@@ -17,7 +17,7 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser (`devdocs/awesome-hs2-review.md`, finding 6).
 - List the Spoon on https://github.com/hugoh/awesome-hs2 once it is ready for others. Until then stay compatible with what the list and its Spoons expect (layout, `spoon.json`, README, licence). Adding the entry is a public step: the owner decides.
-- The icons as a table, not a list (owner, by voice). The chooser draws rows only. Two ways: (a) a command that writes one HTML page of all 377 codicons with both names and opens it in the browser, some 60 lines, no search in the launcher; (b) a grid presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker, which needs "a presenter for one picker" in the core first.
+- The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker, which needs "a presenter for one picker" in the core first. The table exists as an HTML page (Show Icon Table).
 - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits a fixed list (a row's actions, a panel) and needs "a presenter for one picker" first. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits the `{ list, pick }` entry proposed for `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
 - A presenter for one picker: an optional `presenter` field on a picker, falling back to the active one. To build when a real plugin needs it.
 - An in-launcher editor for settings and keybindings.
@@ -104,6 +104,7 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] the Lua launcher's keys while open: `cmd+p` for files and `cmd+o` for the palette ship; `cmd+r` and `cmd+.` come with the rerun and context plugins
 - [x] the owner's version 1 `keybindings.json` copied unchanged to `~/.config/Hammerspoon2/commandlayer/keybindings.json`, on the owner's word
 - to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
+- to see on screen: Show Icon Table opens the page in your browser, with the glyphs drawn (owner)
 - [x] third batch merged: `snippets`, `systemsettings`, `help`
 - to see on screen: `?` lists the prefixes and a pick types one; a pane of System Settings opens; Search Snippets opens Raycast (owner)
 - [x] second batch merged: `audio`, `calculator`, `processes`, `quicklinks`, `shortcuts`
@@ -129,10 +130,7 @@ done when: each finding below is fixed with a test, or dropped with a reason in 
 - [ ] processes: CPU from the difference between two reads; check start time and name before a signal
 - [ ] `system.paste` waits for released modifiers
 - [ ] glyph colour from `hs.hostinfo.interfaceStyle()`; chord symbols (⌃⌥⇧⌘) in place of the raw chord
-- Q: Which planned plugins shall be dropped and routed to a listed Spoon?
-  - why: the review found Spoons that already do the job. Routing needs no code from us once the bridge is fixed.
-  - options: (a) snippets to treyg's Snippets Spoon, clipboard to ClipHistory in place of Maccy, and no undo, stepping or saved layouts in our windows plugin (route to WindowSteps, hs_window-gt, windOh); (b) keep Maccy and Raycast snippets, route only the window extras; (c) build all as planned
-  - proposed: (b), because you use Maccy and Raycast today; the window extras were never planned
+- [x] decided (owner, 2026-12-28): keep the Maccy and Raycast plugins as planned; route only the window extras (undo, stepping, saved layouts) to a Spoon
 - Q: Shall the GitHub topic `hammerspoon2-spoon` stay on the repository?
   - why: the list's job finds repositories by that topic twice a month and opens a report issue, so the Spoon may be found before you choose. The review says the topic is set; I did not check it on GitHub.
   - options: (a) remove it until the Spoon is ready; (b) leave it
