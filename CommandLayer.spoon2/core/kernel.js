@@ -328,6 +328,9 @@ function create(host, options = {}) {
         problems.push(...read.problems)
     }
 
+    /**
+     * Unloads every plugin and closes the launcher.
+     */
     function unloadAll() {
         hide()
         for (const plugin of [...plugins.values()].reverse()) {
@@ -1035,7 +1038,7 @@ function create(host, options = {}) {
     }
 
     return {
-        use, start, enter, hide, press, chords, invalidate, executeCommand, setting,
+        use, start, stop: unloadAll, enter, hide, press, chords, invalidate, executeCommand, setting,
         isOpen: () => session !== null,
         getProblems: () => problems.slice(),
         getCommands: () => [...commands.values()],

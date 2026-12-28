@@ -1,0 +1,157 @@
+// Every installed application, as Spotlight lists them: launch, focus, hide, quit.
+
+"use strict"
+
+const QUERY = 'kMDItemContentType == "com.apple.application-bundle"'
+
+/**
+ * Reads the lines `mdfind -attr` prints: a path, then `name = value` fields, three spaces apart.
+ * @param {string} stdout
+ * @returns {{ path: string, id: string | null, name: string, lastUsed: string | null }[]}
+ */
+function parseApplications(stdout) {
+    const apps = []
+    for (const line of stdout.split("\n")) {
+        const [path, ...fields] = line.split("   ")
+        if (!path.endsWith(".app")) continue
+        const values = {}
+        for (const field of fields) {
+            const at = field.indexOf(" = ")
+            if (at > 0) values[field.slice(0, at)] = field.slice(at + 3)
+        }
+        const known = (value) => value === undefined || value === "(null)" ? null : value
+        apps.push({
+            path,
+            id: known(values.kMDItemCFBundleIdentifier),
+            name: (known(values.kMDItemDisplayName) ?? path.slice(path.lastIndexOf("/") + 1)).replace(/\.app$/, ""),
+            lastUsed: known(values.kMDItemLastUsedDate),
+        })
+    }
+    return apps
+}
+
+function plugin(cl) {
+    /** @type {{ path: string, id: string | null, name: string, lastUsed: string | null }[] | null} */
+    let installed = null
+    let reading = null
+    /** @type {WeakMap<object, Set<string>>} The running apps, read once per open */
+    const runningIn = new WeakMap()
+
+    // Asks Spotlight. The list is kept, shown at once on the next open, and read again behind it.
+    function read() {
+        reading ??= (async () => {
+            const args = []
+            for (const path of cl.setting("searchPaths")) args.push("-onlyin", cl.host.expand(path))
+            for (const attr of ["kMDItemCFBundleIdentifier", "kMDItemDisplayName", "kMDItemLastUsedDate"]) args.push("-attr", attr)
+            const result = await cl.exec("/usr/bin/mdfind", [...args, QUERY])
+            reading = null
+            if (result.code !== 0) {
+                cl.log("error", `mdfind: ${result.stderr}`)
+                return installed ?? []
+            }
+            const apps = parseApplications(result.stdout).sort((a, b) => a.name.localeCompare(b.name))
+            const changed = installed !== null && JSON.stringify(apps) !== JSON.stringify(installed)
+            installed = apps
+            if (changed) cl.invalidate("apps")
+            return apps
+        })()
+        return reading
+    }
+
+    function running(ctx) {
+        let ids = runningIn.get(ctx)
+        if (!ids) {
+            ids = new Set(cl.host.applications.running().map((app) => app.id))
+            runningIn.set(ctx, ids)
+        }
+        return ids
+    }
+
+    const row = (app, isRunning) => ({
+        kind: "app", id: app.id ?? app.path, label: app.name, path: app.path,
+        description: isRunning ? "Running" : undefined,
+        keywords: [app.path.slice(app.path.lastIndexOf("/") + 1).replace(/\.app$/, ""), app.id ?? ""].filter((word) => word && word !== app.name),
+        icon: app.id ? { app: app.id } : { file: app.path },
+        command: "apps.open",
+    })
+
+    // The list of the last open is shown at once, with no wait, and read again behind it.
+    function rows(query, ctx) {
+        const build = (apps) => {
+            const ignored = cl.setting("ignore")
+            const ids = running(ctx)
+            return apps.filter((app) => !ignored.includes(app.name)).map((app) => row(app, ids.has(app.id)))
+        }
+        if (installed === null) return read().then(build)
+        read()
+        return build(installed)
+    }
+
+    // An app that is running, by an item's id.
+    const isRunning = (ctx, item) => running(ctx).has(item.id)
+
+    async function open({ app }) {
+        const byId = app.id && !app.id.startsWith("/") ? await cl.host.applications.launchOrFocus(app.id) : false
+        if (byId) return
+        if (!app.path) { cl.alert(`Could not open ${app.label}`); return }
+        const result = await cl.host.open(app.path)
+        if (result.code !== 0) cl.alert(`Could not open ${app.label}`)
+    }
+
+    const current = { kind: "app", when: "viewItem == 'app' && appRunning", current: "frontmostApp", preferCurrent: true }
+
+    return {
+        name: "apps",
+        configuration: {
+            searchPaths: {
+                type: "array",
+                default: ["/Applications", "/System/Applications", "~/Applications",
+                    "/System/Library/CoreServices/Applications", "/Applications/Xcode.app/Contents/Applications"],
+                description: "The folders apps are listed from.",
+            },
+            ignore: { type: "array", default: [], description: "Names of apps that are never listed." },
+            confirmQuit: { type: "boolean", default: true, description: "Ask before quitting an app." },
+        },
+        commands: [
+            { id: "apps.open", title: "Launch or Focus", category: "App", palette: false, args: { app: { kind: "app" } }, run: open },
+            {
+                id: "apps.quit", title: "Quit", category: "App", args: { app: current },
+                confirm: ({ app }) => cl.setting("confirmQuit") ? `Quit ${app.label}?` : null,
+                run: ({ app }) => { if (!cl.host.applications.quit(app.id)) cl.alert(`${app.label} is not running`) },
+            },
+            {
+                id: "apps.hide", title: "Hide", category: "App", args: { app: current },
+                run: ({ app }) => cl.host.applications.hide(app.id),
+            },
+            {
+                id: "apps.toggle", title: "Toggle", category: "App", palette: false, args: { app: { kind: "app" } },
+                run: (args, ctx) => {
+                    const { app } = args
+                    if (!isRunning(ctx, app)) return open(args)
+                    if (ctx.frontmostAppID === app.id) return cl.host.applications.hide(app.id)
+                    return open(args)
+                },
+            },
+            {
+                id: "apps.revealInFinder", title: "Reveal in Finder", category: "App",
+                args: { app: { kind: "app", when: "viewItem == 'app' && path" } },
+                run: ({ app }) => cl.host.open(app.path, { reveal: true }),
+            },
+        ],
+        sources: {
+            apps: { mode: "list", kinds: ["app"], pickers: ["root"], rows },
+        },
+        context: {
+            // The app in front when the launcher opened, as an item and by its parts.
+            frontmostApp: () => {
+                const app = cl.host.applications.frontmost()
+                return app ? { kind: "app", id: app.id, label: app.name, path: app.path } : undefined
+            },
+            frontmostAppID: (ctx) => ctx.frontmostApp?.id,
+            frontmostAppName: (ctx) => ctx.frontmostApp?.label,
+            appRunning: { item: true, get: isRunning },
+        },
+    }
+}
+
+module.exports = Object.assign(plugin, { parseApplications })

@@ -73,7 +73,7 @@ function, left on the loaded object. One plugin can offer them all as commands.
 
 ## [2026-12-28] done | Kernel
 `core/` holds `when.js`, `jsonc.js`, `settings.js`, `match.js`, `frecency.js` and `kernel.js`
-(1,424 lines with comments), with no `hs` access. `npm test` runs 87 kernel tests in `tests/`
+(1,718 lines with comments), with no `hs` access. `npm test` runs 87 kernel tests in `tests/`
 against `tests/fakehost.js` (144 with the template's own): 0 fail. Each assertion was seen
 failing: a script broke the code in 55 places, one at a time, and the tests failed for 54; the
 one survivor (`<` swapped for `>`) got an assertion and then failed too. `npm run lint`,

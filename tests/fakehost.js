@@ -34,6 +34,8 @@ function createHost(services = {}) {
         log: (level, text) => host.logs.push(`${level}: ${text}`),
         exec: async (command, args, options) => {
             host.execs.push({ command, args, options })
+            // A program never answers in the turn it was started in.
+            await tick()
             const answer = host.answers?.(command, args, options)
             return { code: 0, stdout: "", stderr: "", ...(answer ?? {}) }
         },

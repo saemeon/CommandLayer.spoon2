@@ -1,0 +1,57 @@
+// The launcher's own pickers and keys, and the way to its files.
+
+"use strict"
+
+const SETTINGS = `// Command Layer settings. Every key is listed in settings.schema.json beside this file.
+{
+  "$schema": "./settings.schema.json"
+}
+`
+const KEYBINDINGS = `// Command Layer keybindings: { "key", "command", "args", "when", "global" }.
+[
+]
+`
+
+module.exports = (cl) => {
+    // Opens one of the person's files in the default editor, made first if missing.
+    function openUserFile(name, initial) {
+        if (cl.host.readUserFile(name) === null) cl.host.writeUserFile(name, initial)
+        return cl.host.open(`${cl.host.userDir()}/${name}`, { text: true })
+    }
+
+    return {
+        name: "workbench",
+        configurationDefaults: { "quickOpen.defaultPicker": "root" },
+        commands: [
+            {
+                id: "workbench.openSettings", title: "Open Settings (JSON)", category: "Preferences",
+                run: () => openUserFile("settings.json", SETTINGS),
+            },
+            {
+                id: "workbench.openKeybindings", title: "Open Keyboard Shortcuts (JSON)", category: "Preferences",
+                run: () => openUserFile("keybindings.json", KEYBINDINGS),
+            },
+            {
+                id: "workbench.reload", title: "Reload", category: "Command Layer",
+                run: () => cl.host.restart(),
+            },
+            {
+                id: "workbench.showProblems", title: "Show Problems", category: "Command Layer",
+                run: () => {
+                    const problems = cl.getProblems()
+                    cl.alert(problems.length
+                        ? problems.map((problem) => `${problem.source}: ${problem.message}`).join("\n")
+                        : "No problems")
+                },
+            },
+        ],
+        pickers: [
+            { name: "root", placeholder: "Search apps, commands and more", sources: ["commands"], textCommands: "fallback" },
+            { name: "commands", prefix: ">", placeholder: "Run a command", sources: ["commands"], empty: "No matching commands" },
+        ],
+        keybindings: [
+            { key: "cmd+shift+p", command: "quickOpen", args: { query: ">" } },
+            { key: "cmd+k", command: "quickOpen.showActions" },
+        ],
+    }
+}

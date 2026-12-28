@@ -41,10 +41,21 @@ Commands run by id, `when` clauses over context keys, `settings.json` and
 `keybindings.json`, and pickers with prefixes. The launcher dispatches to tools that
 exist: macOS, other Spoons and command line tools.
 
+Your files are in `userDir`: `settings.json`, `keybindings.json` and `plugins/`. The
+launcher reads them, shows mistakes in one alert, and loads them again when you save.
+
 ```js
 hs.spoons.use("CommandLayer", {
     source: "saemeon/CommandLayer.spoon2",
     hotkeys: "default",
+    start: true,
+})
+
+// or, with your files in another folder:
+hs.spoons.use("CommandLayer", {
+    source: "saemeon/CommandLayer.spoon2",
+    config: { userDir: "~/dotfiles/commandlayer" },
+    hotkeys: { enter: [["cmd"], "space"] },
     start: true,
 })
 ```
