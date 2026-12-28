@@ -24,9 +24,9 @@
 
 // Loaded through a variable, so the template's build does not follow the files: it would
 // write a .d.ts beside each, and TypeScript then reads that file in place of the code.
-const load = require
-const kernelModule = load("./core/kernel.js")
-const hostModule = load("./host/index.js")
+const requireFile = require
+const kernelModule = requireFile("./core/kernel.js")
+const hostModule = requireFile("./host/index.js")
 
 /** @type {any} The kernel, while the launcher runs */
 let kernel = null
@@ -166,7 +166,7 @@ function pluginFactories() {
     for (const folder of folders) {
         for (const name of (hs.fs.list(folder) ?? []).filter((file) => file.endsWith(".js")).sort()) {
             try {
-                const factory = require(`${folder}/${name}`)
+                const factory = requireFile(`${folder}/${name}`)
                 if (typeof factory !== "function") throw new Error("it must export a function")
                 factories.push(factory)
             } catch (error) {

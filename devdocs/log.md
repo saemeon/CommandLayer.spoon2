@@ -107,5 +107,5 @@ licence; the only change is a first line `// @ts-nocheck`.
 reaches; `build:check` then wants them committed. On the next run TypeScript reads each
 `.d.ts` in place of its `.js`, so the declarations never change again and `npm run typecheck`
 checks `init.js` against stale types. `init.js` therefore loads `core/` and `host/` through
-`const load = require`, which the build does not follow. Only `init.d.ts` is built. Each file
+`const requireFile = require`, which the build does not follow. Only `init.d.ts` is built. Each file
 is still type-checked on its own JSDoc.
