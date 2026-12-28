@@ -11,7 +11,7 @@ A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/
 
 ```mermaid
 flowchart LR
-    you(["You<br>press a key, type"])
+    you(["You"])
     presenter["Presenter<br>shows the list"]
     kernel["Kernel<br>finds and ranks,<br>runs your pick"]
     plugins["Plugins<br>apps, files, windows,<br>tabs, git, ..."]
@@ -19,14 +19,14 @@ flowchart LR
     spoons["Other Spoons"]
     cli["Command line tools"]
 
-    you <--> presenter
-    presenter -- "your pick" --> kernel
-    kernel -- "what to show" --> presenter
-    plugins -- "rows" --> kernel
-    kernel -- "run" --> plugins
+    you -- "a key, typed text,<br>a pick" --> presenter
+    presenter -- "typed text,<br>picked item" --> kernel
+    kernel -- "ranked list<br>to show" --> presenter
+    plugins -- "available commands<br>and items" --> kernel
+    kernel -- "run the<br>picked command" --> plugins
     plugins -- "dispatch" --> macos
-    plugins --> spoons
-    plugins --> cli
+    plugins -- "dispatch" --> spoons
+    plugins -- "dispatch" --> cli
 ```
 
 - The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
