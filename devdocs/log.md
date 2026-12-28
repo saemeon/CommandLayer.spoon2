@@ -759,3 +759,9 @@ removed with the arguments `item` and `presenter` of `quickOpen`, which only it 
 Asked by the owner. The view `windows.controls` holds commands that existed; it is a tile of the
 home panel. It closes after a move: the next screen changes what a layout means, and the item of
 the window in front is read once per opening. The four corners are left to the list.
+
+## [2026-12-28] done | The usage history of the Lua launcher is copied over
+A script run once on the owner's Mac, not in the repository. Both versions rank by zoxide's frecency, so ranks add up;
+the Lua launcher keeps times in seconds, this one in milliseconds. 155 of 244 entries (579 of 707 picks) had a counterpart.
+Left out: windows and menu items (their ids do not last), paths that no longer exist, and commands without a counterpart.
+The state from before is kept beside `state.json` as `state.json.before-import`.
