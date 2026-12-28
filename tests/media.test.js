@@ -14,7 +14,7 @@ const COMMANDS = [
 
 function launcher() {
     const pressed = []
-    const services = { systemKeyStroke: (key) => { pressed.push(key) } }
+    const services = { systemKeyStroke: (key) => { pressed.push(key) }, after: (seconds, fn) => fn() }
     return Object.assign(setup([plugin("workbench"), plugin("media")], { services }), { pressed })
 }
 
