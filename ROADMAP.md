@@ -6,6 +6,7 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
 - [ ] [Improvements from the awesome-hs2 review](#improvements-from-the-awesome-hs2-review)
 - [ ] [Ready to be found](#ready-to-be-found) (owner)
+- [ ] [Switch media control over](#switch-media-control-over) (owner)
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
@@ -28,12 +29,13 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - The connection type (USB, Bluetooth) beside each audio device.
 - A context key for "in a meeting", as WatchForMeeting has.
 - A console script for the on-screen checks, like AppLauncher.spoon2's `smoke.js`: it sets up each check and says what should be seen.
-- The owner's own Hammerspoon 1 scripts (media control, keyboard layer, TV, menubar): ported outside this repository; Hammerspoon 1 retires after them.
+- The owner's other Hammerspoon 1 scripts (keyboard layer, browser remote, menubar): ported outside this repository; Hammerspoon 1 retires after them.
+- `cl.lib(name)` for a private plugin, which now has to name `lib/` by the repository's path. Panel items with `icon`, `confirm`, `after` and `palette`. Both came up with the private media control plugin.
 
 ## Topics
 
 ### Core
-The contract is `devdocs/design.md`, frozen at the git tag `contract-3`. Finished work is in `devdocs/log.md`. Finished plugins are merged without asking, once checked (owner, 2026-12-28).
+The contract is `devdocs/design.md`, frozen at the git tag `contract-3`; since then only the optional row field `first` was added. Finished work is in `devdocs/log.md`. Finished plugins are merged without asking, once checked (owner, 2026-12-28).
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
@@ -61,77 +63,43 @@ done when: the README on GitHub shows the launcher in a screenshot (owner)
   - why: it shows what the Spoon is at a glance; the picture must hold nothing private
   - options: done | later | drop
 
+#### Switch media control over
+done when: the volume keys and the remote work through Hammerspoon 2, and Hammerspoon 1 no longer loads its media control (owner)
+The plugin is private, in the `plugins/` folder of the person's files, and it is loaded with its keys off.
+- [ ] `media ` shows the right states of the speaker, the TV and the server; then one harmless action of each
+- [ ] in Hammerspoon 1's `init.lua`, comment out `media_control` and its menu bar group, and reload it
+- [ ] `"mediacontrol.volumeKeys": true` and `"mediacontrol.remoteKeys": true` in `settings.json`; then the volume keys, held too, and the remote's three keys
+- [ ] the remote's `f19` shows a row's actions while the launcher is open
+- Q: Does the remote's Back key (`f17`) go back one level, and nothing else, while the launcher is open?
+  - why: Hammerspoon 1's browser remote also binds it, and was not ported; its Search key still opens the old launcher
+  - options: done | later | drop
+
 #### See it on screen
 done when: seen on screen: each line below is ticked, or its fault is an item of its own (owner)
-- [x] `cmd+r` opens Recent; `cmd+.` opens Context with Brave's page first (2026-12-28)
-
-The launcher itself:
-- [x] return on an app's row brings the app forward (2026-12-28)
-- [x] `cmd+p` files, `cmd+o` palette; the prefix stays when you type (2026-12-28)
-- [x] your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w` while the launcher is open (2026-12-28)
-- [ ] the remote's `f17` and `f19` while the launcher is open
-- [x] `?` lists the prefixes and a pick types one (2026-12-28)
-- [x] `keybindings ` lists the keys and a pick opens the file (2026-12-28)
-- [x] in `awake ` a row keeps its place and its highlight after a pick (2026-12-28)
-- [x] `cmd+k` on a project in the question of Open Project shows its actions (2026-12-28)
-- [x] with two screens, the launcher opens on the one with the focused window (2026-12-28)
-- [x] `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette (2026-12-28); the owner stays with Apple's icons
-- [x] Show Icon Table opens the page with the glyphs drawn (2026-12-28)
 
 Files, projects and git:
-- [x] `files ` finds a file and return opens it; a project opens in VS Code (2026-12-28)
-- [x] Open With… on a file: the default app is first and the pick opens it (2026-12-28)
-- [x] Open With… for a folder and for several files selected in Finder (2026-12-28)
 - [ ] Open With… for a URL (once with Safari)
-- [x] Search In… on a project shows lines while you type and opens the right one (2026-12-28)
-- [x] Git: Checkout to… asks for a repository and then for one of its branches, and says so (2026-12-28)
-- [x] `cmd+k` on a project, Open in lazygit, opens it there (2026-12-28)
-- [x] `repos ` lists rows and a pick opens the browser (2026-12-28)
-- [x] `prs ` and `issues ` list rows and a pick opens the browser (2026-12-28)
 - [ ] `cmd+k` on a repository clones it
-- [x] `zoxide ` lists your folders and return opens one (2026-12-28)
 
 Windows and other apps:
-- [x] Left Half moves the window you are in; a row of `menus ` runs (2026-12-28)
-- [x] with `"windows.provider": "raycast"`: Left Half and Toggle Full Screen (2026-12-28)
-- [x] Left Half through `cmd+k` on another window, Move to Next Screen (2026-12-28)
-- [ ] the same two with Raycast. Rectangle, yabai and AeroSpace are not on this Mac
+- [ ] with `"windows.provider": "raycast"`: Left Half through `cmd+k` on another window, Move to Next Screen. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
-- [x] Clipboard History opens Maccy, which stays open. Return copies, as Maccy does alone; its setting Paste automatically makes it paste (2026-12-28)
-- [x] the two Raycast rows and Search Snippets open Raycast (2026-12-28)
-- [x] a pane of System Settings opens (2026-12-28)
 - [ ] a shortcut of the Shortcuts app runs (you have none yet)
-- [x] `processes ` fills and moves every 2 seconds (2026-12-28)
 - [ ] an SSH host connects in the terminal and in the editor
-- [x] `brew install wget` shows one row, Brew: Install wget (2026-12-28)
-- [x] Hammerspoon: Open Settings and Open Console (2026-12-28)
 
 Browser and web:
-- [x] `tabs ` lists your tabs and a pick goes to one (2026-12-28)
 - [ ] `bookmarks ` and `history ` list rows and a pick opens one, once Hammerspoon 2 has Full Disk Access; left off for now (owner, 2026-12-28)
-- [ ] `media ` shows your own media menu with the right states of the speaker and the TV
-- [x] a link in `quicklinks.links` opens (2026-12-28)
 - [ ] with a file in `sites/`: a key command reaches the page in Brave and a `js` command runs; with "Allow JavaScript from Apple Events" off, the alert says where to turn it on
-- [x] `webview.open` shows a page in the middle with the focus, a second page replaces it, escape closes it and the focus goes back (2026-12-28)
 
 Text, sound and calculation:
-- [x] `2+3*4` gives `14` (2026-12-28)
-- [x] a word selected in TextEdit is a row in `cmd+.`, and Look Up or Search the Web acts on it (2026-12-28)
-- [x] Copy on that word (2026-12-28)
-- [x] Copy Path copies three lines for three files selected in Finder (2026-12-28)
-- [x] Play/Pause acts on a player (2026-12-28)
-- [x] the track commands act on a player (2026-12-28)
-- [x] Set Output Device… lists your devices with Current on the right one (2026-12-28)
 - [ ] with the cursor in a password field: Emoji & Symbols and a screen capture press no key and an alert names the app; Play/Pause gives an alert, and does the music react?
 
 Your own files:
-- [x] a command in `shell.commands` in `settings.json` is a row and runs (2026-12-28)
 - [ ] a row from `spoons.methods` runs with a real Spoon
 - [ ] a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager
-- [x] with `urlhandler.enabled` and a harmless command listed, its URL runs it and an unlisted one is refused (2026-12-28)
 
-- Q: Will you allow Hammerspoon 2 to control Finder and Terminal when macOS asks?
-  - why: Finder's selection and `terminal.run` in Terminal.app go through AppleScript. macOS's prompt takes the focus and closes the launcher once. Brave's page already shows in Context
+- Q: Will you allow Hammerspoon 2 to control Terminal when macOS asks?
+  - why: `terminal.run` in Terminal.app goes through AppleScript. macOS's prompt takes the focus and closes the launcher once. Finder and Brave are allowed already
   - options: done | later | drop
 - Q: Shall `quicklinks.links` ship the six searches the Lua launcher had as defaults?
   - why: none ship, so the plugin shows nothing until you add links to `settings.json`

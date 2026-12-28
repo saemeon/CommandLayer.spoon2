@@ -95,7 +95,7 @@ Keys while the launcher is open:
 
 They are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder you give as `userDir`.
 
-- `settings.json`: settings in VS Code's shape, such as `"quickOpen.iconTheme": "codicons"`.
+- `settings.json`: settings in VS Code's shape, such as `"quickOpen.iconTheme": "codicons"`. With `"$schema": "./settings.schema.json"` in it, an editor completes them.
 - `keybindings.json`: a list of `{ "key", "command", "args", "when" }`.
 - `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL.
 - `plugins/`: your own plugins, one file each.

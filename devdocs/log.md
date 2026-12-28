@@ -695,3 +695,16 @@ setting". The launcher now takes it, and the schema allows it.
 Open in VS Code, Open File at Line…, Clone Repository… and Open Setting… show in every app, as in
 the Lua launcher, when VS Code is installed (`vscodeInstalled`). The commands of its menu bar and
 Open in VS Code (New Window) still need it in front.
+
+## [2026-12-28] done | 41 checks seen on screen
+The owner went through the launcher one check at a time, with version 0.20.2 to 0.20.11. Seen to
+work: files, projects, git, GitHub, zoxide, Search In, Open With, lazygit; windows, menus, Maccy,
+Raycast, System Settings, processes, brew; tabs, quicklinks, the web view, URLs that run a command;
+calculation, selected text, Copy Path, sound output, the player; the owner's keys, two screens,
+codicons, their own shell command. Faults found and fixed: the entries of this day above. What was
+not seen is on the roadmap.
+
+## [2026-12-28] done | Media control as a private plugin
+A worker ported the owner's `media_control.lua` to a plugin in the person's own folder, outside
+this repository. Its 40 tests pass on a fake host. Loaded with its keys off; the real devices have
+not been tried.
