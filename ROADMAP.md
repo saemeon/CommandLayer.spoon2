@@ -4,12 +4,12 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 ## In progress
 - [ ] [Spike in the app](#spike-in-the-app)
 ## Todo
-- [ ] [Kernel](#kernel)
 - [ ] [Host and first launch](#host-and-first-launch)
 - [ ] [Daily set](#daily-set)
 - [ ] [Plugin items for workers](#plugin-items-for-workers)
 ## Review
 - [ ] [Repository setup](#repository-setup)
+- [ ] [Kernel](#kernel)
 ## Ideas
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change.
 - An in-launcher editor for settings and keybindings.
@@ -42,13 +42,13 @@ done when: each unknown below has a measured answer in `devdocs/log.md`
 
 #### Kernel
 done when: the Node tests cover commands, `when`, the argument loop, sources with `list`, `search` and `invalidate`, pickers, settings and keybindings, and pass
-- [ ] registries: commands, sources, pickers, context keys, settings
-- [ ] `when` parser and evaluator
-- [ ] picker session: open, query, pick, back, nested pickers
-- [ ] argument loop
-- [ ] matching (vendored fzf) and frecency
-- [ ] settings and keybindings: JSONC reading, defaults, problems
-- [ ] plugin loading, a plugin switched off leaves nothing behind
+- [x] registries: commands, sources, pickers, context keys, settings
+- [x] `when` parser and evaluator
+- [x] picker session: open, query, pick, back, nested pickers
+- [x] argument loop
+- [x] matching (vendored fzf) and frecency
+- [x] settings and keybindings: JSONC reading, defaults, problems
+- [x] plugin loading, a plugin switched off leaves nothing behind
 
 #### Host and first launch
 done when: seen on screen: `cmd+space` opens the launcher in Hammerspoon 2 and return on an app's row brings it forward (owner)

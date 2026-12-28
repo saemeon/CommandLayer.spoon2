@@ -1,0 +1,1049 @@
+// The kernel: registries for what plugins declare, the picker session and the argument
+// loop. It never touches `hs`; everything it needs from the world comes through `host`.
+// The contract is devdocs/design.md.
+
+"use strict"
+
+const when = require("./when.js")
+const match = require("./match.js")
+const frecencyStore = require("./frecency.js")
+const settingsFile = require("./settings.js")
+
+/**
+ * @typedef {object} Row A row of a picker. Every row is an item: a thing with a `kind`.
+ * @property {string} label
+ * @property {string} [description] The second line
+ * @property {string} [kind] What the item is: app, folder, window
+ * @property {string} [id] What tells this item from others of its kind
+ * @property {string} [command] The command picking the row runs
+ * @property {Record<string, any>} [args] Arguments for that command
+ * @property {string} [picker] A picker picking the row opens, with the row as its item
+ * @property {string[]} [keywords] Matched beside the label
+ * @property {boolean} [alwaysShow] Kept whatever is typed
+ * @property {boolean} [enabled] False for a row that cannot be picked
+ * @property {string} [when] The row is shown only while this clause holds
+ * @property {any} [icon] Whatever the host draws as the row's image
+ * @property {any} [value] In a question: the answer, in place of the row itself
+ * @property {string} [key] What the row's history is kept under; `kind:id` when absent
+ * @property {boolean} [typed] Set by the kernel on the row made from typed text
+ * @property {boolean} [textCommand] Set by the kernel on a row that runs a command with the typed text
+ */
+
+/**
+ * @typedef {object} PresenterView
+ * @property {string} placeholder
+ * @property {string} query
+ * @property {{ label: string, description?: string, icon?: any, enabled: boolean }[]} rows
+ * @property {number} selected
+ */
+
+/**
+ * @typedef {object} Host What the kernel needs from the world.
+ * @property {{ show: (view: PresenterView) => void, update: (view: PresenterView) => void,
+ *   hide: () => void, highlighted: () => number,
+ *   onQuery: ((query: string) => void) | null,
+ *   onPick: ((index: number, modifiers: string[]) => void) | null,
+ *   onDismiss: ((reason: "escape" | "away") => void) | null }} presenter
+ * @property {() => number} now Milliseconds since the epoch
+ * @property {(text: string) => void} alert
+ * @property {(level: string, text: string) => void} log
+ * @property {(command: string, args: string[], options?: object) => Promise<{ code: number, stdout: string, stderr: string }>} exec
+ * @property {(state: object) => void} [saveState]
+ * @property {(open: boolean) => void} [onOpenChange]
+ */
+
+const CLOSE = "close"
+const STAY = "stay"
+const POP = "pop"
+const BACK = "back"
+
+const isThenable = (value) => value !== null && typeof value === "object" && typeof value.then === "function"
+// A chord that opens another picker replaces every level: `{ replace: { picker, query } }`.
+const isReplace = (result) => result !== null && typeof result === "object" && "replace" in result
+const list = (value) => value === undefined || value === null ? [] : Array.isArray(value) ? value : [value]
+
+/**
+ * Fills `${name}` and `${name.field}` from values.
+ * @param {string} text
+ * @param {Record<string, any>} values
+ * @returns {string}
+ */
+function template(text, values) {
+    return text.replace(/\$\{([\w.]+)\}/g, (_, path) => {
+        let value = values
+        for (const part of path.split(".")) value = value?.[part]
+        return value === undefined || value === null ? "" : String(value)
+    })
+}
+
+/**
+ * The key a row's history is kept under.
+ * @param {Row} row
+ * @returns {string}
+ */
+function rowKey(row) {
+    return row.key ?? `${row.kind ?? "row"}:${row.id ?? row.label}`
+}
+
+/**
+ * Creates a kernel.
+ * @param {Host} host
+ * @param {{ state?: any }} [options] `state` is what the host last saved
+ */
+function create(host, options = {}) {
+    /** @type {((cl: object) => any)[]} */
+    const factories = []
+    /** @type {Map<string, any>} */
+    const plugins = new Map()
+    /** @type {Map<string, any>} */
+    const commands = new Map()
+    /** @type {Map<string, any>} */
+    const sources = new Map()
+    /** @type {Map<string, any>} */
+    const pickers = new Map()
+    /** @type {Map<string, any>} */
+    const contextKeys = new Map()
+    /** @type {Map<string, any>} */
+    const staticContext = new Map()
+    /** @type {WeakMap<object, { values: Map<string, any>, pending: Map<string, Promise<any>> }>} */
+    const contextState = new WeakMap()
+    /** @type {Record<string, settingsFile.SettingDeclaration>} */
+    let declared = {}
+    /** @type {Record<string, any>} */
+    let settings = {}
+    /** @type {settingsFile.Keybinding[]} */
+    let keybindings = []
+    /** @type {settingsFile.Problem[]} */
+    let problems = []
+    const frecency = frecencyStore.create(options.state?.frecency)
+    /** @type {any} The open launcher, or null */
+    let session = null
+    /** @type {Set<string> | null} The context keys read while a source runs */
+    let reading = null
+
+    const problem = (source, message) => { problems.push({ source, message }) }
+
+    // ----- settings ------------------------------------------------------------------
+
+    const KERNEL_SETTINGS = {
+        "quickOpen.defaultPicker": { type: "string", description: "The picker the launcher opens with." },
+        "pickers": { type: "object", default: {}, description: "Changes to pickers by name, and pickers of your own." },
+    }
+
+    /**
+     * Returns a setting's value.
+     * @param {string} key `<plugin>.<key>`
+     * @returns {any}
+     */
+    function setting(key) {
+        return settings[key]
+    }
+
+    // ----- context -------------------------------------------------------------------
+
+    /**
+     * Takes a snapshot of the context. A key is computed when it is first read.
+     * @returns {Record<string, any>}
+     */
+    function makeContext() {
+        const ctx = {}
+        const state = { values: new Map(), pending: new Map() }
+        contextState.set(ctx, state)
+        for (const [key, declaration] of contextKeys) {
+            if (declaration.item) continue
+            Object.defineProperty(ctx, key, {
+                enumerable: true,
+                get() {
+                    reading?.add(key)
+                    if (state.values.has(key)) return state.values.get(key)
+                    if (state.pending.has(key)) return undefined
+                    if (declaration.when && !when.evaluate(declaration.when, lookup(ctx))) {
+                        state.values.set(key, undefined)
+                        return undefined
+                    }
+                    let value
+                    try {
+                        value = declaration.get(ctx)
+                    } catch (error) {
+                        host.log("error", `context key ${key}: ${error.message}`)
+                    }
+                    if (!isThenable(value)) {
+                        state.values.set(key, value)
+                        return value
+                    }
+                    state.pending.set(key, Promise.resolve(value).catch((error) => {
+                        host.log("error", `context key ${key}: ${error.message}`)
+                    }).then((late) => {
+                        state.values.set(key, late)
+                        state.pending.delete(key)
+                        contextResolved(ctx, key)
+                        return late
+                    }))
+                    return undefined
+                },
+            })
+        }
+        return ctx
+    }
+
+    /**
+     * Returns a context key's value once it is known.
+     * @param {Record<string, any>} ctx
+     * @param {string} key
+     * @returns {Promise<any>}
+     */
+    function contextValue(ctx, key) {
+        const value = lookup(ctx)(key)
+        const pending = contextState.get(ctx)?.pending.get(key)
+        return pending ?? Promise.resolve(value)
+    }
+
+    /**
+     * Builds the function a `when` clause reads keys through.
+     * @param {Record<string, any>} ctx
+     * @param {Row | null} [item] The row the clause is about
+     * @param {Record<string, any>} [local] Keys only this moment knows
+     * @returns {(key: string) => any}
+     */
+    function lookup(ctx, item = null, local = null) {
+        return (key) => {
+            if (local && key in local) return local[key]
+            if (key === "viewItem") return item?.kind
+            if (key.startsWith("config.")) return settings[key.slice(7)]
+            const declaration = contextKeys.get(key)
+            if (declaration?.item) {
+                if (!item) return undefined
+                try {
+                    return declaration.get(ctx, item)
+                } catch (error) {
+                    host.log("error", `context key ${key}: ${error.message}`)
+                    return undefined
+                }
+            }
+            if (declaration) return ctx[key]
+            if (item && key in item) return item[key]
+            return staticContext.get(key)
+        }
+    }
+
+    // A key that resolves late: ask again the sources that read it, and draw again.
+    function contextResolved(ctx, key) {
+        const level = session?.level
+        if (!session || session.ctx !== ctx || !level) return
+        for (const [name, state] of [...level.lists, ...level.searches]) {
+            if (state.reads.has(key) || list(sources.get(name)?.uses).includes(key)) state.stale = true
+        }
+        redraw()
+    }
+
+    // ----- plugins -------------------------------------------------------------------
+
+    /**
+     * Adds a plugin. It is loaded by the next `start()`.
+     * @param {(cl: object) => any} factory A function that returns the plugin's declaration
+     */
+    function use(factory) {
+        factories.push(factory)
+    }
+
+    function facade(plugin) {
+        return {
+            host,
+            exec: (command, args, opts) => host.exec(command, args, opts),
+            alert: (text) => host.alert(text),
+            log: (level, text) => host.log(level, `${plugin.name}: ${text}`),
+            setting: (key) => settings[key.includes(".") ? key : `${plugin.name}.${key}`],
+            invalidate,
+            executeCommand,
+            setContext: (key, value) => { staticContext.set(key, value); redraw() },
+            problem: (message) => problem(`plugin ${plugin.name}`, message),
+            getCommands: () => [...commands.values()],
+            getPickers: () => [...pickers.values()],
+            getKeybindings: () => keybindings.slice(),
+            getProblems: () => problems.slice(),
+            isOpen: () => session !== null,
+        }
+    }
+
+    const owns = (plugin, id) => id === plugin.name || id.startsWith(plugin.name + ".")
+
+    function loadPlugin(factory, raw) {
+        const plugin = { name: "", declaration: null }
+        let declaration
+        try {
+            declaration = factory(facade(plugin))
+        } catch (error) {
+            problem("plugin", `a plugin did not load: ${error.message}`)
+            return
+        }
+        const name = declaration?.name
+        if (typeof name !== "string" || name === "") {
+            problem("plugin", "a plugin has no name")
+            return
+        }
+        if (plugins.has(name)) {
+            problem(`plugin ${name}`, "the name is used twice")
+            return
+        }
+        plugin.name = name
+        plugin.declaration = declaration
+        declared[`${name}.enabled`] = { type: "boolean", default: true, description: `Switches the ${name} plugin on.` }
+        for (const [key, value] of Object.entries(declaration.configuration ?? {})) declared[`${name}.${key}`] = value
+        if (raw[`${name}.enabled`] === false) return
+        plugins.set(name, plugin)
+        const where = `plugin ${name}`
+        for (const [key, value] of Object.entries(declaration.configurationDefaults ?? {})) {
+            plugin.defaults = { ...(plugin.defaults ?? {}), [key]: value }
+        }
+        for (const command of declaration.commands ?? []) {
+            if (typeof command.id !== "string" || !owns(plugin, command.id)) {
+                problem(where, `the command "${command.id}" is outside the plugin's name`)
+                continue
+            }
+            const wrong = command.when ? when.check(command.when) : null
+            if (wrong) { problem(where, `${command.id}: when: ${wrong}`); continue }
+            commands.set(command.id, { ...command, plugin: name })
+        }
+        for (const [sourceName, source] of Object.entries(declaration.sources ?? {})) {
+            if (!owns(plugin, sourceName)) {
+                problem(where, `the source "${sourceName}" is outside the plugin's name`)
+                continue
+            }
+            if (source.mode !== "list" && source.mode !== "search") {
+                problem(where, `the source "${sourceName}" needs mode "list" or "search"`)
+                continue
+            }
+            sources.set(sourceName, { ...source, name: sourceName, plugin: name })
+        }
+        for (const picker of declaration.pickers ?? []) {
+            if (typeof picker.name !== "string" || picker.name === "") { problem(where, "a picker has no name"); continue }
+            pickers.set(picker.name, { ...picker, plugin: name })
+        }
+        for (const [key, value] of Object.entries(declaration.context ?? {})) {
+            const entry = typeof value === "function" ? { get: value } : value
+            contextKeys.set(key, { ...entry, plugin: name })
+        }
+        const read = settingsFile.readKeybindings(declaration.keybindings ?? [], where)
+        plugin.keybindings = read.entries
+        problems.push(...read.problems)
+    }
+
+    function unloadAll() {
+        hide()
+        for (const plugin of [...plugins.values()].reverse()) {
+            try {
+                plugin.declaration.dispose?.()
+            } catch (error) {
+                host.log("error", `${plugin.name}: dispose: ${error.message}`)
+            }
+        }
+        plugins.clear()
+        commands.clear()
+        sources.clear()
+        pickers.clear()
+        contextKeys.clear()
+        staticContext.clear()
+        declared = {}
+        settings = {}
+        keybindings = []
+        problems = []
+    }
+
+    /**
+     * Reads the files and loads every plugin, from nothing. Call it again after a file changed.
+     * @param {{ settings?: string | null, keybindings?: string | null }} [files] The files' texts
+     * @returns {settingsFile.Problem[]} The problems found
+     */
+    function start(files = {}) {
+        unloadAll()
+        declared = { ...KERNEL_SETTINGS }
+        const read = settingsFile.readSettings(files.settings ?? null)
+        problems.push(...read.problems)
+        registerControls()
+        for (const factory of factories) loadPlugin(factory, read.values)
+
+        const defaults = {}
+        for (const plugin of plugins.values()) Object.assign(defaults, plugin.defaults ?? {})
+        for (const [key, value] of Object.entries(defaults)) {
+            if (declared[key]) declared[key] = { ...declared[key], default: value }
+            else problem(`plugin`, `configurationDefaults: "${key}" is not a setting`)
+        }
+        const resolved = settingsFile.resolveSettings(read.values, declared)
+        settings = resolved.values
+        problems.push(...resolved.problems)
+        applyPickerSettings()
+
+        const entries = []
+        for (const plugin of plugins.values()) entries.push(...(plugin.keybindings ?? []))
+        const user = settingsFile.readKeybindings(files.keybindings ?? null, "keybindings.json")
+        problems.push(...user.problems)
+        entries.push(...user.entries)
+        keybindings = settingsFile.effectiveKeybindings(entries)
+        for (const entry of keybindings) {
+            if (!commands.has(entry.command)) problem(entry.source, `${entry.chord}: there is no command "${entry.command}"`)
+        }
+        for (const picker of pickers.values()) {
+            for (const name of list(picker.sources)) {
+                if (!sources.has(name)) problem(`picker ${picker.name}`, `there is no source "${name}"`)
+            }
+        }
+        return problems.slice()
+    }
+
+    // Pickers from settings.json: an entry changes the fields it names, a new name adds a
+    // picker, and `"enabled": false` removes one.
+    function applyPickerSettings() {
+        for (const [name, change] of Object.entries(settings.pickers ?? {})) {
+            if (typeof change !== "object" || change === null) {
+                problem("settings.json", `pickers: "${name}" must be an object`)
+            } else if (change.enabled === false) {
+                pickers.delete(name)
+            } else {
+                pickers.set(name, { ...(pickers.get(name) ?? { plugin: "settings.json" }), ...change, name })
+            }
+        }
+    }
+
+    // ----- rows ----------------------------------------------------------------------
+
+    const titleOf = (command) => command.category ? `${command.category}: ${command.title}` : command.title
+
+    function firstChord(id) {
+        for (let i = keybindings.length - 1; i >= 0; i--) {
+            if (keybindings[i].command === id && keybindings[i].args === undefined) return keybindings[i].chord
+        }
+        return undefined
+    }
+
+    // The palette: every command with a title, unless it says `palette: false`.
+    function commandRows(query, ctx) {
+        const test = lookup(ctx)
+        const rows = []
+        for (const command of commands.values()) {
+            if (!command.title || command.palette === false) continue
+            if (!when.evaluate(command.when, test)) continue
+            rows.push({
+                kind: "command", id: command.id, label: titleOf(command).replace("${query}", "…"),
+                description: firstChord(command.id), keywords: [command.id], command: command.id,
+            })
+        }
+        return rows
+    }
+
+    const textArgument = (command) => Object.values(command.args ?? {}).some((arg) => arg.text)
+
+    function textCommandRow(command, text) {
+        return {
+            kind: "command", id: command.id, key: `text:${command.id}`, command: command.id, textCommand: true,
+            label: titleOf(command).includes("${query}") ? titleOf(command).replace("${query}", text || "…")
+                : `${titleOf(command)} ${text}`.trim(),
+        }
+    }
+
+    function textCommandRows(text, ctx) {
+        const test = lookup(ctx)
+        return [...commands.values()]
+            .filter((command) => command.title && textArgument(command) && when.evaluate(command.when, test))
+            .map((command) => textCommandRow(command, text))
+    }
+
+    /**
+     * Says whether an argument takes an item.
+     * @param {any} spec The argument's declaration
+     * @param {any} item
+     * @param {Record<string, any>} ctx
+     * @returns {boolean}
+     */
+    function accepts(spec, item, ctx) {
+        if (!spec.kind && !spec.when) return false
+        if (item === null || typeof item !== "object" || typeof item.kind !== "string") return false
+        if (spec.kind && !list(spec.kind).includes(item.kind)) return false
+        return when.evaluate(spec.when, lookup(ctx, item))
+    }
+
+    // The commands that take an item: what cmd+k offers on a row.
+    function actionRows(item, ctx) {
+        const rows = []
+        for (const command of commands.values()) {
+            if (!command.title) continue
+            const name = Object.keys(command.args ?? {}).find((n) => accepts(command.args[n], item, ctx))
+            if (!name || !when.evaluate(command.when, lookup(ctx, item))) continue
+            rows.push({
+                kind: "command", id: command.id, key: `action:${item.kind}:${command.id}`, label: command.title,
+                keywords: list(command.category), command: command.id, args: { [name]: item },
+            })
+        }
+        return rows
+    }
+
+    function sourcesOf(spec) {
+        const names = list(spec.sources).filter((name) => sources.has(name))
+        if (spec.name) {
+            for (const source of sources.values()) {
+                if (list(source.pickers).includes(spec.name) && !names.includes(source.name)) names.push(source.name)
+            }
+        }
+        return names
+    }
+
+    // ----- the picker session --------------------------------------------------------
+
+    function newLevel(spec, extra = {}) {
+        return {
+            spec, switches: false, answering: false, query: "", item: null,
+            lists: new Map(), searches: new Map(), shown: [], drawnQuery: null, ...extra,
+        }
+    }
+
+    // Which picker a level shows: its own, or the one whose prefix the text starts with.
+    function effective(level) {
+        if (level.switches) {
+            let best = null
+            for (const picker of pickers.values()) {
+                if (picker.prefix && level.query.startsWith(picker.prefix)
+                    && (!best || picker.prefix.length > best.prefix.length)) best = picker
+            }
+            if (best) return { spec: best, text: level.query.slice(best.prefix.length) }
+            for (const command of commands.values()) {
+                if (command.prefix && level.query.startsWith(command.prefix)) {
+                    return { spec: { name: command.id, command: command.id, placeholder: command.title }, text: level.query.slice(command.prefix.length) }
+                }
+            }
+        }
+        return { spec: level.spec, text: level.query }
+    }
+
+    function ask(level, name, text, ctx) {
+        const source = sources.get(name)
+        const search = source.mode === "search"
+        const states = search ? level.searches : level.lists
+        let state = states.get(name)
+        if (state && !state.stale && (!search || state.query === text)) return
+        state?.controller.abort()
+        state = { rows: state?.rows ?? [], pending: true, stale: false, query: text, controller: new AbortController(), reads: new Set() }
+        states.set(name, state)
+        const land = (rows) => {
+            if (state.controller.signal.aborted || states.get(name) !== state) return false
+            state.rows = Array.isArray(rows) ? rows : []
+            state.pending = false
+            level.combined = null
+            return true
+        }
+        let result
+        reading = state.reads
+        try {
+            result = source.rows(search ? text : "", ctx, state.controller.signal)
+        } catch (error) {
+            host.log("error", `source ${name}: ${error.message}`)
+            result = []
+        } finally {
+            reading = null
+        }
+        if (!isThenable(result)) {
+            land(result)
+            return
+        }
+        Promise.resolve(result).catch((error) => {
+            host.log("error", `source ${name}: ${error.message}`)
+            return []
+        }).then((rows) => {
+            if (land(rows) && session?.level === level) redraw()
+        })
+    }
+
+    // Works out the rows a level shows for what is typed.
+    function compose(level) {
+        const ctx = session.ctx
+        const { spec, text } = effective(level)
+        if (level.shownSpec !== spec) {
+            for (const state of level.searches.values()) state.controller.abort()
+            level.searches.clear()
+            level.combined = null
+            level.shownSpec = spec
+        }
+        const names = sourcesOf(spec)
+        for (const name of names) ask(level, name, text, ctx)
+
+        const local = { activePicker: spec.name, hasQuery: text.trim() !== "" }
+        const visible = (row) => (!row.when || when.evaluate(row.when, lookup(ctx, row, local)))
+            && (!spec.accept || spec.accept(row))
+        const listNames = names.filter((name) => level.lists.has(name))
+        if (!level.combined) {
+            const fixed = typeof spec.rows === "function" ? spec.rows() : list(spec.rows)
+            level.combined = fixed.concat(...listNames.map((name) => level.lists.get(name).rows))
+        }
+        const score = (row) => frecency.score(rowKey(row), host.now())
+        const seen = new Set()
+        const rows = []
+        const add = (row, extra) => {
+            const key = rowKey(row)
+            if (seen.has(key) || !visible(row)) return false
+            seen.add(key)
+            rows.push(extra ? { ...row, ...extra } : row)
+            return true
+        }
+
+        if (spec.command) {
+            add(textCommandRow(commands.get(spec.command), text.trim()))
+        } else if (text.trim() === "") {
+            for (const section of list(spec.sections)) {
+                let count = 0
+                for (const row of level.lists.get(section.source)?.rows ?? []) {
+                    if (count >= (section.limit ?? 3)) break
+                    const title = count === 0 && section.title
+                        ? { description: row.description ? `${section.title} · ${row.description}` : section.title } : null
+                    if (add(row, title)) count++
+                }
+            }
+            for (const row of match.rank(level.combined, "", score)) add(row)
+        } else {
+            for (const row of match.rank(level.combined, text, score)) add(row)
+            for (const row of level.combined) if (row.alwaysShow) add(row)
+        }
+        for (const name of names) {
+            for (const row of level.searches.get(name)?.rows ?? []) add(row)
+        }
+        if (spec.text && text.trim() !== "") {
+            const reason = spec.validate?.(text.trim())
+            rows.unshift({ label: text.trim(), description: reason || spec.placeholder, value: text.trim(), typed: true, key: "typed" })
+        }
+        if (rows.length === 0 && text.trim() !== "" && spec.textCommands === "fallback") {
+            for (const row of textCommandRows(text.trim(), ctx)) add(row)
+        }
+        const pending = names.some((name) => (level.lists.get(name) ?? level.searches.get(name))?.pending)
+        if (rows.length === 0 && pending) rows.push({ label: "Searching…", enabled: false, key: "busy" })
+        if (rows.length === 0 && spec.empty) rows.push({ label: spec.empty, enabled: false, key: "empty" })
+        return { spec, text, rows }
+    }
+
+    function draw(level, first) {
+        const before = level.shown[host.presenter.highlighted()]
+        const { spec, text, rows } = compose(level)
+        let selected = 0
+        // The same text drawn again (rows landing late, an invalidate) keeps the highlight.
+        if (!first && before && level.drawnQuery === level.query) {
+            const index = rows.findIndex((row) => rowKey(row) === rowKey(before))
+            if (index >= 0) selected = index
+        }
+        level.shown = rows
+        level.text = text
+        level.drawnQuery = level.query
+        /** @type {PresenterView} */
+        const view = {
+            placeholder: spec.placeholder ?? spec.title ?? "",
+            query: level.query,
+            selected,
+            rows: rows.map((row) => ({
+                label: row.label, description: row.description, icon: row.icon, enabled: row.enabled !== false,
+            })),
+        }
+        if (first) host.presenter.show(view)
+        else host.presenter.update(view)
+    }
+
+    function redraw() {
+        if (session?.level && session.resolve) draw(session.level, false)
+    }
+
+    /**
+     * Shows a level and waits for what the person does.
+     * @returns {Promise<{ type: string, row?: Row, text?: string, entry?: any }>} `type` is "pick",
+     *   "back", "close", "key" or "redraw"
+     */
+    function show(current, level) {
+        if (current.closed) return Promise.resolve({ type: CLOSE })
+        current.level = level
+        return new Promise((resolve) => {
+            current.resolve = resolve
+            draw(level, true)
+        })
+    }
+
+    function settle(outcome) {
+        const resolve = session?.resolve
+        if (!resolve) return false
+        session.resolve = null
+        resolve(outcome)
+        return true
+    }
+
+    function openSession(ctx) {
+        session = { ctx: ctx ?? makeContext(), level: null, resolve: null, closed: false }
+        host.presenter.onQuery = (query) => {
+            if (!session?.level || !session.resolve) return
+            session.level.query = query
+            draw(session.level, false)
+        }
+        host.presenter.onPick = (index, modifiers = []) => {
+            const level = session?.level
+            const row = level?.shown[index]
+            if (!row || !session.resolve) return
+            if (modifiers.length) {
+                const chord = settingsFile.normalizeChord([...modifiers, "enter"].join("+"))
+                const entry = resolveKey(chord, row)
+                if (entry) { settle({ type: "key", entry, row }); return }
+            }
+            if (row.enabled === false) { settle({ type: "redraw" }); return }
+            settle({ type: "pick", row, text: level.text })
+        }
+        host.presenter.onDismiss = (reason) => {
+            settle({ type: reason === "away" ? CLOSE : BACK })
+        }
+        host.onOpenChange?.(true)
+        return session
+    }
+
+    function closeSession(current) {
+        if (!current || current.closed) return
+        current.closed = true
+        if (current.level) abortLevel(current.level)
+        if (session === current) {
+            session = null
+            host.presenter.hide()
+            host.onOpenChange?.(false)
+        }
+        const resolve = current.resolve
+        current.resolve = null
+        resolve?.({ type: CLOSE })
+    }
+
+    function abortLevel(level) {
+        for (const state of [...level.lists.values(), ...level.searches.values()]) state.controller.abort()
+    }
+
+    /**
+     * Closes the launcher, every level at once.
+     */
+    function hide() {
+        closeSession(session)
+    }
+
+    // Shows a level until it is left. Returns "back", "close" or `{ replace }`.
+    async function navigate(current, level) {
+        for (;;) {
+            const outcome = await show(current, level)
+            if (outcome.type === BACK) { abortLevel(level); return BACK }
+            if (outcome.type === CLOSE) return CLOSE
+            if (outcome.type === "redraw") continue
+            const result = outcome.type === "key"
+                ? await handleKey(current, level, outcome)
+                : await activate(current, level, outcome.row, outcome.text)
+            if (result === CLOSE || isReplace(result)) return result
+            if (result === POP) { abortLevel(level); return BACK }
+        }
+    }
+
+    async function activate(current, level, row, text) {
+        frecency.add(rowKey(row), host.now())
+        host.saveState?.({ frecency: frecency.toJSON() })
+        if (row.picker) {
+            const spec = pickers.get(row.picker)
+            if (!spec) { host.alert(`There is no picker "${row.picker}".`); return STAY }
+            const result = await navigate(current, newLevel(spec, { item: row }))
+            return result === BACK ? STAY : result
+        }
+        if (!row.command) return STAY
+        return runCommand(current, row.command, row.args, row.textCommand ? { text, via: "pick" } : { item: row, via: "pick" })
+    }
+
+    // A key pressed while a level is shown.
+    async function handleKey(current, level, outcome) {
+        const { entry, row } = outcome
+        const args = entry.args ?? {}
+        if (entry.command === "quickOpen") {
+            // What was being searched for comes along after the new prefix.
+            const carried = level.switches && typeof args.query === "string" ? (level.text ?? "") : ""
+            return { replace: { ...args, query: (args.query ?? "") + carried } }
+        }
+        if (entry.command === "quickOpen.back") return POP
+        if (entry.command === "quickOpen.hide") return CLOSE
+        if (entry.command === "quickOpen.showActions") {
+            if (!row || level.answering || row.enabled === false) return STAY
+            const rows = actionRows(row, current.ctx)
+            const spec = { placeholder: `Actions for ${row.label}`, rows, empty: "No actions for this row" }
+            const result = await navigate(current, newLevel(spec, { item: row, actions: true }))
+            return result === BACK ? STAY : result
+        }
+        if (level.answering) return STAY
+        return runCommand(current, entry.command, entry.args, { item: row, via: "id" })
+    }
+
+    // Asks for one argument. Returns `{ value }`, "back", "close" or `{ replace }`.
+    async function askArgument(current, command, name, spec, values) {
+        const itemArgument = Boolean(spec.kind || spec.when)
+        let names = []
+        if (spec.pick) {
+            for (const pick of list(spec.pick)) {
+                if (sources.has(pick)) names.push(pick)
+                else if (pickers.has(pick)) names.push(...sourcesOf(pickers.get(pick)))
+            }
+        } else if (itemArgument) {
+            const kinds = spec.kind ? list(spec.kind) : when.viewItems(spec.when)
+            names = [...sources.values()]
+                .filter((source) => source.kinds && (!kinds || source.kinds.some((kind) => kinds.includes(kind))))
+                .map((source) => source.name)
+        }
+        const options = typeof spec.options === "function" ? spec.options(values, current.ctx) : spec.options
+        const level = newLevel({
+            placeholder: spec.placeholder ?? spec.title ?? `${command.title ?? command.id}: ${name}`,
+            sources: names,
+            rows: list(options).map((option) => typeof option === "object" ? option : { label: String(option), value: option }),
+            accept: itemArgument ? (row) => accepts(spec, row, current.ctx) : null,
+            text: Boolean(spec.text),
+            validate: spec.validate ? (text) => spec.validate(text, values) : null,
+            empty: spec.empty,
+        }, { answering: true })
+        for (;;) {
+            const outcome = await show(current, level)
+            if (outcome.type === CLOSE) return CLOSE
+            if (outcome.type === BACK) { abortLevel(level); return BACK }
+            if (outcome.type === "key") {
+                const result = await handleKey(current, level, outcome)
+                if (result === CLOSE || isReplace(result)) return result
+                if (result === POP) { abortLevel(level); return BACK }
+                continue
+            }
+            if (outcome.type !== "pick") continue
+            const row = outcome.row
+            if (row.typed) {
+                const reason = level.spec.validate?.(row.value)
+                if (reason) { host.alert(reason); continue }
+            }
+            abortLevel(level)
+            return { value: "value" in row ? row.value : row }
+        }
+    }
+
+    /**
+     * Runs a command through the argument loop.
+     * @param {any} current The open session, or null
+     * @param {string} id
+     * @param {Record<string, any>} [given] Arguments that were given
+     * @param {{ item?: Row, text?: string, via?: "pick" | "id", ctx?: Record<string, any> }} [how]
+     * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
+     */
+    async function runCommand(current, id, given, how = {}) {
+        const command = commands.get(id)
+        if (!command) {
+            host.alert(`There is no command "${id}".`)
+            return STAY
+        }
+        const ctx = current?.ctx ?? how.ctx ?? makeContext()
+        const names = Object.keys(command.args ?? {})
+        const values = { ...(given ?? {}) }
+        const asked = []
+        let own = false
+        // A session this run opened for its questions closes with it.
+        const leave = (result) => {
+            if (!own) return result
+            closeSession(current)
+            return CLOSE
+        }
+        const ensureSession = () => {
+            if (current) return
+            hide()
+            current = openSession(ctx)
+            own = true
+        }
+        const stepBack = () => {
+            if (!asked.length) return false
+            delete values[asked.pop()]
+            return true
+        }
+
+        for (;;) {
+            let item = how.item
+            let text = how.text
+            let stepped = false
+            for (const name of names) {
+                const spec = command.args[name]
+                if (name in values) {
+                    if (values[name] === item) item = null
+                    continue
+                }
+                if (item && accepts(spec, item, ctx)) { values[name] = item; item = null; continue }
+                if (text && spec.text && !spec.validate?.(text, values)) { values[name] = text; text = null; continue }
+                if (spec.current && (spec.preferCurrent || how.via === "id")) {
+                    const value = await contextValue(ctx, spec.current)
+                    const itemArgument = Boolean(spec.kind || spec.when)
+                    if (value !== undefined && value !== null && (!itemArgument || accepts(spec, value, ctx))) {
+                        values[name] = value
+                        continue
+                    }
+                }
+                if (spec.optional) continue
+                ensureSession()
+                const answer = await askArgument(current, command, name, spec, values)
+                if (answer === CLOSE || isReplace(answer)) return leave(answer)
+                if (answer === BACK) {
+                    if (!stepBack()) return leave(STAY)
+                    stepped = true
+                    break
+                }
+                values[name] = answer.value
+                asked.push(name)
+            }
+            if (stepped) continue
+
+            const question = typeof command.confirm === "function" ? command.confirm(values, ctx)
+                : typeof command.confirm === "string" ? template(command.confirm, values) : null
+            if (!question) break
+            ensureSession()
+            const level = newLevel({ placeholder: question, rows: [{ label: "Yes", value: true, key: "yes" }, { label: "No", value: false, key: "no" }] }, { answering: true })
+            const outcome = await show(current, level)
+            if (outcome.type === CLOSE) return leave(CLOSE)
+            if (outcome.type === "pick" && outcome.row.value === true) break
+            // No, and escape, step back one argument and leave from the first.
+            if (!stepBack()) return leave(STAY)
+        }
+
+        const after = command.after ?? CLOSE
+        if (current && after === CLOSE) closeSession(current)
+        frecency.add(`command:${id}`, host.now())
+        let result
+        try {
+            result = await command.run(values, ctx)
+        } catch (error) {
+            host.log("error", `${id}: ${error.stack ?? error.message}`)
+            host.alert(`Could not run ${command.title ?? id}: ${error.message}`)
+        }
+        lastResult = result
+        if (!current || after === CLOSE) return CLOSE
+        if (own) return leave(CLOSE)
+        return after === BACK ? POP : STAY
+    }
+
+    let lastResult
+
+    /**
+     * Runs a command by id. Arguments that are missing are asked for.
+     * @param {string} id
+     * @param {Record<string, any>} [args]
+     * @returns {Promise<any>} What the command's `run` returned
+     */
+    async function executeCommand(id, args) {
+        if (id === "quickOpen") { enter(args); return undefined }
+        if (id === "quickOpen.hide") { hide(); return undefined }
+        lastResult = undefined
+        // Run from inside an open launcher, the command asks in it.
+        await runCommand(session && !session.resolve ? session : null, id, args, { via: "id" })
+        return lastResult
+    }
+
+    // The picker's own controls are commands, so a key reaches them like any other.
+    function registerControls() {
+        const control = (id, title) => commands.set(id, { id, title, palette: false, plugin: "", after: STAY, run: () => {} })
+        control("quickOpen", "Open the launcher")
+        control("quickOpen.back", "Go back one level")
+        control("quickOpen.hide", "Close the launcher")
+        control("quickOpen.showActions", "Show the actions for the highlighted row")
+        sources.set("commands", { name: "commands", plugin: "", mode: "list", rows: commandRows })
+    }
+
+    /**
+     * Opens the launcher and returns when it has closed.
+     * @param {{ picker?: string, query?: string }} [args] The picker to open and the text typed into it
+     * @returns {Promise<void>}
+     */
+    async function enter(args = {}) {
+        if (session) {
+            if (settle({ type: "key", entry: { command: "quickOpen", args } })) return
+            hide()
+        }
+        const current = openSession()
+        let request = args
+        try {
+            for (;;) {
+                const name = request.picker ?? settings["quickOpen.defaultPicker"]
+                const spec = pickers.get(name)
+                if (!spec) {
+                    host.alert(name ? `There is no picker "${name}".` : "No picker is set as quickOpen.defaultPicker.")
+                    break
+                }
+                const result = await navigate(current, newLevel(spec, { switches: true, query: request.query ?? "" }))
+                if (!isReplace(result)) break
+                request = result.replace
+            }
+        } finally {
+            closeSession(current)
+        }
+    }
+
+    // ----- keys ----------------------------------------------------------------------
+
+    function resolveKey(chord, row) {
+        const level = session?.level
+        const local = level ? { activePicker: effective(level).spec.name, hasQuery: (level.text ?? "").trim() !== "" } : {}
+        let ctx = session?.ctx
+        for (let i = keybindings.length - 1; i >= 0; i--) {
+            const entry = keybindings[i]
+            if (entry.chord !== chord) continue
+            if (!session && !entry.global) continue
+            if (entry.when) {
+                ctx ??= makeContext()
+                if (!when.evaluate(entry.when, lookup(ctx, row ?? null, local))) continue
+            }
+            return entry
+        }
+        return null
+    }
+
+    /**
+     * Handles a pressed chord.
+     * @param {string} key The chord, in any spelling
+     * @returns {boolean} Whether an entry took the key
+     */
+    function press(key) {
+        const chord = settingsFile.normalizeChord(key)
+        if (!chord) return false
+        const row = session?.level ? session.level.shown[host.presenter.highlighted()] ?? null : null
+        const entry = resolveKey(chord, row)
+        if (!entry) return false
+        if (session) {
+            // While a command runs, the launcher takes no key.
+            settle({ type: "key", entry, row })
+            return true
+        }
+        if (entry.command === "quickOpen") enter(entry.args ?? {})
+        else runCommand(null, entry.command, entry.args, { via: "id" })
+        return true
+    }
+
+    /**
+     * Lists the chords to bind.
+     * @returns {{ global: string[], open: string[] }} Chords that work everywhere, and chords
+     *   that work while the launcher is open
+     */
+    function chords() {
+        const global = new Set()
+        const open = new Set()
+        for (const entry of keybindings) (entry.global ? global : open).add(entry.chord)
+        return { global: [...global], open: [...open].filter((chord) => !chord.endsWith("+enter")) }
+    }
+
+    /**
+     * Says that a source's rows changed. An open picker that shows the source asks again.
+     * @param {string} name The source's name
+     */
+    function invalidate(name) {
+        const level = session?.level
+        if (!level) return
+        const state = level.lists.get(name) ?? level.searches.get(name)
+        if (!state) return
+        state.stale = true
+        redraw()
+    }
+
+    return {
+        use, start, enter, hide, press, chords, invalidate, executeCommand, setting,
+        isOpen: () => session !== null,
+        getProblems: () => problems.slice(),
+        getCommands: () => [...commands.values()],
+        getPickers: () => [...pickers.values()],
+        getSources: () => [...sources.values()],
+        getKeybindings: () => keybindings.slice(),
+        settingsSchema: () => settingsFile.settingsSchema(declared),
+    }
+}
+
+module.exports = { create, template, rowKey }

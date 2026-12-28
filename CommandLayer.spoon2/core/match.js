@@ -1,0 +1,58 @@
+// Matching and ranking. Matching is the vendored fzf port, synchronous; ranking is the
+// match score with frecency. Neither is a plug point.
+
+"use strict"
+
+// @ts-ignore The vendored file is not type-checked.
+const { Fzf, extendedMatch } = require("../lib/fzf.umd.js")
+
+// How much a row's picks count beside its match: a weight of 0.3 lets a row picked often
+// climb over a slightly better match, and never over a much better one.
+const FRECENCY_WEIGHT = 0.3
+const KEYWORDS_LENGTH = 160
+
+/** @type {WeakMap<object[], any>} One finder per list of rows, since a list stays while you type. */
+const finders = new WeakMap()
+
+/**
+ * The text a row is matched by: its label, then its keywords.
+ * @param {{ label: string, keywords?: string[] }} row
+ * @returns {string}
+ */
+function textOf(row) {
+    const keywords = row.keywords?.length ? " " + row.keywords.join(" ").slice(0, KEYWORDS_LENGTH) : ""
+    return row.label + keywords
+}
+
+/**
+ * Keeps the rows a query matches, best first.
+ * @param {any[]} rows
+ * @param {string} query
+ * @param {(row: any) => number} [frecency] A row's frecency score, 0 for a row never picked
+ * @returns {any[]} The rows kept; with an empty query, every row, picked ones first
+ */
+function rank(rows, query, frecency = () => 0) {
+    const weight = (row) => { const f = frecency(row); return f / (f + 8) }
+    const trimmed = query.trim()
+    if (trimmed === "") {
+        const scored = rows.map((row, index) => ({ row, index, score: weight(row) }))
+        scored.sort((a, b) => b.score - a.score || a.index - b.index)
+        return scored.map((entry) => entry.row)
+    }
+    let finder = finders.get(rows)
+    if (!finder) {
+        finder = new Fzf(rows, { selector: textOf, match: extendedMatch, casing: "smart-case" })
+        finders.set(rows, finder)
+    }
+    const found = finder.find(trimmed)
+    const top = found.reduce((max, entry) => Math.max(max, entry.score), 1)
+    const scored = found.map((entry, index) => ({
+        row: entry.item,
+        index,
+        score: entry.score / top + FRECENCY_WEIGHT * weight(entry.item),
+    }))
+    scored.sort((a, b) => b.score - a.score || a.index - b.index)
+    return scored.map((entry) => entry.row)
+}
+
+module.exports = { rank, textOf }

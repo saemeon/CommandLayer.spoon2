@@ -70,3 +70,34 @@ function, left on the loaded object. One plugin can offer them all as commands.
 `~/.config/Hammerspoon2/` existed (default `init.js`, `bundle.js`, `package.json`, dated
 2026-12-26) and the app was running. The command line tool `hs2` is installed at
 `/opt/homebrew/bin/hs2`.
+
+## [2026-12-28] done | Kernel
+`core/` holds `when.js`, `jsonc.js`, `settings.js`, `match.js`, `frecency.js` and `kernel.js`
+(1,424 lines with comments), with no `hs` access. `npm test` runs 87 kernel tests in `tests/`
+against `tests/fakehost.js` (144 with the template's own): 0 fail. Each assertion was seen
+failing: a script broke the code in 55 places, one at a time, and the tests failed for 54; the
+one survivor (`<` swapped for `>`) got an assertion and then failed too. `npm run lint`,
+`npm run typecheck` and `npm run build:check` pass. fzf 0.5.2 is vendored in `lib/` with its
+licence; the only change is a first line `// @ts-nocheck`.
+
+## [2026-12-28] decision | What the kernel fixed that the design left open
+- A row is an item with presentation: `label`, `description`, `icon`, `keywords`, `kind`, `id`,
+  and `command` with `args`, or `picker`. A picked row is offered to the first argument of its
+  command that takes its kind, so an app row needs no `args`.
+- An argument is asked from `pick` (source or picker names), else from every source whose
+  `kinds` it takes, else from `options`, else as typed text (`text: true`). `current` names a
+  context key; it answers when the command runs by id, and with `preferCurrent` also when
+  picked.
+- `after` is `"close"` (default; the launcher closes before `run`), `"stay"` or `"back"`.
+- A source joins a picker by `pickers: [name]`; a picker may also list `sources`.
+- Prefixes are a mode of the entry level, not a level of their own: escape in `>` closes.
+- The picker's controls are commands: `quickOpen` (`args.picker`, `args.query`),
+  `quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`. The palette is the kernel's
+  source `commands`.
+- `quickOpen.defaultPicker` is set by a plugin's `configurationDefaults`, VS Code's field, so
+  the kernel names no picker.
+- The host contract is the `Host` typedef in `core/kernel.js`: a presenter that shows exactly
+  the rows it is given, `now`, `alert`, `log`, `exec`, `saveState`, `onOpenChange`. Plugins
+  reach host services through `cl.host`.
+- No `rank` per row, no aliases, no "Recently used" marker, no step counter in prompts. Each
+  is small to add when missed.

@@ -38,13 +38,13 @@ function hammerspoonGlobals() {
 
 module.exports = [
     {
-        ignores: ["node_modules/", "_site/", "types/", "tools/tests/fixtures/"],
+        ignores: ["node_modules/", "_site/", "types/", "tools/tests/fixtures/", "**/lib/fzf.umd.js"],
     },
 
     // The Spoons
     {
         files: ["**/*.js"],
-        ignores: ["tools/**", "eslint.config.js"],
+        ignores: ["tools/**", "tests/**", "eslint.config.js"],
         ...js.configs.recommended,
         languageOptions: {
             ecmaVersion: "latest",
@@ -67,7 +67,7 @@ module.exports = [
 
     // This repository's own tooling, which runs in Node.js
     {
-        files: ["tools/**/*.js", "eslint.config.js"],
+        files: ["tools/**/*.js", "tests/**/*.js", "eslint.config.js"],
         ...js.configs.recommended,
         languageOptions: {
             ecmaVersion: "latest",

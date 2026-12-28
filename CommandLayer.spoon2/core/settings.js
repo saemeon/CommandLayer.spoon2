@@ -1,0 +1,220 @@
+// Reading settings.json and keybindings.json: VS Code's shapes, checked against what the
+// plugins declare. A mistake is a problem with the file's name, never an exception.
+
+"use strict"
+
+const jsonc = require("./jsonc.js")
+const when = require("./when.js")
+
+/** @typedef {{ source: string, message: string }} Problem */
+/** @typedef {{ type?: string, default?: any, enum?: any[], description?: string }} SettingDeclaration */
+/**
+ * @typedef {object} Keybinding
+ * @property {string} key The chord as written
+ * @property {string} chord The chord in one spelling, modifiers in a fixed order
+ * @property {string} command
+ * @property {any} [args]
+ * @property {string} [when]
+ * @property {boolean} [global]
+ * @property {string} source Where the entry was written
+ */
+
+const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]
+const ALIASES = { control: "ctrl", option: "alt", opt: "alt", command: "cmd", meta: "cmd", return: "enter", esc: "escape" }
+// Keys the search field needs to edit text. A hotkey takes a key before the field sees it.
+const EDITING = new Set(["space", "backspace", "delete", "left", "right", "home", "end",
+    "cmd+a", "cmd+c", "cmd+v", "cmd+x", "cmd+z", "shift+cmd+z"])
+
+/**
+ * Writes a chord in one spelling: lower case, modifiers as ctrl, alt, shift, cmd in that order.
+ * @param {string} key A chord such as `cmd+shift+p` or `hyper+space`
+ * @returns {string | null} The chord, or null when it does not read
+ */
+function normalizeChord(key) {
+    if (typeof key !== "string" || key.trim() === "") return null
+    // A `+` key is written last: `cmd++`.
+    const text = key.trim().toLowerCase()
+    const parts = text.endsWith("++") ? [...text.slice(0, -2).split("+"), "+"] : text === "+" ? ["+"] : text.split("+")
+    const mods = new Set()
+    let main = null
+    for (const raw of parts) {
+        const part = ALIASES[raw.trim()] ?? raw.trim()
+        if (part === "hyper") MODIFIERS.forEach((m) => mods.add(m))
+        else if (MODIFIERS.includes(part)) mods.add(part)
+        else if (main === null && part !== "") main = part
+        else return null
+    }
+    if (main === null) return null
+    return [...MODIFIERS.filter((m) => mods.has(m)), main].join("+")
+}
+
+/**
+ * Says whether a chord is one the search field needs.
+ * @param {string} chord A chord from `normalizeChord`
+ * @returns {boolean}
+ */
+function editsText(chord) {
+    if (EDITING.has(chord)) return true
+    const parts = chord.split("+")
+    const main = parts[parts.length - 1]
+    const mods = parts.slice(0, -1)
+    // A typed character, alone or with shift.
+    return main.length === 1 && mods.every((m) => m === "shift")
+}
+
+/**
+ * Checks a value against a declared type.
+ * @param {any} value
+ * @param {SettingDeclaration} declaration
+ * @returns {string | null} What is wrong, or null
+ */
+function checkValue(value, declaration) {
+    const actual = Array.isArray(value) ? "array" : value === null ? "null" : typeof value
+    if (declaration.type && actual !== declaration.type) return `must be ${declaration.type}, not ${actual}`
+    if (declaration.enum && !declaration.enum.includes(value)) {
+        return `must be one of ${declaration.enum.map((v) => JSON.stringify(v)).join(", ")}`
+    }
+    return null
+}
+
+/**
+ * Reads the text of settings.json.
+ * @param {string | null} text The file's text; null for no file
+ * @param {string} [source] The name problems carry
+ * @returns {{ values: Record<string, any>, problems: Problem[] }}
+ */
+function readSettings(text, source = "settings.json") {
+    if (text === null || text === undefined) return { values: {}, problems: [] }
+    const { value, error } = jsonc.parse(text)
+    if (error) return { values: {}, problems: [{ source, message: `does not parse: ${error}` }] }
+    if (value === undefined) return { values: {}, problems: [] }
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        return { values: {}, problems: [{ source, message: "must hold one object" }] }
+    }
+    return { values: value, problems: [] }
+}
+
+/**
+ * Checks settings against what is declared and returns the values that count.
+ * @param {Record<string, any>} values What settings.json holds
+ * @param {Record<string, SettingDeclaration>} declared Every declared key, as `<plugin>.<key>`
+ * @param {string} [source]
+ * @returns {{ values: Record<string, any>, problems: Problem[] }} Defaults, with valid values over them
+ */
+function resolveSettings(values, declared, source = "settings.json") {
+    const problems = []
+    const resolved = {}
+    for (const [key, declaration] of Object.entries(declared)) {
+        if ("default" in declaration) resolved[key] = declaration.default
+    }
+    for (const [key, value] of Object.entries(values)) {
+        const declaration = declared[key]
+        if (!declaration) {
+            problems.push({ source, message: `"${key}" is not a setting` })
+            continue
+        }
+        const wrong = checkValue(value, declaration)
+        if (wrong) problems.push({ source, message: `"${key}" ${wrong}` })
+        else resolved[key] = value
+    }
+    return { values: resolved, problems }
+}
+
+/**
+ * Reads keybindings: a list of `{ key, command, args, when, global }`.
+ * @param {string | any[] | null} input The text of keybindings.json, or a list already read
+ * @param {string} source The name problems and entries carry
+ * @returns {{ entries: Keybinding[], problems: Problem[] }}
+ */
+function readKeybindings(input, source) {
+    if (input === null || input === undefined) return { entries: [], problems: [] }
+    let list = input
+    if (typeof input === "string") {
+        const { value, error } = jsonc.parse(input)
+        if (error) return { entries: [], problems: [{ source, message: `does not parse: ${error}` }] }
+        list = value ?? []
+    }
+    if (!Array.isArray(list)) return { entries: [], problems: [{ source, message: "must hold one list" }] }
+    const entries = []
+    const problems = []
+    list.forEach((entry, index) => {
+        const where = `entry ${index + 1}`
+        if (typeof entry !== "object" || entry === null) {
+            problems.push({ source, message: `${where} must be an object` })
+            return
+        }
+        if (typeof entry.command !== "string" || entry.command === "") {
+            problems.push({ source, message: `${where} has no command` })
+            return
+        }
+        const removal = entry.command.startsWith("-")
+        const chord = entry.key === undefined && removal ? null : normalizeChord(entry.key)
+        if (chord === null && !(removal && entry.key === undefined)) {
+            problems.push({ source, message: `${where} (${entry.command}): the key ${JSON.stringify(entry.key)} does not read` })
+            return
+        }
+        if (!removal && editsText(chord)) {
+            problems.push({ source, message: `${where} (${entry.command}): ${chord} is a key the search field needs` })
+            return
+        }
+        if (entry.when !== undefined) {
+            const wrong = typeof entry.when === "string" ? when.check(entry.when) : "must be text"
+            if (wrong) {
+                problems.push({ source, message: `${where} (${entry.command}): when: ${wrong}` })
+                return
+            }
+        }
+        entries.push({
+            key: entry.key, chord, command: entry.command, args: entry.args,
+            when: entry.when, global: entry.global === true, source,
+        })
+    })
+    return { entries, problems }
+}
+
+/**
+ * Applies removals: an entry whose command starts with `-` removes the entries before it
+ * for that command, on its key only when it names one.
+ * @param {Keybinding[]} entries Every entry, oldest first
+ * @returns {Keybinding[]}
+ */
+function effectiveKeybindings(entries) {
+    let kept = []
+    for (const entry of entries) {
+        if (entry.command.startsWith("-")) {
+            const command = entry.command.slice(1)
+            kept = kept.filter((e) => e.command !== command || (entry.chord !== null && e.chord !== entry.chord))
+        } else {
+            kept.push(entry)
+        }
+    }
+    return kept
+}
+
+/**
+ * Builds a JSON Schema for settings.json, for completion in an editor.
+ * @param {Record<string, SettingDeclaration>} declared
+ * @returns {object}
+ */
+function settingsSchema(declared) {
+    const properties = {}
+    for (const [key, declaration] of Object.entries(declared).sort(([a], [b]) => a.localeCompare(b))) {
+        properties[key] = {}
+        for (const field of ["type", "default", "enum", "description", "items"]) {
+            if (field in declaration) properties[key][field] = declaration[field]
+        }
+    }
+    return {
+        $schema: "http://json-schema.org/draft-07/schema#",
+        type: "object",
+        allowComments: true,
+        allowTrailingCommas: true,
+        additionalProperties: false,
+        properties,
+    }
+}
+
+module.exports = {
+    normalizeChord, editsText, readSettings, resolveSettings, readKeybindings,
+    effectiveKeybindings, settingsSchema,
+}

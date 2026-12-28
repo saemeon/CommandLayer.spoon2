@@ -1,0 +1,120 @@
+"use strict"
+
+const { describe, it } = require("node:test")
+const assert = require("node:assert/strict")
+const when = require("../CommandLayer.spoon2/core/when.js")
+const jsonc = require("../CommandLayer.spoon2/core/jsonc.js")
+
+const context = {
+    frontmostApplication: "Brave Browser", url: "https://www.youtube.com/watch?v=1", empty: "",
+    off: false, screenCount: 2, viewItem: "folder", kinds: ["file", "folder"], byName: { folder: 1 },
+}
+const holds = (text) => when.evaluate(text, (key) => context[key])
+
+describe("when", () => {
+    it("holds without a clause", () => {
+        assert.equal(holds(undefined), true)
+        assert.equal(holds(""), true)
+    })
+
+    it("reads a bare key as set or not set", () => {
+        assert.equal(holds("url"), true)
+        assert.equal(holds("empty"), false)
+        assert.equal(holds("off"), false)
+        assert.equal(holds("unknown"), false)
+        assert.equal(holds("!unknown"), true)
+    })
+
+    it("compares text", () => {
+        assert.equal(holds("frontmostApplication == 'Brave Browser'"), true)
+        assert.equal(holds("frontmostApplication == 'Safari'"), false)
+        assert.equal(holds("frontmostApplication != 'Safari'"), true)
+        assert.equal(holds('viewItem == "folder"'), true)
+    })
+
+    it("compares a key with true and false as set and not set", () => {
+        assert.equal(holds("url == true"), true)
+        assert.equal(holds("off == false"), true)
+        assert.equal(holds("unknown == true"), false)
+    })
+
+    it("matches a JavaScript regular expression", () => {
+        assert.equal(holds("url =~ /youtube\\.com\\/watch/"), true)
+        assert.equal(holds("url =~ /^http:/"), false)
+        assert.equal(holds("frontmostApplication =~ /brave/i"), true)
+        assert.equal(holds("url =~ /[/]watch/"), true)
+        assert.equal(holds("unknown =~ /x/"), false)
+    })
+
+    it("binds ! tighter than && and && tighter than ||", () => {
+        assert.equal(holds("unknown && url || viewItem == 'folder'"), true)
+        assert.equal(holds("unknown && (url || viewItem == 'folder')"), false)
+        assert.equal(holds("!unknown && url"), true)
+        assert.equal(holds("!(url && unknown)"), true)
+    })
+
+    it("asks whether a value is in a list or an object", () => {
+        assert.equal(holds("viewItem in kinds"), true)
+        assert.equal(holds("frontmostApplication in kinds"), false)
+        assert.equal(holds("viewItem in byName"), true)
+        assert.equal(holds("viewItem not in kinds"), false)
+        assert.equal(holds("viewItem in unknown"), false)
+    })
+
+    it("compares numbers, and a non-number compares false", () => {
+        assert.equal(holds("screenCount > 1"), true)
+        assert.equal(holds("screenCount >= 2"), true)
+        assert.equal(holds("screenCount < 2"), false)
+        assert.equal(holds("screenCount < 3"), true)
+        assert.equal(holds("screenCount <= 2"), true)
+        assert.equal(holds("url > 1"), false)
+    })
+
+    it("is false for a clause that does not parse, and says why", () => {
+        assert.equal(holds("url =="), false)
+        assert.equal(holds("(url"), false)
+        assert.equal(holds("url =~ youtube"), false)
+        assert.match(when.check("(url"), /parenthesis/)
+        assert.match(when.check("url =~ youtube"), /regular expression/)
+        assert.equal(when.check("url && viewItem == 'folder'"), null)
+    })
+
+    it("lists the keys a clause reads", () => {
+        assert.deepEqual(when.keys("viewItem == 'folder' && (gitRepository || !url)").sort(), ["gitRepository", "url", "viewItem"])
+    })
+
+    it("lists the item kinds a clause plainly requires", () => {
+        assert.deepEqual(when.viewItems("viewItem == 'folder' && gitRepository"), ["folder"])
+        assert.deepEqual(when.viewItems("viewItem == 'folder' || viewItem == 'project' && x"), ["folder", "project"])
+        assert.equal(when.viewItems("viewItem == 'folder' || gitRepository"), null)
+        assert.equal(when.viewItems("viewItem != 'folder'"), null)
+        assert.equal(when.viewItems(undefined), null)
+    })
+})
+
+describe("jsonc", () => {
+    it("reads comments and trailing commas", () => {
+        const text = `{
+            // a line comment
+            "a": 1, /* a block
+            comment */ "b": ["x", "y",],
+            "c": "not // a comment, }",
+        }`
+        assert.deepEqual(jsonc.parse(text), { value: { a: 1, b: ["x", "y"], c: "not // a comment, }" }, error: null })
+    })
+
+    it("drops a trailing comma with a comment before the bracket", () => {
+        assert.deepEqual(jsonc.parse('[1, // one\n]').value, [1])
+        assert.deepEqual(jsonc.parse('{"a": "x\\"y",}').value, { a: 'x"y' })
+    })
+
+    it("reads an empty file as nothing", () => {
+        assert.deepEqual(jsonc.parse("  \n"), { value: undefined, error: null })
+    })
+
+    it("says what is wrong with text that does not parse", () => {
+        const { value, error } = jsonc.parse('{ "a": }')
+        assert.equal(value, undefined)
+        assert.equal(typeof error, "string")
+    })
+})
