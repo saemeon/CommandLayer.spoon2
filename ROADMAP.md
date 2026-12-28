@@ -131,10 +131,10 @@ done when: each finding below is fixed with a test, or dropped with a reason in 
 - [ ] `system.paste` waits for released modifiers
 - [ ] glyph colour from `hs.hostinfo.interfaceStyle()`; chord symbols (⌃⌥⇧⌘) in place of the raw chord
 - [x] decided (owner, 2026-12-28): keep the Maccy and Raycast plugins as planned; route only the window extras (undo, stepping, saved layouts) to a Spoon
-- Q: Shall the GitHub topic `hammerspoon2-spoon` stay on the repository?
-  - why: the list's job finds repositories by that topic twice a month and opens a report issue, so the Spoon may be found before you choose. The review says the topic is set; I did not check it on GitHub.
-  - options: (a) remove it until the Spoon is ready; (b) leave it
-  - proposed: (a)
+- [x] decided (owner, 2026-12-28): the GitHub topic stays; the Spoon is made ready to be found
+- [x] ready to be found: `minimumHSVersion` 2.0.1, a description that names what it opens, README sections Install, Permissions, Use (prefixes and keys), Your files, Other Spoons
+- [ ] a screenshot in the README (owner: the launcher has to be seen first)
+- [ ] push the local commits (owner); the list reads the remote
 
 ### Plugins for workers
 One item per extension of the Lua launcher that is not ported yet. A worker takes one item.

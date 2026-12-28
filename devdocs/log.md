@@ -503,3 +503,11 @@ planned `maccy` and `raycast` plugins and the `snippets` plugin stay; clipboard 
 snippets are not routed to another Spoon. Only the window extras that were never planned
 (undo, stepping, saved layouts) go to a Spoon.
 
+## [2026-12-28] decision | The topic stays, the Spoon is made ready to be found
+The owner, by voice: it is fine if awesome-hs2 finds the Spoon soon; prepare the Spoon for
+it. Done: `minimumHSVersion` 2.0.1 (the only version tested), a description that names what
+the launcher opens, and README sections Install, Permissions, Use, Your files and Other
+Spoons. The prefixes in the README are read from the plugins' declarations. Open: a
+screenshot, and the push, both the owner's. Not checked: that the topic is set on GitHub,
+and the list's own rules beyond the review's reading of them.
+

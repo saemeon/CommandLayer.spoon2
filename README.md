@@ -7,6 +7,76 @@ A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/
 - Pickers with prefixes. A plugin is one file that declares commands, sources and pickers.
 - The launcher dispatches to tools that exist: macOS, other Spoons and command line tools.
 
+## Install
+
+Command Layer needs [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), version 2.0.1 or later. It is tested on 2.0.1 only. Add this to your Hammerspoon 2 `init.js`:
+
+```js
+hs.spoons.use("CommandLayer", {
+    source: "saemeon/CommandLayer.spoon2",
+    hotkeys: "default",
+    start: true,
+})
+```
+
+`alt+space` then opens the launcher. To use another key, give `hotkeys: { enter: [["cmd"], "space"] }`.
+
+## Permissions
+
+macOS asks for each of these the first time a feature needs it.
+
+- **Accessibility**, for Hammerspoon 2: the hotkey, the windows of other apps, their menu items, and keys sent to an app.
+- **Automation**, for each app that Hammerspoon 2 controls: your browser for its tabs, Finder, and Terminal.
+
+## Use
+
+Type to search apps, commands and everything else in the root. A prefix opens one picker:
+
+| Prefix | Picker |
+| --- | --- |
+| `>` | Commands |
+| `?` | Help: every prefix |
+| `files ` | Files |
+| `windows ` | Windows |
+| `tabs `, `bookmarks ` | Browser tabs and bookmarks |
+| `menus ` | Menu items of the app in front |
+| `projects ` | Projects |
+| `processes ` | Processes |
+| `shortcuts ` | Shortcuts of the Shortcuts app |
+| `systemsettings ` | Panes of System Settings |
+| `spoons ` | Actions of your other Spoons |
+| `icons ` | Icon names for plugins |
+| `awake ` | Keep awake |
+| `brew install `, `brew search `, `brew info ` | Homebrew |
+
+Keys while the launcher is open:
+
+| Key | Does |
+| --- | --- |
+| `cmd+k` | Shows the actions for the selected row |
+| `cmd+p` | Files |
+| `cmd+shift+p`, `cmd+o` | Commands |
+
+## Your files
+
+They are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder you give as `userDir`.
+
+- `settings.json`: settings in VS Code's shape, such as `"quickOpen.iconTheme": "codicons"`.
+- `keybindings.json`: a list of `{ "key", "command", "args", "when" }`.
+- `plugins/`: your own plugins, one file each.
+
+A mistake in a file shows in one alert, and the files load again when you save.
+
+## Other Spoons
+
+Each action that another loaded Spoon exports in `bindings` is a row. A Spoon without `bindings` gets rows through the setting `spoons.methods`:
+
+```json
+"spoons.methods": [
+    { "title": "Countdown 25 min", "spoon": "hs_countdown-gt", "method": "countdownStart", "args": [25] }
+]
+```
+
 The contract between the kernel and its plugins is in [`devdocs/design.md`](devdocs/design.md). The work plan is in [`ROADMAP.md`](ROADMAP.md).
 
 ## Working on it
@@ -31,7 +101,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.9.1 | A keyboard launcher shaped like VS Code's command palette. |
+| [CommandLayer](#commandlayer) | 0.9.2 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
@@ -60,6 +130,6 @@ hs.spoons.use("CommandLayer", {
 })
 ```
 
-[Documentation](https://saemeon.github.io/CommandLayer.spoon2/CommandLayer.html) · [Source](CommandLayer.spoon2)
+[Documentation](https://saemeon.github.io/CommandLayer.spoon2/CommandLayer.html) · [Source](CommandLayer.spoon2) · Needs Hammerspoon 2 2.0.1 or later
 
 <!-- END SPOONS -->
