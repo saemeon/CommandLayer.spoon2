@@ -770,3 +770,10 @@ The state from before is kept beside `state.json` as `state.json.before-import`.
 Asked by the owner; the Lua launcher had it (`pickerRows`). The `help` plugin gives its rows to the entry
 picker with `when: "hasQuery"`, so the untyped list stays as it was; the core did not change. Every picker
 with a prefix has a title now. A panel with its own row shares the key of its picker's row, so it shows once.
+
+## [2026-12-28] finding | What of the chooser can be styled
+Asked by the owner. Hammerspoon 2's `HSChooser` takes `backgroundColor` (glass without one), `cornerRadius`,
+`borderColor`, `borderWidth`, a colour each for text, subtext, query, placeholder and selection, and three
+font sizes; the Lua launcher's chooser had no border, shadow or corner radius to set. Tried with a scratch chooser in
+four styles. There is no property for the shadow: the source only redraws the window's own (`refreshShadow`). Not
+possible: a colour per row, styled parts of a text, rounded selection, a gradient.
