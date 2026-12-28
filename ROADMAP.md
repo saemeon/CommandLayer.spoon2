@@ -80,7 +80,8 @@ done when: the README on GitHub shows the launcher in a screenshot (owner)
 done when: Hammerspoon 1 is off for some days and nothing is missed (owner)
 Its scripts are ported to private files beside the launcher's: the keyboard layer and the menu bar as modules of
 `init.js`, the browser remote and the media control as plugins. All are switched off, as two apps must not hold the same keys.
-- [ ] switch: quit Hammerspoon 1 and stop it from starting at login, turn the ported parts on, reload
+- [x] switch: Hammerspoon 1 quit, the ported parts on (2026-12-28)
+- [ ] in the apps' settings: Hammerspoon 1 does not start at login, Hammerspoon 2 does
 - [ ] the keyboard layer: symbols with option, function keys with hyper, window mode, F3 for the display, control twice
 - [ ] `media ` shows the right states of the speaker, the TV and the server; then one harmless action of each
 - [ ] the volume keys, held too; the remote's keys, in the launcher, in YouTube and on another web page
