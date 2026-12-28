@@ -9,101 +9,44 @@ A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/
 
 ## How it works
 
-<!-- Four layouts of one chart. The owner picks one; the others go. -->
-
-### Layout 1: a line from you to the tool
-
-```mermaid
-flowchart LR
-    you(["You<br>a key, typed text"])
-    presenter["Presenter<br>draws the list"]
-    kernel["Kernel<br>matches, ranks,<br>runs by id"]
-    sources["Sources<br>give rows"]
-    commands["Commands<br>dispatch"]
-    tools["macOS<br>Other Spoons<br>Command line tools"]
-
-    you <--> presenter
-    presenter <--> kernel
-    kernel <--> sources
-    kernel --> commands
-    commands --> tools
-    sources -.-> tools
-```
-
-### Layout 2: top to bottom
+One launch, from the key you press to the tool that does the work:
 
 ```mermaid
 flowchart TB
-    you(["You: a key, typed text"])
-    files[/"Your files: settings.json, keybindings.json, plugins/"/]
-    kernel["Kernel<br>pickers, prefixes, when clauses, ranking"]
-    subgraph plugins [Plugins, one file each]
-        direction LR
-        presenter["Presenter<br>draws the list"]
-        sources["Sources<br>give rows"]
-        commands["Commands<br>run by id"]
-        themes["Icon themes"]
-        presenter ~~~ sources ~~~ commands ~~~ themes
-    end
-    subgraph tools [What already exists]
-        direction LR
-        macos["macOS"]
-        spoons["Other Spoons"]
-        cli["Command line tools"]
-        macos ~~~ spoons ~~~ cli
-    end
-    you --> kernel
-    files --> kernel
-    kernel <--> plugins
-    plugins -- "dispatch" --> tools
-```
+    you(["You"])
+    files[/"Your files<br>settings.json<br>keybindings.json<br>plugins/"/]
 
-### Layout 3: the kernel in the middle
-
-```mermaid
-flowchart LR
-    subgraph left [You]
-        direction TB
-        you(["A key,<br>typed text"])
-        files[/"settings.json<br>keybindings.json<br>plugins/"/]
-        you ~~~ files
+    subgraph kernel [Kernel]
+        picker["Choose the picker<br>by key or typed prefix"]
+        rank["Match and rank<br>the rows, drop those<br>whose when is false"]
+        ask["Ask for arguments<br>the command still needs"]
+        run["Run the command<br>by its id"]
     end
-    kernel(("Kernel"))
+
     subgraph plugins [Plugins]
-        direction TB
-        presenter["Presenter: draws the list"]
-        sources["Sources: give rows"]
-        commands["Commands: run by id"]
-        themes["Icon themes"]
-        presenter ~~~ sources ~~~ commands ~~~ themes
+        sources["Sources<br>apps, files, windows,<br>tabs, menus, ..."]
+        presenter["Presenter<br>draws the list"]
+        commands["Commands<br>open, focus, copy, ..."]
     end
+
     subgraph tools [What already exists]
-        direction TB
         macos["macOS"]
         spoons["Other Spoons"]
         cli["Command line tools"]
-        macos ~~~ spoons ~~~ cli
     end
-    left --> kernel
-    kernel <--> plugins
-    plugins -- "dispatch" --> tools
+
+    you -- "1 key, typed text" --> picker
+    files -. "settings, keys,<br>own plugins" .-> picker
+    picker -- "2 asks for rows" --> sources
+    sources -- "3 rows" --> rank
+    rank -- "4 view" --> presenter
+    presenter -- "5 your pick" --> ask
+    ask -- "6 values" --> run
+    run -- "7 runs" --> commands
+    commands -- "8 dispatch" --> macos & spoons & cli
 ```
 
-### Layout 4: three boxes
-
-```mermaid
-flowchart LR
-    you(["You press a key<br>and type"])
-    subgraph spoon [Command Layer]
-        direction TB
-        kernel["Kernel: matches what you type,<br>ranks rows, runs commands by id"]
-        plugins["Plugins: sources, commands,<br>pickers, presenter, icon themes"]
-        kernel <--> plugins
-    end
-    tools["What already exists:<br>macOS, other Spoons,<br>command line tools"]
-    you --> spoon
-    spoon -- "dispatch" --> tools
-```
+Sources also read from what already exists: Spotlight, the open windows, `git`, your browser.
 
 - The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
 - A **plugin** declares sources, commands, pickers and keys. It holds no logic that a tool already has: it dispatches.
