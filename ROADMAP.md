@@ -76,7 +76,9 @@ keys, so they go off before Hammerspoon 1 runs again. First impression of the ow
 - [ ] the volume keys, held too; the remote's keys, in the launcher, in YouTube and on another web page
 - [ ] the menu bar: keep awake with the lid closed, Volume Keys, Reload
 - [x] the private files into the dotfiles, linked from their old place (2026-12-28)
-- [ ] afterwards: the old scripts out of the dotfiles, and the app removed
+- [ ] port what the old media control got on another Mac since: updates, system status, a restart menu, library rescan
+- [ ] switch the other Mac over too; its Hammerspoon 1 uses the same dotfiles
+- [ ] afterwards, on every Mac: the old scripts out of the dotfiles, and the app removed
 
 #### See it on screen
 done when: seen on screen: each line below is ticked, or its fault is an item of its own (owner)
