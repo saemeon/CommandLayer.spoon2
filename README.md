@@ -180,6 +180,10 @@ Each action that another loaded Spoon exports in `bindings` is a row. A Spoon wi
 
 The contract between the kernel and its plugins is in [`devdocs/design.md`](devdocs/design.md). The work plan is in [`ROADMAP.md`](ROADMAP.md).
 
+## Credits
+
+The shape is [Visual Studio Code](https://github.com/microsoft/vscode)'s. The panels owe much to [MenuHammer](https://github.com/FryJay/MenuHammer), [Spacemacs](https://github.com/syl20bnr/spacemacs) and [which-key](https://github.com/folke/which-key.nvim), and matching is [fzf](https://github.com/junegunn/fzf)'s, through [fzf-for-js](https://github.com/ajitid/fzf-for-js). [`PRIOR_ART.md`](PRIOR_ART.md) names every project and what came from it.
+
 ## Working on it
 
 You need [Node.js](https://nodejs.org) 22 or later.
