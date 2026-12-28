@@ -826,3 +826,7 @@ a shell that has itself ended goes on. `hs.userdefaults.on` did not report a val
 `assets/launcher.gif`, 14 s, built from pictures of the launcher's window alone (`hs.window.snapshotForID`), so the desktop is not in
 it. A search in the root can show private rows (a number matched browser pages): look at every frame before publishing one.
 It shows the keys shared with VS Code (owner). The rows of `files ` and `recent ` in it are made up, drawn in a chooser with the same style.
+
+## [2026-12-28] decision | The README is dry
+The owner found it too promotional and wordy, "The idea" most of all. That section is now "Design", three sentences. The README describes; it does not
+address the reader's needs or praise.

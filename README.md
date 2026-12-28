@@ -4,22 +4,11 @@ A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/
 
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum, the prefixes and the window panel](assets/launcher.gif)
 
-It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon), the version in Lua for Hammerspoon 1, written anew in JavaScript.
+It replaces [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon), which is written in Lua for Hammerspoon 1.
 
-- Commands run by id, with `when` clauses over context keys.
-- `settings.json` and `keybindings.json` in VS Code's shape, read from `~/.config/Hammerspoon2/commandlayer/`.
-- Pickers with prefixes. A plugin is one file that declares commands, sources and pickers.
+## Design
 
-## The idea
-
-**Don't fight the system, ride it.** Your Mac can already do most things: macOS, your apps, other Spoons and command line tools. What is missing is one place to reach them all with the keyboard. Command Layer is that place.
-
-- **One layer over your tools.** You search, choose, and the launcher passes your choice on. ripgrep searches, git commits, macOS moves the window.
-- **Dispatch first.** If a tool already does the job, a plugin calls it and does not build it again. So the tool stays yours: its settings, its updates, and a way to use it without the launcher.
-- **Own code where it helps.** Dispatching is the preference, not a limit. A plugin is JavaScript and can do its own work: the window layouts do, and so can yours.
-- **Everything is a command.** Each action has an id. You can run it from the list, a key, a panel or a script, and change it in a text file.
-
-## How it works
+The launcher finds and runs commands. Where macOS, an app, another Spoon or a command line tool already does a job, a plugin calls it. Otherwise the plugin has its own code; the window layouts are an example.
 
 ```mermaid
 %%{init: {"flowchart": {"rankSpacing": 30, "nodeSpacing": 18, "padding": 10}}}%%
@@ -42,13 +31,15 @@ flowchart LR
     linkStyle 4,5,6 marker-end:none
 ```
 
-- The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
-- A **plugin** declares sources, commands, pickers and keys. Most plugins dispatch to a tool; some do the work in their own code.
-- The **presenter** is a plugin too. It only draws rows and reports a pick, so another one can replace it.
+- The **kernel** matches the typed text, asks the plugins for rows and runs commands by id. It knows no plugin by name.
+- A **plugin** is one JavaScript file that declares commands, sources, pickers and keys.
+- The **presenter** draws the rows and reports the pick. It is a plugin and can be replaced.
+
+The contract between the kernel and its plugins is in [`devdocs/design.md`](devdocs/design.md).
 
 ## Install
 
-Command Layer needs [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), version 2.0.1 or later. It is tested on 2.0.1 only. Add this to your Hammerspoon 2 `init.js`:
+Requires Hammerspoon 2.0.1 or later; tested on 2.0.1 only. In the Hammerspoon 2 `init.js`:
 
 ```js
 hs.spoons.use("CommandLayer", {
@@ -58,66 +49,66 @@ hs.spoons.use("CommandLayer", {
 })
 ```
 
-`alt+space` then opens the launcher. To use another key, give `hotkeys: { enter: [["cmd"], "space"] }`.
+The default key is `alt+space`. For another key: `hotkeys: { enter: [["cmd"], "space"] }`.
 
 ## Permissions
 
-macOS asks for each of these the first time a feature needs it.
+macOS asks for these when a feature first needs them.
 
-- **Accessibility**, for Hammerspoon 2: the hotkey, the windows of other apps, their menu items, and keys sent to an app.
-- **Automation**, for each app that Hammerspoon 2 controls: your browser for its tabs, Finder, and Terminal.
+- **Accessibility**: the hotkey, windows and menu items of other apps, and keys sent to an app.
+- **Automation**, per app: the browser (tabs), Finder and Terminal.
 
 ## Use
 
-Type to search apps, commands and everything else in the root. A prefix opens one picker, and a picker is also found by its name: type `wind` and pick "Open Windows".
+Without a prefix, the launcher searches apps, commands and other sources together. A prefix opens one picker. Pickers are also found by name.
 
 | Prefix | Picker |
 | --- | --- |
 | `>` | Commands |
-| `?` | Help: every prefix |
+| `?` | List of prefixes |
 | `files ` | Files |
 | `windows ` | Open windows |
 | `tabs `, `bookmarks `, `history ` | Browser tabs, bookmarks and history |
 | `menus ` | Menu items of the app in front |
 | `recent ` | Recent projects, tabs, windows and apps |
-| `context ` | What is in front: the page, the selection, the window |
+| `context ` | The page, selection and window in front |
 | `projects ` | Projects |
-| `zoxide ` | Folders you visit, in zoxide's order |
-| `repos `, `prs `, `issues ` | Your GitHub repositories, pull requests and issues |
+| `zoxide ` | Folders from zoxide |
+| `repos `, `prs `, `issues ` | GitHub repositories, pull requests and issues |
 | `processes ` | Processes |
 | `shortcuts ` | Shortcuts of the Shortcuts app |
 | `systemsettings ` | Panes of System Settings |
-| `settings ` | Every setting, its value now and what it does |
-| `keybindings ` | Every keyboard shortcut in effect |
-| `spoons ` | Actions of your other Spoons |
+| `settings ` | Settings with their current values |
+| `keybindings ` | Keyboard shortcuts in effect |
+| `spoons ` | Actions of other Spoons |
 | `icons ` | Icon names for plugins |
 | `awake ` | Keep awake |
 | `brew install `, `brew search `, `brew info ` | Homebrew |
 
 Keys while the launcher is open:
 
-| Key | Does |
+| Key | Opens |
 | --- | --- |
-| `cmd+k` | Shows the actions for the selected row |
+| `cmd+k` | Actions for the selected row |
 | `cmd+p` | Files |
 | `cmd+r` | Recent |
 | `cmd+.` | Context |
 | `cmd+shift+p`, `cmd+o` | Commands |
 
-## Your files
+## Configuration
 
-They are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder you give as `userDir`.
+The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder set as `userDir`.
 
-- `settings.json`: settings in VS Code's shape, such as `"quickOpen.iconTheme": "codicons"`. With `"$schema": "./settings.schema.json"` in it, an editor completes them.
+- `settings.json`: settings as in VS Code, for example `"quickOpen.iconTheme": "codicons"`. `"$schema": "./settings.schema.json"` turns on completion in an editor.
 - `keybindings.json`: a list of `{ "key", "command", "args", "when" }`.
 - `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL.
 - `plugins/`: your own plugins, one file each.
 
-A mistake in a file shows in one alert, and the files load again when you save.
+The launcher reloads the files when they are saved and shows mistakes in one alert. A change to a plugin needs a reload of Hammerspoon.
 
-## The look
+## Style
 
-`quickOpen.style` in `settings.json` styles the list and the key panels. Leave out what should stay as it is; saving the file takes effect at once.
+`quickOpen.style` in `settings.json` applies to the list and the key panels. All fields are optional.
 
 ```json
 "quickOpen.style": { "borderColor": "#FF9500", "borderWidth": 1.5, "cornerRadius": 18, "selectionColor": "#0A84FF73" }
@@ -128,7 +119,7 @@ A mistake in a file shows in one alert, and the files load again when you save.
 
 ## Views and the key panel
 
-A view shows a few commands of your choice. With `"presenter": "keyPanel"` it is a panel of icons, where one key runs a command and the app you work in stays in front. In `settings.json`:
+A view is a picker with a fixed set of commands. It is a list, or with `"presenter": "keyPanel"` a panel of tiles in which one key runs a command. The panel does not take the focus from the app in front. In `settings.json`:
 
 ```json
 "pickers": {
@@ -144,15 +135,19 @@ A view shows a few commands of your choice. With `"presenter": "keyPanel"` it is
 }
 ```
 
-and a key for it in `keybindings.json`:
+A key for it in `keybindings.json`:
 
 ```json
 { "key": "ctrl+alt+s", "command": "quickOpen", "args": { "picker": "sound" }, "global": true }
 ```
 
-`mnemonic` is the letter; without one a free letter is chosen. `"after": "stay"` keeps the panel open, and `"repeat"` runs the command again while its key is held. Without `presenter` a view is a list. Media: Show Controls and Window: Show Controls are views that come with the launcher.
+- `mnemonic`: the letter. If omitted, a free letter is used.
+- `"after": "stay"`: the panel stays open.
+- `"repeat"`: the command repeats while its key is held.
 
-The home panel shows views as tiles: one key goes down to a view, escape or backspace goes up again. Open it with View: Show Home Panel or a key of your own, and choose its tiles in `settings.json`:
+Two views are included: Media: Show Controls and Window: Show Controls.
+
+The home panel (View: Show Home Panel) shows views as tiles. A key opens a view; escape or backspace goes back. Its tiles are set in `settings.json`:
 
 ```json
 "pickers": {
@@ -166,9 +161,9 @@ The home panel shows views as tiles: one key goes down to a view, escape or back
 }
 ```
 
-## Keys in a row
+## Key sequences
 
-A key in `keybindings.json` can go on with letters or digits. After the first key a small guide along the lower edge shows what can follow:
+A key in `keybindings.json` can be followed by letters or digits. After the first key, a guide at the lower edge of the screen lists the keys that can follow:
 
 ```json
 { "key": "ctrl+alt+k h", "command": "workbench.showHome", "global": true },
@@ -177,17 +172,17 @@ A key in `keybindings.json` can go on with letters or digits. After the first ke
 { "key": "ctrl+alt+k r", "command": "quickOpen", "args": { "query": "recent " }, "global": true }
 ```
 
-The guide is drawn after 0.2 seconds (`quickOpen.guideDelay`), but its keys work at once: if you know them, you see nothing. Name a group of keys in `settings.json`:
+The guide appears after 0.2 seconds (`quickOpen.guideDelay`); the keys work before that. A group of keys gets a name in `settings.json`:
 
 ```json
 "quickOpen.keyGroups": { "ctrl+alt+k m": { "title": "Media", "icon": { "symbol": "play" } } }
 ```
 
-An arrow on a tile leads to another panel, and a pin keeps the panel open.
+In the guide and in panels, an arrow marks a tile that opens another panel, and a pin marks one that keeps the panel open.
 
 ## Other Spoons
 
-Each action that another loaded Spoon exports in `bindings` is a row. A Spoon without `bindings` gets rows through the setting `spoons.methods`:
+The actions that a loaded Spoon exports in `bindings` are listed under `spoons `. For a Spoon without `bindings`, use the setting `spoons.methods`:
 
 ```json
 "spoons.methods": [
@@ -195,15 +190,17 @@ Each action that another loaded Spoon exports in `bindings` is a row. A Spoon wi
 ]
 ```
 
-The contract between the kernel and its plugins is in [`devdocs/design.md`](devdocs/design.md). The work plan is in [`ROADMAP.md`](ROADMAP.md).
-
 ## Credits
 
-The shape is [Visual Studio Code](https://github.com/microsoft/vscode)'s. The panels owe much to [MenuHammer](https://github.com/FryJay/MenuHammer), [Spacemacs](https://github.com/syl20bnr/spacemacs) and [which-key](https://github.com/folke/which-key.nvim), and matching is [fzf](https://github.com/junegunn/fzf)'s, through [fzf-for-js](https://github.com/ajitid/fzf-for-js). [`PRIOR_ART.md`](PRIOR_ART.md) names every project and what came from it.
+- [Visual Studio Code](https://github.com/microsoft/vscode): commands, `when` clauses, settings and keybindings.
+- [MenuHammer](https://github.com/FryJay/MenuHammer), [Spacemacs](https://github.com/syl20bnr/spacemacs) and [which-key](https://github.com/folke/which-key.nvim): the panels and the guide.
+- [fzf](https://github.com/junegunn/fzf), through [fzf-for-js](https://github.com/ajitid/fzf-for-js): matching.
 
-## Working on it
+[`PRIOR_ART.md`](PRIOR_ART.md) has the full list.
 
-You need [Node.js](https://nodejs.org) 22 or later.
+## Development
+
+Requires [Node.js](https://nodejs.org) 22 or later. Open work is in [`ROADMAP.md`](ROADMAP.md).
 
 ```sh
 npm install
@@ -213,7 +210,7 @@ npm run typecheck   # the Spoon against Hammerspoon 2's API
 npm run build       # the Spoon's init.d.ts
 ```
 
-The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template); its tooling generates the list below and the docs site.
+The repository is based on [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template), whose tooling generates the section below and the docs site.
 
 <!-- BEGIN SPOONS: generated by tools/generate-readme.js, so don't edit between these markers -->
 
