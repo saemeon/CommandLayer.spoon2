@@ -8,8 +8,6 @@ It opens apps, files, windows and browser tabs, and runs commands, from one text
 
 I built it for myself, to replace existing launchers with one whose functions and coverage I can freely configure and extend.
 
-It replaces [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon), which is written in Lua for Hammerspoon 1.
-
 ## What it does
 
 - **Apps and windows**: open, hide and quit apps; go to an open window; move a window to a half, a third, a corner or the next screen.
@@ -36,6 +34,14 @@ Most of this is done by tools that are already there, such as Spotlight, ripgrep
 These are the defaults. `alt+space` is changed in `init.js`, everything else in two text files: `keybindings.json` for keys, `settings.json` for prefixes, the look, links, shell commands and panels. A change takes effect on save. [Plugins](#write-a-plugin) add more. See [Configuration](#configuration).
 
 The repository is set up for coding agents such as Claude Code: `AGENTS.md`, `CLAUDE.md` and `devdocs/design.md` describe the rules and the plugin contract, and the tests run without Hammerspoon. To change the launcher itself, clone the repository, give `path` instead of `source` in `init.js`, and let an agent work in the clone. Your own plugins need no clone; they go into your configuration folder.
+
+## Who it is for
+
+It suits people who want their launcher's configuration in text files, for example in their dotfiles, and want to change or extend the launcher with JavaScript. It has no settings window and no store of extensions; for those, use Raycast or Alfred.
+
+## Status
+
+Early version, so far used by its author only. It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon) for Hammerspoon 1, which I used for quite a while without problems. This version is written anew in JavaScript, with the help of Claude Code.
 
 ## Install
 

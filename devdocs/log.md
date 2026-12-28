@@ -836,3 +836,8 @@ The owner: how it works inside is not needed at the top. "What it does" lists th
 
 ## [2026-12-28] done | A plugin example in the README, and CONTRIBUTING.md
 Asked by the owner. `tests/readme.test.js` runs the example as it stands in the README. The development notes moved to `CONTRIBUTING.md`.
+
+## [2026-12-28] done | The README's install and plugin example work on a clean start
+A second Hammerspoon 2.0.1 ran with a temporary home folder (`open -n --env CFFIXED_USER_HOME=<folder>`), so it had no settings and no Spoons. With only
+the README's lines it installed 0.31.0 from GitHub, opened and closed; `notes `, a sum and `?` gave the right rows. Not covered: the first
+questions of macOS for permissions, as the app has them on this Mac.
