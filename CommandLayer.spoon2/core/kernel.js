@@ -521,9 +521,11 @@ function create(host, options = {}) {
         const search = source.mode === "search"
         const states = search ? level.searches : level.lists
         let state = states.get(name)
-        if (state && !state.stale && (!search || state.query === text)) return
+        // An invalidate while another level was on top (a question) is seen by its count.
+        const count = session?.invalidated.get(name) ?? 0
+        if (state && !state.stale && state.count === count && (!search || state.query === text)) return
         state?.controller.abort()
-        state = { rows: state?.rows ?? [], pending: true, stale: false, query: text, controller: new AbortController(), reads: new Set() }
+        state = { rows: state?.rows ?? [], pending: true, stale: false, count, query: text, controller: new AbortController(), reads: new Set() }
         states.set(name, state)
         const land = (rows) => {
             if (state.controller.signal.aborted || states.get(name) !== state) return false
@@ -671,7 +673,7 @@ function create(host, options = {}) {
     }
 
     function openSession(ctx) {
-        session = { ctx: ctx ?? makeContext(), level: null, resolve: null, closed: false }
+        session = { ctx: ctx ?? makeContext(), level: null, resolve: null, closed: false, invalidated: new Map() }
         host.presenter.onQuery = (query) => {
             if (!session?.level || !session.resolve) return
             session.level.query = query
@@ -1029,9 +1031,10 @@ function create(host, options = {}) {
      * @param {string} name The source's name
      */
     function invalidate(name) {
-        const level = session?.level
-        if (!level) return
-        const state = level.lists.get(name) ?? level.searches.get(name)
+        if (!session) return
+        session.invalidated.set(name, (session.invalidated.get(name) ?? 0) + 1)
+        const level = session.level
+        const state = level?.lists.get(name) ?? level?.searches.get(name)
         if (!state) return
         state.stale = true
         redraw()

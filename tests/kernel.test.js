@@ -551,6 +551,25 @@ describe("sources", () => {
         assert.equal(kernel.isOpen(), true)
     })
 
+    it("shows fresh rows after a command that asked a question and stays", async () => {
+        const state = { speed: "slow" }
+        const lamp = (cl) => ({
+            name: "lamp", configurationDefaults: { "quickOpen.defaultPicker": "lamp" },
+            commands: [{
+                id: "lamp.speed", title: "Speed", after: "stay", args: { value: { options: ["slow", "fast"] } },
+                run: ({ value }) => { state.speed = value; cl.invalidate("lamp.rows") },
+            }],
+            sources: { "lamp.rows": { mode: "list", pickers: ["lamp"], rows: () => [{ label: `speed ${state.speed}`, key: "speed", command: "lamp.speed" }] } },
+            pickers: [{ name: "lamp" }],
+        })
+        const { kernel, host } = setup([lamp])
+        kernel.enter()
+        await tick()
+        await host.pick("speed slow")
+        await host.pick("fast")
+        assert.deepEqual(host.labels(), ["speed fast"])
+    })
+
     it("logs a source that throws and shows the other rows", async () => {
         const broken = () => ({
             name: "b", configurationDefaults: { "quickOpen.defaultPicker": "p" },
