@@ -69,18 +69,22 @@ done when: seen on screen: each line below is ticked, or its fault is an item of
 - [x] `cmd+r` opens Recent; `cmd+.` opens Context with Brave's page first (2026-12-28)
 
 The launcher itself:
-- [ ] return on an app's row brings the app forward
-- [ ] `cmd+p` files, `cmd+o` palette, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open
-- [ ] `?` lists the prefixes and a pick types one; `keybindings ` lists the keys and a pick opens the file
-- [ ] in `awake ` a row keeps its place and its highlight after a pick
+- [x] return on an app's row brings the app forward (2026-12-28)
+- [x] `cmd+p` files, `cmd+o` palette; the prefix stays when you type (2026-12-28)
+- [ ] your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open
+- [x] `?` lists the prefixes and a pick types one (2026-12-28)
+- [ ] `keybindings ` lists the keys and a pick opens the file
+- [x] in `awake ` a row keeps its place and its highlight after a pick (2026-12-28)
+- [ ] `cmd+k` in `projects ` with Claude in front: it failed now and then, but every press that was traced reached the launcher and opened the actions. Does it fail only while a question of Claude is on screen?
 - [ ] with two screens, the launcher opens on the one with the focused window
 - [ ] `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette; Show Icon Table opens the page with the glyphs drawn
 
 Files, projects and git:
-- [ ] `files ` finds a file and return opens it; a project opens in VS Code
-- [ ] Open With… on a file: the default app is first and the pick opens it; the same for a folder, a URL (once with Safari) and several files selected in Finder
+- [x] `files ` finds a file and return opens it; a project opens in VS Code (2026-12-28)
+- [x] Open With… on a file: the default app is first and the pick opens it (2026-12-28)
+- [ ] Open With… for a folder, a URL (once with Safari) and several files selected in Finder
 - [ ] Search In… on a folder shows lines while you type and opens the right one
-- [ ] Git: Checkout to… asks for a repository and then for one of its branches
+- [x] Git: Checkout to… asks for a repository and then for one of its branches, and says so (2026-12-28)
 - [ ] `cmd+k` on a project, Open in lazygit, opens it there
 - [ ] `repos `, `prs ` and `issues ` list rows and a pick opens the browser; `cmd+k` on a repository clones it
 - [ ] `zoxide ` lists your folders and return opens one
@@ -101,7 +105,7 @@ Browser and web:
 - [ ] `webview.open` shows a page in the middle with the focus, a second page replaces it, escape closes it and the focus goes back
 
 Text, sound and calculation:
-- [ ] `2+3*4` gives `14`
+- [x] `2+3*4` gives `14` (2026-12-28)
 - [ ] Look Up, Search the Web and Copy act on a word selected in TextEdit; in `cmd+.` that word is a row, and Copy Path copies three lines for three files selected in Finder
 - [ ] Play/Pause and the track commands act on a player; Set Output Device… lists your devices with Current on the right one
 - [ ] with the cursor in a password field: Emoji & Symbols and a screen capture press no key and an alert names the app; Play/Pause gives an alert, and does the music react?
