@@ -31,18 +31,19 @@ flowchart LR
     spoons["Other Spoons"]
     cli["Command line tools"]
 
+    you -- "press the hotkey" --> kernel
     you -- "search and<br>choose" --> presenter
     presenter -- "search text,<br>your choice" --> kernel
     kernel -- "run the<br>chosen command" --> plugins
     plugins -- "dispatch" --> macos
     plugins -- "dispatch" --> spoons
     plugins -- "dispatch" --> cli
-    presenter <-- "ranked list<br>to show" --> kernel
+    presenter <-- "open, show the<br>ranked list" --> kernel
     kernel <-- "available commands<br>and items" --> plugins
     presenter <-- "configure" --> look
 
     %% Real arrows back would reorder the boxes, so the last three hide their front heads.
-    linkStyle 8,9,10 marker-end:none
+    linkStyle 9,10,11 marker-end:none
 ```
 
 - The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
