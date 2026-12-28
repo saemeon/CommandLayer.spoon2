@@ -31,12 +31,6 @@ flowchart LR
     linkStyle 4,5,6 marker-end:none
 ```
 
-- The **kernel** matches the typed text, asks the plugins for rows and runs commands by id. It knows no plugin by name.
-- A **plugin** is one JavaScript file that declares commands, sources, pickers and keys.
-- The **presenter** draws the rows and reports the pick. It is a plugin and can be replaced.
-
-The contract between the kernel and its plugins is in [`devdocs/design.md`](devdocs/design.md).
-
 ## Install
 
 Requires Hammerspoon 2.0.1 or later; tested on 2.0.1 only. In the Hammerspoon 2 `init.js`:
@@ -189,6 +183,14 @@ The actions that a loaded Spoon exports in `bindings` are listed under `spoons `
     { "title": "Countdown 25 min", "spoon": "hs_countdown-gt", "method": "countdownStart", "args": [25] }
 ]
 ```
+
+## Under the hood
+
+- The **kernel** matches the typed text, asks the plugins for rows and runs commands by id.
+- A **plugin** is one JavaScript file that declares commands, sources, pickers and keys.
+- The **presenter** draws the rows and reports the pick. It is a plugin and can be replaced.
+
+The contract between the kernel and its plugins is in [`devdocs/design.md`](devdocs/design.md).
 
 ## Credits
 
