@@ -249,6 +249,8 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.windows.focus(id)`, `.close`, `.minimize`, `.toggleFullScreen`, `.setFrame(id, frame, seconds)`, `.moveToNextScreen` | By window id. |
 | `host.menus.items(id)`, `.activate(id)`, `.select(id, path)` | An app's menu tree as `{ title, enabled, separator, items }`; `items` blocks while the app answers. |
 | `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. |
+| `host.selection.read()` | The text selected in the app in front, through Accessibility; `null` for none, a password field or while Secure Input is on. |
+| `host.urlEvents.bind(name, fn)`, `.unbind(name)` | `hammerspoon2://<name>?…` URLs; `fn` gets the decoded fields. |
 | `host.after(seconds, fn)` | A timer. |
 | `host.restart()` | Reads the files and loads every plugin again. |
 
@@ -392,6 +394,10 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `raycast` | `raycastCommand` | | `raycast.open` with `{ target, title, fallbackText }`; rows from `raycast.commands` and `raycast.scriptDirectories` |
 | `ssh` | `sshHost` (with `host`) | | `ssh.connect` (also takes a `remoteProject`), `ssh.connectInEditor` |
 | `keybindings` | `keybinding` | | the `keybindings ` picker; a pick opens `keybindings.json` |
+| `grep` | | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
+| `selection` | `text` (with `text`) | `selectedText` | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
+| `vscode` | | | fourteen commands while VS Code is in front, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }` |
+| `urlhandler` | | | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; off as shipped |
 | `help` | `picker` | | the `?` picker; its rows run `quickOpen` with `{ query }` |
 | `codicons` | `icon` | | the icon theme `codicons`, the `icons ` picker, `codicons.copyName`, `codicons.showTable` (writes one HTML page of every icon through `host.pages.write(name, text)` and opens it) |
 | `lazygit` | | | `lazygit.open` with `{ folder }` (an item with `path`) |

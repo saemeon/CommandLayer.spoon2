@@ -525,3 +525,13 @@ so an edit to a file that is linked from elsewhere is read at the next reload on
 ## [2026-12-28] decision | The README chart
 The owner chose, after three rounds of drafts, a short workflow: you, presenter, kernel,
 plugins, and what the plugins dispatch to. No arguments, files or inner steps.
+
+## [2026-12-28] done | Fifth batch merged
+Merged from workers: `keybindings`, `grep`, `selection`, `vscode`, `urlhandler`. None has
+run in Hammerspoon 2 yet. A URL can come from any web page, so `urlhandler` is off as
+shipped and runs only listed ids; the page still chooses the args, so a listed `shell.run`
+would run anything. `grep` has no overall limit on `rg`: it shows the first 200 lines.
+
+## [2026-12-28] finding | `enabled: false` as a plugin's default does not switch it off
+`loadPlugin` reads `<name>.enabled` from the person's `settings.json` only, not from
+`configurationDefaults`. `urlhandler` checks the setting itself after the load.

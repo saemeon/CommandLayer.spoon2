@@ -105,7 +105,13 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] the owner's version 1 `keybindings.json` copied unchanged to `~/.config/Hammerspoon2/commandlayer/keybindings.json`, on the owner's word
 - to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
 - to see on screen: Show Icon Table opens the page in your browser, with the glyphs drawn (owner)
-- fifth batch: `keybindings` merged; `grep`, `selection`, `vscode`, `urlhandler` with workers. The owner said to merge each one when it is finished, and to go on with the others (2026-12-28)
+- [x] fifth batch merged: `keybindings`, `grep`, `selection`, `vscode`, `urlhandler`
+- sixth batch with workers: `ambient`, `context`, `github`, `Open With`, `zoxide`. The owner said to merge a batch when it is finished and to go on with the others (2026-12-28)
+- to see on screen: Search In… on a folder shows lines while you type and opens the right one; Look Up, Search the Web and Copy act on a word selected in TextEdit; Go to File…, New Terminal, Toggle Terminal and Toggle Sidebar act on VS Code; with `urlhandler.enabled` and a harmless command listed, its URL runs it and an unlisted one is refused (owner)
+- Q: Shall Open in VS Code, Open File at Line…, Clone Repository… and Open Setting… also show while another app is in front?
+  - why: they are offered only while VS Code is in front, as the item said; the Lua launcher offered them everywhere
+  - options: (a) everywhere; (b) only in VS Code
+  - proposed: (a), they are most useful from another app
 - to see on screen: `keybindings ` lists the keys, and a pick opens the file (owner)
 - [x] fourth batch merged: `media`, `hammerspoon`, `maccy`, `raycast`, `ssh`
 - to see on screen: Play/Pause and the track commands act on a player; Hammerspoon: Open Settings and Open Console; Maccy: Clipboard History opens, stays open and pastes into the app in front; the two Raycast rows open; an SSH host connects in the terminal and in the editor (owner)
@@ -155,7 +161,7 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the extensions that are not ported: an item each below
-- built by workers and merged, so without an item now: audio, brew, calculator, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, shortcuts, snippets, ssh, systemsettings
+- built by workers and merged, so without an item now: audio, brew, calculator, grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, selection, shortcuts, snippets, ssh, systemsettings, urlhandler, vscode
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
 - [x] parts of the daily set that were left out: items "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
@@ -224,13 +230,6 @@ done when: `tests/github.test.js` covers, beside the two commands `plugins/githu
 - uses: `list` sources with kept rows, `cl.exec` (`gh … --json`), an item context key, a command on `url` items
 - reference: `plugins/git.js` (`git.repositories`, `git.clone`), `plugins/apps.js` (a kept list read again behind an open)
 
-#### Plugin: grep
-done when: `tests/grep.test.js` covers Search In…: a folder or file is picked, then typed text is searched with `rg` as late rows `file:line`, and a pick opens the editor at that line
-- Lua: `grep.lua` (262 lines)
-- uses: a `search` source with `signal`, `editor.open` with `line`
-- reference: `plugins/files.js` (`files.search`)
-- note: the search reads the folder picked before from `given`, the fourth parameter of `rows`
-
 #### Plugin: rerun
 done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Command…, each with the arguments the command had
 - Lua: `rerun.lua` (105 lines)
@@ -244,12 +243,6 @@ done when: `tests/secureinput.test.js` covers a context key `secureInput`, and a
 - Lua: `secureinput.lua` (93 lines)
 - uses: a context key, a host service (check how Hammerspoon 2 reads Secure Input), a change in `plugins/system.js` (`press`)
 - reference: `plugins/system.js`
-
-#### Plugin: selection
-done when: `tests/selection.test.js` covers the selected text of the app in front as the context key `selectedText` (an item of kind `text`), with Look Up, Search the Web and Copy on it
-- Lua: `selection.lua` (149 lines)
-- uses: a context getter, a host service over `hs.ax`, commands with `current` and `preferCurrent`
-- reference: `plugins/files.js` (`finderSelection`), `plugins/browser.js` (`browser.searchWeb`)
 
 #### Plugin: settings
 done when: `tests/settings.test.js` covers a Settings picker that lists every plugin and every setting with its value now and its description, and opens `settings.json` on a pick
@@ -265,23 +258,12 @@ done when: `tests/tasks.test.js` covers the tasks of `tasks.json` in the person'
 - reference: `plugins/workbench.js` (`openUserFile`), `plugins/git.js` (`inTerminal`)
 - note: a plugin may not `require` from `core/`; ask in a `Q!:` how a plugin parses JSON with comments
 
-#### Plugin: urlhandler
-done when: `tests/urlhandler.test.js` covers a `hammerspoon2://` URL (check the scheme in `hs.urlevent`) with `command` and `args` running that command, and a problem for a URL that names no command
-- Lua: `urlhandler.lua` (73 lines)
-- uses: `cl.executeCommand`, a host service over `hs.urlevent`, `dispose`
-- reference: `plugins/keepawake.js` (`dispose`)
-
-#### Plugin: vscode
-done when: `tests/vscode.test.js` covers VS Code driven from outside with nothing installed in it: Go to File…, New Terminal, Toggle Sidebar and the other commands of the Lua original, offered while VS Code is in front
-- Lua: `vscode.lua` (449 lines). Its recent projects are already in `plugins/projects.js`
-- uses: commands with `when: "frontmostAppID == 'com.microsoft.VSCode'"`, `cl.exec` (the `code` CLI), `appmenus.select` or `cl.host.keyStroke`
-- reference: `plugins/editor.js`, `plugins/appmenus.js`
-
 #### Plugin: vscodebridge
 done when: `tests/vscodebridge.test.js` covers the commands answered by the Command Layer extension in VS Code (Quick Open, Find in Files, Run Command…, Run Task…), off unless `vscodebridge.enabled` is set
 - Lua: `vscodebridge.lua` (140 lines), `behaviour.md` "the VS Code bridge"
 - uses: `configurationDefaults` (`"vscodebridge.enabled": false`), commands with `when`, `cl.exec` or `cl.host.open` with a `vscode://` URL
 - reference: `plugins/editor.js`
+- note: a default of `false` for `<name>.enabled` does not keep the kernel from loading a plugin; check the setting as `plugins/urlhandler.js` does
 
 #### Plugin: webview
 done when: `tests/webview.test.js` covers `webview.open` with a URL, HTML or a file shown in a window of its own, replaced by the next one and closed with escape
