@@ -54,8 +54,8 @@ describe("help", () => {
         // Without a title a picker goes by its placeholder, then by its name.
         assert.deepEqual(shown(host), [
             ["Birds", "type 'birds '"],
+            ["Commands", "type '>'"],
             ["Recent", "type 'recent '"],
-            ["Run a command", "type '>'"],
             ["Search trees", "type '#'"],
             ["bare", "type 'bare '"],
         ])
@@ -64,12 +64,12 @@ describe("help", () => {
     it("lists a picker as settings.json changed it", async () => {
         const settings = '{ "pickers": { "birds": { "prefix": "b " }, "trees": { "enabled": false }, "bare": { "prefix": "" }, "mine": { "title": "Mine", "prefix": "my ", "sources": ["birds"] } } }'
         const { host } = await open("?", [birds, trees], { settings })
-        assert.deepEqual(shown(host), [["Birds", "type 'b '"], ["Mine", "type 'my '"], ["Recent", "type 'recent '"], ["Run a command", "type '>'"]])
+        assert.deepEqual(shown(host), [["Birds", "type 'b '"], ["Commands", "type '>'"], ["Mine", "type 'my '"], ["Recent", "type 'recent '"]])
     })
 
     it("lists a command with a prefix, unless it has no title or its clause does not hold", async () => {
         const { host } = await open("?", [words])
-        assert.deepEqual(shown(host), [["Recent", "type 'recent '"], ["Run a command", "type '>'"], ["Words: Define …", "type 'define '"]])
+        assert.deepEqual(shown(host), [["Commands", "type '>'"], ["Recent", "type 'recent '"], ["Words: Define …", "type 'define '"]])
     })
 
     it("switches to the picked picker, with its prefix typed", async () => {
@@ -94,6 +94,44 @@ describe("help", () => {
         assert.deepEqual(host.labels(), ["Birds"])
         await host.type("?#")
         assert.deepEqual(host.labels(), ["Search trees"])
+    })
+})
+
+describe("help, in the entry picker", () => {
+    const pickersIn = (host) => host.view.rows.filter((row) => row.kind === "picker").map((row) => row.label)
+
+    it("shows a picker by its title or its prefix once something is typed", async () => {
+        const { host } = await open("")
+        assert.deepEqual(pickersIn(host), [])
+        await host.type("bir")
+        assert.deepEqual(pickersIn(host), ["Birds"])
+        await host.type("bare")
+        assert.deepEqual(pickersIn(host), ["bare"])
+    })
+
+    it("types the prefix when such a row is picked", async () => {
+        const { host } = await open("bir")
+        await host.pick("Birds")
+        assert.equal(host.visible, true)
+        assert.equal(host.view.query, "birds ")
+        assert.deepEqual(host.labels(), ["Heron", "Wren"])
+    })
+
+    it("shows a panel that has its own row there once", async () => {
+        const { host } = await open("awake", [plugin("keepawake")])
+        assert.equal(host.labels().filter((label) => label === "Keep Awake").length, 1)
+        await host.type("keep aw")
+        assert.equal(host.labels().filter((label) => label === "Keep Awake").length, 1)
+    })
+
+    it("does not show a picker without a prefix, the help itself, or a command a second time", async () => {
+        const { host } = await open("nests", [birds, words])
+        assert.deepEqual(pickersIn(host), [])
+        await host.type("help")
+        assert.deepEqual(pickersIn(host), [])
+        await host.type("define")
+        assert.equal(host.labels().filter((label) => label.includes("Define")).length, 1)
+        assert.deepEqual(pickersIn(host), [])
     })
 })
 

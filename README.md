@@ -59,7 +59,7 @@ macOS asks for each of these the first time a feature needs it.
 
 ## Use
 
-Type to search apps, commands and everything else in the root. A prefix opens one picker:
+Type to search apps, commands and everything else in the root. A prefix opens one picker, and a picker is also found by its name: type `wind` and pick "Windows".
 
 | Prefix | Picker |
 | --- | --- |
@@ -202,7 +202,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.28.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.29.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

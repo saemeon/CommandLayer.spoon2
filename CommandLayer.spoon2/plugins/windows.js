@@ -226,7 +226,7 @@ function plugin(cl) {
             windows: { mode: "list", kinds: ["window"], pickers: ["root", "windows", "recent"], rows },
         },
         pickers: [
-            { name: "windows", prefix: "windows ", placeholder: "Focus a window", empty: "No windows" },
+            { name: "windows", title: "Windows", prefix: "windows ", placeholder: "Focus a window", empty: "No windows" },
             // One key moves the window you are in, and the panel is gone again.
             {
                 name: "windows.controls", title: "Window", presenter: "keyPanel",

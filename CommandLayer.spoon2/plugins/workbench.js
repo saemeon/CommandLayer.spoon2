@@ -51,7 +51,7 @@ module.exports = (cl) => {
         ],
         pickers: [
             { name: "root", placeholder: "Search apps, commands and more", sources: ["commands"], textCommands: "fallback" },
-            { name: "commands", prefix: ">", placeholder: "Run a command", sources: ["commands"], empty: "No matching commands" },
+            { name: "commands", title: "Commands", prefix: ">", placeholder: "Run a command", sources: ["commands"], empty: "No matching commands" },
             // The way down to the other views by single keys; a person lists their own in settings.json.
             {
                 name: "home", title: "Home", presenter: "keyPanel",

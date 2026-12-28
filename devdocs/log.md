@@ -765,3 +765,8 @@ A script run once on the owner's Mac, not in the repository. Both versions rank 
 the Lua launcher keeps times in seconds, this one in milliseconds. 155 of 244 entries (579 of 707 picks) had a counterpart.
 Left out: windows and menu items (their ids do not last), paths that no longer exist, and commands without a counterpart.
 The state from before is kept beside `state.json` as `state.json.before-import`.
+
+## [2026-12-28] done | Pickers are found by name while typing
+Asked by the owner; the Lua launcher had it (`pickerRows`). The `help` plugin gives its rows to the entry
+picker with `when: "hasQuery"`, so the untyped list stays as it was; the core did not change. Every picker
+with a prefix has a title now. A panel with its own row shares the key of its picker's row, so it shows once.

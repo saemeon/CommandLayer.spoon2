@@ -384,9 +384,9 @@ function plugin(cl) {
             "browser.typedUrl": { mode: "search", kinds: ["url"], pickers: ["root"], rows: typedUrlRows },
         },
         pickers: [
-            { name: "tabs", prefix: "tabs ", placeholder: "Go to a tab", empty: "No tabs" },
-            { name: "bookmarks", prefix: "bookmarks ", placeholder: "Open a bookmark", empty: "No bookmarks" },
-            { name: "history", prefix: "history ", placeholder: "Open a page from the history", empty: "No history", order: "given" },
+            { name: "tabs", title: "Tabs", prefix: "tabs ", placeholder: "Go to a tab", empty: "No tabs" },
+            { name: "bookmarks", title: "Bookmarks", prefix: "bookmarks ", placeholder: "Open a bookmark", empty: "No bookmarks" },
+            { name: "history", title: "History", prefix: "history ", placeholder: "Open a page from the history", empty: "No history", order: "given" },
         ],
         context: {
             // The page in front, while a browser is in front: an item, and its parts.

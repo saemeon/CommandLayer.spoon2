@@ -124,7 +124,7 @@ function plugin(cl) {
         sources: {
             projects: { mode: "list", kinds: ["project", "remoteProject"], pickers: ["root", "projects", "recent"], rows },
         },
-        pickers: [{ name: "projects", prefix: "projects ", placeholder: "Open a project", empty: "No projects" }],
+        pickers: [{ name: "projects", title: "Projects", prefix: "projects ", placeholder: "Open a project", empty: "No projects" }],
     }
 }
 

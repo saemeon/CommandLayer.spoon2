@@ -202,7 +202,8 @@ function panel(cl, spec) {
     if (spec.root) {
         sources[`${spec.name}.panelEntry`] = {
             mode: "list", pickers: ["root"],
-            rows: () => [{ key: `${spec.name}.panel:entry`, label: spec.title, description: spec.value?.() ?? "Panel", picker: spec.name, ...(spec.icon ? { icon: spec.icon } : {}) }],
+            // The key of the picker's row in the help, so that the entry picker shows one of the two.
+            rows: () => [{ key: `picker:${spec.name}`, label: spec.title, description: spec.value?.() ?? "Panel", picker: spec.name, ...(spec.icon ? { icon: spec.icon } : {}) }],
         }
     }
     return { commands, sources, pickers, changed }
