@@ -2,7 +2,7 @@
 
 A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), shaped like VS Code's command palette.
 
-![The launcher finds a window command, does a sum, lists its prefixes, finds a page of System Settings and shows the window panel](assets/launcher.gif)
+![Command shift P lists the commands, command P the files and command R what is recent; then a sum, the prefixes and the window panel](assets/launcher.gif)
 
 It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon), the version in Lua for Hammerspoon 1, written anew in JavaScript.
 
