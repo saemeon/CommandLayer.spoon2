@@ -640,3 +640,8 @@ same here. With `bindings` it is a row once it is loaded; the others need `spoon
   launcher writes itself. The host gives them as one text (`host.userFiles()`), so no plugin is
   named. A plugin's own code still needs a reload of Hammerspoon.
 - A problem that a plugin reports while it loads carries the plugin's name.
+
+## [2026-12-28] finding | The chooser selects its text when it gets the keyboard
+Found by the owner: after `cmd+p` the prefix was selected, so typing replaced it. `hs.chooser`
+selects the whole field on each show and has no setting for it. The presenter now puts the caret
+at the end through `AXSelectedTextRange` of our own process; measured 9 ms, and it stays there.

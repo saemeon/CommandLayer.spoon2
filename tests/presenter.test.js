@@ -2,12 +2,79 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { placeOn } = require("../CommandLayer.spoon2/host/presenter.js")
+const { create, placeOn, caretToEnd } = require("../CommandLayer.spoon2/host/presenter.js")
 
 describe("the chooser's place", () => {
     it("is centred on the screen it is given, a quarter of the way down, at the set share of its width", () => {
         // A second screen to the right of a 1440 wide one, with its top 200 points higher.
         assert.deepEqual(placeOn({ x: 1440, y: -200, w: 2000, h: 1200 }, 0.5), { x: 1940, y: 100, w: 1000 })
         assert.deepEqual(placeOn({ x: 0, y: 25, w: 1440, h: 875 }, 0.4), { x: 432, y: 244, w: 576 })
+    })
+})
+
+// A search field as Accessibility shows it: its text and what is selected in it.
+function searchField(value, location, length) {
+    const state = { AXValue: value, AXSelectedTextRange: { location, length } }
+    return {
+        state,
+        attributeValue: (name) => state[name],
+        setAttributeValue: (name, to) => { state[name] = to; return true },
+    }
+}
+
+describe("the caret in the search field", () => {
+    it("goes behind a text that is selected as a whole", () => {
+        const field = searchField("files ", 0, 6)
+        assert.equal(caretToEnd(/** @type {any} */ (field), "files "), true)
+        assert.deepEqual(field.state.AXSelectedTextRange, { location: 6, length: 0 })
+    })
+
+    it("stays where the person has it, and in a text they have typed since", () => {
+        const placed = searchField("files ", 2, 0)
+        assert.equal(caretToEnd(/** @type {any} */ (placed), "files "), true)
+        assert.deepEqual(placed.state.AXSelectedTextRange, { location: 2, length: 0 })
+        const part = searchField("files ", 0, 3)
+        assert.equal(caretToEnd(/** @type {any} */ (part), "files "), true)
+        assert.deepEqual(part.state.AXSelectedTextRange, { location: 0, length: 3 })
+        const typed = searchField("x", 0, 1)
+        assert.equal(caretToEnd(/** @type {any} */ (typed), "files "), false)
+        assert.deepEqual(typed.state.AXSelectedTextRange, { location: 0, length: 1 })
+        assert.equal(caretToEnd(null, "files "), false)
+    })
+
+    it("is placed after each show, also when the field gets its text late, and never on an empty one", () => {
+        const timers = []
+        const field = searchField("", 0, 0)
+        const chooser = {
+            isVisible: false, setChoices() {}, refreshChoices() {},
+            show() { this.isVisible = true }, hide() { this.isVisible = false },
+        }
+        globalThis.hs = /** @type {any} */ ({
+            chooser: { create: () => chooser }, screen: { main: () => null },
+            application: { frontmost: () => ({ pid: 1 }), fromPID: (pid) => pid === 7 ? "own" : null }, appinfo: { pid: 7 },
+            ax: { applicationElement: (app) => app === "own" ? { attributeValue: () => field } : null },
+            timer: { doAfter: (seconds, fn) => timers.push(fn) },
+        })
+        const turn = () => { for (const fn of timers.splice(0)) fn() }
+        const view = (query) => ({ placeholder: "", query, selected: 0, rows: [] })
+        try {
+            const presenter = create({ width: 0.4, rows: 10 })
+            presenter.show(view(""))
+            assert.equal(timers.length, 0)
+            for (const query of ["files ", "tabs "]) {
+                presenter.show(view(query))
+                turn()
+                Object.assign(field.state, { AXValue: query, AXSelectedTextRange: { location: 0, length: query.length } })
+                turn()
+                assert.deepEqual(field.state.AXSelectedTextRange, { location: query.length, length: 0 })
+                assert.equal(timers.length, 0)
+            }
+            // It gives up when the text never comes.
+            presenter.show(view("never "))
+            for (let i = 0; i < 20; i++) turn()
+            assert.equal(timers.length, 0)
+        } finally {
+            delete globalThis.hs
+        }
     })
 })

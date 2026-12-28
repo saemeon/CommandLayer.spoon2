@@ -72,6 +72,25 @@ function imageOf(icon) {
 }
 
 /**
+ * Puts the caret behind the text of the search field. The chooser selects all of it when it gets
+ * the keyboard, so the first key typed would replace a prefix.
+ * @param {HSAXElement | null | undefined} field The element with the keyboard focus
+ * @param {string} query The text the field was given
+ * @returns {boolean} False while the field does not hold that text
+ */
+function caretToEnd(field, query) {
+    if (!field || field.attributeValue("AXValue") !== query) return false
+    const selected = field.attributeValue("AXSelectedTextRange")
+    if (selected?.length === query.length) {
+        field.setAttributeValue("AXSelectedTextRange", { location: query.length, length: 0 })
+    }
+    return true
+}
+
+const CARET_SECONDS = 0.02
+const CARET_TRIES = 5
+
+/**
  * Creates the presenter.
  * @param {{ width: number, rows: number }} options The chooser's width as a share of the
  *   screen and its number of visible rows; read on each show
@@ -134,6 +153,26 @@ function create(options) {
         return hs.application.frontmost()?.pid === frontAtShow
     }
 
+    // The field gets its text and the focus a moment after `show()`. Text that was typed
+    // meanwhile has replaced the selection, and then there is nothing left to do.
+    let shows = 0
+    function placeCaret(query) {
+        const mine = ++shows
+        if (query === "") return
+        const attempt = (left) => {
+            if (mine !== shows || !chooser?.isVisible) return
+            try {
+                const own = hs.application.fromPID(hs.appinfo.pid)
+                if (caretToEnd(own && hs.ax.applicationElement(own)?.attributeValue("AXFocusedUIElement"), query)) return
+            } catch {
+                // The text stays selected, which is no reason to stop the launcher.
+                return
+            }
+            if (left > 1) hs.timer.doAfter(CARET_SECONDS, () => attempt(left - 1))
+        }
+        hs.timer.doAfter(0, () => attempt(CARET_TRIES))
+    }
+
     function show(view) {
         chooser ??= build()
         choices = toChoices(view.rows)
@@ -155,6 +194,7 @@ function create(options) {
             chooser.show()
         }
         chooser.selectedRow = view.selected
+        placeCaret(view.query)
     }
 
     function update(view) {
@@ -190,4 +230,4 @@ function create(options) {
     return presenter
 }
 
-module.exports = { create, imageOf, glyphImage, placeOn }
+module.exports = { create, imageOf, glyphImage, placeOn, caretToEnd }
