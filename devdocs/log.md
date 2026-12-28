@@ -420,8 +420,8 @@ the theme (the SF Symbol is the fallback). A pick copies the SF Symbol name. Six
 copies, all caught. It also lets a person check by eye that each pair means the same.
 
 ## [2026-12-28] finding | Review of the 80 Spoons on awesome-hs2
-An Opus agent cloned and read every listed Spoon, read only; the report is
-`devdocs/awesome-hs2-review.md`. Checked against our code by the coordinator: the Spoons
+An Opus agent cloned and read every listed Spoon, read only. The report was removed once its
+points were moved; it is in Git: `git show 243bc7e:devdocs/awesome-hs2-review.md`. Checked against our code by the coordinator: the Spoons
 bridge keeps only bindings with `.pressed` (Hammerspoon also takes a plain function and
 `released`), and Finder is outside `apps.searchPaths`. Not checked: everything else,
 above all that the launcher stays on its first screen. The review corrects two notes
@@ -613,3 +613,23 @@ set, Core gaps and the presenter, Enabling plugins, Plugin items for workers. Th
 in this log. What still has to be seen is one checklist, "See it on screen". Ported from the Lua
 launcher: all of its plugins but `developer`, `rerun`, `settings`, `tasks` and `vscodebridge`,
 and in `browser` Safari's tabs, the session files and the favicons.
+
+## [2026-12-28] finding | Spoons worth using, from the awesome-hs2 review
+The review file is removed: its open points are on the roadmap, this is what else it is good for.
+An agent read the code of these Spoons; none was run. Route to one of them before building the
+same here. With `bindings` it is a row once it is loaded; the others need `spoons.methods`.
+- Clipboard history: ClipHistory (znull), ClipboardHistory (treyg). Text expansion: Snippets
+  (treyg). Reading aloud: ReadAloud (treyg). Menu on a selection: PopMenu (cowcfj).
+- One-time codes: OTP (cmsj). Colour picker: ColorPicker (treyg). Base64: Basespoon (trypsynth).
+- Windows: undo, swap and isolation in `hs_window-gt` (dmgerman), stepping in WindowSteps
+  (treyg), saved layouts in windOh (nijaba) through its URL, drop-down apps in QuakeApps.
+- Meetings: Mute and Calendar (blagerweij), TeamsControl (hugoh), MSTeams (asp55).
+- Tasks: Capture2Todoist (hugoh), Reminder (blagerweij). Slack's switcher: Slack (blagerweij).
+- Music and time: `hs_appleMusic-gt`, `hs_countdown-gt` (dmgerman). Sound: AudioPilot (hugoh),
+  SpeakerUnbrick (cmsj). USB-C cables: `hs_usbc-gt` (dmgerman).
+- Screen: ScreenSharing (cmsj), Presentify, Mouse (blagerweij), MouseCircle (cmsj), KSheet
+  (hirendra) for a sheet of an app's shortcuts.
+- Others: URLDispatcher and ConfigReloader (cmsj) run by themselves; ModifiersBinding
+  (blagerweij) could open the launcher with a double tap of a modifier; RangeLock (hugoh);
+  ObjInfo (trypsynth) for the focused element.
+- Seen in passing: an app's name can hold invisible characters, so compare by bundle id.

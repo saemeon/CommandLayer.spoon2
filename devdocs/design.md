@@ -167,8 +167,8 @@ A Spoon without `bindings` gets rows through the setting `spoons.methods`. An en
 | the same with `${query}` in `args` | Asks for text first. An argument that is only `${query}` is the text, or a number with `type: "number"`. |
 | `{ title, spoon, list, pick, args }` | Calls `list()`, shows what it returns, and calls `pick` with the value picked, then `args`. An element is a text, a number, or an object with `text`, `subText`, `value` (the chooser's shape) or `name`, `doc`; without `value` the element itself is the value. |
 
-Before a plugin is written, look for a Spoon that does the job:
-`devdocs/awesome-hs2-review.md` lists 80. Route to a Spoon when it saves real work: state it
+Before a plugin is written, look for a Spoon that does the job: `devdocs/log.md`, "Spoons
+worth using", and https://github.com/hugoh/awesome-hs2. Route to a Spoon when it saves real work: state it
 keeps, a window it draws, a protocol it speaks. Dispatch is written as a plugin here, also at 100 lines or more, since it can then fit this
 setup and another Spoon is one more thing to install, to keep up to date and to trust. What
 is not written again is logic that a Spoon already has. A specific plugin is written only

@@ -11,16 +11,22 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
-- A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser (`devdocs/awesome-hs2-review.md`, finding 6).
-- List the Spoon on https://github.com/hugoh/awesome-hs2 once it is ready for others. Until then stay compatible with what the list and its Spoons expect (layout, `spoon.json`, README, licence). Adding the entry is a public step: the owner decides.
+- A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser: Clipboard (blagerweij) in about 15 lines, ClipHistory (znull) with a wait of 0.25 s before the first preview.
+- List the Spoon on https://github.com/hugoh/awesome-hs2 once it is ready for others. Until then stay compatible with what the list and its Spoons expect (layout, `spoon.json`, README, licence). Adding the entry is a public step: the owner decides. It goes in `data/spoons.yaml` there, category `launchers`; the Spoon must be public and installable with `hs.spoons.use()`. A job of theirs looks for the topic `hammerspoon2-spoon` twice a month, so it may be found before.
 - The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker, which needs "a presenter for one picker" in the core first. The table exists as an HTML page (Show Icon Table).
-- A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits a fixed list (a row's actions, a panel) and needs "a presenter for one picker" first. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits the `{ list, pick }` entry proposed for `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
+- A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits a fixed list (a row's actions, a panel) and needs "a presenter for one picker" first. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
 - A presenter for one picker: an optional `presenter` field on a picker, falling back to the active one. To build when a real plugin needs it.
 - An in-launcher editor for settings and keybindings.
 - Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
-- Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. To try after the core is settled; check first that its `hs.chooser` mock covers what `host/presenter.js` uses.
+- Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. Its chooser mock lacks `refreshChoices`, `selectedRow`, `query` and more that `host/presenter.js` uses, so it fits the small services only.
 - A sign that a command is still running (AppLauncher.spoon2 shows a menu bar dot after 0.2 s). The launcher no longer waits for a slow command that stays, so no time limit is needed; only the sign is open.
 - Focusing a running app with `app.activate(true)` and using `launchOrFocus` only when it is not running or has no window, as AppLauncher.spoon2 does. Compare the two in the app before changing `host/services/applications.js`.
+- Right-click on a row shows its actions (`chooser.contextMenu`, `onContextMenuSelect`).
+- The path of the open document in `context ` (`AXDocument` of the focused window), as CopyPath does.
+- Selected text through a copy when Accessibility gives none, with the clipboard put back after, as ReadAloud does.
+- Rows for VPN connections (`scutil --nc`), for running Claude Code sessions (`claude agents --json`) and for menu bar extras (`AXExtrasMenuBar`; an app that does not answer costs 1.5 s).
+- The connection type (USB, Bluetooth) beside each audio device.
+- A context key for "in a meeting", as WatchForMeeting has.
 - A console script for the on-screen checks, like AppLauncher.spoon2's `smoke.js`: it sets up each check and says what should be seen.
 - The owner's own Hammerspoon 1 scripts (media control, keyboard layer, TV, menubar): ported outside this repository; Hammerspoon 1 retires after them.
 
@@ -47,12 +53,13 @@ done when: each has a test that failed before the fix
 
 #### Improvements from the awesome-hs2 review
 done when: each is built with a test, or dropped with a reason in `devdocs/log.md`
-- source: `devdocs/awesome-hs2-review.md` (80 Spoons read; nothing was run)
-- [ ] menu shortcuts through `hs.ax` (`AXMenuItemCmdChar`), which `devdocs/log.md` called not possible
-- [ ] windows: recent-use order, minimised and other Spaces through `hs.windowfilter`; `focused()` checks `isStandard`; `focus()` then `raise()`
-- [ ] keepawake through `hs.power.preventSleep` in place of a `caffeinate` child
-- [ ] processes: CPU from the difference between two reads; check start time and name before a signal
-- [ ] `system.paste` waits for released modifiers
+Taken from the code of other Spoons, which was read and not run (`devdocs/log.md`, "Spoons worth using").
+- [ ] menu shortcuts beside the rows of `menus `: walk `AXMenuBar` through `hs.ax` and read `AXMenuItemCmdChar`, `AXMenuItemCmdGlyph` and `AXMenuItemCmdModifiers`, with a limit on nodes and time. KSheet uses 4,000 nodes and 5 s
+- [ ] windows: recent-use order, minimised and other Spaces through `hs.windowfilter`, `filter.windows("focusedLast")`. Keep one listener so the filter goes on observing, allow the role `AXDialog` (minimised windows report it), say "minimised" in the description, skip apps that are slow to answer
+- [ ] windows: `focused()` checks `isStandard`, since it can be Finder's desktop; `focus()` then `raise()`
+- [ ] keepawake through `hs.power.preventSleep` in place of a `caffeinate` child, which may outlive a crash; `currentAssertions()` in place of reading `pmset`; keep the end time across a reload
+- [ ] processes: CPU from the difference in `time=` between two reads, as `%cpu` of `ps` is an average over up to a minute; check start time and name before a signal, as a process id can be reused
+- [ ] `system.paste` waits until no modifier is down (`hs.eventtap.currentModifiers()`), for a key that runs it from outside the launcher
 - [ ] glyph colour from `hs.hostinfo.interfaceStyle()`; chord symbols (⌃⌥⇧⌘) in place of the raw chord
 
 #### Ready to be found
