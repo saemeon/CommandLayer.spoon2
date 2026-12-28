@@ -1,0 +1,153 @@
+"use strict"
+
+const { describe, it } = require("node:test")
+const assert = require("node:assert/strict")
+const { setup, tick, plugin } = require("./fakehost.js")
+
+const WIKI = { title: "Team Wiki", url: "https://wiki.example.org/home" }
+const SEARCH = { title: "Search Code", url: "https://code.example.org/search?q=${query}&type=all", prefix: "sc " }
+const TWICE = { title: "Compare ${query} prices", url: "https://a.example/${query}?again=${query}", prefix: "cmp " }
+
+function launcher(links) {
+    const calls = []
+    // Stands for plugins/system.js, so a test sees that the copy went through its command.
+    const system = () => ({ name: "system", commands: [{ id: "system.copy", run: (args) => { calls.push(["system.copy", args]) } }] })
+    const made = setup([plugin("workbench"), system, plugin("browser"), plugin("quicklinks")], {
+        settings: links && JSON.stringify({ "quicklinks.links": links, "browser.application": "the.browser" }),
+        services: {
+            expand: (path) => path,
+            applications: { running: () => [], frontmost: () => null },
+            fs: { modified: () => 0, read: () => null },
+            // Only `browser.open` adds the browser of its setting.
+            open: async (target, options) => { calls.push([options.bundle === "the.browser" ? "browser.open" : "open", target]); return { code: 0 } },
+        },
+    })
+    const quicklinks = () => made.host.view.rows.filter((row) => row.kind === "quicklink").map((row) => row.label)
+    return Object.assign(made, { calls, quicklinks })
+}
+
+async function open(made, query = "") {
+    made.kernel.enter({ query })
+    await tick()
+}
+
+describe("quicklinks", () => {
+    it("loads without problems, and every command with a title names an SF Symbol", () => {
+        const { kernel, problems } = launcher([WIKI, SEARCH])
+        assert.deepEqual(problems, [])
+        const commands = kernel.getCommands().filter((command) => command.id.startsWith("quicklinks."))
+        assert.equal(commands.length, 2)
+        for (const command of commands) assert.equal(typeof command.icon?.symbol, "string", command.id)
+    })
+
+    it("opens a link without ${query} through browser.open", async () => {
+        const made = launcher([WIKI, SEARCH])
+        await open(made)
+        assert.deepEqual(made.quicklinks().sort(), ["Search Code", "Team Wiki"])
+        await made.host.pick("Team Wiki")
+        assert.deepEqual(made.calls, [["browser.open", "https://wiki.example.org/home"]])
+        assert.equal(made.host.visible, false)
+    })
+
+    it("asks for the text of a link with ${query} and opens the URL with the text encoded", async () => {
+        const made = launcher([WIKI, SEARCH])
+        await open(made)
+        await made.host.pick("Search Code")
+        assert.equal(made.host.visible, true)
+        assert.equal(made.host.view.placeholder, "Text for the link")
+        await made.host.type("salt & pepper")
+        await made.host.pick("salt & pepper")
+        assert.deepEqual(made.calls, [["browser.open", "https://code.example.org/search?q=salt%20%26%20pepper&type=all"]])
+    })
+
+    it("fills every ${query}, and text that means something to a replacement stays text", async () => {
+        const made = launcher([TWICE])
+        await open(made)
+        await made.host.type("cmp $'x")
+        assert.deepEqual(made.quicklinks(), ["Compare $'x prices"])
+        await made.host.type("")
+        await made.host.pick("Compare … prices")
+        await made.host.type("$'x")
+        await made.host.pick("$'x")
+        assert.deepEqual(made.calls, [["browser.open", "https://a.example/%24'x?again=%24'x"]])
+        // By id too, as a keybinding gives it.
+        await made.kernel.executeCommand("quicklinks.openWithText", { link: { url: "https://b.example/${query}" }, query: "a b" })
+        assert.deepEqual(made.calls[1], ["browser.open", "https://b.example/a%20b"])
+    })
+
+    it("opens a link at once from its prefix and the text, and asks when there is only the prefix", async () => {
+        const made = launcher([WIKI, SEARCH])
+        await open(made)
+        await made.host.type("sc a&b c")
+        assert.deepEqual(made.quicklinks(), ["Search Code for “a&b c”"])
+        await made.host.pick("Search Code for “a&b c”")
+        assert.deepEqual(made.calls, [["browser.open", "https://code.example.org/search?q=a%26b%20c&type=all"]])
+        await open(made)
+        // The letters of "sc" are in the title too: still one row.
+        await made.host.type("sc ")
+        assert.deepEqual(made.quicklinks(), ["Search Code"])
+        await made.host.escape()
+        const other = launcher([{ ...SEARCH, prefix: "zz " }])
+        await open(other)
+        await other.host.type("zz ")
+        await other.host.pick("Search Code")
+        assert.equal(other.host.view.placeholder, "Text for the link")
+    })
+
+    it("takes text that matches nothing, then asks which link, of those that take text", async () => {
+        const made = launcher([WIKI, SEARCH])
+        await open(made)
+        await made.host.type("zzqq x")
+        await made.host.pick("Quicklinks: Open Link with Text zzqq x")
+        assert.deepEqual(made.host.labels(), ["Search Code"])
+        await made.host.pick("Search Code")
+        assert.deepEqual(made.calls, [["browser.open", "https://code.example.org/search?q=zzqq%20x&type=all"]])
+    })
+
+    it("does not offer Open Link with Text when no link takes text", async () => {
+        const made = launcher([WIKI])
+        await open(made)
+        await made.host.type("zzqq x")
+        assert.deepEqual(made.host.labels(), ["Browser: Search the Web for zzqq x"])
+    })
+
+    it("copies the URL of a row through system.copy", async () => {
+        const made = launcher([WIKI, SEARCH])
+        await open(made)
+        made.host.highlight("Team Wiki")
+        made.kernel.press("cmd+k")
+        await tick()
+        assert.deepEqual(made.host.labels(), ["Copy URL"])
+        await made.host.pick("Copy URL")
+        assert.deepEqual(made.calls, [["system.copy", { text: "https://wiki.example.org/home" }]])
+    })
+
+    it("shows each wrong entry as one problem and keeps the other links", async () => {
+        const made = launcher([{ title: "No address" }, WIKI, null, { ...SEARCH, prefix: 3 }, TWICE])
+        await open(made)
+        assert.deepEqual(made.quicklinks().sort(), ["Compare … prices", "Team Wiki"])
+        await made.host.type("wiki")
+        await made.host.escape()
+        await open(made)
+        const wrong = (entry) => `quicklinks.links, entry ${entry}: needs a title and a url, and a prefix that is a text if it has one`
+        assert.deepEqual(made.kernel.getProblems().map((entry) => entry.message), [wrong(1), wrong(3), wrong(4)])
+        await made.host.pick("Team Wiki")
+        assert.deepEqual(made.calls, [["browser.open", "https://wiki.example.org/home"]])
+    })
+
+    it("gives no rows and no problem without links", async () => {
+        const made = launcher()
+        await open(made)
+        assert.deepEqual(made.quicklinks(), [])
+        await made.host.type("sc x")
+        assert.deepEqual(made.quicklinks(), [])
+        assert.deepEqual(made.kernel.getProblems(), [])
+    })
+
+    it("says so when a key names no link", async () => {
+        const made = launcher([SEARCH])
+        await made.kernel.executeCommand("quicklinks.openWithText", { link: "Search Code", query: "x" })
+        assert.deepEqual(made.host.alerts, ["Quicklinks: there is no link to open"])
+        assert.deepEqual(made.calls, [])
+    })
+})
