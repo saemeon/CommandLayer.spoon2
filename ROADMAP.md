@@ -80,26 +80,29 @@ The launcher itself:
 - [x] `cmd+k` on a project in the question of Open Project shows its actions (2026-12-28)
 - [x] with two screens, the launcher opens on the one with the focused window (2026-12-28)
 - [x] `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette (2026-12-28); the owner stays with Apple's icons
-- [ ] Show Icon Table opens the page with the glyphs drawn
+- [x] Show Icon Table opens the page with the glyphs drawn (2026-12-28)
 
 Files, projects and git:
 - [x] `files ` finds a file and return opens it; a project opens in VS Code (2026-12-28)
 - [x] Open With… on a file: the default app is first and the pick opens it (2026-12-28)
-- [ ] Open With… for a folder, a URL (once with Safari) and several files selected in Finder
+- [x] Open With… for a folder and for several files selected in Finder (2026-12-28)
+- [ ] Open With… for a URL (once with Safari)
 - [x] Search In… on a project shows lines while you type and opens the right one (2026-12-28)
 - [x] Git: Checkout to… asks for a repository and then for one of its branches, and says so (2026-12-28)
 - [x] `cmd+k` on a project, Open in lazygit, opens it there (2026-12-28)
 - [x] `repos ` lists rows and a pick opens the browser (2026-12-28)
-- [ ] `prs ` and `issues ` too; `cmd+k` on a repository clones it
+- [x] `prs ` and `issues ` list rows and a pick opens the browser (2026-12-28)
+- [ ] `cmd+k` on a repository clones it
 - [x] `zoxide ` lists your folders and return opens one (2026-12-28)
 
 Windows and other apps:
 - [x] Left Half moves the window you are in; a row of `menus ` runs (2026-12-28)
 - [x] with `"windows.provider": "raycast"`: Left Half and Toggle Full Screen (2026-12-28)
-- [ ] the same: Left Half through `cmd+k` on another window, Move to Next Screen. Rectangle, yabai and AeroSpace are not on this Mac
+- [x] Left Half through `cmd+k` on another window, Move to Next Screen (2026-12-28)
+- [ ] the same two with Raycast. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
 - [x] Clipboard History opens Maccy, which stays open. Return copies, as Maccy does alone; its setting Paste automatically makes it paste (2026-12-28)
-- [ ] the two Raycast rows and Search Snippets open Raycast
+- [x] the two Raycast rows and Search Snippets open Raycast (2026-12-28)
 - [x] a pane of System Settings opens (2026-12-28)
 - [ ] a shortcut of the Shortcuts app runs (you have none yet)
 - [x] `processes ` fills and moves every 2 seconds (2026-12-28)
@@ -113,12 +116,12 @@ Browser and web:
 - [ ] `media ` shows your own media menu with the right states of the speaker and the TV
 - [x] a link in `quicklinks.links` opens (2026-12-28)
 - [ ] with a file in `sites/`: a key command reaches the page in Brave and a `js` command runs; with "Allow JavaScript from Apple Events" off, the alert says where to turn it on
-- [ ] `webview.open` shows a page in the middle with the focus, a second page replaces it, escape closes it and the focus goes back
+- [x] `webview.open` shows a page in the middle with the focus, a second page replaces it, escape closes it and the focus goes back (2026-12-28)
 
 Text, sound and calculation:
 - [x] `2+3*4` gives `14` (2026-12-28)
 - [x] a word selected in TextEdit is a row in `cmd+.`, and Look Up or Search the Web acts on it (2026-12-28)
-- [ ] Copy on that word
+- [x] Copy on that word (2026-12-28)
 - [x] Copy Path copies three lines for three files selected in Finder (2026-12-28)
 - [x] Play/Pause acts on a player (2026-12-28)
 - [x] the track commands act on a player (2026-12-28)
@@ -129,7 +132,7 @@ Your own files:
 - [x] a command in `shell.commands` in `settings.json` is a row and runs (2026-12-28)
 - [ ] a row from `spoons.methods` runs with a real Spoon
 - [ ] a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager
-- [ ] with `urlhandler.enabled` and a harmless command listed, its URL runs it and an unlisted one is refused
+- [x] with `urlhandler.enabled` and a harmless command listed, its URL runs it and an unlisted one is refused (2026-12-28)
 
 - Q: Will you allow Hammerspoon 2 to control Finder and Terminal when macOS asks?
   - why: Finder's selection and `terminal.run` in Terminal.app go through AppleScript. macOS's prompt takes the focus and closes the launcher once. Brave's page already shows in Context
