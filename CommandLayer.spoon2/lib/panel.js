@@ -19,6 +19,9 @@
  * @property {(entry?: any) => any} [run] What an action does, or the pick of an entry
  * @property {() => any[]} [entries] The entries of an `each`, read at each draw
  * @property {(entry: any) => string} [key] What tells one entry from another; its `id`, or itself
+ * @property {any} [icon] The rows' icon; for a stepper a list of two, to raise and to lower; in an
+ *   `each`, a function of the entry too
+ * @property {any} [mnemonic] The key that picks the row in a key panel, given as `icon` is
  * @property {number} [step]
  * @property {number} [min]
  * @property {number} [max]
@@ -51,7 +54,7 @@ const isThenable = (value) => value !== null && typeof value === "object" && typ
  * Builds the declarations of a panel.
  * @param {any} cl The plugin's `cl`
  * @param {{ name: string, title: string, prefix?: string, placeholder?: string, root?: boolean,
- *   value?: () => string, refresh?: () => any, every?: number, items: PanelItem[] }} spec
+ *   value?: () => string, icon?: any, presenter?: string, refresh?: () => any, every?: number, items: PanelItem[] }} spec
  *   `name` is the plugin's name and the picker's. `root` adds a row to the root picker that opens
  *   the panel, with `value` beside it. `refresh` reads the state from outside: it runs when the
  *   panel opens, at most once a second, and again every `every` seconds while the panel is shown.
@@ -68,6 +71,17 @@ function panel(cl, spec) {
 
     const keyOf = (scope, entry) => String(scope.key ? scope.key(entry) : typeof entry === "object" && entry !== null ? entry.id : entry)
     const find = (scope, key) => scope.entries().find((entry) => keyOf(scope, entry) === key)
+
+    // The icon and the key an item gives its rows, left out when it gives none.
+    function look(item, entry, place) {
+        const given = {}
+        for (const field of ["icon", "mnemonic"]) {
+            const one = typeof item[field] === "function" ? item[field](entry) : item[field]
+            const value = Array.isArray(one) ? one[place] : one
+            if (value !== undefined) given[field] = value
+        }
+        return given
+    }
 
     let refreshing = false
     let refreshed = -Infinity
@@ -114,7 +128,7 @@ function panel(cl, spec) {
                 return scope && entry === undefined ? [] : builders.flatMap((rows) => rows(entry))
             },
         }
-        pickers.push({ name, title, placeholder: title, order: "given", ...more })
+        pickers.push({ name, title, placeholder: title, order: "given", ...(spec.presenter ? { presenter: spec.presenter } : {}), ...more })
     }
 
     // Returns what makes an item's rows, for the entry the panel is about when there is one.
@@ -126,7 +140,7 @@ function panel(cl, spec) {
             return {
                 key: `${source}:${key}`, label: more.label ?? item.label,
                 description: groupLabel ? (value ? `${groupLabel} · ${value}` : groupLabel) : value,
-                args: rowScope ? { entry: keyOf(rowScope, entry) } : undefined, ...more.row,
+                args: rowScope ? { entry: keyOf(rowScope, entry) } : undefined, ...look(item, entry, more.place), ...more.row,
             }
         }
         if (item.type === "group") {
@@ -154,13 +168,13 @@ function panel(cl, spec) {
         if (item.type === "stepper") {
             const clamp = (value) => Math.min(item.max ?? Infinity, Math.max(item.min ?? -Infinity, value))
             const step = item.step ?? 1
-            const by = (direction, word) => {
+            const by = (direction, word, place) => {
                 const id = command(`${item.id}.${direction}`, `${item.label}: ${word}`, scope,
                     (values, entry) => item.set(clamp(item.get(entry) + (direction === "increase" ? step : -step)), entry))
-                return (entry) => row(scope, entry, { key: `${item.id}.${direction}`, label: `${item.label}: ${word}`, value: shown(item, item.get(entry)), row: { command: id } })
+                return (entry) => row(scope, entry, { key: `${item.id}.${direction}`, label: `${item.label}: ${word}`, value: shown(item, item.get(entry)), row: { command: id, repeat: true }, place })
             }
-            const up = by("increase", "Increase")
-            const down = by("decrease", "Decrease")
+            const up = by("increase", "Increase", 0)
+            const down = by("decrease", "Decrease", 1)
             return guarded((entry) => [up(entry), down(entry)])
         }
         if (item.type === "action") {
@@ -188,7 +202,7 @@ function panel(cl, spec) {
     if (spec.root) {
         sources[`${spec.name}.panelEntry`] = {
             mode: "list", pickers: ["root"],
-            rows: () => [{ key: `${spec.name}.panel:entry`, label: spec.title, description: spec.value?.() ?? "Panel", picker: spec.name }],
+            rows: () => [{ key: `${spec.name}.panel:entry`, label: spec.title, description: spec.value?.() ?? "Panel", picker: spec.name, ...(spec.icon ? { icon: spec.icon } : {}) }],
         }
     }
     return { commands, sources, pickers, changed }

@@ -75,6 +75,7 @@ Type to search apps, commands and everything else in the root. A prefix opens on
 | `processes ` | Processes |
 | `shortcuts ` | Shortcuts of the Shortcuts app |
 | `systemsettings ` | Panes of System Settings |
+| `settings ` | Every setting, its value now and what it does |
 | `keybindings ` | Every keyboard shortcut in effect |
 | `spoons ` | Actions of your other Spoons |
 | `icons ` | Icon names for plugins |
@@ -101,6 +102,32 @@ They are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder you give as
 - `plugins/`: your own plugins, one file each.
 
 A mistake in a file shows in one alert, and the files load again when you save.
+
+## Views and the key panel
+
+A view shows a few commands of your choice. With `"presenter": "keyPanel"` it is a panel of icons, where one key runs a command and the app you work in stays in front. In `settings.json`:
+
+```json
+"pickers": {
+    "sound": {
+        "title": "Sound",
+        "presenter": "keyPanel",
+        "commands": [
+            "audio.setOutputDevice",
+            { "command": "media.volumeDown", "mnemonic": "j", "after": "stay", "repeat": true },
+            { "command": "media.volumeUp", "mnemonic": "k", "after": "stay", "repeat": true }
+        ]
+    }
+}
+```
+
+and a key for it in `keybindings.json`:
+
+```json
+{ "key": "ctrl+alt+s", "command": "quickOpen", "args": { "picker": "sound" }, "global": true }
+```
+
+`mnemonic` is the letter; without one a free letter is chosen. `"after": "stay"` keeps the panel open, and `"repeat"` runs the command again while its key is held. Without `presenter` a view is a list. Media: Show Controls is a view that comes with the launcher.
 
 ## Other Spoons
 

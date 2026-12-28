@@ -10,6 +10,9 @@ const COMMANDS = [
     ["media.playPause", "Media: Play/Pause", "PLAY"],
     ["media.nextTrack", "Media: Next Track", "NEXT"],
     ["media.previousTrack", "Media: Previous Track", "PREVIOUS"],
+    ["media.volumeDown", "Media: Volume Down", "SOUND_DOWN"],
+    ["media.volumeUp", "Media: Volume Up", "SOUND_UP"],
+    ["media.mute", "Media: Mute", "MUTE"],
 ]
 
 function launcher() {
@@ -36,6 +39,24 @@ describe("media", () => {
             assert.deepEqual(host.alerts, [])
         })
     }
+
+    it("shows its commands in the key panel, which stays open while keys are pressed", async () => {
+        const { kernel, host, pressed } = launcher()
+        kernel.enter({ query: ">Media: " })
+        await tick()
+        await host.pick("Media: Show Controls")
+        await tick()
+        const panel = host.presenters.keyPanel
+        assert.equal(host.visible, false)
+        assert.deepEqual(panel.view.rows.map((row) => `${row.mnemonic} ${row.label}${row.repeat ? " again" : ""}`),
+            ["s Previous Track", "d Play/Pause", "f Next Track", "j Volume Down again", "k Volume Up again", "l Mute"])
+        for (const index of [4, 4, 1]) { panel.onPick(index, []); await tick() }
+        assert.deepEqual(pressed, ["SOUND_UP", "SOUND_UP", "PLAY"])
+        assert.equal(kernel.isOpen(), true)
+        kernel.escape()
+        await tick()
+        assert.deepEqual([panel.view, kernel.isOpen()], [null, false])
+    })
 })
 
 describe("the media service", () => {
@@ -55,8 +76,8 @@ describe("the media service", () => {
         const comment = fs.readFileSync(types, "utf8").split("const systemKeys:")[0].split("/**").at(-1)
         const names = [...comment.matchAll(/`([A-Z_]+)`/g)].map((found) => found[1])
         const { kernel, pressed } = launcher()
-        for (const command of kernel.getCommands().filter((each) => each.id.startsWith("media."))) await kernel.executeCommand(command.id)
-        assert.equal(pressed.length, 3)
+        for (const command of kernel.getCommands().filter((each) => COMMANDS.some(([id]) => id === each.id))) await kernel.executeCommand(command.id)
+        assert.equal(pressed.length, 6)
         assert.deepEqual(pressed.filter((key) => !names.includes(key)), [])
     })
 })

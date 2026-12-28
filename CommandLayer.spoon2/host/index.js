@@ -5,6 +5,7 @@
 "use strict"
 
 const presenterModule = require("./presenter.js")
+const keypanelModule = require("./keypanel.js")
 
 // Where command line tools are looked for, since Hammerspoon has no login shell's PATH.
 const PATH = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
@@ -69,6 +70,7 @@ function create(spoon) {
     /** @type {Record<string, any>} Services are added by the files in services/. */
     const host = {
         presenter,
+        presenters: { keyPanel: keypanelModule.create(presenterModule.imageOf) },
         home,
         expand,
         exec,

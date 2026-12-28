@@ -27,6 +27,9 @@ const settingsFile = require("./settings.js")
  * @property {any} [icon] Whatever the host draws as the row's image
  * @property {any} [value] In a question: the answer, in place of the row itself
  * @property {string} [key] What the row's history is kept under; `kind:id` when absent
+ * @property {string} [mnemonic] The letter that picks the row in a presenter with keys
+ * @property {boolean} [repeat] True when a held key picks the row again
+ * @property {"close" | "stay" | "back"} [after] In place of its command's `after`
  * @property {boolean} [typed] Set by the kernel on the row made from typed text
  * @property {boolean} [textCommand] Set by the kernel on a row that runs a command with the typed text
  */
@@ -60,6 +63,7 @@ const settingsFile = require("./settings.js")
  * @property {(text: string) => void} alert
  * @property {(level: string, text: string) => void} log
  * @property {(command: string, args: string[], options?: object) => Promise<{ code: number, stdout: string, stderr: string }>} exec
+ * @property {Record<string, Presenter>} [presenters] More presenters, by the name a picker or the setting gives
  * @property {(state: object) => void} [saveState]
  * @property {(open: boolean) => void} [onOpenChange]
  * @property {(seconds: number, fn: () => void) => void} [after] A timer; without one a search source's `delay` is not waited
@@ -71,7 +75,8 @@ const FIELDS = {
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
-    picker: ["name", "title", "placeholder", "empty", "prefix", "sources", "sections", "textCommands", "order"],
+    picker: ["name", "title", "placeholder", "empty", "prefix", "sources", "commands", "sections", "textCommands", "order", "presenter"],
+    entry: ["command", "args", "title", "icon", "mnemonic", "after", "repeat"],
 }
 
 const CLOSE = "close"
@@ -436,6 +441,7 @@ function create(host, options = {}) {
         const read = settingsFile.readSettings(files.settings ?? null)
         problems.push(...read.problems)
         registerControls()
+        for (const [name, presenter] of Object.entries(host.presenters ?? {})) presenters.set(name, presenter)
         for (const factory of factories) loadPlugin(factory, read.values)
 
         const defaults = {}
@@ -463,6 +469,11 @@ function create(host, options = {}) {
             for (const name of list(picker.sources)) {
                 if (!sources.has(name)) problem(`picker ${picker.name}`, `there is no source "${name}"`)
             }
+            for (const entry of entriesOf(picker)) {
+                if (!commands.has(entry.command)) problem(`picker ${picker.name}`, `there is no command "${entry.command}"`)
+                for (const key of Object.keys(entry)) if (!FIELDS.entry.includes(key)) problem(`picker ${picker.name}`, `${entry.command}: there is no field "${key}"`)
+            }
+            if (picker.presenter && !presenters.has(picker.presenter)) problem(`picker ${picker.name}`, `there is no presenter "${picker.presenter}"`)
         }
         return problems.slice()
     }
@@ -565,6 +576,19 @@ function create(host, options = {}) {
 
     // ----- the picker session --------------------------------------------------------
 
+    const entriesOf = (spec) => list(spec.commands).map((entry) => typeof entry === "string" ? { command: entry } : entry ?? {})
+
+    // The rows of a picker that names its commands: each command as it is, with what the entry changes.
+    function namedRows(spec) {
+        return entriesOf(spec).flatMap(({ command: id, args, title, icon, mnemonic, after, repeat }, index) => {
+            const command = commands.get(id)
+            return command ? [{
+                kind: "command", id, key: `view:${spec.name}:${index}`, command: id, args, mnemonic, after, repeat, when: command.when,
+                label: title ?? (command.title ?? id).replace("${query}", "…"), icon: icon ?? command.icon, description: firstChord(id),
+            }] : []
+        })
+    }
+
     /** @returns {any} */
     function newLevel(spec, extra = {}) {
         return {
@@ -666,9 +690,9 @@ function create(host, options = {}) {
         const listNames = names.filter((name) => level.lists.has(name))
         if (!level.combined) {
             const fixed = typeof spec.rows === "function" ? spec.rows() : list(spec.rows)
-            level.combined = fixed.concat(...listNames.map((name) => level.lists.get(name).rows))
+            level.combined = fixed.concat(namedRows(spec), ...listNames.map((name) => level.lists.get(name).rows))
         }
-        const score = spec.order === "given" ? () => 0 : (row) => frecency.score(rowKey(row), host.now())
+        const score = spec.order === "given" || spec.commands ? () => 0 : (row) => frecency.score(rowKey(row), host.now())
         const seen = new Set()
         const rows = []
         const positions = level.positions = new Map()
@@ -754,7 +778,7 @@ function create(host, options = {}) {
             rows: rows.map((row) => {
                 const shown = { label: row.label, description: row.description, icon: themed(row.icon), enabled: row.enabled !== false }
                 // What only a richer presenter draws is there when the row has it.
-                const more = { kind: row.kind, id: row.id, section: row.section, positions: level.positions.get(row) }
+                const more = { kind: row.kind, id: row.id, section: row.section, mnemonic: row.mnemonic, repeat: row.repeat, positions: level.positions.get(row) }
                 for (const [key, value] of Object.entries(more)) if (value !== undefined) shown[key] = value
                 return shown
             }),
@@ -766,7 +790,9 @@ function create(host, options = {}) {
         } catch (error) {
             if (active === host.presenter) throw error
             // A presenter that fails is a problem shown, and the built-in one takes over.
-            problem("settings.json", `the presenter "${settings["quickOpen.presenter"]}" failed: ${error.message}`)
+            const name = [...presenters].find(([, presenter]) => presenter === active)?.[0]
+            problem("presenter", `the presenter "${name}" failed: ${error.message}`)
+            presenters.delete(name)
             try { active.hide() } catch { /* it is broken already */ }
             attach(host.presenter)
             active.show(view)
@@ -785,6 +811,11 @@ function create(host, options = {}) {
     function show(current, level) {
         if (current.closed) return Promise.resolve({ type: CLOSE })
         current.level = level
+        const presenter = presenters.get(level.spec.presenter) ?? defaultPresenter()
+        if (presenter !== active) {
+            active.hide()
+            attach(presenter)
+        }
         return new Promise((resolve) => {
             current.resolve = resolve
             draw(level, true)
@@ -807,10 +838,12 @@ function create(host, options = {}) {
         if (name && !presenters.has(name) && !problems.some((entry) => entry.message.includes(`presenter "${name}"`))) {
             problem("settings.json", `there is no presenter "${name}"; the built-in one is used`)
         }
-        attach(presenters.get(name) ?? host.presenter)
+        attach(defaultPresenter())
         host.onOpenChange?.(true)
         return session
     }
+
+    const defaultPresenter = () => presenters.get(settings["quickOpen.presenter"]) ?? host.presenter
 
     // Makes a presenter the one that draws, and the only one the kernel listens to.
     function attach(presenter) {
@@ -897,7 +930,7 @@ function create(host, options = {}) {
     }
 
     async function showActions(current, row) {
-        const spec = { placeholder: `Actions for ${row.label}`, rows: actionRows(row, current.ctx), empty: "No actions for this row" }
+        const spec = { placeholder: `Actions for ${row.label}`, rows: actionRows(row, current.ctx), empty: "No actions for this row", presenter: current.level?.spec.presenter }
         const result = await navigate(current, newLevel(spec, { item: row, actions: true }))
         return result === BACK ? STAY : result
     }
@@ -949,6 +982,8 @@ function create(host, options = {}) {
             text: Boolean(spec.text),
             validate: spec.validate ? (text) => spec.validate(text, values) : null,
             empty: spec.empty,
+            // A few answers fit where the question was asked; a search or typed text needs a field.
+            presenter: names.length || spec.text ? undefined : current.level?.spec.presenter,
         }, { answering: true, given: { ...values }, waiting: isThenable(options) })
         if (isThenable(options)) {
             Promise.resolve(options).catch((error) => { log("error", `${command.id} ${name}: ${error.message}`) }).then((late) => {
@@ -1054,7 +1089,7 @@ function create(host, options = {}) {
                 : typeof command.confirm === "string" ? template(command.confirm, values) : null
             if (!question) break
             ensureSession()
-            const level = newLevel({ placeholder: question, rows: [{ label: "Yes", value: true, key: "yes" }, { label: "No", value: false, key: "no" }] }, { answering: true })
+            const level = newLevel({ placeholder: question, presenter: current.level?.spec.presenter, rows: [{ label: "Yes", value: true, key: "yes" }, { label: "No", value: false, key: "no" }] }, { answering: true })
             const outcome = await show(current, level)
             if (outcome.type === CLOSE) return leave(CLOSE)
             if (outcome.type === "pick" && outcome.row.value === true) break
@@ -1062,7 +1097,7 @@ function create(host, options = {}) {
             if (!stepBack()) return leave(STAY)
         }
 
-        const after = command.after ?? CLOSE
+        const after = how.row?.after ?? command.after ?? CLOSE
         if (current && after === CLOSE) closeSession(current)
         frecency.add(`command:${id}`, host.now())
         if (how.via === "pick") tellPicked({ command: id, args: { ...values }, row: how.row })

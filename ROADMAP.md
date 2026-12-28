@@ -14,9 +14,8 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser: Clipboard (blagerweij) in about 15 lines, ClipHistory (znull) with a wait of 0.25 s before the first preview.
 - List the Spoon on https://github.com/hugoh/awesome-hs2 once it is ready for others. Until then stay compatible with what the list and its Spoons expect (layout, `spoon.json`, README, licence). Adding the entry is a public step: the owner decides. It goes in `data/spoons.yaml` there, category `launchers`; the Spoon must be public and installable with `hs.spoons.use()`. A job of theirs looks for the topic `hammerspoon2-spoon` twice a month, so it may be found before.
-- The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker, which needs "a presenter for one picker" in the core first. The table exists as an HTML page (Show Icon Table).
-- A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits a fixed list (a row's actions, a panel) and needs "a presenter for one picker" first. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
-- A presenter for one picker: an optional `presenter` field on a picker, falling back to the active one. To build when a real plugin needs it.
+- The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).
+- A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
 - An in-launcher editor for settings and keybindings.
 - Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
 - Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. Its chooser mock lacks `refreshChoices`, `selectedRow`, `query` and more that `host/presenter.js` uses, so it fits the small services only.
@@ -44,16 +43,11 @@ done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
 - [ ] then Go to File…, Toggle Terminal and Toggle Sidebar
 
 #### A key panel that any plugin can fill
-done when: a plugin can show its actions as a panel of icons, each with its key under it; one press acts and the panel stays; seen on screen with media control, its first user (owner)
-Asked by the owner (2026-12-28), as a general presenter and as a design question before it is built: their split keyboard has few keys, and media control now needs arrows or typing.
-- [ ] try in the app whether an `hs.canvas` panel takes single keys through `hs.hotkey.createModal` (it has press, release and repeat) without leaving the app in front
-- [ ] a picker's optional `presenter`, and an optional `key` on a row or a panel item; both widen the contract
-- [ ] the panel presenter: icon, key, name and state (volume); escape closes it, or goes back from a sub-panel
-- [ ] keys for the private media control plugin
-- Q!: How shall the key panel be made?
-  - why: it is the first picker that is not a list, so it sets how others are done
-  - options: (a) a presenter of our own, chosen per picker, so `keepawake` and a row's actions can use it later; (b) `hs_menu-gt` of dmgerman, which also drives a Stream Deck but adds a Spoon to install; (c) keep the list and let single letters pick its rows, the smallest change, with no icons grid
-  - proposed: (a)
+done when: the panel works on screen with the shipped Media view, and media control is a view of its own commands (owner)
+Built (`devdocs/log.md`): `host/keypanel.js`, a picker's `presenter` and `commands`.
+- [ ] Media: Show Controls: the keys act, the panel stays, holding K repeats, escape and a click beside it close it, the app in front stays in front
+- [ ] app icons on tiles look right (a picture made of the panel was grey with one)
+- [ ] a view for the private media control plugin: plain commands, with the owner's choice of keys
 
 #### Improvements from the awesome-hs2 review
 done when: each is built with a test, or dropped with a reason in `devdocs/log.md`
@@ -99,6 +93,8 @@ Windows and other apps:
 - [ ] a shortcut of the Shortcuts app runs (you have none yet)
 - [ ] a task in `tasks.json` (Open User Tasks makes the file) runs in the terminal
 - [ ] with `"vscodebridge.enabled": true`: Find in Files and Go to File open in VS Code, which asks once
+- [ ] Run Last Command Again and Run Recent Command…; a folder opened with `cmd+k` moves up in `zoxide `
+- [ ] `settings ` lists the settings; Copy Setting; Developer: Inspect Context Keys, Show Performance, Set Log Level…
 - [ ] an SSH host connects in the terminal and in the editor
 
 Browser and web:
@@ -139,26 +135,6 @@ done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Se
 - uses: a `list` source with kept rows, a host service that reads a binary file, `cl.exec` (`sqlite3`), icon `{ path }`
 - reference: `plugins/browser.js` (tabs through AppleScript, which this replaces for Chromium)
 - note: needs a golden fixture of a session file; check first that `hs.fs` can read bytes
-
-#### Plugin: developer
-done when: `tests/developer.test.js` covers Show Logs, Set Log Level…, Inspect Context Keys (the keys and their values now, as rows) and Show Performance
-- Lua: `developer.lua` (150 lines)
-- uses: `cl.getContextKeys`, `cl.contextValue`, `cl.getPerformance`, `cl.resetPerformance`, `cl.getLogLevels`, `cl.setLogLevel`
-- reference: `plugins/workbench.js`
-
-#### Plugin: rerun
-done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Command…, each with the arguments the command had
-- Lua: `rerun.lua` (105 lines)
-- uses: the hook `picked` of a declaration, `cl.executeCommand`
-- reference: `plugins/workbench.js`
-- [ ] a folder opened from another list or with `cmd+k` also counts as a visit for zoxide, through the same hook
-
-#### Plugin: settings
-done when: `tests/settings.test.js` covers a Settings picker that lists every plugin and every setting with its value now and its description, and opens `settings.json` on a pick
-- Lua: `settings.lua` (160 lines)
-- uses: `cl.getConfiguration`, `workbench.openSettings`
-- reference: `plugins/workbench.js`
-- note: the Lua original flips switches. `devdocs/design.md` says the launcher does not write the person's files, so this item is the read-only list.
 
 #### Plugin: zotero
 done when: `tests/zotero.test.js` covers a search of the Zotero library through its local interface, opening the PDF of a row and copying its citation key, and no rows when Zotero is not running

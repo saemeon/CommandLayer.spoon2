@@ -723,3 +723,16 @@ Agreed by the owner. All are optional additions to contract 3: the hook `picked`
 and `cl.getConfiguration`, `getContextKeys`, `getPerformance`, `resetPerformance`, `getLogLevels`,
 `getLogLevel`, `setLogLevel`. `picked` gives the command with every answered argument, not only the
 row, so a command can be run again without its questions. Times are of sources and context keys.
+
+## [2026-12-28] decision | Views, and a key panel to show them
+The owner asked for a panel of icons with one key each, for a split keyboard, and then for the
+smaller shape: a view on normal commands, not an interface that a plugin brings. So a picker can
+list `commands` and name a `presenter`; both work in `settings.json`. The panel is a second
+presenter beside the list, in `host/keypanel.js`, and knows nothing of media.
+- `hs.hotkey` takes single letters and the app in front stays in front. Keys simulated through
+  `hs.eventtap` reach no hotkey of the app, so the keys were not tested in the app.
+- An app icon makes `imageFromCanvas()` grey the whole picture; symbols do not.
+
+## [2026-12-28] done | Rerun, Developer and Settings
+Built in three side sessions and merged. Every Lua extension of version 1 has its counterpart now,
+except reading Chromium's session files, which needs Full Disk Access.

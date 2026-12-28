@@ -1237,6 +1237,69 @@ describe("presenters", () => {
         assert.equal(seen.presenter.onPick, null)
     })
 
+    // The built-in list, and tiles that one picker asks for.
+    const both = (seen, more = {}, broken = false) => {
+        const tiles = () => ({
+            name: "t",
+            configurationDefaults: { "quickOpen.defaultPicker": "home" },
+            commands: [
+                { id: "t.how", title: "How", args: { way: { options: ["fast", "slow"] } }, run: () => {} },
+                { id: "t.sure", title: "Sure", confirm: "Really?", run: () => {} },
+                { id: "t.find", title: "Find", args: { thing: { pick: "t.rows" } }, run: () => {} },
+                { id: "t.name", title: "Name", args: { name: { text: true } }, run: () => {} },
+            ],
+            sources: { "t.rows": { mode: "list", pickers: ["tiles"], rows: () => [
+                { label: "How", id: "h", command: "t.how", mnemonic: "h", repeat: true }, { label: "Sure", id: "s", command: "t.sure" },
+                { label: "Find", id: "f", command: "t.find" }, { label: "Name", id: "n", command: "t.name" },
+            ] } },
+            pickers: [{ name: "home", textCommands: "fallback" }, { name: "tiles", prefix: "t ", presenter: "tiles", ...more }],
+        })
+        return setup([tiles], { services: { presenters: { tiles: second(seen, broken) } } })
+    }
+
+    it("draws one picker with the presenter it names, and what needs a field with the list", async () => {
+        const seen = {}
+        const { kernel, host } = both(seen)
+        const drawn = () => [host.visible, Boolean(seen.visible)]
+        for (const [row, query, onTiles] of [["How", "", true], ["Sure", "", true], ["Find", "", false], ["Name", "", false]]) {
+            kernel.enter({ picker: "tiles", query })
+            await tick()
+            assert.deepEqual(drawn(), [false, true])
+            assert.equal(host.presenter.onPick, null)
+            seen.presenter.onPick(seen.view.rows.findIndex((each) => each.label === row), [])
+            await tick()
+            assert.deepEqual(drawn(), [!onTiles, onTiles], row)
+            kernel.escape()
+            await tick()
+            assert.deepEqual(drawn(), [false, true])
+            kernel.escape()
+            await tick()
+            assert.deepEqual([...drawn(), kernel.isOpen()], [false, false, false])
+        }
+    })
+
+    it("goes on with the list when the picker's prefix is typed, and gives a row's key along", async () => {
+        const seen = {}
+        const { kernel, host } = both(seen)
+        kernel.enter()
+        await tick()
+        await host.type("t ")
+        assert.deepEqual([host.visible, seen.visible, host.labels()], [true, undefined, ["How", "Sure", "Find", "Name"]])
+        assert.deepEqual(host.view.rows.map((row) => [row.mnemonic, row.repeat]).slice(0, 2), [["h", true], [undefined, undefined]])
+    })
+
+    it("draws a picker with the list when its presenter breaks, and says which is missing", async () => {
+        const made = both({}, {}, true)
+        for (let i = 0; i < 2; i++) {
+            made.kernel.enter({ picker: "tiles" })
+            await tick()
+            assert.equal(made.host.visible, true)
+            await made.host.escape()
+        }
+        assert.deepEqual(made.kernel.getProblems().map((entry) => entry.message), ['the presenter "tiles" failed: no window'])
+        assert.deepEqual(both({}, { presenter: "gone" }).problems.map((entry) => entry.message), ['there is no presenter "gone"'])
+    })
+
     it("lets the escape key reach a presenter that has none of its own", async () => {
         const seen = {}
         const { kernel } = setup([plugin(second(seen))], { settings: '{ "quickOpen.presenter": "plain" }' })
@@ -1476,6 +1539,64 @@ describe("a command that takes an item and text", () => {
         kernel.press("cmd+k")
         await tick()
         assert.deepEqual(host.labels(), ["Find … in it"])
+    })
+})
+
+describe("a picker that names its commands", () => {
+    function view(entries, more = {}) {
+        const log = []
+        const made = setup([(cl) => ({
+            name: "m",
+            commands: [
+                { id: "m.play", title: "Play/Pause", category: "Media", icon: { symbol: "play" }, run: () => { log.push("play") } },
+                { id: "m.volume", title: "Volume…", args: { by: { options: [1, -1] } }, run: ({ by }) => { log.push(by) } },
+                { id: "m.off", title: "Off", when: "on", run: () => { log.push("off"); cl.setContext("on", false) } },
+                { id: "m.on", title: "On", when: "!on", after: "stay", run: () => { log.push("on"); cl.setContext("on", true) } },
+            ],
+            keybindings: [{ key: "cmd+p", command: "m.play" }],
+        })], { settings: JSON.stringify({ "quickOpen.defaultPicker": "media", pickers: { media: { commands: entries, ...more } } }) })
+        return Object.assign(made, { log })
+    }
+
+    it("shows them in the order written, by their own name and icon or the entry's", async () => {
+        const { kernel, host } = view(["m.volume", "m.play", { command: "m.volume", title: "Louder", args: { by: 1 }, icon: { symbol: "plus" }, mnemonic: "k", repeat: true }])
+        for (let i = 0; i < 2; i++) {
+            kernel.enter()
+            await tick()
+            assert.deepEqual(host.view.rows.map((row) => [row.label, row.icon?.symbol, row.description, row.mnemonic, row.repeat]), [
+                ["Volume…", undefined, undefined, undefined, undefined], ["Play/Pause", "play", "cmd+p", undefined, undefined], ["Louder", "plus", undefined, "k", true],
+            ])
+            await host.pick("Play/Pause")
+        }
+    })
+
+    it("runs one with the entry's arguments, and closes or stays as the entry or the command says", async () => {
+        const { kernel, host, log } = view([{ command: "m.volume", title: "Louder", args: { by: 1 }, after: "stay" }, "m.play"])
+        kernel.enter()
+        await tick()
+        await host.pick("Louder")
+        await host.pick("Louder")
+        assert.equal(kernel.isOpen(), true)
+        await host.pick("Play/Pause")
+        assert.equal(kernel.isOpen(), false)
+        assert.deepEqual(log, [1, 1, "play"])
+    })
+
+    it("offers a command only while its when clause holds", async () => {
+        const { kernel, host } = view(["m.on", "m.off"])
+        kernel.enter()
+        await tick()
+        assert.deepEqual(host.labels(), ["On"])
+        await host.pick("On")
+        assert.deepEqual(host.labels(), ["Off"])
+    })
+
+    it("says which command or field there is not, and shows the rest", async () => {
+        const { kernel, host, problems } = view(["m.gone", null, { command: "m.play", colour: "red" }])
+        assert.deepEqual(problems.map((entry) => entry.message), ['there is no command "m.gone"', 'there is no command "undefined"', 'm.play: there is no field "colour"'])
+        kernel.enter()
+        await tick()
+        assert.deepEqual(host.labels(), ["Play/Pause"])
     })
 })
 

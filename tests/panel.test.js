@@ -124,6 +124,37 @@ describe("panel", () => {
         assert.equal(second.host.labels().includes("Lamp"), false)
     })
 
+    it("gives its rows their icon, their key and the presenter, in sub-panels too", async () => {
+        const seen = []
+        const tiles = { show(view) { seen.push(view) }, update(view) { seen.push(view) }, hide() {}, highlighted: () => 0 }
+        const lamps = [{ id: "desk", key: "d" }, { id: "wall", key: "w" }]
+        const { kernel } = setup([plugin("workbench"), (cl) => {
+            const { commands, sources, pickers } = panel(cl, {
+                name: "lamp", title: "Lamp", root: true, icon: { symbol: "lamp" }, presenter: "tiles",
+                items: [
+                    panel.stepper({ id: "level", label: "Level", get: () => 1, set: () => {}, icon: [{ symbol: "plus" }, { symbol: "minus" }], mnemonic: ["k", "j"] }),
+                    panel.each({ id: "lamps", entries: () => lamps, label: (lamp) => lamp.id, mnemonic: (lamp) => lamp.key, items: [panel.status({ label: "Now", get: () => "on" })] }),
+                    panel.action({ id: "off", label: "Off", run: () => {} }),
+                ],
+            })
+            return { name: "lamp", commands, sources, pickers }
+        }], { services: { presenters: { tiles } } })
+        kernel.enter({ picker: "lamp" })
+        await tick()
+        assert.deepEqual(seen.at(-1).rows.map((row) => [row.label, row.icon?.symbol, row.mnemonic, row.repeat]), [
+            ["Level: Increase", "plus", "k", true], ["Level: Decrease", "minus", "j", true],
+            ["desk", undefined, "d", undefined], ["wall", undefined, "w", undefined], ["Off", undefined, undefined, undefined],
+        ])
+        tiles.onPick(2, [])
+        await tick()
+        assert.deepEqual(seen.at(-1).rows.map((row) => row.label), ["Now"])
+        kernel.hide()
+        await tick()
+        kernel.enter()
+        await tick()
+        assert.deepEqual(kernel.isOpen(), true)
+    })
+
     it("keeps its commands out of the palette", async () => {
         const { kernel, host } = launcher()
         kernel.enter({ query: ">" })

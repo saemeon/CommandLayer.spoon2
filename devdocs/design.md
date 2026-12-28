@@ -333,6 +333,8 @@ command alone. `plugins/brew.js` is the model.
 | `name`, `title`, `placeholder`, `empty` | Its name, and what the field shows. |
 | `prefix` | Typing it in the entry picker switches to this picker; a word carries its space (`"files "`). |
 | `sources` | Source names, beside the sources that name the picker. The kernel's own source `commands` is the palette. |
+| `commands` | A view: the commands it shows, in this order. Each is an id, or `{ command, args, title, icon, mnemonic, after, repeat }`, where all but `command` change how it is shown or run here. A command keeps its own name, icon and `when`. |
+| `presenter` | The presenter that draws it, `"keyPanel"` for the host's key panel. Without one the launcher's own. Typing the picker's prefix goes on in the list. |
 | `sections` | `[{ source, limit, title }]`: with nothing typed, the first rows of each source, then the rest. |
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
 | `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
@@ -366,7 +368,14 @@ without `global` wins over a `global` entry of the same key.
 `view` is `{ placeholder, query, selected, rows }`. A row has `label`, `description`, `icon`
 and `enabled`, and, when the row has them, `kind`, `id`, `section` (the title of the section
 it is in) and `positions` (the places in `label` of the letters the query matched). The
-chooser ignores the last four.
+chooser ignores the last four. `mnemonic` (the letter that picks the row) and `repeat` (a held
+key picks it again) are for a presenter with keys.
+
+A picker can name its presenter. Actions, a question with a few fixed answers and Yes or No are
+then drawn by it too; a question that searches or takes text goes to the list. The host brings
+one, `keyPanel` (`host/keypanel.js`): tiles with an icon, a name, a state and a key. A row
+without a `mnemonic` gets a free letter. Rows that cannot be picked are lines above the tiles.
+While it is shown it takes every letter and digit, so a key without a tile does nothing.
 
 Who owns which key: the presenter owns the keys inside its own window (typing, arrows,
 return with or without modifiers, escape) and reports them. The chords of `keybindings.json`
@@ -401,7 +410,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `system` | | | `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy`, `system.paste` with `{ text }` |
 | `snippets` | | `snippetsInstalled` | `snippets.open` |
 | `systemsettings` | `systemSettingsPane` (with `url`) | | `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }` |
-| `media` | | | `media.playPause`, `media.nextTrack`, `media.previousTrack` (through `host.systemKeyStroke(key)`) |
+| `media` | | | `media.playPause`, `media.nextTrack`, `media.previousTrack`, `media.volumeUp`, `media.volumeDown`, `media.mute` (through `host.systemKeyStroke(key)`), `media.showControls`: the view `media.controls` in the key panel |
 | `hammerspoon` | | | `hammerspoon.reload`, `hammerspoon.openConsole`, `hammerspoon.openSettings` (its own menu item, as there is no call), `hammerspoon.openConfigFolder` |
 | `maccy` | | `maccyInstalled` | `maccy.open` |
 | `raycast` | `raycastCommand` | | `raycast.open` with `{ target, title, fallbackText }`; rows from `raycast.commands` and `raycast.scriptDirectories` |
@@ -416,6 +425,9 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `secureinput` | | `secureInput`, `secureInputApp` | while Secure Input is on, `system` warns in place of a key press that macOS would drop; `media` presses its key and warns |
 | `sites` | | | a command per entry of `sites/*.jsonc`, `sites.<site>.<title>`, offered while `url` matches; it presses the site's keys or runs its JavaScript |
 | `tasks` | `task` | | `tasks.runTask` with `{ task }` (an item or its label), `tasks.openUserTasks`; the shell and process tasks of `tasks.json` in the person's folder, run through `terminal.run` |
+| `rerun` | | | `rerun.last`, `rerun.recent`; the latest 20 picks with their arguments, in memory only |
+| `developer` | | | `developer.showLogs` (through `hammerspoon.openConsole`), `developer.setLogLevel` with `{ level }`, `developer.inspectContextKeys` with `{ key }`, `developer.showPerformance` with `{ name }`, `developer.resetPerformance` |
+| `settings` | `setting` | | the `settings ` picker; a pick opens `settings.json`; `settings.open`, `settings.copy` with `{ setting }` (an item or its key) |
 | `vscodebridge` | | `vscodeBridge` | `vscodebridge.run` with `{ command, args }` (any VS Code command by id), `vscodebridge.findInFiles` and `vscodebridge.quickOpen` with `{ query }`, `vscodebridge.runTask`, `vscodebridge.runCommand`; off as shipped, needs the Command Layer extension in VS Code |
 | `webview` | | | `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape |
 | `wezterm` | `weztermPane` | | `wezterm.focusPane` with `{ pane }` (an item or its number); no rows and no process while WezTerm is not running |
@@ -474,7 +486,9 @@ stays open and is not in the palette. `changed()` redraws an open panel.
 | `panel.each` | `id`, `entries`, `label(entry)`, `value(entry)`, `key(entry)`, and `run(entry)` or `items` | One row for each entry now. With `items`, a panel for the entry: its items get the entry as last argument. |
 | `panel.group(label, items)` | | The items' rows, with the label before each value. |
 
-Every item takes `when: (entry) => boolean`; its rows are there only while it holds. A panel's
+Every item takes `icon` and `mnemonic` (for a stepper a list of two; in an `each` a function of
+the entry too); `presenter` and `icon` of the panel itself are its pickers' presenter and the
+icon of its row in the root. Every item takes `when: (entry) => boolean`; its rows are there only while it holds. A panel's
 pickers keep the order written. `refresh` reads the state from outside: it runs when the panel
 opens, at most once a second, and every `every` seconds while the panel is shown; the panel
 draws what it has and draws again when the read is done. A `set` or `run` may return a

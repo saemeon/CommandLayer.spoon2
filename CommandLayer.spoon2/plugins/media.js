@@ -1,5 +1,5 @@
-// Play, pause and skip in whatever is playing. macOS hands the media keys to the app that is
-// playing, so no player is scripted.
+// Play, pause and skip in whatever is playing, and the volume. macOS hands the media keys to the
+// app that is playing, so no player is scripted.
 
 "use strict"
 
@@ -24,6 +24,25 @@ module.exports = (cl) => {
             command("playPause", "Play/Pause", "play", "PLAY"),
             command("nextTrack", "Next Track", "arrowtriangle.right.fill", "NEXT"),
             command("previousTrack", "Previous Track", "arrowtriangle.left.fill", "PREVIOUS"),
+            command("volumeDown", "Volume Down", "speaker.wave.2.fill", "SOUND_DOWN"),
+            command("volumeUp", "Volume Up", "speaker.wave.3.fill", "SOUND_UP"),
+            command("mute", "Mute", "speaker.slash.fill", "MUTE"),
+            {
+                id: "media.showControls", title: "Show Controls", category: "Media", icon: { symbol: "play" },
+                run: () => cl.executeCommand("quickOpen", { picker: "media.controls" }),
+            },
         ],
+        // A view of the commands above, under the fingers of both hands.
+        pickers: [{
+            name: "media.controls", title: "Media", presenter: "keyPanel",
+            commands: [
+                { command: "media.previousTrack", mnemonic: "s", after: "stay" },
+                { command: "media.playPause", mnemonic: "d", after: "stay" },
+                { command: "media.nextTrack", mnemonic: "f", after: "stay" },
+                { command: "media.volumeDown", mnemonic: "j", after: "stay", repeat: true },
+                { command: "media.volumeUp", mnemonic: "k", after: "stay", repeat: true },
+                { command: "media.mute", mnemonic: "l", after: "stay" },
+            ],
+        }],
     }
 }
