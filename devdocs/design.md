@@ -251,6 +251,8 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. |
 | `host.openers(target)` | The apps that open a path or URL as `{ path, name, isDefault }`. |
 | `host.selection.read()` | The text selected in the app in front, through Accessibility; `null` for none, a password field or while Secure Input is on. |
+| `host.ambient.clipboardText(privateTypes)`, `.online()`, `.stopWatching()` | The clipboard as text, `null` for a private copy, whose text is never read; whether there is a route to the internet, a promise until macOS has reported once. |
+| `host.secureInput()` | `{ app }` while Secure Input is on, else `null`. Ask it at the moment of a key press: the context key keeps its first value for the whole open. |
 | `host.urlEvents.bind(name, fn)`, `.unbind(name)` | `hammerspoon2://<name>?…` URLs; `fn` gets the decoded fields. |
 | `host.after(seconds, fn)` | A timer. |
 | `host.restart()` | Reads the files and loads every plugin again. |
@@ -382,7 +384,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `git` | `branch`, `stash` | item key `gitRepository` | sources `git.repositories` (`owner/name`), `git.branches`, `git.stashes` for a question after `repository` |
 | `github` | `url` | item key `githubRepository` | `github.openIssue`, `github.openPullRequest` with `{ repository }`, `github.cloneRepository` with a `url` or `tab` item; sources `github.myRepositories`, `github.myPullRequests`, `github.myIssues` |
 | `zoxide` | `folder` | | `zoxide.open` with `{ folder }` (an item or a path), which counts the visit; both this and `projects` read through `lib/zoxide.js` |
-| `windows` | `window` | `focusedWindow` | `windows.move` with `{ layout }` |
+| `windows` | `window` | `focusedWindow` | `windows.move` with `{ layout }`; the setting `windows.provider` sends the moves to Rectangle, yabai, AeroSpace or Raycast |
 | `appmenus` | `menu` | | `appmenus.select` with `{ app, path }` |
 | `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open`, `browser.searchWeb`; the `history ` picker is behind its prefix only and its rows save no URL |
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
@@ -402,6 +404,8 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `vscode` | | | fourteen commands while VS Code is in front, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }` |
 | `urlhandler` | | | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; off as shipped |
 | `context` | | | the `context ` picker (`cmd+.`): the items of `finderSelection`, `activeTab`, `selectedText` and `focusedWindow`; a pick opens the actions |
+| `ambient` | | `clipboard` (unset for a private copy), `hostName`, `online` | |
+| `secureinput` | | `secureInput`, `secureInputApp` | while it is on, `system` and `media` warn in place of a key press that macOS would drop |
 | `help` | `picker` | | the `?` picker; its rows run `quickOpen` with `{ query }` |
 | `codicons` | `icon` | | the icon theme `codicons`, the `icons ` picker, `codicons.copyName`, `codicons.showTable` (writes one HTML page of every icon through `host.pages.write(name, text)` and opens it) |
 | `lazygit` | | | `lazygit.open` with `{ folder }` (an item with `path`) |

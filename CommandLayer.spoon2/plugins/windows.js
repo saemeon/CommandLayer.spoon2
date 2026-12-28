@@ -20,6 +20,61 @@ const LAYOUTS = [
     { id: "centre", title: "Centre", symbol: "rectangle.center.inset.filled", unit: [0.15, 0.1, 0.7, 0.8] },
 ]
 
+// Raycast and Rectangle name these alike. Neither has Centre: theirs keeps the window's size.
+const SHARED = {
+    maximise: "maximize", leftHalf: "left-half", rightHalf: "right-half", topHalf: "top-half", bottomHalf: "bottom-half",
+    leftThird: "first-third", middleThird: "center-third", rightThird: "last-third", leftTwoThirds: "first-two-thirds",
+    moveToNextScreen: "next-display",
+}
+
+// -g: the app that is opened stays behind, so the window to move keeps the focus.
+const openUrl = (url) => ["/usr/bin/open", ["-g", url]]
+
+// rows:cols:x:y:width:height, counted in cells.
+const grid = (cells) => ["--grid", cells]
+
+// The tools that can move windows in place of Hammerspoon. `actions` has the tool's own action
+// by command; one that is missing is a move the tool does not have. `call` gives the program
+// and its arguments. `focusedOnly`: the tool moves the window that has focus and takes no id.
+const PROVIDERS = {
+    rectangle: {
+        title: "Rectangle", focusedOnly: true,
+        paths: ["/Applications/Rectangle.app", "~/Applications/Rectangle.app"],
+        actions: { ...SHARED, topLeft: "top-left", topRight: "top-right", bottomLeft: "bottom-left", bottomRight: "bottom-right" },
+        call: (path, action) => openUrl(`rectangle://execute-action?name=${action}`),
+    },
+    yabai: {
+        title: "yabai", paths: ["/opt/homebrew/bin/yabai", "/usr/local/bin/yabai"],
+        actions: {
+            maximise: grid("1:1:0:0:1:1"), leftHalf: grid("1:2:0:0:1:1"), rightHalf: grid("1:2:1:0:1:1"),
+            topHalf: grid("2:1:0:0:1:1"), bottomHalf: grid("2:1:0:1:1:1"),
+            leftThird: grid("1:3:0:0:1:1"), middleThird: grid("1:3:1:0:1:1"), rightThird: grid("1:3:2:0:1:1"),
+            leftTwoThirds: grid("1:3:0:0:2:1"),
+            topLeft: grid("2:2:0:0:1:1"), topRight: grid("2:2:1:0:1:1"), bottomLeft: grid("2:2:0:1:1:1"), bottomRight: grid("2:2:1:1:1:1"),
+            centre: grid("10:20:3:1:14:8"),
+            moveToNextScreen: ["--display", "next"], toggleFullScreen: ["--toggle", "native-fullscreen"],
+        },
+        call: (path, action, id) => [path, ["-m", "window", String(id), ...action]],
+    },
+    // A tiling manager: it has no halves or thirds.
+    aerospace: {
+        title: "AeroSpace", paths: ["/opt/homebrew/bin/aerospace", "/usr/local/bin/aerospace"],
+        actions: { moveToNextScreen: ["move-node-to-monitor", "--wrap-around", "next"], toggleFullScreen: ["macos-native-fullscreen"] },
+        call: (path, [subcommand, ...rest], id) => [path, [subcommand, "--window-id", String(id), ...rest]],
+    },
+    raycast: {
+        title: "Raycast", focusedOnly: true, paths: ["/Applications/Raycast.app"],
+        actions: {
+            ...SHARED, topLeft: "top-left-quarter", topRight: "top-right-quarter", bottomLeft: "bottom-left-quarter",
+            bottomRight: "bottom-right-quarter", toggleFullScreen: "toggle-fullscreen",
+        },
+        call: (path, action) => openUrl(`raycast://extensions/raycast/window-management/${action}`),
+    },
+}
+
+const FOCUS_SECONDS = 0.05
+const FOCUS_TRIES = 20
+
 /**
  * The frame a unit is on a screen, in whole points.
  * @param {{ x: number, y: number, w: number, h: number }} screen The usable area of the screen
@@ -38,6 +93,8 @@ const validLayout = (layout) => typeof layout?.title === "string" && Array.isArr
     && layout.unit.length === 4 && layout.unit.every((part) => typeof part === "number")
 
 function plugin(cl) {
+    let disposed = false
+
     const item = (win) => ({
         kind: "window", id: String(win.id), window: win.id, label: win.title || win.app, description: `Window · ${win.app}`,
         keywords: [win.app], icon: win.appId ? { app: win.appId } : undefined, screen: win.screen, command: "windows.focus",
@@ -50,12 +107,56 @@ function plugin(cl) {
         return [...all.filter((row) => row.id !== current), ...all.filter((row) => row.id === current)]
     }
 
-    function move(win, layout) {
+    const installedAt = (provider) => provider.paths.find((path) => cl.host.fs.exists(path))
+
+    // Focus arrives a moment after it is asked for, and a tool that is called before moves
+    // the window that still has it.
+    async function focusFirst(win) {
+        const focused = () => cl.host.windows.focused()?.id === win.window
+        if (focused()) return true
+        if (!cl.host.windows.focus(win.window)) { cl.alert(`${win.label} is gone`); return false }
+        for (let tries = 0; tries < FOCUS_TRIES; tries++) {
+            await new Promise((resolve) => { cl.host.after(FOCUS_SECONDS, () => resolve(undefined)) })
+            if (focused()) return true
+        }
+        cl.alert(`Could not focus ${win.label}`)
+        return false
+    }
+
+    /**
+     * Moves a window with the tool `windows.provider` names, never with another in its place.
+     * @param {any} win
+     * @param {{ id?: string, title: string }} action `id` is the command's; a layout of your own has none
+     * @param {() => any} own Hammerspoon's own move
+     */
+    async function dispatch(win, { id, title }, own) {
+        const provider = PROVIDERS[cl.setting("provider")]
+        if (!provider) return own()
+        const path = installedAt(provider)
+        if (!path) { cl.alert(`${provider.title} is not installed`); return }
+        const action = provider.actions[id]
+        if (!action) { cl.alert(`${provider.title} has no "${title}"`); return }
+        if (provider.focusedOnly && !await focusFirst(win)) return
+        const [program, args] = provider.call(path, action, win.window)
+        const result = await cl.exec(program, args)
+        if (result.code === 0) return
+        cl.alert(`${provider.title} failed: ${title}`)
+        cl.log("error", `${provider.title}, ${title}: ${result.stderr}`)
+    }
+
+    // The setting is known only after every plugin has loaded. A host without a timer checks nothing.
+    cl.host.after?.(0, () => {
+        const provider = PROVIDERS[cl.setting("provider")]
+        if (disposed || cl.setting("enabled") !== true || !provider || installedAt(provider)) return
+        cl.problem(`windows.provider is "${cl.setting("provider")}", but ${provider.title} is not installed, so the layout commands do nothing`)
+    })
+
+    const move = (win, layout) => dispatch(win, layout, () => {
         if (!win.screen) { cl.alert(`${win.label} is on no screen`); return }
         if (!cl.host.windows.setFrame(win.window, unitFrame(win.screen, layout.unit), cl.setting("animationDuration"))) {
             cl.alert(`Could not move ${win.label}`)
         }
-    }
+    })
 
     // The layouts of the setting, with a problem for each that cannot be read.
     function ownLayouts() {
@@ -81,7 +182,12 @@ function plugin(cl) {
                 description: "Which windows are listed: ordered is those on this Space, front to back; all asks every app and is slower.",
             },
             limit: { type: "number", default: 50, description: "At most this many windows are listed." },
-            animationDuration: { type: "number", default: 0, description: "Seconds a window takes to move; 0 moves it at once." },
+            provider: {
+                type: "string", default: "hammerspoon", enum: ["hammerspoon", ...Object.keys(PROVIDERS)],
+                description: "What moves windows: the layouts, the next screen and full screen. A move the tool does not have says so. "
+                    + "Rectangle has no Centre and no full screen, Raycast no Centre, AeroSpace no layouts; only hammerspoon takes windows.layouts.",
+            },
+            animationDuration: { type: "number", default: 0, description: "Seconds a window takes to move with Hammerspoon; 0 moves it at once." },
             layouts: {
                 type: "array", default: [],
                 description: "Your own layouts for Move to Layout…: { title, unit }, the unit being x, y, width and height in fractions of the screen.",
@@ -94,20 +200,23 @@ function plugin(cl) {
             } },
             command("close", "Close", (win) => cl.host.windows.close(win.window), { symbol: "xmark" }),
             command("minimize", "Minimise", (win) => cl.host.windows.minimize(win.window), { symbol: "minus" }),
-            command("toggleFullScreen", "Toggle Full Screen", (win) => cl.host.windows.toggleFullScreen(win.window), { symbol: "arrow.up.left.and.arrow.down.right" }),
-            command("moveToNextScreen", "Move to Next Screen", (win) => cl.host.windows.moveToNextScreen(win.window, cl.setting("animationDuration")), { symbol: "display.2" }),
+            command("toggleFullScreen", "Toggle Full Screen", (win) => dispatch(win, { id: "toggleFullScreen", title: "Toggle Full Screen" },
+                () => cl.host.windows.toggleFullScreen(win.window)), { symbol: "arrow.up.left.and.arrow.down.right" }),
+            command("moveToNextScreen", "Move to Next Screen", (win) => dispatch(win, { id: "moveToNextScreen", title: "Move to Next Screen" },
+                () => cl.host.windows.moveToNextScreen(win.window, cl.setting("animationDuration"))), { symbol: "display.2" }),
             ...LAYOUTS.map((layout) => command(layout.id, layout.title, (win) => move(win, layout), { symbol: layout.symbol })),
             command("move", "Move to Layout…", (win, { layout }) => {
                 const found = typeof layout === "string"
                     ? [...ownLayouts(), ...LAYOUTS].find((each) => each.title.toLowerCase() === layout.toLowerCase()) : layout
                 if (!validLayout(found)) { cl.alert(`There is no layout "${layout?.title ?? layout}"`); return }
-                move(win, found)
+                return move(win, found)
             }, { args: { layout: { placeholder: "Which layout", options: () => [...ownLayouts(), ...LAYOUTS].map((layout) => ({ label: layout.title, value: layout })) } } }),
         ],
         sources: {
             windows: { mode: "list", kinds: ["window"], pickers: ["root", "windows", "recent"], rows },
         },
         pickers: [{ name: "windows", prefix: "windows ", placeholder: "Focus a window", empty: "No windows" }],
+        dispose() { disposed = true },
         context: {
             // The window you were in when the launcher opened.
             focusedWindow: () => {

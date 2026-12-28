@@ -73,12 +73,20 @@ function plugin(cl) {
         if (result.code !== 0) cl.alert(`Could not ${verb} ${title ?? targets[0] ?? bundle}`)
     }
 
-    // A key reaches the app that had focus only after the launcher has closed.
-    const press = (modifiers, key) => cl.host.after(0.1, () => cl.host.keyStroke(modifiers, key))
+    // A key reaches the app that had focus only after the launcher has closed. A password field
+    // has its Secure Input back only then too, and the key is dropped. The host is asked at that
+    // moment, as the context key keeps the value it was first read with. The key exists only
+    // while the plugin `secureinput` is on. `blocked` says what did not happen.
+    const press = (modifiers, key, blocked, ctx) => cl.host.after(0.1, () => {
+        const held = "secureInput" in ctx ? cl.host.secureInput() : null
+        if (held) cl.alert(`${blocked}: Secure Input is on${held.app ? ` in ${held.app}` : ""}`)
+        else cl.host.keyStroke(modifiers, key)
+    })
 
     // macOS's own shortcuts, so the system takes the picture.
     const capture = (id, title, modifiers, key) => ({
-        id: `system.${id}`, title, category: "Screenshot", icon: { symbol: id.startsWith("copy") ? "doc.on.clipboard" : "camera" }, run: () => press(modifiers, key),
+        id: `system.${id}`, title, category: "Screenshot", icon: { symbol: id.startsWith("copy") ? "doc.on.clipboard" : "camera" },
+        run: (args, ctx) => press(modifiers, key, `${title} did not start`, ctx),
     })
 
     return {
@@ -102,14 +110,17 @@ function plugin(cl) {
             {
                 // Through the clipboard: typed keys drop characters on long text. The text stays there.
                 id: "system.paste",
-                run: ({ text }) => {
+                run: ({ text }, ctx) => {
                     if (text === undefined || text === null || text === "") return
                     cl.host.clipboard.write(String(text))
-                    press(["cmd"], "v")
+                    press(["cmd"], "v", "Copied, not pasted", ctx)
                 },
             },
             { id: "system.lockScreen", title: "Lock Screen", category: "System", icon: { symbol: "lock" }, run: () => cl.host.lockScreen() },
-            { id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", icon: { symbol: "face.smiling" }, run: () => press(["ctrl", "cmd"], "space") },
+            {
+                id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", icon: { symbol: "face.smiling" },
+                run: (args, ctx) => press(["ctrl", "cmd"], "space", "Emoji & Symbols did not open", ctx),
+            },
             {
                 id: "system.screenshotToolbar", title: "Show Toolbar", category: "Screenshot", icon: { symbol: "camera.viewfinder" },
                 run: () => open({ bundle: SCREENSHOT_BUNDLE, title: "Screenshot" }, "open", false),

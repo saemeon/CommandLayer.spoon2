@@ -570,3 +570,20 @@ Merged from a worker. The browser locks its file, so one shell process copies it
 person's own temporary folder, reads it with `sqlite3` and removes the copy. No URL is logged
 or saved from this picker. Tabs, bookmarks and typed URLs do save the URL of a pick in
 `state.json`, for the ranking.
+
+## [2026-12-28] done | Ambient, and the JSON reader in lib/
+`ambient` gives the context keys `clipboard`, `hostName` and `online`. A copy marked as private
+is recognised by its types, so its text is never read. `hostName` and `online` are unset until
+their first answer. `core/jsonc.js` is now `lib/jsonc.js`, since a plugin may not `require` from
+`core/` and browser sites reads files of the person's.
+
+## [2026-12-28] finding | New Terminal in VS Code still does nothing
+The owner tried it after 0.15.0 and no terminal opened. With VS Code in front, the item was
+enabled and `selectMenuItemByPath` answered true, but no new shell started; the same through
+`vscode.newTerminal`. An answer of true does not prove that the app acted. Cause unknown.
+
+## [2026-12-28] done | Window providers and secureinput
+`windows.provider` sends the window moves to one chosen tool; a tool that is missing, or a move
+it does not have, says so and nothing else moves the window. `secureinput` gives context keys,
+and `system` and `media` ask the host at the moment of the press, since a password field lets
+go of Secure Input while the launcher has the focus.
