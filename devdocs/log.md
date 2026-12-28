@@ -399,3 +399,16 @@ when nothing else matches; while a search source is pending the root can offer t
 commands for a moment. Not seen on screen: any of the five. The audio service has only
 listed devices in the app; no device was switched and nothing was muted.
 
+## [2026-12-28] decision | The codicons table is wide, and a test guards it
+The owner asked why codicons were added a few at a time and wanted the full list. The two
+icon sets share no names, so the table is written by hand: an SF Symbol name to the codicon
+that means the same. It now has 377 SF Symbol names for 235 of the font's 461 glyphs; the
+rest (debugger breakpoints, language symbols, brand marks) have no SF Symbol a launcher
+plugin would name. Two tests guard it: every shipped command's symbol has a codicon, but for
+the four window corners that have none; and each code point is the one in VS Code's own
+`codicon.css` (skipped where VS Code is not installed). In the app all 377 names exist as SF
+Symbols and all 377 glyphs gave an image (0.46 s together). Not checked by eye: that each
+glyph is the right picture, and that an older `codicon.ttf` has the newest glyphs.
+A worker names the SF Symbol that fits and never edits the table; a symbol without a codicon
+is drawn as the SF Symbol, and the first test shows the gap at the merge.
+

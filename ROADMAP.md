@@ -18,7 +18,7 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - List the Spoon on https://github.com/hugoh/awesome-hs2 once it is ready for others. Until then stay compatible with what the list and its Spoons expect (layout, `spoon.json`, README, licence). Adding the entry is a public step: the owner decides.
 - A presenter for one picker: an optional `presenter` field on a picker, falling back to the active one. To build when a real plugin needs it.
 - An in-launcher editor for settings and keybindings.
-- Icon themes beyond codicons, and a codicon for the window layouts that have none (thirds, corners): each is a table in a plugin like `plugins/codicons.js`.
+- Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
 - Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. To try after the core is settled; check first that its `hs.chooser` mock covers what `host/presenter.js` uses.
 - A sign that a command is still running (AppLauncher.spoon2 shows a menu bar dot after 0.2 s). The launcher no longer waits for a slow command that stays, so no time limit is needed; only the sign is open.
 - Focusing a running app with `app.activate(true)` and using `launchOrFocus` only when it is not running or has no window, as AppLauncher.spoon2 does. Compare the two in the app before changing `host/services/applications.js`.

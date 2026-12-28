@@ -2,6 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
+const fs = require("node:fs")
+const path = require("node:path")
 const { setup, tick, plugin } = require("./fakehost.js")
 
 describe("codicons", () => {
@@ -14,15 +16,34 @@ describe("codicons", () => {
         assert.equal(codicon(undefined), undefined)
     })
 
-    it("has a codicon in the font's private range for each name, with no place used for two codicons", () => {
+    it("has a codicon in the font's private range for each SF Symbol name", () => {
         const { CODICONS } = plugin("codicons")
-        const places = new Map()
+        assert.ok(Object.keys(CODICONS).length > 300)
         for (const [symbol, [name, place]] of Object.entries(CODICONS)) {
             assert.match(symbol, /^[a-z0-9.]+$/)
+            assert.match(name, /^[a-z0-9-]+$/)
             assert.ok(place >= 0xea60 && place <= 0xf8ff, `${name} is at ${place.toString(16)}`)
-            assert.ok(!places.has(place) || places.get(place) === name, `${name} and ${places.get(place)} share a place`)
-            places.set(place, name)
         }
+    })
+
+    it("has a codicon for the SF Symbol of every shipped command, but for the ones known to have none", () => {
+        const names = fs.readdirSync(path.join(__dirname, "../CommandLayer.spoon2/plugins")).map((file) => file.replace(/\.js$/, ""))
+        const { kernel, problems } = setup(names.map((name) => plugin(name)))
+        assert.deepEqual(problems, [])
+        const { CODICONS } = plugin("codicons")
+        const symbols = new Set(kernel.getCommands().map((command) => command.icon?.symbol).filter(Boolean))
+        assert.ok(symbols.size >= 70, `only ${symbols.size} symbols found`)
+        // No codicon shows a quarter of the screen.
+        const none = ["topleft", "topright", "bottomleft", "bottomright"].map((corner) => `rectangle.inset.${corner}.filled`)
+        assert.deepEqual([...symbols].filter((symbol) => !CODICONS[symbol]).sort(), none.sort())
+    })
+
+    it("names each codicon at the place VS Code's own style sheet gives it", (t) => {
+        const sheet = "/Applications/Visual Studio Code.app/Contents/Resources/app/extensions/simple-browser/media/codicon.css"
+        if (!fs.existsSync(sheet)) { t.skip("VS Code's codicon.css is not on this machine"); return }
+        const places = new Map([...fs.readFileSync(sheet, "utf8").matchAll(/\.codicon-([a-z0-9-]+):before\{content:"\\([0-9a-f]+)"\}/g)].map((found) => [found[1], parseInt(found[2], 16)]))
+        assert.ok(places.size > 400)
+        for (const [name, place] of Object.values(plugin("codicons").CODICONS)) assert.equal(place, places.get(name), name)
     })
 
     it("draws the shipped commands with codicons when it is the icon theme, and with SF Symbols when not", async () => {
