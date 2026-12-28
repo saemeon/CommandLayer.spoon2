@@ -1,0 +1,41 @@
+# Contributing
+
+Bug reports and pull requests are welcome. For a larger change, open an issue first.
+
+## Setup
+
+Requires [Node.js](https://nodejs.org) 22 or later. Hammerspoon 2 is not needed for the tests.
+
+```sh
+npm install
+npm run lint        # spoon.json and the JavaScript
+npm test            # the kernel and the plugins against a fake host
+npm run typecheck   # the Spoon against Hammerspoon 2's API
+npm run build       # the Spoon's init.d.ts
+npm run readme      # the generated part of the README
+```
+
+To run a clone in Hammerspoon 2, give its folder as `path` in place of `source`:
+
+```js
+hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2", hotkeys: "default", start: true })
+```
+
+## Rules
+
+- `core/` never uses `hs`. Everything that does is in `host/`.
+- The kernel names no plugin, picker or kind of row.
+- A plugin contributes through its declaration only, and every action is a command run by id.
+- If a tool already does the job, the plugin calls it.
+- A mistake in a person's file is shown to them, not only logged.
+- A plugin comes with a test in `tests/`. A bug fix comes with a test that fails without it.
+- After a change to the Spoon, raise `version` in `spoon.json` and commit the files that `npm run build` and `npm run readme` change.
+
+## Where things are
+
+- [`devdocs/design.md`](devdocs/design.md): the contract between the kernel and its plugins.
+- [`devdocs/log.md`](devdocs/log.md): decisions and findings.
+- [`ROADMAP.md`](ROADMAP.md): open work.
+- [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md): instructions for coding agents.
+
+The repository is based on [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template), whose tooling generates the end of the README and the docs site.

@@ -833,3 +833,6 @@ address the reader's needs or praise.
 
 ## [2026-12-28] decision | The README names what the launcher does for a user
 The owner: how it works inside is not needed at the top. "What it does" lists the functions; the chart and the parts are in "Under the hood".
+
+## [2026-12-28] done | A plugin example in the README, and CONTRIBUTING.md
+Asked by the owner. `tests/readme.test.js` runs the example as it stands in the README. The development notes moved to `CONTRIBUTING.md`.
