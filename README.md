@@ -10,30 +10,33 @@ A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/
 ## How it works
 
 ```mermaid
+%%{init: {"flowchart": {"rankSpacing": 22, "padding": 10, "subGraphTitleMargin": {"top": 4, "bottom": 10}}}}%%
 flowchart LR
     you(["You"])
-    presenter["Presenter<br>shows the list"]
-    kernel["Kernel<br>finds and ranks,<br>runs your pick"]
-    subgraph plugins [Plugins]
+    subgraph presenter [Presenter: how it looks]
         direction TB
-        apps[Apps] ~~~ windows[Windows] ~~~ git[Git]
-        files[Files] ~~~ tabs[Tabs] ~~~ more[...]
+        list["Searchable list<br>(built in)"] ~~~ own["Or your own view<br>(as a plugin)"]
+    end
+    kernel["Kernel<br>finds and ranks,<br>runs your choice"]
+    subgraph plugins [Plugins: what it can do]
+        direction TB
+        apps[Apps] ~~~ files[Files] ~~~ windows[Windows] ~~~ tabs[Tabs] ~~~ git[Git] ~~~ more[...]
     end
     macos["macOS"]
     spoons["Other Spoons"]
     cli["Command line tools"]
 
-    you -- "a key, typed text,<br>a pick" --> presenter
-    presenter -- "typed text,<br>picked item" --> kernel
-    kernel -- "ranked list<br>to show" --> presenter
-    kernel -- "run the<br>picked command" --> plugins
-    kernel <-- "available commands<br>and items" --> plugins
+    you -- "search and<br>choose" --> presenter
+    presenter -- "search text,<br>your choice" --> kernel
+    kernel -- "run the<br>chosen command" --> plugins
     plugins -- "dispatch" --> macos
     plugins -- "dispatch" --> spoons
     plugins -- "dispatch" --> cli
+    presenter <-- "ranked list<br>to show" --> kernel
+    kernel <-- "available commands<br>and items" --> plugins
 
-    %% A real arrow back would move the plugins to the left, so this one hides its front head.
-    linkStyle 8 marker-end:none
+    %% Real arrows back would reorder the boxes, so the last two hide their front heads.
+    linkStyle 12,13 marker-end:none
 ```
 
 - The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
