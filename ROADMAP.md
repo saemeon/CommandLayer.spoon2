@@ -14,6 +14,7 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - [ ] [Host and first launch](#host-and-first-launch) (owner)
 ## Ideas
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
+- A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it.
 - A presenter for one picker: an optional `presenter` field on a picker, falling back to the active one. To build when a real plugin needs it.
 - An in-launcher editor for settings and keybindings.
 - Icon themes beyond codicons, and a codicon for the window layouts that have none (thirds, corners): each is a table in a plugin like `plugins/codicons.js`.
@@ -96,10 +97,7 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] contract frozen at the git tag `contract-3`
 - to see on screen: `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette (owner)
 - checked in the app through `hs2`: `shell.run` with a list and with a text, `applescript.run`, `spoons.call`, the Spoons list, three SF Symbols
-- Q: May I start the first two satellite sessions?
-  - why: the parent session's rule is that you see the list and the batch size first. Each worker is an Opus session in its own worktree and branch; it writes one plugin file and one test file, proves them with the Node tests, and changes no existing file in `core/`, `host/` or `lib/` (a host service of its own is a new file). I review and merge; nobody pushes. The first batch is two, to find what the brief or the contract got wrong; then batches of four.
-  - options: start two (`lazygit`, `brew`) | start two others | not yet
-  - proposed: start two (`lazygit`, `brew`): small, no host service, and each uses a different part of the contract
+- first batch of satellites, started on the owner's word: `lazygit` and `brew`, each an Opus session in its own worktree; then batches of four
 
 ### Plugins for workers
 One item per extension of the Lua launcher that is not ported yet. A worker takes one item.
