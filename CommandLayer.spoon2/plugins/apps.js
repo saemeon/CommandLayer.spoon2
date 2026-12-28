@@ -59,7 +59,7 @@ function plugin(cl) {
             const apps = [...found, ...extra].sort((a, b) => a.name.localeCompare(b.name))
             const changed = installed !== null && JSON.stringify(apps) !== JSON.stringify(installed)
             installed = apps
-            if (changed) cl.invalidate("apps")
+            if (changed) { cl.invalidate("apps"); cl.invalidate("apps.recent") }
             return apps
         })()
         return reading
@@ -83,8 +83,9 @@ function plugin(cl) {
     })
 
     // The list of the last open is shown at once, with no wait, and read again behind it.
-    function rows(query, ctx) {
-        const build = (apps) => {
+    function rows(query, ctx, choose = null) {
+        const build = (all) => {
+            const apps = choose ? choose(all, running(ctx)) : all
             const ignored = cl.setting("ignore")
             const ids = running(ctx)
             return apps.filter((app) => !ignored.includes(app.name)).map((app) => row(app, ids.has(app.id)))
@@ -93,6 +94,11 @@ function plugin(cl) {
         read()
         return build(installed)
     }
+
+    // The apps that run or were ever used, by the date macOS keeps, the latest first.
+    const recentRows = (query, ctx) => rows(query, ctx, (apps, ids) => apps
+        .filter((app) => app.lastUsed || ids.has(app.id))
+        .sort((a, b) => (b.lastUsed ?? "").localeCompare(a.lastUsed ?? "")))
 
     // An app that is running, by an item's id.
     const isRunning = (ctx, item) => running(ctx).has(item.id)
@@ -146,7 +152,8 @@ function plugin(cl) {
             },
         ],
         sources: {
-            apps: { mode: "list", kinds: ["app"], pickers: ["root"], rows },
+            apps: { mode: "list", kinds: ["app"], pickers: ["root"], rows: (query, ctx) => rows(query, ctx) },
+            "apps.recent": { mode: "list", kinds: ["app"], pickers: ["recent"], rows: recentRows },
         },
         context: {
             // The app in front when the launcher opened, as an item and by its parts.

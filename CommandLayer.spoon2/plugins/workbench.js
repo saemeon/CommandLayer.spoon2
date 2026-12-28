@@ -48,10 +48,21 @@ module.exports = (cl) => {
         pickers: [
             { name: "root", placeholder: "Search apps, commands and more", sources: ["commands"], textCommands: "fallback" },
             { name: "commands", prefix: ">", placeholder: "Run a command", sources: ["commands"], empty: "No matching commands" },
+            // The latest of each kind first; the plugins' sources name this picker themselves.
+            {
+                name: "recent", title: "Recent", prefix: "recent ", placeholder: "Search recent projects, tabs, windows and apps", empty: "Nothing recent",
+                sections: [
+                    { source: "projects", limit: 3, title: "Projects" },
+                    { source: "browser.tabs", limit: 3, title: "Tabs" },
+                    { source: "windows", limit: 3, title: "Windows" },
+                    { source: "apps.recent", limit: 3, title: "Recent apps" },
+                ],
+            },
         ],
         keybindings: [
             { key: "cmd+shift+p", command: "quickOpen", args: { query: ">" } },
             { key: "cmd+o", command: "quickOpen", args: { query: ">" } },
+            { key: "cmd+r", command: "quickOpen", args: { query: "recent " } },
             { key: "cmd+k", command: "quickOpen.showActions" },
         ],
     }

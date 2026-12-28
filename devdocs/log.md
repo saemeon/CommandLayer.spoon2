@@ -535,3 +535,9 @@ would run anything. `grep` has no overall limit on `rg`: it shows the first 200 
 ## [2026-12-28] finding | `enabled: false` as a plugin's default does not switch it off
 `loadPlugin` reads `<name>.enabled` from the person's `settings.json` only, not from
 `configurationDefaults`. `urlhandler` checks the setting itself after the load.
+
+## [2026-12-28] done | Recent on `cmd+r`
+The owner found `cmd+r` missing. In version 1 it opened the Recent picker (projects, tabs,
+windows, apps), not the rerun plugin as the roadmap said; corrected. It needed no contract
+change: a picker with sections, and a source `apps.recent` of the apps that run or that
+Spotlight has a last-used date for, latest first.

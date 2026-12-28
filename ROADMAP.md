@@ -101,12 +101,13 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] contract frozen at the git tag `contract-3`
 - to see on screen: `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette (owner)
 - checked in the app through `hs2`: `shell.run` with a list and with a text, `applescript.run`, `spoons.call`, the Spoons list, three SF Symbols
-- [x] the Lua launcher's keys while open: `cmd+p` for files and `cmd+o` for the palette ship; `cmd+r` and `cmd+.` come with the rerun and context plugins
+- [x] the Lua launcher's keys while open: `cmd+p` for files, `cmd+o` for the palette and `cmd+r` for Recent ship; `cmd+.` comes with the context plugin
 - [x] the owner's version 1 `keybindings.json` copied unchanged to `~/.config/Hammerspoon2/commandlayer/keybindings.json`, on the owner's word
+- to see on screen: `cmd+r` opens Recent: three projects, tabs, windows and apps each, then the rest (owner)
 - to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
 - to see on screen: Show Icon Table opens the page in your browser, with the glyphs drawn (owner)
 - [x] fifth batch merged: `keybindings`, `grep`, `selection`, `vscode`, `urlhandler`
-- sixth batch with workers: `ambient`, `context`, `github`, `Open With`, `zoxide`. The owner said to merge a batch when it is finished and to go on with the others (2026-12-28)
+- sixth batch, to start: `ambient`, `context`, `github`, `Open With`, `zoxide`. The owner said to merge a batch when it is finished and to go on with the others (2026-12-28)
 - to see on screen: Search In… on a folder shows lines while you type and opens the right one; Look Up, Search the Web and Copy act on a word selected in TextEdit; Go to File…, New Terminal, Toggle Terminal and Toggle Sidebar act on VS Code; with `urlhandler.enabled` and a harmless command listed, its URL runs it and an unlisted one is refused (owner)
 - Q: Shall Open in VS Code, Open File at Line…, Clone Repository… and Open Setting… also show while another app is in front?
   - why: they are offered only while VS Code is in front, as the item said; the Lua launcher offered them everywhere
@@ -236,7 +237,6 @@ done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Co
 - uses: a record of each run command with its arguments, which `cl` does not have yet
 - reference: `plugins/workbench.js`
 - note: propose the missing `cl` member in a `Q!:` first
-- key: ships `cmd+r` for its picker while the launcher is open, as the Lua launcher did
 
 #### Plugin: secureinput
 done when: `tests/secureinput.test.js` covers a context key `secureInput`, and a warning in place of the key press when a command of `plugins/system.js` or `plugins/media.js` would press keys while Secure Input is on

@@ -91,6 +91,26 @@ describe("apps", () => {
         assert.ok(!missing.host.labels().includes("Finder"))
     })
 
+    it("opens Recent on cmd+r with the apps used or running, the latest first", async () => {
+        const made = launcher()
+        made.stdout = [
+            "/Applications/Old.app   kMDItemCFBundleIdentifier = com.old   kMDItemDisplayName = Old   kMDItemLastUsedDate = 2025-01-02 08:00:00 +0000",
+            "/Applications/New.app   kMDItemCFBundleIdentifier = com.new   kMDItemDisplayName = New   kMDItemLastUsedDate = 2026-12-27 08:00:00 +0000",
+            "/Applications/Never.app   kMDItemCFBundleIdentifier = com.never   kMDItemDisplayName = Never   kMDItemLastUsedDate = (null)",
+            "/System/Applications/Mail.app   kMDItemCFBundleIdentifier = com.apple.mail   kMDItemDisplayName = Mail   kMDItemLastUsedDate = (null)",
+            "",
+        ].join("\n")
+        const { kernel, host } = made
+        kernel.enter()
+        await tick()
+        const key = kernel.getKeybindings().find((entry) => entry.key === "cmd+r")
+        assert.deepEqual([key.command, key.args], ["quickOpen", { query: "recent " }])
+        await kernel.executeCommand(key.command, key.args)
+        await tick()
+        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]),
+            [["New", "Recent apps"], ["Old", undefined], ["Mail", "Running"]])
+    })
+
     it("finds an app by its file name and bundle id", async () => {
         const { kernel, host } = launcher()
         kernel.enter()

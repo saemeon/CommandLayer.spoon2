@@ -105,7 +105,7 @@ function plugin(cl) {
             }, { args: { layout: { placeholder: "Which layout", options: () => [...ownLayouts(), ...LAYOUTS].map((layout) => ({ label: layout.title, value: layout })) } } }),
         ],
         sources: {
-            windows: { mode: "list", kinds: ["window"], pickers: ["root", "windows"], rows },
+            windows: { mode: "list", kinds: ["window"], pickers: ["root", "windows", "recent"], rows },
         },
         pickers: [{ name: "windows", prefix: "windows ", placeholder: "Focus a window", empty: "No windows" }],
         context: {

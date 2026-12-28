@@ -326,7 +326,8 @@ command alone. `plugins/brew.js` is the model.
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
 | `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
 
-The shipped pickers are `root` (the default) and `commands` (`>`), in `plugins/workbench.js`.
+The shipped pickers are `root` (the default), `commands` (`>`) and `recent` (`recent `), in
+`plugins/workbench.js`. A source of things the person used names `recent` in its `pickers`.
 
 A level that is shown again (after a command that stays, after its actions, after a picker
 it opened) takes up the row it was left on, and asks a source again when the source was

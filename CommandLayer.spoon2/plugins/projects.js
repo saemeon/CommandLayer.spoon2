@@ -135,7 +135,7 @@ function plugin(cl) {
             run: ({ project }) => cl.executeCommand(cl.setting("opensWith"), { target: project.path }),
         }],
         sources: {
-            projects: { mode: "list", kinds: ["project", "remoteProject"], pickers: ["root", "projects"], rows },
+            projects: { mode: "list", kinds: ["project", "remoteProject"], pickers: ["root", "projects", "recent"], rows },
         },
         pickers: [{ name: "projects", prefix: "projects ", placeholder: "Open a project", empty: "No projects" }],
     }

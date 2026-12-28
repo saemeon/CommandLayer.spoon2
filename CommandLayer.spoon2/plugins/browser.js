@@ -253,7 +253,7 @@ function plugin(cl) {
             },
         ],
         sources: {
-            "browser.tabs": { mode: "list", kinds: ["tab"], pickers: ["root", "tabs"], uses: ["frontmostAppID"], rows: tabRows },
+            "browser.tabs": { mode: "list", kinds: ["tab"], pickers: ["root", "tabs", "recent"], uses: ["frontmostAppID"], rows: tabRows },
             "browser.bookmarks": { mode: "list", kinds: ["url"], pickers: ["bookmarks"], rows: bookmarkRows },
             "browser.typedUrl": { mode: "search", kinds: ["url"], pickers: ["root"], rows: typedUrlRows },
         },

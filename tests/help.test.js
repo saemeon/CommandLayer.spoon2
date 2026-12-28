@@ -54,6 +54,7 @@ describe("help", () => {
         // Without a title a picker goes by its placeholder, then by its name.
         assert.deepEqual(shown(host), [
             ["Birds", "type 'birds '"],
+            ["Recent", "type 'recent '"],
             ["Run a command", "type '>'"],
             ["Search trees", "type '#'"],
             ["bare", "type 'bare '"],
@@ -63,12 +64,12 @@ describe("help", () => {
     it("lists a picker as settings.json changed it", async () => {
         const settings = '{ "pickers": { "birds": { "prefix": "b " }, "trees": { "enabled": false }, "bare": { "prefix": "" }, "mine": { "title": "Mine", "prefix": "my ", "sources": ["birds"] } } }'
         const { host } = await open("?", [birds, trees], { settings })
-        assert.deepEqual(shown(host), [["Birds", "type 'b '"], ["Mine", "type 'my '"], ["Run a command", "type '>'"]])
+        assert.deepEqual(shown(host), [["Birds", "type 'b '"], ["Mine", "type 'my '"], ["Recent", "type 'recent '"], ["Run a command", "type '>'"]])
     })
 
     it("lists a command with a prefix, unless it has no title or its clause does not hold", async () => {
         const { host } = await open("?", [words])
-        assert.deepEqual(shown(host), [["Run a command", "type '>'"], ["Words: Define …", "type 'define '"]])
+        assert.deepEqual(shown(host), [["Recent", "type 'recent '"], ["Run a command", "type '>'"], ["Words: Define …", "type 'define '"]])
     })
 
     it("switches to the picked picker, with its prefix typed", async () => {
