@@ -49,18 +49,9 @@ function exec(command, args = [], options = {}) {
 }
 
 /**
- * Describes a running application as plain data.
- * @param {HSApplication | null} app
- * @returns {{ id: string, name: string, pid: number, path: string | null, hidden: boolean } | null}
- */
-function describeApplication(app) {
-    if (!app) return null
-    return { id: app.bundleID ?? app.name ?? String(app.pid), name: app.name ?? "", pid: app.pid, path: app.bundlePath, hidden: app.isHidden }
-}
-
-/**
  * Creates the host.
  * @param {{ userDir: string, width: number, rows: number }} spoon The Spoon's settings, read when used
+ * @returns {Record<string, any>}
  */
 function create(spoon) {
     const presenter = presenterModule.create(spoon)
@@ -69,6 +60,7 @@ function create(spoon) {
     /** @type {HSUIAlert | null} */
     let lastAlert = null
 
+    /** @type {Record<string, any>} Services are added by the files in services/. */
     const host = {
         presenter,
         home,
@@ -104,31 +96,11 @@ function create(spoon) {
             modified: (path) => hs.fs.attributes(expand(path))?.modificationDate ?? 0,
         },
 
-        // Opens a URL or a path with the system, as /usr/bin/open does.
-        open: (target, options = {}) => {
-            const args = []
-            if (options.bundle) args.push("-b", options.bundle)
-            if (options.application) args.push("-a", options.application)
-            if (options.reveal) args.push("-R")
-            if (options.text) args.push("-t")
-            return exec("/usr/bin/open", [...args, ...[].concat(target)])
-        },
-
-        clipboard: {
-            read: () => hs.pasteboard.readString(),
-            write: (text) => hs.pasteboard.writeString(text),
-        },
-
-        applications: {
-            running: () => hs.application.runningApplications()
-                .filter((app) => app.kind === "standard").map(describeApplication),
-            frontmost: () => describeApplication(hs.application.frontmost()),
-            launchOrFocus: (id) => hs.application.launchOrFocus(id),
-            hide: (id) => { hs.application.matchingBundleID(id)?.hide() },
-            quit: (id) => hs.application.matchingBundleID(id)?.kill() ?? false,
-        },
-
         after: (seconds, fn) => hs.timer.doAfter(seconds, fn),
+    }
+    // Each file in services/ adds what one kind of plugin needs: `(host) => ({ name: service })`.
+    for (const name of (hs.fs.list(`${__dirname}/services`) ?? []).filter((file) => file.endsWith(".js")).sort()) {
+        Object.assign(host, require(`${__dirname}/services/${name}`)(host))
     }
     return host
 }
