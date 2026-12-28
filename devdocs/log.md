@@ -379,3 +379,23 @@ entries, all picker controls), was read by the version 2 kernel in Node with no 
 is a question on the roadmap. The version 1 `settings.json` has 15 `views` (pickers as data)
 and `aliases`, which version 2 has no reader for; not looked at further.
 
+## [2026-12-28] done | Second batch of satellites: audio, calculator, processes, quicklinks, shortcuts
+Five Opus worker sessions against contract 3. No kernel change was needed and no existing
+file was changed; `audio` added `host/services/audio.js`, which `host/index.js` loads by
+itself. The coordinator read each plugin, reran the tests in each worktree and merged.
+`npm test` on `main` after the merges: 428 pass.
+What the batch showed, and what was done:
+- The design page said `order: "given"` only filters typed text. The kernel orders typed
+  text by match, which is the better behaviour; the page is corrected. A question does not
+  take a picker's `order`: written down, not changed.
+- The brief said `current` marks a row. It does not; the page now says to use `description`.
+- A command that takes an item and text showed `${query}` in its title in the actions. Fixed
+  in `actionRows`, test first.
+- The facts about live rows were only in the kernel code. They are now one list in the
+  design page, with the plugin that shows each.
+Open, on the roadmap or for later: `quicklinks.links` ships no links (a question); a
+question's `placeholder` cannot depend on earlier answers; a source cannot offer rows only
+when nothing else matches; while a search source is pending the root can offer text
+commands for a moment. Not seen on screen: any of the five. The audio service has only
+listed devices in the app; no device was switched and nothing was muted.
+

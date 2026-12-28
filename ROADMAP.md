@@ -101,6 +101,12 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] the Lua launcher's keys while open: `cmd+p` for files and `cmd+o` for the palette ship; `cmd+r` and `cmd+.` come with the rerun and context plugins
 - [x] the owner's version 1 `keybindings.json` copied unchanged to `~/.config/Hammerspoon2/commandlayer/keybindings.json`, on the owner's word
 - to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
+- [x] second batch merged: `audio`, `calculator`, `processes`, `quicklinks`, `shortcuts`
+- to see on screen: `2+3*4` gives `14`; `processes ` fills and moves every 2 seconds; Set Output Device… lists your devices with Current on the right one; a link in `quicklinks.links` opens; a shortcut runs (owner)
+- Q: Shall `quicklinks.links` ship the six searches the Lua launcher had as defaults?
+  - why: the worker shipped none, so the plugin shows nothing until you add links to `settings.json`
+  - options: (a) ship the six; (b) ship none and you add your own
+  - proposed: (a), they are data and you can remove them
 - [x] first batch of satellites, `lazygit` and `brew`, merged; next are batches of four, started on the owner's word
 - to see on screen: `cmd+k` on a project shows Open in lazygit and it opens lazygit there; `brew install wget` typed in the launcher shows one row, Brew: Install wget (owner)
 - [x] `terminal.run` says "<program> is not installed" for a `cmd` list whose program the login shell does not find, and opens no window
@@ -120,7 +126,7 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the extensions that are not ported: an item each below
-- built by workers and merged, so without an item now: brew, lazygit
+- built by workers and merged, so without an item now: audio, brew, calculator, lazygit, processes, quicklinks, shortcuts
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
 - [x] parts of the daily set that were left out: items "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
@@ -168,18 +174,6 @@ done when: `tests/ambient.test.js` covers the context keys `clipboard`, `hostNam
 - Lua: `ambient.lua` (123 lines). `frontmostApp` is already in `plugins/apps.js`
 - uses: `context` getters, a host service for the host name and the network state
 - reference: `plugins/apps.js` (context keys), `host/services/applications.js`
-
-#### Plugin: audio
-done when: `tests/audio.test.js` covers Set Output Device…, Set Input Device… (each asks from the devices, the current one marked) and Toggle Microphone Mute
-- Lua: `audio.lua` (124 lines)
-- uses: commands with `options`, a host service over `hs.audiodevice`
-- reference: `plugins/windows.js` with `host/services/windows.js`; `lib/panel.js` if a panel reads better
-
-#### Plugin: calculator
-done when: `tests/calculator.test.js` covers typed arithmetic answered by `bc` as one late row in the root picker (`2+3*4` gives `14`), nothing for text that is not arithmetic, and Copy on the row
-- Lua: `calculator.lua` (137 lines)
-- uses: a `search` source that returns a promise and honours `signal`, a command on the row's kind
-- reference: `plugins/files.js` (`files.search`), `plugins/browser.js` (`browser.typedUrl`)
 
 #### Plugin: context
 done when: `tests/context.test.js` covers a picker on its own global key that lists what the world points at now (Finder's selection, the page in front, the selected text, the window in front), each row opening its actions
@@ -239,19 +233,6 @@ done when: `tests/media.test.js` covers Play/Pause, Next and Previous, sent as t
 - uses: commands, a host service for system keys (check `hs.eventtap` in `types/hammerspoon.d.ts`)
 - reference: `plugins/system.js`, `host/services/system.js`
 
-#### Plugin: processes
-done when: `tests/processes.test.js` covers a `processes ` picker fed by `ps`, busiest first, that reads again every few seconds while it is open, with Quit and Force Quit (asked first) on a row
-- Lua: `processes.lua` (107 lines), `behaviour.md` "Processes, a live picker"
-- uses: a `list` source with `cl.invalidate` on a timer (`cl.host.after`), `confirm`, `cl.isOpen`
-- reference: `plugins/appmenus.js` (late rows, timers), `plugins/apps.js` (`apps.quit`)
-
-#### Plugin: quicklinks
-done when: `tests/quicklinks.test.js` covers links named in the setting `quicklinks.links`: one without `${query}` is a row that opens, one with it is a text command, and Copy URL on a row
-- Lua: `quicklinks.lua` (101 lines), `behaviour.md` "Commands that take text"
-- uses: a `list` source, text commands, `browser.open`
-- reference: `plugins/browser.js` (`browser.searchWeb`)
-- note: commands are declared when the plugin loads, but settings are read when used. Say so in a `Q!:` if a link with `${query}` cannot be a command of its own
-
 #### Plugin: raycast
 done when: `tests/raycast.test.js` covers `raycast.open` with a deeplink, and the deeplinks of the setting as rows
 - Lua: `raycast.lua` (147 lines)
@@ -284,12 +265,6 @@ done when: `tests/settings.test.js` covers a Settings picker that lists every pl
 - uses: the settings schema, which `cl` does not expose yet; `workbench.openSettings`
 - reference: `plugins/workbench.js`
 - note: the Lua original flips switches. `devdocs/design.md` says the launcher does not write the person's files, so this item is the read-only list. Propose the missing `cl` member in a `Q!:` first
-
-#### Plugin: shortcuts
-done when: `tests/shortcuts.test.js` covers the Shortcuts app's shortcuts as rows from `shortcuts list`, kept and read again behind an open, each run with `shortcuts run`
-- Lua: `shortcuts.lua` (77 lines)
-- uses: a `list` source with kept rows, `cl.exec` (or `hs.shortcuts`, see `types/hammerspoon.d.ts`)
-- reference: `plugins/apps.js`
 
 #### Plugin: snippets
 done when: `tests/snippets.test.js` covers Search Snippets, which opens Raycast's snippet search

@@ -203,7 +203,7 @@ the world through `cl`.
 | `cl.setting(key)` | The plugin's own setting, or `"<other>.<key>"`. Read it when used: while a plugin loads it gives nothing. |
 | `cl.invalidate(source)` | The source's rows changed; an open picker that shows it asks again. |
 | `cl.executeCommand(id, args)` | Runs a command; resolves with what `run` returned. |
-| `cl.alert(text)`, `cl.log(level, text)` | An alert on screen; a line in the console (`"error"` or `"info"`). |
+| `cl.alert(text)`, `cl.log(level, text)` | An alert on screen; a line in the console (`"error"` or `"info"`), with the plugin's name before the text. |
 | `cl.setContext(key, value)` | Sets a context key that has no getter. |
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
@@ -279,9 +279,9 @@ command alone. `plugins/brew.js` is the model.
 | `kind` | The item kind it takes, or a list of kinds. It decides what is offered and asked; a value given by id (a key's `args`, a call) is not checked against it, so `run` checks what it needs. |
 | `when` | A clause over the item: `viewItem` is its kind, its fields are keys, item context keys are computed for it. |
 | `pick` | Where the question's rows come from: a source name, a picker name, or a list. Without it, an item argument asks every source whose `kinds` it takes. |
-| `options` | Choices: values, rows, or `(values, ctx) => rows` or a promise of them. `values` holds the answers given before. Use `pick` when a source already has the rows. |
+| `options` | Choices: values, rows, or `(values, ctx) => rows` or a promise of them. `values` holds the answers given before. Use `pick` when a source already has the rows. Rows with the same label and no `key` or `id` are one row, so give rows that can share a name a `key`. |
 | `text: true` | Takes typed text. `validate(text, values)` returns a reason to refuse it. |
-| `current`, `preferCurrent` | `current` names a context key holding an item or a value. It answers when the command runs by id (a key, a call); with `preferCurrent` also when picked from a list. |
+| `current`, `preferCurrent` | `current` names a context key holding an item or a value. It answers when the command runs by id (a key, a call); with `preferCurrent` also when picked from a list. It marks no row: to mark the option in use, give that row a `description`. |
 | `optional` | Not asked when nothing gives it. |
 | `title`, `placeholder`, `empty` | The question's prompt, and the text when it has no rows. |
 
@@ -305,7 +305,7 @@ command alone. `plugins/brew.js` is the model.
 | `sources` | Source names, beside the sources that name the picker. The kernel's own source `commands` is the palette. |
 | `sections` | `[{ source, limit, title }]`: with nothing typed, the first rows of each source, then the rest. |
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
-| `order: "given"` | The rows keep the order the sources give, typed text only filters. Without it rows are ordered by match and by use. |
+| `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
 
 The shipped pickers are `root` (the default) and `commands` (`>`), in `plugins/workbench.js`.
 
@@ -369,6 +369,11 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `system` | | | `system.open`, `system.reveal`, `system.copy`, `system.paste` |
 | `lazygit` | | | `lazygit.open` with `{ folder }` (an item with `path`) |
 | `brew` | | | `brew.install`, `brew.search`, `brew.info` with `{ query }` |
+| `audio` | | | `audio.setOutputDevice`, `audio.setInputDevice` with `{ device }` (a UID), `audio.toggleMicrophoneMute` with `{ muted }` |
+| `calculator` | `number` | | `calculator.copy` with `{ number }` |
+| `processes` | `process` (with `pid`) | | `processes.quit`, `processes.forceQuit` with `{ process }` |
+| `quicklinks` | `quicklink` (with `url`) | `hasTextQuicklinks` | `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl` |
+| `shortcuts` | `shortcut` | | `shortcuts.run` with `{ shortcut }` (a name or a row) |
 | `shell` | `shellCommand` | | `shell.run` with `{ cmd, title, cwd }`: a list runs as it is, a text through `zsh -lc` |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |
 | `spoons` | `spoonAction` | | `spoons.run` with `{ spoon, action }`, `spoons.call` with `{ spoon, method, args, fallback }` |
@@ -421,6 +426,18 @@ draws what it has and draws again when the read is done. A `set` or `run` may re
 promise: the panel stays open and takes keys meanwhile. `plugins/keepawake.js` is the model
 for a small panel, `tests/fixtures/tv.js` for a live one.
 
+Live rows, in one place:
+- While a promise of rows is pending, the rows from before stay on screen and can be picked.
+  A row that answers typed text therefore says what it answers (`plugins/calculator.js`).
+- `cl.invalidate(name)` asks the source again only when a shown picker has it. A level a
+  person returns to asks again if its source was invalidated meanwhile.
+- Call `cl.invalidate` only when the rows changed. A source that calls it after every read
+  never stops asking (`plugins/shortcuts.js` compares first).
+- To read again on a timer, start the timer from `rows` and check `cl.isOpen()` when it
+  fires (`plugins/processes.js`), or use `lib/panel.js`.
+- The kernel drops the rows of a cancelled call, so a test of a plugin's own `signal` check
+  calls `rows` directly.
+
 ### Tests
 
 `tests/<name>.test.js` uses `setup([plugin("workbench"), plugin("<name>")], { services, settings })`
@@ -428,5 +445,6 @@ from `tests/fakehost.js`. It returns `{ kernel, host, problems }`. `host.answers
 args) => ({ stdout })` answers `cl.exec`; `host.execs` records the calls. A person's actions:
 `kernel.enter({ query })`, `await tick()`, `await host.type(text)`, `await host.pick(label)`,
 `host.highlight(label)`, `kernel.press("cmd+k")`, `await host.escape()`. What is on screen:
-`host.labels()`, `host.view`. Expected values come from hand calculation or a known output,
+`host.labels()`, `host.view`. `host.escape()` in a question goes back one level, and
+`kernel.enter()` after it does not start afresh. Expected values come from hand calculation or a known output,
 never from the code under test, and each new test is seen failing once on broken code.

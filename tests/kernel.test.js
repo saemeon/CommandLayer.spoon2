@@ -1388,3 +1388,22 @@ describe("a command's prefix", () => {
         assert.equal(host.view.placeholder, "Find …")
     })
 })
+
+describe("a command that takes an item and text", () => {
+    it("shows its title in the actions with … for ${query}", async () => {
+        const both = () => ({
+            name: "y",
+            configurationDefaults: { "quickOpen.defaultPicker": "p" },
+            commands: [{ id: "y.find", title: "Find ${query} in it", args: { thing: { kind: "thing" }, query: { text: true } }, run: () => {} }],
+            sources: { "y.rows": { mode: "list", kinds: ["thing"], pickers: ["p"], rows: () => [{ kind: "thing", label: "one" }] } },
+            pickers: [{ name: "p" }],
+            keybindings: [{ key: "cmd+k", command: "quickOpen.showActions" }],
+        })
+        const { kernel, host } = setup([both])
+        kernel.enter()
+        await tick()
+        kernel.press("cmd+k")
+        await tick()
+        assert.deepEqual(host.labels(), ["Find … in it"])
+    })
+})

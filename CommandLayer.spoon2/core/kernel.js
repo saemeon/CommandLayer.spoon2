@@ -512,7 +512,7 @@ function create(host, options = {}) {
             const name = Object.keys(command.args ?? {}).find((n) => accepts(command.args[n], item, ctx))
             if (!name || !when.evaluate(command.when, lookup(ctx, item))) continue
             rows.push({
-                kind: "command", id: command.id, key: `action:${item.kind}:${command.id}`, label: command.title,
+                kind: "command", id: command.id, key: `action:${item.kind}:${command.id}`, label: command.title.replace("${query}", "…"),
                 keywords: list(command.category), command: command.id, args: { [name]: item }, icon: command.icon,
             })
         }

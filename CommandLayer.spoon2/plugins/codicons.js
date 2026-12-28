@@ -66,6 +66,13 @@ const CODICONS = {
     "arrow.up.circle": ["arrow-circle-up", 0xebff],
     "list.bullet": ["list-unordered", 0xeb17],
     "stethoscope": ["pulse", 0xeb31],
+    "equal": ["symbol-operator", 0xeb64],
+    "mic": ["mic", 0xec12],
+    "mic.slash": ["mute", 0xeb24],
+    "play": ["play", 0xeb2c],
+    "speaker.wave.2": ["unmute", 0xeb75],
+    "waveform.path.ecg": ["pulse", 0xeb31],
+    "xmark.octagon": ["stop", 0xea87],
 }
 
 /**
