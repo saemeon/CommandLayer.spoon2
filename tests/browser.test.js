@@ -234,6 +234,36 @@ describe("browser", () => {
         assert.equal(made.host.labels()[0], "Wiki")
     })
 
+    it("lists Safari's tabs with its own words, asked only while it is in front, and goes to one", async () => {
+        const SAFARI = "com.apple.Safari"
+        const front = { id: SAFARI }
+        const made = launcher({ running: [SAFARI], frontmost: SAFARI, answer: { active: { stdout: "https://wiki.example.org/\nWiki\n" } } })
+        made.host.applications.frontmost = () => ({ id: front.id, name: "Front" })
+        made.state.tabs = "1\t1\ttrue\thttps://wiki.example.org/\tWiki\n1\t2\tfalse\thttps://example.org/a\tA page\n"
+        const asked = () => made.scripts().filter((script) => script.includes("set out to")).length
+        await open(made, "tabs ")
+        await tick()
+        await tick()
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [["A page", "Safari · example.org"], ["Wiki", "Safari · wiki.example.org"]])
+        assert.match(made.scripts().find((script) => script.includes("set out to")), /index of current tab of theWindow[^]*name of tabs of theWindow/)
+        await made.host.pick("A page")
+        await tick()
+        assert.match(made.scripts().at(-1), /tell application id "com\.apple\.Safari"[^]*set current tab of theWindow to tab i of theWindow/)
+        // In the background it keeps the last answer.
+        front.id = "com.apple.finder"
+        const before = asked()
+        await open(made, "tabs ")
+        assert.equal(asked(), before)
+        assert.deepEqual(made.host.labels().sort(), ["A page", "Wiki"])
+    })
+
+    it("gives Safari's page in front", async () => {
+        const made = launcher({ running: ["com.apple.Safari"], frontmost: "com.apple.Safari" })
+        made.host.answers = (command, args) => args[1].includes("URL of front document") ? { stdout: "https://example.org/s\nS\n" } : null
+        await made.kernel.executeCommand("browser.copyUrl")
+        assert.deepEqual(made.calls, [["copy", "https://example.org/s"]])
+    })
+
     it("separates the tabs' fields with the character, as `tab` is the browser's own word", async () => {
         const made = launcher()
         await open(made, "tabs ")

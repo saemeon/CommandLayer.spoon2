@@ -1,4 +1,5 @@
-// The tabs, bookmarks and history of Chromium browsers, typed URLs and web search.
+// The tabs of Safari and Chromium browsers, the bookmarks and history of Chromium browsers,
+// typed URLs and web search.
 
 "use strict"
 
@@ -10,6 +11,9 @@ const BROWSERS = [
     { id: "com.vivaldi.Vivaldi", name: "Vivaldi", data: `${SUPPORT}/Vivaldi` },
     { id: "company.thebrowser.Browser", name: "Arc", data: `${SUPPORT}/Arc/User Data` },
 ]
+// Safari has other words for its tabs, and its files are not read.
+const SAFARI = { id: "com.apple.Safari", name: "Safari" }
+const WITH_TABS = [...BROWSERS, SAFARI]
 const AUTOMATION = "Allow Hammerspoon 2 to control the browser: System Settings > Privacy & Security > Automation"
 const FULL_DISK_ACCESS = "Allow Hammerspoon 2: System Settings > Privacy & Security > Full Disk Access"
 const MAX_URL_LENGTH = 2048
@@ -46,11 +50,34 @@ tell application id ${appleScriptString(bundle)}
   return out
 end tell`
 
+// The same lines for Safari. A window without tabs, such as its settings, and a tab without a
+// page are left out.
+const SAFARI_TABS = `set sep to character id 9
+tell application id "${SAFARI.id}"
+  set out to ""
+  set w to 0
+  repeat with theWindow in windows
+    set w to w + 1
+    try
+      set current to index of current tab of theWindow
+      set urls to URL of tabs of theWindow
+      set titles to name of tabs of theWindow
+      repeat with i from 1 to count of urls
+        if item i of urls is not missing value then set out to out & w & sep & i & sep & (i = current) & sep & (item i of urls) & sep & (item i of titles) & linefeed
+      end repeat
+    end try
+  end repeat
+  return out
+end tell`
+
 // Finds the tab by its URL, since tabs move and close between the list and the pick, and
 // does `action` with window `theWindow` and tab number `i`. Prints "gone" when it is not there.
 const onTabScript = (bundle, url, action) => `tell application id ${appleScriptString(bundle)}
   repeat with theWindow in windows
-    set urls to URL of tabs of theWindow
+    set urls to {}
+    try
+      set urls to URL of tabs of theWindow
+    end try
     repeat with i from 1 to count of urls
       if item i of urls is ${appleScriptString(url)} then
         ${action}
@@ -62,11 +89,17 @@ const onTabScript = (bundle, url, action) => `tell application id ${appleScriptS
 end tell`
 
 const GO_TO = "set active tab index of theWindow to i\n        set index of theWindow to 1\n        activate"
+const GO_TO_SAFARI = "set current tab of theWindow to tab i of theWindow\n        set index of theWindow to 1\n        activate"
 const CLOSE = "close tab i of theWindow"
 
 const activeTabScript = (bundle) => `tell application id ${appleScriptString(bundle)}
   if (count of windows) is 0 then return ""
   return (URL of active tab of front window) & linefeed & (title of active tab of front window)
+end tell`
+
+const SAFARI_ACTIVE_TAB = `tell application id "${SAFARI.id}"
+  if (count of documents) is 0 then return ""
+  return (URL of front document) & linefeed & (name of front document)
 end tell`
 
 /**
@@ -153,7 +186,7 @@ function plugin(cl) {
 
     const runningBrowsers = () => {
         const running = new Set(cl.host.applications.running().map((app) => app.id))
-        return BROWSERS.filter((browser) => running.has(browser.id))
+        return WITH_TABS.filter((browser) => running.has(browser.id))
     }
 
     // True when macOS did not let the app control the browser; said once.
@@ -168,7 +201,7 @@ function plugin(cl) {
     async function readTabs(browser) {
         if (reading.has(browser.id)) return
         reading.add(browser.id)
-        const result = await cl.exec("/usr/bin/osascript", ["-e", tabsScript(browser.id)])
+        const result = await cl.exec("/usr/bin/osascript", ["-e", browser === SAFARI ? SAFARI_TABS : tabsScript(browser.id)])
         reading.delete(browser.id)
         if (result.code !== 0) { refused(result); return }
         const before = JSON.stringify(tabs.get(browser.id) ?? [])
@@ -189,7 +222,8 @@ function plugin(cl) {
         const running = runningBrowsers()
         for (const id of [...tabs.keys()]) if (!running.some((browser) => browser.id === id)) tabs.delete(id)
         for (const browser of running) {
-            readTabs(browser)
+            // Safari is asked only while it is in front, and keeps its last answer.
+            if (browser !== SAFARI || ctx.frontmostAppID === SAFARI.id) readTabs(browser)
             for (const tab of tabs.get(browser.id) ?? []) {
                 const current = browser.id === ctx.frontmostAppID && tab.window === 1 && tab.active
                 ;(current ? last : rows).push(tabRow(browser, tab))
@@ -299,9 +333,9 @@ function plugin(cl) {
     }
 
     async function readActiveTab(ctx) {
-        const browser = BROWSERS.find((each) => each.id === ctx.frontmostAppID)
+        const browser = WITH_TABS.find((each) => each.id === ctx.frontmostAppID)
         if (!browser) return undefined
-        const result = await cl.exec("/usr/bin/osascript", ["-e", activeTabScript(browser.id)])
+        const result = await cl.exec("/usr/bin/osascript", ["-e", browser === SAFARI ? SAFARI_ACTIVE_TAB : activeTabScript(browser.id)])
         if (result.code !== 0) { refused(result); return undefined }
         const [url, ...title] = result.stdout.replace(/\n$/, "").split("\n")
         return url ? tabRow(browser, { url, title: title.join(" ") }) : undefined
@@ -321,14 +355,14 @@ function plugin(cl) {
             {
                 id: "browser.goToTab", title: "Go to Tab", category: "Browser", icon: { symbol: "safari" }, args: { tab: { kind: "tab", pick: "browser.tabs" } },
                 // A tab closed since, or a browser that may not be controlled, opens the URL instead.
-                run: async ({ tab }) => { if (!await onTab(tab, GO_TO)) await open(tab.url) },
+                run: async ({ tab }) => { if (!await onTab(tab, tab.browser === SAFARI.id ? GO_TO_SAFARI : GO_TO)) await open(tab.url) },
             },
             {
                 id: "browser.closeTab", title: "Close Tab", category: "Browser", icon: { symbol: "xmark.square" },
                 args: { tab: { kind: "tab", pick: "browser.tabs", current: "activeTab", preferCurrent: true } },
                 run: async ({ tab }) => {
                     if (!await onTab(tab, CLOSE)) { cl.alert("That tab is gone"); return }
-                    readTabs(BROWSERS.find((browser) => browser.id === tab.browser))
+                    readTabs(WITH_TABS.find((browser) => browser.id === tab.browser))
                 },
             },
             { id: "browser.open", title: "Open in Browser", category: "Browser", icon: { symbol: "globe" }, args: { page: { ...page, current: undefined, preferCurrent: false } }, run: ({ page: item }) => open(item.url) },

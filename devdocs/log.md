@@ -708,3 +708,12 @@ not seen is on the roadmap.
 A worker ported the owner's `media_control.lua` to a plugin in the person's own folder, outside
 this repository. Its 40 tests pass on a fake host. Loaded with its keys off; the real devices have
 not been tried.
+
+## [2026-12-28] done | Tasks, the VS Code bridge and Safari's tabs
+Three of the plugins that version 1 had and this one lacked. 22 deliberate breaks of the code were
+each caught by a test. Safari's scripts were compiled, not run: Safari was not open.
+- `tasks`: a task with a variable that only VS Code fills (`${workspaceFolder}`) is a problem and is
+  left out. The Lua launcher ran it, and a shell reads such a variable as an empty text, so
+  `rm -r ${workspaceFolder}/build` would have been another command.
+- `vscodebridge`: off as shipped, as in the Lua launcher.
+- Safari is asked only while it is in front, and keeps its last answer.

@@ -43,6 +43,18 @@ done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
 - [ ] look at it together with the owner, in a VS Code window without work in it
 - [ ] then Go to File…, Toggle Terminal and Toggle Sidebar
 
+#### A key panel that any plugin can fill
+done when: a plugin can show its actions as a panel of icons, each with its key under it; one press acts and the panel stays; seen on screen with media control, its first user (owner)
+Asked by the owner (2026-12-28), as a general presenter and as a design question before it is built: their split keyboard has few keys, and media control now needs arrows or typing.
+- [ ] try in the app whether an `hs.canvas` panel takes single keys through `hs.hotkey.createModal` (it has press, release and repeat) without leaving the app in front
+- [ ] a picker's optional `presenter`, and an optional `key` on a row or a panel item; both widen the contract
+- [ ] the panel presenter: icon, key, name and state (volume); escape closes it, or goes back from a sub-panel
+- [ ] keys for the private media control plugin
+- Q!: How shall the key panel be made?
+  - why: it is the first picker that is not a list, so it sets how others are done
+  - options: (a) a presenter of our own, chosen per picker, so `keepawake` and a row's actions can use it later; (b) `hs_menu-gt` of dmgerman, which also drives a Stream Deck but adds a Spoon to install; (c) keep the list and let single letters pick its rows, the smallest change, with no icons grid
+  - proposed: (a)
+
 #### Improvements from the awesome-hs2 review
 done when: each is built with a test, or dropped with a reason in `devdocs/log.md`
 Taken from the code of other Spoons, which was read and not run (`devdocs/log.md`, "Spoons worth using").
@@ -85,10 +97,13 @@ Windows and other apps:
 - [ ] with `"windows.provider": "raycast"`: Left Half through `cmd+k` on another window, Move to Next Screen. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
 - [ ] a shortcut of the Shortcuts app runs (you have none yet)
+- [ ] a task in `tasks.json` (Open User Tasks makes the file) runs in the terminal
+- [ ] with `"vscodebridge.enabled": true`: Find in Files and Go to File open in VS Code, which asks once
 - [ ] an SSH host connects in the terminal and in the editor
 
 Browser and web:
 - [ ] `bookmarks ` and `history ` list rows and a pick opens one, once Hammerspoon 2 has Full Disk Access; left off for now (owner, 2026-12-28)
+- [ ] with Safari in front `tabs ` lists its tabs and a pick goes to one
 - [ ] with a file in `sites/`: a key command reaches the page in Brave and a `js` command runs; with "Allow JavaScript from Apple Events" off, the alert says where to turn it on
 
 Text, sound and calculation:
@@ -125,26 +140,25 @@ done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Se
 - reference: `plugins/browser.js` (tabs through AppleScript, which this replaces for Chromium)
 - note: needs a golden fixture of a session file; check first that `hs.fs` can read bytes
 
-#### Plugin: Safari tabs
-done when: `tests/browser.test.js` covers Safari's tabs listed and selected through AppleScript (`set current tab`), asked only while Safari is in front
-- Lua: `browser.lua` (`switchScript`, the Safari branch)
-- uses: `cl.exec` (`osascript`), late rows with `cl.invalidate`
-- reference: `plugins/browser.js`
-
 #### Plugin: developer
 done when: `tests/developer.test.js` covers Show Logs, Set Log Level…, Inspect Context Keys (the keys and their values now, as rows) and Show Performance
 - Lua: `developer.lua` (150 lines)
 - uses: `cl.getCommands`, context, a picker of rows; a way to read every context key (`cl.getContextKeys`), which `cl` does not have yet
 - reference: `plugins/workbench.js`
-- note: propose the missing `cl` member in a `Q!:` first
+- Q!: Shall `cl` get `getContextKeys(ctx)`, `setLogLevel(level)` and `performance()`?
+  - why: Developer shows the context keys, the log level and the slowest sources, and `cl` gives none of them
+  - options: (a) all three; (b) the context keys only; (c) drop the plugin
+  - proposed: (a)
 
 #### Plugin: rerun
 done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Command…, each with the arguments the command had
 - Lua: `rerun.lua` (105 lines)
 - uses: a record of each run command with its arguments, which `cl` does not have yet
 - reference: `plugins/workbench.js`
-- note: propose the missing `cl` member in a `Q!:` first
-- needs too: a small store per plugin that is kept across reloads
+- Q!: Shall a plugin's declaration get a hook `picked(row)`, called after a row was picked?
+  - why: Rerun has to know each picked command and its arguments; the Lua launcher had this hook
+  - options: (a) add the hook; (b) drop the plugin
+  - proposed: (a); it answers the zoxide question below too
 - Q: Shall a folder opened from another list or with `cmd+k` also count as a visit for zoxide?
   - why: the Lua launcher counted those; here only a pick in `zoxide ` counts, as a plugin cannot see picks made elsewhere
   - options: (a) add a hook for "a row was picked" to the core; (b) leave it
@@ -155,20 +169,11 @@ done when: `tests/settings.test.js` covers a Settings picker that lists every pl
 - Lua: `settings.lua` (160 lines)
 - uses: the settings schema (`cl.getConfiguration`), which `cl` does not expose yet; `workbench.openSettings`
 - reference: `plugins/workbench.js`
-- note: the Lua original flips switches. `devdocs/design.md` says the launcher does not write the person's files, so this item is the read-only list. Propose the missing `cl` member in a `Q!:` first
-
-#### Plugin: tasks
-done when: `tests/tasks.test.js` covers the tasks of `tasks.json` in the person's folder (VS Code's shape) as rows run in the terminal, Open User Tasks, and a mistake in the file as a problem
-- Lua: `tasks.lua` (156 lines)
-- uses: `cl.host.readUserFile`, `lib/jsonc.js`, `cl.problem`, `terminal.run`
-- reference: `plugins/workbench.js` (`openUserFile`), `plugins/git.js` (`inTerminal`)
-
-#### Plugin: vscodebridge
-done when: `tests/vscodebridge.test.js` covers the commands answered by the Command Layer extension in VS Code (Quick Open, Find in Files, Run Command…, Run Task…), off unless `vscodebridge.enabled` is set
-- Lua: `vscodebridge.lua` (140 lines), `behaviour.md` "the VS Code bridge"
-- uses: `configurationDefaults` (`"vscodebridge.enabled": false`), commands with `when`, `cl.exec` or `cl.host.open` with a `vscode://` URL
-- reference: `plugins/editor.js`
-- note: a default of `false` for `<name>.enabled` does not keep the kernel from loading a plugin; check the setting as `plugins/urlhandler.js` does
+- note: the Lua original flips switches. `devdocs/design.md` says the launcher does not write the person's files, so this item is the read-only list.
+- Q!: Shall `cl` get `getConfiguration()`, which gives every setting with its value, default and description?
+  - why: the list is made of it, and the kernel already has it for `settings.schema.json`
+  - options: (a) add it; (b) drop the plugin, as `settings.schema.json` gives the same in VS Code
+  - proposed: (a)
 
 #### Plugin: zotero
 done when: `tests/zotero.test.js` covers a search of the Zotero library through its local interface, opening the PDF of a row and copying its citation key, and no rows when Zotero is not running
