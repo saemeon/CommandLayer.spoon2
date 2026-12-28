@@ -87,6 +87,7 @@ Type to search apps, commands and everything else in the root. A prefix opens on
 | `processes ` | Processes |
 | `shortcuts ` | Shortcuts of the Shortcuts app |
 | `systemsettings ` | Panes of System Settings |
+| `keybindings ` | Every keyboard shortcut in effect |
 | `spoons ` | Actions of your other Spoons |
 | `icons ` | Icon names for plugins |
 | `awake ` | Keep awake |

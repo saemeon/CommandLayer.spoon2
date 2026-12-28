@@ -105,6 +105,8 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] the owner's version 1 `keybindings.json` copied unchanged to `~/.config/Hammerspoon2/commandlayer/keybindings.json`, on the owner's word
 - to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
 - to see on screen: Show Icon Table opens the page in your browser, with the glyphs drawn (owner)
+- fifth batch: `keybindings` merged; `grep`, `selection`, `vscode`, `urlhandler` with workers. The owner said to merge each one when it is finished, and to go on with the others (2026-12-28)
+- to see on screen: `keybindings ` lists the keys, and a pick opens the file (owner)
 - [x] fourth batch merged: `media`, `hammerspoon`, `maccy`, `raycast`, `ssh`
 - to see on screen: Play/Pause and the track commands act on a player; Hammerspoon: Open Settings and Open Console; Maccy: Clipboard History opens, stays open and pastes into the app in front; the two Raycast rows open; an SSH host connects in the terminal and in the editor (owner)
 - [x] third batch merged: `snippets`, `systemsettings`, `help`
@@ -153,7 +155,7 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the extensions that are not ported: an item each below
-- built by workers and merged, so without an item now: audio, brew, calculator, hammerspoon, help, lazygit, maccy, media, processes, quicklinks, raycast, shortcuts, snippets, ssh, systemsettings
+- built by workers and merged, so without an item now: audio, brew, calculator, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, shortcuts, snippets, ssh, systemsettings
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
 - [x] parts of the daily set that were left out: items "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
@@ -228,13 +230,6 @@ done when: `tests/grep.test.js` covers Search In…: a folder or file is picked,
 - uses: a `search` source with `signal`, `editor.open` with `line`
 - reference: `plugins/files.js` (`files.search`)
 - note: the search reads the folder picked before from `given`, the fourth parameter of `rows`
-
-#### Plugin: keybindings
-done when: `tests/keybindings.test.js` covers a Keyboard Shortcuts picker that lists every keybinding in effect with its command's title, and opens `keybindings.json` on a pick
-- Lua: `keybindings.lua` (285 lines)
-- uses: `cl.getKeybindings`, `cl.getCommands`, `workbench.openKeybindings`
-- reference: `plugins/workbench.js`
-- note: the Lua original changes and removes bindings. `devdocs/design.md` says the launcher does not write the person's files ("Not in v2"), so this item is the read-only list
 
 #### Plugin: rerun
 done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Command…, each with the arguments the command had
