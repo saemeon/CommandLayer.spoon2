@@ -2,6 +2,8 @@
 
 A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), shaped like VS Code's command palette.
 
+It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon), the version in Lua for Hammerspoon 1, written anew in JavaScript.
+
 - Commands run by id, with `when` clauses over context keys.
 - `settings.json` and `keybindings.json` in VS Code's shape, read from `~/.config/Hammerspoon2/commandlayer/`.
 - Pickers with prefixes. A plugin is one file that declares commands, sources and pickers.
