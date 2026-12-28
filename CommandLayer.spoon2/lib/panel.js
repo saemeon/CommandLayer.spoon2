@@ -1,22 +1,28 @@
-// The panel helper: turns a description of state that is shown and changed into a picker,
-// its rows and the commands behind them. It produces ordinary declarations, which a plugin
-// spreads into its own; the kernel knows nothing of it.
+// The panel helper: turns a description of state that is shown and changed into pickers,
+// their rows and the commands behind them. It produces ordinary declarations, which a plugin
+// puts into its own; the kernel knows nothing of it.
 
 "use strict"
 
 /**
  * @typedef {object} PanelItem
- * @property {string} type "status", "toggle", "choice", "stepper" or "group"
+ * @property {string} type "status", "toggle", "choice", "stepper", "action", "sub", "each" or "group"
  * @property {string} [id] The command is `<plugin>.<id>`
- * @property {string} label
- * @property {() => any} [get] The value now. It answers at once: the plugin holds the state
- * @property {(value: any) => any} [set] Changes the value; may return a promise
- * @property {() => any[]} [options] The values of a choice, or rows with `label` and `value`
+ * @property {any} [label] The row's text; in an `each`, a function of the entry
+ * @property {(entry?: any) => boolean} [when] The rows are shown only while this holds
+ * @property {(entry?: any) => any} [get] The value now. It answers at once: the plugin holds the state
+ * @property {(value: any, entry?: any) => any} [set] Changes the value; may return a promise
+ * @property {(entry?: any) => any} [options] The values of a choice, or rows with `label` and
+ *   `value`; may return a promise
  * @property {(value: any) => string} [format] The text shown for a value
+ * @property {(entry?: any) => any} [value] The text beside an action, a sub-panel or an entry
+ * @property {(entry?: any) => any} [run] What an action does, or the pick of an entry
+ * @property {() => any[]} [entries] The entries of an `each`, read at each draw
+ * @property {(entry: any) => string} [key] What tells one entry from another; its `id`, or itself
  * @property {number} [step]
  * @property {number} [min]
  * @property {number} [max]
- * @property {PanelItem[]} [items] The items of a group
+ * @property {PanelItem[]} [items] The items of a group, of a sub-panel, or of each entry's own panel
  */
 
 /** A line that shows a value and does nothing when picked. */
@@ -27,71 +33,165 @@ const toggle = (item) => ({ ...item, type: "toggle" })
 const choice = (item) => ({ ...item, type: "choice" })
 /** A number with a row that raises it and a row that lowers it by `step`, within `min` and `max`. */
 const stepper = (item) => ({ ...item, type: "stepper" })
+/** A row that does something when picked. */
+const action = (item) => ({ ...item, type: "action" })
+/** A row that opens a panel of its own, with that panel's state beside it. */
+const sub = (item) => ({ ...item, type: "sub" })
+/**
+ * One row for each entry of a list that changes. With `run`, picking the row runs it with the
+ * entry; with `items`, it opens a panel for the entry, whose items get the entry as last argument.
+ */
+const each = (item) => ({ ...item, type: "each" })
 /** Items under one name, which each of their rows carries. */
 const group = (label, items) => ({ type: "group", label, items })
+
+const isThenable = (value) => value !== null && typeof value === "object" && typeof value.then === "function"
 
 /**
  * Builds the declarations of a panel.
  * @param {any} cl The plugin's `cl`
- * @param {{ name: string, title: string, prefix?: string, placeholder?: string, root?: boolean, items: PanelItem[] }} spec
- *   `name` is the plugin's name and the picker's; `root` adds a row to the root picker that opens the panel
+ * @param {{ name: string, title: string, prefix?: string, placeholder?: string, root?: boolean,
+ *   value?: () => string, refresh?: () => any, every?: number, items: PanelItem[] }} spec
+ *   `name` is the plugin's name and the picker's. `root` adds a row to the root picker that opens
+ *   the panel, with `value` beside it. `refresh` reads the state from outside: it runs when the
+ *   panel opens, at most once a second, and again every `every` seconds while the panel is shown.
  * @returns {{ commands: object[], sources: Record<string, object>, pickers: object[], changed: () => void }}
  *   `changed` redraws an open panel after the state changed from outside
  */
 function panel(cl, spec) {
-    const source = `${spec.name}.panel`
     const commands = []
-    /** @type {(() => object)[]} */
-    const rows = []
-    const changed = () => cl.invalidate(source)
+    /** @type {Record<string, object>} */
+    const sources = {}
+    const pickers = []
+    const changed = () => { for (const name of Object.keys(sources)) cl.invalidate(name) }
     const shown = (item, value) => item.format ? item.format(value) : String(value)
 
-    // A command that changes the state keeps the panel open on the new values.
-    const command = (id, title, run, args) => {
-        commands.push({ id: `${spec.name}.${id}`, title, category: spec.title, palette: false, after: "stay", args, run: async (values) => { await run(values); changed() } })
-        return `${spec.name}.${id}`
-    }
-    const row = (item, groupLabel, more) => () => {
-        const value = more.value()
-        return { key: `${source}:${more.key ?? item.id}`, label: more.label ?? item.label, description: groupLabel ? `${groupLabel} · ${value}` : value, ...more.row }
+    const keyOf = (scope, entry) => String(scope.key ? scope.key(entry) : typeof entry === "object" && entry !== null ? entry.id : entry)
+    const find = (scope, key) => scope.entries().find((entry) => keyOf(scope, entry) === key)
+
+    let refreshing = false
+    let refreshed = -Infinity
+    let waiting = false
+    // The panel never waits for the state: it draws what it has and draws again when more is known.
+    function refresh() {
+        if (!spec.refresh || refreshing || cl.host.now() - refreshed < 1000) return
+        refreshing = true
+        Promise.resolve().then(spec.refresh).catch((error) => cl.log("error", `panel ${spec.name}: ${error.message}`)).then(() => {
+            refreshing = false
+            refreshed = cl.host.now()
+            changed()
+            if (!spec.every || waiting || !cl.host.after) return
+            waiting = true
+            cl.host.after(spec.every, () => { waiting = false; changed() })
+        })
     }
 
-    function add(item, groupLabel) {
+    // A command that changes the state keeps the panel open, on the new values at once and
+    // again when a slow change has landed.
+    function command(id, title, scope, run, args) {
+        const full = `${spec.name}.${id}`
+        commands.push({
+            id: full, title, category: spec.title, palette: false, after: "stay", args,
+            run: async (values) => {
+                const entry = scope ? find(scope, values.entry) : undefined
+                if (scope && entry === undefined) return
+                let result
+                try { result = run(values, entry) } finally { changed() }
+                if (isThenable(result)) try { await result } finally { changed() }
+            },
+        })
+        return full
+    }
+
+    function picker(name, title, items, scope, more) {
+        const source = `${name}.panel`
+        const builders = items.map((item) => build(item, null, scope, source))
+        sources[source] = {
+            mode: "list", pickers: [name],
+            rows: (query, ctx, signal, given) => {
+                refresh()
+                const entry = scope ? find(scope, given?.item?.args?.entry) : undefined
+                return scope && entry === undefined ? [] : builders.flatMap((rows) => rows(entry))
+            },
+        }
+        pickers.push({ name, title, placeholder: title, order: "given", ...more })
+    }
+
+    // Returns what makes an item's rows, for the entry the panel is about when there is one.
+    function build(item, groupLabel, scope, source) {
+        const guarded = (rows) => (entry) => item.when && !item.when(entry) ? [] : rows(entry)
+        const row = (rowScope, entry, more) => {
+            const value = more.value === undefined || more.value === null ? "" : String(more.value)
+            const key = rowScope ? `${more.key}:${keyOf(rowScope, entry)}` : more.key
+            return {
+                key: `${source}:${key}`, label: more.label ?? item.label,
+                description: groupLabel ? (value ? `${groupLabel} · ${value}` : groupLabel) : value,
+                args: rowScope ? { entry: keyOf(rowScope, entry) } : undefined, ...more.row,
+            }
+        }
         if (item.type === "group") {
-            for (const each of item.items) add(each, groupLabel ? `${groupLabel} · ${item.label}` : item.label)
-        } else if (item.type === "status") {
-            rows.push(row(item, groupLabel, { key: item.id ?? item.label, value: () => shown(item, item.get()), row: { enabled: false } }))
-        } else if (item.type === "toggle") {
-            const id = command(item.id, item.label, () => item.set(!item.get()))
-            rows.push(row(item, groupLabel, { value: () => item.format ? item.format(item.get()) : item.get() ? "On" : "Off", row: { command: id } }))
-        } else if (item.type === "choice") {
-            const options = () => item.options().map((option) => typeof option === "object" && option !== null ? option : { label: shown(item, option), value: option })
-            const id = command(item.id, item.label, ({ value }) => item.set(value), { value: { options, placeholder: item.label } })
-            rows.push(row(item, groupLabel, { value: () => shown(item, item.get()), row: { command: id } }))
-        } else if (item.type === "stepper") {
+            const label = groupLabel ? `${groupLabel} · ${item.label}` : item.label
+            const builders = item.items.map((each) => build(each, label, scope, source))
+            return guarded((entry) => builders.flatMap((rows) => rows(entry)))
+        }
+        if (item.type === "status") {
+            return guarded((entry) => [row(scope, entry, { key: item.id ?? item.label, value: shown(item, item.get(entry)), row: { enabled: false } })])
+        }
+        if (item.type === "toggle") {
+            const id = command(item.id, item.label, scope, (values, entry) => item.set(!item.get(entry), entry))
+            const text = (value) => item.format ? item.format(value) : value ? "On" : "Off"
+            return guarded((entry) => [row(scope, entry, { key: item.id, value: text(item.get(entry)), row: { command: id } })])
+        }
+        if (item.type === "choice") {
+            const asRows = (options) => options.map((option) => typeof option === "object" && option !== null ? option : { label: shown(item, option), value: option })
+            const options = (values) => {
+                const found = item.options(scope ? find(scope, values.entry) : undefined)
+                return isThenable(found) ? found.then(asRows) : asRows(found)
+            }
+            const id = command(item.id, item.label, scope, ({ value }, entry) => item.set(value, entry), { value: { options, placeholder: item.label } })
+            return guarded((entry) => [row(scope, entry, { key: item.id, value: shown(item, item.get(entry)), row: { command: id } })])
+        }
+        if (item.type === "stepper") {
             const clamp = (value) => Math.min(item.max ?? Infinity, Math.max(item.min ?? -Infinity, value))
             const step = item.step ?? 1
             const by = (direction, word) => {
-                const id = command(`${item.id}.${direction}`, `${item.label}: ${word}`, () => item.set(clamp(item.get() + (direction === "increase" ? step : -step))))
-                rows.push(row(item, groupLabel, { key: `${item.id}.${direction}`, label: `${item.label}: ${word}`, value: () => shown(item, item.get()), row: { command: id } }))
+                const id = command(`${item.id}.${direction}`, `${item.label}: ${word}`, scope,
+                    (values, entry) => item.set(clamp(item.get(entry) + (direction === "increase" ? step : -step)), entry))
+                return (entry) => row(scope, entry, { key: `${item.id}.${direction}`, label: `${item.label}: ${word}`, value: shown(item, item.get(entry)), row: { command: id } })
             }
-            by("increase", "Increase")
-            by("decrease", "Decrease")
-        } else {
-            throw new Error(`panel ${spec.name}: there is no item type "${item.type}"`)
+            const up = by("increase", "Increase")
+            const down = by("decrease", "Decrease")
+            return guarded((entry) => [up(entry), down(entry)])
         }
+        if (item.type === "action") {
+            const id = command(item.id, item.label, scope, (values, entry) => item.run(entry))
+            return guarded((entry) => [row(scope, entry, { key: item.id, value: item.value?.(entry), row: { command: id } })])
+        }
+        if (item.type === "sub") {
+            const name = `${spec.name}.${item.id}`
+            picker(name, item.label, item.items, scope)
+            return guarded((entry) => [row(scope, entry, { key: item.id, value: item.value?.(entry), row: { picker: name } })])
+        }
+        if (item.type === "each") {
+            if (scope) throw new Error(`panel ${spec.name}: "${item.id}" is an each inside an each`)
+            const name = `${spec.name}.${item.id}`
+            if (item.items) picker(name, spec.title, item.items, item)
+            const id = item.items ? null : command(item.id, spec.title, item, (values, entry) => item.run(entry))
+            return guarded(() => item.entries().map((entry) => row(item, entry, {
+                key: item.id, label: item.label(entry), value: item.value?.(entry), row: id ? { command: id } : { picker: name },
+            })))
+        }
+        throw new Error(`panel ${spec.name}: there is no item type "${item.type}"`)
     }
-    for (const item of spec.items) add(item, null)
 
-    const sources = { [source]: { mode: "list", pickers: [spec.name], rows: () => rows.map((build) => build()) } }
+    picker(spec.name, spec.title, spec.items, null, { prefix: spec.prefix, placeholder: spec.placeholder ?? spec.title })
     if (spec.root) {
         sources[`${spec.name}.panelEntry`] = {
             mode: "list", pickers: ["root"],
-            rows: () => [{ key: `${source}:entry`, label: spec.title, description: "Panel", picker: spec.name }],
+            rows: () => [{ key: `${spec.name}.panel:entry`, label: spec.title, description: spec.value?.() ?? "Panel", picker: spec.name }],
         }
     }
-    const pickers = [{ name: spec.name, title: spec.title, prefix: spec.prefix, placeholder: spec.placeholder ?? spec.title }]
     return { commands, sources, pickers, changed }
 }
 
-module.exports = Object.assign(panel, { status, toggle, choice, stepper, group })
+module.exports = Object.assign(panel, { status, toggle, choice, stepper, action, sub, each, group })

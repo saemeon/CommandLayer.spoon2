@@ -135,3 +135,162 @@ describe("panel", () => {
         assert.throws(() => panel({ invalidate() {} }, { name: "x", title: "X", items: [{ type: "dial", label: "D" }] }), /no item type "dial"/)
     })
 })
+
+// A made-up television: `send` changes the state after a moment, as a network call does.
+function television() {
+    const state = {
+        on: false, volume: 10, input: "HDMI 1", muted: false, mode: "Cinema", brightness: 5, channels: ["One"],
+        apps: [{ id: "films", name: "Films", running: false, pinned: false }, { id: "music", name: "Music", running: true, pinned: false }],
+    }
+    const device = {
+        state, reads: 0, pending: [],
+        read: async () => { device.reads++; await tick() },
+        inputs: async () => { await tick(); return ["HDMI 1", "HDMI 2"] },
+        send: (key, value) => new Promise((resolve) => { device.pending.push(() => { state[key] = value; resolve() }) }),
+        land: async () => { for (const each of device.pending.splice(0)) each(); await tick() },
+    }
+    const timers = []
+    const made = setup([plugin("workbench"), require("./fixtures/tv.js")(device)], { services: { after: (seconds, fn) => timers.push([seconds, fn]) } })
+    return Object.assign(made, { device, state, timers })
+}
+
+describe("a live panel", () => {
+    const labels = (host) => host.view.rows.map((row) => row.description ? `${row.label}: ${row.description}` : row.label)
+
+    it("shows only the rows the state allows, in the order written, and stays open on a slow change", async () => {
+        const { kernel, host, device, problems } = television()
+        assert.deepEqual(problems, [])
+        kernel.enter({ query: "tv " })
+        await tick()
+        assert.deepEqual(labels(host), ["Power: Off"])
+        await host.pick("Power")
+        // The television has not answered; the panel is open and takes keys.
+        assert.equal(host.visible, true)
+        assert.deepEqual(labels(host), ["Power: Off"])
+        await device.land()
+        assert.deepEqual(labels(host), [
+            "Power: On", "Volume: Increase: 10", "Volume: Decrease: 10", "Input: HDMI 1", "Mute", "Picture: Cinema",
+            "Films", "Music: Running", "Channel One",
+        ])
+    })
+
+    it("keeps the highlight on a row pressed again and again", async () => {
+        const { kernel, host, device, state } = television()
+        state.on = true
+        kernel.enter({ query: "tv " })
+        await tick()
+        for (let press = 0; press < 3; press++) {
+            await host.pick("Volume: Increase")
+            await device.land()
+            assert.equal(host.view.rows[host.view.selected].label, "Volume: Increase")
+        }
+        assert.equal(state.volume, 13)
+    })
+
+    it("asks a choice whose options take time, and comes back to the new value", async () => {
+        const { kernel, host, device, state } = television()
+        state.on = true
+        kernel.enter({ query: "tv " })
+        await tick()
+        await host.pick("Input")
+        assert.deepEqual(host.labels(), ["Searching…"])
+        await tick()
+        assert.deepEqual(host.labels(), ["HDMI 1", "HDMI 2"])
+        await host.pick("HDMI 2")
+        await device.land()
+        assert.equal(host.view.rows.find((row) => row.label === "Input").description, "HDMI 2")
+    })
+
+    it("steps into a panel of its own and shows its state on the row it came from", async () => {
+        const { kernel, host, device, state } = television()
+        state.on = true
+        kernel.enter({ query: "tv " })
+        await tick()
+        await host.pick("Picture")
+        assert.deepEqual(labels(host), ["Mode: Cinema", "Brightness: Increase: 5", "Brightness: Decrease: 5"])
+        await host.pick("Mode")
+        await host.pick("Game")
+        await device.land()
+        assert.equal(host.view.rows[0].description, "Game")
+        await host.escape()
+        assert.equal(host.view.rows.find((row) => row.label === "Picture").description, "Game")
+        assert.equal(host.view.rows[host.view.selected].label, "Picture")
+    })
+
+    it("gives each entry of a list a panel of its own, and a list of actions one command", async () => {
+        const { kernel, host, device, state } = television()
+        state.on = true
+        kernel.enter({ query: "tv " })
+        await tick()
+        await host.pick("Music")
+        assert.deepEqual(labels(host), ["Open", "Pinned: Off"])
+        await host.pick("Pinned")
+        assert.equal(state.apps[1].pinned, true)
+        assert.equal(state.apps[0].pinned, false)
+        assert.deepEqual(labels(host), ["Open", "Pinned: On"])
+        await host.pick("Open")
+        await device.land()
+        assert.equal(state.app, "music")
+        await host.escape()
+        state.channels.push("Two")
+        await host.pick("Channel One")
+        await device.land()
+        assert.equal(state.channel, "One")
+        assert.ok(host.labels().includes("Channel Two"))
+        kernel.executeCommand("tv.channel", { entry: "Two" })
+        await tick()
+        await device.land()
+        assert.equal(state.channel, "Two")
+        // An entry that is gone runs nothing.
+        const sent = device.pending.length
+        await kernel.executeCommand("tv.channel", { entry: "Nine" })
+        assert.equal(device.pending.length, sent)
+    })
+
+    it("reads the state when it opens and again while it is shown, never more than once a second", async () => {
+        const { kernel, host, device, state, timers } = television()
+        kernel.enter()
+        await tick()
+        assert.equal(device.reads, 0)
+        assert.equal(host.view.rows.find((row) => row.label === "TV").description, "Off")
+        await host.pick("TV")
+        await tick()
+        assert.equal(device.reads, 1)
+        assert.deepEqual(timers.map((timer) => timer[0]), [5])
+        // The state changes outside; the timer's draw shows it and reads again.
+        state.on = true
+        host.time += 5000
+        timers.shift()[1]()
+        await tick()
+        assert.equal(host.view.rows[0].description, "On")
+        assert.equal(device.reads, 2)
+        await tick()
+        assert.equal(timers.length, 1)
+        // A pick straight after does not read a third time.
+        await host.pick("Mute")
+        await device.land()
+        assert.equal(device.reads, 2)
+        assert.equal(timers.length, 1)
+        // A later pick reads again, and there is still one timer.
+        host.time += 2000
+        await host.pick("Mute")
+        await device.land()
+        await tick()
+        assert.equal(device.reads, 3)
+        assert.equal(timers.length, 1)
+        kernel.hide()
+        timers.shift()[1]()
+        await tick()
+        assert.equal(device.reads, 3)
+        assert.equal(timers.length, 0)
+    })
+
+    it("does not read the state a second time while the first read is under way", async () => {
+        const { kernel, device } = television()
+        kernel.enter({ query: "tv " })
+        kernel.invalidate("tv.panel")
+        await tick()
+        await tick()
+        assert.equal(device.reads, 1)
+    })
+})
