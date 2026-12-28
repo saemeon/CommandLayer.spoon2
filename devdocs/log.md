@@ -315,3 +315,13 @@ SF Symbols; the four commands of the keepawake panel have none (they are panel r
 the palette). Checked in the app: `HSImage.fromSymbol` gives an image for every name used.
 Not seen: how they look in the launcher. The contract is now `contract-2`.
 
+## [2026-12-28] finding | Hammerspoon 2 can draw one glyph of a font as an image
+Tested through `hs2`: a canvas that is never shown, with one `text` element (`textFont:
+"codicon"`, the text U+EA68), gives an image through `imageFromCanvas()`; saved as a PNG it
+shows the git-branch codicon. About 5 ms for each image. The font is found because
+`codicon.ttf` is in `~/Library/Fonts` on this Mac. With a font name that does not exist an
+image comes back all the same, showing a boxed question mark, so a missing font has to be
+checked before drawing. `types/hammerspoon.d.ts` has no call that loads a font from a file, so
+the copy inside VS Code's app cannot be used where it lies. Not tested: the image as a row's
+icon in the chooser.
+
