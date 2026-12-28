@@ -384,7 +384,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `zoxide` | `folder` | | `zoxide.open` with `{ folder }` (an item or a path), which counts the visit; both this and `projects` read through `lib/zoxide.js` |
 | `windows` | `window` | `focusedWindow` | `windows.move` with `{ layout }` |
 | `appmenus` | `menu` | | `appmenus.select` with `{ app, path }` |
-| `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open`, `browser.searchWeb` |
+| `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open`, `browser.searchWeb`; the `history ` picker is behind its prefix only and its rows save no URL |
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
 | `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window |

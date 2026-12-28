@@ -107,7 +107,8 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - to see on screen: Show Icon Table opens the page in your browser, with the glyphs drawn (owner)
 - [x] fifth batch merged: `keybindings`, `grep`, `selection`, `vscode`, `urlhandler`
 - finished plugins are merged without asking, once checked (owner, 2026-12-28)
-- sixth batch: `context`, `Open With`, `github` and `zoxide` merged; `ambient` and `browser history` with workers
+- sixth batch: `context`, `Open With`, `github`, `zoxide` and `browser history` merged; `ambient` with a worker
+- to see on screen: `history ` lists pages, the latest first, and a pick opens one; macOS may ask for access to the browser's data the first time (owner)
 - [x] seen on screen: `cmd+r` opens Recent; `cmd+.` opens Context with Brave's page first (owner, 2026-12-28)
 - to see on screen: New Terminal with VS Code in front, after the fix of the menu click (owner)
 - to see on screen: `repos `, `prs ` and `issues ` list rows and a pick opens the browser; `cmd+k` on a repository clones it; `zoxide ` lists your folders and return opens one (owner)
@@ -173,14 +174,8 @@ done when: every plugin of the Lua launcher that is not in the daily set is a `#
 - [x] the extensions that are not ported: an item each below
 - built by workers and merged, so without an item now: audio, brew, calculator, context, github (lists), grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, selection, shortcuts, snippets, ssh, systemsettings, urlhandler, vscode, zoxide
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
-- [x] parts of the daily set that were left out: "Open With" (merged), items "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
+- [x] parts of the daily set that were left out: "Open With" and "browser history" (merged), items "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
-
-#### Plugin: browser history
-done when: `tests/browser.test.js` covers a `history ` picker whose rows come from a copy of Chromium's `History` file, read with `sqlite3` only when the file was written since
-- Lua: `browser.lua` (history), `behaviour.md` "Browser"
-- uses: a `list` source with kept rows, `cl.exec` (`cp`, `sqlite3`), `cl.host.fs.modified`
-- reference: `plugins/browser.js` (bookmarks)
 
 #### Plugin: browser sites
 done when: `tests/browser.test.js` covers site commands read from `sites/*.jsonc` in the person's folder: each is offered only while the page in front matches, presses the site's keys or runs its JavaScript, and a mistake in a file is a problem naming file, site and command

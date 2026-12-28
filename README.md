@@ -65,7 +65,7 @@ Type to search apps, commands and everything else in the root. A prefix opens on
 | `?` | Help: every prefix |
 | `files ` | Files |
 | `windows ` | Windows |
-| `tabs `, `bookmarks ` | Browser tabs and bookmarks |
+| `tabs `, `bookmarks `, `history ` | Browser tabs, bookmarks and history |
 | `menus ` | Menu items of the app in front |
 | `recent ` | Recent projects, tabs, windows and apps |
 | `context ` | What is in front: the page, the selection, the window |
@@ -135,7 +135,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.15.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.16.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

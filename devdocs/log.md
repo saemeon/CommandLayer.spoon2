@@ -564,3 +564,9 @@ in front, and the plugin tries for up to a second. It also covers every other me
 
 ## [2026-12-28] done | github lists and zoxide
 Merged from workers. The README chart now has one box of external tools and one dispatch arrow.
+
+## [2026-12-28] done | Browser history
+Merged from a worker. The browser locks its file, so one shell process copies it to the
+person's own temporary folder, reads it with `sqlite3` and removes the copy. No URL is logged
+or saved from this picker. Tabs, bookmarks and typed URLs do save the URL of a pick in
+`state.json`, for the ranking.
