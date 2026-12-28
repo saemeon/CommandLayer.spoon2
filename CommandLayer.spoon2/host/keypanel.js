@@ -4,6 +4,8 @@
 
 "use strict"
 
+const styles = require("../core/style.js")
+
 const LETTERS = "asdfghjklqwertyuiopzxcvbnm1234567890"
 const GAP = 8
 const PAD = 14
@@ -116,15 +118,15 @@ function create(imageOf, shape = SHAPES.middle) {
 
     // A symbol is drawn black, which a dark panel does not show; so it is filled with the
     // colour of the text. Pictures of apps and files stay as they are.
-    function iconOf(icon, dark) {
+    function iconOf(icon, color) {
         const image = imageOf(icon)
         if (!image || !icon.symbol) return image
-        const name = `${icon.symbol} ${dark}`
+        const name = `${icon.symbol} ${JSON.stringify(color)}`
         if (!tinted.has(name)) {
             const sheet = hs.canvas.create({ x: 0, y: 0, w: 64, h: 64 })
             sheet.appendElements([
                 { type: "image", image, frame: { x: 4, y: 4, w: 56, h: 56 }, imageScaling: "scaleProportionally" },
-                { type: "rectangle", action: "fill", fillColor: { white: dark ? 0.95 : 0.15, alpha: 1 }, compositeRule: "sourceIn", frame: { x: 0, y: 0, w: 64, h: 64 } },
+                { type: "rectangle", action: "fill", fillColor: color, compositeRule: "sourceIn", frame: { x: 0, y: 0, w: 64, h: 64 } },
             ])
             tinted.set(name, sheet.imageFromCanvas())
             sheet.destroy()
@@ -133,20 +135,26 @@ function create(imageOf, shape = SHAPES.middle) {
     }
 
     function elements(place, lines, dark) {
-        const ink = (alpha) => ({ white: dark ? 1 : 0, alpha })
+        const { backgroundColor, borderColor, textColor, subTextColor, selectionColor, borderWidth = 1, cornerRadius = 14 } = view.style ?? {}
+        const own = textColor && styles.partsOf(textColor)
+        const ink = (alpha) => own ? { ...own, alpha: own.alpha * alpha } : { white: dark ? 1 : 0, alpha }
+        const symbolColor = own || { white: dark ? 0.95 : 0.15, alpha: 1 }
         const text = (value, frame, size, alpha, more = {}) => ({
             type: "text", text: value, frame, textSize: size, textColor: ink(alpha), textAlignment: "center", textLineBreak: "truncateTail", ...more,
         })
         const wide = place.frame.w - 2 * PAD
         /** @type {any[]} */
         const drawn = [{
-            type: "rectangle", action: "strokeAndFill", frame: { x: 0.5, y: 0.5, w: place.frame.w - 1, h: place.frame.h - 1 }, roundedRectRadii: 14,
-            fillColor: { white: dark ? 0.13 : 0.96, alpha: 0.97 }, strokeColor: ink(0.2), strokeWidth: 1,
+            type: "rectangle", action: "strokeAndFill", roundedRectRadii: cornerRadius,
+            // The line is drawn on the edge of its frame, half of it outside.
+            frame: { x: borderWidth / 2, y: borderWidth / 2, w: place.frame.w - borderWidth, h: place.frame.h - borderWidth },
+            fillColor: backgroundColor ? styles.partsOf(backgroundColor) : { white: dark ? 0.13 : 0.96, alpha: 0.97 },
+            strokeColor: borderColor ? styles.partsOf(borderColor) : ink(0.2), strokeWidth: borderWidth,
         }]
         // What a pick does to the panel: an arrow leads to another one, a pin keeps it open.
         const mark = (row, x, y) => {
             const symbol = { level: "chevron.right", stay: "pin" }[row.next]
-            const image = symbol && iconOf({ symbol }, dark)
+            const image = symbol && iconOf({ symbol }, symbolColor)
             if (image) drawn.push({ type: "image", image, imageAlpha: 0.6, frame: { x, y, w: 11, h: 11 }, imageScaling: "scaleProportionally" })
         }
         const badge = (key, x, y, side, letter) => {
@@ -165,9 +173,9 @@ function create(imageOf, shape = SHAPES.middle) {
             const y = place.top + Math.floor(at / place.columns) * (size.h + GAP)
             drawn.push({
                 type: "rectangle", action: "strokeAndFill", frame: { x, y, w: size.w, h: size.h }, roundedRectRadii: small ? 7 : 10, id: i, trackMouseUp: true,
-                fillColor: ink(0.06), strokeColor: ink(i === selected ? 0.55 : 0.08), strokeWidth: i === selected ? 2 : 1,
+                fillColor: i === selected && selectionColor ? styles.partsOf(selectionColor) : ink(0.06), strokeColor: ink(i === selected ? 0.55 : 0.08), strokeWidth: i === selected ? 2 : 1,
             })
-            const image = row.icon ? iconOf(row.icon, dark) : null
+            const image = row.icon ? iconOf(row.icon, symbolColor) : null
             if (small) {
                 // One line: the key, the icon, the name.
                 if (key) badge(key, x + 5, y + 5, 22, 13)
@@ -180,7 +188,7 @@ function create(imageOf, shape = SHAPES.middle) {
             if (key) badge(key, x + size.w - 38, y + 12, 26, 15)
             drawn.push(text(row.label, { x: x + 10, y: y + 52, w: size.w - 20, h: 20 }, 13, 0.95, { textAlignment: "left" }))
             mark(row, x + size.w - 21, y + 77)
-            if (row.description) drawn.push(text(row.description, { x: x + 10, y: y + 73, w: size.w - 34, h: 18 }, 11, 0.6, { textAlignment: "left" }))
+            if (row.description) drawn.push(text(row.description, { x: x + 10, y: y + 73, w: size.w - 34, h: 18 }, 11, 0.6, { textAlignment: "left", ...(subTextColor ? { textColor: styles.partsOf(subTextColor) } : {}) }))
         }
         return drawn
     }

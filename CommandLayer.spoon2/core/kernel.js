@@ -9,6 +9,7 @@ const match = require("./match.js")
 const frecencyStore = require("./frecency.js")
 const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
+const styles = require("./style.js")
 
 /**
  * @typedef {object} Row A row of a picker. Every row is an item: a thing with a `kind`.
@@ -42,6 +43,7 @@ const settingsFile = require("./settings.js")
  *   id?: string, section?: string, positions?: number[] }[]} rows What to draw, all of it and in
  *   this order. `positions` are the places in `label` of the letters the query matched.
  * @property {number} selected The row to highlight
+ * @property {Record<string, string | number>} [style] The setting `quickOpen.style`, when it says something
  */
 
 /**
@@ -147,6 +149,8 @@ function create(host, options = {}) {
     let declared = {}
     /** @type {Record<string, any>} */
     let settings = {}
+    /** @type {Record<string, string | number>} */
+    let style = {}
     /** @type {settingsFile.Keybinding[]} */
     let keybindings = []
     /** @type {settingsFile.Problem[]} */
@@ -178,6 +182,7 @@ function create(host, options = {}) {
         "quickOpen.guideDelay": { type: "number", default: 0.2, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
         "quickOpen.keyGroups": { type: "object", default: {}, description: "Names for the keys that more keys follow: { \"ctrl+alt+k m\": { \"title\": \"Media\", \"icon\": { \"symbol\": \"play\" } } }." },
         "quickOpen.presenter": { type: "string", default: "", description: "The presenter that draws the launcher, by the name a plugin gave it. Empty for the built-in one." },
+        "quickOpen.style": { type: "object", default: {}, description: "How the launcher looks. Colours as #RRGGBB or #RRGGBBAA: backgroundColor, borderColor, textColor, subTextColor, queryColor, placeholderColor, selectionColor. Points: borderWidth, cornerRadius, textSize, subTextSize, querySize." },
         "pickers": { type: "object", default: {}, description: "Changes to pickers by name, and pickers of your own." },
     }
 
@@ -470,6 +475,9 @@ function create(host, options = {}) {
             const shorter = keybindings.find((other) => other.global && !other.when && entry.chord.startsWith(`${other.chord} `))
             if (shorter) problem(entry.source, `${entry.chord}: ${shorter.chord} already runs ${shorter.command}`)
         }
+        const styled = styles.read(settings["quickOpen.style"])
+        style = styled.style
+        for (const message of styled.problems) problem("settings.json", `quickOpen.style: ${message}`)
         for (const [keys, group] of Object.entries(settings["quickOpen.keyGroups"])) {
             const chord = settingsFile.normalizeKey(keys)
             if (typeof group?.title !== "string") problem("settings.json", `quickOpen.keyGroups: "${keys}" has no title`)
@@ -811,6 +819,7 @@ function create(host, options = {}) {
             query: level.query,
             selected,
             ...(spec.delay ? { delay: spec.delay } : {}),
+            ...(Object.keys(style).length ? { style } : {}),
             rows: rows.map((row) => {
                 const shown = { label: row.label, description: row.description, icon: themed(row.icon), enabled: row.enabled !== false }
                 // What only a richer presenter draws is there when the row has it.

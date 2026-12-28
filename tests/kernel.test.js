@@ -1219,6 +1219,28 @@ describe("presenters", () => {
         presenters: { [name]: presenter },
     })
 
+    it("gives the presenter the style of the settings, and shows what is wrong in it", async () => {
+        const styleOf = async (style) => {
+            const made = setup([plugin(second({}))], { settings: JSON.stringify({ "quickOpen.style": style }) })
+            made.kernel.enter()
+            await tick()
+            return [made.host.view.style, made.problems.map((problem) => `${problem.source}: ${problem.message}`)]
+        }
+        const good = { borderColor: "#FF9500", selectionColor: "#0a84ff73", borderWidth: 0, cornerRadius: 18, textSize: 15 }
+        assert.deepEqual(await styleOf(good), [good, []])
+        assert.deepEqual(await styleOf({}), [undefined, []])
+        const [style, problems] = await styleOf({ borderColor: "orange", backgroundColor: "#12345", textSize: 0, borderWidth: "2", cornerRadius: -1, colour: "#FF9500", querySize: 18 })
+        assert.deepEqual(style, { querySize: 18 })
+        assert.deepEqual(problems.map((text) => text.split(";")[0]), [
+            'settings.json: quickOpen.style: borderColor must be a colour such as "#FF9500" or "#FF950080"',
+            'settings.json: quickOpen.style: backgroundColor must be a colour such as "#FF9500" or "#FF950080"',
+            "settings.json: quickOpen.style: textSize must be a number of points",
+            "settings.json: quickOpen.style: borderWidth must be a number of points",
+            "settings.json: quickOpen.style: cornerRadius must be a number of points",
+            'settings.json: quickOpen.style: there is no "colour"',
+        ])
+    })
+
     it("draws with the presenter the setting names, and takes its picks", async () => {
         const seen = {}
         const { kernel, host } = setup([plugin(second(seen))], { settings: '{ "quickOpen.presenter": "plain" }' })

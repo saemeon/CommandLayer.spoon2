@@ -777,3 +777,10 @@ Asked by the owner. Hammerspoon 2's `HSChooser` takes `backgroundColor` (glass w
 font sizes; the Lua launcher's chooser had no border, shadow or corner radius to set. Tried with a scratch chooser in
 four styles. There is no property for the shadow: the source only redraws the window's own (`refreshShadow`). Not
 possible: a colour per row, styled parts of a text, rounded selection, a gradient.
+
+## [2026-12-28] done | The look is a setting
+Asked by the owner: glass with an orange border, in the settings and not in the code, for the panels too.
+`quickOpen.style` takes the twelve look properties of `HSChooser` under their own names; `core/style.js` checks
+them, the view carries them, and both presenters draw them. Without it nothing looks different. The panel takes no text
+sizes, as its tiles have a fixed size, and has no glass: `hs.canvas` offers none. The app's source of
+the chooser was read in full: the font, the row spacing and the shadow are fixed there. Seen on screen in pictures.

@@ -105,6 +105,17 @@ They are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder you give as
 
 A mistake in a file shows in one alert, and the files load again when you save.
 
+## The look
+
+`quickOpen.style` in `settings.json` styles the list and the key panels. Leave out what should stay as it is; saving the file takes effect at once.
+
+```json
+"quickOpen.style": { "borderColor": "#FF9500", "borderWidth": 1.5, "cornerRadius": 18, "selectionColor": "#0A84FF73" }
+```
+
+- Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it the list is glass), `borderColor`, `textColor`, `subTextColor`, `queryColor`, `placeholderColor`, `selectionColor`.
+- Sizes in points: `borderWidth`, `cornerRadius`, and for the list `textSize`, `subTextSize`, `querySize`.
+
 ## Views and the key panel
 
 A view shows a few commands of your choice. With `"presenter": "keyPanel"` it is a panel of icons, where one key runs a command and the app you work in stays in front. In `settings.json`:
@@ -202,7 +213,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.29.1 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.30.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

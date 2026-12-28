@@ -378,7 +378,9 @@ it is in) and `positions` (the places in `label` of the letters the query matche
 chooser ignores the last four. `mnemonic` (the letter that picks the row) and `repeat` (a held
 key picks it again) are for a presenter with keys. `next` says what a pick does when it does not
 close the launcher: `"level"` leads to more rows, `"stay"` keeps these. A view with `delay` is
-drawn after so many seconds, but takes its keys at once.
+drawn after so many seconds, but takes its keys at once. `style` is the setting `quickOpen.style` without
+its mistakes, when it says something: colours as `#RRGGBB` or `#RRGGBBAA` and sizes in points
+(`core/style.js`). A presenter draws what it can of it; the key panel takes no text sizes.
 
 The hierarchy is in the pickers, not in the presenter: a pick can lead to more rows, and back
 goes up. A list and a panel are two ways to show the same levels, so no presenter keeps a

@@ -3,6 +3,8 @@
 
 "use strict"
 
+const styles = require("../core/style.js")
+
 const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]
 
 /** @type {Map<string, HSImage | null>} One image per icon, made once. */
@@ -85,6 +87,17 @@ function caretToEnd(field, query) {
         field.setAttributeValue("AXSelectedTextRange", { location: query.length, length: 0 })
     }
     return true
+}
+
+// What the chooser draws without a style, so that a property taken out of the settings goes back.
+const PLAIN = {
+    backgroundColor: null, borderColor: null, textColor: null, subTextColor: null, queryColor: null, placeholderColor: null,
+    selectionColor: null, borderWidth: 1, cornerRadius: 14, textSize: 14, subTextSize: 12, querySize: 20,
+}
+
+function colorOf(text) {
+    const { red, green, blue, alpha } = styles.partsOf(text)
+    return HSColor.rgb(red, green, blue, alpha)
 }
 
 const CARET_SECONDS = 0.02
@@ -183,9 +196,20 @@ function create(options) {
         })
     }
 
+    let drawnStyle = "{}"
+    function applyStyle(style = {}) {
+        const next = JSON.stringify(style)
+        if (next === drawnStyle) return
+        drawnStyle = next
+        for (const [name, value] of Object.entries({ ...PLAIN, ...style })) {
+            /** @type {any} */ (chooser)[name] = typeof value === "string" ? colorOf(value) : value
+        }
+    }
+
     function show(view) {
         shows++
         chooser ??= build()
+        applyStyle(view.style)
         choices = toChoices(view.rows)
         chooser.placeholder = view.placeholder
         chooser.width = options.width

@@ -93,3 +93,28 @@ describe("the caret in the search field", () => {
         }
     })
 })
+
+describe("the style of the chooser", () => {
+    it("sets colours and sizes, and goes back to the plain look when they are taken away", () => {
+        const chooser = { isVisible: false, setChoices() {}, refreshChoices() {}, show() {}, hide() {} }
+        globalThis.hs = /** @type {any} */ ({
+            chooser: { create: () => chooser }, screen: { main: () => null }, application: { frontmost: () => null }, timer: { doAfter() {} },
+        })
+        globalThis.HSColor = /** @type {any} */ ({ rgb: (...parts) => parts })
+        const view = (style) => ({ placeholder: "", query: "", selected: 0, rows: [], ...(style ? { style } : {}) })
+        try {
+            const presenter = create({ width: 0.4, rows: 10 })
+            presenter.show(view())
+            assert.equal("borderColor" in chooser, false)
+            presenter.show(view({ borderColor: "#FF0033", selectionColor: "#00ff0033", cornerRadius: 18 }))
+            assert.deepEqual([chooser.borderColor, chooser.selectionColor, chooser.cornerRadius, chooser.textSize], [[1, 0, 0.2, 1], [0, 1, 0, 0.2], 18, 14])
+            presenter.show(view({ cornerRadius: 4 }))
+            assert.deepEqual([chooser.borderColor, chooser.cornerRadius], [null, 4])
+            presenter.show(view())
+            assert.deepEqual([chooser.borderColor, chooser.selectionColor, chooser.cornerRadius], [null, null, 14])
+        } finally {
+            delete globalThis.hs
+            delete globalThis.HSColor
+        }
+    })
+})

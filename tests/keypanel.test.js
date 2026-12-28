@@ -161,6 +161,27 @@ describe("the key panel", () => {
         assert.equal(app.timer, null)
     })
 
+    it("follows the style of the settings, as the list does", () => {
+        const { app, presenter, view } = opened(ROWS)
+        const drawn = () => {
+            const boxes = app.elements.filter((each) => each.type === "rectangle" && each.strokeColor)
+            const color = (text) => app.elements.find((each) => each.text === text).textColor
+            return { panel: boxes[0], chosen: boxes[1], other: boxes[2], label: color("Louder"), state: color("35") }
+        }
+        const plain = drawn()
+        assert.deepEqual([plain.panel.strokeColor, plain.panel.strokeWidth, plain.panel.roundedRectRadii, plain.panel.frame.x], [{ white: 1, alpha: 0.2 }, 1, 14, 0.5])
+        presenter.show(view({ style: { borderColor: "#FF0033", borderWidth: 4, cornerRadius: 20, backgroundColor: "#00000080", selectionColor: "#0000FF", textColor: "#FFFF00", subTextColor: "#00FF00" } }))
+        const { panel, chosen, other, label, state } = drawn()
+        const red = { red: 1, green: 0, blue: 0.2, alpha: 1 }
+        assert.deepEqual([panel.strokeColor, panel.strokeWidth, panel.roundedRectRadii], [red, 4, 20])
+        assert.deepEqual(panel.frame, { x: 2, y: 2, w: app.canvas.at.w - 4, h: app.canvas.at.h - 4 })
+        assert.deepEqual(panel.fillColor, { red: 0, green: 0, blue: 0, alpha: 128 / 255 })
+        assert.deepEqual([chosen.fillColor.blue, other.fillColor.alpha], [1, 0.06])
+        assert.deepEqual([label, state], [{ red: 1, green: 1, blue: 0, alpha: 0.95 }, { red: 0, green: 1, blue: 0, alpha: 1 }])
+        presenter.show(view())
+        assert.deepEqual(drawn(), plain)
+    })
+
     it("goes up a level with backspace", () => {
         const { app, reports } = opened(ROWS)
         app.keys.get("delete").pressed()
