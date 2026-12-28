@@ -72,12 +72,13 @@ done when: seen on screen: each line below is ticked, or its fault is an item of
 The launcher itself:
 - [x] return on an app's row brings the app forward (2026-12-28)
 - [x] `cmd+p` files, `cmd+o` palette; the prefix stays when you type (2026-12-28)
-- [ ] your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open
+- [x] your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w` while the launcher is open (2026-12-28)
+- [ ] the remote's `f17` and `f19` while the launcher is open
 - [x] `?` lists the prefixes and a pick types one (2026-12-28)
-- [ ] `keybindings ` lists the keys and a pick opens the file
+- [x] `keybindings ` lists the keys and a pick opens the file (2026-12-28)
 - [x] in `awake ` a row keeps its place and its highlight after a pick (2026-12-28)
 - [x] `cmd+k` on a project in the question of Open Project shows its actions (2026-12-28)
-- [ ] with two screens, the launcher opens on the one with the focused window
+- [x] with two screens, the launcher opens on the one with the focused window (2026-12-28)
 - [ ] `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette; Show Icon Table opens the page with the glyphs drawn
 
 Files, projects and git:
@@ -97,10 +98,12 @@ Windows and other apps:
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
 - [x] Clipboard History opens Maccy, which stays open. Return copies, as Maccy does alone; its setting Paste automatically makes it paste (2026-12-28)
 - [ ] the two Raycast rows and Search Snippets open Raycast
-- [ ] a pane of System Settings opens; a shortcut runs
+- [x] a pane of System Settings opens (2026-12-28)
+- [ ] a shortcut of the Shortcuts app runs (you have none yet)
 - [x] `processes ` fills and moves every 2 seconds (2026-12-28)
-- [ ] an SSH host connects in the terminal and in the editor; `brew install wget` shows one row, Brew: Install wget
-- [ ] Hammerspoon: Open Settings and Open Console
+- [ ] an SSH host connects in the terminal and in the editor
+- [x] `brew install wget` shows one row, Brew: Install wget (2026-12-28)
+- [x] Hammerspoon: Open Settings and Open Console (2026-12-28)
 
 Browser and web:
 - [x] `tabs ` lists your tabs and a pick goes to one (2026-12-28)
@@ -112,8 +115,11 @@ Browser and web:
 
 Text, sound and calculation:
 - [x] `2+3*4` gives `14` (2026-12-28)
-- [ ] Look Up, Search the Web and Copy act on a word selected in TextEdit; in `cmd+.` that word is a row, and Copy Path copies three lines for three files selected in Finder
-- [ ] Play/Pause and the track commands act on a player; Set Output Device… lists your devices with Current on the right one
+- [x] a word selected in TextEdit is a row in `cmd+.`, and Look Up or Search the Web acts on it (2026-12-28)
+- [ ] Copy on that word; Copy Path copies three lines for three files selected in Finder
+- [x] Play/Pause acts on a player (2026-12-28)
+- [ ] the track commands act on a player
+- [x] Set Output Device… lists your devices with Current on the right one (2026-12-28)
 - [ ] with the cursor in a password field: Emoji & Symbols and a screen capture press no key and an alert names the app; Play/Pause gives an alert, and does the music react?
 
 Your own files:
