@@ -19,11 +19,11 @@ const PLAYER = `// The keys of an invented video site.
 }`
 
 // Opens the launcher over a page; `files` are those of the folder `sites`.
-function launcher({ files = { "player.jsonc": PLAYER }, url = WATCH, frontmost = BRAVE, answer } = {}) {
+function launcher({ files = { "player.jsonc": PLAYER }, url = WATCH, frontmost = BRAVE, answer, plugins = [] } = {}) {
     const events = []
     const timers = []
-    const state = { url }
-    const made = setup([plugin("workbench"), plugin("apps"), plugin("browser"), plugin("sites")], {
+    const state = { url, secureInput: null }
+    const made = setup([plugin("workbench"), plugin("apps"), plugin("browser"), plugin("sites"), ...plugins.map(plugin)], {
         services: {
             expand: (path) => path,
             env: () => undefined,
@@ -34,6 +34,7 @@ function launcher({ files = { "player.jsonc": PLAYER }, url = WATCH, frontmost =
                 list: (folder) => folder === "/person/sites" ? Object.keys(files) : [],
                 read: (path) => files[path.replace("/person/sites/", "")] ?? null,
             },
+            secureInput: () => state.secureInput,
             after: (seconds, fn) => timers.push({ seconds, fn }),
             keyStroke: (modifiers, key) => events.push([modifiers, key, made.host.visible]),
         },
@@ -103,6 +104,20 @@ describe("sites", () => {
         made.timers[0].fn()
         assert.deepEqual(made.events, [[["shift"], "n", false]])
         assert.deepEqual(made.scripts(), [])
+    })
+
+    it("says so in place of a key press that Secure Input would drop, as it is when the key is due", async () => {
+        const made = launcher({ plugins: ["secureinput"] })
+        await made.kernel.executeCommand("sites.player.mute")
+        made.state.secureInput = { app: "Vault" }
+        made.timers[0].fn()
+        made.state.secureInput = { app: null }
+        made.timers[0].fn()
+        assert.deepEqual(made.events, [])
+        assert.deepEqual(made.host.alerts, ["Player: Mute was not pressed: Secure Input is on in Vault", "Player: Mute was not pressed: Secure Input is on"])
+        made.state.secureInput = null
+        made.timers[0].fn()
+        assert.deepEqual(made.events, [[[], "m", false]])
     })
 
     it("runs the site's JavaScript in the browser in front, as an argument and not in the script", async () => {

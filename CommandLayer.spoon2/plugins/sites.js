@@ -138,8 +138,13 @@ function parseSites(text, say) {
 }
 
 function plugin(cl) {
-    // A key reaches the app that had focus only after the launcher has closed.
-    const press = ({ modifiers, key }) => cl.host.after(0.1, () => cl.host.keyStroke(modifiers, key))
+    // A key reaches the app that had focus only after the launcher has closed. Secure Input drops
+    // it without a sound, so the host is asked at that moment, as in `plugins/system.js`.
+    const press = ({ modifiers, key }, title, ctx) => cl.host.after(0.1, () => {
+        const held = "secureInput" in ctx ? cl.host.secureInput() : null
+        if (held) cl.alert(`${title} was not pressed: Secure Input is on${held.app ? ` in ${held.app}` : ""}`)
+        else cl.host.keyStroke(modifiers, key)
+    })
 
     async function runJavaScript(js, title, bundle) {
         // After `--` a script that starts with a dash is not taken for an option.
@@ -160,7 +165,7 @@ function plugin(cl) {
             run: async (values, ctx) => {
                 const url = await cl.contextValue(ctx, "url")
                 if (typeof url !== "string" || !pattern.test(url)) { cl.alert(`${site.name} is not the page in front`); return }
-                if (keys) press(keys)
+                if (keys) press(keys, `${site.name}: ${title}`, ctx)
                 else await runJavaScript(js, `${site.name}: ${title}`, ctx.frontmostAppID)
             },
         }
