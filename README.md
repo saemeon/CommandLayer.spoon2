@@ -10,17 +10,22 @@ A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/
 ## How it works
 
 ```mermaid
-%%{init: {"flowchart": {"rankSpacing": 22, "padding": 10, "subGraphTitleMargin": {"top": 4, "bottom": 10}}}}%%
+%%{init: {"flowchart": {"rankSpacing": 22, "nodeSpacing": 18, "padding": 10, "subGraphTitleMargin": {"top": 4, "bottom": 10}}}}%%
 flowchart LR
     you(["You"])
     subgraph presenter [Presenter: how it looks]
         direction TB
-        list["Searchable list<br>(built in)"] ~~~ own["Configurable<br>with a plugin"]
+        list["Searchable list"] ~~~ panel["Interactive panel"] ~~~ actions["Actions for an item"]
     end
     kernel["Kernel<br>finds and ranks,<br>runs your choice"]
     subgraph plugins [Plugins: what it can do]
-        direction TB
-        apps[Apps] ~~~ files[Files] ~~~ windows[Windows] ~~~ tabs[Tabs] ~~~ git[Git] ~~~ more[...]
+        apps[Apps]
+        files[Files]
+        windows[Windows]
+        tabs[Tabs]
+        git[Git]
+        more[...]
+        look["Presenter,<br>icon theme"]
     end
     macos["macOS"]
     spoons["Other Spoons"]
@@ -34,9 +39,10 @@ flowchart LR
     plugins -- "dispatch" --> cli
     presenter <-- "ranked list<br>to show" --> kernel
     kernel <-- "available commands<br>and items" --> plugins
+    presenter <-- "configure" --> look
 
-    %% Real arrows back would reorder the boxes, so the last two hide their front heads.
-    linkStyle 12,13 marker-end:none
+    %% Real arrows back would reorder the boxes, so the last three hide their front heads.
+    linkStyle 8,9,10 marker-end:none
 ```
 
 - The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
