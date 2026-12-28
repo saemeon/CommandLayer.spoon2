@@ -101,13 +101,14 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] contract frozen at the git tag `contract-3`
 - to see on screen: `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette (owner)
 - checked in the app through `hs2`: `shell.run` with a list and with a text, `applescript.run`, `spoons.call`, the Spoons list, three SF Symbols
-- [x] the Lua launcher's keys while open: `cmd+p` for files, `cmd+o` for the palette and `cmd+r` for Recent ship; `cmd+.` comes with the context plugin
+- [x] the Lua launcher's keys while open: `cmd+p` for files, `cmd+o` for the palette and `cmd+r` for Recent and `cmd+.` for Context ship
 - [x] the owner's version 1 `keybindings.json` copied unchanged to `~/.config/Hammerspoon2/commandlayer/keybindings.json`, on the owner's word
 - to see on screen: `cmd+r` opens Recent: three projects, tabs, windows and apps each, then the rest (owner)
 - to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
 - to see on screen: Show Icon Table opens the page in your browser, with the glyphs drawn (owner)
 - [x] fifth batch merged: `keybindings`, `grep`, `selection`, `vscode`, `urlhandler`
-- sixth batch, to start: `ambient`, `context`, `github`, `Open With`, `zoxide`. The owner said to merge a batch when it is finished and to go on with the others (2026-12-28)
+- sixth batch: `context` merged; `Open With` and `github` with workers, to merge once checked (owner, 2026-12-28). Next: `ambient`, `zoxide`
+- to see on screen: `cmd+.` opens Context and does not close the launcher, as macOS also uses that key for Cancel; the page is the first row in Brave; a word selected in TextEdit is a row; with three files selected in Finder, Copy Path copies three lines (owner)
 - to see on screen: Search In… on a folder shows lines while you type and opens the right one; Look Up, Search the Web and Copy act on a word selected in TextEdit; Go to File…, New Terminal, Toggle Terminal and Toggle Sidebar act on VS Code; with `urlhandler.enabled` and a harmless command listed, its URL runs it and an unlisted one is refused (owner)
 - Q: Shall Open in VS Code, Open File at Line…, Clone Repository… and Open Setting… also show while another app is in front?
   - why: they are offered only while VS Code is in front, as the item said; the Lua launcher offered them everywhere
@@ -162,7 +163,7 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the extensions that are not ported: an item each below
-- built by workers and merged, so without an item now: audio, brew, calculator, grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, selection, shortcuts, snippets, ssh, systemsettings, urlhandler, vscode
+- built by workers and merged, so without an item now: audio, brew, calculator, context, grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, selection, shortcuts, snippets, ssh, systemsettings, urlhandler, vscode
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
 - [x] parts of the daily set that were left out: items "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
@@ -210,13 +211,6 @@ done when: `tests/ambient.test.js` covers the context keys `clipboard`, `hostNam
 - Lua: `ambient.lua` (123 lines). `frontmostApp` is already in `plugins/apps.js`
 - uses: `context` getters, a host service for the host name and the network state
 - reference: `plugins/apps.js` (context keys), `host/services/applications.js`
-
-#### Plugin: context
-done when: `tests/context.test.js` covers a picker on its own global key that lists what the world points at now (Finder's selection, the page in front, the selected text, the window in front), each row opening its actions
-- Lua: `context.lua` (99 lines), `behaviour.md` "Context from the world"
-- uses: a picker, a `list` source that reads context keys (`uses`), rows with `picker`, a keybinding with `global: true`
-- reference: `plugins/files.js` (`finderSelection`), `plugins/browser.js` (`activeTab`), `plugins/windows.js` (`focusedWindow`)
-- key: ships `cmd+.` for its picker while the launcher is open, as the Lua launcher did
 
 #### Plugin: developer
 done when: `tests/developer.test.js` covers Show Logs, Set Log Level…, Inspect Context Keys (the keys and their values now, as rows) and Show Performance

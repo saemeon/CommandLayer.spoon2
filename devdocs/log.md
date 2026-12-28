@@ -541,3 +541,8 @@ The owner found `cmd+r` missing. In version 1 it opened the Recent picker (proje
 windows, apps), not the rerun plugin as the roadmap said; corrected. It needed no contract
 change: a picker with sections, and a source `apps.recent` of the apps that run or that
 Spotlight has a last-used date for, latest first.
+
+## [2026-12-28] done | Context on `cmd+.`
+Merged from a worker. The picker waits for the slow keys (Finder, the browser), so the page
+is the first row and the highlight does not stay on the window. A browser that hangs delays
+every row.

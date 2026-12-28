@@ -72,6 +72,7 @@ Type to search apps, commands and everything else in the root. A prefix opens on
 | `tabs `, `bookmarks ` | Browser tabs and bookmarks |
 | `menus ` | Menu items of the app in front |
 | `recent ` | Recent projects, tabs, windows and apps |
+| `context ` | What is in front: the page, the selection, the window |
 | `projects ` | Projects |
 | `processes ` | Processes |
 | `shortcuts ` | Shortcuts of the Shortcuts app |
@@ -89,6 +90,7 @@ Keys while the launcher is open:
 | `cmd+k` | Shows the actions for the selected row |
 | `cmd+p` | Files |
 | `cmd+r` | Recent |
+| `cmd+.` | Context |
 | `cmd+shift+p`, `cmd+o` | Commands |
 
 ## Your files
@@ -135,7 +137,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.12.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.13.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
