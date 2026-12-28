@@ -4,32 +4,24 @@ A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/
 
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum, the prefixes and the window panel](assets/launcher.gif)
 
+In VS Code, the command palette is one text field that reaches every command, file and setting from the keyboard. Command Layer does the same for macOS: press a key, type a few letters, press return.
+
 It replaces [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon), which is written in Lua for Hammerspoon 1.
 
-## Design
+## What it does
 
-The launcher finds and runs commands. Where macOS, an app, another Spoon or a command line tool already does a job, a plugin calls it. Otherwise the plugin has its own code; the window layouts are an example.
+- **Apps and windows**: open, hide and quit apps; go to an open window; move a window to a half, a third, a corner or the next screen.
+- **Files and projects**: find files, open recent projects, search text in a folder; open the result in the editor, the terminal or Finder.
+- **Browser**: go to an open tab, open bookmarks and history, search the web.
+- **Menu items**: run any menu item of the app in front.
+- **Git and GitHub**: pull, push, change branches and clone; open repositories, pull requests and issues.
+- **System**: open a page of System Settings, lock the screen, take screenshots, choose the sound device, control playback and volume, keep the Mac awake, quit processes, run Shortcuts.
+- **Developer tools**: connect to SSH hosts, run tasks and Homebrew commands.
+- **Calculator**: type a sum and copy the result.
+- **Actions**: `cmd+k` shows what can be done with the selected row.
+- **Your own**: add keys, links, shell commands, panels and plugins in text files.
 
-```mermaid
-%%{init: {"flowchart": {"rankSpacing": 30, "nodeSpacing": 18, "padding": 10}}}%%
-flowchart LR
-    you(["You"])
-    presenter["<b>Presenter</b><br>how it looks<br><br>Searchable list<br>Interactive panel<br>Actions for an item"]
-    kernel["<b>Kernel</b><br>finds and ranks,<br>runs your choice"]
-    plugins["<b>Plugins</b><br>define the commands<br><br>Windows → macOS<br>Tabs → Brave<br>Search In… → ripgrep<br>Git → git, lazygit<br>Help → own code<br>...<br>Presenter, icon theme"]
-    tools["<b>External tools</b><br>do the work<br><br>macOS<br>Apps<br>Command line tools<br>Other Spoons"]
-
-    you -- "search and<br>choose" --> presenter
-    presenter -- "search text,<br>your choice" --> kernel
-    kernel -- "run the<br>chosen command" --> plugins
-    plugins -- "dispatch" --> tools
-    presenter <-- "opens it with<br>a ranked list" --> kernel
-    kernel <-- "available commands<br>and items" --> plugins
-    presenter <-- "configure" --> plugins
-
-    %% Real arrows back would reorder the boxes, so the last three hide their front heads.
-    linkStyle 4,5,6 marker-end:none
-```
+Most of this is done by tools that are already there, such as Spotlight, ripgrep, git and the Shortcuts app. Some features need their tool installed.
 
 ## Install
 
@@ -185,6 +177,29 @@ The actions that a loaded Spoon exports in `bindings` are listed under `spoons `
 ```
 
 ## Under the hood
+
+Where macOS, an app, another Spoon or a command line tool already does a job, a plugin calls it. Otherwise the plugin has its own code; the window layouts are an example.
+
+```mermaid
+%%{init: {"flowchart": {"rankSpacing": 30, "nodeSpacing": 18, "padding": 10}}}%%
+flowchart LR
+    you(["You"])
+    presenter["<b>Presenter</b><br>how it looks<br><br>Searchable list<br>Interactive panel<br>Actions for an item"]
+    kernel["<b>Kernel</b><br>finds and ranks,<br>runs your choice"]
+    plugins["<b>Plugins</b><br>define the commands<br><br>Windows → macOS<br>Tabs → Brave<br>Search In… → ripgrep<br>Git → git, lazygit<br>Help → own code<br>...<br>Presenter, icon theme"]
+    tools["<b>External tools</b><br>do the work<br><br>macOS<br>Apps<br>Command line tools<br>Other Spoons"]
+
+    you -- "search and<br>choose" --> presenter
+    presenter -- "search text,<br>your choice" --> kernel
+    kernel -- "run the<br>chosen command" --> plugins
+    plugins -- "dispatch" --> tools
+    presenter <-- "opens it with<br>a ranked list" --> kernel
+    kernel <-- "available commands<br>and items" --> plugins
+    presenter <-- "configure" --> plugins
+
+    %% Real arrows back would reorder the boxes, so the last three hide their front heads.
+    linkStyle 4,5,6 marker-end:none
+```
 
 - The **kernel** matches the typed text, asks the plugins for rows and runs commands by id.
 - A **plugin** is one JavaScript file that declares commands, sources, pickers and keys.

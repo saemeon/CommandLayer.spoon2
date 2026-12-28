@@ -830,3 +830,6 @@ It shows the keys shared with VS Code (owner). The rows of `files ` and `recent 
 ## [2026-12-28] decision | The README is dry
 The owner found it too promotional and wordy, "The idea" most of all. That section is now "Design", three sentences. The README describes; it does not
 address the reader's needs or praise.
+
+## [2026-12-28] decision | The README names what the launcher does for a user
+The owner: how it works inside is not needed at the top. "What it does" lists the functions; the chart and the parts are in "Under the hood".
