@@ -404,7 +404,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `keybindings` | `keybinding` | | the `keybindings ` picker; a pick opens `keybindings.json` |
 | `grep` | | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
 | `selection` | `text` (with `text`) | `selectedText` | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
-| `vscode` | | | fourteen commands while VS Code is in front, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }` |
+| `vscode` | | `vscodeInstalled` | ten commands while VS Code is in front and four from any app, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }` |
 | `urlhandler` | | | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; off as shipped |
 | `context` | | | the `context ` picker (`cmd+.`): the items of `finderSelection`, `activeTab`, `selectedText` and `focusedWindow`; a pick opens the actions |
 | `ambient` | | `clipboard` (unset for a private copy), `hostName`, `online` | |

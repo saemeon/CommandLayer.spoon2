@@ -63,8 +63,10 @@ function plugin(cl) {
         return target?.paths?.length ? target.paths : target?.path ? [target.path] : []
     }
 
+    const cli = () => CLI.find((path) => cl.host.fs.exists(path))
+
     async function code(args, what) {
-        const bin = CLI.find((path) => cl.host.fs.exists(path))
+        const bin = cli()
         if (!bin) { cl.alert("code CLI not found"); return }
         const result = await cl.exec(bin, args)
         if (result.code !== 0) cl.alert(`Could not open ${what} in VS Code`)
@@ -84,18 +86,20 @@ function plugin(cl) {
         return code(["--goto", `${path}:${position}`], path)
     }
 
-    const command = (id, title, symbol, run, args) => ({
-        id: `vscode.${id}`, title, category: "VS Code", icon: { symbol }, when: IN_FRONT, args, run,
+    const command = (id, title, symbol, run, args, when = IN_FRONT) => ({
+        id: `vscode.${id}`, title, category: "VS Code", icon: { symbol }, when, args, run,
     })
+    // What brings something to VS Code is of use from any app.
+    const anywhere = (id, title, symbol, run, args) => command(id, title, symbol, run, args, "vscodeInstalled")
     const anything = { target: { kind: ["file", "folder", "project"], placeholder: "Which file or project" } }
 
     return {
         name: "vscode",
         commands: [
             ...MENU_COMMANDS.map(({ id, title, symbol, path }) => command(id, title, symbol, () => selectMenu(path))),
-            command("open", "Open in VS Code", "chevron.left.forwardslash.chevron.right", openWith("--reuse-window"), anything),
+            anywhere("open", "Open in VS Code", "chevron.left.forwardslash.chevron.right", openWith("--reuse-window"), anything),
             command("openInNewWindow", "Open in VS Code (New Window)", "macwindow.badge.plus", openWith("--new-window"), anything),
-            command("openAtLine", "Open File at Line…", "doc.text.magnifyingglass", openAtLine, {
+            anywhere("openAtLine", "Open File at Line…", "doc.text.magnifyingglass", openAtLine, {
                 target: { kind: "file", placeholder: "Which file" },
                 line: {
                     text: true, placeholder: "Line, or line:column",
@@ -103,18 +107,19 @@ function plugin(cl) {
                 },
             }),
             // VS Code's Git extension answers this URL and asks where to put the clone.
-            command("cloneRepository", "Clone Repository…", "square.and.arrow.down",
+            anywhere("cloneRepository", "Clone Repository…", "square.and.arrow.down",
                 ({ repository }) => cl.executeCommand("system.open", {
                     target: `vscode://vscode.git/clone?url=${encodeURIComponent(repository)}`, title: "VS Code",
                 }),
                 { repository: { text: true, placeholder: "Repository URL to clone in VS Code" } }),
             // VS Code's settings editor answers this URL and searches for the id.
-            command("openSetting", "Open Setting…", "gearshape",
+            anywhere("openSetting", "Open Setting…", "gearshape",
                 ({ setting }) => cl.executeCommand("system.open", {
                     target: `vscode://settings/${encodeURIComponent(setting)}`, title: "VS Code",
                 }),
                 { setting: { text: true, placeholder: "Setting id, such as editor.fontSize" } }),
         ],
+        context: { vscodeInstalled: () => cli() !== undefined },
     }
 }
 

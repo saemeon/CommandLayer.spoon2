@@ -91,8 +91,10 @@ describe("vscode", () => {
         assert.deepEqual((await paletteRows(launcher())).sort(), [...TITLES].sort())
     })
 
-    it("offers none of them while another app is in front", async () => {
-        assert.deepEqual(await paletteRows(launcher({ frontmost: FINDER })), [])
+    it("offers while another app is in front only what brings something to VS Code", async () => {
+        const anywhere = ["Clone Repository…", "Open File at Line…", "Open Setting…", "Open in VS Code"].map((title) => `VS Code: ${title}`)
+        assert.deepEqual((await paletteRows(launcher({ frontmost: FINDER }))).sort(), anywhere)
+        assert.deepEqual(await paletteRows(launcher({ frontmost: FINDER, installed: [] })), [])
     })
 
     for (const [id, path] of Object.entries(MENU_COMMANDS)) {

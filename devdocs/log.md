@@ -690,3 +690,8 @@ own menu item Copy 3 Items as Pathnames is in `menus ` too, and puts the paths o
 ## [2026-12-28] done | settings.json may name its schema
 A `"$schema": "./settings.schema.json"` line, for completion in an editor, was reported as "not a
 setting". The launcher now takes it, and the schema allows it.
+
+## [2026-12-28] decision | Four VS Code commands from every app
+Open in VS Code, Open File at Line…, Clone Repository… and Open Setting… show in every app, as in
+the Lua launcher, when VS Code is installed (`vscodeInstalled`). The commands of its menu bar and
+Open in VS Code (New Window) still need it in front.

@@ -40,10 +40,6 @@ done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
 - the menu item is enabled and the click answers true, but no shell starts. The wait added in 0.15.0 is not the cause (`devdocs/log.md`)
 - [ ] look at it together with the owner, in a VS Code window without work in it
 - [ ] then Go to File…, Toggle Terminal and Toggle Sidebar
-- Q: Shall Open in VS Code, Open File at Line…, Clone Repository… and Open Setting… also show while another app is in front?
-  - why: they are offered only while VS Code is in front; the Lua launcher offered them everywhere
-  - options: (a) everywhere; (b) only in VS Code
-  - proposed: (a), they are most useful from another app
 
 #### Improvements from the awesome-hs2 review
 done when: each is built with a test, or dropped with a reason in `devdocs/log.md`
