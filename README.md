@@ -7,7 +7,15 @@ It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLa
 - Commands run by id, with `when` clauses over context keys.
 - `settings.json` and `keybindings.json` in VS Code's shape, read from `~/.config/Hammerspoon2/commandlayer/`.
 - Pickers with prefixes. A plugin is one file that declares commands, sources and pickers.
-- The launcher dispatches to tools that exist: macOS, other Spoons and command line tools.
+
+## The idea
+
+**Don't fight the system, ride it.** Your Mac can already do most things: macOS, your apps, other Spoons and command line tools. What is missing is one place to reach them all with the keyboard. Command Layer is that place.
+
+- **One layer over your tools.** You search, choose, and the launcher passes your choice on. ripgrep searches, git commits, macOS moves the window.
+- **Dispatch first.** If a tool already does the job, a plugin calls it and does not build it again. So the tool stays yours: its settings, its updates, and a way to use it without the launcher.
+- **Own code where it helps.** Dispatching is the preference, not a limit. A plugin is JavaScript and can do its own work: the window layouts do, and so can yours.
+- **Everything is a command.** Each action has an id. You can run it from the list, a key, a panel or a script, and change it in a text file.
 
 ## How it works
 
@@ -33,7 +41,7 @@ flowchart LR
 ```
 
 - The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
-- A **plugin** declares sources, commands, pickers and keys. It holds no logic that a tool already has: it dispatches.
+- A **plugin** declares sources, commands, pickers and keys. Most plugins dispatch to a tool; some do the work in their own code.
 - The **presenter** is a plugin too. It only draws rows and reports a pick, so another one can replace it.
 
 ## Install

@@ -808,3 +808,7 @@ Asked by the owner. 39 breaks of the new code were each caught by a test; checke
 ## [2026-12-28] finding | A time limit on `node --test` leaves the test running
 `node --test` starts one more process for each file. A limit that ends only the first (`perl -e alarm`, a subprocess timeout)
 leaves a hanging test on a full CPU core. 14 such runs had used a core each for hours. End the process group instead.
+
+## [2026-12-28] decision | Dispatching is the preference, not a limit
+The owner: the README should state the core idea of the Spoon, and a plugin can have code of its own. The README has a section
+"The idea"; the window layouts are the example of own code (the calculator dispatches to `bc`).

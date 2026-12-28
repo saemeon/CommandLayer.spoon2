@@ -9,7 +9,7 @@ and `core/kernel.js` differ, the code wins and this page is corrected. The field
 
 A keyboard launcher for macOS on Hammerspoon 2. It keeps VS Code's vocabulary: commands run
 by id, `when` clauses over context keys, `settings.json` and `keybindings.json`, pickers with
-prefixes. It dispatches to tools that exist and implements no command logic of its own.
+prefixes. It dispatches to tools that exist; a plugin has code of its own where no tool does the job.
 
 It replaces the Lua launcher `CommandLayer.spoon` (Hammerspoon 1). Nothing of that code is
 ported line by line.
