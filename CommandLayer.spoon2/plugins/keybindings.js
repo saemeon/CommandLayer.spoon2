@@ -3,11 +3,13 @@
 
 "use strict"
 
+const { symbols } = require("../lib/chord.js")
+
 module.exports = (cl) => {
     function row(entry, command) {
         const title = command?.title?.replace("${query}", "…")
         const details = [
-            entry.chord,
+            symbols(entry.chord),
             // Every key that opens a picker runs quickOpen; its arguments tell them apart.
             entry.args !== undefined && JSON.stringify(entry.args),
             entry.global && "in every app",

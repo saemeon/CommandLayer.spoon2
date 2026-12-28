@@ -19,6 +19,9 @@ module.exports = (host) => ({
     // Presses a key with modifiers in the app that has focus.
     keyStroke: (modifiers, key) => hs.eventtap.keyStroke(modifiers, key),
 
+    // The modifier keys that are held down now. Caps lock and fn change no shortcut.
+    heldModifiers: () => hs.eventtap.currentModifiers().filter((name) => ["cmd", "alt", "ctrl", "shift"].includes(name)),
+
     lockScreen: () => hs.power.lockScreen(),
 
     clipboard: {

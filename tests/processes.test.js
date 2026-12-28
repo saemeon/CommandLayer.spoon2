@@ -5,12 +5,14 @@ const assert = require("node:assert/strict")
 const { setup, tick, plugin } = require("./fakehost.js")
 
 const PS = [
-    "    1   3.7  28144 /sbin/launchd",
-    "98043  45.1 392848 /Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)",
-    "  399   0.0    528 autofsd",
-    " 5769  12.0  17104 Core Audio Driver (ARK.driver)",
+    "    1   3.7   0:03.00  28144 /sbin/launchd",
+    "98043  45.1 351:55.14 392848 /Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)",
+    "  399   0.0   0:00.10    528 autofsd",
+    " 5769  12.0   1:00.50  17104 Core Audio Driver (ARK.driver)",
     "",
 ].join("\n")
+const CODE = "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+const commandOf = (pid) => plugin("processes").parseProcesses(PS).find((process) => String(process.pid) === pid)?.command ?? ""
 const BUSIEST_FIRST = ["Code Helper (Renderer)", "Core Audio Driver (ARK.driver)", "launchd", "autofsd"]
 
 function launcher({ settings, kill } = {}) {
@@ -20,13 +22,13 @@ function launcher({ settings, kill } = {}) {
         settings,
         services: { after: (seconds, fn) => timers.push([seconds, fn]) },
     })
-    made.host.answers = (command) => command === "/bin/ps" ? state.ps : command === "/bin/kill" ? kill : undefined
+    made.host.answers = (command, args) => command === "/bin/ps" ? args[0] === "-o" ? { stdout: `${state.now ?? commandOf(args[3])}\n` } : state.ps : command === "/bin/kill" ? kill : undefined
     const calls = (command) => made.host.execs.filter((call) => call.command === command).map((call) => call.args)
     // Lets a read of ps start, answer and be drawn.
     const settle = async () => { for (let turn = 0; turn < 4; turn++) await tick() }
     return Object.assign(made, {
         timers, state, settle,
-        reads: () => calls("/bin/ps").length,
+        reads: () => calls("/bin/ps").filter((args) => args[0] === "-Ao").length,
         kills: () => calls("/bin/kill"),
         // Runs the timers that are waiting, as the app would after their delay.
         elapse: async () => { for (const [, fn] of timers.splice(0)) fn(); await settle() },
@@ -48,21 +50,21 @@ describe("processes", () => {
 
     it("parses what ps prints, busiest first, with spaces in a command", () => {
         assert.deepEqual(plugin("processes").parseProcesses(PS), [
-            { pid: 98043, cpu: 45.1, mb: 383, name: "Code Helper (Renderer)" },
-            { pid: 5769, cpu: 12, mb: 16, name: "Core Audio Driver (ARK.driver)" },
-            { pid: 1, cpu: 3.7, mb: 27, name: "launchd" },
-            { pid: 399, cpu: 0, mb: 0, name: "autofsd" },
+            { pid: 98043, cpu: 45.1, seconds: 21115.14, mb: 383, name: "Code Helper (Renderer)", command: CODE },
+            { pid: 5769, cpu: 12, seconds: 60.5, mb: 16, name: "Core Audio Driver (ARK.driver)", command: "Core Audio Driver (ARK.driver)" },
+            { pid: 1, cpu: 3.7, seconds: 3, mb: 27, name: "launchd", command: "/sbin/launchd" },
+            { pid: 399, cpu: 0, seconds: 0.1, mb: 0, name: "autofsd", command: "autofsd" },
         ])
     })
 
     it("parses the decimal comma ps prints in some locales", () => {
-        assert.deepEqual(plugin("processes").parseProcesses("    1   3,7  28144 /sbin/launchd\n"), [{ pid: 1, cpu: 3.7, mb: 27, name: "launchd" }])
+        assert.deepEqual(plugin("processes").parseProcesses("    1   3,7   1:02:03,50  28144 /sbin/launchd\n"), [{ pid: 1, cpu: 3.7, seconds: 3723.5, mb: 27, name: "launchd", command: "/sbin/launchd" }])
     })
 
     it("lists the processes busiest first, and keeps that order after one was used", async () => {
         const { host, open, act, kernel, settle, reads } = launcher()
         await open()
-        assert.deepEqual(host.execs[0].args, ["-Ao", "pid=,pcpu=,rss=,comm="])
+        assert.deepEqual(host.execs[0].args, ["-Ao", "pid=,pcpu=,time=,rss=,comm="])
         assert.deepEqual(host.labels(), BUSIEST_FIRST)
         assert.equal(host.view.rows[0].description, "45.1% CPU · 383 MB · pid 98043")
         // Return on a row opens its actions, and counts as a use of the row.
@@ -88,7 +90,7 @@ describe("processes", () => {
         assert.equal(reads(), 1)
         assert.deepEqual(timers.map(([seconds]) => seconds), [5])
         host.highlight("launchd")
-        state.ps = { stdout: "    1  80.0  28144 /sbin/launchd\n98043  95.1 392848 /x/Code\n" }
+        state.ps = { stdout: "    1  80.0 0:03.00  28144 /sbin/launchd\n98043  95.1 0:09.00 392848 /x/Code\n" }
         await elapse()
         assert.equal(reads(), 2)
         assert.deepEqual(host.labels(), ["Code", "launchd"])
@@ -159,6 +161,47 @@ describe("processes", () => {
         await open()
         await act("launchd", "Quit")
         assert.deepEqual(host.alerts, ["Could not quit launchd: kill: 1: Operation not permitted"])
+    })
+
+    it("sends nothing when the id belongs to another program by now", async () => {
+        const { host, open, act, kills, state } = launcher()
+        await open()
+        state.now = "/usr/bin/other"
+        await act("launchd", "Quit")
+        assert.deepEqual(kills(), [])
+        assert.deepEqual(host.alerts, ["launchd is no longer running"])
+    })
+
+    it("works the CPU use out from two reads, and keeps what ps says for a process that is new", () => {
+        const { measured } = plugin("processes")
+        const process = (pid, seconds, cpu, command = "/a") => ({ pid, seconds, cpu, command, mb: 1, name: "a" })
+        const before = [process(1, 10, 50), process(2, 10, 50), process(3, 10, 50), process(5, 10, 50)]
+        const now = [process(1, 10, 50), process(2, 13, 50), process(3, 13, 7, "/other"), process(4, 90, 8), process(5, 1, 9)]
+        assert.deepEqual(measured(now, before, 2000).map(({ pid, cpu }) => [pid, cpu]), [[2, 150], [5, 9], [4, 8], [3, 7], [1, 0]])
+    })
+
+    it("shows the use since the last read, unless that was long ago or just now", async () => {
+        const { host, open, elapse, state } = launcher()
+        const read = (time) => { state.ps = { stdout: `    1  80.0  0:${time}  28144 /sbin/launchd\n` } }
+        const shown = () => host.view.rows[0].description.split(" ")[0]
+        read("10.00")
+        await open()
+        assert.equal(shown(), "80.0%")
+        host.time += 2000
+        read("10.50")
+        await elapse()
+        assert.equal(shown(), "25.0%")
+        // Too close to the last one, which stays the one to measure from.
+        host.time += 100
+        await elapse()
+        assert.equal(shown(), "80.0%")
+        host.time += 900
+        read("11.50")
+        await elapse()
+        assert.equal(shown(), "100.0%")
+        host.time += 6001
+        await elapse()
+        assert.equal(shown(), "80.0%")
     })
 
     it("sends nothing to a pid that means a group of processes", async () => {

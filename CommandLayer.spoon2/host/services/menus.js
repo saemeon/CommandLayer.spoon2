@@ -2,23 +2,71 @@
 
 "use strict"
 
-/**
- * Copies a menu tree into plain objects.
- * @param {(HSApplicationMenu | HSApplicationMenuItem)[] | null | undefined} nodes
- * @returns {{ title: string, enabled: boolean, separator: boolean, items?: any[] }[]}
- */
-function plainMenus(nodes) {
-    return (nodes ?? []).map((node) => {
-        const item = /** @type {HSApplicationMenuItem} */ (node)
-        const plain = { title: item.title ?? "", enabled: item.enabled !== false, separator: item.isSeparator === true }
-        return item.items ? { ...plain, items: plainMenus(item.items) } : plain
-    })
+// An application that never ends, or answers slowly, gives what was read until then.
+const MAX_NODES = 4000
+const MAX_MS = 3000
+
+// The bits of AXMenuItemCmdModifiers, in the order macOS writes them. Command is there unless bit 8 says no.
+/** @type {[number, string][]} */
+const MODIFIERS = [[16, "fn "], [4, "⌃"], [2, "⌥"], [1, "⇧"]]
+const NO_COMMAND = 8
+
+// The keys that have no letter, by key code.
+const KEYS = {
+    36: "↩", 48: "⇥", 49: "Space", 51: "⌫", 53: "⎋", 76: "⌅", 115: "↖", 116: "⇞", 117: "⌦", 119: "↘", 121: "⇟",
+    123: "←", 124: "→", 125: "↓", 126: "↑", 122: "F1", 120: "F2", 99: "F3", 118: "F4", 96: "F5", 97: "F6", 98: "F7",
+    100: "F8", 101: "F9", 109: "F10", 103: "F11", 111: "F12",
 }
 
-module.exports = (host) => ({
+/**
+ * Writes the shortcut of a menu item as its menu shows it.
+ * @param {{ attributeValue: (name: string) => any }} item
+ * @returns {string | undefined} Such as `⇧⌘N`; undefined when it has none
+ */
+function shortcutOf(item) {
+    const char = item.attributeValue("AXMenuItemCmdChar")
+    const key = KEYS[item.attributeValue("AXMenuItemCmdVirtualKey")] ?? (char === " " ? "Space" : char)
+    // A control character or one of Apple's private ones has no picture.
+    if (!key) return undefined
+    const code = key.charCodeAt(0)
+    if (code < 32 || code === 127 || (code >= 0xf700 && code <= 0xf8ff)) return undefined
+    const held = item.attributeValue("AXMenuItemCmdModifiers") ?? 0
+    return `${MODIFIERS.filter(([bit]) => held & bit).map(([, sign]) => sign).join("")}${held & NO_COMMAND ? "" : "⌘"}${key}`
+}
+
+/**
+ * Copies a menu bar into plain objects.
+ * @param {any} bar The element of the menu bar
+ * @param {() => number} now
+ * @returns {{ title: string, enabled: boolean, shortcut?: string, items?: any[] }[]} A separator has no title
+ */
+function readMenus(bar, now) {
+    const until = now() + MAX_MS
+    let nodes = 0
+    const read = (parent) => {
+        const found = []
+        for (const item of parent.children()) {
+            if (++nodes > MAX_NODES || now() > until) break
+            const title = item.attributeValue("AXTitle") ?? ""
+            if (!title) continue
+            const plain = { title, enabled: item.attributeValue("AXEnabled") !== false }
+            const [menu] = item.children()
+            const shortcut = menu ? undefined : shortcutOf(item)
+            found.push(menu ? { ...plain, items: read(menu) } : shortcut ? { ...plain, shortcut } : plain)
+        }
+        return found
+    }
+    return read(bar)
+}
+
+module.exports = Object.assign((host) => ({
     menus: {
-        // Blocks while the application answers: 100 to 570 ms as measured.
-        items: (bundleId) => plainMenus(hs.application.matchingBundleID(bundleId)?.getMenuItems()),
+        // Blocks while the application answers: 80 to 170 ms as measured.
+        items: (bundleId) => {
+            const app = hs.application.matchingBundleID(bundleId)
+            const bar = app && hs.ax.applicationElement(app)?.attributeValue("AXMenuBar")
+            return bar ? readMenus(bar, host.now) : []
+        },
         // Brings the application to the front; false when it is not running.
         activate: (bundleId) => hs.application.matchingBundleID(bundleId)?.activate() ?? false,
         // False until the item can be chosen: an app that is still coming to the front has its items disabled.
@@ -28,4 +76,4 @@ module.exports = (host) => ({
             return app.findMenuItemByPath(path)?.enabled === true && app.selectMenuItemByPath(path)
         },
     },
-})
+}), { readMenus, shortcutOf })

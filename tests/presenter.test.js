@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { create, placeOn, caretToEnd } = require("../CommandLayer.spoon2/host/presenter.js")
+const { create, placeOn, caretToEnd, imageOf } = require("../CommandLayer.spoon2/host/presenter.js")
 
 describe("the chooser's place", () => {
     it("is centred on the screen it is given, a quarter of the way down, at the set share of its width", () => {
@@ -116,5 +116,29 @@ describe("the style of the chooser", () => {
             delete globalThis.hs
             delete globalThis.HSColor
         }
+    })
+})
+
+describe("the glyph of an icon font", () => {
+    it("is dark on a light macOS and light on a dark one, also after a change", () => {
+        let style = "light"
+        let drawn = 0
+        globalThis.hs = /** @type {any} */ ({
+            hostinfo: { interfaceStyle: () => style },
+            canvas: { create: () => ({
+                minimumTextSize: (/** @type {any} */ look) => ({ w: look.textFont ? 2 : 1, h: 1 }),
+                appendElements([element]) { drawn++; this.color = element.textColor }, imageFromCanvas() { return this.color }, destroy() {},
+            }) },
+        })
+        const icon = { font: "letters", glyph: "X" }
+        const light = /** @type {any} */ (imageOf(icon))
+        assert.ok(light.red < 0.4)
+        style = "dark"
+        const dark = /** @type {any} */ (imageOf(icon))
+        assert.ok(dark.red > 0.7)
+        assert.equal(imageOf(icon), dark)
+        style = "light"
+        assert.equal(imageOf(icon), light)
+        assert.equal(drawn, 2)
     })
 })

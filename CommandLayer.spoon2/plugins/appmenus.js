@@ -7,9 +7,9 @@ const SELECT_TRIES = 12
 
 /**
  * Lists the items of a menu tree that can be chosen, each with the path of titles to it.
- * @param {{ title: string, enabled?: boolean, separator?: boolean, items?: any[] }[]} menus
+ * @param {{ title: string, enabled?: boolean, shortcut?: string, items?: any[] }[]} menus
  * @param {{ maxDepth: number, maxItems: number, skip: string[] }} limits `skip` names menus that are left out
- * @returns {{ title: string, path: string[] }[]}
+ * @returns {{ title: string, path: string[], shortcut?: string }[]}
  */
 function flattenMenus(menus, limits) {
     const found = []
@@ -17,12 +17,12 @@ function flattenMenus(menus, limits) {
         if (depth > limits.maxDepth) return
         for (const node of nodes ?? []) {
             if (found.length >= limits.maxItems) return
-            if (!node.title || node.separator) continue
+            if (!node.title) continue
             // A menu is skipped by its title wherever it is: Services is inside the app's own menu.
             if (limits.skip.includes(node.title) && (depth === 1 || node.items?.length)) continue
             const path = [...trail, node.title]
             if (node.items?.length) walk(node.items, path, depth + 1)
-            else if (node.enabled !== false && depth > 1) found.push({ title: node.title, path })
+            else if (node.enabled !== false && depth > 1) found.push({ title: node.title, path, ...(node.shortcut ? { shortcut: node.shortcut } : {}) })
         }
     }
     walk(menus, [], 1)
@@ -30,7 +30,7 @@ function flattenMenus(menus, limits) {
 }
 
 function plugin(cl) {
-    /** @type {Map<string, { items: { title: string, path: string[] }[], at: number }>} By bundle id */
+    /** @type {Map<string, { items: { title: string, path: string[], shortcut?: string }[], at: number }>} By bundle id */
     const kept = new Map()
     const pending = new Set()
 
@@ -57,7 +57,7 @@ function plugin(cl) {
         const name = ctx.frontmostAppName ?? ""
         return (hit?.items ?? []).map((item) => ({
             kind: "menu", id: `${app}:${item.path.join(">")}`, label: item.title, app, path: item.path,
-            description: [name, ...item.path.slice(0, -1)].filter(Boolean).join(" ▸ "), command: "appmenus.select",
+            description: [[name, ...item.path.slice(0, -1)].filter(Boolean).join(" ▸ "), item.shortcut].filter(Boolean).join(" · "), command: "appmenus.select",
         }))
     }
 

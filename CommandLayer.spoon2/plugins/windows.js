@@ -102,11 +102,11 @@ function plugin(cl) {
     let disposed = false
 
     const item = (win) => ({
-        kind: "window", id: String(win.id), window: win.id, label: win.title || win.app, description: `Window · ${win.app}`,
+        kind: "window", id: String(win.id), window: win.id, label: win.title || win.app, description: `Window · ${win.app}${win.minimized ? " · minimised" : ""}`,
         keywords: [win.app], icon: win.appId ? { app: win.appId } : undefined, screen: win.screen, command: "windows.focus",
     })
 
-    // Front to back, with the window you were in last: focusing it would do nothing.
+    // In the order of the source, with the window you were in last: focusing it would do nothing.
     function rows(query, ctx) {
         const current = ctx.focusedWindow?.id
         const all = cl.host.windows.list(cl.setting("source")).slice(0, cl.setting("limit")).map(item)
@@ -153,7 +153,9 @@ function plugin(cl) {
     // The setting is known only after every plugin has loaded. A host without a timer checks nothing.
     cl.host.after?.(0, () => {
         const provider = PROVIDERS[cl.setting("provider")]
-        if (disposed || cl.setting("enabled") !== true || !provider || installedAt(provider)) return
+        if (disposed || cl.setting("enabled") !== true) return
+        if (cl.setting("source") === "recent") cl.host.windows.observe()
+        if (!provider || installedAt(provider)) return
         cl.problem(`windows.provider is "${cl.setting("provider")}", but ${provider.title} is not installed, so the layout commands do nothing`)
     })
 
@@ -184,8 +186,8 @@ function plugin(cl) {
         name: "windows",
         configuration: {
             source: {
-                type: "string", default: "ordered", enum: ["ordered", "visible", "all"],
-                description: "Which windows are listed: ordered is those on this Space, front to back; all asks every app and is slower.",
+                type: "string", default: "recent", enum: ["recent", "ordered", "visible", "all"],
+                description: "Which windows are listed. recent: all of them, minimised and on other Spaces too, last used first; ordered: those on this Space, front to back; visible and all: as macOS gives them.",
             },
             limit: { type: "number", default: 50, description: "At most this many windows are listed." },
             provider: {
@@ -233,7 +235,10 @@ function plugin(cl) {
                 commands: Object.entries(KEYS).map(([id, mnemonic]) => ({ command: `windows.${id}`, mnemonic })),
             },
         ],
-        dispose() { disposed = true },
+        dispose() {
+            disposed = true
+            cl.host.windows.unobserve?.()
+        },
         context: {
             // The window you were in when the launcher opened.
             focusedWindow: () => {

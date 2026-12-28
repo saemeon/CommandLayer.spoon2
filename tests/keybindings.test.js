@@ -37,15 +37,15 @@ async function open(entries = [], query = "keybindings ") {
 
 const shown = (host) => host.view.rows.map((row) => [row.label, row.description])
 const SHIPPED = [
-    ["Birds: Feed", "shift+cmd+b · plugin birds"],
-    ["Find …", "cmd+j · plugin birds"],
+    ["Birds: Feed", "⇧⌘B · plugin birds"],
+    ["Find …", "⌘J · plugin birds"],
 ]
 
 describe("keybindings", () => {
     it("lists every keybinding with its command's title, key and source, in the order they load", async () => {
         const { host, problems } = await open([{ key: "alt+f", command: "birds.feed" }])
         assert.deepEqual(problems, [])
-        assert.deepEqual(shown(host), [...SHIPPED, ["Birds: Feed", "alt+f · keybindings.json"]])
+        assert.deepEqual(shown(host), [...SHIPPED, ["Birds: Feed", "⌥F · keybindings.json"]])
     })
 
     it("leaves out a keybinding that keybindings.json removes", async () => {
@@ -56,19 +56,19 @@ describe("keybindings", () => {
     it("shows the id of a command without a title, and of one that does not exist", async () => {
         const { host } = await open([{ key: "alt+s", command: "birds.silent" }, { key: "alt+n", command: "birds.none" }])
         assert.deepEqual(shown(host).slice(2), [
-            ["birds.silent", "alt+s · keybindings.json"],
-            ["birds.none", "alt+n · no such command · keybindings.json"],
+            ["birds.silent", "⌥S · keybindings.json"],
+            ["birds.none", "⌥N · no such command · keybindings.json"],
         ])
     })
 
     it("shows the clause, and lists the keybinding also while the clause does not hold", async () => {
         const { host } = await open([{ key: "alt+f", command: "birds.feed", when: "activePicker == 'nests'" }])
-        assert.deepEqual(shown(host)[2], ["Birds: Feed", "alt+f · when activePicker == 'nests' · keybindings.json"])
+        assert.deepEqual(shown(host)[2], ["Birds: Feed", "⌥F · when activePicker == 'nests' · keybindings.json"])
     })
 
     it("shows the arguments and whether the key works in every app", async () => {
         const { host } = await open([{ key: "alt+o", command: "quickOpen", args: { query: ">" }, global: true }])
-        assert.deepEqual(shown(host)[2], ["Open the launcher", 'alt+o · {"query":">"} · in every app · keybindings.json'])
+        assert.deepEqual(shown(host)[2], ["Open the launcher", '⌥O · {"query":">"} · in every app · keybindings.json'])
     })
 
     it("lists one chord once for each entry that binds it", async () => {

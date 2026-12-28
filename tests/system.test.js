@@ -20,6 +20,22 @@ function launcher() {
 }
 
 describe("system", () => {
+    it("presses the key of a paste once no modifier is held, and after two seconds anyway", async () => {
+        const run = async (heldFor) => {
+            const { kernel, host, calls, timers } = launcher()
+            let turns = 0
+            host.heldModifiers = () => turns < heldFor ? ["cmd"] : []
+            await kernel.executeCommand("system.paste", { text: "word" })
+            const waits = []
+            while (timers.length) { const [seconds, fn] = timers.shift(); waits.push(seconds); fn(); turns++ }
+            assert.deepEqual(calls, [["copy", "word"], ["key", ["cmd"], "v"]])
+            return waits
+        }
+        assert.deepEqual(await run(0), [0.1])
+        assert.deepEqual(await run(2), [0.1, 0.05, 0.05])
+        assert.equal((await run(Infinity)).length, 41)
+    })
+
     it("opens several targets in one app by bundle id", async () => {
         const { kernel, calls } = launcher()
         await kernel.executeCommand("system.open", { target: ["/a", "/b"], bundle: "com.apple.Preview", application: "Preview" })

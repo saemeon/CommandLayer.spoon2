@@ -23,16 +23,17 @@ function placeOn(screen, width) {
 }
 
 const GLYPH = 64
-// Neither black nor white: an image has one colour, and the chooser is light or dark.
-const GLYPH_COLOR = { red: 0.5, green: 0.5, blue: 0.55, alpha: 1 }
+// An image has one colour, so there is one for each appearance of macOS.
+const GLYPH_COLORS = { light: { red: 0.25, green: 0.25, blue: 0.28, alpha: 1 }, dark: { red: 0.88, green: 0.88, blue: 0.9, alpha: 1 } }
 
 /**
  * Draws one glyph of an installed font as an image.
  * @param {string} font The font's PostScript name
  * @param {string} glyph
+ * @param {"light" | "dark"} appearance
  * @returns {HSImage | null} Null when the font is not installed
  */
-function glyphImage(font, glyph) {
+function glyphImage(font, glyph, appearance) {
     const canvas = hs.canvas.create({ x: 0, y: 0, w: GLYPH, h: GLYPH })
     try {
         // A font that is not installed is drawn in the system font, which shows a boxed
@@ -41,7 +42,7 @@ function glyphImage(font, glyph) {
         const system = /** @type {any} */ (canvas.minimumTextSize({ textSize: GLYPH }, glyph))
         if (size.w === system.w && size.h === system.h) return null
         canvas.appendElements([{
-            type: "text", text: glyph, textFont: font, textSize: GLYPH * 0.8, textAlignment: "center", textColor: GLYPH_COLOR,
+            type: "text", text: glyph, textFont: font, textSize: GLYPH * 0.8, textAlignment: "center", textColor: GLYPH_COLORS[appearance],
             frame: { x: 0, y: GLYPH * 0.06, w: GLYPH, h: GLYPH },
         }])
         return canvas.imageFromCanvas()
@@ -59,7 +60,8 @@ function glyphImage(font, glyph) {
  */
 function imageOf(icon) {
     if (!icon || typeof icon !== "object") return null
-    const key = JSON.stringify(icon)
+    const appearance = icon.font && hs.hostinfo.interfaceStyle() === "dark" ? "dark" : "light"
+    const key = `${appearance} ${JSON.stringify(icon)}`
     if (!images.has(key)) {
         let image = null
         if (icon.app) image = HSImage.fromAppBundle(icon.app)
@@ -67,7 +69,7 @@ function imageOf(icon) {
         else if (icon.fileType) image = HSImage.iconForFileType(icon.fileType)
         else if (icon.symbol) image = HSImage.fromSymbol(icon.symbol)
         else if (icon.path) image = HSImage.fromPath(icon.path)
-        else if (icon.font && icon.glyph) image = glyphImage(icon.font, icon.glyph)
+        else if (icon.font && icon.glyph) image = glyphImage(icon.font, icon.glyph, appearance)
         images.set(key, image ?? imageOf(icon.fallback))
     }
     return images.get(key) ?? null

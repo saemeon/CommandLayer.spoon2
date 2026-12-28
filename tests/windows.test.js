@@ -9,21 +9,24 @@ const SCREEN = { x: 1512, y: 25, w: 1440, h: 875 }
 const win = (id, title, app, more = {}) => ({ id, title, app, appId: `com.example.${app.toLowerCase()}`, minimized: false, frame: { x: 0, y: 0, w: 100, h: 100 }, screen: SCREEN, ...more })
 const WINDOWS = [win(11, "Inbox", "Mail"), win(12, "design.md", "Code"), win(13, "", "Finder"), win(14, "Old", "Notes")]
 
-function launcher({ settings, focused = WINDOWS[0], ok = true } = {}) {
+function launcher({ settings, focused = WINDOWS[0], ok = true, windows = WINDOWS } = {}) {
     const calls = []
+    const timers = []
     const record = (name) => (...args) => { calls.push([name, ...args]); return ok }
     const made = setup([plugin("workbench"), plugin("windows")], {
         settings,
         services: {
+            after: (seconds, fn) => timers.push(fn),
             windows: {
-                list: (source) => { calls.push(["list", source]); return WINDOWS },
+                list: (source) => { calls.push(["list", source]); return windows },
+                observe: () => calls.push(["observe"]), unobserve: () => calls.push(["unobserve"]),
                 focused: () => focused,
                 focus: record("focus"), close: record("close"), minimize: record("minimize"),
                 toggleFullScreen: record("toggleFullScreen"), setFrame: record("setFrame"), moveToNextScreen: record("moveToNextScreen"),
             },
         },
     })
-    return Object.assign(made, { calls, actions: () => calls.filter((call) => call[0] !== "list") })
+    return Object.assign(made, { calls, timers, actions: () => calls.filter((call) => call[0] !== "list") })
 }
 
 describe("windows", () => {
@@ -39,7 +42,7 @@ describe("windows", () => {
         assert.deepEqual(unitFrame(SCREEN, [0.15, 0.1, 0.7, 0.8]), { x: 1728, y: 113, w: 1008, h: 700 })
     })
 
-    it("lists windows front to back with the one you were in last", async () => {
+    it("lists windows in the order it gets them with the one you were in last", async () => {
         const { kernel, host, calls } = launcher()
         kernel.enter({ query: "windows " })
         await tick()
@@ -47,7 +50,23 @@ describe("windows", () => {
             ["design.md", "Window · Code"], ["Finder", "Window · Finder"], ["Old", "Window · Notes"], ["Inbox", "Window · Mail"],
         ])
         assert.deepEqual(host.view.rows[0].icon, { app: "com.example.code" })
-        assert.deepEqual(calls[0], ["list", "ordered"])
+        assert.deepEqual(calls[0], ["list", "recent"])
+    })
+
+    it("says which windows are minimised", async () => {
+        const { kernel, host } = launcher({ windows: [win(12, "design.md", "Code", { minimized: true })] })
+        kernel.enter({ query: "windows " })
+        await tick()
+        assert.equal(host.view.rows[0].description, "Window · Code · minimised")
+    })
+
+    it("lets the host watch who gets focus while the list needs it, from the start to the end", () => {
+        for (const [settings, expected] of [["{}", ["observe", "unobserve"]], ['{ "windows.source": "ordered" }', ["unobserve"]], ['{ "windows.enabled": false }', []]]) {
+            const { kernel, timers, calls } = launcher({ settings })
+            for (const fn of timers.splice(0)) fn()
+            kernel.stop()
+            assert.deepEqual(calls.map(([name]) => name), expected, settings)
+        }
     })
 
     it("finds a window by its app's name and focuses it", async () => {
@@ -164,7 +183,7 @@ describe("windows.provider", () => {
                     fn()
                 }),
                 windows: {
-                    list: () => WINDOWS,
+                    list: () => WINDOWS, observe() {}, unobserve() {},
                     focused: () => WINDOWS.find((each) => each.id === current),
                     focus: (id) => { log.push(["focus", id]); if (ok) wanted = id; return ok },
                     setFrame: (...args) => { log.push(["setFrame", ...args]); return true },
@@ -281,5 +300,49 @@ describe("windows.provider", () => {
         await kernel.executeCommand("windows.moveToNextScreen")
         assert.deepEqual(host.alerts, ["yabai failed: Move to Next Screen"])
         assert.match(host.logs.join("\n"), /could not locate the next display/)
+    })
+})
+
+describe("the windows service", () => {
+    function service({ focused = null, windows = [] } = {}) {
+        const log = []
+        const filters = []
+        const hsWindow = (id, more = {}) => ({
+            id, title: `w${id}`, pid: 5, isStandard: true, isMinimized: false, application: { name: "A", bundleID: "a" }, frame: null, screen: null,
+            focus: () => { log.push(["focus", id]); return true }, raise: () => { log.push(["raise", id]); return true },
+            unminimize: () => { log.push(["unminimize", id]); return true }, ...more,
+        })
+        const all = windows.map(([id, more]) => hsWindow(id, more))
+        globalThis.hs = /** @type {any} */ ({
+            appinfo: { pid: 7 },
+            window: { focusedWindow: () => focused && hsWindow(...focused), forID: (id) => all.find((each) => each.id === id) ?? null, orderedWindows: () => all.slice(0, 1) },
+            windowfilter: { create: (rules) => { const filter = { rules, listeners: [], windows: (order) => { log.push(["windows", order]); return all }, on(event, fn) { this.listeners.push(fn) }, off(event, fn) { this.listeners = this.listeners.filter((each) => each !== fn) } }; filters.push(filter); return filter } },
+        })
+        return { log, filters, windows: require("../CommandLayer.spoon2/host/services/windows.js")({}).windows }
+    }
+    const WINDOWS_OF = [[1, {}], [2, { isMinimized: true }], [3, { isStandard: false }], [4, { pid: 7 }]]
+
+    it("lists the windows last used first, without dialogs and its own, from one filter with one listener", () => {
+        const { windows, log, filters } = service({ windows: WINDOWS_OF })
+        windows.observe()
+        assert.deepEqual(windows.list().map((each) => [each.id, each.minimized]), [[1, false], [2, true]])
+        assert.deepEqual(log, [["windows", "focusedLast"]])
+        assert.deepEqual(filters.map((filter) => [filter.rules, filter.listeners.length]),
+            [[{ default: { visible: null, allowRoles: ["AXStandardWindow", "AXDialog"] } }, 1]])
+        assert.deepEqual(windows.list("ordered").map((each) => each.id), [1])
+        windows.unobserve()
+        assert.equal(filters[0].listeners.length, 0)
+    })
+
+    it("does not take Finder's desktop for a window", () => {
+        assert.equal(service({ focused: [9, { isStandard: false }] }).windows.focused(), null)
+        assert.equal(service({ focused: [9] }).windows.focused().id, 9)
+        assert.equal(service().windows.focused(), null)
+    })
+
+    it("brings a window out of the Dock, gives it focus and raises it", () => {
+        const { windows, log } = service({ windows: WINDOWS_OF })
+        assert.deepEqual([windows.focus(1), windows.focus(2), windows.focus(99)], [true, true, false])
+        assert.deepEqual(log, [["focus", 1], ["raise", 1], ["unminimize", 2], ["focus", 2], ["raise", 2]])
     })
 })

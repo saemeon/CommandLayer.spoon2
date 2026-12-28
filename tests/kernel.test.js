@@ -365,7 +365,7 @@ describe("pickers", () => {
         const { kernel, host } = setup([demo()], { keybindings: '[{ "key": "cmd+u", "command": "demo.up" }]' })
         kernel.enter({ query: ">" })
         await tick()
-        assert.equal(host.view.rows.find((r) => r.label === "Up").description, "cmd+u")
+        assert.equal(host.view.rows.find((r) => r.label === "Up").description, "⌘U")
     })
 
     it("steps back one level on escape and closes from the first", async () => {
@@ -1600,7 +1600,7 @@ describe("a key made of several keys", () => {
         assert.equal(kernel.press("ctrl+alt+k"), true)
         await tick()
         assert.equal(host.visible, false)
-        assert.equal(panel.view.placeholder, "ctrl+alt+k")
+        assert.equal(panel.view.placeholder, "⌃⌥K")
         assert.deepEqual(labels(), ["m Play/Pause, Next…", "l Everything", "q Files", "t On", "v Volume"])
     })
 
@@ -1609,7 +1609,7 @@ describe("a key made of several keys", () => {
         kernel.press("ctrl+alt+k")
         await tick()
         await press("m")
-        assert.equal(panel.view.placeholder, "ctrl+alt+k m")
+        assert.equal(panel.view.placeholder, "⌃⌥K M")
         assert.deepEqual(labels(), ["p Play/Pause", "n Next"])
         kernel.escape()
         await tick()
@@ -1711,7 +1711,7 @@ describe("a picker that names its commands", () => {
             kernel.enter()
             await tick()
             assert.deepEqual(host.view.rows.map((row) => [row.label, row.icon?.symbol, row.description, row.mnemonic, row.repeat]), [
-                ["Volume…", undefined, undefined, undefined, undefined], ["Play/Pause", "play", "cmd+p", undefined, undefined], ["Louder", "plus", undefined, "k", true],
+                ["Volume…", undefined, undefined, undefined, undefined], ["Play/Pause", "play", "⌘P", undefined, undefined], ["Louder", "plus", undefined, "k", true],
             ])
             await host.pick("Play/Pause")
         }

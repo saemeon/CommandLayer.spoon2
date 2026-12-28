@@ -257,9 +257,12 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.applications.running()`, `.frontmost()` | `{ id, name, pid, path, hidden }`; `id` is the bundle id. |
 | `host.applications.launchOrFocus(id)`, `.hide(id)`, `.quit(id)` | By bundle id. |
 | `host.env(name)`, `host.keyStroke(modifiers, key)`, `host.lockScreen()` | An environment variable of the app; a key pressed in the app that has focus; the lock. |
-| `host.windows.list(source)`, `.focused()` | `{ id, title, app, appId, minimized, frame, screen }`; `screen` is the usable area of the window's screen. |
+| `host.windows.list(source)`, `.focused()` | `{ id, title, app, appId, minimized, frame, screen }`; `screen` is the usable area of the window's screen. The source `recent` (default) has minimised windows and other Spaces, last used first. `focused` is null for Finder's desktop. |
+| `host.windows.observe()`, `.unobserve()` | Lets `recent` know who gets focus. |
+| `host.power.prevent(display)`, `.allow()` | Holds the Mac awake through Hammerspoon. `.remember(until)`, `.forget()` and `.remembered()` carry it over a reload of the config. |
+| `host.heldModifiers()` | The modifier keys that are down now. |
 | `host.windows.focus(id)`, `.close`, `.minimize`, `.toggleFullScreen`, `.setFrame(id, frame, seconds)`, `.moveToNextScreen` | By window id. |
-| `host.menus.items(id)`, `.activate(id)`, `.select(id, path)` | An app's menu tree as `{ title, enabled, separator, items }`; `items` blocks while the app answers. |
+| `host.menus.items(id)`, `.activate(id)`, `.select(id, path)` | An app's menu tree as `{ title, enabled, shortcut, items }`, without separators; `items` blocks while the app answers. |
 | `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. |
 | `host.openers(target)` | The apps that open a path or URL as `{ path, name, isDefault }`. |
 | `host.selection.read()` | The text selected in the app in front, through Accessibility; `null` for none, a password field or while Secure Input is on. |

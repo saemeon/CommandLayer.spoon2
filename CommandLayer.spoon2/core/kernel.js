@@ -10,6 +10,7 @@ const frecencyStore = require("./frecency.js")
 const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
 const styles = require("./style.js")
+const { symbols } = require("../lib/chord.js")
 
 /**
  * @typedef {object} Row A row of a picker. Every row is an item: a thing with a `kind`.
@@ -529,7 +530,7 @@ function create(host, options = {}) {
 
     function firstChord(id) {
         for (let i = keybindings.length - 1; i >= 0; i--) {
-            if (keybindings[i].command === id && keybindings[i].args === undefined) return keybindings[i].chord
+            if (keybindings[i].command === id && keybindings[i].args === undefined) return symbols(keybindings[i].chord)
         }
         return undefined
     }
@@ -1001,7 +1002,7 @@ function create(host, options = {}) {
             return { ...row, id: command.id, command: command.id, args: entry.args, when: command.when, label: nameOf(entry), icon: command.icon }
         })
         return newLevel({
-            placeholder: named.get(keys)?.title ?? keys, rows, empty: "No key follows this one here",
+            placeholder: named.get(keys)?.title ?? symbols(keys), rows, empty: "No key follows this one here",
             presenter: settings["quickOpen.guidePresenter"], delay: settings["quickOpen.guideDelay"],
         })
     }

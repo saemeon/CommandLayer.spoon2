@@ -790,3 +790,21 @@ Asked by the owner. Private files, none in this repository, and all switched off
 module of `init.js` and not a plugin, so the keys work when the launcher does not. The browser remote is a plugin, as its
 Back key must go to the launcher while that is open: one app cannot hold a key twice. Its keys for the page are sent to the
 browser itself, past every hotkey. Tests read the bindings from the Lua file and compare them.
+
+## [2026-12-28] done | The seven improvements from the awesome-hs2 review
+Asked by the owner. 39 breaks of the new code were each caught by a test; checked in the app where noted.
+- Menus: one walk of `AXMenuBar` replaces `getMenuItems` and gives the shortcut too. Same items as before in Finder, Brave
+  and VS Code (47, 232 and 52), in 53 to 127 ms. Limits: 4,000 items and 3 s.
+- Windows: the source `recent` is the new default, from one `hs.windowfilter` with one listener. 12 ms for 16 windows, so
+  slow apps are not skipped: the filter asks nobody when it lists.
+- Keep Awake: `hs.power.preventSleep`. The end time outlives a reload (seen in the app), not a quit. Dropped:
+  `currentAssertions()`, which gives a process id and no name, so `pmset` stays; it now also reads `NoIdleSleepAssertion`
+  and `NoDisplaySleepAssertion`, which browsers and Electron apps use.
+- Processes: CPU from the difference in `time=`; the first read still shows what ps says. Before a signal the program's path is
+  checked. Dropped: the start time, whose format depends on the locale; the id with the same path is enough.
+- `system.paste` and the screenshots wait up to two seconds for held modifiers.
+- Icon fonts have a light and a dark colour; keys are shown as `⇧⌘P` and still found as `shift+cmd+p` under `keybindings `.
+
+## [2026-12-28] finding | A time limit on `node --test` leaves the test running
+`node --test` starts one more process for each file. A limit that ends only the first (`perl -e alarm`, a subprocess timeout)
+leaves a hanging test on a full CPU core. 14 such runs had used a core each for hours. End the process group instead.

@@ -1,20 +1,8 @@
-// Keeps the Mac awake through caffeinate, and says what else keeps it awake.
+// Keeps the Mac awake, and says what else keeps it awake.
 
 "use strict"
 
 const panel = require("../lib/panel.js")
-
-/**
- * The arguments caffeinate takes.
- * @param {number | null} minutes How long; null for until it is stopped
- * @param {boolean} display Whether the display stays awake too
- * @returns {string[]}
- */
-function caffeinateArgs(minutes, display) {
-    const args = [display ? "-di" : "-i"]
-    if (typeof minutes === "number" && minutes > 0) args.push("-t", String(Math.floor(minutes * 60)))
-    return args
-}
 
 /**
  * Reads the names of what holds the Mac awake from `pmset -g assertions`.
@@ -24,7 +12,7 @@ function caffeinateArgs(minutes, display) {
 function parseHolders(text) {
     const names = []
     for (const line of text.split("\n")) {
-        const found = /pid \d+\(([^)]+)\):.*?(Prevent\w+)/.exec(line)
+        const found = /pid \d+\(([^)]+)\): \[\w+\] [\d:]+ (Prevent\w+|No(?:Idle|Display)Sleep\w*)/.exec(line)
         if (found && !names.some((name) => name.startsWith(`${found[1]} (`))) names.push(`${found[1]} (${found[2]})`)
     }
     return names
@@ -34,29 +22,49 @@ const duration = (minutes) => minutes >= 60 && minutes % 60 === 0
     ? `${minutes / 60} ${minutes === 60 ? "hour" : "hours"}` : `${minutes} ${minutes === 1 ? "minute" : "minutes"}`
 
 function plugin(cl) {
-    /** @type {{ controller: AbortController, until: number | null } | null} The caffeinate that runs */
+    /** @type {{ until: number | null } | null} */
     let running = null
+    let disposed = false
 
-    function stop() {
-        const was = running
+    function release() {
+        if (running) cl.host.power.allow()
         running = null
         cl.setContext("keepAwake", false)
-        was?.controller.abort()
     }
 
-    function start(minutes) {
-        stop()
-        const mine = { controller: new AbortController(), until: minutes ? cl.host.now() + minutes * 60_000 : null }
+    function stop() {
+        release()
+        cl.host.power.forget()
+    }
+
+    /** @param {number | null} until When it ends, or null for no end */
+    function hold(until) {
+        release()
+        if (!cl.host.power.prevent(cl.setting("display"))) {
+            stop()
+            cl.alert("macOS refused to stay awake")
+            return
+        }
+        const mine = { until }
         running = mine
         cl.setContext("keepAwake", true)
-        // caffeinate runs until its time is over or it is stopped.
-        cl.exec("/usr/bin/caffeinate", caffeinateArgs(minutes, cl.setting("display")), { signal: mine.controller.signal }).then(() => {
+        cl.host.power.remember(until)
+        if (until === null) return
+        cl.host.after((until - cl.host.now()) / 1000, () => {
             if (running !== mine) return
-            running = null
-            cl.setContext("keepAwake", false)
+            stop()
             parts.changed()
         })
     }
+
+    const start = (minutes) => hold(minutes ? cl.host.now() + minutes * 60_000 : null)
+
+    // A reload, of these settings too, loads every plugin again. The setting is known only after that.
+    cl.host.after?.(0, () => {
+        if (disposed || cl.setting("enabled") !== true) return
+        const kept = cl.host.power.remembered()
+        if (kept && (kept.until === null || kept.until > cl.host.now())) hold(kept.until)
+    })
 
     // The minutes left, rounded up; 0 when off or when there is no end.
     const minutesLeft = () => running?.until ? Math.max(0, Math.ceil((running.until - cl.host.now()) / 60_000)) : 0
@@ -95,14 +103,17 @@ function plugin(cl) {
         },
         commands: [
             ...parts.commands,
-            { id: "keepawake.on", title: "Keep Awake", category: "Keep Awake", icon: { symbol: "cup.and.saucer.fill" }, when: "!keepAwake", run: () => { start(null); cl.alert("Keeping awake") } },
+            { id: "keepawake.on", title: "Keep Awake", category: "Keep Awake", icon: { symbol: "cup.and.saucer.fill" }, when: "!keepAwake", run: () => { start(null); if (running) cl.alert("Keeping awake") } },
             { id: "keepawake.off", title: "Allow Sleep", category: "Keep Awake", icon: { symbol: "moon.zzz" }, when: "keepAwake", run: () => { stop(); cl.alert("Sleep allowed again") } },
             { id: "keepawake.holders", title: "What Is Keeping It Awake", category: "Keep Awake", icon: { symbol: "questionmark.circle" }, run: holders },
         ],
         sources: parts.sources,
         pickers: parts.pickers,
-        dispose: stop,
+        dispose() {
+            disposed = true
+            release()
+        },
     }
 }
 
-module.exports = Object.assign(plugin, { caffeinateArgs, parseHolders })
+module.exports = Object.assign(plugin, { parseHolders })

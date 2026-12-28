@@ -4,7 +4,6 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 ## In progress
 ## Todo
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
-- [ ] [Improvements from the awesome-hs2 review](#improvements-from-the-awesome-hs2-review)
 - [ ] [Ready to be found](#ready-to-be-found) (owner)
 - [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
 ## Review
@@ -59,17 +58,6 @@ From a web search (2026-12-28) of which-key, transient, hydra, Spacemacs, Leader
 - [ ] a key such as `/` that opens the same rows in the list, to search them (vscode-which-key)
 - [ ] actions that depend on what the text is, such as a URL or an email address (PopClip)
 
-#### Improvements from the awesome-hs2 review
-done when: each is built with a test, or dropped with a reason in `devdocs/log.md`
-Taken from the code of other Spoons, which was read and not run (`devdocs/log.md`, "Spoons worth using").
-- [ ] menu shortcuts beside the rows of `menus `: walk `AXMenuBar` through `hs.ax` and read `AXMenuItemCmdChar`, `AXMenuItemCmdGlyph` and `AXMenuItemCmdModifiers`, with a limit on nodes and time. KSheet uses 4,000 nodes and 5 s
-- [ ] windows: recent-use order, minimised and other Spaces through `hs.windowfilter`, `filter.windows("focusedLast")`. Keep one listener so the filter goes on observing, allow the role `AXDialog` (minimised windows report it), say "minimised" in the description, skip apps that are slow to answer
-- [ ] windows: `focused()` checks `isStandard`, since it can be Finder's desktop; `focus()` then `raise()`
-- [ ] keepawake through `hs.power.preventSleep` in place of a `caffeinate` child, which may outlive a crash; `currentAssertions()` in place of reading `pmset`; keep the end time across a reload
-- [ ] processes: CPU from the difference in `time=` between two reads, as `%cpu` of `ps` is an average over up to a minute; check start time and name before a signal, as a process id can be reused
-- [ ] `system.paste` waits until no modifier is down (`hs.eventtap.currentModifiers()`), for a key that runs it from outside the launcher
-- [ ] glyph colour from `hs.hostinfo.interfaceStyle()`; chord symbols (⌃⌥⇧⌘) in place of the raw chord
-
 #### Ready to be found
 done when: the README on GitHub shows the launcher in a screenshot (owner)
 - Q: Will you take a screenshot of the launcher for the README?
@@ -98,6 +86,7 @@ Files, projects and git:
 - [ ] `cmd+k` on a repository clones it
 
 Windows and other apps:
+- [ ] `windows `: the window used before is first, a minimised one says so and comes out of the Dock when picked, one on another Space is reached
 - [ ] with `"windows.provider": "raycast"`: Left Half through `cmd+k` on another window, Move to Next Screen. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
 - [ ] a shortcut of the Shortcuts app runs (you have none yet)

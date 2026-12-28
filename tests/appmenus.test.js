@@ -14,7 +14,7 @@ const MENUS = [
         leaf("Empty Trash", false),
     ] },
     { title: "File", enabled: true, separator: false, items: [
-        leaf("New Folder"),
+        { ...leaf("New Folder"), shortcut: "⇧⌘N" },
         { title: "Open With", enabled: true, separator: false, items: [
             leaf("Preview"),
             { title: "Other", enabled: true, separator: false, items: [leaf("Too Deep")] },
@@ -72,6 +72,35 @@ describe("the menus service", () => {
     })
 })
 
+describe("reading a menu bar", () => {
+    const { readMenus, shortcutOf } = require("../CommandLayer.spoon2/host/services/menus.js")
+    const element = (attributes, children = []) => ({ attributeValue: (name) => attributes[name] ?? null, children: () => children })
+    const item = (title, char, modifiers, code, more = {}) => element({ AXTitle: title, AXMenuItemCmdChar: char, AXMenuItemCmdModifiers: modifiers, AXMenuItemCmdVirtualKey: code, ...more })
+    const menu = (title, ...items) => element({ AXTitle: title }, [element({}, items)])
+
+    it("writes a shortcut as the menu does, from values read in the app", () => {
+        const texts = [["W", 0], ["V", 3], ["H", 2], ["\b", 0, 51], ["⎋", 2, 53], ["\t", 12, 48], ["\uf700", 5, 124], [null, 28, 126], [" ", 4], ["K", null]]
+            .map(([char, modifiers, code]) => shortcutOf(item("x", char, modifiers, code)))
+        assert.deepEqual(texts, ["⌘W", "⌥⇧⌘V", "⌥⌘H", "⌘⌫", "⌥⌘⎋", "⌃⇥", "⌃⇧⌘→", "fn ⌃↑", "⌃⌘Space", "⌘K"])
+        for (const char of [null, "", "\u0003", "\uf735"]) assert.equal(shortcutOf(item("x", char, 0)), undefined)
+    })
+
+    it("copies the menus with their items, and leaves out separators", () => {
+        const bar = element({}, [menu("File", item("New", "N", 0), item(null), item("Old", null, 0, null, { AXEnabled: false }), menu("Recent", item("a.md")))])
+        assert.deepEqual(readMenus(bar, () => 0), [{ title: "File", enabled: true, items: [
+            { title: "New", enabled: true, shortcut: "⌘N" }, { title: "Old", enabled: false },
+            { title: "Recent", enabled: true, items: [{ title: "a.md", enabled: true }] },
+        ] }])
+    })
+
+    it("stops after three seconds and at 4000 items", () => {
+        let time = 0
+        const many = element({}, [menu("File", ...Array.from({ length: 5000 }, (none, index) => item(`i${index}`)))])
+        assert.equal(readMenus(many, () => 0)[0].items.length, 3999)
+        assert.ok(readMenus(many, () => time += 10)[0].items.length < 300)
+    })
+})
+
 describe("appmenus", () => {
     it("loads without problems", () => {
         assert.deepEqual(launcher().problems, [])
@@ -80,7 +109,7 @@ describe("appmenus", () => {
     it("lists the items that can be chosen, with their path", () => {
         assert.deepEqual(plugin("appmenus").flattenMenus(MENUS, LIMITS), [
             { title: "About Finder", path: ["Finder", "About Finder"] },
-            { title: "New Folder", path: ["File", "New Folder"] },
+            { title: "New Folder", path: ["File", "New Folder"], shortcut: "⇧⌘N" },
             { title: "Preview", path: ["File", "Open With", "Preview"] },
         ])
     })
@@ -104,7 +133,7 @@ describe("appmenus", () => {
         await tick()
         assert.deepEqual(calls, [["items", "com.apple.finder"]])
         assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [
-            ["About Finder", "Finder ▸ Finder"], ["New Folder", "Finder ▸ File"], ["Preview", "Finder ▸ File ▸ Open With"],
+            ["About Finder", "Finder ▸ Finder"], ["New Folder", "Finder ▸ File · ⇧⌘N"], ["Preview", "Finder ▸ File ▸ Open With"],
         ])
     })
 
