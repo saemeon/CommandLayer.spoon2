@@ -1,0 +1,25 @@
+// Opens a folder or a project in lazygit, in the terminal the setting `terminal.application` names.
+
+"use strict"
+
+function plugin(cl) {
+    const title = "Open in lazygit"
+
+    function open({ folder }) {
+        // An argument given by id is not checked, and terminal.run without a folder takes the home folder.
+        if (typeof folder?.path !== "string" || folder.path === "") { cl.alert("No folder for lazygit"); return }
+        // You leave lazygit by quitting it, so its window has nothing to stay open for.
+        return cl.executeCommand("terminal.run", { cmd: ["lazygit"], target: folder.path, title, keepOpen: false })
+    }
+
+    return {
+        name: "lazygit",
+        commands: [{
+            id: "lazygit.open", title, icon: { symbol: "arrow.triangle.branch" },
+            args: { folder: { kind: ["folder", "project"], placeholder: "Which folder", empty: "No folders" } },
+            run: open,
+        }],
+    }
+}
+
+module.exports = plugin
