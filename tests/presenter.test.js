@@ -46,7 +46,7 @@ describe("the caret in the search field", () => {
         const timers = []
         const field = searchField("", 0, 0)
         const chooser = {
-            isVisible: false, setChoices() {}, refreshChoices() {},
+            placeholder: "", isVisible: false, setChoices() {}, refreshChoices() {},
             show() { this.isVisible = true }, hide() { this.isVisible = false },
         }
         globalThis.hs = /** @type {any} */ ({
@@ -60,7 +60,8 @@ describe("the caret in the search field", () => {
         try {
             const presenter = create({ width: 0.4, rows: 10 })
             presenter.show(view(""))
-            assert.equal(timers.length, 0)
+            turn()
+            assert.deepEqual([timers.length, field.state.AXSelectedTextRange], [0, { location: 0, length: 0 }])
             for (const query of ["files ", "tabs "]) {
                 presenter.show(view(query))
                 turn()
@@ -69,6 +70,20 @@ describe("the caret in the search field", () => {
                 assert.deepEqual(field.state.AXSelectedTextRange, { location: query.length, length: 0 })
                 assert.equal(timers.length, 0)
             }
+            // An empty field gets its placeholder once more, unless it has another by then.
+            presenter.show({ ...view(""), placeholder: "Which repository" })
+            assert.equal(chooser.placeholder, "Which repository")
+            turn()
+            assert.equal(chooser.placeholder, "Which repository\u200b")
+            presenter.show({ ...view(""), placeholder: "Which branch" })
+            presenter.update({ ...view(""), placeholder: "No branches" })
+            turn()
+            assert.equal(chooser.placeholder, "No branches")
+            // Only the last show goes on trying.
+            presenter.show(view("one "))
+            presenter.show(view("two "))
+            turn()
+            assert.equal(timers.length, 1)
             // It gives up when the text never comes.
             presenter.show(view("never "))
             for (let i = 0; i < 20; i++) turn()

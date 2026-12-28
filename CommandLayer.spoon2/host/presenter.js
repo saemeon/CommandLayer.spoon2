@@ -89,6 +89,7 @@ function caretToEnd(field, query) {
 
 const CARET_SECONDS = 0.02
 const CARET_TRIES = 5
+const PLACEHOLDER_SECONDS = 0.03
 
 /**
  * Creates the presenter.
@@ -157,8 +158,7 @@ function create(options) {
     // meanwhile has replaced the selection, and then there is nothing left to do.
     let shows = 0
     function placeCaret(query) {
-        const mine = ++shows
-        if (query === "") return
+        const mine = shows
         const attempt = (left) => {
             if (mine !== shows || !chooser?.isVisible) return
             try {
@@ -173,7 +173,18 @@ function create(options) {
         hs.timer.doAfter(0, () => attempt(CARET_TRIES))
     }
 
+    // An empty field goes on drawing the placeholder of the step before when its text and its
+    // placeholder change together. One more change once it is empty draws the right one; the
+    // zero width space makes it a change and is not seen.
+    function redrawPlaceholder(text) {
+        const mine = shows
+        hs.timer.doAfter(PLACEHOLDER_SECONDS, () => {
+            if (mine === shows && chooser?.isVisible && chooser.placeholder === text) chooser.placeholder = `${text}\u200b`
+        })
+    }
+
     function show(view) {
+        shows++
         chooser ??= build()
         choices = toChoices(view.rows)
         chooser.placeholder = view.placeholder
@@ -194,7 +205,8 @@ function create(options) {
             chooser.show()
         }
         chooser.selectedRow = view.selected
-        placeCaret(view.query)
+        if (view.query === "") redrawPlaceholder(view.placeholder)
+        else placeCaret(view.query)
     }
 
     function update(view) {

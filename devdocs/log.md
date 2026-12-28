@@ -645,3 +645,9 @@ same here. With `bindings` it is a row once it is loaded; the others need `spoon
 Found by the owner: after `cmd+p` the prefix was selected, so typing replaced it. `hs.chooser`
 selects the whole field on each show and has no setting for it. The presenter now puts the caret
 at the end through `AXSelectedTextRange` of our own process; measured 9 ms, and it stays there.
+
+## [2026-12-28] finding | The chooser draws the placeholder of the step before
+Found by the owner: Git: Checkout to… did not say that it asks for a repository. When the text of
+`hs.chooser`'s field is emptied and its placeholder changes at the same time, the field goes on
+drawing the old one (seen in pictures of a test chooser). Setting it once more 0.03 s later draws
+the right one; changing the text again does not. The presenter does that for an empty field.
