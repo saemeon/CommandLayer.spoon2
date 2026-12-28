@@ -70,7 +70,10 @@ function create(spoon) {
     /** @type {Record<string, any>} Services are added by the files in services/. */
     const host = {
         presenter,
-        presenters: { keyPanel: keypanelModule.create(presenterModule.imageOf) },
+        presenters: {
+            keyPanel: keypanelModule.create(presenterModule.imageOf),
+            pointerPanel: keypanelModule.create(presenterModule.imageOf, keypanelModule.SHAPES.pointer),
+        },
         home,
         expand,
         exec,

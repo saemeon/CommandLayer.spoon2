@@ -1,13 +1,40 @@
 // The key panel: a presenter that draws a picker's rows as tiles, each with a key that picks it.
 // It has no text field, so it fits a short, fixed list. The app in front stays in front.
+// It comes in shapes: large tiles in the middle, or small ones beside the pointer.
 
 "use strict"
 
 const LETTERS = "asdfghjklqwertyuiopzxcvbnm1234567890"
-const TILE = { w: 116, h: 104 }
 const GAP = 8
 const PAD = 14
 const LINE = 22
+
+const within = (value, least, most) => Math.max(least, Math.min(value, most))
+
+/**
+ * How a panel looks: the size of a tile, how many stand side by side, and where the panel is.
+ * @typedef {{
+ *   tile: { w: number, h: number }, small?: boolean, columns: (count: number) => number,
+ *   place: (size: { w: number, h: number }, screen: { x: number, y: number, w: number, h: number }, pointer: { x: number, y: number }) => { x: number, y: number },
+ * }} Shape
+ */
+
+/** @type {Record<string, Shape>} */
+const SHAPES = {
+    middle: {
+        tile: { w: 116, h: 104 },
+        columns: (count) => Math.max(3, count <= 12 ? Math.min(count, 4) : 6),
+        place: ({ w, h }, screen) => ({ x: screen.x + (screen.w - w) / 2, y: screen.y + (screen.h - h) / 3 }),
+    },
+    pointer: {
+        tile: { w: 230, h: 32 }, small: true,
+        columns: (count) => Math.max(1, Math.ceil(count / 12)),
+        // A little off the pointer, so that a click which opened the panel picks nothing.
+        place: ({ w, h }, screen, pointer) => ({
+            x: within(pointer.x + GAP, screen.x, screen.x + screen.w - w), y: within(pointer.y + GAP, screen.y, screen.y + screen.h - h),
+        }),
+    },
+}
 
 /**
  * Gives each row that can be picked its key: the one it asks for, else a free letter of its
@@ -36,20 +63,24 @@ function assignKeys(rows) {
  * @param {number} lines The number of lines above them
  * @param {number} selected The tile that has to be in sight
  * @param {{ x: number, y: number, w: number, h: number }} screen
+ * @param {Shape} [shape]
+ * @param {{ x: number, y: number }} [pointer]
  * @returns {{ frame: { x: number, y: number, w: number, h: number }, columns: number, first: number, last: number, top: number }}
  *   Tiles `first` to before `last` are shown, from `top` down
  */
-function layout(count, lines, selected, screen) {
-    const columns = Math.max(3, count <= 12 ? Math.min(count, 4) : 6)
+function layout(count, lines, selected, screen, shape = SHAPES.middle, pointer = { x: 0, y: 0 }) {
+    const { tile } = shape
+    const columns = shape.columns(count)
     const top = PAD + lines * LINE + GAP
-    const fit = Math.max(1, Math.floor((screen.h * 0.8 - top - PAD) / (TILE.h + GAP)))
+    const fit = Math.max(1, Math.floor((screen.h * 0.8 - top - PAD) / (tile.h + GAP)))
     const all = Math.ceil(count / columns)
     const rows = Math.min(all, fit)
     const start = Math.max(0, Math.floor(selected / columns) - rows + 1)
-    const w = 2 * PAD + columns * TILE.w + (columns - 1) * GAP
-    const h = top + rows * TILE.h + Math.max(0, rows - 1) * GAP + PAD
+    const w = 2 * PAD + columns * tile.w + (columns - 1) * GAP
+    const h = top + rows * tile.h + Math.max(0, rows - 1) * GAP + PAD
+    const { x, y } = shape.place({ w, h }, screen, pointer)
     return {
-        frame: { x: Math.round(screen.x + (screen.w - w) / 2), y: Math.round(screen.y + (screen.h - h) / 3), w, h },
+        frame: { x: Math.round(x), y: Math.round(y), w, h },
         columns, first: start * columns, last: Math.min(count, (start + rows) * columns), top,
     }
 }
@@ -57,8 +88,12 @@ function layout(count, lines, selected, screen) {
 /**
  * Creates the presenter.
  * @param {(icon: any) => HSImage | null} imageOf Makes the image of a row's icon
+ * @param {Shape} [shape]
  */
-function create(imageOf) {
+function create(imageOf, shape = SHAPES.middle) {
+    const { tile: size, small } = shape
+    /** @type {any} Where the pointer was when the panel opened */
+    let pointer = null
     /** @type {HSCanvas | null} */
     let canvas = null
     /** @type {any} What is drawn: the kernel's view */
@@ -113,28 +148,36 @@ function create(imageOf) {
             type: "rectangle", action: "strokeAndFill", frame: { x: 0.5, y: 0.5, w: place.frame.w - 1, h: place.frame.h - 1 }, roundedRectRadii: 14,
             fillColor: { white: dark ? 0.13 : 0.96, alpha: 0.97 }, strokeColor: ink(0.2), strokeWidth: 1,
         }]
+        const badge = (key, x, y, side, letter) => {
+            drawn.push(
+                { type: "rectangle", action: "fill", frame: { x, y, w: side, h: side }, roundedRectRadii: 6, fillColor: ink(0.14) },
+                text(key.toUpperCase(), { x, y: y + 3, w: side, h: side - 4 }, letter, 0.95, { textWeight: "semibold" }),
+            )
+        }
         lines.forEach((line, index) => {
             drawn.push(text(line, { x: PAD, y: PAD + index * LINE, w: wide, h: LINE }, 13, index ? 0.6 : 0.85, { textAlignment: "left" }))
         })
         for (let i = place.first; i < place.last; i++) {
             const { row, key } = tiles[i]
             const at = i - place.first
-            const x = PAD + (at % place.columns) * (TILE.w + GAP)
-            const y = place.top + Math.floor(at / place.columns) * (TILE.h + GAP)
+            const x = PAD + (at % place.columns) * (size.w + GAP)
+            const y = place.top + Math.floor(at / place.columns) * (size.h + GAP)
             drawn.push({
-                type: "rectangle", action: "strokeAndFill", frame: { x, y, w: TILE.w, h: TILE.h }, roundedRectRadii: 10, id: i, trackMouseUp: true,
+                type: "rectangle", action: "strokeAndFill", frame: { x, y, w: size.w, h: size.h }, roundedRectRadii: small ? 7 : 10, id: i, trackMouseUp: true,
                 fillColor: ink(0.06), strokeColor: ink(i === selected ? 0.55 : 0.08), strokeWidth: i === selected ? 2 : 1,
             })
             const image = row.icon ? iconOf(row.icon, dark) : null
-            if (image) drawn.push({ type: "image", image, frame: { x: x + 12, y: y + 12, w: 28, h: 28 }, imageScaling: "scaleProportionally" })
-            if (key) {
-                drawn.push(
-                    { type: "rectangle", action: "fill", frame: { x: x + TILE.w - 38, y: y + 12, w: 26, h: 26 }, roundedRectRadii: 6, fillColor: ink(0.14) },
-                    text(key.toUpperCase(), { x: x + TILE.w - 38, y: y + 15, w: 26, h: 22 }, 15, 0.95, { textWeight: "semibold" }),
-                )
+            if (small) {
+                // One line: the key, the icon, the name.
+                if (key) badge(key, x + 5, y + 5, 22, 13)
+                if (image) drawn.push({ type: "image", image, frame: { x: x + 35, y: y + 7, w: 18, h: 18 }, imageScaling: "scaleProportionally" })
+                drawn.push(text(row.label, { x: x + 61, y: y + 7, w: size.w - 69, h: 20 }, 13, 0.95, { textAlignment: "left" }))
+                continue
             }
-            drawn.push(text(row.label, { x: x + 10, y: y + 52, w: TILE.w - 20, h: 20 }, 13, 0.95, { textAlignment: "left" }))
-            if (row.description) drawn.push(text(row.description, { x: x + 10, y: y + 73, w: TILE.w - 20, h: 18 }, 11, 0.6, { textAlignment: "left" }))
+            if (image) drawn.push({ type: "image", image, frame: { x: x + 12, y: y + 12, w: 28, h: 28 }, imageScaling: "scaleProportionally" })
+            if (key) badge(key, x + size.w - 38, y + 12, 26, 15)
+            drawn.push(text(row.label, { x: x + 10, y: y + 52, w: size.w - 20, h: 20 }, 13, 0.95, { textAlignment: "left" }))
+            if (row.description) drawn.push(text(row.description, { x: x + 10, y: y + 73, w: size.w - 20, h: 18 }, 11, 0.6, { textAlignment: "left" }))
         }
         return drawn
     }
@@ -149,8 +192,10 @@ function create(imageOf) {
 
     function paint() {
         const lines = [view.placeholder, ...view.rows.filter((row) => !row.enabled).map((row) => [row.label, row.description].filter(Boolean).join(": "))]
-        const screen = hs.screen.main()?.frame ?? { x: 0, y: 0, w: 1440, h: 900 }
-        const place = layout(tiles.length, lines.length, selected, screen)
+        const holds = ({ x, y, w, h }) => pointer.x >= x && pointer.x < x + w && pointer.y >= y && pointer.y < y + h
+        const under = pointer && hs.screen.all().find((each) => holds(each.frame))
+        const screen = (under || hs.screen.main())?.frame ?? { x: 0, y: 0, w: 1440, h: 900 }
+        const place = layout(tiles.length, lines.length, selected, screen, shape, pointer ?? undefined)
         columns = place.columns
         canvas ??= hs.canvas.create(place.frame).level("modalPanel").clickActivating(false)
             .mouseCallback((_, message, id) => { if (message === "mouseUp" && typeof id === "number") pick(id) })
@@ -198,6 +243,7 @@ function create(imageOf) {
 
     function show(next) {
         const opening = !canvas
+        if (opening && shape === SHAPES.pointer) pointer = hs.mouse.absolutePosition()
         draw(next)
         if (!opening) return
         takeKeys()
@@ -215,4 +261,4 @@ function create(imageOf) {
     return presenter
 }
 
-module.exports = { create, assignKeys, layout }
+module.exports = { create, assignKeys, layout, SHAPES }

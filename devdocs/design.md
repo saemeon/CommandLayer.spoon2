@@ -374,7 +374,8 @@ key picks it again) are for a presenter with keys.
 A picker can name its presenter. Actions, a question with a few fixed answers and Yes or No are
 then drawn by it too; a question that searches or takes text goes to the list. The host brings
 one, `keyPanel` (`host/keypanel.js`): tiles with an icon, a name, a state and a key. A row
-without a `mnemonic` gets a free letter. Rows that cannot be picked are lines above the tiles.
+without a `mnemonic` gets a free letter. `pointerPanel` is the same in small tiles beside the
+pointer. `quickOpen` takes a `presenter` for one opening, and an `item` whose actions it shows. Rows that cannot be picked are lines above the tiles.
 While it is shown it takes every letter and digit, so a key without a tile does nothing.
 
 Who owns which key: the presenter owns the keys inside its own window (typing, arrows,
@@ -420,7 +421,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `selection` | `text` (with `text`) | `selectedText` | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
 | `vscode` | | `vscodeInstalled` | ten commands while VS Code is in front and four from any app, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }` |
 | `urlhandler` | | | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; off as shipped |
-| `context` | | | the `context ` picker (`cmd+.`): the items of `finderSelection`, `activeTab`, `selectedText` and `focusedWindow`; a pick opens the actions |
+| `context` | | | the `context ` picker (`cmd+.`): the items of `finderSelection`, `activeTab`, `selectedText` and `focusedWindow`; a pick opens the actions; `context.showActionsAtPointer`: the actions of the first of them, in `pointerPanel` |
 | `ambient` | | `clipboard` (unset for a private copy), `hostName`, `online` | |
 | `secureinput` | | `secureInput`, `secureInputApp` | while Secure Input is on, `system` warns in place of a key press that macOS would drop; `media` presses its key and warns |
 | `sites` | | | a command per entry of `sites/*.jsonc`, `sites.<site>.<title>`, offered while `url` matches; it presses the site's keys or runs its JavaScript |

@@ -2,7 +2,7 @@
 
 const { afterEach, describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { create, assignKeys, layout } = require("../CommandLayer.spoon2/host/keypanel.js")
+const { create, assignKeys, layout, SHAPES } = require("../CommandLayer.spoon2/host/keypanel.js")
 
 const row = (label, more = {}) => ({ label, enabled: true, ...more })
 const SCREEN = { x: 100, y: 0, w: 1400, h: 800 }
@@ -34,11 +34,20 @@ describe("the place of a key panel", () => {
         assert.deepEqual([layout(60, 1, 0, SCREEN).first, layout(60, 1, 0, SCREEN).last], [0, 30])
         assert.deepEqual([layout(60, 1, 59, SCREEN).first, layout(60, 1, 59, SCREEN).last], [30, 60])
     })
+
+    it("is beside the pointer in small tiles, one below the other, and stays on the screen", () => {
+        const at = (x, y, count = 3) => layout(count, 1, 0, SCREEN, SHAPES.pointer, { x, y })
+        // 230 wide and 14 on both sides; 44 above, 3 tiles of 32, 2 gaps of 8, 14 below.
+        assert.deepEqual(at(300, 200), { frame: { x: 308, y: 208, w: 258, h: 170 }, columns: 1, first: 0, last: 3, top: 44 })
+        assert.deepEqual([at(1499, 799).frame.x, at(1499, 799).frame.y], [1242, 630])
+        assert.deepEqual([at(0, -50).frame.x, at(0, -50).frame.y], [100, 0])
+        assert.deepEqual([at(300, 200, 12).columns, at(300, 200, 13).columns], [1, 2])
+    })
 })
 
 // Hammerspoon as far as the panel uses it.
 function hammerspoon(taken = []) {
-    const app = { keys: new Map(), canvas: null, click: null, elements: [], takes: 0 }
+    const app = { keys: new Map(), canvas: null, click: null, elements: [], takes: 0, pointer: { x: 200, y: 900 } }
     const canvas = (frame) => ({
         at: frame, shown: false, level() { return this }, clickActivating() { return this }, mouseCallback(fn) { this.mouse = fn; return this },
         setFrame(to) { this.at = to }, frame() { return this.at }, replaceElements(list) { app.elements = list }, appendElements() {},
@@ -46,7 +55,7 @@ function hammerspoon(taken = []) {
     })
     globalThis.hs = /** @type {any} */ ({
         canvas: { create: (frame) => { const made = canvas(frame); if (frame.w !== 64) app.canvas = made; return made } },
-        screen: { main: () => ({ frame: SCREEN }) }, hostinfo: { interfaceStyle: () => "dark" },
+        screen: { main: () => ({ frame: SCREEN }), all: () => [{ frame: SCREEN }, { frame: { x: 0, y: 800, w: 900, h: 600 } }] }, mouse: { absolutePosition: () => app.pointer }, hostinfo: { interfaceStyle: () => "dark" },
         hotkey: { create: (mods, name, pressed, released, repeated) => name === "0" && taken.length ? null : ({
             enable: () => { if (taken.includes(name)) return false; app.keys.set(name, { pressed, repeated }); app.takes++; return true },
             disable: () => app.keys.delete(name), destroy() {},
@@ -59,10 +68,10 @@ function hammerspoon(taken = []) {
     return app
 }
 
-function opened(rows, { taken, selected = 0 } = {}) {
+function opened(rows, { taken, selected = 0, shape } = {}) {
     const app = hammerspoon(taken)
     const reports = []
-    const presenter = create((icon) => /** @type {any} */ (icon.symbol ?? icon.app))
+    const presenter = create((icon) => /** @type {any} */ (icon.symbol ?? icon.app), shape)
     presenter.onPick = (index) => reports.push(index)
     presenter.onDismiss = (reason) => reports.push(reason)
     const view = (more) => ({ placeholder: "Media", query: "", selected, rows, ...more })
@@ -125,6 +134,19 @@ describe("the key panel", () => {
         assert.equal(presenter.highlighted(), 1)
         app.keys.get("k").pressed()
         assert.deepEqual(reports, [0])
+    })
+
+    it("opens where the pointer is, on its screen, and stays there while it is open", () => {
+        const { app, presenter, view, texts } = opened(ROWS, { shape: SHAPES.pointer })
+        assert.deepEqual([app.canvas.at.x, app.canvas.at.y], [208, 908])
+        // A small tile has no room for the state.
+        assert.deepEqual(texts(), ["Media", "Speaker: 35", "P", "Pause", "K", "Louder"])
+        app.pointer = { x: 500, y: 300 }
+        presenter.show(view())
+        assert.equal(app.canvas.at.x, 208)
+        presenter.hide()
+        presenter.show(view())
+        assert.deepEqual([app.canvas.at.x, app.canvas.at.y], [508, 308])
     })
 
     it("gives every key back when it hides, and leaves a key that is taken", () => {

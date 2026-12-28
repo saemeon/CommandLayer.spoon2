@@ -28,8 +28,18 @@ module.exports = (cl) => {
         return items.flatMap((item, index) => item ? [row(item, SUBJECTS[index].describe)] : [])
     }
 
+    // The actions of the most specific thing, as small tiles beside the pointer.
+    async function showActionsAtPointer(args, ctx) {
+        for (const { key } of SUBJECTS) {
+            const item = await cl.contextValue(ctx, key)
+            if (item) return cl.executeCommand("quickOpen", { item, presenter: "pointerPanel" })
+        }
+        cl.alert("Nothing is in front")
+    }
+
     return {
         name: "context",
+        commands: [{ id: "context.showActionsAtPointer", title: "Show Actions at Pointer", category: "Context", icon: { symbol: "scope" }, run: showActionsAtPointer }],
         sources: { context: { mode: "list", pickers: ["context"], rows } },
         pickers: [{ name: "context", title: "Context", prefix: "context ", placeholder: "Actions for what is in front", empty: "Nothing in front", order: "given" }],
         keybindings: [{ key: "cmd+.", command: "quickOpen", args: { query: "context " } }],

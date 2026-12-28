@@ -57,6 +57,18 @@ describe("media", () => {
         await tick()
         assert.deepEqual([panel.view, kernel.isOpen()], [null, false])
     })
+
+    it("shows the same view in another presenter when the key that opens it says so", async () => {
+        const { kernel, host } = launcher()
+        kernel.enter({ picker: "media.controls", presenter: "pointerPanel" })
+        await tick()
+        assert.equal(host.presenters.pointerPanel.view.rows.length, 6)
+        assert.equal(host.presenters.keyPanel.view, null)
+        kernel.hide()
+        kernel.enter({ picker: "media.controls" })
+        await tick()
+        assert.equal(host.presenters.keyPanel.view.rows.length, 6)
+    })
 })
 
 describe("the media service", () => {

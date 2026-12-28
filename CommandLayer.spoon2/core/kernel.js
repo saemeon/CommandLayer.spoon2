@@ -929,9 +929,13 @@ function create(host, options = {}) {
         return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), row, via: "pick" })
     }
 
+    function actionsLevel(current, row, presenter) {
+        const spec = { placeholder: `Actions for ${row.label}`, rows: actionRows(row, current.ctx), empty: "No actions for this row", presenter }
+        return newLevel(spec, { item: row, actions: true })
+    }
+
     async function showActions(current, row) {
-        const spec = { placeholder: `Actions for ${row.label}`, rows: actionRows(row, current.ctx), empty: "No actions for this row", presenter: current.level?.spec.presenter }
-        const result = await navigate(current, newLevel(spec, { item: row, actions: true }))
+        const result = await navigate(current, actionsLevel(current, row, current.level?.spec.presenter))
         return result === BACK ? STAY : result
     }
 
@@ -1162,9 +1166,21 @@ function create(host, options = {}) {
         sources.set("commands", { name: "commands", plugin: "", mode: "list", rows: commandRows })
     }
 
+    // The first level of an opening, or nothing when there is no such picker.
+    function levelFor(current, request) {
+        if (request.item) return actionsLevel(current, request.item, request.presenter)
+        const name = request.picker ?? settings["quickOpen.defaultPicker"]
+        const spec = pickers.get(name)
+        if (spec) return newLevel(request.presenter ? { ...spec, presenter: request.presenter } : spec, { switches: true, query: request.query ?? "" })
+        host.alert(name ? `There is no picker "${name}".` : "No picker is set as quickOpen.defaultPicker.")
+        return null
+    }
+
     /**
      * Opens the launcher and returns when it has closed.
-     * @param {{ picker?: string, query?: string }} [args] The picker to open and the text typed into it
+     * @param {{ picker?: string, query?: string, item?: Row, presenter?: string }} [args] The picker
+     *   to open and the text typed into it, or an item whose actions are shown; and the presenter
+     *   that draws it this time
      * @returns {Promise<void>}
      */
     async function enter(args = {}) {
@@ -1176,13 +1192,9 @@ function create(host, options = {}) {
         let request = args
         try {
             for (;;) {
-                const name = request.picker ?? settings["quickOpen.defaultPicker"]
-                const spec = pickers.get(name)
-                if (!spec) {
-                    host.alert(name ? `There is no picker "${name}".` : "No picker is set as quickOpen.defaultPicker.")
-                    break
-                }
-                const result = await navigate(current, newLevel(spec, { switches: true, query: request.query ?? "" }))
+                const level = levelFor(current, request)
+                if (!level) break
+                const result = await navigate(current, level)
                 if (!isReplace(result)) break
                 request = result.replace
             }

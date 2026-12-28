@@ -129,6 +129,12 @@ and a key for it in `keybindings.json`:
 
 `mnemonic` is the letter; without one a free letter is chosen. `"after": "stay"` keeps the panel open, and `"repeat"` runs the command again while its key is held. Without `presenter` a view is a list. Media: Show Controls is a view that comes with the launcher.
 
+`"presenter": "pointerPanel"` draws small tiles beside the mouse pointer. Context: Show Actions at Pointer uses it for what is selected: a file in Finder, the page in front, the selected text, or else the window in front. Give it a key that works in every app:
+
+```json
+{ "key": "ctrl+alt+a", "command": "context.showActionsAtPointer", "global": true }
+```
+
 ## Other Spoons
 
 Each action that another loaded Spoon exports in `bindings` is a row. A Spoon without `bindings` gets rows through the setting `spoons.methods`:
@@ -163,7 +169,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.23.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.24.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
