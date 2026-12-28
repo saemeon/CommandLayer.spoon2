@@ -15,7 +15,7 @@ flowchart LR
     you(["You"])
     subgraph presenter [Presenter: how it looks]
         direction TB
-        list["Searchable list<br>(built in)"] ~~~ own["Or your own view<br>(as a plugin)"]
+        list["Searchable list<br>(built in)"] ~~~ own["Configurable<br>with a plugin"]
     end
     kernel["Kernel<br>finds and ranks,<br>runs your choice"]
     subgraph plugins [Plugins: what it can do]
