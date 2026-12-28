@@ -1,18 +1,17 @@
 # Roadmap
-A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
+A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. First release: v0.31.0 (2026-12-28).
 
 ## In progress
 ## Todo
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
-- [ ] [Ready to be found](#ready-to-be-found) (owner)
 - [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
+- [ ] [Entry in the awesome-hs2 list](#entry-in-the-awesome-hs2-list) (owner)
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
 - In a Yes/No question `cmd+k` counts as No, as every key with a command does. It should do nothing there.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser: Clipboard (blagerweij) in about 15 lines, ClipHistory (znull) with a wait of 0.25 s before the first preview.
-- List the Spoon on https://github.com/hugoh/awesome-hs2 once it is ready for others. Until then stay compatible with what the list and its Spoons expect (layout, `spoon.json`, README, licence). Adding the entry is a public step: the owner decides. It goes in `data/spoons.yaml` there, category `launchers`; the Spoon must be public and installable with `hs.spoons.use()`. A job of theirs looks for the topic `hammerspoon2-spoon` twice a month, so it may be found before.
 - The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).
 - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
 - An in-launcher editor for settings and keybindings.
@@ -27,13 +26,17 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - The connection type (USB, Bluetooth) beside each audio device.
 - A context key for "in a meeting", as WatchForMeeting has.
 - A console script for the on-screen checks, like AppLauncher.spoon2's `smoke.js`: it sets up each check and says what should be seen.
-- The owner's other Hammerspoon 1 scripts (keyboard layer, browser remote, menubar): ported outside this repository; Hammerspoon 1 retires after them.
-- `cl.lib(name)` for a private plugin, which now has to name `lib/` by the repository's path. Panel items with `icon`, `confirm`, `after` and `palette`. Both came up with the private media control plugin.
+- `cl.lib(name)` for a private plugin, which now has to name `lib/` by the repository's full path, so it loads only where that path is the same. Panel items with `icon`, `confirm`, `after` and `palette`. Both came up with the private media control plugin.
+- A view for the private media control plugin: plain commands in a key panel, with the owner's choice of keys.
+- Key panels: `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer); a key such as `/` that opens the same rows in the list, to search them (vscode-which-key).
+- Actions that depend on what the selected text is, such as a URL or an email address (PopClip).
+- "Clone Repository…" also on a page inside a GitHub repository, such as an issue. Now it is offered on the repository's main page only.
+- Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
 ## Topics
 
 ### Core
-The contract is `devdocs/design.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`. Finished plugins are merged without asking, once checked (owner, 2026-12-28).
+The contract is `devdocs/design.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`.
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
@@ -41,44 +44,27 @@ done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
 - [ ] look at it together with the owner, in a VS Code window without work in it
 - [ ] then Go to File…, Toggle Terminal and Toggle Sidebar
 
-#### A key panel that any plugin can fill
-done when: the panel works on screen with the shipped Media view, and media control is a view of its own commands (owner)
-Built (`devdocs/log.md`): `host/keypanel.js`, a picker's `presenter` and `commands`.
-- [x] Media: Show Controls works (owner, 2026-12-28)
-- [ ] the key guide: `ctrl+alt+k` and then the keys of the README's example; it appears after a moment, and known keys act before it does
-- [x] View: Show Home Panel: one key goes down, escape and backspace go up a level (owner, 2026-12-28)
-- [x] Window: Show Controls (W in the home panel): one key moves the window in front and the panel closes (owner, 2026-12-28)
-- [ ] app icons on tiles look right (a picture made of the panel was grey with one)
-- [ ] a view for the private media control plugin: plain commands, with the owner's choice of keys
-
-#### Ideas for the key guide and the panels
-done when: the owner has chosen which ideas to take, and those are built
-From a web search (2026-12-28) of which-key, transient, hydra, Spacemacs, LeaderKey.app and PopClip, read through page summaries, not checked again; and from the code of MenuHammer (MIT), read in full where menus are drawn. The four small ones are built (`devdocs/log.md`); the rest waits until the owner has used the panels.
-- [ ] `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer)
-- [ ] a key such as `/` that opens the same rows in the list, to search them (vscode-which-key)
-- [ ] actions that depend on what the text is, such as a URL or an email address (PopClip)
-
-#### Ready to be found
-done when: the README on GitHub shows the launcher in a screenshot (owner)
-- [x] a GIF of the launcher at the top of the README (2026-12-28)
-- [ ] pushed, and seen on GitHub
+#### Entry in the awesome-hs2 list
+done when: the entry is in https://github.com/hugoh/awesome-hs2, or the owner drops it (owner)
+Goes in `data/spoons.yaml` there, category `launchers`. What the list asks for is there: public, MIT, a release, and an install with `hs.spoons.use()` tested on a clean start.
+A job of theirs looks for the topic `hammerspoon2-spoon` twice a month, so it may be found without us.
+- Q: Shall the entry be proposed there as a pull request?
+  - why: it is a public step under your name
+  - options: now | after some days of use | wait until their job finds it
+  - proposed: after some days of use
 
 #### Switch over from Hammerspoon 1
 done when: Hammerspoon 1 is off for some days and nothing is missed (owner)
-Its scripts are ported to private files beside the launcher's: the keyboard layer and the menu bar as modules of
-`init.js`, the browser remote and the media control as plugins. On since 2026-12-28; two apps must not hold the same
-keys, so they go off before Hammerspoon 1 runs again. First impression of the owner: the keys seem to work.
-- [x] switch: Hammerspoon 1 quit, the ported parts on (2026-12-28)
+Its scripts are ported to private files beside the launcher's, kept in the dotfiles, and on since 2026-12-28 on this Mac. Two
+apps must not hold the same keys, so the ported parts go off before Hammerspoon 1 runs again.
 - [ ] in the apps' settings: Hammerspoon 1 does not start at login, Hammerspoon 2 does
 - [ ] the keyboard layer: symbols with option, function keys with hyper, window mode, F3 for the display, control twice
 - [ ] `media ` shows the right states of the speaker, the TV and the server; then one harmless action of each
 - [ ] the volume keys, held too; the remote's keys, in the launcher, in YouTube and on another web page
 - [ ] the menu bar: keep awake with the lid closed, Volume Keys, Reload
-- [x] the private files into the dotfiles, linked from their old place (2026-12-28)
-- [x] port what the old media control got on another Mac since: updates, system status, a restart menu, library rescan (2026-12-28)
 - [ ] on the Mac with the home server: the look for updates, an update, a restart and Plex at login, each once for real
 - [ ] the volume display over a full-screen app; it may need Hammerspoon 2 set to "Menu bar only" in its settings
-- [ ] switch the other Mac over too; its Hammerspoon 1 uses the same dotfiles
+- [ ] switch the other Mac over too; its Hammerspoon 1 uses the same dotfiles. The media control names the launcher's folder by this Mac's full path
 - [ ] afterwards, on every Mac: the old scripts out of the dotfiles, and the app removed
 
 #### See it on screen
@@ -86,7 +72,7 @@ done when: seen on screen: each line below is ticked, or its fault is an item of
 
 Files, projects and git:
 - [ ] Open With… for a URL (once with Safari)
-- [ ] `cmd+k` on a repository clones it
+- [ ] `cmd+k` on a repository clones it; the same with `cmd+.` and a repository's page in front of the browser
 
 Windows and other apps:
 - [ ] `windows `: the window used before is first, a minimised one says so and comes out of the Dock when picked, one on another Space is reached
@@ -107,6 +93,10 @@ Browser and web:
 Text, sound and calculation:
 - [ ] with the cursor in a password field: Emoji & Symbols and a screen capture press no key and an alert names the app; Play/Pause gives an alert, and does the music react?
 
+The key panels:
+- [ ] the key guide: `ctrl+alt+k` and then the keys of the README's example; it appears after a moment, and known keys act before it does
+- [ ] app icons on tiles look right (a picture made of the panel was grey with one)
+
 Your own files:
 - [ ] a row from `spoons.methods` runs with a real Spoon
 - [ ] a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager
@@ -120,16 +110,7 @@ Your own files:
   - proposed: (a), they are data and you can remove them
 
 ### Plugins
-One item per plugin that is not built yet. A worker takes one item. The first seven come from the Lua launcher.
-
-How to do an item:
-- Run `npm run typecheck` first: it downloads `types/hammerspoon.d.ts`, and two tests are skipped without it.
-- Read `devdocs/design.md` (the Reference section is the contract) and the reference plugin named in the item, with its test.
-- Read the Lua original, `~/Git/Commandlayer.spoon/extensions/<name>.lua`, and its part of `~/Git/Commandlayer.spoon/docs/behaviour.md`. Port the behaviour, not the code: keep the alerts the Lua original shows for a wrong input (no folder, nothing selected). The Lua repository is read-only.
-- Write `CommandLayer.spoon2/plugins/<name>.js` and `tests/<name>.test.js`. A plugin that needs Hammerspoon adds `CommandLayer.spoon2/host/services/<name>.js` and checks each `hs.*` call against `types/hammerspoon.d.ts`.
-- Every item's `done when` also means: each new test was seen failing once on broken code, and `npm test`, `npm run lint` and `npm run typecheck` pass.
-- If the contract does not fit, write a `Q!:` on the item with a proposal and stop. Do not change `core/`.
-- What has to be seen on screen is reported to the coordinator, who asks the owner.
+One item per plugin that is not built yet. The rules are in `CONTRIBUTING.md` and the Reference section of `devdocs/design.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database
@@ -137,17 +118,3 @@ done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Se
 - uses: a `list` source with kept rows, a host service that reads a binary file, `cl.exec` (`sqlite3`), icon `{ path }`
 - reference: `plugins/browser.js` (tabs through AppleScript, which this replaces for Chromium)
 - note: needs a golden fixture of a session file; check first that `hs.fs` can read bytes
-
-#### Plugin: zotero
-done when: `tests/zotero.test.js` covers a search of the Zotero library through its local interface, opening the PDF of a row and copying its citation key, and no rows when Zotero is not running
-- new, not in the Lua launcher. Noted only: the owner decides when it starts (2026-12-28)
-
-#### Plugin: calendar
-done when: `tests/calendar.test.js` covers the next events as rows, joining the meeting link of an event, and adding a reminder from typed text
-- new, not in the Lua launcher. Noted only: the owner decides when it starts (2026-12-28)
-- uses: `hs.eventkit` in a host service; macOS asks for access to calendars and reminders
-
-#### Plugin: screen text
-done when: `tests/screentext.test.js` covers a selected part of the screen whose text is copied, and an alert when there is no text
-- new, not in the Lua launcher. Noted only: the owner decides when it starts (2026-12-28)
-- uses: `screencapture -i`, `hs.ocr.recognizeText` in a host service

@@ -190,7 +190,7 @@ slower and took focus), a presenter for one picker only.
 ## Reference
 
 Contract 3, frozen at the git tag `contract-3` (contract 1 with a command's `icon` and icon themes). A plugin is written against this section. A
-worker that needs something it does not give stops and asks the coordinator; it changes no
+worker that needs something it does not give stops and asks the owner; it changes no
 file that exists in `core/`, `host/` or `lib/`. A plugin that needs Hammerspoon adds its own
 `host/services/<name>.js`. A later change to this section is a `decision` entry in
 `devdocs/log.md` and a new tag.

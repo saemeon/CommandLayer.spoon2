@@ -841,3 +841,7 @@ Asked by the owner. `tests/readme.test.js` runs the example as it stands in the 
 A second Hammerspoon 2.0.1 ran with a temporary home folder (`open -n --env CFFIXED_USER_HOME=<folder>`), so it had no settings and no Spoons. With only
 the README's lines it installed 0.31.0 from GitHub, opened and closed; `notes `, a sum and `?` gave the right rows. Not covered: the first
 questions of macOS for permissions, as the app has them on this Mac.
+
+## [2026-12-28] done | First release, v0.31.0, and a roadmap clean-up
+The owner published the release and a post on Reddit. The roadmap lost what is done (the GIF, the key panels, the port of the old scripts); the ideas
+for the panels and the three plugins that are only noted moved to Ideas.
