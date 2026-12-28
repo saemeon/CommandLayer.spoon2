@@ -1,6 +1,6 @@
 "use strict"
 
-const { describe, it } = require("node:test")
+const { describe, it, afterEach } = require("node:test")
 const assert = require("node:assert/strict")
 const { setup, tick, plugin } = require("./fakehost.js")
 
@@ -68,5 +68,190 @@ describe("system", () => {
         const { kernel, calls } = launcher()
         await kernel.executeCommand("system.lockScreen")
         assert.deepEqual(calls, [["lock"]])
+    })
+})
+
+// Rows of each kind Open With takes, and one it does not take.
+const things = () => ({
+    name: "projects",
+    sources: {
+        projects: {
+            mode: "list", kinds: ["project"], pickers: ["root"],
+            rows: () => [
+                { kind: "file", id: "/d/a.md", path: "/d/a.md", label: "a.md" },
+                { kind: "file", id: "/d/b.MD", path: "/d/b.MD", label: "b.MD" },
+                { kind: "file", id: "/d/two", path: "/d/two", paths: ["/d/two", "/d/three"], label: "two" },
+                { kind: "folder", id: "/d/sub", path: "/d/sub", label: "sub" },
+                { kind: "url", id: "u", url: "https://example.com/a?b=c", label: "link" },
+                { kind: "number", id: "n", label: "number" },
+            ],
+        },
+    },
+})
+
+const OPENERS = [
+    { path: "/Applications/Zed.app", name: "Zed", isDefault: false },
+    { path: "/Applications/Preview.app", name: "Preview", isDefault: true },
+    { path: "/Old/Xcode.app", name: "Xcode", isDefault: false },
+    { path: "/Applications/BBEdit.app", name: "BBEdit", isDefault: false },
+    { path: "/Applications/Xcode.app", name: "Xcode", isDefault: false },
+]
+
+function openWithLauncher() {
+    const calls = []
+    const asked = []
+    const made = setup([plugin("workbench"), plugin("system"), things], {
+        services: {
+            open: async (target, options) => { calls.push([target, options.application, options.bundle]); return { code: made.code ?? 0 } },
+            openers: (target) => { asked.push(target); return made.openers ?? OPENERS },
+        },
+    })
+    assert.deepEqual(made.problems, [])
+    // Picks a thing for Open With from the palette, which shows the apps.
+    const choose = async (label) => {
+        made.kernel.enter({ query: ">open with" })
+        await tick()
+        await made.host.pick("File: Open With…")
+        await made.host.pick(label)
+    }
+    return Object.assign(made, { calls, asked, choose })
+}
+
+describe("system.openWith", () => {
+    it("asks for a file, folder or URL, lists its apps with the default first, and opens it in the one picked", async () => {
+        const { host, calls, asked, choose, kernel } = openWithLauncher()
+        kernel.enter({ query: ">open with" })
+        await tick()
+        await host.pick("File: Open With…")
+        assert.deepEqual(host.labels().sort(), ["a.md", "b.MD", "link", "sub", "two"])
+        await host.pick("a.md")
+        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [
+            ["Preview", "Default"], ["BBEdit", "/Applications/BBEdit.app"], ["Xcode", "/Old/Xcode.app"],
+            ["Xcode", "/Applications/Xcode.app"], ["Zed", "/Applications/Zed.app"],
+        ])
+        await host.pick("Zed")
+        assert.equal(host.visible, false)
+        await choose("link")
+        await host.pick("Preview")
+        await choose("sub")
+        await host.pick(3)
+        assert.deepEqual(asked, ["/d/a.md", "https://example.com/a?b=c", "/d/sub"])
+        assert.deepEqual(calls, [
+            [["/d/a.md"], "/Applications/Zed.app", undefined],
+            [["https://example.com/a?b=c"], "/Applications/Preview.app", undefined],
+            [["/d/sub"], "/Applications/Xcode.app", undefined],
+        ])
+    })
+
+    it("keeps the default first after another app was used, and filters by what is typed", async () => {
+        const { host, choose } = openWithLauncher()
+        await choose("a.md")
+        await host.pick("Zed")
+        await choose("a.md")
+        assert.equal(host.labels()[0], "Preview")
+        await host.type("bbed")
+        assert.deepEqual(host.labels(), ["BBEdit"])
+    })
+
+    it("is offered on the item itself, and asks only for the app", async () => {
+        const { host, kernel, calls } = openWithLauncher()
+        kernel.enter()
+        await tick()
+        host.highlight("a.md")
+        kernel.press("cmd+k")
+        await tick()
+        await host.pick("Open With…")
+        await host.pick("BBEdit")
+        assert.deepEqual(calls, [[["/d/a.md"], "/Applications/BBEdit.app", undefined]])
+    })
+
+    it("opens every file of a selection", async () => {
+        const { host, calls, choose } = openWithLauncher()
+        await choose("two")
+        await host.pick("Zed")
+        assert.deepEqual(calls[0][0], ["/d/two", "/d/three"])
+    })
+
+    it("keeps the list for 300 seconds per extension, and never an empty one", async () => {
+        const made = openWithLauncher()
+        const { host, asked, choose } = made
+        made.openers = []
+        await choose("a.md")
+        assert.deepEqual(host.labels(), ["No app opens this"])
+        await host.away()
+        made.openers = undefined
+        await choose("a.md")
+        await host.away()
+        host.time += 299_000
+        await choose("b.MD")
+        assert.equal(host.labels()[0], "Preview")
+        await host.away()
+        assert.deepEqual(asked, ["/d/a.md", "/d/a.md"])
+        host.time += 1_000
+        await choose("b.MD")
+        assert.deepEqual(asked, ["/d/a.md", "/d/a.md", "/d/b.MD"])
+    })
+
+    it("says so when the app does not open it, and does nothing without a target or an app", async () => {
+        const made = openWithLauncher()
+        made.code = 1
+        await made.choose("a.md")
+        await made.host.pick("Zed")
+        assert.deepEqual(made.host.alerts, ["Could not open Zed"])
+        const app = { path: "/Applications/Zed.app", name: "Zed" }
+        await made.kernel.executeCommand("system.openWith", { target: { kind: "url", url: "no scheme" }, app })
+        await made.kernel.executeCommand("system.openWith", { target: { kind: "file", path: "/d/a.md" }, app: "Zed" })
+        assert.equal(made.calls.length, 1)
+        assert.equal(made.host.alerts.length, 1)
+    })
+
+    it("keeps lists apart by kind and extension, scheme, or the file itself", () => {
+        const { openWithTarget } = plugin("system")
+        const key = (kind, path) => openWithTarget({ kind, path })?.key
+        assert.equal(key("folder", "/d/sub"), "folder")
+        assert.equal(key("project", "/d.x/sub/"), "folder")
+        assert.notEqual(key("folder", "/Applications/Zed.app"), "folder")
+        assert.notEqual(key("folder", "/d/x.md"), key("file", "/d/x.md"))
+        assert.equal(key("file", "/d/.zshrc"), "path:/d/.zshrc")
+        assert.equal(openWithTarget({ kind: "url", url: "HTTPS://a.b" }).key, "scheme:https")
+        assert.equal(openWithTarget(undefined), null)
+        assert.equal(openWithTarget({ kind: "file", path: "" }), null)
+    })
+})
+
+describe("the host's openers", () => {
+    afterEach(() => { delete globalThis.hs })
+
+    const openers = (target) => {
+        const paths = { "com.a": "/Applications/A.app/", "com.b": "/Applications/B.app/" }
+        globalThis.hs = /** @type {any} */ ({
+            fs: {
+                pathToAbsolute: (path) => path === "/link.md" ? "/real.md" : path === "/real.md" ? path : null,
+                fileUTI: (path) => path === "/real.md" ? "markdown" : path === "/link.md" ? "public.symlink" : null,
+                displayName: (path) => path === "/Applications/B.app/" ? null : "A.app",
+            },
+            application: {
+                pathForFileType: (type) => type === "markdown" ? "/Applications/B.app/" : null,
+                pathsForFileType: (type) => type === "markdown" ? ["/Applications/A.app/", "/Applications/B.app/"] : [],
+                pathForBundleID: (id) => paths[id] ?? null,
+            },
+            urlevent: {
+                getDefaultHandler: (scheme) => scheme === "https" ? "com.a" : null,
+                getAllHandlersForScheme: (scheme) => scheme === "https" ? ["com.b", "com.gone"] : [],
+            },
+        })
+        return require("../CommandLayer.spoon2/host/services/openwith.js")().openers(target)
+    }
+    const A = { path: "/Applications/A.app", name: "A" }
+    const B = { path: "/Applications/B.app", name: "B" }
+
+    it("lists the apps for a file's type, read behind a link, each once", () => {
+        assert.deepEqual(openers("/link.md"), [{ ...B, isDefault: true }, { ...A, isDefault: false }])
+        assert.deepEqual(openers("/gone.md"), [])
+    })
+
+    it("lists the apps for a URL's scheme, also a default that is not among the others", () => {
+        assert.deepEqual(openers("https://example.com:8080/a"), [{ ...A, isDefault: true }, { ...B, isDefault: false }])
+        assert.deepEqual(openers("zzz:foo"), [])
     })
 })

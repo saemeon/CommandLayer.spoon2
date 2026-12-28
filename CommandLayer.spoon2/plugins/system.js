@@ -6,7 +6,59 @@
 // By bundle id: the app has lived in more than one folder.
 const SCREENSHOT_BUNDLE = "com.apple.screenshot.launcher"
 
-module.exports = (cl) => {
+// Asking again while choosing costs nothing, and an app installed since is offered.
+const OPENERS_SECONDS = 300
+
+/**
+ * Reads what to open from an item, and what the list of apps for it is kept under: its kind
+ * and extension, or a URL's scheme.
+ * @param {any} item A file, folder, project or url
+ * @returns {{ target: string, key: string } | null}
+ */
+function openWithTarget(item) {
+    if (item?.kind === "url") {
+        const scheme = /^([a-z][\w+.-]*):/i.exec(String(item.url ?? ""))?.[1]
+        return scheme ? { target: item.url, key: `scheme:${scheme.toLowerCase()}` } : null
+    }
+    if (typeof item?.path !== "string" || item.path === "") return null
+    const extension = /[^/]\.([^./]+)\/?$/.exec(item.path)?.[1]
+    if (extension) return { target: item.path, key: `${item.kind}:.${extension.toLowerCase()}` }
+    // The type of a file without an extension is read from the file, so it speaks for itself only.
+    return { target: item.path, key: item.kind === "file" ? `path:${item.path}` : "folder" }
+}
+
+// The default first, then by name.
+const byDefaultThenName = (a, b) => Number(b.isDefault) - Number(a.isDefault) || a.name.localeCompare(b.name)
+
+function plugin(cl) {
+    /** @type {Map<string, { apps: any[], at: number }>} */
+    const openers = new Map()
+
+    function openersOf({ target, key }) {
+        const kept = openers.get(key)
+        if (kept && cl.host.now() - kept.at < OPENERS_SECONDS * 1000) return kept.apps
+        const apps = [...cl.host.openers(target)].sort(byDefaultThenName)
+        // No app may be a file that is gone, so the next ask tries again.
+        if (apps.length > 0) openers.set(key, { apps, at: cl.host.now() })
+        return apps
+    }
+
+    function openerRows(query, ctx, signal, given) {
+        const what = openWithTarget(given.target)
+        return (what ? openersOf(what) : []).map((app) => ({
+            label: app.name, description: app.isDefault ? "Default" : app.path, icon: { file: app.path },
+            key: `opener:${app.path}`, value: { path: app.path, name: app.name },
+        }))
+    }
+
+    async function openWith({ target: item, app }) {
+        const what = openWithTarget(item)
+        if (!what || !app?.path) return
+        // Finder's whole selection, when the item stands for several. By path: two copies of an app share a bundle id.
+        const target = item.paths?.length ? item.paths : what.target
+        await cl.executeCommand("system.open", { target, application: app.path, title: app.name })
+    }
+
     /**
      * Runs /usr/bin/open, which takes anything Launch Services knows.
      * @param {{ target?: string | string[], bundle?: string, application?: string, title?: string }} what
@@ -34,6 +86,18 @@ module.exports = (cl) => {
         commands: [
             { id: "system.open", run: (args) => open(args, "open", false) },
             { id: "system.reveal", run: (args) => open(args, "reveal", true) },
+            {
+                id: "system.openWith", title: "Open With…", category: "File", icon: { symbol: "arrow.up.forward.app" },
+                args: {
+                    // By name: some sources of links need an earlier answer, such as a repository.
+                    target: {
+                        kind: ["file", "folder", "project", "url"], pick: ["files", "projects", "browser.typedUrl"],
+                        current: "finderSelection", preferCurrent: true, placeholder: "Open what",
+                    },
+                    app: { pick: "system.openers", placeholder: "Open with", empty: "No app opens this" },
+                },
+                run: openWith,
+            },
             { id: "system.copy", run: ({ text }) => cl.host.clipboard.write(String(text ?? "")) },
             {
                 // Through the clipboard: typed keys drop characters on long text. The text stays there.
@@ -55,5 +119,8 @@ module.exports = (cl) => {
             capture("copyScreen", "Copy Entire Screen", ["ctrl", "cmd", "shift"], "3"),
             capture("copySelection", "Copy Selected Portion", ["ctrl", "cmd", "shift"], "4"),
         ],
+        sources: { "system.openers": { mode: "list", rows: openerRows } },
     }
 }
+
+module.exports = Object.assign(plugin, { openWithTarget })
