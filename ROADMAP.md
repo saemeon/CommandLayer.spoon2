@@ -108,7 +108,12 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - [x] fifth batch merged: `keybindings`, `grep`, `selection`, `vscode`, `urlhandler`
 - finished plugins are merged without asking, once checked (owner, 2026-12-28)
 - sixth batch: `context`, `Open With`, `github`, `zoxide` and `browser history` merged; `ambient` merged
-- seventh batch: `window providers` and `secureinput` merged; `browser sites`, `webview`, `wezterm` and `yabai` with workers
+- seventh batch: `window providers`, `secureinput`, `browser sites` and `webview` merged; `wezterm` and `yabai` with a worker
+- to see on screen: with a site file, a key command reaches the page in Brave, a `js` command runs, and with "Allow JavaScript from Apple Events" off the alert says where to turn it on (owner)
+- to see on screen: `webview.open` shows a page in the middle with the focus, a second page replaces it, escape closes it and the focus goes back (owner)
+- gap: a saved file in `sites/` needs a reload by hand, as `init.js` watches only `settings.json` and `keybindings.json`
+- gap: a problem reported while a plugin loads is shown without the plugin's name
+- fault: a `settings.json` or `keybindings.json` that holds only comments is reported as an error (`lib/jsonc.js`)
 - to see on screen: with `"windows.provider": "raycast"`, Left Half moves the window you are in, Left Half through `cmd+k` moves the picked window, and Move to Next Screen and Toggle Full Screen work (owner). Rectangle, yabai and AeroSpace are not on this Mac
 - to see on screen: with the cursor in a password field, Emoji & Symbols and a screen capture give an alert that names the app and press no key; the media keys work in normal use (owner)
 - Q: Shall the media keys stay blocked while Secure Input is on?
@@ -181,19 +186,10 @@ How to do an item:
 #### Plugin items for workers
 done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
 - [x] the extensions that are not ported: an item each below
-- built by workers and merged, so without an item now: ambient, audio, brew, calculator, context, github (lists), grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, secureinput, selection, shortcuts, snippets, ssh, systemsettings, urlhandler, vscode, zoxide
+- built by workers and merged, so without an item now: ambient, audio, brew, calculator, context, github (lists), grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, secureinput, selection, shortcuts, sites, snippets, ssh, systemsettings, urlhandler, vscode, webview, zoxide
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
-- [x] parts of the daily set that were left out: "Open With" and "browser history" (merged), "window providers" (merged), items "browser sites", "browser session files and favicons", "Safari tabs"
+- [x] parts of the daily set that were left out: "Open With" and "browser history" (merged), "window providers" and "browser sites" (merged), items "browser session files and favicons", "Safari tabs"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
-
-#### Plugin: browser sites
-done when: `tests/sites.test.js` covers site commands read from `sites/*.jsonc` in the person's folder: each is offered only while the page in front matches, presses the site's keys or runs its JavaScript, and a mistake in a file is a problem naming file, site and command
-- Lua: `browser.lua` (sites), `extensions/browser/sites.jsonc`
-- uses: commands with `when: "url =~ /…/"`, `cl.problem`, `cl.host.keyStroke`, `cl.exec` (`osascript`), `lib/jsonc.js`, `cl.host.fs`
-- reference: `plugins/browser.js`, `plugins/system.js` (keys after the launcher closed)
-- note: commands are declared when the plugin loads, so the files are read at load
-- gap: `init.js` watches only `settings.json` and `keybindings.json`, so a saved site file needs a reload by hand
-- gap: a problem reported while a plugin loads is shown without the plugin's name
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database
@@ -242,12 +238,6 @@ done when: `tests/vscodebridge.test.js` covers the commands answered by the Comm
 - uses: `configurationDefaults` (`"vscodebridge.enabled": false`), commands with `when`, `cl.exec` or `cl.host.open` with a `vscode://` URL
 - reference: `plugins/editor.js`
 - note: a default of `false` for `<name>.enabled` does not keep the kernel from loading a plugin; check the setting as `plugins/urlhandler.js` does
-
-#### Plugin: webview
-done when: `tests/webview.test.js` covers `webview.open` with a URL, HTML or a file shown in a window of its own, replaced by the next one and closed with escape
-- Lua: `webview.lua` (162 lines)
-- uses: a command run by id, a host service (check what Hammerspoon 2 has for a web view in `types/hammerspoon.d.ts`; if nothing, write a `Q!:`)
-- reference: `host/services/windows.js`
 
 #### Plugin: wezterm
 done when: `tests/wezterm.test.js` covers WezTerm's panes from `wezterm cli list --format json` as rows, each focused when picked

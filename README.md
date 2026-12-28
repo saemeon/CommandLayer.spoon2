@@ -97,6 +97,7 @@ They are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder you give as
 
 - `settings.json`: settings in VS Code's shape, such as `"quickOpen.iconTheme": "codicons"`.
 - `keybindings.json`: a list of `{ "key", "command", "args", "when" }`.
+- `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL. Reload after a change.
 - `plugins/`: your own plugins, one file each.
 
 A mistake in a file shows in one alert, and the files load again when you save.
@@ -135,7 +136,7 @@ The repository is made from [Spoons2Template](https://github.com/Hammerspoon/Spo
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.18.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.19.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

@@ -587,3 +587,13 @@ enabled and `selectMenuItemByPath` answered true, but no new shell started; the 
 it does not have, says so and nothing else moves the window. `secureinput` gives context keys,
 and `system` and `media` ask the host at the moment of the press, since a password field lets
 go of Secure Input while the launcher has the focus.
+
+## [2026-12-28] done | Browser sites and the web view
+`sites` reads commands for a web page from the person's `sites/*.jsonc`; none ship. `match` is a
+JavaScript regular expression, not a Lua pattern. The page is looked at again when a command
+runs. `webview.open` shows one window. The Lua version's `css` and `js` are not ported, and
+`http://example.com` did not load, while `https` and localhost do.
+
+## [2026-12-28] finding | `npm run lint` on main also checks the workers' folders
+The worktrees are in `.claude/worktrees`, inside the repository, so an unfinished file of a
+worker gives errors on `main`. `npx eslint --ignore-pattern '.claude/**' .` checks `main` alone.
