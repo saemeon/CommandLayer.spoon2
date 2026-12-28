@@ -1,0 +1,154 @@
+"use strict"
+
+const { describe, it } = require("node:test")
+const assert = require("node:assert/strict")
+const { setup, tick, plugin } = require("./fakehost.js")
+
+const RECENT = [
+    "/Users/me/old.txt   kMDItemLastUsedDate = 2026-12-20 10:00:00 +0000",
+    "/Users/me/Documents/new report.pdf   kMDItemLastUsedDate = 2026-12-28 08:00:00 +0000",
+    "/Users/me/never.txt   kMDItemLastUsedDate = (null)",
+    "/Users/me/mid.md   kMDItemLastUsedDate = 2026-12-25 09:30:00 +0000",
+    "",
+].join("\n")
+
+// Loads the plugin with stand-ins for the commands of other plugins, which record their calls.
+function withCommands(options) {
+    const calls = []
+    const others = ["system", "editor", "terminal"].map((name) => () => ({
+        name,
+        commands: { system: ["open", "reveal", "copy"], editor: ["open"], terminal: ["open"] }[name]
+            .map((id) => ({ id: `${name}.${id}`, run: (args) => { calls.push([`${name}.${id}`, args]) } })),
+    }))
+    const made = setup([plugin("workbench"), plugin("apps"), plugin("files"), ...others], {
+        settings: options?.settings,
+        services: {
+            home: "/Users/me",
+            expand: (path) => path.replace(/^~/, "/Users/me"),
+            fs: { isDirectory: (path) => !/\.\w+$/.test(path) },
+            applications: { running: () => [], frontmost: () => ({ id: options?.frontmost ?? "com.apple.finder", name: "Front" }) },
+        },
+    })
+    made.host.answers = (command, args) => {
+        if (command === "/usr/bin/osascript") return { stdout: options?.selection ?? "" }
+        if (args.includes("-attr") && args.includes("kMDItemLastUsedDate")) return { stdout: RECENT }
+        if (args.includes("-name")) return { stdout: "/Users/me/Git/wiki\n/Users/me/wiki.md\n/tmp/wiki.txt\n" }
+        return null
+    }
+    return Object.assign(made, { calls })
+}
+
+describe("files", () => {
+    it("loads without problems", () => {
+        assert.deepEqual(withCommands().problems, [])
+    })
+
+    it("escapes a quote, a backslash and a star in Spotlight's query", () => {
+        const { namePredicate } = plugin("files")
+        assert.equal(namePredicate(["a\"b", "c*d\\"]), 'kMDItemFSName == "*a\\"b*"cd && kMDItemFSName == "*c\\*d\\\\*"cd')
+    })
+
+    it("asks mdfind by name for one word and by predicate for several", () => {
+        const { searchArgs } = plugin("files")
+        assert.deepEqual(searchArgs(" report ", "/Users/me"), ["-onlyin", "/Users/me", "-name", "report"])
+        assert.deepEqual(searchArgs("tax 2026", "/r"), ["-onlyin", "/r", 'kMDItemFSName == "*tax*"cd && kMDItemFSName == "*2026*"cd'])
+        assert.equal(searchArgs("  ", "/r"), null)
+    })
+
+    it("orders recent files newest first and drops the never used", () => {
+        assert.deepEqual(plugin("files").parseRecent(RECENT),
+            ["/Users/me/Documents/new report.pdf", "/Users/me/mid.md", "/Users/me/old.txt"])
+    })
+
+    it("shows recent files behind the prefix, at most files.recentLimit", async () => {
+        const { kernel, host } = withCommands({ settings: '{ "files.recentLimit": 2, "files.recentDays": 3 }' })
+        kernel.enter({ query: "files " })
+        await tick()
+        await tick()
+        assert.deepEqual(host.labels(), ["new report.pdf", "mid.md"])
+        assert.equal(host.view.rows[0].description, "~/Documents/new report.pdf")
+        assert.deepEqual(host.view.rows[0].icon, { file: "/Users/me/Documents/new report.pdf" })
+        assert.match(host.execs.find((call) => call.args.includes("-attr")).args.at(-1), /\$time\.today\(-3\)/)
+    })
+
+    it("does not list files in the root picker", async () => {
+        const { kernel, host } = withCommands()
+        kernel.enter()
+        await tick()
+        await host.type("mid")
+        await tick()
+        assert.equal(host.labels().includes("mid.md"), false)
+    })
+
+    it("searches by name from two characters on, at most files.searchLimit", async () => {
+        const { kernel, host } = withCommands({ settings: '{ "files.searchLimit": 2, "files.searchRoot": "~/Git" }' })
+        kernel.enter({ query: "files " })
+        await tick()
+        await host.type("files w")
+        await tick()
+        assert.equal(host.execs.some((call) => call.args.includes("-name")), false)
+        await host.type("files wiki")
+        await tick()
+        assert.deepEqual(host.execs.at(-1).args, ["-onlyin", "/Users/me/Git", "-name", "wiki"])
+        assert.deepEqual(host.labels(), ["wiki", "wiki.md"])
+        assert.equal(host.view.rows[0].description, "~/Git/wiki")
+    })
+
+    it("opens a picked file with the system", async () => {
+        const { kernel, host, calls } = withCommands()
+        kernel.enter({ query: "files " })
+        await tick()
+        await tick()
+        await host.pick("mid.md")
+        assert.deepEqual(calls, [["system.open", { target: ["/Users/me/mid.md"] }]])
+    })
+
+    it("offers the path commands on a found folder and opens a terminal in it", async () => {
+        const { kernel, host, calls } = withCommands()
+        kernel.enter({ query: "files wiki" })
+        await tick()
+        await tick()
+        host.highlight("wiki")
+        kernel.press("cmd+k")
+        await tick()
+        assert.deepEqual(host.labels().sort(), ["Copy Path", "Open", "Open in Editor", "Open in Terminal", "Reveal in Finder"])
+        await host.pick("Open in Terminal")
+        assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/Git/wiki" }]])
+    })
+
+    it("opens a terminal in the folder a file is in", async () => {
+        const { kernel, calls } = withCommands()
+        await kernel.executeCommand("files.openInTerminal", { target: { kind: "file", path: "/Users/me/Git/wiki/index.md" } })
+        assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/Git/wiki" }]])
+    })
+
+    it("acts on everything selected in Finder", async () => {
+        const { kernel, calls } = withCommands({ selection: "/Users/me/a.txt\n/Users/me/Folder/\n" })
+        await kernel.executeCommand("files.copyPath")
+        await kernel.executeCommand("files.revealInFinder")
+        await kernel.executeCommand("files.openInEditor")
+        assert.deepEqual(calls, [
+            ["system.copy", { text: "/Users/me/a.txt\n/Users/me/Folder" }],
+            ["system.reveal", { target: ["/Users/me/a.txt", "/Users/me/Folder"] }],
+            ["editor.open", { target: "/Users/me/a.txt" }],
+            ["editor.open", { target: "/Users/me/Folder" }],
+        ])
+    })
+
+    it("takes Finder's front folder as a folder when nothing is selected", async () => {
+        const { kernel, calls } = withCommands({ selection: "/Users/me/Downloads/\n" })
+        await kernel.executeCommand("files.openInTerminal")
+        assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/Downloads" }]])
+    })
+
+    it("does not ask Finder while another app is in front, and asks which file", async () => {
+        const { kernel, host, calls } = withCommands({ frontmost: "com.brave.Browser", selection: "/Users/me/a.txt\n" })
+        kernel.executeCommand("files.copyPath")
+        await tick()
+        await tick()
+        assert.equal(host.execs.some((call) => call.command === "/usr/bin/osascript"), false)
+        assert.equal(host.visible, true)
+        await host.pick("mid.md")
+        assert.deepEqual(calls, [["system.copy", { text: "/Users/me/mid.md" }]])
+    })
+})

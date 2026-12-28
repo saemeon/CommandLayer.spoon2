@@ -1,0 +1,157 @@
+// Recent files and file search through Spotlight, and what can be done with a file, a
+// folder or a project.
+
+"use strict"
+
+// One path a line: every item selected in Finder, or the front window's folder when nothing is.
+const SELECTION_SCRIPT = `tell application "Finder"
+  set picked to (get selection) as alias list
+  if (count of picked) is 0 then
+    if not (exists window 1) then return ""
+    return POSIX path of (target of front window as alias)
+  end if
+  set paths to {}
+  repeat with f in picked
+    set end of paths to POSIX path of (contents of f)
+  end repeat
+  set AppleScript's text item delimiters to linefeed
+  return paths as text
+end tell`
+
+/**
+ * Writes Spotlight's query for names that hold every word. A backslash escapes a quote, a
+ * backslash and the wildcard.
+ * @param {string[]} words
+ * @returns {string}
+ */
+const namePredicate = (words) => words
+    .map((word) => `kMDItemFSName == "*${word.replace(/[\\"*]/g, "\\$&")}*"cd`).join(" && ")
+
+/**
+ * The arguments mdfind takes to find names with every typed word under a folder.
+ * @param {string} query
+ * @param {string} root
+ * @returns {string[] | null} null when nothing is typed
+ */
+function searchArgs(query, root) {
+    const words = query.split(/\s+/).filter(Boolean)
+    if (words.length === 0) return null
+    return words.length === 1 ? ["-onlyin", root, "-name", words[0]] : ["-onlyin", root, namePredicate(words)]
+}
+
+/**
+ * Reads what `mdfind -attr kMDItemLastUsedDate` prints, newest first.
+ * @param {string} stdout
+ * @returns {string[]} Paths
+ */
+function parseRecent(stdout) {
+    const files = []
+    for (const line of stdout.split("\n")) {
+        const at = line.lastIndexOf("   kMDItemLastUsedDate = ")
+        if (at > 0) files.push({ path: line.slice(0, at), used: line.slice(at + 25) })
+    }
+    return files.filter((file) => file.used !== "(null)")
+        .sort((a, b) => a.used < b.used ? 1 : a.used > b.used ? -1 : 0).map((file) => file.path)
+}
+
+const withoutSlash = (path) => path.length > 1 ? path.replace(/\/$/, "") : path
+const nameOf = (path) => withoutSlash(path).slice(withoutSlash(path).lastIndexOf("/") + 1)
+const parentOf = (path) => withoutSlash(path).slice(0, withoutSlash(path).lastIndexOf("/")) || "/"
+
+function plugin(cl) {
+    /** @type {string[] | null} */
+    let recent = null
+    let reading = null
+
+    const short = (path) => path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+
+    const row = (path, kind) => ({
+        kind, id: path, path, label: nameOf(path), description: short(path), icon: { file: path }, command: "files.open",
+    })
+
+    // The list of the last open is shown at once and read again behind it.
+    function readRecent() {
+        reading ??= (async () => {
+            const query = `kMDItemLastUsedDate >= $time.today(-${Math.max(1, Math.floor(cl.setting("recentDays")))}) && kMDItemContentType != "public.folder"`
+            const result = await cl.exec("/usr/bin/mdfind", ["-onlyin", cl.host.home, "-attr", "kMDItemLastUsedDate", query])
+            reading = null
+            if (result.code !== 0) {
+                cl.log("error", `mdfind: ${result.stderr}`)
+                return recent ?? []
+            }
+            const paths = parseRecent(result.stdout).slice(0, cl.setting("recentLimit"))
+            const changed = recent !== null && paths.join("\n") !== recent.join("\n")
+            recent = paths
+            if (changed) cl.invalidate("files.recent")
+            return paths
+        })()
+        return reading
+    }
+
+    function recentRows() {
+        const build = (paths) => paths.map((path) => row(path, "file"))
+        if (recent === null) return readRecent().then(build)
+        readRecent()
+        return build(recent)
+    }
+
+    async function searchRows(query, ctx, signal) {
+        if (query.trim().length < 2) return []
+        const args = searchArgs(query, cl.host.expand(cl.setting("searchRoot")))
+        const result = await cl.exec("/usr/bin/mdfind", args, { signal })
+        if (signal?.aborted || result.code !== 0) return []
+        return result.stdout.split("\n").filter(Boolean).slice(0, cl.setting("searchLimit"))
+            .map((path) => row(path, cl.host.fs.isDirectory(path) ? "folder" : "file"))
+    }
+
+    async function finderSelection() {
+        const result = await cl.exec("/usr/bin/osascript", ["-e", SELECTION_SCRIPT])
+        // A failed read is no selection: an old path would aim a command at the wrong thing.
+        const paths = result.code === 0 ? result.stdout.split("\n").filter(Boolean) : []
+        if (paths.length === 0) return undefined
+        const path = withoutSlash(paths[0])
+        const item = { kind: cl.host.fs.isDirectory(path) ? "folder" : "file", id: path, path, label: nameOf(path) }
+        return paths.length > 1 ? { ...item, paths: paths.map(withoutSlash) } : item
+    }
+
+    // Every path an item stands for: Finder's whole selection, or its one path.
+    const pathsOf = (item) => item.paths?.length ? item.paths : [item.path]
+
+    const target = {
+        kind: ["file", "folder", "project"], pick: "files", current: "finderSelection", preferCurrent: true,
+        placeholder: "Search files by name",
+    }
+    const command = (id, title, run) => ({ id: `files.${id}`, title, category: "File", args: { target }, run: ({ target: item }) => run(item) })
+
+    return {
+        name: "files",
+        configuration: {
+            recentDays: { type: "number", default: 7, description: "How many days back a file counts as recently used." },
+            recentLimit: { type: "number", default: 25, description: "At most this many recent files, before anything is typed." },
+            searchLimit: { type: "number", default: 200, description: "At most this many files found by typing." },
+            searchRoot: { type: "string", default: "~", description: "The folder file search looks in." },
+        },
+        commands: [
+            command("open", "Open", (item) => cl.executeCommand("system.open", { target: pathsOf(item) })),
+            command("openInEditor", "Open in Editor", async (item) => {
+                for (const path of pathsOf(item)) await cl.executeCommand("editor.open", { target: path })
+            }),
+            // A terminal opens in one folder: the first, or the folder a file is in.
+            command("openInTerminal", "Open in Terminal", (item) =>
+                cl.executeCommand("terminal.open", { target: item.kind === "file" ? parentOf(item.path) : item.path })),
+            command("revealInFinder", "Reveal in Finder", (item) => cl.executeCommand("system.reveal", { target: pathsOf(item) })),
+            command("copyPath", "Copy Path", (item) => cl.executeCommand("system.copy", { text: pathsOf(item).join("\n") })),
+        ],
+        sources: {
+            "files.recent": { mode: "list", kinds: ["file"], pickers: ["files"], rows: recentRows },
+            "files.search": { mode: "search", kinds: ["file", "folder"], pickers: ["files"], rows: searchRows },
+        },
+        pickers: [{ name: "files", prefix: "files ", placeholder: "Search files by name", empty: "No files" }],
+        context: {
+            // What is selected in Finder, or its front folder; only while Finder is in front.
+            finderSelection: { when: "frontmostAppID == 'com.apple.finder'", get: finderSelection },
+        },
+    }
+}
+
+module.exports = Object.assign(plugin, { namePredicate, searchArgs, parseRecent })

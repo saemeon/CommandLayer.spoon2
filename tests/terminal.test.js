@@ -1,0 +1,90 @@
+"use strict"
+
+const { describe, it } = require("node:test")
+const assert = require("node:assert/strict")
+const { setup, plugin } = require("./fakehost.js")
+
+const WEZTERM = "/opt/homebrew/bin/wezterm"
+
+function launcher({ settings, installed = [WEZTERM], running = [] } = {}) {
+    const focused = []
+    const made = setup([plugin("workbench"), plugin("terminal")], {
+        settings,
+        services: {
+            home: "/Users/me",
+            expand: (path) => path.replace(/^~/, "/Users/me"),
+            env: (name) => name === "SHELL" ? "/bin/zsh" : undefined,
+            fs: { exists: (path) => installed.includes(path) },
+            applications: { running: () => running.map((id) => ({ id })), launchOrFocus: async (id) => { focused.push(id); return true } },
+        },
+    })
+    const calls = () => made.host.execs.map((call) => [call.command, call.args])
+    return { ...made, focused, calls }
+}
+
+describe("terminal", () => {
+    it("quotes a word for the shell", () => {
+        const { quote, commandLine } = plugin("terminal")
+        assert.equal(quote("it's"), "'it'\\''s'")
+        assert.equal(commandLine(["git", "commit", "-m", "a b"]), "'git' 'commit' '-m' 'a b'")
+        assert.equal(commandLine("ls | wc -l"), "ls | wc -l")
+    })
+
+    it("escapes a backslash and a quote for AppleScript", () => {
+        assert.equal(plugin("terminal").appleScriptString('a "b" \\ c'), '"a \\"b\\" \\\\ c"')
+    })
+
+    it("opens a folder in Terminal through open", async () => {
+        const { kernel, calls } = launcher()
+        await kernel.executeCommand("terminal.open", { target: "~/Git" })
+        assert.deepEqual(calls(), [["/usr/bin/open", ["-a", "Terminal", "/Users/me/Git"]]])
+    })
+
+    it("opens the home folder when no folder is given", async () => {
+        const { kernel, calls } = launcher()
+        await kernel.executeCommand("terminal.open", {})
+        assert.deepEqual(calls(), [["/usr/bin/open", ["-a", "Terminal", "/Users/me"]]])
+    })
+
+    it("types a command into Terminal with osascript", async () => {
+        const { kernel, calls } = launcher()
+        await kernel.executeCommand("terminal.run", { cmd: ["git", "pull"], target: "/r" })
+        assert.deepEqual(calls(), [["/usr/bin/osascript", ["-e",
+            'tell application "Terminal"\n  activate\n  do script "cd \'/r\' && \'git\' \'pull\'"\nend tell']]])
+    })
+
+    it("says how to allow it when macOS refuses control of Terminal", async () => {
+        const { kernel, host } = launcher()
+        host.answers = () => ({ code: 1, stderr: "execution error: Not authorized to send Apple events to Terminal. (-1743)" })
+        await kernel.executeCommand("terminal.run", { cmd: "ls", target: "/r" })
+        assert.match(host.alerts[0], /Automation/)
+    })
+
+    it("spawns in a running WezTerm and brings it to the front", async () => {
+        const { kernel, calls, focused } = launcher({ settings: '{ "terminal.application": "wezterm" }', running: ["com.github.wez.wezterm"] })
+        await kernel.executeCommand("terminal.open", { target: "/r", newWindow: true })
+        assert.deepEqual(calls(), [[WEZTERM, ["cli", "spawn", "--new-window", "--cwd", "/r"]]])
+        assert.deepEqual(focused, ["com.github.wez.wezterm"])
+    })
+
+    it("starts WezTerm through open when it is not running", async () => {
+        const { kernel, calls, focused } = launcher({ settings: '{ "terminal.application": "wezterm" }' })
+        await kernel.executeCommand("terminal.run", { cmd: ["git", "pull"], target: "/r" })
+        assert.deepEqual(calls(), [["/usr/bin/open", ["-na", "WezTerm", "--args", "start", "--cwd", "/r",
+            "--", "/bin/zsh", "-lc", "'git' 'pull'\nexec '/bin/zsh' -l"]]])
+        assert.deepEqual(focused, [])
+    })
+
+    it("lets the window close when keepOpen is false", async () => {
+        const { kernel, calls } = launcher({ settings: '{ "terminal.application": "wezterm" }', running: ["com.github.wez.wezterm"] })
+        await kernel.executeCommand("terminal.run", { cmd: "lazygit", target: "/r", keepOpen: false })
+        assert.deepEqual(calls(), [[WEZTERM, ["cli", "spawn", "--cwd", "/r", "--", "/bin/zsh", "-lc", "lazygit"]]])
+    })
+
+    it("says so when the chosen terminal is not installed, and uses no other", async () => {
+        const { kernel, host, calls } = launcher({ settings: '{ "terminal.application": "kitty" }' })
+        await kernel.executeCommand("terminal.open", { target: "/r" })
+        assert.deepEqual(calls(), [])
+        assert.deepEqual(host.alerts, ["kitty is not installed"])
+    })
+})

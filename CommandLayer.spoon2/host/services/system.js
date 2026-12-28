@@ -1,4 +1,4 @@
-// Opening things with the system, and the clipboard.
+// Opening things with the system, keys, the lock and the clipboard.
 
 "use strict"
 
@@ -12,6 +12,14 @@ module.exports = (host) => ({
         if (options.text) args.push("-t")
         return host.exec("/usr/bin/open", [...args, ...[].concat(target)])
     },
+
+    // An environment variable of the app, or undefined.
+    env: (name) => hs.appinfo.environment[name],
+
+    // Presses a key with modifiers in the app that has focus.
+    keyStroke: (modifiers, key) => hs.eventtap.keyStroke(modifiers, key),
+
+    lockScreen: () => hs.power.lockScreen(),
 
     clipboard: {
         read: () => hs.pasteboard.readString(),
