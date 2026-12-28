@@ -35,6 +35,8 @@ Most of this is done by tools that are already there, such as Spotlight, ripgrep
 
 These are the defaults. `alt+space` is changed in `init.js`, everything else in two text files: `keybindings.json` for keys, `settings.json` for prefixes, the look, links, shell commands and panels. A change takes effect on save. Plugins add more. See [Configuration](#configuration).
 
+The repository is set up for coding agents such as Claude Code: `AGENTS.md`, `CLAUDE.md` and `devdocs/design.md` describe the rules and the plugin contract, and the tests run without Hammerspoon. To change the launcher itself, clone the repository, give `path` instead of `source` in `init.js`, and let an agent work in the clone. Your own plugins need no clone; they go into your configuration folder.
+
 ## Install
 
 Requires Hammerspoon 2.0.1 or later; tested on 2.0.1 only. In the Hammerspoon 2 `init.js`:
