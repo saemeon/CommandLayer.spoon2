@@ -41,7 +41,7 @@ It suits people who want their launcher's configuration in text files, for examp
 
 ## Status
 
-Early version, so far used by its author only. It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon) for Hammerspoon 1, which I used for quite a while without problems. This version is written anew in JavaScript, with the help of Claude Code.
+Early version. It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon) for Hammerspoon 1, which I used for quite a while without problems. This version is written anew in JavaScript, with the help of Claude Code.
 
 ## Install
 
