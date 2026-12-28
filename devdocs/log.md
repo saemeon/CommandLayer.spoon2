@@ -606,3 +606,10 @@ yabai is not on this Mac: its plugin has run against invented answers only.
 ## [2026-12-28] decision | Media keys are pressed while Secure Input is on
 The owner chose to press them and warn that they may not have arrived, as the Lua launcher did.
 They may get through Secure Input; that is not tested. Other keys stay blocked, with an alert.
+
+## [2026-12-28] done | The roadmap holds open work only
+Removed as finished: Repository setup, Spike in the app, Kernel, Host and first launch, Daily
+set, Core gaps and the presenter, Enabling plugins, Plugin items for workers. Their results are
+in this log. What still has to be seen is one checklist, "See it on screen". Ported from the Lua
+launcher: all of its plugins but `developer`, `rerun`, `settings`, `tasks` and `vscodebridge`,
+and in `browser` Safari's tabs, the session files and the favicons.

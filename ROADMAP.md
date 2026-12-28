@@ -3,16 +3,12 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 
 ## In progress
 ## Todo
-- [ ] [Findings from the awesome-hs2 review](#findings-from-the-awesome-hs2-review)
+- [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
+- [ ] [Small faults](#small-faults)
+- [ ] [Improvements from the awesome-hs2 review](#improvements-from-the-awesome-hs2-review)
+- [ ] [Ready to be found](#ready-to-be-found) (owner)
 ## Review
-- [ ] [Enabling plugins](#enabling-plugins) (owner)
-- [ ] [Core gaps and the presenter](#core-gaps-and-the-presenter) (owner)
-- [ ] [Daily set](#daily-set) (owner)
-- [ ] [Plugin items for workers](#plugin-items-for-workers)
-- [ ] [Repository setup](#repository-setup)
-- [ ] [Kernel](#kernel)
-- [ ] [Spike in the app](#spike-in-the-app)
-- [ ] [Host and first launch](#host-and-first-launch) (owner)
+- [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser (`devdocs/awesome-hs2-review.md`, finding 6).
@@ -26,151 +22,105 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - A sign that a command is still running (AppLauncher.spoon2 shows a menu bar dot after 0.2 s). The launcher no longer waits for a slow command that stays, so no time limit is needed; only the sign is open.
 - Focusing a running app with `app.activate(true)` and using `launchOrFocus` only when it is not running or has no window, as AppLauncher.spoon2 does. Compare the two in the app before changing `host/services/applications.js`.
 - A console script for the on-screen checks, like AppLauncher.spoon2's `smoke.js`: it sets up each check and says what should be seen.
-- github.com/hugoh/awesome-hs2 lists Hammerspoon 2 Spoons: a source of test cases for the bridge to other Spoons.
 - The owner's own Hammerspoon 1 scripts (media control, keyboard layer, TV, menubar): ported outside this repository; Hammerspoon 1 retires after them.
 
 ## Topics
 
 ### Core
-The contract is `devdocs/design.md`. Built in the coordinating session.
+The contract is `devdocs/design.md`, frozen at the git tag `contract-3`. Finished work is in `devdocs/log.md`. Finished plugins are merged without asking, once checked (owner, 2026-12-28).
 
-#### Repository setup
-done when: `npm run lint`, `npm test` and `npm run typecheck` pass with `CommandLayer.spoon2/` in place of the two example Spoons
-- [x] repository from the template, settings on GitHub
-- [x] design, log and roadmap written
-- [x] `CommandLayer.spoon2/` with `spoon.json` and an empty `init.js`; example Spoons removed
-- [x] README introduction, LICENSE copyright line, CLAUDE.md
-
-#### Spike in the app
-done when: each unknown below has a measured answer in `devdocs/log.md`
-- [x] chooser with 1,500 rows: time from key to rows on screen
-- [x] fzf port inside Hammerspoon 2: time per keystroke, JIT on or off
-- [x] does a hotkey bound while the chooser is open win over `tab`, `cmd+k`, `cmd+1`, escape
-- [x] escape against a click on another app: can the two be told apart
-- [x] `getMenuItems()` on an app with large menus: how long it blocks
-- [x] listing loaded Spoons at runtime
-
-#### Kernel
-done when: the Node tests cover commands, `when`, the argument loop, sources with `list`, `search` and `invalidate`, pickers, settings and keybindings, and pass
-- [x] registries: commands, sources, pickers, context keys, settings
-- [x] `when` parser and evaluator
-- [x] picker session: open, query, pick, back, nested pickers
-- [x] argument loop
-- [x] matching (vendored fzf) and frecency
-- [x] settings and keybindings: JSONC reading, defaults, problems
-- [x] plugin loading, a plugin switched off leaves nothing behind
-
-#### Host and first launch
-done when: seen on screen: `cmd+space` opens the launcher in Hammerspoon 2 and return on an app's row brings it forward (owner)
-- [x] chooser presenter, hotkeys, tasks, files, alerts
-- [x] `init.js`: `start`, `stop`, `shutdown`, `bindings.enter`
-- [x] apps plugin
-- [x] Command Layer switched off in `~/.hammerspoon/init.lua` when v2 first opens
-
-#### Daily set
-done when: seen on screen: one command of each plugin below runs from the launcher (owner)
-- [x] files (`files `, recent files, search by name, Finder's selection)
-- [x] projects (VS Code's Open Recent, then zoxide's git folders)
-- [x] git (23 commands, with those that choose a branch or a stash)
-- [x] windows (list, focus, 14 layouts, next screen; Hammerspoon's own moves only)
-- [x] system (open, reveal, copy, paste, lock, Emoji & Symbols, screenshots)
-- [x] app menus (`menus `, late rows)
-- [x] browser (`tabs `, `bookmarks `, typed URLs, web search)
-- [x] `lib/panel.js`, proven by `plugins/keepawake.js` (`awake `)
-- also built, because the others dispatch to them: `plugins/editor.js`, `plugins/terminal.js`
-- Q: Will you allow Hammerspoon 2 to control Brave, Finder and Terminal when macOS asks?
-  - why: tabs, Finder's selection and `terminal.run` in Terminal.app go through AppleScript. The first open of the launcher with Brave running brings up macOS's prompt, which takes focus and closes the launcher once. The scripts compile; they have not run against the real apps.
-  - options: done | later | drop
-
-#### Core gaps and the presenter
-done when: seen on screen: in `awake ` a row keeps its place and its highlight after picks, and Git: Checkout to… asks for a repository and then for one of its branches (owner)
-- [x] ten gaps weighed: nine built, one rejected (`devdocs/log.md`)
-- [x] replaceable presenter, the chooser as default and fallback
-- [x] `lib/panel.js` for live panels
-- [x] proof: git branches and stashes, `plugins/github.js`, `tests/fixtures/tv.js`
-- [x] three fixes from the review: a picked row runs the picker's controls, a row with nothing of its own opens its actions, an unknown field is a problem
-- [x] checked in the app through `hs2`: after a pick the chooser hides, shows again, and keeps the row it is given
-- still open from the review, to build with the plugin that needs each: `cl.getContextKeys`, `cl.getConfiguration`, hearing each command run, a store per plugin
-
-#### Enabling plugins
-done when: seen on screen: a command you put into `shell.commands` in `settings.json` is a row in the launcher and runs (owner)
-- [x] `plugins/shell.js` and `plugins/applescript.js`: commands as data, in settings and in keybindings; `lib/fill.js` fills `${key}`
-- [x] `plugins/spoons.js` with `host/services/spoons.js`: every loaded Spoon's `bindings` as rows, `spoons.call` for a method by name
-- [x] icons: rows and commands carry icon descriptors; the 78 shipped commands with a title name SF Symbols; codicon names are dropped (`devdocs/log.md`)
-- [x] icon themes: SF Symbol names are the one vocabulary, a plugin maps them to its own icons, the setting `quickOpen.iconTheme` picks one; `plugins/codicons.js` is the first
-- [x] contract frozen at the git tag `contract-3`
-- to see on screen: `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette (owner)
-- checked in the app through `hs2`: `shell.run` with a list and with a text, `applescript.run`, `spoons.call`, the Spoons list, three SF Symbols
-- [x] the Lua launcher's keys while open: `cmd+p` for files, `cmd+o` for the palette and `cmd+r` for Recent and `cmd+.` for Context ship
-- [x] the owner's version 1 `keybindings.json` copied unchanged to `~/.config/Hammerspoon2/commandlayer/keybindings.json`, on the owner's word
-- to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
-- to see on screen: Show Icon Table opens the page in your browser, with the glyphs drawn (owner)
-- [x] fifth batch merged: `keybindings`, `grep`, `selection`, `vscode`, `urlhandler`
-- finished plugins are merged without asking, once checked (owner, 2026-12-28)
-- sixth batch: `context`, `Open With`, `github`, `zoxide` and `browser history` merged; `ambient` merged
-- seventh batch: `window providers`, `secureinput`, `browser sites`, `webview`, `wezterm` and `yabai` merged
-- to see on screen: with WezTerm open, its panes are rows in the launcher and a pick focuses that pane; with WezTerm closed there are none (owner). yabai is not on this Mac
-- to see on screen: with a site file, a key command reaches the page in Brave, a `js` command runs, and with "Allow JavaScript from Apple Events" off the alert says where to turn it on (owner)
-- to see on screen: `webview.open` shows a page in the middle with the focus, a second page replaces it, escape closes it and the focus goes back (owner)
-- gap: a saved file in `sites/` needs a reload by hand, as `init.js` watches only `settings.json` and `keybindings.json`
-- gap: a problem reported while a plugin loads is shown without the plugin's name
-- fault: a `settings.json` or `keybindings.json` that holds only comments is reported as an error (`lib/jsonc.js`)
-- to see on screen: with `"windows.provider": "raycast"`, Left Half moves the window you are in, Left Half through `cmd+k` moves the picked window, and Move to Next Screen and Toggle Full Screen work (owner). Rectangle, yabai and AeroSpace are not on this Mac
-- to see on screen: with the cursor in a password field, Emoji & Symbols and a screen capture give an alert that names the app and press no key; the media keys work in normal use (owner)
-- to see on screen: Play/Pause from the launcher while a password field has the cursor: an alert shows, and does the music react? (owner)
-- fault, open: New Terminal in VS Code is picked and no terminal opens (owner, twice). The menu item is enabled, the click answers true and no shell starts, so the wait added in 0.15.0 is not the cause. Look at it together with the owner, in a VS Code window without work in it
-- to see on screen: a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager (owner)
-- to see on screen: `history ` lists pages, the latest first, and a pick opens one; macOS may ask for access to the browser's data the first time (owner)
-- [x] seen on screen: `cmd+r` opens Recent; `cmd+.` opens Context with Brave's page first (owner, 2026-12-28)
-- to see on screen: New Terminal with VS Code in front, after the fix of the menu click (owner)
-- to see on screen: `repos `, `prs ` and `issues ` list rows and a pick opens the browser; `cmd+k` on a repository clones it; `zoxide ` lists your folders and return opens one (owner)
-- Q: Shall a folder opened from another list or with `cmd+k` also count as a visit for zoxide?
-  - why: the Lua launcher counted those; here only a pick in `zoxide ` counts, as a plugin cannot see picks made elsewhere
-  - options: (a) add a hook for "a row was picked" to the core; (b) leave it
-  - proposed: (b) for now, and (a) together with the rerun plugin, which needs a similar record
-- to see on screen: `cmd+k` on a file, Open With…: the default app is first and the pick opens the file; the same for a folder and a typed URL, once with Safari; several files selected in Finder all open (owner)
-- to see on screen: `cmd+.` opens Context and does not close the launcher, as macOS also uses that key for Cancel; the page is the first row in Brave; a word selected in TextEdit is a row; with three files selected in Finder, Copy Path copies three lines (owner)
-- to see on screen: Search In… on a folder shows lines while you type and opens the right one; Look Up, Search the Web and Copy act on a word selected in TextEdit; Go to File…, New Terminal, Toggle Terminal and Toggle Sidebar act on VS Code; with `urlhandler.enabled` and a harmless command listed, its URL runs it and an unlisted one is refused (owner)
+#### New Terminal in VS Code does nothing
+done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
+- the menu item is enabled and the click answers true, but no shell starts. The wait added in 0.15.0 is not the cause (`devdocs/log.md`)
+- [ ] look at it together with the owner, in a VS Code window without work in it
+- [ ] then Go to File…, Toggle Terminal and Toggle Sidebar
 - Q: Shall Open in VS Code, Open File at Line…, Clone Repository… and Open Setting… also show while another app is in front?
-  - why: they are offered only while VS Code is in front, as the item said; the Lua launcher offered them everywhere
+  - why: they are offered only while VS Code is in front; the Lua launcher offered them everywhere
   - options: (a) everywhere; (b) only in VS Code
   - proposed: (a), they are most useful from another app
-- to see on screen: `keybindings ` lists the keys, and a pick opens the file (owner)
-- [x] fourth batch merged: `media`, `hammerspoon`, `maccy`, `raycast`, `ssh`
-- to see on screen: Play/Pause and the track commands act on a player; Hammerspoon: Open Settings and Open Console; Maccy: Clipboard History opens, stays open and pastes into the app in front; the two Raycast rows open; an SSH host connects in the terminal and in the editor (owner)
-- [x] third batch merged: `snippets`, `systemsettings`, `help`
-- to see on screen: `?` lists the prefixes and a pick types one; a pane of System Settings opens; Search Snippets opens Raycast (owner)
-- [x] second batch merged: `audio`, `calculator`, `processes`, `quicklinks`, `shortcuts`
-- to see on screen: `2+3*4` gives `14`; `processes ` fills and moves every 2 seconds; Set Output Device… lists your devices with Current on the right one; a link in `quicklinks.links` opens; a shortcut runs (owner)
-- Q: Shall `quicklinks.links` ship the six searches the Lua launcher had as defaults?
-  - why: the worker shipped none, so the plugin shows nothing until you add links to `settings.json`
-  - options: (a) ship the six; (b) ship none and you add your own
-  - proposed: (a), they are data and you can remove them
-- [x] first batch of satellites, `lazygit` and `brew`, merged; next are batches of four, started on the owner's word
-- to see on screen: `cmd+k` on a project shows Open in lazygit and it opens lazygit there; `brew install wget` typed in the launcher shows one row, Brew: Install wget (owner)
-- [x] `terminal.run` says "<program> is not installed" for a `cmd` list whose program the login shell does not find, and opens no window
 
-#### Findings from the awesome-hs2 review
-done when: each finding below is fixed with a test, or dropped with a reason in `devdocs/log.md`
+#### Small faults
+done when: each has a test that failed before the fix
+- [ ] a `settings.json` or `keybindings.json` that holds only comments is reported as an error (`lib/jsonc.js`)
+- [ ] a saved file in `sites/` needs a reload by hand, as `init.js` watches only `settings.json` and `keybindings.json`
+- [ ] a problem reported while a plugin loads is shown without the plugin's name
+
+#### Improvements from the awesome-hs2 review
+done when: each is built with a test, or dropped with a reason in `devdocs/log.md`
 - source: `devdocs/awesome-hs2-review.md` (80 Spoons read; nothing was run)
-- [x] the Spoons bridge takes a plain function and a binding with only `released`; a promise that fails gives an alert; an action without a message is shown as words
-- [x] Finder is in the app list
-- [x] the launcher is placed on the screen with the focused window on each show (in the app a chooser moved to the frame it was given; with two screens: to see, owner)
-- [x] `spoons.methods` in settings: rows for a Spoon's methods, with `args`, typed `${query}`, and a list method with a pick (to see with a real Spoon: owner)
 - [ ] menu shortcuts through `hs.ax` (`AXMenuItemCmdChar`), which `devdocs/log.md` called not possible
 - [ ] windows: recent-use order, minimised and other Spaces through `hs.windowfilter`; `focused()` checks `isStandard`; `focus()` then `raise()`
 - [ ] keepawake through `hs.power.preventSleep` in place of a `caffeinate` child
 - [ ] processes: CPU from the difference between two reads; check start time and name before a signal
 - [ ] `system.paste` waits for released modifiers
 - [ ] glyph colour from `hs.hostinfo.interfaceStyle()`; chord symbols (⌃⌥⇧⌘) in place of the raw chord
-- [x] decided (owner, 2026-12-28): keep the Maccy and Raycast plugins as planned; route only the window extras (undo, stepping, saved layouts) to a Spoon
-- [x] decided (owner, 2026-12-28): the GitHub topic stays; the Spoon is made ready to be found
-- [x] ready to be found: `minimumHSVersion` 2.0.1, a description that names what it opens, README sections Install, Permissions, Use (prefixes and keys), Your files, Other Spoons
-- [ ] a screenshot in the README (owner: the launcher has to be seen first)
-- [ ] push the local commits (owner); the list reads the remote
 
-### Plugins for workers
-One item per extension of the Lua launcher that is not ported yet. A worker takes one item.
+#### Ready to be found
+done when: the README on GitHub shows the launcher in a screenshot (owner)
+- Q: Have you pushed the local commits?
+  - why: GitHub and the awesome-hs2 list read the remote, and agents never push
+  - options: done | later | drop
+- Q: Will you take a screenshot of the launcher for the README?
+  - why: it shows what the Spoon is at a glance; the picture must hold nothing private
+  - options: done | later | drop
+
+#### See it on screen
+done when: seen on screen: each line below is ticked, or its fault is an item of its own (owner)
+- [x] `cmd+r` opens Recent; `cmd+.` opens Context with Brave's page first (2026-12-28)
+
+The launcher itself:
+- [ ] return on an app's row brings the app forward
+- [ ] `cmd+p` files, `cmd+o` palette, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open
+- [ ] `?` lists the prefixes and a pick types one; `keybindings ` lists the keys and a pick opens the file
+- [ ] in `awake ` a row keeps its place and its highlight after a pick
+- [ ] with two screens, the launcher opens on the one with the focused window
+- [ ] `"quickOpen.iconTheme": "codicons"` in `settings.json`, then the palette; Show Icon Table opens the page with the glyphs drawn
+
+Files, projects and git:
+- [ ] `files ` finds a file and return opens it; a project opens in VS Code
+- [ ] Open With… on a file: the default app is first and the pick opens it; the same for a folder, a URL (once with Safari) and several files selected in Finder
+- [ ] Search In… on a folder shows lines while you type and opens the right one
+- [ ] Git: Checkout to… asks for a repository and then for one of its branches
+- [ ] `cmd+k` on a project, Open in lazygit, opens it there
+- [ ] `repos `, `prs ` and `issues ` list rows and a pick opens the browser; `cmd+k` on a repository clones it
+- [ ] `zoxide ` lists your folders and return opens one
+
+Windows and other apps:
+- [ ] Left Half moves the window you are in; a row of `menus ` runs
+- [ ] with `"windows.provider": "raycast"`: Left Half, Left Half through `cmd+k` on another window, Move to Next Screen, Toggle Full Screen. Rectangle, yabai and AeroSpace are not on this Mac
+- [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
+- [ ] Clipboard History opens Maccy, stays open and pastes into the app in front; the two Raycast rows and Search Snippets open Raycast
+- [ ] a pane of System Settings opens; a shortcut runs; `processes ` fills and moves every 2 seconds
+- [ ] an SSH host connects in the terminal and in the editor; `brew install wget` shows one row, Brew: Install wget
+- [ ] Hammerspoon: Open Settings and Open Console
+
+Browser and web:
+- [ ] `tabs `, `bookmarks ` and `history ` list rows and a pick opens one; macOS may ask for access to the browser's data the first time
+- [ ] a link in `quicklinks.links` opens
+- [ ] with a file in `sites/`: a key command reaches the page in Brave and a `js` command runs; with "Allow JavaScript from Apple Events" off, the alert says where to turn it on
+- [ ] `webview.open` shows a page in the middle with the focus, a second page replaces it, escape closes it and the focus goes back
+
+Text, sound and calculation:
+- [ ] `2+3*4` gives `14`
+- [ ] Look Up, Search the Web and Copy act on a word selected in TextEdit; in `cmd+.` that word is a row, and Copy Path copies three lines for three files selected in Finder
+- [ ] Play/Pause and the track commands act on a player; Set Output Device… lists your devices with Current on the right one
+- [ ] with the cursor in a password field: Emoji & Symbols and a screen capture press no key and an alert names the app; Play/Pause gives an alert, and does the music react?
+
+Your own files:
+- [ ] a command in `shell.commands` in `settings.json` is a row and runs; a row from `spoons.methods` runs with a real Spoon
+- [ ] a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager
+- [ ] with `urlhandler.enabled` and a harmless command listed, its URL runs it and an unlisted one is refused
+
+- Q: Will you allow Hammerspoon 2 to control Finder and Terminal when macOS asks?
+  - why: Finder's selection and `terminal.run` in Terminal.app go through AppleScript. macOS's prompt takes the focus and closes the launcher once. Brave's page already shows in Context
+  - options: done | later | drop
+- Q: Shall `quicklinks.links` ship the six searches the Lua launcher had as defaults?
+  - why: none ship, so the plugin shows nothing until you add links to `settings.json`
+  - options: (a) ship the six; (b) ship none and you add your own
+  - proposed: (a), they are data and you can remove them
+
+### Plugins
+One item per plugin that is not built yet. A worker takes one item. The first seven come from the Lua launcher.
 
 How to do an item:
 - Run `npm run typecheck` first: it downloads `types/hammerspoon.d.ts`, and two tests are skipped without it.
@@ -180,14 +130,6 @@ How to do an item:
 - Every item's `done when` also means: each new test was seen failing once on broken code, and `npm test`, `npm run lint` and `npm run typecheck` pass.
 - If the contract does not fit, write a `Q!:` on the item with a proposal and stop. Do not change `core/`.
 - What has to be seen on screen is reported to the coordinator, who asks the owner.
-
-#### Plugin items for workers
-done when: every plugin of the Lua launcher that is not in the daily set is a `####` item here with its own `done when`, the contract part it uses and the closest reference plugin
-- [x] the extensions that are not ported: an item each below
-- built by workers and merged, so without an item now: ambient, audio, brew, calculator, context, github (lists), grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, secureinput, selection, shortcuts, sites, snippets, ssh, systemsettings, urlhandler, vscode, webview, wezterm, yabai, zoxide
-- built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
-- [x] parts of the daily set that were left out: "Open With" and "browser history" (merged), "window providers" and "browser sites" (merged), items "browser session files and favicons", "Safari tabs"
-- already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database
@@ -205,7 +147,7 @@ done when: `tests/browser.test.js` covers Safari's tabs listed and selected thro
 #### Plugin: developer
 done when: `tests/developer.test.js` covers Show Logs, Set Log Level…, Inspect Context Keys (the keys and their values now, as rows) and Show Performance
 - Lua: `developer.lua` (150 lines)
-- uses: `cl.getCommands`, context, a picker of rows; a way to read every context key, which `cl` does not have yet
+- uses: `cl.getCommands`, context, a picker of rows; a way to read every context key (`cl.getContextKeys`), which `cl` does not have yet
 - reference: `plugins/workbench.js`
 - note: propose the missing `cl` member in a `Q!:` first
 
@@ -215,11 +157,16 @@ done when: `tests/rerun.test.js` covers Run Last Command Again and Run Recent Co
 - uses: a record of each run command with its arguments, which `cl` does not have yet
 - reference: `plugins/workbench.js`
 - note: propose the missing `cl` member in a `Q!:` first
+- needs too: a small store per plugin that is kept across reloads
+- Q: Shall a folder opened from another list or with `cmd+k` also count as a visit for zoxide?
+  - why: the Lua launcher counted those; here only a pick in `zoxide ` counts, as a plugin cannot see picks made elsewhere
+  - options: (a) add a hook for "a row was picked" to the core; (b) leave it
+  - proposed: (b) for now, and (a) together with this plugin, which needs a similar record
 
 #### Plugin: settings
 done when: `tests/settings.test.js` covers a Settings picker that lists every plugin and every setting with its value now and its description, and opens `settings.json` on a pick
 - Lua: `settings.lua` (160 lines)
-- uses: the settings schema, which `cl` does not expose yet; `workbench.openSettings`
+- uses: the settings schema (`cl.getConfiguration`), which `cl` does not expose yet; `workbench.openSettings`
 - reference: `plugins/workbench.js`
 - note: the Lua original flips switches. `devdocs/design.md` says the launcher does not write the person's files, so this item is the read-only list. Propose the missing `cl` member in a `Q!:` first
 
@@ -228,7 +175,6 @@ done when: `tests/tasks.test.js` covers the tasks of `tasks.json` in the person'
 - Lua: `tasks.lua` (156 lines)
 - uses: `cl.host.readUserFile`, `lib/jsonc.js`, `cl.problem`, `terminal.run`
 - reference: `plugins/workbench.js` (`openUserFile`), `plugins/git.js` (`inTerminal`)
-- note: a plugin may not `require` from `core/`; ask in a `Q!:` how a plugin parses JSON with comments
 
 #### Plugin: vscodebridge
 done when: `tests/vscodebridge.test.js` covers the commands answered by the Command Layer extension in VS Code (Quick Open, Find in Files, Run Command…, Run Task…), off unless `vscodebridge.enabled` is set
