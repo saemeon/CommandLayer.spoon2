@@ -71,6 +71,20 @@ describe("files", () => {
         assert.match(host.execs.find((call) => call.args.includes("-attr")).args.at(-1), /\$time\.today\(-3\)/)
     })
 
+    it("switches to the files picker on cmd+p and to the palette on cmd+o, as the Lua launcher did", async () => {
+        const { kernel, host, problems } = withCommands()
+        assert.deepEqual(problems, [])
+        kernel.enter()
+        await tick()
+        kernel.press("cmd+p")
+        await tick()
+        assert.equal(host.view.query, "files ")
+        kernel.press("cmd+o")
+        await tick()
+        assert.equal(host.view.query, ">")
+        assert.ok(!kernel.chords().global.includes("cmd+p"))
+    })
+
     it("does not list files in the root picker", async () => {
         const { kernel, host } = withCommands()
         kernel.enter()

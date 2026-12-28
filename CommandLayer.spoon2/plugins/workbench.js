@@ -51,6 +51,7 @@ module.exports = (cl) => {
         ],
         keybindings: [
             { key: "cmd+shift+p", command: "quickOpen", args: { query: ">" } },
+            { key: "cmd+o", command: "quickOpen", args: { query: ">" } },
             { key: "cmd+k", command: "quickOpen.showActions" },
         ],
     }

@@ -368,3 +368,14 @@ lazygit and every later plugin. The login shell is asked because its PATH is the
 command gets; `cl.exec` has another. A `cmd` text is not checked: it can be anything the
 shell reads. Cost: one login shell start for each run. Five broken copies, all caught.
 
+## [2026-12-28] finding | The owner's version 1 keys load in version 2 unchanged
+The owner wants the version 1 setup back. The Lua launcher's defaults while open were
+`cmd+k` (actions), `cmd+o` (palette), `cmd+p` (files), `cmd+r` (recent) and `cmd+.`
+(context). Version 2 shipped only `cmd+k` and `cmd+shift+p`. Now `plugins/files.js` ships
+`cmd+p` and `plugins/workbench.js` ships `cmd+o`; `cmd+r` and `cmd+.` are noted on the rerun
+and context items. The owner's own file, `~/.hammerspoon/commandlayer/keybindings.json` (eight
+entries, all picker controls), was read by the version 2 kernel in Node with no problem, and
+`hs.hotkey.create` in the app takes `tab`, `f17` and `f19`. The file is not copied yet: that
+is a question on the roadmap. The version 1 `settings.json` has 15 `views` (pickers as data)
+and `aliases`, which version 2 has no reader for; not looked at further.
+
