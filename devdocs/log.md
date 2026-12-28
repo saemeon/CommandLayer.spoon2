@@ -445,3 +445,26 @@ In the app: a scratch chooser moved to the frame it was given, and the launcher 
 closed. Not seen: two screens, the three plugins, a Spoon with a function binding (only
 CommandLayer is loaded).
 
+## [2026-12-28] finding | hs_menu-gt as a presenter, hs_interactive-gt as a command source
+The owner asked whether four Spoons of dmgerman/hammer2spoons could be renderers. Read from
+the clone (readme and code), not run.
+- `hs_menu-gt` (1658 lines) draws a menu as a grid of tiles with a letter under each, on the
+  screen with the focused window; it takes keys only. It has its own presenter seam:
+  `sessionOpen(menu, presenter, options)`, with `present(session, buttons)` and a session that
+  takes `down(index)`, `up(index)`, `push`, `pop`. An option is `{ label, icon, fn }`, with
+  icons written `symbol:<name>` and `bundle:<id>`.
+- `hs_streamdeckMenus-gt` (666 lines) is a second presenter for that seam, for the Stream Deck.
+- So one presenter plugin of ours that turns a view's rows into options
+  (`{ label, icon, fn: () => pick(row) }`) and calls `onScreenShow` would reach the screen
+  menu, and the deck through `sessionOpen`. It cannot show typed search: letters pick
+  options. It fits a row's actions and panels, not the root. That needs a presenter chosen
+  for one picker, which is an Idea, not built.
+- The other way needs no code: an option of their menu can call
+  `hs.spoons.CommandLayer.executeCommand(id, args)`.
+- `hs_interactive-gt` (1556 lines) is no renderer. It is a registry of named commands whose
+  arguments are asked for (`define`, `commands()`, `call`, `callInteractively`): the same
+  idea as our commands with arguments. Its `commands()` would be rows through the
+  `{ list, pick }` entry proposed for `spoons.methods`.
+- `hs_window-gt` (2358 lines) is no renderer. It moves and resizes windows, with undo; a
+  target to route to.
+
