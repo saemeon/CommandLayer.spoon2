@@ -278,6 +278,7 @@ function create(host, options = {}) {
             invalidate,
             executeCommand,
             setContext: (key, value) => { staticContext.set(key, value); redraw() },
+            contextValue: (ctx, key) => contextValue(ctx, key),
             problem: (message) => problem(`plugin ${plugin.name}`, message),
             getCommands: () => [...commands.values()],
             getPickers: () => [...pickers.values()],
