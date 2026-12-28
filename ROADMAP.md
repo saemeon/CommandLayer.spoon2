@@ -79,7 +79,8 @@ done when: the README on GitHub shows the launcher in a screenshot (owner)
 #### Switch over from Hammerspoon 1
 done when: Hammerspoon 1 is off for some days and nothing is missed (owner)
 Its scripts are ported to private files beside the launcher's: the keyboard layer and the menu bar as modules of
-`init.js`, the browser remote and the media control as plugins. All are switched off, as two apps must not hold the same keys.
+`init.js`, the browser remote and the media control as plugins. On since 2026-12-28; two apps must not hold the same
+keys, so they go off before Hammerspoon 1 runs again. First impression of the owner: the keys seem to work.
 - [x] switch: Hammerspoon 1 quit, the ported parts on (2026-12-28)
 - [ ] in the apps' settings: Hammerspoon 1 does not start at login, Hammerspoon 2 does
 - [ ] the keyboard layer: symbols with option, function keys with hyper, window mode, F3 for the display, control twice
