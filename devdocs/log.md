@@ -546,3 +546,12 @@ Spotlight has a last-used date for, latest first.
 Merged from a worker. The picker waits for the slow keys (Finder, the browser), so the page
 is the first row and the highlight does not stay on the window. A browser that hangs delays
 every row.
+
+## [2026-12-28] decision | Finished plugins are merged without asking
+The owner, by voice: "You can automatically merge from now on." A worker's branch is merged
+into `main` once the coordinator has read it and the checks pass. Pushing stays the owner's.
+
+## [2026-12-28] done | Open With
+Merged from a worker. It asks Launch Services through Hammerspoon 2's own calls, not
+`osascript`. An app is opened by its path, as two copies can share a bundle id. Limit: a
+default set for one single file is not seen.

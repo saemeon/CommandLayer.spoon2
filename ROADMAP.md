@@ -107,7 +107,9 @@ done when: seen on screen: a command you put into `shell.commands` in `settings.
 - to see on screen: `cmd+p`, `cmd+o`, and your own keys `cmd+e`, `cmd+d`, `tab`, `cmd+w`, `f17`, `f19` while the launcher is open (owner)
 - to see on screen: Show Icon Table opens the page in your browser, with the glyphs drawn (owner)
 - [x] fifth batch merged: `keybindings`, `grep`, `selection`, `vscode`, `urlhandler`
-- sixth batch: `context` merged; `Open With` and `github` with workers, to merge once checked (owner, 2026-12-28). Next: `ambient`, `zoxide`
+- finished plugins are merged without asking, once checked (owner, 2026-12-28)
+- sixth batch: `context` and `Open With` merged; `github` with a worker. Next: `ambient`, `zoxide`, `browser history`
+- to see on screen: `cmd+k` on a file, Open With…: the default app is first and the pick opens the file; the same for a folder and a typed URL, once with Safari; several files selected in Finder all open (owner)
 - to see on screen: `cmd+.` opens Context and does not close the launcher, as macOS also uses that key for Cancel; the page is the first row in Brave; a word selected in TextEdit is a row; with three files selected in Finder, Copy Path copies three lines (owner)
 - to see on screen: Search In… on a folder shows lines while you type and opens the right one; Look Up, Search the Web and Copy act on a word selected in TextEdit; Go to File…, New Terminal, Toggle Terminal and Toggle Sidebar act on VS Code; with `urlhandler.enabled` and a harmless command listed, its URL runs it and an unlisted one is refused (owner)
 - Q: Shall Open in VS Code, Open File at Line…, Clone Repository… and Open Setting… also show while another app is in front?
@@ -165,14 +167,8 @@ done when: every plugin of the Lua launcher that is not in the daily set is a `#
 - [x] the extensions that are not ported: an item each below
 - built by workers and merged, so without an item now: audio, brew, calculator, context, grep, hammerspoon, help, keybindings, lazygit, maccy, media, processes, quicklinks, raycast, selection, shortcuts, snippets, ssh, systemsettings, urlhandler, vscode
 - built since by the coordinator, so without an item now: applescript, codicons and icons (a decision), git branches and stashes, shell, spoon, spoons
-- [x] parts of the daily set that were left out: items "Open With", "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
+- [x] parts of the daily set that were left out: "Open With" (merged), items "browser history", "browser sites", "browser session files and favicons", "Safari tabs", "window providers"
 - already ported, so without an item: appmenus, apps, browser (core), editor, files, finder (in files), git (core), keepawake, projects, system, terminal, url (in browser), windows, workbench
-
-#### Plugin: Open With
-done when: `tests/system.test.js` covers `system.openWith`: the apps that open a picked file, folder or URL are listed with the default first, and the pick opens it in that app
-- Lua: `system.lua` (`HANDLERS_SCRIPT`, `parseHandlers`, `openWithTarget`)
-- uses: a command with two arguments, `cl.exec` (`osascript -l JavaScript`), a list kept for 300 seconds
-- reference: `plugins/system.js`, `plugins/git.js` (`git.branches`: rows that read `given`)
 
 #### Plugin: browser history
 done when: `tests/browser.test.js` covers a `history ` picker whose rows come from a copy of Chromium's `History` file, read with `sqlite3` only when the file was written since
