@@ -72,9 +72,6 @@ Taken from the code of other Spoons, which was read and not run (`devdocs/log.md
 
 #### Ready to be found
 done when: the README on GitHub shows the launcher in a screenshot (owner)
-- Q: Have you pushed the local commits?
-  - why: GitHub and the awesome-hs2 list read the remote, and agents never push
-  - options: done | later | drop
 - Q: Will you take a screenshot of the launcher for the README?
   - why: it shows what the Spoon is at a glance; the picture must hold nothing private
   - options: done | later | drop
