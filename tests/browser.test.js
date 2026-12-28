@@ -2,6 +2,10 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
+const fs = require("node:fs")
+const os = require("node:os")
+const path = require("node:path")
+const { execFile, execFileSync } = require("node:child_process")
 const { setup, tick, plugin } = require("./fakehost.js")
 
 const BRAVE = "com.brave.Browser"
@@ -24,14 +28,21 @@ const BOOKMARKS = JSON.stringify({ roots: {
     sync_transaction_version: "1",
 } })
 const FILE = "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Bookmarks"
+const HISTORY = "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/History"
+const CHROME_HISTORY = "~/Library/Application Support/Google/Chrome/Default/History"
+const PAGES = [
+    { id: 7, url: "https://www.example.org/new", title: "New page", visited: 30 },
+    { id: 3, url: "https://example.org/old", title: "Old page", visited: 10 },
+]
 
 function launcher({ settings, frontmost = BRAVE, running = [BRAVE], answer = {}, modified = { [FILE]: 5 } } = {}) {
     const calls = []
-    const state = { tabs: TABS, reads: 0, modified }
+    const state = { tabs: TABS, reads: 0, modified, history: { [HISTORY]: { stdout: JSON.stringify(PAGES) } } }
     const made = setup([plugin("workbench"), plugin("apps"), plugin("browser")], {
         settings,
         services: {
             expand: (path) => path,
+            env: (name) => name === "TMPDIR" ? "/private/tmp-of-person/" : undefined,
             applications: { running: () => running.map((id) => ({ id })), frontmost: () => ({ id: frontmost, name: "Front" }) },
             fs: { modified: (path) => state.modified[path] ?? 0, read: () => { state.reads++; return BOOKMARKS } },
             open: async (target, options) => { calls.push(["open", target, options]); return { code: 0 } },
@@ -39,6 +50,7 @@ function launcher({ settings, frontmost = BRAVE, running = [BRAVE], answer = {},
         },
     })
     made.host.answers = (command, args) => {
+        if (command === "/bin/sh") return state.history[args[3]]
         if (command !== "/usr/bin/osascript") return null
         const script = args[1]
         if (script.includes("set out to")) return answer.tabs ?? { stdout: state.tabs }
@@ -46,7 +58,8 @@ function launcher({ settings, frontmost = BRAVE, running = [BRAVE], answer = {},
         return answer.onTab ?? { stdout: "ok\n" }
     }
     const scripts = () => made.host.execs.filter((call) => call.command === "/usr/bin/osascript").map((call) => call.args[1])
-    return Object.assign(made, { calls, state, scripts })
+    const historyReads = () => made.host.execs.filter((call) => call.command === "/bin/sh").map((call) => call.args)
+    return Object.assign(made, { calls, state, scripts, historyReads })
 }
 
 // Opens a picker and lets the tabs that are read behind it land.
@@ -224,5 +237,146 @@ describe("browser", () => {
         assert.equal(made.state.reads, 2)
         await made.host.pick("Loose")
         assert.deepEqual(made.calls, [["open", "https://loose.example/", {}]])
+    })
+
+    it("lists the history behind its prefix, the latest first, and opens a page", async () => {
+        const made = launcher({ modified: { [HISTORY]: 5 } })
+        made.kernel.enter({ query: "history " })
+        assert.deepEqual(made.host.labels(), ["Searching…"])
+        await tick()
+        await tick()
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description, row.kind, row.icon]), [
+            ["New page", "Brave · example.org", "url", { app: BRAVE }], ["Old page", "Brave · example.org", "url", { app: BRAVE }],
+        ])
+        await made.host.type("history old")
+        await made.host.pick("Old page")
+        assert.deepEqual(made.calls, [["open", "https://example.org/old", {}]])
+    })
+
+    it("asks for a bounded number of pages, through a copy with one name in the person's temporary folder", async () => {
+        const made = launcher({ modified: { [HISTORY]: 5 }, settings: '{ "browser.historyLimit": 20.5 }' })
+        await open(made, "history ")
+        const [[, , , from, copy, query]] = made.historyReads()
+        assert.deepEqual([from, copy], [HISTORY, "/private/tmp-of-person/commandlayer-history"])
+        assert.match(query, / limit 20$/)
+        const shipped = launcher({ modified: { [HISTORY]: 5 } })
+        await open(shipped, "history ")
+        assert.match(shipped.historyReads()[0][5], / limit 300$/)
+        // sqlite3 reads a negative limit as no limit.
+        const negative = launcher({ modified: { [HISTORY]: 5 }, settings: '{ "browser.historyLimit": -1 }' })
+        await open(negative, "history ")
+        assert.match(negative.historyReads()[0][5], / limit 0$/)
+    })
+
+    it("reads the history again only when its file was written, the pages from before on screen meanwhile", async () => {
+        const made = launcher({ modified: { [HISTORY]: 5 } })
+        await open(made, "history ")
+        await made.host.escape()
+        await open(made, "history ")
+        assert.equal(made.historyReads().length, 1)
+        await made.host.escape()
+        made.state.modified[HISTORY] = 6
+        made.state.history[HISTORY] = { stdout: JSON.stringify([{ id: 8, url: "https://example.org/newest", title: "Newest", visited: 40 }, ...PAGES]) }
+        made.kernel.enter({ query: "history " })
+        assert.deepEqual(made.host.labels(), ["New page", "Old page"])
+        await tick()
+        await tick()
+        assert.equal(made.historyReads().length, 2)
+        assert.deepEqual(made.host.labels(), ["Newest", "New page", "Old page"])
+    })
+
+    it("merges the history of two browsers by time, a page in both once", async () => {
+        const made = launcher({ modified: { [HISTORY]: 5, [CHROME_HISTORY]: 5 } })
+        made.state.history[CHROME_HISTORY] = { stdout: JSON.stringify([
+            { id: 1, url: "https://example.org/old", title: "Old page in Chrome", visited: 20 },
+            { id: 2, url: "https://example.com/older", title: "Older", visited: 5 },
+        ]) }
+        await open(made, "history ")
+        await tick()
+        await tick()
+        assert.deepEqual(made.host.labels(), ["New page", "Old page in Chrome", "Older"])
+    })
+
+    it("says once when the history cannot be read, and never what is in it", async () => {
+        const made = launcher({ modified: { [HISTORY]: 5 } })
+        made.state.history[HISTORY] = { code: 1, stderr: "cp: History: Operation not permitted" }
+        await open(made, "history ")
+        assert.deepEqual(made.host.labels(), ["No history"])
+        await made.host.escape()
+        await open(made, "history ")
+        assert.equal(made.host.alerts.length, 1)
+        assert.match(made.host.alerts[0], /^Could not read Brave's history\. .*Full Disk Access$/)
+        const broken = launcher({ modified: { [HISTORY]: 5 } })
+        broken.state.history[HISTORY] = { stdout: "secret.example" }
+        await open(broken, "history ")
+        assert.deepEqual(broken.host.alerts, ["Could not read Brave's history"])
+        assert.deepEqual(broken.host.logs, [])
+    })
+
+    it("keeps the history out of the entry picker, recent, questions and the saved state", async () => {
+        const made = launcher({ modified: { [HISTORY]: 5 } })
+        await open(made, "history ")
+        await made.host.pick("Old page")
+        assert.equal(made.host.saved !== null, true)
+        assert.doesNotMatch(JSON.stringify(made.host.saved), /example\.org/)
+        for (const query of ["", "recent "]) {
+            await open(made, query)
+            await made.host.type(`${query}Old page`)
+            assert.equal(made.host.labels().includes("Old page"), false)
+            await made.host.escape()
+        }
+        made.kernel.use(() => ({ name: "probe", commands: [{ id: "probe.ask", title: "Ask", args: { page: { kind: "url" } }, run: () => {} }] }))
+        made.kernel.start({ settings: null, keybindings: null })
+        await open(made, "history ")
+        await made.host.escape()
+        made.kernel.executeCommand("probe.ask")
+        await tick()
+        await tick()
+        assert.equal(made.host.visible, true)
+        assert.equal(made.host.labels().includes("Old page"), false)
+    })
+
+    const noTools = process.platform === "darwin" && fs.existsSync("/usr/bin/sqlite3") ? false : "needs macOS with /usr/bin/sqlite3"
+    it("reads a locked database with Chromium's tables and leaves no copy", { skip: noTools }, async (t) => {
+        const folder = fs.mkdtempSync(path.join(os.tmpdir(), "browser-history-"))
+        t.after(() => fs.rmSync(folder, { recursive: true }))
+        const database = path.join(folder, "History")
+        const temporary = path.join(folder, "tmp")
+        fs.mkdirSync(temporary)
+        execFileSync("/usr/bin/sqlite3", [database, `
+            CREATE TABLE urls(id INTEGER PRIMARY KEY AUTOINCREMENT, url LONGVARCHAR, title LONGVARCHAR, visit_count INTEGER DEFAULT 0 NOT NULL,
+                typed_count INTEGER DEFAULT 0 NOT NULL, last_visit_time INTEGER NOT NULL, hidden INTEGER DEFAULT 0 NOT NULL);
+            CREATE TABLE visits(id INTEGER PRIMARY KEY AUTOINCREMENT, url INTEGER NOT NULL, visit_time INTEGER NOT NULL, from_visit INTEGER,
+                transition INTEGER DEFAULT 0 NOT NULL, segment_id INTEGER, visit_duration INTEGER DEFAULT 0 NOT NULL);
+            INSERT INTO urls(url, title, last_visit_time) VALUES ('https://a.example/', 'First "quoted" é', 13400000000000000),
+                ('https://b.example/', 'Second', 13400000001000000), ('https://c.example/', NULL, 13400000002000000),
+                ('https://d.example/', '', 13400000002000000), ('https://e.example/', 'Beyond the limit', 13300000000000000);`])
+        // The lock a running browser holds.
+        const browser = execFile("/usr/bin/sqlite3", [database])
+        const locked = new Promise((resolve) => browser.stdout.on("data", (data) => { if (String(data).includes("locked")) resolve(null) }))
+        browser.stdin.write("PRAGMA locking_mode = exclusive; BEGIN EXCLUSIVE; SELECT 'locked';\n")
+        await locked
+        t.after(() => browser.kill())
+        assert.throws(() => execFileSync("/usr/bin/sqlite3", [database, "SELECT * FROM urls"], { stdio: "pipe" }), /locked/)
+
+        // The copy of a run that was cut off.
+        fs.writeFileSync(path.join(temporary, "commandlayer-history"), "left over", { mode: 0o644 })
+        const { host, kernel } = setup([plugin("workbench"), plugin("apps"), plugin("browser")], {
+            settings: '{ "browser.historyLimit": 2 }',
+            services: {
+                expand: (file) => file === HISTORY ? database : file,
+                env: () => temporary,
+                applications: { running: () => [], frontmost: () => null },
+                fs: { modified: (file) => file === HISTORY ? 5 : 0, read: () => null },
+                exec: (command, args) => new Promise((resolve) => {
+                    execFile(command, args, (error, stdout, stderr) => resolve({ code: error ? 1 : 0, stdout, stderr }))
+                }),
+            },
+        })
+        kernel.enter({ query: "history " })
+        for (let i = 0; i < 200 && host.labels()[0] === "Searching…"; i++) await new Promise((resolve) => setTimeout(resolve, 10))
+        assert.deepEqual(host.alerts, [])
+        assert.deepEqual(host.labels(), ["Second", 'First "quoted" é'])
+        assert.deepEqual(fs.readdirSync(temporary), [])
     })
 })

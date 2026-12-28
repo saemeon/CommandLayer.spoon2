@@ -1,4 +1,4 @@
-// The tabs and bookmarks of Chromium browsers, typed URLs and web search.
+// The tabs, bookmarks and history of Chromium browsers, typed URLs and web search.
 
 "use strict"
 
@@ -11,7 +11,18 @@ const BROWSERS = [
     { id: "company.thebrowser.Browser", name: "Arc", data: `${SUPPORT}/Arc/User Data` },
 ]
 const AUTOMATION = "Allow Hammerspoon 2 to control the browser: System Settings > Privacy & Security > Automation"
+const FULL_DISK_ACCESS = "Allow Hammerspoon 2: System Settings > Privacy & Security > Full Disk Access"
 const MAX_URL_LENGTH = 2048
+
+// Copies the file $1 to $2, runs the query $3 on the copy and removes it. A running browser
+// locks the original. It is one process, so the copy goes even when the launcher is reloaded
+// meanwhile. `-c` clones, which takes no time for a large file; `immutable` keeps sqlite3 from
+// writing files of its own beside the copy.
+const HISTORY_SCRIPT = `umask 077
+trap 'rm -f "$2"' EXIT
+rm -f "$2"
+/bin/cp -c "$1" "$2" && /usr/bin/sqlite3 -readonly -json "file:$2?immutable=1" "$3"`
+const historyQuery = (limit) => `select id, url, title, last_visit_time as visited from urls where title <> '' order by last_visit_time desc limit ${limit}`
 
 // Inside an AppleScript string only a backslash and a double quote are special.
 const appleScriptString = (text) => `"${String(text).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`
@@ -107,6 +118,21 @@ function parseBookmarks(text) {
     return found
 }
 
+/**
+ * Reads what sqlite3 printed as JSON; it prints nothing for no rows.
+ * @param {string} stdout
+ * @returns {{ id: number, url: string, title: string, visited: number }[] | null} Null when it
+ *   is not JSON. The error is dropped, since its message quotes the text, which is private.
+ */
+function parseHistory(stdout) {
+    if (stdout.trim() === "") return []
+    try {
+        return JSON.parse(stdout)
+    } catch {
+        return null
+    }
+}
+
 const hostOf = (url) => /^[a-z][\w+.-]*:\/\/([^/?#]+)/i.exec(url)?.[1].replace(/^www\./, "") ?? url
 
 function plugin(cl) {
@@ -115,6 +141,11 @@ function plugin(cl) {
     const reading = new Set()
     /** @type {Map<string, { modified: number, rows: any[] }>} Bookmark rows by file */
     const bookmarks = new Map()
+    /** @type {Map<string, { modified: number, pages: any[] }>} The pages last read, newest first, by bundle id */
+    const history = new Map()
+    /** @type {Promise<void> | null} The read that is running */
+    let readingHistory = null
+    const historyFailed = new Set()
     let warned = false
 
     const runningBrowsers = () => {
@@ -187,6 +218,54 @@ function plugin(cl) {
         return rows
     }
 
+    // One browser after the other, since the copies share one name.
+    async function readHistory(stale) {
+        const folder = cl.host.env("TMPDIR")?.replace(/\/$/, "")
+        const limit = Math.max(0, Math.floor(Number(cl.setting("historyLimit")) || 0))
+        for (const { browser, file, modified } of stale) {
+            // Without the person's own temporary folder there is no private place for a copy.
+            const result = folder
+                ? await cl.exec("/bin/sh", ["-c", HISTORY_SCRIPT, "sh", cl.host.expand(file), `${folder}/commandlayer-history`, historyQuery(limit)])
+                : { code: -1, stdout: "", stderr: "" }
+            const pages = result.code === 0 ? parseHistory(result.stdout) : null
+            if (!pages) {
+                if (!historyFailed.has(browser.id)) cl.alert([`Could not read ${browser.name}'s history`, /not permitted/.test(result.stderr) && FULL_DISK_ACCESS].filter(Boolean).join(". "))
+                historyFailed.add(browser.id)
+                continue
+            }
+            const before = JSON.stringify(history.get(browser.id)?.pages ?? [])
+            history.set(browser.id, { modified, pages })
+            if (JSON.stringify(pages) !== before) cl.invalidate("browser.history")
+        }
+    }
+
+    // The pages of every browser, the latest first, each URL once.
+    function historyRows() {
+        const seen = new Set()
+        return BROWSERS.flatMap((browser) => (history.get(browser.id)?.pages ?? []).map((page) => ({ browser, page })))
+            .sort((a, b) => b.page.visited - a.page.visited)
+            .filter(({ page }) => !seen.has(page.url) && seen.add(page.url))
+            .map(({ browser, page }) => ({
+                kind: "url", id: page.url, url: page.url, label: page.title, description: `${browser.name} · ${hostOf(page.url)}`,
+                keywords: [page.url], icon: { app: browser.id }, command: "browser.open",
+                // The launcher saves the key of a picked row, so the key must not hold the URL.
+                key: `browser.history:${browser.id}:${page.id}`,
+            }))
+    }
+
+    // The pages of the last read are shown at once; only the first read is waited for.
+    function askHistory() {
+        const stale = []
+        for (const browser of BROWSERS) {
+            const file = `${browser.data}/${cl.setting("profile")}/History`
+            const modified = cl.host.fs.modified(file)
+            if (!modified) history.delete(browser.id)
+            else if (history.get(browser.id)?.modified !== modified) stale.push({ browser, file, modified })
+        }
+        if (stale.length && !readingHistory) readingHistory = readHistory(stale).finally(() => { readingHistory = null })
+        return readingHistory && history.size === 0 ? readingHistory.then(historyRows) : historyRows()
+    }
+
     function typedUrlRows(query) {
         const url = parseUrl(query)
         return url ? [{ kind: "url", id: url, url, label: url, description: "Open URL", icon: { symbol: "link" }, command: "browser.open" }] : []
@@ -224,7 +303,8 @@ function plugin(cl) {
         name: "browser",
         configuration: {
             application: { type: "string", default: "", description: "The bundle id of the browser a URL opens in; empty for the default browser." },
-            profile: { type: "string", default: "Default", description: "The browser profile bookmarks are read from." },
+            profile: { type: "string", default: "Default", description: "The browser profile bookmarks and history are read from." },
+            historyLimit: { type: "number", default: 300, description: "How many pages of history are read from each browser, the latest first." },
             searchUrl: { type: "string", default: "https://duckduckgo.com/?q=%s", description: "The address of a web search; %s is the text." },
         },
         commands: [
@@ -255,11 +335,14 @@ function plugin(cl) {
         sources: {
             "browser.tabs": { mode: "list", kinds: ["tab"], pickers: ["root", "tabs", "recent"], uses: ["frontmostAppID"], rows: tabRows },
             "browser.bookmarks": { mode: "list", kinds: ["url"], pickers: ["bookmarks"], rows: bookmarkRows },
+            // It names no `kinds`: a question for a URL does not list the history unasked.
+            "browser.history": { mode: "list", pickers: ["history"], rows: askHistory },
             "browser.typedUrl": { mode: "search", kinds: ["url"], pickers: ["root"], rows: typedUrlRows },
         },
         pickers: [
             { name: "tabs", prefix: "tabs ", placeholder: "Go to a tab", empty: "No tabs" },
             { name: "bookmarks", prefix: "bookmarks ", placeholder: "Open a bookmark", empty: "No bookmarks" },
+            { name: "history", prefix: "history ", placeholder: "Open a page from the history", empty: "No history", order: "given" },
         ],
         context: {
             // The page in front, while a browser is in front: an item, and its parts.
