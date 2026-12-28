@@ -1,10 +1,10 @@
 # Command Layer
 
-A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), shaped like VS Code's command palette.
+A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2).
 
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum, the prefixes and the window panel](assets/launcher.gif)
 
-In VS Code, the command palette is one text field that reaches every command, file and setting from the keyboard. Command Layer does the same for macOS: press a key, type a few letters, press return.
+It opens apps, files, windows and browser tabs, and runs commands, from one text field: press a key, type a few letters, press return. The keys, the prefixes and the settings files follow VS Code's command palette.
 
 It replaces [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon), which is written in Lua for Hammerspoon 1.
 
