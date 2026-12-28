@@ -1,0 +1,183 @@
+"use strict"
+
+const { describe, it } = require("node:test")
+const assert = require("node:assert/strict")
+const { setup, tick, plugin } = require("./fakehost.js")
+
+const leaf = (title, enabled = true) => ({ title, enabled, separator: false })
+// The shape Hammerspoon 2 gave for Finder: a separator is an item with no title.
+const MENUS = [
+    { title: "Apple", enabled: true, separator: false, items: [leaf("About This Mac")] },
+    { title: "Finder", enabled: true, separator: false, items: [
+        leaf("About Finder"), leaf("", false), leaf(""),
+        { title: "Services", enabled: true, separator: false, items: [leaf("Remove Paywall")] },
+        leaf("Empty Trash", false),
+    ] },
+    { title: "File", enabled: true, separator: false, items: [
+        leaf("New Folder"),
+        { title: "Open With", enabled: true, separator: false, items: [
+            leaf("Preview"),
+            { title: "Other", enabled: true, separator: false, items: [leaf("Too Deep")] },
+        ] },
+        { title: "", enabled: true, separator: true },
+    ] },
+    leaf("Lonely"),
+]
+const LIMITS = { maxDepth: 3, maxItems: 400, skip: ["Apple", "Services"] }
+
+function launcher({ settings, frontmost = { id: "com.apple.finder", name: "Finder" }, selects = true, running = true } = {}) {
+    const calls = []
+    const timers = []
+    const state = { menus: MENUS }
+    const made = setup([plugin("workbench"), plugin("apps"), plugin("appmenus")], {
+        settings,
+        services: {
+            expand: (path) => path,
+            applications: { running: () => [], frontmost: () => frontmost },
+            menus: {
+                items: (app) => { calls.push(["items", app]); return state.menus },
+                activate: (app) => { calls.push(["activate", app]); return running },
+                select: (app, path) => { calls.push(["select", app, path]); return selects },
+            },
+            clipboard: { write: (text) => calls.push(["copy", text]) },
+            after: (seconds, fn) => timers.push([seconds, fn]),
+        },
+    })
+    // Runs the timers that are waiting, as the app would after their delay.
+    const elapse = () => { for (const [, fn] of timers.splice(0)) fn() }
+    return Object.assign(made, { calls, timers, state, elapse })
+}
+
+describe("appmenus", () => {
+    it("loads without problems", () => {
+        assert.deepEqual(launcher().problems, [])
+    })
+
+    it("lists the items that can be chosen, with their path", () => {
+        assert.deepEqual(plugin("appmenus").flattenMenus(MENUS, LIMITS), [
+            { title: "About Finder", path: ["Finder", "About Finder"] },
+            { title: "New Folder", path: ["File", "New Folder"] },
+            { title: "Preview", path: ["File", "Open With", "Preview"] },
+        ])
+    })
+
+    it("stops at maxItems and follows maxDepth", () => {
+        const { flattenMenus } = plugin("appmenus")
+        assert.deepEqual(flattenMenus(MENUS, { ...LIMITS, maxItems: 2 }).map((item) => item.title), ["About Finder", "New Folder"])
+        assert.deepEqual(flattenMenus(MENUS, { ...LIMITS, maxDepth: 4, skip: [] }).map((item) => item.title),
+            ["About This Mac", "About Finder", "Remove Paywall", "New Folder", "Preview", "Too Deep"])
+    })
+
+    it("shows the picker first and the menu items a moment later", async () => {
+        const { kernel, host, calls, timers, elapse } = launcher()
+        kernel.enter({ query: "menus " })
+        await tick()
+        assert.equal(host.shows, 1)
+        assert.deepEqual(calls, [])
+        assert.deepEqual(host.labels(), ["No menu items"])
+        assert.equal(timers[0][0], 0.05)
+        elapse()
+        await tick()
+        assert.deepEqual(calls, [["items", "com.apple.finder"]])
+        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [
+            ["About Finder", "Finder ▸ Finder"], ["New Folder", "Finder ▸ File"], ["Preview", "Finder ▸ File ▸ Open With"],
+        ])
+    })
+
+    it("shows the kept items at once and reads again only after cacheSeconds", async () => {
+        const { kernel, host, calls, timers, elapse } = launcher({ settings: '{ "appmenus.cacheSeconds": 10 }' })
+        kernel.enter({ query: "menus " })
+        await tick()
+        elapse()
+        await tick()
+        await host.escape()
+        host.time += 9_000
+        kernel.enter({ query: "menus " })
+        await tick()
+        assert.equal(host.labels().length, 3)
+        assert.equal(timers.length, 0)
+        await host.escape()
+        host.time += 2_000
+        kernel.enter({ query: "menus " })
+        await tick()
+        assert.equal(timers.length, 1)
+        elapse()
+        assert.equal(calls.filter((call) => call[0] === "items").length, 2)
+    })
+
+    it("starts one read however often the picker opens before it lands", async () => {
+        const { kernel, host, timers } = launcher()
+        kernel.enter({ query: "menus " })
+        await tick()
+        await host.escape()
+        kernel.enter({ query: "menus " })
+        await tick()
+        assert.equal(timers.length, 1)
+    })
+
+    it("lists menu items in the root picker", async () => {
+        const { kernel, host, elapse } = launcher()
+        kernel.enter()
+        await tick()
+        elapse()
+        await tick()
+        await host.type("new fold")
+        assert.equal(host.labels()[0], "New Folder")
+    })
+
+    it("brings the app to the front, then chooses the item", async () => {
+        const { kernel, host, calls, timers, elapse } = launcher()
+        kernel.enter({ query: "menus " })
+        await tick()
+        elapse()
+        await tick()
+        calls.length = 0
+        await host.pick("Preview")
+        assert.equal(host.visible, false)
+        assert.deepEqual(calls, [["activate", "com.apple.finder"]])
+        assert.equal(timers[0][0], 0.08)
+        elapse()
+        assert.deepEqual(calls[1], ["select", "com.apple.finder", ["File", "Open With", "Preview"]])
+        assert.deepEqual(host.alerts, [])
+    })
+
+    it("chooses an item by app and path, for a key", async () => {
+        const { kernel, calls, elapse } = launcher()
+        await kernel.executeCommand("appmenus.select", { app: "com.apple.mail", path: ["Mailbox", "Get All New Mail"] })
+        elapse()
+        assert.deepEqual(calls, [["activate", "com.apple.mail"], ["select", "com.apple.mail", ["Mailbox", "Get All New Mail"]]])
+    })
+
+    it("says so when the item cannot be chosen or the app is gone", async () => {
+        const first = launcher({ selects: false })
+        await first.kernel.executeCommand("appmenus.select", { app: "a", path: ["x"] })
+        first.elapse()
+        assert.deepEqual(first.host.alerts, ["Menu item unavailable"])
+        const second = launcher({ running: false })
+        await second.kernel.executeCommand("appmenus.select", { app: "a", path: ["x"] })
+        assert.deepEqual(second.host.alerts, ["No longer running"])
+        assert.deepEqual(second.timers, [])
+    })
+
+    it("copies a menu item's path from its actions", async () => {
+        const { kernel, host, calls, elapse } = launcher()
+        kernel.enter({ query: "menus " })
+        await tick()
+        elapse()
+        await tick()
+        calls.length = 0
+        host.highlight("Preview")
+        kernel.press("cmd+k")
+        await tick()
+        await host.pick("Copy Menu Path")
+        assert.deepEqual(calls, [["copy", "File > Open With > Preview"]])
+    })
+
+    it("lists nothing when no app is in front", async () => {
+        const { kernel, host, timers } = launcher({ frontmost: null })
+        kernel.enter({ query: "menus " })
+        await tick()
+        assert.deepEqual(host.labels(), ["No menu items"])
+        assert.deepEqual(timers, [])
+    })
+})
