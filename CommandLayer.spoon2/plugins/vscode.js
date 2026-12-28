@@ -1,0 +1,121 @@
+// VS Code from outside, with nothing installed in it: the `code` CLI, the URLs its own
+// handlers answer, and its menu bar. A stock VS Code runs no command id sent from outside, so
+// a command is reached through the menu item that runs it.
+
+"use strict"
+
+const BUNDLE = "com.microsoft.VSCode"
+const IN_FRONT = `frontmostAppID == '${BUNDLE}'`
+
+const CLI = ["/opt/homebrew/bin/code", "/usr/local/bin/code", "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"]
+
+// The paths are the titles of VS Code's English menu bar.
+const MENU_COMMANDS = [
+    { id: "commandPalette", title: "Command Palette…", symbol: "command", path: ["View", "Command Palette…"] },
+    { id: "goToFile", title: "Go to File…", symbol: "doc.text.magnifyingglass", path: ["Go", "Go to File…"] },
+    { id: "toggleTerminal", title: "Toggle Terminal", symbol: "terminal", path: ["View", "Terminal"] },
+    { id: "newTerminal", title: "New Terminal", symbol: "terminal", path: ["Terminal", "New Terminal"] },
+    { id: "runTask", title: "Run Task…", symbol: "play", path: ["Terminal", "Run Task…"] },
+    { id: "toggleSidebar", title: "Toggle Sidebar", symbol: "sidebar.left", path: ["View", "Appearance", "Primary Side Bar"] },
+    { id: "splitEditor", title: "Split Editor", symbol: "rectangle.split.2x1", path: ["View", "Editor Layout", "Split Right"] },
+    { id: "sourceControl", title: "Source Control", symbol: "arrow.triangle.branch", path: ["View", "Source Control"] },
+    { id: "extensions", title: "Extensions", symbol: "puzzlepiece.extension", path: ["View", "Extensions"] },
+]
+
+// VS Code writes "..." or "…", and appends a shortcut that macOS cannot draw
+// ("Terminal [⌃⇧,]"), which depends on the person's own keybindings.
+const plainTitle = (title) => title.replace(/\.\.\./g, "…").replace(/\s+\[[^\]]*\]$/, "")
+
+/**
+ * Finds the titles a menu bar has now for a path, as a menu item is chosen by its exact titles.
+ * @param {{ title: string, items?: any[] }[]} menus
+ * @param {string[]} path
+ * @returns {string[] | null} null when the item is not there
+ */
+function menuTitles(menus, path) {
+    const titles = []
+    let items = menus
+    for (const wanted of path) {
+        const found = items.find((item) => plainTitle(item.title) === wanted)
+        if (!found) return null
+        titles.push(found.title)
+        items = found.items ?? []
+    }
+    return titles
+}
+
+const POSITION = /^\d+(:\d+)?$/
+
+function plugin(cl) {
+    function selectMenu(path) {
+        if (!cl.host.applications.running().some((app) => app.id === BUNDLE)) { cl.alert("VS Code is not running"); return }
+        // Reading the menus blocks, so the launcher closes first.
+        cl.host.after(0.05, () => {
+            const titles = menuTitles(cl.host.menus.items(BUNDLE), path)
+            if (!titles) { cl.alert(`VS Code has no menu item ${path.join(" > ")}`); return }
+            cl.executeCommand("appmenus.select", { app: BUNDLE, path: titles })
+        })
+    }
+
+    // A target given by id is a path, not a row.
+    function pathsOf(target) {
+        if (typeof target === "string" && target !== "") return [cl.host.expand(target)]
+        return target?.paths?.length ? target.paths : target?.path ? [target.path] : []
+    }
+
+    async function code(args, what) {
+        const bin = CLI.find((path) => cl.host.fs.exists(path))
+        if (!bin) { cl.alert("code CLI not found"); return }
+        const result = await cl.exec(bin, args)
+        if (result.code !== 0) cl.alert(`Could not open ${what} in VS Code`)
+    }
+
+    const openWith = (flag) => ({ target }) => {
+        const paths = pathsOf(target)
+        if (paths.length === 0) { cl.alert("No file or folder to open"); return }
+        return code([flag, ...paths], paths[0])
+    }
+
+    function openAtLine({ target, line }) {
+        const [path] = pathsOf(target)
+        const position = String(line).trim()
+        if (!path) { cl.alert("No file to open"); return }
+        if (!POSITION.test(position)) { cl.alert("A line is a number, or line:column"); return }
+        return code(["--goto", `${path}:${position}`], path)
+    }
+
+    const command = (id, title, symbol, run, args) => ({
+        id: `vscode.${id}`, title, category: "VS Code", icon: { symbol }, when: IN_FRONT, args, run,
+    })
+    const anything = { target: { kind: ["file", "folder", "project"], placeholder: "Which file or project" } }
+
+    return {
+        name: "vscode",
+        commands: [
+            ...MENU_COMMANDS.map(({ id, title, symbol, path }) => command(id, title, symbol, () => selectMenu(path))),
+            command("open", "Open in VS Code", "chevron.left.forwardslash.chevron.right", openWith("--reuse-window"), anything),
+            command("openInNewWindow", "Open in VS Code (New Window)", "macwindow.badge.plus", openWith("--new-window"), anything),
+            command("openAtLine", "Open File at Line…", "doc.text.magnifyingglass", openAtLine, {
+                target: { kind: "file", placeholder: "Which file" },
+                line: {
+                    text: true, placeholder: "Line, or line:column",
+                    validate: (text) => POSITION.test(text.trim()) ? null : "A line is a number, or line:column",
+                },
+            }),
+            // VS Code's Git extension answers this URL and asks where to put the clone.
+            command("cloneRepository", "Clone Repository…", "square.and.arrow.down",
+                ({ repository }) => cl.executeCommand("system.open", {
+                    target: `vscode://vscode.git/clone?url=${encodeURIComponent(repository)}`, title: "VS Code",
+                }),
+                { repository: { text: true, placeholder: "Repository URL to clone in VS Code" } }),
+            // VS Code's settings editor answers this URL and searches for the id.
+            command("openSetting", "Open Setting…", "gearshape",
+                ({ setting }) => cl.executeCommand("system.open", {
+                    target: `vscode://settings/${encodeURIComponent(setting)}`, title: "VS Code",
+                }),
+                { setting: { text: true, placeholder: "Setting id, such as editor.fontSize" } }),
+        ],
+    }
+}
+
+module.exports = Object.assign(plugin, { menuTitles })
