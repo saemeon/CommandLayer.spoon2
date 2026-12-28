@@ -2,6 +2,8 @@
 
 "use strict"
 
+const zoxide = require("../lib/zoxide.js")
+
 const STORAGE = "~/Library/Application Support/Code/User/globalStorage/storage.json"
 
 /**
@@ -61,9 +63,8 @@ function plugin(cl) {
     /** @type {{ path: string, name: string, host?: string, authority?: string }[]} */
     let recent = []
     let recentRead = -1
-    /** @type {string[] | null} */
-    let visited = null
-    let reading = null
+    // zoxide's folders, most used first. Kept, and read again behind each open.
+    const visited = zoxide.reader(cl, ({ folders }) => { if (folders.length) cl.invalidate("projects") })
 
     const short = (path) => path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
 
@@ -77,22 +78,8 @@ function plugin(cl) {
         return recent
     }
 
-    // zoxide's folders, most used first. Kept, and read again behind each open.
-    function readVisited() {
-        reading ??= (async () => {
-            const result = await cl.exec("zoxide", ["query", "--list"])
-            reading = null
-            const paths = result.code === 0 ? result.stdout.split("\n").filter((line) => line.startsWith("/")) : []
-            const changed = visited === null || paths.join("\n") !== visited.join("\n")
-            visited = paths
-            if (changed && paths.length) cl.invalidate("projects")
-            return paths
-        })()
-        return reading
-    }
-
     function rows() {
-        readVisited()
+        visited.read()
         const list = []
         const seen = new Set()
         if (cl.setting("useEditorRecents")) {
@@ -111,7 +98,7 @@ function plugin(cl) {
             }
         }
         const onlyGit = cl.setting("onlyGitRepos")
-        for (const path of visited ?? []) {
+        for (const path of visited.last()?.folders ?? []) {
             if (seen.has(path) || (onlyGit && !cl.host.fs.exists(`${path}/.git`))) continue
             seen.add(path)
             list.push({ path, name: path.slice(path.lastIndexOf("/") + 1) || path })
