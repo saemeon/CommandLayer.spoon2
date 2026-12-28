@@ -60,9 +60,8 @@ From a web search (2026-12-28) of which-key, transient, hydra, Spacemacs, Leader
 
 #### Ready to be found
 done when: the README on GitHub shows the launcher in a screenshot (owner)
-- Q: Will you take a screenshot of the launcher for the README?
-  - why: it shows what the Spoon is at a glance; the picture must hold nothing private
-  - options: done | later | drop
+- [x] a GIF of the launcher at the top of the README (2026-12-28)
+- [ ] pushed, and seen on GitHub
 
 #### Switch over from Hammerspoon 1
 done when: Hammerspoon 1 is off for some days and nothing is missed (owner)

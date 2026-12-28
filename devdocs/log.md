@@ -821,3 +821,7 @@ its end after a reload too.
 ## [2026-12-28] finding | A reload ends running tasks, and a setting's listener is silent
 Seen in Hammerspoon 2.0.1. A program started with `hs.task` ends when the config reloads. One started in the background by
 a shell that has itself ended goes on. `hs.userdefaults.on` did not report a value that the app itself had set 0.5 s earlier.
+
+## [2026-12-28] done | A GIF of the launcher in the README
+`assets/launcher.gif`, 14 s, built from pictures of the launcher's window alone (`hs.window.snapshotForID`), so the desktop is not in
+it. A search in the root can show private rows (a number matched browser pages): look at every frame before publishing one.
