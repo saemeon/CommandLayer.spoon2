@@ -16,6 +16,11 @@ A keyboard launcher for Hammerspoon 2, shaped like VS Code's command palette.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - A presenter for one picker: an optional `presenter` field on a picker, falling back to the active one. To build when a real plugin needs it.
 - An in-launcher editor for settings and keybindings.
+- Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. To try after the core is settled; check first that its `hs.chooser` mock covers what `host/presenter.js` uses.
+- A sign that a command is still running (AppLauncher.spoon2 shows a menu bar dot after 0.2 s). The launcher no longer waits for a slow command that stays, so no time limit is needed; only the sign is open.
+- Focusing a running app with `app.activate(true)` and using `launchOrFocus` only when it is not running or has no window, as AppLauncher.spoon2 does. Compare the two in the app before changing `host/services/applications.js`.
+- A console script for the on-screen checks, like AppLauncher.spoon2's `smoke.js`: it sets up each check and says what should be seen.
+- github.com/hugoh/awesome-hs2 lists Hammerspoon 2 Spoons: a source of test cases for the bridge to other Spoons.
 - The owner's own Hammerspoon 1 scripts (media control, keyboard layer, TV, menubar): ported outside this repository; Hammerspoon 1 retires after them.
 
 ## Topics
