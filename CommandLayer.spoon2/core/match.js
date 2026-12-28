@@ -29,9 +29,10 @@ function textOf(row) {
  * @param {any[]} rows
  * @param {string} query
  * @param {(row: any) => number} [frecency] A row's frecency score, 0 for a row never picked
+ * @param {Map<any, number[]>} [positions] Filled with the places of the matched letters in each kept row's label
  * @returns {any[]} The rows kept; with an empty query, every row, picked ones first
  */
-function rank(rows, query, frecency = () => 0) {
+function rank(rows, query, frecency = () => 0, positions) {
     const weight = (row) => { const f = frecency(row); return f / (f + 8) }
     const trimmed = query.trim()
     if (trimmed === "") {
@@ -45,6 +46,12 @@ function rank(rows, query, frecency = () => 0) {
         finders.set(rows, finder)
     }
     const found = finder.find(trimmed)
+    if (positions) {
+        for (const entry of found) {
+            const length = entry.item.label.length
+            positions.set(entry.item, [...entry.positions].filter((at) => at < length).sort((a, b) => a - b))
+        }
+    }
     const top = found.reduce((max, entry) => Math.max(max, entry.score), 1)
     const scored = found.map((entry, index) => ({
         row: entry.item,

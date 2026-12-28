@@ -234,7 +234,7 @@ function bind() {
     // after it is known to be a click on another app.
     for (const chord of [...chords.open, "escape"]) {
         if (chords.global.includes(chord)) continue
-        const key = hotkeyOf(chord, chord === "escape" ? () => host.presenter.escape() : () => { kernel.press(chord) })
+        const key = hotkeyOf(chord, chord === "escape" ? () => kernel.escape() : () => { kernel.press(chord) })
         if (key) openKeys.push(key)
         else host.log("error", `the key ${chord} could not be bound`)
     }

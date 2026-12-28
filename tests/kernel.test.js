@@ -874,3 +874,342 @@ describe("context", () => {
         assert.deepEqual(host.labels(), ["In browser", "Flagged", "url https://x"])
     })
 })
+
+describe("core gaps", () => {
+    const base = { configurationDefaults: { "quickOpen.defaultPicker": "p" } }
+
+    it("gives a question's sources the answers given before, and waits for slow options", async () => {
+        const log = []
+        let land
+        const repo = () => ({
+            name: "repo", ...base,
+            commands: [
+                { id: "repo.checkout", title: "Checkout", args: { repository: { options: ["a", "b"] }, branch: { pick: "repo.branches" } }, run: (values) => log.push(values) },
+                { id: "repo.tag", title: "Tag", args: { repository: { options: ["a", "b"] }, tag: { options: ({ repository }) => new Promise((resolve) => { land = () => resolve([`${repository}-v1`]) }) } }, run: (values) => log.push(values) },
+            ],
+            sources: { "repo.branches": { mode: "list", rows: async (query, ctx, signal, given) => [{ label: `${given.repository}/main`, value: "main" }] } },
+            pickers: [{ name: "p" }],
+        })
+        const { kernel, host } = setup([repo])
+        kernel.executeCommand("repo.checkout")
+        await tick()
+        await host.pick("b")
+        await tick()
+        assert.deepEqual(host.labels(), ["b/main"])
+        await host.pick("b/main")
+        assert.deepEqual(log, [{ repository: "b", branch: "main" }])
+        kernel.executeCommand("repo.tag", { repository: "a" })
+        await tick()
+        assert.deepEqual(host.labels(), ["Searching…"])
+        land()
+        await tick()
+        assert.deepEqual(host.labels(), ["a-v1"])
+    })
+
+    it("tells the sources of a picker opened by a row which row", async () => {
+        const stacks = () => ({
+            name: "s", ...base,
+            sources: {
+                "s.stacks": { mode: "list", pickers: ["p"], rows: () => [{ label: "web", id: "web", picker: "detail" }] },
+                "s.detail": { mode: "list", pickers: ["detail"], rows: (query, ctx, signal, given) => [{ label: `restart ${given.item.id}` }] },
+            },
+            pickers: [{ name: "p" }, { name: "detail" }],
+        })
+        const { kernel, host } = setup([stacks])
+        kernel.enter()
+        await tick()
+        await host.pick("web")
+        assert.deepEqual(host.labels(), ["restart web"])
+    })
+
+    const lamp = (state, more = {}) => (cl) => ({
+        name: "lamp", ...base,
+        commands: [
+            { id: "lamp.set", title: "Set", after: "back", args: { value: { text: true, optional: true } }, run: ({ value }) => { state.level = value ?? "high"; cl.invalidate("lamp.rows") } },
+            { id: "lamp.slow", title: "Slow", after: "stay", run: () => new Promise((resolve) => { state.finish = () => { state.done = true; cl.invalidate("lamp.rows"); resolve() } }) },
+            { id: "lamp.up", title: "Up", after: "stay", run: () => { state.ups = (state.ups ?? 0) + 1; cl.invalidate("lamp.rows") } },
+        ],
+        sources: {
+            "lamp.rows": { mode: "list", pickers: ["p"], rows: () => [
+                { label: "Status", key: "status", description: `${state.level ?? "low"} ${state.ups ?? 0}${state.done ? " done" : ""}`, picker: "levels" },
+                { label: "Up", key: "up", command: "lamp.up" },
+                { label: "Slow", key: "slow", command: "lamp.slow" },
+            ] },
+            "lamp.levels": { mode: "list", pickers: ["levels"], rows: () => [{ label: "high", key: "high", command: "lamp.set" }] },
+        },
+        pickers: [{ name: "p", ...more }, { name: "levels" }],
+        keybindings: more.keybindings,
+    })
+
+    it("shows the parent's new value after a child picker's command went back", async () => {
+        const state = {}
+        const { kernel, host } = setup([lamp(state)])
+        kernel.enter()
+        await tick()
+        await host.pick("Status")
+        await host.pick("high")
+        assert.equal(host.view.rows.find((row) => row.label === "Status").description, "high 0")
+    })
+
+    it("keeps the highlight on the row after a command that stays, and after its actions", async () => {
+        const state = {}
+        const { kernel, host } = setup([lamp(state, { order: "given", keybindings: [{ key: "cmd+k", command: "quickOpen.showActions" }] })])
+        kernel.enter()
+        await tick()
+        await host.pick("Up")
+        assert.equal(host.view.rows[host.view.selected].label, "Up")
+        host.highlight("Slow")
+        kernel.press("cmd+k")
+        await tick()
+        await host.escape()
+        assert.equal(host.view.rows[host.view.selected].label, "Slow")
+    })
+
+    it("keeps a picker's rows in the order given when it says so", async () => {
+        const ordered = {}
+        const first = setup([lamp(ordered, { order: "given" })])
+        first.kernel.enter()
+        await tick()
+        await first.host.pick("Up")
+        await first.host.pick("Up")
+        assert.deepEqual(first.host.labels(), ["Status", "Up", "Slow"])
+        await first.host.type("s")
+        assert.deepEqual(first.host.labels(), ["Status", "Slow"])
+        const byUse = setup([lamp({})])
+        byUse.kernel.enter()
+        await tick()
+        await byUse.host.pick("Up")
+        assert.deepEqual(byUse.host.labels(), ["Up", "Status", "Slow"])
+    })
+
+    it("takes keys while a command that stays is still running", async () => {
+        const state = {}
+        const { kernel, host } = setup([lamp(state, { order: "given" })])
+        kernel.enter()
+        await tick()
+        await host.pick("Slow")
+        assert.equal(host.visible, true)
+        await host.pick("Up")
+        assert.equal(state.ups, 1)
+        state.finish()
+        await tick()
+        assert.equal(host.view.rows[0].description, "low 1 done")
+    })
+
+    it("waits for a command that another command runs from the open launcher", async () => {
+        const state = {}
+        const order = []
+        const outer = (cl) => ({
+            name: "outer",
+            commands: [{ id: "outer.run", title: "Outer", after: "stay", run: async () => { await cl.executeCommand("lamp.slow"); order.push("after") } }],
+            sources: { "outer.rows": { mode: "list", pickers: ["p"], rows: () => [{ label: "Outer", command: "outer.run" }] } },
+        })
+        const { kernel, host } = setup([lamp(state), outer])
+        kernel.enter()
+        await tick()
+        await host.pick("Outer")
+        assert.deepEqual(order, [])
+        state.finish()
+        await tick()
+        assert.deepEqual(order, ["after"])
+    })
+
+    it("still waits for a command run by id", async () => {
+        const state = {}
+        const { kernel } = setup([lamp(state)])
+        let returned = false
+        kernel.executeCommand("lamp.slow").then(() => { returned = true })
+        await tick()
+        assert.equal(returned, false)
+        state.finish()
+        await tick()
+        assert.equal(returned, true)
+    })
+
+    it("moves the highlight and accepts it by key", async () => {
+        const state = {}
+        const keybindings = [
+            { key: "ctrl+n", command: "quickOpen.selectNext" }, { key: "ctrl+p", command: "quickOpen.selectPrevious" },
+            { key: "ctrl+y", command: "quickOpen.accept" },
+        ]
+        const { kernel, host } = setup([lamp(state, { order: "given", keybindings })])
+        kernel.enter()
+        await tick()
+        kernel.press("ctrl+p")
+        assert.equal(host.view.selected, 2)
+        kernel.press("ctrl+n")
+        kernel.press("ctrl+n")
+        assert.equal(host.view.selected, 1)
+        assert.deepEqual(host.labels(), ["Status", "Up", "Slow"])
+        kernel.press("ctrl+y")
+        await tick()
+        assert.equal(state.ups, 1)
+    })
+
+    it("lets the entry that is not global win while the launcher is open", async () => {
+        const log = []
+        const keys = () => ({
+            name: "k", ...base,
+            commands: [{ id: "k.inside", title: "Inside", after: "stay", run: () => log.push("inside") }],
+            sources: { "k.rows": { mode: "list", pickers: ["p", "other"], rows: () => [{ label: "row" }] } },
+            pickers: [{ name: "p" }, { name: "other" }],
+            keybindings: [{ key: "f19", command: "k.inside" }, { key: "f19", command: "quickOpen", args: { picker: "other" }, global: true }],
+        })
+        const { kernel, host } = setup([keys])
+        kernel.press("f19")
+        await tick()
+        assert.equal(host.visible, true)
+        assert.deepEqual(log, [])
+        kernel.press("f19")
+        await tick()
+        assert.deepEqual(log, ["inside"])
+    })
+
+    it("waits a source's delay before it searches, and searches once", async () => {
+        const timers = []
+        const calls = []
+        const slow = () => ({
+            name: "slow", ...base,
+            sources: { "slow.search": { mode: "search", delay: 0.2, pickers: ["p"], rows: (query) => { calls.push(query); return query ? [{ label: `found ${query}` }] : [] } } },
+            pickers: [{ name: "p" }],
+        })
+        const { kernel, host } = setup([slow], { services: { after: (seconds, fn) => timers.push([seconds, fn]) } })
+        kernel.enter()
+        await tick()
+        for (const text of ["g", "gi", "git"]) await host.type(text)
+        assert.deepEqual(calls, [""])
+        assert.deepEqual(timers.map((timer) => timer[0]), [0.2, 0.2, 0.2])
+        for (const [, fn] of timers) fn()
+        await tick()
+        assert.deepEqual(calls, ["", "git"])
+        assert.deepEqual(host.labels(), ["found git"])
+    })
+
+    it("asks a confirmation that takes time to word", async () => {
+        const log = []
+        const sure = () => ({
+            name: "sure", ...base,
+            commands: [{ id: "sure.go", title: "Go", confirm: async () => { await tick(); return "Really?" }, run: () => log.push("go") }],
+            pickers: [{ name: "p" }],
+        })
+        const { kernel, host } = setup([sure])
+        kernel.executeCommand("sure.go")
+        await tick()
+        await tick()
+        assert.equal(host.view.placeholder, "Really?")
+        await host.pick("Yes")
+        assert.deepEqual(log, ["go"])
+    })
+
+    it("refreshes a lower picker when a context key it read resolves late", async () => {
+        let resolve
+        const late = () => ({
+            name: "late", ...base,
+            commands: [{ id: "late.ask", title: "Ask", after: "stay", args: { x: { options: ["one"] } }, run: () => {} }],
+            sources: { "late.rows": { mode: "list", pickers: ["p"], rows: (query, ctx) => [{ label: `page ${ctx.page ?? "?"}`, key: "page", command: "late.ask" }] } },
+            pickers: [{ name: "p" }],
+            context: { page: () => new Promise((done) => { resolve = done }) },
+        })
+        const { kernel, host } = setup([late])
+        kernel.enter()
+        await tick()
+        await host.pick("page ?")
+        resolve("home")
+        await tick()
+        await host.pick("one")
+        assert.deepEqual(host.labels(), ["page home"])
+    })
+})
+
+describe("presenters", () => {
+    // A second presenter, as small as the contract allows: it keeps what it was given.
+    const second = (seen, broken = false) => {
+        const presenter = {
+            onQuery: null, onPick: null, onDismiss: null,
+            show(view) { if (broken) throw new Error("no window"); seen.view = view; seen.visible = true },
+            update(view) { seen.view = view },
+            hide() { seen.visible = false },
+            highlighted: () => seen.view?.selected ?? 0,
+        }
+        seen.presenter = presenter
+        return presenter
+    }
+    const plugin = (presenter, name = "plain") => () => ({
+        name: "p",
+        configurationDefaults: { "quickOpen.defaultPicker": "p" },
+        commands: [{ id: "p.go", title: "Go", after: "stay", run: () => {} }],
+        sources: {
+            "p.rows": { mode: "list", pickers: ["p"], rows: () => [
+                { label: "Alpha", kind: "letter", id: "a", command: "p.go" }, { label: "Beta", kind: "letter", id: "b", keywords: ["alphabet"] },
+            ] },
+            "p.top": { mode: "list", pickers: ["p"], rows: () => [{ label: "Gamma", id: "g" }, { label: "Delta", id: "d" }] },
+        },
+        pickers: [{ name: "p", sections: [{ source: "p.top", title: "Top" }] }],
+        presenters: { [name]: presenter },
+    })
+
+    it("draws with the presenter the setting names, and takes its picks", async () => {
+        const seen = {}
+        const { kernel, host } = setup([plugin(second(seen))], { settings: '{ "quickOpen.presenter": "plain" }' })
+        kernel.enter()
+        await tick()
+        assert.equal(host.visible, false)
+        assert.deepEqual(seen.view.rows.map((row) => row.label), ["Gamma", "Delta", "Alpha", "Beta"])
+        seen.presenter.onQuery("al")
+        seen.presenter.onPick(0, [])
+        await tick()
+        assert.equal(kernel.isOpen(), true)
+        seen.presenter.onDismiss("escape")
+        await tick()
+        assert.equal(seen.visible, false)
+        assert.equal(kernel.isOpen(), false)
+        assert.equal(seen.presenter.onPick, null)
+    })
+
+    it("lets the escape key reach a presenter that has none of its own", async () => {
+        const seen = {}
+        const { kernel } = setup([plugin(second(seen))], { settings: '{ "quickOpen.presenter": "plain" }' })
+        kernel.enter()
+        await tick()
+        kernel.escape()
+        await tick()
+        assert.equal(kernel.isOpen(), false)
+    })
+
+    it("gives a presenter the kind, the id, the section and the matched letters of a row", async () => {
+        const seen = {}
+        const { kernel } = setup([plugin(second(seen))], { settings: '{ "quickOpen.presenter": "plain" }' })
+        kernel.enter()
+        await tick()
+        assert.deepEqual(seen.view.rows.map((row) => [row.label, row.kind, row.id, row.section]),
+            [["Gamma", undefined, "g", "Top"], ["Delta", undefined, "d", "Top"], ["Alpha", "letter", "a", undefined], ["Beta", "letter", "b", undefined]])
+        seen.presenter.onQuery("aph")
+        const alpha = seen.view.rows.find((row) => row.label === "Alpha")
+        assert.deepEqual(alpha.positions, [0, 2, 3])
+        // Beta matches by its keyword; none of the matched letters is in its label.
+        assert.deepEqual(seen.view.rows.find((row) => row.label === "Beta").positions, [])
+    })
+
+    it("uses the host's presenter by default, and when the named one is missing or breaks", async () => {
+        const plain = setup([plugin(second({}))])
+        plain.kernel.enter()
+        await tick()
+        assert.equal(plain.host.visible, true)
+        assert.deepEqual(plain.kernel.getProblems(), [])
+
+        const missing = setup([plugin(second({}))], { settings: '{ "quickOpen.presenter": "none" }' })
+        missing.kernel.enter()
+        await tick()
+        assert.equal(missing.host.visible, true)
+        assert.match(missing.kernel.getProblems()[0].message, /no presenter "none"/)
+
+        const broken = setup([plugin(second({}, true))], { settings: '{ "quickOpen.presenter": "plain" }' })
+        broken.kernel.enter()
+        await tick()
+        assert.equal(broken.host.visible, true)
+        assert.deepEqual(broken.host.labels(), ["Gamma", "Delta", "Alpha", "Beta"])
+        assert.match(broken.kernel.getProblems()[0].message, /presenter "plain".*no window/)
+        await broken.host.pick("Alpha")
+        assert.equal(broken.kernel.isOpen(), true)
+    })
+})
