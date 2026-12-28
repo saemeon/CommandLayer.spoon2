@@ -52,7 +52,7 @@ function plugin(cl) {
             if (!link.prefix || !takesText(link) || !query.startsWith(link.prefix)) continue
             const text = query.slice(link.prefix.length).trim()
             // With no text yet it is the link's own row, which the kernel then shows once.
-            made.push(text ? { ...textRow(link, text), key: `quicklink:prefix:${link.title}`, args: { query: text } } : textRow(link, ""))
+            made.push({ ...textRow(link, text), first: true, ...(text ? { key: `quicklink:prefix:${link.title}`, args: { query: text } } : {}) })
         }
         return made
     }

@@ -94,6 +94,16 @@ describe("quicklinks", () => {
         assert.equal(other.host.view.placeholder, "Text for the link")
     })
 
+    it("puts the link whose prefix is typed above rows that match, with text and without", async () => {
+        const made = launcher([{ title: "sc a", url: "https://other.example.org" }, SEARCH])
+        await open(made)
+        await made.host.type("sc a")
+        // The letters of "sc a" are in the link's own title too.
+        assert.deepEqual(made.quicklinks(), ["Search Code for “a”", "sc a", "Search Code"])
+        await made.host.type("sc ")
+        assert.deepEqual(made.quicklinks(), ["Search Code", "sc a"])
+    })
+
     it("takes text that matches nothing, then asks which link, of those that take text", async () => {
         const made = launcher([WIKI, SEARCH])
         await open(made)

@@ -109,7 +109,7 @@ Browser and web:
 - [x] `tabs ` lists your tabs and a pick goes to one (2026-12-28)
 - [ ] `bookmarks ` and `history ` list rows and a pick opens one, once Hammerspoon 2 has Full Disk Access; left off for now (owner, 2026-12-28)
 - [ ] `media ` shows your own media menu with the right states of the speaker and the TV
-- [ ] a link in `quicklinks.links` opens
+- [x] a link in `quicklinks.links` opens (2026-12-28)
 - [ ] with a file in `sites/`: a key command reaches the page in Brave and a `js` command runs; with "Allow JavaScript from Apple Events" off, the alert says where to turn it on
 - [ ] `webview.open` shows a page in the middle with the focus, a second page replaces it, escape closes it and the focus goes back
 
@@ -123,7 +123,8 @@ Text, sound and calculation:
 - [ ] with the cursor in a password field: Emoji & Symbols and a screen capture press no key and an alert names the app; Play/Pause gives an alert, and does the music react?
 
 Your own files:
-- [ ] a command in `shell.commands` in `settings.json` is a row and runs; a row from `spoons.methods` runs with a real Spoon
+- [x] a command in `shell.commands` in `settings.json` is a row and runs (2026-12-28)
+- [ ] a row from `spoons.methods` runs with a real Spoon
 - [ ] a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager
 - [ ] with `urlhandler.enabled` and a harmless command listed, its URL runs it and an unlisted one is refused
 

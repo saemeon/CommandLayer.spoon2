@@ -272,6 +272,7 @@ Every row is an item. `label` is required.
 | `keywords` | Texts matched beside the label (at most 160 characters in all). The description is never matched. |
 | `icon` | `{ app: bundleId }`, `{ file: path }`, `{ fileType: uti }`, `{ symbol: sfSymbolName }`, `{ path: imageFile }` or `{ font: name, glyph: text }`. |
 | `alwaysShow` | Kept whatever is typed, after the matching rows. |
+| `first` | On a row of a `search` source: above the matching rows, for a row the person asked for by its prefix. |
 | `enabled: false` | Shown faded; picking it does nothing. |
 | `when` | The row is shown only while the clause holds. |
 | `value` | In a question: the answer, in place of the row. |

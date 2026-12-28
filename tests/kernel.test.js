@@ -635,6 +635,21 @@ describe("sources", () => {
         assert.deepEqual(host.logs, ["error: source b.bad: no rows"])
     })
 
+    it("puts a search's row with `first` above the matching rows, once, and its other rows below", async () => {
+        const { kernel, host } = setup([demo(), () => ({
+            name: "order",
+            sources: {
+                "order.list": { mode: "list", pickers: ["order"], rows: () => [{ label: "ab match" }, { label: "ab link", key: "link" }] },
+                "order.search": { mode: "search", pickers: ["order"], rows: (query) => query ? [{ label: "found" }, { label: "ab link", key: "link", first: true }] : [] },
+            },
+            pickers: [{ name: "order", prefix: "o " }],
+        })])
+        kernel.enter({ query: "o " })
+        await tick()
+        await host.type("o ab")
+        assert.deepEqual(host.labels(), ["ab link", "ab match", "found"])
+    })
+
     it("hides a row whose when does not hold, and keeps an alwaysShow row", async () => {
         const rows = () => ({
             name: "r", configurationDefaults: { "quickOpen.defaultPicker": "p" },

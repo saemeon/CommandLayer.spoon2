@@ -20,6 +20,7 @@ const settingsFile = require("./settings.js")
  * @property {string} [picker] A picker picking the row opens, with the row as its item
  * @property {string[]} [keywords] Matched beside the label
  * @property {boolean} [alwaysShow] Kept whatever is typed
+ * @property {boolean} [first] A search's row that goes above the matching rows
  * @property {boolean} [enabled] False for a row that cannot be picked
  * @property {string} [when] The row is shown only while this clause holds
  * @property {any} [icon] Whatever the host draws as the row's image
@@ -662,6 +663,9 @@ function create(host, options = {}) {
             }
             for (const row of match.rank(level.combined, "", score)) add(row)
         } else {
+            for (const name of names) {
+                for (const row of level.searches.get(name)?.rows ?? []) if (row.first) add(row)
+            }
             for (const row of match.rank(level.combined, text, score, positions)) add(row)
             for (const row of level.combined) if (row.alwaysShow) add(row)
         }

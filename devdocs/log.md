@@ -675,3 +675,8 @@ Found by the owner. `hs.fs.attributes` logs an error for a file that is missing,
 bookmarks of a browser that is not installed. The host now looks whether the file is there first.
 One error stays: `hs.fs.read` on Brave's bookmarks, "Operation not permitted", as long as
 Hammerspoon 2 has no Full Disk Access.
+
+## [2026-12-28] decision | A search's row can go first (`first`)
+With many tabs open, a tab that matched stood above the link whose prefix was typed, since found
+rows always came after the matching ones. The owner agreed to one optional row field, `first`,
+for rows of a `search` source. Only `quicklinks` uses it, for a link's own prefix.
