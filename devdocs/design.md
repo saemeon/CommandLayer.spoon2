@@ -1,8 +1,9 @@
 # Design
 
 The contract between the kernel and its plugins, as agreed on 2026-12-28. Reasons and
-rejected options are in [log.md](log.md). This page is a proposal until the kernel exists;
-after that the code and its generated reference win.
+rejected options are in [log.md](log.md). The kernel exists since 2026-12-28; where this page
+and `core/kernel.js` differ, the code wins and this page is corrected. The field lists are in
+[Reference](#reference) at the end.
 
 ## Goal
 
@@ -145,3 +146,143 @@ A specific plugin is written only where rows or state are wanted.
 
 Profiles, an in-launcher settings and keybindings editor, swappable matchers and rankers,
 a webview presenter, highlighting of matched letters (the chooser cannot draw it).
+
+## Reference
+
+What `core/kernel.js` accepts. `plugins/apps.js` with `tests/apps.test.js` is the model plugin.
+
+### Plugin file
+
+`plugins/<name>.js` exports `(cl) => declaration`. A helper the tests need is added with
+`module.exports = Object.assign(plugin, { helper })`. The file never touches `hs`; it reaches
+the world through `cl`.
+
+| Field | Meaning |
+|---|---|
+| `name` | The plugin's name. Every command id and source name is `name` or starts with `name.`. |
+| `configuration` | `{ key: { type, default, enum, description } }`; the setting is `"<name>.<key>"`. `type` is `string`, `number`, `boolean`, `array` or `object`. `"<name>.enabled": false` switches the plugin off. |
+| `configurationDefaults` | `{ "<setting>": value }`: another default for a declared setting. |
+| `commands` | A list of commands. |
+| `sources` | `{ "<name>": source }`. |
+| `pickers` | A list of pickers. |
+| `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |
+| `context` | `{ key: getter }` or `{ key: { get, when, item } }`. |
+| `dispose` | Called when the plugin is unloaded (a reload, a stop). |
+
+### `cl`
+
+| Member | Meaning |
+|---|---|
+| `cl.exec(command, args, { cwd, input, signal, env })` | Runs a program. Resolves with `{ code, stdout, stderr }` and never rejects. A name without `/` is found on the PATH with Homebrew's folders. |
+| `cl.setting(key)` | The plugin's own setting, or `"<other>.<key>"`. Read it when used, not at load. |
+| `cl.invalidate(source)` | The source's rows changed; an open picker that shows it asks again. |
+| `cl.executeCommand(id, args)` | Runs a command; resolves with what `run` returned. |
+| `cl.alert(text)`, `cl.log(level, text)` | An alert on screen; a line in the console (`"error"` or `"info"`). |
+| `cl.setContext(key, value)` | Sets a context key that has no getter. |
+| `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
+| `cl.getCommands()`, `cl.getPickers()`, `cl.getKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. |
+| `cl.host` | The host's services, below. |
+
+### Host services
+
+`host/index.js` and one file per service in `host/services/`, each `(host) => ({ name: service })`.
+A service returns plain data, never an `hs` object. A plugin that needs more adds a file there,
+checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a fake through
+`setup(plugins, { services })`.
+
+| Service | Meaning |
+|---|---|
+| `host.exec`, `host.alert`, `host.log`, `host.now()` | As on `cl`. |
+| `host.home`, `host.expand(path)` | The home folder; `~` expanded. |
+| `host.fs.read(path)`, `.exists`, `.isDirectory`, `.list`, `.modified` | Files, synchronous. `read` gives `null` for a missing file. |
+| `host.userDir()`, `host.readUserFile(name)`, `host.writeUserFile(name, text)` | The person's folder. |
+| `host.open(target, { bundle, application, reveal, text })` | `/usr/bin/open`; `target` is a path, a URL or a list. Resolves with `{ code, stdout, stderr }`. |
+| `host.clipboard.read()`, `.write(text)` | The clipboard as text. |
+| `host.applications.running()`, `.frontmost()` | `{ id, name, pid, path, hidden }`; `id` is the bundle id. |
+| `host.applications.launchOrFocus(id)`, `.hide(id)`, `.quit(id)` | By bundle id. |
+| `host.after(seconds, fn)` | A timer. |
+| `host.restart()` | Reads the files and loads every plugin again. |
+
+### Row
+
+Every row is an item. `label` is required.
+
+| Field | Meaning |
+|---|---|
+| `label`, `description` | The two lines of the row. |
+| `kind`, `id` | What the item is and which one. History is kept under `kind:id`; `key` replaces that. |
+| `command`, `args` | What picking the row runs. The row itself is given to the first argument of the command that takes its kind. |
+| `picker` | A picker that picking the row opens, with the row as its item. |
+| `keywords` | Texts matched beside the label (at most 160 characters in all). The description is never matched. |
+| `icon` | `{ app: bundleId }`, `{ file: path }`, `{ fileType: uti }`, `{ symbol: sfSymbolName }` or `{ path: imageFile }`. |
+| `alwaysShow` | Kept whatever is typed, after the matching rows. |
+| `enabled: false` | Shown faded; picking it does nothing. |
+| `when` | The row is shown only while the clause holds. |
+| `value` | In a question: the answer, in place of the row. |
+| any other field | Stays on the item: `path`, `url`, `pid`. A `when` clause reads it by name. |
+
+### Command
+
+| Field | Meaning |
+|---|---|
+| `id`, `title`, `category` | The palette row reads `Category: Title`. A command without a title is in no list. `${query}` in the title is the typed text of a text command. |
+| `palette: false` | Not in the palette (it is still offered on `cmd+k` and runs by id). |
+| `when` | The command is offered only while the clause holds. |
+| `args` | `{ name: argument }`, asked in this order. |
+| `confirm` | A text with `${arg.field}`, or `(values, ctx) => text or null`. Asked last, Yes or No. |
+| `after` | `"close"` (default: the launcher closes before `run`), `"stay"` (it stays on fresh rows after an `invalidate`) or `"back"` (one level up). |
+| `prefix` | A text command's own prefix: typing it shows the command alone with the rest as its text. |
+| `run(values, ctx)` | May return a promise. An exception is one alert. |
+
+### Argument
+
+| Field | Meaning |
+|---|---|
+| `kind` | The item kind it takes, or a list of kinds. |
+| `when` | A clause over the item: `viewItem` is its kind, its fields are keys, item context keys are computed for it. |
+| `pick` | Where the question's rows come from: a source name, a picker name, or a list. Without it, an item argument asks every source whose `kinds` it takes. |
+| `options` | Fixed choices: values, rows, or `(values, ctx) => rows`. |
+| `text: true` | Takes typed text. `validate(text, values)` returns a reason to refuse it. |
+| `current`, `preferCurrent` | `current` names a context key holding an item or a value. It answers when the command runs by id (a key, a call); with `preferCurrent` also when picked from a list. |
+| `optional` | Not asked when nothing gives it. |
+| `title`, `placeholder`, `empty` | The question's prompt, and the text when it has no rows. |
+
+### Source
+
+| Field | Meaning |
+|---|---|
+| `mode` | `"list"`: asked once per open with `""`, filtered by the kernel. `"search"`: asked on each keystroke with the text; its rows are shown as given, after the list rows. |
+| `rows(query, ctx, signal)` | Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
+| `kinds` | The item kinds its rows carry, so a question for that kind asks this source. |
+| `pickers` | The pickers it joins, by name. |
+| `uses` | Context keys it reads, when it reads them after an `await`. Keys read before are tracked. |
+
+### Picker
+
+| Field | Meaning |
+|---|---|
+| `name`, `title`, `placeholder`, `empty` | Its name, and what the field shows. |
+| `prefix` | Typing it in the entry picker switches to this picker; a word carries its space (`"files "`). |
+| `sources` | Source names, beside the sources that name the picker. The kernel's own source `commands` is the palette. |
+| `sections` | `[{ source, limit, title }]`: with nothing typed, the first rows of each source, then the rest. |
+| `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
+
+The shipped pickers are `root` (the default) and `commands` (`>`), in `plugins/workbench.js`.
+
+### Context
+
+A getter is `(ctx) => value` or a promise of one, computed at most once per open and only
+when read. With `when`, it is computed only while the clause holds. With `item: true` the
+getter is `(ctx, item) => value`, computed per item for a clause about a row. Keys the kernel
+sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
+`frontmostApp` (an app item), `frontmostAppID`, `frontmostAppName`, and the item key `appRunning`.
+
+### Tests
+
+`tests/<name>.test.js` uses `setup([plugin("workbench"), plugin("<name>")], { services, settings })`
+from `tests/fakehost.js`. It returns `{ kernel, host, problems }`. `host.answers = (command,
+args) => ({ stdout })` answers `cl.exec`; `host.execs` records the calls. A person's actions:
+`kernel.enter({ query })`, `await tick()`, `await host.type(text)`, `await host.pick(label)`,
+`host.highlight(label)`, `kernel.press("cmd+k")`, `await host.escape()`. What is on screen:
+`host.labels()`, `host.view`. Expected values come from hand calculation or a known output,
+never from the code under test, and each new test is seen failing once on broken code.
