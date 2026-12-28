@@ -9,40 +9,126 @@ A keyboard launcher for macOS on [Hammerspoon 2](https://github.com/Hammerspoon/
 
 ## How it works
 
+<!-- Four drafts of the chart. The owner picks one; the others go. -->
+
+### Draft A: the parts and what flows between them
+
 ```mermaid
 flowchart LR
     you([You press a key<br>and type])
     files[/"Your files:<br>settings.json<br>keybindings.json<br>plugins/"/]
 
     subgraph spoon [Command Layer]
-        direction LR
+        direction TB
         kernel["Kernel<br>pickers, prefixes,<br>when clauses, ranking"]
-        presenter["Presenter<br>the list on screen"]
-        plugins["Plugins<br>one file each:<br>sources give rows,<br>commands run by id"]
+        subgraph plugins [Plugins, one file each]
+            direction TB
+            sources["Sources<br>give rows"]
+            commands["Commands<br>run by id"]
+            presenter["Presenter<br>draws the list"]
+            themes["Icon themes"]
+        end
     end
 
     subgraph tools [What already exists]
         direction TB
-        macos["macOS<br>apps, windows, menus, Spotlight"]
+        macos["macOS<br>apps, windows, menus"]
         spoons["Other Spoons"]
-        cli["Command line tools<br>git, brew, rg, gh"]
+        cli["Command line tools"]
     end
 
     you --> kernel
     files --> kernel
-    kernel -- "asks for rows" --> plugins
-    plugins -- "rows" --> kernel
+    sources -- "rows" --> kernel
     kernel -- "view" --> presenter
     presenter -- "your pick" --> kernel
-    kernel -- "runs the row's command" --> plugins
-    plugins -- "dispatch" --> macos
-    plugins -- "dispatch" --> spoons
-    plugins -- "dispatch" --> cli
+    kernel -- "runs" --> commands
+    commands -- "dispatch" --> tools
+```
+
+### Draft B: one launch, step by step
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant P as Presenter (a plugin)
+    participant K as Kernel
+    participant S as Sources (plugins)
+    participant C as Command (a plugin)
+    participant T as macOS, a Spoon or a CLI
+
+    You->>K: alt+space
+    K->>S: rows for the root picker?
+    S-->>K: apps, commands, projects
+    K->>P: view
+    You->>P: type "files rep"
+    P->>K: text
+    K->>S: rows for the files picker?
+    S-->>K: matching files
+    K->>P: ranked rows
+    You->>P: pick report.pdf
+    P->>K: the row
+    K->>C: run system.open with the row
+    C->>T: open report.pdf
+```
+
+### Draft C: the layers
+
+```mermaid
+flowchart TB
+    subgraph yours [Yours]
+        direction LR
+        settings["settings.json"]
+        keys["keybindings.json"]
+        own["plugins/ of your own"]
+    end
+    subgraph plugins [Plugins: everything you see]
+        direction LR
+        sources["Sources<br>apps, files, windows,<br>tabs, menus"]
+        commands["Commands"]
+        pickers["Pickers<br>and prefixes"]
+        presenter["Presenter"]
+        themes["Icon themes"]
+    end
+    subgraph core [Kernel: knows no plugin by name]
+        direction LR
+        match["Match and rank"]
+        when["when clauses"]
+        ask["Ask for arguments"]
+        run["Run by id"]
+    end
+    subgraph host [Host: the only part that touches Hammerspoon]
+        direction LR
+        hs["hs.* calls"]
+    end
+    subgraph world [What already exists]
+        direction LR
+        macos["macOS"]
+        spoons["Other Spoons"]
+        cli["Command line tools"]
+    end
+    yours --> plugins
+    plugins --> core
+    core --> host
+    host --> world
+```
+
+### Draft D: what a row is
+
+```mermaid
+flowchart LR
+    typed(["You type<br>files rep"]) --> picker{"Prefix<br>files"}
+    picker --> source["Source files.search<br>asks Spotlight"]
+    source --> row["Row<br>kind: file<br>label: report.pdf<br>command: system.open"]
+    row --> pick(["You pick it"])
+    pick --> command["Command system.open<br>runs by id"]
+    command --> tool["macOS opens the file"]
+    row -. "cmd+k" .-> actions["Other commands<br>that take a file:<br>Reveal, Copy Path,<br>Open With"]
 ```
 
 - The **kernel** knows no plugin, picker or kind of row by name. It matches what you type, asks the plugins for rows and runs commands by id.
 - A **plugin** declares sources, commands, pickers and keys. It holds no logic that a tool already has: it dispatches.
-- The **presenter** only draws rows and reports a pick, so it can be replaced.
+- The **presenter** is a plugin too. It only draws rows and reports a pick, so another one can replace it.
 
 ## Install
 
