@@ -79,15 +79,16 @@ function plugin(cl) {
         return cl.getKeybindings().filter(is).map((entry) => ({ key: entry.chord, global: entry.global, when: entry.when, own: entry.source === FILES.keybindings }))
     }
 
+    const titleOf = (command) => [command.category, command.title.replace("${query}", "…")].filter(Boolean).join(": ")
+
     // Every key in effect with what it runs, then the commands and lists without a key.
     function keyTable() {
         const pickers = cl.getPickers()
         const commands = cl.getCommands().filter((command) => command.title)
-        const title = (command) => [command.category, command.title.replace("${query}", "…")].filter(Boolean).join(": ")
         const listRow = (picker) => ({ what: { name: picker.name }, plugin: picker.plugin, label: picker.title ?? picker.name, note: `quickOpen ${JSON.stringify({ picker: picker.name })}` })
         const commandRow = (id, args) => {
             const command = commands.find((each) => each.id === id)
-            return { what: { command: id, args }, plugin: command?.plugin, label: command ? title(command) : id, note: [id, args && JSON.stringify(args)].filter(Boolean).join(" ") }
+            return { what: { command: id, args }, plugin: command?.plugin, label: command ? titleOf(command) : id, note: [id, args && JSON.stringify(args)].filter(Boolean).join(" ") }
         }
         const start = pickers.find((picker) => picker.name === cl.setting("quickOpen.defaultPicker"))
         const bound = cl.getKeybindings().map((entry) => {
@@ -146,9 +147,10 @@ function plugin(cl) {
             sources: sources.map((source) => ({ name: source.name, label: labelOf(source), list: source.mode === "list" })).sort((a, b) => a.label.localeCompare(b.label)),
             fields: Object.fromEntries(fields.map((field) => [field, listSchema()[field]])),
             plugins: cl.getPlugins(),
-            commands: cl.getCommands().filter((command) => command.title).map((command) => ({
-                id: command.id, plugin: command.plugin, title: command.title.replace("${query}", "…"), keys: keysFor({ command: command.id }),
-            })),
+            // One without a title is run by other plugins, and is known by its id.
+            commands: cl.getCommands().map((command) => ({
+                id: command.id, plugin: command.plugin, title: command.title?.replace("${query}", "…"), label: command.title ? titleOf(command) : command.id, keys: keysFor({ command: command.id }),
+            })).sort((a, b) => a.label.localeCompare(b.label)),
             keybindings: keyTable(),
             settings: cl.getConfiguration().filter(({ key }) => key !== "pickers"),
             problems: cl.getProblems().map((problem) => `${problem.source}: ${problem.message}`),

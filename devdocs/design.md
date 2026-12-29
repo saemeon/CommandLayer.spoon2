@@ -209,7 +209,7 @@ the world through `cl`.
 | Field | Meaning |
 |---|---|
 | `name` | The plugin's name. Every command id and source name is `name` or starts with `name.`. |
-| `configuration` | `{ key: { type, default, enum, description } }`; the setting is `"<name>.<key>"`. `type` is `string`, `number`, `boolean`, `array` or `object`. An `object` can declare `properties`, each like a setting, and the settings window draws a form for them. `"<name>.enabled": false` switches the plugin off. |
+| `configuration` | `{ key: { type, default, enum, description } }`; the setting is `"<name>.<key>"`. `type` is `string`, `number`, `boolean`, `array` or `object`. An `object` can declare `properties`, each like a setting, and the settings window draws a form for them. `format` says more about a text: `"color-hex"` is a colour, `"command"` a command's id. `items` says what an array holds; with `format: "command"` it is a list of commands, each an id or, when `items` has `properties`, `{ command, title, args }`, and `lines: true` allows `"-"` between them. The window then searches the commands, the schema offers the ids, and the kernel names an id that does not exist. `"<name>.enabled": false` switches the plugin off. |
 | `configurationDefaults` | `{ "<setting>": value }`: another default for a declared setting. |
 | `commands` | A list of commands. |
 | `sources` | `{ "<name>": source }`. |

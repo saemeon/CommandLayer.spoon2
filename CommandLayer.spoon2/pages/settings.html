@@ -53,6 +53,14 @@ a:hover { text-decoration: underline; }
 .row small { display: block; color: var(--soft); }
 .row[draggable=true] { cursor: grab; }
 .row.inside { padding-left: 36px; }
+.row hr { border: 0; border-top: 1px solid var(--soft); margin: 0; }
+.results button { display: block; width: 100%; text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 5px 8px; border-radius: 5px; }
+.results button[aria-current=true], .results button:hover { background: var(--accent); color: white; }
+.row .results small { display: inline; margin-left: 8px; }
+.row .results button[aria-current=true] small, .row .results button:hover small { color: inherit; }
+.setting .commands .row > input[type=text] { width: 150px; }
+.asfile .card { margin-bottom: 8px; }
+.asfile small { overflow-wrap: anywhere; }
 .row.over { box-shadow: inset 0 2px var(--accent); }
 input, select, button { font: inherit; }
 input[type=text], input[type=number], select { padding: 4px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--page); color: CanvasText; }
@@ -283,20 +291,14 @@ function valuesControl({ key, value, items }, set) {
     el("div", { className: "row" }, more, el("button", { className: "plain", onclick: add }, "Add")))
 }
 
-// An array of objects: one row for each, with a control for each declared property. The first
-// property says what a new one is.
-function arrayControl({ key, value = [], items, offered = () => true }, set) {
-    const entries = value.map((entry) => ({ ...entry }))
-    const [main, ...others] = Object.entries(items.properties)
+// The rows of an array whose order counts: moved by dragging or with the arrows, and taken out.
+function movable(entries, set, contentOf) {
     const move = (from, to) => { if (from === to || !entries[from]) return draw(); entries.splice(to, 0, ...entries.splice(from, 1)); set(entries) }
-    const lines = entries.map((entry, index) => {
-        const line = row(labelOf(entry[main[0]]), null, ...others.map(([name, declared]) => el("label", {}, `${words(name)} `, control({ ...declared, key: `${key} ${index + 1} ${name}`, value: entry[name] ?? declared.default }, (next) => {
-            if (next === null || next === "") delete entry[name]; else entry[name] = next
-            set(entries)
-        }))),
-        el("button", { className: "x", ariaLabel: `Up ${index + 1}`, disabled: index === 0, onclick: () => move(index, index - 1) }, "↑"),
-        el("button", { className: "x", ariaLabel: `Down ${index + 1}`, disabled: index === entries.length - 1, onclick: () => move(index, index + 1) }, "↓"),
-        el("button", { className: "x", ariaLabel: `Remove ${index + 1}`, onclick: () => { entries.splice(index, 1); set(entries) } }, "✕"))
+    return entries.map((entry, index) => {
+        const line = row(...contentOf(entry, index),
+            el("button", { className: "x", ariaLabel: `Up ${index + 1}`, disabled: index === 0, onclick: () => move(index, index - 1) }, "↑"),
+            el("button", { className: "x", ariaLabel: `Down ${index + 1}`, disabled: index === entries.length - 1, onclick: () => move(index, index + 1) }, "↓"),
+            el("button", { className: "x", ariaLabel: `Remove ${index + 1}`, onclick: () => { entries.splice(index, 1); set(entries) } }, "✕"))
         line.draggable = true
         line.ondragstart = (event) => event.dataTransfer.setData("text/plain", String(index))
         line.ondragover = (event) => { event.preventDefault(); line.classList.add("over") }
@@ -304,6 +306,61 @@ function arrayControl({ key, value = [], items, offered = () => true }, set) {
         line.ondrop = (event) => { event.preventDefault(); move(Number(event.dataTransfer.getData("text/plain")), index) }
         return line
     })
+}
+
+// The commands with every typed word in their name, then those with it in their id only.
+function commandsFor(text) {
+    const typed = text.toLowerCase().split(/\s+/).filter(Boolean)
+    const having = (textOf) => typed.length ? state.commands.filter((command) => typed.every((word) => textOf(command).toLowerCase().includes(word))) : []
+    return [...new Set([...having((command) => command.title ? command.label : ""), ...having((command) => `${command.label} ${command.id}`)])]
+}
+const commandName = (id) => state.commands.find((command) => command.id === id)?.label ?? `${id}, not there`
+
+// A field that finds a command, with what it finds below. Enter takes the marked one.
+function commandSearch(placeholder, pick, ariaLabel) {
+    let at = 0
+    const results = el("div", { className: "results" })
+    const input = el("input", { type: "text", placeholder, ariaLabel, oninput: () => { at = 0; list() }, onkeydown(event) {
+        const count = results.children.length
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); at = (at + (event.key === "ArrowDown" ? 1 : count - 1)) % (count || 1); list() }
+        if (event.key === "Enter") results.children[at]?.click()
+        if (event.key === "Escape") { input.value = ""; list() }
+    } })
+    const list = () => results.replaceChildren(...commandsFor(input.value).slice(0, 8).map((command, index) => el("button", { ariaCurrent: String(index === at), onclick: () => pick(command.id) }, command.label, command.label === command.id ? null : el("small", {}, command.id))))
+    return el("div", { className: "grow" }, input, results)
+}
+
+// A setting that holds one command.
+const commandControl = ({ key, value }, set) => el("div", { className: "card" }, row(commandName(value), commandName(value) === value ? null : value), el("div", { className: "row" }, commandSearch("Choose another command…", set, key)))
+
+// A setting that holds commands in an order. Args are written in the file and kept here.
+function commandsControl({ key, value, items }, set) {
+    const entries = (value ?? []).map((entry) => typeof entry === "string" ? { command: entry } : { ...entry })
+    const store = () => set(entries.map((entry) => Object.keys(entry).length === 1 ? entry.command : entry))
+    const isLine = (entry) => items.lines && entry.command === "-"
+    const titled = (entry, index) => field(entry.title ?? "", (title) => { if (title.trim()) entry.title = title.trim(); else delete entry.title; store() }, { placeholder: "Own title", ariaLabel: `Title of ${key} ${index + 1}` })
+    return el("div", { className: "card commands" },
+        ...movable(entries, store, (entry, index) => isLine(entry) ? [el("hr"), null] : [commandName(entry.command), [commandName(entry.command) === entry.command ? null : entry.command, entry.args && `with ${JSON.stringify(entry.args)}`].filter(Boolean).join(" "), items.properties?.title ? titled(entry, index) : null]),
+        el("div", { className: "row", style: "align-items:start" }, commandSearch("Add a command…", (command) => { entries.push({ command }); store() }, `Add to ${key}`),
+            items.lines ? el("button", { className: "plain", onclick: () => { entries.push({ command: "-" }); store() } }, "Add a Line") : null))
+}
+
+// What only the file can change is shown as it is.
+function shownValue(value) {
+    const text = (each) => typeof each === "string" ? each : JSON.stringify(each)
+    const lines = Array.isArray(value) ? value.map((each) => each?.title ? [each.title, Object.entries(each).filter(([name]) => name !== "title").map(([name, part]) => `${name}: ${text(part)}`).join(", ")] : [text(each)]) : Object.entries(value ?? {}).map(([name, each]) => [name, text(each)])
+    return lines.length ? [el("div", { className: "card" }, ...lines.map(([label, note]) => row(label, note)))] : []
+}
+
+// An array of objects: one row for each, with a control for each declared property. The first
+// property says what a new one is.
+function arrayControl({ key, value = [], items, offered = () => true }, set) {
+    const entries = value.map((entry) => ({ ...entry }))
+    const [main, ...others] = Object.entries(items.properties)
+    const lines = movable(entries, set, (entry, index) => [labelOf(entry[main[0]]), null, ...others.map(([name, declared]) => el("label", {}, `${words(name)} `, control({ ...declared, key: `${key} ${index + 1} ${name}`, value: entry[name] ?? declared.default }, (next) => {
+        if (next === null || next === "") delete entry[name]; else entry[name] = next
+        set(entries)
+    })))])
     const free = main[1].enum.filter((name) => offered(name) && !entries.some((entry) => entry[main[0]] === name))
     return el("div", { className: "card" }, ...lines, row("", null, dropdown([["", `Add a ${main[0]}…`], ...choices(free)], "", (name) => set([...entries, { [main[0]]: name }]), { ariaLabel: `Add to ${key}` })))
 }
@@ -326,10 +383,12 @@ function control(setting, set) {
     if (setting.enum) return dropdown([...new Set([...setting.enum, setting.value ?? ""])].map((value) => [value, setting.enumItemLabels?.[setting.enum.indexOf(value)] || value]), setting.value, set, label)
     if (setting.format === "color-hex") return colorControl(setting, set)
     if (setting.type === "number") return el("input", { type: "number", step: "any", min: setting.minimum ?? setting.exclusiveMinimum ?? "", placeholder: setting.default ?? "", value: setting.value ?? "", onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)), ...label })
+    if (setting.format === "command") return commandControl(setting, set)
+    if (setting.items?.format === "command") return commandsControl(setting, set)
     if (setting.type === "array" && setting.items?.properties) return arrayControl(setting, set)
     if (setting.type === "array" && ["string", "number"].includes(setting.items?.type)) return valuesControl(setting, set)
     if (setting.type === "string") return field(setting.value ?? "", set, label)
-    return el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json")
+    return el("div", { className: "asfile" }, ...shownValue(setting.value), el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json"))
 }
 
 const groupOf = (setting) => setting.key.split(".")[0]

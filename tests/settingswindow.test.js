@@ -256,6 +256,52 @@ describe("settings window", () => {
         assert.deepEqual(linked("Nothing here", about), ["Nothing here"])
     })
 
+    describe("a setting that holds commands", () => {
+        const holder = () => ({
+            name: "holder", commands: ["quiet", "loud", "last"].map((name) => ({ id: `holder.${name}`, run() {} })),
+            configuration: {
+                one: { type: "string", format: "command", default: "holder.quiet", description: "One." },
+                many: { type: "array", default: ["gone.shipped"], items: { type: ["string", "object"], format: "command", lines: true, properties: { command: { type: "string" }, title: { type: "string" }, args: { type: "object" } } }, description: "Many." },
+            },
+        })
+
+        it("names what does not exist, but not in a shipped value or a plugin that is off", () => {
+            const messages = (settings) => setup([demo, holder], { settings: JSON.stringify(settings) }).problems.map((problem) => problem.message).filter((message) => message.startsWith("holder"))
+            assert.deepEqual(messages({}), [])
+            assert.deepEqual(messages({ "holder.one": "holder.loud", "holder.many": ["holder.loud", "-", { command: "holder.last", args: { a: 1 } }] }), [])
+            const wrong = { "holder.one": "no.such", "holder.many": ["holder.loud", { command: "gone.own" }, 3, { title: "x" }] }
+            assert.deepEqual(messages(wrong), ['holder.one: there is no command "no.such"', 'holder.many, entry 2: there is no command "gone.own"', "holder.many, entry 3: must be a command's id", "holder.many, entry 4: must be a command's id"])
+            assert.deepEqual(messages({ ...wrong, "holder.enabled": false }), [])
+        })
+
+        it("finds a command by its name first, then by its id", () => {
+            const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+            const commands = [{ id: "quickOpen.hide", title: "Close", label: "Close" }, { id: "editor.open", label: "editor.open" }, { id: "a.b", title: "Open Issue", label: "GitHub: Open Issue" }]
+            const find = new Function("state", `${/function commandsFor\([\s\S]*?\n}\n/.exec(html)?.[0]}; return commandsFor`)({ commands })
+            assert.deepEqual(find("open").map((each) => each.id), ["a.b", "quickOpen.hide", "editor.open"])
+            assert.deepEqual(find("issue GIT").map((each) => each.id), ["a.b"])
+            assert.deepEqual(find(" "), [])
+        })
+
+        it("offers the ids to an editor of the file", () => {
+            const { properties } = launcher({}, [holder]).kernel.settingsSchema()
+            assert.ok(properties["holder.many"].items.anyOf[0].enum.includes("-"))
+            assert.ok(properties["holder.many"].items.anyOf[1].properties.command.enum.includes("holder.loud"))
+            assert.ok(!properties["holder.many"].items.anyOf[1].properties.command.enum.includes("-"))
+            assert.deepEqual(properties["holder.many"].items.anyOf[1].required, ["command"])
+        })
+
+        it("is written with its lines, titles and args, and gives the page every command with a name", () => {
+            const { send, settings, state } = launcher({}, [holder])
+            const value = ["holder.loud", "-", { command: "holder.last", title: "Mine", args: { a: 1 } }]
+            assert.ok(send({ do: "set", key: "holder.many", value }).done)
+            assert.deepEqual(settings()["holder.many"], value)
+            assert.match(send({ do: "set", key: "holder.many", value: [3] }).error, /must be string or object/)
+            assert.match(send({ do: "set", key: "holder.many", value: [{ command: "holder.loud", icon: "x" }] }).error, /has no "icon"/)
+            assert.equal(state().commands.find((each) => each.id === "holder.quiet").label, "holder.quiet")
+        })
+    })
+
     it("changes one field of a list and keeps the comments, then takes it back", () => {
         const { send, list, texts, settings } = launcher({ "settings.json": '// mine\n{\n    "demo.size": 4, // four\n}\n' })
         assert.deepEqual(send({ do: "list", name: "demo", field: "order", value: "given" }), { done: true, name: null })

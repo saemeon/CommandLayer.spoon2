@@ -117,7 +117,7 @@ function plugin(cl) {
             useEditorRecents: { type: "boolean", default: true, description: "VS Code's own recent folders ahead of the rest." },
             remoteProjects: { type: "boolean", default: true, description: "VS Code's recent folders on SSH hosts, opened in a remote window." },
             onlyGitRepos: { type: "boolean", default: true, description: "Of zoxide's folders, only those that are git repositories." },
-            opensWith: { type: "string", default: "editor.open", description: "The command that opens a project, given its path as target." },
+            opensWith: { type: "string", format: "command", default: "editor.open", description: "The command that opens a project, given its path as target." },
         },
         commands: [{
             id: "projects.open", title: "Open Project", category: "Projects", icon: { symbol: "folder" }, args: { project: { kind: "project", pick: "projects" } },

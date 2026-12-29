@@ -21,7 +21,7 @@ module.exports = (cl) => {
     const entryOf = (entry) => typeof entry === "string" ? { command: entry } : entry ?? {}
     const commandOf = (id) => cl.getCommands().find((command) => command.id === id)
 
-    // A command whose plugin is off has no entry; checkSetting has named one that is misspelt.
+    // A command whose plugin is off has no entry; the kernel has named one that is misspelt.
     function entries() {
         const count = cl.getProblems().length
         const problems = count ? [{ title: count === 1 ? "1 Problem in Your Files…" : `${count} Problems in Your Files…`, run: () => cl.executeCommand("workbench.showProblems") }, LINE] : []
@@ -33,19 +33,9 @@ module.exports = (cl) => {
         })]
     }
 
-    // A shipped entry may name what the person switched off; only their own list is their mistake.
-    function checkSetting() {
-        if (!cl.getConfiguration().find((entry) => entry.key === "menubar.commands")?.modified) return
-        for (const [index, given] of cl.setting("commands").entries()) {
-            const id = entryOf(given).command
-            if (given !== "-" && !commandOf(id)) cl.problem(`menubar.commands, entry ${index + 1}: there is no command "${id}"`)
-        }
-    }
-
     // The settings and the problems are known only after every plugin has loaded.
     cl.host.after?.(0, () => {
         if (disposed || cl.setting("enabled") !== true) return
-        checkSetting()
         const wrong = cl.getProblems().length > 0
         cl.host.menubar.show({
             symbol: wrong ? "exclamationmark.triangle" : "command",
@@ -61,7 +51,8 @@ module.exports = (cl) => {
         configuration: {
             commands: {
                 type: "array", default: COMMANDS,
-                description: "The menu's entries: a command's id, { command, title, args }, or \"-\" for a line.",
+                items: { type: ["string", "object"], format: "command", lines: true, properties: { command: { type: "string" }, title: { type: "string" }, args: { type: "object" } } },
+                description: "The entries of the menu, from top to bottom. In the file, each is a command's id, { command, title, args }, or \"-\" for a line.",
             },
         },
         dispose() {

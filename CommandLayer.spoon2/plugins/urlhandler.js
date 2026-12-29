@@ -52,19 +52,9 @@ function plugin(cl) {
         cl.executeCommand(command, values)
     }
 
-    function checkSetting() {
-        const ids = new Set(cl.getCommands().map((command) => command.id))
-        for (const [index, id] of cl.setting("commands").entries()) {
-            const where = `urlhandler.commands, entry ${index + 1}`
-            if (!isText(id)) cl.problem(`${where}: must be a command's id`)
-            else if (!ids.has(id)) cl.problem(`${where}: there is no command "${id}"`)
-        }
-    }
-
     // The settings are known only after every plugin has loaded. A host without a timer gets no handler.
     cl.host.after?.(0, () => {
         if (disposed || cl.setting("enabled") !== true) return
-        checkSetting()
         cl.host.urlEvents.bind(EVENT, handle)
         bound = true
     })
@@ -76,7 +66,7 @@ function plugin(cl) {
         configurationDefaults: { "urlhandler.enabled": false },
         configuration: {
             commands: {
-                type: "array", default: [],
+                type: "array", items: { type: "string", format: "command" }, default: [],
                 description: "The ids of the commands a hammerspoon2://commandlayer?command=<id>&args=<JSON object> URL may run. "
                     + "Any web page can open such a URL and choose the args, so list no command that runs what its args say, such as shell.run. "
                     + "Needs urlhandler.enabled, which is off as shipped.",

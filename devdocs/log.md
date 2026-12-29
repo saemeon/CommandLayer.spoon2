@@ -978,3 +978,10 @@ names the tool ("The list comes from Spotlight."), after the owner: "that the pl
 The owner: "Maybe we should even add links to the tools so people can go and see what we leverage". `links: { word: url }` in a declaration; the word is a link
 in the description and behind "Requires", so there is no extra line. The page sends the plugin and the word, and only a declared address is opened.
 The `bc` of macOS is Gavin Howard's, not GNU's. Small Unix tools with no page of their own (ps, pmset, osascript) have no link.
+
+## [2026-12-29] decision | A setting can say that it holds commands
+The owner, on the menu bar's list: "it could be kind of a type, since I think commands exist at multiple places", "some type of type hint in the setting", then "yes build it".
+`format: "command"` on a text or on the `items` of a list, as `color-hex` does for a colour. Used by `menubar.commands`, `urlhandler.commands` and
+`projects.opensWith`; the first two lost their own check. Args stay in the file: the window shows and keeps them. The `commands` of a list are left for later,
+since an entry there can be a list too and has keys and icons.
+The owner on values the window did not show: "do we, at other places, hide things?" A value whose form is not declared had only the button to the file; it is now shown above it.

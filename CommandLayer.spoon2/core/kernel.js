@@ -532,6 +532,11 @@ function create(host, options = {}) {
         }
         const styled = styles.read(settings["quickOpen.style"])
         style = styled.style
+        // A shipped command may belong to a plugin that is off; only what the person names is their mistake.
+        for (const key of Object.keys(read.values)) {
+            if (!declared[key] || settings[key] !== read.values[key] || settings[`${key.split(".")[0]}.enabled`] === false) continue
+            for (const message of settingsFile.commandMistakes(key, settings[key], declared[key], (id) => commands.has(id))) problem("settings.json", message)
+        }
         for (const message of styled.problems) problem("settings.json", `quickOpen.style: ${message}`)
         for (const [keys, group] of Object.entries(settings["quickOpen.keyGroups"])) {
             const chord = settingsFile.normalizeKey(keys)
@@ -1463,7 +1468,7 @@ function create(host, options = {}) {
         getPickers: () => [...pickers.values()],
         getSources: () => [...sources.values()],
         getKeybindings: () => keybindings.slice(),
-        settingsSchema: () => settingsFile.settingsSchema(withChoices()),
+        settingsSchema: () => settingsFile.settingsSchema(Object.fromEntries(Object.entries(withChoices()).map(([key, declaration]) => [key, settingsFile.withCommandIds(declaration, [...commands.keys()].sort())]))),
     }
 }
 
