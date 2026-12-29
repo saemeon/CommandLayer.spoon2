@@ -45,7 +45,7 @@ p { margin: 0 0 8px; color: var(--soft); }
 .row > .grow { flex: 1; min-width: 0; }
 .row small { display: block; color: var(--soft); }
 .row[draggable=true] { cursor: grab; }
-.row.out > .grow { opacity: .5; }
+.row.inside { padding-left: 36px; }
 .row.over { box-shadow: inset 0 2px var(--accent); }
 input, select, button { font: inherit; }
 input[type=text], input[type=number], select { padding: 4px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--page); color: CanvasText; }
@@ -95,6 +95,9 @@ let state = null
 let tab = "lists"
 const chosen = { lists: "root", settings: "quickOpen", plugins: { plugin: null, command: null } }
 const open = new Set()
+// The sources opened on a list's page, and what was found in each since the last refresh.
+const opened = new Set()
+let found = {}
 let searched = ""
 
 // Every text comes in as text, never as HTML: titles come from plugins and files.
@@ -122,8 +125,19 @@ window.refresh = async function refresh() {
     const answer = await ask({ do: "state" })
     if (answer.error) { say(answer.error); return }
     state = JSON.parse(answer.state)
+    found = {}
     say(state.unreadable.length ? `${state.unreadable.join(" and ")} has a mistake; nothing can be changed until it is solved` : state.problems[0] ?? "")
     draw()
+}
+
+async function loadElements(source) {
+    const into = found
+    if (into[`${source} asked`]) return
+    into[`${source} asked`] = true
+    const answer = await ask({ do: "elements", source })
+    into[source] = answer.elements ? JSON.parse(answer.elements) : []
+    if (answer.error) say(answer.error)
+    if (into === found) draw()
 }
 
 const row = (label, note, ...controls) => el("div", { className: "row" }, el("div", { className: "grow" }, label, note ? el("small", {}, note) : null), ...controls)
@@ -133,6 +147,7 @@ const dropdown = (options, value, onSet, props = {}) => {
     return node
 }
 const labelOf = (name) => state.sources.find((source) => source.name === name)?.label ?? name
+const nameOf = (name) => state.sources.find((each) => each.name === name)?.label ?? state.commands.find((each) => each.id === name)?.title ?? state.lists.find((each) => each.name === name)?.title ?? name
 const choices = (names) => names.map((name) => [name, labelOf(name)])
 const shownPrefix = (prefix) => prefix.trim()
 
@@ -176,14 +191,34 @@ function listPage(list) {
             row("Prefix", "Typed first, it opens this list. A word ends with a space.", field(list.prefix, (value) => set("prefix", value || null), { ariaLabel: "Prefix" }))))
     }
     parts.push(el("h3", {}, "Keybindings"), keys)
-    const submenus = state.lists.filter((each) => each.parent === list.name).sort((a, b) => a.name.localeCompare(b.name))
-    if (submenus.length) {
-        parts.push(el("h3", {}, "Submenus"), el("div", { className: "card" }, ...submenus.map((each) => row(each.title || each.name, each.name,
-            each.enabled ? null : "off", ...(each.keys ?? []).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${each.name}`, onclick: () => go(each.name) }, "Configure…")))))
+    // A switch says whether the list shows the source, the command or the list of that name.
+    const toggle = (name) => el("input", { type: "checkbox", checked: !list.without.includes(name), ariaLabel: `Show ${name}`, onchange: (event) => change({ do: "show", name: list.name, element: name, value: event.target.checked }) })
+    const configure = (name) => {
+        const target = state.lists.find((each) => each.name === name && each.parent)
+        return target ? [...(target.keys ?? []).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${name}`, onclick: () => go(name) }, "Configure…")] : []
     }
-    if (list.panel) return parts.concat(ending(list))
+    const element = ({ name, label }, className = "") => { const line = row(label, name, ...configure(name), toggle(name)); if (className) line.classList.add(className); return line }
+    const listed = new Set([...list.entries.map((each) => each.name), ...list.sources, ...list.joined])
+    // The panel of a list is its own source; its elements are shown at once, those of another source when it is opened.
+    const panel = `${list.name}.panel`
+    const elements = (source) => {
+        if (!(source in found)) { loadElements(source); return [row("Reading…", null)] }
+        for (const each of found[source]) listed.add(each.name)
+        return found[source]
+    }
+    const missing = () => list.without.filter((name) => !listed.has(name)).map((name) => element({ name, label: nameOf(name) }))
+    const submenus = () => {
+        const left = state.lists.filter((each) => each.parent === list.name && !listed.has(each.name)).sort((a, b) => a.name.localeCompare(b.name))
+        return left.length ? [el("h3", {}, "Submenus"), el("div", { className: "card" }, ...left.map((each) => row(each.title || each.name, each.enabled ? each.name : `${each.name}, off`, ...configure(each.name))))] : []
+    }
+    if (list.joined.includes(panel)) {
+        const now = elements(panel).map((each) => each instanceof Node ? each : element(each))
+        parts.push(el("h3", {}, "Elements"), el("p", {}, "What the list shows now. A command that is off here keeps its keys."), el("div", { className: "card" }, ...now, ...missing()), ...submenus())
+    }
+    if (list.panel) return parts.concat(el("h3", {}, "Commands"), el("p", {}, "A command that is off here keeps its keys."), el("div", { className: "card" }, ...list.entries.map((each) => element(each)), ...missing()), ending(list))
 
-    const all = [...list.sources, ...list.joined]
+    const every = [...list.sources, ...list.joined].filter((source) => source !== panel)
+    const all = every.filter((source) => !list.without.includes(source))
     const sections = list.sections.map((section) => ({ ...section }))
     const store = () => set("sections", sections.length ? sections : list.own ? null : [])
     const first = el("div", { className: "card" })
@@ -215,19 +250,22 @@ function listPage(list) {
         dropdown([["", "Most used first"], ["given", "Given: as the sources have them"]], list.order, (value) => set("order", value || null), { ariaLabel: "Order" }))))
 
     const shown = el("div", { className: "card" })
-    const leaveOut = (source) => change({ do: "leaveOut", name: list.name, source })
-    for (const source of list.sources) {
-        shown.append(row(labelOf(source), null, el("button", { className: "x", ariaLabel: `Remove ${source}`, onclick: () => leaveOut(source) }, "✕")))
+    for (const source of every) {
+        const isOpen = opened.has(source)
+        const added = list.changed.includes("sources") && list.sources.includes(source)
+        shown.append(row(labelOf(source), null,
+            state.sources.some((each) => each.name === source && each.list) ? el("button", { className: "x", ariaLabel: `${isOpen ? "Close" : "Open"} ${source}`, onclick: () => { if (isOpen) opened.delete(source); else opened.add(source); draw() } }, isOpen ? "▾ Commands" : "▸ Commands") : null,
+            added ? el("button", { className: "x", title: "Take out of the list", ariaLabel: `Remove ${source}`, onclick: () => set("sources", list.sources.filter((each) => each !== source)) }, "✕") : null, toggle(source)))
+        if (isOpen) {
+            const inside = elements(source)
+            shown.append(...(inside.length ? inside.map((each) => each instanceof Node ? each : element(each, "inside")) : [row("Its rows run no command of their own", null)]))
+        }
     }
-    for (const source of list.joined) shown.append(row(labelOf(source), null, el("button", { className: "x", ariaLabel: `Remove ${source}`, onclick: () => leaveOut(source) }, "✕")))
-    for (const source of list.without) {
-        const line = row(labelOf(source), "without", el("button", { className: "plain", onclick: () => change({ do: "putBack", name: list.name, source }) }, "Put Back"))
-        line.classList.add("out")
-        shown.append(line)
-    }
+    if (!list.joined.includes(panel)) shown.append(...missing())
     const more = state.sources.filter((source) => source.list).map((source) => source.name).filter((source) => !all.includes(source) && !list.without.includes(source))
     shown.append(row("Add a source", null, dropdown([["", "Choose…"], ...choices(more)], "", (source) => set("sources", [...list.sources, source]), { ariaLabel: "Add a source" })))
-    parts.push(el("h3", {}, "Sources"), el("p", {}, "Where the rows come from."), shown)
+    parts.push(el("h3", {}, "Sources"), el("p", {}, "Where the rows come from. A switch hides a source, or one of its commands, in this list only."), shown)
+    if (!list.joined.includes(panel)) parts.push(...submenus())
     return parts.concat(ending(list))
 }
 

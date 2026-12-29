@@ -899,3 +899,9 @@ A test window that takes the keyboard also takes what the owner types: run such 
 The owner asked why "Ambilight style" is a list. Each submenu of a panel is a picker, so the window listed it. It is now under "Submenus" on the page of
 its panel, with a page of its own behind it. The parent is found by the name (`<panel>.<item>`, `lib/panel.js`), so a picker needs no new field.
 The page can be drawn headless with the state of the test host, which takes no keyboard from the owner.
+
+## [2026-12-29] decision | `without` names commands and lists too; the window draws switches
+The owner wanted to switch the elements of a fixed list, such as the TV controls, and saw that a panel is a list and that a view needs only the difference
+to its default. So `without` takes any name: a source, a command, or a picker the rows lead to. One filter in `compose`, no new field for plugins.
+`cl.getRows(source)` lets the window ask for the rows. An element hidden by its state now (the TV is off) has no switch until it is there; a text line has none.
+A name that is both a source and a picker leaves out both.

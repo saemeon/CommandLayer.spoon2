@@ -87,23 +87,25 @@ describe("settings window", () => {
         assert.deepEqual(settings(), { "quickOpen.style": { selectionColor: "#FF950073" } })
     })
 
-    it("leaves a source out of a list and puts it back", () => {
+    it("switches a source and a command of a list off and on, and writes only what is off", () => {
         const { send, list, settings, state } = launcher()
         send({ do: "list", name: "root", field: "sections", value: [{ source: "demo.one", limit: 2 }] })
-        send({ do: "leaveOut", name: "root", source: "demo.one" })
-        assert.deepEqual([list("root").joined.includes("demo.one"), list("root").without], [false, ["demo.one"]])
-        assert.deepEqual(settings().pickers.root, { without: ["demo.one"], sections: [] })
-        assert.deepEqual(state().problems, [])
-        send({ do: "putBack", name: "root", source: "demo.one" })
-        assert.deepEqual([list("root").joined.includes("demo.one"), list("root").without], [true, []])
+        send({ do: "show", name: "root", element: "demo.one", value: false })
+        send({ do: "show", name: "root", element: "workbench.reload", value: false })
+        assert.deepEqual(settings().pickers.root, { sections: [], without: ["demo.one", "workbench.reload"] })
+        assert.deepEqual([state().problems, list("root").joined.includes("demo.one")], [[], true])
+        send({ do: "show", name: "root", element: "demo.one", value: true })
+        send({ do: "show", name: "root", element: "workbench.reload", value: true })
+        assert.deepEqual(settings().pickers.root, { sections: [] })
     })
 
-    it("takes a source the person added out of the list again, without a trace", () => {
-        const { send, list, settings } = launcher()
-        send({ do: "list", name: "demo", field: "sources", value: ["demo.two"] })
-        send({ do: "leaveOut", name: "demo", source: "demo.two" })
-        assert.deepEqual(list("demo").sources, [])
-        assert.deepEqual(settings().pickers.demo, { sources: [] })
+    it("names what a view and a source hold, each command once", async () => {
+        const { list, page } = launcher()
+        assert.ok(list("home").entries.length > 0)
+        const answer = await page.handler(JSON.stringify({ do: "elements", source: "commands" }))
+        const names = JSON.parse(answer.elements).map((each) => each.name)
+        assert.ok(names.includes("workbench.reload"))
+        assert.equal(new Set(names).size, names.length)
     })
 
     it("describes the lists and gives the sources names to read", () => {

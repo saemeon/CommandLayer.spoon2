@@ -235,6 +235,7 @@ the world through `cl`.
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
 | `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. |
 | `cl.getConfiguration()` | Every setting by key, those of plugins that are off too: `{ key, value, modified, type, default, enum, description }`. `modified`: `settings.json` sets it. |
+| `cl.getRows(source)` | A promise of the rows a `"list"` source gives now, before any `when` is read. |
 | `cl.getContextKeys()` | The names of the context keys, without those of a row (`item`). Read a value with `cl.contextValue(ctx, key)`. |
 | `cl.getPerformance()`, `cl.resetPerformance()` | How long each source and context key took: `{ name, count, total, max, last, median, p90 }` in milliseconds, the longest `max` first. |
 | `cl.getLogLevels()`, `cl.getLogLevel()`, `cl.setLogLevel(level)` | How much reaches the console: `off`, `error` or `info`. Until Hammerspoon 2 reloads. |
@@ -346,7 +347,7 @@ command alone. `plugins/brew.js` is the model.
 | `sources` | Source names, beside the sources that name the picker. The kernel's own source `commands` is the palette. |
 | `commands` | A view: the commands it shows, in this order. Each is an id, or `{ command, args, title, icon, mnemonic, after, repeat }`, where all but `command` change how it is shown or run here. A command keeps its own name, icon and `when`. `{ picker, title, icon, mnemonic }` leads to another picker; back from there comes to this one. In a list of the person's own a name that does not exist is a problem; in a shipped one the entry is left out, as its plugin may be off. |
 | `presenter` | The presenter that draws it, `"keyPanel"` for the host's key panel. Without one the launcher's own. Typing the picker's prefix goes on in the list. |
-| `without` | Source names the list leaves out, also those that name it themselves. |
+| `without` | What the list leaves out, by name: a source, also one that names this list itself, a command, or a picker its rows lead to. The command keeps its keys and stays in other lists. |
 | `sections` | `[{ source, limit, title }]`: with nothing typed, the first rows of each source, then the rest. |
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
 | `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |

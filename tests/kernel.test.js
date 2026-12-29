@@ -1880,8 +1880,29 @@ describe("a list without a source", () => {
         assert.deepEqual(host.labels(), ["two"])
     })
 
+    it("leaves out a command and a list, in a list and in a view", async () => {
+        const parts = () => ({
+            name: "p", commands: ["a", "b"].map((id) => ({ id: `p.${id}`, title: id, run() {} })),
+            sources: { "p.rows": { mode: "list", pickers: ["root"], rows: () => [{ label: "a", key: "a", command: "p.a" }, { label: "b", key: "b", command: "p.b" }, { label: "sub", key: "s", picker: "p.sub" }] } },
+            pickers: [{ name: "p.sub", title: "sub" }, { name: "p.view", title: "view", commands: ["p.a", "p.b", { picker: "p.sub" }] }],
+        })
+        const shown = async (picker, without) => {
+            const { kernel, host, problems } = setup([root, parts], { settings: JSON.stringify({ "quickOpen.defaultPicker": "root", pickers: { [picker]: { without } } }) })
+            assert.deepEqual(problems, [])
+            kernel.enter({ picker })
+            await tick()
+            return host.labels()
+        }
+        assert.deepEqual(await shown("root", ["p.a", "p.sub"]), ["b"])
+        assert.deepEqual(await shown("p.view", ["p.a", "p.sub"]), ["b"])
+    })
+
+    it("says nothing about what belongs to a plugin that is off", () => {
+        assert.deepEqual(start({ "one.enabled": false, pickers: { root: { without: ["one"] } } }).problems, [])
+    })
+
     it("names a source that does not exist, and a section that is not in the list", () => {
-        assert.match(start({ pickers: { root: { without: ["three"] } } }).problems[0].message, /no source "three"/)
+        assert.match(start({ pickers: { root: { without: ["three"] } } }).problems[0].message, /no source, command or list "three"/)
         assert.match(start({ pickers: { root: { without: ["one"], sections: [{ source: "one" }] } } }).problems[0].message, /sections: "one" is not a source of this list/)
     })
 })

@@ -347,6 +347,7 @@ function create(host, options = {}) {
             getPickers: () => [...pickers.values()],
             getSources: () => [...sources.values()],
             getPlugins: () => described.slice(),
+            getRows: rowsOf,
             getKeybindings: () => keybindings.slice(),
             getProblems: () => problems.slice(),
             isOpen: () => session !== null,
@@ -515,8 +516,13 @@ function create(host, options = {}) {
             }
         }
         for (const picker of pickers.values()) {
-            for (const name of [...list(picker.sources), ...list(picker.without)]) {
+            for (const name of list(picker.sources)) {
                 if (!sources.has(name)) problem(`picker ${picker.name}`, `there is no source "${name}"`)
+            }
+            for (const name of list(picker.without)) {
+                // What belongs to a plugin or a list that is off is left out anyway.
+                const off = settings.pickers?.[name]?.enabled === false || described.some((plugin) => settings[`${plugin.name}.enabled`] === false && owns(plugin, name))
+                if (!off && !sources.has(name) && !commands.has(name) && !pickers.has(name)) problem(`picker ${picker.name}`, `without: there is no source, command or list "${name}"`)
             }
             // A shipped section may name what the person switched off or left out.
             for (const section of list(settings.pickers?.[picker.name]?.sections)) {
@@ -638,6 +644,15 @@ function create(host, options = {}) {
         return names.filter((name) => !list(spec.without).includes(name))
     }
 
+    // The rows of a source as they are now, for what lists them outside the launcher.
+    /** @returns {Promise<any[]>} */
+    async function rowsOf(name) {
+        const source = sources.get(name)
+        if (source?.mode !== "list") return []
+        const rows = await source.rows("", makeContext(), new AbortController().signal, {})
+        return Array.isArray(rows) ? rows : []
+    }
+
     // ----- the picker session --------------------------------------------------------
 
     const entriesOf = (spec) => list(spec.commands).map((entry) => typeof entry === "string" ? { command: entry } : entry ?? {})
@@ -755,7 +770,8 @@ function create(host, options = {}) {
         for (const name of names) ask(level, name, text, ctx)
 
         const local = { activePicker: spec.name, hasQuery: text.trim() !== "" }
-        const visible = (row) => (!row.when || when.evaluate(row.when, lookup(ctx, row, local)))
+        const without = list(spec.without)
+        const visible = (row) => !without.includes(row.command) && !without.includes(row.picker) && (!row.when || when.evaluate(row.when, lookup(ctx, row, local)))
             && (!spec.accept || spec.accept(row))
         const listNames = names.filter((name) => level.lists.has(name))
         if (!level.combined) {

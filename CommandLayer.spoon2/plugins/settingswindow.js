@@ -69,6 +69,19 @@ function plugin(cl) {
         return [by, part].filter(Boolean).join(": ")
     }
 
+    // What a switch can name among some rows: each command or list they lead to, once.
+    function elementsOf(rows) {
+        const found = new Map()
+        for (const row of rows) {
+            const name = row?.picker ?? row?.command
+            const known = cl.getPickers().find((each) => each.name === row?.picker) ?? cl.getCommands().find((each) => each.id === row?.command)
+            if (!known) continue
+            const title = (known.title ?? name).replace("${query}", "…")
+            found.set(name, { name, label: found.has(name) ? title : row.label ?? row.title ?? title })
+        }
+        return [...found.values()]
+    }
+
     function state() {
         const changes = writtenPickers()
         const sources = cl.getSources()
@@ -78,7 +91,7 @@ function plugin(cl) {
             return {
                 name: picker.name, title: picker.title ?? "", prefix: picker.prefix ?? "", description: picker.description ?? (picker.placeholder === picker.title ? "" : picker.placeholder ?? ""),
                 panel: Boolean(picker.commands), own: picker.plugin === FILES.settings, enabled: true, order: picker.order ?? "",
-                sources: named.filter((name) => !list(picker.without).includes(name)), joined: joined.filter((name) => !list(picker.without).includes(name)), without: list(picker.without), sections: list(picker.sections), keys: [...(picker.name === cl.setting("quickOpen.defaultPicker") ? entryKeys() : []), ...keysFor({ name: picker.name })], changed: Object.keys(changes[picker.name] ?? {}),
+                sources: named, joined, without: list(picker.without), entries: elementsOf(list(picker.commands).map((entry) => typeof entry === "string" ? { command: entry } : entry)), sections: list(picker.sections), keys: [...(picker.name === cl.setting("quickOpen.defaultPicker") ? entryKeys() : []), ...keysFor({ name: picker.name })], changed: Object.keys(changes[picker.name] ?? {}),
             }
         })
         const off = Object.entries(changes).filter(([, change]) => change?.enabled === false)
@@ -146,20 +159,14 @@ function plugin(cl) {
             }
             write("settings", ["pickers", name, field], value ?? undefined)
         },
-        /** A source out of a list: one the person added goes, one of the shipped list or a plugin is left out. */
-        leaveOut({ name, source }) {
+        /** Switches a source, a command or a list on or off in one list; only what is off is written. */
+        show({ name, element, value }) {
             const picker = pickerOf(name)
-            const own = writtenPickers()[name] ?? {}
-            if (list(own.sources).includes(source)) write("settings", ["pickers", name, "sources"], list(own.sources).filter((each) => each !== source))
-            if (!list(own.sources).includes(source) || list(cl.getSources().find((each) => each.name === source)?.pickers).includes(name)) {
-                write("settings", ["pickers", name, "without"], [...new Set([...list(picker.without), source])])
-            }
-            const sections = list(own.sections)
-            if (sections.some((section) => section?.source === source)) write("settings", ["pickers", name, "sections"], sections.filter((section) => section?.source !== source))
-        },
-        putBack({ name, source }) {
-            const left = list(pickerOf(name).without).filter((each) => each !== source)
+            const left = list(picker.without).filter((each) => each !== element)
+            if (!value) left.push(element)
             write("settings", ["pickers", name, "without"], left.length ? left : undefined)
+            const sections = list(writtenPickers()[name]?.sections)
+            if (!value && sections.some((section) => section?.source === element)) write("settings", ["pickers", name, "sections"], sections.filter((section) => section?.source !== element))
         },
         /** Back to the shipped list; a list of the person's own goes. */
         reset({ name }) { write("settings", ["pickers", name], undefined) },
@@ -197,13 +204,16 @@ function plugin(cl) {
     }
 
     /**
-     * Answers one message of the page: `{ state }`, `{ done }` or `{ error }`.
+     * Answers one message of the page: `{ state }`, `{ done }`, `{ error }`, or a promise of `{ elements }`.
      * @param {string} text JSON, since an object loses the order of its fields on the way here
      */
     function handle(text) {
         try {
             const message = JSON.parse(text)
             if (message?.do === "state") return { state: JSON.stringify(state()) }
+            if (message?.do === "elements") {
+                return cl.getRows(message.source).then((rows) => ({ elements: JSON.stringify(elementsOf(rows)) }), (error) => ({ error: error.message }))
+            }
             if (!Object.hasOwn(changes, message?.do)) throw new Error("The page asked for something unknown")
             const result = /** @type {any} */ (changes)[message.do](message)
             return { done: true, name: result?.name ?? null }
