@@ -44,7 +44,10 @@ function plugin(cl) {
         name: "quicklinks", displayName: "Quicklinks",
         description: "Opens links that you name in the settings. A link can take text you type, for example to search one website.",
         configuration: {
-            links: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" }, prefix: { type: "string" } } }, default: [], description: "Your own links, each { title, url, prefix }. A ${query} in the url takes typed text; typing the prefix and the text fills it at once." },
+            links: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: {
+                title: { type: "string", description: "The name of the row." }, url: { type: "string", description: "Its address; ${query} is the text you type." },
+                prefix: { type: "string", description: "Typed first, it fills the text at once. A word ends with a space." },
+            } }, default: [], description: "Your own links. A ${query} in the url takes typed text; typing the prefix and the text fills it at once." },
         },
         commands: [
             {

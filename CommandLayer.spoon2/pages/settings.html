@@ -13,6 +13,8 @@ header button.file { border: 0; background: none; padding: 5px; border-radius: 6
 header button.file:hover { background: var(--card); color: CanvasText; }
 header svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 #message { color: light-dark(#b3261e, #ff8a80); max-width: 480px; text-align: right; }
+#problems { border: 0; background: none; color: light-dark(#b3261e, #ff8a80); white-space: nowrap; text-decoration: underline; }
+p.wrong { color: light-dark(#b3261e, #ff8a80); }
 #search { flex: 1; min-width: 200px; padding: 5px 9px; }
 table { width: 100%; border-collapse: collapse; }
 th { position: sticky; top: 0; background: var(--page); text-align: left; color: var(--soft); font-weight: 500; padding: 7px 12px; border-bottom: 1px solid var(--line); }
@@ -22,7 +24,9 @@ table.keys { table-layout: fixed; }
 table.keys th:nth-child(2) { width: 124px; }
 table.keys th:nth-child(3) { width: 104px; }
 table.keys th:nth-child(4) { width: 126px; }
-table.keys kbd { white-space: nowrap; }
+table.keys button.key { border: 0; background: none; padding: 0; color: inherit; text-align: left; }
+.row > select[aria-label^=Where] { width: auto; }
+@media (max-width: 760px) { body { grid-template-columns: 170px 1fr; } main { padding: 18px 12px 40px; } table.keys th:nth-child(n+2) { width: 22%; } td, th { padding-left: 6px; padding-right: 6px; } .row { flex-wrap: wrap; } }
 kbd.removed { text-decoration: line-through; opacity: .55; }
 main.saving { cursor: progress; }
 table.keys td { overflow-wrap: anywhere; }
@@ -65,6 +69,7 @@ textarea { font: 12px/1.4 ui-monospace, monospace; padding: 4px 7px; border: 1px
 .fields { display: flex; flex-wrap: wrap; gap: 8px; }
 .setting .card .fields label { flex: 1 1 120px; color: var(--soft); font-size: 11px; }
 .setting .card .fields :is(input[type=text], select, textarea) { display: block; width: 100%; margin-top: 2px; }
+.fields small { display: block; margin-top: 2px; opacity: .8; }
 .choice small { display: block; color: var(--soft); margin-top: 5px; }
 .asfile .card { margin-bottom: 8px; }
 .asfile small { overflow-wrap: anywhere; }
@@ -111,6 +116,7 @@ p.about { margin: 0 0 12px; font-size: 14px; }
 <header>
     <input id="search" type="text" aria-label="Search settings" placeholder="Search settings…">
     <span id="message" role="status"></span>
+    <button id="problems" hidden></button>
     <button class="file" data-file="settings" title="Open settings.json" aria-label="Open settings.json"><svg viewBox="0 0 16 16"><path d="M9 1.5H3.5v13h9V5zM9 1.5V5h3.5M6 8h4M6 11h4"/></svg></button>
     <button class="file" data-file="keybindings" title="Open keybindings.json" aria-label="Open keybindings.json"><svg viewBox="0 0 16 16"><path d="M1.5 4h13v8.5h-13zM4 6.5h.01M6.7 6.5h.01M9.3 6.5h.01M12 6.5h.01M5 10h6"/></svg></button>
 </header>
@@ -119,7 +125,7 @@ p.about { margin: 0 0 12px; font-size: 14px; }
 <script>
 "use strict"
 let state = null
-// What is shown: `set:` and a group of settings, `list:` and a list, or `changed`, `keys` or `+`.
+// What is shown: `set:` and a group of settings, `list:` and a list, or `changed`, `keys`, `problems` or `+`.
 let page = "set:quickOpen"
 // The row of the keybindings that is open, as the text of what it runs.
 let editing = null
@@ -188,13 +194,15 @@ async function submit(name, message) {
     return answer
 }
 
+const unreadable = () => state.unreadable.length ? `${state.unreadable.join(" and ")} has a mistake; nothing can be changed until it is solved` : ""
+
 window.refresh = async function refresh() {
     const answer = await ask({ do: "state" })
     saved()
     if (answer.error) { say(answer.error); return }
     state = JSON.parse(answer.state)
     found = {}
-    say(state.unreadable.length ? `${state.unreadable.join(" and ")} has a mistake; nothing can be changed until it is solved` : state.problems[0] ?? "")
+    say(unreadable())
     draw()
     while (waiting.length && !saving) {
         const [label, value] = waiting.shift()
@@ -234,19 +242,21 @@ function chordOf(event) {
 
 // The keys of a list or a command, and a row to add one.
 function keyRows(keys, what) {
+    const scopes = [["", "launcher open"], ["all", "everywhere"]]
     const rows = keys.map((key) => key.removed ? row(el("kbd", { className: "removed" }, key.key), "removed in keybindings.json",
-        el("button", { className: "plain", ariaLabel: `Put back ${key.key}`, onclick: () => change({ do: "restoreKey", ...what, key: key.key }) }, "Put Back")) : row(el("kbd", {}, key.key), [key.fixed && "set in Hammerspoon's init.js", key.global ? "works everywhere" : "works while the launcher is open", key.when && `when ${key.when}`].filter(Boolean).join(", "),
+        el("button", { className: "plain", ariaLabel: `Put back ${key.key}`, onclick: () => change({ do: "restoreKey", ...what, key: key.key }) }, "Put Back")) : row(el("kbd", {}, key.key), [key.fixed && "set in Hammerspoon's init.js", !key.own && (key.global ? "works everywhere" : "works while the launcher is open"), key.when && `when ${key.when}`].filter(Boolean).join(", "),
+        key.own ? dropdown(scopes, key.global ? "all" : "", (scope) => change({ do: "scopeKey", ...what, key: key.key, when: key.when, global: scope === "all" }), { ariaLabel: `Where ${key.key} works` }) : null,
         key.fixed ? null : el("button", { className: "x", ariaLabel: `Remove ${key.key}`, onclick: () => change({ do: "removeKey", ...what, key: key.key, when: key.when }) }, "✕")))
     const name = `key ${JSON.stringify(what)}`
     const typed = formOf(name, { key: "", global: false })
-    const everywhere = el("input", { type: "checkbox", checked: typed.global, onchange: () => { typed.global = everywhere.checked } })
+    const where = dropdown(scopes, typed.global ? "all" : "", (scope) => { typed.global = scope === "all" }, { ariaLabel: "Where the new key works" })
     const key = el("input", { type: "text", value: typed.key, placeholder: "Press or type a key", ariaLabel: "New key", oninput: () => { typed.key = key.value }, onkeydown(event) {
         const chord = chordOf(event)
         if (chord) { event.preventDefault(); typed.key = key.value = chord }
         else if (event.key === "Enter") add()
     } })
     const add = () => submit(name, change({ do: "addKey", ...what, ...typed }))
-    return [...rows, row("Add a key", null, el("label", {}, everywhere, " everywhere"), key,
+    return [...rows, row("Add a key", null, where, key,
         el("button", { className: "plain", onclick: add }, "Add"))]
 }
 
@@ -256,7 +266,8 @@ const LEFT_OUT = { view: ["sections", "order", "textCommands"], start: ["prefix"
 // The top of the page of a list or a plugin: its name, its switch and what it is.
 const pageHead = (title, note, toggle) => [el("div", { className: "title" }, el("h2", {}, title), toggle ? el("label", {}, toggle, "Enabled") : null), note ? el("p", { className: "about" }, ...[note].flat()) : null].filter(Boolean)
 
-const isStart = (list) => list.name === state.settings.find((setting) => setting.key === "quickOpen.defaultPicker").value
+const startList = () => state.settings.find((setting) => setting.key === "quickOpen.defaultPicker")?.value
+const isStart = (list) => list.name === startList()
 
 // The switch of a list. The one the launcher opens with has none: without it nothing would open.
 const listSwitch = (list) => isStart(list) ? null : control({ ...state.fields.enabled, key: `pickers.${list.name}.enabled`, value: list.enabled }, (value) => change({ do: "list", name: list.name, field: "enabled", value: value ? null : false }))
@@ -269,8 +280,17 @@ function fieldItems(list) {
         const key = `pickers.${list.name}.${field}`
         const shown = [...(list.sources ?? []), ...(list.joined ?? [])].filter((source) => !list.without.includes(source))
         const node = control({ ...declared, key, value: list.values[field] ?? declared.default, offered: (source) => shown.includes(source) }, set)
-        return settingItem({ key, of: title, name: words(field), note: declared.description, modified: list.changed.includes(field), reset: () => set(null), ...(declared.type === "boolean" ? { check: node } : { controls: [node] }) })
+        return { key, of: title, name: words(field), note: declared.description, modified: list.changed.includes(field), reset: () => set(null), ...(declared.type === "boolean" ? { check: node } : { controls: [node] }) }
     })
+}
+
+// What the person changed in a list: its fields, and what the page shows with switches as it is in the file.
+function changedItems(list) {
+    const fields = list.enabled ? fieldItems(list).filter((item) => item.modified) : []
+    const reset = (field) => () => change({ do: "list", name: list.name, field, value: null })
+    return [...fields, ...list.changed.filter((field) => !fields.some((item) => item.key === `pickers.${list.name}.${field}`)).map((field) => ({
+        key: `pickers.${list.name}.${field}`, of: list.title || list.name, name: words(field), note: state.fields[field]?.description ?? "", modified: true, reset: reset(field), controls: shownValue([list.written[field]].flat()),
+    }))]
 }
 
 function listPage(list) {
@@ -279,7 +299,7 @@ function listPage(list) {
     const go = (name) => show(`list:${name}`)
     const parent = state.lists.find((each) => each.name === list.parent)
     const back = parent ? [el("button", { className: "plain", style: "margin-bottom:12px", onclick: () => go(parent.name) }, `‹ ${parent.title || parent.name}`)] : []
-    if (!list.enabled) return [...back, ...pageHead(title, "This list is off.", listSwitch(list))]
+    if (!list.enabled) return [...back, ...pageHead(title, list.description, listSwitch(list))]
     const parts = [...back, ...pageHead(title, list.description, listSwitch(list)),
         el("h3", {}, "Keybindings"), el("div", { className: "card" }, ...keyRows(list.keys, { name: list.name }))]
     // A switch says whether the list shows the source, the command or the list of that name.
@@ -306,7 +326,7 @@ function listPage(list) {
         const now = elements(panel).map((each) => each instanceof Node ? each : element(each))
         parts.push(el("h3", {}, "Elements"), el("p", {}, "What the list shows now. A command that is off here keeps its keys."), el("div", { className: "card" }, ...now, ...missing()), ...submenus())
     }
-    if (list.panel) return parts.concat(el("h3", {}, "Commands"), el("p", {}, "A command that is off here keeps its keys."), el("div", { className: "card" }, ...list.entries.map((each) => element(each)), ...missing()), el("div", { style: "margin:18px 0 0 -17px" }, ...fieldItems(list)), ending(list))
+    if (list.panel) return parts.concat(el("h3", {}, "Commands"), el("p", {}, "A command that is off here keeps its keys."), el("div", { className: "card" }, ...list.entries.map((each) => element(each)), ...missing()), el("div", { style: "margin:18px 0 0 -17px" }, ...fieldItems(list).map(settingItem)), ending(list))
 
     const every = [...list.sources, ...list.joined].filter((source) => source !== panel)
     const all = every.filter((source) => !list.without.includes(source))
@@ -327,12 +347,12 @@ function listPage(list) {
     shown.append(row("Add a source", null, dropdown([["", "Choose…"], ...choices(more)], "", (source) => set("sources", [...list.sources, source]), { ariaLabel: "Add a source" })))
     parts.push(el("h3", {}, "Sources"), el("p", {}, "Where the rows come from. A switch hides a source, or one of its commands, in this list only."), shown)
     if (!list.joined.includes(panel)) parts.push(...submenus())
-    return parts.concat(el("div", { style: "margin:18px 0 0 -17px" }, ...fieldItems(list)), ending(list))
+    return parts.concat(el("div", { style: "margin:18px 0 0 -17px" }, ...fieldItems(list).map(settingItem)), ending(list))
 }
 
 function ending(list) {
     if (!list.own && !list.changed.length) return []
-    return [el("p", { style: "margin-top:22px" }, el("button", { className: "plain", onclick: () => { if (list.own) page = "list:root"; change({ do: "reset", name: list.name }) } }, list.own ? "Delete This List" : "Reset to Default"))]
+    return [el("p", { style: "margin-top:22px" }, el("button", { className: "plain", onclick: () => { if (list.own) page = `list:${startList()}`; change({ do: "reset", name: list.name }) } }, list.own ? "Delete This List" : "Reset to Default"))]
 }
 
 // An array of texts or numbers: one row for each, and a field for one more.
@@ -429,15 +449,20 @@ const textControl = ({ key, value, editPresentation, placeholder = "" }, set) =>
     ? el("textarea", { value: value ?? "", rows: Math.min(8, (value ?? "").split("\n").length), spellcheck: false, ariaLabel: key, onchange: (event) => set(event.target.value) })
     : field(value ?? "", set, { ariaLabel: key, placeholder })
 
-// The parts of an entry, each with its name.
-const fieldsOf = (entry, properties, key, done) => Object.entries(properties).map(([name, declared]) => {
+// The parts of an entry, each with its name. The form for a new one says what each is.
+const fieldsOf = (entry, { properties, required = [] }, key, done, isNew = false) => Object.entries(properties).map(([name, declared]) => {
     const store = (next) => { if (next === null || next === "") delete entry[name]; else entry[name] = next; done() }
     const setting = { ...declared, key: `${key} ${name}`, value: entry[name] ?? declared.default }
-    return el("label", {}, `${words(name)} `, PLAIN.includes(declared.type) ? control(setting, store) : jsonControl(setting, store))
+    return el("label", { title: declared.description ?? "" }, `${words(name)}${required.includes(name) ? "" : " (optional)"} `, PLAIN.includes(declared.type) ? control(setting, store) : jsonControl(setting, store), isNew && declared.description ? el("small", {}, declared.description) : null)
 })
 
 // A form whose controls take each letter as it is typed, not only a finished text.
-const typing = (form) => { form.addEventListener("input", (event) => { if (isText(event.target)) event.target.dispatchEvent(new Event("change")) }); return form }
+// Enter adds, but in a long text.
+function typing(form, add) {
+    form.addEventListener("input", (event) => { if (isText(event.target)) event.target.dispatchEvent(new Event("change")) })
+    form.addEventListener("keydown", (event) => { if (event.key === "Enter" && event.target.matches("input[type=text], input[type=number]")) add() })
+    return form
+}
 
 // An array of objects: one row for each. When the first property is one of a set, choosing it adds
 // an entry; otherwise the parts of a new one are filled in first.
@@ -448,13 +473,13 @@ function arrayControl({ key, value, items, offered = () => true }, set) {
     if (choice) {
         const { [main]: _, ...others } = items.properties
         const free = choice.filter((name) => offered(name) && !entries.some((entry) => entry[main] === name))
-        return el("div", { className: "card" }, ...movable(entries, set, (entry, index) => [labelOf(entry[main]), null, ...fieldsOf(entry, others, `${key} ${index + 1}`, done)]),
+        return el("div", { className: "card" }, ...movable(entries, set, (entry, index) => [labelOf(entry[main]), null, ...fieldsOf(entry, { properties: others }, `${key} ${index + 1}`, done)]),
             row("", null, dropdown([["", `Add a ${main}…`], ...choices(free)], "", (name) => set([...entries, { [main]: name }]), { ariaLabel: `Add to ${key}` })))
     }
     const fresh = formOf(key)
-    const form = (entry, name, whenDone) => el("div", { className: "fields" }, ...fieldsOf(entry, items.properties, name, whenDone))
+    const form = (entry, name, whenDone, isNew) => el("div", { className: "fields" }, ...fieldsOf(entry, items, name, whenDone, isNew))
     return el("div", { className: "card" }, ...movable(entries, set, (entry, index) => [form(entry, `${key} ${index + 1}`, done), null]),
-        row(typing(form(fresh, `New in ${key}`, () => {})), null, el("button", { className: "plain", ariaLabel: `Add to ${key}`, onclick: () => submit(key, set([...entries, fresh])) }, "Add")))
+        row(typing(form(fresh, `New in ${key}`, () => {}, true), () => submit(key, set([...entries, fresh]))), null, el("button", { className: "plain", ariaLabel: `Add to ${key}`, onclick: () => submit(key, set([...entries, fresh])) }, "Add")))
 }
 
 // An object with names of the person's own: an array whose entries hold their name too, and their
@@ -463,7 +488,7 @@ const NAME = "name"
 function mapControl({ key, value, additionalProperties: declared }, set) {
     const entries = Object.entries(value ?? {}).map(([name, each]) => ({ ...(declared.properties ? each : { value: each }), [NAME]: name }))
     const empty = { string: "", boolean: false }[declared.type] ?? 0
-    return arrayControl({ key, value: entries, items: { properties: { [NAME]: { type: "string" }, ...(declared.properties ?? { value: declared }) } } }, (next) => {
+    return arrayControl({ key, value: entries, items: { required: [NAME, ...(declared.required ?? ["value"])], properties: { [NAME]: { type: "string" }, ...(declared.properties ?? { value: declared }) } } }, (next) => {
         const names = next.map((entry) => entry[NAME])
         if (names.some((name) => !name) || new Set(names).size < names.length) { say(`Each entry of ${key} needs a name of its own`); return { error: true } }
         return set(Object.fromEntries(next.map(({ [NAME]: name, ...each }) => [name, declared.properties ? each : each.value ?? empty])))
@@ -476,12 +501,13 @@ function newList() {
     const title = field(typed.title, () => {}, { ariaLabel: "Title", oninput: () => { typed.title = title.value } })
     const prefix = field(typed.prefix, () => {}, { ariaLabel: "Prefix", placeholder: "such as “work ”", oninput: () => { typed.prefix = prefix.value } })
     const source = dropdown(choices(free), typed.source, (name) => { typed.source = name }, { ariaLabel: "First source" })
+    const create = async () => {
+        const answer = await submit("+", change({ do: "create", title: typed.title, prefix: typed.prefix, sources: [typed.source] }))
+        if (answer.name) page = `list:${answer.name}`
+    }
     return [el("h2", {}, "New List"), el("p", {}, "More sources can be added afterwards."),
-        el("div", { className: "card" }, row("Title", null, title), row("Prefix", "A word ends with a space.", prefix), row("First source", null, source)),
-        el("p", { style: "margin-top:14px" }, el("button", { className: "plain", onclick: async () => {
-            const answer = await submit("+", change({ do: "create", title: typed.title, prefix: typed.prefix, sources: [typed.source] }))
-            if (answer.name) page = `list:${answer.name}`
-        } }, "Create"))]
+        el("div", { className: "card", onkeydown: (event) => { if (event.key === "Enter" && isText(event.target)) create() } }, row("Title", null, title), row("Prefix", "Typed first, it opens this list.", prefix), row("First source", null, source)),
+        el("p", { style: "margin-top:14px" }, el("button", { className: "plain", onclick: create }, "Create"))]
 }
 
 // A number, or a number that can be null, which is an empty field.
@@ -495,7 +521,13 @@ function choiceControl({ value, enum: values, enumItemLabels: labels, enumDescri
     return chosen ? el("div", { className: "choice" }, menu, el("small", {}, chosen)) : menu
 }
 
+// What cannot be drawn is shown as it is, so that one odd declaration does not empty the page.
 function control(setting, set) {
+    try { return controlOf(setting, set) } catch { return inFile(setting) }
+}
+const inFile = ({ value }) => el("div", { className: "asfile" }, ...shownValue(value), el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json"))
+
+function controlOf(setting, set) {
     const label = { ariaLabel: setting.key }
     if (setting.type === "boolean") return el("input", { type: "checkbox", checked: setting.value, onchange: (event) => set(event.target.checked), ...label })
     if (setting.enum) return choiceControl(setting, set, label)
@@ -507,19 +539,22 @@ function control(setting, set) {
     if (setting.type === "array" && PLAIN.includes(setting.items?.type)) return valuesControl(setting, set)
     if (setting.type === "object" && (setting.additionalProperties?.properties || PLAIN.includes(setting.additionalProperties?.type))) return mapControl(setting, set)
     if (setting.type === "string") return textControl(setting, set)
-    return el("div", { className: "asfile" }, ...shownValue(setting.value), el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json"))
+    return inFile(setting)
 }
 
 const groupOf = (setting) => setting.key.split(".")[0]
 // A setting's name as words, as VS Code's settings editor writes it.
 const words = (name) => name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (letter) => letter.toUpperCase())
 
+// The problems of the files that name a setting.
+const problemsOf = (key) => state.problems.map((text) => text.replace(/^settings\.json: /, "")).filter((text) => text.startsWith(key) && /^(?:[:,]|$)/.test(text.slice(key.length)))
+
 // One setting as VS Code draws it: its group and name, what it does, and the control below. A bar marks a changed one.
 function settingItem({ key, of, name, note, modified, reset, check, controls }) {
     return el("div", { className: modified ? "setting modified" : "setting" },
         el("div", {}, of ? el("span", { className: "of" }, `${of}: `) : null, el("b", {}, name),
             modified ? el("button", { className: "x", title: "Back to the default", ariaLabel: `Reset ${key}`, onclick: reset }, "↺ Reset") : null, of ? el("code", {}, key) : null),
-        check ? el("label", { className: "check" }, check, note) : el("p", {}, note), ...controls ?? [])
+        check ? el("label", { className: "check" }, check, note) : el("p", {}, note), ...problemsOf(key).map((text) => el("p", { className: "wrong" }, text.slice(key.length).replace(/^[:,] ?/, ""))), ...controls ?? [])
 }
 
 // The items of a declared setting: itself, or each property it declares. The names are the keys as words.
@@ -532,8 +567,8 @@ function itemsOf(setting, of) {
     }
     // An old setting is shown only when the person's file has it.
     const isShown = (declared, modified) => !declared.deprecationMessage || modified
-    if (!setting.properties) return !isShown(setting, setting.modified) ? [] : [item(setting.key, name, of, setting, setting.value, setting.modified)]
-    return Object.entries(setting.properties).filter(([property, declared]) => isShown(declared, setting.value?.[property] !== undefined)).sort(([, a], [, b]) => byOrder(a, b)).map(([property, declared]) =>
+    if (!setting.properties || typeof setting.properties !== "object") return !isShown(setting, setting.modified) ? [] : [item(setting.key, name, of, setting, setting.value, setting.modified)]
+    return Object.entries(setting.properties).filter(([property, declared]) => declared && isShown(declared, setting.value?.[property] !== undefined)).sort(([, a], [, b]) => byOrder(a, b)).map(([property, declared]) =>
         item(`${setting.key}.${property}`, words(property), of ? `${of} › ${name}` : name, declared, setting.value?.[property] ?? declared.default, setting.value?.[property] !== undefined, property))
 }
 
@@ -567,8 +602,8 @@ function colorControl({ key, value: given }, set) {
 function keyTable(rows) {
     const lines = rows.flatMap((each, index) => {
         const id = JSON.stringify(each.what)
-        const line = el("tr", { "aria-selected": String(editing === id), onclick: () => { editing = editing === id ? null : id; draw() } },
-            el("td", {}, each.label, el("small", {}, each.note)), el("td", {}, each.key ? el("kbd", { className: each.removed ? "removed" : "" }, each.key) : el("button", { className: "x", ariaLabel: `Add a key for ${each.label}` }, "Add key")),
+        const line = el("tr", { "aria-selected": String(editing === id), onclick: () => { editing = editing === id ? null : id; draw(); if (editing) main.querySelector(`[aria-label="New key"]`)?.focus({ preventScroll: true }) } },
+            el("td", {}, each.label, el("small", {}, each.note)), el("td", {}, each.key ? el("button", { className: "key", ariaLabel: `Change ${each.key} of ${each.label}` }, el("kbd", { className: each.removed ? "removed" : "" }, each.key)) : el("button", { className: "x", ariaLabel: `Add a key for ${each.label}` }, "Add key")),
             el("td", {}, each.removed ? "removed" : each.key ? [each.global ? "everywhere" : "launcher open", each.when].filter(Boolean).join(", ") : ""), el("td", {}, each.source ?? ""))
         const same = (other) => JSON.stringify(other.what) === id
         if (editing !== id || rows.findLastIndex(same) !== index) return [line]
@@ -630,6 +665,7 @@ function show(name) {
     if (/^list:|^\+$/.test(name)) unfolded.add("Lists")
     else if (settingGroups().some((group) => group.plugin && name === `set:${group.id}`)) unfolded.add("Plugins")
     searched = searchField.value = ""
+    say(unreadable())
     draw()
     document.querySelector("main").scrollTop = 0
 }
@@ -639,19 +675,36 @@ const searchField = document.querySelector("#search")
 function draw() {
     if (!state) return
     const typed = searched.toLowerCase().split(/\s+/).filter(Boolean)
-    const matches = (...texts) => typed.every((word) => texts.join(" ").toLowerCase().includes(word))
+    // The keys say color, as the code does, and the texts colour.
+    const plain = (text) => text.toLowerCase().replaceAll("colour", "color")
+    const matches = (...texts) => typed.every((word) => plain(texts.join(" ")).includes(plain(word)))
     const groups = settingGroups()
     const only = (keep) => groups.map((group) => ({ ...group, items: group.items.filter((item) => keep(item, group)) })).filter((group) => group.items.length)
     const changed = only((item) => item.modified)
     const list = state.lists.find((each) => `list:${each.name}` === page)
     const group = groups.find((each) => `set:${each.id}` === page)
-    if (!list && !group && !["changed", "keys", "+"].includes(page)) return show("set:quickOpen")
+    if (!list && !group && !["changed", "keys", "problems", "+"].includes(page)) return show("set:quickOpen")
 
     const nav = document.querySelector("nav")
-    const focused = document.activeElement?.closest("main")?.contains(document.activeElement) ? document.activeElement.ariaLabel : null
+    // Where the keyboard is: the control by its name, or else by its place among the others.
+    const focusable = (part) => [...part.querySelectorAll("button, input, select, textarea, a")]
+    const part = [main, nav].find((each) => each.contains(document.activeElement))
+    const focused = part && { name: document.activeElement.ariaLabel, place: focusable(part).indexOf(document.activeElement) }
     const at = [nav.scrollTop, main.scrollTop]
     const current = list?.parent ? `list:${list.parent}` : page
-    const entry = (id, text, note = "", off = false) => matches(text, note, id) ? el("button", { className: off ? "off" : "", "aria-current": String(!typed.length && current === id), onclick: () => show(id) }, text, note ? el("small", {}, note) : null) : null
+    // While something is searched for, the sidebar shows where it was found.
+    const hits = new Map()
+    if (typed.length) {
+        for (const each of only((item, of) => matches(of.title, item.of, item.name, item.note, item.key))) hits.set(`set:${each.id}`, each)
+        for (const each of state.lists.filter((one) => one.enabled)) {
+            const items = fieldItems(each).filter((item) => matches(item.of, item.name, item.note, item.key))
+            if (items.length) hits.set(`list:${each.name}`, { title: each.title || each.name, items })
+        }
+    }
+    const changedLists = state.lists.map((each) => ({ title: each.title || each.name, items: changedItems(each) })).filter((each) => each.items.length)
+    const changedKeys = state.keybindings.filter((each) => each.removed || each.source === "keybindings.json")
+    const count = [...changed, ...changedLists].flatMap((each) => each.items).length + changedKeys.length
+    const entry = (id, text, note = "", off = false) => hits.has(id) || matches(text, note, id) ? el("button", { className: off ? "off" : "", "aria-current": String(!typed.length && current === id), onclick: () => show(id) }, text, note ? el("small", {}, note) : null) : null
     // A group is folded until it is opened, or while something in it is found.
     const section = (title, entries) => {
         const found = entries.filter(Boolean)
@@ -662,28 +715,40 @@ function draw() {
     }
     const groupEntries = (plugin) => groups.filter((each) => each.plugin === plugin).map((each) => entry(`set:${each.id}`, each.title, "", each.off))
     const nameOfList = (each) => each.title || each.name
-    const lists = state.lists.filter((each) => !each.parent).sort((a, b) => (b.name === "root") - (a.name === "root") || nameOfList(a).localeCompare(nameOfList(b)))
+    const lists = state.lists.filter((each) => !each.parent).sort((a, b) => isStart(b) - isStart(a) || nameOfList(a).localeCompare(nameOfList(b)))
     const shared = (each) => lists.filter((other) => nameOfList(other) === nameOfList(each)).length > 1
     nav.replaceChildren(...[
-        ...[entry("changed", "Changed", String(changed.flatMap((each) => each.items).length)), ...groupEntries(false), entry("keys", "Keybindings")],
+        ...[entry("changed", "Changed", String(count)), ...groupEntries(false), entry("keys", "Keybindings")],
         ...section("Lists", [...lists.map((each) => entry(`list:${each.name}`, nameOfList(each), shownPrefix(each.prefix ?? "") || (shared(each) ? each.name : ""), !each.enabled)), entry("+", "New List…")]),
         ...section("Plugins", groupEntries(true)),
     ].filter(Boolean))
 
     if (typed.length) {
-        const settings = only((item, each) => matches(each.title, item.of, item.name, item.note, item.key)).flatMap(settingsOf)
+        const settings = [...hits.values()].flatMap(settingsOf)
         const keys = keysOf(state.keybindings.filter((each) => matches(each.label, each.note, each.key, each.when, each.source)))
         main.replaceChildren(...(settings.length || keys.length ? [...settings, ...keys] : [el("p", {}, "No setting or key matches.")]))
-    } else if (page === "changed") main.replaceChildren(...(changed.length ? changed.flatMap(settingsOf) : [el("p", {}, "No setting is changed.")]))
+    } else if (page === "changed") main.replaceChildren(...(count ? [...[...changed, ...changedLists].flatMap(settingsOf), ...keysOf(changedKeys)] : [el("p", {}, "Nothing is changed.")]))
+    else if (page === "problems") main.replaceChildren(el("h2", {}, "Problems"), ...(state.problems.length ? [el("p", {}, "What is wrong is left out; everything else works. Correct it in the file, with the buttons at the top right."), el("div", { className: "card" }, ...state.problems.map((text) => row(text)))] : [el("p", {}, "There are no problems.")]))
     else if (page === "keys") main.replaceChildren(el("h2", {}, "Keybindings"), keyTable(state.keybindings))
     else if (page === "+") main.replaceChildren(...newList())
     else if (list) main.replaceChildren(...listPage(list))
     else if (group) main.replaceChildren(...(group.plugin ? pluginPage(group) : settingsOf(group)))
+    const problems = document.querySelector("#problems")
+    problems.hidden = !state.problems.length
+    problems.textContent = state.problems.length === 1 ? "1 problem" : `${state.problems.length} problems`
     nav.scrollTop = at[0]
     main.scrollTop = at[1]
-    if (focused) document.querySelector(`main [aria-label="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true })
+    if (focused) {
+        const now = focusable(part)
+        ;(now.find((each) => focused.name && each.ariaLabel === focused.name) ?? now[Math.min(focused.place, now.length - 1)])?.focus({ preventScroll: true })
+    }
 }
 for (const button of document.querySelectorAll(".file")) button.onclick = () => change({ do: "edit", file: button.dataset.file })
+document.querySelector("#problems").onclick = () => show("problems")
+document.addEventListener("keydown", (event) => {
+    if (event.metaKey && event.key === "f") { event.preventDefault(); searchField.select() }
+    if (event.key === "Escape" && event.target === searchField && searched) { event.preventDefault(); show(page) }
+})
 searchField.oninput = (event) => { searched = event.target.value; draw(); document.querySelector("main").scrollTop = 0 }
 window.refresh()
 </script>

@@ -1003,3 +1003,8 @@ The launcher's colours have no fixed default: macOS draws them after light and d
 
 Found by a review that made 112,000 random edits and clicked quickly. An edit changes only the parts of a list or an object that differ, so the comments in it stay; the result is read again before it is written, and refused when it would not read. A change is refused while a file is newer than what the page shows, and the page takes no click between a save and its new drawing. A list or an object with a wrong part in the file is not saved over: the part is not on the page and would be lost. A refused form keeps its text.
 A shipped key that `keybindings.json` removes (`"command": "-id"`, as in VS Code) stays in the Keybindings table, struck through, with a button that puts it back.
+
+## [2026-12-29] done | The settings window shows everything that is changed or wrong
+
+From the same review. "Changed" has the changed lists and keys too, removed keys included. The header counts the problems and opens all of them; one that names a setting is also shown there. The plugins `workbench` and `settingswindow` say `needed: true` and have no switch: without them only the file brings the launcher or the window back. Every key can be reached with Tab, the focus stays near what changed, Enter adds, cmd+F searches. The search finds the fields of lists. A prefix that is a word gets its space. The parts of an entry have a `description`.
+A part of a plugin's declaration that does not read is one problem and is left out; it stopped every plugin before. A default that does not fit its declaration is a problem too.

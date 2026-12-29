@@ -117,7 +117,7 @@ Preferences: Open Settings, in the launcher or the menu bar, opens a window for 
 
 The search covers settings, keys, lists and plugins. A bar marks what you changed.
 
-The window writes to `settings.json` and `keybindings.json`. Your comments and layout stay. A file with a mistake is not changed. A setting that holds objects, such as `quicklinks.links`, is edited in the file.
+The window writes to `settings.json` and `keybindings.json`. Your comments and layout stay. A file with a mistake is not changed. Only a setting whose form a plugin does not declare is edited in the file.
 
 ## Menu bar
 
@@ -337,7 +337,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.54.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.55.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

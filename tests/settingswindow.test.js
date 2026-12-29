@@ -214,7 +214,7 @@ describe("settings window", () => {
 
     it("names and describes each plugin, one that is off too", () => {
         const { state } = launcher({ "settings.json": '{ "demo.enabled": false }' })
-        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, pickers: [{ name: "demo", prefix: "demo ", title: "Demo" }] })
+        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, pickers: [{ name: "demo", prefix: "demo ", title: "Demo", description: "" }] })
         assert.equal(state().settings.find((each) => each.key === "demo.enabled").description, "Switches Demo Plugin on. Shows a demo.")
     })
 
@@ -481,7 +481,7 @@ describe("settings window", () => {
 
     it("refuses a key that is taken, needed for typing, or no key", () => {
         const { send, texts } = launcher()
-        assert.match(send({ do: "addKey", name: "demo", key: "cmd+k" }).error, /already runs quickOpen\.showActions/)
+        assert.match(send({ do: "addKey", name: "demo", key: "cmd+k" }).error, /already runs Show the actions for the highlighted row/)
         assert.match(send({ do: "addKey", name: "demo", key: "a" }).error, /search field/)
         assert.match(send({ do: "addKey", name: "demo", key: "cmd+" }).error, /not a key/)
         assert.equal(texts["keybindings.json"], null)
@@ -506,8 +506,41 @@ describe("settings window", () => {
         assert.equal(texts["settings.json"], broken)
     })
 
-    it("leaves the page without an answer when it is off", () => {
-        assert.equal(launcher({ "settings.json": '{ "settingswindow.enabled": false }' }).page.handler, null)
+    it("cannot switch itself or the launcher's own lists off", () => {
+        const { state, page } = launcher({ "settings.json": '{ "settingswindow.enabled": false, "workbench.enabled": false }' })
+        assert.notEqual(page.handler, null)
+        assert.ok(state().lists.some((each) => each.name === "root"))
+        assert.ok(!state().settings.some((each) => ["settingswindow.enabled", "workbench.enabled"].includes(each.key)))
+        assert.equal(state().problems.length, 2)
+    })
+
+    it("gives a prefix that is a word its space", () => {
+        const { send, list } = launcher()
+        assert.ok(send({ do: "list", name: "demo", field: "prefix", value: "work" }).done)
+        assert.equal(list("demo").prefix, "work ")
+        const { name } = send({ do: "create", title: "Mine", prefix: "my", sources: ["demo.one"] })
+        assert.equal(list(name).prefix, "my ")
+        assert.ok(send({ do: "list", name: "demo", field: "prefix", value: "!" }).done)
+        assert.equal(list("demo").prefix, "!")
+    })
+
+    it("changes where a key of the person's own works", () => {
+        const { send, keys } = launcher()
+        send({ do: "addKey", name: "demo", key: "cmd+j" })
+        assert.ok(send({ do: "scopeKey", name: "demo", key: "cmd+j", global: true }).done)
+        assert.equal(keys()[0].global, true)
+        assert.ok(send({ do: "scopeKey", name: "demo", key: "cmd+j", global: false }).done)
+        assert.equal(keys()[0].global, undefined)
+        assert.match(send({ do: "scopeKey", name: "demo", key: "cmd+d", global: true }).error, /not set in keybindings.json/)
+    })
+
+    it("tells what a list has in the file, puts any part back, and describes a list that is off", () => {
+        const { send, list, settings } = launcher({ "settings.json": '{ "pickers": { "demo": { "without": ["demo.one"] }, "home": { "enabled": false, "title": 7 } } }' })
+        assert.deepEqual(list("demo").written, { without: ["demo.one"] })
+        assert.equal(typeof list("home").title, "string")
+        assert.match(list("home").description, /\w/)
+        assert.ok(send({ do: "list", name: "demo", field: "without", value: null }).done)
+        assert.equal(settings().pickers.demo, undefined)
     })
 })
 

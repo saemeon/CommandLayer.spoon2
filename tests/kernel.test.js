@@ -1388,6 +1388,27 @@ describe("presenters", () => {
     })
 })
 
+describe("a plugin with an odd declaration", () => {
+    const CASES = [
+        [{ configuration: { x: null } }, "configuration, x: must be an object"], [{ configuration: "abc" }, '"configuration" must be an object'],
+        [{ commands: [null] }, "commands, entry 1: must be an object"], [{ commands: {} }, '"commands" must be a list'],
+        [{ sources: { "bad.x": null } }, "sources, bad.x: must be an object"], [{ pickers: [null] }, "pickers, entry 1: must be an object"],
+        [{ pickers: {} }, '"pickers" must be a list'], [{ presenters: { a: null } }, "presenters, a: must be an object"],
+        [{ commands: [{ id: "bad.go", title: 5, run() {} }] }, 'bad.go: "title" must be a text'], [{ pickers: [{ name: "p", prefix: 5 }] }, 'p: "prefix" must be a text'],
+        [{ configurationDefaults: { "quickOpen.style": null } }, "configurationDefaults: quickOpen.style: must be object, not null"],
+        [{ configuration: { x: { type: "array", default: "abc" } } }, "the default of bad.x: must be array, not string"],
+        [{ get commands() { throw new Error("no") } }, "a plugin did not load: no"],
+    ]
+    for (const [declaration, message] of CASES) {
+        it(`says "${message}" and loads the others`, () => {
+            const { kernel, problems } = setup([() => Object.assign(Object.create(null, Object.getOwnPropertyDescriptors(declaration)), { name: "bad" }), demo()])
+            assert.deepEqual(problems.map((each) => each.message).filter((each) => each === message), [message])
+            assert.equal(kernel.setting("demo.greeting"), "hello")
+            kernel.enter()
+        })
+    }
+})
+
 describe("review fixes", () => {
     const things = (more = {}) => () => ({
         name: "t",

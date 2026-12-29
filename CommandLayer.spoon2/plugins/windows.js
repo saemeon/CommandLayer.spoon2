@@ -191,8 +191,8 @@ function plugin(cl) {
             },
             animationDuration: { type: "number", minimum: 0, default: 0, description: "Seconds a window takes to move with Hammerspoon; 0 moves it at once." },
             layouts: {
-                type: "array", items: { type: "object", additionalProperties: false, required: ["title", "unit"], properties: { title: { type: "string" }, unit: { type: "array", items: { type: "number" }, minItems: 4, maxItems: 4 } } }, default: [],
-                description: "Your own layouts for Move to Layout…: { title, unit }, the unit being x, y, width and height in fractions of the screen.",
+                type: "array", items: { type: "object", additionalProperties: false, required: ["title", "unit"], properties: { title: { type: "string", description: "The name of the layout." }, unit: { type: "array", description: "x, y, width and height, as fractions of the screen: [0, 0, 0.5, 1] is the left half.", items: { type: "number" }, minItems: 4, maxItems: 4 } } }, default: [],
+                description: "Your own layouts for Move to Layout….",
             },
         },
         commands: [

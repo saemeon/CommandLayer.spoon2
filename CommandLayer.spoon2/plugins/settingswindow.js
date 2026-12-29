@@ -13,6 +13,8 @@ const FILES = { settings: "settings.json", keybindings: "keybindings.json" }
 const NOT_A_FIELD = ["without", "commands"]
 
 const list = (value) => value === undefined ? [] : [value].flat()
+// A prefix that is a word would take over what starts like it: "work" and "workbench".
+const spaced = (prefix) => /[\p{L}\p{N}]$/u.test(prefix ?? "") ? `${prefix} ` : prefix
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
 
 /**
@@ -115,7 +117,7 @@ function plugin(cl) {
         const start = pickers.find((picker) => picker.name === cl.setting("quickOpen.defaultPicker"))
         const bound = [...cl.getKeybindings(), ...removedKeys()].map((entry) => {
             const picker = pickers.find((each) => opens(each, entry))
-            return { ...(picker ? listRow(picker) : commandRow(entry.command, entry.args)), key: entry.chord, global: entry.global, when: entry.when, removed: "by" in entry, source: entry.source.replace(/^plugin /, "") }
+            return { ...(picker ? listRow(picker) : commandRow(entry.command, entry.args)), key: entry.chord, global: entry.global, when: entry.when, own: entry.source === FILES.keybindings, removed: "by" in entry, source: entry.source.replace(/^plugin /, "") }
         })
         const rows = [...(start ? entryKeys().map((key) => ({ ...listRow(start), ...key, source: "init.js" })) : []), ...bound]
         const taken = new Set(rows.map((row) => JSON.stringify(row.what)))
@@ -161,12 +163,12 @@ function plugin(cl) {
         // A list that is off is known only from the plugin that declares it.
         const declaredBy = (name) => cl.getPlugins().find((each) => each.pickers.some((picker) => picker.name === name))
         const off = Object.entries(changes).filter(([, change]) => change?.enabled === false)
-            .map(([name, change]) => ({ name, title: change.title ?? declaredBy(name)?.pickers.find((picker) => picker.name === name).title ?? name, enabled: false, values: { enabled: false }, changed: Object.keys(change) }))
+            .map(([name, change]) => ({ name, title: typeof change.title === "string" ? change.title : declaredBy(name)?.pickers.find((picker) => picker.name === name).title ?? name, description: declaredBy(name)?.pickers.find((picker) => picker.name === name).description ?? "", enabled: false, values: { enabled: false }, changed: Object.keys(change) }))
         // A submenu of a panel is named after it (`lib/panel.js`), so it belongs on the panel's page.
         const all = [...lists, ...off]
         const parentOf = (entry) => entry.panel ? undefined : all.filter((each) => entry.name.startsWith(`${each.name}.`)).sort((a, b) => a.name.length - b.name.length)[0]?.name
         return {
-            lists: all.map((entry) => ({ ...entry, parent: parentOf(entry), plugin: declaredBy(entry.name)?.name })),
+            lists: all.map((entry) => ({ ...entry, written: changes[entry.name] ?? {}, parent: parentOf(entry), plugin: declaredBy(entry.name)?.name })),
             sources: sources.map((source) => ({ name: source.name, label: labelOf(source), list: source.mode === "list" })).sort((a, b) => a.label.localeCompare(b.label)),
             fields: Object.fromEntries(fields.map((field) => [field, listSchema()[field]])),
             plugins: cl.getPlugins(),
@@ -218,9 +220,10 @@ function plugin(cl) {
             write("settings", property === undefined ? [key] : [key, property], value ?? undefined)
         },
         /** One field of a list; without a value it is as shipped again. */
-        list({ name, field, value }) {
+        list({ name, field, value: given }) {
+            const value = field === "prefix" && typeof given === "string" ? spaced(given) : given
             const declared = Object.hasOwn(listSchema(), field) ? listSchema()[field] : undefined
-            if (!declared || NOT_A_FIELD.includes(field)) throw new Error(`"${field}" cannot be changed here`)
+            if (!declared || (NOT_A_FIELD.includes(field) && value !== null)) throw new Error(`"${field}" cannot be changed here`)
             if (value !== null) {
                 check(field, declared, value)
                 checkWhole(["pickers", name, field], field, declared)
@@ -244,7 +247,8 @@ function plugin(cl) {
         },
         /** Back to the shipped list; a list of the person's own goes. */
         reset({ name }) { write("settings", ["pickers", name], undefined) },
-        create({ title, prefix, sources }) {
+        create({ title, prefix: given, sources }) {
+            const prefix = typeof given === "string" ? spaced(given) : given
             if (typeof title !== "string" || title.trim() === "") throw new Error("A list needs a title")
             if (prefix) check("prefix", listSchema().prefix, prefix)
             check("sources", listSchema().sources, list(sources))
@@ -260,7 +264,7 @@ function plugin(cl) {
             if (!chord) throw new Error(`"${key}" is not a key, such as cmd+shift+l`)
             if (editsText(chord.split(" ")[0])) throw new Error(`${chord} is a key the search field needs`)
             const taken = cl.getKeybindings().find((entry) => entry.chord === chord && !entry.when)
-            if (taken) throw new Error(`${chord} already runs ${taken.command}${taken.args ? ` ${JSON.stringify(taken.args)}` : ""}`)
+            if (taken) throw new Error(`${chord} already runs ${keyTable().find((row) => row.key === chord && !row.when && !row.removed)?.label ?? taken.command}`)
             write("keybindings", [-1], { key: chord, ...entry, ...(global || chord.includes(" ") ? { global: true } : {}) })
         },
         /** Takes the person's own entry out, or switches a shipped one off, as VS Code does. */
@@ -275,6 +279,14 @@ function plugin(cl) {
             const { value } = readFile("keybindings")
             const index = list(value).findLastIndex((entry) => entry && is(entry) && normalizeKey(entry.key) === key && entry.when === when)
             write("keybindings", [index], undefined)
+        },
+        /** Whether a key of the person's own works everywhere, or only while the launcher is open. */
+        scopeKey({ key, when, global, ...what }) {
+            const { is } = targetOf(what)
+            const index = list(readFile("keybindings").value).findLastIndex((entry) => entry && is(entry) && normalizeKey(entry.key) === key && entry.when === when)
+            if (index < 0) throw new Error(`${key} is not set in keybindings.json`)
+            if (!global && key.includes(" ")) throw new Error("Several keys in a row work everywhere only")
+            write("keybindings", [index, "global"], global ? true : undefined)
         },
         /** Takes out what switches a shipped key off. */
         restoreKey({ key, ...what }) {
@@ -314,11 +326,12 @@ function plugin(cl) {
     }
 
     // The settings are known only after every plugin has loaded.
-    cl.host.after?.(0, () => { if (!disposed && cl.setting("enabled") === true) cl.host.settingsWindow.connect(handle) })
+    cl.host.after?.(0, () => { if (!disposed) cl.host.settingsWindow.connect(handle) })
 
     return {
         name: "settingswindow", displayName: "Settings Window",
         description: "This window. Shows every setting, list and key, and writes your changes to settings.json and keybindings.json.",
+        needed: true,
         commands: [{
             id: "settingswindow.open", title: "Open Settings", category: "Preferences", icon: { symbol: "gearshape" },
             run: () => { if (!cl.host.settingsWindow.open()) cl.alert("The settings window needs macOS 26 or later") },

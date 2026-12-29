@@ -79,13 +79,51 @@ const { symbols } = require("../lib/chord.js")
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "iconThemes", "picked", "dispose"],
+    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "iconThemes", "picked", "needed", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
     requirement: ["name", "program", "installed", "install"],
     entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat"],
+}
+
+// The parts of a declaration that hold more than one thing, and how.
+const LISTS = ["commands", "pickers"]
+const OBJECTS = ["links", "configuration", "configurationDefaults", "sources", "presenters", "iconThemes", "context"]
+const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
+
+/**
+ * A plugin's declaration without the parts that could not be read, so that one mistake costs one part.
+ * @param {any} declaration
+ * @param {(message: string) => void} report
+ */
+function readable(declaration, report) {
+    const read = { ...declaration }
+    // An entry of these is an object with fields of its own.
+    const isEntry = (part, value) => isObject(value) || !["configuration", "sources", "presenters", ...LISTS].includes(part)
+    for (const part of [...LISTS, ...OBJECTS]) {
+        const value = declaration[part]
+        if (value === undefined) continue
+        const isList = LISTS.includes(part)
+        if (isList ? !Array.isArray(value) : !isObject(value)) {
+            report(`"${part}" must be ${isList ? "a list" : "an object"}`)
+            delete read[part]
+            continue
+        }
+        const wrong = Object.entries(value).filter(([, entry]) => !isEntry(part, entry)).map(([name]) => name)
+        for (const name of wrong) report(`${part}, ${isList ? `entry ${Number(name) + 1}` : name}: must be an object`)
+        read[part] = isList ? value.filter((entry) => isEntry(part, entry)) : Object.fromEntries(Object.entries(value).filter(([name]) => !wrong.includes(name)))
+    }
+    // The names a person reads and types.
+    for (const part of LISTS) {
+        read[part] = read[part]?.map((entry) => {
+            const wrong = ["title", "category", "prefix"].filter((field) => entry[field] !== undefined && typeof entry[field] !== "string")
+            for (const field of wrong) report(`${entry.id ?? entry.name}: "${field}" must be a text`)
+            return wrong.length ? Object.fromEntries(Object.entries(entry).filter(([field]) => !wrong.includes(field))) : entry
+        })
+    }
+    return read
 }
 
 const CLOSE = "close"
@@ -191,7 +229,7 @@ function create(host, options = {}) {
         "quickOpen.iconTheme": { type: "string", default: "", description: "The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols." },
         "quickOpen.guidePresenter": { type: "string", default: "keyGuide", description: "The presenter that shows the keys that can follow the first key of a sequence." },
         "quickOpen.guideDelay": { type: "number", default: 0.2, minimum: 0, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
-        "quickOpen.keyGroups": { type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string" }, icon: { type: "object" } } }, description: "Names for the keys that more keys follow: { \"ctrl+alt+k m\": { \"title\": \"Media\", \"icon\": { \"symbol\": \"play\" } } }." },
+        "quickOpen.keyGroups": { type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string", description: "What the key guide says." }, icon: { type: "object", description: "An icon, such as { \"symbol\": \"play\" }." } } }, description: "Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m." },
         "quickOpen.presenter": { type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
         "quickOpen.style": { type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
         "pickers": { type: "object", default: {}, description: "Changes to lists by name, and lists of your own." },
@@ -411,15 +449,16 @@ function create(host, options = {}) {
             return
         }
         plugin.name = name
+        const where = `plugin ${name}`
+        declaration = readable(declaration, (message) => problem(where, message))
         plugin.declaration = declaration
-        // What draws with the presenter the kernel falls back on cannot be off.
-        const needed = Object.values(declaration.presenters ?? {}).includes(host.presenter)
+        // What draws with the presenter the kernel falls back on cannot be off, nor what says so itself.
+        const needed = declaration.needed === true || Object.values(declaration.presenters ?? {}).includes(host.presenter)
         if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: true, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${declaration.requires ? ` Requires ${declaration.requires.name}.` : ""}` }
-        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: declaration.requires, pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name })) })
+        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: declaration.requires, pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) declared[`${name}.${key}`] = value
         if (!needed && raw[`${name}.enabled`] === false) return
         plugins.set(name, plugin)
-        const where = `plugin ${name}`
         const known = (part, value, place) => {
             for (const key of Object.keys(value ?? {})) {
                 if (!FIELDS[part].includes(key)) problem(where, `${place}there is no field "${key}"`)
@@ -508,13 +547,29 @@ function create(host, options = {}) {
         const read = settingsFile.readSettings(files.settings ?? null)
         problems.push(...read.problems)
         registerControls()
-        for (const factory of factories) loadPlugin(factory, read.values)
+        for (const factory of factories) {
+            try {
+                loadPlugin(factory, read.values)
+            } catch (error) {
+                problem("plugin", `a plugin did not load: ${error.message}`)
+            }
+        }
 
         const defaults = {}
         for (const plugin of plugins.values()) Object.assign(defaults, plugin.defaults ?? {})
         for (const [key, value] of Object.entries(defaults)) {
-            if (declared[key]) declared[key] = { ...declared[key], default: value }
-            else problem(`plugin`, `configurationDefaults: "${key}" is not a setting`)
+            const [wrong] = declared[key] ? schema.clean(value, declared[key], key).mistakes : [`"${key}" is not a setting`]
+            if (wrong) problem("plugin", `configurationDefaults: ${wrong}`)
+            else declared[key] = { ...declared[key], default: value }
+        }
+        // A default that does not fit would reach the plugin and the settings window.
+        for (const [key, declaration] of Object.entries(declared)) {
+            if (declaration.default === undefined || (typeof declaration.default === "string" && declaration.default === "")) continue
+            const [wrong] = schema.clean(declaration.default, declaration, key).mistakes
+            if (!wrong) continue
+            problem("plugin", `the default of ${wrong}`)
+            declared[key] = { ...declaration }
+            delete declared[key].default
         }
         // The lists come first, as another setting can name one.
         const { pickers: lists, ...others } = read.values

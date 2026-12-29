@@ -125,7 +125,12 @@ function plugin(cl) {
         description: "Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings.",
         configuration: {
             skip: { type: "array", items: { type: "string" }, default: ["CommandLayer"], description: "Spoons whose actions are not offered." },
-            methods: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "spoon"], properties: { title: { type: "string" }, spoon: { type: "string" }, method: { type: "string" }, list: { type: "string" }, pick: { type: "string" }, args: { type: "array" }, type: { type: "string", enum: ["text", "number"] }, fallback: { type: "string" } } }, default: [], description: "Rows for methods of Spoons. { title, spoon, method, args } calls the method; a ${query} in args takes typed text, as a number with type: \"number\". { title, spoon, list, pick, args } shows what list() returns and calls pick with the value picked, then args." },
+            methods: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "spoon"], properties: {
+                title: { type: "string", description: "The name of the row." }, spoon: { type: "string", description: "The name of the Spoon." },
+                method: { type: "string", description: "The method that the row calls." }, list: { type: "string", description: "Or a method that returns a list to choose from." },
+                pick: { type: "string", description: "The method that gets the value picked from the list." }, args: { type: "array", description: "What the method gets; ${query} is the text you type." },
+                type: { type: "string", enum: ["text", "number"], description: "What the typed text is passed as." }, fallback: { type: "string", description: "What opens when the Spoon is not loaded: an address, a file or an app." },
+            } }, default: [], description: "Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args." },
         },
         commands: [
             { id: "spoons.run", run },

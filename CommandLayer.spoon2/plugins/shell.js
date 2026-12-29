@@ -53,7 +53,7 @@ function plugin(cl) {
         name: "shell", displayName: "Shell Commands",
         description: "Runs command lines. Each one that you name in the settings is a row in the launcher. Keys and other plugins can run one too. They run in the background, without a terminal window.",
         configuration: {
-            commands: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "cmd"], properties: { title: { type: "string" }, cmd: { type: ["string", "array"], minItems: 1, items: { type: "string" }, editPresentation: "multilineText" }, cwd: { type: "string" } } }, default: [], description: "Your own commands, each { title, cmd, cwd }. cmd is a text for zsh or a list run as it is; ${key} is a context key." },
+            commands: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "cmd"], properties: { title: { type: "string", description: "The name of the row." }, cmd: { description: "A text for zsh, or a list that is run as it is.", type: ["string", "array"], minItems: 1, items: { type: "string" }, editPresentation: "multilineText" }, cwd: { type: "string", description: "The folder it runs in." } } }, default: [], description: "Your own commands. ${key} in cmd is a context key, such as ${selectedText}." },
         },
         commands: [{ id: "shell.run", run }],
         sources: { "shell.commands": { mode: "list", pickers: ["root"], rows } },
