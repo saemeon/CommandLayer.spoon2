@@ -4,6 +4,7 @@
 "use strict"
 
 const styles = require("../core/style.js")
+const { frameOf } = require("./screens.js")
 
 const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]
 
@@ -212,6 +213,8 @@ function create() {
     // The field gets its text and the focus a moment after `show()`. Text that was typed
     // meanwhile has replaced the selection, and then there is nothing left to do.
     let shows = 0
+    /** @type {HSRect | undefined} The screen the chooser is on */
+    let screen
     function placeCaret(query) {
         const mine = shows
         const attempt = (left) => {
@@ -260,8 +263,8 @@ function create() {
         } else {
             frontAtShow = hs.application.frontmost()?.pid ?? null
             // The chooser stays where it was last placed, so it is placed on each show:
-            // on the screen with the focused window.
-            const screen = hs.screen.main()?.frame
+            // on the screen of the setting.
+            screen = frameOf(view.screen)
             if (screen) {
                 const at = placeOn(screen, Number(view.style?.width ?? PLAIN.width))
                 chooser.frame = new HSRect(at.x, at.y, at.w, 0)
@@ -270,7 +273,7 @@ function create() {
         }
         chooser.selectedRow = view.selected
         if (view.query === "") redrawPlaceholder(view.placeholder)
-        else placeCaret(view.query)
+        else if (!view.selectQuery) placeCaret(view.query)
     }
 
     function update(view) {
@@ -287,7 +290,6 @@ function create() {
     // A picture beside the list. It takes no keys and no focus, so the list works as without it.
     function preview(content) {
         const list = chooser?.isVisible ? chooser.frame : null
-        const screen = hs.screen.main()?.frame
         const at = content && list && screen ? beside(list, screen) : null
         if (!at) {
             pane?.destroy()

@@ -10,6 +10,10 @@ Without a prefix, the launcher searches apps, commands and other sources togethe
 
 Escape goes back one step, and closes the launcher from the first list. In a list of tiles, backspace does the same.
 
+Close the launcher without a pick and open it again within 90 seconds, and your text is still there. It is selected, so typing replaces it.
+
+Arrow up in the empty field brings back the texts you picked something with, the latest first. "Clear Search History" forgets them.
+
 ## Keys
 
 These work while the launcher is open:

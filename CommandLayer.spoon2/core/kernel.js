@@ -46,6 +46,8 @@ const { symbols } = require("../lib/chord.js")
  *   id?: string, section?: string, positions?: number[] }[]} rows What to draw, all of it and in
  *   this order. `positions` are the places in `label` of the letters the query matched.
  * @property {number} selected The row to highlight
+ * @property {boolean} [selectQuery] The query is from last time: typing replaces it
+ * @property {string} [screen] The setting `quickOpen.screen`, when it is not the default
  * @property {Record<string, string | number>} [style] The setting `quickOpen.style` and the presenter's own, when they say something
  */
 
@@ -77,6 +79,7 @@ const { symbols } = require("../lib/chord.js")
  * @property {(command: string, args: string[], options?: object) => Promise<{ code: number, stdout: string, stderr: string }>} exec
  * @property {(state: object) => void} [saveState]
  * @property {(open: boolean) => void} [onOpenChange]
+ * @property {(chords: string[]) => void} [onListKeys] Called with the arrow keys the launcher takes from the list now
  * @property {(seconds: number, fn: () => void) => void} [after] A timer; without one a search source's `delay` is not waited
  */
 
@@ -140,6 +143,12 @@ const PREVIEW_SECONDS = 0.1
 // What was picked for a text is remembered for texts up to this length: a longer one is not typed again.
 const LEARNED_LENGTH = 24
 const LEARNED_PICKS = 2000
+
+// The texts that arrow up brings back. A longer one is not kept.
+const INPUTS = 100
+const INPUT_LENGTH = 500
+// Keys the list needs itself: the launcher has them only while one of its bindings applies.
+const LIST_KEYS = ["up", "down"]
 
 // How much reaches the console: each level with the ones before it.
 const LOG_LEVELS = ["off", "error", "info"]
@@ -222,6 +231,10 @@ function create(host, options = {}) {
     // The same for a text and the row picked for it.
     const learned = frecencyStore.create({ maxAge: LEARNED_PICKS, ...options.state?.learned })
     const learnedKey = (text, row) => `${text.trim().toLowerCase()}\n${rowKey(row)}`
+    /** @type {string[]} The texts something was picked with, the latest last */
+    let inputs = list(options.state?.inputs).filter((text) => typeof text === "string")
+    /** @type {{ picker: string, query: string, at: number } | null} What was typed when the launcher was closed without a pick */
+    let abandoned = null
     const performance = performanceStore.create()
     let logLevel = "info"
     /** @type {Record<string, any>} What settings.json holds, before the defaults */
@@ -242,16 +255,18 @@ function create(host, options = {}) {
     // ----- settings ------------------------------------------------------------------
 
     const KERNEL_SETTINGS = {
-        "quickOpen.defaultPicker": { type: "string", description: "The list the launcher opens with." },
-        "quickOpen.iconTheme": { type: "string", default: "", description: "The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols." },
-        "quickOpen.guidePresenter": { type: "string", default: "keyGuide", description: "The presenter that shows the keys that can follow the first key of a sequence." },
-        "quickOpen.guideDelay": { type: "number", default: 0.2, minimum: 0, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
-        "quickOpen.keyGroups": { type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string", description: "What the key guide says." }, icon: { type: "object", description: "An icon, such as { \"symbol\": \"play\" }." } } }, description: "Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m." },
-        "quickOpen.preview": { type: "boolean", default: false, description: "Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list." },
-        "quickOpen.fallbacks": { type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
-        "quickOpen.without": { type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
-        "quickOpen.presenter": { type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
-        "quickOpen.style": { type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
+        "quickOpen.defaultPicker": { category: "General", type: "string", description: "The list the launcher opens with." },
+        "quickOpen.screen": { category: "General", type: "string", default: "focusedWindow", enum: ["focusedWindow", "mouse", "primary"], enumItemLabels: ["With the focused window", "With the mouse", "The main screen"], description: "The screen the launcher opens on." },
+        "quickOpen.preserveInput": { category: "General", type: "number", default: 90, minimum: 0, description: "For how many seconds after closing the launcher without a pick it opens again with the same text. The text is selected, so typing replaces it. 0 always opens it empty." },
+        "quickOpen.iconTheme": { category: "Appearance", type: "string", default: "", description: "The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols." },
+        "quickOpen.guidePresenter": { category: "Keys", type: "string", default: "keyGuide", description: "The presenter that shows the keys that can follow the first key of a sequence." },
+        "quickOpen.guideDelay": { category: "Keys", type: "number", default: 0.2, minimum: 0, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
+        "quickOpen.keyGroups": { category: "Keys", type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string", description: "What the key guide says." }, icon: { type: "object", description: "An icon, such as { \"symbol\": \"play\" }." } } }, description: "Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m." },
+        "quickOpen.preview": { category: "Appearance", type: "boolean", default: false, description: "Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list." },
+        "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
+        "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
+        "quickOpen.presenter": { category: "Appearance", type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
+        "quickOpen.style": { category: "Appearance", type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
         "pickers": { type: "object", default: {}, description: "Changes to lists by name, and lists of your own." },
     }
 
@@ -1030,6 +1045,8 @@ function create(host, options = {}) {
             query: level.query,
             selected,
             ...(spec.delay ? { delay: spec.delay } : {}),
+            ...(first && level.selectQuery ? { selectQuery: true } : {}),
+            ...(settings["quickOpen.screen"] !== KERNEL_SETTINGS["quickOpen.screen"].default ? { screen: settings["quickOpen.screen"] } : {}),
             ...(Object.keys(drawn).length ? { style: drawn } : {}),
             rows: rows.map((row) => {
                 const shown = { label: row.label, description: row.description, icon: themed(row.icon), enabled: row.enabled !== false }
@@ -1040,6 +1057,7 @@ function create(host, options = {}) {
             }),
         }
         level.view = view
+        level.selectQuery = false
         try {
             if (first) active.show(view)
             else active.update(view)
@@ -1053,6 +1071,19 @@ function create(host, options = {}) {
             attach(host.presenter)
             active.show(view)
         }
+        updateListKeys(view.selected)
+    }
+
+    // The text before the one in the field, or null: only from the first row, where arrow up leads nowhere,
+    // and only from an empty field or a text that was brought back itself.
+    function previousInput(level, highlighted = active.highlighted()) {
+        if (!level?.switches || highlighted > 0) return null
+        if (level.query === "") return inputs.at(-1) ?? null
+        return level.query === level.recalled ? inputs[inputs.indexOf(level.query) - 1] ?? null : null
+    }
+
+    function updateListKeys(highlighted) {
+        host.onListKeys?.(session?.level ? LIST_KEYS.filter((chord) => resolveKey(chord, session.level.shown[highlighted] ?? null, highlighted)) : [])
     }
 
     function redraw() {
@@ -1131,7 +1162,10 @@ function create(host, options = {}) {
         if (active !== presenter) active.onQuery = active.onPick = active.onDismiss = active.onHighlight = null
         active = presenter
         previewed = null
-        active.onHighlight = showPreview
+        active.onHighlight = (index) => {
+            updateListKeys(index)
+            showPreview(index)
+        }
         active.onQuery = (query) => {
             if (!session?.level || !session.resolve) return
             session.level.query = query
@@ -1162,6 +1196,7 @@ function create(host, options = {}) {
             session = null
             active.hide()
             if (active !== host.presenter) active.onQuery = active.onPick = active.onDismiss = active.onHighlight = null
+            host.onListKeys?.([])
             host.onOpenChange?.(false)
         }
         const resolve = current.resolve
@@ -1184,6 +1219,7 @@ function create(host, options = {}) {
     async function navigate(current, level) {
         for (;;) {
             const outcome = await show(current, level)
+            if (level.switches) abandoned = [BACK, CLOSE].includes(outcome.type) && level.query.trim() ? { picker: level.spec.name, query: level.query, at: host.now() } : null
             if (outcome.type === BACK) { abortLevel(level); return BACK }
             if (outcome.type === CLOSE) return CLOSE
             if (outcome.type === "redraw") continue
@@ -1195,13 +1231,14 @@ function create(host, options = {}) {
         }
     }
 
-    const saveState = () => host.saveState?.({ frecency: frecency.toJSON(), learned: learned.toJSON() })
+    const saveState = () => host.saveState?.({ frecency: frecency.toJSON(), learned: learned.toJSON(), inputs })
 
     async function activate(current, level, row, text) {
         frecency.add(rowKey(row), host.now())
         // Only for rows that the text was matched with: a web search is not a pick for its text.
         const typed = (text ?? "").trim()
         if (typed && typed.length <= LEARNED_LENGTH && level.combined?.includes(row)) learned.add(learnedKey(typed, row), host.now())
+        if (level.switches && typed && level.query.length <= INPUT_LENGTH) inputs = [...inputs.filter((each) => each !== level.query), level.query].slice(-INPUTS)
         saveState()
         if (row.picker) {
             const spec = pickers.get(row.picker)
@@ -1520,6 +1557,11 @@ function create(host, options = {}) {
         control("quickOpen.selectNext", "Highlight the next row")
         control("quickOpen.selectPrevious", "Highlight the row before")
         control("quickOpen.accept", "Pick the highlighted row")
+        control("quickOpen.showPreviousInput", "Bring back the text typed before")
+        commands.set("quickOpen.clearInputHistory", {
+            id: "quickOpen.clearInputHistory", title: "Forget the texts typed before", palette: false, plugin: "",
+            run: () => { inputs = []; saveState() },
+        })
         sources.set("commands", { name: "commands", plugin: "", mode: "list", rows: commandRows })
     }
 
@@ -1528,9 +1570,17 @@ function create(host, options = {}) {
         if (request.keys) return guideLevel(current, request.keys)
         const name = request.picker ?? settings["quickOpen.defaultPicker"]
         const spec = pickers.get(name)
-        if (spec) return newLevel(spec, { switches: true, query: request.query ?? "" })
+        if (spec) return newLevel(spec, { switches: true, query: request.query ?? "", selectQuery: request.selectQuery })
         host.alert(name ? `There is no picker "${name}".` : "No picker is set as quickOpen.defaultPicker.")
         return null
+    }
+
+    // What to open: the list and the text it was closed with a moment ago, when nothing else is asked for.
+    function again(args) {
+        const last = abandoned
+        const isRecent = last && host.now() - last.at < settings["quickOpen.preserveInput"] * 1000 && pickers.has(last.picker)
+        if (!isRecent || args.keys || args.query !== undefined || (args.picker !== undefined && args.picker !== last.picker)) return args
+        return { ...args, picker: last.picker, query: last.query, selectQuery: true }
     }
 
     /**
@@ -1545,7 +1595,7 @@ function create(host, options = {}) {
             hide()
         }
         const current = openSession()
-        let request = args
+        let request = again(args)
         try {
             for (;;) {
                 const level = levelFor(current, request)
@@ -1561,9 +1611,9 @@ function create(host, options = {}) {
 
     // ----- keys ----------------------------------------------------------------------
 
-    function resolveKey(chord, row) {
+    function resolveKey(chord, row, highlighted = undefined) {
         const level = session?.level
-        const local = level ? { activePicker: effective(level).spec.name, hasQuery: (level.text ?? "").trim() !== "" } : {}
+        const local = level ? { activePicker: effective(level).spec.name, hasQuery: (level.text ?? "").trim() !== "", hasPreviousInput: previousInput(level, highlighted) !== null } : {}
         let ctx = session?.ctx
         // While the launcher is open, an entry for the open launcher wins over a global one.
         for (const global of session ? [false, true] : [true]) {
@@ -1608,6 +1658,12 @@ function create(host, options = {}) {
                 const count = level.view.rows.length
                 level.view = { ...level.view, selected: count ? (active.highlighted() + step + count) % count : 0 }
                 active.update(level.view)
+            } else if (entry.command === "quickOpen.showPreviousInput") {
+                const text = session.resolve ? previousInput(level) : null
+                if (text !== null) {
+                    level.query = level.recalled = text
+                    draw(level, true)
+                }
             } else if (entry.command === "quickOpen.accept") {
                 active.onPick?.(active.highlighted(), [])
             } else if (!step) {

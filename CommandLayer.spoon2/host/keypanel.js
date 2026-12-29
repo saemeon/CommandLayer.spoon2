@@ -5,6 +5,7 @@
 "use strict"
 
 const styles = require("../core/style.js")
+const { frameOf } = require("./screens.js")
 
 const LETTERS = "asdfghjklqwertyuiopzxcvbnm1234567890"
 const GAP = 8
@@ -203,7 +204,7 @@ function create(imageOf, shape = SHAPES.middle) {
 
     function paint() {
         const lines = [view.placeholder, ...view.rows.filter((row) => !row.enabled).map((row) => [row.label, row.description].filter(Boolean).join(": "))]
-        const screen = hs.screen.main()?.frame ?? { x: 0, y: 0, w: 1440, h: 900 }
+        const screen = frameOf(view.screen) ?? { x: 0, y: 0, w: 1440, h: 900 }
         const place = layout(tiles.length, lines.length, selected, screen, shape)
         columns = place.columns
         canvas ??= hs.canvas.create(place.frame).level("modalPanel").clickActivating(false)

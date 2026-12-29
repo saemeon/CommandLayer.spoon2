@@ -42,6 +42,10 @@ module.exports = (cl) => {
                 run: () => cl.host.restart(),
             },
             {
+                id: "workbench.clearSearchHistory", title: "Clear Search History", category: "Command Layer", icon: { symbol: "trash" },
+                run: () => cl.executeCommand("quickOpen.clearInputHistory"),
+            },
+            {
                 id: "workbench.showProblems", title: "Show Problems", category: "Command Layer", icon: { symbol: "exclamationmark.triangle" },
                 run: () => {
                     const problems = cl.getProblems()
@@ -87,6 +91,7 @@ module.exports = (cl) => {
             { key: "cmd+o", command: "quickOpen", args: { query: ">" } },
             { key: "cmd+r", command: "quickOpen", args: { query: "recent " } },
             { key: "cmd+k", command: "quickOpen.showActions" },
+            { key: "up", command: "quickOpen.showPreviousInput", when: "hasPreviousInput" },
         ],
     }
 }

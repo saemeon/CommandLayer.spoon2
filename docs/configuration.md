@@ -26,7 +26,7 @@ Every setting, with its default, is in the [reference](reference.md).
 | Page | What is on it |
 |---|---|
 | Changed | Everything you have changed |
-| Quick Open | The settings of the launcher itself |
+| General, Search, Appearance, Keys | The settings of the launcher itself |
 | Keybindings | Every key, with what it runs and when it works. Click a row to add or remove its keys |
 | Lists | For each list: its keys, sources, prefix, order and what comes first. New lists are made here |
 | Plugins | For each plugin: its switch, its settings, its lists and its commands. A command has an alias, its keybindings and a switch |
@@ -43,6 +43,16 @@ The window has no settings of its own. It reads what the launcher and the plugin
 - You can edit the files by hand at any time; the window shows it.
 
 Your own plugins get a page too. See [Settings of a plugin](plugins.md#settings-of-a-plugin).
+
+## Opening
+
+```json
+"quickOpen.screen": "mouse",
+"quickOpen.preserveInput": 90
+```
+
+- `quickOpen.screen`: the screen the launcher opens on: `focusedWindow` (the default), `mouse` or `primary`.
+- `quickOpen.preserveInput`: for how many seconds after closing the text comes back. `0` always opens the launcher empty.
 
 ## Files
 

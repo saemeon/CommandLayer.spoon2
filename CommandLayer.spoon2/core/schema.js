@@ -31,6 +31,7 @@ const when = require("./when.js")
  * @property {string[]} [required]
  * @property {any} [additionalProperties]
  * @property {string} [editPresentation]
+ * @property {string} [category] The page of the settings window, for a setting of the launcher itself
  * @property {number} [order]
  * @property {string} [deprecationMessage]
  */

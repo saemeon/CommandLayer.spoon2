@@ -23,6 +23,8 @@ let host = null
 let globalKeys = []
 /** @type {HSHotkey[]} Chords that work while the launcher is open */
 let openKeys = []
+/** @type {Map<string, HSHotkey>} Arrow keys, by chord */
+const listKeys = new Map()
 /** @type {HSPathWatcher | null} */
 let watcher = null
 /** @type {HSTimer | null} */
@@ -115,6 +117,14 @@ function start() {
             if (open) key.enable()
             else key.disable()
         }
+        // No other app may be left without its arrow keys.
+        if (!open) for (const key of listKeys.values()) key.disable()
+    }
+    host.onListKeys = (chords) => {
+        for (const [chord, key] of listKeys) {
+            if (!chords.includes(chord)) key.disable()
+            else if (!key.isEnabled()) key.enable()
+        }
     }
     kernel = kernelModule.create(host, { state: readState() })
     host.restart = load
@@ -199,12 +209,13 @@ function load() {
 }
 
 function unbind() {
-    for (const key of [...globalKeys, ...openKeys]) {
+    for (const key of [...globalKeys, ...openKeys, ...listKeys.values()]) {
         key.disable()
         key.destroy()
     }
     globalKeys = []
     openKeys = []
+    listKeys.clear()
 }
 
 // A chord in the kernel's spelling, as hs.hotkey takes it.
@@ -229,7 +240,9 @@ function bind() {
     for (const chord of [...chords.open, "escape"]) {
         if (chords.global.includes(chord)) continue
         const key = hotkeyOf(chord, chord === "escape" ? () => kernel.escape() : () => { kernel.press(chord) })
-        if (key) openKeys.push(key)
+        // An arrow key is the list's own, but when the kernel says that it takes it.
+        if (key && ["up", "down"].includes(chord)) listKeys.set(chord, key)
+        else if (key) openKeys.push(key)
         else host.log("error", `the key ${chord} could not be bound`)
     }
 }

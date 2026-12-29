@@ -90,7 +90,7 @@ function pageWindow(host, page) {
 }
 
 module.exports = (host) => ({
-    settingsWindow: pageWindow(host, { title: "Command Layer Settings", file: "settings.html", w: 900, h: 640 }),
+    settingsWindow: pageWindow(host, { title: "Command Layer Settings", file: "settings.html", w: 960, h: 640 }),
     welcomeWindow: pageWindow(host, { title: "Welcome to Command Layer", file: "welcome.html", w: 720, h: 640 }),
     formWindow: pageWindow(host, { title: "Command Layer Form", file: "form.html", w: 460, h: 380 }),
 })

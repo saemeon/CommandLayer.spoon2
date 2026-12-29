@@ -1129,3 +1129,11 @@ Events and reminders come from `hs.eventkit`. macOS is asked only by a pick, nev
 The owner's wish, after Raycast's settings: the section is called Commands and shows the icon, and a command can be switched off there. When and Source stay, as in VS Code; the word is keybinding.
 A command that is off is named in `quickOpen.without`, like `without` of a list. It keeps its keys, as in a list. An app or a file whose command is off stays.
 The page gets the icons as pictures (`host/services/icons.js`), only for the commands it shows: 198 take about 0.3 s. They are Apple's SF Symbols, whatever the icon theme.
+
+## [2026-12-29] done | The text comes back, search history, the screen and categories
+
+From Raycast's settings, chosen by the owner: Pop to Root Search (`quickOpen.preserveInput`, VS Code's word), Search History, and the screen as a setting.
+The chooser selects its text when it opens; the launcher puts the caret behind it. For a text from last time it does not, so typing replaces it.
+Arrow up is a hotkey only while the first row is highlighted and the field is empty or holds a text that was brought back (`host.onListKeys`). Otherwise the list has its arrow keys, also held down.
+Only texts something was picked with are kept, at most 100, in `state.json`. An answer to a question is not.
+The settings of the launcher have a `category`, which is their page in the settings window: General, Search, Appearance, Keys. The owner asked for categories, not tabs.

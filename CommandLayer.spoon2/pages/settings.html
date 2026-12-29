@@ -40,7 +40,8 @@ table.commands-of th:nth-child(2) { width: 86px; }
 table.commands-of th:nth-child(3) { width: 98px; }
 table.commands-of th:nth-child(4) { width: 82px; }
 table.commands-of th:nth-child(5) { width: 122px; }
-table.commands-of th:nth-child(6) { width: 28px; }
+table.commands-of th:nth-child(6) { width: 60px; }
+.commands-of td:nth-child(6) { text-align: center; }
 .commands-of td, .commands-of th { padding-left: 6px; padding-right: 6px; }
 .commands-of tr.off td:nth-child(-n+5) { opacity: .5; }
 .commands-of input[type=text] { width: 100%; }
@@ -145,7 +146,7 @@ p.about { margin: 0 0 12px; font-size: 14px; }
 "use strict"
 let state = null
 // What is shown: `set:` and a group of settings, `list:` and a list, or `changed`, `keys`, `problems` or `+`.
-let page = "set:quickOpen"
+let page = "set:General"
 // The row of the keybindings that is open, as the text of what it runs.
 let editing = null
 // The groups of the sidebar that are open.
@@ -708,7 +709,7 @@ function commandSwitch(id, label) {
 // row are changed below it.
 // The commands of a plugin have their alias and their switch as well.
 function keyTable(rows, ofPlugin = false) {
-    const names = ["Command", ...(ofPlugin ? ["Alias"] : []), "Keybinding", "When", "Source", ...(ofPlugin ? [""] : [])]
+    const names = ["Command", ...(ofPlugin ? ["Alias"] : []), "Keybinding", "When", "Source", ...(ofPlugin ? ["Enabled"] : [])]
     const off = settingNamed("quickOpen.without").value ?? []
     const lines = rows.flatMap((each, index) => {
         const id = JSON.stringify(each.what)
@@ -727,16 +728,20 @@ function keyTable(rows, ofPlugin = false) {
 // What has an order comes first, as in VS Code.
 const byOrder = (a, b) => (a.order ?? Infinity) === (b.order ?? Infinity) ? 0 : (a.order ?? Infinity) - (b.order ?? Infinity)
 
-// The settings by the first part of their keys: the launcher's own, then a group for each plugin.
+// The pages of the launcher's own settings, in this order.
+const CATEGORIES = ["General", "Search", "Appearance", "Keys"]
+
+// The settings by their category, or by the first part of their keys: the launcher's own, then a group for each plugin.
 function settingGroups() {
     const groups = new Map()
     const isSwitch = (setting) => Number(setting.key.endsWith(".enabled"))
     for (const setting of [...state.settings].sort((a, b) => isSwitch(b) - isSwitch(a) || byOrder(a, b) || a.key.localeCompare(b.key))) {
-        const id = groupOf(setting)
+        const id = setting.category ?? groupOf(setting)
         if (!groups.has(id)) groups.set(id, { id, title: state.plugins.find((plugin) => plugin.name === id)?.displayName ?? words(id), plugin: state.plugins.some((plugin) => plugin.name === id), off: isSwitch(setting) && !setting.value, items: [] })
-        groups.get(id).items.push(...itemsOf(setting, groups.get(id).title))
+        groups.get(id).items.push(...itemsOf(setting, setting.category ? words(groupOf(setting)) : groups.get(id).title))
     }
-    return [...groups.values()].sort((a, b) => a.title.localeCompare(b.title))
+    const rank = ({ id }) => (CATEGORIES.indexOf(id) + CATEGORIES.length + 1) % (CATEGORIES.length + 1)
+    return [...groups.values()].sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title))
 }
 
 const settingsOf = (group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), ...group.items.map(settingItem)]
@@ -796,7 +801,7 @@ function draw() {
     const changed = only((item) => item.modified)
     const list = state.lists.find((each) => `list:${each.name}` === page)
     const group = groups.find((each) => `set:${each.id}` === page)
-    if (!list && !group && !["changed", "keys", "problems", "+"].includes(page)) return show("set:quickOpen")
+    if (!list && !group && !["changed", "keys", "problems", "+"].includes(page)) return show("set:General")
 
     const nav = document.querySelector("nav")
     // Where the keyboard is: the control by its name, or else by its place among the others.

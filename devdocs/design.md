@@ -258,7 +258,7 @@ The words are those of JSON Schema with VS Code's additions. Only `type` is need
 
 What limits a value: `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minLength`, `maxLength`, `pattern` with `patternErrorMessage`, `required`, `additionalProperties: false`, `minItems`, `maxItems`, `uniqueItems`, and every `format` that VS Code checks (`uri`, `date`, `time`, `email`, `regex`, …).
 
-What says more to a person: `description`, one or two sentences on what the setting does; `order`, where what has one comes first; `deprecationMessage`, shown when the file has the setting, which is hidden otherwise.
+What says more to a person: `description`, one or two sentences on what the setting does; `order`, where what has one comes first; `deprecationMessage`, shown when the file has the setting, which is hidden otherwise. A setting of the kernel itself has a `category`, its page in the settings window; a plugin's settings are on the page of the plugin.
 
 - The name in the window is made from the key: `cloneRoots` is "Clone Roots". There is no field for another name.
 - `default` is what `cl.setting` gives while the file says nothing. One that does not fit its own declaration is a problem of the plugin.
@@ -438,7 +438,9 @@ when a command takes its kind; otherwise the pick does nothing.
 
 The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
 `quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.selectNext`,
-`quickOpen.selectPrevious` and `quickOpen.accept`. While the launcher is open, an entry
+`quickOpen.selectPrevious`, `quickOpen.accept`, `quickOpen.showPreviousInput` and
+`quickOpen.clearInputHistory`. An arrow key bound to one of them is taken from the list only while its `when`
+applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
 without `global` wins over a `global` entry of the same key.
 
 ### Presenter
@@ -488,7 +490,7 @@ the smallest one.
 A getter is `(ctx) => value` or a promise of one, computed at most once per open and only
 when read. With `when`, it is computed only while the clause holds. With `item: true` the
 getter is `(ctx, item) => value`, computed per item for a clause about a row. Keys the kernel
-sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
+sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
 `frontmostApp` (an app item), `frontmostAppID`, `frontmostAppName`, and the item key `appRunning`.
 
 ### What the shipped plugins give to others
