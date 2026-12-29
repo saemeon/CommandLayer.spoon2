@@ -39,6 +39,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
   - context keys in quicklinks, and `${input:…}` questions in shell commands, scripts and tasks (VS Code, Raycast)
   - the tasks of a project's own `.vscode/tasks.json`, after a question whether the folder is trusted
   - `when` on the sections and entries of a list, such as another Home at work
+- Command line tools for more plugins (2026-12-29), the owner decides which start: tealdeer (examples for a command), DuckDB (what is in a data file), qalc (units and currencies; it can run programs, so only "number unit to unit" may reach it), uv (tools and Pythons), pandoc (convert a file, a page as Markdown), `claude -p` (an answer about the selection), m1ddc (an external screen), yt-dlp; for fun `raycast://confetti`, qrencode, `say`, fortune. Without a tool: `hs.translation`, `hs.bluetooth`. Most need the output of a shell command shown in a window.
 - Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
 ## Topics
