@@ -181,7 +181,7 @@ function create(host, options = {}) {
     // ----- settings ------------------------------------------------------------------
 
     const KERNEL_SETTINGS = {
-        "quickOpen.defaultPicker": { type: "string", description: "The picker the launcher opens with." },
+        "quickOpen.defaultPicker": { type: "string", description: "The list the launcher opens with." },
         "quickOpen.iconTheme": { type: "string", default: "", description: "The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols." },
         "quickOpen.guidePresenter": { type: "string", default: "keyGuide", description: "The presenter that shows the keys that can follow the first key of a sequence." },
         "quickOpen.guideDelay": { type: "number", default: 0.2, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },

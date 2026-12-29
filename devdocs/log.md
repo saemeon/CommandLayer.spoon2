@@ -876,3 +876,8 @@ list. A section of the person's that names a source left out is a problem shown;
 ## [2026-12-29] done | Settings window: lists and sources described, presenter and look in one panel
 A picker takes `description`; every shipped list has one. Sources are shown by their plugin's name ("Browser: Tabs"). The look is indented below the
 presenter, whose name is "Hammerspoon Chooser" (a presenter takes `displayName`).
+
+## [2026-12-29] done | Settings window: the tab Settings after VS Code's settings editor
+The owner did not see what the colour field and the slider do, and asked for VS Code's layout. The tab General became Settings: a search, groups on the
+left, each setting with name, description and control below each other, a bar on a changed one. A colour has a field, its code and a labelled opacity; a
+sketch of the launcher shows the look while it is changed. The sketch is drawn in HTML, so the glass is only close to the real one.

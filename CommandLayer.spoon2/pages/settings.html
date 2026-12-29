@@ -13,12 +13,11 @@ header button.tab { border: 0; background: none; padding: 6px 12px; border-radiu
 header button.tab[aria-selected=true] { background: var(--card); color: CanvasText; }
 #message { margin-left: auto; color: light-dark(#b3261e, #ff8a80); max-width: 480px; text-align: right; }
 body.wide { grid-template-columns: 1fr 340px; }
-body.wide nav, body:not(.wide) aside, body:not(.wide) #search { display: none; }
+body.wide nav, body:not(.wide) aside, body.lists #search { display: none; }
 body.wide main { padding: 0; }
 #search { width: 240px; }
 aside { overflow: auto; border-left: 1px solid var(--line); padding: 16px; }
-aside .row { flex-wrap: wrap; }
-aside .row > select, aside .row > input[type=text] { width: 100%; }
+aside .setting { padding: 10px 8px 12px 12px; margin: 0 -8px; }
 table { width: 100%; border-collapse: collapse; }
 th { position: sticky; top: 0; background: var(--page); text-align: left; color: var(--soft); font-weight: 500; padding: 7px 12px; border-bottom: 1px solid var(--line); }
 td { padding: 5px 12px; height: 32px; }
@@ -47,10 +46,6 @@ p { margin: 0 0 8px; color: var(--soft); }
 .row small { display: block; color: var(--soft); }
 .row[draggable=true] { cursor: grab; }
 .row.out > .grow { opacity: .5; }
-.sub { margin-left: 24px; border-left: 2px solid var(--line); }
-.sub .row { border-top: 1px solid var(--line); }
-.sub h4 { margin: 0; padding: 12px 12px 4px; font-size: 12px; color: var(--soft); border-top: 1px solid var(--line); }
-.sub h4 + .row { border-top: 0; }
 .row.over { box-shadow: inset 0 2px var(--accent); }
 input, select, button { font: inherit; }
 input[type=text], input[type=number], select { padding: 4px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--page); color: CanvasText; }
@@ -58,6 +53,24 @@ input[type=number] { width: 72px; }
 .row > select, .row > input[type=text] { width: 230px; }
 button.plain { border: 1px solid var(--line); background: var(--page); border-radius: 5px; padding: 3px 10px; }
 button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
+.setting { padding: 10px 14px 14px; border-left: 3px solid transparent; border-radius: 3px; max-width: 680px; }
+.setting:hover { background: var(--card); }
+.setting.modified { border-left-color: var(--accent); }
+.setting > div:first-child { display: flex; align-items: center; min-height: 24px; }
+.setting .of { color: var(--soft); white-space: pre; }
+.setting p { margin: 0 0 6px; }
+.setting label.check { display: flex; gap: 8px; align-items: baseline; color: var(--soft); }
+.setting select, .setting input[type=text] { width: 300px; max-width: 100%; }
+.colour { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.setting .colour input[type=text] { width: 96px; }
+.colour label { display: flex; align-items: center; gap: 8px; margin-left: 10px; color: var(--soft); }
+.colour output { width: 40px; }
+.swatch { display: inline-block; width: 44px; height: 24px; border-radius: 5px; border: 1px solid var(--line); overflow: hidden; }
+.swatch input { width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; }
+.swatch.none { background: linear-gradient(to top left, transparent 47%, #e5484d 47%, #e5484d 53%, transparent 53%); }
+#preview { margin: 4px 0 14px 14px; padding: 26px 20px; border-radius: 8px; max-width: 520px; background: linear-gradient(120deg, #6f7fae, #b48aa6); color: CanvasText; }
+#preview > div { overflow: hidden; border-style: solid; }
+#preview .line { padding: 6px 14px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 </style>
 </head>
@@ -65,8 +78,8 @@ button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
 <header role="tablist">
     <button class="tab" role="tab" data-tab="lists">Lists</button>
     <button class="tab" role="tab" data-tab="plugins">Plugins</button>
-    <button class="tab" role="tab" data-tab="general">General</button>
-    <input id="search" type="text" placeholder="Search plugins and commands" aria-label="Search plugins and commands">
+    <button class="tab" role="tab" data-tab="settings">Settings</button>
+    <input id="search" type="text" aria-label="Search">
     <span id="message" role="status"></span>
 </header>
 <nav></nav>
@@ -76,7 +89,7 @@ button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
 "use strict"
 let state = null
 let tab = "lists"
-const chosen = { lists: "root", plugins: { plugin: null, command: null } }
+const chosen = { lists: "root", settings: "look", plugins: { plugin: null, command: null } }
 const open = new Set()
 let searched = ""
 
@@ -244,9 +257,21 @@ function control(setting) {
 const groupOf = (setting) => setting.key.split(".")[0]
 // A setting's name as words, as VS Code's settings editor writes it.
 const words = (name) => name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (letter) => letter.toUpperCase())
-const settingRows = (group, only = (key) => key !== `${group}.enabled`) => state.settings.filter((setting) => groupOf(setting) === group && only(setting.key)).map((setting) =>
-    row(words(setting.key.slice(group.length + 1)), setting.description,
-        setting.modified ? el("button", { className: "x", title: "Back to the default", ariaLabel: `Reset ${setting.key}`, onclick: () => change({ do: "set", key: setting.key, value: null }) }, "↺") : null, control(setting)))
+
+// One setting as VS Code draws it: its group and name, what it does, and the control below. A bar marks a changed one.
+function settingItem({ of, name, note, modified, reset, check, controls }) {
+    return el("div", { className: modified ? "setting modified" : "setting" },
+        el("div", {}, of ? el("span", { className: "of" }, `${of}: `) : null, el("b", {}, name),
+            modified ? el("button", { className: "x", title: "Back to the default", ariaLabel: `Reset ${of}: ${name}`, onclick: reset }, "↺ Reset") : null),
+        check ? el("label", { className: "check" }, check, note) : el("p", {}, note), ...controls ?? [])
+}
+
+function declaredItem(setting, of) {
+    const name = words(setting.key.slice(groupOf(setting).length + 1))
+    const node = control(setting)
+    return { key: setting.key, of, name, note: setting.description, modified: setting.modified, reset: () => change({ do: "set", key: setting.key, value: null }),
+        ...(setting.type === "boolean" ? { check: node } : { controls: [node] }) }
+}
 
 const aboutOf = (plugin) => state.plugins.find((each) => each.name === plugin) ?? { displayName: plugin, description: "" }
 
@@ -279,40 +304,109 @@ function pluginDetails() {
     const command = state.commands.find((each) => each.id === id)
     if (command) return [el("h2", {}, command.title), el("p", {}, command.id), el("div", { className: "card" }, ...keyRows(command.keys, { command: id }))]
     if (!plugin) return [el("p", {}, "Choose a plugin for its settings, or a command for its keys.")]
-    const rows = settingRows(plugin)
+    const rows = state.settings.filter((setting) => groupOf(setting) === plugin && setting.key !== `${plugin}.enabled`).map((setting) => settingItem(declaredItem(setting, "")))
     const about = aboutOf(plugin)
-    return [el("h2", {}, about.displayName), el("p", {}, about.description), rows.length ? el("div", { className: "card" }, ...rows) : el("p", {}, "This plugin has no settings.")]
+    return [el("h2", {}, about.displayName), el("p", {}, about.description), ...(rows.length ? rows : [el("p", {}, "This plugin has no settings.")])]
 }
 
+// The parts of the look: the property, its name, what it is for, and the size it has when none is set.
 const LOOK = [
-    ["The window", [["backgroundColor", "Background", "Glass without one"], ["borderColor", "Border"], ["borderWidth", "Border width"], ["cornerRadius", "Corner radius"]]],
-    ["The rows", [["selectionColor", "Selected row"], ["textColor", "Text"], ["subTextColor", "Second line"], ["textSize", "Text size"], ["subTextSize", "Second line size"]]],
-    ["The search field", [["queryColor", "Typed text"], ["placeholderColor", "Placeholder"], ["querySize", "Text size"]]],
+    ["Window", [["backgroundColor", "Background", "The colour behind the whole launcher. With none it is glass."], ["borderColor", "Border Colour", "The line around the launcher."], ["borderWidth", "Border Width", "How thick that line is, in points.", 1], ["cornerRadius", "Corner Radius", "How round the corners are, in points.", 14]]],
+    ["Rows", [["selectionColor", "Selected Row", "The colour behind the row that Return picks."], ["textColor", "Text Colour", "The name in each row."], ["subTextColor", "Second Line Colour", "The smaller text below the name."], ["textSize", "Text Size", "The size of the name, in points.", 14], ["subTextSize", "Second Line Size", "The size of the smaller text, in points.", 12]]],
+    ["Search Field", [["queryColor", "Text Colour", "What you type."], ["placeholderColor", "Placeholder Colour", "The hint in the empty field."], ["querySize", "Text Size", "The size of what you type, in points.", 20]]],
 ]
+const styleNow = () => state.settings.find((setting) => setting.key === "quickOpen.style")?.value ?? {}
 
-// The look: a colour with its opacity, or a number of points.
-function lookRows() {
-    const style = state.settings.find((setting) => setting.key === "quickOpen.style")?.value ?? {}
-    return LOOK.flatMap(([title, fields]) => [el("h4", {}, title), ...fields.map(([name, label, note]) => {
+// A colour: the field to choose it, its code, and how solid it is.
+function colourControl(name, value, label, set) {
+    const opacityOf = (text) => text?.length === 9 ? Math.round(parseInt(text.slice(7), 16) / 2.55) : 100
+    const picker = el("input", { type: "color", value: value?.slice(0, 7) ?? "#808080", ariaLabel: `${label}, colour` })
+    const swatch = el("span", { className: value ? "swatch" : "swatch none", title: "Choose a colour", style: value ? `background:${value}` : "" }, picker)
+    const code = el("input", { type: "text", value: value?.slice(0, 7) ?? "", placeholder: "Not set", ariaLabel: `${label}, code`, onchange: () => code.value.trim() ? store(code.value.trim()) : set(null) })
+    const slider = el("input", { type: "range", min: 0, max: 100, value: opacityOf(value), ariaLabel: `${label}, opacity` })
+    const percent = el("output", {}, `${slider.value} %`)
+    const full = (colour) => colour.toUpperCase() + (slider.value === "100" ? "" : Math.round(slider.value * 2.55).toString(16).padStart(2, "0").toUpperCase())
+    const store = (colour) => set(full(colour))
+    const show = () => {
+        percent.textContent = `${slider.value} %`
+        swatch.className = "swatch"
+        swatch.style.background = full(picker.value)
+        code.value = picker.value.toUpperCase()
+        document.querySelector("#preview")?.replaceChildren(preview({ ...styleNow(), [name]: full(picker.value) }))
+    }
+    picker.oninput = show
+    slider.oninput = show
+    picker.onchange = () => store(picker.value)
+    slider.onchange = () => store(picker.value)
+    return el("div", { className: "colour" }, swatch, code, value ? el("label", {}, "Opacity", slider, percent) : null)
+}
+
+function lookItems() {
+    const style = styleNow()
+    return LOOK.flatMap(([of, fields]) => fields.map(([name, label, note, standard]) => {
         const value = style[name]
         const set = (next) => change({ do: "style", field: name, value: next })
-        const reset = value === undefined ? null : el("button", { className: "x", title: "Back to the default", ariaLabel: `Reset ${label}`, onclick: () => set(null) }, "↺")
-        if (!name.endsWith("Color")) {
-            return row(label, note, reset, el("input", { type: "number", min: 0, step: 0.5, placeholder: "default", value: value ?? "", ariaLabel: `${title}: ${label}`, onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)) }))
-        }
-        const colour = el("input", { type: "color", value: value?.slice(0, 7) ?? "#808080", ariaLabel: `${title}: ${label}` })
-        const opacity = el("input", { type: "range", min: 0, max: 100, value: value?.length === 9 ? Math.round(parseInt(value.slice(7), 16) / 2.55) : 100, title: "Opacity", ariaLabel: `${title}: ${label}, opacity` })
-        const store = () => set(colour.value.toUpperCase() + (opacity.value === "100" ? "" : Math.round(opacity.value * 2.55).toString(16).padStart(2, "0").toUpperCase()))
-        colour.onchange = store
-        opacity.onchange = store
-        return row(label, value ? value : note ?? "Default", reset, value ? opacity : null, colour)
-    })])
+        const node = name.endsWith("Color") ? colourControl(name, value, `${of}: ${label}`, set)
+            : el("input", { type: "number", min: 0, step: 0.5, placeholder: standard, value: value ?? "", ariaLabel: `${of}: ${label}`, onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)) })
+        return { key: `quickOpen.style ${name}`, of, name: label, note, modified: value !== undefined, reset: () => set(null), controls: [node] }
+    }))
 }
+
+// A sketch of the launcher with the look, since a colour's name says little.
+function preview(style) {
+    const line = (css, ...children) => el("div", { className: "line", style: css }, ...children)
+    const item = (text, second, selected) => line(`background:${selected ? style.selectionColor ?? "#80808050" : "none"}`,
+        el("div", { style: `font-size:${style.textSize ?? 14}px;color:${style.textColor ?? "CanvasText"}` }, text),
+        el("div", { style: `font-size:${style.subTextSize ?? 12}px;color:${style.subTextColor ?? "GrayText"}` }, second))
+    return el("div", { style: `background:${style.backgroundColor ?? "color-mix(in srgb, Canvas 75%, transparent)"};border-color:${style.borderColor ?? "#80808060"};border-width:${style.borderWidth ?? 1}px;border-radius:${style.cornerRadius ?? 14}px` },
+        line(`font-size:${style.querySize ?? 20}px;color:${style.queryColor ?? "CanvasText"}`, "no", el("span", { style: `color:${style.placeholderColor ?? "GrayText"}` }, "   Search apps, commands and more")),
+        item("Notes", "The selected row", true), item("Notion", "Another row", false))
+}
+
+// The groups on the left and what is in each, the launcher's own first.
+function settingGroups() {
+    const partOf = (key) => ["quickOpen.presenter", "quickOpen.iconTheme"].includes(key) ? "look" : key.startsWith("quickOpen.guide") || key === "quickOpen.keyGroups" ? "keys" : "opening"
+    const own = state.settings.filter((setting) => groupOf(setting) === "quickOpen" && setting.key !== "quickOpen.style")
+    const part = (id, title) => ({ id, title, items: own.filter((setting) => partOf(setting.key) === id).map((setting) => declaredItem(setting, title)) })
+    const look = part("look", "Look")
+    look.items.sort((a, b) => (b.key === "quickOpen.presenter") - (a.key === "quickOpen.presenter"))
+    look.items.push(...lookItems())
+    const plugins = new Map()
+    for (const setting of state.settings.filter((each) => groupOf(each) !== "quickOpen" && !each.key.endsWith(".enabled"))) {
+        const id = groupOf(setting)
+        if (!plugins.has(id)) plugins.set(id, { id, title: aboutOf(id).displayName, note: aboutOf(id).description, plugin: true, items: [] })
+        plugins.get(id).items.push(declaredItem(setting, plugins.get(id).title))
+    }
+    return [look, part("opening", "Opening"), part("keys", "Keys in a Row"), ...[...plugins.values()].sort((a, b) => a.title.localeCompare(b.title))]
+}
+
+function settingsPage(nav, main) {
+    const groups = settingGroups()
+    const typed = searched.toLowerCase().split(/\s+/).filter(Boolean)
+    const matches = (group, item) => typed.every((word) => [group.title, item.of, item.name, item.note, item.key].join(" ").toLowerCase().includes(word))
+    const changedCount = groups.flatMap((group) => group.items).filter((item) => item.modified).length
+    if (chosen.settings !== "changed" && !groups.some((group) => group.id === chosen.settings)) chosen.settings = "look"
+    const entry = (id, text, note) => el("button", { "aria-current": String(!typed.length && chosen.settings === id), onclick: () => { chosen.settings = id; clearSearch(); draw(); main.scrollTop = 0 } }, text, note ? el("small", {}, note) : null)
+    const file = (text, name) => el("button", { onclick: () => change({ do: "edit", file: name }) }, text)
+    const entries = (some) => some.map((group) => entry(group.id, group.title))
+    nav.replaceChildren(entry("changed", "Changed", String(changedCount)), el("div", { className: "group" }, "Launcher"), ...entries(groups.filter((group) => !group.plugin)),
+        el("div", { className: "group" }, "Plugins"), ...entries(groups.filter((group) => group.plugin)), el("div", { className: "group" }, "Files"), file("Open settings.json", "settings"), file("Open keybindings.json", "keybindings"))
+    const shown = groups.map((group) => ({ ...group, items: group.items.filter((item) => typed.length ? matches(group, item) : chosen.settings === "changed" ? item.modified : group.id === chosen.settings) }))
+        .filter((group) => group.items.length)
+    if (!shown.length) return main.replaceChildren(el("p", {}, typed.length ? "No setting matches." : "Nothing is changed."))
+    main.replaceChildren(...shown.flatMap((group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), group.note ? el("p", { style: "margin-left:17px" }, group.note) : null,
+        group.id === "look" && !typed.length ? el("div", { id: "preview", ariaLabel: "A sketch of the look" }, preview(styleNow())) : null, ...group.items.map(settingItem)]).filter(Boolean))
+}
+
+const searchField = document.querySelector("#search")
+function clearSearch() { searched = searchField.value = "" }
 
 function draw() {
     if (!state) return
     for (const button of document.querySelectorAll(".tab")) button.setAttribute("aria-selected", String(button.dataset.tab === tab))
-    document.body.classList.toggle("wide", tab === "plugins")
+    document.body.className = tab === "plugins" ? "wide" : tab
+    searchField.placeholder = tab === "plugins" ? "Search plugins and commands" : "Search settings"
+    const focused = document.activeElement?.closest("main, aside") ? document.activeElement.ariaLabel : null
     const nav = document.querySelector("nav")
     const main = document.querySelector("main")
     const at = [nav.scrollTop, main.scrollTop]
@@ -329,20 +423,14 @@ function draw() {
         main.replaceChildren(pluginTable())
         document.querySelector("aside").replaceChildren(...pluginDetails())
     } else {
-        nav.replaceChildren(el("div", { className: "group" }, "Files"), el("button", { onclick: () => change({ do: "edit", file: "settings" }) }, "Open settings.json"), el("button", { onclick: () => change({ do: "edit", file: "keybindings" }) }, "Open keybindings.json"))
-        const guide = ["quickOpen.guidePresenter", "quickOpen.guideDelay", "quickOpen.keyGroups"]
-        const card = (...children) => el("div", { className: "card" }, ...children)
-        main.replaceChildren(el("h2", {}, "General"),
-            card(...settingRows("quickOpen", (key) => !["quickOpen.presenter", "quickOpen.style", ...guide].includes(key))),
-            el("h3", {}, "How it looks"), el("p", {}, "The key panels take the colours and the border too. Open the launcher to see a change."),
-            card(...settingRows("quickOpen", (key) => key === "quickOpen.presenter"), el("div", { className: "sub" }, ...lookRows())),
-            el("h3", {}, "Keys in a row"), card(...settingRows("quickOpen", (key) => guide.includes(key))))
+        settingsPage(nav, main)
     }
     nav.scrollTop = at[0]
     main.scrollTop = at[1]
+    if (focused) document.querySelector(`main [aria-label="${CSS.escape(focused)}"], aside [aria-label="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true })
 }
-for (const button of document.querySelectorAll(".tab")) button.onclick = () => { tab = button.dataset.tab; draw() }
-document.querySelector("#search").oninput = (event) => { searched = event.target.value; draw() }
+for (const button of document.querySelectorAll(".tab")) button.onclick = () => { tab = button.dataset.tab; clearSearch(); draw() }
+searchField.oninput = (event) => { searched = event.target.value; draw() }
 window.refresh()
 </script>
 </body>

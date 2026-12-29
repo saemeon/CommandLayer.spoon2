@@ -47,7 +47,8 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 - [x] the pages Lists, Plugins and General, after Raycast's layout (2026-12-29)
 - [ ] on screen: it opens in front and takes typing; a list changed, a key recorded, a plugin switched off and on
 - [x] a form for the look (2026-12-29)
-- [ ] the look shown at once, without opening the launcher
+- [x] the look shown at once, as a sketch beside the settings (2026-12-29)
+- [x] the settings as VS Code shows them: search, groups, name, description and control (2026-12-29)
 - [ ] a key for the highlighted row, set from the launcher
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
 
