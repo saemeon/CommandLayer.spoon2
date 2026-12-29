@@ -155,7 +155,7 @@ function keyRows(keys, what) {
 
 function listPage(list) {
     const set = (name, value) => change({ do: "list", name: list.name, field: name, value })
-    const title = list.title || (list.name === "root" ? "Main List" : list.name)
+    const title = list.title || list.name
     if (!list.enabled) {
         return [el("h2", {}, title), el("p", {}, "This list is off."),
             el("button", { className: "plain", onclick: () => set("enabled", null) }, "Switch On")]
@@ -415,7 +415,7 @@ function draw() {
         if (chosen.lists !== "+" && !state.lists.some((list) => list.name === chosen.lists)) chosen.lists = "root"
         const lists = [...state.lists].sort((a, b) => (b.name === "root") - (a.name === "root") || (a.title || a.name).localeCompare(b.title || b.name))
         const titles = lists.map((list) => list.title || list.name)
-        const entries = (some) => some.map((list) => entry(list.name, list.name === "root" ? "Main List" : list.title || list.name,
+        const entries = (some) => some.map((list) => entry(list.name, list.title || list.name,
             shownPrefix(list.prefix ?? "") || (titles.filter((title) => title === (list.title || list.name)).length > 1 ? list.name : ""), list.enabled ? "" : "off"))
         nav.replaceChildren(entry("+", "New List…"), ...entries(lists.filter((list) => !list.panel)), el("div", { className: "group" }, "Views"), ...entries(lists.filter((list) => list.panel)))
         main.replaceChildren(...(chosen.lists === "+" ? newList() : listPage(state.lists.find((list) => list.name === chosen.lists))))

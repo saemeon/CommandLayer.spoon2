@@ -21,7 +21,7 @@ module.exports = (cl) => {
 
     return {
         name: "workbench", displayName: "Launcher",
-        description: "The main list, the commands list, Recent and the home panel.",
+        description: "The root list, the commands list, Recent and the home panel.",
         configurationDefaults: { "quickOpen.defaultPicker": "root" },
         commands: [
             {
@@ -51,7 +51,7 @@ module.exports = (cl) => {
             },
         ],
         pickers: [
-            { name: "root", description: "What the launcher shows without a prefix: commands, apps and the sources of the plugins together.", placeholder: "Search apps, commands and more", sources: ["commands"], textCommands: "fallback" },
+            { name: "root", title: "Root", description: "What the launcher shows without a prefix: commands, apps and the sources of the plugins together.", placeholder: "Search apps, commands and more", sources: ["commands"], textCommands: "fallback" },
             { name: "commands", description: "Every command of the launcher and its plugins.", title: "Commands", prefix: ">", placeholder: "Run a command", sources: ["commands"], empty: "No matching commands" },
             // The way down to the other views by single keys; a person lists their own in settings.json.
             {
