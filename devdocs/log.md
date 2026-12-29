@@ -973,3 +973,8 @@ The owner: "maybe the descriptions of the plugins could be a bit more precise, e
 `requires: { name, install, program | installed }` in 13 plugins; the settings window says whether it is there and, when not, how to install it.
 The descriptions say what the plugin does in one to three sentences, 280 characters at most. Where it passes work on, the last sentence
 names the tool ("The list comes from Spotlight."), after the owner: "that the plugins make a bit transparent how they work". Nothing is switched off by it: a plugin still answers for itself when its program is missing.
+
+## [2026-12-29] decision | The tools that plugins name are links
+The owner: "Maybe we should even add links to the tools so people can go and see what we leverage". `links: { word: url }` in a declaration; the word is a link
+in the description and behind "Requires", so there is no extra line. The page sends the plugin and the word, and only a declared address is opened.
+The `bc` of macOS is Gavin Howard's, not GNU's. Small Unix tools with no page of their own (ps, pmset, osascript) have no link.

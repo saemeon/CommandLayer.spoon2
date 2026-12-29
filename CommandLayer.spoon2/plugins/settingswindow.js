@@ -240,6 +240,12 @@ function plugin(cl) {
             const index = list(value).findLastIndex((entry) => entry && is(entry) && normalizeKey(entry.key) === key)
             write("keybindings", [index], undefined)
         },
+        // The page names a link; only an address that a plugin declares is opened.
+        open({ plugin: name, link }) {
+            const url = cl.getPlugins().find((each) => each.name === name)?.links[link]
+            if (!url) throw new Error(`there is no link "${link}"`)
+            return cl.executeCommand("system.open", { target: url })
+        },
         edit({ file }) { return cl.executeCommand(file === "keybindings" ? "workbench.openKeybindings" : "workbench.openSettings") },
     }
 

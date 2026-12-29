@@ -112,6 +112,7 @@ function plugin(cl) {
     return {
         name: "projects", displayName: "Projects",
         description: "Lists the folders you work in: VS Code's recent folders first, from the file it saves, then the folders zoxide counts. Opens one in the editor or with another command.",
+        links: { "VS Code": "https://code.visualstudio.com", zoxide: "https://github.com/ajeetdsouza/zoxide" },
         configuration: {
             useEditorRecents: { type: "boolean", default: true, description: "VS Code's own recent folders ahead of the rest." },
             remoteProjects: { type: "boolean", default: true, description: "VS Code's recent folders on SSH hosts, opened in a remote window." },

@@ -128,6 +128,7 @@ function plugin(cl) {
     return {
         name: "files", displayName: "Files",
         description: "Lists recent files and finds files by name, with Spotlight. Opens them, also in the editor or terminal, shows them in Finder and copies their path.",
+        links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             recentDays: { type: "number", default: 7, description: "How many days back a file counts as recently used." },
             recentLimit: { type: "number", default: 25, description: "At most this many recent files, before anything is typed." },

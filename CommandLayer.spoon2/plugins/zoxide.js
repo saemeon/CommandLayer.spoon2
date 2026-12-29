@@ -56,6 +56,7 @@ function plugin(cl) {
     return {
         name: "zoxide", displayName: "zoxide",
         description: "Lists the folders you visit most, as the command line tool zoxide counts them, and opens one. Folders you pick here count too.",
+        links: { zoxide: "https://github.com/ajeetdsouza/zoxide" },
         requires: { name: "zoxide", program: "zoxide", install: "brew install zoxide" },
         configuration: {
             learn: { type: "boolean", default: true, description: "Count a folder or project that a picked command gets as a visit, with zoxide add." },

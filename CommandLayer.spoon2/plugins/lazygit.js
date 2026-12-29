@@ -15,6 +15,7 @@ function plugin(cl) {
     return {
         name: "lazygit", displayName: "lazygit",
         description: "Opens a folder or project in lazygit, a git program for the terminal.",
+        links: { lazygit: "https://github.com/jesseduffield/lazygit" },
         requires: { name: "lazygit", program: "lazygit", install: "brew install lazygit" },
         commands: [{
             id: "lazygit.open", title, icon: { symbol: "arrow.triangle.branch" },

@@ -130,6 +130,7 @@ function plugin(cl) {
     return {
         name: "terminal", displayName: "Terminal",
         description: "Opens folders and runs commands in the terminal app that you choose in the settings. Other plugins use it. Uses the app's command line tool, or AppleScript for Apple's Terminal.",
+        links: { Terminal: "https://support.apple.com/guide/terminal/welcome/mac" },
         configuration: {
             application: {
                 type: "string", default: "terminal", enum: Object.keys(TERMINALS),

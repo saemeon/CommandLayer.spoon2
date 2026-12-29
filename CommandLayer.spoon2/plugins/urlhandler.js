@@ -72,6 +72,7 @@ function plugin(cl) {
     return {
         name: "urlhandler", displayName: "URL Handler",
         description: "Lets a link run a command, so that a Stream Deck, Karabiner or a shortcut can use the launcher. Runs only commands you list. Off as shipped.",
+        links: { Karabiner: "https://karabiner-elements.pqrs.org" },
         configurationDefaults: { "urlhandler.enabled": false },
         configuration: {
             commands: {

@@ -22,6 +22,7 @@ module.exports = (cl) => {
     return {
         name: "maccy", displayName: "Maccy",
         description: "Opens the clipboard history of the app Maccy, which keeps, searches and pastes what you copied.",
+        links: { Maccy: "https://maccy.app" },
         requires: { name: "Maccy", installed, install: "brew install --cask maccy" },
         commands: [{
             id: "maccy.open", title: "Clipboard History", category: "Maccy", icon: { symbol: "doc.on.clipboard" },

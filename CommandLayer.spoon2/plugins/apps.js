@@ -116,6 +116,7 @@ function plugin(cl) {
     return {
         name: "apps", displayName: "Applications",
         description: "Lists your installed applications. Opens one or switches to it, and hides it, quits it or shows it in Finder. The list comes from Spotlight.",
+        links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             searchPaths: {
                 type: "array", items: { type: "string" },

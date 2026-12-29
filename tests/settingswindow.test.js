@@ -212,7 +212,7 @@ describe("settings window", () => {
 
     it("names and describes each plugin, one that is off too", () => {
         const { state } = launcher({ "settings.json": '{ "demo.enabled": false }' })
-        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", pickers: [{ name: "demo", title: "Demo" }] })
+        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, pickers: [{ name: "demo", title: "Demo" }] })
         assert.equal(state().settings.find((each) => each.key === "demo.enabled").description, "Switches Demo Plugin on. Shows a demo.")
     })
 
@@ -233,6 +233,27 @@ describe("settings window", () => {
             programs.add("three")
             assert.deepEqual((await kernel.executeCommand("asks.all")).slice(-5), [true, false, true, false, undefined])
         })
+    })
+
+    it("opens an address that a plugin declares, and no other", async () => {
+        const made = launcher({}, [plugin("system"), () => ({ name: "tool", description: "Uses rg.", links: { rg: "https://example.com/rg" } })])
+        const opened = []
+        made.host.open = async (target) => { opened.push(target); return { code: 0 } }
+        made.send({ do: "open", plugin: "tool", link: "rg" })
+        await tick()
+        assert.deepEqual(opened.flat(), ["https://example.com/rg"])
+        assert.match(made.send({ do: "open", plugin: "tool", link: "https://example.com/other" }).error, /no link/)
+        assert.match(made.send({ do: "open", plugin: "nobody", link: "rg" }).error, /no link/)
+        assert.equal(opened.length, 1)
+    })
+
+    it("links a name in a text once, and only as a whole word", () => {
+        const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const source = /function linked\([\s\S]*?\n}\n/.exec(html)?.[0]
+        const linked = new Function("el", "change", `${source}; return linked`)((tag, props, text) => ({ [tag]: text }), () => {})
+        const about = { name: "git", links: { git: "https://a.example", gh: "https://b.example", none: "https://c.example" } }
+        assert.deepEqual(linked("Your github, lazygit, git and gh, git.", about), ["Your github, lazygit, ", { a: "git" }, " and ", { a: "gh" }, ", git."])
+        assert.deepEqual(linked("Nothing here", about), ["Nothing here"])
     })
 
     it("changes one field of a list and keeps the comments, then takes it back", () => {
@@ -347,6 +368,13 @@ describe("the shipped plugins", () => {
             const text = fs.readFileSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins", `${name}.js`), "utf8")
             const [, title, description] = new RegExp(`name: "${name}", displayName: "([^"]+)",\\s+description: "([^"]+)"`).exec(text) ?? []
             assert.ok(title && description, "it has no displayName and description")
+            // Right below the description: the quicklinks have a setting of that name.
+            const [, links] = /displayName: .*\n\s+description: .*\n\s+links: (\{.*\}),\n/.exec(text) ?? []
+            const [, needed = ""] = /^\s+requires: \{ name: "([^"]+)"/m.exec(text) ?? []
+            for (const [link, url] of Object.entries(links ? new Function(`return ${links}`)() : {})) {
+                assert.ok(description.includes(link) || needed.includes(link), `"${link}" is not in its text`)
+                assert.match(url, /^https:\/\//)
+            }
             assert.ok(description.length <= 280 && description.endsWith("."), `${description.length}: ${description}`)
         })
     }

@@ -467,6 +467,7 @@ function plugin(cl) {
     return {
         name: "codicons", displayName: "Codicons",
         description: "Draws the rows with VS Code's icons in place of Apple's SF Symbols, and lists all icons to copy a name.",
+        links: { "VS Code's icons": "https://github.com/microsoft/vscode-codicons" },
         requires: { name: "the Codicon font", installed: () => ["~/Library/Fonts", "/Library/Fonts"].some((folder) => cl.host.fs.exists(`${folder}/codicon.ttf`)), install: "brew install --cask font-codicon" },
         iconThemes: { codicons: codicon },
         commands: [{

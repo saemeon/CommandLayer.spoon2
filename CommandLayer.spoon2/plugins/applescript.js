@@ -49,6 +49,7 @@ function plugin(cl) {
     return {
         name: "applescript", displayName: "AppleScript",
         description: "Runs AppleScripts. Each script that you name in the settings is a row in the launcher. Keys and other plugins can run one too. macOS's own osascript does the work.",
+        links: { AppleScripts: "https://support.apple.com/guide/script-editor/welcome/mac" },
         configuration: {
             scripts: { type: "array", default: [], description: "Your own scripts, each { title, script }. ${key} is a context key, written as an AppleScript string." },
         },

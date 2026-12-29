@@ -44,6 +44,8 @@ main { overflow: auto; padding: 18px 24px 40px; }
 h2 { margin: 0 0 4px; font-size: 22px; }
 h3 { margin: 22px 0 6px; font-size: 13px; }
 p { margin: 0 0 8px; color: var(--soft); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
 .row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 40px; }
 .row + .row { border-top: 1px solid var(--line); }
@@ -189,7 +191,7 @@ function keyRows(keys, what) {
 const LEFT_OUT = { view: ["sections", "order", "textCommands"], start: ["prefix"] }
 
 // The top of the page of a list or a plugin: its name, its switch and what it is.
-const pageHead = (title, note, toggle) => [el("div", { className: "title" }, el("h2", {}, title), toggle ? el("label", {}, toggle, "Enabled") : null), note ? el("p", { className: "about" }, note) : null].filter(Boolean)
+const pageHead = (title, note, toggle) => [el("div", { className: "title" }, el("h2", {}, title), toggle ? el("label", {}, toggle, "Enabled") : null), note ? el("p", { className: "about" }, ...[note].flat()) : null].filter(Boolean)
 
 const isStart = (list) => list.name === state.settings.find((setting) => setting.key === "quickOpen.defaultPicker").value
 
@@ -408,15 +410,29 @@ function settingGroups() {
 const settingsOf = (group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), ...group.items.map(settingItem)]
 
 // The page of a plugin: what it is and its switch on top, then its settings, lists and keys.
-const requirement = ({ name, installed, install }) => el("p", { className: "about" }, "Requires ", el("b", {}, name), installed ? " · Installed" : " · Not installed", ...(!installed && install ? [". To install it: ", el("code", {}, install)] : []))
+// A text with the names that the plugin has an address for as links, each where it is first.
+function linked(text, { name, links }) {
+    let parts = [text]
+    for (const link of Object.keys(links)) {
+        const at = new RegExp(`(?<![\\w-])${link.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`)
+        const index = parts.findIndex((part) => typeof part === "string" && at.test(part))
+        if (index < 0) continue
+        const found = at.exec(parts[index])
+        const [before, after] = [parts[index].slice(0, found.index), parts[index].slice(found.index + link.length)]
+        parts.splice(index, 1, before, el("a", { href: links[link], title: links[link], onclick: (event) => { event.preventDefault(); change({ do: "open", plugin: name, link }) } }, link), after)
+    }
+    return parts
+}
+
+const requirement = (about, { name, installed, install }) => el("p", { className: "about" }, "Requires ", el("b", {}, ...linked(name, about)), installed ? " · Installed" : " · Not installed", ...(!installed && install ? [". To install it: ", el("code", {}, install)] : []))
 
 function pluginPage(group) {
     const toggle = state.settings.find((setting) => setting.key === `${group.id}.enabled`)
     const about = state.plugins.find((plugin) => plugin.name === group.id)
     const lists = state.lists.filter((list) => list.plugin === group.id && !list.parent)
     const set = (value) => change({ do: "set", key: toggle.key, value: value === toggle.default ? null : value })
-    return [el("div", { className: "inset" }, ...pageHead(group.title, about?.description, toggle ? control(toggle, set) : null),
-        ...(about?.requires ? [requirement(about.requires)] : [])),
+    return [el("div", { className: "inset" }, ...pageHead(group.title, about && linked(about.description, about), toggle ? control(toggle, set) : null),
+        ...(about?.requires ? [requirement(about, about.requires)] : [])),
         ...group.items.filter((item) => item.key !== toggle?.key).map(settingItem),
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
             el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
