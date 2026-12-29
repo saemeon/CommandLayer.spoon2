@@ -102,6 +102,10 @@ The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder set as
 
 The launcher reloads the files when they are saved and shows mistakes in one alert. A change to a plugin needs a reload of Hammerspoon.
 
+## Menu bar
+
+An item in the menu bar opens the launcher and your files, shows problems and reloads. Its sign changes when one of your files has a mistake. `"menubar.enabled": false` removes it; `menubar.commands` sets its entries: a command's id, `{ "command", "title", "args" }`, or `"-"` for a line.
+
 ## Style
 
 `quickOpen.style` in `settings.json` applies to the list and the key panels. All fields are optional.
@@ -300,7 +304,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.31.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.32.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

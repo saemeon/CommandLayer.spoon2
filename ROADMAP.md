@@ -2,6 +2,8 @@
 A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. First release: v0.31.0 (2026-12-28).
 
 ## In progress
+- [ ] [Settings window](#settings-window)
+- [ ] [Prototype of a web presenter](#prototype-of-a-web-presenter)
 ## Todo
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
 - [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
@@ -14,7 +16,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser: Clipboard (blagerweij) in about 15 lines, ClipHistory (znull) with a wait of 0.25 s before the first preview.
 - The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).
 - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
-- An in-launcher editor for settings and keybindings.
 - Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
 - Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. Its chooser mock lacks `refreshChoices`, `selectedRow`, `query` and more that `host/presenter.js` uses, so it fits the small services only.
 - A sign that a command is still running (AppLauncher.spoon2 shows a menu bar dot after 0.2 s). The launcher no longer waits for a slow command that stays, so no time limit is needed; only the sign is open.
@@ -37,6 +38,19 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 
 ### Core
 The contract is `devdocs/design.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`.
+
+#### Settings window
+done when: a list's prefix, sources, first rows and order are changed in the window, `settings.json` keeps its comments, and the owner has seen it on screen (owner)
+Decided with the owner (`devdocs/log.md`, 2026-12-29).
+- [x] a menu bar menu that opens the launcher and the files (2026-12-29)
+- [ ] write one setting into the text of a file: comments and order stay, a file with a mistake is not touched
+- [ ] the page Lists
+- [ ] a form made from the declared settings: a dropdown for listed values, a switch, a number
+- [ ] later pages: look, keys, plugins; a key for the highlighted row, set from the launcher
+
+#### Prototype of a web presenter
+done when: opening time, typing and focus are measured against the built-in list, and the owner has chosen whether to go on (owner)
+More forms, as the key panel is one: a grid, a list with a preview. The kernel needs no change to take a presenter.
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)

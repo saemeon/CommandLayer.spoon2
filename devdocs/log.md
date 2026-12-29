@@ -849,3 +849,9 @@ for the panels and the three plugins that are only noted moved to Ideas.
 ## [2026-12-28] done | The README shows how to order and add lists
 "Lists and their order": `sections` for `root`, and a new list of two sources, through `settings.json` only. `tests/readme.test.js` runs the example.
 A section whose source is not part of the list is left out without a message.
+
+## [2026-12-29] decision | A menu bar item, then a settings window that writes the person's files
+The owner wants a GUI as Raycast and Alfred have. Order: the menu bar menu (`plugins/menubar.js`, built), a settings window that starts with the lists
+(prefix, key, sources, what comes first, order), then a prototype of a presenter drawn by a web page, for more forms such as a grid and a preview.
+The window may write `settings.json` and `keybindings.json` (owner). The files stay the only place for settings: a write keeps comments and
+order, and a file with a mistake is not written. Settings with a list of allowed values get a dropdown.
