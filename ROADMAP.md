@@ -141,10 +141,12 @@ Your own actions, and what is filled in (2026-12-29):
 
 The command line tools (2026-12-29), each once its program is installed:
 - [ ] `tldr `: a command, its examples, one copied; Describe Data… on a CSV file; `5 miles to km` and `20 usd to chf`; Fortune
-- [ ] Claude: `claude ` and a question, and Ask about Selected Text…, open in Claude's app with the text filled in; with `claude.openIn` as `terminal`, in Claude Code
+- [x] Claude: `claude ` and a question opens in Claude's app
+- [ ] Claude: Ask about Selected Text…; with `claude.openIn` as `terminal`, in Claude Code
 - [ ] `uv `: the tools, with newer versions after a moment; Show Python Packages… on a project
 - [ ] `bluetooth `: the headphones connected and disconnected; Translate on selected text, once English and German are downloaded in System Settings
-- [ ] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app; New Claude Session… opens one in a project
+- [x] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app
+- [ ] New Claude Session… opens one in a project
 - [ ] Radarr and Sonarr: with an address set, `cmd+.` on an IMDb page opens the search with the title found
 - [ ] Show QR Code for selected text, read by a phone; Read Aloud and Stop Reading
 
