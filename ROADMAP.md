@@ -32,6 +32,13 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Key panels: `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer); a key such as `/` that opens the same rows in the list, to search them (vscode-which-key).
 - Actions that depend on what the selected text is, such as a URL or an email address (PopClip).
 - "Clone Repository…" also on a page inside a GitHub repository, such as an issue. Now it is offered on the repository's main page only.
+- From the review of other launchers, VS Code and the owner's VS Code extension (2026-12-29), the owner decides which start:
+  - the order learns from the typed text: what `t` was used for comes first for `t` (Alfred, LaunchBar)
+  - own actions for a text, a file or an address: a pattern, a condition and a command with its parts filled in (`selectionActions` and `fileActions` of the VS Code extension, PopClip)
+  - `runCommands`: several commands from one key, stopping at the first that fails (VS Code)
+  - context keys in quicklinks, and `${input:…}` questions in shell commands, scripts and tasks (VS Code, Raycast)
+  - the tasks of a project's own `.vscode/tasks.json`, after a question whether the folder is trusted
+  - `when` on the sections and entries of a list, such as another Home at work
 - Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
 ## Topics
@@ -103,6 +110,7 @@ Files, projects and git:
 - [ ] `cmd+k` on a repository clones it; the same with `cmd+.` and a repository's page in front of the browser
 
 Windows and other apps:
+- [ ] `spaces `: Add Desktop, go to it and back, Remove Desktop; Mission Control opens for a moment each time and closes again
 - [ ] `windows `: the window used before is first, a minimised one says so and comes out of the Dock when picked, one on another Space is reached
 - [ ] with `"windows.provider": "raycast"`: Left Half through `cmd+k` on another window, Move to Next Screen. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none

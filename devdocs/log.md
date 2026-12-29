@@ -1008,3 +1008,8 @@ A shipped key that `keybindings.json` removes (`"command": "-id"`, as in VS Code
 
 From the same review. "Changed" has the changed lists and keys too, removed keys included. The header counts the problems and opens all of them; one that names a setting is also shown there. The plugins `workbench` and `settingswindow` say `needed: true` and have no switch: without them only the file brings the launcher or the window back. Every key can be reached with Tab, the focus stays near what changed, Enter adds, cmd+F searches. The search finds the fields of lists. A prefix that is a word gets its space. The parts of an entry have a `description`.
 A part of a plugin's declaration that does not read is one problem and is left out; it stopped every plugin before. A default that does not fit its declaration is a problem too.
+
+## [2026-12-29] done | A plugin for macOS's Spaces
+
+`plugins/spaces.js` over `hs.screen`: the desktops and fullscreen apps as rows, go to, next, previous, add, remove, and Mission Control, App Exposé and Show Desktop as commands. Hammerspoon 2 does it by opening Mission Control and clicking there, with private macOS functions for the list, so a macOS update can break it.
+Left out: names for desktops (macOS has only numbers) and moving a window to another desktop (Hammerspoon 2 has no call for it).

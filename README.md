@@ -10,7 +10,7 @@ I built it for myself, to replace existing launchers with one whose functions an
 
 ## What it does
 
-- **Apps and windows**: open, hide and quit apps; go to an open window; move a window to a half, a third, a corner or the next screen.
+- **Apps and windows**: open, hide and quit apps; go to an open window; move a window to a half, a third, a corner or the next screen; go to a desktop, add or remove one.
 - **Files and projects**: find files, open recent projects, search text in a folder; open the result in the editor, the terminal or Finder.
 - **Browser**: go to an open tab, open bookmarks and history, search the web.
 - **Menu items**: run any menu item of the app in front.
@@ -80,6 +80,7 @@ Without a prefix, the launcher searches apps, commands and other sources togethe
 | `?` | List of prefixes |
 | `files ` | Files |
 | `windows ` | Open windows |
+| `spaces ` | Desktops and fullscreen apps |
 | `tabs `, `bookmarks `, `history ` | Browser tabs, bookmarks and history |
 | `menus ` | Menu items of the app in front |
 | `recent ` | Recent projects, tabs, windows and apps |
@@ -337,7 +338,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.55.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.56.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
