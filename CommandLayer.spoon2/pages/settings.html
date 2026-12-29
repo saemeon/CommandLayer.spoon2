@@ -399,7 +399,7 @@ function settingGroups() {
     const isSwitch = (setting) => Number(setting.key.endsWith(".enabled"))
     for (const setting of [...state.settings].sort((a, b) => isSwitch(b) - isSwitch(a) || a.key.localeCompare(b.key))) {
         const id = groupOf(setting)
-        if (!groups.has(id)) groups.set(id, { id, title: state.plugins.find((plugin) => plugin.name === id)?.displayName ?? words(id), plugin: Boolean(isSwitch(setting)), off: isSwitch(setting) && !setting.value, items: [] })
+        if (!groups.has(id)) groups.set(id, { id, title: state.plugins.find((plugin) => plugin.name === id)?.displayName ?? words(id), plugin: state.plugins.some((plugin) => plugin.name === id), off: isSwitch(setting) && !setting.value, items: [] })
         groups.get(id).items.push(...itemsOf(setting, groups.get(id).title))
     }
     return [...groups.values()].sort((a, b) => a.title.localeCompare(b.title))
@@ -413,8 +413,8 @@ function pluginPage(group) {
     const about = state.plugins.find((plugin) => plugin.name === group.id)
     const lists = state.lists.filter((list) => list.plugin === group.id && !list.parent)
     const set = (value) => change({ do: "set", key: toggle.key, value: value === toggle.default ? null : value })
-    return [el("div", { className: "inset" }, ...pageHead(group.title, about?.description, control(toggle, set))),
-        ...group.items.filter((item) => item.key !== toggle.key).map(settingItem),
+    return [el("div", { className: "inset" }, ...pageHead(group.title, about?.description, toggle ? control(toggle, set) : null)),
+        ...group.items.filter((item) => item.key !== toggle?.key).map(settingItem),
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
             el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
         ...keysOf(state.keybindings.filter((each) => each.plugin === group.id))]

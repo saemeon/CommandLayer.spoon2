@@ -31,7 +31,7 @@ function createHost(services = {}) {
         },
         // The key panels keep what they were given; a test picks through its `onPick`.
         presenters: Object.fromEntries(["keyPanel", "keyGuide"].map((name) => [name, {
-            onQuery: null, onPick: null, onDismiss: null, view: null,
+            onQuery: null, onPick: null, onDismiss: null, view: null, keysOnly: true,
             show(view) { this.view = view }, update(view) { this.view = view }, hide() { this.view = null }, highlighted: () => 0,
         }])),
         now: () => host.time,
@@ -73,6 +73,8 @@ function createHost(services = {}) {
 function setup(plugins, options = {}) {
     const host = createHost(options.services)
     const kernel = kernelModule.create(host, { state: options.state })
+    // A presenter comes with a plugin; the tests need its presenter, not the plugin's settings.
+    if (Object.keys(host.presenters).length) kernel.use(() => ({ name: "presenters", presenters: host.presenters }))
     for (const plugin of plugins) kernel.use(plugin)
     const problems = kernel.start({ settings: options.settings ?? null, keybindings: options.keybindings ?? null })
     return { host, kernel, problems }

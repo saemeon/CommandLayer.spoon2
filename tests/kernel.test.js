@@ -1241,17 +1241,17 @@ describe("presenters", () => {
             await tick()
             return [made.host.view.style, made.problems.map((problem) => `${problem.source}: ${problem.message}`)]
         }
-        const good = { borderColor: "#FF9500", selectionColor: "#0a84ff73", borderWidth: 0, cornerRadius: 18, textSize: 15 }
+        const good = { borderColor: "#FF9500", selectionColor: "#0a84ff73", borderWidth: 0, cornerRadius: 18, textColor: "#FFFFFF" }
         assert.deepEqual(await styleOf(good), [good, []])
         assert.deepEqual(await styleOf({}), [undefined, []])
-        const [style, problems] = await styleOf({ borderColor: "orange", backgroundColor: "#12345", textSize: 0, borderWidth: "2", cornerRadius: -1, colour: "#FF9500", querySize: 18 })
-        assert.deepEqual(style, { querySize: 18 })
+        const [style, problems] = await styleOf({ borderColor: "orange", backgroundColor: "#12345", textSize: 0, borderWidth: "2", cornerRadius: -1, colour: "#FF9500", textColor: "#FFFFFF" })
+        assert.deepEqual(style, { textColor: "#FFFFFF" })
         assert.deepEqual(problems.map((text) => text.split(";")[0]), [
-            'settings.json: quickOpen.style: borderColor must be a colour such as "#FF9500" or "#FF950080"',
-            'settings.json: quickOpen.style: backgroundColor must be a colour such as "#FF9500" or "#FF950080"',
-            "settings.json: quickOpen.style: textSize must be a number",
-            "settings.json: quickOpen.style: borderWidth must be a number",
-            "settings.json: quickOpen.style: cornerRadius must be a number",
+            'settings.json: quickOpen.style: borderColor must be a colour such as #FF9500 or #FF950080',
+            'settings.json: quickOpen.style: backgroundColor must be a colour such as #FF9500 or #FF950080',
+            "settings.json: quickOpen.style: textSize is now the setting \"chooser.textSize\"",
+            "settings.json: quickOpen.style: borderWidth must be number, not string",
+            "settings.json: quickOpen.style: cornerRadius is too small",
             'settings.json: quickOpen.style: there is no "colour"',
         ])
     })
@@ -1334,7 +1334,10 @@ describe("presenters", () => {
             await made.host.escape()
         }
         assert.deepEqual(made.kernel.getProblems().map((entry) => entry.message), ['the presenter "tiles" failed: no window'])
-        assert.deepEqual(both({}, { presenter: "gone" }).problems.map((entry) => entry.message), ['there is no presenter "gone"'])
+        // A shipped list may name one that is off; a person's own list may not.
+        assert.deepEqual(both({}, { presenter: "gone" }).problems, [])
+        const own = setup([demo()], { settings: '{ "pickers": { "mine": { "sources": ["commands"], "presenter": "gone" } } }' })
+        assert.ok(own.problems.some((entry) => entry.message === 'there is no presenter "gone"'))
     })
 
     it("lets the escape key reach a presenter that has none of its own", async () => {
@@ -1922,11 +1925,6 @@ describe("a list without a source", () => {
         assert.deepEqual(properties.pickers.properties.root, { description: "Mine", $ref: "#/definitions/pickers" })
         assert.deepEqual(definitions.pickers.properties.sources.items.enum, ["commands", "one", "two"])
         assert.deepEqual(definitions.pickers.properties.sections.items.properties.source.enum, ["commands", "one", "two"])
-    })
-
-    it("takes the size of the launcher from the style", () => {
-        assert.deepEqual(start({ "quickOpen.style": { width: 0.5, visibleRows: 12 } }).problems, [])
-        assert.match(start({ "quickOpen.style": { width: 2 } }).problems[0].message, /width must be a number up to 1/)
     })
 
     it("says nothing about what belongs to a plugin that is off", () => {

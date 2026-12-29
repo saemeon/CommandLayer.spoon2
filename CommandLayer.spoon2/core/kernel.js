@@ -45,12 +45,14 @@ const { symbols } = require("../lib/chord.js")
  *   id?: string, section?: string, positions?: number[] }[]} rows What to draw, all of it and in
  *   this order. `positions` are the places in `label` of the letters the query matched.
  * @property {number} selected The row to highlight
- * @property {Record<string, string | number>} [style] The setting `quickOpen.style`, when it says something
+ * @property {Record<string, string | number>} [style] The setting `quickOpen.style` and the presenter's own, when they say something
  */
 
 /**
  * @typedef {object} Presenter What draws the picker. One is active for the whole launcher.
  * @property {string} [displayName] Its name for a person
+ * @property {boolean} [keysOnly] It draws keys and takes no text
+ * @property {() => Record<string, any>} [style] Its own settings, put over the style all presenters share
  * @property {(view: PresenterView) => void} show Opens the picker, or draws a new level in the open one
  * @property {(view: PresenterView) => void} update Draws the open level again
  * @property {() => void} hide Closes the picker, and reports nothing
@@ -68,7 +70,6 @@ const { symbols } = require("../lib/chord.js")
  * @property {(text: string) => void} alert
  * @property {(level: string, text: string) => void} log
  * @property {(command: string, args: string[], options?: object) => Promise<{ code: number, stdout: string, stderr: string }>} exec
- * @property {Record<string, Presenter>} [presenters] More presenters, by the name a picker or the setting gives
  * @property {(state: object) => void} [saveState]
  * @property {(open: boolean) => void} [onOpenChange]
  * @property {(seconds: number, fn: () => void) => void} [after] A timer; without one a search source's `delay` is not waited
@@ -187,26 +188,25 @@ function create(host, options = {}) {
         "quickOpen.guidePresenter": { type: "string", default: "keyGuide", description: "The presenter that shows the keys that can follow the first key of a sequence." },
         "quickOpen.guideDelay": { type: "number", default: 0.2, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
         "quickOpen.keyGroups": { type: "object", default: {}, description: "Names for the keys that more keys follow: { \"ctrl+alt+k m\": { \"title\": \"Media\", \"icon\": { \"symbol\": \"play\" } } }." },
-        "quickOpen.presenter": { type: "string", default: "", description: "What draws the launcher. A plugin can add another; empty is the Hammerspoon Chooser." },
+        "quickOpen.presenter": { type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
         "quickOpen.style": { type: "object", default: {}, properties: styles.PROPERTIES, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
         "pickers": { type: "object", default: {}, description: "Changes to lists by name, and lists of your own." },
     }
 
     // What the settings that name a picker, a presenter or an icon theme can hold now, for an editor
-    // to offer. The host's own presenters draw keys, so they are no choice for the launcher itself.
+    // to offer. A presenter with keys only cannot take text, so it is no choice for the launcher itself.
     function withChoices() {
-        const own = Object.keys(host.presenters ?? {})
         const choices = {
             "quickOpen.defaultPicker": [...pickers.keys()],
             "quickOpen.iconTheme": ["", ...iconThemes.keys()],
             "quickOpen.guidePresenter": [...presenters.keys()],
-            "quickOpen.presenter": ["", ...[...presenters.keys()].filter((name) => !own.includes(name))],
+            "quickOpen.presenter": [...presenters].filter(([, presenter]) => !presenter.keysOnly).map(([name]) => name),
         }
         const labels = {
             "quickOpen.defaultPicker": (name) => pickers.get(name)?.title ?? name,
             "quickOpen.iconTheme": (name) => name || "SF Symbols",
             "quickOpen.guidePresenter": (name) => presenters.get(name)?.displayName ?? name,
-            "quickOpen.presenter": (name) => (name ? presenters.get(name) : host.presenter)?.displayName ?? name,
+            "quickOpen.presenter": (name) => presenters.get(name)?.displayName ?? name,
         }
         const drawing = ["", ...presenters.keys()]
         const lists = {
@@ -394,10 +394,12 @@ function create(host, options = {}) {
         }
         plugin.name = name
         plugin.declaration = declaration
-        declared[`${name}.enabled`] = { type: "boolean", default: true, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}` }
+        // What draws with the presenter the kernel falls back on cannot be off.
+        const needed = Object.values(declaration.presenters ?? {}).includes(host.presenter)
+        if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: true, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}` }
         described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, title: picker.title ?? picker.name })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) declared[`${name}.${key}`] = value
-        if (raw[`${name}.enabled`] === false) return
+        if (!needed && raw[`${name}.enabled`] === false) return
         plugins.set(name, plugin)
         const where = `plugin ${name}`
         const known = (part, value, place) => {
@@ -487,7 +489,6 @@ function create(host, options = {}) {
         const read = settingsFile.readSettings(files.settings ?? null)
         problems.push(...read.problems)
         registerControls()
-        for (const [name, presenter] of Object.entries(host.presenters ?? {})) presenters.set(name, presenter)
         for (const factory of factories) loadPlugin(factory, read.values)
 
         const defaults = {}
@@ -551,7 +552,8 @@ function create(host, options = {}) {
                 if (missing && settings.pickers?.[picker.name]?.commands) problem(`picker ${picker.name}`, missing)
                 for (const key of Object.keys(entry)) if (!FIELDS.entry.includes(key)) problem(`picker ${picker.name}`, `${entry.picker ?? entry.command}: there is no field "${key}"`)
             }
-            if (picker.presenter && !presenters.has(picker.presenter)) problem(`picker ${picker.name}`, `there is no presenter "${picker.presenter}"`)
+            // A shipped list may name a presenter that is off; it is a plain list then.
+            if (settings.pickers?.[picker.name]?.presenter && !presenters.has(picker.presenter)) problem(`picker ${picker.name}`, `there is no presenter "${picker.presenter}"`)
         }
         return problems.slice()
     }
@@ -875,13 +877,14 @@ function create(host, options = {}) {
         level.shown = rows
         level.text = text
         level.drawnQuery = level.query
+        const drawn = { ...style, ...active.style?.() }
         /** @type {PresenterView} */
         const view = {
             placeholder: spec.placeholder ?? spec.title ?? "",
             query: level.query,
             selected,
             ...(spec.delay ? { delay: spec.delay } : {}),
-            ...(Object.keys(style).length ? { style } : {}),
+            ...(Object.keys(drawn).length ? { style: drawn } : {}),
             rows: rows.map((row) => {
                 const shown = { label: row.label, description: row.description, icon: themed(row.icon), enabled: row.enabled !== false }
                 // What only a richer presenter draws is there when the row has it.
@@ -941,14 +944,16 @@ function create(host, options = {}) {
 
     function openSession(ctx) {
         session = { ctx: ctx ?? makeContext(), level: null, resolve: null, closed: false, invalidated: new Map(), resolved: [] }
-        checkPresenter(settings["quickOpen.presenter"])
+        checkPresenter("quickOpen.presenter")
         attach(defaultPresenter())
         host.onOpenChange?.(true)
         return session
     }
 
-    function checkPresenter(name) {
-        if (name && !presenters.has(name) && !problems.some((entry) => entry.message.includes(`presenter "${name}"`))) {
+    // A shipped presenter that is off is no mistake.
+    function checkPresenter(key) {
+        const name = settings[key]
+        if (name && name !== KERNEL_SETTINGS[key].default && !presenters.has(name) && !problems.some((entry) => entry.message.includes(`presenter "${name}"`))) {
             problem("settings.json", `there is no presenter "${name}"; the built-in one is used`)
         }
     }
@@ -1042,7 +1047,7 @@ function create(host, options = {}) {
 
     // The keys that can follow the ones pressed: each runs its command, or leads on to more keys.
     function guideLevel(current, keys) {
-        checkPresenter(settings["quickOpen.guidePresenter"])
+        checkPresenter("quickOpen.guidePresenter")
         const pickerOf = (args) => pickers.get(args?.picker) ?? [...pickers.values()].find((each) => each.prefix && each.prefix === args?.query)
         /** @param {{ command: string, args?: any }} entry */
         const nameOf = ({ command: id, args }) => (id === "quickOpen" && pickerOf(args)?.title) || (commands.get(id)?.title ?? id).replace("${query}", "…")

@@ -66,9 +66,9 @@ describe("settings window", () => {
     })
 
     it("offers what there is for a picker, a presenter and an icon theme", () => {
-        const { state, send, settings } = launcher()
+        const { state, send, settings } = launcher({}, [plugin("chooser")])
         const values = (key) => state().settings.find((each) => each.key === key).enum
-        assert.deepEqual([values("quickOpen.presenter"), values("quickOpen.iconTheme"), values("quickOpen.guidePresenter")], [[""], [""], ["keyPanel", "keyGuide"]])
+        assert.deepEqual([values("quickOpen.presenter"), values("quickOpen.iconTheme"), values("quickOpen.guidePresenter")], [["chooser"], [""], ["keyPanel", "keyGuide", "chooser"]])
         assert.ok(values("quickOpen.defaultPicker").includes("demo"))
         send({ do: "set", key: "quickOpen.defaultPicker", value: "demo" })
         assert.deepEqual(settings(), { "quickOpen.defaultPicker": "demo" })
@@ -81,7 +81,7 @@ describe("settings window", () => {
         assert.deepEqual(settings(), { "quickOpen.style": { borderWidth: 2, selectionColor: "#FF950073" } })
         assert.ok(send({ do: "set", key: "quickOpen.style", property: "selectionColor", value: "red" }).error)
         assert.ok(send({ do: "set", key: "quickOpen.style", property: "shadow", value: 1 }).error)
-        assert.match(send({ do: "set", key: "quickOpen.style", property: "textSize", value: 0 }).error, /too small/)
+        assert.match(send({ do: "set", key: "quickOpen.style", property: "cornerRadius", value: -1 }).error, /too small/)
         assert.match(send({ do: "set", key: "quickOpen.style", property: "borderWidth", value: -1 }).error, /too small/)
         send({ do: "set", key: "quickOpen.style", property: "borderWidth", value: null })
         assert.deepEqual(settings(), { "quickOpen.style": { selectionColor: "#FF950073" } })

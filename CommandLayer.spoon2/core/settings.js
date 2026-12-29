@@ -7,7 +7,7 @@ const jsonc = require("../lib/jsonc.js")
 const when = require("./when.js")
 
 /** @typedef {{ source: string, message: string }} Problem */
-/** @typedef {{ type?: string, default?: any, enum?: any[], description?: string, properties?: Record<string, any>, additionalProperties?: any }} SettingDeclaration */
+/** @typedef {{ type?: string, default?: any, enum?: any[], description?: string, properties?: Record<string, any>, additionalProperties?: any, format?: string, minimum?: number, exclusiveMinimum?: number, maximum?: number }} SettingDeclaration */
 /**
  * @typedef {object} Keybinding
  * @property {string} key The chord as written
@@ -77,7 +77,7 @@ function editsText(chord) {
 }
 
 /**
- * Checks a value against a declared type.
+ * Checks a value against a declared type and its limits.
  * @param {any} value
  * @param {SettingDeclaration} declaration
  * @returns {string | null} What is wrong, or null
@@ -88,6 +88,9 @@ function checkValue(value, declaration) {
     if (declaration.enum && !declaration.enum.includes(value)) {
         return `must be one of ${declaration.enum.map((v) => JSON.stringify(v)).join(", ")}`
     }
+    if (declaration.format === "color-hex" && !/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) return "must be a colour such as #FF9500 or #FF950080"
+    if (value < declaration.minimum || value <= declaration.exclusiveMinimum) return "is too small"
+    if (value > declaration.maximum) return "is too large"
     return null
 }
 
@@ -222,7 +225,7 @@ function settingsSchema(declared) {
     const definitions = {}
     for (const [key, declaration] of Object.entries(declared).sort(([a], [b]) => a.localeCompare(b))) {
         properties[key] = {}
-        for (const field of ["type", "default", "enum", "description", "items", "properties"]) {
+        for (const field of ["type", "default", "enum", "description", "items", "properties", "format", "minimum", "exclusiveMinimum", "maximum"]) {
             if (field in declaration) properties[key][field] = declaration[field]
         }
         // What every entry of an object looks like is written once, for the entries there are and new ones.

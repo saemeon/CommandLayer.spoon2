@@ -149,7 +149,8 @@ produces ordinary declarations and is not part of the kernel.
 What draws the picker is replaceable. One presenter is active for the whole launcher, chosen
 by the setting `quickOpen.presenter`; the host's chooser is the default, and it takes over,
 with a problem shown, when the chosen one is missing or fails. A plugin that supplies rows
-does not know how they are drawn. The kernel decides which rows there are and in what order;
+does not know how they are drawn. Every presenter comes with a plugin,
+the shipped ones too: `chooser`, `keypanel` and `keyguide`; what is drawn stays in `host/`. The kernel decides which rows there are and in what order;
 a presenter draws exactly those rows.
 
 A plugin that wants its own surface needs no presenter. A command can open another picker
@@ -216,7 +217,7 @@ the world through `cl`.
 | `pickers` | A list of pickers. |
 | `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |
 | `context` | `{ key: getter }` or `{ key: { get, when, item } }`. |
-| `presenters` | `{ "<name>": presenter }`, see "Presenter" below. |
+| `presenters` | `{ "<name>": presenter }`, see "Presenter" below. The plugin of the one the kernel falls back on has no switch. |
 | `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
@@ -380,6 +381,8 @@ without `global` wins over a `global` entry of the same key.
 | `highlighted()` | The index of the highlighted row. |
 | `onQuery(text)`, `onPick(index, modifiers)`, `onDismiss("escape" or "away")` | Set by the kernel while this presenter is active, `null` otherwise. The presenter calls them. |
 | `escape()` | Optional: closes as escape does, for a host whose escape key is a hotkey. |
+| `displayName`, `keysOnly` | Optional: its name for a person, and whether it draws keys only, so it cannot be the launcher's own. |
+| `style()` | Optional: its own settings, put over `quickOpen.style` in the view. |
 
 `view` is `{ placeholder, query, selected, rows }`. A row has `label`, `description`, `icon`
 and `enabled`, and, when the row has them, `kind`, `id`, `section` (the title of the section

@@ -131,9 +131,19 @@ An item in the menu bar opens the launcher, its settings and your files, shows p
 "quickOpen.style": { "borderColor": "#FF9500", "borderWidth": 1.5, "cornerRadius": 18, "selectionColor": "#0A84FF73" }
 ```
 
-- Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it the list is glass), `borderColor`, `textColor`, `subTextColor`, `queryColor`, `placeholderColor`, `selectionColor`.
-- Sizes in points: `borderWidth`, `cornerRadius`, and for lists of rows `textSize`, `subTextSize`, `querySize`.
-- The size of a list of rows: `width`, as a share of the screen (0.4), and `visibleRows` (10).
+- Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it the list is glass), `borderColor`, `textColor`, `subTextColor`, `selectionColor`.
+- Sizes in points: `borderWidth`, `cornerRadius`.
+
+Lists with a search field are drawn by the plugin Hammerspoon Chooser, which has settings of its own:
+
+```json
+"chooser.width": 0.5,
+"chooser.visibleRows": 12,
+"chooser.textSize": 15
+```
+
+- `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
+- Tiles are drawn by the plugins Key Panel and Key Guide. When one is off, its lists are drawn with a search field.
 
 ## Lists and their order
 
@@ -327,7 +337,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.47.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.48.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

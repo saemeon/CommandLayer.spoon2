@@ -92,7 +92,7 @@ function caretToEnd(field, query) {
 }
 
 // What the chooser draws without a style, so that a property taken out of the settings goes back.
-const PLAIN = Object.fromEntries(Object.entries(styles.PROPERTIES).map(([name, property]) => [name, property.default ?? null]))
+const PLAIN = Object.fromEntries(Object.entries({ ...styles.PROPERTIES, ...styles.CHOOSER }).map(([name, property]) => [name, property.default ?? null]))
 
 function colorOf(text) {
     const { red, green, blue, alpha } = styles.partsOf(text)

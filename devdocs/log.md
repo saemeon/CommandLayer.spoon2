@@ -958,3 +958,12 @@ A `global` key of the first list closes the open launcher. Before, only the hotk
 The owner: a list needs an Enabled too, and "since plugins provide lists, i think the lists enabling should also be shown in the plugin setting". Title,
 switch and description are on top of both pages. A plugin's page has its lists with the switch of each, the same setting as on the list's own page.
 `cl.getPlugins()` names the pickers a plugin declares, since a list that is off is known nowhere else. The list the launcher opens with has no switch.
+
+## [2026-12-29] decision | The presenters are plugins
+The owner, on a section for presenters: "Don't we go into the direction of like everything is a plugin, so they would also just be plugins?", then "yes build it".
+`plugins/chooser.js`, `keypanel.js` and `keyguide.js` declare what `host/` draws; the kernel registers no presenter itself. The seven properties only the
+chooser draws (`width`, `visibleRows`, `textSize`, `subTextSize`, `querySize`, `queryColor`, `placeholderColor`) are its settings, `chooser.width` and so on;
+`quickOpen.style` keeps what all share, and names the new place when it holds one of the seven. A presenter puts its own over the shared style with `style()`.
+A shipped list whose presenter is off is a plain list, and no mistake. The chooser has no switch: the kernel falls back on it. `quickOpen.presenter` is
+`"chooser"` by default, no longer empty. Limits and colours are checked for every setting now, in `settings.json` as in the window.
+The page "Quick Open" keeps its name: it is VS Code's, and comes from the keys.

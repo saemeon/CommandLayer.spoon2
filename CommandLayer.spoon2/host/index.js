@@ -71,8 +71,8 @@ function create(spoon) {
     const host = {
         presenter,
         presenters: {
-            keyPanel: Object.assign(keypanelModule.create(presenterModule.imageOf), { displayName: "Key Panel" }),
-            keyGuide: Object.assign(keypanelModule.create(presenterModule.imageOf, keypanelModule.SHAPES.bottom), { displayName: "Key Guide" }),
+            keyPanel: Object.assign(keypanelModule.create(presenterModule.imageOf), { displayName: "Key Panel", keysOnly: true }),
+            keyGuide: Object.assign(keypanelModule.create(presenterModule.imageOf, keypanelModule.SHAPES.bottom), { displayName: "Key Guide", keysOnly: true }),
         },
         home,
         expand,

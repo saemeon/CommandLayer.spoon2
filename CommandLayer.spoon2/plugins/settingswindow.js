@@ -31,9 +31,6 @@ function nameFor(title, taken) {
 function check(name, declared, value) {
     const wrong = checkValue(value, declared)
     if (wrong) throw new Error(`${name} ${wrong}`)
-    if (declared.format === "color-hex" && !/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) throw new Error(`${name} must be a colour such as #FF9500`)
-    if (value < declared.minimum || value <= declared.exclusiveMinimum) throw new Error(`${name} is too small`)
-    if (value > declared.maximum) throw new Error(`${name} is too large`)
     if (Array.isArray(value) && declared.items) value.forEach((each, index) => check(`${name} ${index + 1}`, declared.items, each))
     if (isObject(value) && declared.properties) {
         for (const [key, each] of Object.entries(value)) {
