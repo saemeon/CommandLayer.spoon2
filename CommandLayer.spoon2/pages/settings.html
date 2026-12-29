@@ -68,6 +68,9 @@ button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
 .setting > div:first-child .of, .setting > div:first-child button { font-size: 12px; }
 .setting code { margin-left: auto; padding-left: 14px; color: var(--soft); opacity: .7; font-size: 11px; user-select: text; }
 .setting p { margin: 0 0 6px; }
+.title { display: flex; align-items: baseline; justify-content: space-between; margin: 14px 14px 0 17px; max-width: 650px; }
+.title label { display: flex; gap: 6px; }
+p.about { margin: 0 17px 12px; font-size: 14px; }
 .setting label.check { display: flex; gap: 8px; align-items: baseline; color: var(--soft); }
 .setting select, .setting input[type=text] { width: 300px; max-width: 100%; }
 .values { max-width: 420px; }
@@ -395,6 +398,17 @@ function settingGroups() {
 }
 
 const settingsOf = (group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), ...group.items.map(settingItem)]
+
+// The page of a plugin: what it is and its switch on top, then its settings and keys.
+function pluginPage(group) {
+    const toggle = state.settings.find((setting) => setting.key === `${group.id}.enabled`)
+    const about = state.plugins.find((plugin) => plugin.name === group.id)
+    const set = (value) => change({ do: "set", key: toggle.key, value: value === toggle.default ? null : value })
+    return [el("div", { className: "title" }, el("h2", {}, group.title), el("label", { className: "check" }, control(toggle, set), "Enabled")),
+        about?.description ? el("p", { className: "about" }, about.description) : null,
+        ...group.items.filter((item) => item.key !== toggle.key).map(settingItem),
+        ...keysOf(state.keybindings.filter((each) => each.plugin === group.id))].filter(Boolean)
+}
 const keysOf = (rows) => rows.length ? [el("h3", {}, "Keybindings"), keyTable(rows)] : []
 
 function show(name) {
@@ -451,7 +465,7 @@ function draw() {
     else if (page === "keys") main.replaceChildren(el("h2", {}, "Keybindings"), keyTable(state.keybindings))
     else if (page === "+") main.replaceChildren(...newList())
     else if (list) main.replaceChildren(...listPage(list))
-    else if (group) main.replaceChildren(...settingsOf(group), ...keysOf(state.keybindings.filter((each) => each.plugin === group.id)))
+    else if (group) main.replaceChildren(...(group.plugin ? pluginPage(group) : settingsOf(group)))
     nav.scrollTop = at[0]
     main.scrollTop = at[1]
     if (focused) document.querySelector(`main [aria-label="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true })
