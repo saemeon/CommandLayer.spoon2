@@ -1,0 +1,60 @@
+// Units and currencies typed into the launcher, answered by qalc as one row that can be copied.
+
+"use strict"
+
+// qalc can run other programs (`command(...)`), so only a number and two units ever reach it: a unit
+// is one word, with no space, bracket or quote.
+const NUMBER = String.raw`-?\d[\d.,]*`
+const UNIT = String.raw`[a-zµ°€$£¥]+[23]?(?:/[a-z]+[23]?)?`
+const CONVERSION = new RegExp(`^(?:(${NUMBER})\\s*(${UNIT})|([€$£¥])\\s*(${NUMBER}))\\s+(?:to|in|into|as)\\s+(${UNIT})$`, "i")
+
+// Currency codes are upper case to qalc, and these are typed in lower case.
+const CURRENCIES = "usd eur gbp chf jpy cad aud nzd sek nok dkk pln czk huf ron try inr cny hkd sgd krw brl mxn zar thb idr ils php myr isk btc".split(" ")
+const named = (unit) => CURRENCIES.includes(unit.toLowerCase()) ? unit.toUpperCase() : unit
+
+/**
+ * The conversion that a text asks for, as qalc reads it.
+ * @param {string} text
+ * @returns {string | null}
+ */
+function parseConversion(text) {
+    const found = CONVERSION.exec(text.trim())
+    if (!found) return null
+    const [, number, unit, sign, amount, into] = found
+    return `${number ?? amount} ${named(unit ?? sign)} to ${named(into)}`
+}
+
+function plugin(cl) {
+    async function answer(conversion, signal) {
+        const { code, stdout, stderr } = await cl.exec("qalc", ["-t", "-m", "1000", conversion], { signal })
+        const result = stdout.trim()
+        // What it does not know it repeats, or complains about.
+        if (signal?.aborted || code !== 0 || stderr.trim() || result.includes("\n") || !/^(?:≈|approx\.)?\s*[-−€$£¥]?\s*[\d.,]/.test(result)) return []
+        return [{ kind: "number", id: result, label: result, description: `${conversion} =`, icon: { symbol: "ruler" }, command: "calculator.copy" }]
+    }
+
+    return {
+        name: "units", displayName: "Units and Currencies",
+        description: "Converts what you type in the launcher, such as 5 miles to km or 20 usd to chf. Pick the row to copy the result. The command line tool qalc works it out on this Mac, with the exchange rates of its last update.",
+        links: { qalc: "https://qalculate.github.io" },
+        requires: { name: "Qalculate", program: "qalc", install: "brew install libqalculate" },
+        commands: [{
+            id: "units.updateRates", title: "Update Exchange Rates", category: "Units", icon: { symbol: "arrow.triangle.2.circlepath" },
+            run: async () => {
+                const { code } = await cl.exec("qalc", ["-e", "-t", "1 EUR to USD"])
+                cl.alert(code === 0 ? "The exchange rates are up to date" : "The exchange rates could not be updated; is qalc installed?")
+            },
+        }],
+        sources: {
+            "units.answer": {
+                mode: "search", kinds: ["number"], pickers: ["root"],
+                rows: (query, ctx, signal) => {
+                    const conversion = parseConversion(query)
+                    return conversion ? answer(conversion, signal) : []
+                },
+            },
+        },
+    }
+}
+
+module.exports = Object.assign(plugin, { parseConversion })

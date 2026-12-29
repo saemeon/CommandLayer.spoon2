@@ -32,7 +32,12 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - A view for the private media control plugin: plain commands in a key panel, with the owner's choice of keys.
 - Key panels: `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer); a key such as `/` that opens the same rows in the list, to search them (vscode-which-key).
 - "Clone Repository…" also on a page inside a GitHub repository, such as an issue. Now it is offered on the repository's main page only.
-- Command line tools for more plugins (2026-12-29), the owner decides which start: tealdeer (examples for a command), DuckDB (what is in a data file), qalc (units and currencies; it can run programs, so only "number unit to unit" may reach it), uv (tools and Pythons), pandoc (convert a file, a page as Markdown), `claude -p` (an answer about the selection), m1ddc (an external screen), yt-dlp; for fun qrencode, `say`, fortune. Without a tool: `hs.translation`, `hs.bluetooth`. A shell command can show its output in a window, so several need only a line in `shell.commands`.
+- Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file, a page as Markdown), m1ddc (an external screen), yt-dlp. Without a tool: `hs.translation`, `hs.bluetooth`.
+- A chat window for Claude (owner, 2026-12-29: "maybe the usecase already for a chat type interface?"). The answer window has a follow-up from the launcher first; a field in the window itself needs a page that may call Hammerspoon, as the settings window does.
+- Sonarr and Radarr, one plugin for both (owner, 2026-12-29): with an IMDb page in front, `cmd+.` offers "Add to Radarr" for a film and "Add to Sonarr" for a series, by the IMDb id in the address; which of the two it is, the app's own lookup says. Each app's address is a setting. The owner decides how far it goes:
+  - without a key: open the app's own search page with the title or id filled in
+  - with the API key, kept in the macOS Keychain and not in `settings.json`: show whether it is there already, add it with a quality profile and a folder, after a question
+  - `movie ` and `series ` search by a typed title; what is downloading as rows; open a title in Plex
 - Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
 ## Topics
@@ -135,6 +140,12 @@ Your own actions, and what is filled in (2026-12-29):
 - [ ] Set Keybinding… on a row opens the settings window at that row, and the next key pressed there is taken
 - [ ] a shell command with `${input:…}` asks, and one with `"output": "window"` shows all it says
 - [ ] Run Task… on a project asks for trust once and runs in the terminal; Confetti
+
+The command line tools (2026-12-29), each once its program is installed:
+- [ ] `tldr `: a command, its examples, one copied; Describe Data… on a CSV file; `5 miles to km` and `20 usd to chf`; Fortune
+- [ ] Claude: Ask about Selected Text…, then Ask Follow-Up; `claude` on this Mac has to be signed in again first (`claude auth login`)
+- [ ] `uv `: the tools, with newer versions after a moment; Show Python Packages… on a project
+- [ ] Show QR Code for selected text, read by a phone; Read Aloud and Stop Reading
 
 The key panels:
 - [ ] the key guide: `ctrl+alt+k` and then the keys of the README's example; it appears after a moment, and known keys act before it does

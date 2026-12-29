@@ -41,7 +41,7 @@ function createHost(services = {}) {
             host.execs.push({ command, args, options })
             // A program never answers in the turn it was started in.
             await tick()
-            const answer = host.answers?.(command, args, options)
+            const answer = await host.answers?.(command, args, options)
             return { code: 0, stdout: "", stderr: "", ...(answer ?? {}) }
         },
         saveState: (state) => { host.saved = state },

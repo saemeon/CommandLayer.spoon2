@@ -5,11 +5,13 @@
 // Look Up and a search take a word or a phrase. A longer selection is left out, not cut:
 // Copy would copy less than was selected.
 const MAX_LENGTH = 1000
+// For what reads a whole page: a question to Claude, reading aloud.
+const MAX_WHOLE = 50000
 
 module.exports = (cl) => {
-    function selectedText() {
+    function selected(most) {
         const text = cl.host.selection.read()
-        if (typeof text !== "string" || text.length > MAX_LENGTH || text.trim() === "") return undefined
+        if (typeof text !== "string" || text.length > most || text.trim() === "") return undefined
         // The id is not the text: history is kept under it, in a file.
         return { kind: "text", id: "selectedText", label: "Selected text", text, icon: { symbol: "text.quote" } }
     }
@@ -35,6 +37,6 @@ module.exports = (cl) => {
                 cl.executeCommand("browser.searchWeb", { query: text.trim() })),
             command("copy", "Copy", "doc.on.doc", (text) => cl.executeCommand("system.copy", { text })),
         ],
-        context: { selectedText },
+        context: { selectedText: () => selected(MAX_LENGTH), wholeSelectedText: () => selected(MAX_WHOLE) },
     }
 }

@@ -453,7 +453,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `raycast` | `raycastCommand` | `raycastInstalled` | `raycast.open` with `{ target, title, fallbackText }`; `raycast.confetti`; rows from `raycast.commands` and `raycast.scriptDirectories` |
 | `ssh` | `sshHost` (with `host`) | | `ssh.connect` (also takes a `remoteProject`), `ssh.connectInEditor` |
 | `grep` | | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
-| `selection` | `text` (with `text`) | `selectedText` | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
+| `selection` | `text` (with `text`) | `selectedText` (up to 1,000 characters), `wholeSelectedText` (up to 50,000) | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
 | `vscode` | | `vscodeInstalled` | ten commands while VS Code is in front and four from any app, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }` |
 | `urlhandler` | | | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; off as shipped |
 | `context` | | | the `context ` picker (`cmd+.`): the items of `finderSelection`, `activeTab`, `selectedText` and `focusedWindow`; a pick opens the actions |
@@ -480,6 +480,14 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `shortcuts` | `shortcut` | | `shortcuts.run` with `{ shortcut }` (a name or a row) |
 | `shell` | `shellCommand` | | `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it |
 | `actions` | | | `actions.run`, `actions.addToRightClickMenu`; the actions of `actions.own`, through the source `actions.own` |
+| `uv` | `uvTool`, `uvPython`, `pythonPackage` | | `uv.upgradeTool`, `uv.uninstallTool` with `{ tool }`, `uv.upgradeAllTools`, `uv.installTool`, `uv.uninstallPython`, `uv.showPackages` with `{ place }` (a project, a folder or a Python) |
+| `tldr` | `tldrPage` | | `tldr.copyExample`, `tldr.pasteExample` with `{ page, example }`, `tldr.update` |
+| `duckdb` | | `isDataFile` of a row | `duckdb.describe` with `{ file }` |
+| `units` | `number` | | the source `units.answer` in the root; `units.updateRates` |
+| `claude` | | `claudeAnswered` | `claude.askAboutText` with `{ item, prompt }`, `claude.ask` and `claude.askFollowUp` with `{ query }` |
+| `qrcode` | | | `qrcode.show` with `{ item }` |
+| `say` | | `speaking` | `say.text` with `{ item }`, `say.stop` |
+| `fortune` | | | `fortune.show` |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |
 | `spoons` | `spoonAction`, `spoonMethod`, `spoonTextMethod`, `spoonList` | | `spoons.run` with `{ spoon, action }`, `spoons.call` with `{ spoon, method, args, fallback }`; `spoons.callWithText` and `spoons.pickFrom` take a row of `spoons.methods` |
 

@@ -1029,3 +1029,16 @@ Confetti is Raycast's own link. A question to `claude -p` needs no plugin: it is
 Contract: a source can have the mode `"actions"`. Without it the kernel would need to know this plugin, or each action would be a command in the palette.
 A value is filled into a command line once, as one quoted word, and never as a part of the line: selected text can come from a web page. A test runs the result in a real shell.
 The right-click entry is two macOS Quick Actions, one for text and one for files, made by a command after a question. macOS gives no program a way to change another app's menu. They only open the list `context `, and carry nothing: any web page can open such an address too.
+
+## [2026-12-29] done | Entries of a setting are short rows, after PopMenu
+
+PopMenu.spoon2 (cowcfj) shows each action as a name, a key, a line and a switch. An entry with more than two parts is now one line in the settings window, and opens into its form; Your Actions showed nine fields for each. Only one is open at a time.
+finding: PopMenu draws its window with `hs.ui` controls and does its own scrolling, paging and dragging with an event tap, in 56 kB. A web page gives all three.
+
+## [2026-12-29] done | Plugins for command line tools
+
+Chosen by the owner from the list of the research: `uv` with the packages of an environment, which covers pip, `tldr`, `duckdb`, `units`, `claude`, `qrcode`, `say`, `fortune`. Not chosen: pandoc, yt-dlp, m1ddc.
+On this Mac are uv, pip3, claude and say, and no pipx, conda, poetry, pyenv or ruff. `uv pip list --python` reads any environment, so pip needs no plugin of its own. tldr, DuckDB, qalc and fortune are not installed: their plugins are written after their sources and documentation and have not met the real programs.
+qalc can run programs (`command(...)`), so only a number and two units of one word reach it.
+Claude gets the text on its input, without tools, settings, MCP servers or a kept session; the conversation is in memory and is sent again with a follow-up.
+The QR code needs no program: Core Image draws it through `osascript`. A test reads one back.

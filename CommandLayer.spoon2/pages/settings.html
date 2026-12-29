@@ -57,6 +57,12 @@ a:hover { text-decoration: underline; }
 .row + .row { border-top: 1px solid var(--line); }
 .row > .grow { flex: 1; min-width: 0; }
 .row small { display: block; color: var(--soft); }
+.row small.line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opener { display: block; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; }
+.opener::before { content: "›"; display: inline-block; width: 14px; color: var(--soft); font-weight: 400; }
+.opener[aria-expanded=true]::before { transform: rotate(90deg) translate(-1px, 3px); }
+.row small.line, .opener + .fields { margin-left: 14px; }
+.opener + .fields { margin-top: 8px; }
 .row[draggable=true] { cursor: grab; }
 .row.inside { padding-left: 36px; }
 .row hr { border: 0; border-top: 1px solid var(--soft); margin: 0; }
@@ -481,6 +487,17 @@ function typing(form, add) {
     return form
 }
 
+// The entry of an array that is open for editing: `<setting> <index>`, or `<setting> +` for a new one.
+let openEntry = null
+function toggleEntry(name) {
+    openEntry = openEntry === name ? null : name
+    draw()
+    main.querySelector(".fields input, .fields textarea, .fields select")?.focus()
+}
+const opener = (title, name) => el("button", { className: "opener", ariaExpanded: String(openEntry === name), ariaLabel: `Edit ${title}`, onclick: () => toggleEntry(name) }, title)
+// What an entry says beside its name, in one line.
+const lineOf = (entry, main) => Object.entries(entry).filter(([name, value]) => name !== main && value !== "").map(([, value]) => asText(value).split("\n")[0]).join(" · ")
+
 // An array of objects: one row for each. When the first property is one of a set, choosing it adds
 // an entry; otherwise the parts of a new one are filled in first.
 function arrayControl({ key, value, items, offered = () => true }, set) {
@@ -495,6 +512,20 @@ function arrayControl({ key, value, items, offered = () => true }, set) {
     }
     const fresh = formOf(key)
     const form = (entry, name, whenDone, isNew) => el("div", { className: "fields" }, ...fieldsOf(entry, items, name, whenDone, isNew))
+    // An entry of a few parts is its form; one of more is a line that opens.
+    if (Object.keys(items.properties).length > 2) {
+        const line = (entry, index) => {
+            const open = openEntry === `${key} ${index}`
+            return [el("div", {}, opener(entry[main] || "Untitled", `${key} ${index}`), open ? form(entry, `${key} ${index + 1}`, done) : el("small", { className: "line" }, lineOf(entry, main))), null]
+        }
+        // An entry that moves or goes takes the open one with it, so none stays open under another's number.
+        const moved = (next) => { openEntry = null; return set(next) }
+        const isNew = openEntry === `${key} +`
+        const add = () => submit(key, set([...entries, fresh])).then((answer) => { if (!answer?.error && isNew) { openEntry = null; draw() } })
+        return el("div", { className: "card" }, ...movable(entries, moved, line),
+            isNew ? row(el("div", {}, opener("New", `${key} +`), typing(form(fresh, `New in ${key}`, () => {}, true), add)), null, el("button", { className: "plain", ariaLabel: `Add to ${key}`, onclick: add }, "Add"))
+                : row(el("button", { className: "plain", ariaLabel: `New in ${key}`, onclick: () => toggleEntry(`${key} +`) }, "Add…"), null))
+    }
     return el("div", { className: "card" }, ...movable(entries, set, (entry, index) => [form(entry, `${key} ${index + 1}`, done), null]),
         row(typing(form(fresh, `New in ${key}`, () => {}, true), () => submit(key, set([...entries, fresh]))), null, el("button", { className: "plain", ariaLabel: `Add to ${key}`, onclick: () => submit(key, set([...entries, fresh])) }, "Add")))
 }

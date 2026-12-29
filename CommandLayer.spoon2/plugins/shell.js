@@ -3,14 +3,13 @@
 "use strict"
 
 const { fill, asker, Left, shellQuote } = require("../lib/fill.js")
+const { page, escapeHtml } = require("../lib/html.js")
 
 const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 
-const escapeHtml = (text) => text.replace(/[&<>]/g, (sign) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[sign])
 // A program that thinks it writes to a terminal colours its text.
 const COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[\\d;?]*[A-Za-z]`, "g")
-const plainText = (text) => text.replace(COLOUR, "")
-const pageOf = (text) => `<!DOCTYPE html><meta charset="utf-8"><style>:root{color-scheme:light dark}body{margin:18px;font:13px/1.5 ui-monospace,monospace}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}</style><pre>${escapeHtml(plainText(text))}</pre>`
+const pageOf = (text) => page(`<pre>${escapeHtml(text.replace(COLOUR, ""))}</pre>`)
 
 function plugin(cl) {
     /**

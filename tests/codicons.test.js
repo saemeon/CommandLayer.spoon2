@@ -33,8 +33,8 @@ describe("codicons", () => {
         const { CODICONS } = plugin("codicons")
         const symbols = new Set(kernel.getCommands().map((command) => command.icon?.symbol).filter(Boolean))
         assert.ok(symbols.size >= 70, `only ${symbols.size} symbols found`)
-        // No codicon shows a quarter of the screen.
-        const none = ["topleft", "topright", "bottomleft", "bottomright"].map((corner) => `rectangle.inset.${corner}.filled`)
+        // No codicon shows a quarter of the screen, or a QR code.
+        const none = ["topleft", "topright", "bottomleft", "bottomright"].map((corner) => `rectangle.inset.${corner}.filled`).concat("qrcode")
         assert.deepEqual([...symbols].filter((symbol) => !CODICONS[symbol]).sort(), none.sort())
     })
 
