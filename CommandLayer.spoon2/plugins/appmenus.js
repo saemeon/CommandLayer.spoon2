@@ -75,7 +75,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "appmenus",
+        name: "appmenus", displayName: "App Menus",
+        description: "Finds and picks the menu items of the app in front.",
         configuration: {
             maxDepth: { type: "number", default: 3, description: "How deep submenus are followed." },
             skipMenus: { type: "array", default: ["Apple", "Services"], description: "Menus that are not listed, by title." },

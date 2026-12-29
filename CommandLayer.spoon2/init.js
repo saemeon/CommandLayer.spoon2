@@ -43,6 +43,8 @@ let watcher = null
 let settle = null
 // What the files said when they were last read, so a save that changes nothing loads nothing.
 let lastRead = ""
+// The key that `hotkeys` gave the action `enter`, as `cmd+space`, for the settings window to show.
+let entryKey = ""
 
 const spoon = module.exports = {
     /**
@@ -76,7 +78,24 @@ const spoon = module.exports = {
         enter: [["alt"], "space"],
     },
 
-    start, stop, shutdown, enter, isOpen, executeCommand,
+    init, start, stop, shutdown, enter, isOpen, executeCommand,
+}
+
+/**
+ * Called by Hammerspoon 2 once the Spoon is loaded. Hammerspoon binds the hotkeys and tells the
+ * Spoon nothing of them, so the key is noted on the way.
+ */
+function init() {
+    const self = /** @type {any} */ (spoon)
+    const bindHotkeys = self.bindHotkeys
+    self.bindHotkeys = (mapping) => {
+        const result = bindHotkeys(mapping)
+        if ("enter" in mapping) {
+            const [mods, key] = Array.isArray(mapping.enter) ? mapping.enter : [mapping.enter?.mods, mapping.enter?.key]
+            entryKey = key === undefined ? "" : [...mods, key].join("+")
+        }
+        return result
+    }
 }
 
 /**
@@ -125,6 +144,7 @@ function start() {
     }
     kernel = kernelModule.create(host, { state: readState() })
     host.restart = load
+    host.entryKeys = () => entryKey ? [entryKey] : []
     for (const factory of pluginFactories()) kernel.use(factory)
     load()
     watch()

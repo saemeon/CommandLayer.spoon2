@@ -98,7 +98,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "raycast",
+        name: "raycast", displayName: "Raycast",
+        description: "Runs Raycast commands and script commands. Needs Raycast.",
         configuration: {
             commands: { type: "array", default: COMMANDS, description: "Raycast's deeplinks, each { title, url }. Raycast gives a command's url with cmd+k, Copy Deeplink." },
             scriptDirectories: { type: "array", default: [], description: "The folders of script commands added in Raycast's own settings. Each script is a row that Raycast runs." },

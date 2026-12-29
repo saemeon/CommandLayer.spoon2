@@ -55,7 +55,8 @@ function plugin(cl) {
     })
 
     return {
-        name: "vscodebridge",
+        name: "vscodebridge", displayName: "VS Code Bridge",
+        description: "Runs any VS Code command by its id. Needs an extension in VS Code. Off as shipped.",
         configurationDefaults: { "vscodebridge.enabled": false },
         commands: [
             {

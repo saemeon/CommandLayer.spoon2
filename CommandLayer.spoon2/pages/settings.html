@@ -23,9 +23,12 @@ table { width: 100%; border-collapse: collapse; }
 th { position: sticky; top: 0; background: var(--page); text-align: left; color: var(--soft); font-weight: 500; padding: 7px 12px; border-bottom: 1px solid var(--line); }
 td { padding: 5px 12px; height: 32px; }
 tr[aria-selected=true] td { background: var(--accent); color: white; }
+.about { display: inline-block; vertical-align: middle; width: calc(100% - 30px); }
+.about small { display: block; color: var(--soft); }
+tr[aria-selected=true] small, tr[aria-selected=true] button { color: inherit; }
+td.key, th.key { width: 120px; }
 tr.command td:first-child { padding-left: 40px; }
 td.on, th.on { width: 60px; text-align: center; }
-td.key { width: 170px; }
 kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
 .group { padding: 12px 10px 4px; color: var(--soft); font-weight: 600; }
 nav { overflow: auto; border-right: 1px solid var(--line); padding: 8px; }
@@ -119,8 +122,8 @@ function chordOf(event) {
 
 // The keys of a list or a command, and a row to add one.
 function keyRows(keys, what) {
-    const rows = keys.map((key) => row(el("kbd", {}, key.key), [key.global ? "works everywhere" : "works while the launcher is open", key.when && `when ${key.when}`].filter(Boolean).join(", "),
-        el("button", { className: "x", ariaLabel: `Remove ${key.key}`, onclick: () => change({ do: "removeKey", ...what, key: key.key }) }, "✕")))
+    const rows = keys.map((key) => row(el("kbd", {}, key.key), [key.fixed && "set in Hammerspoon's init.js", key.global ? "works everywhere" : "works while the launcher is open", key.when && `when ${key.when}`].filter(Boolean).join(", "),
+        key.fixed ? null : el("button", { className: "x", ariaLabel: `Remove ${key.key}`, onclick: () => change({ do: "removeKey", ...what, key: key.key }) }, "✕")))
     const everywhere = el("input", { type: "checkbox" })
     const key = el("input", { type: "text", placeholder: "Press or type a key", ariaLabel: "New key", onkeydown(event) {
         const chord = chordOf(event)
@@ -219,33 +222,38 @@ function control(setting) {
     const set = (value) => change({ do: "set", key: setting.key, value })
     const label = { ariaLabel: setting.key }
     if (setting.type === "boolean") return el("input", { type: "checkbox", checked: setting.value, onchange: (event) => set(event.target.checked), ...label })
-    if (setting.values) return dropdown(setting.values.map((value) => [value, value]), setting.value, set, label)
+    if (setting.values) return dropdown([...new Set([...setting.values, setting.value ?? ""])].map((value) => [value, value || "Built-in"]), setting.value, set, label)
     if (setting.type === "number") return el("input", { type: "number", step: "any", value: setting.value ?? "", onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)), ...label })
     if (setting.type === "string") return field(setting.value ?? "", set, label)
     return el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json")
 }
 
 const groupOf = (setting) => setting.key.split(".")[0]
-const settingRows = (group) => state.settings.filter((setting) => groupOf(setting) === group && setting.key !== `${group}.enabled`).map((setting) =>
-    row(setting.key.slice(group.length + 1), setting.description,
+// A setting's name as words, as VS Code's settings editor writes it.
+const words = (name) => name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (letter) => letter.toUpperCase())
+const settingRows = (group) => state.settings.filter((setting) => groupOf(setting) === group && ![`${group}.enabled`, "quickOpen.style"].includes(setting.key)).map((setting) =>
+    row(words(setting.key.slice(group.length + 1)), setting.description,
         setting.modified ? el("button", { className: "x", title: "Back to the default", ariaLabel: `Reset ${setting.key}`, onclick: () => change({ do: "set", key: setting.key, value: null }) }, "↺") : null, control(setting)))
+
+const aboutOf = (plugin) => state.plugins.find((each) => each.name === plugin) ?? { displayName: plugin, description: "" }
 
 // One table of the plugins with their commands below, as Raycast's settings have it.
 function pluginTable() {
-    const words = searched.toLowerCase().split(/\s+/).filter(Boolean)
-    const matches = (...texts) => words.every((word) => texts.join(" ").toLowerCase().includes(word))
+    const typed = searched.toLowerCase().split(/\s+/).filter(Boolean)
+    const matches = (...texts) => typed.every((word) => texts.join(" ").toLowerCase().includes(word))
     const select = (plugin, command = null) => { chosen.plugins = { plugin, command }; draw() }
     const selected = (plugin, command = null) => String(chosen.plugins.plugin === plugin && chosen.plugins.command === command)
     const rows = []
-    for (const toggle of state.settings.filter((setting) => setting.key.endsWith(".enabled")).sort((a, b) => a.key.localeCompare(b.key))) {
+    for (const toggle of state.settings.filter((setting) => setting.key.endsWith(".enabled")).sort((a, b) => aboutOf(groupOf(a)).displayName.localeCompare(aboutOf(groupOf(b)).displayName))) {
         const plugin = groupOf(toggle)
+        const about = aboutOf(plugin)
         const commands = state.commands.filter((command) => command.plugin === plugin)
-        const found = words.length ? commands.filter((command) => matches(plugin, command.title, command.id)) : commands
-        if (words.length && !found.length && !matches(plugin)) continue
-        const isOpen = open.has(plugin) || (words.length > 0 && found.length > 0)
+        const found = typed.length ? commands.filter((command) => matches(plugin, about.displayName, command.title, command.id)) : commands
+        if (typed.length && !found.length && !matches(plugin, about.displayName, about.description)) continue
+        const isOpen = open.has(plugin) || (typed.length > 0 && found.length > 0)
         rows.push(el("tr", { "aria-selected": selected(plugin), onclick: () => select(plugin) },
-            el("td", {}, el("button", { className: "x", ariaLabel: isOpen ? `Close ${plugin}` : `Open ${plugin}`, style: commands.length ? "" : "visibility:hidden", onclick: () => { if (open.has(plugin)) open.delete(plugin); else open.add(plugin) } }, isOpen ? "▾" : "▸"), el("b", {}, plugin)),
-            el("td", {}, commands.length ? `${commands.length} ${commands.length === 1 ? "command" : "commands"}` : ""),
+            el("td", {}, el("button", { className: "x", ariaLabel: isOpen ? `Close ${plugin}` : `Open ${plugin}`, style: commands.length ? "" : "visibility:hidden", onclick: () => { if (open.has(plugin)) open.delete(plugin); else open.add(plugin) } }, isOpen ? "▾" : "▸"), el("div", { className: "about" }, el("b", {}, about.displayName), el("small", {}, about.description))),
+            el("td", { className: "key" }, commands.length ? `${commands.length} ${commands.length === 1 ? "command" : "commands"}` : ""),
             el("td", { className: "on" }, el("input", { type: "checkbox", checked: toggle.value, ariaLabel: `${plugin} on`, onclick: (event) => event.stopPropagation(), onchange: (event) => change({ do: "set", key: toggle.key, value: event.target.checked === toggle.standard ? null : event.target.checked }) }))))
         if (isOpen) rows.push(...found.map((command) => el("tr", { className: "command", "aria-selected": selected(plugin, command.id), onclick: () => select(plugin, command.id) },
             el("td", {}, command.title), el("td", { className: "key" }, ...(command.keys.length ? command.keys.map((key) => el("kbd", {}, key.key)) : ["Add key"])), el("td", { className: "on" }))))
@@ -259,7 +267,33 @@ function pluginDetails() {
     if (command) return [el("h2", {}, command.title), el("p", {}, command.id), el("div", { className: "card" }, ...keyRows(command.keys, { command: id }))]
     if (!plugin) return [el("p", {}, "Choose a plugin for its settings, or a command for its keys.")]
     const rows = settingRows(plugin)
-    return [el("h2", {}, plugin), rows.length ? el("div", { className: "card" }, ...rows) : el("p", {}, "This plugin has no settings.")]
+    const about = aboutOf(plugin)
+    return [el("h2", {}, about.displayName), el("p", {}, about.description), rows.length ? el("div", { className: "card" }, ...rows) : el("p", {}, "This plugin has no settings.")]
+}
+
+const LOOK = [
+    ["The window", [["backgroundColor", "Background", "Glass without one"], ["borderColor", "Border"], ["borderWidth", "Border width"], ["cornerRadius", "Corner radius"]]],
+    ["The rows", [["selectionColor", "Selected row"], ["textColor", "Text"], ["subTextColor", "Second line"], ["textSize", "Text size"], ["subTextSize", "Second line size"]]],
+    ["The search field", [["queryColor", "Typed text"], ["placeholderColor", "Placeholder"], ["querySize", "Text size"]]],
+]
+
+// The look: a colour with its opacity, or a number of points.
+function lookCards() {
+    const style = state.settings.find((setting) => setting.key === "quickOpen.style")?.value ?? {}
+    return LOOK.flatMap(([title, fields]) => [el("h3", {}, title), el("div", { className: "card" }, ...fields.map(([name, label, note]) => {
+        const value = style[name]
+        const set = (next) => change({ do: "style", field: name, value: next })
+        const reset = value === undefined ? null : el("button", { className: "x", title: "Back to the default", ariaLabel: `Reset ${label}`, onclick: () => set(null) }, "↺")
+        if (!name.endsWith("Color")) {
+            return row(label, note, reset, el("input", { type: "number", min: 0, step: 0.5, placeholder: "default", value: value ?? "", ariaLabel: `${title}: ${label}`, onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)) }))
+        }
+        const colour = el("input", { type: "color", value: value?.slice(0, 7) ?? "#808080", ariaLabel: `${title}: ${label}` })
+        const opacity = el("input", { type: "range", min: 0, max: 100, value: value?.length === 9 ? Math.round(parseInt(value.slice(7), 16) / 2.55) : 100, title: "Opacity", ariaLabel: `${title}: ${label}, opacity` })
+        const store = () => set(colour.value.toUpperCase() + (opacity.value === "100" ? "" : Math.round(opacity.value * 2.55).toString(16).padStart(2, "0").toUpperCase()))
+        colour.onchange = store
+        opacity.onchange = store
+        return row(label, value ? value : note ?? "Default", reset, value ? opacity : null, colour)
+    }))])
 }
 
 function draw() {
@@ -283,7 +317,7 @@ function draw() {
         document.querySelector("aside").replaceChildren(...pluginDetails())
     } else {
         nav.replaceChildren(el("div", { className: "group" }, "Files"), el("button", { onclick: () => change({ do: "edit", file: "settings" }) }, "Open settings.json"), el("button", { onclick: () => change({ do: "edit", file: "keybindings" }) }, "Open keybindings.json"))
-        main.replaceChildren(el("h2", {}, "General"), el("p", {}, "How the launcher opens and looks."), el("div", { className: "card" }, ...settingRows("quickOpen")))
+        main.replaceChildren(el("h2", {}, "General"), el("p", {}, "How the launcher opens and looks."), el("div", { className: "card" }, ...settingRows("quickOpen")), el("h2", { style: "margin-top:28px" }, "Look"), el("p", {}, "Of the list and the panels. Open the launcher to see a change."), ...lookCards())
     }
     nav.scrollTop = at[0]
     main.scrollTop = at[1]

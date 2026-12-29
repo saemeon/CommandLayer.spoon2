@@ -6,6 +6,7 @@
 const jsoncedit = require("../lib/jsoncedit.js")
 const jsonc = require("../lib/jsonc.js")
 const { normalizeKey, editsText } = require("../core/settings.js")
+const styles = require("../core/style.js")
 
 const FILES = { settings: "settings.json", keybindings: "keybindings.json" }
 const LIST_FIELDS = ["title", "prefix", "sources", "sections", "order", "enabled"]
@@ -55,6 +56,8 @@ function plugin(cl) {
         if (!cl.getCommands().some((each) => each.id === command)) throw new Error(`There is no command "${command}"`)
         return { entry: { command }, is: (entry) => entry.command === command && entry.args === undefined }
     }
+    // The keys of the launcher itself, bound where Hammerspoon loads the Spoon.
+    const entryKeys = () => (cl.host.entryKeys?.() ?? []).map((key) => ({ key: normalizeKey(key) ?? key, global: true, fixed: true }))
     const keysFor = (what) => {
         const { is } = targetOf(what)
         return cl.getKeybindings().filter(is).map((entry) => ({ key: entry.chord, global: entry.global, when: entry.when, own: entry.source === FILES.keybindings }))
@@ -69,7 +72,7 @@ function plugin(cl) {
             return {
                 name: picker.name, title: picker.title ?? "", prefix: picker.prefix ?? "", placeholder: picker.placeholder ?? "",
                 panel: Boolean(picker.commands), own: picker.plugin === FILES.settings, enabled: true, order: picker.order ?? "",
-                sources: named, joined, sections: list(picker.sections), keys: keysFor({ name: picker.name }), changed: Object.keys(changes[picker.name] ?? {}),
+                sources: named, joined, sections: list(picker.sections), keys: [...(picker.name === cl.setting("quickOpen.defaultPicker") ? entryKeys() : []), ...keysFor({ name: picker.name })], changed: Object.keys(changes[picker.name] ?? {}),
             }
         })
         const off = Object.entries(changes).filter(([, change]) => change?.enabled === false)
@@ -77,11 +80,12 @@ function plugin(cl) {
         return {
             lists: [...lists, ...off],
             sources: sources.filter((source) => source.mode === "list").map((source) => source.name).sort(),
+            plugins: cl.getPlugins(),
             commands: cl.getCommands().filter((command) => command.title).map((command) => ({
                 id: command.id, plugin: command.plugin, title: command.title.replace("${query}", "…"), keys: keysFor({ command: command.id }),
             })),
             settings: cl.getConfiguration().filter(({ key }) => key !== "pickers")
-                .map(({ key, type, enum: values, description, default: standard, value, modified }) => ({ key, type, values: key === "quickOpen.defaultPicker" ? cl.getPickers().map((picker) => picker.name) : values, description, standard, value, modified })),
+                .map(({ key, type, enum: values, description, default: standard, value, modified }) => ({ key, type, values, description, standard, value, modified })),
             problems: cl.getProblems().map((problem) => `${problem.source}: ${problem.message}`),
             unreadable: Object.keys(FILES).filter((file) => readFile(file).error).map((file) => FILES[file]),
         }
@@ -118,6 +122,12 @@ function plugin(cl) {
                 if (declared.enum && !declared.enum.includes(value)) throw new Error(`${key} does not take "${value}"`)
             }
             write("settings", [key], value ?? undefined)
+        },
+        /** One field of the look; without a value it is the plain one again. */
+        style({ field, value }) {
+            const wrong = value === null ? [] : styles.read({ [field]: value }).problems
+            if (wrong.length) throw new Error(wrong[0])
+            write("settings", ["quickOpen.style", field], value ?? undefined)
         },
         /** One field of a list; without a value it is as shipped again. */
         list({ name, field, value }) {
@@ -184,9 +194,10 @@ function plugin(cl) {
     cl.host.after?.(0, () => { if (!disposed && cl.setting("enabled") === true) cl.host.settingsWindow.connect(handle) })
 
     return {
-        name: "settingswindow",
+        name: "settingswindow", displayName: "Settings Window",
+        description: "This window.",
         commands: [{
-            id: "settingswindow.open", title: "Open Settings", category: "Preferences", icon: { symbol: "slider.horizontal.3" },
+            id: "settingswindow.open", title: "Open Settings", category: "Preferences", icon: { symbol: "gearshape" },
             run: () => { if (!cl.host.settingsWindow.open()) cl.alert("The settings window needs macOS 26 or later") },
         }],
         dispose() {

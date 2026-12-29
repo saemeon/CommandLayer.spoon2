@@ -15,7 +15,8 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "snippets",
+        name: "snippets", displayName: "Snippets",
+        description: "Opens Raycast's snippet search. Needs Raycast.",
         commands: [{
             id: "snippets.open", title: "Search Snippets", category: "Raycast", icon: { symbol: "text.quote" },
             when: "snippetsInstalled", run: open,

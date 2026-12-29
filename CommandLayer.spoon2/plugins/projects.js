@@ -110,7 +110,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "projects",
+        name: "projects", displayName: "Projects",
+        description: "Opens the folders you work in, from VS Code's recent list and zoxide.",
         configuration: {
             useEditorRecents: { type: "boolean", default: true, description: "VS Code's own recent folders ahead of the rest." },
             remoteProjects: { type: "boolean", default: true, description: "VS Code's recent folders on SSH hosts, opened in a remote window." },

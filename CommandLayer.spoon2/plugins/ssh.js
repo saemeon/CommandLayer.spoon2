@@ -129,7 +129,8 @@ function plugin(cl) {
     const question = { placeholder: "Which host", empty: "No hosts in ~/.ssh/config" }
 
     return {
-        name: "ssh",
+        name: "ssh", displayName: "SSH Hosts",
+        description: "Connects to the hosts of your SSH config in the terminal or the editor.",
         commands: [
             {
                 id: "ssh.connect", title: "Connect", category: "SSH", icon: { symbol: "terminal" },

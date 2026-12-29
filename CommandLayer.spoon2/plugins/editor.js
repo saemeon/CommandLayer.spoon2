@@ -48,7 +48,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "editor",
+        name: "editor", displayName: "Editor",
+        description: "Opens files and folders in your code editor, for other plugins.",
         configuration: {
             application: {
                 type: "string", default: "auto", enum: ["auto", ...EDITORS.map((editor) => editor.name)],

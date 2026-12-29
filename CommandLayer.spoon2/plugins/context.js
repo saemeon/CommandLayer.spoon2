@@ -29,7 +29,8 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "context",
+        name: "context", displayName: "Context",
+        description: "Lists actions for the Finder selection, the web page, the selected text and the window in front.",
         sources: { context: { mode: "list", pickers: ["context"], rows } },
         pickers: [{ name: "context", title: "Context", prefix: "context ", placeholder: "Actions for what is in front", empty: "Nothing in front", order: "given" }],
         keybindings: [{ key: "cmd+.", command: "quickOpen", args: { query: "context " } }],

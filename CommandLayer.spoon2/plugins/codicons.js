@@ -465,7 +465,8 @@ function plugin(cl) {
     }))
 
     return {
-        name: "codicons",
+        name: "codicons", displayName: "Codicons",
+        description: "Offers VS Code's icons in place of the built-in ones. Needs its font installed.",
         iconThemes: { codicons: codicon },
         commands: [{
             id: "codicons.showTable", title: "Show Icon Table", category: "Icons", icon: { symbol: "square.grid.2x2" }, run: showTable,

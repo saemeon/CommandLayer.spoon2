@@ -13,7 +13,8 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "ambient",
+        name: "ambient", displayName: "Ambient Context",
+        description: "Lets commands depend on the clipboard, this Mac's name and whether it is online.",
         configuration: {
             privateTypes: {
                 type: "array", default: [],

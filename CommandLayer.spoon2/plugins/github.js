@@ -145,7 +145,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "github",
+        name: "github", displayName: "GitHub",
+        description: "Lists your repositories, pull requests and issues. Needs GitHub's gh.",
         configuration: {
             limit: { type: "number", default: 50, description: "The most repositories, issues or pull requests in one list." },
         },

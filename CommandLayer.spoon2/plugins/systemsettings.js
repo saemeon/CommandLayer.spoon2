@@ -151,7 +151,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "systemsettings",
+        name: "systemsettings", displayName: "System Settings",
+        description: "Opens a page of macOS System Settings.",
         commands: [
             {
                 id: "systemsettings.openPane", title: "Open Pane", category: "System Settings", icon: { symbol: "gear" }, palette: false, args: { pane },

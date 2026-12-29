@@ -183,7 +183,8 @@ function plugin(cl) {
     })
 
     return {
-        name: "windows",
+        name: "windows", displayName: "Windows",
+        description: "Finds open windows, and moves and resizes the one in front.",
         configuration: {
             source: {
                 type: "string", default: "recent", enum: ["recent", "ordered", "visible", "all"],

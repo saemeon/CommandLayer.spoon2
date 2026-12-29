@@ -19,7 +19,8 @@ module.exports = (cl) => {
     })
 
     return {
-        name: "brew",
+        name: "brew", displayName: "Homebrew",
+        description: "Installs, updates, searches and removes Homebrew packages in the terminal.",
         commands: [
             textVerb("install", "Install", "Install ${query}", "shippingbox", "Formula or cask to install"),
             textVerb("search", "Search", "Search for ${query}", "magnifyingglass", "Search Homebrew for"),

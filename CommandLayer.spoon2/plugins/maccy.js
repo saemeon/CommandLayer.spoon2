@@ -20,7 +20,8 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "maccy",
+        name: "maccy", displayName: "Maccy",
+        description: "Opens the clipboard history of Maccy. Needs Maccy.",
         commands: [{
             id: "maccy.open", title: "Clipboard History", category: "Maccy", icon: { symbol: "doc.on.clipboard" },
             when: "maccyInstalled",

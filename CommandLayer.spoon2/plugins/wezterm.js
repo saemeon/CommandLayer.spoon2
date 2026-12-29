@@ -89,7 +89,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "wezterm",
+        name: "wezterm", displayName: "WezTerm",
+        description: "Finds the open panes of WezTerm and goes to one. Needs WezTerm.",
         commands: [{
             id: "wezterm.focusPane", title: "Focus Pane", category: "WezTerm", icon: { symbol: "terminal" }, palette: false,
             args: { pane: { kind: "weztermPane", pick: "wezterm.panes", placeholder: "Which pane", empty: "No panes" } },

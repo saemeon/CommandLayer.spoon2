@@ -2,12 +2,14 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
+const fs = require("node:fs")
+const path = require("node:path")
 const { setup, plugin, tick } = require("./fakehost.js")
 const jsonc = require("../CommandLayer.spoon2/lib/jsonc.js")
 
 const source = (name, pickers = []) => ({ [name]: { mode: "list", pickers, rows: () => [] } })
 const demo = () => ({
-    name: "demo",
+    name: "demo", displayName: "Demo Plugin", description: "Shows a demo.",
     configuration: {
         size: { type: "number", default: 3 }, way: { type: "string", default: "a", enum: ["a", "b"] }, names: { type: "array", default: [] },
     },
@@ -26,7 +28,7 @@ function launcher(files = {}) {
     const load = () => { const problems = kernel.start({ settings: texts["settings.json"], keybindings: texts["keybindings.json"] }); settle(); return problems }
     const made = setup(["workbench", "settingswindow"].map(plugin).concat(demo), {
         services: {
-            after: (seconds, fn) => { timers.push(fn) }, open: async () => ({ code: 0 }), userDir: () => "/u",
+            after: (seconds, fn) => { timers.push(fn) }, entryKeys: () => ["cmd+space"], open: async () => ({ code: 0 }), userDir: () => "/u",
             readUserFile: (name) => texts[name], writeUserFile: (name, text) => { texts[name] = text; return true },
             settingsWindow: {
                 connect: (handler) => { page.handler = handler; page.connected++ },
@@ -53,6 +55,39 @@ describe("settings window", () => {
         assert.equal(list("home").panel, true)
         assert.ok(state().sources.includes("commands") && state().sources.includes("demo.two"))
         assert.deepEqual(state().settings.find((entry) => entry.key === "demo.way").values, ["a", "b"])
+    })
+
+    it("shows the launcher's own key at the list it opens, and does not offer to change it", () => {
+        const { list, send, texts } = launcher()
+        assert.deepEqual(list("root").keys, [{ key: "cmd+space", global: true, fixed: true }])
+        assert.ok(send({ do: "removeKey", name: "root", key: "cmd+space" }).error)
+        assert.equal(texts["keybindings.json"], null)
+    })
+
+    it("offers what there is for a picker, a presenter and an icon theme", () => {
+        const { state, send, settings } = launcher()
+        const values = (key) => state().settings.find((each) => each.key === key).values
+        assert.deepEqual([values("quickOpen.presenter"), values("quickOpen.iconTheme"), values("quickOpen.guidePresenter")], [[""], [""], ["keyPanel", "keyGuide"]])
+        assert.ok(values("quickOpen.defaultPicker").includes("demo"))
+        send({ do: "set", key: "quickOpen.defaultPicker", value: "demo" })
+        assert.deepEqual(settings(), { "quickOpen.defaultPicker": "demo" })
+        assert.match(send({ do: "set", key: "quickOpen.presenter", value: "keyPanel" }).error, /does not take/)
+    })
+
+    it("sets one part of the look and puts it back", () => {
+        const { send, settings } = launcher({ "settings.json": '{ "quickOpen.style": { "borderWidth": 2 } }' })
+        send({ do: "style", field: "selectionColor", value: "#FF950073" })
+        assert.deepEqual(settings(), { "quickOpen.style": { borderWidth: 2, selectionColor: "#FF950073" } })
+        assert.ok(send({ do: "style", field: "selectionColor", value: "red" }).error)
+        assert.ok(send({ do: "style", field: "shadow", value: 1 }).error)
+        send({ do: "style", field: "borderWidth", value: null })
+        assert.deepEqual(settings(), { "quickOpen.style": { selectionColor: "#FF950073" } })
+    })
+
+    it("names and describes each plugin, one that is off too", () => {
+        const { state } = launcher({ "settings.json": '{ "demo.enabled": false }' })
+        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo." })
+        assert.equal(state().settings.find((each) => each.key === "demo.enabled").description, "Switches Demo Plugin on. Shows a demo.")
     })
 
     it("changes one field of a list and keeps the comments, then takes it back", () => {
@@ -157,4 +192,17 @@ describe("settings window", () => {
     it("leaves the page without an answer when it is off", () => {
         assert.equal(launcher({ "settings.json": '{ "settingswindow.enabled": false }' }).page.handler, null)
     })
+})
+
+describe("the shipped plugins", () => {
+    const names = fs.readdirSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins")).map((file) => file.replace(/\.js$/, ""))
+
+    for (const name of names) {
+        it(`${name} says what it does in one short text`, () => {
+            const text = fs.readFileSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins", `${name}.js`), "utf8")
+            const [, title, description] = new RegExp(`name: "${name}", displayName: "([^"]+)",\\s+description: "([^"]+)"`).exec(text) ?? []
+            assert.ok(title && description, "it has no displayName and description")
+            assert.ok(description.length <= 110 && description.endsWith("."), description)
+        })
+    }
 })

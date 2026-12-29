@@ -97,7 +97,8 @@ function plugin(cl) {
     })
 
     return {
-        name: "system",
+        name: "system", displayName: "System",
+        description: "Locks the Mac, takes screenshots, and opens and copies things for other plugins.",
         commands: [
             { id: "system.open", run: (args) => open(args, "open", false) },
             { id: "system.reveal", run: (args) => open(args, "reveal", true) },

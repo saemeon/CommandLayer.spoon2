@@ -37,7 +37,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "audio",
+        name: "audio", displayName: "Audio Devices",
+        description: "Chooses the sound output and input, and mutes the microphone.",
         commands: [
             {
                 id: "audio.setOutputDevice", title: "Set Output Device…", category: "Audio", icon: { symbol: "speaker.wave.2" },

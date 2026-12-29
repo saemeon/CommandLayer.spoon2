@@ -64,7 +64,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "shell",
+        name: "shell", displayName: "Shell Commands",
+        description: "Runs command lines, among them those you list in the settings.",
         configuration: {
             commands: { type: "array", default: [], description: "Your own commands, each { title, cmd, cwd }. cmd is a text for zsh or a list run as it is; ${key} is a context key." },
         },

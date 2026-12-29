@@ -71,6 +71,7 @@ declare const _exports: {
                 defaultHotkeys: {
                     enter: [string[], string];
                 };
+                init: typeof init;
                 start: typeof start;
                 stop: typeof stop;
                 shutdown: typeof shutdown;
@@ -88,6 +89,7 @@ declare const _exports: {
     defaultHotkeys: {
         enter: [string[], string];
     };
+    init: typeof init;
     start: typeof start;
     stop: typeof stop;
     shutdown: typeof shutdown;
@@ -126,6 +128,7 @@ declare const spoon: {
     defaultHotkeys: {
         enter: [string[], string];
     };
+    init: typeof init;
     start: typeof start;
     stop: typeof stop;
     shutdown: typeof shutdown;
@@ -133,6 +136,11 @@ declare const spoon: {
     isOpen: typeof isOpen;
     executeCommand: typeof executeCommand;
 };
+/**
+ * Called by Hammerspoon 2 once the Spoon is loaded. Hammerspoon binds the hotkeys and tells the
+ * Spoon nothing of them, so the key is noted on the way.
+ */
+declare function init(): void;
 /**
  * Opens the launcher, or closes it when it is open.
  * @returns {typeof spoon} The Spoon, so calls can be chained

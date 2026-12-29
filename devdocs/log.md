@@ -863,3 +863,8 @@ their commands, keys and switches, details on the right (owner). `lib/jsoncedit.
 positions; its own `modify` was not used, as it reflowed the neighbours and dropped comments beside a removed value.
 Clicked through in a second Hammerspoon with a temporary home: two sources put first and swapped, a dropdown set, a key added; the comments stayed.
 The page sends JSON text: an object lost the order of its fields on the way to Hammerspoon.
+
+## [2026-12-29] done | Settings window: names and descriptions of plugins, the main key, the look
+After the owner's first try. A plugin's declaration takes `displayName` and `description`, VS Code's names; every shipped plugin has both, and a test
+asks for them. The key set through `hotkeys` in Hammerspoon's `init.js` is shown but not changed: the Spoon notes it as Hammerspoon calls `bindHotkeys`.
+Presenter, icon theme and default picker are dropdowns of what is registered, in the schema too. `quickOpen.style` has a form.

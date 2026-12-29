@@ -54,7 +54,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "zoxide",
+        name: "zoxide", displayName: "zoxide",
+        description: "Finds the folders you visit most. Needs zoxide.",
         configuration: {
             learn: { type: "boolean", default: true, description: "Count a folder or project that a picked command gets as a visit, with zoxide add." },
         },

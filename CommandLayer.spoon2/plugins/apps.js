@@ -114,7 +114,8 @@ function plugin(cl) {
     const current = { kind: "app", when: "viewItem == 'app' && appRunning", current: "frontmostApp", preferCurrent: true }
 
     return {
-        name: "apps",
+        name: "apps", displayName: "Applications",
+        description: "Opens, switches to, hides and quits applications.",
         configuration: {
             searchPaths: {
                 type: "array",

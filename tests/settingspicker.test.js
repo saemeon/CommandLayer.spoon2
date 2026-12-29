@@ -39,7 +39,7 @@ describe("settings", () => {
         assert.deepEqual(problems, [])
         assert.deepEqual(host.labels().filter((label) => label.startsWith("birds.")),
             ["birds.apiKey", "birds.enabled", "birds.feeder", "birds.nests", "birds.size", "birds.wings"])
-        assert.equal(described("birds.enabled"), "true · Switches the birds plugin on.")
+        assert.equal(described("birds.enabled"), "true · Switches birds on.")
         assert.equal(described("birds.size"), "3")
         assert.ok(host.labels().includes("quickOpen.defaultPicker"))
     })
@@ -53,7 +53,7 @@ describe("settings", () => {
 
     it("lists the settings of a plugin that is off", async () => {
         const { host } = await open({ "birds.enabled": false })
-        assert.equal(host.view.rows[0].description, "false · modified · Switches the birds plugin on.")
+        assert.equal(host.view.rows[0].description, "false · modified · Switches birds on.")
         assert.ok(host.labels().includes("birds.feeder"))
     })
 

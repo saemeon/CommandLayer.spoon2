@@ -70,7 +70,8 @@ function plugin(cl) {
     })
 
     return {
-        name: "urlhandler",
+        name: "urlhandler", displayName: "URL Handler",
+        description: "Lets a link run commands you allow, for a Stream Deck or a shortcut. Off as shipped.",
         configurationDefaults: { "urlhandler.enabled": false },
         configuration: {
             commands: {

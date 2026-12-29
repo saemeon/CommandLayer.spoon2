@@ -72,7 +72,8 @@ function plugin(cl) {
     const command = (id, title, symbol, more) => ({ id: `developer.${id}`, title, category: "Developer", icon: { symbol }, ...more })
 
     return {
-        name: "developer",
+        name: "developer", displayName: "Developer Tools",
+        description: "Shows the launcher's log, context keys and timings, to find a fault.",
         commands: [
             command("showLogs", "Show Logs", "terminal", { run: () => cl.executeCommand("hammerspoon.openConsole") }),
             command("setLogLevel", "Set Log Level…", "line.3.horizontal.decrease", {

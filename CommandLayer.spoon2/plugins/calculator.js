@@ -46,7 +46,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "calculator",
+        name: "calculator", displayName: "Calculator",
+        description: "Works out a sum you type and copies the result.",
         commands: [{
             id: "calculator.copy", title: "Copy", category: "Calculator", icon: { symbol: "doc.on.doc" }, palette: false,
             args: { number: { kind: "number", placeholder: "Type a sum" } },

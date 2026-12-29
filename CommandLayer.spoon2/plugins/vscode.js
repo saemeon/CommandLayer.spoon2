@@ -94,7 +94,8 @@ function plugin(cl) {
     const anything = { target: { kind: ["file", "folder", "project"], placeholder: "Which file or project" } }
 
     return {
-        name: "vscode",
+        name: "vscode", displayName: "VS Code",
+        description: "Runs commands of VS Code through its menus and command line tool.",
         commands: [
             ...MENU_COMMANDS.map(({ id, title, symbol, path }) => command(id, title, symbol, () => selectMenu(path))),
             anywhere("open", "Open in VS Code", "chevron.left.forwardslash.chevron.right", openWith("--reuse-window"), anything),

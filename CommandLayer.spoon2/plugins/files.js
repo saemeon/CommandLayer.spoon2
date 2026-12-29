@@ -126,7 +126,8 @@ function plugin(cl) {
     const command = (id, title, run) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target }, run: ({ target: item }) => run(item) })
 
     return {
-        name: "files",
+        name: "files", displayName: "Files",
+        description: "Finds recent files and files by name, and opens, reveals or copies them.",
         configuration: {
             recentDays: { type: "number", default: 7, description: "How many days back a file counts as recently used." },
             recentLimit: { type: "number", default: 25, description: "At most this many recent files, before anything is typed." },

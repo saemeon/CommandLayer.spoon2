@@ -31,7 +31,8 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "keybindings",
+        name: "keybindings", displayName: "Keyboard Shortcuts",
+        description: "Lists every key of the launcher and what it runs.",
         sources: {
             keybindings: {
                 mode: "list",

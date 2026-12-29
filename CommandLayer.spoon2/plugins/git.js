@@ -182,7 +182,8 @@ function plugin(cl) {
     })
 
     return {
-        name: "git",
+        name: "git", displayName: "Git",
+        description: "Runs git on a repository: clone, pull, push, branches, stashes and more.",
         configuration: {
             cloneRoots: { type: "array", default: [], description: "Folders offered to clone into; ~ is your home folder." },
             searchLimit: { type: "number", default: 25, description: "The most repositories gh finds for a clone." },

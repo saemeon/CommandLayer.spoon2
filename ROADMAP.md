@@ -46,7 +46,8 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 - [x] one value written into the text of a file: comments and layout stay, a file with a mistake is not touched (2026-12-29)
 - [x] the pages Lists, Plugins and General, after Raycast's layout (2026-12-29)
 - [ ] on screen: it opens in front and takes typing; a list changed, a key recorded, a plugin switched off and on
-- [ ] a form for the look, with the result at once
+- [x] a form for the look (2026-12-29)
+- [ ] the look shown at once, without opening the launcher
 - [ ] a key for the highlighted row, set from the launcher
 - Q: May a list leave out a source that a plugin puts into it?
   - why: a plugin's source names the lists it joins, such as bookmarks in the main list, so the window can add a source but take out only one it added. It needs a new field of a list, `"without": ["..."]`, which widens the contract

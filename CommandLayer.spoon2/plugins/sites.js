@@ -189,7 +189,11 @@ function plugin(cl) {
         return [...commands.values()]
     }
 
-    return { name: "sites", commands: readCommands() }
+    return {
+        name: "sites", displayName: "Site Commands",
+        description: "Adds commands for single web pages, from your files in sites/.",
+        commands: readCommands(),
+    }
 }
 
 module.exports = Object.assign(plugin, { parseKeys, parseSites, slug })

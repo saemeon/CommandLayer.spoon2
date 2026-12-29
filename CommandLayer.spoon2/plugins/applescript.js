@@ -47,7 +47,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "applescript",
+        name: "applescript", displayName: "AppleScript",
+        description: "Runs AppleScripts, among them those you list in the settings.",
         configuration: {
             scripts: { type: "array", default: [], description: "Your own scripts, each { title, script }. ${key} is a context key, written as an AppleScript string." },
         },

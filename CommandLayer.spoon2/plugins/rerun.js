@@ -77,7 +77,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "rerun",
+        name: "rerun", displayName: "Run Again",
+        description: "Runs an earlier command again with the same choices.",
         commands: [
             {
                 id: "rerun.last", title: "Run Last Command Again", category: "Command", icon: { symbol: "arrow.clockwise" },

@@ -83,7 +83,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "yabai",
+        name: "yabai", displayName: "yabai",
+        description: "Goes to a yabai space. Needs yabai.",
         commands: [{
             id: "yabai.focusSpace", title: "Focus Space", category: "yabai", icon: { symbol: "macwindow" }, palette: false,
             args: { space: { kind: "yabaiSpace", pick: "yabai.spaces", placeholder: "Which space", empty: "No spaces" } },

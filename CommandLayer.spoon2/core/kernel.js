@@ -74,7 +74,7 @@ const { symbols } = require("../lib/chord.js")
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "iconThemes", "picked", "dispose"],
+    plugin: ["name", "displayName", "description", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "iconThemes", "picked", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
@@ -132,6 +132,9 @@ function create(host, options = {}) {
     const commands = new Map()
     /** @type {Map<string, any>} */
     const sources = new Map()
+    // Every plugin with its name and description, one that is switched off too.
+    /** @type {{ name: string, displayName: string, description: string }[]} */
+    let described = []
     /** @type {Map<string, Presenter>} */
     const presenters = new Map()
     /** @type {Map<string, (icon: any) => any>} */
@@ -185,6 +188,19 @@ function create(host, options = {}) {
         "quickOpen.presenter": { type: "string", default: "", description: "The presenter that draws the launcher, by the name a plugin gave it. Empty for the built-in one." },
         "quickOpen.style": { type: "object", default: {}, description: "How the launcher looks. Colours as #RRGGBB or #RRGGBBAA: backgroundColor, borderColor, textColor, subTextColor, queryColor, placeholderColor, selectionColor. Points: borderWidth, cornerRadius, textSize, subTextSize, querySize." },
         "pickers": { type: "object", default: {}, description: "Changes to pickers by name, and pickers of your own." },
+    }
+
+    // What the settings that name a picker, a presenter or an icon theme can hold now, for an editor
+    // to offer. The host's own presenters draw keys, so they are no choice for the launcher itself.
+    function withChoices() {
+        const own = Object.keys(host.presenters ?? {})
+        const choices = {
+            "quickOpen.defaultPicker": [...pickers.keys()],
+            "quickOpen.iconTheme": ["", ...iconThemes.keys()],
+            "quickOpen.guidePresenter": [...presenters.keys()],
+            "quickOpen.presenter": ["", ...[...presenters.keys()].filter((name) => !own.includes(name))],
+        }
+        return Object.fromEntries(Object.entries(declared).map(([key, declaration]) => [key, choices[key] ? { ...declaration, enum: choices[key] } : declaration]))
     }
 
     /**
@@ -322,10 +338,11 @@ function create(host, options = {}) {
             getCommands: () => [...commands.values()],
             getPickers: () => [...pickers.values()],
             getSources: () => [...sources.values()],
+            getPlugins: () => described.slice(),
             getKeybindings: () => keybindings.slice(),
             getProblems: () => problems.slice(),
             isOpen: () => session !== null,
-            getConfiguration: () => Object.entries(declared).sort(([a], [b]) => a.localeCompare(b))
+            getConfiguration: () => Object.entries(withChoices()).sort(([a], [b]) => a.localeCompare(b))
                 .map(([key, declaration]) => ({ ...declaration, key, value: settings[key], modified: key in written })),
             getContextKeys: () => [...new Set([...[...contextKeys].filter(([, entry]) => !entry.item).map(([key]) => key), ...staticContext.keys()])].sort(),
             getPerformance: () => performance.timings(),
@@ -360,7 +377,8 @@ function create(host, options = {}) {
         }
         plugin.name = name
         plugin.declaration = declaration
-        declared[`${name}.enabled`] = { type: "boolean", default: true, description: `Switches the ${name} plugin on.` }
+        declared[`${name}.enabled`] = { type: "boolean", default: true, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}` }
+        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "" })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) declared[`${name}.${key}`] = value
         if (raw[`${name}.enabled`] === false) return
         plugins.set(name, plugin)
@@ -428,6 +446,7 @@ function create(host, options = {}) {
         plugins.clear()
         commands.clear()
         sources.clear()
+        described = []
         pickers.clear()
         presenters.clear()
         iconThemes.clear()
@@ -1376,7 +1395,7 @@ function create(host, options = {}) {
         getPickers: () => [...pickers.values()],
         getSources: () => [...sources.values()],
         getKeybindings: () => keybindings.slice(),
-        settingsSchema: () => settingsFile.settingsSchema(declared),
+        settingsSchema: () => settingsFile.settingsSchema(withChoices()),
     }
 }
 

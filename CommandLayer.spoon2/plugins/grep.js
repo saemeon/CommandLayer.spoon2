@@ -88,7 +88,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "grep",
+        name: "grep", displayName: "Text Search",
+        description: "Searches the text of the files in a folder. Needs ripgrep.",
         configuration: {
             roots: { type: "array", default: [], description: "Folders Search In… offers first; ~ is your home folder." },
             maxResults: { type: "number", default: 200, description: "At most this many lines found, in all." },

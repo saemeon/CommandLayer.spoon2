@@ -59,7 +59,8 @@ function plugin(cl) {
     }
 
     return {
-        name: "settings",
+        name: "settings", displayName: "Settings List",
+        description: "Lists every setting with its value in the launcher.",
         commands: [
             {
                 id: "settings.open", title: "Open Settings", category: "Preferences", icon: { symbol: "gearshape" },

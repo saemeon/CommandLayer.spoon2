@@ -20,7 +20,8 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "workbench",
+        name: "workbench", displayName: "Launcher",
+        description: "The main list, the commands list, Recent and the home panel.",
         configurationDefaults: { "quickOpen.defaultPicker": "root" },
         commands: [
             {

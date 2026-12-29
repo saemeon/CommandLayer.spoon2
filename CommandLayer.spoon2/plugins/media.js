@@ -19,7 +19,8 @@ module.exports = (cl) => {
     })
 
     return {
-        name: "media",
+        name: "media", displayName: "Media",
+        description: "Plays, pauses and skips what is playing, and changes the volume.",
         commands: [
             command("playPause", "Play/Pause", "play", "PLAY"),
             command("nextTrack", "Next Track", "arrowtriangle.right.fill", "NEXT"),

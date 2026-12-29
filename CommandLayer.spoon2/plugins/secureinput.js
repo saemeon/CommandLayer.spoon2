@@ -5,7 +5,8 @@
 "use strict"
 
 module.exports = (cl) => ({
-    name: "secureinput",
+    name: "secureinput", displayName: "Secure Input",
+    description: "Warns when macOS blocks key presses because a password field is active.",
     context: {
         // As first read in this open. A password field lets go of Secure Input while the launcher
         // has the focus, so a command that presses keys asks `cl.host.secureInput()` as it presses.

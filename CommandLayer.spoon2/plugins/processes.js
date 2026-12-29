@@ -107,7 +107,8 @@ function plugin(cl) {
     const args = { process: { kind: "process", placeholder: "Which process" } }
 
     return {
-        name: "processes",
+        name: "processes", displayName: "Processes",
+        description: "Lists the running processes, busiest first, and ends them.",
         configuration: {
             refreshSeconds: { type: "number", default: 2, description: "Seconds between two reads while the processes are shown, at least 1." },
             limit: { type: "number", default: 50, description: "At most this many processes, the busiest." },

@@ -82,7 +82,8 @@ function plugin(cl) {
     }))
 
     return {
-        name: "tasks",
+        name: "tasks", displayName: "Tasks",
+        description: "Runs the tasks of your tasks.json in the terminal.",
         commands: [
             {
                 id: "tasks.runTask", title: "Run Task", category: "Tasks", icon: { symbol: "play" },

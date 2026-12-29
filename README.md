@@ -236,6 +236,8 @@ module.exports = (cl) => {
     const folder = () => cl.host.expand(cl.setting("folder"))
     return {
         name: "notes",
+        displayName: "Notes",
+        description: "Lists the notes of a folder.",
         configuration: {
             folder: { type: "string", default: "~/Notes", description: "The folder with the notes." },
         },
@@ -316,7 +318,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.33.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.34.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

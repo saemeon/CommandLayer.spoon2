@@ -3,7 +3,8 @@
 "use strict"
 
 module.exports = (cl) => ({
-    name: "hammerspoon",
+    name: "hammerspoon", displayName: "Hammerspoon",
+    description: "Reloads Hammerspoon and opens its console, settings and folder.",
     commands: [
         {
             id: "hammerspoon.reload", title: "Reload", category: "Hammerspoon", icon: { symbol: "arrow.clockwise" },

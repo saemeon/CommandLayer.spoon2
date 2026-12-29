@@ -344,7 +344,8 @@ function plugin(cl) {
     const page = { kind: ["tab", "url"], pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, placeholder: "Which page" }
 
     return {
-        name: "browser",
+        name: "browser", displayName: "Browser",
+        description: "Finds open tabs, bookmarks and history, opens web addresses and searches the web.",
         configuration: {
             application: { type: "string", default: "", description: "The bundle id of the browser a URL opens in; empty for the default browser." },
             profile: { type: "string", default: "Default", description: "The browser profile bookmarks and history are read from." },
