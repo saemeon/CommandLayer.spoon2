@@ -144,6 +144,8 @@ The command line tools (2026-12-29), each once its program is installed:
 - [ ] Claude: Ask about Selected Text…, then Ask Follow-Up; `claude` on this Mac has to be signed in again first (`claude auth login`)
 - [ ] `uv `: the tools, with newer versions after a moment; Show Python Packages… on a project
 - [ ] `bluetooth `: the headphones connected and disconnected; Translate on selected text, once English and German are downloaded in System Settings
+- [ ] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app; New Claude Session… opens one in a project
+- [ ] Radarr and Sonarr: with an address set, `cmd+.` on an IMDb page opens the search with the title found
 - [ ] Show QR Code for selected text, read by a phone; Read Aloud and Stop Reading
 
 The key panels:
