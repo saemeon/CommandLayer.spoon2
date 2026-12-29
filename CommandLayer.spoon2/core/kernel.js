@@ -263,8 +263,10 @@ function create(host, options = {}) {
         "quickOpen.guideDelay": { category: "Keys", type: "number", default: 0.2, minimum: 0, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
         "quickOpen.keyGroups": { category: "Keys", type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string", description: "What the key guide says." }, icon: { type: "object", description: "An icon, such as { \"symbol\": \"play\" }." } } }, description: "Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m." },
         "quickOpen.preview": { category: "Appearance", type: "boolean", default: false, description: "Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list." },
+        "quickOpen.matchType": { category: "Search", type: "string", default: "fuzzy", enum: ["fuzzy", "contiguous"], enumItemLabels: ["Fuzzy", "Contiguous"], enumDescriptions: ["Other letters may stand between the typed ones: vsc finds Visual Studio Code.", "The typed letters stand together: stud finds Visual Studio Code, and vsc does not. Words can be typed in any order."], description: "How a text finds a row. Contiguous finds less." },
         "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
         "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
+        "quickOpen.compact": { category: "Appearance", type: "boolean", default: false, description: "Shows only the search field until you type. Arrow down shows the list, with your favorites." },
         "quickOpen.presenter": { category: "Appearance", type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
         "quickOpen.style": { category: "Appearance", type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
         "pickers": { type: "object", default: {}, description: "Changes to lists by name, and lists of your own." },
@@ -982,7 +984,7 @@ function create(host, options = {}) {
             for (const name of names) {
                 for (const row of level.searches.get(name)?.rows ?? []) if (row.first) add(row)
             }
-            for (const row of match.rank(level.combined, text, score, (row) => learned.score(learnedKey(text, row), host.now()), positions)) add(row)
+            for (const row of match.rank(level.combined, text, score, (row) => learned.score(learnedKey(text, row), host.now()), positions, settings["quickOpen.matchType"])) add(row)
             for (const row of level.combined) if (row.alwaysShow) add(row)
         }
         for (const name of names) {
@@ -1028,7 +1030,8 @@ function create(host, options = {}) {
         // Shown again after another level, a level takes up the row it was left on.
         const before = first ? level.left : level.shown[active.highlighted()]
         const { spec, text, rows: composed } = compose(level)
-        const rows = withMissingLast(composed, spec, level.positions)
+        level.compact = settings["quickOpen.compact"] && Boolean(level.switches) && !level.expanded && level.query === "" && !spec.presenter && spec.name === settings["quickOpen.defaultPicker"]
+        const rows = level.compact ? [] : withMissingLast(composed, spec, level.positions)
         let selected = 0
         // The same text drawn again (rows landing late, an invalidate, a return) keeps the highlight.
         if (before && level.drawnQuery === level.query) {
@@ -1557,6 +1560,7 @@ function create(host, options = {}) {
         control("quickOpen.selectNext", "Highlight the next row")
         control("quickOpen.selectPrevious", "Highlight the row before")
         control("quickOpen.accept", "Pick the highlighted row")
+        control("quickOpen.showRows", "Show the list of a compact launcher")
         control("quickOpen.showPreviousInput", "Bring back the text typed before")
         commands.set("quickOpen.clearInputHistory", {
             id: "quickOpen.clearInputHistory", title: "Forget the texts typed before", palette: false, plugin: "",
@@ -1613,7 +1617,7 @@ function create(host, options = {}) {
 
     function resolveKey(chord, row, highlighted = undefined) {
         const level = session?.level
-        const local = level ? { activePicker: effective(level).spec.name, hasQuery: (level.text ?? "").trim() !== "", hasPreviousInput: previousInput(level, highlighted) !== null } : {}
+        const local = level ? { activePicker: effective(level).spec.name, hasQuery: (level.text ?? "").trim() !== "", hasPreviousInput: previousInput(level, highlighted) !== null, isCompact: Boolean(level.compact) } : {}
         let ctx = session?.ctx
         // While the launcher is open, an entry for the open launcher wins over a global one.
         for (const global of session ? [false, true] : [true]) {
@@ -1664,6 +1668,9 @@ function create(host, options = {}) {
                     level.query = level.recalled = text
                     draw(level, true)
                 }
+            } else if (entry.command === "quickOpen.showRows") {
+                level.expanded = true
+                redraw()
             } else if (entry.command === "quickOpen.accept") {
                 active.onPick?.(active.highlighted(), [])
             } else if (!step) {

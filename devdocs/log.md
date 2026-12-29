@@ -1150,3 +1150,8 @@ A settings pane, a shortcut, an SSH host, a task, a bookmark and a link that tak
 Lists and Plugins start unfolded, without an arrow; a click on the title folds them and shows how many there are.
 The lists of a plugin that is off are not shown, also not those the person changed. A list that is itself off stays, greyed, so that it can be switched on again.
 About shows the version and links to the changelog (the releases on GitHub), the code and the documentation.
+
+## [2026-12-29] done | A compact launcher and the match type
+
+`quickOpen.compact` gives the presenter no rows while the first list has no text; the chooser's height follows its rows. It is off by default, and a list that is opened by its key always shows its rows.
+`quickOpen.matchType` has VS Code's words for its lists (`workbench.list.defaultFindMatchType`) and is fzf's own exact mode. Raycast has three steps; a middle one would need a score of our own, so there are two.

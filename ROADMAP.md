@@ -16,7 +16,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).
 - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
 - More under `cmd+k` for a command, as Raycast has (owner, 2026-12-29, by voice): Copy Link (`plugins/urlhandler.js` runs one), Configure Command and Configure Plugin (the settings window at that place), Reset Ranking. The actions as a small panel over the list, as an experiment; the owner likes the step into a list.
-- From Raycast's settings pages (screenshots of the owner, 2026-12-29, "for completeness", to be discussed): an alias and a switch for each app, search sensitivity, a compact window, suggested keybindings.
+- From Raycast's settings pages (screenshots of the owner, 2026-12-29, "for completeness", to be discussed): an alias and a switch for each app, suggested keybindings.
 - From Raycast's built-in extensions, left out: contacts (no `hs.*` call), Focus, notes, typing practice, widgets, AI, MCP.
 - Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
 - Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. Its chooser mock lacks `refreshChoices`, `selectedRow`, `query` and more that `host/presenter.js` uses, so it fits the small services only.
@@ -137,6 +137,7 @@ Everyday commands (2026-12-29):
 - [ ] the settings window, a plugin's page: icons, an alias typed there, a command switched off and on
 - [ ] close the launcher with a text and open it again: the text is there and selected; arrow up in the empty field brings back earlier texts, and moves in the list as before elsewhere
 - [ ] cmd+k on Displays and on a list, Add to Favorites: it is on top of the empty launcher with its icon, and opens
+- [ ] `quickOpen.compact`: the empty launcher is only the field, arrow down shows the list, typing does too
 - [ ] `quickOpen.screen` as `mouse`, with two screens
 - [ ] an alias; Add to Favorites with `cmd+k` on an app, then it is first in the first list
 - [ ] `calendar ` asks for access once and lists events, Show in Calendar goes to the day; Join Next Meeting; `remind tea in 20 min`

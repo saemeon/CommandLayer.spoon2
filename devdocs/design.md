@@ -439,7 +439,7 @@ when a command takes its kind; otherwise the pick does nothing.
 
 The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
 `quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.selectNext`,
-`quickOpen.selectPrevious`, `quickOpen.accept`, `quickOpen.showPreviousInput` and
+`quickOpen.selectPrevious`, `quickOpen.accept`, `quickOpen.showRows`, `quickOpen.showPreviousInput` and
 `quickOpen.clearInputHistory`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
 without `global` wins over a `global` entry of the same key.
@@ -491,7 +491,7 @@ the smallest one.
 A getter is `(ctx) => value` or a promise of one, computed at most once per open and only
 when read. With `when`, it is computed only while the clause holds. With `item: true` the
 getter is `(ctx, item) => value`, computed per item for a clause about a row. Keys the kernel
-sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
+sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
 `frontmostApp` (an app item), `frontmostAppID`, `frontmostAppName`, and the item key `appRunning`.
 
 ### What the shipped plugins give to others

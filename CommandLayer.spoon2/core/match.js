@@ -13,8 +13,8 @@ const FRECENCY_WEIGHT = 0.3
 const LEARNED_WEIGHT = 1
 const KEYWORDS_LENGTH = 160
 
-/** @type {WeakMap<object[], any>} One finder per list of rows, since a list stays while you type. */
-const finders = new WeakMap()
+/** One finder per list of rows, since a list stays while you type: for letters with gaps between them, and for letters together. */
+const finders = { fuzzy: new WeakMap(), contiguous: new WeakMap() }
 
 /**
  * The text a row is matched by: its label, then its keywords.
@@ -33,9 +33,10 @@ function textOf(row) {
  * @param {(row: any) => number} [frecency] A row's frecency score, 0 for a row never picked
  * @param {(row: any) => number} [learned] The frecency of picking the row for this text, 0 for never
  * @param {Map<any, number[]>} [positions] Filled with the places of the matched letters in each kept row's label
+ * @param {"fuzzy" | "contiguous"} [type] Whether other letters may stand between the typed ones
  * @returns {any[]} The rows kept; with an empty query, every row, picked ones first
  */
-function rank(rows, query, frecency = () => 0, learned = () => 0, positions) {
+function rank(rows, query, frecency = () => 0, learned = () => 0, positions = undefined, type = "fuzzy") {
     const weight = (row) => { const f = frecency(row); return f / (f + 8) }
     // One pick today is most of the weight, and one of last month a fifth of it.
     const share = (score) => score / (score + 1)
@@ -45,10 +46,10 @@ function rank(rows, query, frecency = () => 0, learned = () => 0, positions) {
         scored.sort((a, b) => b.score - a.score || a.index - b.index)
         return scored.map((entry) => entry.row)
     }
-    let finder = finders.get(rows)
+    let finder = finders[type].get(rows)
     if (!finder) {
-        finder = new Fzf(rows, { selector: textOf, match: extendedMatch, casing: "smart-case" })
-        finders.set(rows, finder)
+        finder = new Fzf(rows, { selector: textOf, match: extendedMatch, casing: "smart-case", ...(type === "fuzzy" ? {} : { fuzzy: false }) })
+        finders[type].set(rows, finder)
     }
     const found = finder.find(trimmed)
     if (positions) {

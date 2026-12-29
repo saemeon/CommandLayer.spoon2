@@ -54,6 +54,8 @@ Your own plugins get a page too. See [Settings of a plugin](plugins.md#settings-
 
 - `quickOpen.screen`: the screen the launcher opens on: `focusedWindow` (the default), `mouse` or `primary`.
 - `quickOpen.preserveInput`: for how many seconds after closing the text comes back. `0` always opens the launcher empty.
+- `quickOpen.compact`: `true` shows only the search field until you type. Arrow down shows the list.
+- `quickOpen.matchType`: `fuzzy` (the default) lets other letters stand between the typed ones, so `vsc` finds Visual Studio Code. `contiguous` finds only letters that stand together, so there are fewer rows.
 
 ## Files
 

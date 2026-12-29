@@ -160,6 +160,51 @@ describe("the texts typed before", () => {
     })
 })
 
+describe("the compact launcher", () => {
+    const labels = (view) => view().rows.map((row) => row.label)
+
+    it("is only the field until something is typed or arrow down is pressed", async () => {
+        const { kernel, keys, type, open, leave, view } = launcher({ "quickOpen.compact": true, "quickOpen.preserveInput": 0 })
+        await open()
+        assert.deepEqual([labels(view), keys.now], [[], ["down"]])
+        await type("alp")
+        assert.deepEqual([labels(view)[0], keys.now], ["Alpha", []])
+        await type("")
+        assert.deepEqual(labels(view), [])
+        kernel.press("down")
+        assert.ok(labels(view).includes("Alpha"))
+        assert.deepEqual(keys.now, [])
+        await leave()
+        await open()
+        assert.deepEqual(labels(view), [])
+    })
+
+    it("still shows a list that is opened itself, and is off at first", async () => {
+        const other = launcher({ "quickOpen.compact": true })
+        await other.open({ picker: "things" })
+        assert.deepEqual(labels(other.view), ["Alpha", "Beta", "Gamma"])
+        const usual = launcher()
+        await usual.open()
+        assert.ok(labels(usual.view).includes("Alpha"))
+    })
+})
+
+describe("the match type", () => {
+    it("lets letters stand apart, or only together", async () => {
+        const found = async (settings, text) => {
+            const { open, type, view } = launcher(settings)
+            await open({ picker: "things" })
+            await type(text)
+            return view().rows.map((row) => row.label)
+        }
+        const contiguous = { "quickOpen.matchType": "contiguous" }
+        assert.deepEqual(await found({}, "gma"), ["Gamma"])
+        assert.deepEqual(await found(contiguous, "gma"), [])
+        assert.deepEqual(await found(contiguous, "amm"), ["Gamma"])
+        assert.deepEqual(await found(contiguous, "mma ga"), ["Gamma"])
+    })
+})
+
 describe("the screen", () => {
     afterEach(() => { delete /** @type {any} */ (globalThis).hs })
 
