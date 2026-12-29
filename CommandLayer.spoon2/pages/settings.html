@@ -220,7 +220,7 @@ function listPage(list) {
     const missing = () => list.without.filter((name) => !listed.has(name)).map((name) => element({ name, label: nameOf(name) }))
     const submenus = () => {
         const left = state.lists.filter((each) => each.parent === list.name && !listed.has(each.name)).sort((a, b) => a.name.localeCompare(b.name))
-        return left.length ? [el("h3", {}, "Submenus"), el("div", { className: "card" }, ...left.map((each) => row(each.title || each.name, each.enabled ? each.name : `${each.name}, off`, ...configure(each.name))))] : []
+        return left.length ? [el("h3", {}, "Lists"), el("p", {}, "They open from this list."), el("div", { className: "card" }, ...left.map((each) => row(each.title || each.name, each.enabled ? each.name : `${each.name}, off`, ...configure(each.name))))] : []
     }
     if (list.joined.includes(panel)) {
         const now = elements(panel).map((each) => each instanceof Node ? each : element(each))
@@ -436,7 +436,7 @@ function draw() {
         const titles = lists.map((list) => list.title || list.name)
         const entries = (some) => some.map((list) => entry(list.name, list.title || list.name,
             shownPrefix(list.prefix ?? "") || (titles.filter((title) => title === (list.title || list.name)).length > 1 ? list.name : ""), list.enabled ? "" : "off"))
-        nav.replaceChildren(entry("+", "New List…"), ...entries(lists.filter((list) => !list.panel)), el("div", { className: "group" }, "Views"), ...entries(lists.filter((list) => list.panel)))
+        nav.replaceChildren(entry("+", "New List…"), ...entries(lists))
         main.replaceChildren(...(chosen.lists === "+" ? newList() : listPage(state.lists.find((list) => list.name === chosen.lists))))
     } else if (tab === "plugins") {
         main.replaceChildren(pluginTable())

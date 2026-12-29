@@ -452,7 +452,6 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `tasks` | `task` | | `tasks.runTask` with `{ task }` (an item or its label), `tasks.openUserTasks`; the shell and process tasks of `tasks.json` in the person's folder, run through `terminal.run` |
 | `rerun` | | | `rerun.last`, `rerun.recent`; the latest 20 picks with their arguments, in memory only |
 | `developer` | | | `developer.showLogs` (through `hammerspoon.openConsole`), `developer.setLogLevel` with `{ level }`, `developer.inspectContextKeys` with `{ key }`, `developer.showPerformance` with `{ name }`, `developer.resetPerformance` |
-| `settings` | `setting` | | the `settings ` picker; a pick opens `settings.json`; `settings.open`, `settings.copy` with `{ setting }` (an item or its key) |
 | `vscodebridge` | | `vscodeBridge` | `vscodebridge.run` with `{ command, args }` (any VS Code command by id), `vscodebridge.findInFiles` and `vscodebridge.quickOpen` with `{ query }`, `vscodebridge.runTask`, `vscodebridge.runCommand`; off as shipped, needs the Command Layer extension in VS Code |
 | `menubar` | | | the item in the menu bar; the setting `menubar.commands` names its commands |
 | `settingswindow` | | | `settingswindow.open`; it alone writes the person's files, through `lib/jsoncedit.js` |

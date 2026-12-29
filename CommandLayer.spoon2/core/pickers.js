@@ -24,7 +24,7 @@ const PROPERTIES = {
     presenter: { type: "string", description: "What draws this list. Empty for the launcher's own." },
     sources: names("Where the rows come from, beside the sources that join the list themselves."),
     without: names("What the list leaves out, by name: a source, a command, or a list its rows lead to."),
-    commands: { type: "array", description: "Makes the list a view of these commands, in this order. Each is a command's id or an object with `command` or `picker`." },
+    commands: { type: "array", description: "Gives the list a fixed set of commands, in this order. Each is a command's id or an object with `command` or `picker`." },
     enabled: { type: "boolean", default: true, description: "Whether the list is there at all." },
 }
 

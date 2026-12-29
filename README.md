@@ -2,7 +2,7 @@
 
 A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2).
 
-![Command shift P lists the commands, command P the files and command R what is recent; then a sum, the prefixes and the window panel](assets/launcher.gif)
+![Command shift P lists the commands, command P the files and command R what is recent; then a sum, the prefixes and the Window list](assets/launcher.gif)
 
 It opens apps, files, windows and browser tabs, and runs commands, from one text field: press a key, type a few letters, press return. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
@@ -31,7 +31,7 @@ Most of this is done by tools that are already there, such as Spotlight, ripgrep
 | `cmd+.` | Context: actions for the page, selection and window in front |
 | `cmd+k` | Actions for the selected row |
 
-These are the defaults. `alt+space` is changed in `init.js`, everything else in two text files: `keybindings.json` for keys, `settings.json` for prefixes, the look, links, shell commands and panels. A change takes effect on save. [Plugins](#write-a-plugin) add more. See [Configuration](#configuration).
+These are the defaults. `alt+space` is changed in `init.js`, everything else in two text files: `keybindings.json` for keys, `settings.json` for prefixes, the look, links, shell commands and lists. A change takes effect on save. [Plugins](#write-a-plugin) add more. See [Configuration](#configuration).
 
 The repository is set up for coding agents such as Claude Code: `AGENTS.md`, `CLAUDE.md` and `devdocs/design.md` describe the rules and the plugin contract, and the tests run without Hammerspoon. To change the launcher itself, clone the repository, give `path` instead of `source` in `init.js`, and let an agent work in the clone. Your own plugins need no clone; they go into your configuration folder.
 
@@ -66,9 +66,9 @@ macOS asks for these when a feature first needs them.
 
 ## Use
 
-Without a prefix, the launcher searches apps, commands and other sources together. A prefix opens one picker. Pickers are also found by name.
+Without a prefix, the launcher searches apps, commands and other sources together. A prefix opens one list. Lists are also found by name.
 
-| Prefix | Picker |
+| Prefix | List |
 | --- | --- |
 | `>` | Commands |
 | `?` | List of prefixes |
@@ -84,7 +84,6 @@ Without a prefix, the launcher searches apps, commands and other sources togethe
 | `processes ` | Processes |
 | `shortcuts ` | Shortcuts of the Shortcuts app |
 | `systemsettings ` | Panes of System Settings |
-| `settings ` | Settings with their current values |
 | `keybindings ` | Keyboard shortcuts in effect |
 | `spoons ` | Actions of other Spoons |
 | `icons ` | Icon names for plugins |
@@ -106,7 +105,7 @@ The launcher reloads the files when they are saved and shows mistakes in one ale
 
 Preferences: Open Settings, in the launcher or the menu bar, opens a window for the two files:
 
-- Lists: the keys, the sources and the fields of each list, such as its prefix, what comes first and the order. A submenu of a panel is on the page of its panel. New lists are made here.
+- Lists: the keys, the sources and the fields of each list, such as its prefix, what comes first and the order. A list that opens from another list is on the page of that list. New lists are made here.
 - Plugins: each plugin on or off, its settings, and the keys of its commands.
 - Settings: every setting, with a search. A bar marks what you changed.
 
@@ -118,19 +117,19 @@ An item in the menu bar opens the launcher, its settings and your files, shows p
 
 ## Style
 
-`quickOpen.style` in `settings.json` applies to the list and the key panels. All fields are optional.
+`quickOpen.style` in `settings.json` applies to all lists. All fields are optional.
 
 ```json
 "quickOpen.style": { "borderColor": "#FF9500", "borderWidth": 1.5, "cornerRadius": 18, "selectionColor": "#0A84FF73" }
 ```
 
 - Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it the list is glass), `borderColor`, `textColor`, `subTextColor`, `queryColor`, `placeholderColor`, `selectionColor`.
-- Sizes in points: `borderWidth`, `cornerRadius`, and for the list `textSize`, `subTextSize`, `querySize`.
-- The size of the list: `width`, as a share of the screen (0.4), and `visibleRows` (10).
+- Sizes in points: `borderWidth`, `cornerRadius`, and for lists of rows `textSize`, `subTextSize`, `querySize`.
+- The size of a list of rows: `width`, as a share of the screen (0.4), and `visibleRows` (10).
 
 ## Lists and their order
 
-A picker is a list with a name and, usually, a prefix. `pickers` in `settings.json` changes a list or adds one:
+A list has a name and, usually, a prefix. `pickers` in `settings.json` changes a list or adds one:
 
 ```json
 "pickers": {
@@ -150,15 +149,15 @@ A picker is a list with a name and, usually, a prefix. `pickers` in `settings.js
 ```
 
 - `root` is the list without a prefix. `sections`: what comes first while nothing is typed; the rest follows. The source has to be part of the list.
-- `"without": ["appmenus", "git.init"]` leaves a source, a command or a submenu out of a list. In the settings window these are switches.
+- `"without": ["appmenus", "git.init"]` leaves a source, a command or another list out of a list. In the settings window these are switches.
 - `work` is a new list with the rows of two sources. With `"order": "given"` they stay in the order of `sources` while nothing is typed; without it, what is used often comes first.
 - Typed text always orders the rows by match.
 
 Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. New kinds of rows come from a [plugin](#write-a-plugin).
 
-## Views and the key panel
+## Lists of commands
 
-A view is a picker with a fixed set of commands. It is a list, or with `"presenter": "keyPanel"` a panel of tiles in which one key runs a command. The panel does not take the focus from the app in front. In `settings.json`:
+`commands` gives a list a fixed set of commands. With `"presenter": "keyPanel"` they are drawn as tiles, and one key runs a command. The tiles do not take the focus from the app in front. In `settings.json`:
 
 ```json
 "pickers": {
@@ -181,12 +180,12 @@ A key for it in `keybindings.json`:
 ```
 
 - `mnemonic`: the letter. If omitted, a free letter is used.
-- `"after": "stay"`: the panel stays open.
+- `"after": "stay"`: the list stays open.
 - `"repeat"`: the command repeats while its key is held.
 
-Two views are included: Media: Show Controls and Window: Show Controls.
+Two such lists are included: Media: Show Controls and Window: Show Controls.
 
-The home panel (View: Show Home Panel) shows views as tiles. A key opens a view; escape or backspace goes back. Its tiles are set in `settings.json`:
+The Home list (View: Show Home) shows other lists as tiles. A key opens a list; escape or backspace goes back. Its tiles are set in `settings.json`:
 
 ```json
 "pickers": {
@@ -217,7 +216,7 @@ The guide appears after 0.2 seconds (`quickOpen.guideDelay`); the keys work befo
 "quickOpen.keyGroups": { "ctrl+alt+k m": { "title": "Media", "icon": { "symbol": "play" } } }
 ```
 
-In the guide and in panels, an arrow marks a tile that opens another panel, and a pin marks one that keeps the panel open.
+In the guide and in tiles, an arrow marks one that opens another list, and a pin marks one that keeps the list open.
 
 ## Other Spoons
 
@@ -293,7 +292,7 @@ flowchart LR
 ```
 
 - The **kernel** matches the typed text, asks the plugins for rows and runs commands by id.
-- A **plugin** is one JavaScript file that declares commands, sources, pickers and keys.
+- A **plugin** is one JavaScript file that declares commands, sources, lists and keys.
 - The **presenter** draws the rows and reports the pick. It is a plugin and can be replaced.
 
 The contract between the kernel and its plugins is in [`devdocs/design.md`](devdocs/design.md).
@@ -301,7 +300,7 @@ The contract between the kernel and its plugins is in [`devdocs/design.md`](devd
 ## Credits
 
 - [Visual Studio Code](https://github.com/microsoft/vscode): commands, `when` clauses, settings and keybindings.
-- [MenuHammer](https://github.com/FryJay/MenuHammer), [Spacemacs](https://github.com/syl20bnr/spacemacs) and [which-key](https://github.com/folke/which-key.nvim): the panels and the guide.
+- [MenuHammer](https://github.com/FryJay/MenuHammer), [Spacemacs](https://github.com/syl20bnr/spacemacs) and [which-key](https://github.com/folke/which-key.nvim): the tiles and the guide.
 - [jsonc-parser](https://github.com/microsoft/node-jsonc-parser): reading the files with their comments.
 - [Raycast](https://www.raycast.com): the layout of the settings window.
 - [fzf](https://github.com/junegunn/fzf), through [fzf-for-js](https://github.com/ajitid/fzf-for-js): matching.
@@ -320,14 +319,14 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.40.1 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.41.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
 A keyboard launcher shaped like VS Code's command palette.
 
 Commands run by id, `when` clauses over context keys, `settings.json` and
-`keybindings.json`, and pickers with prefixes. The launcher dispatches to tools that
+`keybindings.json`, and lists with prefixes. The launcher dispatches to tools that
 exist: macOS, other Spoons and command line tools.
 
 Your files are in `userDir`: `settings.json`, `keybindings.json`, `sites/` and `plugins/`. The

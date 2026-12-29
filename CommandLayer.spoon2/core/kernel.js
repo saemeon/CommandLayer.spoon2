@@ -189,7 +189,7 @@ function create(host, options = {}) {
         "quickOpen.keyGroups": { type: "object", default: {}, description: "Names for the keys that more keys follow: { \"ctrl+alt+k m\": { \"title\": \"Media\", \"icon\": { \"symbol\": \"play\" } } }." },
         "quickOpen.presenter": { type: "string", default: "", description: "What draws the launcher. A plugin can add another; empty is the Hammerspoon Chooser." },
         "quickOpen.style": { type: "object", default: {}, properties: styles.PROPERTIES, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
-        "pickers": { type: "object", default: {}, description: "Changes to pickers by name, and pickers of your own." },
+        "pickers": { type: "object", default: {}, description: "Changes to lists by name, and lists of your own." },
     }
 
     // What the settings that name a picker, a presenter or an icon theme can hold now, for an editor

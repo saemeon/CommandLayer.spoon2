@@ -918,3 +918,9 @@ the two JSON files; `init.js` keeps `userDir` and, for who wants it there, the k
 
 ## [2026-12-29] revisit | Web presenter
 Proposed to the owner in the review of the full setup to leave it: twice the opening time and a second way to draw everything. Not answered yet.
+
+## [2026-12-29] decision | The `settings ` list is removed, and the texts say "list" and "source"
+The owner: "yes no more settings list". The settings window shows the same with a search, and changes it. Gone with the plugin: the prefix `settings `,
+`settings.open`, `settings.copy` and the setting `settings.enabled`. Open Settings opens the window; Open Settings (JSON) opens the file.
+The window and the README no longer say picker, view, panel or submenu: each is a list, with a fixed set of commands or drawn as tiles. The column of the
+window has one group. The keys in the files keep their names (`pickers`, `picker`, `keyPanel`), and so do the code and `design.md`.

@@ -21,7 +21,7 @@ module.exports = (cl) => {
 
     return {
         name: "workbench", displayName: "Launcher",
-        description: "The root list, the commands list, Recent and the home panel.",
+        description: "The lists Root, Commands, Recent and Home.",
         configurationDefaults: { "quickOpen.defaultPicker": "root" },
         commands: [
             {
@@ -33,7 +33,7 @@ module.exports = (cl) => {
                 run: () => openUserFile("keybindings.json", KEYBINDINGS),
             },
             {
-                id: "workbench.showHome", title: "Show Home Panel", category: "View", icon: { symbol: "house" },
+                id: "workbench.showHome", title: "Show Home", category: "View", icon: { symbol: "house" },
                 run: () => cl.executeCommand("quickOpen", { picker: "home" }),
             },
             {
@@ -55,7 +55,7 @@ module.exports = (cl) => {
             { name: "commands", description: "Every command of the launcher and its plugins.", title: "Commands", prefix: ">", placeholder: "Run a command", sources: ["commands"], empty: "No matching commands" },
             // The way down to the other views by single keys; a person lists their own in settings.json.
             {
-                name: "home", description: "The start panel. Each key opens another list or view.", title: "Home", presenter: "keyPanel",
+                name: "home", description: "Each key opens another list.", title: "Home", presenter: "keyPanel",
                 commands: [
                     { picker: "media.controls", icon: { symbol: "play" }, mnemonic: "m" },
                     { picker: "windows.controls", icon: { symbol: "macwindow" }, mnemonic: "w" },

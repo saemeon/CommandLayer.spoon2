@@ -2,7 +2,7 @@
  * A keyboard launcher shaped like VS Code's command palette.
  *
  * Commands run by id, `when` clauses over context keys, `settings.json` and
- * `keybindings.json`, and pickers with prefixes. The launcher dispatches to tools that
+ * `keybindings.json`, and lists with prefixes. The launcher dispatches to tools that
  * exist: macOS, other Spoons and command line tools.
  *
  * Your files are in `userDir`: `settings.json`, `keybindings.json`, `sites/` and `plugins/`. The

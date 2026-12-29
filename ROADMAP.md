@@ -110,7 +110,7 @@ Windows and other apps:
 - [ ] a task in `tasks.json` (Open User Tasks makes the file) runs in the terminal
 - [ ] with `"vscodebridge.enabled": true`: Find in Files and Go to File open in VS Code, which asks once
 - [ ] Run Last Command Again and Run Recent Command…; a folder opened with `cmd+k` moves up in `zoxide `
-- [ ] `settings ` lists the settings; Copy Setting; Developer: Inspect Context Keys, Show Performance, Set Log Level…
+- [ ] Developer: Inspect Context Keys, Show Performance, Set Log Level…
 - [ ] an SSH host connects in the terminal and in the editor
 
 Browser and web:
