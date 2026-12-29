@@ -929,3 +929,7 @@ window has one group. The keys in the files keep their names (`pickers`, `picker
 The owner: "maybe we also need a keybinding section or tab". One table with VS Code's columns (Command, Keybinding, When, Source): every key in effect,
 then the commands and lists without one. The keys of the chosen row are changed beside it, with the same rows as on the other pages. A key whose command has
 arguments, or whose command is gone, can be removed too.
+
+## [2026-12-29] decision | The `keybindings ` list is removed
+The owner: "Yes, remove it". The Keybindings tab shows the same and changes it. Gone with the plugin: the prefix `keybindings ` and the setting
+`keybindings.enabled`. Open Keyboard Shortcuts (JSON) still opens the file.

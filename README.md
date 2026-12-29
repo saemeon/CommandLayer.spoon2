@@ -84,7 +84,6 @@ Without a prefix, the launcher searches apps, commands and other sources togethe
 | `processes ` | Processes |
 | `shortcuts ` | Shortcuts of the Shortcuts app |
 | `systemsettings ` | Panes of System Settings |
-| `keybindings ` | Keyboard shortcuts in effect |
 | `spoons ` | Actions of other Spoons |
 | `icons ` | Icon names for plugins |
 | `awake ` | Keep awake |
@@ -320,7 +319,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.42.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.43.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
