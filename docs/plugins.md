@@ -68,3 +68,13 @@ The fields are described in [`devdocs/design.md`](../devdocs/design.md#reference
 The repository is set up for coding agents such as Claude Code: `AGENTS.md`, `CLAUDE.md` and `devdocs/design.md` describe the rules and the plugin contract, and the tests run without Hammerspoon.
 
 Your own plugins need no clone; they go into your configuration folder. To change the launcher itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone.
+
+## With Claude Code
+
+The whole documentation is also one text file for a coding agent, with the contract for plugins: <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. Start Claude Code in the folder of your configuration and ask, for example:
+
+```text
+Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin that lists my notes.
+```
+
+To add a plugin to Command Layer itself, work in a clone and see [`CONTRIBUTING.md`](../CONTRIBUTING.md).

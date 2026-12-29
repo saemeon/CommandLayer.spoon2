@@ -1099,3 +1099,8 @@ Commands of a plugin whose program is missing are not hidden (first plan) but la
 Owner: the landing page is "for repositories that ship multiple spoons"; keep "Learn more", "just make it suiting for our setup".
 `tools/generate-site.js` makes the site from the README and `docs/`, so nothing is written twice. The template's `generate-docs.js` still makes the page on the options of `init.js`.
 The generated "The Spoons" section of the README is gone, and with it `npm run readme` and its workflow. `npm run reference` updates `docs/reference.md`.
+
+## [2026-12-29] decision | The documentation is kept with the code, and is one file for a coding agent
+
+Owner: "make sure that the documentation stays up to date", and people who add a plugin can "feed the documentation to Claude Code".
+The rule is in `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md`. The website has `llms.txt`: the README, `docs/` and `devdocs/design.md` in one text, made by `npm run docs`.

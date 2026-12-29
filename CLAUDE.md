@@ -19,6 +19,7 @@ A keyboard launcher for Hammerspoon 2. Guiding rule: **don't fight the system, r
 - A plugin contributes through its declaration only, and every action is a command run by id.
 - A feature dispatches to an existing tool and implements no command logic of its own.
 - A mistake in a person's file is a problem shown to them, not a log line.
+- A change that a user or a plugin author notices goes into the documentation in the same commit: `docs/using.md`, `docs/configuration.md`, `docs/plugins.md`, and `devdocs/design.md` for the contract.
 - Check every `hs.*` call against `types/hammerspoon.d.ts`; Hammerspoon 2's API is not Hammerspoon 1's.
 
 ## Facts

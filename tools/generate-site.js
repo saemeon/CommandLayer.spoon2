@@ -25,6 +25,9 @@ const PAGES = [
 // The options of hs.spoons.use, from the comments in init.js. The name is the one the page always had.
 const OPTIONS = { to: "CommandLayer.html", title: "Options in init.js" }
 
+// Everything in one text, for a coding agent that writes a plugin or a configuration.
+const AGENT = { to: "llms.txt", files: [...PAGES.map((page) => page.file), "devdocs/design.md"] }
+
 const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 // As GitHub names a heading, so the links of the Markdown files work here too.
 const anchor = (text) => text.trim().toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-")
@@ -112,6 +115,10 @@ function site() {
         const text = fs.readFileSync(path.join(ROOT, file), "utf8")
         files[to] = layout({ title, current: to, repository, body: html(file, file === "README.md" ? overview(text) : text, repository) })
     }
+    files[AGENT.to] = AGENT.files.map((file) => {
+        const text = fs.readFileSync(path.join(ROOT, file), "utf8")
+        return `<!-- ${repository}/blob/main/${file} -->\n\n${file === "README.md" ? overview(text) : text}`
+    }).join("\n")
     const spoons = findSpoons().map(readSpoon)
     const spoon = spoons[0]
     const page = spoonPage({ spoon, analysis: analyseSource(spoon.source), spoons, repoName: NAME, slug })

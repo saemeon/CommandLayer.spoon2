@@ -162,6 +162,10 @@ describe("the documentation", () => {
             }
         }
         assert.ok(files["index.html"].includes("Learn more"))
+        // The text for a coding agent holds every page and the contract.
+        for (const file of ["using.md", "configuration.md", "plugins.md", "reference.md", "../devdocs/design.md"]) {
+            assert.ok(files["llms.txt"].includes(fs.readFileSync(path.join(__dirname, "../docs", file), "utf8")), file)
+        }
         assert.ok(!files["index.html"].includes("flowchart"))
     })
 })

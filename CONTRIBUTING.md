@@ -30,6 +30,11 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 - If a tool already does the job, the plugin calls it.
 - A mistake in a person's file is shown to them, not only logged.
 - A plugin comes with a test in `tests/`. A bug fix comes with a test that fails without it.
+- The documentation changes in the same commit as the code:
+  - what a user sees or types: `docs/using.md`
+  - settings and files: `docs/configuration.md`
+  - how a plugin is written: `docs/plugins.md`, and the contract in `devdocs/design.md`
+  - a plugin's description, prefixes and settings: its declaration, then `npm run reference`
 - After a change to the Spoon, raise `version` in `spoon.json` and commit the files that `npm run build` and `npm run reference` change.
 
 ## Where things are
@@ -37,6 +42,6 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 - [`devdocs/design.md`](devdocs/design.md): the contract between the kernel and its plugins.
 - [`devdocs/log.md`](devdocs/log.md): decisions and findings.
 - [`ROADMAP.md`](ROADMAP.md): open work.
-- [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md): instructions for coding agents.
+- [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md): instructions for coding agents such as Claude Code, which reads them by itself in a clone.
 
 The repository is based on [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template), whose tooling checks the Spoon.
