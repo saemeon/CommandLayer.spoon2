@@ -733,12 +733,25 @@ function settingGroups() {
     const groups = new Map()
     const isSwitch = (setting) => Number(setting.key.endsWith(".enabled"))
     for (const setting of [...state.settings].sort((a, b) => isSwitch(b) - isSwitch(a) || byOrder(a, b) || a.key.localeCompare(b.key))) {
-        const id = setting.category ?? groupOf(setting)
+        const isOwn = !state.plugins.some((plugin) => plugin.name === groupOf(setting))
+        const id = (isOwn && setting.category) || groupOf(setting)
         if (!groups.has(id)) groups.set(id, { id, title: state.plugins.find((plugin) => plugin.name === id)?.displayName ?? words(id), plugin: state.plugins.some((plugin) => plugin.name === id), off: isSwitch(setting) && !setting.value, items: [] })
-        groups.get(id).items.push(...itemsOf(setting, setting.category ? words(groupOf(setting)) : groups.get(id).title))
+        groups.get(id).items.push(...itemsOf(setting, isOwn && setting.category ? words(groupOf(setting)) : groups.get(id).title))
     }
     const rank = ({ id }) => (CATEGORIES.indexOf(id) + CATEGORIES.length + 1) % (CATEGORIES.length + 1)
     return [...groups.values()].sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title))
+}
+
+// What belongs to a page of the launcher too, and has its own page elsewhere: the settings of plugins that name
+// the page as their category, and beside the fallbacks whether the first list offers them.
+function withRelated(group, groups) {
+    const related = state.settings.filter((setting) => setting.category === group.id).flatMap((setting) => {
+        const plugin = groups.find((each) => each.plugin && !each.off && each.id === groupOf(setting))
+        return plugin ? itemsOf(setting, plugin.title) : []
+    })
+    const start = state.lists.find(isStart)
+    const offers = start ? fieldItems(start).filter((item) => item.key.endsWith(".textCommands")) : []
+    return { ...group, items: [...group.items.flatMap((item) => item.key === "quickOpen.fallbacks" ? [item, ...offers] : [item]), ...related] }
 }
 
 const settingsOf = (group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), ...group.items.map(settingItem)]
@@ -856,7 +869,7 @@ function draw() {
     else if (page === "about") main.replaceChildren(...aboutPage())
     else if (page === "+") main.replaceChildren(...newList())
     else if (list) main.replaceChildren(...listPage(list))
-    else if (group) main.replaceChildren(...(group.plugin ? pluginPage(group) : settingsOf(group)))
+    else if (group) main.replaceChildren(...(group.plugin ? pluginPage(group) : settingsOf(withRelated(group, groups))))
     const problems = document.querySelector("#problems")
     problems.hidden = !state.problems.length
     problems.textContent = state.problems.length === 1 ? "1 problem" : `${state.problems.length} problems`

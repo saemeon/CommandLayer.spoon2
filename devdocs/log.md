@@ -1155,3 +1155,8 @@ About shows the version and links to the changelog (the releases on GitHub), the
 
 `quickOpen.compact` gives the presenter no rows while the first list has no text; the chooser's height follows its rows. It is off by default, and a list that is opened by its key always shows its rows.
 `quickOpen.matchType` has VS Code's words for its lists (`workbench.list.defaultFindMatchType`) and is fzf's own exact mode. Raycast has three steps; a middle one would need a score of our own, so there are two.
+
+## [2026-12-29] decision | Settings that belong together are shown together
+
+On the page Search are also the aliases, the favorites and the field `textCommands` of the first list, beside the fallbacks. They keep their own pages, and aliases and favorites stay plugins.
+A plugin's setting asks for this with `category`, the field the kernel's settings had already. The search and Changed count such a setting once.

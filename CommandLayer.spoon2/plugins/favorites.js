@@ -53,7 +53,7 @@ module.exports = (cl) => {
         description: "Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites.",
         configuration: {
             commands: {
-                type: "array", default: [], description: "Your favorites, from top to bottom.",
+                category: "Search", type: "array", default: [], description: "Your favorites, from top to bottom.",
                 items: { type: ["string", "object"], format: "command", additionalProperties: false, properties: { command: { type: "string" }, title: { type: "string" }, icon: { type: "object" }, args: { type: "object" } } },
             },
         },

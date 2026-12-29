@@ -26,7 +26,7 @@ Every setting, with its default, is in the [reference](reference.md).
 | Page | What is on it |
 |---|---|
 | Changed | Everything you have changed |
-| General, Search, Appearance, Keys | The settings of the launcher itself |
+| General, Search, Appearance, Keys | The settings of the launcher itself. Search also has the aliases, the favorites and whether the first list offers fallbacks |
 | Keybindings | Every key, with what it runs and when it works. Click a row to add or remove its keys |
 | Lists | For each list: its keys, sources, prefix, order and what comes first. New lists are made here. The lists of a plugin that is off are not shown |
 | Plugins | For each plugin: its switch, its settings, its lists and its commands. A command has an alias, its keybindings and a switch |

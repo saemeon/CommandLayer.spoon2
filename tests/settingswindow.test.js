@@ -271,6 +271,22 @@ describe("settings window", () => {
         assert.deepEqual(linked("Nothing here", about), ["Nothing here"])
     })
 
+    it("shows the settings that belong to a page of the launcher there too, but for a plugin that is off", () => {
+        const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const source = /function withRelated\([\s\S]*?\n}\n/.exec(html)?.[0]
+        const { state } = launcher({}, [plugin("aliases"), plugin("favorites")])
+        const shown = (page, off) => {
+            const make = new Function("state", "isStart", "fieldItems", "itemsOf", "groupOf", `${source}; return withRelated`)(
+                state(), (list) => list.name === "root", (list) => ["order", "textCommands"].map((field) => ({ key: `pickers.${list.name}.${field}` })), (setting) => [{ key: setting.key }], (setting) => setting.key.split(".")[0])
+            const groups = ["aliases", "favorites"].map((id) => ({ id, plugin: true, off: id === off, items: [] }))
+            return make({ id: page, items: [{ key: "quickOpen.fallbacks" }, { key: "quickOpen.matchType" }] }, groups).items.map((item) => item.key)
+        }
+        const own = ["quickOpen.fallbacks", "pickers.root.textCommands", "quickOpen.matchType"]
+        assert.deepEqual(shown("Search"), [...own, "aliases.commands", "favorites.commands"])
+        assert.deepEqual(shown("Search", "aliases"), [...own, "favorites.commands"])
+        assert.deepEqual(shown("Appearance"), own)
+    })
+
     it("gives the page the icons it asks for", () => {
         const { page, host, state } = launcher()
         host.iconUrl = (icon) => icon.symbol === "gearshape" ? { url: "data:x", template: true } : null

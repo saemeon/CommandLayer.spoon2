@@ -25,7 +25,7 @@ module.exports = (cl) => {
         description: "Gives a command a short text of your own. Typed as it is, the text puts the command first.",
         configuration: {
             commands: {
-                type: "array", default: [], description: "Your aliases, such as lh for Left Half.",
+                category: "Search", type: "array", default: [], description: "Your aliases, such as lh for Left Half.",
                 items: {
                     type: "object", additionalProperties: false, required: ["alias", "command"],
                     properties: {
