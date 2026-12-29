@@ -127,7 +127,7 @@ function plugin(cl) {
         sources: {
             processes: { mode: "list", kinds: ["process"], pickers: ["processes"], rows },
         },
-        pickers: [{ name: "processes", title: "Processes", prefix: "processes ", placeholder: "Processes, busiest first", empty: "No processes", order: "given" }],
+        pickers: [{ name: "processes", description: "The running processes, busiest first, to look at or to end.", title: "Processes", prefix: "processes ", placeholder: "Processes, busiest first", empty: "No processes", order: "given" }],
     }
 }
 

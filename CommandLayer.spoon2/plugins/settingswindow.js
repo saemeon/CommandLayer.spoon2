@@ -63,6 +63,13 @@ function plugin(cl) {
         return cl.getKeybindings().filter(is).map((entry) => ({ key: entry.chord, global: entry.global, when: entry.when, own: entry.source === FILES.keybindings }))
     }
 
+    // `browser.tabs` as "Browser: Tabs". The kernel's own source has no plugin.
+    function labelOf({ name, plugin: owner }) {
+        const by = cl.getPlugins().find((each) => each.name === owner)?.displayName ?? ""
+        const part = (owner ? name.slice(owner.length + 1) : name).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (letter) => letter.toUpperCase())
+        return [by, part].filter(Boolean).join(": ")
+    }
+
     function state() {
         const changes = writtenPickers()
         const sources = cl.getSources()
@@ -70,22 +77,22 @@ function plugin(cl) {
             const named = list(picker.sources)
             const joined = sources.filter((source) => list(source.pickers).includes(picker.name) && !named.includes(source.name)).map((source) => source.name)
             return {
-                name: picker.name, title: picker.title ?? "", prefix: picker.prefix ?? "", placeholder: picker.placeholder ?? "",
+                name: picker.name, title: picker.title ?? "", prefix: picker.prefix ?? "", description: picker.description ?? picker.placeholder ?? "",
                 panel: Boolean(picker.commands), own: picker.plugin === FILES.settings, enabled: true, order: picker.order ?? "",
-                sources: named, joined, sections: list(picker.sections), keys: [...(picker.name === cl.setting("quickOpen.defaultPicker") ? entryKeys() : []), ...keysFor({ name: picker.name })], changed: Object.keys(changes[picker.name] ?? {}),
+                sources: named.filter((name) => !list(picker.without).includes(name)), joined: joined.filter((name) => !list(picker.without).includes(name)), without: list(picker.without), sections: list(picker.sections), keys: [...(picker.name === cl.setting("quickOpen.defaultPicker") ? entryKeys() : []), ...keysFor({ name: picker.name })], changed: Object.keys(changes[picker.name] ?? {}),
             }
         })
         const off = Object.entries(changes).filter(([, change]) => change?.enabled === false)
             .map(([name, change]) => ({ name, title: change.title ?? name, enabled: false }))
         return {
             lists: [...lists, ...off],
-            sources: sources.filter((source) => source.mode === "list").map((source) => source.name).sort(),
+            sources: sources.map((source) => ({ name: source.name, label: labelOf(source), list: source.mode === "list" })).sort((a, b) => a.label.localeCompare(b.label)),
             plugins: cl.getPlugins(),
             commands: cl.getCommands().filter((command) => command.title).map((command) => ({
                 id: command.id, plugin: command.plugin, title: command.title.replace("${query}", "…"), keys: keysFor({ command: command.id }),
             })),
             settings: cl.getConfiguration().filter(({ key }) => key !== "pickers")
-                .map(({ key, type, enum: values, description, default: standard, value, modified }) => ({ key, type, values, description, standard, value, modified })),
+                .map(({ key, type, enum: values, enumItemLabels: labels, description, default: standard, value, modified }) => ({ key, type, values, labels, description, standard, value, modified })),
             problems: cl.getProblems().map((problem) => `${problem.source}: ${problem.message}`),
             unreadable: Object.keys(FILES).filter((file) => readFile(file).error).map((file) => FILES[file]),
         }
@@ -138,6 +145,21 @@ function plugin(cl) {
                 keepKeys(pickerOf(name))
             }
             write("settings", ["pickers", name, field], value ?? undefined)
+        },
+        /** A source out of a list: one the person added goes, one of the shipped list or a plugin is left out. */
+        leaveOut({ name, source }) {
+            const picker = pickerOf(name)
+            const own = writtenPickers()[name] ?? {}
+            if (list(own.sources).includes(source)) write("settings", ["pickers", name, "sources"], list(own.sources).filter((each) => each !== source))
+            if (!list(own.sources).includes(source) || list(cl.getSources().find((each) => each.name === source)?.pickers).includes(name)) {
+                write("settings", ["pickers", name, "without"], [...new Set([...list(picker.without), source])])
+            }
+            const sections = list(own.sections)
+            if (sections.some((section) => section?.source === source)) write("settings", ["pickers", name, "sections"], sections.filter((section) => section?.source !== source))
+        },
+        putBack({ name, source }) {
+            const left = list(pickerOf(name).without).filter((each) => each !== source)
+            write("settings", ["pickers", name, "without"], left.length ? left : undefined)
         },
         /** Back to the shipped list; a list of the person's own goes. */
         reset({ name }) { write("settings", ["pickers", name], undefined) },

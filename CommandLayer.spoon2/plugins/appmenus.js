@@ -94,7 +94,7 @@ function plugin(cl) {
         sources: {
             appmenus: { mode: "list", kinds: ["menu"], pickers: ["root", "menus"], uses: ["frontmostAppID", "frontmostAppName"], rows },
         },
-        pickers: [{ name: "menus", title: "App Menus", prefix: "menus ", placeholder: "Choose a menu item of the app in front", empty: "No menu items" }],
+        pickers: [{ name: "menus", description: "The menu items of the app in front, to find and pick one without the mouse.", title: "App Menus", prefix: "menus ", placeholder: "Choose a menu item of the app in front", empty: "No menu items" }],
     }
 }
 

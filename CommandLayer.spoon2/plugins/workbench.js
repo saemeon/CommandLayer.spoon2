@@ -51,11 +51,11 @@ module.exports = (cl) => {
             },
         ],
         pickers: [
-            { name: "root", placeholder: "Search apps, commands and more", sources: ["commands"], textCommands: "fallback" },
-            { name: "commands", title: "Commands", prefix: ">", placeholder: "Run a command", sources: ["commands"], empty: "No matching commands" },
+            { name: "root", description: "What the launcher shows without a prefix: commands, apps and the sources of the plugins together.", placeholder: "Search apps, commands and more", sources: ["commands"], textCommands: "fallback" },
+            { name: "commands", description: "Every command of the launcher and its plugins.", title: "Commands", prefix: ">", placeholder: "Run a command", sources: ["commands"], empty: "No matching commands" },
             // The way down to the other views by single keys; a person lists their own in settings.json.
             {
-                name: "home", title: "Home", presenter: "keyPanel",
+                name: "home", description: "The start panel. Each key opens another list or view.", title: "Home", presenter: "keyPanel",
                 commands: [
                     { picker: "media.controls", icon: { symbol: "play" }, mnemonic: "m" },
                     { picker: "windows.controls", icon: { symbol: "macwindow" }, mnemonic: "w" },
@@ -70,7 +70,7 @@ module.exports = (cl) => {
             },
             // The latest of each kind first; the plugins' sources name this picker themselves.
             {
-                name: "recent", title: "Recent", prefix: "recent ", placeholder: "Search recent projects, tabs, windows and apps", empty: "Nothing recent",
+                name: "recent", description: "What you used last: projects, tabs, windows and apps.", title: "Recent", prefix: "recent ", placeholder: "Search recent projects, tabs, windows and apps", empty: "Nothing recent",
                 sections: [
                     { source: "projects", limit: 3, title: "Projects" },
                     { source: "browser.tabs", limit: 3, title: "Tabs" },

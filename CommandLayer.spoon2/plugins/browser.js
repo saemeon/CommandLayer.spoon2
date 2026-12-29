@@ -385,9 +385,9 @@ function plugin(cl) {
             "browser.typedUrl": { mode: "search", kinds: ["url"], pickers: ["root"], rows: typedUrlRows },
         },
         pickers: [
-            { name: "tabs", title: "Tabs", prefix: "tabs ", placeholder: "Go to a tab", empty: "No tabs" },
-            { name: "bookmarks", title: "Bookmarks", prefix: "bookmarks ", placeholder: "Open a bookmark", empty: "No bookmarks" },
-            { name: "history", title: "History", prefix: "history ", placeholder: "Open a page from the history", empty: "No history", order: "given" },
+            { name: "tabs", description: "The open tabs of your browsers. Return goes to the tab.", title: "Tabs", prefix: "tabs ", placeholder: "Go to a tab", empty: "No tabs" },
+            { name: "bookmarks", description: "The bookmarks of your browsers. Hammerspoon needs Full Disk Access for them.", title: "Bookmarks", prefix: "bookmarks ", placeholder: "Open a bookmark", empty: "No bookmarks" },
+            { name: "history", description: "The pages you visited, latest first. Hammerspoon needs Full Disk Access for them.", title: "History", prefix: "history ", placeholder: "Open a page from the history", empty: "No history", order: "given" },
         ],
         context: {
             // The page in front, while a browser is in front: an item, and its parts.

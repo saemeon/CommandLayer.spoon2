@@ -64,7 +64,7 @@ function plugin(cl) {
         sources: {
             zoxide: { mode: "list", kinds: ["folder"], pickers: ["zoxide"], rows },
         },
-        pickers: [{ name: "zoxide", title: "zoxide", prefix: "zoxide ", placeholder: "Folders you visit", empty: "No folders", order: "given" }],
+        pickers: [{ name: "zoxide", description: "The folders you visit, the most visited first.", title: "zoxide", prefix: "zoxide ", placeholder: "Folders you visit", empty: "No folders", order: "given" }],
         picked,
     }
 }

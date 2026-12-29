@@ -1865,3 +1865,22 @@ describe("what a plugin can learn about the launcher", () => {
         assert.deepEqual([cl.getLogLevels(), cl.getLogLevel()], [["off", "error", "info"], "info"])
     })
 })
+
+describe("a list without a source", () => {
+    const source = (name) => () => ({ name, sources: { [name]: { mode: "list", pickers: ["root"], rows: () => [{ kind: "x", id: name, label: name }] } } })
+    const root = () => ({ name: "base", pickers: [{ name: "root" }] })
+    const start = (settings) => setup([root, source("one"), source("two")], { settings: JSON.stringify({ "quickOpen.defaultPicker": "root", ...settings }) })
+
+    it("shows the others", async () => {
+        const { kernel, host, problems } = start({ pickers: { root: { without: ["one"] } } })
+        assert.deepEqual(problems, [])
+        kernel.enter()
+        await tick()
+        assert.deepEqual(host.labels(), ["two"])
+    })
+
+    it("names a source that does not exist, and a section that is not in the list", () => {
+        assert.match(start({ pickers: { root: { without: ["three"] } } }).problems[0].message, /no source "three"/)
+        assert.match(start({ pickers: { root: { without: ["one"], sections: [{ source: "one" }] } } }).problems[0].message, /sections: "one" is not a source of this list/)
+    })
+})

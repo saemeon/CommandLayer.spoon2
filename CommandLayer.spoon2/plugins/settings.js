@@ -81,7 +81,7 @@ function plugin(cl) {
         ],
         sources: { settings: { mode: "list", kinds: ["setting"], rows } },
         pickers: [{
-            name: "settings", title: "Settings", prefix: "settings ", placeholder: "Search settings",
+            name: "settings", description: "Every setting with its value now.", title: "Settings", prefix: "settings ", placeholder: "Search settings",
             sources: ["settings"], order: "given", empty: "No matching settings",
         }],
     }

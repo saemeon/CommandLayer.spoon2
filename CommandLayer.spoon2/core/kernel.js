@@ -49,6 +49,7 @@ const { symbols } = require("../lib/chord.js")
 
 /**
  * @typedef {object} Presenter What draws the picker. One is active for the whole launcher.
+ * @property {string} [displayName] Its name for a person
  * @property {(view: PresenterView) => void} show Opens the picker, or draws a new level in the open one
  * @property {(view: PresenterView) => void} update Draws the open level again
  * @property {() => void} hide Closes the picker, and reports nothing
@@ -78,7 +79,7 @@ const FIELDS = {
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
-    picker: ["name", "title", "placeholder", "empty", "prefix", "sources", "commands", "sections", "textCommands", "order", "presenter"],
+    picker: ["name", "title", "description", "placeholder", "empty", "prefix", "sources", "without", "commands", "sections", "textCommands", "order", "presenter"],
     entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat"],
 }
 
@@ -181,11 +182,11 @@ function create(host, options = {}) {
 
     const KERNEL_SETTINGS = {
         "quickOpen.defaultPicker": { type: "string", description: "The picker the launcher opens with." },
-        "quickOpen.iconTheme": { type: "string", default: "", description: "The icon theme that draws icons in place of the built-in ones, by the name a plugin gave it. Empty for none." },
+        "quickOpen.iconTheme": { type: "string", default: "", description: "The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols." },
         "quickOpen.guidePresenter": { type: "string", default: "keyGuide", description: "The presenter that shows the keys that can follow the first key of a sequence." },
         "quickOpen.guideDelay": { type: "number", default: 0.2, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
         "quickOpen.keyGroups": { type: "object", default: {}, description: "Names for the keys that more keys follow: { \"ctrl+alt+k m\": { \"title\": \"Media\", \"icon\": { \"symbol\": \"play\" } } }." },
-        "quickOpen.presenter": { type: "string", default: "", description: "The presenter that draws the launcher, by the name a plugin gave it. Empty for the built-in one." },
+        "quickOpen.presenter": { type: "string", default: "", description: "What draws the launcher. A plugin can add another; empty is the Hammerspoon Chooser." },
         "quickOpen.style": { type: "object", default: {}, description: "How the launcher looks. Colours as #RRGGBB or #RRGGBBAA: backgroundColor, borderColor, textColor, subTextColor, queryColor, placeholderColor, selectionColor. Points: borderWidth, cornerRadius, textSize, subTextSize, querySize." },
         "pickers": { type: "object", default: {}, description: "Changes to pickers by name, and pickers of your own." },
     }
@@ -200,7 +201,14 @@ function create(host, options = {}) {
             "quickOpen.guidePresenter": [...presenters.keys()],
             "quickOpen.presenter": ["", ...[...presenters.keys()].filter((name) => !own.includes(name))],
         }
-        return Object.fromEntries(Object.entries(declared).map(([key, declaration]) => [key, choices[key] ? { ...declaration, enum: choices[key] } : declaration]))
+        const labels = {
+            "quickOpen.defaultPicker": (name) => pickers.get(name)?.title ?? name,
+            "quickOpen.iconTheme": (name) => name || "SF Symbols",
+            "quickOpen.guidePresenter": (name) => presenters.get(name)?.displayName ?? name,
+            "quickOpen.presenter": (name) => (name ? presenters.get(name) : host.presenter)?.displayName ?? name,
+        }
+        return Object.fromEntries(Object.entries(declared).map(([key, declaration]) => [key,
+            choices[key] ? { ...declaration, enum: choices[key], enumItemLabels: choices[key].map(labels[key]) } : declaration]))
     }
 
     /**
@@ -507,8 +515,12 @@ function create(host, options = {}) {
             }
         }
         for (const picker of pickers.values()) {
-            for (const name of list(picker.sources)) {
+            for (const name of [...list(picker.sources), ...list(picker.without)]) {
                 if (!sources.has(name)) problem(`picker ${picker.name}`, `there is no source "${name}"`)
+            }
+            // A shipped section may name what the person switched off or left out.
+            for (const section of list(settings.pickers?.[picker.name]?.sections)) {
+                if (!sourcesOf(picker).includes(section?.source)) problem(`picker ${picker.name}`, `sections: "${section?.source}" is not a source of this list`)
             }
             const letters = new Map()
             for (const entry of entriesOf(picker)) {
@@ -623,7 +635,7 @@ function create(host, options = {}) {
                 if (list(source.pickers).includes(spec.name) && !names.includes(source.name)) names.push(source.name)
             }
         }
-        return names
+        return names.filter((name) => !list(spec.without).includes(name))
     }
 
     // ----- the picker session --------------------------------------------------------

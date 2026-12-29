@@ -43,7 +43,7 @@ module.exports = (cl) => {
             },
         },
         pickers: [{
-            name: "keybindings", title: "Keyboard Shortcuts", prefix: "keybindings ", placeholder: "Search keyboard shortcuts",
+            name: "keybindings", description: "Every key of the launcher and what it runs.", title: "Keyboard Shortcuts", prefix: "keybindings ", placeholder: "Search keyboard shortcuts",
             sources: ["keybindings"], order: "given", empty: "No matching keybindings",
         }],
     }

@@ -61,7 +61,7 @@ function plugin(cl) {
             args: { shortcut: { kind: "shortcut", placeholder: "Run which shortcut?", empty: "No shortcuts" } }, run,
         }],
         sources: { shortcuts: { mode: "list", kinds: ["shortcut"], pickers: ["root", "shortcuts"], rows } },
-        pickers: [{ name: "shortcuts", title: "Shortcuts", prefix: "shortcuts ", placeholder: "Run a shortcut", empty: "No shortcuts" }],
+        pickers: [{ name: "shortcuts", description: "The shortcuts of Apple's Shortcuts app.", title: "Shortcuts", prefix: "shortcuts ", placeholder: "Run a shortcut", empty: "No shortcuts" }],
     }
 }
 

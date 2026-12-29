@@ -164,7 +164,7 @@ function plugin(cl) {
             },
         ],
         sources: { systemsettings: { mode: "list", kinds: ["systemSettingsPane"], pickers: ["root", "systemsettings"], rows } },
-        pickers: [{ name: "systemsettings", title: "System Settings", prefix: "systemsettings ", placeholder: "Open a pane of System Settings", empty: "No panes" }],
+        pickers: [{ name: "systemsettings", description: "The pages of macOS System Settings.", title: "System Settings", prefix: "systemsettings ", placeholder: "Open a pane of System Settings", empty: "No panes" }],
     }
 }
 

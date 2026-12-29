@@ -46,6 +46,11 @@ p { margin: 0 0 8px; color: var(--soft); }
 .row > .grow { flex: 1; min-width: 0; }
 .row small { display: block; color: var(--soft); }
 .row[draggable=true] { cursor: grab; }
+.row.out > .grow { opacity: .5; }
+.sub { margin-left: 24px; border-left: 2px solid var(--line); }
+.sub .row { border-top: 1px solid var(--line); }
+.sub h4 { margin: 0; padding: 12px 12px 4px; font-size: 12px; color: var(--soft); border-top: 1px solid var(--line); }
+.sub h4 + .row { border-top: 0; }
 .row.over { box-shadow: inset 0 2px var(--accent); }
 input, select, button { font: inherit; }
 input[type=text], input[type=number], select { padding: 4px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--page); color: CanvasText; }
@@ -110,6 +115,8 @@ const dropdown = (options, value, onSet, props = {}) => {
     const node = el("select", { onchange: () => onSet(node.value), ...props }, ...options.map(([key, text]) => el("option", { value: key, selected: key === value }, text)))
     return node
 }
+const labelOf = (name) => state.sources.find((source) => source.name === name)?.label ?? name
+const choices = (names) => names.map((name) => [name, labelOf(name)])
 const shownPrefix = (prefix) => prefix.trim()
 
 // Puts the keys pressed with a modifier into the field; plain letters are typed.
@@ -140,7 +147,7 @@ function listPage(list) {
         return [el("h2", {}, title), el("p", {}, "This list is off."),
             el("button", { className: "plain", onclick: () => set("enabled", null) }, "Switch On")]
     }
-    const parts = [el("h2", {}, title), el("p", {}, list.name === "root" ? "What the launcher shows without a prefix." : list.panel ? "A view with a fixed set of commands." : list.placeholder)]
+    const parts = [el("h2", {}, title), el("p", {}, list.description || (list.panel ? "A view with a fixed set of commands." : ""))]
 
     const general = el("div", { className: "card" })
     if (list.name !== "root") {
@@ -158,7 +165,7 @@ function listPage(list) {
     const store = () => set("sections", sections.length ? sections : list.own ? null : [])
     const first = el("div", { className: "card" })
     sections.forEach((section, index) => {
-        const line = row(section.source, null,
+        const line = row(labelOf(section.source), null,
             el("label", {}, "rows ", el("input", { type: "number", min: 1, max: 50, value: section.limit ?? 3, onchange: (event) => { section.limit = Math.max(1, Number(event.target.value) || 3); store() } })),
             field(section.title ?? "", (value) => { if (value) section.title = value; else delete section.title; store() }, { placeholder: "No heading", ariaLabel: "Heading", style: "width:120px" }),
             el("button", { className: "x", ariaLabel: "Up", disabled: index === 0, onclick: () => move(index, index - 1) }, "↑"),
@@ -176,21 +183,27 @@ function listPage(list) {
         sections.splice(to, 0, ...sections.splice(from, 1))
         store()
     }
-    const free = all.filter((source) => state.sources.includes(source) && !sections.some((section) => section.source === source))
+    const free = all.filter((source) => state.sources.some((each) => each.name === source && each.list) && !sections.some((section) => section.source === source))
     first.append(row(sections.length ? "Then everything else" : "Nothing is put first", null,
-        dropdown([["", "Put a source first…"], ...free.map((source) => [source, source])], "", (source) => { sections.push({ source, limit: 3 }); store() }, { ariaLabel: "Put a source first" })))
+        dropdown([["", "Put a source first…"], ...choices(free)], "", (source) => { sections.push({ source, limit: 3 }); store() }, { ariaLabel: "Put a source first" })))
     parts.push(el("h3", {}, "What comes first"), el("p", {}, "While nothing is typed. Drag to change the order."), first)
 
     parts.push(el("h3", {}, "Order"), el("div", { className: "card" }, row("The other rows", "Once you type, the best match comes first.",
         dropdown([["", "Most used first"], ["given", "Fixed, as the sources give them"]], list.order, (value) => set("order", value || null), { ariaLabel: "Order" }))))
 
     const shown = el("div", { className: "card" })
+    const leaveOut = (source) => change({ do: "leaveOut", name: list.name, source })
     for (const source of list.sources) {
-        shown.append(row(source, null, el("button", { className: "x", ariaLabel: `Remove ${source}`, onclick: () => set("sources", list.sources.filter((each) => each !== source)) }, "✕")))
+        shown.append(row(labelOf(source), null, el("button", { className: "x", ariaLabel: `Remove ${source}`, onclick: () => leaveOut(source) }, "✕")))
     }
-    for (const source of list.joined) shown.append(row(source, "joined by its plugin"))
-    const more = state.sources.filter((source) => !all.includes(source))
-    shown.append(row("Add a source", null, dropdown([["", "Choose…"], ...more.map((source) => [source, source])], "", (source) => set("sources", [...list.sources, source]), { ariaLabel: "Add a source" })))
+    for (const source of list.joined) shown.append(row(labelOf(source), null, el("button", { className: "x", ariaLabel: `Remove ${source}`, onclick: () => leaveOut(source) }, "✕")))
+    for (const source of list.without) {
+        const line = row(labelOf(source), "left out", el("button", { className: "plain", onclick: () => change({ do: "putBack", name: list.name, source }) }, "Put Back"))
+        line.classList.add("out")
+        shown.append(line)
+    }
+    const more = state.sources.filter((source) => source.list).map((source) => source.name).filter((source) => !all.includes(source) && !list.without.includes(source))
+    shown.append(row("Add a source", null, dropdown([["", "Choose…"], ...choices(more)], "", (source) => set("sources", [...list.sources, source]), { ariaLabel: "Add a source" })))
     parts.push(el("h3", {}, "What it shows"), shown)
     return parts.concat(ending(list))
 }
@@ -209,7 +222,7 @@ function ending(list) {
 function newList() {
     const title = field("", () => {}, { ariaLabel: "Title" })
     const prefix = field("", () => {}, { ariaLabel: "Prefix", placeholder: "such as “work ”" })
-    const source = dropdown(state.sources.map((each) => [each, each]), "", () => {}, { ariaLabel: "First source" })
+    const source = dropdown(choices(state.sources.filter((each) => each.list).map((each) => each.name)), "", () => {}, { ariaLabel: "First source" })
     return [el("h2", {}, "New List"), el("p", {}, "More sources can be added afterwards."),
         el("div", { className: "card" }, row("Title", null, title), row("Prefix", "A word ends with a space.", prefix), row("First source", null, source)),
         el("p", { style: "margin-top:14px" }, el("button", { className: "plain", onclick: async () => {
@@ -222,7 +235,7 @@ function control(setting) {
     const set = (value) => change({ do: "set", key: setting.key, value })
     const label = { ariaLabel: setting.key }
     if (setting.type === "boolean") return el("input", { type: "checkbox", checked: setting.value, onchange: (event) => set(event.target.checked), ...label })
-    if (setting.values) return dropdown([...new Set([...setting.values, setting.value ?? ""])].map((value) => [value, value || "Built-in"]), setting.value, set, label)
+    if (setting.values) return dropdown([...new Set([...setting.values, setting.value ?? ""])].map((value) => [value, setting.labels?.[setting.values.indexOf(value)] || value]), setting.value, set, label)
     if (setting.type === "number") return el("input", { type: "number", step: "any", value: setting.value ?? "", onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)), ...label })
     if (setting.type === "string") return field(setting.value ?? "", set, label)
     return el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json")
@@ -231,7 +244,7 @@ function control(setting) {
 const groupOf = (setting) => setting.key.split(".")[0]
 // A setting's name as words, as VS Code's settings editor writes it.
 const words = (name) => name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (letter) => letter.toUpperCase())
-const settingRows = (group) => state.settings.filter((setting) => groupOf(setting) === group && ![`${group}.enabled`, "quickOpen.style"].includes(setting.key)).map((setting) =>
+const settingRows = (group, only = (key) => key !== `${group}.enabled`) => state.settings.filter((setting) => groupOf(setting) === group && only(setting.key)).map((setting) =>
     row(words(setting.key.slice(group.length + 1)), setting.description,
         setting.modified ? el("button", { className: "x", title: "Back to the default", ariaLabel: `Reset ${setting.key}`, onclick: () => change({ do: "set", key: setting.key, value: null }) }, "↺") : null, control(setting)))
 
@@ -278,9 +291,9 @@ const LOOK = [
 ]
 
 // The look: a colour with its opacity, or a number of points.
-function lookCards() {
+function lookRows() {
     const style = state.settings.find((setting) => setting.key === "quickOpen.style")?.value ?? {}
-    return LOOK.flatMap(([title, fields]) => [el("h3", {}, title), el("div", { className: "card" }, ...fields.map(([name, label, note]) => {
+    return LOOK.flatMap(([title, fields]) => [el("h4", {}, title), ...fields.map(([name, label, note]) => {
         const value = style[name]
         const set = (next) => change({ do: "style", field: name, value: next })
         const reset = value === undefined ? null : el("button", { className: "x", title: "Back to the default", ariaLabel: `Reset ${label}`, onclick: () => set(null) }, "↺")
@@ -293,7 +306,7 @@ function lookCards() {
         colour.onchange = store
         opacity.onchange = store
         return row(label, value ? value : note ?? "Default", reset, value ? opacity : null, colour)
-    }))])
+    })])
 }
 
 function draw() {
@@ -317,7 +330,13 @@ function draw() {
         document.querySelector("aside").replaceChildren(...pluginDetails())
     } else {
         nav.replaceChildren(el("div", { className: "group" }, "Files"), el("button", { onclick: () => change({ do: "edit", file: "settings" }) }, "Open settings.json"), el("button", { onclick: () => change({ do: "edit", file: "keybindings" }) }, "Open keybindings.json"))
-        main.replaceChildren(el("h2", {}, "General"), el("p", {}, "How the launcher opens and looks."), el("div", { className: "card" }, ...settingRows("quickOpen")), el("h2", { style: "margin-top:28px" }, "Look"), el("p", {}, "Of the list and the panels. Open the launcher to see a change."), ...lookCards())
+        const guide = ["quickOpen.guidePresenter", "quickOpen.guideDelay", "quickOpen.keyGroups"]
+        const card = (...children) => el("div", { className: "card" }, ...children)
+        main.replaceChildren(el("h2", {}, "General"),
+            card(...settingRows("quickOpen", (key) => !["quickOpen.presenter", "quickOpen.style", ...guide].includes(key))),
+            el("h3", {}, "How it looks"), el("p", {}, "The key panels take the colours and the border too. Open the launcher to see a change."),
+            card(...settingRows("quickOpen", (key) => key === "quickOpen.presenter"), el("div", { className: "sub" }, ...lookRows())),
+            el("h3", {}, "Keys in a row"), card(...settingRows("quickOpen", (key) => guide.includes(key))))
     }
     nav.scrollTop = at[0]
     main.scrollTop = at[1]

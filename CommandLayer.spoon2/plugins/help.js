@@ -40,6 +40,6 @@ module.exports = (cl) => {
                 rows: () => pickerRows().map((item) => ({ ...item, when: "hasQuery" })),
             },
         },
-        pickers: [{ name: "help", title: "Help", prefix: "?", placeholder: "Choose a way to search", sources: ["help"], empty: "No matching prefix" }],
+        pickers: [{ name: "help", description: "The prefixes of all lists and what each opens.", title: "Help", prefix: "?", placeholder: "Choose a way to search", sources: ["help"], empty: "No matching prefix" }],
     }
 }

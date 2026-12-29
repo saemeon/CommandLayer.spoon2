@@ -149,7 +149,7 @@ function plugin(cl) {
             "files.recent": { mode: "list", kinds: ["file"], pickers: ["files"], rows: recentRows },
             "files.search": { mode: "search", kinds: ["file", "folder"], pickers: ["files"], rows: searchRows },
         },
-        pickers: [{ name: "files", title: "Files", prefix: "files ", placeholder: "Search files by name", empty: "No files" }],
+        pickers: [{ name: "files", description: "Files you used lately, and any file by its name once you type.", title: "Files", prefix: "files ", placeholder: "Search files by name", empty: "No files" }],
         keybindings: [{ key: "cmd+p", command: "quickOpen", args: { query: "files " } }],
         context: {
             // What is selected in Finder, or its front folder; only while Finder is in front.

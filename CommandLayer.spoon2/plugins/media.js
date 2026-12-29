@@ -35,7 +35,7 @@ module.exports = (cl) => {
         ],
         // A view of the commands above, under the fingers of both hands.
         pickers: [{
-            name: "media.controls", title: "Media", presenter: "keyPanel",
+            name: "media.controls", description: "Play, skip and volume, each on one key.", title: "Media", presenter: "keyPanel",
             commands: [
                 { command: "media.previousTrack", mnemonic: "s", after: "stay" },
                 { command: "media.playPause", mnemonic: "d", after: "stay" },

@@ -49,10 +49,7 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 - [x] a form for the look (2026-12-29)
 - [ ] the look shown at once, without opening the launcher
 - [ ] a key for the highlighted row, set from the launcher
-- Q: May a list leave out a source that a plugin puts into it?
-  - why: a plugin's source names the lists it joins, such as bookmarks in the main list, so the window can add a source but take out only one it added. It needs a new field of a list, `"without": ["..."]`, which widens the contract
-  - options: add the field | leave it
-  - proposed: add the field; it answers "what is shown"
+- [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
 
 #### Prototype of a web presenter
 done when: opening time, typing and focus are measured against the built-in list, and the owner has chosen whether to go on (owner)

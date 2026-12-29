@@ -58,7 +58,7 @@ function exec(command, args = [], options = {}) {
  * @returns {Record<string, any>}
  */
 function create(spoon) {
-    const presenter = presenterModule.create(spoon)
+    const presenter = Object.assign(presenterModule.create(spoon), { displayName: "Hammerspoon Chooser" })
     const home = hs.fs.homeDirectory()
     const expand = (path) => path === "~" ? home : path.startsWith("~/") ? home + path.slice(1) : path
     // `isFile`, `isDirectory` and `attributes` do not follow a symbolic link, and dotfiles are
@@ -71,8 +71,8 @@ function create(spoon) {
     const host = {
         presenter,
         presenters: {
-            keyPanel: keypanelModule.create(presenterModule.imageOf),
-            keyGuide: keypanelModule.create(presenterModule.imageOf, keypanelModule.SHAPES.bottom),
+            keyPanel: Object.assign(keypanelModule.create(presenterModule.imageOf), { displayName: "Key Panel" }),
+            keyGuide: Object.assign(keypanelModule.create(presenterModule.imageOf, keypanelModule.SHAPES.bottom), { displayName: "Key Guide" }),
         },
         home,
         expand,

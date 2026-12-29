@@ -71,7 +71,7 @@ function plugin(cl) {
     const state = () => !running ? "Off" : running.until ? `${duration(minutesLeft())} left` : "Until you turn it off"
 
     const parts = panel(cl, {
-        name: "keepawake", title: "Keep Awake", prefix: "awake ", root: true,
+        name: "keepawake", description: "Whether the Mac is kept awake, for how long and by what, and the switch for it.", title: "Keep Awake", prefix: "awake ", root: true,
         items: [
             panel.toggle({ id: "toggle", label: "Keep Awake", get: () => running !== null, set: (on) => on ? start(null) : stop() }),
             panel.group("Timer", [

@@ -229,10 +229,10 @@ function plugin(cl) {
             windows: { mode: "list", kinds: ["window"], pickers: ["root", "windows", "recent"], rows },
         },
         pickers: [
-            { name: "windows", title: "Open Windows", prefix: "windows ", placeholder: "Focus a window", empty: "No windows" },
+            { name: "windows", description: "The open windows of all apps. Return goes to the window.", title: "Open Windows", prefix: "windows ", placeholder: "Focus a window", empty: "No windows" },
             // One key moves the window you are in, and the panel is gone again.
             {
-                name: "windows.controls", title: "Window", presenter: "keyPanel",
+                name: "windows.controls", description: "Moves and resizes the window in front, each way on one key.", title: "Window", presenter: "keyPanel",
                 commands: Object.entries(KEYS).map(([id, mnemonic]) => ({ command: `windows.${id}`, mnemonic })),
             },
         ],

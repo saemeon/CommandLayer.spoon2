@@ -868,3 +868,11 @@ The page sends JSON text: an object lost the order of its fields on the way to H
 After the owner's first try. A plugin's declaration takes `displayName` and `description`, VS Code's names; every shipped plugin has both, and a test
 asks for them. The key set through `hotkeys` in Hammerspoon's `init.js` is shown but not changed: the Spoon notes it as Hammerspoon calls `bindHotkeys`.
 Presenter, icon theme and default picker are dropdowns of what is registered, in the schema too. `quickOpen.style` has a form.
+
+## [2026-12-29] decision | A list can leave out a source: `without`
+The owner said yes to the new field of a picker. It takes out a source whoever put it there: the list's own `sources` or the plugin that joins the
+list. A section of the person's that names a source left out is a problem shown; one that is shipped is skipped. The settings window writes the field.
+
+## [2026-12-29] done | Settings window: lists and sources described, presenter and look in one panel
+A picker takes `description`; every shipped list has one. Sources are shown by their plugin's name ("Browser: Tabs"). The look is indented below the
+presenter, whose name is "Hammerspoon Chooser" (a presenter takes `displayName`).

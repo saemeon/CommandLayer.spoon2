@@ -53,7 +53,7 @@ describe("settings window", () => {
         assert.deepEqual(demoList.joined, ["demo.one"])
         assert.deepEqual(demoList.keys, [{ key: "cmd+d", global: false, own: false }])
         assert.equal(list("home").panel, true)
-        assert.ok(state().sources.includes("commands") && state().sources.includes("demo.two"))
+        assert.ok(["commands", "demo.two"].every((name) => state().sources.some((each) => each.name === name && each.list)))
         assert.deepEqual(state().settings.find((entry) => entry.key === "demo.way").values, ["a", "b"])
     })
 
@@ -82,6 +82,32 @@ describe("settings window", () => {
         assert.ok(send({ do: "style", field: "shadow", value: 1 }).error)
         send({ do: "style", field: "borderWidth", value: null })
         assert.deepEqual(settings(), { "quickOpen.style": { selectionColor: "#FF950073" } })
+    })
+
+    it("leaves a source out of a list and puts it back", () => {
+        const { send, list, settings, state } = launcher()
+        send({ do: "list", name: "root", field: "sections", value: [{ source: "demo.one", limit: 2 }] })
+        send({ do: "leaveOut", name: "root", source: "demo.one" })
+        assert.deepEqual([list("root").joined.includes("demo.one"), list("root").without], [false, ["demo.one"]])
+        assert.deepEqual(settings().pickers.root, { without: ["demo.one"], sections: [] })
+        assert.deepEqual(state().problems, [])
+        send({ do: "putBack", name: "root", source: "demo.one" })
+        assert.deepEqual([list("root").joined.includes("demo.one"), list("root").without], [true, []])
+    })
+
+    it("takes a source the person added out of the list again, without a trace", () => {
+        const { send, list, settings } = launcher()
+        send({ do: "list", name: "demo", field: "sources", value: ["demo.two"] })
+        send({ do: "leaveOut", name: "demo", source: "demo.two" })
+        assert.deepEqual(list("demo").sources, [])
+        assert.deepEqual(settings().pickers.demo, { sources: [] })
+    })
+
+    it("describes the lists and gives the sources names to read", () => {
+        const { list, state } = launcher()
+        assert.match(list("recent").description, /used last/)
+        assert.equal(list("demo").description, "Demo rows")
+        assert.deepEqual(state().sources.filter((each) => /^(commands|demo)/.test(each.name)).map((each) => each.label), ["Commands", "Demo Plugin: One", "Demo Plugin: Two"])
     })
 
     it("names and describes each plugin, one that is off too", () => {

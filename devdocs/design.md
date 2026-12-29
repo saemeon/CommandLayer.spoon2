@@ -341,10 +341,12 @@ command alone. `plugins/brew.js` is the model.
 | Field | Meaning |
 |---|---|
 | `name`, `title`, `placeholder`, `empty` | Its name, and what the field shows. |
+| `description` | One sentence on what it shows, for the settings window. |
 | `prefix` | Typing it in the entry picker switches to this picker; a word carries its space (`"files "`). |
 | `sources` | Source names, beside the sources that name the picker. The kernel's own source `commands` is the palette. |
 | `commands` | A view: the commands it shows, in this order. Each is an id, or `{ command, args, title, icon, mnemonic, after, repeat }`, where all but `command` change how it is shown or run here. A command keeps its own name, icon and `when`. `{ picker, title, icon, mnemonic }` leads to another picker; back from there comes to this one. In a list of the person's own a name that does not exist is a problem; in a shipped one the entry is left out, as its plugin may be off. |
 | `presenter` | The presenter that draws it, `"keyPanel"` for the host's key panel. Without one the launcher's own. Typing the picker's prefix goes on in the list. |
+| `without` | Source names the list leaves out, also those that name it themselves. |
 | `sections` | `[{ source, limit, title }]`: with nothing typed, the first rows of each source, then the rest. |
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
 | `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |

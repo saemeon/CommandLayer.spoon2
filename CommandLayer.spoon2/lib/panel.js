@@ -53,7 +53,7 @@ const isThenable = (value) => value !== null && typeof value === "object" && typ
 /**
  * Builds the declarations of a panel.
  * @param {any} cl The plugin's `cl`
- * @param {{ name: string, title: string, prefix?: string, placeholder?: string, root?: boolean,
+ * @param {{ name: string, title: string, description?: string, prefix?: string, placeholder?: string, root?: boolean,
  *   value?: () => string, icon?: any, presenter?: string, refresh?: () => any, every?: number, items: PanelItem[] }} spec
  *   `name` is the plugin's name and the picker's. `root` adds a row to the root picker that opens
  *   the panel, with `value` beside it. `refresh` reads the state from outside: it runs when the
@@ -128,7 +128,7 @@ function panel(cl, spec) {
                 return scope && entry === undefined ? [] : builders.flatMap((rows) => rows(entry))
             },
         }
-        pickers.push({ name, title, placeholder: title, order: "given", ...(spec.presenter ? { presenter: spec.presenter } : {}), ...more })
+        pickers.push({ name, title, ...(name === spec.name && spec.description ? { description: spec.description } : {}), placeholder: title, order: "given", ...(spec.presenter ? { presenter: spec.presenter } : {}), ...more })
     }
 
     // Returns what makes an item's rows, for the entry the panel is about when there is one.
