@@ -53,12 +53,15 @@ input[type=number] { width: 72px; }
 .row > select, .row > input[type=text] { width: 230px; }
 button.plain { border: 1px solid var(--line); background: var(--page); border-radius: 5px; padding: 3px 10px; }
 button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
-.setting { padding: 10px 14px 14px; border-left: 3px solid transparent; border-radius: 3px; max-width: 680px; }
+.setting { padding: 12px 14px 18px; border-left: 3px solid transparent; border-radius: 3px; max-width: 680px; }
 .setting:hover { background: var(--card); }
 .setting.modified { border-left-color: var(--accent); }
 .setting > div:first-child { display: flex; align-items: center; min-height: 24px; }
 .setting .of { color: var(--soft); white-space: pre; }
-.setting code { margin-left: auto; padding-left: 14px; color: var(--soft); font-size: 11px; user-select: text; }
+.setting > div:first-child { align-items: baseline; }
+.setting > div:first-child b { font-size: 15px; font-weight: 700; color: light-dark(#000, #fff); }
+.setting > div:first-child .of, .setting > div:first-child button { font-size: 12px; }
+.setting code { margin-left: auto; padding-left: 14px; color: var(--soft); opacity: .7; font-size: 11px; user-select: text; }
 .setting p { margin: 0 0 6px; }
 .setting label.check { display: flex; gap: 8px; align-items: baseline; color: var(--soft); }
 .setting select, .setting input[type=text] { width: 300px; max-width: 100%; }

@@ -886,3 +886,11 @@ sketch of the launcher shows the look while it is changed. The sketch is drawn i
 The owner: "we should not give things new labels", the window should be derived from the settings. A setting's name is its key as words, its text the
 declaration's, and the key is shown beside it. An object setting can declare `properties` (JSON Schema), and each is drawn as a setting of its own;
 `quickOpen.style` is declared so in `core/style.js`, which is also where the chooser's defaults come from. A list's page uses the names of a picker's fields.
+
+## [2026-12-29] finding | A presenter in a web view works, at about twice the opening time
+Prototype in a test copy, not in the repository. Chooser: open until its field has the keyboard 68 ms (63 to 72, 5 opens), a key until the rows are handed
+over 18 ms (18 keys). Web view, window kept: open until drawn with the keyboard 151 ms (115 to 163, 7 opens), a key until drawn 42 ms (35 to 64, 21 of 21
+letters right). The two end points differ, since the chooser does not say when it has drawn. First open after a start: 200 ms against more than one second,
+and in one of two runs the web window lost the keyboard on it, so the window has to be made at the start. The app in front is back 6 ms after closing.
+Hammerspoon has to be the active app to get the keys, which the chooser does not need. `hs.ax` does not see the field in the page. No glass behind a page.
+A test window that takes the keyboard also takes what the owner types: run such a test only when they know of it.

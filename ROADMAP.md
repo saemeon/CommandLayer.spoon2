@@ -60,6 +60,11 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 #### Prototype of a web presenter
 done when: opening time, typing and focus are measured against the built-in list, and the owner has chosen whether to go on (owner)
 More forms, as the key panel is one: a grid, a list with a preview. The kernel needs no change to take a presenter.
+- [x] a list with a preview, measured (2026-12-29, `devdocs/log.md`); a grid drawn, its columns are still too wide
+- Q: Shall the web presenter be built, as a choice beside the Hammerspoon Chooser?
+  - why: it can draw a preview and a grid. It opens in about twice the time, has no glass, and makes Hammerspoon the app in front
+  - options: build it for single lists, the chooser stays the default | leave it
+  - proposed: build it for single lists, such as the icons as a grid and files with a preview
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
