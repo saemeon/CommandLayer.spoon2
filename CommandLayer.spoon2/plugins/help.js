@@ -16,7 +16,15 @@ module.exports = (cl) => {
     // Most pickers have no title; the text of their field says what they are for.
     const pickerRow = (picker) => row(picker.name, picker.prefix, picker.title || picker.placeholder || picker.name, { symbol: "magnifyingglass" })
 
-    const pickerRows = () => cl.getPickers().filter((picker) => picker.prefix && picker.name !== "help").map(pickerRow)
+    // The lists of a plugin whose program is missing come last and say so.
+    function pickerRows() {
+        const missing = new Map(cl.getPlugins().filter((each) => each.requires && !each.requires.optional && !each.requires.installed).map((each) => [each.name, each.requires.name]))
+        const lists = cl.getPickers().filter((picker) => picker.prefix && picker.name !== "help")
+        return [
+            ...lists.filter((picker) => !missing.has(picker.plugin)).map(pickerRow),
+            ...lists.filter((picker) => missing.has(picker.plugin)).map((picker) => ({ ...pickerRow(picker), description: `${missing.get(picker.plugin)} is not installed` })),
+        ]
+    }
 
     function commandRow(command) {
         const title = command.title.replace("${query}", "…")

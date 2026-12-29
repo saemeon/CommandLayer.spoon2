@@ -12,7 +12,8 @@ npm run lint        # spoon.json and the JavaScript
 npm test            # the kernel and the plugins against a fake host
 npm run typecheck   # the Spoon against Hammerspoon 2's API
 npm run build       # the Spoon's init.d.ts
-npm run readme      # the generated part of the README
+npm run reference   # docs/reference.md, from the plugins
+npm run docs        # the website, from the README and docs/
 ```
 
 To run a clone in Hammerspoon 2, give its folder as `path` in place of `source`:
@@ -29,7 +30,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 - If a tool already does the job, the plugin calls it.
 - A mistake in a person's file is shown to them, not only logged.
 - A plugin comes with a test in `tests/`. A bug fix comes with a test that fails without it.
-- After a change to the Spoon, raise `version` in `spoon.json` and commit the files that `npm run build` and `npm run readme` change.
+- After a change to the Spoon, raise `version` in `spoon.json` and commit the files that `npm run build` and `npm run reference` change.
 
 ## Where things are
 
@@ -38,4 +39,4 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 - [`ROADMAP.md`](ROADMAP.md): open work.
 - [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md): instructions for coding agents.
 
-The repository is based on [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template), whose tooling generates the end of the README and the docs site.
+The repository is based on [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template), whose tooling checks the Spoon.

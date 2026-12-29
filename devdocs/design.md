@@ -213,7 +213,7 @@ the world through `cl`.
 |---|---|
 | `name` | The plugin's name. Every command id and source name is `name` or starts with `name.`. |
 | `configuration` | `{ "<key>": declaration }`; the setting is `"<name>.<key>"`. See "Settings of a plugin" below. |
-| `configurationDefaults` | `{ "<setting>": value }`: another default for a declared setting. |
+| `configurationDefaults` | `{ "<setting>": value }`: another default for a declared setting. With `"<name>.enabled": false` for itself, a plugin ships switched off and is not loaded until the person switches it on. |
 | `needed` | `true` for a plugin that cannot be off, as the launcher or its settings could not be opened without it. It has no `"<name>.enabled"`. |
 | `commands` | A list of commands. |
 | `sources` | `{ "<name>": source }`. |
@@ -222,7 +222,7 @@ the world through `cl`.
 | `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |
 | `context` | `{ key: getter }` or `{ key: { get, when, item } }`. |
 | `links` | `{ "<word>": "https://…" }`: the pages of the tools its texts name. The settings window makes the word a link where it is first. |
-| `requires` | `{ name, install, program }`: what has to be on the Mac, how to install it, and its command line tool. `installed: () => boolean` in place of `program` for anything else. For the settings window and the schema; the plugin loads without it. |
+| `requires` | `{ name, install, program }`: what has to be on the Mac, how to install it, and its command line tool. `installed: () => boolean` in place of `program` for anything else. Without it the plugin's commands come last in every list, marked as not installed, and a pick or a key says what to install; `cl.executeCommand` still runs them. The kernel looks again at each open. `optional: true` when the plugin works without it: then it is only shown in the settings window. |
 | `presenters` | `{ "<name>": presenter }`, see "Presenter" below. The plugin of the one the kernel falls back on has no switch. |
 | `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |

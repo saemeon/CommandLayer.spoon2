@@ -1087,3 +1087,15 @@ Pausing is `torrents/stop` and `torrents/start`, the names since qBittorrent 5.0
 ## [2026-12-29] done | A key in a Yes/No question is no answer
 
 The question took every key for No. It treats a key as the other questions do now: `cmd+k` does nothing there, and a key that opens a list leaves for that list.
+
+## [2026-12-29] decision | Plugins do not clutter the lists
+
+Owner: "it would clutter many people". A new user got about 150 commands, some of them for programs they do not have.
+Radarr, Sonarr, qBittorrent, IMDb, QR Code and Fortune ship switched off. A plugin says so with `configurationDefaults`; the kernel loaded such a plugin all the same before, and does not now.
+Commands of a plugin whose program is missing are not hidden (first plan) but last, marked, and say what to install (owner: "maybe they should just have low priority in the list"). They stay registered, so a key for one is no mistake on a Mac without the program, as the files are often shared between Macs.
+
+## [2026-12-29] decision | The website is about Command Layer, not a list of Spoons
+
+Owner: the landing page is "for repositories that ship multiple spoons"; keep "Learn more", "just make it suiting for our setup".
+`tools/generate-site.js` makes the site from the README and `docs/`, so nothing is written twice. The template's `generate-docs.js` still makes the page on the options of `init.js`.
+The generated "The Spoons" section of the README is gone, and with it `npm run readme` and its workflow. `npm run reference` updates `docs/reference.md`.

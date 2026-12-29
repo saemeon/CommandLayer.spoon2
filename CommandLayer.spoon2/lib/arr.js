@@ -39,6 +39,7 @@ const arr = ({ name, displayName, finds, symbol, port, website }) => (cl) => {
         configuration: {
             address: { type: "string", format: "uri", default: "", description: `Where your ${displayName} is, such as http://localhost:${port}. The commands show once it is set.` },
         },
+        configurationDefaults: { [`${name}.enabled`]: false },
         commands: [
             {
                 id: `${name}.search`, title: "Search for ${query}", category: displayName, icon: { symbol }, prefix: `${name} `, when: `${name}Address`,

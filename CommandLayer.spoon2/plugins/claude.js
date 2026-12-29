@@ -83,7 +83,7 @@ function plugin(cl) {
         name: "claude", displayName: "Claude",
         description: "Lists the running sessions of Claude Code and goes to one. Asks Claude about the selected text, or what you type: the question opens in Claude's app, or in a terminal with Claude Code.",
         links: { "Claude Code": "https://code.claude.com/docs" },
-        requires: { name: "Claude Code", program: "claude", install: "see claude.com/claude-code" },
+        requires: { name: "Claude Code or Claude's app", installed: () => hasApp() || cl.host.hasProgram("claude"), install: "see claude.com/claude-code" },
         configuration: {
             prompts: {
                 type: "array", items: { type: "string" },

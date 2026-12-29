@@ -12,7 +12,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
-- Off as shipped, for plugins that serve one service or a small group (owner, 2026-12-29: "it would clutter many people"); which ones is open. `configurationDefaults` can say it already, but the kernel loads such a plugin all the same, as with `vscodebridge`.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser: Clipboard (blagerweij) in about 15 lines, ClipHistory (znull) with a wait of 0.25 s before the first preview.
 - The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).
@@ -147,7 +146,8 @@ The command line tools (2026-12-29), each once its program is installed:
 - [ ] `bluetooth `: the headphones connected and disconnected; Translate on selected text, once English and German are downloaded in System Settings
 - [x] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app
 - [ ] New Claude Session… opens one in a project
-- [ ] qBittorrent: with the address set, `qbittorrent ` shows the downloads and their speed changes; a pick pauses one and resumes it; Set API Key… when it asks for a sign-in
+- [ ] a command whose program is missing (`>describe data`, DuckDB) is last and says what to install
+- [ ] qBittorrent: switched on and with the address set, `qbittorrent ` shows the downloads and their speed changes; a pick pauses one and resumes it; Set API Key… when it asks for a sign-in
 - [ ] Radarr and Sonarr: with an address set, `cmd+.` on an IMDb page opens the search with the title found
 - [ ] Show QR Code for selected text, read by a phone; Read Aloud and Stop Reading
 

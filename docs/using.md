@@ -36,7 +36,11 @@ Typed text orders the rows by match. Among similar matches, what you use often c
 
 ## Programs
 
-Some plugins call a program, such as ripgrep or `gh`. The plugin's page in the settings window says which one is missing and how to install it. The [reference](reference.md) says it too.
+Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and marked as not installed. Pick one to see how to install the program.
+
+## Plugins that are off
+
+A few plugins that not many people need are switched off at first: Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the settings window, under Plugins.
 
 ## Permissions
 

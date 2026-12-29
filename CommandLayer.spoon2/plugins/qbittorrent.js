@@ -132,6 +132,7 @@ function plugin(cl) {
         configuration: {
             address: { type: "string", format: "uri", default: "", description: "Where the web interface of your qBittorrent is, such as http://localhost:8080. The key is not kept here but in macOS's Keychain, by the command Set API Key…." },
         },
+        configurationDefaults: { "qbittorrent.enabled": false },
         commands: [
             ...parts.commands,
             { id: "qbittorrent.open", title: "Open the Web Interface", category: "qBittorrent", icon: { symbol: "globe" }, when: "qbittorrentAddress", run: open },

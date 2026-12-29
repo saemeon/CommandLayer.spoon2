@@ -37,7 +37,7 @@ The guide covers Spoons in general. On top of that, this repository's tooling ex
 
 `Example.spoon2/init.js` follows all of these: copy it when starting a new Spoon. Most repositories delete it once they have Spoons of their own, so if it isn't here, use the template's copy at https://github.com/Hammerspoon/Spoons2Template/tree/main/Example.spoon2.
 
-The README's list of Spoons (between the `BEGIN SPOONS` and `END SPOONS` markers) and the docs site are generated from these comments and `spoon.json`. Never edit the generated part of the README by hand: change the Spoon and run `npm run readme`.
+The page "Options in init.js" of the docs site is generated from these comments and `spoon.json`. `docs/reference.md` is generated from the plugins: change the plugin and run `npm run reference`.
 
 ## Commands
 
@@ -48,11 +48,11 @@ Run `npm install` once, then:
 | `npm run lint` | Checks every `spoon.json` (`tools/validate-spoons.js`) and lints the JavaScript with ESLint, including the Spoon rules in `tools/eslint-plugin-spoon.js` |
 | `npm run build` | Builds every Spoon's `init.d.ts`, and compiles Spoons written in TypeScript to `init.js`. `npm run build:check` fails if any built file is out of date, as the Lint workflow does |
 | `npm run typecheck` | Type-checks the Spoons against `types/hammerspoon.d.ts` with TypeScript. Advisory: it can flag code that works, so judge each error, but a misspelled `hs.*` name is always a real bug |
-| `npm run readme` | Regenerates the list of Spoons in README.md |
+| `npm run reference` | Regenerates docs/reference.md from the plugins |
 | `npm run docs` | Builds the docs site into `_site/` |
 | `npm test` | Tests the tooling itself |
 
-Run `npm run build`, `npm run lint`, `npm run typecheck` and `npm run readme` after changing a Spoon, and fix what they report before finishing.
+Run `npm run build`, `npm run lint`, `npm run typecheck` and `npm run reference` after changing a Spoon, and fix what they report before finishing.
 
 ## Making changes
 
@@ -69,5 +69,5 @@ Run `npm run build`, `npm run lint`, `npm run typecheck` and `npm run readme` af
 - `tools/lib/discover.js` finds the Spoons, and works out the repository's `owner/repo` (from `$SPOONS_REPOSITORY`, `$GITHUB_REPOSITORY` or the `origin` remote) and docs URL (`$SPOONS_DOCS_URL`, or GitHub Pages').
 - `tools/build.js` builds each Spoon's `init.d.ts` with TypeScript's `tsc` (from JSDoc, for a Spoon written in JavaScript), compiles Spoons written in TypeScript, and adds the `declare global` block that registers each Spoon in Hammerspoon 2's `HSSpoons` interface.
 - `schema/spoon.schema.json` describes `spoon.json`, and matches what Hammerspoon 2 accepts.
-- `.github/workflows/`: `lint.yml` (pull requests and pushes, including `npm run build:check`), `readme.yml` (commits the regenerated README on pushes to `main`), `docs.yml` (publishes `_site/` to GitHub Pages), `template-updates.yml` (weekly, runs `tools/check-template-updates.js`, which opens an issue when the template has a release newer than `.github/spoons2-template.json`'s `version`) and `release.yml` (only in the template: drafts a release when that version changes).
+- `.github/workflows/`: `lint.yml` (pull requests and pushes, including `npm run build:check`), `docs.yml` (publishes `_site/` to GitHub Pages), `template-updates.yml` (weekly, runs `tools/check-template-updates.js`, which opens an issue when the template has a release newer than `.github/spoons2-template.json`'s `version`) and `release.yml` (only in the template: drafts a release when that version changes).
 - `.github/spoons2-template.json` records the template version this repository last took changes from. Only change its `version` when taking the template's changes, or when the user asks to skip them. In the template itself, bumping it is how a release is made.

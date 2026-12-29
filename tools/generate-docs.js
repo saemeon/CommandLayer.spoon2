@@ -319,4 +319,4 @@ if (require.main === module) {
     main()
 }
 
-module.exports = { spoonPage, indexPage }
+module.exports = { spoonPage, indexPage, stylesheet }

@@ -1233,6 +1233,73 @@ describe("core gaps", () => {
     })
 })
 
+describe("a plugin that needs a program", () => {
+    const here = new Set()
+    const made = (settings, keybindings) => {
+        here.clear()
+        /** @type {string[]} */
+        const ran = []
+        const tool = () => ({
+            name: "tool", requires: { name: "Tool", program: "tool", install: "brew install tool" }, pickers: [{ name: "tool", title: "Tool", prefix: "tool " }],
+            commands: [{ id: "tool.go", title: "Go Fast", run: () => { ran.push("tool") } }, { id: "tool.on", title: "On This", args: { item: { kind: "x" } }, run: () => {} }],
+        })
+        const other = () => ({ name: "other", configurationDefaults: { "quickOpen.defaultPicker": "root" }, pickers: [{ name: "root", placeholder: "Search" }, { name: "palette", prefix: ">", sources: ["commands"] }], keybindings: [{ key: "cmd+k", command: "quickOpen.showActions" }], commands: [{ id: "other.go", title: "Let Things Go", run: () => { ran.push("other") } }, { id: "other.on", title: "Zoom", args: { item: { kind: "x" } }, run: () => {} }],
+            sources: { "other.rows": { mode: "list", pickers: ["root"], rows: () => [{ kind: "x", id: "1", label: "X" }] } } })
+        const all = setup([tool, other], { settings, keybindings, services: { hasProgram: (name) => here.has(name) } })
+        /** @type {string[]} */
+        const alerts = []
+        all.host.alert = (text) => alerts.push(text)
+        const rows = () => all.host.view.rows.map((row) => row.description === undefined ? row.label : `${row.label} (${row.description})`)
+        const open = async (query) => { all.kernel.hide(); all.kernel.enter({ query }); for (let i = 0; i < 5; i++) await tick(); return rows() }
+        return Object.assign(all, { ran, alerts, rows, open })
+    }
+
+    it("has its commands last, whatever is typed, with what is missing", async () => {
+        const { open, rows, host, kernel } = made()
+        // "Go Fast" is the better match.
+        assert.deepEqual(await open(">go"), ["Let Things Go", "Go Fast (Tool is not installed)"])
+        await open("")
+        host.highlight("X")
+        kernel.press("cmd+k")
+        await tick()
+        await tick()
+        assert.deepEqual(rows(), ["Zoom", "On This (Tool is not installed)"])
+    })
+
+    it("says what to install in place of running, by a pick or a key, until it is there", async () => {
+        const { open, host, kernel, ran, alerts, problems } = made(undefined, '[{ "key": "ctrl+t", "command": "tool.go", "global": true }]')
+        assert.deepEqual(problems, [])
+        await open(">go")
+        await host.pick("Go Fast")
+        kernel.hide()
+        kernel.press("ctrl+t")
+        await tick()
+        assert.deepEqual([ran, alerts], [[], Array(2).fill("This needs Tool, which is not installed: brew install tool")])
+        here.add("tool")
+        assert.deepEqual(await open(">go"), ["Go Fast (⌃T)", "Let Things Go"])
+        await host.pick("Go Fast")
+        assert.deepEqual(ran, ["tool"])
+    })
+})
+
+describe("a plugin that ships switched off", () => {
+    const quiet = () => ({ name: "quiet", displayName: "Quiet", configurationDefaults: { "quiet.enabled": false }, configuration: { size: { type: "number", default: 1 } }, commands: [{ id: "quiet.go", title: "Go", run: () => {} }] })
+
+    it("is not loaded until the person switches it on", () => {
+        const off = setup([quiet], { settings: '{ "quiet.size": 2 }' })
+        assert.deepEqual(off.problems, [])
+        assert.ok(!off.kernel.getCommands().some((each) => each.id === "quiet.go"))
+        assert.equal(off.kernel.settingsSchema().properties["quiet.enabled"].default, false)
+        const on = setup([quiet], { settings: '{ "quiet.enabled": true }' })
+        assert.ok(on.kernel.getCommands().some((each) => each.id === "quiet.go"))
+    })
+
+    it("is named in the mistake about a key for it", () => {
+        const { problems } = setup([quiet], { keybindings: '[{ "key": "ctrl+g", "command": "quiet.go", "global": true }]' })
+        assert.deepEqual(problems.map((each) => each.message), ['ctrl+g: the plugin Quiet, with the command "quiet.go", is off'])
+    })
+})
+
 describe("presenters", () => {
     // A second presenter, as small as the contract allows: it keeps what it was given.
     const second = (seen, broken = false) => {

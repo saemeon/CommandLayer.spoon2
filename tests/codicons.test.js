@@ -28,8 +28,10 @@ describe("codicons", () => {
 
     it("has a codicon for the SF Symbol of every shipped command, but for the ones known to have none", () => {
         const names = fs.readdirSync(path.join(__dirname, "../CommandLayer.spoon2/plugins")).map((file) => file.replace(/\.js$/, ""))
-        const { kernel, problems } = setup(names.map((name) => plugin(name)))
-        assert.deepEqual(problems, [])
+        const on = JSON.stringify(Object.fromEntries(names.map((name) => [`${name}.enabled`, true])))
+        const { kernel, problems } = setup(names.map((name) => plugin(name)), { settings: on })
+        // Those that cannot be off have no such setting.
+        assert.deepEqual(problems.filter(({ message }) => !message.includes(".enabled")), [])
         const { CODICONS } = plugin("codicons")
         const symbols = new Set(kernel.getCommands().map((command) => command.icon?.symbol).filter(Boolean))
         assert.ok(symbols.size >= 70, `only ${symbols.size} symbols found`)

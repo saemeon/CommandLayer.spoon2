@@ -146,7 +146,22 @@ describe("the documentation", () => {
 
     it("names every shipped plugin and setting in the reference, as they are now", () => {
         const { reference } = require("../tools/generate-reference.js")
-        assert.equal(read("docs/reference.md"), reference(), "run npm run readme")
+        assert.equal(read("docs/reference.md"), reference(), "run npm run reference")
         assert.ok(reference().includes("| `windows ` | Open Windows | [Windows](#windows) |"))
+    })
+
+    it("makes a website whose links lead to its own pages, headings and pictures", () => {
+        const { site } = require("../tools/generate-site.js")
+        const files = site()
+        for (const [name, text] of Object.entries(files)) {
+            if (!name.endsWith(".html")) continue
+            for (const [, target] of text.matchAll(/(?:href|src)="(?!https?:)([^"]+)"/g)) {
+                const [file, anchor] = target.split("#")
+                assert.ok(!file || file in files || fs.existsSync(path.join(__dirname, "..", file)), `${name}: ${target}`)
+                if (anchor) assert.ok(files[file || name].includes(`id="${anchor}"`), `${name}: ${target}`)
+            }
+        }
+        assert.ok(files["index.html"].includes("Learn more"))
+        assert.ok(!files["index.html"].includes("flowchart"))
     })
 })

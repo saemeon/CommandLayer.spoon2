@@ -7,6 +7,7 @@ const plugin = (cl) => ({
     name: "imdb", displayName: "IMDb",
     description: "Searches IMDb in the browser for the film, series or person you type.",
     links: { IMDb: "https://www.imdb.com" },
+    configurationDefaults: { "imdb.enabled": false },
     commands: [{
         id: "imdb.search", title: "Search for ${query}", category: "IMDb", icon: { symbol: "magnifyingglass" }, prefix: "imdb ",
         args: { query: { text: true, placeholder: "Search IMDb" } },

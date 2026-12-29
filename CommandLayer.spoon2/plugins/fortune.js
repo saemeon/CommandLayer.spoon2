@@ -7,6 +7,7 @@ module.exports = (cl) => ({
     description: "Shows a short random saying from the program fortune.",
     links: { fortune: "https://github.com/shlomif/fortune-mod" },
     requires: { name: "fortune", program: "fortune", install: "brew install fortune" },
+    configurationDefaults: { "fortune.enabled": false },
     commands: [{
         id: "fortune.show", title: "Fortune", category: "Fun", icon: { symbol: "sparkles" },
         run: async () => {

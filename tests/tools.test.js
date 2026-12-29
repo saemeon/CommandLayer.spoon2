@@ -21,7 +21,7 @@ function launcher(name, answers, { context = {}, settings, exists = () => true, 
         sources: { others: { mode: "list", pickers: ["root"], kinds: [...new Set(rows.map((row) => row.kind))], rows: () => rows } },
     })
     const made = setup([plugin("workbench"), ...targets, others, plugin(name)], {
-        settings: settings && JSON.stringify(settings),
+        settings: JSON.stringify({ [`${name}.enabled`]: true, ...settings }),
         services: { home: "/me", expand: (path) => path.replace(/^~/, "/me"), fs: { exists, read: () => null, modified: () => 0 }, hasProgram: () => true, ...services },
     })
     const alerts = []
@@ -413,7 +413,7 @@ describe("radarr, sonarr and imdb", () => {
     const browsing = (settings, page) => {
         const calls = []
         const browser = () => ({ name: "browser", commands: [{ id: "browser.open", run: ({ page: { url } }) => { calls.push(url) } }], context: { activeTab: () => page }, sources: { "browser.tabs": { mode: "list", kinds: ["tab"], pickers: ["root"], rows: () => page ? [page] : [] } } })
-        const made = setup([plugin("workbench"), browser, plugin("radarr"), plugin("sonarr"), plugin("imdb")], { settings: JSON.stringify(settings) })
+        const made = setup([plugin("workbench"), browser, plugin("radarr"), plugin("sonarr"), plugin("imdb")], { settings: JSON.stringify({ "radarr.enabled": true, "sonarr.enabled": true, "imdb.enabled": true, ...settings }) })
         const alerts = []
         made.host.alert = (text) => alerts.push(text)
         return Object.assign(made, { calls, alerts })
