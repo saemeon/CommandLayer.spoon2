@@ -1167,3 +1167,10 @@ The page Applications of the settings window has a table of the apps, like that 
 `lib/whatruns.js` makes the row for a kept entry (`rowFor`), for favorites and aliases alike, so an app found by its alias has the actions of an app.
 Which plugin has such a table is a constant of the page (`THINGS`). A second one would be a reason to let a plugin declare it.
 The settings of the key guide moved from a page Keys, which read like Keybindings, to the top of the page Keybindings, folded: they matter only with keys pressed one after the other.
+
+## [2026-12-29] finding | What the Hammerspoon Chooser can draw, from its source
+Read at tag 2.0.1 (`Modules/hs.chooser/Views/`). A row is fixed: an image of 32 points, `text`, `subText` below, `⌘1` to `⌘0` at the right. No headings, no text at the right,
+no footer; other fields of a choice are handed back and not drawn. All rows have one height, and the height of the list is rows times that height, so a heading is more work there than text at the right.
+A row with `valid: false` as a heading is dimmed, takes a whole row and a `⌘` digit, and the arrow keys stop on it. `frame` and `onSelectionChange` are the only ways to put something beside it.
+`hs.ui.window` is native too, but has no text field, no scrolling and no glass, and is a normal window, not a panel that leaves the other app active. So a list of our own needs a web view (measured above).
+The project takes such requests: colours (#236, 8 days), text sizes (#226, 14 days), `onSelectionChange` (#390, 2 days), `frame` (#449, the same day).
