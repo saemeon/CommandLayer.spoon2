@@ -17,7 +17,7 @@ module.exports = (cl) => {
         description: "Lets commands depend on the clipboard, this Mac's name and whether it is online.",
         configuration: {
             privateTypes: {
-                type: "array", default: [],
+                type: "array", items: { type: "string" }, default: [],
                 description: "More pasteboard types that keep a copy out of the context key clipboard. The markers of nspasteboard.org, which password managers set, always do.",
             },
         },

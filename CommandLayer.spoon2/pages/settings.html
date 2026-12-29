@@ -12,8 +12,8 @@ header { grid-column: 1 / 3; display: flex; gap: 6px; align-items: center; paddi
 header button.file { border: 0; background: none; padding: 5px; border-radius: 6px; color: var(--soft); line-height: 0; }
 header button.file:hover { background: var(--card); color: CanvasText; }
 header svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
-#message { margin-left: auto; color: light-dark(#b3261e, #ff8a80); max-width: 480px; text-align: right; }
-#search { width: 206px; margin-left: -6px; }
+#message { color: light-dark(#b3261e, #ff8a80); max-width: 480px; text-align: right; }
+#search { flex: 1; min-width: 200px; padding: 5px 9px; }
 table { width: 100%; border-collapse: collapse; }
 th { position: sticky; top: 0; background: var(--page); text-align: left; color: var(--soft); font-weight: 500; padding: 7px 12px; border-bottom: 1px solid var(--line); }
 td { padding: 5px 12px; height: 32px; }
@@ -31,14 +31,17 @@ table.keys tbody tr[aria-selected=true]:hover td { background: var(--accent); }
 table.keys tr[aria-selected=true] button { color: inherit; }
 table.keys tr.edit td { padding: 8px 0 14px; }
 kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
-.group { padding: 12px 10px 4px; color: var(--soft); font-weight: 600; }
+nav button.group { justify-content: flex-start; }
+nav button.group::before { content: "›"; width: 8px; font-size: 18px; line-height: 18px; color: var(--soft); }
+nav button.group[aria-expanded=true]::before { transform: rotate(90deg); }
+nav button.inside { padding-left: 26px; }
 nav { overflow: auto; border-right: 1px solid var(--line); padding: 8px; }
 nav button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 6px 10px; border-radius: 6px; text-align: left; }
 nav button[aria-current=true] { background: var(--accent); color: white; }
 nav button.off { opacity: .5; }
 nav small { opacity: .65; white-space: pre; }
 main { overflow: auto; padding: 18px 24px 40px; }
-h2 { margin: 0 0 4px; font-size: 18px; }
+h2 { margin: 0 0 4px; font-size: 22px; }
 h3 { margin: 22px 0 6px; font-size: 13px; }
 p { margin: 0 0 8px; color: var(--soft); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
@@ -67,6 +70,9 @@ button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
 .setting p { margin: 0 0 6px; }
 .setting label.check { display: flex; gap: 8px; align-items: baseline; color: var(--soft); }
 .setting select, .setting input[type=text] { width: 300px; max-width: 100%; }
+.values { max-width: 420px; }
+.values .row { min-height: 32px; padding: 4px 6px 4px 12px; }
+.values .row > input { flex: 1; }
 .setting .card select { width: 230px; }
 .setting .card label input[type=text] { width: 110px; }
 .setting .card input[type=number] { width: 56px; }
@@ -96,6 +102,8 @@ let state = null
 let page = "set:quickOpen"
 // The row of the keybindings that is open, as the text of what it runs.
 let editing = null
+// The groups of the sidebar that are open.
+const unfolded = new Set()
 // The sources opened on a list's page, and what was found in each since the last refresh.
 const opened = new Set()
 let found = {}
@@ -251,6 +259,17 @@ function ending(list) {
     return [el("p", { style: "margin-top:22px" }, el("button", { className: "plain", onclick: () => { if (list.own) page = "list:root"; change({ do: "reset", name: list.name }) } }, list.own ? "Delete This List" : "Reset to Default"))]
 }
 
+// An array of texts or numbers: one row for each, and a field for one more.
+function valuesControl({ key, value, items }, set) {
+    const values = value ?? []
+    const more = el("input", { type: items.type === "number" ? "number" : "text", ariaLabel: `Add to ${key}` })
+    const add = () => { if (more.value.trim()) set([...values, items.type === "number" ? Number(more.value) : more.value.trim()]) }
+    more.onkeydown = (event) => { if (event.key === "Enter") add() }
+    return el("div", { className: "card values" }, ...values.map((each, index) => row(String(each), null,
+        el("button", { className: "x", ariaLabel: `Remove ${each} from ${key}`, onclick: () => set(values.filter((_, at) => at !== index)) }, "✕"))),
+    el("div", { className: "row" }, more, el("button", { className: "plain", onclick: add }, "Add")))
+}
+
 // An array of objects: one row for each, with a control for each declared property. The first
 // property says what a new one is.
 function arrayControl({ key, value = [], items, offered = () => true }, set) {
@@ -295,6 +314,7 @@ function control(setting, set) {
     if (setting.format === "color-hex") return colorControl(setting, set)
     if (setting.type === "number") return el("input", { type: "number", step: "any", min: setting.minimum ?? setting.exclusiveMinimum ?? "", placeholder: setting.default ?? "", value: setting.value ?? "", onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)), ...label })
     if (setting.type === "array" && setting.items?.properties) return arrayControl(setting, set)
+    if (setting.type === "array" && ["string", "number"].includes(setting.items?.type)) return valuesControl(setting, set)
     if (setting.type === "string") return field(setting.value ?? "", set, label)
     return el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json")
 }
@@ -379,6 +399,8 @@ const keysOf = (rows) => rows.length ? [el("h3", {}, "Keybindings"), keyTable(ro
 
 function show(name) {
     page = name
+    if (/^list:|^\+$/.test(name)) unfolded.add("Lists")
+    else if (settingGroups().some((group) => group.plugin && name === `set:${group.id}`)) unfolded.add("Plugins")
     searched = searchField.value = ""
     draw()
     document.querySelector("main").scrollTop = 0
@@ -403,13 +425,20 @@ function draw() {
     const at = [nav.scrollTop, main.scrollTop]
     const current = list?.parent ? `list:${list.parent}` : page
     const entry = (id, text, note = "", off = false) => matches(text, note, id) ? el("button", { className: off ? "off" : "", "aria-current": String(!typed.length && current === id), onclick: () => show(id) }, text, note ? el("small", {}, note) : null) : null
-    const section = (title, entries) => entries.some(Boolean) ? [title ? el("div", { className: "group" }, title) : null, ...entries] : []
+    // A group is folded until it is opened, or while something in it is found.
+    const section = (title, entries) => {
+        const found = entries.filter(Boolean)
+        if (!found.length) return []
+        const isOpen = typed.length > 0 || unfolded.has(title)
+        for (const each of found) each.classList.add("inside")
+        return [el("button", { className: "group", "aria-expanded": String(isOpen), onclick: () => { if (unfolded.has(title)) unfolded.delete(title); else unfolded.add(title); draw() } }, title), ...(isOpen ? found : [])]
+    }
     const groupEntries = (plugin) => groups.filter((each) => each.plugin === plugin).map((each) => entry(`set:${each.id}`, each.title, "", each.off))
     const nameOfList = (each) => each.title || each.name
     const lists = state.lists.filter((each) => !each.parent).sort((a, b) => (b.name === "root") - (a.name === "root") || nameOfList(a).localeCompare(nameOfList(b)))
     const shared = (each) => lists.filter((other) => nameOfList(other) === nameOfList(each)).length > 1
     nav.replaceChildren(...[
-        ...section("", [entry("changed", "Changed", String(changed.flatMap((each) => each.items).length)), ...groupEntries(false), entry("keys", "Keybindings")]),
+        ...[entry("changed", "Changed", String(changed.flatMap((each) => each.items).length)), ...groupEntries(false), entry("keys", "Keybindings")],
         ...section("Lists", [...lists.map((each) => entry(`list:${each.name}`, nameOfList(each), shownPrefix(each.prefix ?? "") || (shared(each) ? each.name : ""), !each.enabled)), entry("+", "New List…")]),
         ...section("Plugins", groupEntries(true)),
     ].filter(Boolean))

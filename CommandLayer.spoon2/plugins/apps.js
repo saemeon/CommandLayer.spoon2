@@ -118,12 +118,12 @@ function plugin(cl) {
         description: "Opens, switches to, hides and quits applications.",
         configuration: {
             searchPaths: {
-                type: "array",
+                type: "array", items: { type: "string" },
                 default: ["/Applications", "/System/Applications", "~/Applications",
                     "/System/Library/CoreServices/Applications", "/Applications/Xcode.app/Contents/Applications"],
                 description: "The folders apps are listed from.",
             },
-            ignore: { type: "array", default: [], description: "Names of apps that are never listed." },
+            ignore: { type: "array", items: { type: "string" }, default: [], description: "Names of apps that are never listed." },
             confirmQuit: { type: "boolean", default: true, description: "Ask before quitting an app." },
         },
         commands: [

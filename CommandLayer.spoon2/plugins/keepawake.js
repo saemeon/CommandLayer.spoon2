@@ -99,7 +99,7 @@ function plugin(cl) {
         name: "keepawake", displayName: "Keep Awake",
         description: "Keeps the Mac awake for a time, and shows what else does.",
         configuration: {
-            durations: { type: "array", default: [15, 60, 120], description: "The minutes Keep Awake For… offers." },
+            durations: { type: "array", items: { type: "number" }, default: [15, 60, 120], description: "The minutes Keep Awake For… offers." },
             display: { type: "boolean", default: true, description: "Keep the display awake too, not only the machine." },
         },
         commands: [

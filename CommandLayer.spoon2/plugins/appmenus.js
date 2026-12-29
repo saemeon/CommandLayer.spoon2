@@ -79,7 +79,7 @@ function plugin(cl) {
         description: "Finds and picks the menu items of the app in front.",
         configuration: {
             maxDepth: { type: "number", default: 3, description: "How deep submenus are followed." },
-            skipMenus: { type: "array", default: ["Apple", "Services"], description: "Menus that are not listed, by title." },
+            skipMenus: { type: "array", items: { type: "string" }, default: ["Apple", "Services"], description: "Menus that are not listed, by title." },
             cacheSeconds: { type: "number", default: 30, description: "How long an app's menus are kept before they are read again." },
             maxItems: { type: "number", default: 400, description: "At most this many menu items from one app." },
         },

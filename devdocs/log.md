@@ -942,3 +942,8 @@ the part of the Keybindings table that is its own. Keys are changed below their 
 group for each extension, and one table for the keys.
 Not taken: icons in the sidebar (a plugin declares none, and a web page cannot draw SF Symbols), aliases, suggested hotkeys, a switch for each command
 (a list has those).
+
+## [2026-12-29] decision | The settings window follows VS Code more closely
+The owner sent a picture of VS Code's settings: the model is VS Code, and only the old table of plugins had to go. Taken from it: folded groups in the
+sidebar (Lists, Plugins), a search over the full width, and lists of texts or numbers edited in place. Nine settings of the plugins now declare what
+their list holds, which the settings schema passes on to an editor too. Lists of objects are edited in the file, as VS Code does.

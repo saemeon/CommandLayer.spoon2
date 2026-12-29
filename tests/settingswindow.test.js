@@ -12,7 +12,7 @@ const source = (name, pickers = []) => ({ [name]: { mode: "list", pickers, rows:
 const demo = () => ({
     name: "demo", displayName: "Demo Plugin", description: "Shows a demo.",
     configuration: {
-        size: { type: "number", default: 3 }, way: { type: "string", default: "a", enum: ["a", "b"] }, names: { type: "array", default: [] },
+        size: { type: "number", default: 3 }, way: { type: "string", default: "a", enum: ["a", "b"] }, names: { type: "array", default: [] }, tags: { type: "array", items: { type: "string" }, default: [] },
     },
     sources: { ...source("demo.one", ["root", "demo"]), ...source("demo.two") },
     pickers: [{ name: "demo", title: "Demo", prefix: "demo ", placeholder: "Demo rows" }],
@@ -114,6 +114,15 @@ describe("settings window", () => {
         assert.ok(send({ do: "removeKey", command: "workbench.reload", key: "f6" }).error)
         assert.equal(send({ do: "removeKey", command: "workbench.reload", args: { hard: true }, key: "f6" }).error, undefined)
         assert.deepEqual(keys(), ["f5"])
+    })
+
+    it("changes a list of texts, and refuses what is no text", () => {
+        const { send, state } = launcher()
+        const tags = () => state().settings.find((entry) => entry.key === "demo.tags")
+        assert.deepEqual(tags().items, { type: "string" })
+        assert.equal(send({ do: "set", key: "demo.tags", value: ["a", "b"] }).error, undefined)
+        assert.deepEqual(tags().value, ["a", "b"])
+        assert.match(send({ do: "set", key: "demo.tags", value: ["a", 1] }).error, /demo\.tags 2 must be string/)
     })
 
     it("takes for a field of a list what its declaration takes", () => {

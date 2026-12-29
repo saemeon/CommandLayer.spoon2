@@ -151,8 +151,7 @@ function plugin(cl) {
                 id: command.id, plugin: command.plugin, title: command.title.replace("${query}", "…"), keys: keysFor({ command: command.id }),
             })),
             keybindings: keyTable(),
-            settings: cl.getConfiguration().filter(({ key }) => key !== "pickers")
-                .map(({ items, ...setting }) => setting),
+            settings: cl.getConfiguration().filter(({ key }) => key !== "pickers"),
             problems: cl.getProblems().map((problem) => `${problem.source}: ${problem.message}`),
             unreadable: Object.keys(FILES).filter((file) => readFile(file).error).map((file) => FILES[file]),
         }

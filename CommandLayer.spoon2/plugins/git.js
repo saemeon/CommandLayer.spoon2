@@ -185,7 +185,7 @@ function plugin(cl) {
         name: "git", displayName: "Git",
         description: "Runs git on a repository: clone, pull, push, branches, stashes and more.",
         configuration: {
-            cloneRoots: { type: "array", default: [], description: "Folders offered to clone into; ~ is your home folder." },
+            cloneRoots: { type: "array", items: { type: "string" }, default: [], description: "Folders offered to clone into; ~ is your home folder." },
             searchLimit: { type: "number", default: 25, description: "The most repositories gh finds for a clone." },
             confirmPush: { type: "boolean", default: true, description: "Ask before pushing." },
             confirmDestructive: { type: "boolean", default: true, description: "Ask before deleting a branch or dropping a stash." },
