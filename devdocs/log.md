@@ -985,3 +985,10 @@ The owner, on the menu bar's list: "it could be kind of a type, since I think co
 `projects.opensWith`; the first two lost their own check. Args stay in the file: the window shows and keeps them. The `commands` of a list are left for later,
 since an entry there can be a list too and has keys and icons.
 The owner on values the window did not show: "do we, at other places, hide things?" A value whose form is not declared had only the button to the file; it is now shown above it.
+
+## [2026-12-29] decision | Every shipped setting declares its form and can be changed in the window
+The owner: "we should declare everything", "i think most things should be editable", and "we should still allow users do bring plugins without this support. so we keep plugins diy simple".
+The seven settings that only the file could change (`quicklinks.links`, `shell.commands`, `applescript.scripts`, `raycast.commands`, `windows.layouts`,
+`spoons.methods`, `quickOpen.keyGroups`) say what they hold; a test asks this of every shipped plugin, and none of a person's own. A part that is a list or an object is a field with JSON.
+finding: VS Code draws lists of plain values and objects of plain values, and sends everything nested to "Edit in settings.json" (its contribution points page), so
+this goes further. JSON Schema draft-07, 7.2: "Implementations MAY add custom format attributes"; `color-hex` is one of VS Code's, `command` is ours.

@@ -264,7 +264,7 @@ function settingsSchema(declared) {
     const definitions = {}
     for (const [key, declaration] of Object.entries(declared).sort(([a], [b]) => a.localeCompare(b))) {
         properties[key] = {}
-        for (const field of ["type", "default", "enum", "description", "items", "properties", "format", "minimum", "exclusiveMinimum", "maximum"]) {
+        for (const field of ["type", "default", "enum", "description", "items", "properties", "format", "minimum", "exclusiveMinimum", "maximum", "editPresentation"]) {
             if (field in declaration) properties[key][field] = declaration[field]
         }
         // What every entry of an object looks like is written once, for the entries there are and new ones.

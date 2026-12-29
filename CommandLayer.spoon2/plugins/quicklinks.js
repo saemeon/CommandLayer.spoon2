@@ -61,7 +61,7 @@ function plugin(cl) {
         name: "quicklinks", displayName: "Quicklinks",
         description: "Opens links that you name in the settings. A link can take text you type, for example to search one website.",
         configuration: {
-            links: { type: "array", default: [], description: "Your own links, each { title, url, prefix }. A ${query} in the url takes typed text; typing the prefix and the text fills it at once." },
+            links: { type: "array", items: { type: "object", required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" }, prefix: { type: "string" } } }, default: [], description: "Your own links, each { title, url, prefix }. A ${query} in the url takes typed text; typing the prefix and the text fills it at once." },
         },
         commands: [
             {

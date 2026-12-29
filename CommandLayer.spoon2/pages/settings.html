@@ -59,6 +59,10 @@ a:hover { text-decoration: underline; }
 .row .results small { display: inline; margin-left: 8px; }
 .row .results button[aria-current=true] small, .row .results button:hover small { color: inherit; }
 .setting .commands .row > input[type=text] { width: 150px; }
+textarea { font: 12px/1.4 ui-monospace, monospace; padding: 4px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--page); color: CanvasText; resize: vertical; }
+.fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.setting .card .fields label { flex: 1 1 120px; color: var(--soft); font-size: 11px; }
+.setting .card .fields :is(input[type=text], select, textarea) { display: block; width: 100%; margin-top: 2px; }
 .asfile .card { margin-bottom: 8px; }
 .asfile small { overflow-wrap: anywhere; }
 .row.over { box-shadow: inset 0 2px var(--accent); }
@@ -352,17 +356,53 @@ function shownValue(value) {
     return lines.length ? [el("div", { className: "card" }, ...lines.map(([label, note]) => row(label, note)))] : []
 }
 
-// An array of objects: one row for each, with a control for each declared property. The first
-// property says what a new one is.
-function arrayControl({ key, value = [], items, offered = () => true }, set) {
-    const entries = value.map((entry) => ({ ...entry }))
-    const [main, ...others] = Object.entries(items.properties)
-    const lines = movable(entries, set, (entry, index) => [labelOf(entry[main[0]]), null, ...others.map(([name, declared]) => el("label", {}, `${words(name)} `, control({ ...declared, key: `${key} ${index + 1} ${name}`, value: entry[name] ?? declared.default }, (next) => {
-        if (next === null || next === "") delete entry[name]; else entry[name] = next
-        set(entries)
-    })))])
-    const free = main[1].enum.filter((name) => offered(name) && !entries.some((entry) => entry[main[0]] === name))
-    return el("div", { className: "card" }, ...lines, row("", null, dropdown([["", `Add a ${main[0]}…`], ...choices(free)], "", (name) => set([...entries, { [main[0]]: name }]), { ariaLabel: `Add to ${key}` })))
+// A part of an entry that is a list or an object, or can be one, is written as JSON.
+const PLAIN = ["string", "number", "boolean"]
+const asText = (value) => value === undefined ? "" : typeof value === "string" ? value : JSON.stringify(value)
+function jsonControl({ key, type, value, editPresentation }, set) {
+    const read = (text) => {
+        if ([type].flat().includes("string") && !/^\s*[[{]/.test(text)) return set(text)
+        try { set(text.trim() ? JSON.parse(text) : null) } catch { say(`${key.split(" ").at(-1)} must be written as JSON, such as ${type === "array" ? '[1, "two"]' : '{ "symbol": "play" }'}`) }
+    }
+    return textControl({ key, value: asText(value), editPresentation }, read)
+}
+const textControl = ({ key, value, editPresentation }, set) => editPresentation === "multilineText"
+    ? el("textarea", { value: value ?? "", rows: Math.min(8, (value ?? "").split("\n").length), spellcheck: false, ariaLabel: key, onchange: (event) => set(event.target.value) })
+    : field(value ?? "", set, { ariaLabel: key })
+
+// The parts of an entry, each with its name.
+const fieldsOf = (entry, properties, key, done) => Object.entries(properties).map(([name, declared]) => {
+    const store = (next) => { if (next === null || next === "") delete entry[name]; else entry[name] = next; done() }
+    const setting = { ...declared, key: `${key} ${name}`, value: entry[name] ?? declared.default }
+    return el("label", {}, `${words(name)} `, PLAIN.includes(declared.type) ? control(setting, store) : jsonControl(setting, store))
+})
+
+// An array of objects: one row for each. When the first property is one of a set, choosing it adds
+// an entry; otherwise the parts of a new one are filled in first.
+function arrayControl({ key, value, items, offered = () => true }, set) {
+    const entries = (value ?? []).map((entry) => ({ ...entry }))
+    const [[main, { enum: choice }]] = Object.entries(items.properties)
+    const done = () => set(entries)
+    if (choice) {
+        const { [main]: _, ...others } = items.properties
+        const free = choice.filter((name) => offered(name) && !entries.some((entry) => entry[main] === name))
+        return el("div", { className: "card" }, ...movable(entries, set, (entry, index) => [labelOf(entry[main]), null, ...fieldsOf(entry, others, `${key} ${index + 1}`, done)]),
+            row("", null, dropdown([["", `Add a ${main}…`], ...choices(free)], "", (name) => set([...entries, { [main]: name }]), { ariaLabel: `Add to ${key}` })))
+    }
+    const fresh = {}
+    const form = (entry, name, whenDone) => el("div", { className: "fields" }, ...fieldsOf(entry, items.properties, name, whenDone))
+    return el("div", { className: "card" }, ...movable(entries, set, (entry, index) => [form(entry, `${key} ${index + 1}`, done), null]),
+        row(form(fresh, `New in ${key}`, () => {}), null, el("button", { className: "plain", ariaLabel: `Add to ${key}`, onclick: () => set([...entries, fresh]) }, "Add")))
+}
+
+// An object with names of the person's own: an array whose entries hold their name too.
+const NAME = "name"
+function mapControl({ key, value, additionalProperties: declared }, set) {
+    const entries = Object.entries(value ?? {}).map(([name, each]) => ({ [NAME]: name, ...each }))
+    return arrayControl({ key, value: entries, items: { properties: { [NAME]: { type: "string" }, ...declared.properties } } }, (next) => {
+        if (next.some((entry) => !entry[NAME])) return say(`An entry of ${key} needs a name`)
+        set(Object.fromEntries(next.map(({ [NAME]: name, ...each }) => [name, each])))
+    })
 }
 
 function newList() {
@@ -387,7 +427,8 @@ function control(setting, set) {
     if (setting.items?.format === "command") return commandsControl(setting, set)
     if (setting.type === "array" && setting.items?.properties) return arrayControl(setting, set)
     if (setting.type === "array" && ["string", "number"].includes(setting.items?.type)) return valuesControl(setting, set)
-    if (setting.type === "string") return field(setting.value ?? "", set, label)
+    if (setting.type === "object" && setting.additionalProperties?.properties) return mapControl(setting, set)
+    if (setting.type === "string") return textControl(setting, set)
     return el("div", { className: "asfile" }, ...shownValue(setting.value), el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json"))
 }
 

@@ -302,6 +302,42 @@ describe("settings window", () => {
         })
     })
 
+    it("writes a list of entries, and refuses one that lacks a part", () => {
+        const { send, settings } = launcher({}, [plugin("quicklinks"), () => ({ name: "box", configuration: { units: { type: "array", default: [], items: { type: "object", properties: { unit: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 } } } } } })])
+        const set = (key, value) => send({ do: "set", key, value })
+        assert.ok(set("quicklinks.links", [{ title: "Mail", url: "https://mail.example.com", prefix: "m " }]).done)
+        assert.deepEqual(settings()["quicklinks.links"], [{ title: "Mail", url: "https://mail.example.com", prefix: "m " }])
+        assert.match(set("quicklinks.links", [{ title: "Mail" }]).error, /needs a url/)
+        assert.match(set("quicklinks.links", [{ title: "Mail", url: "x", colour: "red" }]).error, /has no "colour"/)
+        assert.match(set("box.units", [{ unit: [1] }]).error, /needs 2 values/)
+        assert.ok(set("box.units", [{ unit: [1, 2] }]).done)
+        assert.match(set("quickOpen.keyGroups", { "ctrl+k m": { icon: { symbol: "play" } } }).error, /needs a title/)
+        assert.ok(set("quickOpen.keyGroups", { "ctrl+k m": { title: "Media", icon: { symbol: "play" } } }).done)
+    })
+
+    it("reads a part that is a list or an object as JSON, and a text as it is", () => {
+        const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const said = []
+        const make = new Function("say", "textControl", `${/const asText = [\s\S]*?\nfunction jsonControl[\s\S]*?\n}\n/.exec(html)?.[0]}; return jsonControl`)((text) => said.push(text), ({ value }, read) => ({ value, read }))
+        const typed = (type, text) => { let got; make({ key: "k 1 part", type }, (value) => { got = value }).read(text); return got }
+        assert.equal(typed(["string", "array"], "ls -l | wc"), "ls -l | wc")
+        assert.deepEqual(typed(["string", "array"], '["ls", "-l"]'), ["ls", "-l"])
+        assert.deepEqual(typed("array", "[0, 0, 0.5, 1]"), [0, 0, 0.5, 1])
+        assert.equal(typed("array", ""), null)
+        assert.equal(said.length, 0)
+        assert.equal(typed("array", "0, 0"), undefined)
+        assert.match(said[0], /part must be written as JSON/)
+        assert.equal(make({ key: "k", type: "array", value: [1, "a"] }, () => {}).value, '[1,"a"]')
+    })
+
+    it("takes a plugin of a person's own that declares only a name, or a setting with a type", () => {
+        const { state, problems } = launcher({ "settings.json": '{ "own.things": [{ "a": 1 }] }' }, [() => ({ name: "bare" }), () => ({ name: "own", configuration: { things: { type: "array", default: [] }, free: {} } })])
+        assert.deepEqual(problems, [])
+        assert.deepEqual(state().problems, [])
+        assert.deepEqual(state().settings.find((each) => each.key === "own.things").value, [{ a: 1 }])
+        assert.equal(state().plugins.find((each) => each.name === "bare").displayName, "bare")
+    })
+
     it("changes one field of a list and keeps the comments, then takes it back", () => {
         const { send, list, texts, settings } = launcher({ "settings.json": '// mine\n{\n    "demo.size": 4, // four\n}\n' })
         assert.deepEqual(send({ do: "list", name: "demo", field: "order", value: "given" }), { done: true, name: null })
@@ -406,10 +442,24 @@ describe("settings window", () => {
     })
 })
 
+// Stands for whatever a plugin asks of its host while it loads.
+const anything = () => new Proxy(function () {}, {
+    get: (_, key) => key === Symbol.toPrimitive ? () => "" : key === Symbol.iterator ? function* () {} : key === "then" ? undefined : anything(),
+    apply: () => anything(),
+})
+
 describe("the shipped plugins", () => {
     const names = fs.readdirSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins")).map((file) => file.replace(/\.js$/, ""))
 
     for (const name of names) {
+        // So that the settings window can change it. A person's own plugin need not say it.
+        it(`${name} says what each of its settings holds`, () => {
+            for (const [key, declared] of Object.entries(plugin(name)(anything()).configuration ?? {})) {
+                assert.ok(declared.type, key)
+                assert.ok(!["array", "object"].includes(declared.type) || declared.items || declared.properties || declared.additionalProperties, key)
+            }
+        })
+
         it(`${name} says what it does in a few short sentences`, () => {
             const text = fs.readFileSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins", `${name}.js`), "utf8")
             const [, title, description] = new RegExp(`name: "${name}", displayName: "([^"]+)",\\s+description: "([^"]+)"`).exec(text) ?? []

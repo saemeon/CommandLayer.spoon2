@@ -32,7 +32,11 @@ function check(name, declared, value) {
     const wrong = checkValue(value, declared)
     if (wrong) throw new Error(`${name} ${wrong}`)
     if (Array.isArray(value) && declared.items) value.forEach((each, index) => check(`${name} ${index + 1}`, declared.items, each))
-    if (isObject(value) && declared.properties) {
+    if (Array.isArray(value) && (value.length < declared.minItems || value.length > declared.maxItems)) throw new Error(`${name} needs ${declared.minItems} values`)
+    for (const field of isObject(value) ? declared.required ?? [] : []) if (value[field] === undefined || value[field] === "") throw new Error(`${name} needs a ${field}`)
+    if (isObject(value) && declared.additionalProperties) {
+        for (const [key, each] of Object.entries(value)) check(`${name}, ${key}`, declared.additionalProperties, each)
+    } else if (isObject(value) && declared.properties) {
         for (const [key, each] of Object.entries(value)) {
             if (!declared.properties[key]) throw new Error(`${name} has no "${key}"`)
             check(`${name}, ${key}`, declared.properties[key], each)
