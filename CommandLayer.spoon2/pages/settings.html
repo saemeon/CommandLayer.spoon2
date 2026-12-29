@@ -9,26 +9,15 @@
 * { box-sizing: border-box; }
 body { margin: 0; font: 13px/1.45 -apple-system, sans-serif; background: var(--page); display: grid; grid-template: 44px 1fr / 230px 1fr; height: 100vh; cursor: default; }
 header { grid-column: 1 / 3; display: flex; gap: 6px; align-items: center; padding: 0 14px; border-bottom: 1px solid var(--line); }
-header button.tab { border: 0; background: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; color: var(--soft); }
-header button.tab[aria-selected=true] { background: var(--card); color: CanvasText; }
 header button.file { border: 0; background: none; padding: 5px; border-radius: 6px; color: var(--soft); line-height: 0; }
 header button.file:hover { background: var(--card); color: CanvasText; }
 header svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 #message { margin-left: auto; color: light-dark(#b3261e, #ff8a80); max-width: 480px; text-align: right; }
-body.wide { grid-template-columns: 1fr 340px; }
-body.wide nav, body:not(.wide) aside, body.lists #search { display: none; }
-body.wide main { padding: 0; }
-#search { width: 240px; }
-aside { overflow: auto; border-left: 1px solid var(--line); padding: 16px; }
-aside .setting { padding: 10px 8px 12px 12px; margin: 0 -8px; }
+#search { width: 206px; margin-left: -6px; }
 table { width: 100%; border-collapse: collapse; }
 th { position: sticky; top: 0; background: var(--page); text-align: left; color: var(--soft); font-weight: 500; padding: 7px 12px; border-bottom: 1px solid var(--line); }
 td { padding: 5px 12px; height: 32px; }
 tr[aria-selected=true] td { background: var(--accent); color: white; }
-.about { display: inline-block; vertical-align: middle; width: calc(100% - 30px); }
-.about small { display: block; color: var(--soft); }
-tr[aria-selected=true] small, tr[aria-selected=true] button { color: inherit; }
-td.key, th.key { width: 120px; }
 table.keys { table-layout: fixed; }
 table.keys th:nth-child(2) { width: 124px; }
 table.keys th:nth-child(3) { width: 104px; }
@@ -37,9 +26,10 @@ table.keys kbd { white-space: nowrap; }
 table.keys td { overflow-wrap: anywhere; }
 table.keys small { display: block; color: var(--soft); }
 table.keys tr[aria-selected=true] small { color: inherit; }
-aside .row { flex-wrap: wrap; }
-tr.command td:first-child { padding-left: 40px; }
-td.on, th.on { width: 60px; text-align: center; }
+table.keys tbody tr:not(.edit):hover td { background: var(--card); }
+table.keys tbody tr[aria-selected=true]:hover td { background: var(--accent); }
+table.keys tr[aria-selected=true] button { color: inherit; }
+table.keys tr.edit td { padding: 8px 0 14px; }
 kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
 .group { padding: 12px 10px 4px; color: var(--soft); font-weight: 600; }
 nav { overflow: auto; border-right: 1px solid var(--line); padding: 8px; }
@@ -91,25 +81,21 @@ button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
 </style>
 </head>
 <body>
-<header role="tablist">
-    <button class="tab" role="tab" data-tab="lists">Lists</button>
-    <button class="tab" role="tab" data-tab="plugins">Plugins</button>
-    <button class="tab" role="tab" data-tab="keybindings">Keybindings</button>
-    <button class="tab" role="tab" data-tab="settings">Settings</button>
-    <input id="search" type="text" aria-label="Search">
+<header>
+    <input id="search" type="text" aria-label="Search settings" placeholder="Search settings…">
     <span id="message" role="status"></span>
     <button class="file" data-file="settings" title="Open settings.json" aria-label="Open settings.json"><svg viewBox="0 0 16 16"><path d="M9 1.5H3.5v13h9V5zM9 1.5V5h3.5M6 8h4M6 11h4"/></svg></button>
     <button class="file" data-file="keybindings" title="Open keybindings.json" aria-label="Open keybindings.json"><svg viewBox="0 0 16 16"><path d="M1.5 4h13v8.5h-13zM4 6.5h.01M6.7 6.5h.01M9.3 6.5h.01M12 6.5h.01M5 10h6"/></svg></button>
 </header>
 <nav></nav>
 <main></main>
-<aside></aside>
 <script>
 "use strict"
 let state = null
-let tab = "lists"
-const chosen = { lists: "root", settings: "quickOpen", plugins: { plugin: null, command: null }, keybindings: null }
-const open = new Set()
+// What is shown: `set:` and a group of settings, `list:` and a list, or `changed`, `keys` or `+`.
+let page = "set:quickOpen"
+// The row of the keybindings that is open, as the text of what it runs.
+let editing = null
 // The sources opened on a list's page, and what was found in each since the last refresh.
 const opened = new Set()
 let found = {}
@@ -206,7 +192,7 @@ function fieldItems(list) {
 function listPage(list) {
     const set = (name, value) => change({ do: "list", name: list.name, field: name, value })
     const title = list.title || list.name
-    const go = (name) => { chosen.lists = name; draw(); document.querySelector("main").scrollTop = 0 }
+    const go = (name) => show(`list:${name}`)
     const parent = state.lists.find((each) => each.name === list.parent)
     const back = parent ? [el("button", { className: "plain", style: "margin-bottom:12px", onclick: () => go(parent.name) }, `‹ ${parent.title || parent.name}`)] : []
     if (!list.enabled) return [...back, el("h2", {}, title), el("p", {}, "This list is off."), ...fieldItems(list)]
@@ -262,7 +248,7 @@ function listPage(list) {
 
 function ending(list) {
     if (!list.own && !list.changed.length) return []
-    return [el("p", { style: "margin-top:22px" }, el("button", { className: "plain", onclick: () => { if (list.own) chosen.lists = "root"; change({ do: "reset", name: list.name }) } }, list.own ? "Delete This List" : "Reset to Default"))]
+    return [el("p", { style: "margin-top:22px" }, el("button", { className: "plain", onclick: () => { if (list.own) page = "list:root"; change({ do: "reset", name: list.name }) } }, list.own ? "Delete This List" : "Reset to Default"))]
 }
 
 // An array of objects: one row for each, with a control for each declared property. The first
@@ -298,7 +284,7 @@ function newList() {
         el("div", { className: "card" }, row("Title", null, title), row("Prefix", "A word ends with a space.", prefix), row("First source", null, source)),
         el("p", { style: "margin-top:14px" }, el("button", { className: "plain", onclick: async () => {
             const answer = await change({ do: "create", title: title.value, prefix: prefix.value, sources: [source.value] })
-            if (answer.name) chosen.lists = answer.name
+            if (answer.name) page = `list:${answer.name}`
         } }, "Create"))]
 }
 
@@ -338,42 +324,6 @@ function itemsOf(setting, of) {
         item(`${setting.key}.${property}`, words(property), of ? `${of} › ${name}` : name, declared, setting.value?.[property], setting.value?.[property] !== undefined, property))
 }
 
-const aboutOf = (plugin) => state.plugins.find((each) => each.name === plugin) ?? { displayName: plugin, description: "" }
-
-// One table of the plugins with their commands below, as Raycast's settings have it.
-function pluginTable() {
-    const typed = searched.toLowerCase().split(/\s+/).filter(Boolean)
-    const matches = (...texts) => typed.every((word) => texts.join(" ").toLowerCase().includes(word))
-    const select = (plugin, command = null) => { chosen.plugins = { plugin, command }; draw() }
-    const selected = (plugin, command = null) => String(chosen.plugins.plugin === plugin && chosen.plugins.command === command)
-    const rows = []
-    for (const toggle of state.settings.filter((setting) => setting.key.endsWith(".enabled")).sort((a, b) => aboutOf(groupOf(a)).displayName.localeCompare(aboutOf(groupOf(b)).displayName))) {
-        const plugin = groupOf(toggle)
-        const about = aboutOf(plugin)
-        const commands = state.commands.filter((command) => command.plugin === plugin)
-        const found = typed.length ? commands.filter((command) => matches(plugin, about.displayName, command.title, command.id)) : commands
-        if (typed.length && !found.length && !matches(plugin, about.displayName, about.description)) continue
-        const isOpen = open.has(plugin) || (typed.length > 0 && found.length > 0)
-        rows.push(el("tr", { "aria-selected": selected(plugin), onclick: () => select(plugin) },
-            el("td", {}, el("button", { className: "x", ariaLabel: isOpen ? `Close ${plugin}` : `Open ${plugin}`, style: commands.length ? "" : "visibility:hidden", onclick: () => { if (open.has(plugin)) open.delete(plugin); else open.add(plugin) } }, isOpen ? "▾" : "▸"), el("div", { className: "about" }, el("b", {}, about.displayName), el("small", {}, about.description))),
-            el("td", { className: "key" }, commands.length ? `${commands.length} ${commands.length === 1 ? "command" : "commands"}` : ""),
-            el("td", { className: "on" }, el("input", { type: "checkbox", checked: toggle.value, ariaLabel: `${plugin} on`, onclick: (event) => event.stopPropagation(), onchange: (event) => change({ do: "set", key: toggle.key, value: event.target.checked === toggle.default ? null : event.target.checked }) }))))
-        if (isOpen) rows.push(...found.map((command) => el("tr", { className: "command", "aria-selected": selected(plugin, command.id), onclick: () => select(plugin, command.id) },
-            el("td", {}, command.title), el("td", { className: "key" }, ...(command.keys.length ? command.keys.map((key) => el("kbd", {}, key.key)) : ["Add key"])), el("td", { className: "on" }))))
-    }
-    return el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Name"), el("th", {}, "Key"), el("th", { className: "on" }, "On"))), el("tbody", {}, ...rows))
-}
-
-function pluginDetails() {
-    const { plugin, command: id } = chosen.plugins
-    const command = state.commands.find((each) => each.id === id)
-    if (command) return [el("h2", {}, command.title), el("p", {}, command.id), el("div", { className: "card" }, ...keyRows(command.keys, { command: id }))]
-    if (!plugin) return [el("p", {}, "Choose a plugin for its settings, or a command for its keys.")]
-    const rows = state.settings.filter((setting) => groupOf(setting) === plugin && setting.key !== `${plugin}.enabled`).flatMap((setting) => itemsOf(setting, "")).map(settingItem)
-    const about = aboutOf(plugin)
-    return [el("h2", {}, about.displayName), el("p", {}, about.description), ...(rows.length ? rows : [el("p", {}, "This plugin has no settings.")])]
-}
-
 // A colour: the field to choose it, its code, and how solid it is.
 function colorControl({ key, value }, set) {
     const opacityOf = (text) => text?.length === 9 ? Math.round(parseInt(text.slice(7), 16) / 2.55) : 100
@@ -397,92 +347,88 @@ function colorControl({ key, value }, set) {
     return el("div", { className: "colour" }, swatch, code, value ? el("label", {}, "Opacity", slider, percent) : null)
 }
 
-// Every key and what it runs, as VS Code's Keyboard Shortcuts has it; what has no key comes last.
-function keyTable() {
-    const typed = searched.toLowerCase().split(/\s+/).filter(Boolean)
-    const rows = state.keybindings.filter((each) => typed.every((word) => [each.label, each.note, each.key, each.when, each.source].join(" ").toLowerCase().includes(word)))
-    return el("table", { className: "keys" }, el("thead", {}, el("tr", {}, ...["Command", "Keybinding", "When", "Source"].map((name) => el("th", {}, name)))),
-        el("tbody", {}, ...rows.map((each) => {
-            const id = JSON.stringify(each.what)
-            return el("tr", { "aria-selected": String(chosen.keybindings === id), onclick: () => { chosen.keybindings = id; draw() } },
-                el("td", {}, each.label, el("small", {}, each.note)), el("td", {}, each.key ? el("kbd", {}, each.key) : null),
-                el("td", {}, each.key ? [each.global ? "everywhere" : "launcher open", each.when].filter(Boolean).join(", ") : ""), el("td", {}, each.source ?? ""))
-        })))
+// Keys and what they run, with VS Code's columns; what has no key comes last. The keys of a clicked
+// row are changed below it.
+function keyTable(rows) {
+    const lines = rows.flatMap((each, index) => {
+        const id = JSON.stringify(each.what)
+        const line = el("tr", { "aria-selected": String(editing === id), onclick: () => { editing = editing === id ? null : id; draw() } },
+            el("td", {}, each.label, el("small", {}, each.note)), el("td", {}, each.key ? el("kbd", {}, each.key) : el("button", { className: "x", ariaLabel: `Add a key for ${each.label}` }, "Add key")),
+            el("td", {}, each.key ? [each.global ? "everywhere" : "launcher open", each.when].filter(Boolean).join(", ") : ""), el("td", {}, each.source ?? ""))
+        const same = (other) => JSON.stringify(other.what) === id
+        if (editing !== id || rows.findLastIndex(same) !== index) return [line]
+        return [line, el("tr", { className: "edit" }, el("td", { colSpan: 4 }, el("div", { className: "card" }, ...keyRows(state.keybindings.filter((other) => same(other) && other.key), each.what))))]
+    })
+    return el("table", { className: "keys" }, el("thead", {}, el("tr", {}, ...["Command", "Keybinding", "When", "Source"].map((name) => el("th", {}, name)))), el("tbody", {}, ...lines))
 }
 
-function keyDetails() {
-    const rows = state.keybindings.filter((each) => JSON.stringify(each.what) === chosen.keybindings)
-    if (!rows.length) return [el("p", {}, "Choose a row to add or remove its keys.")]
-    return [el("h2", {}, rows[0].label), el("p", {}, rows[0].note), el("div", { className: "card" }, ...keyRows(rows.filter((each) => each.key), rows[0].what))]
-}
-
-// The groups on the left: the first part of the keys, the launcher's own first.
+// The settings by the first part of their keys: the launcher's own, then a group for each plugin.
 function settingGroups() {
     const groups = new Map()
-    for (const setting of [...state.settings].sort((a, b) => a.key.localeCompare(b.key))) {
+    const isSwitch = (setting) => Number(setting.key.endsWith(".enabled"))
+    for (const setting of [...state.settings].sort((a, b) => isSwitch(b) - isSwitch(a) || a.key.localeCompare(b.key))) {
         const id = groupOf(setting)
-        const about = state.plugins.find((plugin) => plugin.name === id)
-        if (about && setting.key === `${id}.enabled`) continue
-        if (!groups.has(id)) groups.set(id, { id, title: about?.displayName ?? words(id), note: about?.description, plugin: Boolean(about), items: [] })
+        if (!groups.has(id)) groups.set(id, { id, title: state.plugins.find((plugin) => plugin.name === id)?.displayName ?? words(id), plugin: Boolean(isSwitch(setting)), off: isSwitch(setting) && !setting.value, items: [] })
         groups.get(id).items.push(...itemsOf(setting, groups.get(id).title))
     }
-    return [...groups.values()].sort((a, b) => Number(a.plugin) - Number(b.plugin) || a.title.localeCompare(b.title))
+    return [...groups.values()].sort((a, b) => a.title.localeCompare(b.title))
 }
 
-function settingsPage(nav, main) {
-    const groups = settingGroups()
-    const typed = searched.toLowerCase().split(/\s+/).filter(Boolean)
-    const matches = (group, item) => typed.every((word) => [group.title, item.of, item.name, item.note, item.key].join(" ").toLowerCase().includes(word))
-    const changedCount = groups.flatMap((group) => group.items).filter((item) => item.modified).length
-    if (chosen.settings !== "changed" && !groups.some((group) => group.id === chosen.settings)) chosen.settings = "quickOpen"
-    const entry = (id, text, note) => el("button", { "aria-current": String(!typed.length && chosen.settings === id), onclick: () => { chosen.settings = id; clearSearch(); draw(); main.scrollTop = 0 } }, text, note ? el("small", {}, note) : null)
-    const entries = (some) => some.map((group) => entry(group.id, group.title))
-    nav.replaceChildren(entry("changed", "Changed", String(changedCount)), ...entries(groups.filter((group) => !group.plugin)),
-        el("div", { className: "group" }, "Plugins"), ...entries(groups.filter((group) => group.plugin)))
-    const shown = groups.map((group) => ({ ...group, items: group.items.filter((item) => typed.length ? matches(group, item) : chosen.settings === "changed" ? item.modified : group.id === chosen.settings) }))
-        .filter((group) => group.items.length)
-    if (!shown.length) return main.replaceChildren(el("p", {}, typed.length ? "No setting matches." : "Nothing is changed."))
-    main.replaceChildren(...shown.flatMap((group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), group.note ? el("p", { style: "margin-left:17px" }, group.note) : null,
-        ...group.items.map(settingItem)]).filter(Boolean))
+const settingsOf = (group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), ...group.items.map(settingItem)]
+const keysOf = (rows) => rows.length ? [el("h3", {}, "Keybindings"), keyTable(rows)] : []
+
+function show(name) {
+    page = name
+    searched = searchField.value = ""
+    draw()
+    document.querySelector("main").scrollTop = 0
 }
 
 const searchField = document.querySelector("#search")
-function clearSearch() { searched = searchField.value = "" }
 
 function draw() {
     if (!state) return
-    for (const button of document.querySelectorAll(".tab")) button.setAttribute("aria-selected", String(button.dataset.tab === tab))
-    document.body.className = tab === "plugins" || tab === "keybindings" ? "wide" : tab
-    searchField.placeholder = { plugins: "Search plugins and commands", keybindings: "Search keybindings" }[tab] ?? "Search settings"
-    const focused = document.activeElement?.closest("main, aside") ? document.activeElement.ariaLabel : null
+    const typed = searched.toLowerCase().split(/\s+/).filter(Boolean)
+    const matches = (...texts) => typed.every((word) => texts.join(" ").toLowerCase().includes(word))
+    const groups = settingGroups()
+    const only = (keep) => groups.map((group) => ({ ...group, items: group.items.filter((item) => keep(item, group)) })).filter((group) => group.items.length)
+    const changed = only((item) => item.modified)
+    const list = state.lists.find((each) => `list:${each.name}` === page)
+    const group = groups.find((each) => `set:${each.id}` === page)
+    if (!list && !group && !["changed", "keys", "+"].includes(page)) return show("set:quickOpen")
+
     const nav = document.querySelector("nav")
     const main = document.querySelector("main")
+    const focused = document.activeElement?.closest("main")?.contains(document.activeElement) ? document.activeElement.ariaLabel : null
     const at = [nav.scrollTop, main.scrollTop]
-    const entry = (key, text, note, className = "") => el("button", { className, "aria-current": String((state.lists.find((list) => list.name === chosen.lists)?.parent ?? chosen.lists) === key), onclick: () => { chosen.lists = key; draw(); main.scrollTop = 0 } }, text, note ? el("small", {}, note) : null)
-    if (tab === "lists") {
-        if (chosen.lists !== "+" && !state.lists.some((list) => list.name === chosen.lists)) chosen.lists = "root"
-        const lists = state.lists.filter((list) => !list.parent).sort((a, b) => (b.name === "root") - (a.name === "root") || (a.title || a.name).localeCompare(b.title || b.name))
-        const titles = lists.map((list) => list.title || list.name)
-        const entries = (some) => some.map((list) => entry(list.name, list.title || list.name,
-            shownPrefix(list.prefix ?? "") || (titles.filter((title) => title === (list.title || list.name)).length > 1 ? list.name : ""), list.enabled ? "" : "off"))
-        nav.replaceChildren(entry("+", "New List…"), ...entries(lists))
-        main.replaceChildren(...(chosen.lists === "+" ? newList() : listPage(state.lists.find((list) => list.name === chosen.lists))))
-    } else if (tab === "plugins") {
-        main.replaceChildren(pluginTable())
-        document.querySelector("aside").replaceChildren(...pluginDetails())
-    } else if (tab === "keybindings") {
-        main.replaceChildren(keyTable())
-        document.querySelector("aside").replaceChildren(...keyDetails())
-    } else {
-        settingsPage(nav, main)
-    }
+    const current = list?.parent ? `list:${list.parent}` : page
+    const entry = (id, text, note = "", off = false) => matches(text, note, id) ? el("button", { className: off ? "off" : "", "aria-current": String(!typed.length && current === id), onclick: () => show(id) }, text, note ? el("small", {}, note) : null) : null
+    const section = (title, entries) => entries.some(Boolean) ? [title ? el("div", { className: "group" }, title) : null, ...entries] : []
+    const groupEntries = (plugin) => groups.filter((each) => each.plugin === plugin).map((each) => entry(`set:${each.id}`, each.title, "", each.off))
+    const nameOfList = (each) => each.title || each.name
+    const lists = state.lists.filter((each) => !each.parent).sort((a, b) => (b.name === "root") - (a.name === "root") || nameOfList(a).localeCompare(nameOfList(b)))
+    const shared = (each) => lists.filter((other) => nameOfList(other) === nameOfList(each)).length > 1
+    nav.replaceChildren(...[
+        ...section("", [entry("changed", "Changed", String(changed.flatMap((each) => each.items).length)), ...groupEntries(false), entry("keys", "Keybindings")]),
+        ...section("Lists", [...lists.map((each) => entry(`list:${each.name}`, nameOfList(each), shownPrefix(each.prefix ?? "") || (shared(each) ? each.name : ""), !each.enabled)), entry("+", "New List…")]),
+        ...section("Plugins", groupEntries(true)),
+    ].filter(Boolean))
+
+    if (typed.length) {
+        const settings = only((item, each) => matches(each.title, item.of, item.name, item.note, item.key)).flatMap(settingsOf)
+        const keys = keysOf(state.keybindings.filter((each) => matches(each.label, each.note, each.key, each.when, each.source)))
+        main.replaceChildren(...(settings.length || keys.length ? [...settings, ...keys] : [el("p", {}, "No setting or key matches.")]))
+    } else if (page === "changed") main.replaceChildren(...(changed.length ? changed.flatMap(settingsOf) : [el("p", {}, "No setting is changed.")]))
+    else if (page === "keys") main.replaceChildren(el("h2", {}, "Keybindings"), keyTable(state.keybindings))
+    else if (page === "+") main.replaceChildren(...newList())
+    else if (list) main.replaceChildren(...listPage(list))
+    else if (group) main.replaceChildren(...settingsOf(group), ...keysOf(state.keybindings.filter((each) => each.plugin === group.id)))
     nav.scrollTop = at[0]
     main.scrollTop = at[1]
-    if (focused) document.querySelector(`main [aria-label="${CSS.escape(focused)}"], aside [aria-label="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true })
+    if (focused) document.querySelector(`main [aria-label="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true })
 }
-for (const button of document.querySelectorAll(".tab")) button.onclick = () => { tab = button.dataset.tab; clearSearch(); draw() }
 for (const button of document.querySelectorAll(".file")) button.onclick = () => change({ do: "edit", file: button.dataset.file })
-searchField.oninput = (event) => { searched = event.target.value; draw() }
+searchField.oninput = (event) => { searched = event.target.value; draw(); document.querySelector("main").scrollTop = 0 }
 window.refresh()
 </script>
 </body>

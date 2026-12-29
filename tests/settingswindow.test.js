@@ -96,6 +96,8 @@ describe("settings window", () => {
         const demo = first.find((row) => row.key === "cmd+d")
         assert.deepEqual(demo.what, { name: "demo" })
         assert.equal(demo.label, "Demo")
+        assert.equal(demo.plugin, "demo")
+        assert.equal(first.find((row) => row.what.command === "workbench.reload").plugin, "workbench")
         assert.ok(first.some((row) => row.what.command === "workbench.reload" && !row.key))
 
         send({ do: "addKey", command: "workbench.reload", key: "f5" })

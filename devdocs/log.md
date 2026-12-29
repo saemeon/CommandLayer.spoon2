@@ -933,3 +933,12 @@ arguments, or whose command is gone, can be removed too.
 ## [2026-12-29] decision | The `keybindings ` list is removed
 The owner: "Yes, remove it". The Keybindings tab shows the same and changes it. Gone with the plugin: the prefix `keybindings ` and the setting
 `keybindings.enabled`. Open Keyboard Shortcuts (JSON) still opens the file.
+
+## [2026-12-29] decision | One sidebar in the settings window, no tabs
+The owner asked why Settings needs "Plugins" on top, and sent a picture of Raycast's settings as they are now: one sidebar with a search, the general
+pages, then a page for each extension, and one page for all shortcuts. The window follows it: Changed, Quick Open, Keybindings, the lists, the plugins.
+The table of plugins with details at the side, taken from an older Raycast, is gone. A plugin's page is made from its settings, with its switch first, and
+the part of the Keybindings table that is its own. Keys are changed below their row. VS Code's documentation has the same split: settings in a tree with a
+group for each extension, and one table for the keys.
+Not taken: icons in the sidebar (a plugin declares none, and a web page cannot draw SF Symbols), aliases, suggested hotkeys, a switch for each command
+(a list has those).

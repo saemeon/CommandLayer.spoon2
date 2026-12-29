@@ -87,10 +87,10 @@ function plugin(cl) {
         const pickers = cl.getPickers()
         const commands = cl.getCommands().filter((command) => command.title)
         const title = (command) => [command.category, command.title.replace("${query}", "…")].filter(Boolean).join(": ")
-        const listRow = (picker) => ({ what: { name: picker.name }, label: picker.title ?? picker.name, note: `quickOpen ${JSON.stringify({ picker: picker.name })}` })
+        const listRow = (picker) => ({ what: { name: picker.name }, plugin: picker.plugin, label: picker.title ?? picker.name, note: `quickOpen ${JSON.stringify({ picker: picker.name })}` })
         const commandRow = (id, args) => {
             const command = commands.find((each) => each.id === id)
-            return { what: { command: id, args }, label: command ? title(command) : id, note: [id, args && JSON.stringify(args)].filter(Boolean).join(" ") }
+            return { what: { command: id, args }, plugin: command?.plugin, label: command ? title(command) : id, note: [id, args && JSON.stringify(args)].filter(Boolean).join(" ") }
         }
         const start = pickers.find((picker) => picker.name === cl.setting("quickOpen.defaultPicker"))
         const bound = cl.getKeybindings().map((entry) => {

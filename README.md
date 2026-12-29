@@ -104,10 +104,12 @@ The launcher reloads the files when they are saved and shows mistakes in one ale
 
 Preferences: Open Settings, in the launcher or the menu bar, opens a window for the two files:
 
+- Quick Open: the settings of the launcher itself. Changed: every setting you have set.
+- Keybindings: every key with what it runs and when it works. Click a row to add or remove its keys.
 - Lists: the keys, the sources and the fields of each list, such as its prefix, what comes first and the order. A list that opens from another list is on the page of that list. New lists are made here.
-- Plugins: each plugin on or off, its settings, and the keys of its commands.
-- Keybindings: every key with what it runs and when it works. Keys are added and removed here.
-- Settings: every setting, with a search. A bar marks what you changed.
+- Plugins: a page for each plugin with its switch, its settings and the keys of its commands.
+
+The search covers settings, keys, lists and plugins. A bar marks what you changed.
 
 The window writes to `settings.json` and `keybindings.json`. Your comments and layout stay. A file with a mistake is not changed. Settings that hold a list or an object are edited in the file.
 
@@ -319,7 +321,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.43.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.44.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
