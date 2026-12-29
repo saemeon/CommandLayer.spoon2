@@ -1,0 +1,17 @@
+// IMDb's search for films, series and people. On a page it finds, the plugins for Radarr and Sonarr
+// offer to look the title up there.
+
+"use strict"
+
+const plugin = (cl) => ({
+    name: "imdb", displayName: "IMDb",
+    description: "Searches IMDb in the browser for the film, series or person you type.",
+    links: { IMDb: "https://www.imdb.com" },
+    commands: [{
+        id: "imdb.search", title: "Search for ${query}", category: "IMDb", icon: { symbol: "magnifyingglass" }, prefix: "imdb ",
+        args: { query: { text: true, placeholder: "Search IMDb" } },
+        run: ({ query }) => cl.executeCommand("browser.open", { page: { url: `https://www.imdb.com/find/?q=${encodeURIComponent(query)}` } }),
+    }],
+})
+
+module.exports = plugin

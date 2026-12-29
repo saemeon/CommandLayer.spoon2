@@ -1062,3 +1062,12 @@ One plugin opens `<address>/add/new?term=…`, for a typed title or the IMDb pag
 ## [2026-12-29] done | How settings are declared is documented
 
 It was one cell of a table in `devdocs/design.md`. Now it is a section there, with the control each form gives and how the window writes, and a shorter one with an example in the README. A test loads both examples and checks the links to headings.
+
+## [2026-12-29] revisit | Claude: questions open in its app or its command line tool
+
+The plugin ran `claude --print`, showed the answer in a window of its own and kept the conversation for a follow-up. That was a small chat client, against "a feature implements no command logic of its own" (owner: "should we just dispatch?"). Now a question opens in Claude's app, filled in but not sent, or in a terminal with Claude Code, by `claude.openIn`. `claude.model` and Ask Follow-Up are gone; neither was released.
+In the terminal the question is sent at once, so Claude gets no tools there: a selected text can hold instructions. The app cuts a link's text at about 14,000 characters, so a longer one is refused and not sent in part.
+
+## [2026-12-29] revisit | Radarr, Sonarr and IMDb are a plugin each
+
+One plugin `arr` had the prefixes `movie ` and `series `. Each app is now a plugin with its own name as the prefix and in its settings, as the other tools are; `lib/arr.js` holds what they share. `imdb ` searches IMDb. `arr` was not released.

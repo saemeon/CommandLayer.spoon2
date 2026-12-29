@@ -596,13 +596,10 @@ describe("the shipped plugins", () => {
         })
 
         it(`${name} says what it does in a few short sentences`, () => {
-            const text = fs.readFileSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins", `${name}.js`), "utf8")
-            const [, title, description] = new RegExp(`name: "${name}", displayName: "([^"]+)",\\s+description: "([^"]+)"`).exec(text) ?? []
-            assert.ok(title && description, "it has no displayName and description")
-            // Right below the description: the quicklinks have a setting of that name.
-            const [, links] = /displayName: .*\n\s+description: .*\n\s+links: (\{.*\}),\n/.exec(text) ?? []
-            const [, needed = ""] = /^\s+requires: \{ name: "([^"]+)"/m.exec(text) ?? []
-            for (const [link, url] of Object.entries(links ? new Function(`return ${links}`)() : {})) {
+            const { displayName, description, links, requires } = plugin(name)(anything())
+            assert.ok(typeof displayName === "string" && typeof description === "string", "it has no displayName and description")
+            const needed = String(requires?.name ?? "")
+            for (const [link, url] of Object.entries(links ?? {})) {
                 assert.ok(description.includes(link) || needed.includes(link), `"${link}" is not in its text`)
                 assert.match(url, /^https:\/\//)
             }

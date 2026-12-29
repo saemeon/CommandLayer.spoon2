@@ -33,7 +33,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Key panels: `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer); a key such as `/` that opens the same rows in the list, to search them (vscode-which-key).
 - "Clone Repository…" also on a page inside a GitHub repository, such as an issue. Now it is offered on the repository's main page only.
 - Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file, a page as Markdown), m1ddc (an external screen), yt-dlp. Asked and not wanted now: `networkQuality`, and the confetti tool of gradigit beside Raycast's.
-- A chat window for Claude (owner, 2026-12-29: "maybe the usecase already for a chat type interface?"). The answer window has a follow-up from the launcher first; a field in the window itself needs a page that may call Hammerspoon, as the settings window does.
+- A chat window of our own: not wanted (owner, 2026-12-29: "should we just dispatch? … more in our spirit"). Questions open in Claude's app or in Claude Code.
 - Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows; open a title in Plex
 - qBittorrent (owner, 2026-12-29): the active downloads as rows with progress and speed, a pick pauses or resumes one. Its web interface has to be on. `lib/panel.js` has what it needs: `each` for the rows, `every` to read again while the list is shown
 - Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
@@ -141,7 +141,7 @@ Your own actions, and what is filled in (2026-12-29):
 
 The command line tools (2026-12-29), each once its program is installed:
 - [ ] `tldr `: a command, its examples, one copied; Describe Data… on a CSV file; `5 miles to km` and `20 usd to chf`; Fortune
-- [ ] Claude: Ask about Selected Text…, then Ask Follow-Up; `claude` on this Mac has to be signed in again first (`claude auth login`)
+- [ ] Claude: `claude ` and a question, and Ask about Selected Text…, open in Claude's app with the text filled in; with `claude.openIn` as `terminal`, in Claude Code
 - [ ] `uv `: the tools, with newer versions after a moment; Show Python Packages… on a project
 - [ ] `bluetooth `: the headphones connected and disconnected; Translate on selected text, once English and German are downloaded in System Settings
 - [ ] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app; New Claude Session… opens one in a project
