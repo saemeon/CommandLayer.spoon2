@@ -221,7 +221,7 @@ function settingsSchema(declared) {
     const properties = { $schema: { type: "string" } }
     for (const [key, declaration] of Object.entries(declared).sort(([a], [b]) => a.localeCompare(b))) {
         properties[key] = {}
-        for (const field of ["type", "default", "enum", "description", "items"]) {
+        for (const field of ["type", "default", "enum", "description", "items", "properties"]) {
             if (field in declaration) properties[key][field] = declaration[field]
         }
     }

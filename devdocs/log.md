@@ -881,3 +881,8 @@ presenter, whose name is "Hammerspoon Chooser" (a presenter takes `displayName`)
 The owner did not see what the colour field and the slider do, and asked for VS Code's layout. The tab General became Settings: a search, groups on the
 left, each setting with name, description and control below each other, a bar on a changed one. A colour has a field, its code and a labelled opacity; a
 sketch of the launcher shows the look while it is changed. The sketch is drawn in HTML, so the glass is only close to the real one.
+
+## [2026-12-29] decision | The settings window names nothing itself
+The owner: "we should not give things new labels", the window should be derived from the settings. A setting's name is its key as words, its text the
+declaration's, and the key is shown beside it. An object setting can declare `properties` (JSON Schema), and each is drawn as a setting of its own;
+`quickOpen.style` is declared so in `core/style.js`, which is also where the chooser's defaults come from. A list's page uses the names of a picker's fields.

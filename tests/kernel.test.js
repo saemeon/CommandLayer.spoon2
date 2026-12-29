@@ -187,6 +187,7 @@ describe("settings", () => {
         assert.deepEqual(schema.properties["demo.size"], { type: "number", default: 3, enum: [1, 2, 3] })
         assert.equal(schema.properties["demo.enabled"].type, "boolean")
         assert.equal(schema.properties["quickOpen.defaultPicker"].default, "root")
+        assert.equal(schema.properties["quickOpen.style"].properties.borderColor.format, "color-hex")
         assert.equal(schema.additionalProperties, false)
     })
 })

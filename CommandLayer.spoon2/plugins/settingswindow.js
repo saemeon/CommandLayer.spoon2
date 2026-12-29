@@ -6,7 +6,6 @@
 const jsoncedit = require("../lib/jsoncedit.js")
 const jsonc = require("../lib/jsonc.js")
 const { normalizeKey, editsText } = require("../core/settings.js")
-const styles = require("../core/style.js")
 
 const FILES = { settings: "settings.json", keybindings: "keybindings.json" }
 const LIST_FIELDS = ["title", "prefix", "sources", "sections", "order", "enabled"]
@@ -92,7 +91,7 @@ function plugin(cl) {
                 id: command.id, plugin: command.plugin, title: command.title.replace("${query}", "…"), keys: keysFor({ command: command.id }),
             })),
             settings: cl.getConfiguration().filter(({ key }) => key !== "pickers")
-                .map(({ key, type, enum: values, enumItemLabels: labels, description, default: standard, value, modified }) => ({ key, type, values, labels, description, standard, value, modified })),
+                .map(({ key, type, properties, enum: values, enumItemLabels: labels, description, default: standard, value, modified }) => ({ key, type, properties, values, labels, description, standard, value, modified })),
             problems: cl.getProblems().map((problem) => `${problem.source}: ${problem.message}`),
             unreadable: Object.keys(FILES).filter((file) => readFile(file).error).map((file) => FILES[file]),
         }
@@ -120,21 +119,19 @@ function plugin(cl) {
     }
 
     const changes = {
-        /** A setting; without a value it goes back to its default. */
-        set({ key, value }) {
-            const declared = cl.getConfiguration().find((entry) => entry.key === key)
-            if (!declared) throw new Error(`There is no setting "${key}"`)
+        /** A setting, or one property of it; without a value it goes back to its default. */
+        set({ key, property, value }) {
+            const setting = cl.getConfiguration().find((entry) => entry.key === key)
+            const declared = property === undefined ? setting : setting?.properties?.[property]
+            const name = property === undefined ? key : `${key}.${property}`
+            if (!declared) throw new Error(`There is no setting "${name}"`)
             if (value !== null) {
-                if (typeof value !== declared.type || (declared.type === "number" && !Number.isFinite(value))) throw new Error(`${key} must be ${declared.type}`)
-                if (declared.enum && !declared.enum.includes(value)) throw new Error(`${key} does not take "${value}"`)
+                if (typeof value !== declared.type || (declared.type === "number" && !Number.isFinite(value))) throw new Error(`${name} must be ${declared.type}`)
+                if (declared.enum && !declared.enum.includes(value)) throw new Error(`${name} does not take "${value}"`)
+                if (declared.format === "color-hex" && !/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) throw new Error(`${name} must be a colour such as #FF9500`)
+                if (value < declared.minimum || value <= declared.exclusiveMinimum) throw new Error(`${name} is too small`)
             }
-            write("settings", [key], value ?? undefined)
-        },
-        /** One field of the look; without a value it is the plain one again. */
-        style({ field, value }) {
-            const wrong = value === null ? [] : styles.read({ [field]: value }).problems
-            if (wrong.length) throw new Error(wrong[0])
-            write("settings", ["quickOpen.style", field], value ?? undefined)
+            write("settings", property === undefined ? [key] : [key, property], value ?? undefined)
         },
         /** One field of a list; without a value it is as shipped again. */
         list({ name, field, value }) {

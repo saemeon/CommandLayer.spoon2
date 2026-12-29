@@ -49,6 +49,11 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 - [x] a form for the look (2026-12-29)
 - [x] the look shown at once, as a sketch beside the settings (2026-12-29)
 - [x] the settings as VS Code shows them: search, groups, name, description and control (2026-12-29)
+- [x] names and descriptions come from the settings' keys and declarations, no labels of the window's own (2026-12-29)
+- Q: What does "follow desktop" do as a setting?
+  - why: neither launcher has a setting or a text of that name. The launcher opens on the screen with the focused window
+  - options: the screen to open on (focused window, mouse, main screen) | the settings window moves to the Space you are on | light and dark after macOS
+  - proposed: the screen to open on
 - [ ] a key for the highlighted row, set from the launcher
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
 

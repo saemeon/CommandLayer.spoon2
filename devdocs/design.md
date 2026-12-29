@@ -208,7 +208,7 @@ the world through `cl`.
 | Field | Meaning |
 |---|---|
 | `name` | The plugin's name. Every command id and source name is `name` or starts with `name.`. |
-| `configuration` | `{ key: { type, default, enum, description } }`; the setting is `"<name>.<key>"`. `type` is `string`, `number`, `boolean`, `array` or `object`. `"<name>.enabled": false` switches the plugin off. |
+| `configuration` | `{ key: { type, default, enum, description } }`; the setting is `"<name>.<key>"`. `type` is `string`, `number`, `boolean`, `array` or `object`. An `object` can declare `properties`, each like a setting, and the settings window draws a form for them. `"<name>.enabled": false` switches the plugin off. |
 | `configurationDefaults` | `{ "<setting>": value }`: another default for a declared setting. |
 | `commands` | A list of commands. |
 | `sources` | `{ "<name>": source }`. |

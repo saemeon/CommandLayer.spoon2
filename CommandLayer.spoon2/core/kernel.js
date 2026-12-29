@@ -187,7 +187,7 @@ function create(host, options = {}) {
         "quickOpen.guideDelay": { type: "number", default: 0.2, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
         "quickOpen.keyGroups": { type: "object", default: {}, description: "Names for the keys that more keys follow: { \"ctrl+alt+k m\": { \"title\": \"Media\", \"icon\": { \"symbol\": \"play\" } } }." },
         "quickOpen.presenter": { type: "string", default: "", description: "What draws the launcher. A plugin can add another; empty is the Hammerspoon Chooser." },
-        "quickOpen.style": { type: "object", default: {}, description: "How the launcher looks. Colours as #RRGGBB or #RRGGBBAA: backgroundColor, borderColor, textColor, subTextColor, queryColor, placeholderColor, selectionColor. Points: borderWidth, cornerRadius, textSize, subTextSize, querySize." },
+        "quickOpen.style": { type: "object", default: {}, properties: styles.PROPERTIES, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
         "pickers": { type: "object", default: {}, description: "Changes to pickers by name, and pickers of your own." },
     }
 

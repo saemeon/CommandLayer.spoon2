@@ -74,13 +74,15 @@ describe("settings window", () => {
         assert.match(send({ do: "set", key: "quickOpen.presenter", value: "keyPanel" }).error, /does not take/)
     })
 
-    it("sets one part of the look and puts it back", () => {
+    it("sets one property of a setting and puts it back", () => {
         const { send, settings } = launcher({ "settings.json": '{ "quickOpen.style": { "borderWidth": 2 } }' })
-        send({ do: "style", field: "selectionColor", value: "#FF950073" })
+        send({ do: "set", key: "quickOpen.style", property: "selectionColor", value: "#FF950073" })
         assert.deepEqual(settings(), { "quickOpen.style": { borderWidth: 2, selectionColor: "#FF950073" } })
-        assert.ok(send({ do: "style", field: "selectionColor", value: "red" }).error)
-        assert.ok(send({ do: "style", field: "shadow", value: 1 }).error)
-        send({ do: "style", field: "borderWidth", value: null })
+        assert.ok(send({ do: "set", key: "quickOpen.style", property: "selectionColor", value: "red" }).error)
+        assert.ok(send({ do: "set", key: "quickOpen.style", property: "shadow", value: 1 }).error)
+        assert.match(send({ do: "set", key: "quickOpen.style", property: "textSize", value: 0 }).error, /too small/)
+        assert.match(send({ do: "set", key: "quickOpen.style", property: "borderWidth", value: -1 }).error, /too small/)
+        send({ do: "set", key: "quickOpen.style", property: "borderWidth", value: null })
         assert.deepEqual(settings(), { "quickOpen.style": { selectionColor: "#FF950073" } })
     })
 
