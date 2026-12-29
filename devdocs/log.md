@@ -924,3 +924,8 @@ The owner: "yes no more settings list". The settings window shows the same with 
 `settings.open`, `settings.copy` and the setting `settings.enabled`. Open Settings opens the window; Open Settings (JSON) opens the file.
 The window and the README no longer say picker, view, panel or submenu: each is a list, with a fixed set of commands or drawn as tiles. The column of the
 window has one group. The keys in the files keep their names (`pickers`, `picker`, `keyPanel`), and so do the code and `design.md`.
+
+## [2026-12-29] decision | A Keybindings tab in the settings window
+The owner: "maybe we also need a keybinding section or tab". One table with VS Code's columns (Command, Keybinding, When, Source): every key in effect,
+then the commands and lists without one. The keys of the chosen row are changed beside it, with the same rows as on the other pages. A key whose command has
+arguments, or whose command is gone, can be removed too.

@@ -87,6 +87,33 @@ describe("settings window", () => {
         assert.deepEqual(settings(), { "quickOpen.style": { selectionColor: "#FF950073" } })
     })
 
+    it("lists every key with what it runs, and what has none after them", () => {
+        const { send, state } = launcher()
+        const rows = () => state().keybindings
+        const first = rows()
+        const lastBound = first.findLastIndex((row) => row.key)
+        assert.ok(first.slice(0, lastBound).every((row) => row.key) && lastBound < first.length - 1)
+        const demo = first.find((row) => row.key === "cmd+d")
+        assert.deepEqual(demo.what, { name: "demo" })
+        assert.equal(demo.label, "Demo")
+        assert.ok(first.some((row) => row.what.command === "workbench.reload" && !row.key))
+
+        send({ do: "addKey", command: "workbench.reload", key: "f5" })
+        const mine = rows().filter((row) => row.what.command === "workbench.reload")
+        assert.deepEqual(mine.map((row) => [row.key, row.source]), [["f5", "keybindings.json"]])
+    })
+
+    it("removes a key whose command has arguments, and leaves the one without", () => {
+        const { send, state } = launcher()
+        const keys = () => state().keybindings.filter((row) => row.what.command === "workbench.reload").map((row) => row.key)
+        send({ do: "addKey", command: "workbench.reload", key: "f5" })
+        send({ do: "addKey", command: "workbench.reload", args: { hard: true }, key: "f6" })
+        assert.deepEqual(keys().sort(), ["f5", "f6"])
+        assert.ok(send({ do: "removeKey", command: "workbench.reload", key: "f6" }).error)
+        assert.equal(send({ do: "removeKey", command: "workbench.reload", args: { hard: true }, key: "f6" }).error, undefined)
+        assert.deepEqual(keys(), ["f5"])
+    })
+
     it("takes for a field of a list what its declaration takes", () => {
         const { send, state } = launcher()
         const set = (field, value) => send({ do: "list", name: "demo", field, value }).error

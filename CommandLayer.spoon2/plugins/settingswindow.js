@@ -63,22 +63,45 @@ function plugin(cl) {
 
     const opens = (picker, entry) => entry.command === "quickOpen" && (entry.args?.picker === picker.name || (picker.prefix && entry.args?.query === picker.prefix))
 
-    // What a key of the page runs: `{ command }` for a command without args, `{ name }` for a list,
-    // which opens by its name or by its prefix as its text.
-    /** @param {{ command?: string, name?: string }} what */
-    function targetOf({ command, name }) {
+    // What a key of the page runs: `{ command, args }` for a command, `{ name }` for a list, which
+    // opens by its name or by its prefix as its text.
+    /** @param {{ command?: string, args?: any, name?: string }} what */
+    function targetOf({ command, args, name }) {
         if (command === undefined) {
             const picker = pickerOf(name)
             return { entry: { command: "quickOpen", args: { picker: name } }, is: (entry) => opens(picker, entry) }
         }
-        if (!cl.getCommands().some((each) => each.id === command)) throw new Error(`There is no command "${command}"`)
-        return { entry: { command }, is: (entry) => entry.command === command && entry.args === undefined }
+        // A key whose command is gone can still be taken out.
+        if (![...cl.getCommands().map((each) => each.id), ...cl.getKeybindings().map((entry) => entry.command)].includes(command)) throw new Error(`There is no command "${command}"`)
+        return { entry: { command, ...(args === undefined ? {} : { args }) }, is: (entry) => entry.command === command && JSON.stringify(entry.args) === JSON.stringify(args) }
     }
     // The keys of the launcher itself, bound where Hammerspoon loads the Spoon.
     const entryKeys = () => (cl.host.entryKeys?.() ?? []).map((key) => ({ key: normalizeKey(key) ?? key, global: true, fixed: true }))
     const keysFor = (what) => {
         const { is } = targetOf(what)
         return cl.getKeybindings().filter(is).map((entry) => ({ key: entry.chord, global: entry.global, when: entry.when, own: entry.source === FILES.keybindings }))
+    }
+
+    // Every key in effect with what it runs, then the commands and lists without a key.
+    function keyTable() {
+        const pickers = cl.getPickers()
+        const commands = cl.getCommands().filter((command) => command.title)
+        const title = (command) => [command.category, command.title.replace("${query}", "…")].filter(Boolean).join(": ")
+        const listRow = (picker) => ({ what: { name: picker.name }, label: picker.title ?? picker.name, note: `quickOpen ${JSON.stringify({ picker: picker.name })}` })
+        const commandRow = (id, args) => {
+            const command = commands.find((each) => each.id === id)
+            return { what: { command: id, args }, label: command ? title(command) : id, note: [id, args && JSON.stringify(args)].filter(Boolean).join(" ") }
+        }
+        const start = pickers.find((picker) => picker.name === cl.setting("quickOpen.defaultPicker"))
+        const bound = cl.getKeybindings().map((entry) => {
+            const picker = pickers.find((each) => opens(each, entry))
+            return { ...(picker ? listRow(picker) : commandRow(entry.command, entry.args)), key: entry.chord, global: entry.global, when: entry.when, source: entry.source.replace(/^plugin /, "") }
+        })
+        const rows = [...(start ? entryKeys().map((key) => ({ ...listRow(start), ...key, source: "init.js" })) : []), ...bound]
+        const taken = new Set(rows.map((row) => JSON.stringify(row.what)))
+        const byLabel = (a, b) => a.label.localeCompare(b.label)
+        const free = [...pickers.map(listRow), ...commands.map((command) => commandRow(command.id))].filter((row) => !taken.has(JSON.stringify(row.what)))
+        return [...rows.sort(byLabel), ...free.sort(byLabel)]
     }
 
     // `browser.tabs` as "Browser: Tabs". The kernel's own source has no plugin.
@@ -127,6 +150,7 @@ function plugin(cl) {
             commands: cl.getCommands().filter((command) => command.title).map((command) => ({
                 id: command.id, plugin: command.plugin, title: command.title.replace("${query}", "…"), keys: keysFor({ command: command.id }),
             })),
+            keybindings: keyTable(),
             settings: cl.getConfiguration().filter(({ key }) => key !== "pickers")
                 .map(({ items, ...setting }) => setting),
             problems: cl.getProblems().map((problem) => `${problem.source}: ${problem.message}`),

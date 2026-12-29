@@ -29,6 +29,15 @@ tr[aria-selected=true] td { background: var(--accent); color: white; }
 .about small { display: block; color: var(--soft); }
 tr[aria-selected=true] small, tr[aria-selected=true] button { color: inherit; }
 td.key, th.key { width: 120px; }
+table.keys { table-layout: fixed; }
+table.keys th:nth-child(2) { width: 124px; }
+table.keys th:nth-child(3) { width: 104px; }
+table.keys th:nth-child(4) { width: 126px; }
+table.keys kbd { white-space: nowrap; }
+table.keys td { overflow-wrap: anywhere; }
+table.keys small { display: block; color: var(--soft); }
+table.keys tr[aria-selected=true] small { color: inherit; }
+aside .row { flex-wrap: wrap; }
 tr.command td:first-child { padding-left: 40px; }
 td.on, th.on { width: 60px; text-align: center; }
 kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
@@ -85,6 +94,7 @@ button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
 <header role="tablist">
     <button class="tab" role="tab" data-tab="lists">Lists</button>
     <button class="tab" role="tab" data-tab="plugins">Plugins</button>
+    <button class="tab" role="tab" data-tab="keybindings">Keybindings</button>
     <button class="tab" role="tab" data-tab="settings">Settings</button>
     <input id="search" type="text" aria-label="Search">
     <span id="message" role="status"></span>
@@ -98,7 +108,7 @@ button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
 "use strict"
 let state = null
 let tab = "lists"
-const chosen = { lists: "root", settings: "quickOpen", plugins: { plugin: null, command: null } }
+const chosen = { lists: "root", settings: "quickOpen", plugins: { plugin: null, command: null }, keybindings: null }
 const open = new Set()
 // The sources opened on a list's page, and what was found in each since the last refresh.
 const opened = new Set()
@@ -387,6 +397,25 @@ function colorControl({ key, value }, set) {
     return el("div", { className: "colour" }, swatch, code, value ? el("label", {}, "Opacity", slider, percent) : null)
 }
 
+// Every key and what it runs, as VS Code's Keyboard Shortcuts has it; what has no key comes last.
+function keyTable() {
+    const typed = searched.toLowerCase().split(/\s+/).filter(Boolean)
+    const rows = state.keybindings.filter((each) => typed.every((word) => [each.label, each.note, each.key, each.when, each.source].join(" ").toLowerCase().includes(word)))
+    return el("table", { className: "keys" }, el("thead", {}, el("tr", {}, ...["Command", "Keybinding", "When", "Source"].map((name) => el("th", {}, name)))),
+        el("tbody", {}, ...rows.map((each) => {
+            const id = JSON.stringify(each.what)
+            return el("tr", { "aria-selected": String(chosen.keybindings === id), onclick: () => { chosen.keybindings = id; draw() } },
+                el("td", {}, each.label, el("small", {}, each.note)), el("td", {}, each.key ? el("kbd", {}, each.key) : null),
+                el("td", {}, each.key ? [each.global ? "everywhere" : "launcher open", each.when].filter(Boolean).join(", ") : ""), el("td", {}, each.source ?? ""))
+        })))
+}
+
+function keyDetails() {
+    const rows = state.keybindings.filter((each) => JSON.stringify(each.what) === chosen.keybindings)
+    if (!rows.length) return [el("p", {}, "Choose a row to add or remove its keys.")]
+    return [el("h2", {}, rows[0].label), el("p", {}, rows[0].note), el("div", { className: "card" }, ...keyRows(rows.filter((each) => each.key), rows[0].what))]
+}
+
 // The groups on the left: the first part of the keys, the launcher's own first.
 function settingGroups() {
     const groups = new Map()
@@ -423,8 +452,8 @@ function clearSearch() { searched = searchField.value = "" }
 function draw() {
     if (!state) return
     for (const button of document.querySelectorAll(".tab")) button.setAttribute("aria-selected", String(button.dataset.tab === tab))
-    document.body.className = tab === "plugins" ? "wide" : tab
-    searchField.placeholder = tab === "plugins" ? "Search plugins and commands" : "Search settings"
+    document.body.className = tab === "plugins" || tab === "keybindings" ? "wide" : tab
+    searchField.placeholder = { plugins: "Search plugins and commands", keybindings: "Search keybindings" }[tab] ?? "Search settings"
     const focused = document.activeElement?.closest("main, aside") ? document.activeElement.ariaLabel : null
     const nav = document.querySelector("nav")
     const main = document.querySelector("main")
@@ -441,6 +470,9 @@ function draw() {
     } else if (tab === "plugins") {
         main.replaceChildren(pluginTable())
         document.querySelector("aside").replaceChildren(...pluginDetails())
+    } else if (tab === "keybindings") {
+        main.replaceChildren(keyTable())
+        document.querySelector("aside").replaceChildren(...keyDetails())
     } else {
         settingsPage(nav, main)
     }

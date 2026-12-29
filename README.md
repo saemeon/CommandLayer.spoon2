@@ -107,6 +107,7 @@ Preferences: Open Settings, in the launcher or the menu bar, opens a window for 
 
 - Lists: the keys, the sources and the fields of each list, such as its prefix, what comes first and the order. A list that opens from another list is on the page of that list. New lists are made here.
 - Plugins: each plugin on or off, its settings, and the keys of its commands.
+- Keybindings: every key with what it runs and when it works. Keys are added and removed here.
 - Settings: every setting, with a search. A bar marks what you changed.
 
 The window writes to `settings.json` and `keybindings.json`. Your comments and layout stay. A file with a mistake is not changed. Settings that hold a list or an object are edited in the file.
@@ -319,7 +320,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.41.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.42.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
