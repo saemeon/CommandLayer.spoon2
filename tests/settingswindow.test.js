@@ -100,7 +100,9 @@ describe("settings window", () => {
     })
 
     it("names what a view and a source hold, each command once", async () => {
-        const { list, page } = launcher()
+        const twice = () => ({ name: "twice", commands: [{ id: "twice.run", title: "Run", run() {} }], sources: { "twice.rows": { mode: "list", rows: () => ["a", "b"].map((label) => ({ label, key: label, command: "twice.run" })) } } })
+        const { list, page } = launcher({}, [twice])
+        assert.deepEqual(JSON.parse((await page.handler(JSON.stringify({ do: "elements", source: "twice.rows" }))).elements), [{ name: "twice.run", label: "Run" }])
         assert.ok(list("home").entries.length > 0)
         const answer = await page.handler(JSON.stringify({ do: "elements", source: "commands" }))
         const names = JSON.parse(answer.elements).map((each) => each.name)
