@@ -1,0 +1,265 @@
+# Configuration
+
+- [Settings window](#settings-window)
+- [Files](#files)
+- [Keys](#keys)
+- [Links](#links)
+- [Shell commands](#shell-commands)
+- [Your own actions](#your-own-actions)
+- [Tasks of a project](#tasks-of-a-project)
+- [Lists and their order](#lists-and-their-order)
+- [Lists of commands](#lists-of-commands)
+- [Key sequences](#key-sequences)
+- [Style](#style)
+- [Menu bar](#menu-bar)
+- [Other Spoons](#other-spoons)
+
+Every setting, with its default, is in the [reference](reference.md).
+
+## Settings window
+
+![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](../assets/settings.png)
+
+"Open Settings", in the launcher or the menu bar, opens it. It needs macOS 26 or later.
+
+| Page | What is on it |
+|---|---|
+| Changed | Everything you have changed |
+| Quick Open | The settings of the launcher itself |
+| Keybindings | Every key, with what it runs and when it works. Click a row to add or remove its keys |
+| Lists | For each list: its keys, sources, prefix, order and what comes first. New lists are made here |
+| Plugins | For each plugin: its switch, its settings, its lists and the keys of its commands |
+
+- The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
+- "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row.
+- An entry of a list, such as a link or a shell command, is one row. Click it to edit it.
+- A mistake in your files is counted at the top and shown at its setting.
+
+The window has no settings of its own. It reads what the launcher and the plugins declare, shows what `settings.json` and `keybindings.json` say, and writes your change into those files:
+
+- Only the changed value is written. Your comments, order and layout stay. A value set back to its default is taken out.
+- A file with a mistake is not written. The window says so until the mistake is solved.
+- You can edit the files by hand at any time; the window shows it.
+
+Your own plugins get a page too. See [Settings of a plugin](plugins.md#settings-of-a-plugin).
+
+## Files
+
+The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder set as `userDir`:
+
+```js
+hs.spoons.use("CommandLayer", {
+    source: "saemeon/CommandLayer.spoon2",
+    config: { userDir: "~/dotfiles/commandlayer" },
+    start: true,
+})
+```
+
+- `settings.json`: settings as in VS Code, for example `"quickOpen.iconTheme": "codicons"`. `"$schema": "./settings.schema.json"` turns on completion in an editor.
+- `keybindings.json`: a list of keys.
+- `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL.
+- `plugins/`: your own plugins, one file each.
+
+The launcher reloads the files when they are saved and shows mistakes in one alert. A change to a plugin needs a reload of Hammerspoon.
+
+## Keys
+
+An entry of `keybindings.json` is `{ "key", "command", "args", "when" }`. An entry whose command starts with `-` removes a default key. With `"global": true` the key works everywhere, without it only while the launcher is open.
+
+Another key for the launcher:
+
+```json
+{ "key": "cmd+space", "command": "quickOpen", "global": true },
+{ "key": "alt+space", "command": "-quickOpen" }
+```
+
+A key given as `hotkeys: { enter: [["cmd"], "space"] }` in `init.js` works too and replaces the default.
+
+A key that opens one list, and a key that works in one app only:
+
+```json
+{ "key": "ctrl+alt+w", "command": "quickOpen", "args": { "query": "windows " }, "global": true },
+{ "key": "ctrl+alt+t", "command": "quickOpen", "args": { "query": "tabs " }, "global": true, "when": "frontmostAppName == 'Safari'" }
+```
+
+`runCommands` runs several commands, one after the other, until one fails:
+
+```json
+{ "key": "ctrl+alt+l", "command": "runCommands", "args": { "commands": ["media.playPause", "system.lockScreen"] }, "global": true }
+```
+
+## Links
+
+```json
+"quicklinks.links": [
+    { "title": "Hammerspoon Documentation", "url": "https://www.hammerspoon.org/docs/" },
+    { "title": "Search GitHub", "url": "https://github.com/search?q=${query}", "prefix": "gh " },
+    { "title": "Look Up in Scholar", "url": "https://scholar.google.com/scholar?q=${selectedText}" }
+]
+```
+
+`${query}` is what you type. `gh hammerspoon` searches at once.
+
+## Shell commands
+
+```json
+"shell.commands": [
+    { "title": "Flush DNS", "cmd": "dscacheutil -flushcache" },
+    { "title": "Count Words", "cmd": "echo ${selectedText} | wc -w" },
+    { "title": "Disk Usage", "cmd": "du -sh ~/${pick:Desktop,Documents,Downloads}/*", "output": "window" },
+    { "title": "Look Up a Host", "cmd": "dig +short ${input:Which host}", "output": "window" }
+]
+```
+
+- `${selectedText}` is a context key, filled from what is in front. It is written as one quoted word, so do not put quotes around it.
+- `${input:Which host}` asks for a text, `${pick:one,two}` for a choice.
+- `output`: `"alert"` shows the last line for a moment, `"window"` all of it.
+
+The same questions work in links and in AppleScripts (`applescript.scripts`).
+
+## Your own actions
+
+An action is offered for a text, a file or a link: with `cmd+k` on a row, and with `cmd+.` for what is in front.
+
+```json
+"actions.own": [
+    { "title": "Open Ticket", "for": "text", "match": "[A-Z]+-[0-9]+", "open": "https://example.com/browse/${0}" },
+    { "title": "Count Lines", "for": "file", "cmd": "wc -l ${path}" },
+    { "title": "Save in the Web Archive", "for": "link", "open": "https://web.archive.org/save/${url}" }
+]
+```
+
+- `${text}`, `${path}` and `${url}` are what the action is for. `${0}` is what `match` found, `${1}` its first group.
+- Each action has one of `open` (an address or a file), `cmd` (a command line) and `command` (a command of the launcher).
+- "Add to the Right-Click Menu" adds an entry to the menus of other apps, which opens these actions.
+
+## Tasks of a project
+
+"Run Task…", in the actions of a project, lists the tasks in its `.vscode/tasks.json`. The first time, it asks whether you trust the file, and again when the file has changed.
+
+## Lists and their order
+
+A list has a name and, usually, a prefix. `pickers` in `settings.json` changes a list or adds one:
+
+```json
+"pickers": {
+    "root": {
+        "sections": [
+            { "source": "projects", "limit": 3, "title": "Projects" },
+            { "source": "browser.tabs", "limit": 3, "title": "Tabs" }
+        ]
+    },
+    "work": {
+        "title": "Work",
+        "prefix": "work ",
+        "sources": ["projects", "browser.tabs"],
+        "order": "given"
+    }
+}
+```
+
+- `root` is the list without a prefix. `sections`: what comes first while nothing is typed; the rest follows. The source has to be part of the list.
+- `"without": ["appmenus", "git.init"]` leaves a source, a command or another list out of a list. In the settings window these are switches.
+- `work` is a new list with the rows of two sources. With `"order": "given"` they stay in the order of `sources` while nothing is typed; without it, what is used often comes first.
+- Typed text always orders the rows by match.
+
+Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. New kinds of rows come from a [plugin](plugins.md).
+
+## Lists of commands
+
+`commands` gives a list a fixed set of commands. With `"presenter": "keyPanel"` they are drawn as tiles, and one key runs a command. The tiles do not take the focus from the app in front. In `settings.json`:
+
+```json
+"pickers": {
+    "sound": {
+        "title": "Sound",
+        "presenter": "keyPanel",
+        "commands": [
+            "audio.setOutputDevice",
+            { "command": "media.volumeDown", "mnemonic": "j", "after": "stay", "repeat": true },
+            { "command": "media.volumeUp", "mnemonic": "k", "after": "stay", "repeat": true }
+        ]
+    }
+}
+```
+
+A key for it in `keybindings.json`:
+
+```json
+{ "key": "ctrl+alt+s", "command": "quickOpen", "args": { "picker": "sound" }, "global": true }
+```
+
+- `mnemonic`: the letter. If omitted, a free letter is used.
+- `"after": "stay"`: the list stays open.
+- `"repeat"`: the command repeats while its key is held.
+
+Two such lists are included: Media: Show Controls and Window: Show Controls.
+
+The Home list (View: Show Home) shows other lists as tiles. A key opens a list; escape or backspace goes back. Its tiles are set in `settings.json`:
+
+```json
+"pickers": {
+    "home": {
+        "commands": [
+            { "picker": "media.controls", "mnemonic": "m" },
+            { "picker": "sound", "title": "Sound", "mnemonic": "s" },
+            { "command": "system.lockScreen", "mnemonic": "l" }
+        ]
+    }
+}
+```
+
+## Key sequences
+
+A key in `keybindings.json` can be followed by letters or digits. After the first key, a guide at the lower edge of the screen lists the keys that can follow:
+
+```json
+{ "key": "ctrl+alt+k h", "command": "workbench.showHome", "global": true },
+{ "key": "ctrl+alt+k m p", "command": "media.playPause", "global": true },
+{ "key": "ctrl+alt+k m n", "command": "media.nextTrack", "global": true },
+{ "key": "ctrl+alt+k r", "command": "quickOpen", "args": { "query": "recent " }, "global": true }
+```
+
+The guide appears after 0.2 seconds (`quickOpen.guideDelay`); the keys work before that. A group of keys gets a name in `settings.json`:
+
+```json
+"quickOpen.keyGroups": { "ctrl+alt+k m": { "title": "Media", "icon": { "symbol": "play" } } }
+```
+
+In the guide and in tiles, an arrow marks one that opens another list, and a pin marks one that keeps the list open.
+
+## Style
+
+`quickOpen.style` in `settings.json` applies to all lists. All fields are optional.
+
+```json
+"quickOpen.style": { "borderColor": "#FF9500", "borderWidth": 1.5, "cornerRadius": 18, "selectionColor": "#0A84FF73" }
+```
+
+- Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it the list is glass), `borderColor`, `textColor`, `subTextColor`, `selectionColor`.
+- Sizes in points: `borderWidth`, `cornerRadius`.
+
+Lists with a search field are drawn by the plugin Hammerspoon Chooser, which has settings of its own:
+
+```json
+"chooser.width": 0.5,
+"chooser.visibleRows": 12,
+"chooser.textSize": 15
+```
+
+- `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
+- Tiles are drawn by the plugins Key Panel and Key Guide. When one is off, its lists are drawn with a search field.
+
+## Menu bar
+
+An item in the menu bar opens the launcher, its settings and your files, shows problems and reloads. Its sign changes when one of your files has a mistake. `"menubar.enabled": false` removes it; `menubar.commands` sets its entries: a command's id, `{ "command", "title", "args" }`, or `"-"` for a line.
+
+## Other Spoons
+
+The actions that a loaded Spoon exports in `bindings` are listed under `spoons `. For a Spoon without `bindings`, use the setting `spoons.methods`:
+
+```json
+"spoons.methods": [
+    { "title": "Countdown 25 min", "spoon": "hs_countdown-gt", "method": "countdownStart", "args": [25] }
+]
+```

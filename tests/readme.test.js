@@ -1,18 +1,20 @@
 "use strict"
 
-// The plugin in the README is run as a person would copy it.
+// The examples in the README and the documentation are run as a person would copy them.
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const path = require("node:path")
 const { setup, plugin, tick } = require("./fakehost.js")
 
-const README = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8")
+const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8")
+const PAGES = ["README.md", ...fs.readdirSync(path.join(__dirname, "..", "docs")).map((file) => `docs/${file}`)]
+const CONFIGURATION = read("docs/configuration.md")
 const settle = async () => { for (let i = 0; i < 10; i++) await tick() }
 
 function example() {
-    const code = /## Write a plugin[\s\S]*?```js\n([\s\S]*?)```/.exec(README)?.[1]
-    assert.ok(code, "the README has a plugin example")
+    const code = /# Writing a plugin[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/plugins.md"))?.[1]
+    assert.ok(code, "the page has a plugin example")
     const module = { exports: null }
     new Function("module", code)(module)
     return module.exports
@@ -31,7 +33,7 @@ function launcher(settings = null) {
     return { ...made, opened }
 }
 
-describe("the plugin in the README", () => {
+describe("the plugin in the documentation", () => {
     it("loads without problems, lists the notes and opens the one picked", async () => {
         const { kernel, host, problems, opened } = launcher()
         assert.deepEqual(problems, [])
@@ -62,15 +64,15 @@ describe("the plugin in the README", () => {
     })
 })
 
-describe("the lists in the README", () => {
-    const code = /## Lists and their order[\s\S]*?```json\n([\s\S]*?)```/.exec(README)?.[1]
+describe("the lists in the documentation", () => {
+    const code = /## Lists and their order[\s\S]*?```json\n([\s\S]*?)```/.exec(CONFIGURATION)?.[1]
     const settings = `{ ${code} }`
 
     it("name sources that exist", () => {
         const { kernel, problems } = setup(["workbench", "apps", "browser", "files", "projects", "ssh", "windows", "zoxide"].map(plugin), { settings })
         assert.deepEqual(problems, [])
         const known = kernel.getSources().map((source) => source.name)
-        const named = /Sources for this include ([^\n]*?)\. New/.exec(README)?.[1].match(/`[^`]+`/g).map((name) => name.slice(1, -1)) ?? []
+        const named = /Sources for this include ([^\n]*?)\. New/.exec(CONFIGURATION)?.[1].match(/`[^`]+`/g).map((name) => name.slice(1, -1)) ?? []
         assert.ok(named.length > 5)
         for (const name of [...named, "projects", "browser.tabs"]) assert.ok(known.includes(name), name)
     })
@@ -94,10 +96,10 @@ describe("the lists in the README", () => {
     })
 })
 
-describe("the settings in the README and the design notes", () => {
+describe("the declared settings in the documentation", () => {
     const controls = (made) => made.kernel.settingsSchema().properties
 
-    for (const [file, after] of [["README.md", "### Settings of a plugin"], ["devdocs/design.md", "### Settings of a plugin"]]) {
+    for (const [file, after] of [["docs/plugins.md", "## Settings of a plugin"], ["devdocs/design.md", "### Settings of a plugin"]]) {
         it(`${file} declares settings that load and are checked`, () => {
             const text = fs.readFileSync(path.join(__dirname, "..", file), "utf8")
             const code = /```js\n([\s\S]*?)```/.exec(text.slice(text.indexOf(after)))?.[1]
@@ -110,11 +112,41 @@ describe("the settings in the README and the design notes", () => {
             assert.equal(wrong.problems.length, 1)
         })
     }
+})
 
-    it("links only to headings that exist", () => {
+describe("the documentation", () => {
+    const names = fs.readdirSync(path.join(__dirname, "../CommandLayer.spoon2/plugins")).map((file) => file.replace(/\.js$/, ""))
+
+    it("has examples that load with the shipped plugins, each alone", () => {
+        const blocks = [...CONFIGURATION.matchAll(/```json\n([\s\S]*?)```/g)].map(([, text]) => text)
+        assert.ok(blocks.length >= 12, `only ${blocks.length} examples`)
+        // Two examples go on from another one: a key for the list "sound", and a name for some keys.
+        const sound = JSON.parse(`{ ${blocks.find((text) => text.includes('"sound": {'))} }`)
+        const media = blocks.find((text) => text.includes('"ctrl+alt+k m p"'))
+        for (const text of blocks) {
+            const isKeys = text.startsWith("{")
+            const settings = isKeys ? sound : JSON.parse(`{ ${text} }`)
+            if (settings.pickers?.home) settings.pickers = { ...sound.pickers, ...settings.pickers }
+            const { problems } = setup(names.map(plugin), { settings: JSON.stringify(settings), keybindings: `[${isKeys ? text : text.includes("quickOpen.keyGroups") ? media : ""}]` })
+            assert.deepEqual(problems, [], text)
+        }
+    })
+
+    it("links only to files and headings that exist", () => {
         const headings = (text) => [...text.matchAll(/^#+ (.*)$/gm)].map(([, title]) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-"))
-        const design = headings(fs.readFileSync(path.join(__dirname, "..", "devdocs/design.md"), "utf8"))
-        for (const [, anchor] of README.matchAll(/\]\(#([^)]+)\)/g)) assert.ok(headings(README).includes(anchor), anchor)
-        for (const [, anchor] of README.matchAll(/\]\(devdocs\/design\.md#([^)]+)\)/g)) assert.ok(design.includes(anchor), anchor)
+        for (const page of [...PAGES, "CONTRIBUTING.md"]) {
+            for (const [, target] of read(page).matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
+                const [file, anchor] = target.split("#")
+                const at = file ? path.join(path.dirname(page), file) : page
+                assert.ok(fs.existsSync(path.join(__dirname, "..", at)), `${page}: ${target}`)
+                if (anchor) assert.ok(headings(read(at)).includes(anchor), `${page}: ${target}`)
+            }
+        }
+    })
+
+    it("names every shipped plugin and setting in the reference, as they are now", () => {
+        const { reference } = require("../tools/generate-reference.js")
+        assert.equal(read("docs/reference.md"), reference(), "run npm run readme")
+        assert.ok(reference().includes("| `windows ` | Open Windows | [Windows](#windows) |"))
     })
 })

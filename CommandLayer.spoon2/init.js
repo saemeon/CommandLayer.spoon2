@@ -1,23 +1,10 @@
 /**
  * A keyboard launcher shaped like VS Code's command palette.
  *
- * Commands run by id, `when` clauses over context keys, `settings.json` and
- * `keybindings.json`, and lists with prefixes. The launcher dispatches to tools that
- * exist: macOS, other Spoons and command line tools.
- *
- * Your files are in `userDir`: `settings.json`, `keybindings.json`, `sites/` and `plugins/`. The
- * launcher reads them, shows mistakes in one alert, and loads them again when you save.
- * A change to a plugin needs a reload of Hammerspoon.
+ * How to use, configure and extend it is described in the repository's `docs/`.
  *
  * @example
  * hs.spoons.use("CommandLayer", {
- *     start: true,
- * })
- *
- * // or, with your files in another folder and the launcher's key set here:
- * hs.spoons.use("CommandLayer", {
- *     config: { userDir: "~/dotfiles/commandlayer" },
- *     hotkeys: { enter: [["cmd"], "space"] },
  *     start: true,
  * })
  */

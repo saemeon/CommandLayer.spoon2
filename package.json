@@ -15,7 +15,7 @@
     "build": "node tools/build.js",
     "build:check": "node tools/build.js --check",
     "typecheck": "node tools/fetch-types.js --if-missing && tsc -p tsconfig.json",
-    "readme": "node tools/generate-readme.js",
+    "readme": "node tools/generate-readme.js && node tools/generate-reference.js",
     "docs": "node tools/generate-docs.js",
     "template-updates": "node tools/check-template-updates.js",
     "test": "node --test \"tools/tests/*.test.js\" \"tests/*.test.js\""

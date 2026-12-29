@@ -64,8 +64,9 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 #### README and documentation after the recent changes
 done when: the README and the documentation describe the launcher as it is now, and the owner has read them (owner)
 - [x] the settings window: what it changes, how it is opened, a picture; how a plugin declares its settings
-- [ ] the changes since the last release, read from `devdocs/log.md` and the commits: among them Spaces, your own actions with the right-click entry, questions in commands and links, project tasks, the learning order, `runCommands`, `when` in lists, Set Keybinding…
-- [ ] the examples in the README's Configuration still fit the settings
+- [x] the changes since the last release, read from `devdocs/log.md` and the commits: among them Spaces, your own actions with the right-click entry, questions in commands and links, project tasks, the learning order, `runCommands`, `when` in lists, Set Keybinding…
+- [x] the examples in the README's Configuration still fit the settings
+- [ ] the owner has read the short README and the pages in `docs/` (owner)
 
 #### Prototype of a web presenter
 done when: opening time, typing and focus are measured against the built-in list, and the owner has chosen whether to go on (owner)

@@ -1071,3 +1071,9 @@ In the terminal the question is sent at once, so Claude gets no tools there: a s
 ## [2026-12-29] revisit | Radarr, Sonarr and IMDb are a plugin each
 
 One plugin `arr` had the prefixes `movie ` and `series `. Each app is now a plugin with its own name as the prefix and in its settings, as the other tools are; `lib/arr.js` holds what they share. `imdb ` searches IMDb. `arr` was not released.
+
+## [2026-12-29] decision | A short README, and the detail in docs/
+
+The README had 411 lines, most of them a reference (owner: "it should not be bloated. better have good documentation. the readme is really human facing"). It keeps what the launcher is, how to install it, the first keys, the settings window and the links.
+`docs/using.md`, `docs/configuration.md` and `docs/plugins.md` hold the rest. `docs/reference.md` lists every plugin, prefix and setting; `tools/generate-reference.js` writes it from the declarations, and a test fails when it is out of date.
+A test loads every example of the configuration page with all shipped plugins, and checks each link between the pages. The generated part of the README comes from the overview in `init.js`, which is shorter now.
