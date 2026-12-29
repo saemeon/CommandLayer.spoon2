@@ -20,8 +20,9 @@ function plugin(cl) {
     const takesText = (link) => link.url.includes(HOLE)
 
     // The row is the item: `quicklinks.openWithText` takes it as its link and then asks for the text.
+    const itemOf = (link) => ({ kind: "quicklink", id: link.title, url: link.url, takesText: true, label: link.title })
     const textRow = (link, text) => ({
-        kind: "quicklink", id: link.title, url: link.url, takesText: true, label: labelOf(link, text),
+        ...itemOf(link), label: labelOf(link, text), args: { link: itemOf(link) },
         description: "Quicklink that takes text", icon: { symbol: "magnifyingglass" }, command: "quicklinks.openWithText",
     })
 

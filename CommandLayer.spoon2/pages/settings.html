@@ -50,10 +50,7 @@ table.commands-of th:nth-child(6) { width: 60px; }
 .named { display: flex; align-items: center; gap: 9px; }
 .icon { flex: none; width: 18px; height: 18px; }
 kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
-nav button.group { justify-content: flex-start; }
-nav button.group::before { content: "›"; width: 8px; font-size: 18px; line-height: 18px; color: var(--soft); }
-nav button.group[aria-expanded=true]::before { transform: rotate(90deg); }
-nav button.inside { padding-left: 26px; }
+nav button.inside { padding-left: 24px; }
 nav { overflow: auto; border-right: 1px solid var(--line); padding: 8px; }
 nav button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 6px 10px; border-radius: 6px; text-align: left; }
 nav button[aria-current=true] { background: var(--accent); color: white; }
@@ -150,7 +147,7 @@ let page = "set:General"
 // The row of the keybindings that is open, as the text of what it runs.
 let editing = null
 // The groups of the sidebar that are open.
-const unfolded = new Set()
+const folded = new Set()
 // The sources opened on a list's page, and what was found in each since the last refresh.
 const opened = new Set()
 let found = {}
@@ -775,13 +772,20 @@ function pluginPage(group) {
             ...(list.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
         ...commandsOf(state.keybindings.filter((each) => each.plugin === group.id && each.what.command))]
 }
+// What the launcher is, its version and where to read more.
+function aboutPage() {
+    const { name, links } = state.plugins.find((plugin) => plugin.name === "settingswindow")
+    const notes = { Changelog: "What is new in each version.", GitHub: "The code, and the place to report a problem.", Documentation: "How to use, configure and extend the launcher." }
+    return [el("div", { className: "inset" }, ...pageHead("Command Layer", state.version && `Version ${state.version}`, null)),
+        el("div", { className: "card" }, ...Object.keys(links).map((link) => row(link, notes[link] ?? "", el("button", { title: links[link], ariaLabel: `Open ${link}`, onclick: () => change({ do: "open", plugin: name, link }) }, "Open"))))]
+}
 const commandsOf = (rows) => rows.length ? [el("h3", {}, "Commands"), el("p", {}, "Click a row to change its keybindings. A command that is off is in no list, and keeps its keybindings."), keyTable(rows, true)] : []
 const keysOf = (rows) => rows.length ? [el("h3", {}, "Keybindings"), keyTable(rows)] : []
 
 function show(name) {
     page = name
-    if (/^list:|^\+$/.test(name)) unfolded.add("Lists")
-    else if (settingGroups().some((group) => group.plugin && name === `set:${group.id}`)) unfolded.add("Plugins")
+    if (/^list:|^\+$/.test(name)) folded.delete("Lists")
+    else if (settingGroups().some((group) => group.plugin && name === `set:${group.id}`)) folded.delete("Plugins")
     searched = searchField.value = ""
     say(unreadable())
     draw()
@@ -801,7 +805,7 @@ function draw() {
     const changed = only((item) => item.modified)
     const list = state.lists.find((each) => `list:${each.name}` === page)
     const group = groups.find((each) => `set:${each.id}` === page)
-    if (!list && !group && !["changed", "keys", "problems", "+"].includes(page)) return show("set:General")
+    if (!list && !group && !["changed", "keys", "problems", "about", "+"].includes(page)) return show("set:General")
 
     const nav = document.querySelector("nav")
     // Where the keyboard is: the control by its name, or else by its place among the others.
@@ -823,13 +827,13 @@ function draw() {
     const changedKeys = state.keybindings.filter((each) => each.removed || each.source === "keybindings.json")
     const count = [...changed, ...changedLists].flatMap((each) => each.items).length + changedKeys.length
     const entry = (id, text, note = "", off = false) => hits.has(id) || matches(text, note, id) ? el("button", { className: off ? "off" : "", "aria-current": String(!typed.length && current === id), onclick: () => show(id) }, text, note ? el("small", {}, note) : null) : null
-    // A group is folded until it is opened, or while something in it is found.
+    // A click on its title folds a group; it then says how many it has. What is searched for is always shown.
     const section = (title, entries) => {
         const found = entries.filter(Boolean)
         if (!found.length) return []
-        const isOpen = typed.length > 0 || unfolded.has(title)
+        const isOpen = typed.length > 0 || !folded.has(title)
         for (const each of found) each.classList.add("inside")
-        return [el("button", { className: "group", "aria-expanded": String(isOpen), onclick: () => { if (unfolded.has(title)) unfolded.delete(title); else unfolded.add(title); draw() } }, title), ...(isOpen ? found : [])]
+        return [el("button", { className: "group", "aria-expanded": String(isOpen), onclick: () => { if (folded.has(title)) folded.delete(title); else folded.add(title); draw() } }, title, isOpen ? null : el("small", {}, String(found.length))), ...(isOpen ? found : [])]
     }
     const groupEntries = (plugin) => groups.filter((each) => each.plugin === plugin).map((each) => entry(`set:${each.id}`, each.title, "", each.off))
     const nameOfList = (each) => each.title || each.name
@@ -839,6 +843,7 @@ function draw() {
         ...[entry("changed", "Changed", String(count)), ...groupEntries(false), entry("keys", "Keybindings")],
         ...section("Lists", [...lists.map((each) => entry(`list:${each.name}`, nameOfList(each), shownPrefix(each.prefix ?? "") || (shared(each) ? each.name : ""), !each.enabled)), entry("+", "New List…")]),
         ...section("Plugins", groupEntries(true)),
+        entry("about", "About"),
     ].filter(Boolean))
 
     if (typed.length) {
@@ -848,6 +853,7 @@ function draw() {
     } else if (page === "changed") main.replaceChildren(...(count ? [...[...changed, ...changedLists].flatMap(settingsOf), ...keysOf(changedKeys)] : [el("p", {}, "Nothing is changed.")]))
     else if (page === "problems") main.replaceChildren(el("h2", {}, "Problems"), ...(state.problems.length ? [el("p", {}, "What is wrong is left out; everything else works. Correct it in the file, with the buttons at the top right."), el("div", { className: "card" }, ...state.problems.map((text) => row(text)))] : [el("p", {}, "There are no problems.")]))
     else if (page === "keys") main.replaceChildren(el("h2", {}, "Keybindings"), keyTable(state.keybindings))
+    else if (page === "about") main.replaceChildren(...aboutPage())
     else if (page === "+") main.replaceChildren(...newList())
     else if (list) main.replaceChildren(...listPage(list))
     else if (group) main.replaceChildren(...(group.plugin ? pluginPage(group) : settingsOf(group)))

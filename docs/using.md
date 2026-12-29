@@ -34,7 +34,7 @@ All of them can be changed. See [Keys](configuration.md#keys).
 
 `cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud or ask Claude about it.
 
-"Add to Favorites" keeps an app, a file, a command or a list at the top of the first list, before you type. "Remove from Favorites" takes it out again.
+"Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again.
 
 You can add [actions of your own](configuration.md#your-own-actions).
 

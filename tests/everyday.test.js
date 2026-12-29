@@ -91,6 +91,116 @@ describe("favorites", () => {
     })
 })
 
+describe("submenus as favorites", () => {
+    const submenus = () => ({
+        name: "sub", commands: [{ id: "sub.go", title: "Go", run() {} }, { id: "sub.ask", title: "Ask", prefix: "ask ", args: { text: { text: true } }, run() {} }],
+        pickers: [{ name: "sub.menu", title: "Menu" }, { name: "sub.other", title: "Other" }, { name: "sub.list", title: "List", prefix: "list " }],
+        sources: {
+            "sub.entries": { mode: "list", pickers: ["root"], rows: () => ["menu", "other"].map((name) => ({ key: `picker:sub.${name}`, label: name, picker: `sub.${name}`, icon: { symbol: "play" } })) },
+            "sub.rows": { mode: "list", pickers: ["sub.menu", "sub.other", "sub.list"], rows: () => [{ label: "Inside", command: "sub.go" }] },
+        },
+        keybindings: [{ key: "ctrl+alt+k m", command: "sub.go", global: true }],
+    })
+    const made = (settings, written = []) => setup([plugin("workbench"), plugin("favorites"), submenus, writer(written)], { settings: JSON.stringify(settings) })
+
+    it("keep their name and icon, and escape leads back", async () => {
+        const written = []
+        const { kernel } = made({}, written)
+        const add = async (row) => { await kernel.executeCommand("favorites.add", { row }); return written.at(-1).value }
+        const menu = await add({ label: "Menu", picker: "sub.menu", icon: { symbol: "play" } })
+        const group = await add({ kind: "command", label: "Tools", keys: "ctrl+alt+k", icon: { symbol: "ellipsis" } })
+        assert.deepEqual(menu, [{ command: "quickOpen", args: { picker: "sub.menu" }, icon: { symbol: "play" } }])
+        assert.deepEqual(await add({ kind: "picker", id: "sub.ask", label: "Ask", command: "quickOpen", args: { query: "ask " } }), ["sub.ask"])
+
+        const { host, kernel: next } = made({ "favorites.commands": [...menu, ...group, { command: "quickOpen", args: { picker: "sub.list" } }] })
+        next.enter()
+        await tick()
+        assert.deepEqual(host.view.rows.slice(0, 3).map((row) => [row.label, row.icon.symbol]), [["Menu", "play"], ["Tools", "ellipsis"], ["List", "magnifyingglass"]])
+        assert.equal(host.view.rows.filter((row) => /^menu$/i.test(row.label)).length, 1)
+        host.presenter.onPick(0, [])
+        await tick()
+        assert.deepEqual(host.view.rows.map((row) => row.label), ["Inside"])
+        host.presenter.onDismiss("escape")
+        await tick()
+        assert.equal(host.view.rows[0].label, "Menu")
+        host.presenter.onPick(2, [])
+        await tick()
+        assert.equal(host.view.query, "list ")
+    })
+
+    it("open the keys of a group", async () => {
+        const { host, kernel } = made({ "favorites.commands": [{ command: "quickOpen", args: { keys: "ctrl+alt+k" }, title: "Tools" }] })
+        kernel.enter()
+        await tick()
+        host.presenter.onPick(0, [])
+        await tick()
+        assert.deepEqual(host.presenters.keyGuide.view.rows.map((row) => row.label), ["Go"])
+    })
+
+    it("are not offered for a submenu of one entry", async () => {
+        const { whatRuns } = require("../CommandLayer.spoon2/lib/whatruns.js")
+        const cl = { getPickers: () => [{ name: "sub.menu" }], getCommands: () => [] }
+        assert.deepEqual(whatRuns(cl, { picker: "sub.menu" }), { name: "sub.menu" })
+        assert.equal(whatRuns(cl, { picker: "sub.menu", args: { entry: "a" } }), null)
+    })
+
+    it("move up with use, like commands", async () => {
+        const { host, kernel } = made({ "quickOpen.preserveInput": 0 })
+        const order = async () => {
+            kernel.enter()
+            await tick()
+            return host.view.rows.map((row) => row.label).filter((label) => ["menu", "other"].includes(label))
+        }
+        assert.deepEqual(await order(), ["menu", "other"])
+        host.presenter.onPick(host.view.rows.findIndex((row) => row.label === "other"), [])
+        await tick()
+        kernel.hide()
+        await tick()
+        assert.deepEqual(await order(), ["other", "menu"])
+    })
+})
+
+describe("things as favorites", () => {
+    it("keep a settings pane as the row it is, with its icon and its actions", async () => {
+        const { parsePanes } = plugin("systemsettings")
+        const written = []
+        const id = "com.apple.Displays-Settings.extension"
+        const exec = async () => ({ code: 0, stdout: JSON.stringify([{ id, localisedName: "Displays" }]), stderr: "" })
+        assert.equal(parsePanes((await exec()).stdout)[0].name, "Displays")
+        const plugins = [plugin("workbench"), plugin("favorites"), plugin("systemsettings"), writer(written)]
+        const keybindings = '[{ "key": "cmd+k", "command": "quickOpen.showActions" }]'
+        const show = async (settings) => {
+            const made = setup(plugins, { settings: JSON.stringify(settings), keybindings, services: { exec } })
+            made.kernel.enter({ query: "" })
+            made.host.presenter.onQuery("displ")
+            await tick()
+            await tick()
+            return made
+        }
+        const { kernel, host } = await show({})
+        assert.equal(host.view.rows[0].label, "Displays")
+        kernel.press("cmd+k")
+        await tick()
+        const at = host.view.rows.findIndex((row) => row.label.includes("Add to Favorites"))
+        assert.ok(at >= 0)
+        host.presenter.onPick(at, [])
+        await tick()
+        const pane = { kind: "systemSettingsPane", id, url: `x-apple.systempreferences:${id}`, label: "Displays" }
+        assert.deepEqual(written[0].value, [{ command: "systemsettings.openPane", args: { pane }, icon: { symbol: "display" } }])
+
+        const next = await show({ "favorites.commands": written[0].value })
+        assert.deepEqual(next.host.view.rows.filter((row) => row.label === "Displays").map((row) => row.icon), [{ symbol: "display" }])
+        const plain = await show({ "favorites.commands": [{ command: "systemsettings.openPane", args: { pane } }] })
+        plain.host.presenter.onQuery("")
+        await tick()
+        assert.deepEqual(plain.host.view.rows[0].icon, { symbol: "gear" })
+        next.kernel.press("cmd+k")
+        await tick()
+        const labels = next.host.view.rows.map((row) => row.label)
+        assert.ok(labels.some((label) => label.includes("Remove from Favorites")) && labels.some((label) => label.includes("Copy URL")))
+    })
+})
+
 describe("the fallbacks", () => {
     const labels = async (settings) => {
         const { kernel, host, problems } = setup([plugin("workbench"), demo([])], { settings: JSON.stringify(settings) })

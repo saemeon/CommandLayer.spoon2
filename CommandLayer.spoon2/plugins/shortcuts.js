@@ -36,7 +36,7 @@ function plugin(cl) {
 
     const build = (listed) => listed.map((name) => ({
         kind: "shortcut", id: name, label: name, description: "Shortcut",
-        icon: { app: "com.apple.shortcuts" }, command: "shortcuts.run",
+        icon: { app: "com.apple.shortcuts" }, command: "shortcuts.run", args: { shortcut: { kind: "shortcut", id: name, label: name } },
     }))
 
     function rows() {

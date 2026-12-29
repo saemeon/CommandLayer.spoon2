@@ -105,8 +105,9 @@ const typeable = (name) => name.replace(/\u2011/g, "-").replace(/\u00a0/g, " ")
 
 function row({ id, name }) {
     const typed = typeable(name)
+    const item = { kind: "systemSettingsPane", id, url: `x-apple.systempreferences:${id}`, label: name }
     return {
-        kind: "systemSettingsPane", id, url: `x-apple.systempreferences:${id}`, label: name, description: "System Settings",
+        ...item, args: { pane: item }, description: "System Settings",
         keywords: typed === name ? [] : [typed], icon: { symbol: SYMBOLS[id] ?? "gear" }, command: "systemsettings.openPane",
     }
 }

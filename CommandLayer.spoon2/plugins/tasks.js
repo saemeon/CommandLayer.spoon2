@@ -163,7 +163,7 @@ function plugin(cl) {
 
     const rows = () => read().map((task) => ({
         kind: "task", id: task.label, label: task.label, description: `Task · ${[task.command, ...wordsOf(task)].join(" ")}`,
-        icon: { symbol: "play" }, command: "tasks.runTask",
+        icon: { symbol: "play" }, command: "tasks.runTask", args: { task: { kind: "task", id: task.label, label: task.label } },
     }))
 
     return {

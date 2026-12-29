@@ -203,7 +203,7 @@ Opens files and folders in your code editor, such as VS Code, Cursor, Zed or Sub
 
 ### Favorites
 
-Keeps the rows you choose at the top of the first list. Press cmd+k on an app, a file, a command or a list, and pick Add to Favorites.
+Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -452,7 +452,7 @@ Uses the text that is selected in any app: looks it up, searches the web for it 
 
 ### Settings Window
 
-This window. Shows every setting, list and key, and writes your changes to settings.json and keybindings.json.
+This window. Shows every setting, list and key, and writes your changes to settings.json and keybindings.json. The page About leads to the Changelog, to GitHub and to the Documentation.
 
 ### Shell Commands
 

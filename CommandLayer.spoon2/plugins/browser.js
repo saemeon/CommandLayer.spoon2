@@ -3,6 +3,9 @@
 
 "use strict"
 
+// A page as its row names it to its command, so that the row can be a favorite.
+const pageItem = (url, label) => ({ kind: "url", id: url, url, label })
+
 const SUPPORT = "~/Library/Application Support"
 const BROWSERS = [
     { id: "com.brave.Browser", name: "Brave", data: `${SUPPORT}/BraveSoftware/Brave-Browser` },
@@ -252,7 +255,7 @@ function plugin(cl) {
                     rows: parseBookmarks(text).map((bookmark) => ({
                         kind: "url", id: bookmark.url, url: bookmark.url, label: bookmark.name,
                         description: [browser.name, bookmark.folder, hostOf(bookmark.url)].filter(Boolean).join(" · "),
-                        keywords: [bookmark.url], icon: { app: browser.id }, command: "browser.open",
+                        keywords: [bookmark.url], icon: { app: browser.id }, command: "browser.open", args: { page: pageItem(bookmark.url, bookmark.name) },
                     })),
                 }
                 bookmarks.set(file, hit)
@@ -291,7 +294,7 @@ function plugin(cl) {
             .filter(({ page }) => !seen.has(page.url) && seen.add(page.url))
             .map(({ browser, page }) => ({
                 kind: "url", id: page.url, url: page.url, label: page.title, description: `${browser.name} · ${hostOf(page.url)}`,
-                keywords: [page.url], icon: { app: browser.id }, command: "browser.open",
+                keywords: [page.url], icon: { app: browser.id }, command: "browser.open", args: { page: pageItem(page.url, page.title) },
                 // The launcher saves the key of a picked row, so the key must not hold the URL.
                 key: `browser.history:${browser.id}:${page.id}`,
             }))

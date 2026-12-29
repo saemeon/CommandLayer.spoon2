@@ -136,6 +136,7 @@ Everyday commands (2026-12-29):
 - [ ] Start Dictation with the cursor in a text field
 - [ ] the settings window, a plugin's page: icons, an alias typed there, a command switched off and on
 - [ ] close the launcher with a text and open it again: the text is there and selected; arrow up in the empty field brings back earlier texts, and moves in the list as before elsewhere
+- [ ] cmd+k on Displays and on a list, Add to Favorites: it is on top of the empty launcher with its icon, and opens
 - [ ] `quickOpen.screen` as `mouse`, with two screens
 - [ ] an alias; Add to Favorites with `cmd+k` on an app, then it is first in the first list
 - [ ] `calendar ` asks for access once and lists events, Show in Calendar goes to the day; Join Next Meeting; `remind tea in 20 min`

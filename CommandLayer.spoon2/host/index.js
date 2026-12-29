@@ -54,7 +54,7 @@ function exec(command, args = [], options = {}) {
 
 /**
  * Creates the host.
- * @param {{ userDir: string }} spoon The Spoon's settings, read when used
+ * @param {{ version?: string, userDir: string }} spoon The Spoon's settings, read when used
  * @returns {Record<string, any>}
  */
 function create(spoon) {
@@ -75,6 +75,7 @@ function create(spoon) {
             keyGuide: Object.assign(keypanelModule.create(presenterModule.imageOf, keypanelModule.SHAPES.bottom), { displayName: "Key Guide", keysOnly: true }),
         },
         home,
+        version: spoon.version,
         expand,
         exec,
         now: () => Date.now(),

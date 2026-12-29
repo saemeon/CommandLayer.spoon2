@@ -317,6 +317,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 |---|---|
 | `host.exec`, `host.alert`, `host.log`, `host.now()` | As on `cl`. |
 | `host.home`, `host.expand(path)` | The home folder; `~` expanded. |
+| `host.version` | The version of the Spoon. |
 | `host.fs.read(path)`, `.exists`, `.isDirectory`, `.list`, `.modified` | Files, synchronous. `read` gives `null` for a missing file. A symbolic link is followed. |
 | `host.userDir()`, `host.readUserFile(name)`, `host.writeUserFile(name, text)` | The person's folder. |
 | `host.open(target, { bundle, application, reveal, text })` | `/usr/bin/open`; `target` is a path, a URL or a list. Resolves with `{ code, stdout, stderr }`. |
@@ -535,7 +536,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `config.<plugi
 | `welcome` | | | `welcome.open`: the start page. It lists what the plugins declare (`requires`, off as shipped) and `host.permissions` |
 | `form` | | | `form.open` with `{ title, fields: [{ name, placeholder, options }] }` gives the answers by name, or nothing when it was left; `lib/fill.js` uses it for more than one question |
 | `aliases` | | | the setting `aliases.commands`, `[{ alias, command, args }]` |
-| `favorites` | | `isFavorite`, `canBeFavorite` | `favorites.add` and `favorites.remove` with `{ row }`, through `settingswindow.set`; what a row runs is worked out in `lib/whatruns.js` |
+| `favorites` | | `isFavorite`, `canBeFavorite` | `favorites.add` and `favorites.remove` with `{ row }`, through `settingswindow.set`; what a row runs is worked out in `lib/whatruns.js`. A row can be a favorite, and have a keybinding, when it has a `path` or names its item in `args`, as `args: { pane: { kind, id, url, label } }`; a row that is gone tomorrow, such as a window, does neither |
 | `calendar` | `event` | `hasMeeting` | `calendar.join` and `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.addReminder` with `{ text }`, `calendar.allowAccess`; `host.calendar` and `host.permissions` |
 | `webview` | | | `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape |
 | `wezterm` | `weztermPane` | | `wezterm.focusPane` with `{ pane }` (an item or its number); no rows and no process while WezTerm is not running |

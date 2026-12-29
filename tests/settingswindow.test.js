@@ -212,6 +212,19 @@ describe("settings window", () => {
         assert.equal(parents()["lamp.colour"], "lamp")
     })
 
+    it("shows no list of a plugin that is off, also not one that was changed", () => {
+        const changed = (more) => launcher({ "settings.json": JSON.stringify({ pickers: { demo: { title: "Mine" } }, ...more }) }).list("demo")
+        assert.equal(changed({}).title, "Mine")
+        assert.equal(changed({ "demo.enabled": false }), undefined)
+        assert.equal(launcher({ "settings.json": '{ "demo.enabled": false, "pickers": { "demo": { "enabled": false } } }' }).list("demo"), undefined)
+        assert.equal(launcher({ "settings.json": '{ "pickers": { "demo": { "enabled": false } } }' }).list("demo").enabled, false)
+    })
+
+    it("has the links of the about page", () => {
+        const { links } = launcher().state().plugins.find((each) => each.name === "settingswindow")
+        assert.deepEqual(Object.keys(links), ["Changelog", "GitHub", "Documentation"])
+    })
+
     it("names and describes each plugin, one that is off too", () => {
         const { state } = launcher({ "settings.json": '{ "demo.enabled": false }' })
         assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, pickers: [{ name: "demo", prefix: "demo ", title: "Demo", description: "" }] })

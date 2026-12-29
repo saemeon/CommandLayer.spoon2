@@ -28,8 +28,9 @@ Every setting, with its default, is in the [reference](reference.md).
 | Changed | Everything you have changed |
 | General, Search, Appearance, Keys | The settings of the launcher itself |
 | Keybindings | Every key, with what it runs and when it works. Click a row to add or remove its keys |
-| Lists | For each list: its keys, sources, prefix, order and what comes first. New lists are made here |
+| Lists | For each list: its keys, sources, prefix, order and what comes first. New lists are made here. The lists of a plugin that is off are not shown |
 | Plugins | For each plugin: its switch, its settings, its lists and its commands. A command has an alias, its keybindings and a switch |
+| About | The version, and links to the changelog, the code and the documentation |
 
 - The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
 - "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row.
@@ -161,7 +162,7 @@ An action is offered for a text, a file or a link: with `cmd+k` on a row, and wi
 
 - `quickOpen.without` switches commands off: no list shows them. Their keys still run them. The switch of a command in the settings window writes it.
 - An alias puts its command first when it is typed as it is.
-- Favorites come first in the first list while nothing is typed. `cmd+k` adds and removes them. If you set `sections` for `root` yourself, add `{ "source": "favorites", "title": "Favorites" }`.
+- Favorites come first in the first list while nothing is typed. `cmd+k` adds and removes them. A list or submenu is `quickOpen` with its name as `picker`, or with the `keys` that lead to a group of keybindings; `icon` changes its icon. If you set `sections` for `root` yourself, add `{ "source": "favorites", "title": "Favorites" }`.
 - Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
 
 ## Lists and their order

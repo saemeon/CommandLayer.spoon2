@@ -112,8 +112,9 @@ function plugin(cl) {
 
     const rows = () => current().map(({ name, hostName, user }) => {
         const address = hostName && (user ? `${user}@${hostName}` : hostName)
+        const item = { kind: "sshHost", id: name, label: `SSH: ${name}`, host: name }
         return {
-            kind: "sshHost", id: name, label: `SSH: ${name}`, host: name,
+            ...item, args: { host: item },
             description: address ? `SSH host · ${address}` : "SSH host",
             keywords: address ? [address] : [], icon: { symbol: "network" }, command: "ssh.connect",
         }

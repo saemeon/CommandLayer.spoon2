@@ -1137,3 +1137,16 @@ The chooser selects its text when it opens; the launcher puts the caret behind i
 Arrow up is a hotkey only while the first row is highlighted and the field is empty or holds a text that was brought back (`host.onListKeys`). Otherwise the list has its arrow keys, also held down.
 Only texts something was picked with are kept, at most 100, in `state.json`. An answer to a question is not.
 The settings of the launcher have a `category`, which is their page in the settings window: General, Search, Appearance, Keys. The owner asked for categories, not tabs.
+
+## [2026-12-29] finding | Submenus as favorites
+
+Rows that open a list were counted for the order already, under the same key as their favorite.
+As favorites they lost their icon, escape closed the launcher instead of going back, a command's row in `?` was kept as a list that does not exist, and a group of keys could not be kept.
+A submenu that belongs to one entry (`panel.each` with `items`) is no favorite and takes no keybinding: only its row knows the entry.
+A settings pane, a shortcut, an SSH host, a task, a bookmark and a link that takes text could not be one either: their rows had no `path` and did not name their item in `args`. Now they do, so they can have a keybinding too. No new field was needed.
+
+## [2026-12-29] done | A quieter sidebar and an About page
+
+Lists and Plugins start unfolded, without an arrow; a click on the title folds them and shows how many there are.
+The lists of a plugin that is off are not shown, also not those the person changed. A list that is itself off stays, greyed, so that it can be switched on again.
+About shows the version and links to the changelog (the releases on GitHub), the code and the documentation.

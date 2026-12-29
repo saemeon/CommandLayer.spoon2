@@ -174,12 +174,14 @@ function plugin(cl) {
         const off = Object.entries(changes).filter(([, change]) => change?.enabled === false)
             .map(([name, change]) => ({ name, title: typeof change.title === "string" ? change.title : declaredBy(name)?.pickers.find((picker) => picker.name === name).title ?? name, description: declaredBy(name)?.pickers.find((picker) => picker.name === name).description ?? "", enabled: false, values: { enabled: false }, changed: Object.keys(change) }))
         // A submenu of a panel is named after it (`lib/panel.js`), so it belongs on the panel's page.
-        const all = [...lists, ...off]
+        // The lists of a plugin that is switched off are gone with it, also those the person changed.
+        const isThere = ({ name }) => { const plugin = declaredBy(name)?.name; return !plugin || cl.setting(`${plugin}.enabled`) !== false }
+        const all = [...lists, ...off].filter(isThere)
         const parentOf = (entry) => entry.panel ? undefined : all.filter((each) => entry.name.startsWith(`${each.name}.`)).sort((a, b) => a.name.length - b.name.length)[0]?.name
         const open = opening ? target?.what : undefined
         opening = false
         return {
-            open, contextKeys: cl.getContextKeys(),
+            open, version: cl.host.version ?? "", contextKeys: cl.getContextKeys(),
             lists: all.map((entry) => ({ ...entry, written: changes[entry.name] ?? {}, parent: parentOf(entry), plugin: declaredBy(entry.name)?.name })),
             sources: sources.map((source) => ({ name: source.name, label: labelOf(source), list: source.mode === "list" })).sort((a, b) => a.label.localeCompare(b.label)),
             fields: Object.fromEntries(fields.map((field) => [field, listSchema()[field]])),
@@ -350,8 +352,13 @@ function plugin(cl) {
 
     return {
         name: "settingswindow", displayName: "Settings Window",
-        description: "This window. Shows every setting, list and key, and writes your changes to settings.json and keybindings.json.",
+        description: "This window. Shows every setting, list and key, and writes your changes to settings.json and keybindings.json. The page About leads to the Changelog, to GitHub and to the Documentation.",
         needed: true,
+        links: {
+            Changelog: "https://github.com/saemeon/CommandLayer.spoon2/releases",
+            GitHub: "https://github.com/saemeon/CommandLayer.spoon2",
+            Documentation: "https://saemeon.github.io/CommandLayer.spoon2/",
+        },
         commands: [{
             id: "settingswindow.open", title: "Open Settings", category: "Preferences", icon: { symbol: "gearshape" },
             run: open,
