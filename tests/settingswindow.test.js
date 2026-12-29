@@ -137,6 +137,13 @@ describe("settings window", () => {
         assert.doesNotThrow(() => new (require("node:vm").Script)(script))
     })
 
+    it("names the plugin of each list, also of one that is off", () => {
+        const { list, send } = launcher()
+        assert.equal(list("demo").plugin, "demo")
+        send({ do: "list", name: "demo", field: "enabled", value: false })
+        assert.deepEqual([list("demo").plugin, list("demo").title, list("demo").enabled], ["demo", "Demo", false])
+    })
+
     it("changes a list of texts, and refuses what is no text", () => {
         const { send, state } = launcher()
         const tags = () => state().settings.find((entry) => entry.key === "demo.tags")
@@ -205,7 +212,7 @@ describe("settings window", () => {
 
     it("names and describes each plugin, one that is off too", () => {
         const { state } = launcher({ "settings.json": '{ "demo.enabled": false }' })
-        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo." })
+        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", pickers: [{ name: "demo", title: "Demo" }] })
         assert.equal(state().settings.find((each) => each.key === "demo.enabled").description, "Switches Demo Plugin on. Shows a demo.")
     })
 

@@ -137,13 +137,15 @@ function plugin(cl) {
                 sources: named, joined, without: list(picker.without), entries: elementsOf(list(picker.commands).map((entry) => typeof entry === "string" ? { command: entry } : entry)), keys: [...(picker.name === cl.setting("quickOpen.defaultPicker") ? entryKeys() : []), ...keysFor({ name: picker.name })], changed: Object.keys(changes[picker.name] ?? {}),
             }
         })
+        // A list that is off is known only from the plugin that declares it.
+        const declaredBy = (name) => cl.getPlugins().find((each) => each.pickers.some((picker) => picker.name === name))
         const off = Object.entries(changes).filter(([, change]) => change?.enabled === false)
-            .map(([name, change]) => ({ name, title: change.title ?? name, enabled: false, values: { enabled: false }, changed: Object.keys(change) }))
+            .map(([name, change]) => ({ name, title: change.title ?? declaredBy(name)?.pickers.find((picker) => picker.name === name).title ?? name, enabled: false, values: { enabled: false }, changed: Object.keys(change) }))
         // A submenu of a panel is named after it (`lib/panel.js`), so it belongs on the panel's page.
         const all = [...lists, ...off]
         const parentOf = (entry) => entry.panel ? undefined : all.filter((each) => entry.name.startsWith(`${each.name}.`)).sort((a, b) => a.name.length - b.name.length)[0]?.name
         return {
-            lists: all.map((entry) => ({ ...entry, parent: parentOf(entry) })),
+            lists: all.map((entry) => ({ ...entry, parent: parentOf(entry), plugin: declaredBy(entry.name)?.name })),
             sources: sources.map((source) => ({ name: source.name, label: labelOf(source), list: source.mode === "list" })).sort((a, b) => a.label.localeCompare(b.label)),
             fields: Object.fromEntries(fields.map((field) => [field, listSchema()[field]])),
             plugins: cl.getPlugins(),

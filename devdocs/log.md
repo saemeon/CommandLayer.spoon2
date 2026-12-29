@@ -953,3 +953,8 @@ The owner: "should we move this into our settings ?", then "Yes, move it". `alt+
 it is listed and changed like every other key, and it is there when `keybindings.json` does not parse. The Spoon guide leaves hotkeys to the user, so
 a hotkey in `init.js` still works and replaces the shipped key: an existing config sees no change.
 A `global` key of the first list closes the open launcher. Before, only the hotkey of `init.js` did; one from the file opened it again.
+
+## [2026-12-29] decision | Lists and plugins have the same head, and a plugin's page shows its lists
+The owner: a list needs an Enabled too, and "since plugins provide lists, i think the lists enabling should also be shown in the plugin setting". Title,
+switch and description are on top of both pages. A plugin's page has its lists with the switch of each, the same setting as on the list's own page.
+`cl.getPlugins()` names the pickers a plugin declares, since a list that is off is known nowhere else. The list the launcher opens with has no switch.

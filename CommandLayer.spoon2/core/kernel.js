@@ -134,8 +134,8 @@ function create(host, options = {}) {
     const commands = new Map()
     /** @type {Map<string, any>} */
     const sources = new Map()
-    // Every plugin with its name and description, one that is switched off too.
-    /** @type {{ name: string, displayName: string, description: string }[]} */
+    // Every plugin with its name, its description and the pickers it declares, one that is switched off too.
+    /** @type {{ name: string, displayName: string, description: string, pickers: { name: string, title: string }[] }[]} */
     let described = []
     /** @type {Map<string, Presenter>} */
     const presenters = new Map()
@@ -395,7 +395,7 @@ function create(host, options = {}) {
         plugin.name = name
         plugin.declaration = declaration
         declared[`${name}.enabled`] = { type: "boolean", default: true, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}` }
-        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "" })
+        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, title: picker.title ?? picker.name })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) declared[`${name}.${key}`] = value
         if (raw[`${name}.enabled`] === false) return
         plugins.set(name, plugin)

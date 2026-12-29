@@ -193,6 +193,9 @@ const pageHead = (title, note, toggle) => [el("div", { className: "title" }, el(
 
 const isStart = (list) => list.name === state.settings.find((setting) => setting.key === "quickOpen.defaultPicker").value
 
+// The switch of a list. The one the launcher opens with has none: without it nothing would open.
+const listSwitch = (list) => isStart(list) ? null : control({ ...state.fields.enabled, key: `pickers.${list.name}.enabled`, value: list.enabled }, (value) => change({ do: "list", name: list.name, field: "enabled", value: value ? null : false }))
+
 // Each declared field of a list as a setting; the sources have their own switches, and `enabled` is on top.
 function fieldItems(list) {
     const title = list.title || list.name
@@ -211,10 +214,8 @@ function listPage(list) {
     const go = (name) => show(`list:${name}`)
     const parent = state.lists.find((each) => each.name === list.parent)
     const back = parent ? [el("button", { className: "plain", style: "margin-bottom:12px", onclick: () => go(parent.name) }, `‹ ${parent.title || parent.name}`)] : []
-    // The list the launcher opens with has no switch: without it nothing would open.
-    const enabled = isStart(list) ? null : control({ ...state.fields.enabled, key: `pickers.${list.name}.enabled`, value: list.enabled }, (value) => set("enabled", value ? null : false))
-    if (!list.enabled) return [...back, ...pageHead(title, "This list is off.", enabled)]
-    const parts = [...back, ...pageHead(title, list.description, enabled),
+    if (!list.enabled) return [...back, ...pageHead(title, "This list is off.", listSwitch(list))]
+    const parts = [...back, ...pageHead(title, list.description, listSwitch(list)),
         el("h3", {}, "Keybindings"), el("div", { className: "card" }, ...keyRows(list.keys, { name: list.name }))]
     // A switch says whether the list shows the source, the command or the list of that name.
     const toggle = (name) => el("input", { type: "checkbox", checked: !list.without.includes(name), ariaLabel: `Show ${name}`, onchange: (event) => change({ do: "show", name: list.name, element: name, value: event.target.checked }) })
@@ -406,13 +407,16 @@ function settingGroups() {
 
 const settingsOf = (group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), ...group.items.map(settingItem)]
 
-// The page of a plugin: what it is and its switch on top, then its settings and keys.
+// The page of a plugin: what it is and its switch on top, then its settings, lists and keys.
 function pluginPage(group) {
     const toggle = state.settings.find((setting) => setting.key === `${group.id}.enabled`)
     const about = state.plugins.find((plugin) => plugin.name === group.id)
+    const lists = state.lists.filter((list) => list.plugin === group.id && !list.parent)
     const set = (value) => change({ do: "set", key: toggle.key, value: value === toggle.default ? null : value })
     return [el("div", { className: "inset" }, ...pageHead(group.title, about?.description, control(toggle, set))),
         ...group.items.filter((item) => item.key !== toggle.key).map(settingItem),
+        ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
+            el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
         ...keysOf(state.keybindings.filter((each) => each.plugin === group.id))]
 }
 const keysOf = (rows) => rows.length ? [el("h3", {}, "Keybindings"), keyTable(rows)] : []

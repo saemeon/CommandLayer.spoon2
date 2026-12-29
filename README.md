@@ -113,7 +113,7 @@ Preferences: Open Settings, in the launcher or the menu bar, opens a window for 
 - Quick Open: the settings of the launcher itself. Changed: every setting you have set.
 - Keybindings: every key with what it runs and when it works. Click a row to add or remove its keys.
 - Lists: the keys, the sources and the fields of each list, such as its prefix, what comes first and the order. A list that opens from another list is on the page of that list. New lists are made here.
-- Plugins: a page for each plugin with its switch, its settings and the keys of its commands.
+- Plugins: a page for each plugin with its switch, its settings, its lists and the keys of its commands.
 
 The search covers settings, keys, lists and plugins. A bar marks what you changed.
 
@@ -327,7 +327,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.46.2 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.47.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
