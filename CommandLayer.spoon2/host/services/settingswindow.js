@@ -61,6 +61,9 @@ module.exports = (host) => {
                     // The close button only hides a window.
                     window.onHide(() => { if (shown === mine) close() })
                     window.show()
+                } else {
+                    // It may have been opened for something else.
+                    shown.view.execJS("window.refresh && window.refresh()")
                 }
                 host.after(FOCUS_SECONDS, focus)
                 return true

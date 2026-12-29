@@ -94,6 +94,8 @@ rows(query, ctx, signal)  // returns an array, or a promise of one
 
 - `mode: "list"`: asked once per open; the kernel filters the rows as you type.
 - `mode: "search"`: asked on each keystroke; the earlier call is cancelled through `signal`.
+- `mode: "actions"`: asked, without a wait, for the actions of one item (`given.item`); they come
+  before the commands that take it. `plugins/actions.js` is the one that uses it.
 - `cl.invalidate(name)`: the rows changed. If an open picker shows the source, the kernel
   asks again and redraws, and keeps the highlighted row.
 
@@ -136,7 +138,8 @@ key, `in`, `not in`, and numeric comparison. `=~` takes a JavaScript regular exp
 ## Matching and ranking
 
 Matching is the vendored JavaScript port of fzf, synchronous. Ranking is match score with
-frecency, zoxide's algorithm. Neither is a plug point.
+frecency, zoxide's algorithm. A row that was picked for the very text that is typed counts more:
+`state.json` keeps the pairs of a short text and a row, in the same algorithm. Neither is a plug point.
 
 ## The panel helper
 
@@ -276,6 +279,8 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.secureInput()` | `{ app }` while Secure Input is on, else `null`. Ask it at the moment of a key press: the context key keeps its first value for the whole open. |
 | `host.webview.open(page)`, `.close()` | One window with a web page, which gets no way to call Hammerspoon; `false` before macOS 26. |
 | `host.urlEvents.bind(name, fn)`, `.unbind(name)` | `hammerspoon2://<name>?…` URLs; `fn` gets the decoded fields. |
+| `host.trust.has(name, text)`, `.add(name, text)` | What the person said yes to, for a text as it was then. |
+| `host.quickActions.add(event)` | Writes the two Quick Actions of the right-click menu, which open `hammerspoon2://<event>`; answers what went wrong, or null. |
 | `host.after(seconds, fn)` | A timer. |
 | `host.restart()` | Reads the files and loads every plugin again. |
 
@@ -334,7 +339,7 @@ command alone. `plugins/brew.js` is the model.
 
 | Field | Meaning |
 |---|---|
-| `mode` | `"list"`: asked once per open with `""`, filtered by the kernel. `"search"`: asked on each keystroke with the text; its rows are shown as given, after the list rows. |
+| `mode` | `"list"`: asked once per open with `""`, filtered by the kernel. `"search"`: asked on each keystroke with the text; its rows are shown as given, after the list rows. `"actions"`: asked for the actions of `given.item`, only of the `kinds` it names if it names any; it returns an array, joins no list, and a row may have a `when`. |
 | `rows(query, ctx, signal, given)` | `given` is what is known where the rows are asked for: in a question, the answers before it by name (`given.repository`); in a picker a row opened, that row as `given.item`; else `{}`. Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
 | `kinds` | The item kinds its rows carry, so a question for that kind asks this source. |
 | `pickers` | The pickers it joins, by name. |
@@ -351,10 +356,10 @@ The fields a person can set are declared once, in `core/pickers.js`: the schema 
 | `description` | One sentence on what it shows, for the settings window. |
 | `prefix` | Typing it in the entry picker switches to this picker; a word carries its space (`"files "`). |
 | `sources` | Source names, beside the sources that name the picker. The kernel's own source `commands` is the palette. |
-| `commands` | A view: the commands it shows, in this order. Each is an id, or `{ command, args, title, icon, mnemonic, after, repeat }`, where all but `command` change how it is shown or run here. A command keeps its own name, icon and `when`. `{ picker, title, icon, mnemonic }` leads to another picker; back from there comes to this one. In a list of the person's own a name that does not exist is a problem; in a shipped one the entry is left out, as its plugin may be off. |
+| `commands` | A view: the commands it shows, in this order. Each is an id, or `{ command, args, title, icon, mnemonic, after, repeat, when }`, where all but `command` change how it is shown or run here. A command keeps its own name and icon, and its own `when` must hold too. `{ picker, title, icon, mnemonic, when }` leads to another picker; back from there comes to this one. In a list of the person's own a name that does not exist is a problem; in a shipped one the entry is left out, as its plugin may be off. |
 | `presenter` | The presenter that draws it, `"keyPanel"` for the host's key panel. Without one the launcher's own. Typing the picker's prefix goes on in the list. |
 | `without` | What the list leaves out, by name: a source, also one that names this list itself, a command, or a picker its rows lead to. The command keeps its keys and stays in other lists. |
-| `sections` | `[{ source, limit, title }]`: with nothing typed, the first rows of each source, then the rest. |
+| `sections` | `[{ source, limit, title, when }]`: with nothing typed, the first rows of each source, then the rest. A section whose `when` does not hold is left out, and its rows are among the rest. |
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
 | `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
 
@@ -445,7 +450,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `media` | | | `media.playPause`, `media.nextTrack`, `media.previousTrack`, `media.volumeUp`, `media.volumeDown`, `media.mute` (through `host.systemKeyStroke(key)`), `media.showControls`: the view `media.controls` in the key panel |
 | `hammerspoon` | | | `hammerspoon.reload`, `hammerspoon.openConsole`, `hammerspoon.openSettings` (its own menu item, as there is no call), `hammerspoon.openConfigFolder` |
 | `maccy` | | `maccyInstalled` | `maccy.open` |
-| `raycast` | `raycastCommand` | | `raycast.open` with `{ target, title, fallbackText }`; rows from `raycast.commands` and `raycast.scriptDirectories` |
+| `raycast` | `raycastCommand` | `raycastInstalled` | `raycast.open` with `{ target, title, fallbackText }`; `raycast.confetti`; rows from `raycast.commands` and `raycast.scriptDirectories` |
 | `ssh` | `sshHost` (with `host`) | | `ssh.connect` (also takes a `remoteProject`), `ssh.connectInEditor` |
 | `grep` | | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
 | `selection` | `text` (with `text`) | `selectedText` | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
@@ -455,12 +460,12 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `ambient` | | `clipboard` (unset for a private copy), `hostName`, `online` | |
 | `secureinput` | | `secureInput`, `secureInputApp` | while Secure Input is on, `system` warns in place of a key press that macOS would drop; `media` presses its key and warns |
 | `sites` | | | a command per entry of `sites/*.jsonc`, `sites.<site>.<title>`, offered while `url` matches; it presses the site's keys or runs its JavaScript |
-| `tasks` | `task` | | `tasks.runTask` with `{ task }` (an item or its label), `tasks.openUserTasks`; the shell and process tasks of `tasks.json` in the person's folder, run through `terminal.run` |
+| `tasks` | `task` | | `tasks.runTask` with `{ task }` (an item or its label), `tasks.runProjectTask` with `{ project, task }`, `tasks.openUserTasks`; the shell and process tasks of `tasks.json` in the person's folder, run through `terminal.run` |
 | `rerun` | | | `rerun.last`, `rerun.recent`; the latest 20 picks with their arguments, in memory only |
 | `developer` | | | `developer.showLogs` (through `hammerspoon.openConsole`), `developer.setLogLevel` with `{ level }`, `developer.inspectContextKeys` with `{ key }`, `developer.showPerformance` with `{ name }`, `developer.resetPerformance` |
 | `vscodebridge` | | `vscodeBridge` | `vscodebridge.run` with `{ command, args }` (any VS Code command by id), `vscodebridge.findInFiles` and `vscodebridge.quickOpen` with `{ query }`, `vscodebridge.runTask`, `vscodebridge.runCommand`; off as shipped, needs the Command Layer extension in VS Code |
 | `menubar` | | | the item in the menu bar; the setting `menubar.commands` names its commands |
-| `settingswindow` | | | `settingswindow.open`; it alone writes the person's files, through `lib/jsoncedit.js` |
+| `settingswindow` | | `canHaveKeybinding` | `settingswindow.open`, `settingswindow.setKeybinding` with `{ row }`; it alone writes the person's files, through `lib/jsoncedit.js` |
 | `webview` | | | `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape |
 | `wezterm` | `weztermPane` | | `wezterm.focusPane` with `{ pane }` (an item or its number); no rows and no process while WezTerm is not running |
 | `yabai` | `yabaiSpace` | | `yabai.focusSpace` with `{ space }` (an item, a number or a label); no rows without its socket |
@@ -471,16 +476,21 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `audio` | | | `audio.setOutputDevice`, `audio.setInputDevice` with `{ device }` (a UID), `audio.toggleMicrophoneMute` with `{ muted }` |
 | `calculator` | `number` | | `calculator.copy` with `{ number }` |
 | `processes` | `process` (with `pid`) | | `processes.quit`, `processes.forceQuit` with `{ process }` |
-| `quicklinks` | `quicklink` (with `url`) | `hasTextQuicklinks` | `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl` |
+| `quicklinks` | `quicklink` (with `url`) | `hasTextQuicklinks` | `quicklinks.open` with `{ url, query }`, `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl` |
 | `shortcuts` | `shortcut` | | `shortcuts.run` with `{ shortcut }` (a name or a row) |
-| `shell` | `shellCommand` | | `shell.run` with `{ cmd, title, cwd }`: a list runs as it is, a text through `zsh -lc` |
+| `shell` | `shellCommand` | | `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it |
+| `actions` | | | `actions.run`, `actions.addToRightClickMenu`; the actions of `actions.own`, through the source `actions.own` |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |
 | `spoons` | `spoonAction`, `spoonMethod`, `spoonTextMethod`, `spoonList` | | `spoons.run` with `{ spoon, action }`, `spoons.call` with `{ spoon, method, args, fallback }`; `spoons.callWithText` and `spoons.pickFrom` take a row of `spoons.methods` |
 
 Commands as data: the settings `shell.commands` and `applescript.scripts` hold a person's own
 commands, and a keybinding can name `shell.run` or `applescript.run` with its `args`. `${key}`
 in them is a context key, filled by `lib/fill.js`: one quoted word in a shell text, a string
-with its quotes in a script. A plugin whose rows come from a setting or a file follows
+with its quotes in a script. `${input:Question}` and `${pick:one,two}` ask in the launcher, once
+each; a question that is left runs nothing. A plugin asks in the middle of its work the same way:
+`cl.executeCommand("quickOpen.input", { placeholder, options })` resolves with the answer, or
+with undefined. `runCommands` with `{ commands: [id or { command, args }] }` runs several, one
+after the other, and stops at one that fails, is left at a question, or returns a `code` other than 0. A plugin whose rows come from a setting or a file follows
 `plugins/shell.js`: one command, and each row carries its `args`.
 
 A row's `icon` is `{ app: bundleID }`, `{ file: path }`, `{ fileType: uti }`,

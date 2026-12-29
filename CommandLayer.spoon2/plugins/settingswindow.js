@@ -103,6 +103,25 @@ function plugin(cl) {
     // The keys of plugins that the person's file takes away.
     const removedKeys = () => cl.getRemovedKeybindings().filter((entry) => entry.by === FILES.keybindings && entry.source !== FILES.keybindings)
 
+    // The row whose key the person wants to set, shown until another one is.
+    /** @type {{ what: any, label: string } | null} */
+    let target = null
+    let opening = false
+
+    // What a key for a row runs, or null for a row that is not there tomorrow, such as a window. A
+    // row with a path is given to its command as the item that it is.
+    function whatRuns(item) {
+        if (item.kind === "picker" || item.picker) return { name: item.picker ?? item.id }
+        if (item.command === "quickOpen") return item.args?.picker ? { name: item.args.picker } : cl.getPickers().filter((picker) => picker.prefix && picker.prefix === item.args?.query).map((picker) => ({ name: picker.name }))[0] ?? null
+        if (item.kind === "command") return { command: item.id, ...(item.args && !String(item.key ?? "").startsWith("action:") && !item.textCommand ? { args: item.args } : {}) }
+        const command = cl.getCommands().find((each) => each.id === item.command)
+        if (!command) return null
+        if (item.args) return { command: item.command, args: JSON.parse(JSON.stringify(item.args)) }
+        const [argument] = Object.keys(command.args ?? {})
+        if (!argument || !item.path) return null
+        return { command: item.command, args: { [argument]: { kind: item.kind, id: item.id, label: item.label, path: item.path } } }
+    }
+
     const titleOf = (command) => [command.category, command.title.replace("${query}", "…")].filter(Boolean).join(": ")
 
     // Every key in effect with what it runs, then the commands and lists without a key.
@@ -122,7 +141,10 @@ function plugin(cl) {
         const rows = [...(start ? entryKeys().map((key) => ({ ...listRow(start), ...key, source: "init.js" })) : []), ...bound]
         const taken = new Set(rows.map((row) => JSON.stringify(row.what)))
         const byLabel = (a, b) => a.label.localeCompare(b.label)
-        const free = [...pickers.map(listRow), ...commands.map((command) => commandRow(command.id))].filter((row) => !taken.has(JSON.stringify(row.what)))
+        const wanted = target && !target.what.name ? [{ ...commandRow(target.what.command, target.what.args), label: target.label }] : []
+        for (const row of rows) if (wanted.length && JSON.stringify(row.what) === JSON.stringify(target?.what)) row.label = wanted[0].label
+        const named = wanted.filter((row) => row.what.args)
+        const free = [...named, ...pickers.map(listRow), ...commands.map((command) => commandRow(command.id))].filter((row) => !taken.has(JSON.stringify(row.what)))
         return [...rows.sort(byLabel), ...free.sort(byLabel)]
     }
 
@@ -167,7 +189,10 @@ function plugin(cl) {
         // A submenu of a panel is named after it (`lib/panel.js`), so it belongs on the panel's page.
         const all = [...lists, ...off]
         const parentOf = (entry) => entry.panel ? undefined : all.filter((each) => entry.name.startsWith(`${each.name}.`)).sort((a, b) => a.name.length - b.name.length)[0]?.name
+        const open = opening ? target?.what : undefined
+        opening = false
         return {
+            open, contextKeys: cl.getContextKeys(),
             lists: all.map((entry) => ({ ...entry, written: changes[entry.name] ?? {}, parent: parentOf(entry), plugin: declaredBy(entry.name)?.name })),
             sources: sources.map((source) => ({ name: source.name, label: labelOf(source), list: source.mode === "list" })).sort((a, b) => a.label.localeCompare(b.label)),
             fields: Object.fromEntries(fields.map((field) => [field, listSchema()[field]])),
@@ -325,6 +350,10 @@ function plugin(cl) {
         }
     }
 
+    function open() {
+        if (!cl.host.settingsWindow.open()) cl.alert("The settings window needs macOS 26 or later")
+    }
+
     // The settings are known only after every plugin has loaded.
     cl.host.after?.(0, () => { if (!disposed) cl.host.settingsWindow.connect(handle) })
 
@@ -334,8 +363,17 @@ function plugin(cl) {
         needed: true,
         commands: [{
             id: "settingswindow.open", title: "Open Settings", category: "Preferences", icon: { symbol: "gearshape" },
-            run: () => { if (!cl.host.settingsWindow.open()) cl.alert("The settings window needs macOS 26 or later") },
+            run: open,
+        }, {
+            id: "settingswindow.setKeybinding", title: "Set Keybinding…", category: "Preferences", icon: { symbol: "keyboard" }, palette: false,
+            args: { row: { when: "canHaveKeybinding" } },
+            run: ({ row }) => {
+                target = { what: whatRuns(row), label: row.label }
+                opening = true
+                open()
+            },
         }],
+        context: { canHaveKeybinding: { item: true, get: (ctx, item) => whatRuns(item) !== null } },
         dispose() {
             disposed = true
             cl.host.settingsWindow?.disconnect(handle)

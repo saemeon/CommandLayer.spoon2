@@ -101,7 +101,11 @@ function plugin(cl) {
             commands: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: { title: { type: "string", description: "The name of the row." }, url: { type: "string", description: "The deeplink, raycast://…" } } }, default: COMMANDS, description: "Raycast's deeplinks. Raycast gives a command's url with cmd+k, Copy Deeplink." },
             scriptDirectories: { type: "array", items: { type: "string" }, default: [], description: "The folders of script commands added in Raycast's own settings. Each script is a row that Raycast runs." },
         },
-        commands: [{ id: "raycast.open", run: open }],
+        commands: [
+            { id: "raycast.open", run: open },
+            { id: "raycast.confetti", title: "Confetti", category: "Raycast", icon: { symbol: "sparkles" }, when: "raycastInstalled", run: () => open({ target: "raycast://confetti", title: "Confetti" }) },
+        ],
+        context: { raycastInstalled: installed },
         sources: {
             "raycast.commands": { mode: "list", pickers: ["root"], rows: commandRows },
             "raycast.scripts": { mode: "list", pickers: ["root"], rows: scriptRows },

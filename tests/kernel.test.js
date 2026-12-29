@@ -1958,3 +1958,104 @@ describe("a list without a source", () => {
         assert.match(start({ pickers: { root: { without: ["one"], sections: [{ source: "one" }] } } }).problems[0].message, /sections: "one" is not a source of this list/)
     })
 })
+
+describe("an order that learns from what is typed", () => {
+    const rows = ["TextEdit", "Terminal", "Things"].map((label) => ({ kind: "thing", id: label, label, command: "things.go" }))
+    const things = () => ({ name: "things", commands: [{ id: "things.go", run() {} }], sources: { things: { mode: "list", pickers: ["list"], rows: () => rows } }, pickers: [{ name: "list" }], configurationDefaults: { "quickOpen.defaultPicker": "list" } })
+    const typed = async (host, kernel, text) => { kernel.enter(); await tick(); await host.type(text); return host.labels() }
+
+    it("puts first what was picked for the same text, over what is used more, and keeps it", async () => {
+        const { host, kernel } = setup([things])
+        for (let i = 0; i < 5; i++) {
+            await typed(host, kernel, "")
+            await host.pick("Terminal")
+        }
+        assert.equal((await typed(host, kernel, "t"))[0], "Terminal")
+        await host.pick("Things")
+        assert.equal((await typed(host, kernel, " T "))[0], "Things")
+        const again = setup([things], { state: JSON.parse(JSON.stringify(host.saved)) })
+        assert.equal((await typed(again.host, again.kernel, "t"))[0], "Things")
+        // For another text it is one pick as any other.
+        assert.equal((await typed(again.host, again.kernel, "te"))[0], "Terminal")
+    })
+
+    it("keeps no empty text", async () => {
+        const { host, kernel } = setup([things])
+        await typed(host, kernel, "")
+        await host.pick("Terminal")
+        assert.deepEqual(host.saved.learned.entries, {})
+    })
+})
+
+describe("runCommands", () => {
+    function steps(commands, keybindings) {
+        const ran = []
+        const plugin = () => ({
+            name: "s", commands: [
+                { id: "s.one", run: async (args) => { await tick(); ran.push(["one", args]) } }, { id: "s.two", run: (args) => { ran.push(["two", args]) } },
+                { id: "s.throws", run() { throw new Error("no") } }, { id: "s.fails", run: () => ({ code: 2 }) },
+                { id: "s.asks", args: { it: { options: ["a"] } }, run: ({ it }) => { ran.push(["asks", it]) } },
+            ],
+        })
+        const made = setup([plugin], { keybindings })
+        const run = async () => { const done = made.kernel.executeCommand("runCommands", { commands }); for (let i = 0; i < 6; i++) await tick(); return done }
+        return { ...made, ran, run }
+    }
+
+    it("runs them one after the other, with their arguments", async () => {
+        const made = steps(["s.one", { command: "s.two", args: { a: 1 } }])
+        await made.run()
+        assert.deepEqual(made.ran, [["one", {}], ["two", { a: 1 }]])
+    })
+
+    for (const id of ["s.throws", "s.fails", "s.none"]) {
+        it(`stops at ${id}`, async () => {
+            const made = steps(["s.one", id, "s.two"])
+            await made.run()
+            assert.deepEqual(made.ran.map(([name]) => name), ["one"])
+        })
+    }
+
+    it("stops when a question is left", async () => {
+        const made = steps(["s.asks", "s.two"])
+        made.run()
+        for (let i = 0; i < 4; i++) await tick()
+        await made.host.escape()
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(made.ran, [])
+    })
+
+    it("names a command of a keybinding that does not exist", () => {
+        const made = steps([], JSON.stringify([{ key: "cmd+j", command: "runCommands", args: { commands: ["s.one", { command: "s.gone" }] } }]))
+        assert.deepEqual(made.problems.map((each) => each.message), ['cmd+j: there is no command "s.gone"'])
+    })
+})
+
+describe("when on a section and an entry of a list", () => {
+    const place = () => ({
+        name: "p", context: { place: () => "work" }, commands: ["a", "b"].map((id) => ({ id: `p.${id}`, title: id.toUpperCase(), run() {} })),
+        sources: { "p.rows": { mode: "list", pickers: ["list"], rows: () => [{ kind: "k", id: "1", label: "One" }] } },
+        pickers: [{ name: "list" }, { name: "view" }],
+    })
+    const open = async (pickers, picker) => {
+        const made = setup([place], { settings: JSON.stringify({ pickers }) })
+        made.kernel.enter({ picker })
+        await tick()
+        return made
+    }
+
+    it("shows only what holds now", async () => {
+        const made = await open({ view: { commands: [{ command: "p.a", when: "place == 'work'" }, { command: "p.b", when: "place == 'home'" }, { picker: "list", when: "place == 'home'" }] } }, "view")
+        assert.deepEqual([made.problems, made.host.labels()], [[], ["A"]])
+        for (const [clause, title] of [["place == 'work'", "Mine"], ["place == 'home'", undefined]]) {
+            const list = await open({ list: { sections: [{ source: "p.rows", title: "Mine", when: clause }] } }, "list")
+            assert.equal(list.host.view.rows[0].section, title)
+        }
+    })
+
+    it("says what is wrong with a clause", async () => {
+        const made = await open({ view: { commands: [{ command: "p.a", when: "place ==" }] } }, "view")
+        assert.match(made.problems[0].message, /^when: /)
+        assert.match((await open({ list: { sections: [{ source: "p.rows", when: "place ==" }] } }, "list")).problems[0].message, /when: must be a condition/)
+    })
+})

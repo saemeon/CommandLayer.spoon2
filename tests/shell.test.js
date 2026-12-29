@@ -134,3 +134,45 @@ describe("applescript", () => {
         assert.deepEqual(kernel.getProblems().map((entry) => entry.message), ["applescript.scripts, entry 2: needs a script"])
     })
 })
+
+describe("questions and output of a command", () => {
+    const asked = async (made, cmd, output) => {
+        const running = made.kernel.executeCommand("shell.run", { cmd, title: "Mine", output })
+        for (let i = 0; i < 4; i++) await tick()
+        return running
+    }
+
+    it("asks for a text and a choice, once each, and writes each answer as one word", async () => {
+        const made = launcher(["shell"])
+        const running = asked(made, "go ${input:Base branch} ${pick:one, two} ${input:Base branch} ${appName}")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.equal(made.host.view.placeholder, "Base branch")
+        await made.host.type("ma'in")
+        await made.host.pick("ma'in")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(made.host.labels(), ["one", "two"])
+        await made.host.pick("two")
+        await running
+        assert.deepEqual(made.ran(), [["/bin/zsh", "-lc", "go 'ma'\\''in' 'two' 'ma'\\''in' 'Brave Browser'"]])
+    })
+
+    it("runs nothing when a question is left", async () => {
+        const made = launcher(["shell"])
+        const running = asked(made, "go ${input:Name}")
+        for (let i = 0; i < 4; i++) await tick()
+        await made.host.escape()
+        assert.notEqual((await running).code, 0)
+        assert.deepEqual(made.ran(), [])
+    })
+
+    it("shows all of the output in a window, as text", async () => {
+        const made = launcher(["shell"])
+        const pages = []
+        made.kernel.use(() => ({ name: "webview", commands: [{ id: "webview.open", run: (args) => { pages.push(args) } }] }))
+        made.kernel.start({})
+        made.host.answers = () => ({ stdout: "\u001b[31m<b>one</b>\u001b[0m\ntwo & three\n" })
+        await asked(made, "report", "window")
+        assert.equal(pages[0].title, "Mine")
+        assert.match(pages[0].html, /<pre>&lt;b&gt;one&lt;\/b&gt;\ntwo &amp; three<\/pre>$/)
+    })
+})

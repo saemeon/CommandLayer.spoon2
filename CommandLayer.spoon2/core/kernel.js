@@ -85,7 +85,7 @@ const FIELDS = {
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
     requirement: ["name", "program", "installed", "install"],
-    entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat"],
+    entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat", "when"],
 }
 
 // The parts of a declaration that hold more than one thing, and how.
@@ -130,6 +130,10 @@ const CLOSE = "close"
 const STAY = "stay"
 const POP = "pop"
 const BACK = "back"
+
+// What was picked for a text is remembered for texts up to this length: a longer one is not typed again.
+const LEARNED_LENGTH = 24
+const LEARNED_PICKS = 2000
 
 // How much reaches the console: each level with the ones before it.
 const LOG_LEVELS = ["off", "error", "info"]
@@ -205,6 +209,9 @@ function create(host, options = {}) {
     /** @type {settingsFile.Problem[]} */
     let problems = []
     const frecency = frecencyStore.create(options.state?.frecency)
+    // The same for a text and the row picked for it.
+    const learned = frecencyStore.create({ maxAge: LEARNED_PICKS, ...options.state?.learned })
+    const learnedKey = (text, row) => `${text.trim().toLowerCase()}\n${rowKey(row)}`
     const performance = performanceStore.create()
     let logLevel = "info"
     /** @type {Record<string, any>} What settings.json holds, before the defaults */
@@ -485,8 +492,8 @@ function create(host, options = {}) {
                 problem(where, `the source "${sourceName}" is outside the plugin's name`)
                 continue
             }
-            if (source.mode !== "list" && source.mode !== "search") {
-                problem(where, `the source "${sourceName}" needs mode "list" or "search"`)
+            if (!["list", "search", "actions"].includes(source.mode)) {
+                problem(where, `the source "${sourceName}" needs mode "list", "search" or "actions"`)
                 continue
             }
             known("source", source, `the source "${sourceName}": `)
@@ -590,6 +597,7 @@ function create(host, options = {}) {
         ;({ kept: keybindings, removed: removedKeybindings } = settingsFile.effectiveKeybindings(entries))
         for (const entry of keybindings) {
             if (!commands.has(entry.command)) problem(entry.source, `${entry.chord}: there is no command "${entry.command}"`)
+            if (entry.command === "runCommands") for (const inner of list(entry.args?.commands)) if (!commands.has(inner?.command ?? inner)) problem(entry.source, `${entry.chord}: there is no command "${inner?.command ?? inner}"`)
             const shorter = keybindings.find((other) => other.global && !other.when && entry.chord.startsWith(`${other.chord} `))
             if (shorter) problem(entry.source, `${entry.chord}: ${shorter.chord} already runs ${shorter.command}`)
         }
@@ -618,11 +626,16 @@ function create(host, options = {}) {
             for (const section of list(settings.pickers?.[picker.name]?.sections)) {
                 if (!sourcesOf(picker).includes(section?.source)) problem(`picker ${picker.name}`, `sections: "${section?.source}" is not a source of this list`)
             }
+            const clauses = [...entriesOf(picker), ...list(picker.sections)].map((entry) => entry?.when).filter(Boolean)
+            for (const clause of clauses) {
+                const wrong = when.check(clause)
+                if (wrong) problem(`picker ${picker.name}`, `when: ${wrong}`)
+            }
             const letters = new Map()
             for (const entry of entriesOf(picker)) {
                 const letter = entry.mnemonic?.toString().toLowerCase()
                 // Commands with a `when` may share a letter, as only one of them is there at a time.
-                if (letter && !commands.get(entry.command)?.when) {
+                if (letter && !entry.when && !commands.get(entry.command)?.when) {
                     const other = letters.get(letter)
                     if (other) problem(`picker ${picker.name}`, `${other} and ${entry.picker ?? entry.command} have the same key "${letter}"`)
                     letters.set(letter, entry.picker ?? entry.command)
@@ -708,6 +721,15 @@ function create(host, options = {}) {
     // The commands that take an item: what cmd+k offers on a row.
     function actionRows(item, ctx) {
         const rows = []
+        // Actions made for this item come first: a person's own are among them.
+        for (const source of sources.values()) {
+            if (source.mode !== "actions" || typeof item?.kind !== "string" || (source.kinds && !source.kinds.includes(item.kind))) continue
+            try {
+                rows.push(...list(source.rows("", ctx, undefined, { item })).filter((row) => when.evaluate(row.when, lookup(ctx, item))))
+            } catch (error) {
+                log("error", `source ${source.name}: ${error.message}`)
+            }
+        }
         for (const command of commands.values()) {
             if (!command.title) continue
             const name = Object.keys(command.args ?? {}).find((n) => accepts(command.args[n], item, ctx))
@@ -727,7 +749,7 @@ function create(host, options = {}) {
                 if (list(source.pickers).includes(spec.name) && !names.includes(source.name)) names.push(source.name)
             }
         }
-        return names.filter((name) => !list(spec.without).includes(name))
+        return names.filter((name) => sources.get(name).mode !== "actions" && !list(spec.without).includes(name))
     }
 
     // The rows of a source as they are now, for what lists them outside the launcher.
@@ -747,14 +769,14 @@ function create(host, options = {}) {
     // entry changes, or another picker, which goes back to this one.
     /** @returns {any[]} */
     function namedRows(spec) {
-        return entriesOf(spec).flatMap(({ command: id, picker, args, title, icon, mnemonic, after, repeat }, index) => {
+        return entriesOf(spec).flatMap(({ command: id, picker, args, title, icon, mnemonic, after, repeat, when: clause }, index) => {
             if (picker) {
                 const target = pickers.get(picker)
-                return target ? /** @type {any[]} */ ([{ kind: "picker", id: picker, key: `view:${spec.name}:${index}`, picker, mnemonic, label: title ?? target.title ?? picker, icon }]) : []
+                return target ? /** @type {any[]} */ ([{ kind: "picker", id: picker, key: `view:${spec.name}:${index}`, picker, mnemonic, label: title ?? target.title ?? picker, icon, when: clause }]) : []
             }
             const command = commands.get(id)
             return command ? [{
-                kind: "command", id, key: `view:${spec.name}:${index}`, command: id, args, mnemonic, after, repeat, when: command.when,
+                kind: "command", id, key: `view:${spec.name}:${index}`, command: id, args, mnemonic, after, repeat, when: clause && command.when ? `(${clause}) && (${command.when})` : clause ?? command.when,
                 label: title ?? (command.title ?? id).replace("${query}", "…"), icon: icon ?? command.icon, description: firstChord(id),
             }] : []
         })
@@ -880,6 +902,7 @@ function create(host, options = {}) {
             add(textCommandRow(commands.get(spec.command), text.trim()))
         } else if (text.trim() === "") {
             for (const section of list(spec.sections)) {
+                if (!when.evaluate(section.when, lookup(ctx, null, local))) continue
                 let count = 0
                 for (const row of level.lists.get(section.source)?.rows ?? []) {
                     if (count >= (section.limit ?? 3)) break
@@ -893,7 +916,7 @@ function create(host, options = {}) {
             for (const name of names) {
                 for (const row of level.searches.get(name)?.rows ?? []) if (row.first) add(row)
             }
-            for (const row of match.rank(level.combined, text, score, positions)) add(row)
+            for (const row of match.rank(level.combined, text, score, (row) => learned.score(learnedKey(text, row), host.now()), positions)) add(row)
             for (const row of level.combined) if (row.alwaysShow) add(row)
         }
         for (const name of names) {
@@ -1089,9 +1112,14 @@ function create(host, options = {}) {
         }
     }
 
+    const saveState = () => host.saveState?.({ frecency: frecency.toJSON(), learned: learned.toJSON() })
+
     async function activate(current, level, row, text) {
         frecency.add(rowKey(row), host.now())
-        host.saveState?.({ frecency: frecency.toJSON() })
+        // Only for rows that the text was matched with: a web search is not a pick for its text.
+        const typed = (text ?? "").trim()
+        if (typed && typed.length <= LEARNED_LENGTH && level.combined?.includes(row)) learned.add(learnedKey(typed, row), host.now())
+        saveState()
         if (row.picker) {
             const spec = pickers.get(row.picker)
             if (!spec) { host.alert(`There is no picker "${row.picker}".`); return STAY }
@@ -1222,13 +1250,15 @@ function create(host, options = {}) {
     /**
      * Runs a command through the argument loop.
      * @param {any} current The open session, or null
-     * @param {string} id
+     * @param {string | any} asked A command's id, or a command of the moment
      * @param {Record<string, any>} [given] Arguments that were given
      * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", ctx?: Record<string, any> }} [how]
      * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
      */
-    async function runCommand(current, id, given, how = {}) {
-        const command = commands.get(id)
+    async function runCommand(current, asked, given, how = {}) {
+        const command = typeof asked === "string" ? commands.get(asked) : asked
+        const id = command?.id ?? asked
+        lastRun = { done: false, result: undefined }
         if (!command) {
             host.alert(`There is no command "${id}".`)
             return STAY
@@ -1236,7 +1266,7 @@ function create(host, options = {}) {
         const ctx = current?.ctx ?? how.ctx ?? makeContext()
         const names = Object.keys(command.args ?? {})
         const values = { ...(given ?? {}) }
-        const asked = []
+        const questions = []
         let own = false
         // A session this run opened for its questions closes with it.
         const leave = (result) => {
@@ -1251,8 +1281,8 @@ function create(host, options = {}) {
             own = true
         }
         const stepBack = () => {
-            if (!asked.length) return false
-            delete values[asked.pop()]
+            if (!questions.length) return false
+            delete values[questions.pop()]
             return true
         }
 
@@ -1286,7 +1316,7 @@ function create(host, options = {}) {
                     break
                 }
                 values[name] = answer.value
-                asked.push(name)
+                questions.push(name)
             }
             if (stepped) continue
 
@@ -1311,6 +1341,7 @@ function create(host, options = {}) {
             host.alert(`Could not run ${command.title ?? id}: ${error.message}`)
         }
         let result
+        let done = true
         try {
             result = command.run(values, ctx)
             // Picked in a launcher that stays open, a slow command is not waited for: the
@@ -1319,8 +1350,9 @@ function create(host, options = {}) {
             else result = await result
         } catch (error) {
             failed(error)
+            done = false
         }
-        lastResult = result
+        lastRun = { done, result }
         if (!current || after === CLOSE) return CLOSE
         if (own) return leave(CLOSE)
         return after === BACK ? POP : STAY
@@ -1337,7 +1369,8 @@ function create(host, options = {}) {
         }
     }
 
-    let lastResult
+    // How the last command ended: `done` is false when it failed or a question was left.
+    let lastRun = { done: false, result: undefined }
 
     /**
      * Runs a command by id. Arguments that are missing are asked for.
@@ -1348,15 +1381,39 @@ function create(host, options = {}) {
     async function executeCommand(id, args) {
         if (id === "quickOpen") { enter(args); return undefined }
         if (id === "quickOpen.hide") { hide(); return undefined }
-        lastResult = undefined
+        return (await call(id === "quickOpen.input" ? question(args ?? {}) : id, args)).result
+    }
+
+    async function call(command, args) {
         // Run from inside an open launcher, the command asks in it.
-        await runCommand(session && !session.resolve ? session : null, id, args, { via: "call" })
-        return lastResult
+        await runCommand(session && !session.resolve ? session : null, command, args, { via: "call" })
+        return lastRun
+    }
+
+    // One question for a command that finds out while it runs: some text, or one of some options.
+    // Its result is the answer, or nothing when the question was left.
+    function question({ placeholder = "", options = undefined }) {
+        return { id: "quickOpen.input", args: { answer: options ? { options, placeholder } : { text: true, placeholder } }, run: ({ answer }) => answer }
+    }
+
+    // VS Code's `runCommands`: one after the other, until one fails. A program that ends with
+    // another code than 0 has failed too.
+    async function runCommands({ commands: steps }) {
+        if (!Array.isArray(steps) || !steps.length) { host.alert("runCommands: there are no commands to run"); return }
+        for (const step of steps) {
+            const id = step?.command ?? step
+            if (!commands.has(id)) { host.alert(`There is no command "${id}".`); return }
+            if (id === "quickOpen" || id === "quickOpen.hide") { executeCommand(id, step.args); continue }
+            const { done, result } = await call(id, step.args)
+            if (!done || (typeof result?.code === "number" && result.code !== 0)) return
+        }
     }
 
     // The picker's own controls are commands, so a key reaches them like any other.
     function registerControls() {
         const control = (id, title) => commands.set(id, { id, title, palette: false, plugin: "", after: STAY, run: () => {} })
+        commands.set("runCommands", { id: "runCommands", title: "Run Several Commands", palette: false, plugin: "", run: runCommands })
+        control("quickOpen.input", "Ask for a text or a choice")
         control("quickOpen", "Open the launcher")
         control("quickOpen.back", "Go back one level")
         control("quickOpen.hide", "Close the launcher")

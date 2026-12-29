@@ -43,6 +43,7 @@ describe("a declared value", () => {
         uri: [["https://example.com/?q=%s", "raycast://x", "mailto:a@example.com"], ["example.com"]],
         "uri-reference": [["../a#b"], ["a b"]],
         regex: [["^a+$"], ["("]],
+    when: [["online", "online && hostName == 'work'"], ["online &&"]],
     }
     it("knows every format that VS Code checks", () => {
         assert.deepEqual(Object.keys(FORMATS).sort(), Object.keys(TEXTS).sort())

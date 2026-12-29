@@ -72,7 +72,7 @@ describe("raycast.open", () => {
         const made = launcher()
         made.kernel.enter({ query: ">" })
         await tick()
-        assert.equal(made.host.labels().some((label) => /raycast/i.test(label)), false)
+        assert.equal(made.host.labels().some((label) => /raycast/i.test(label) && !label.includes("Confetti")), false)
         assert.equal(made.host.labels().includes("System: Lock Screen"), true)
     })
 })

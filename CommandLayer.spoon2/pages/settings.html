@@ -101,6 +101,7 @@ p.about { margin: 0 0 12px; font-size: 14px; }
 .values .row > input { flex: 1; }
 .setting .card select { width: 230px; }
 .setting .card label input[type=text] { width: 110px; }
+.setting .card .fields .choice select { margin-top: 5px; }
 .setting .card input[type=number] { width: 56px; }
 .colour { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .setting .colour input[type=text] { width: 96px; }
@@ -203,7 +204,17 @@ window.refresh = async function refresh() {
     state = JSON.parse(answer.state)
     found = {}
     say(unreadable())
+    if (state.open) {
+        // Opened for one command or list: its row, with the field for the key.
+        show("keys")
+        editing = JSON.stringify(state.open)
+    }
     draw()
+    if (state.open) {
+        const place = main.querySelector('[aria-label="New key"]')
+        place?.scrollIntoView({ block: "center" })
+        place?.focus({ preventScroll: true })
+    }
     while (waiting.length && !saving) {
         const [label, value] = waiting.shift()
         const node = main.querySelector(`[aria-label="${CSS.escape(label)}"]`)
@@ -412,7 +423,7 @@ function commandSearch(placeholder, pick, ariaLabel) {
 }
 
 // A setting that holds one command.
-const commandControl = ({ key, value }, set) => el("div", { className: "card" }, row(commandName(value), commandName(value) === value ? null : value), el("div", { className: "row" }, commandSearch("Choose another command…", set, key)))
+const commandControl = ({ key, value }, set) => el("div", { className: "card" }, row(value ? commandName(value) : "None", !value || commandName(value) === value ? null : value), el("div", { className: "row" }, commandSearch("Choose another command…", set, key)))
 
 // A setting that holds commands in an order. Args are written in the file and kept here.
 function commandsControl({ key, value, items }, set) {
@@ -443,7 +454,13 @@ function jsonControl({ key, type, value, editPresentation }, set) {
         if ([type].flat().includes("string") && !/^\s*[[{]/.test(text)) return set(text)
         try { return set(JSON.parse(text)) } catch { return set(text) }
     }
-    return textControl({ key, value: asText(value), editPresentation, placeholder: { array: '[1, "two"]', object: '{ "symbol": "play" }' }[type] ?? "" }, read)
+    return textControl({ key, value: asText(value), editPresentation, placeholder: { array: '[1, "two"]', object: '{ "name": "value" }' }[type] ?? "" }, read)
+}
+// A condition: typed, or put together from the context keys there are.
+function whenControl(setting, set) {
+    const value = setting.value ?? ""
+    return el("div", { className: "choice" }, textControl({ ...setting, placeholder: "online && hostName == 'work'" }, set),
+        dropdown([["", "Add a context key…"], ...state.contextKeys.map((key) => [key, key])], "", (key) => { if (key) set(value ? `${value} && ${key}` : key) }, { ariaLabel: `Add a context key to ${setting.key}` }))
 }
 const textControl = ({ key, value, editPresentation, placeholder = "" }, set) => editPresentation === "multilineText"
     ? el("textarea", { value: value ?? "", rows: Math.min(8, (value ?? "").split("\n").length), spellcheck: false, ariaLabel: key, onchange: (event) => set(event.target.value) })
@@ -473,7 +490,7 @@ function arrayControl({ key, value, items, offered = () => true }, set) {
     if (choice) {
         const { [main]: _, ...others } = items.properties
         const free = choice.filter((name) => offered(name) && !entries.some((entry) => entry[main] === name))
-        return el("div", { className: "card" }, ...movable(entries, set, (entry, index) => [labelOf(entry[main]), null, ...fieldsOf(entry, { properties: others }, `${key} ${index + 1}`, done)]),
+        return el("div", { className: "card" }, ...movable(entries, set, (entry, index) => [labelOf(entry[main]), null, el("div", { className: "fields" }, ...fieldsOf(entry, { properties: others }, `${key} ${index + 1}`, done))]),
             row("", null, dropdown([["", `Add a ${main}…`], ...choices(free)], "", (name) => set([...entries, { [main]: name }]), { ariaLabel: `Add to ${key}` })))
     }
     const fresh = formOf(key)
@@ -533,6 +550,7 @@ function controlOf(setting, set) {
     if (setting.enum) return choiceControl(setting, set, label)
     if (setting.format === "color-hex") return colorControl(setting, set)
     if (isNumber(setting)) return el("input", { type: "number", step: setting.multipleOf ?? ([setting.type].flat().includes("integer") ? 1 : "any"), min: setting.minimum ?? setting.exclusiveMinimum ?? "", placeholder: setting.default ?? "", value: setting.value ?? "", onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)), ...label })
+    if (setting.format === "when") return whenControl(setting, set)
     if (setting.format === "command") return commandControl(setting, set)
     if (setting.items?.format === "command") return commandsControl(setting, set)
     if (setting.type === "array" && setting.items?.properties) return arrayControl(setting, set)

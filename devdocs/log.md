@@ -1013,3 +1013,19 @@ A part of a plugin's declaration that does not read is one problem and is left o
 
 `plugins/spaces.js` over `hs.screen`: the desktops and fullscreen apps as rows, go to, next, previous, add, remove, and Mission Control, App Exposé and Show Desktop as commands. Hammerspoon 2 does it by opening Mission Control and clicking there, with private macOS functions for the list, so a macOS update can break it.
 Left out: names for desktops (macOS has only numbers) and moving a window to another desktop (Hammerspoon 2 has no call for it).
+
+## [2026-12-29] done | The order learns from what is typed, commands in a row, conditions in lists, project tasks
+
+From the review of other launchers, chosen by the owner. A pick is remembered for the text it was typed for, up to 24 characters, in `state.json`.
+`runCommands` and `when` on sections and entries have VS Code's names. `${input:Question}` and `${pick:one,two}` ask; VS Code keeps its questions in a list `inputs` beside the tasks, which is read for a project's tasks, but one line is enough for a command of one's own.
+The tasks of a project run after a question that shows the command line. The yes is kept as a hash of the file, so a changed file asks again; without it, a cloned repository could run anything. `dependsOn` and variables that only VS Code knows are named and not run.
+A quicklink with a context key that has no value is not opened: a search for nothing would look like an answer.
+Set Keybinding… is offered only where the row is the same tomorrow: a command, a list, a row that carries its `args`, or one with a path. A window or a tab has none.
+Confetti is Raycast's own link. A question to `claude -p` needs no plugin: it is a shell command with `"output": "window"`.
+
+## [2026-12-29] done | Actions of one's own, and an entry in the right-click menu
+
+`plugins/actions.js`: a setting with what each action is for, a pattern, a condition, and an address, a command line or a command. After `selectionActions` and `fileActions` of the owner's VS Code extension; the two settings are one here, and a text is matched anywhere in it.
+Contract: a source can have the mode `"actions"`. Without it the kernel would need to know this plugin, or each action would be a command in the palette.
+A value is filled into a command line once, as one quoted word, and never as a part of the line: selected text can come from a web page. A test runs the result in a real shell.
+The right-click entry is two macOS Quick Actions, one for text and one for files, made by a command after a question. macOS gives no program a way to change another app's menu. They only open the list `context `, and carry nothing: any web page can open such an address too.

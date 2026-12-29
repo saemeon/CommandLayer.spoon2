@@ -12,7 +12,7 @@ const PROPERTIES = {
         type: "array", description: "What comes first while nothing is typed: some rows of a source, under a title.",
         items: {
             type: "object", required: ["source"], additionalProperties: false,
-            properties: { source: text("The source of the rows."), limit: { type: "integer", default: 3, minimum: 1, description: "How many rows." }, title: text("The title of the section.") },
+            properties: { source: text("The source of the rows."), limit: { type: "integer", default: 3, minimum: 1, description: "How many rows." }, title: text("The title of the section."), when: { type: "string", format: "when", description: "Shown only while this holds." } },
         },
     },
     order: { type: "string", default: "use", enum: ["use", "given"], enumDescriptions: ["The most used first.", "The order of the sources."], description: "The order while nothing is typed. Once you type, the best match comes first." },
@@ -24,7 +24,7 @@ const PROPERTIES = {
     presenter: { type: "string", description: "What draws this list. Empty for the launcher's own." },
     sources: names("Where the rows come from, beside the sources that join the list themselves."),
     without: names("What the list leaves out, by name: a source, a command, or a list its rows lead to."),
-    commands: { type: "array", description: "Gives the list a fixed set of commands, in this order. Each is a command's id or an object with `command` or `picker`." },
+    commands: { type: "array", description: "Gives the list a fixed set of commands, in this order. Each is a command's id or an object with `command` or `picker`, and `when` for one that is not always there." },
     enabled: { type: "boolean", default: true, description: "Whether the list is there at all." },
 }
 

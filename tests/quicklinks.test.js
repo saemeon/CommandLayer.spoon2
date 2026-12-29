@@ -35,7 +35,7 @@ describe("quicklinks", () => {
     it("loads without problems, and every command with a title names an SF Symbol", () => {
         const { kernel, problems } = launcher([WIKI, SEARCH])
         assert.deepEqual(problems, [])
-        const commands = kernel.getCommands().filter((command) => command.id.startsWith("quicklinks."))
+        const commands = kernel.getCommands().filter((command) => command.id.startsWith("quicklinks.") && command.title)
         assert.equal(commands.length, 2)
         for (const command of commands) assert.equal(typeof command.icon?.symbol, "string", command.id)
     })
@@ -159,5 +159,29 @@ describe("quicklinks", () => {
         await made.kernel.executeCommand("quicklinks.openWithText", { link: "Search Code", query: "x" })
         assert.deepEqual(made.host.alerts, ["Quicklinks: there is no link to open"])
         assert.deepEqual(made.calls, [])
+    })
+})
+
+describe("a quicklink with context", () => {
+    const LINK = { title: "Scholar", url: "https://s.example/?q=${selectedText}" }
+
+    it("is filled from what is in front, and not opened half filled", async () => {
+        const made = launcher([LINK])
+        let text = { kind: "text", text: "two words & more" }
+        const alerts = []
+        made.host.alert = (message) => alerts.push(message)
+        made.kernel.use(() => ({ name: "selection", context: { selectedText: () => text } }))
+        made.kernel.start({ settings: JSON.stringify({ "quicklinks.links": [LINK], "browser.application": "the.browser" }) })
+        await open(made)
+        assert.equal(made.host.view.rows.find((row) => row.label === "Scholar").description, "Quicklink with selectedText")
+        await made.host.pick("Scholar")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(made.calls, [["browser.open", "https://s.example/?q=two%20words%20%26%20more"]])
+        text = undefined
+        await open(made)
+        await made.host.pick("Scholar")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.equal(made.calls.length, 1)
+        assert.match(alerts[0], /There is no selectedText now/)
     })
 })

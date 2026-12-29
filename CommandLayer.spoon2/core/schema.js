@@ -3,6 +3,8 @@
 
 "use strict"
 
+const when = require("./when.js")
+
 /**
  * @typedef {object} Declaration
  * @property {string | string[]} [type]
@@ -50,7 +52,7 @@ function isIpv6(text) {
 }
 
 // Each format VS Code checks in a settings file: the test, and an example for the message.
-// `command` is this launcher's own, and is checked against the commands there are.
+// `command` and `when` are this launcher's own; a command is checked against the commands there are.
 /** @type {Record<string, [(text: string) => boolean, string]>} */
 const FORMATS = {
     "color-hex": [matches("#([\\da-f]{3,4}|([\\da-f]{2}){3,4})"), "a colour such as #FF9500 or #FF950080"],
@@ -66,6 +68,7 @@ const FORMATS = {
     uri: [matches("[a-z][a-z\\d+.-]*:\\S+"), "an address such as https://example.com"],
     "uri-reference": [matches("\\S*"), "an address without spaces"],
     regex: [isRegex, "a regular expression"],
+    when: [(text) => !when.check(text), "a condition such as online && hostName == 'work'"],
 }
 
 const isCommand = (declaration) => declaration?.format === "command"

@@ -2,22 +2,30 @@
 
 "use strict"
 
-const { fill, appleScriptString } = require("../lib/fill.js")
+const { fill, asker, Left, appleScriptString } = require("../lib/fill.js")
 
 const AUTOMATION = "Allow Hammerspoon 2 to control the app: System Settings > Privacy & Security > Automation"
 
 function plugin(cl) {
     /**
-     * @param {{ script: string, title?: string }} args `${key}` in the script is a context key,
-     *   written as an AppleScript string with its quotes
+     * @param {{ script: string, title?: string, values?: Record<string, any> }} args `${key}` in the script is one of
+     *   `values` or a context key, and `${input:…}` an answer, written as an AppleScript string with its quotes
      * @returns {Promise<string | undefined>} What the script returned, or undefined when it failed
      */
-    async function run({ script, title }, ctx) {
+    async function run({ script, title, values = {} }, ctx) {
         if (typeof script !== "string" || script.trim() === "") {
             cl.alert("AppleScript: there is no script to run")
             return undefined
         }
-        const filled = await fill(script, (key) => cl.contextValue(ctx, key), appleScriptString)
+        const read = (key) => Object.hasOwn(values, key) ? values[key] : cl.contextValue(ctx, key)
+        let filled
+        try {
+            filled = await fill(script, read, appleScriptString, asker(cl))
+        } catch (error) {
+            // A question that was left runs nothing.
+            if (error instanceof Left) return undefined
+            throw error
+        }
         // In its own process: a script that waits for an app does not hold the launcher.
         const result = await cl.exec("/usr/bin/osascript", ["-e", filled])
         if (result.code === 0) return result.stdout.replace(/\r?\n$/, "")
@@ -39,7 +47,7 @@ function plugin(cl) {
         description: "Runs AppleScripts. Each script that you name in the settings is a row in the launcher. Keys and other plugins can run one too. macOS's own osascript does the work.",
         links: { AppleScripts: "https://support.apple.com/guide/script-editor/welcome/mac" },
         configuration: {
-            scripts: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "script"], properties: { title: { type: "string", description: "The name of the row." }, script: { type: "string", description: "The AppleScript itself.", editPresentation: "multilineText" } } }, default: [], description: "Your own scripts. ${key} is a context key, written as an AppleScript string." },
+            scripts: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "script"], properties: { title: { type: "string", description: "The name of the row." }, script: { type: "string", description: "The AppleScript itself.", editPresentation: "multilineText" } } }, default: [], description: "Your own scripts. ${key} is a context key, and ${input:Which name} asks you for a text; each is written as an AppleScript string." },
         },
         commands: [{ id: "applescript.run", run }],
         sources: { "applescript.scripts": { mode: "list", pickers: ["root"], rows } },

@@ -524,6 +524,39 @@ describe("settings window", () => {
         assert.equal(list("demo").prefix, "!")
     })
 
+    it("opens at the row whose key is to be set, and sets it", async () => {
+        const things = () => ({
+            name: "things", commands: [{ id: "things.open", title: "Open Thing", args: { thing: { kind: ["folder", "window"] } }, run() {} }, { id: "things.go", title: "Go", run() {} }],
+            sources: { things: { mode: "list", pickers: ["root"], rows: () => [
+                { kind: "folder", id: "/a", label: "Folder A", path: "/a", command: "things.open", icon: { symbol: "x" } },
+                { kind: "window", id: "7", label: "Window", command: "things.open" }, { kind: "saved", id: "s", label: "Saved", command: "things.go", args: { n: 1 } },
+            ] } },
+        })
+        const made = launcher({}, [things])
+        const actions = async (label) => {
+            made.kernel.hide()
+            made.kernel.enter()
+            await tick()
+            made.host.highlight(label)
+            made.kernel.press("cmd+k")
+            await tick()
+            return made.host.labels()
+        }
+        assert.ok(!(await actions("Window")).includes("Set Keybinding…"))
+        for (const [label, what] of [["Saved", { command: "things.go", args: { n: 1 } }], ["Folder A", { command: "things.open", args: { thing: { kind: "folder", id: "/a", label: "Folder A", path: "/a" } } }]]) {
+            assert.ok((await actions(label)).includes("Set Keybinding…"))
+            await made.host.pick("Set Keybinding…")
+            const state = made.state()
+            assert.deepEqual(state.open, what)
+            assert.equal(state.keybindings.find((row) => JSON.stringify(row.what) === JSON.stringify(what)).label, label)
+            // It is opened once; the next drawing stays where the person is.
+            assert.equal(made.state().open, undefined)
+            assert.ok(made.send({ do: "addKey", ...what, key: label === "Saved" ? "ctrl+alt+s" : "ctrl+alt+f", global: true }).done)
+        }
+        assert.deepEqual(made.keys().map((entry) => entry.key), ["ctrl+alt+s", "ctrl+alt+f"])
+        assert.deepEqual(made.kernel.getProblems(), [])
+    })
+
     it("changes where a key of the person's own works", () => {
         const { send, keys } = launcher()
         send({ do: "addKey", name: "demo", key: "cmd+j" })

@@ -105,3 +105,70 @@ describe("tasks", () => {
         assert.equal(kept.files["tasks.json"], TASKS)
     })
 })
+
+describe("the tasks of a project", () => {
+    const FILE = "/code/my app/.vscode/tasks.json"
+    const PROJECT = { kind: "project", id: "/code/my app", label: "my app", path: "/code/my app" }
+    const TEXT = JSON.stringify({
+        version: "2.0.0", inputs: [{ id: "where", type: "pickString", description: "Where to", options: ["test", { label: "Live", value: "prod" }] }],
+        tasks: [
+            { label: "Test", type: "process", command: "npm", args: ["test", "${workspaceFolderBasename}"], osx: { command: "pnpm" } },
+            { label: "Deploy", type: "shell", command: "deploy ${input:where}", options: { cwd: "${workspaceFolder}/web" } },
+            { label: "All", type: "shell", command: "true", dependsOn: ["Test"] }, { label: "Open", type: "shell", command: "cat ${file}" },
+        ],
+    })
+
+    function project() {
+        const calls = []
+        const trusted = new Map()
+        const state = { text: TEXT }
+        const made = setup([plugin("workbench"), () => ({ name: "terminal", commands: [{ id: "terminal.run", run: (args) => { calls.push(args) } }] }), plugin("tasks")], {
+            services: {
+                home: "/me", expand: (path) => path, readUserFile: () => null, fs: { read: (path) => path === FILE ? state.text : null },
+                trust: { has: (name, text) => trusted.get(name) === text, add: (name, text) => trusted.set(name, text) },
+            },
+        })
+        const wait = async () => { for (let i = 0; i < 5; i++) await tick() }
+        const start = async (task) => { made.kernel.executeCommand("tasks.runProjectTask", { project: PROJECT, ...(task ? { task } : {}) }); await wait() }
+        const pick = async (label) => { await made.host.pick(label); await wait() }
+        return Object.assign(made, { calls, state, start, pick })
+    }
+
+    it("lists them, with what cannot run here and why", async () => {
+        const made = project()
+        await made.start()
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description, row.enabled]), [
+            ["Test", "pnpm test my app", true], ["Deploy", "deploy …", true],
+            ["All", "It depends on other tasks, which only VS Code runs", false], ["Open", "It uses ${file}, which only VS Code fills", false],
+        ])
+    })
+
+    it("asks once whether the file is trusted, and again when it has changed", async () => {
+        const made = project()
+        await made.start("Test")
+        assert.match(made.host.view.placeholder, /^Trust the tasks of my app\? This one runs: npm test/)
+        assert.deepEqual(made.calls, [])
+        await made.pick("No")
+        assert.deepEqual(made.calls, [])
+        await made.start("Test")
+        await made.pick("Yes")
+        await made.start("Test")
+        assert.deepEqual(made.calls, Array(2).fill({ cmd: ["pnpm", "test", "my app"], target: "/code/my app", title: "Task: Test" }))
+        made.state.text = TEXT.replace("npm", "curl")
+        await made.start("Test")
+        assert.equal(made.calls.length, 2)
+        // It changes while the question is open: the yes was for another text.
+        made.state.text = TEXT.replace("npm", "rm")
+        await made.pick("Yes")
+        assert.equal(made.calls.length, 2)
+    })
+
+    it("asks what the task asks for", async () => {
+        const made = project()
+        await made.start("Deploy")
+        await made.pick("Yes")
+        assert.equal(made.host.view.placeholder, "Where to")
+        await made.pick("Live")
+        assert.deepEqual(made.calls, [{ cmd: "deploy prod", target: "/code/my app/web", title: "Task: Deploy" }])
+    })
+})

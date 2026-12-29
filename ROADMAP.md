@@ -5,6 +5,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - [ ] [Settings window](#settings-window)
 - [ ] [Prototype of a web presenter](#prototype-of-a-web-presenter)
 ## Todo
+- [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
 - [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
 - [ ] [Entry in the awesome-hs2 list](#entry-in-the-awesome-hs2-list) (owner)
@@ -30,16 +31,8 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - `cl.lib(name)` for a private plugin, which now has to name `lib/` by the repository's full path, so it loads only where that path is the same. Panel items with `icon`, `confirm`, `after` and `palette`. Both came up with the private media control plugin.
 - A view for the private media control plugin: plain commands in a key panel, with the owner's choice of keys.
 - Key panels: `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer); a key such as `/` that opens the same rows in the list, to search them (vscode-which-key).
-- Actions that depend on what the selected text is, such as a URL or an email address (PopClip).
 - "Clone Repository…" also on a page inside a GitHub repository, such as an issue. Now it is offered on the repository's main page only.
-- From the review of other launchers, VS Code and the owner's VS Code extension (2026-12-29), the owner decides which start:
-  - the order learns from the typed text: what `t` was used for comes first for `t` (Alfred, LaunchBar)
-  - own actions for a text, a file or an address: a pattern, a condition and a command with its parts filled in (`selectionActions` and `fileActions` of the VS Code extension, PopClip)
-  - `runCommands`: several commands from one key, stopping at the first that fails (VS Code)
-  - context keys in quicklinks, and `${input:…}` questions in shell commands, scripts and tasks (VS Code, Raycast)
-  - the tasks of a project's own `.vscode/tasks.json`, after a question whether the folder is trusted
-  - `when` on the sections and entries of a list, such as another Home at work
-- Command line tools for more plugins (2026-12-29), the owner decides which start: tealdeer (examples for a command), DuckDB (what is in a data file), qalc (units and currencies; it can run programs, so only "number unit to unit" may reach it), uv (tools and Pythons), pandoc (convert a file, a page as Markdown), `claude -p` (an answer about the selection), m1ddc (an external screen), yt-dlp; for fun `raycast://confetti`, qrencode, `say`, fortune. Without a tool: `hs.translation`, `hs.bluetooth`. Most need the output of a shell command shown in a window.
+- Command line tools for more plugins (2026-12-29), the owner decides which start: tealdeer (examples for a command), DuckDB (what is in a data file), qalc (units and currencies; it can run programs, so only "number unit to unit" may reach it), uv (tools and Pythons), pandoc (convert a file, a page as Markdown), `claude -p` (an answer about the selection), m1ddc (an external screen), yt-dlp; for fun qrencode, `say`, fortune. Without a tool: `hs.translation`, `hs.bluetooth`. A shell command can show its output in a window, so several need only a line in `shell.commands`.
 - Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
 ## Topics
@@ -62,8 +55,14 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
   - why: neither launcher has a setting or a text of that name. The launcher opens on the screen with the focused window
   - options: the screen to open on (focused window, mouse, main screen) | the settings window moves to the Space you are on | light and dark after macOS
   - proposed: the screen to open on
-- [ ] a key for the highlighted row, set from the launcher
+- [x] a key for the highlighted row, set from the launcher: Set Keybinding… (2026-12-29)
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
+
+#### README and documentation after the recent changes
+done when: the README and the documentation describe the launcher as it is now, and the owner has read them (owner)
+- [ ] the settings window: what it changes, how it is opened, a picture; the README says so far that two text files are the way
+- [ ] the changes since the last release, read from `devdocs/log.md` and the commits: among them Spaces, your own actions with the right-click entry, questions in commands and links, project tasks, the learning order, `runCommands`, `when` in lists, Set Keybinding…
+- [ ] the examples in the README's Configuration still fit the settings
 
 #### Prototype of a web presenter
 done when: opening time, typing and focus are measured against the built-in list, and the owner has chosen whether to go on (owner)
@@ -129,6 +128,13 @@ Browser and web:
 
 Text, sound and calculation:
 - [ ] with the cursor in a password field: Emoji & Symbols and a screen capture press no key and an alert names the app; Play/Pause gives an alert, and does the music react?
+
+Your own actions, and what is filled in (2026-12-29):
+- [ ] an action from Your Actions is first with `cmd+k` on a file and with `cmd+.` on selected text
+- [ ] Add to the Right-Click Menu, then a right-click on selected text and on a file in Finder opens `context `, with the text or the file still found
+- [ ] Set Keybinding… on a row opens the settings window at that row, and the next key pressed there is taken
+- [ ] a shell command with `${input:…}` asks, and one with `"output": "window"` shows all it says
+- [ ] Run Task… on a project asks for trust once and runs in the terminal; Confetti
 
 The key panels:
 - [ ] the key guide: `ctrl+alt+k` and then the keys of the README's example; it appears after a moment, and known keys act before it does

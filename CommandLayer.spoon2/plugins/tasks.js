@@ -3,7 +3,7 @@
 "use strict"
 
 const { parse } = require("../lib/jsonc.js")
-const { shellQuote } = require("../lib/fill.js")
+const { shellQuote, asker } = require("../lib/fill.js")
 
 const FILE = "tasks.json"
 const TEMPLATE = `// Command Layer tasks, in the shape of VS Code's tasks.json:
@@ -18,6 +18,8 @@ const TEMPLATE = `// Command Layer tasks, in the shape of VS Code's tasks.json:
 // What only VS Code fills. A shell would read each as an empty text, and `rm -r ${workspaceFolder}/x`
 // would be another command.
 const EDITOR_VARIABLE = /\$\{(?:(?:fileW|w)orkspace(?:Folder(?:Basename)?|Root(?:FolderName)?)(?::[^}]*)?|file(?:Basename(?:NoExtension)?|Dirname(?:Basename)?|Extname)?|relativeFile(?:Dirname)?|lineNumber|columnNumber|selectedText|userHome|execPath|pathSeparator|defaultBuildTask|cwd|\/|(?:env|config|command|input):[^}]*)\}/
+
+const PROJECT_FILE = ".vscode/tasks.json"
 
 const isText = (value) => typeof value === "string" && value.trim() !== ""
 
@@ -35,8 +37,28 @@ function mistake(task) {
     if (task.type !== "shell" && task.type !== "process") return `has the type ${JSON.stringify(task.type)}; only shell and process run here`
     if (!isText(task.command)) return "has no command"
     if (task.args !== undefined && !Array.isArray(task.args)) return "has args that are not a list"
+    if (task.dependsOn !== undefined) return "depends on other tasks, which only VS Code runs"
     const variable = [task.command, ...wordsOf(task), String(task.options?.cwd ?? "")].map((text) => EDITOR_VARIABLE.exec(text)?.[0]).find(Boolean)
     return variable ? `uses ${variable}, which only VS Code fills` : null
+}
+
+/**
+ * Fills what a task of a project says about its folder, and what it asks for, as VS Code does.
+ * @param {any} task
+ * @param {string} folder
+ * @param {string} home
+ * @param {Record<string, string>} answers By the id of the input
+ */
+function inFolder(task, folder, home, answers = {}) {
+    const values = { workspaceFolder: folder, workspaceFolderBasename: folder.slice(folder.lastIndexOf("/") + 1), cwd: folder, userHome: home, pathSeparator: "/", "/": "/" }
+    const filled = (text) => String(text).replace(/\$\{(?:input:([^}]+)|([\w/]+))\}/g, (hole, input, name) => (input ? answers[input] : Object.hasOwn(values, name) ? values[name] : undefined) ?? hole)
+    const { osx, ...rest } = task
+    const own = { ...rest, ...(typeof osx === "object" ? osx : {}) }
+    return {
+        ...own, command: isText(own.command) ? filled(own.command) : own.command,
+        ...(Array.isArray(own.args) ? { args: wordsOf(own).map(filled) } : {}),
+        options: { ...own.options, cwd: isText(own.options?.cwd) ? filled(own.options.cwd) : folder },
+    }
 }
 
 /**
@@ -76,6 +98,70 @@ function plugin(cl) {
         return last.tasks
     }
 
+    // ----- the tasks of a project -----
+
+    const pathOf = (project) => typeof project === "string" ? cl.host.expand(project) : project?.path
+    const textOf = (folder) => cl.host.fs.read(`${folder}/${PROJECT_FILE}`)
+    const inputsOf = (task) => [...new Set([...JSON.stringify(task).matchAll(/\$\{input:([^}]+)\}/g)].map((found) => found[1]))]
+
+    function projectFile(folder) {
+        const { value, error } = parse(textOf(folder) ?? "")
+        return error || !Array.isArray(value?.tasks) ? { tasks: [], inputs: [] } : { tasks: value.tasks.filter((task) => isText(task?.label)), inputs: Array.isArray(value.inputs) ? value.inputs : [] }
+    }
+
+    const lineOf = (task) => [task.command, ...wordsOf(task)].join(" ")
+
+    function projectRows({ project }) {
+        const folder = pathOf(project)
+        return projectFile(folder).tasks.map((task) => {
+            const here = inFolder(task, folder, cl.host.home, Object.fromEntries(inputsOf(task).map((id) => [id, "…"])))
+            const wrong = mistake(here)
+            return { label: task.label, value: task.label, enabled: !wrong, description: wrong ? `It ${wrong}` : lineOf(here), icon: { symbol: "play" }, key: `task:${folder}:${task.label}` }
+        })
+    }
+
+    // Asks what the task asks for. Null when a question was left, or cannot be asked here.
+    async function answersFor(task, inputs) {
+        const answers = {}
+        for (const id of inputsOf(task)) {
+            const input = inputs.find((each) => each?.id === id)
+            const options = input?.type === "pickString" && Array.isArray(input.options) ? input.options.map((option) => typeof option === "object" ? option : { label: String(option), value: option }) : undefined
+            if (input?.type !== "promptString" && !options) { cl.alert(`"${task.label}" asks for "${id}", which only VS Code can ask`); return null }
+            const answer = await asker(cl)({ placeholder: input.description ?? id, options })
+            if (answer === undefined) return null
+            answers[id] = String(answer)
+        }
+        return answers
+    }
+
+    // The file as it was when the person was asked, so that another one is not run on that answer.
+    let asked = null
+
+    const trustQuestion = ({ project, task }) => {
+        const folder = pathOf(project)
+        const text = textOf(folder)
+        asked = text
+        if (text === null || cl.host.trust.has(folder, text)) return null
+        const found = projectFile(folder).tasks.find((each) => each.label === task)
+        return `Trust the tasks of ${folder.slice(folder.lastIndexOf("/") + 1)}? This one runs: ${found ? lineOf(found) : task}`
+    }
+
+    async function runProjectTask({ project, task: label }) {
+        const folder = pathOf(project)
+        const text = textOf(folder)
+        const { tasks, inputs } = projectFile(folder)
+        const task = tasks.find((each) => each.label === label)
+        if (!task) { cl.alert(`There is no task "${label}" in ${PROJECT_FILE}`); return undefined }
+        if (text !== asked) { cl.alert(`${PROJECT_FILE} has just changed. Run the task again`); return undefined }
+        cl.host.trust.add(folder, text)
+        const answers = await answersFor(task, inputs)
+        if (!answers) return undefined
+        const here = inFolder(task, folder, cl.host.home, answers)
+        const wrong = mistake(here)
+        if (wrong) { cl.alert(`"${label}" ${wrong}`); return undefined }
+        return cl.executeCommand("terminal.run", runArgs(here))
+    }
+
     const rows = () => read().map((task) => ({
         kind: "task", id: task.label, label: task.label, description: `Task · ${[task.command, ...wordsOf(task)].join(" ")}`,
         icon: { symbol: "play" }, command: "tasks.runTask",
@@ -83,7 +169,7 @@ function plugin(cl) {
 
     return {
         name: "tasks", displayName: "Tasks",
-        description: "Runs the tasks of the file tasks.json in your folder, in the terminal. The file has the same form as in VS Code.",
+        description: "Runs tasks in the terminal: those of the file tasks.json in your folder, and those of a project, from its .vscode/tasks.json. The files have the same form as in VS Code. It asks before it runs a file that is new or has changed.",
         links: { "VS Code": "https://code.visualstudio.com/docs/debugtest/tasks" },
         commands: [
             {
@@ -98,6 +184,14 @@ function plugin(cl) {
                 },
             },
             {
+                id: "tasks.runProjectTask", title: "Run Task…", category: "Project", icon: { symbol: "play" },
+                args: {
+                    project: { kind: ["project", "folder"], pick: "projects", placeholder: "A task of which project" },
+                    task: { options: projectRows, placeholder: "Which task", empty: `No tasks in ${PROJECT_FILE}` },
+                },
+                confirm: trustQuestion, run: runProjectTask,
+            },
+            {
                 id: "tasks.openUserTasks", title: "Open User Tasks", category: "Tasks", icon: { symbol: "gearshape" },
                 run: () => {
                     if (cl.host.readUserFile(FILE) === null) cl.host.writeUserFile(FILE, TEMPLATE)
@@ -109,4 +203,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { mistake, runArgs })
+module.exports = Object.assign(plugin, { mistake, runArgs, inFolder })
