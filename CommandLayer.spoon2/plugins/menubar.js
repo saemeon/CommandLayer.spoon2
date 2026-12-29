@@ -5,6 +5,7 @@
 const COMMANDS = [
     { command: "quickOpen", title: "Open Launcher" },
     "-",
+    "settingswindow.open",
     "workbench.openSettings",
     "workbench.openKeybindings",
     "-",
@@ -32,7 +33,9 @@ module.exports = (cl) => {
         })]
     }
 
+    // A shipped entry may name what the person switched off; only their own list is their mistake.
     function checkSetting() {
+        if (!cl.getConfiguration().find((entry) => entry.key === "menubar.commands")?.modified) return
         for (const [index, given] of cl.setting("commands").entries()) {
             const id = entryOf(given).command
             if (given !== "-" && !commandOf(id)) cl.problem(`menubar.commands, entry ${index + 1}: there is no command "${id}"`)

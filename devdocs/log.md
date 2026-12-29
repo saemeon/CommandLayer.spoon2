@@ -855,3 +855,11 @@ The owner wants a GUI as Raycast and Alfred have. Order: the menu bar menu (`plu
 (prefix, key, sources, what comes first, order), then a prototype of a presenter drawn by a web page, for more forms such as a grid and a preview.
 The window may write `settings.json` and `keybindings.json` (owner). The files stay the only place for settings: a write keeps comments and
 order, and a file with a mistake is not written. Settings with a list of allowed values get a dropdown.
+
+## [2026-12-29] done | The settings window
+A plugin (`plugins/settingswindow.js`), a page (`pages/settings.html`) and a service for its window. It is an interface to the two files: it reads what is
+declared through `cl` and writes the files; the core got one reading member, `cl.getSources()`. Layout after Raycast: a table of plugins with
+their commands, keys and switches, details on the right (owner). `lib/jsoncedit.js` changes one value in the text. Microsoft's `jsonc-parser` gives the
+positions; its own `modify` was not used, as it reflowed the neighbours and dropped comments beside a removed value.
+Clicked through in a second Hammerspoon with a temporary home: two sources put first and swapped, a dropdown set, a key added; the comments stayed.
+The page sends JSON text: an object lost the order of its fields on the way to Hammerspoon.

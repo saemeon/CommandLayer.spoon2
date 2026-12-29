@@ -37,7 +37,7 @@ The repository is set up for coding agents such as Claude Code: `AGENTS.md`, `CL
 
 ## Who it is for
 
-It suits people who want their launcher's configuration in text files, for example in their dotfiles, and want to change or extend the launcher with JavaScript. It has no settings window and no store of extensions; for those, use Raycast or Alfred.
+It suits people who want their launcher's configuration in text files, for example in their dotfiles, and want to change or extend the launcher with JavaScript. It has no store of extensions; for that, use Raycast or Alfred.
 
 ## Status
 
@@ -102,9 +102,19 @@ The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder set as
 
 The launcher reloads the files when they are saved and shows mistakes in one alert. A change to a plugin needs a reload of Hammerspoon.
 
+## Settings window
+
+Preferences: Open Settings, in the launcher or the menu bar, opens a window for the two files:
+
+- Lists: the prefix, the keys and the sources of each list, what comes first, and the order. New lists are made here.
+- Plugins: each plugin on or off, its settings, and the keys of its commands.
+- General: how the launcher opens and looks.
+
+The window writes to `settings.json` and `keybindings.json`. Your comments and layout stay. A file with a mistake is not changed. Settings that hold a list or an object are edited in the file.
+
 ## Menu bar
 
-An item in the menu bar opens the launcher and your files, shows problems and reloads. Its sign changes when one of your files has a mistake. `"menubar.enabled": false` removes it; `menubar.commands` sets its entries: a command's id, `{ "command", "title", "args" }`, or `"-"` for a line.
+An item in the menu bar opens the launcher, its settings and your files, shows problems and reloads. Its sign changes when one of your files has a mistake. `"menubar.enabled": false` removes it; `menubar.commands` sets its entries: a command's id, `{ "command", "title", "args" }`, or `"-"` for a line.
 
 ## Style
 
@@ -288,6 +298,8 @@ The contract between the kernel and its plugins is in [`devdocs/design.md`](devd
 
 - [Visual Studio Code](https://github.com/microsoft/vscode): commands, `when` clauses, settings and keybindings.
 - [MenuHammer](https://github.com/FryJay/MenuHammer), [Spacemacs](https://github.com/syl20bnr/spacemacs) and [which-key](https://github.com/folke/which-key.nvim): the panels and the guide.
+- [jsonc-parser](https://github.com/microsoft/node-jsonc-parser): reading the files with their comments.
+- [Raycast](https://www.raycast.com): the layout of the settings window.
 - [fzf](https://github.com/junegunn/fzf), through [fzf-for-js](https://github.com/ajitid/fzf-for-js): matching.
 
 [`PRIOR_ART.md`](PRIOR_ART.md) has the full list.
@@ -304,7 +316,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.32.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.33.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

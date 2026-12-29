@@ -321,6 +321,7 @@ function create(host, options = {}) {
             },
             getCommands: () => [...commands.values()],
             getPickers: () => [...pickers.values()],
+            getSources: () => [...sources.values()],
             getKeybindings: () => keybindings.slice(),
             getProblems: () => problems.slice(),
             isOpen: () => session !== null,

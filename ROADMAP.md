@@ -43,10 +43,15 @@ The contract is `devdocs/design.md`, frozen at the git tag `contract-3`; since t
 done when: a list's prefix, sources, first rows and order are changed in the window, `settings.json` keeps its comments, and the owner has seen it on screen (owner)
 Decided with the owner (`devdocs/log.md`, 2026-12-29).
 - [x] a menu bar menu that opens the launcher and the files (2026-12-29)
-- [ ] write one setting into the text of a file: comments and order stay, a file with a mistake is not touched
-- [ ] the page Lists
-- [ ] a form made from the declared settings: a dropdown for listed values, a switch, a number
-- [ ] later pages: look, keys, plugins; a key for the highlighted row, set from the launcher
+- [x] one value written into the text of a file: comments and layout stay, a file with a mistake is not touched (2026-12-29)
+- [x] the pages Lists, Plugins and General, after Raycast's layout (2026-12-29)
+- [ ] on screen: it opens in front and takes typing; a list changed, a key recorded, a plugin switched off and on
+- [ ] a form for the look, with the result at once
+- [ ] a key for the highlighted row, set from the launcher
+- Q: May a list leave out a source that a plugin puts into it?
+  - why: a plugin's source names the lists it joins, such as bookmarks in the main list, so the window can add a source but take out only one it added. It needs a new field of a list, `"without": ["..."]`, which widens the contract
+  - options: add the field | leave it
+  - proposed: add the field; it answers "what is shown"
 
 #### Prototype of a web presenter
 done when: opening time, typing and focus are measured against the built-in list, and the owner has chosen whether to go on (owner)

@@ -49,6 +49,13 @@ describe("menubar", () => {
         assert.match(kernel.getProblems()[0].message, /entry 4: there is no command "no\.such"/)
     })
 
+    it("leaves out a shipped entry whose plugin is off, without a problem", () => {
+        const { settle, kernel, titles } = launcher()
+        settle()
+        assert.ok(!titles().includes("Open Settings"))
+        assert.deepEqual(kernel.getProblems(), [])
+    })
+
     it("shows nothing when it is off, or stopped before it was shown", () => {
         const off = launcher('{ "menubar.enabled": false }')
         off.settle()

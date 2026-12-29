@@ -121,8 +121,8 @@ key, `in`, `not in`, and numeric comparison. `=~` takes a JavaScript regular exp
 
 - `settings.json` and `keybindings.json` are JSON with comments, in VS Code's shape:
   flat `"<plugin>.<key>"` settings, and `{ key, command, args, when }` bindings.
-- The launcher reads them, reports mistakes in one alert, and reloads on save. It does not
-  write them. A generated JSON Schema gives completion in an editor.
+- The launcher reads them, reports mistakes in one alert, and reloads on save. Only the
+  settings window writes them, when a person changes something in it: comments and layout stay, and a file with a mistake is not written. A generated JSON Schema gives completion in an editor.
 - `global: true` marks a chord that works while the launcher is closed. Chords inside a
   picker are active while one is open.
 - A key can be a chord and the letters or digits pressed after it, `"ctrl+alt+k m p"`, always
@@ -232,7 +232,7 @@ the world through `cl`.
 | `cl.setContext(key, value)` | Sets a context key that has no getter. |
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
-| `cl.getCommands()`, `cl.getPickers()`, `cl.getKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. |
+| `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. |
 | `cl.getConfiguration()` | Every setting by key, those of plugins that are off too: `{ key, value, modified, type, default, enum, description }`. `modified`: `settings.json` sets it. |
 | `cl.getContextKeys()` | The names of the context keys, without those of a row (`item`). Read a value with `cl.contextValue(ctx, key)`. |
 | `cl.getPerformance()`, `cl.resetPerformance()` | How long each source and context key took: `{ name, count, total, max, last, median, p90 }` in milliseconds, the longest `max` first. |
@@ -449,6 +449,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `settings` | `setting` | | the `settings ` picker; a pick opens `settings.json`; `settings.open`, `settings.copy` with `{ setting }` (an item or its key) |
 | `vscodebridge` | | `vscodeBridge` | `vscodebridge.run` with `{ command, args }` (any VS Code command by id), `vscodebridge.findInFiles` and `vscodebridge.quickOpen` with `{ query }`, `vscodebridge.runTask`, `vscodebridge.runCommand`; off as shipped, needs the Command Layer extension in VS Code |
 | `menubar` | | | the item in the menu bar; the setting `menubar.commands` names its commands |
+| `settingswindow` | | | `settingswindow.open`; it alone writes the person's files, through `lib/jsoncedit.js` |
 | `webview` | | | `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape |
 | `wezterm` | `weztermPane` | | `wezterm.focusPane` with `{ pane }` (an item or its number); no rows and no process while WezTerm is not running |
 | `yabai` | `yabaiSpace` | | `yabai.focusSpace` with `{ space }` (an item, a number or a label); no rows without its socket |

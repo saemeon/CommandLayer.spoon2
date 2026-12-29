@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Command Layer Settings</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#d9d9de, #3a3a3e); --soft: light-dark(#6b6b70, #98989f); --card: light-dark(#fff, #262629); --page: light-dark(#f4f4f6, #1c1c1e); --accent: light-dark(#0a66d8, #4a9bff); }
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.45 -apple-system, sans-serif; background: var(--page); display: grid; grid-template: 44px 1fr / 230px 1fr; height: 100vh; cursor: default; }
+header { grid-column: 1 / 3; display: flex; gap: 6px; align-items: center; padding: 0 14px; border-bottom: 1px solid var(--line); }
+header button.tab { border: 0; background: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; color: var(--soft); }
+header button.tab[aria-selected=true] { background: var(--card); color: CanvasText; }
+#message { margin-left: auto; color: light-dark(#b3261e, #ff8a80); max-width: 480px; text-align: right; }
+body.wide { grid-template-columns: 1fr 340px; }
+body.wide nav, body:not(.wide) aside, body:not(.wide) #search { display: none; }
+body.wide main { padding: 0; }
+#search { width: 240px; }
+aside { overflow: auto; border-left: 1px solid var(--line); padding: 16px; }
+aside .row { flex-wrap: wrap; }
+aside .row > select, aside .row > input[type=text] { width: 100%; }
+table { width: 100%; border-collapse: collapse; }
+th { position: sticky; top: 0; background: var(--page); text-align: left; color: var(--soft); font-weight: 500; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+td { padding: 5px 12px; height: 32px; }
+tr[aria-selected=true] td { background: var(--accent); color: white; }
+tr.command td:first-child { padding-left: 40px; }
+td.on, th.on { width: 60px; text-align: center; }
+td.key { width: 170px; }
+kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
+.group { padding: 12px 10px 4px; color: var(--soft); font-weight: 600; }
+nav { overflow: auto; border-right: 1px solid var(--line); padding: 8px; }
+nav button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 6px 10px; border-radius: 6px; text-align: left; }
+nav button[aria-current=true] { background: var(--accent); color: white; }
+nav button.off { opacity: .5; }
+nav small { opacity: .65; white-space: pre; }
+main { overflow: auto; padding: 18px 24px 40px; }
+h2 { margin: 0 0 4px; font-size: 18px; }
+h3 { margin: 22px 0 6px; font-size: 13px; }
+p { margin: 0 0 8px; color: var(--soft); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 40px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row > .grow { flex: 1; min-width: 0; }
+.row small { display: block; color: var(--soft); }
+.row[draggable=true] { cursor: grab; }
+.row.over { box-shadow: inset 0 2px var(--accent); }
+input, select, button { font: inherit; }
+input[type=text], input[type=number], select { padding: 4px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--page); color: CanvasText; }
+input[type=number] { width: 72px; }
+.row > select, .row > input[type=text] { width: 230px; }
+button.plain { border: 1px solid var(--line); background: var(--page); border-radius: 5px; padding: 3px 10px; }
+button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<header role="tablist">
+    <button class="tab" role="tab" data-tab="lists">Lists</button>
+    <button class="tab" role="tab" data-tab="plugins">Plugins</button>
+    <button class="tab" role="tab" data-tab="general">General</button>
+    <input id="search" type="text" placeholder="Search plugins and commands" aria-label="Search plugins and commands">
+    <span id="message" role="status"></span>
+</header>
+<nav></nav>
+<main></main>
+<aside></aside>
+<script>
+"use strict"
+let state = null
+let tab = "lists"
+const chosen = { lists: "root", plugins: { plugin: null, command: null } }
+const open = new Set()
+let searched = ""
+
+// Every text comes in as text, never as HTML: titles come from plugins and files.
+function el(tag, props = {}, ...children) {
+    const node = document.createElement(tag)
+    for (const [key, value] of Object.entries(props)) {
+        if (key in node && key !== "list") node[key] = value
+        else node.setAttribute(key, value)
+    }
+    node.append(...children.filter((child) => child !== null && child !== undefined))
+    return node
+}
+const say = (text) => { document.querySelector("#message").textContent = text }
+const ask = (message) => window.webkit.messageHandlers.commandlayer.postMessage(JSON.stringify(message))
+
+async function change(message) {
+    const answer = await ask(message)
+    say(answer.error ?? "")
+    // The files are read again after a save, and the page with them. A refused change is taken back now.
+    if (answer.error) draw()
+    return answer
+}
+
+window.refresh = async function refresh() {
+    const answer = await ask({ do: "state" })
+    if (answer.error) { say(answer.error); return }
+    state = JSON.parse(answer.state)
+    say(state.unreadable.length ? `${state.unreadable.join(" and ")} has a mistake; nothing can be changed until it is solved` : state.problems[0] ?? "")
+    draw()
+}
+
+const row = (label, note, ...controls) => el("div", { className: "row" }, el("div", { className: "grow" }, label, note ? el("small", {}, note) : null), ...controls)
+const field = (value, onSet, props = {}) => el("input", { type: "text", value, onchange: (event) => onSet(event.target.value), ...props })
+const dropdown = (options, value, onSet, props = {}) => {
+    const node = el("select", { onchange: () => onSet(node.value), ...props }, ...options.map(([key, text]) => el("option", { value: key, selected: key === value }, text)))
+    return node
+}
+const shownPrefix = (prefix) => prefix.trim()
+
+// Puts the keys pressed with a modifier into the field; plain letters are typed.
+function chordOf(event) {
+    if (!(event.metaKey || event.ctrlKey || event.altKey) || ["Meta", "Control", "Alt", "Shift"].includes(event.key)) return null
+    const names = { Space: "space", Enter: "enter", Comma: ",", Period: ".", Slash: "/", Minus: "-", Equal: "=", Backslash: "\\", Semicolon: ";", Quote: "'", BracketLeft: "[", BracketRight: "]", Backquote: "`" }
+    const main = /^(?:Key|Digit)(.)$/.exec(event.code)?.[1] ?? /^Arrow(.*)$/.exec(event.code)?.[1] ?? names[event.code] ?? event.code
+    return [event.ctrlKey && "ctrl", event.altKey && "alt", event.shiftKey && "shift", event.metaKey && "cmd", main.toLowerCase()].filter(Boolean).join("+")
+}
+
+// The keys of a list or a command, and a row to add one.
+function keyRows(keys, what) {
+    const rows = keys.map((key) => row(el("kbd", {}, key.key), [key.global ? "works everywhere" : "works while the launcher is open", key.when && `when ${key.when}`].filter(Boolean).join(", "),
+        el("button", { className: "x", ariaLabel: `Remove ${key.key}`, onclick: () => change({ do: "removeKey", ...what, key: key.key }) }, "✕")))
+    const everywhere = el("input", { type: "checkbox" })
+    const key = el("input", { type: "text", placeholder: "Press or type a key", ariaLabel: "New key", onkeydown(event) {
+        const chord = chordOf(event)
+        if (chord) { event.preventDefault(); key.value = chord }
+    } })
+    return [...rows, row("Add a key", null, el("label", {}, everywhere, " everywhere"), key,
+        el("button", { className: "plain", onclick: () => change({ do: "addKey", ...what, key: key.value, global: everywhere.checked }) }, "Add"))]
+}
+
+function listPage(list) {
+    const set = (name, value) => change({ do: "list", name: list.name, field: name, value })
+    const title = list.title || (list.name === "root" ? "Main List" : list.name)
+    if (!list.enabled) {
+        return [el("h2", {}, title), el("p", {}, "This list is off."),
+            el("button", { className: "plain", onclick: () => set("enabled", null) }, "Switch On")]
+    }
+    const parts = [el("h2", {}, title), el("p", {}, list.name === "root" ? "What the launcher shows without a prefix." : list.panel ? "A view with a fixed set of commands." : list.placeholder)]
+
+    const general = el("div", { className: "card" })
+    if (list.name !== "root") {
+        general.append(
+            row("Title", null, field(list.title, (value) => set("title", value || null), { ariaLabel: "Title" })),
+            row("Prefix", "Typed first, it opens this list. A word ends with a space.", field(list.prefix, (value) => set("prefix", value || null), { ariaLabel: "Prefix" })),
+        )
+    }
+    general.append(...keyRows(list.keys, { name: list.name }))
+    parts.push(el("h3", {}, "How it opens"), general)
+    if (list.panel) return parts.concat(ending(list))
+
+    const all = [...list.sources, ...list.joined]
+    const sections = list.sections.map((section) => ({ ...section }))
+    const store = () => set("sections", sections.length ? sections : list.own ? null : [])
+    const first = el("div", { className: "card" })
+    sections.forEach((section, index) => {
+        const line = row(section.source, null,
+            el("label", {}, "rows ", el("input", { type: "number", min: 1, max: 50, value: section.limit ?? 3, onchange: (event) => { section.limit = Math.max(1, Number(event.target.value) || 3); store() } })),
+            field(section.title ?? "", (value) => { if (value) section.title = value; else delete section.title; store() }, { placeholder: "No heading", ariaLabel: "Heading", style: "width:120px" }),
+            el("button", { className: "x", ariaLabel: "Up", disabled: index === 0, onclick: () => move(index, index - 1) }, "↑"),
+            el("button", { className: "x", ariaLabel: "Down", disabled: index === sections.length - 1, onclick: () => move(index, index + 1) }, "↓"),
+            el("button", { className: "x", ariaLabel: "Remove", onclick: () => { sections.splice(index, 1); store() } }, "✕"))
+        line.draggable = true
+        line.ondragstart = (event) => event.dataTransfer.setData("text/plain", String(index))
+        line.ondragover = (event) => { event.preventDefault(); line.classList.add("over") }
+        line.ondragleave = () => line.classList.remove("over")
+        line.ondrop = (event) => { event.preventDefault(); move(Number(event.dataTransfer.getData("text/plain")), index) }
+        first.append(line)
+    })
+    function move(from, to) {
+        if (from === to || !sections[from]) return draw()
+        sections.splice(to, 0, ...sections.splice(from, 1))
+        store()
+    }
+    const free = all.filter((source) => state.sources.includes(source) && !sections.some((section) => section.source === source))
+    first.append(row(sections.length ? "Then everything else" : "Nothing is put first", null,
+        dropdown([["", "Put a source first…"], ...free.map((source) => [source, source])], "", (source) => { sections.push({ source, limit: 3 }); store() }, { ariaLabel: "Put a source first" })))
+    parts.push(el("h3", {}, "What comes first"), el("p", {}, "While nothing is typed. Drag to change the order."), first)
+
+    parts.push(el("h3", {}, "Order"), el("div", { className: "card" }, row("The other rows", "Once you type, the best match comes first.",
+        dropdown([["", "Most used first"], ["given", "Fixed, as the sources give them"]], list.order, (value) => set("order", value || null), { ariaLabel: "Order" }))))
+
+    const shown = el("div", { className: "card" })
+    for (const source of list.sources) {
+        shown.append(row(source, null, el("button", { className: "x", ariaLabel: `Remove ${source}`, onclick: () => set("sources", list.sources.filter((each) => each !== source)) }, "✕")))
+    }
+    for (const source of list.joined) shown.append(row(source, "joined by its plugin"))
+    const more = state.sources.filter((source) => !all.includes(source))
+    shown.append(row("Add a source", null, dropdown([["", "Choose…"], ...more.map((source) => [source, source])], "", (source) => set("sources", [...list.sources, source]), { ariaLabel: "Add a source" })))
+    parts.push(el("h3", {}, "What it shows"), shown)
+    return parts.concat(ending(list))
+}
+
+function ending(list) {
+    if (list.name === "root" && !list.changed.length) return []
+    const buttons = el("p", { style: "margin-top:22px;display:flex;gap:8px" })
+    if (list.own) buttons.append(el("button", { className: "plain", onclick: () => { chosen.lists = "root"; change({ do: "reset", name: list.name }) } }, "Delete This List"))
+    else {
+        if (list.changed.length) buttons.append(el("button", { className: "plain", onclick: () => change({ do: "reset", name: list.name }) }, "Reset to Default"))
+        if (list.name !== "root") buttons.append(el("button", { className: "plain", onclick: () => change({ do: "list", name: list.name, field: "enabled", value: false }) }, "Switch Off"))
+    }
+    return [buttons]
+}
+
+function newList() {
+    const title = field("", () => {}, { ariaLabel: "Title" })
+    const prefix = field("", () => {}, { ariaLabel: "Prefix", placeholder: "such as “work ”" })
+    const source = dropdown(state.sources.map((each) => [each, each]), "", () => {}, { ariaLabel: "First source" })
+    return [el("h2", {}, "New List"), el("p", {}, "More sources can be added afterwards."),
+        el("div", { className: "card" }, row("Title", null, title), row("Prefix", "A word ends with a space.", prefix), row("First source", null, source)),
+        el("p", { style: "margin-top:14px" }, el("button", { className: "plain", onclick: async () => {
+            const answer = await change({ do: "create", title: title.value, prefix: prefix.value, sources: [source.value] })
+            if (answer.name) chosen.lists = answer.name
+        } }, "Create"))]
+}
+
+function control(setting) {
+    const set = (value) => change({ do: "set", key: setting.key, value })
+    const label = { ariaLabel: setting.key }
+    if (setting.type === "boolean") return el("input", { type: "checkbox", checked: setting.value, onchange: (event) => set(event.target.checked), ...label })
+    if (setting.values) return dropdown(setting.values.map((value) => [value, value]), setting.value, set, label)
+    if (setting.type === "number") return el("input", { type: "number", step: "any", value: setting.value ?? "", onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)), ...label })
+    if (setting.type === "string") return field(setting.value ?? "", set, label)
+    return el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json")
+}
+
+const groupOf = (setting) => setting.key.split(".")[0]
+const settingRows = (group) => state.settings.filter((setting) => groupOf(setting) === group && setting.key !== `${group}.enabled`).map((setting) =>
+    row(setting.key.slice(group.length + 1), setting.description,
+        setting.modified ? el("button", { className: "x", title: "Back to the default", ariaLabel: `Reset ${setting.key}`, onclick: () => change({ do: "set", key: setting.key, value: null }) }, "↺") : null, control(setting)))
+
+// One table of the plugins with their commands below, as Raycast's settings have it.
+function pluginTable() {
+    const words = searched.toLowerCase().split(/\s+/).filter(Boolean)
+    const matches = (...texts) => words.every((word) => texts.join(" ").toLowerCase().includes(word))
+    const select = (plugin, command = null) => { chosen.plugins = { plugin, command }; draw() }
+    const selected = (plugin, command = null) => String(chosen.plugins.plugin === plugin && chosen.plugins.command === command)
+    const rows = []
+    for (const toggle of state.settings.filter((setting) => setting.key.endsWith(".enabled")).sort((a, b) => a.key.localeCompare(b.key))) {
+        const plugin = groupOf(toggle)
+        const commands = state.commands.filter((command) => command.plugin === plugin)
+        const found = words.length ? commands.filter((command) => matches(plugin, command.title, command.id)) : commands
+        if (words.length && !found.length && !matches(plugin)) continue
+        const isOpen = open.has(plugin) || (words.length > 0 && found.length > 0)
+        rows.push(el("tr", { "aria-selected": selected(plugin), onclick: () => select(plugin) },
+            el("td", {}, el("button", { className: "x", ariaLabel: isOpen ? `Close ${plugin}` : `Open ${plugin}`, style: commands.length ? "" : "visibility:hidden", onclick: () => { if (open.has(plugin)) open.delete(plugin); else open.add(plugin) } }, isOpen ? "▾" : "▸"), el("b", {}, plugin)),
+            el("td", {}, commands.length ? `${commands.length} ${commands.length === 1 ? "command" : "commands"}` : ""),
+            el("td", { className: "on" }, el("input", { type: "checkbox", checked: toggle.value, ariaLabel: `${plugin} on`, onclick: (event) => event.stopPropagation(), onchange: (event) => change({ do: "set", key: toggle.key, value: event.target.checked === toggle.standard ? null : event.target.checked }) }))))
+        if (isOpen) rows.push(...found.map((command) => el("tr", { className: "command", "aria-selected": selected(plugin, command.id), onclick: () => select(plugin, command.id) },
+            el("td", {}, command.title), el("td", { className: "key" }, ...(command.keys.length ? command.keys.map((key) => el("kbd", {}, key.key)) : ["Add key"])), el("td", { className: "on" }))))
+    }
+    return el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Name"), el("th", {}, "Key"), el("th", { className: "on" }, "On"))), el("tbody", {}, ...rows))
+}
+
+function pluginDetails() {
+    const { plugin, command: id } = chosen.plugins
+    const command = state.commands.find((each) => each.id === id)
+    if (command) return [el("h2", {}, command.title), el("p", {}, command.id), el("div", { className: "card" }, ...keyRows(command.keys, { command: id }))]
+    if (!plugin) return [el("p", {}, "Choose a plugin for its settings, or a command for its keys.")]
+    const rows = settingRows(plugin)
+    return [el("h2", {}, plugin), rows.length ? el("div", { className: "card" }, ...rows) : el("p", {}, "This plugin has no settings.")]
+}
+
+function draw() {
+    if (!state) return
+    for (const button of document.querySelectorAll(".tab")) button.setAttribute("aria-selected", String(button.dataset.tab === tab))
+    document.body.classList.toggle("wide", tab === "plugins")
+    const nav = document.querySelector("nav")
+    const main = document.querySelector("main")
+    const at = [nav.scrollTop, main.scrollTop]
+    const entry = (key, text, note, className = "") => el("button", { className, "aria-current": String(chosen.lists === key), onclick: () => { chosen.lists = key; draw(); main.scrollTop = 0 } }, text, note ? el("small", {}, note) : null)
+    if (tab === "lists") {
+        if (chosen.lists !== "+" && !state.lists.some((list) => list.name === chosen.lists)) chosen.lists = "root"
+        const lists = [...state.lists].sort((a, b) => (b.name === "root") - (a.name === "root") || (a.title || a.name).localeCompare(b.title || b.name))
+        const titles = lists.map((list) => list.title || list.name)
+        const entries = (some) => some.map((list) => entry(list.name, list.name === "root" ? "Main List" : list.title || list.name,
+            shownPrefix(list.prefix ?? "") || (titles.filter((title) => title === (list.title || list.name)).length > 1 ? list.name : ""), list.enabled ? "" : "off"))
+        nav.replaceChildren(entry("+", "New List…"), ...entries(lists.filter((list) => !list.panel)), el("div", { className: "group" }, "Views"), ...entries(lists.filter((list) => list.panel)))
+        main.replaceChildren(...(chosen.lists === "+" ? newList() : listPage(state.lists.find((list) => list.name === chosen.lists))))
+    } else if (tab === "plugins") {
+        main.replaceChildren(pluginTable())
+        document.querySelector("aside").replaceChildren(...pluginDetails())
+    } else {
+        nav.replaceChildren(el("div", { className: "group" }, "Files"), el("button", { onclick: () => change({ do: "edit", file: "settings" }) }, "Open settings.json"), el("button", { onclick: () => change({ do: "edit", file: "keybindings" }) }, "Open keybindings.json"))
+        main.replaceChildren(el("h2", {}, "General"), el("p", {}, "How the launcher opens and looks."), el("div", { className: "card" }, ...settingRows("quickOpen")))
+    }
+    nav.scrollTop = at[0]
+    main.scrollTop = at[1]
+}
+for (const button of document.querySelectorAll(".tab")) button.onclick = () => { tab = button.dataset.tab; draw() }
+document.querySelector("#search").oninput = (event) => { searched = event.target.value; draw() }
+window.refresh()
+</script>
+</body>
+</html>

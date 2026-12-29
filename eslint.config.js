@@ -38,7 +38,7 @@ function hammerspoonGlobals() {
 
 module.exports = [
     {
-        ignores: ["node_modules/", "_site/", "types/", "tools/tests/fixtures/", "**/lib/fzf.umd.js"],
+        ignores: ["node_modules/", "_site/", "types/", "tools/tests/fixtures/", "**/lib/fzf.umd.js", "**/lib/jsonc-parser/"],
     },
 
     // The Spoons
