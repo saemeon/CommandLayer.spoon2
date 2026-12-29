@@ -1042,3 +1042,9 @@ On this Mac are uv, pip3, claude and say, and no pipx, conda, poetry, pyenv or r
 qalc can run programs (`command(...)`), so only a number and two units of one word reach it.
 Claude gets the text on its input, without tools, settings, MCP servers or a kept session; the conversation is in memory and is sent again with a follow-up.
 The QR code needs no program: Core Image draws it through `osascript`. A test reads one back.
+
+## [2026-12-29] done | Bluetooth and translation, through Hammerspoon
+
+`bluetooth.js` and `translate.js`, chosen by the owner; `networkQuality` and the confetti tool were not.
+finding: macOS's language recogniser takes "The cat sat on the mat" for Turkish (0.53, English 0.29). Its own hints are too strong the other way: with English and German as hints, French became English. Its guesses are taken, with ten times the weight for the languages of the setting; 12 of 12 sample texts were right.
+A language pair that is not downloaded is named with where to download it.

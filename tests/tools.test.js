@@ -1,6 +1,7 @@
 "use strict"
 
-// The plugins over small command line tools: uv, tldr, DuckDB, qalc, claude, say, fortune, and the QR code.
+// The plugins over small command line tools and parts of macOS: uv, tldr, DuckDB, qalc, claude, say,
+// fortune, the QR code, Bluetooth and translation.
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
@@ -10,7 +11,7 @@ const { table, page } = require("../CommandLayer.spoon2/lib/html.js")
 
 const wait = async (times = 8) => { for (let i = 0; i < times; i++) await tick() }
 
-function launcher(name, answers, { context = {}, settings, exists = () => true, rows = [] } = {}) {
+function launcher(name, answers, { context = {}, settings, exists = () => true, rows = [], services = {} } = {}) {
     const calls = []
     const record = (id) => ({ id, run: (args) => { calls.push([id, args]) } })
     const targets = Object.entries({ terminal: ["run"], webview: ["open"], system: ["open", "copy", "paste"], calculator: ["copy"] })
@@ -21,7 +22,7 @@ function launcher(name, answers, { context = {}, settings, exists = () => true, 
     })
     const made = setup([plugin("workbench"), ...targets, others, plugin(name)], {
         settings: settings && JSON.stringify(settings),
-        services: { home: "/me", expand: (path) => path.replace(/^~/, "/me"), fs: { exists, read: () => null, modified: () => 0 }, hasProgram: () => true },
+        services: { home: "/me", expand: (path) => path.replace(/^~/, "/me"), fs: { exists, read: () => null, modified: () => 0 }, hasProgram: () => true, ...services },
     })
     const alerts = []
     made.host.alert = (text) => alerts.push(text)
@@ -257,5 +258,97 @@ describe("say and fortune", () => {
         const none = launcher("fortune", () => ({ code: 127 }))
         await none.kernel.executeCommand("fortune.show")
         assert.deepEqual([made.alerts, none.alerts], [["Be brief.\n -- Me"], ["fortune is not installed (brew install fortune)"]])
+    })
+})
+
+describe("bluetooth", () => {
+    const DEVICES = [
+        { name: "Mouse", address: "aa", connected: false, battery: null, type: 5 }, { name: "Pods", address: "bb", connected: true, battery: 80, type: 4 },
+        { name: "Amp", address: "cc", connected: false, battery: null, type: 4 },
+    ]
+    function devices(more = {}) {
+        const asked = []
+        const bluetooth = { powered: () => true, list: () => DEVICES.map((each) => ({ ...each })), connect: async (address) => { asked.push(["connect", address]) }, disconnect: async (address) => { asked.push(["disconnect", address]) }, ...more }
+        return Object.assign(launcher("bluetooth", () => ({}), { services: { bluetooth } }), { asked })
+    }
+
+    it("lists the connected ones first, and a pick connects or disconnects", async () => {
+        const made = devices()
+        assert.deepEqual(made.problems, [])
+        await made.open("bluetooth ")
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [["Pods", "Connected · 80 %"], ["Amp", "Not connected"], ["Mouse", "Not connected"]])
+        await made.pick("Pods")
+        await made.open("bluetooth ")
+        await made.pick("Amp")
+        assert.deepEqual(made.asked, [["disconnect", "bb"], ["connect", "cc"]])
+        assert.deepEqual(made.alerts, ["Pods is disconnected", "Connecting Amp…", "Amp is connected"])
+    })
+
+    it("offers only what fits the device, and works from a key by its address", async () => {
+        const made = devices()
+        await made.open("bluetooth ")
+        made.host.highlight("Pods")
+        made.kernel.press("cmd+k")
+        await wait()
+        assert.deepEqual(made.host.labels(), ["Connect or Disconnect…", "Disconnect…"])
+        await made.kernel.executeCommand("bluetooth.toggle", { device: "bb" })
+        assert.deepEqual(made.asked, [["disconnect", "bb"]])
+    })
+
+    it("says why a device did not connect, and that Bluetooth is off", async () => {
+        const made = devices({ connect: async () => { throw new Error("timed out") } })
+        await made.kernel.executeCommand("bluetooth.connect", { device: { kind: "bluetoothDevice", id: "cc", label: "Amp" } })
+        assert.equal(made.alerts.at(-1), "Amp: timed out")
+        const off = devices({ powered: () => false, list: () => { throw new Error("off") } })
+        await off.open("bluetooth ")
+        assert.deepEqual(off.host.view.rows.map((row) => [row.label, row.enabled]), [["Bluetooth is off", false]])
+    })
+})
+
+describe("translate", () => {
+    const { likeliest } = plugin("translate")
+    const world = (guesses, status = "installed", result = "a result") => {
+        const asked = []
+        const translation = { status: async (from, to) => { asked.push([from, to]); return status }, translate: async (text) => `${result}: ${text}` }
+        return Object.assign(launcher("translate", () => ({ stdout: JSON.stringify(guesses) }), { services: { translation } }), { asked })
+    }
+
+    it("takes a short text for one of the person's languages, and a clear one for what it is", () => {
+        assert.equal(likeliest({ tr: 0.53, en: 0.29 }, ["en", "de"]), "en")
+        assert.equal(likeliest({ fr: 0.94, en: 0.01 }, ["en-GB", "de"]), "fr")
+        assert.equal(likeliest({}, ["en"]), "")
+    })
+
+    it("translates into the first language, and from it into the next", async () => {
+        for (const [guess, pair] of [["fr", ["fr", "en"]], ["en", ["en", "de"]], ["de", ["de", "en"]]]) {
+            const made = world({ [guess]: 1 })
+            await made.kernel.executeCommand("translate.text", { item: "some text" })
+            assert.deepEqual(made.asked, [pair])
+            assert.deepEqual(made.calls, [["system.copy", { text: "a result: some text" }]])
+            assert.equal(made.alerts[0], "a result: some text\n(copied)")
+        }
+    })
+
+    it("shows a long result in a window, as text", async () => {
+        const made = world({ fr: 1 }, "installed", "<b>".repeat(100))
+        await made.kernel.executeCommand("translate.text", { item: "x" })
+        assert.equal(made.calls[1][0], "webview.open")
+        assert.ok(!made.calls[1][1].html.includes("<b><b>"))
+    })
+
+    it("says what to download, and leaves a text that is in the language already", async () => {
+        const made = world({ fr: 1 }, "supported")
+        await made.kernel.executeCommand("translate.text", { item: "x" })
+        assert.match(made.alerts[0], /^Download French and English first: System Settings/)
+        await made.kernel.executeCommand("translate.into", { item: "x", language: "fr" })
+        assert.equal(made.alerts[1], "The text is in French already")
+        assert.deepEqual(made.calls, [])
+    })
+
+    it("recognises languages with macOS", { skip: process.platform !== "darwin" && "needs macOS" }, async () => {
+        const made = world({})
+        made.host.answers = (command, args, options) => ({ stdout: execFileSync(command, args, { encoding: "utf8", input: options.input }) })
+        for (const text of ["The cat sat on the mat", "Où est la bibliothèque ?"]) await made.kernel.executeCommand("translate.text", { item: text })
+        assert.deepEqual(made.asked, [["en", "de"], ["fr", "en"]])
     })
 })
