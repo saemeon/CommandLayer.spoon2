@@ -93,3 +93,28 @@ describe("the lists in the README", () => {
         assert.deepEqual(host.labels(), ["P1", "P2", "P3", "P4", "T1", "T2", "T3", "T4"])
     })
 })
+
+describe("the settings in the README and the design notes", () => {
+    const controls = (made) => made.kernel.settingsSchema().properties
+
+    for (const [file, after] of [["README.md", "### Settings of a plugin"], ["devdocs/design.md", "### Settings of a plugin"]]) {
+        it(`${file} declares settings that load and are checked`, () => {
+            const text = fs.readFileSync(path.join(__dirname, "..", file), "utf8")
+            const code = /```js\n([\s\S]*?)```/.exec(text.slice(text.indexOf(after)))?.[1]
+            const { configuration } = new Function(`return { ${code} }`)()
+            const made = setup([() => ({ name: "mine", configuration })])
+            assert.deepEqual(made.problems, [])
+            for (const key of Object.keys(configuration)) assert.ok(controls(made)[`mine.${key}`], key)
+            const list = Object.keys(configuration).find((key) => configuration[key].type === "array")
+            const wrong = setup([() => ({ name: "mine", configuration })], { settings: JSON.stringify({ [`mine.${list}`]: [{}] }) })
+            assert.equal(wrong.problems.length, 1)
+        })
+    }
+
+    it("links only to headings that exist", () => {
+        const headings = (text) => [...text.matchAll(/^#+ (.*)$/gm)].map(([, title]) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-"))
+        const design = headings(fs.readFileSync(path.join(__dirname, "..", "devdocs/design.md"), "utf8"))
+        for (const [, anchor] of README.matchAll(/\]\(#([^)]+)\)/g)) assert.ok(headings(README).includes(anchor), anchor)
+        for (const [, anchor] of README.matchAll(/\]\(devdocs\/design\.md#([^)]+)\)/g)) assert.ok(design.includes(anchor), anchor)
+    })
+})

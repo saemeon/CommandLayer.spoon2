@@ -34,10 +34,8 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - "Clone Repository…" also on a page inside a GitHub repository, such as an issue. Now it is offered on the repository's main page only.
 - Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file, a page as Markdown), m1ddc (an external screen), yt-dlp. Asked and not wanted now: `networkQuality`, and the confetti tool of gradigit beside Raycast's.
 - A chat window for Claude (owner, 2026-12-29: "maybe the usecase already for a chat type interface?"). The answer window has a follow-up from the launcher first; a field in the window itself needs a page that may call Hammerspoon, as the settings window does.
-- Sonarr and Radarr, one plugin for both (owner, 2026-12-29): with an IMDb page in front, `cmd+.` offers "Add to Radarr" for a film and "Add to Sonarr" for a series, by the IMDb id in the address; which of the two it is, the app's own lookup says. Each app's address is a setting. The owner decides how far it goes:
-  - without a key: open the app's own search page with the title or id filled in
-  - with the API key, kept in the macOS Keychain and not in `settings.json`: show whether it is there already, add it with a quality profile and a folder, after a question
-  - `movie ` and `series ` search by a typed title; what is downloading as rows; open a title in Plex
+- Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows; open a title in Plex
+- qBittorrent (owner, 2026-12-29): the active downloads as rows with progress and speed, a pick pauses or resumes one. Its web interface has to be on. `lib/panel.js` has what it needs: `each` for the rows, `every` to read again while the list is shown
 - Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
 ## Topics
@@ -65,7 +63,7 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 
 #### README and documentation after the recent changes
 done when: the README and the documentation describe the launcher as it is now, and the owner has read them (owner)
-- [ ] the settings window: what it changes, how it is opened, a picture; the README says so far that two text files are the way
+- [x] the settings window: what it changes, how it is opened, a picture; how a plugin declares its settings
 - [ ] the changes since the last release, read from `devdocs/log.md` and the commits: among them Spaces, your own actions with the right-click entry, questions in commands and links, project tasks, the learning order, `runCommands`, `when` in lists, Set Keybinding…
 - [ ] the examples in the README's Configuration still fit the settings
 

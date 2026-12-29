@@ -11,7 +11,9 @@ module.exports = (cl) => {
     const rows = () => cl.host.bluetooth.powered() ? cl.host.bluetooth.list()
         .sort((a, b) => Number(b.connected) - Number(a.connected) || a.name.localeCompare(b.name))
         .map(({ name, address, connected, battery, type }) => ({
-            kind: "bluetoothDevice", id: address, label: name, connected, command: "bluetooth.toggle", icon: { symbol: SYMBOLS[type] ?? "antenna.radiowaves.left.and.right" },
+            kind: "bluetoothDevice", id: address, label: name, connected, command: "bluetooth.toggle",
+            // The same device tomorrow, so its row can have a key.
+            args: { device: { kind: "bluetoothDevice", id: address, label: name } }, icon: { symbol: SYMBOLS[type] ?? "antenna.radiowaves.left.and.right" },
             description: connected ? ["Connected", battery === null ? null : `${battery} %`].filter(Boolean).join(" · ") : "Not connected",
         })) : [{ kind: "bluetoothOff", id: "off", label: "Bluetooth is off", enabled: false }]
 

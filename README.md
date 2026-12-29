@@ -31,13 +31,13 @@ Most of this is done by tools that are already there, such as Spotlight, ripgrep
 | `cmd+.` | Context: actions for the page, selection and window in front |
 | `cmd+k` | Actions for the selected row |
 
-These are the defaults. They are changed in two text files: `keybindings.json` for keys, `settings.json` for prefixes, the look, links, shell commands and lists. A change takes effect on save. [Plugins](#write-a-plugin) add more. See [Configuration](#configuration).
+These are the defaults. Change them in the [settings window](#settings-window), or in the two text files it writes: `keybindings.json` for keys, `settings.json` for everything else. A change takes effect at once. [Plugins](#write-a-plugin) add more. See [Configuration](#configuration).
 
 The repository is set up for coding agents such as Claude Code: `AGENTS.md`, `CLAUDE.md` and `devdocs/design.md` describe the rules and the plugin contract, and the tests run without Hammerspoon. To change the launcher itself, clone the repository, give `path` instead of `source` in `init.js`, and let an agent work in the clone. Your own plugins need no clone; they go into your configuration folder.
 
 ## Who it is for
 
-It suits people who want their launcher's configuration in text files, for example in their dotfiles, and want to change or extend the launcher with JavaScript. It has no store of extensions; for that, use Raycast or Alfred.
+It suits people who want their launcher's configuration in text files, for example in their dotfiles, with a window to change them, and want to change or extend the launcher with JavaScript. It has no store of extensions; for that, use Raycast or Alfred.
 
 ## Status
 
@@ -109,16 +109,30 @@ The launcher reloads the files when they are saved and shows mistakes in one ale
 
 ## Settings window
 
-Preferences: Open Settings, in the launcher or the menu bar, opens a window for the two files:
+![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)
 
-- Quick Open: the settings of the launcher itself. Changed: every setting you have set.
-- Keybindings: every key with what it runs and when it works. Click a row to add or remove its keys.
-- Lists: the keys, the sources and the fields of each list, such as its prefix, what comes first and the order. A list that opens from another list is on the page of that list. New lists are made here.
-- Plugins: a page for each plugin with its switch, its settings, its lists and the keys of its commands.
+"Open Settings", in the launcher or the menu bar, opens it. It needs macOS 26 or later.
 
-The search covers settings, keys, lists and plugins. A bar marks what you changed.
+| Page | What is on it |
+|---|---|
+| Changed | Everything you have changed |
+| Quick Open | The settings of the launcher itself |
+| Keybindings | Every key, with what it runs and when it works. Click a row to add or remove its keys |
+| Lists | For each list: its keys, sources, prefix, order and what comes first. New lists are made here |
+| Plugins | For each plugin: its switch, its settings, its lists and the keys of its commands |
 
-The window writes to `settings.json` and `keybindings.json`. Your comments and layout stay. A file with a mistake is not changed. Only a setting whose form a plugin does not declare is edited in the file.
+- The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
+- "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row.
+- An entry of a list, such as a link or a shell command, is one row. Click it to edit it.
+- A mistake in your files is counted at the top and shown at its setting.
+
+The window has no settings of its own. It reads what the launcher and the plugins declare, shows what `settings.json` and `keybindings.json` say, and writes your change into those files:
+
+- Only the changed value is written. Your comments, order and layout stay. A value set back to its default is taken out.
+- A file with a mistake is not written. The window says so until the mistake is solved.
+- You can edit the files by hand at any time; the window shows it.
+
+Your own plugins get a page too. See [Settings of a plugin](#settings-of-a-plugin).
 
 ## Menu bar
 
@@ -283,6 +297,31 @@ module.exports = (cl) => {
 - `"notes.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 
+### Settings of a plugin
+
+`configuration` declares the settings of a plugin. The setting `folder` of the plugin `notes` is `"notes.folder"` in `settings.json`, and `cl.setting("folder")` reads it. The declaration also gives the control in the settings window, the check of the file and the completion in an editor:
+
+```js
+configuration: {
+    folder: { type: "string", default: "~/Notes", description: "The folder with the notes." },
+    newestFirst: { type: "boolean", default: true, description: "Shows the newest note first." },
+    most: { type: "integer", default: 50, minimum: 1, description: "How many notes are shown." },
+    openWith: { type: "string", default: "editor", enum: ["editor", "terminal"], description: "What opens a note." },
+    templates: {
+        type: "array", default: [], description: "Texts to start a note with.",
+        items: {
+            type: "object", required: ["title"],
+            properties: {
+                title: { type: "string", description: "The name of the template." },
+                text: { type: "string", editPresentation: "multilineText", description: "What the note starts with." },
+            },
+        },
+    },
+},
+```
+
+This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in [`devdocs/design.md`](devdocs/design.md#settings-of-a-plugin).
+
 The fields are described in [`devdocs/design.md`](devdocs/design.md#reference). The plugins in [`CommandLayer.spoon2/plugins`](CommandLayer.spoon2/plugins) are further examples.
 
 ## Under the hood
@@ -338,7 +377,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.59.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.60.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

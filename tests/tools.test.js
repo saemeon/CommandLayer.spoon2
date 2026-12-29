@@ -295,6 +295,31 @@ describe("bluetooth", () => {
         assert.deepEqual(made.asked, [["disconnect", "bb"]])
     })
 
+    it("can have a key, which the settings window writes", async () => {
+        const files = {}
+        const asked = []
+        let handler = null
+        const made = setup([plugin("workbench"), plugin("settingswindow"), plugin("bluetooth")], { services: {
+            after: (seconds, fn) => fn(), userDir: () => "/u", readUserFile: () => null, writeUserFile: (name, text) => { files[name] = text; return true }, entryKeys: () => [],
+            settingsWindow: { connect: (fn) => { handler = fn }, disconnect() {}, open: () => true },
+            bluetooth: { powered: () => true, list: () => DEVICES, connect: async (address) => { asked.push(address) }, disconnect: async () => {} },
+        } })
+        made.kernel.start({})
+        made.kernel.enter({ query: "bluetooth " })
+        await wait()
+        made.host.highlight("Amp")
+        made.kernel.press("cmd+k")
+        await wait()
+        await made.host.pick("Set Keybinding…")
+        const { open: what } = JSON.parse(handler(JSON.stringify({ do: "state" })).state)
+        handler(JSON.stringify({ do: "addKey", ...what, key: "ctrl+alt+b", global: true }))
+        const again = setup([plugin("workbench"), plugin("bluetooth")], { keybindings: files["keybindings.json"], services: { bluetooth: { powered: () => true, list: () => DEVICES, connect: async (address) => { asked.push(address) }, disconnect: async () => {} } } })
+        assert.deepEqual(again.problems, [])
+        const entry = JSON.parse(files["keybindings.json"].replace(/^\s*\/\/.*$/gm, "")).at(-1)
+        await again.kernel.executeCommand(entry.command, entry.args)
+        assert.deepEqual(asked, ["cc"])
+    })
+
     it("says why a device did not connect, and that Bluetooth is off", async () => {
         const made = devices({ connect: async () => { throw new Error("timed out") } })
         await made.kernel.executeCommand("bluetooth.connect", { device: { kind: "bluetoothDevice", id: "cc", label: "Amp" } })
@@ -350,5 +375,100 @@ describe("translate", () => {
         made.host.answers = (command, args, options) => ({ stdout: execFileSync(command, args, { encoding: "utf8", input: options.input }) })
         for (const text of ["The cat sat on the mat", "Où est la bibliothèque ?"]) await made.kernel.executeCommand("translate.text", { item: text })
         assert.deepEqual(made.asked, [["en", "de"], ["fr", "en"]])
+    })
+})
+
+describe("the sessions of Claude Code", () => {
+    // As `claude agents --json` and ps write them.
+    const SESSIONS = [
+        { pid: 30, cwd: "/me/Git/a", kind: "interactive", startedAt: 1, sessionId: "s1", name: "Works", status: "busy" },
+        { pid: 40, cwd: "/me/Git/b", kind: "interactive", startedAt: 2, sessionId: "s2", name: "In a terminal", status: "idle" },
+        { pid: 50, cwd: "/d", kind: "background", startedAt: 3, sessionId: "s3", status: "idle" },
+        { pid: 31, cwd: "/me/Git/c d", kind: "interactive", startedAt: 0, sessionId: "s4", name: "Asks", status: "waiting" },
+    ]
+    const PS = "    1     0 /sbin/launchd\n   10     1 /Applications/Claude.app/Contents/MacOS/Claude\n   20    10 /Applications/Claude.app/Contents/Helpers/disclaimer\n   30    20 /me/x/claude.app/Contents/MacOS/claude\n   31    20 claude\n   12     1 /Applications/My Term.app/Contents/MacOS/term\n   13    12 -zsh\n   40    13 claude\n   50     1 claude\n"
+    const answers = (args, command) => ({ stdout: command === "/bin/ps" ? PS : JSON.stringify(SESSIONS) })
+
+    it("finds the app that each runs in", () => {
+        assert.deepEqual([...plugin("claude").appsOf(PS, [30, 31, 40, 50, 99])], [[30, "/Applications/Claude.app"], [31, "/Applications/Claude.app"], [40, "/Applications/My Term.app"]])
+    })
+
+    it("lists those that wait first, and goes to one where it runs", async () => {
+        const made = launcher("claude", answers)
+        await made.open("sessions ")
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [
+            ["Asks", "Waiting for you · ~/Git/c d · Claude"], ["/d", "Ready · /d"], ["In a terminal", "Ready · ~/Git/b · My Term"], ["Works", "Working · ~/Git/a · Claude"],
+        ])
+        for (const label of ["Asks", "In a terminal", "/d"]) { await made.open("sessions "); await made.pick(label) }
+        assert.deepEqual(made.calls.map(([id, args]) => [id, args.target]), [["system.open", "claude://resume?session=s4&cwd=%2Fme%2FGit%2Fc%20d"], ["system.open", "/Applications/My Term.app"], ["terminal.run", "/d"]])
+    })
+
+    it("starts one in a project, and is empty without Claude Code", async () => {
+        const made = launcher("claude", () => ({ code: 127 }))
+        await made.kernel.executeCommand("claude.newSession", { place: { kind: "project", path: "/me/a b" } })
+        assert.equal(made.calls[0][1].target, "claude://code/new?folder=%2Fme%2Fa%20b")
+        await made.open("sessions ")
+        assert.deepEqual(made.host.view.rows.filter((row) => row.kind), [])
+        assert.deepEqual(made.host.logs, [])
+    })
+})
+
+describe("radarr and sonarr", () => {
+    const { imdbTitle } = plugin("arr")
+    const tab = (label, url = "https://www.imdb.com/title/tt1375666/?ref_=x") => ({ kind: "tab", id: url, label, url })
+    const addresses = { "arr.radarr": "http://localhost:7878/", "arr.sonarr": "https://media.example/sonarr" }
+    const browsing = (settings, page) => {
+        const calls = []
+        const browser = () => ({ name: "browser", commands: [{ id: "browser.open", run: ({ page: { url } }) => { calls.push(url) } }], context: { activeTab: () => page }, sources: { "browser.tabs": { mode: "list", kinds: ["tab"], pickers: ["root"], rows: () => page ? [page] : [] } } })
+        const made = setup([plugin("workbench"), browser, plugin("arr")], { settings: JSON.stringify(settings) })
+        const alerts = []
+        made.host.alert = (text) => alerts.push(text)
+        return Object.assign(made, { calls, alerts })
+    }
+
+    it("tells a film from a series by the page's title, and offers both when it does not say", () => {
+        assert.deepEqual(imdbTitle(tab("Inception (2010) - IMDb")), { id: "tt1375666", apps: ["radarr"] })
+        for (const title of ["Dark (TV Series 2017–2020) - IMDb", "Chernobyl (TV Mini Series 2019) - IMDb"]) assert.deepEqual(imdbTitle(tab(title))?.apps, ["sonarr"])
+        assert.deepEqual(imdbTitle(tab("IMDb", "https://m.imdb.com/de/title/tt5753856/")), { id: "tt5753856", apps: ["radarr", "sonarr"] })
+        for (const url of ["https://www.imdb.com/name/nm0000138/", "https://example.org/imdb.com/title/tt1375666/", undefined]) assert.equal(imdbTitle({ url }), null)
+    })
+
+    it("offers the page's film on the tab, and opens Radarr's search with its id", async () => {
+        const made = browsing(addresses, tab("Inception (2010) - IMDb"))
+        assert.deepEqual(made.problems, [])
+        made.kernel.enter()
+        await wait()
+        made.host.highlight("Inception (2010) - IMDb")
+        made.kernel.press("cmd+k")
+        await wait()
+        assert.deepEqual(made.host.labels().filter((label) => label.startsWith("Find")), ["Find This Page's Film in Radarr"])
+        await made.host.pick("Find This Page's Film in Radarr")
+        await wait()
+        assert.deepEqual(made.calls, ["http://localhost:7878/add/new?term=imdb%3Att1375666"])
+    })
+
+    it("searches for a typed title by its prefix", async () => {
+        const made = browsing(addresses)
+        made.kernel.enter()
+        await wait()
+        await made.host.type("series the wire")
+        assert.deepEqual(made.host.labels(), ["Series: Search Sonarr for the wire"])
+        await made.host.pick("Series: Search Sonarr for the wire")
+        await wait()
+        assert.deepEqual(made.calls, ["https://media.example/sonarr/add/new?term=the%20wire"])
+    })
+
+    it("offers nothing without an address, and says what is missing", async () => {
+        const made = browsing({ "arr.radarr": "http://localhost:7878" }, tab("IMDb"))
+        made.kernel.enter()
+        await wait()
+        made.host.highlight("IMDb")
+        made.kernel.press("cmd+k")
+        await wait()
+        assert.deepEqual(made.host.labels().filter((label) => label.startsWith("Find")), ["Find This Page's Film in Radarr"])
+        await made.kernel.executeCommand("arr.sonarrSearch", { query: "x" })
+        await made.kernel.executeCommand("arr.radarrPage", { page: "https://example.org" })
+        assert.deepEqual(made.calls, [])
+        assert.match(made.alerts.join(), /Set the address of Sonarr.*No page of a film/)
     })
 })

@@ -1048,3 +1048,17 @@ The QR code needs no program: Core Image draws it through `osascript`. A test re
 `bluetooth.js` and `translate.js`, chosen by the owner; `networkQuality` and the confetti tool were not.
 finding: macOS's language recogniser takes "The cat sat on the mat" for Turkish (0.53, English 0.29). Its own hints are too strong the other way: with English and German as hints, French became English. Its guesses are taken, with ten times the weight for the languages of the setting; 12 of 12 sample texts were right.
 A language pair that is not downloaded is named with where to download it.
+
+## [2026-12-29] done | Claude Code's sessions as rows
+
+`claude agents --json` lists the running sessions with their folder and whether each is idle or busy. Those that wait for the person come first.
+finding: the app opens a session with `claude://resume?session=<id>&cwd=<folder>`. Anthropic's page on its links does not name it, but Raycast's extensions use it; it can change. A terminal does not say which tab runs a session, so it only comes to the front.
+No Hammerspoon Spoon does this. Similar: claude-ping (Hammerspoon module, a reminder through hooks), Waiting and AgentPulse (menu bar apps).
+
+## [2026-12-29] decision | Radarr and Sonarr: only their search
+
+One plugin opens `<address>/add/new?term=…`, for a typed title or the IMDb page in front. No API key. Both pages read `term` from the address, and both searches take `imdb:<id>` (read in their sources). The page's title tells a film from a series; when it does not, both are offered.
+
+## [2026-12-29] done | How settings are declared is documented
+
+It was one cell of a table in `devdocs/design.md`. Now it is a section there, with the control each form gives and how the window writes, and a shorter one with an example in the README. A test loads both examples and checks the links to headings.

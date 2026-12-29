@@ -212,7 +212,7 @@ the world through `cl`.
 | Field | Meaning |
 |---|---|
 | `name` | The plugin's name. Every command id and source name is `name` or starts with `name.`. |
-| `configuration` | `{ key: { type, default, enum, description } }`; the setting is `"<name>.<key>"`. `type` is `string`, `number`, `boolean`, `array` or `object`. An `object` can declare `properties`, each like a setting, and the settings window draws a form for them. `format` says more about a text: `"color-hex"` is a colour, `"command"` a command's id. `items` says what an array holds; with `format: "command"` it is a list of commands, each an id or, when `items` has `properties`, `{ command, title, args }`, and `lines: true` allows `"-"` between them. The window then searches the commands, the schema offers the ids, and the kernel names an id that does not exist. `"<name>.enabled": false` switches the plugin off. The other words are `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minLength`, `maxLength`, `pattern`, `patternErrorMessage`, `required`, `additionalProperties`, `minItems`, `maxItems`, `uniqueItems`, `enumItemLabels`, `enumDescriptions`, `order` (what has one comes first) and `deprecationMessage` (shown when the file has the setting, which is hidden otherwise). `type` can also be `integer`, and a list of types; `format` can be any that VS Code checks (`uri`, `date`, `time`, `email`, …). `core/schema.js` checks the files and the settings window alike: a wrong property is left out, and so is a wrong entry of a list, so a plugin reads only values that fit. A word it does not know still reaches the schema for an editor. All of this is JSON Schema with VS Code's additions (`editPresentation: "multilineText"` for a long text) and optional: a setting with only a `type` works, and the window shows its value and leaves the change to the file. |
+| `configuration` | `{ "<key>": declaration }`; the setting is `"<name>.<key>"`. See "Settings of a plugin" below. |
 | `configurationDefaults` | `{ "<setting>": value }`: another default for a declared setting. |
 | `needed` | `true` for a plugin that cannot be off, as the launcher or its settings could not be opened without it. It has no `"<name>.enabled"`. |
 | `commands` | A list of commands. |
@@ -227,6 +227,63 @@ the world through `cl`.
 | `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
+
+### Settings of a plugin
+
+A setting is declared once, in `configuration`, and read with `cl.setting("<key>")`. Four things come from the declaration, and nothing else knows the setting:
+
+1. the check of `settings.json` when it is loaded (`core/schema.js`)
+2. the page of the plugin in the settings window, with a control for each setting
+3. the check of a change made there, by the same code as the file
+4. `settings.schema.json`, with which an editor completes and checks the file
+
+The words are those of JSON Schema with VS Code's additions. Only `type` is needed. What the window draws:
+
+| Declaration | Control |
+|---|---|
+| `type: "boolean"` | a switch |
+| `type: "string"` | a text field; with `editPresentation: "multilineText"` a larger one |
+| `type: "number"` or `"integer"` | a number field; with `null` in a list of types it can be empty |
+| `enum` | a menu; `enumItemLabels` name the choices, `enumDescriptions` say what each does |
+| `format: "color-hex"` | a colour field with its opacity |
+| `format: "command"` | a search for a command; the value is its id |
+| `format: "when"` | a text field, with a menu of the context keys |
+| `type: "array"`, `items` with a plain `type` | the values as rows, and a field for one more; with an `enum` in `items` a menu |
+| `type: "array"`, `items` with `properties` | an entry as a row that opens into a form; the first property is its name. When that one is an `enum`, a menu adds an entry |
+| `type: "array"`, `items: { format: "command" }` | a list of commands in an order, each found by a search. With `properties` in `items` an entry can be `{ command, title, args }`; `lines: true` allows `"-"` between them |
+| `type: "object"` with `properties` | each property as a setting of its own |
+| `type: "object"` with `additionalProperties` | names of the person's own, each with its value or its form |
+| anything else | the value, and a button that opens the file |
+
+What limits a value: `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minLength`, `maxLength`, `pattern` with `patternErrorMessage`, `required`, `additionalProperties: false`, `minItems`, `maxItems`, `uniqueItems`, and every `format` that VS Code checks (`uri`, `date`, `time`, `email`, `regex`, …).
+
+What says more to a person: `description`, one or two sentences on what the setting does; `order`, where what has one comes first; `deprecationMessage`, shown when the file has the setting, which is hidden otherwise.
+
+- The name in the window is made from the key: `cloneRoots` is "Clone Roots". There is no field for another name.
+- `default` is what `cl.setting` gives while the file says nothing. One that does not fit its own declaration is a problem of the plugin.
+- A wrong property in the file is left out, and so is a wrong entry of a list as a whole. A plugin reads only values that fit and checks nothing itself.
+- A word that is not known here still reaches the schema for an editor.
+- Every plugin has the setting `"<name>.enabled"`, unless it says `needed: true`.
+- Settings apply at once: read one when it is used, not when the plugin loads.
+
+A setting with a list of entries (`plugins/quicklinks.js` is a real one):
+
+```js
+configuration: {
+    links: {
+        type: "array", default: [], description: "Your own links.",
+        items: {
+            type: "object", required: ["title", "url"], additionalProperties: false,
+            properties: {
+                title: { type: "string", description: "The name of the row." },
+                url: { type: "string", format: "uri", description: "Its address." },
+            },
+        },
+    },
+},
+```
+
+How the window works: the plugin `settingswindow` collects what is declared and what the files say into one object (`state()`), and the page `pages/settings.html` draws it. A change goes back as a message such as `{ do: "set", key, value }`. The plugin checks it, `lib/jsoncedit.js` writes only that value into the text of the file, and the launcher loads the file as after any other save. A value that is the default is taken out of the file. A change is refused, with the reason, when the file has a mistake or is newer than what the page shows. The fields of a list are declared in `core/pickers.js` in the same words and drawn by the same controls.
 
 ### `cl`
 
@@ -486,11 +543,12 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `tldr` | `tldrPage` | | `tldr.copyExample`, `tldr.pasteExample` with `{ page, example }`, `tldr.update` |
 | `duckdb` | | `isDataFile` of a row | `duckdb.describe` with `{ file }` |
 | `units` | `number` | | the source `units.answer` in the root; `units.updateRates` |
-| `claude` | | `claudeAnswered` | `claude.askAboutText` with `{ item, prompt }`, `claude.ask` and `claude.askFollowUp` with `{ query }` |
+| `claude` | `claudeSession` (with `path`, `app`) | `claudeAnswered`, `claudeDesktop` | `claude.goToSession` with `{ session }`, `claude.newSession` with `{ place }`, `claude.askAboutText` with `{ item, prompt }`, `claude.ask` and `claude.askFollowUp` with `{ query }` |
 | `qrcode` | | | `qrcode.show` with `{ item }` |
 | `say` | | `speaking` | `say.text` with `{ item }`, `say.stop` |
 | `fortune` | | | `fortune.show` |
 | `bluetooth` | `bluetoothDevice` (with `connected`) | | `bluetooth.toggle`, `bluetooth.connect`, `bluetooth.disconnect` with `{ device }` (an item or its address) |
+| `arr` | | `radarrAddress`, `sonarrAddress`, item keys `radarrTitle`, `sonarrTitle` | `arr.radarrSearch`, `arr.sonarrSearch` with `{ query }`, `arr.radarrPage`, `arr.sonarrPage` with `{ page }` |
 | `translate` | | | `translate.text` with `{ item }`, `translate.into` with `{ item, language }` |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |
 | `spoons` | `spoonAction`, `spoonMethod`, `spoonTextMethod`, `spoonList` | | `spoons.run` with `{ spoon, action }`, `spoons.call` with `{ spoon, method, args, fallback }`; `spoons.callWithText` and `spoons.pickFrom` take a row of `spoons.methods` |
