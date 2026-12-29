@@ -38,7 +38,7 @@ function plugin(cl) {
 
     return {
         name: "audio", displayName: "Audio Devices",
-        description: "Chooses the device that plays sound and the one that records it. Mutes and unmutes the microphone.",
+        description: "Chooses the device that plays sound and the one that records it. Mutes and unmutes the microphone. Changes the same devices as the Sound page of System Settings.",
         commands: [
             {
                 id: "audio.setOutputDevice", title: "Set Output Device…", category: "Audio", icon: { symbol: "speaker.wave.2" },

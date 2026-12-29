@@ -90,7 +90,7 @@ function plugin(cl) {
 
     return {
         name: "wezterm", displayName: "WezTerm",
-        description: "Lists the open panes of the terminal app WezTerm and goes to the one you pick.",
+        description: "Lists the open panes of the terminal app WezTerm and goes to the one you pick. Asks WezTerm's command line tool.",
         requires: { name: "WezTerm", installed: () => Boolean(program()), install: "brew install --cask wezterm" },
         commands: [{
             id: "wezterm.focusPane", title: "Focus Pane", category: "WezTerm", icon: { symbol: "terminal" }, palette: false,

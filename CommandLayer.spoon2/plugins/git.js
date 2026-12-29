@@ -183,7 +183,7 @@ function plugin(cl) {
 
     return {
         name: "git", displayName: "Git",
-        description: "Runs git on a repository you pick: clone, pull, push, sync, and work with branches and stashes. Can ask before it pushes or deletes.",
+        description: "Runs git on a repository you pick: clone, pull, push, sync, and work with branches and stashes. Can ask before it pushes or deletes. GitHub's gh finds the repositories to clone.",
         configuration: {
             cloneRoots: { type: "array", items: { type: "string" }, default: [], description: "Folders offered to clone into; ~ is your home folder." },
             searchLimit: { type: "number", default: 25, description: "The most repositories gh finds for a clone." },

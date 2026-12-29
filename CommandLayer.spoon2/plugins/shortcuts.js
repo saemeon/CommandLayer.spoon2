@@ -55,7 +55,7 @@ function plugin(cl) {
 
     return {
         name: "shortcuts", displayName: "Shortcuts",
-        description: "Lists the shortcuts of Apple's Shortcuts app and runs the one you pick.",
+        description: "Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Uses Apple's command line tool shortcuts.",
         commands: [{
             id: "shortcuts.run", title: "Run", category: "Shortcuts", icon: { symbol: "play" },
             args: { shortcut: { kind: "shortcut", placeholder: "Run which shortcut?", empty: "No shortcuts" } }, run,

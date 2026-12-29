@@ -184,7 +184,7 @@ function plugin(cl) {
 
     return {
         name: "windows", displayName: "Windows",
-        description: "Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, corners, full screen, next screen or your own layouts.",
+        description: "Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, corners, full screen, next screen or your own layouts. Hammerspoon moves the window, or the window manager you choose in the settings.",
         configuration: {
             source: {
                 type: "string", default: "recent", enum: ["recent", "ordered", "visible", "all"],

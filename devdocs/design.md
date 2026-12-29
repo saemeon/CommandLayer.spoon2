@@ -213,7 +213,7 @@ the world through `cl`.
 | `configurationDefaults` | `{ "<setting>": value }`: another default for a declared setting. |
 | `commands` | A list of commands. |
 | `sources` | `{ "<name>": source }`. |
-| `displayName`, `description` | Its name for a person and one to three sentences on what it does, for the settings window and the schema. |
+| `displayName`, `description` | Its name for a person and a few sentences on what it does and which tool does the work, for the settings window and the schema. |
 | `pickers` | A list of pickers. |
 | `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |
 | `context` | `{ key: getter }` or `{ key: { get, when, item } }`. |

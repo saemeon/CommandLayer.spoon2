@@ -98,7 +98,7 @@ function plugin(cl) {
 
     return {
         name: "system", displayName: "System",
-        description: "Locks the Mac, takes screenshots, opens Emoji & Symbols and opens an item with an app you choose. Other plugins use it to open and copy things.",
+        description: "Locks the Mac, takes screenshots, opens Emoji & Symbols and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.",
         commands: [
             { id: "system.open", run: (args) => open(args, "open", false) },
             { id: "system.reveal", run: (args) => open(args, "reveal", true) },

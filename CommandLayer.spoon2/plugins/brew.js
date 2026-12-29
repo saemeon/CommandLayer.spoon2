@@ -20,7 +20,7 @@ module.exports = (cl) => {
 
     return {
         name: "brew", displayName: "Homebrew",
-        description: "Installs, searches for and shows information on a package you type. Also updates, upgrades and cleans up. Runs in the terminal.",
+        description: "Installs, searches for and shows information on a package you type. Also updates, upgrades and cleans up. All of it is done by brew, in the terminal.",
         requires: { name: "Homebrew", program: "brew", install: "see brew.sh" },
         commands: [
             textVerb("install", "Install", "Install ${query}", "shippingbox", "Formula or cask to install"),

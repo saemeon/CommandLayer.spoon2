@@ -26,7 +26,7 @@ module.exports = (cl) => {
 
     return {
         name: "selection", displayName: "Selected Text",
-        description: "Uses the text that is selected in any app: looks it up, searches the web for it or copies it.",
+        description: "Uses the text that is selected in any app: looks it up, searches the web for it or copies it. Look Up opens the Dictionary app.",
         commands: [
             command("lookUp", "Look Up", "book", (text) =>
                 cl.executeCommand("system.open", { target: `dict://${encodeURIComponent(text.trim())}`, title: "Look Up" })),

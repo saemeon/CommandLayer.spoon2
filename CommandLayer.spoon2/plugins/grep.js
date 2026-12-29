@@ -89,7 +89,7 @@ function plugin(cl) {
 
     return {
         name: "grep", displayName: "Text Search",
-        description: "Searches the text of all files in a folder as you type. A line you pick opens in the editor.",
+        description: "Searches the text of all files in a folder as you type. A line you pick opens in the editor. The results come from ripgrep's rg.",
         requires: { name: "ripgrep", program: "rg", install: "brew install ripgrep" },
         configuration: {
             roots: { type: "array", items: { type: "string" }, default: [], description: "Folders Search In… offers first; ~ is your home folder." },

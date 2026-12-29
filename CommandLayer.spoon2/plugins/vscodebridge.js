@@ -56,7 +56,7 @@ function plugin(cl) {
 
     return {
         name: "vscodebridge", displayName: "VS Code Bridge",
-        description: "Runs any VS Code command by its id, also with text you type. Off as shipped.",
+        description: "Runs any VS Code command by its id, also with text you type. Off as shipped. Sends the command to the extension with a link.",
         requires: { name: "the Command Layer extension in VS Code", installed, install: "Developer: Install Extension from Location…, in VS Code" },
         configurationDefaults: { "vscodebridge.enabled": false },
         commands: [

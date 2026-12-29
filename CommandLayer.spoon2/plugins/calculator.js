@@ -47,7 +47,7 @@ function plugin(cl) {
 
     return {
         name: "calculator", displayName: "Calculator",
-        description: "Works out a sum as you type it in the launcher, also with roots, logarithms and sines. Pick the row to copy the result.",
+        description: "Works out a sum as you type it in the launcher, also with roots, logarithms and sines. Pick the row to copy the result. The command line tool bc does the sum.",
         commands: [{
             id: "calculator.copy", title: "Copy", category: "Calculator", icon: { symbol: "doc.on.doc" }, palette: false,
             args: { number: { kind: "number", placeholder: "Type a sum" } },

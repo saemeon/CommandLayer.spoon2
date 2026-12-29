@@ -347,7 +347,7 @@ describe("the shipped plugins", () => {
             const text = fs.readFileSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins", `${name}.js`), "utf8")
             const [, title, description] = new RegExp(`name: "${name}", displayName: "([^"]+)",\\s+description: "([^"]+)"`).exec(text) ?? []
             assert.ok(title && description, "it has no displayName and description")
-            assert.ok(description.length <= 200 && description.endsWith("."), `${description.length}: ${description}`)
+            assert.ok(description.length <= 280 && description.endsWith("."), `${description.length}: ${description}`)
         })
     }
 })
