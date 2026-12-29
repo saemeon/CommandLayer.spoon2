@@ -106,7 +106,7 @@ The launcher reloads the files when they are saved and shows mistakes in one ale
 
 Preferences: Open Settings, in the launcher or the menu bar, opens a window for the two files:
 
-- Lists: the prefix, the keys and the sources of each list, what comes first, and the order. New lists are made here.
+- Lists: the prefix, the keys and the sources of each list, what comes first, and the order. A submenu of a panel is on the page of its panel. New lists are made here.
 - Plugins: each plugin on or off, its settings, and the keys of its commands.
 - Settings: every setting, with a search, and a sketch of the look. A bar marks what you changed.
 
@@ -319,7 +319,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.37.1 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.38.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

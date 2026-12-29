@@ -160,11 +160,14 @@ function keyRows(keys, what) {
 function listPage(list) {
     const set = (name, value) => change({ do: "list", name: list.name, field: name, value })
     const title = list.title || list.name
+    const go = (name) => { chosen.lists = name; draw(); document.querySelector("main").scrollTop = 0 }
+    const parent = state.lists.find((each) => each.name === list.parent)
+    const back = parent ? [el("button", { className: "plain", style: "margin-bottom:12px", onclick: () => go(parent.name) }, `‹ ${parent.title || parent.name}`)] : []
     if (!list.enabled) {
-        return [el("h2", {}, title), el("p", {}, "This list is off."),
+        return [...back, el("h2", {}, title), el("p", {}, "This list is off."),
             el("button", { className: "plain", onclick: () => set("enabled", null) }, "Switch On")]
     }
-    const parts = [el("h2", {}, title), el("p", {}, list.description || (list.panel ? "A view with a fixed set of commands." : ""))]
+    const parts = [...back, el("h2", {}, title), el("p", {}, list.description || (list.panel ? "A view with a fixed set of commands." : ""))]
 
     const keys = el("div", { className: "card" }, ...keyRows(list.keys, { name: list.name }))
     if (list.name !== "root") {
@@ -173,6 +176,11 @@ function listPage(list) {
             row("Prefix", "Typed first, it opens this list. A word ends with a space.", field(list.prefix, (value) => set("prefix", value || null), { ariaLabel: "Prefix" }))))
     }
     parts.push(el("h3", {}, "Keybindings"), keys)
+    const submenus = state.lists.filter((each) => each.parent === list.name).sort((a, b) => a.name.localeCompare(b.name))
+    if (submenus.length) {
+        parts.push(el("h3", {}, "Submenus"), el("div", { className: "card" }, ...submenus.map((each) => row(each.title || each.name, each.name,
+            each.enabled ? null : "off", ...(each.keys ?? []).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${each.name}`, onclick: () => go(each.name) }, "Configure…")))))
+    }
     if (list.panel) return parts.concat(ending(list))
 
     const all = [...list.sources, ...list.joined]
@@ -399,10 +407,10 @@ function draw() {
     const nav = document.querySelector("nav")
     const main = document.querySelector("main")
     const at = [nav.scrollTop, main.scrollTop]
-    const entry = (key, text, note, className = "") => el("button", { className, "aria-current": String(chosen.lists === key), onclick: () => { chosen.lists = key; draw(); main.scrollTop = 0 } }, text, note ? el("small", {}, note) : null)
+    const entry = (key, text, note, className = "") => el("button", { className, "aria-current": String((state.lists.find((list) => list.name === chosen.lists)?.parent ?? chosen.lists) === key), onclick: () => { chosen.lists = key; draw(); main.scrollTop = 0 } }, text, note ? el("small", {}, note) : null)
     if (tab === "lists") {
         if (chosen.lists !== "+" && !state.lists.some((list) => list.name === chosen.lists)) chosen.lists = "root"
-        const lists = [...state.lists].sort((a, b) => (b.name === "root") - (a.name === "root") || (a.title || a.name).localeCompare(b.title || b.name))
+        const lists = state.lists.filter((list) => !list.parent).sort((a, b) => (b.name === "root") - (a.name === "root") || (a.title || a.name).localeCompare(b.title || b.name))
         const titles = lists.map((list) => list.title || list.name)
         const entries = (some) => some.map((list) => entry(list.name, list.title || list.name,
             shownPrefix(list.prefix ?? "") || (titles.filter((title) => title === (list.title || list.name)).length > 1 ? list.name : ""), list.enabled ? "" : "off"))

@@ -894,3 +894,8 @@ letters right). The two end points differ, since the chooser does not say when i
 and in one of two runs the web window lost the keyboard on it, so the window has to be made at the start. The app in front is back 6 ms after closing.
 Hammerspoon has to be the active app to get the keys, which the chooser does not need. `hs.ax` does not see the field in the page. No glass behind a page.
 A test window that takes the keyboard also takes what the owner types: run such a test only when they know of it.
+
+## [2026-12-29] done | Submenus are configured on their panel's page
+The owner asked why "Ambilight style" is a list. Each submenu of a panel is a picker, so the window listed it. It is now under "Submenus" on the page of
+its panel, with a page of its own behind it. The parent is found by the name (`<panel>.<item>`, `lib/panel.js`), so a picker needs no new field.
+The page can be drawn headless with the state of the test host, which takes no keyboard from the owner.

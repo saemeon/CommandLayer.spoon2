@@ -76,15 +76,18 @@ function plugin(cl) {
             const named = list(picker.sources)
             const joined = sources.filter((source) => list(source.pickers).includes(picker.name) && !named.includes(source.name)).map((source) => source.name)
             return {
-                name: picker.name, title: picker.title ?? "", prefix: picker.prefix ?? "", description: picker.description ?? picker.placeholder ?? "",
+                name: picker.name, title: picker.title ?? "", prefix: picker.prefix ?? "", description: picker.description ?? (picker.placeholder === picker.title ? "" : picker.placeholder ?? ""),
                 panel: Boolean(picker.commands), own: picker.plugin === FILES.settings, enabled: true, order: picker.order ?? "",
                 sources: named.filter((name) => !list(picker.without).includes(name)), joined: joined.filter((name) => !list(picker.without).includes(name)), without: list(picker.without), sections: list(picker.sections), keys: [...(picker.name === cl.setting("quickOpen.defaultPicker") ? entryKeys() : []), ...keysFor({ name: picker.name })], changed: Object.keys(changes[picker.name] ?? {}),
             }
         })
         const off = Object.entries(changes).filter(([, change]) => change?.enabled === false)
             .map(([name, change]) => ({ name, title: change.title ?? name, enabled: false }))
+        // A submenu of a panel is named after it (`lib/panel.js`), so it belongs on the panel's page.
+        const all = [...lists, ...off]
+        const parentOf = (entry) => entry.panel ? undefined : all.filter((each) => entry.name.startsWith(`${each.name}.`)).sort((a, b) => a.name.length - b.name.length)[0]?.name
         return {
-            lists: [...lists, ...off],
+            lists: all.map((entry) => ({ ...entry, parent: parentOf(entry) })),
             sources: sources.map((source) => ({ name: source.name, label: labelOf(source), list: source.mode === "list" })).sort((a, b) => a.label.localeCompare(b.label)),
             plugins: cl.getPlugins(),
             commands: cl.getCommands().filter((command) => command.title).map((command) => ({

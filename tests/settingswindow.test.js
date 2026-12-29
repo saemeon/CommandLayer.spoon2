@@ -6,6 +6,7 @@ const fs = require("node:fs")
 const path = require("node:path")
 const { setup, plugin, tick } = require("./fakehost.js")
 const jsonc = require("../CommandLayer.spoon2/lib/jsonc.js")
+const panel = require("../CommandLayer.spoon2/lib/panel.js")
 
 const source = (name, pickers = []) => ({ [name]: { mode: "list", pickers, rows: () => [] } })
 const demo = () => ({
@@ -19,14 +20,14 @@ const demo = () => ({
 })
 
 /** A launcher whose files are texts here; a write loads them again, as a save does. */
-function launcher(files = {}) {
+function launcher(files = {}, more = []) {
     const texts = { "settings.json": null, "keybindings.json": null, ...files }
     const timers = []
     const page = { handler: null, connected: 0 }
     let kernel = null
     const settle = () => { for (const fn of timers.splice(0)) fn() }
     const load = () => { const problems = kernel.start({ settings: texts["settings.json"], keybindings: texts["keybindings.json"] }); settle(); return problems }
-    const made = setup(["workbench", "settingswindow"].map(plugin).concat(demo), {
+    const made = setup(["workbench", "settingswindow"].map(plugin).concat(demo, more), {
         services: {
             after: (seconds, fn) => { timers.push(fn) }, entryKeys: () => ["cmd+space"], open: async () => ({ code: 0 }), userDir: () => "/u",
             readUserFile: (name) => texts[name], writeUserFile: (name, text) => { texts[name] = text; return true },
@@ -110,6 +111,21 @@ describe("settings window", () => {
         assert.match(list("recent").description, /used last/)
         assert.equal(list("demo").description, "Demo rows")
         assert.deepEqual(state().sources.filter((each) => /^(commands|demo)/.test(each.name)).map((each) => each.label), ["Commands", "Demo Plugin: One", "Demo Plugin: Two"])
+    })
+
+    it("puts the submenus of a panel under the panel, and nothing else under another list", () => {
+        const parts = (cl) => panel(cl, { name: "lamp", title: "Lamp", prefix: "lamp ", items: [
+            panel.sub({ id: "colour", label: "Colour", items: [panel.sub({ id: "colour.warm", label: "Warm", items: [] })] }),
+        ] })
+        const lamp = (cl) => { const { commands, sources, pickers } = parts(cl); return { name: "lamp", commands, sources, pickers } }
+        const { state, send, list } = launcher({}, [lamp])
+        assert.deepEqual([state().problems, list("lamp").description], [[], ""])
+        const parents = () => Object.fromEntries(state().lists.filter((each) => each.parent).map((each) => [each.name, each.parent]))
+        assert.deepEqual(parents(), { "lamp.colour": "lamp", "lamp.colour.warm": "lamp" })
+        send({ do: "addKey", name: "lamp.colour", key: "cmd+l", global: false })
+        assert.deepEqual(list("lamp.colour").keys.map((key) => key.key), ["cmd+l"])
+        send({ do: "list", name: "lamp.colour", field: "enabled", value: false })
+        assert.equal(parents()["lamp.colour"], "lamp")
     })
 
     it("names and describes each plugin, one that is off too", () => {
