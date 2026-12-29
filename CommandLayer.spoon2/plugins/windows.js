@@ -38,13 +38,13 @@ const grid = (cells) => ["--grid", cells]
 // and its arguments. `focusedOnly`: the tool moves the window that has focus and takes no id.
 const PROVIDERS = {
     rectangle: {
-        title: "Rectangle", focusedOnly: true,
+        title: "Rectangle", lacks: "Has no Centre, no full screen and not your own layouts.", focusedOnly: true,
         paths: ["/Applications/Rectangle.app", "~/Applications/Rectangle.app"],
         actions: { ...SHARED, topLeft: "top-left", topRight: "top-right", bottomLeft: "bottom-left", bottomRight: "bottom-right" },
         call: (path, action) => openUrl(`rectangle://execute-action?name=${action}`),
     },
     yabai: {
-        title: "yabai", paths: ["/opt/homebrew/bin/yabai", "/usr/local/bin/yabai"],
+        title: "yabai", lacks: "Has not your own layouts.", paths: ["/opt/homebrew/bin/yabai", "/usr/local/bin/yabai"],
         actions: {
             maximise: grid("1:1:0:0:1:1"), leftHalf: grid("1:2:0:0:1:1"), rightHalf: grid("1:2:1:0:1:1"),
             topHalf: grid("2:1:0:0:1:1"), bottomHalf: grid("2:1:0:1:1:1"),
@@ -58,12 +58,12 @@ const PROVIDERS = {
     },
     // A tiling manager: it has no halves or thirds.
     aerospace: {
-        title: "AeroSpace", paths: ["/opt/homebrew/bin/aerospace", "/usr/local/bin/aerospace"],
+        title: "AeroSpace", lacks: "Has only the next screen and full screen.", paths: ["/opt/homebrew/bin/aerospace", "/usr/local/bin/aerospace"],
         actions: { moveToNextScreen: ["move-node-to-monitor", "--wrap-around", "next"], toggleFullScreen: ["macos-native-fullscreen"] },
         call: (path, [subcommand, ...rest], id) => [path, [subcommand, "--window-id", String(id), ...rest]],
     },
     raycast: {
-        title: "Raycast", focusedOnly: true, paths: ["/Applications/Raycast.app"],
+        title: "Raycast", lacks: "Has no Centre and not your own layouts.", focusedOnly: true, paths: ["/Applications/Raycast.app"],
         actions: {
             ...SHARED, topLeft: "top-left-quarter", topRight: "top-right-quarter", bottomLeft: "bottom-left-quarter",
             bottomRight: "bottom-right-quarter", toggleFullScreen: "toggle-fullscreen",
@@ -166,15 +166,6 @@ function plugin(cl) {
         }
     })
 
-    // The layouts of the setting, with a problem for each that cannot be read.
-    function ownLayouts() {
-        const layouts = cl.setting("layouts")
-        layouts.forEach((layout, index) => {
-            if (!validLayout(layout)) cl.problem(`windows.layouts: layout ${index + 1} needs a title and a unit of four numbers`)
-        })
-        return layouts.filter(validLayout)
-    }
-
     const asked = { kind: "window", pick: "windows", placeholder: "Which window" }
     const current = { ...asked, current: "focusedWindow", preferCurrent: true }
     const command = (id, title, run, more = {}) => ({
@@ -188,17 +179,19 @@ function plugin(cl) {
         configuration: {
             source: {
                 type: "string", default: "recent", enum: ["recent", "ordered", "visible", "all"],
-                description: "Which windows are listed. recent: all of them, minimised and on other Spaces too, last used first; ordered: those on this Space, front to back; visible and all: as macOS gives them.",
+                enumDescriptions: ["All windows, also minimised ones and those on other Spaces, last used first.", "The windows on this Space, front to back.", "The visible windows, as macOS gives them.", "All windows, as macOS gives them."],
+                description: "Which windows are listed.",
             },
-            limit: { type: "number", default: 50, description: "At most this many windows are listed." },
+            limit: { type: "integer", minimum: 1, default: 50, description: "At most this many windows are listed." },
             provider: {
                 type: "string", default: "hammerspoon", enum: ["hammerspoon", ...Object.keys(PROVIDERS)],
-                description: "What moves windows: the layouts, the next screen and full screen. A move the tool does not have says so. "
-                    + "Rectangle has no Centre and no full screen, Raycast no Centre, AeroSpace no layouts; only hammerspoon takes windows.layouts.",
+                description: "What moves windows: the layouts, the next screen and full screen. A move the tool does not have says so.",
+                enumItemLabels: ["Hammerspoon", ...Object.values(PROVIDERS).map((provider) => provider.title)],
+                enumDescriptions: ["Has every move, and your own layouts.", ...Object.values(PROVIDERS).map((provider) => provider.lacks)],
             },
-            animationDuration: { type: "number", default: 0, description: "Seconds a window takes to move with Hammerspoon; 0 moves it at once." },
+            animationDuration: { type: "number", minimum: 0, default: 0, description: "Seconds a window takes to move with Hammerspoon; 0 moves it at once." },
             layouts: {
-                type: "array", items: { type: "object", required: ["title", "unit"], properties: { title: { type: "string" }, unit: { type: "array", items: { type: "number" }, minItems: 4, maxItems: 4 } } }, default: [],
+                type: "array", items: { type: "object", additionalProperties: false, required: ["title", "unit"], properties: { title: { type: "string" }, unit: { type: "array", items: { type: "number" }, minItems: 4, maxItems: 4 } } }, default: [],
                 description: "Your own layouts for Move to Layout…: { title, unit }, the unit being x, y, width and height in fractions of the screen.",
             },
         },
@@ -220,10 +213,10 @@ function plugin(cl) {
             ...LAYOUTS.map((layout) => command(layout.id, layout.title, (win) => move(win, layout), { symbol: layout.symbol })),
             command("move", "Move to Layout…", (win, { layout }) => {
                 const found = typeof layout === "string"
-                    ? [...ownLayouts(), ...LAYOUTS].find((each) => each.title.toLowerCase() === layout.toLowerCase()) : layout
+                    ? [...cl.setting("layouts"), ...LAYOUTS].find((each) => each.title.toLowerCase() === layout.toLowerCase()) : layout
                 if (!validLayout(found)) { cl.alert(`There is no layout "${layout?.title ?? layout}"`); return }
                 return move(win, found)
-            }, { args: { layout: { placeholder: "Which layout", options: () => [...ownLayouts(), ...LAYOUTS].map((layout) => ({ label: layout.title, value: layout })) } } }),
+            }, { args: { layout: { placeholder: "Which layout", options: () => [...cl.setting("layouts"), ...LAYOUTS].map((layout) => ({ label: layout.title, value: layout })) } } }),
         ],
         sources: {
             windows: { mode: "list", kinds: ["window"], pickers: ["root", "windows", "recent"], rows },

@@ -307,7 +307,7 @@ describe("browser", () => {
     })
 
     it("asks for a bounded number of pages, through a copy with one name in the person's temporary folder", async () => {
-        const made = launcher({ modified: { [HISTORY]: 5 }, settings: '{ "browser.historyLimit": 20.5 }' })
+        const made = launcher({ modified: { [HISTORY]: 5 }, settings: '{ "browser.historyLimit": 20 }' })
         await open(made, "history ")
         const [[, , , from, copy, query]] = made.historyReads()
         assert.deepEqual([from, copy], [HISTORY, "/private/tmp-of-person/commandlayer-history"])
@@ -315,10 +315,10 @@ describe("browser", () => {
         const shipped = launcher({ modified: { [HISTORY]: 5 } })
         await open(shipped, "history ")
         assert.match(shipped.historyReads()[0][5], / limit 300$/)
-        // sqlite3 reads a negative limit as no limit.
+        // sqlite3 reads a negative limit as no limit, so it must not get one.
         const negative = launcher({ modified: { [HISTORY]: 5 }, settings: '{ "browser.historyLimit": -1 }' })
         await open(negative, "history ")
-        assert.match(negative.historyReads()[0][5], / limit 0$/)
+        assert.match(negative.historyReads()[0][5], / limit 300$/)
     })
 
     it("reads the history again only when its file was written, the pages from before on screen meanwhile", async () => {

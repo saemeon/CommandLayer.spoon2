@@ -48,7 +48,6 @@ function parseMatches(stdout, limit) {
 
 function plugin(cl) {
     const short = (path) => path === cl.host.home || path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
-    const count = (key) => Math.max(1, Math.floor(cl.setting(key)))
     const notice = (label, description) => ({ label, description, enabled: false })
 
     // Folders of the setting come before the projects and files the question also lists.
@@ -66,7 +65,7 @@ function plugin(cl) {
         const where = paths.length > 1 ? `${paths.length} items in ${short(parentOf(paths[0]))}` : short(paths[0])
         if (query.trim().length < MIN_LENGTH) return [notice(`Search in ${where}`, `Type at least ${MIN_LENGTH} characters`)]
 
-        const args = searchArgs(query, paths, { maxPerFile: count("maxPerFile"), maxColumns: count("maxColumns") })
+        const args = searchArgs(query, paths, { maxPerFile: cl.setting("maxPerFile"), maxColumns: cl.setting("maxColumns") })
         const result = await cl.exec("rg", args, { signal })
         if (signal?.aborted) return []
         // env, which finds rg on the PATH, ends with 127 when there is none.
@@ -74,7 +73,7 @@ function plugin(cl) {
 
         const base = paths.length > 1 || !cl.host.fs.isDirectory(paths[0]) ? parentOf(paths[0]) : paths[0]
         const inside = base === "/" ? "/" : `${base}/`
-        const rows = parseMatches(result.stdout, count("maxResults")).map(({ path, line, text }) => ({
+        const rows = parseMatches(result.stdout, cl.setting("maxResults")).map(({ path, line, text }) => ({
             key: `${path}:${line}`, path, line, label: text || nameOf(path),
             description: `${path.startsWith(inside) ? path.slice(inside.length) : short(path)}:${line}`,
         }))
@@ -94,9 +93,9 @@ function plugin(cl) {
         requires: { name: "ripgrep", program: "rg", install: "brew install ripgrep" },
         configuration: {
             roots: { type: "array", items: { type: "string" }, default: [], description: "Folders Search In… offers first; ~ is your home folder." },
-            maxResults: { type: "number", default: 200, description: "At most this many lines found, in all." },
-            maxPerFile: { type: "number", default: 5, description: "At most this many lines found in one file." },
-            maxColumns: { type: "number", default: 200, description: "A longer line found is cut to this many characters." },
+            maxResults: { type: "integer", minimum: 1, default: 200, description: "At most this many lines found, in all." },
+            maxPerFile: { type: "integer", minimum: 1, default: 5, description: "At most this many lines found in one file." },
+            maxColumns: { type: "integer", minimum: 1, default: 200, description: "A longer line found is cut to this many characters." },
         },
         commands: [{
             id: "grep.searchIn", title: "Search In…", category: "Text", icon: { symbol: "text.magnifyingglass" },

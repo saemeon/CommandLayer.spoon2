@@ -157,7 +157,7 @@ describe("windows", () => {
         assert.deepEqual(host.labels().slice(0, 3), ["Reading", "Maximise", "Left Half"])
         await host.pick("Maximise")
         assert.deepEqual(actions()[1], ["setFrame", 11, SCREEN, 0])
-        assert.match(kernel.getProblems().map((problem) => problem.message).join("\n"), /layout 2 needs a title and a unit of four numbers/)
+        assert.match(kernel.getProblems().map((problem) => problem.message).join("\n"), /windows.layouts, entry 2, unit: needs 4 values/)
     })
 
     it("says so when a layout has no such name or the window did not move", async () => {

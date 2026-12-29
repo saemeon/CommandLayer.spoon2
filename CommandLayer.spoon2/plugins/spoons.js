@@ -31,21 +31,15 @@ function choiceRow(element, index) {
 function plugin(cl) {
     const reported = new Set()
 
-    // The person's entries that read. A wrong entry is a problem, shown once.
+    // The person's entries that say which one to call. Another entry is a problem, shown once.
     function readMethods() {
-        const entries = []
-        for (const [index, entry] of cl.setting("methods").entries()) {
-            const called = isText(entry?.method) && entry.list === undefined && entry.pick === undefined
-            const listed = isText(entry?.list) && isText(entry.pick) && entry.method === undefined
-            if (isText(entry?.title) && isText(entry.spoon) && (called || listed) && (entry.args === undefined || Array.isArray(entry.args))) {
-                entries.push(entry)
-                continue
-            }
-            const message = `spoons.methods, entry ${index + 1}: needs a title, a spoon, and either a method or a list with a pick; args is a list`
+        return cl.setting("methods").filter((entry) => {
+            if (entry.method !== undefined ? entry.list === undefined && entry.pick === undefined : entry.list && entry.pick) return true
+            const message = `spoons.methods, "${entry.title}": needs either a method, or a list with a pick`
             if (!reported.has(message)) cl.problem(message)
             reported.add(message)
-        }
-        return entries
+            return false
+        })
     }
 
     const takesText = (entry) => (entry.args ?? []).some((each) => typeof each === "string" && each.includes(HOLE))
@@ -131,7 +125,7 @@ function plugin(cl) {
         description: "Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings.",
         configuration: {
             skip: { type: "array", items: { type: "string" }, default: ["CommandLayer"], description: "Spoons whose actions are not offered." },
-            methods: { type: "array", items: { type: "object", required: ["title", "spoon"], properties: { title: { type: "string" }, spoon: { type: "string" }, method: { type: "string" }, list: { type: "string" }, pick: { type: "string" }, args: { type: "array" }, type: { type: "string", enum: ["text", "number"] }, fallback: { type: "string" } } }, default: [], description: "Rows for methods of Spoons. { title, spoon, method, args } calls the method; a ${query} in args takes typed text, as a number with type: \"number\". { title, spoon, list, pick, args } shows what list() returns and calls pick with the value picked, then args." },
+            methods: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "spoon"], properties: { title: { type: "string" }, spoon: { type: "string" }, method: { type: "string" }, list: { type: "string" }, pick: { type: "string" }, args: { type: "array" }, type: { type: "string", enum: ["text", "number"] }, fallback: { type: "string" } } }, default: [], description: "Rows for methods of Spoons. { title, spoon, method, args } calls the method; a ${query} in args takes typed text, as a number with type: \"number\". { title, spoon, list, pick, args } shows what list() returns and calls pick with the value picked, then args." },
         },
         commands: [
             { id: "spoons.run", run },

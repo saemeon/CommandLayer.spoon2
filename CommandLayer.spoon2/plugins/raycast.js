@@ -60,12 +60,7 @@ function plugin(cl) {
 
     function commandRows() {
         if (!installed()) return []
-        const made = []
-        for (const [index, entry] of cl.setting("commands").entries()) {
-            if (isText(entry?.title) && isText(entry.url)) made.push(row(entry.title, entry.url, { description: "Raycast", icon: ICON }))
-            else problemOnce(`raycast.commands, entry ${index + 1}: needs a title and a url`)
-        }
-        return made
+        return cl.setting("commands").map((entry) => row(entry.title, entry.url, { description: "Raycast", icon: ICON }))
     }
 
     // The files are read again only when the folder changed.
@@ -90,9 +85,9 @@ function plugin(cl) {
     function scriptRows() {
         if (!installed()) return []
         const made = []
-        for (const [index, folder] of cl.setting("scriptDirectories").entries()) {
-            if (isText(folder) && cl.host.fs.isDirectory(folder)) made.push(...readFolder(folder))
-            else problemOnce(`raycast.scriptDirectories, entry ${index + 1}: is not a folder`)
+        for (const folder of cl.setting("scriptDirectories")) {
+            if (cl.host.fs.isDirectory(folder)) made.push(...readFolder(folder))
+            else problemOnce(`raycast.scriptDirectories: "${folder}" is not a folder`)
         }
         return made
     }
@@ -103,7 +98,7 @@ function plugin(cl) {
         links: { Raycast: "https://www.raycast.com" },
         requires: { name: "Raycast", installed, install: "brew install --cask raycast" },
         configuration: {
-            commands: { type: "array", items: { type: "object", required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" } } }, default: COMMANDS, description: "Raycast's deeplinks, each { title, url }. Raycast gives a command's url with cmd+k, Copy Deeplink." },
+            commands: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" } } }, default: COMMANDS, description: "Raycast's deeplinks, each { title, url }. Raycast gives a command's url with cmd+k, Copy Deeplink." },
             scriptDirectories: { type: "array", items: { type: "string" }, default: [], description: "The folders of script commands added in Raycast's own settings. Each script is a row that Raycast runs." },
         },
         commands: [{ id: "raycast.open", run: open }],

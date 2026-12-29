@@ -4,10 +4,11 @@
 "use strict"
 
 const jsonc = require("../lib/jsonc.js")
+const schema = require("./schema.js")
 const when = require("./when.js")
 
 /** @typedef {{ source: string, message: string }} Problem */
-/** @typedef {{ type?: string | string[], items?: any, default?: any, enum?: any[], description?: string, properties?: Record<string, any>, additionalProperties?: any, format?: string, minimum?: number, exclusiveMinimum?: number, maximum?: number }} SettingDeclaration */
+/** @typedef {import('./schema.js').Declaration} SettingDeclaration */
 /**
  * @typedef {object} Keybinding
  * @property {string} key The chord as written
@@ -77,63 +78,6 @@ function editsText(chord) {
 }
 
 /**
- * Checks a value against a declared type and its limits.
- * @param {any} value
- * @param {SettingDeclaration} declaration
- * @returns {string | null} What is wrong, or null
- */
-function checkValue(value, declaration) {
-    const actual = Array.isArray(value) ? "array" : value === null ? "null" : typeof value
-    if (declaration.type && ![declaration.type].flat().includes(actual)) return `must be ${[declaration.type].flat().join(" or ")}, not ${actual}`
-    if (declaration.enum && !declaration.enum.includes(value)) {
-        return `must be one of ${declaration.enum.map((v) => JSON.stringify(v)).join(", ")}`
-    }
-    if (declaration.format === "color-hex" && !/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) return "must be a colour such as #FF9500 or #FF950080"
-    if (value < declaration.minimum || value <= declaration.exclusiveMinimum) return "is too small"
-    if (value > declaration.maximum) return "is too large"
-    return null
-}
-
-// Between two groups of a list of commands.
-const LINE = "-"
-const isCommand = (declaration) => declaration?.format === "command"
-
-/**
- * Finds what is wrong with the commands a setting names. A setting holds commands when it, or its
- * `items`, says `format: "command"`: a command's id, or `{ command, args, title }`.
- * @param {string} key
- * @param {any} value
- * @param {SettingDeclaration} declaration
- * @param {(id: string) => boolean} exists
- * @returns {string[]}
- */
-function commandMistakes(key, value, declaration, exists) {
-    const mistake = (entry, where) => {
-        const id = entry?.command ?? entry
-        if (typeof id !== "string" || id.trim() === "") return [`${where}: must be a command's id`]
-        return exists(id) ? [] : [`${where}: there is no command "${id}"`]
-    }
-    if (isCommand(declaration)) return mistake(value, key)
-    if (!isCommand(declaration.items)) return []
-    return value.flatMap((entry, index) => entry === LINE && declaration.items.lines ? [] : mistake(entry, `${key}, entry ${index + 1}`))
-}
-
-/**
- * A declaration for an editor, with the ids where it takes a command.
- * @param {SettingDeclaration} declaration
- * @param {string[]} ids
- * @returns {SettingDeclaration}
- */
-function withCommandIds(declaration, ids) {
-    if (isCommand(declaration)) return { ...declaration, enum: ids }
-    if (!isCommand(declaration.items)) return declaration
-    const { properties, lines } = declaration.items
-    const id = { type: "string", enum: lines ? [LINE, ...ids] : ids }
-    const object = { type: "object", required: ["command"], additionalProperties: false, properties: { ...properties, command: { type: "string", enum: ids } } }
-    return { ...declaration, items: properties ? { anyOf: [id, object] } : id }
-}
-
-/**
  * Reads the text of settings.json.
  * @param {string | null} text The file's text; null for no file
  * @param {string} [source] The name problems carry
@@ -171,9 +115,9 @@ function resolveSettings(values, declared, source = "settings.json") {
             problems.push({ source, message: `"${key}" is not a setting` })
             continue
         }
-        const wrong = checkValue(value, declaration)
-        if (wrong) problems.push({ source, message: `"${key}" ${wrong}` })
-        else resolved[key] = value
+        const fits = schema.clean(value, declaration, key)
+        for (const message of fits.mistakes) problems.push({ source, message })
+        if ("value" in fits) resolved[key] = fits.value
     }
     return { values: resolved, problems }
 }
@@ -263,12 +207,9 @@ function settingsSchema(declared) {
     const properties = { $schema: { type: "string" } }
     const definitions = {}
     for (const [key, declaration] of Object.entries(declared).sort(([a], [b]) => a.localeCompare(b))) {
-        properties[key] = {}
-        for (const field of ["type", "default", "enum", "description", "items", "properties", "format", "minimum", "exclusiveMinimum", "maximum", "editPresentation"]) {
-            if (field in declaration) properties[key][field] = declaration[field]
-        }
+        properties[key] = { ...declaration }
         // What every entry of an object looks like is written once, for the entries there are and new ones.
-        if (declaration.additionalProperties) {
+        if (typeof declaration.additionalProperties === "object") {
             definitions[key] = declaration.additionalProperties
             const entry = { $ref: `#/definitions/${key}` }
             properties[key].properties = Object.fromEntries(Object.entries(declaration.properties ?? {}).map(([name, own]) => [name, { ...own, ...entry }]))
@@ -288,5 +229,5 @@ function settingsSchema(declared) {
 
 module.exports = {
     normalizeChord, normalizeKey, editsText, readSettings, resolveSettings, readKeybindings,
-    effectiveKeybindings, settingsSchema, checkValue, commandMistakes, withCommandIds,
+    effectiveKeybindings, settingsSchema,
 }

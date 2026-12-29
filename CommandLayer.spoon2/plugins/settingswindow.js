@@ -5,7 +5,8 @@
 
 const jsoncedit = require("../lib/jsoncedit.js")
 const jsonc = require("../lib/jsonc.js")
-const { normalizeKey, editsText, checkValue } = require("../core/settings.js")
+const { clean } = require("../core/schema.js")
+const { normalizeKey, editsText } = require("../core/settings.js")
 
 const FILES = { settings: "settings.json", keybindings: "keybindings.json" }
 // Changed by the switches (`show`) or in the file.
@@ -27,21 +28,10 @@ function nameFor(title, taken) {
     return name
 }
 
-/** Throws when a value is not what a declaration, in JSON Schema's words, takes. */
+/** Throws when a value is not what its declaration takes. */
 function check(name, declared, value) {
-    const wrong = checkValue(value, declared)
-    if (wrong) throw new Error(`${name} ${wrong}`)
-    if (Array.isArray(value) && declared.items) value.forEach((each, index) => check(`${name} ${index + 1}`, declared.items, each))
-    if (Array.isArray(value) && (value.length < declared.minItems || value.length > declared.maxItems)) throw new Error(`${name} needs ${declared.minItems} values`)
-    for (const field of isObject(value) ? declared.required ?? [] : []) if (value[field] === undefined || value[field] === "") throw new Error(`${name} needs a ${field}`)
-    if (isObject(value) && declared.additionalProperties) {
-        for (const [key, each] of Object.entries(value)) check(`${name}, ${key}`, declared.additionalProperties, each)
-    } else if (isObject(value) && declared.properties) {
-        for (const [key, each] of Object.entries(value)) {
-            if (!declared.properties[key]) throw new Error(`${name} has no "${key}"`)
-            check(`${name}, ${key}`, declared.properties[key], each)
-        }
-    }
+    const [mistake] = clean(value, declared, name).mistakes
+    if (mistake) throw new Error(mistake)
 }
 
 function plugin(cl) {

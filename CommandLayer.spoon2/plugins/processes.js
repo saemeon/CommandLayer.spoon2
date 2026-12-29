@@ -57,7 +57,7 @@ function plugin(cl) {
     /** @type {{ processes: ReturnType<typeof parseProcesses>, at: number } | null} */
     let last = null
 
-    const seconds = () => Math.max(1, cl.setting("refreshSeconds"))
+    const seconds = () => cl.setting("refreshSeconds")
 
     // One timer at a time. It asks for new rows, and only rows that are shown read ps again,
     // so nothing runs behind a closed launcher or another picker.
@@ -110,8 +110,8 @@ function plugin(cl) {
         name: "processes", displayName: "Processes",
         description: "Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. The list comes from ps, and kill ends a process.",
         configuration: {
-            refreshSeconds: { type: "number", default: 2, description: "Seconds between two reads while the processes are shown, at least 1." },
-            limit: { type: "number", default: 50, description: "At most this many processes, the busiest." },
+            refreshSeconds: { type: "number", minimum: 1, default: 2, description: "Seconds between two reads while the processes are shown." },
+            limit: { type: "integer", minimum: 1, default: 50, description: "At most this many processes, the busiest." },
         },
         commands: [
             {

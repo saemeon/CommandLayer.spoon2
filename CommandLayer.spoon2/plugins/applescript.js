@@ -7,8 +7,6 @@ const { fill, appleScriptString } = require("../lib/fill.js")
 const AUTOMATION = "Allow Hammerspoon 2 to control the app: System Settings > Privacy & Security > Automation"
 
 function plugin(cl) {
-    const reported = new Set()
-
     /**
      * @param {{ script: string, title?: string }} args `${key}` in the script is a context key,
      *   written as an AppleScript string with its quotes
@@ -30,20 +28,10 @@ function plugin(cl) {
     }
 
     function rows() {
-        const made = []
-        for (const [index, entry] of cl.setting("scripts").entries()) {
-            if (typeof entry?.title !== "string" || entry.title === "" || typeof entry.script !== "string" || entry.script.trim() === "") {
-                const message = `applescript.scripts, entry ${index + 1}: needs a title and a script`
-                if (!reported.has(message)) cl.problem(message)
-                reported.add(message)
-                continue
-            }
-            made.push({
-                kind: "appleScript", id: entry.title, label: entry.title, description: "AppleScript",
-                command: "applescript.run", args: { script: entry.script, title: entry.title },
-            })
-        }
-        return made
+        return cl.setting("scripts").map((entry) => ({
+            kind: "appleScript", id: entry.title, label: entry.title, description: "AppleScript",
+            command: "applescript.run", args: { script: entry.script, title: entry.title },
+        }))
     }
 
     return {
@@ -51,7 +39,7 @@ function plugin(cl) {
         description: "Runs AppleScripts. Each script that you name in the settings is a row in the launcher. Keys and other plugins can run one too. macOS's own osascript does the work.",
         links: { AppleScripts: "https://support.apple.com/guide/script-editor/welcome/mac" },
         configuration: {
-            scripts: { type: "array", items: { type: "object", required: ["title", "script"], properties: { title: { type: "string" }, script: { type: "string", editPresentation: "multilineText" } } }, default: [], description: "Your own scripts, each { title, script }. ${key} is a context key, written as an AppleScript string." },
+            scripts: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "script"], properties: { title: { type: "string" }, script: { type: "string", editPresentation: "multilineText" } } }, default: [], description: "Your own scripts, each { title, script }. ${key} is a context key, written as an AppleScript string." },
         },
         commands: [{ id: "applescript.run", run }],
         sources: { "applescript.scripts": { mode: "list", pickers: ["root"], rows } },

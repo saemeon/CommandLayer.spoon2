@@ -151,8 +151,8 @@ describe("settings", () => {
         assert.equal(kernel.setting("demo.greeting"), "hello")
         assert.equal(kernel.setting("demo.size"), 3)
         assert.deepEqual(problems.filter((p) => p.source === "settings.json").map((p) => p.message), [
-            '"demo.greeting" must be string, not number',
-            '"demo.size" must be one of 1, 2, 3',
+            'demo.greeting: must be string, not number',
+            'demo.size: must be one of 1, 2, 3',
             '"demo.nope" is not a setting',
         ])
     })
@@ -1245,13 +1245,13 @@ describe("presenters", () => {
         assert.deepEqual(await styleOf(good), [good, []])
         assert.deepEqual(await styleOf({}), [undefined, []])
         const [style, problems] = await styleOf({ borderColor: "orange", backgroundColor: "#12345", textSize: 0, borderWidth: "2", cornerRadius: -1, colour: "#FF9500", textColor: "#FFFFFF" })
-        assert.deepEqual(style, { textColor: "#FFFFFF" })
+        assert.deepEqual(style, { textColor: "#FFFFFF", textSize: 0 })
         assert.deepEqual(problems.map((text) => text.split(";")[0]), [
-            'settings.json: quickOpen.style: borderColor must be a colour such as #FF9500 or #FF950080',
-            'settings.json: quickOpen.style: backgroundColor must be a colour such as #FF9500 or #FF950080',
-            "settings.json: quickOpen.style: textSize is now the setting \"chooser.textSize\"",
-            "settings.json: quickOpen.style: borderWidth must be number, not string",
-            "settings.json: quickOpen.style: cornerRadius is too small",
+            'settings.json: quickOpen.style.borderColor: must be a colour such as #FF9500 or #FF950080',
+            'settings.json: quickOpen.style.backgroundColor: must be a colour such as #FF9500 or #FF950080',
+            "settings.json: quickOpen.style.textSize: is now the setting \"chooser.textSize\"",
+            "settings.json: quickOpen.style.borderWidth: must be number, not string",
+            "settings.json: quickOpen.style.cornerRadius: is too small",
             'settings.json: quickOpen.style: there is no "colour"',
         ])
     })
@@ -1375,7 +1375,7 @@ describe("presenters", () => {
         missing.kernel.enter()
         await tick()
         assert.equal(missing.host.visible, true)
-        assert.match(missing.kernel.getProblems()[0].message, /no presenter "none"/)
+        assert.match(missing.kernel.getProblems()[0].message, /^quickOpen.presenter: must be one of "plain"/)
 
         const broken = setup([plugin(second({}, true))], { settings: '{ "quickOpen.presenter": "plain" }' })
         broken.kernel.enter()
@@ -1509,7 +1509,7 @@ describe("icon themes", () => {
         kernel.enter()
         await tick()
         assert.deepEqual(icons(host).row, { symbol: "arrow.down" })
-        assert.match(kernel.getProblems()[0].message, /no icon theme "letters"/)
+        assert.match(kernel.getProblems()[0].message, /^quickOpen.iconTheme: must be one of ""/)
     })
 
     it("lets the chosen theme draw the icons it knows, with the icon it replaces as the fallback", async () => {
@@ -1528,7 +1528,7 @@ describe("icon themes", () => {
         missing.kernel.enter()
         await tick()
         assert.deepEqual(icons(missing.host).known, { symbol: "arrow.down" })
-        assert.deepEqual(missing.kernel.getProblems().map((entry) => entry.message), ['there is no icon theme "nope"; icons are drawn as they are'])
+        assert.deepEqual(missing.kernel.getProblems().map((entry) => entry.message), ['quickOpen.iconTheme: must be one of "", "letters"'])
         missing.kernel.hide()
         missing.kernel.enter()
         await tick()
@@ -1686,8 +1686,9 @@ describe("a key made of several keys", () => {
         const group = { title: "x" }
         const { problems } = guide(KEYS, { "quickOpen.keyGroups": { "ctrl+alt+k z": group, "ctrl+alt+k": group, "a b c+": group, "ctrl+alt+k m": "Media" } })
         assert.deepEqual(problems.map((entry) => entry.message), [
+            "quickOpen.keyGroups.ctrl+alt+k m: must be object, not string",
             'quickOpen.keyGroups: no key goes on from "ctrl+alt+k z"', 'quickOpen.keyGroups: no key goes on from "ctrl+alt+k"',
-            'quickOpen.keyGroups: no key goes on from "a b c+"', 'quickOpen.keyGroups: "ctrl+alt+k m" has no title',
+            'quickOpen.keyGroups: no key goes on from "a b c+"',
         ])
     })
 
@@ -1699,11 +1700,11 @@ describe("a key made of several keys", () => {
     })
 
     it("can be removed, and is shown by the presenter the setting names", async () => {
-        const { kernel, host } = guide([...KEYS, { key: "ctrl+alt+k m p", command: "-m.play" }], { "quickOpen.guidePresenter": "gone" })
+        const { kernel, labels } = guide([...KEYS, { key: "ctrl+alt+k m p", command: "-m.play" }], { "quickOpen.guidePresenter": "gone" })
         kernel.press("ctrl+alt+k")
         await tick()
-        assert.equal(host.labels()[0], "Next…")
-        assert.deepEqual(kernel.getProblems().map((entry) => entry.message), ['there is no presenter "gone"; the built-in one is used'])
+        assert.equal(labels().length, 5)
+        assert.match(kernel.getProblems().map((entry) => entry.message).join("\n"), /^quickOpen.guidePresenter: must be one of [^\n]*$/)
     })
 })
 
@@ -1917,10 +1918,10 @@ describe("a list without a source", () => {
     it("checks the fields a person sets, and describes them in the schema", () => {
         const made = start({ pickers: { root: { order: "sideways", colour: "red", title: "Mine", enabled: true } } })
         assert.deepEqual(made.problems.map((problem) => problem.message), [
-            'pickers.root: "order" must be one of "use", "given"',
+            'pickers.root.order: must be one of "use", "given"',
             made.problems[1].message,
         ])
-        assert.match(made.problems[1].message, /"colour" is no field of a list; there are prefix, /)
+        assert.match(made.problems[1].message, /^pickers.root: there is no "colour"; there are prefix, /)
         const { properties, definitions } = made.kernel.settingsSchema()
         assert.deepEqual(properties.pickers.properties.root, { description: "Mine", $ref: "#/definitions/pickers" })
         assert.deepEqual(definitions.pickers.properties.sources.items.enum, ["commands", "one", "two"])

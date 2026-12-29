@@ -15,23 +15,6 @@ function labelOf(link, text) {
 }
 
 function plugin(cl) {
-    const reported = new Set()
-
-    // The links that read. A wrong entry is a problem, shown once.
-    function readLinks() {
-        const links = []
-        for (const [index, entry] of cl.setting("links").entries()) {
-            if (isText(entry?.title) && isText(entry.url) && (entry.prefix === undefined || isText(entry.prefix))) {
-                links.push(entry)
-                continue
-            }
-            const message = `quicklinks.links, entry ${index + 1}: needs a title and a url, and a prefix that is a text if it has one`
-            if (!reported.has(message)) cl.problem(message)
-            reported.add(message)
-        }
-        return links
-    }
-
     const takesText = (link) => link.url.includes(HOLE)
 
     // The row is the item: `quicklinks.openWithText` takes it as its link and then asks for the text.
@@ -40,7 +23,7 @@ function plugin(cl) {
         description: "Quicklink that takes text", icon: { symbol: "magnifyingglass" }, command: "quicklinks.openWithText",
     })
 
-    const rows = () => readLinks().map((link) => takesText(link) ? textRow(link, "") : {
+    const rows = () => cl.setting("links").map((link) => takesText(link) ? textRow(link, "") : {
         kind: "quicklink", id: link.title, url: link.url, label: link.title, description: "Quicklink",
         icon: { symbol: "link" }, command: "browser.open", args: { page: { url: link.url } },
     })
@@ -48,7 +31,7 @@ function plugin(cl) {
     // A link's own prefix with text after it: one pick opens the filled URL.
     function prefixRows(query) {
         const made = []
-        for (const link of readLinks()) {
+        for (const link of cl.setting("links")) {
             if (!link.prefix || !takesText(link) || !query.startsWith(link.prefix)) continue
             const text = query.slice(link.prefix.length).trim()
             // With no text yet it is the link's own row, which the kernel then shows once.
@@ -61,7 +44,7 @@ function plugin(cl) {
         name: "quicklinks", displayName: "Quicklinks",
         description: "Opens links that you name in the settings. A link can take text you type, for example to search one website.",
         configuration: {
-            links: { type: "array", items: { type: "object", required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" }, prefix: { type: "string" } } }, default: [], description: "Your own links, each { title, url, prefix }. A ${query} in the url takes typed text; typing the prefix and the text fills it at once." },
+            links: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" }, prefix: { type: "string" } } }, default: [], description: "Your own links, each { title, url, prefix }. A ${query} in the url takes typed text; typing the prefix and the text fills it at once." },
         },
         commands: [
             {
@@ -86,7 +69,7 @@ function plugin(cl) {
             "quicklinks.links": { mode: "list", kinds: ["quicklink"], pickers: ["root"], rows },
             "quicklinks.prefix": { mode: "search", pickers: ["root"], rows: prefixRows },
         },
-        context: { hasTextQuicklinks: () => readLinks().some(takesText) },
+        context: { hasTextQuicklinks: () => cl.setting("links").some(takesText) },
     }
 }
 

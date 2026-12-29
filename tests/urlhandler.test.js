@@ -117,7 +117,7 @@ describe("urlhandler", () => {
         await open(url("demo.run"))
         await open(url("demo.run"))
         assert.deepEqual(kernel.getProblems().map((problem) => problem.message), [
-            "urlhandler.commands, entry 1: must be a command's id",
+            "urlhandler.commands, entry 1: must be string, not number",
             'urlhandler.commands, entry 2: there is no command "demo.gone"',
         ])
         assert.equal(ran.length, 2)

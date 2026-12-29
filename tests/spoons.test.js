@@ -242,7 +242,9 @@ describe("spoons.methods", () => {
         await open(made)
         await open(made)
         assert.deepEqual(made.host.view.rows.filter((row) => row.description === "Spoon method").map((row) => row.label), ["Fine"])
-        assert.deepEqual(made.kernel.getProblems().map((each) => each.message), [2, 3, 4, 5, 6].map((n) =>
-            `spoons.methods, entry ${n}: needs a title, a spoon, and either a method or a list with a pick; args is a list`))
+        assert.deepEqual(made.kernel.getProblems().map((each) => each.message), [
+            "spoons.methods, entry 2: needs a title", "spoons.methods, entry 5, args: must be array, not string", "spoons.methods, entry 6: must be object, not string",
+            ...["Half a list", "Both"].map((title) => `spoons.methods, "${title}": needs either a method, or a list with a pick`),
+        ])
     })
 })

@@ -9,6 +9,7 @@ const match = require("./match.js")
 const frecencyStore = require("./frecency.js")
 const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
+const schema = require("./schema.js")
 const styles = require("./style.js")
 const pickerFields = require("./pickers.js")
 const { symbols } = require("../lib/chord.js")
@@ -188,10 +189,10 @@ function create(host, options = {}) {
         "quickOpen.defaultPicker": { type: "string", description: "The list the launcher opens with." },
         "quickOpen.iconTheme": { type: "string", default: "", description: "The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols." },
         "quickOpen.guidePresenter": { type: "string", default: "keyGuide", description: "The presenter that shows the keys that can follow the first key of a sequence." },
-        "quickOpen.guideDelay": { type: "number", default: 0.2, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
-        "quickOpen.keyGroups": { type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], properties: { title: { type: "string" }, icon: { type: "object" } } }, description: "Names for the keys that more keys follow: { \"ctrl+alt+k m\": { \"title\": \"Media\", \"icon\": { \"symbol\": \"play\" } } }." },
+        "quickOpen.guideDelay": { type: "number", default: 0.2, minimum: 0, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
+        "quickOpen.keyGroups": { type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string" }, icon: { type: "object" } } }, description: "Names for the keys that more keys follow: { \"ctrl+alt+k m\": { \"title\": \"Media\", \"icon\": { \"symbol\": \"play\" } } }." },
         "quickOpen.presenter": { type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
-        "quickOpen.style": { type: "object", default: {}, properties: styles.PROPERTIES, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
+        "quickOpen.style": { type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
         "pickers": { type: "object", default: {}, description: "Changes to lists by name, and lists of your own." },
     }
 
@@ -513,11 +514,16 @@ function create(host, options = {}) {
             if (declared[key]) declared[key] = { ...declared[key], default: value }
             else problem(`plugin`, `configurationDefaults: "${key}" is not a setting`)
         }
-        const resolved = settingsFile.resolveSettings(read.values, declared)
-        settings = resolved.values
+        // The lists come first, as another setting can name one.
+        const { pickers: lists, ...others } = read.values
+        const own = settingsFile.resolveSettings(lists === undefined ? {} : { pickers: lists }, { pickers: { ...declared.pickers, additionalProperties: pickerFields.SCHEMA } })
+        problems.push(...own.problems)
+        applyPickerSettings(own.values.pickers)
+        const choices = withChoices()
+        const resolved = settingsFile.resolveSettings(others, choices)
+        settings = { ...resolved.values, ...own.values }
         written = read.values
         problems.push(...resolved.problems)
-        applyPickerSettings()
 
         const entries = []
         for (const plugin of plugins.values()) entries.push(...(plugin.keybindings ?? []))
@@ -530,18 +536,15 @@ function create(host, options = {}) {
             const shorter = keybindings.find((other) => other.global && !other.when && entry.chord.startsWith(`${other.chord} `))
             if (shorter) problem(entry.source, `${entry.chord}: ${shorter.chord} already runs ${shorter.command}`)
         }
-        const styled = styles.read(settings["quickOpen.style"])
-        style = styled.style
+        style = settings["quickOpen.style"]
         // A shipped command may belong to a plugin that is off; only what the person names is their mistake.
         for (const key of Object.keys(read.values)) {
-            if (!declared[key] || settings[key] !== read.values[key] || settings[`${key.split(".")[0]}.enabled`] === false) continue
-            for (const message of settingsFile.commandMistakes(key, settings[key], declared[key], (id) => commands.has(id))) problem("settings.json", message)
+            if (!declared[key] || settings[`${key.split(".")[0]}.enabled`] === false) continue
+            for (const message of schema.commandMistakes(key, read.values[key], declared[key], (id) => commands.has(id))) problem("settings.json", message)
         }
-        for (const message of styled.problems) problem("settings.json", `quickOpen.style: ${message}`)
-        for (const [keys, group] of Object.entries(settings["quickOpen.keyGroups"])) {
+        for (const keys of Object.keys(settings["quickOpen.keyGroups"])) {
             const chord = settingsFile.normalizeKey(keys)
-            if (typeof group?.title !== "string") problem("settings.json", `quickOpen.keyGroups: "${keys}" has no title`)
-            else if (!chord?.includes(" ") || !keybindings.some((entry) => entry.chord.startsWith(`${chord} `))) {
+            if (!chord?.includes(" ") || !keybindings.some((entry) => entry.chord.startsWith(`${chord} `))) {
                 problem("settings.json", `quickOpen.keyGroups: no key goes on from "${keys}"`)
             }
         }
@@ -581,20 +584,10 @@ function create(host, options = {}) {
 
     // Pickers from settings.json: an entry changes the fields it names, a new name adds a
     // picker, and `"enabled": false` removes one.
-    function applyPickerSettings() {
-        for (const [name, change] of Object.entries(settings.pickers ?? {})) {
-            if (typeof change !== "object" || change === null) {
-                problem("settings.json", `pickers: "${name}" must be an object`)
-            } else if (change.enabled === false) {
-                pickers.delete(name)
-            } else {
-                for (const [field, value] of Object.entries(change)) {
-                    const property = pickerFields.PROPERTIES[field]
-                    const wrong = property ? settingsFile.checkValue(value, property) : `is no field of a list; there are ${Object.keys(pickerFields.PROPERTIES).join(", ")}`
-                    if (wrong) problem("settings.json", `pickers.${name}: "${field}" ${wrong}`)
-                }
-                pickers.set(name, { ...(pickers.get(name) ?? { plugin: "settings.json" }), ...change, name })
-            }
+    function applyPickerSettings(changes) {
+        for (const [name, change] of Object.entries(changes)) {
+            if (change.enabled === false) pickers.delete(name)
+            else pickers.set(name, { ...(pickers.get(name) ?? { plugin: "settings.json" }), ...change, name })
         }
     }
 
@@ -869,7 +862,7 @@ function create(host, options = {}) {
         if (!icon || !name) return icon
         const once = (message) => { if (!problems.some((entry) => entry.message === message)) problem("settings.json", message) }
         const theme = iconThemes.get(name)
-        if (!theme) { once(`there is no icon theme "${name}"; icons are drawn as they are`); return icon }
+        if (!theme) return icon
         try {
             const own = theme(icon)
             return own ? { ...own, fallback: icon } : icon
@@ -965,18 +958,9 @@ function create(host, options = {}) {
 
     function openSession(ctx) {
         session = { ctx: ctx ?? makeContext(), level: null, resolve: null, closed: false, invalidated: new Map(), resolved: [] }
-        checkPresenter("quickOpen.presenter")
         attach(defaultPresenter())
         host.onOpenChange?.(true)
         return session
-    }
-
-    // A shipped presenter that is off is no mistake.
-    function checkPresenter(key) {
-        const name = settings[key]
-        if (name && name !== KERNEL_SETTINGS[key].default && !presenters.has(name) && !problems.some((entry) => entry.message.includes(`presenter "${name}"`))) {
-            problem("settings.json", `there is no presenter "${name}"; the built-in one is used`)
-        }
     }
 
     const defaultPresenter = () => presenters.get(settings["quickOpen.presenter"]) ?? host.presenter
@@ -1068,7 +1052,6 @@ function create(host, options = {}) {
 
     // The keys that can follow the ones pressed: each runs its command, or leads on to more keys.
     function guideLevel(current, keys) {
-        checkPresenter("quickOpen.guidePresenter")
         const pickerOf = (args) => pickers.get(args?.picker) ?? [...pickers.values()].find((each) => each.prefix && each.prefix === args?.query)
         /** @param {{ command: string, args?: any }} entry */
         const nameOf = ({ command: id, args }) => (id === "quickOpen" && pickerOf(args)?.title) || (commands.get(id)?.title ?? id).replace("${query}", "…")
@@ -1468,7 +1451,7 @@ function create(host, options = {}) {
         getPickers: () => [...pickers.values()],
         getSources: () => [...sources.values()],
         getKeybindings: () => keybindings.slice(),
-        settingsSchema: () => settingsFile.settingsSchema(Object.fromEntries(Object.entries(withChoices()).map(([key, declaration]) => [key, settingsFile.withCommandIds(declaration, [...commands.keys()].sort())]))),
+        settingsSchema: () => settingsFile.settingsSchema(Object.fromEntries(Object.entries(withChoices()).map(([key, declaration]) => [key, schema.withCommandIds(declaration, [...commands.keys()].sort())]))),
     }
 }
 

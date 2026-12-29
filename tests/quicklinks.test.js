@@ -139,8 +139,8 @@ describe("quicklinks", () => {
         await made.host.type("wiki")
         await made.host.escape()
         await open(made)
-        const wrong = (entry) => `quicklinks.links, entry ${entry}: needs a title and a url, and a prefix that is a text if it has one`
-        assert.deepEqual(made.kernel.getProblems().map((entry) => entry.message), [wrong(1), wrong(3), wrong(4)])
+        assert.deepEqual(made.kernel.getProblems().map((entry) => entry.message), ["quicklinks.links, entry 1: needs a url",
+            "quicklinks.links, entry 3: must be object, not null", "quicklinks.links, entry 4, prefix: must be string, not number"])
         await made.host.pick("Team Wiki")
         assert.deepEqual(made.calls, [["browser.open", "https://wiki.example.org/home"]])
     })

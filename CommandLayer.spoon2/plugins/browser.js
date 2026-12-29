@@ -265,7 +265,7 @@ function plugin(cl) {
     // One browser after the other, since the copies share one name.
     async function readHistory(stale) {
         const folder = cl.host.env("TMPDIR")?.replace(/\/$/, "")
-        const limit = Math.max(0, Math.floor(Number(cl.setting("historyLimit")) || 0))
+        const limit = cl.setting("historyLimit")
         for (const { browser, file, modified } of stale) {
             // Without the person's own temporary folder there is no private place for a copy.
             const result = folder
@@ -349,7 +349,7 @@ function plugin(cl) {
         configuration: {
             application: { type: "string", default: "", description: "The bundle id of the browser a URL opens in; empty for the default browser." },
             profile: { type: "string", default: "Default", description: "The browser profile bookmarks and history are read from." },
-            historyLimit: { type: "number", default: 300, description: "How many pages of history are read from each browser, the latest first." },
+            historyLimit: { type: "integer", minimum: 0, default: 300, description: "How many pages of history are read from each browser, the latest first." },
             searchUrl: { type: "string", default: "https://duckduckgo.com/?q=%s", description: "The address of a web search; %s is the text." },
         },
         commands: [

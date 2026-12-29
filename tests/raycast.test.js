@@ -109,8 +109,7 @@ describe("raycast.commands", () => {
         assert.deepEqual(made.labels(), ["Raycast: Emoji"])
         await made.host.escape()
         await open(made)
-        const wrong = (entry) => `raycast.commands, entry ${entry}: needs a title and a url`
-        assert.deepEqual(messages(made), [wrong(1), wrong(3), wrong(4)])
+        assert.deepEqual(messages(made), ["raycast.commands, entry 1: needs a url", "raycast.commands, entry 3: must be object, not null", "raycast.commands, entry 4: needs a title"])
     })
 
     it("gives no rows without Raycast", async () => {
@@ -171,6 +170,6 @@ describe("raycast.scriptDirectories", () => {
         assert.deepEqual(made.labels(), ["A"])
         await made.host.escape()
         await open(made)
-        assert.deepEqual(messages(made), [1, 2].map((entry) => `raycast.scriptDirectories, entry ${entry}: is not a folder`))
+        assert.deepEqual(messages(made), ["raycast.scriptDirectories, entry 2: must be string, not number", 'raycast.scriptDirectories: "~/gone" is not a folder'])
     })
 })

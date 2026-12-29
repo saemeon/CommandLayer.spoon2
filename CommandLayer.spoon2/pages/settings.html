@@ -63,6 +63,7 @@ textarea { font: 12px/1.4 ui-monospace, monospace; padding: 4px 7px; border: 1px
 .fields { display: flex; flex-wrap: wrap; gap: 8px; }
 .setting .card .fields label { flex: 1 1 120px; color: var(--soft); font-size: 11px; }
 .setting .card .fields :is(input[type=text], select, textarea) { display: block; width: 100%; margin-top: 2px; }
+.choice small { display: block; color: var(--soft); margin-top: 5px; }
 .asfile .card { margin-bottom: 8px; }
 .asfile small { overflow-wrap: anywhere; }
 .row.over { box-shadow: inset 0 2px var(--accent); }
@@ -100,7 +101,7 @@ p.about { margin: 0 0 12px; font-size: 14px; }
 .colour output { width: 40px; }
 .swatch { display: inline-block; width: 44px; height: 24px; border-radius: 5px; border: 1px solid var(--line); overflow: hidden; }
 .swatch input { width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; }
-.swatch.none { background: linear-gradient(to top left, transparent 47%, #e5484d 47%, #e5484d 53%, transparent 53%); }
+.swatch.none { border-style: dashed; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 </style>
 </head>
@@ -285,13 +286,17 @@ function ending(list) {
 }
 
 // An array of texts or numbers: one row for each, and a field for one more.
-function valuesControl({ key, value, items }, set) {
+function valuesControl({ key, value, items, uniqueItems }, set) {
     const values = value ?? []
-    const more = el("input", { type: items.type === "number" ? "number" : "text", ariaLabel: `Add to ${key}` })
-    const add = () => { if (more.value.trim()) set([...values, items.type === "number" ? Number(more.value) : more.value.trim()]) }
+    const taken = (each, index) => row(String(each), null, el("button", { className: "x", ariaLabel: `Remove ${each} from ${key}`, onclick: () => set(values.filter((_, at) => at !== index)) }, "✕"))
+    if (items.enum || items.type === "boolean") {
+        const left = (items.enum ?? [true, false]).filter((each) => !values.includes(each) || !uniqueItems)
+        return el("div", { className: "card values" }, ...values.map(taken), row(dropdown([["", "Add…"], ...left.map((each, index) => [String(index), String(each)])], "", (index) => { if (index) set([...values, left[index]]) }, { ariaLabel: `Add to ${key}` })))
+    }
+    const more = el("input", { type: isNumber(items) ? "number" : "text", step: "any", ariaLabel: `Add to ${key}` })
+    const add = () => { if (more.value.trim()) set([...values, isNumber(items) ? Number(more.value) : more.value.trim()]) }
     more.onkeydown = (event) => { if (event.key === "Enter") add() }
-    return el("div", { className: "card values" }, ...values.map((each, index) => row(String(each), null,
-        el("button", { className: "x", ariaLabel: `Remove ${each} from ${key}`, onclick: () => set(values.filter((_, at) => at !== index)) }, "✕"))),
+    return el("div", { className: "card values" }, ...values.map(taken),
     el("div", { className: "row" }, more, el("button", { className: "plain", onclick: add }, "Add")))
 }
 
@@ -357,7 +362,7 @@ function shownValue(value) {
 }
 
 // A part of an entry that is a list or an object, or can be one, is written as JSON.
-const PLAIN = ["string", "number", "boolean"]
+const PLAIN = ["string", "number", "integer", "boolean"]
 const asText = (value) => value === undefined ? "" : typeof value === "string" ? value : JSON.stringify(value)
 function jsonControl({ key, type, value, editPresentation }, set) {
     const read = (text) => {
@@ -395,13 +400,16 @@ function arrayControl({ key, value, items, offered = () => true }, set) {
         row(form(fresh, `New in ${key}`, () => {}), null, el("button", { className: "plain", ariaLabel: `Add to ${key}`, onclick: () => set([...entries, fresh]) }, "Add")))
 }
 
-// An object with names of the person's own: an array whose entries hold their name too.
+// An object with names of the person's own: an array whose entries hold their name too, and their
+// value when that is no object.
 const NAME = "name"
 function mapControl({ key, value, additionalProperties: declared }, set) {
-    const entries = Object.entries(value ?? {}).map(([name, each]) => ({ [NAME]: name, ...each }))
-    return arrayControl({ key, value: entries, items: { properties: { [NAME]: { type: "string" }, ...declared.properties } } }, (next) => {
-        if (next.some((entry) => !entry[NAME])) return say(`An entry of ${key} needs a name`)
-        set(Object.fromEntries(next.map(({ [NAME]: name, ...each }) => [name, each])))
+    const entries = Object.entries(value ?? {}).map(([name, each]) => ({ ...(declared.properties ? each : { value: each }), [NAME]: name }))
+    const empty = { string: "", boolean: false }[declared.type] ?? 0
+    return arrayControl({ key, value: entries, items: { properties: { [NAME]: { type: "string" }, ...(declared.properties ?? { value: declared }) } } }, (next) => {
+        const names = next.map((entry) => entry[NAME])
+        if (names.some((name) => !name) || new Set(names).size < names.length) { draw(); return say(`Each entry of ${key} needs a name of its own`) }
+        set(Object.fromEntries(next.map(({ [NAME]: name, ...each }) => [name, declared.properties ? each : each.value ?? empty])))
     })
 }
 
@@ -417,17 +425,28 @@ function newList() {
         } }, "Create"))]
 }
 
+// A number, or a number that can be null, which is an empty field.
+const isNumber = ({ type }) => { const types = [type].flat().filter((each) => each !== "null"); return types.length === 1 && ["number", "integer"].includes(types[0]) }
+
+// One of several values, with what the chosen one does below it. A choice need not be a text.
+function choiceControl({ value, enum: values, enumItemLabels: labels, enumDescriptions: about }, set, label) {
+    const all = values.includes(value) ? values : [...values, value ?? ""]
+    const chosen = about?.[values.indexOf(value)]
+    const menu = dropdown(all.map((each, index) => [String(index), labels?.[index] || String(each)]), String(all.indexOf(value ?? "")), (index) => set(all[index]), label)
+    return chosen ? el("div", { className: "choice" }, menu, el("small", {}, chosen)) : menu
+}
+
 function control(setting, set) {
     const label = { ariaLabel: setting.key }
     if (setting.type === "boolean") return el("input", { type: "checkbox", checked: setting.value, onchange: (event) => set(event.target.checked), ...label })
-    if (setting.enum) return dropdown([...new Set([...setting.enum, setting.value ?? ""])].map((value) => [value, setting.enumItemLabels?.[setting.enum.indexOf(value)] || value]), setting.value, set, label)
+    if (setting.enum) return choiceControl(setting, set, label)
     if (setting.format === "color-hex") return colorControl(setting, set)
-    if (setting.type === "number") return el("input", { type: "number", step: "any", min: setting.minimum ?? setting.exclusiveMinimum ?? "", placeholder: setting.default ?? "", value: setting.value ?? "", onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)), ...label })
+    if (isNumber(setting)) return el("input", { type: "number", step: setting.multipleOf ?? ([setting.type].flat().includes("integer") ? 1 : "any"), min: setting.minimum ?? setting.exclusiveMinimum ?? "", placeholder: setting.default ?? "", value: setting.value ?? "", onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)), ...label })
     if (setting.format === "command") return commandControl(setting, set)
     if (setting.items?.format === "command") return commandsControl(setting, set)
     if (setting.type === "array" && setting.items?.properties) return arrayControl(setting, set)
-    if (setting.type === "array" && ["string", "number"].includes(setting.items?.type)) return valuesControl(setting, set)
-    if (setting.type === "object" && setting.additionalProperties?.properties) return mapControl(setting, set)
+    if (setting.type === "array" && PLAIN.includes(setting.items?.type)) return valuesControl(setting, set)
+    if (setting.type === "object" && (setting.additionalProperties?.properties || PLAIN.includes(setting.additionalProperties?.type))) return mapControl(setting, set)
     if (setting.type === "string") return textControl(setting, set)
     return el("div", { className: "asfile" }, ...shownValue(setting.value), el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json"))
 }
@@ -450,19 +469,23 @@ function itemsOf(setting, of) {
     const item = (key, label, group, declared, value, modified, property) => {
         const set = (next) => change({ do: "set", key: setting.key, ...(property ? { property } : {}), value: next })
         const node = control({ ...declared, key, property, value }, set)
-        return { key, of: group, name: label, note: declared.description, modified, reset: () => set(null), ...(declared.type === "boolean" ? { check: node } : { controls: [node] }) }
+        return { key, of: group, name: label, note: [declared.description, declared.deprecationMessage && `Old: ${declared.deprecationMessage}.`].filter(Boolean).join(" "), modified, reset: () => set(null), ...(declared.type === "boolean" ? { check: node } : { controls: [node] }) }
     }
-    if (!setting.properties) return [item(setting.key, name, of, setting, setting.value, setting.modified)]
-    return Object.entries(setting.properties).map(([property, declared]) =>
-        item(`${setting.key}.${property}`, words(property), of ? `${of} › ${name}` : name, declared, setting.value?.[property], setting.value?.[property] !== undefined, property))
+    // An old setting is shown only when the person's file has it.
+    const isShown = (declared, modified) => !declared.deprecationMessage || modified
+    if (!setting.properties) return !isShown(setting, setting.modified) ? [] : [item(setting.key, name, of, setting, setting.value, setting.modified)]
+    return Object.entries(setting.properties).filter(([property, declared]) => isShown(declared, setting.value?.[property] !== undefined)).sort(([, a], [, b]) => byOrder(a, b)).map(([property, declared]) =>
+        item(`${setting.key}.${property}`, words(property), of ? `${of} › ${name}` : name, declared, setting.value?.[property] ?? declared.default, setting.value?.[property] !== undefined, property))
 }
 
 // A colour: the field to choose it, its code, and how solid it is.
-function colorControl({ key, value }, set) {
+function colorControl({ key, value: given }, set) {
+    // The short form, #RGB or #RGBA, is each digit twice.
+    const value = given?.length < 7 ? given.replace(/[^#]/g, "$&$&") : given
     const opacityOf = (text) => text?.length === 9 ? Math.round(parseInt(text.slice(7), 16) / 2.55) : 100
     const picker = el("input", { type: "color", value: value?.slice(0, 7) ?? "#808080", ariaLabel: `${key}, color` })
     const swatch = el("span", { className: value ? "swatch" : "swatch none", title: "Choose a colour", style: value ? `background:${value}` : "" }, picker)
-    const code = el("input", { type: "text", value: value?.slice(0, 7) ?? "", placeholder: "Not set", ariaLabel: key, onchange: () => code.value.trim() ? store(code.value.trim()) : set(null) })
+    const code = el("input", { type: "text", value: value?.toUpperCase() ?? "", placeholder: "Default", ariaLabel: key, onchange: () => set(code.value.trim().toUpperCase() || null) })
     const slider = el("input", { type: "range", min: 0, max: 100, value: opacityOf(value), ariaLabel: `${key}, opacity` })
     const percent = el("output", {}, `${slider.value} %`)
     const full = (colour) => colour.toUpperCase() + (slider.value === "100" ? "" : Math.round(slider.value * 2.55).toString(16).padStart(2, "0").toUpperCase())
@@ -471,7 +494,7 @@ function colorControl({ key, value }, set) {
         percent.textContent = `${slider.value} %`
         swatch.className = "swatch"
         swatch.style.background = full(picker.value)
-        code.value = picker.value.toUpperCase()
+        code.value = full(picker.value)
     }
     picker.oninput = show
     slider.oninput = show
@@ -495,11 +518,14 @@ function keyTable(rows) {
     return el("table", { className: "keys" }, el("thead", {}, el("tr", {}, ...["Command", "Keybinding", "When", "Source"].map((name) => el("th", {}, name)))), el("tbody", {}, ...lines))
 }
 
+// What has an order comes first, as in VS Code.
+const byOrder = (a, b) => (a.order ?? Infinity) === (b.order ?? Infinity) ? 0 : (a.order ?? Infinity) - (b.order ?? Infinity)
+
 // The settings by the first part of their keys: the launcher's own, then a group for each plugin.
 function settingGroups() {
     const groups = new Map()
     const isSwitch = (setting) => Number(setting.key.endsWith(".enabled"))
-    for (const setting of [...state.settings].sort((a, b) => isSwitch(b) - isSwitch(a) || a.key.localeCompare(b.key))) {
+    for (const setting of [...state.settings].sort((a, b) => isSwitch(b) - isSwitch(a) || byOrder(a, b) || a.key.localeCompare(b.key))) {
         const id = groupOf(setting)
         if (!groups.has(id)) groups.set(id, { id, title: state.plugins.find((plugin) => plugin.name === id)?.displayName ?? words(id), plugin: state.plugins.some((plugin) => plugin.name === id), off: isSwitch(setting) && !setting.value, items: [] })
         groups.get(id).items.push(...itemsOf(setting, groups.get(id).title))

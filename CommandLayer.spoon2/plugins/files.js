@@ -73,7 +73,7 @@ function plugin(cl) {
     // The list of the last open is shown at once and read again behind it.
     function readRecent() {
         reading ??= (async () => {
-            const query = `kMDItemLastUsedDate >= $time.today(-${Math.max(1, Math.floor(cl.setting("recentDays")))}) && kMDItemContentType != "public.folder"`
+            const query = `kMDItemLastUsedDate >= $time.today(-${cl.setting("recentDays")}) && kMDItemContentType != "public.folder"`
             const result = await cl.exec("/usr/bin/mdfind", ["-onlyin", cl.host.home, "-attr", "kMDItemLastUsedDate", query])
             reading = null
             if (result.code !== 0) {
@@ -130,9 +130,9 @@ function plugin(cl) {
         description: "Lists recent files and finds files by name, with Spotlight. Opens them, also in the editor or terminal, shows them in Finder and copies their path.",
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
-            recentDays: { type: "number", default: 7, description: "How many days back a file counts as recently used." },
-            recentLimit: { type: "number", default: 25, description: "At most this many recent files, before anything is typed." },
-            searchLimit: { type: "number", default: 200, description: "At most this many files found by typing." },
+            recentDays: { type: "integer", minimum: 1, default: 7, description: "How many days back a file counts as recently used." },
+            recentLimit: { type: "integer", minimum: 1, default: 25, description: "At most this many recent files, before anything is typed." },
+            searchLimit: { type: "integer", minimum: 1, default: 200, description: "At most this many files found by typing." },
             searchRoot: { type: "string", default: "~", description: "The folder file search looks in." },
         },
         commands: [

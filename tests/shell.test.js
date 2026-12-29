@@ -88,7 +88,7 @@ describe("shell", () => {
         kernel.enter()
         await tick()
         assert.deepEqual(kernel.getProblems().map((entry) => entry.message), [
-            "shell.commands, entry 2: needs a title and a cmd (a text or a list)", "shell.commands, entry 3: needs a title and a cmd (a text or a list)",
+            "shell.commands, entry 2: needs a cmd", "shell.commands, entry 3: needs a title",
         ])
     })
 })
@@ -131,6 +131,6 @@ describe("applescript", () => {
         assert.deepEqual(ran(), [["/usr/bin/osascript", "-e", 'tell application "Finder" to clean up']])
         kernel.enter()
         await tick()
-        assert.deepEqual(kernel.getProblems().map((entry) => entry.message), ["applescript.scripts, entry 2: needs a title and a script"])
+        assert.deepEqual(kernel.getProblems().map((entry) => entry.message), ["applescript.scripts, entry 2: needs a script"])
     })
 })

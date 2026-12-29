@@ -992,3 +992,9 @@ The seven settings that only the file could change (`quicklinks.links`, `shell.c
 `spoons.methods`, `quickOpen.keyGroups`) say what they hold; a test asks this of every shipped plugin, and none of a person's own. A part that is a list or an object is a field with JSON.
 finding: VS Code draws lists of plain values and objects of plain values, and sends everything nested to "Edit in settings.json" (its contribution points page), so
 this goes further. JSON Schema draft-07, 7.2: "Implementations MAY add custom format attributes"; `color-hex` is one of VS Code's, `command` is ours.
+
+## [2026-12-29] decision | One check for the files and the settings window
+
+`core/schema.js` checks a value against its declaration, down to the entries of a list, when `settings.json` is loaded and when the window changes it. A review found that the file was checked at the top level only: of 14 wrong settings, one was reported. Six plugins checked their entries by hand; those checks are gone, but for "a method, or a list with a pick" in `spoons` and "is a folder" in `raycast`. A wrong property is left out. A wrong entry of a list is left out whole, because half an entry could run something else than the person meant.
+The declarations take the words of VS Code's settings: its types, limits, formats, `enumDescriptions`, `order` and `deprecationMessage`. Left out, as nothing here needs them: the Markdown versions of the texts, `scope`, `tags` and `ignoreSync`. A presenter, a theme or a list that does not exist is named when the file is loaded, and the default is used.
+The launcher's colours have no fixed default: macOS draws them after light and dark mode. Their descriptions say so.

@@ -31,7 +31,7 @@ describe("the presenters as plugins", () => {
 
     it("shows a value that cannot be drawn, and draws the default", async () => {
         const { host, messages } = await open({ "chooser.width": 2, "chooser.textSize": 0, "chooser.queryColor": "red" })
-        assert.deepEqual(messages, ['"chooser.width" is too large', '"chooser.textSize" is too small', '"chooser.queryColor" must be a colour such as #FF9500 or #FF950080'])
+        assert.deepEqual(messages, ['chooser.width: is too large', 'chooser.textSize: is too small', 'chooser.queryColor: must be a colour such as #FF9500 or #FF950080'])
         assert.equal(host.view.style.width, 0.4)
     })
 

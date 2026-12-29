@@ -150,16 +150,16 @@ describe("settings window", () => {
         assert.deepEqual(tags().items, { type: "string" })
         assert.equal(send({ do: "set", key: "demo.tags", value: ["a", "b"] }).error, undefined)
         assert.deepEqual(tags().value, ["a", "b"])
-        assert.match(send({ do: "set", key: "demo.tags", value: ["a", 1] }).error, /demo\.tags 2 must be string/)
+        assert.match(send({ do: "set", key: "demo.tags", value: ["a", 1] }).error, /demo\.tags, entry 2: must be string/)
     })
 
     it("takes for a field of a list what its declaration takes", () => {
         const { send, state } = launcher()
         const set = (field, value) => send({ do: "list", name: "demo", field, value }).error
         assert.match(set("order", "sideways"), /must be one of "use", "given"/)
-        assert.match(set("sections", [{ source: "nope" }]), /sections 1, source must be one of/)
-        assert.match(set("sections", [{ source: "demo.one", limit: 0 }]), /limit is too small/)
-        assert.match(set("sections", [{ source: "demo.one", colour: "red" }]), /has no "colour"/)
+        assert.match(set("sections", [{ source: "nope" }]), /sections, entry 1, source: must be one of/)
+        assert.match(set("sections", [{ source: "demo.one", limit: 0 }]), /limit: is too small/)
+        assert.match(set("sections", [{ source: "demo.one", colour: "red" }]), /there is no "colour"/)
         assert.equal(set("sections", [{ source: "demo.one", limit: 2, title: "One" }]), undefined)
         assert.ok(state().fields.sections.items.properties.source.enum.includes("demo.one"))
         assert.equal(state().fields.without, undefined)
@@ -261,7 +261,7 @@ describe("settings window", () => {
             name: "holder", commands: ["quiet", "loud", "last"].map((name) => ({ id: `holder.${name}`, run() {} })),
             configuration: {
                 one: { type: "string", format: "command", default: "holder.quiet", description: "One." },
-                many: { type: "array", default: ["gone.shipped"], items: { type: ["string", "object"], format: "command", lines: true, properties: { command: { type: "string" }, title: { type: "string" }, args: { type: "object" } } }, description: "Many." },
+                many: { type: "array", default: ["gone.shipped"], items: { type: ["string", "object"], format: "command", lines: true, additionalProperties: false, properties: { command: { type: "string" }, title: { type: "string" }, args: { type: "object" } } }, description: "Many." },
             },
         })
 
@@ -270,8 +270,8 @@ describe("settings window", () => {
             assert.deepEqual(messages({}), [])
             assert.deepEqual(messages({ "holder.one": "holder.loud", "holder.many": ["holder.loud", "-", { command: "holder.last", args: { a: 1 } }] }), [])
             const wrong = { "holder.one": "no.such", "holder.many": ["holder.loud", { command: "gone.own" }, 3, { title: "x" }] }
-            assert.deepEqual(messages(wrong), ['holder.one: there is no command "no.such"', 'holder.many, entry 2: there is no command "gone.own"', "holder.many, entry 3: must be a command's id", "holder.many, entry 4: must be a command's id"])
-            assert.deepEqual(messages({ ...wrong, "holder.enabled": false }), [])
+            assert.deepEqual(messages(wrong).sort(), ['holder.many, entry 2: there is no command "gone.own"', "holder.many, entry 3: must be string or object, not number", "holder.many, entry 4: needs a command", 'holder.one: there is no command "no.such"'])
+            assert.ok(!messages({ ...wrong, "holder.enabled": false }).some((message) => message.includes("there is no command")))
         })
 
         it("finds a command by its name first, then by its id", () => {
@@ -297,7 +297,7 @@ describe("settings window", () => {
             assert.ok(send({ do: "set", key: "holder.many", value }).done)
             assert.deepEqual(settings()["holder.many"], value)
             assert.match(send({ do: "set", key: "holder.many", value: [3] }).error, /must be string or object/)
-            assert.match(send({ do: "set", key: "holder.many", value: [{ command: "holder.loud", icon: "x" }] }).error, /has no "icon"/)
+            assert.match(send({ do: "set", key: "holder.many", value: [{ command: "holder.loud", icon: "x" }] }).error, /there is no "icon"/)
             assert.equal(state().commands.find((each) => each.id === "holder.quiet").label, "holder.quiet")
         })
     })
@@ -308,7 +308,7 @@ describe("settings window", () => {
         assert.ok(set("quicklinks.links", [{ title: "Mail", url: "https://mail.example.com", prefix: "m " }]).done)
         assert.deepEqual(settings()["quicklinks.links"], [{ title: "Mail", url: "https://mail.example.com", prefix: "m " }])
         assert.match(set("quicklinks.links", [{ title: "Mail" }]).error, /needs a url/)
-        assert.match(set("quicklinks.links", [{ title: "Mail", url: "x", colour: "red" }]).error, /has no "colour"/)
+        assert.match(set("quicklinks.links", [{ title: "Mail", url: "x", colour: "red" }]).error, /there is no "colour"/)
         assert.match(set("box.units", [{ unit: [1] }]).error, /needs 2 values/)
         assert.ok(set("box.units", [{ unit: [1, 2] }]).done)
         assert.match(set("quickOpen.keyGroups", { "ctrl+k m": { icon: { symbol: "play" } } }).error, /needs a title/)

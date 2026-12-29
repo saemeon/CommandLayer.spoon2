@@ -51,7 +51,7 @@ module.exports = (cl) => {
         configuration: {
             commands: {
                 type: "array", default: COMMANDS,
-                items: { type: ["string", "object"], format: "command", lines: true, properties: { command: { type: "string" }, title: { type: "string" }, args: { type: "object" } } },
+                items: { type: ["string", "object"], format: "command", lines: true, additionalProperties: false, properties: { command: { type: "string" }, title: { type: "string" }, args: { type: "object" } } },
                 description: "The entries of the menu, from top to bottom. In the file, each is a command's id, { command, title, args }, or \"-\" for a line.",
             },
         },

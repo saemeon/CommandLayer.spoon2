@@ -12,21 +12,24 @@ const PROPERTIES = {
         type: "array", description: "What comes first while nothing is typed: some rows of a source, under a title.",
         items: {
             type: "object", required: ["source"], additionalProperties: false,
-            properties: { source: text("The source of the rows."), limit: { type: "number", default: 3, minimum: 1, description: "How many rows." }, title: text("The title of the section.") },
+            properties: { source: text("The source of the rows."), limit: { type: "integer", default: 3, minimum: 1, description: "How many rows." }, title: text("The title of the section.") },
         },
     },
-    order: { type: "string", default: "use", enum: ["use", "given"], description: "The order while nothing is typed: \"use\" has the most used first, \"given\" the order of the sources. Once you type, the best match comes first." },
+    order: { type: "string", default: "use", enum: ["use", "given"], enumDescriptions: ["The most used first.", "The order of the sources."], description: "The order while nothing is typed. Once you type, the best match comes first." },
     title: text("The name of the list."),
     description: text("One sentence on what the list shows."),
     placeholder: text("The hint in the empty search field."),
     empty: text("What the list says when it has no rows."),
-    textCommands: { type: "string", default: "never", enum: ["never", "fallback"], description: "\"fallback\" offers the commands that take text when nothing matches." },
+    textCommands: { type: "string", default: "never", enum: ["never", "fallback"], enumDescriptions: ["They are not offered.", "They are offered when nothing matches what you typed."], description: "Whether the list offers the commands that take what you typed, such as a web search." },
     presenter: { type: "string", description: "What draws this list. Empty for the launcher's own." },
     sources: names("Where the rows come from, beside the sources that join the list themselves."),
     without: names("What the list leaves out, by name: a source, a command, or a list its rows lead to."),
     commands: { type: "array", description: "Gives the list a fixed set of commands, in this order. Each is a command's id or an object with `command` or `picker`." },
     enabled: { type: "boolean", default: true, description: "Whether the list is there at all." },
 }
+
+// One list as a file may have it, whatever its names are.
+const SCHEMA = { type: "object", additionalProperties: false, properties: PROPERTIES }
 
 /**
  * The schema of one list, with the names there are now.
@@ -45,4 +48,4 @@ function schemaFor({ sources, presenters, presenterLabels }) {
     }
 }
 
-module.exports = { PROPERTIES, schemaFor }
+module.exports = { PROPERTIES, SCHEMA, schemaFor }
