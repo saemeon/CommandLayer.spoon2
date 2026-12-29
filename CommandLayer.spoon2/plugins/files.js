@@ -59,6 +59,11 @@ const withoutSlash = (path) => path.length > 1 ? path.replace(/\/$/, "") : path
 const nameOf = (path) => withoutSlash(path).slice(withoutSlash(path).lastIndexOf("/") + 1)
 const parentOf = (path) => withoutSlash(path).slice(0, withoutSlash(path).lastIndexOf("/")) || "/"
 
+// What macOS draws as a picture; a PDF as its first page.
+const PICTURE = /\.(png|jpe?g|gif|heic|webp|tiff?|bmp|icns|svg|pdf)$/i
+const PREVIEW_BYTES = 8000
+const PREVIEW_LINES = 60
+
 function plugin(cl) {
     /** @type {string[] | null} */
     let recent = null
@@ -115,6 +120,23 @@ function plugin(cl) {
         return paths.length > 1 ? { ...item, paths: paths.map(withoutSlash) } : item
     }
 
+    // What is in a file or a folder, to be shown beside the list.
+    async function preview({ path }) {
+        const icon = { file: path }
+        if (cl.host.fs.isDirectory(path)) {
+            const names = cl.host.fs.list(path).filter((name) => !name.startsWith(".")).sort((a, b) => a.localeCompare(b))
+            return names.length ? { text: names.slice(0, PREVIEW_LINES).join("\n") } : { icon }
+        }
+        // A file that is only in the cloud would be downloaded, and a pipe never ends.
+        const { code, stdout: about } = await cl.exec("/usr/bin/stat", ["-L", "-f", "%HT %Sf", path])
+        if (code !== 0 || !about.startsWith("Regular File") || about.includes("dataless")) return { icon }
+        if (PICTURE.test(path)) return { image: path }
+        const { stdout } = await cl.exec("/usr/bin/head", ["-c", String(PREVIEW_BYTES), path])
+        // A program or an archive is no text.
+        const text = stdout.trim() === "" || /[\0\ufffd]/.test(stdout) ? "" : stdout.split("\n").slice(0, PREVIEW_LINES).join("\n").replace(/\t/g, "    ")
+        return text ? { text } : { icon }
+    }
+
     // Every path an item stands for: Finder's whole selection, or its one path.
     const pathsOf = (item) => item.paths?.length ? item.paths : [item.path]
 
@@ -150,6 +172,7 @@ function plugin(cl) {
             "files.recent": { mode: "list", kinds: ["file"], pickers: ["files"], rows: recentRows },
             "files.search": { mode: "search", kinds: ["file", "folder"], pickers: ["files"], rows: searchRows },
         },
+        previews: { file: preview, folder: preview, project: preview },
         pickers: [{ name: "files", description: "Files you used lately, and any file by its name once you type.", title: "Files", prefix: "files ", placeholder: "Search files by name", empty: "No files" }],
         keybindings: [{ key: "cmd+p", command: "quickOpen", args: { query: "files " } }],
         context: {

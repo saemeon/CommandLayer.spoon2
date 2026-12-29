@@ -10,6 +10,7 @@
 - [Lists and their order](#lists-and-their-order)
 - [Lists of commands](#lists-of-commands)
 - [Key sequences](#key-sequences)
+- [Preview](#preview)
 - [Style](#style)
 - [Menu bar](#menu-bar)
 - [Other Spoons](#other-spoons)
@@ -114,6 +115,8 @@ A key that opens one list, and a key that works in one app only:
 - `${selectedText}` is a context key, filled from what is in front. It is written as one quoted word, so do not put quotes around it.
 - `${input:Which host}` asks for a text, `${pick:one,two}` for a choice.
 - `output`: `"alert"` shows the last line for a moment, `"window"` all of it.
+
+A command with more than one question asks them together, in a small window. Return runs it, escape leaves it. `"form.enabled": false` asks one after the other in the launcher.
 
 The same questions work in links and in AppleScripts (`applescript.scripts`).
 
@@ -227,6 +230,16 @@ The guide appears after 0.2 seconds (`quickOpen.guideDelay`); the keys work befo
 ```
 
 In the guide and in tiles, an arrow marks one that opens another list, and a pin marks one that keeps the list open.
+
+## Preview
+
+This is experimental and off at first:
+
+```json
+"quickOpen.preview": true
+```
+
+A pane to the right of the list then shows what is in the highlighted row: the start of a text file, a picture, the first page of a PDF, the names in a folder, or the lines around a line found with "Search In…". It needs room beside the list, so a wide `chooser.width` leaves it out. A file that is only in the cloud is not downloaded for it.
 
 ## Style
 

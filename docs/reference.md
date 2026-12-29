@@ -59,6 +59,7 @@ A prefix of a word ends with a space.
 | `quickOpen.iconTheme` |  | The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols. |
 | `quickOpen.keyGroups` |  | Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m. |
 | `quickOpen.presenter` | `"chooser"` | What draws the launcher. A plugin can add another. |
+| `quickOpen.preview` | `false` | Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list. |
 | `quickOpen.style` |  | How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity. |
 
 ## Plugins
@@ -188,6 +189,10 @@ Prefix: `files `
 | `files.recentLimit` | `25` | At most this many recent files, before anything is typed. |
 | `files.searchLimit` | `200` | At most this many files found by typing. |
 | `files.searchRoot` | `"~"` | The folder file search looks in. |
+
+### Forms
+
+Asks for several values in one window. A command, link, script or task of your own uses it when it has more than one `${input:…}` or `${pick:…}`. When this is off, the launcher asks one after the other.
 
 ### Fortune
 
@@ -557,6 +562,10 @@ Shows a web page or file in a small window. You set its size here. Other plugins
 | --- | --- | --- |
 | `webview.height` | `70` | The window's height, as a percentage of the screen. |
 | `webview.width` | `60` | The window's width, as a percentage of the screen. |
+
+### Welcome
+
+The start page. Shows the permissions macOS has given, the programs that are missing and the plugins you can switch on. It opens by itself once, on the very first start.
 
 ### WezTerm
 

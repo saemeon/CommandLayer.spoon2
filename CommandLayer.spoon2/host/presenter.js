@@ -22,6 +22,21 @@ function placeOn(screen, width) {
     return { x: Math.round(screen.x + (screen.w - w) / 2), y: Math.round(screen.y + screen.h / 4), w }
 }
 
+const PREVIEW = { gap: 10, pad: 14, least: 220, most: 620, height: 360, text: 11, icon: 96 }
+
+/**
+ * Where the preview goes: to the right of the list, as high as it, and at least a readable height.
+ * @param {{ x: number, y: number, w: number, h: number }} list
+ * @param {{ x: number, y: number, w: number, h: number }} screen
+ * @returns {{ x: number, y: number, w: number, h: number } | null} Null when there is no room for it
+ */
+function beside(list, screen) {
+    const x = list.x + list.w + PREVIEW.gap
+    const w = Math.min(PREVIEW.most, screen.x + screen.w - x - PREVIEW.gap)
+    if (w < PREVIEW.least) return null
+    return { x, y: list.y, w, h: Math.min(Math.max(list.h, PREVIEW.height), screen.y + screen.h - list.y - PREVIEW.gap) }
+}
+
 const GLYPH = 64
 // An image has one colour, so there is one for each appearance of macOS.
 const GLYPH_COLORS = { light: { red: 0.25, green: 0.25, blue: 0.28, alpha: 1 }, dark: { red: 0.88, green: 0.88, blue: 0.9, alpha: 1 } }
@@ -76,6 +91,31 @@ function imageOf(icon) {
 }
 
 /**
+ * What the pane of a preview draws: a picture, a text or an icon.
+ * @param {{ text?: string, image?: string, icon?: any }} content
+ * @param {{ w: number, h: number }} at
+ * @param {string} [back] The list's background colour
+ * @returns {any[]}
+ */
+function paneElements(content, at, back) {
+    const dark = hs.hostinfo.interfaceStyle() === "dark"
+    const ink = dark ? 1 : 0
+    const inner = { x: PREVIEW.pad, y: PREVIEW.pad, w: at.w - 2 * PREVIEW.pad, h: at.h - 2 * PREVIEW.pad }
+    /** @type {any[]} */
+    const drawn = [{
+        type: "rectangle", action: "strokeAndFill", frame: { x: 0.5, y: 0.5, w: at.w - 1, h: at.h - 1 }, roundedRectRadii: 12,
+        fillColor: back ? styles.partsOf(back) : { white: dark ? 0.13 : 0.97, alpha: 0.98 }, strokeColor: { white: ink, alpha: 0.15 }, strokeWidth: 1,
+    }]
+    // Not kept, as the icons are: a photo is large.
+    const image = content.image ? HSImage.fromPath(content.image) : null
+    const icon = image || content.text ? null : imageOf(content.icon)
+    if (image) drawn.push({ type: "image", image, frame: inner, imageScaling: "shrinkToFit" })
+    else if (icon) drawn.push({ type: "image", image: icon, frame: { x: (at.w - PREVIEW.icon) / 2, y: (at.h - PREVIEW.icon) / 2, w: PREVIEW.icon, h: PREVIEW.icon }, imageScaling: "scaleProportionally" })
+    else drawn.push({ type: "text", text: content.text ?? "", textFont: "Menlo", textSize: PREVIEW.text, textAlignment: "left", textLineBreak: "clip", textColor: { white: ink, alpha: 0.85 }, frame: inner })
+    return drawn
+}
+
+/**
  * Puts the caret behind the text of the search field. The chooser selects all of it when it gets
  * the keyboard, so the first key typed would replace a prefix.
  * @param {HSAXElement | null | undefined} field The element with the keyboard focus
@@ -124,7 +164,9 @@ function create() {
         onPick: null,
         /** @type {((reason: "escape" | "away") => void) | null} */
         onDismiss: null,
-        show, update, hide, highlighted, escape,
+        /** @type {((index: number) => void) | null} */
+        onHighlight: null,
+        show, update, hide, highlighted, escape, preview,
     }
 
     function toChoices(rows) {
@@ -155,6 +197,7 @@ function create() {
                 presenter.onDismiss?.(reason)
             }
         }
+        made.onSelectionChange = (row) => presenter.onHighlight?.(row)
         made.onInvalid = (item) => presenter.onPick?.(item.index, [])
         return made
     }
@@ -238,7 +281,28 @@ function create() {
         chooser.selectedRow = view.selected
     }
 
+    /** @type {HSCanvas | null} */
+    let pane = null
+
+    // A picture beside the list. It takes no keys and no focus, so the list works as without it.
+    function preview(content) {
+        const list = chooser?.isVisible ? chooser.frame : null
+        const screen = hs.screen.main()?.frame
+        const at = content && list && screen ? beside(list, screen) : null
+        if (!at) {
+            pane?.destroy()
+            pane = null
+            return
+        }
+        const drawn = paneElements(content, at, JSON.parse(drawnStyle).backgroundColor)
+        pane ??= hs.canvas.create(at).level("modalPanel").clickActivating(false)
+        pane.setFrame(at)
+        pane.replaceElements(drawn)
+        pane.show()
+    }
+
     function hide() {
+        preview(null)
         if (!chooser?.isVisible) return
         quiet = true
         try {
@@ -263,4 +327,4 @@ function create() {
     return presenter
 }
 
-module.exports = { create, imageOf, glyphImage, placeOn, caretToEnd }
+module.exports = { create, imageOf, glyphImage, placeOn, beside, paneElements, caretToEnd }

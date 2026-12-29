@@ -2,6 +2,8 @@
 
 `alt+space` opens and closes it. Type a few letters and press return.
 
+The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
+
 ## Lists and prefixes
 
 Without a prefix, the launcher searches apps, commands and other sources together. A prefix, such as `windows `, opens one list. `?` shows all prefixes, and the [reference](reference.md#prefixes) lists them. A list is also found by its name.
@@ -40,7 +42,7 @@ Some plugins call a program, such as ripgrep or `gh`. While it is missing, their
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 
@@ -48,3 +50,4 @@ macOS asks for these when a feature first needs them.
 
 - **Accessibility**: the hotkey, windows and menu items of other apps, and keys sent to an app.
 - **Automation**, per app: the browser (tabs), Finder and Terminal.
+- **Full Disk Access**: only for the browser's bookmarks and history.

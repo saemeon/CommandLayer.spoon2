@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Welcome to Command Layer</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#d9d9de, #3a3a3e); --soft: light-dark(#6b6b70, #98989f); --card: light-dark(#fff, #262629); --page: light-dark(#f4f4f6, #1c1c1e); --accent: light-dark(#0a66d8, #4a9bff); }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 680px; padding: 24px 28px 36px; font: 13px/1.45 -apple-system, sans-serif; background: var(--page); cursor: default; }
+h1 { margin: 0 0 6px; font-size: 24px; }
+h2 { margin: 26px 0 4px; font-size: 15px; }
+p { margin: 0 0 8px; color: var(--soft); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.card:empty { display: none; }
+.row { display: flex; align-items: center; gap: 12px; padding: 9px 12px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row > div { flex: 1; min-width: 0; }
+.row small { display: block; color: var(--soft); }
+.row > span { color: var(--soft); white-space: nowrap; }
+code { font: 12px ui-monospace, monospace; user-select: text; }
+kbd { font: inherit; color: CanvasText; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; background: var(--card); }
+button { font: inherit; border: 1px solid var(--line); background: var(--page); color: CanvasText; border-radius: 5px; padding: 3px 10px; white-space: nowrap; }
+footer { display: flex; gap: 8px; margin-top: 26px; }
+#message { color: light-dark(#b3261e, #ff8a80); }
+#message:empty { display: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<h1>Welcome to Command Layer</h1>
+<p id="start"></p>
+<p id="message" role="status"></p>
+<h2>Permissions</h2>
+<p>macOS asks for them when they are first needed. You can also give them now.</p>
+<div class="card" id="permissions"></div>
+<section id="missing">
+<h2>Programs that are missing</h2>
+<p>These plugins call a program that is not on this Mac. You need only the ones you want to use. Until then their commands come last.</p>
+<div class="card" id="programs"></div>
+</section>
+<h2>Plugins you can switch on</h2>
+<p>They are off at first, because not everyone needs them. The settings window has all the others.</p>
+<div class="card" id="optional"></div>
+<footer><button data-do="settings">Open Settings</button><button data-do="documentation">Documentation</button></footer>
+<script>
+"use strict"
+const $ = (id) => document.getElementById(id)
+const say = (text) => { $("message").textContent = text }
+function el(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props)
+    node.append(...children.filter(Boolean))
+    return node
+}
+async function ask(message) {
+    const answer = await window.webkit.messageHandlers.commandlayer.postMessage(JSON.stringify(message))
+    say(answer?.error ?? "")
+    return answer
+}
+const row = (title, text, ...rest) => el("div", { className: "row" }, el("div", {}, el("b", {}, title), el("small", {}, text)), ...rest)
+const button = (text, label, message) => { const made = el("button", { onclick: () => ask(message) }, text); made.setAttribute("aria-label", label); return made }
+
+function draw({ key, permissions, programs, optional }) {
+    $("start").replaceChildren(...(key ? ["Press ", el("kbd", {}, key), ", type a few letters of an app, a file or a command, and press return. "] : ["Type a few letters of an app, a file or a command, and press return. "]),
+        "Type ", el("kbd", {}, "?"), " to see every list, and press ", el("kbd", {}, "⌘K"), " on a row for what else it can do.")
+    $("permissions").replaceChildren(...permissions.map(({ id, title, description, granted }) => row(title, description,
+        granted === true ? el("span", {}, "✓ Given") : button(granted === false ? "Allow…" : "Show…", `${title}: open System Settings`, { do: "permission", id }))))
+    $("missing").hidden = programs.length === 0
+    $("programs").replaceChildren(...programs.map(({ name, displayName, requires }) => row(displayName, `Needs ${requires.name}`,
+        requires.install && el("code", {}, requires.install), requires.install && button("Copy", `Copy how to install ${requires.name}`, { do: "copy", name }))))
+    $("optional").replaceChildren(...optional.map(({ key: setting, displayName, description, on }) => {
+        const box = el("input", { type: "checkbox", checked: on, onchange: async () => { if ((await ask({ do: "set", key: setting, value: box.checked }))?.error) box.checked = on } })
+        box.setAttribute("aria-label", displayName)
+        return row(displayName, description, box)
+    }))
+}
+async function refresh() {
+    const answer = await ask({ do: "state" })
+    if (answer?.state) draw(JSON.parse(answer.state))
+}
+window.refresh = refresh
+for (const each of document.querySelectorAll("[data-do]")) each.onclick = () => ask({ do: each.dataset.do })
+// A permission is given in System Settings, and a program is installed in a terminal.
+window.addEventListener("focus", refresh)
+window.addEventListener("keydown", (event) => { if (event.key === "Escape") ask({ do: "close" }) })
+refresh()
+</script>
+</body>
+</html>

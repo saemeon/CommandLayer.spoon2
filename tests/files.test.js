@@ -168,4 +168,34 @@ describe("files", () => {
         await host.pick("mid.md")
         assert.deepEqual(calls, [["system.copy", { text: "/Users/me/mid.md" }]])
     })
+
+    it("previews a folder, a picture and a text, and no file that is only in the cloud or is a program", async () => {
+        const lists = { "/d": ["b", ".hidden", "a"], "/empty": [] }
+        const about = { "/a.md": "Regular File -", "/p.PNG": "Regular File -", "/cloud.md": "Regular File compressed,dataless", "/app.bin": "Regular File -", "/pipe.x": "Fifo File -" }
+        const { kernel, host } = setup([plugin("workbench"), plugin("apps"), plugin("files")], {
+            settings: '{ "quickOpen.preview": true }',
+            services: { home: "/me", expand: (path) => path, fs: { isDirectory: (path) => path in lists, list: (path) => lists[path] }, applications: { running: () => [], frontmost: () => ({ id: "x", name: "X" }) } },
+        })
+        host.answers = (command, args) => {
+            const path = args.at(-1)
+            if (command === "/usr/bin/stat") return { stdout: about[path] }
+            if (command === "/usr/bin/head") return { stdout: path === "/a.md" ? "one\n\ttwo\n" : "" }
+            return { stdout: [...Object.keys(lists), ...Object.keys(about)].join("\n") }
+        }
+        const drawn = []
+        Object.assign(host.presenter, { preview: (content) => { drawn.push(content) } })
+        kernel.enter({ query: "files " })
+        await tick()
+        await host.type("files xx")
+        for (let i = 0; i < 5; i++) await tick()
+        for (const path of [...Object.keys(lists), ...Object.keys(about)]) {
+            const index = host.view.rows.findIndex((row) => row.id === path)
+            assert.ok(index >= 0, path)
+            host.presenter.onHighlight(index)
+            for (let i = 0; i < 6; i++) await tick()
+        }
+        const icon = (path) => ({ icon: { file: path } })
+        assert.deepEqual(drawn, [{ text: "a\nb" }, icon("/empty"), { text: "one\n    two\n" }, { image: "/p.PNG" }, icon("/cloud.md"), icon("/app.bin"), icon("/pipe.x")])
+        assert.ok(!host.execs.some((call) => call.command === "/usr/bin/head" && /cloud|pipe/.test(call.args.at(-1))))
+    })
 })

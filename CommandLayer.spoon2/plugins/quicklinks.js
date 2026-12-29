@@ -2,7 +2,7 @@
 
 "use strict"
 
-const { fill, keysOf } = require("../lib/fill.js")
+const { fill, keysOf, asker, Left } = require("../lib/fill.js")
 
 const HOLE = "${query}"
 
@@ -44,7 +44,15 @@ function plugin(cl) {
             const value = await read(key)
             if (value === undefined || value === null || value === "") { cl.alert(`There is no ${key} now, which the link needs`); return undefined }
         }
-        return cl.executeCommand("browser.open", { page: { url: await fill(url, read, encodeURIComponent) } })
+        let filled
+        try {
+            filled = await fill(url, read, encodeURIComponent, asker(cl, "Open Link"))
+        } catch (error) {
+            // A question that was left opens nothing.
+            if (error instanceof Left) return undefined
+            throw error
+        }
+        return cl.executeCommand("browser.open", { page: { url: filled } })
     }
 
     // A link's own prefix with text after it: one pick opens the filled URL.

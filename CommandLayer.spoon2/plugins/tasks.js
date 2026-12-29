@@ -122,16 +122,15 @@ function plugin(cl) {
 
     // Asks what the task asks for. Null when a question was left, or cannot be asked here.
     async function answersFor(task, inputs) {
-        const answers = {}
+        const questions = []
         for (const id of inputsOf(task)) {
             const input = inputs.find((each) => each?.id === id)
             const options = input?.type === "pickString" && Array.isArray(input.options) ? input.options.map((option) => typeof option === "object" ? option : { label: String(option), value: option }) : undefined
             if (input?.type !== "promptString" && !options) { cl.alert(`"${task.label}" asks for "${id}", which only VS Code can ask`); return null }
-            const answer = await asker(cl)({ placeholder: input.description ?? id, options })
-            if (answer === undefined) return null
-            answers[id] = String(answer)
+            questions.push({ name: id, placeholder: input.description ?? id, options })
         }
-        return answers
+        const answers = await asker(cl, task.label)(questions)
+        return answers ? Object.fromEntries(Object.entries(answers).map(([id, answer]) => [id, String(answer)])) : null
     }
 
     // The file as it was when the person was asked, so that another one is not run on that answer.

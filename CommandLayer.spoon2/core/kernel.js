@@ -61,6 +61,9 @@ const { symbols } = require("../lib/chord.js")
  * @property {((query: string) => void) | null} onQuery Set by the kernel; called with the text typed
  * @property {((index: number, modifiers: string[]) => void) | null} onPick Set by the kernel
  * @property {((reason: "escape" | "away") => void) | null} onDismiss Set by the kernel
+ * @property {((index: number) => void) | null} [onHighlight] Set by the kernel; called with the row that is highlighted now
+ * @property {(content: { text?: string, image?: string, icon?: any } | null) => void} [preview] Shows this beside the
+ *   rows, or nothing. A presenter without it shows no preview
  * @property {() => void} [escape] Closes as escape does, for a host whose escape key is a hotkey
  */
 
@@ -79,7 +82,7 @@ const { symbols } = require("../lib/chord.js")
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "iconThemes", "picked", "needed", "dispose"],
+    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "previews", "iconThemes", "picked", "needed", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
@@ -90,7 +93,7 @@ const FIELDS = {
 
 // The parts of a declaration that hold more than one thing, and how.
 const LISTS = ["commands", "pickers"]
-const OBJECTS = ["links", "configuration", "configurationDefaults", "sources", "presenters", "iconThemes", "context"]
+const OBJECTS = ["links", "configuration", "configurationDefaults", "sources", "presenters", "previews", "iconThemes", "context"]
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
 
 /**
@@ -130,6 +133,9 @@ const CLOSE = "close"
 const STAY = "stay"
 const POP = "pop"
 const BACK = "back"
+
+// The arrow keys pass over a row faster than this, and it needs no preview then.
+const PREVIEW_SECONDS = 0.1
 
 // What was picked for a text is remembered for texts up to this length: a longer one is not typed again.
 const LEARNED_LENGTH = 24
@@ -187,6 +193,8 @@ function create(host, options = {}) {
     let described = []
     /** @type {Map<string, Presenter>} */
     const presenters = new Map()
+    /** @type {Map<string, (row: any) => any>} What shows a row of a kind */
+    const previews = new Map()
     /** @type {Map<string, (icon: any) => any>} */
     const iconThemes = new Map()
     /** @type {Presenter} The presenter of the open session */
@@ -239,6 +247,7 @@ function create(host, options = {}) {
         "quickOpen.guidePresenter": { type: "string", default: "keyGuide", description: "The presenter that shows the keys that can follow the first key of a sequence." },
         "quickOpen.guideDelay": { type: "number", default: 0.2, minimum: 0, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
         "quickOpen.keyGroups": { type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string", description: "What the key guide says." }, icon: { type: "object", description: "An icon, such as { \"symbol\": \"play\" }." } } }, description: "Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m." },
+        "quickOpen.preview": { type: "boolean", default: false, description: "Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list." },
         "quickOpen.presenter": { type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
         "quickOpen.style": { type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
         "pickers": { type: "object", default: {}, description: "Changes to lists by name, and lists of your own." },
@@ -509,6 +518,10 @@ function create(host, options = {}) {
             sources.set(sourceName, { ...source, name: sourceName, plugin: name })
         }
         for (const [presenterName, presenter] of Object.entries(declaration.presenters ?? {})) presenters.set(presenterName, presenter)
+        for (const [kind, preview] of Object.entries(declaration.previews ?? {})) {
+            if (typeof preview === "function") previews.set(kind, preview)
+            else problem(where, `previews, ${kind}: must be a function`)
+        }
         for (const [themeName, theme] of Object.entries(declaration.iconThemes ?? {})) iconThemes.set(themeName, theme)
         for (const picker of declaration.pickers ?? []) {
             if (typeof picker.name !== "string" || picker.name === "") { problem(where, "a picker has no name"); continue }
@@ -543,6 +556,7 @@ function create(host, options = {}) {
         missing.clear()
         pickers.clear()
         presenters.clear()
+        previews.clear()
         iconThemes.clear()
         contextKeys.clear()
         staticContext.clear()
@@ -1075,10 +1089,40 @@ function create(host, options = {}) {
 
     const defaultPresenter = () => presenters.get(settings["quickOpen.presenter"]) ?? host.presenter
 
+    // What the presenter shows beside the rows now, or is about to: the row's key, or null.
+    let previewed = null
+
+    function showPreview(index) {
+        const presenter = active
+        const current = session
+        if (!settings["quickOpen.preview"] || !presenter.preview || !current?.level) return
+        const row = current.level.shown[index]
+        const read = row && previews.get(row.kind)
+        const key = read ? rowKey(row) : null
+        if (key === previewed) return
+        previewed = key
+        if (!read) { presenter.preview(null); return }
+        const load = async () => {
+            const wanted = () => previewed === key && session === current && active === presenter
+            if (!wanted()) return
+            let content = null
+            try {
+                content = await read(row)
+            } catch (error) {
+                log("error", `preview of ${key}: ${error.message}`)
+            }
+            if (wanted()) presenter.preview(content ?? null)
+        }
+        if (host.after) host.after(PREVIEW_SECONDS, load)
+        else load()
+    }
+
     // Makes a presenter the one that draws, and the only one the kernel listens to.
     function attach(presenter) {
-        if (active !== presenter) active.onQuery = active.onPick = active.onDismiss = null
+        if (active !== presenter) active.onQuery = active.onPick = active.onDismiss = active.onHighlight = null
         active = presenter
+        previewed = null
+        active.onHighlight = showPreview
         active.onQuery = (query) => {
             if (!session?.level || !session.resolve) return
             session.level.query = query
@@ -1108,7 +1152,7 @@ function create(host, options = {}) {
         if (session === current) {
             session = null
             active.hide()
-            if (active !== host.presenter) active.onQuery = active.onPick = active.onDismiss = null
+            if (active !== host.presenter) active.onQuery = active.onPick = active.onDismiss = active.onHighlight = null
             host.onOpenChange?.(false)
         }
         const resolve = current.resolve

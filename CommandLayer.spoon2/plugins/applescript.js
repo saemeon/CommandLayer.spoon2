@@ -20,7 +20,7 @@ function plugin(cl) {
         const read = (key) => Object.hasOwn(values, key) ? values[key] : cl.contextValue(ctx, key)
         let filled
         try {
-            filled = await fill(script, read, appleScriptString, asker(cl))
+            filled = await fill(script, read, appleScriptString, asker(cl, title))
         } catch (error) {
             // A question that was left runs nothing.
             if (error instanceof Left) return undefined

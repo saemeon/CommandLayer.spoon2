@@ -2,7 +2,7 @@
 
 "use strict"
 
-const { fill, asker, Left, shellQuote } = require("../lib/fill.js")
+const { fill, asker, keysOf, questionsOf, Left, shellQuote } = require("../lib/fill.js")
 const { page, escapeHtml } = require("../lib/html.js")
 
 const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
@@ -31,12 +31,17 @@ function plugin(cl) {
     /** @param {any} args */
     async function start({ cmd, title, cwd, output, values = {} }, ctx) {
         const read = (key) => Object.hasOwn(values, key) ? values[key] : cl.contextValue(ctx, key)
-        const ask = asker(cl)
+        const ask = asker(cl, title)
         let program
         let argv
         if (Array.isArray(cmd)) {
+            // What is in front changes with the first question, so everything is read before, and asked at once.
+            const all = cmd.join("\n")
+            for (const key of keysOf(all)) await read(key)
+            const questions = questionsOf(all)
+            const answers = questions.length ? await ask(questions) : {}
             const filled = []
-            for (const element of cmd) filled.push(await fill(String(element), read, String, ask))
+            for (const element of cmd) filled.push(await fill(String(element), read, String, async () => answers))
             program = filled[0]
             argv = filled.slice(1)
         } else if (typeof cmd === "string" && cmd.trim() !== "") {

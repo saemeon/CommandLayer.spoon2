@@ -1104,3 +1104,14 @@ The generated "The Spoons" section of the README is gone, and with it `npm run r
 
 Owner: "make sure that the documentation stays up to date", and people who add a plugin can "feed the documentation to Claude Code".
 The rule is in `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md`. The website has `llms.txt`: the README, `docs/` and `devdocs/design.md` in one text, made by `npm run docs`.
+
+## [2026-12-29] done | A start page, a preview and forms
+
+The owner chose all three from a comparison with VS Code, Raycast and Alfred ("yes build a preview. we can mark it as experimental").
+Start page (`plugins/welcome.js`): made from what the plugins declare. It opens by itself when `settings.schema.json` is missing, which the launcher writes on its first start.
+Preview: a canvas beside the Hammerspoon Chooser (`chooser.onSelectionChange`), not the web presenter of the prototype. So the list opens as fast as before and keeps the keyboard. The web presenter is dropped.
+A file is looked at with `stat` first, since reading one that is only in the cloud downloads it. A binary file gives no text through `hs.task` and falls back to its icon.
+Forms (`plugins/form.js`): no shipped command has two questions that do not depend on each other (a branch depends on the repository). What has them are the person's own commands, links, scripts and tasks. So a form is a command that `lib/fill.js` calls, and the kernel did not change.
+A shell command given as a list read its context keys after the first question, when another app may be in front. It reads them before now.
+Found on the way: links did not take `${input:…}`, though the documentation said so.
+The settings window, the start page and the form are one kind of window (`host/services/pagewindows.js`); closing one gives the focus back.

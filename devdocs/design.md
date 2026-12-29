@@ -224,6 +224,7 @@ the world through `cl`.
 | `links` | `{ "<word>": "https://…" }`: the pages of the tools its texts name. The settings window makes the word a link where it is first. |
 | `requires` | `{ name, install, program }`: what has to be on the Mac, how to install it, and its command line tool. `installed: () => boolean` in place of `program` for anything else. Without it the plugin's commands come last in every list, marked as not installed, and a pick or a key says what to install; `cl.executeCommand` still runs them. The kernel looks again at each open. `optional: true` when the plugin works without it: then it is only shown in the settings window. |
 | `presenters` | `{ "<name>": presenter }`, see "Presenter" below. The plugin of the one the kernel falls back on has no switch. |
+| `previews` | `{ "<kind>": (row) => content }`: what is in a row of that kind, or a promise of it: `{ text }`, `{ image: path }` or `{ icon }`; nothing for no preview. Experimental, asked for only while `quickOpen.preview` is on. |
 | `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
@@ -330,6 +331,8 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.windows.focus(id)`, `.close`, `.minimize`, `.toggleFullScreen`, `.setFrame(id, frame, seconds)`, `.moveToNextScreen` | By window id. |
 | `host.menus.items(id)`, `.activate(id)`, `.select(id, path)` | An app's menu tree as `{ title, enabled, shortcut, items }`, without separators; `items` blocks while the app answers. |
 | `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. |
+| `host.permissions.list()`, `.request(id)` | What macOS lets Hammerspoon do, as `{ id, title, description, granted }`; no `granted` where macOS does not tell. |
+| `host.settingsWindow`, `host.welcomeWindow`, `host.formWindow` | A window with a page of `pages/`: `connect(handler)`, `disconnect(handler)`, `open(closed)`, `close()`. The page sends JSON to the handler. |
 | `host.openers(target)` | The apps that open a path or URL as `{ path, name, isDefault }`. |
 | `host.selection.read()` | The text selected in the app in front, through Accessibility; `null` for none, a password field or while Secure Input is on. |
 | `host.ambient.clipboardText(privateTypes)`, `.online()`, `.stopWatching()` | The clipboard as text, `null` for a private copy, whose text is never read; whether there is a route to the internet, a promise until macOS has reported once. |
@@ -447,6 +450,8 @@ without `global` wins over a `global` entry of the same key.
 | `hide()` | Closes the picker and reports nothing. |
 | `highlighted()` | The index of the highlighted row. |
 | `onQuery(text)`, `onPick(index, modifiers)`, `onDismiss("escape" or "away")` | Set by the kernel while this presenter is active, `null` otherwise. The presenter calls them. |
+| `onHighlight(index)` | Set by the kernel as well; called with the highlighted row, for a presenter with `preview`. |
+| `preview(content)` | Optional: shows this beside the rows, without taking the focus; `null` takes it away. `hide()` does too. |
 | `escape()` | Optional: closes as escape does, for a host whose escape key is a hotkey. |
 | `displayName`, `keysOnly` | Optional: its name for a person, and whether it draws keys only, so it cannot be the launcher's own. |
 | `style()` | Optional: its own settings, put over `quickOpen.style` in the view. |
@@ -511,7 +516,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `maccy` | | `maccyInstalled` | `maccy.open` |
 | `raycast` | `raycastCommand` | `raycastInstalled` | `raycast.open` with `{ target, title, fallbackText }`; `raycast.confetti`; rows from `raycast.commands` and `raycast.scriptDirectories` |
 | `ssh` | `sshHost` (with `host`) | | `ssh.connect` (also takes a `remoteProject`), `ssh.connectInEditor` |
-| `grep` | | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
+| `grep` | `textMatch` (with `path`, `line`) | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
 | `selection` | `text` (with `text`) | `selectedText` (up to 1,000 characters), `wholeSelectedText` (up to 50,000) | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
 | `vscode` | | `vscodeInstalled` | ten commands while VS Code is in front and four from any app, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }` |
 | `urlhandler` | | | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; off as shipped |
@@ -524,7 +529,9 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `developer` | | | `developer.showLogs` (through `hammerspoon.openConsole`), `developer.setLogLevel` with `{ level }`, `developer.inspectContextKeys` with `{ key }`, `developer.showPerformance` with `{ name }`, `developer.resetPerformance` |
 | `vscodebridge` | | `vscodeBridge` | `vscodebridge.run` with `{ command, args }` (any VS Code command by id), `vscodebridge.findInFiles` and `vscodebridge.quickOpen` with `{ query }`, `vscodebridge.runTask`, `vscodebridge.runCommand`; off as shipped, needs the Command Layer extension in VS Code |
 | `menubar` | | | the item in the menu bar; the setting `menubar.commands` names its commands |
-| `settingswindow` | | `canHaveKeybinding` | `settingswindow.open`, `settingswindow.setKeybinding` with `{ row }`; it alone writes the person's files, through `lib/jsoncedit.js` |
+| `settingswindow` | | `canHaveKeybinding` | `settingswindow.open`, `settingswindow.setKeybinding` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own; it alone writes the person's files, through `lib/jsoncedit.js` |
+| `welcome` | | | `welcome.open`: the start page. It lists what the plugins declare (`requires`, off as shipped) and `host.permissions` |
+| `form` | | | `form.open` with `{ title, fields: [{ name, placeholder, options }] }` gives the answers by name, or nothing when it was left; `lib/fill.js` uses it for more than one question |
 | `webview` | | | `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape |
 | `wezterm` | `weztermPane` | | `wezterm.focusPane` with `{ pane }` (an item or its number); no rows and no process while WezTerm is not running |
 | `yabai` | `yabaiSpace` | | `yabai.focusSpace` with `{ space }` (an item, a number or a label); no rows without its socket |

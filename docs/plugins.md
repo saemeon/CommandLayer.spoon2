@@ -59,15 +59,28 @@ configuration: {
 
 This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in [`devdocs/design.md`](../devdocs/design.md#settings-of-a-plugin).
 
+## Asking for several values
+
+`form.open` shows one window with a field for each question. It gives the answers by name, or nothing when the form was left:
+
+```js
+const answers = await cl.executeCommand("form.open", {
+    title: "New Note",
+    fields: [{ name: "title", placeholder: "Title" }, { name: "kind", placeholder: "Kind", options: ["Idea", "Task"] }],
+})
+```
+
+## Preview
+
+`previews` gives what is shown beside the list for a kind of row: `{ text }`, `{ image: path }` or `{ icon }`. The person switches it on with `quickOpen.preview`.
+
+```js
+previews: { note: ({ path }) => ({ text: cl.host.fs.read(path) }) },
+```
+
 ## More
 
 The fields are described in [`devdocs/design.md`](../devdocs/design.md#reference). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.
-
-## With a coding agent
-
-The repository is set up for coding agents such as Claude Code: `AGENTS.md`, `CLAUDE.md` and `devdocs/design.md` describe the rules and the plugin contract, and the tests run without Hammerspoon.
-
-Your own plugins need no clone; they go into your configuration folder. To change the launcher itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone.
 
 ## With Claude Code
 
@@ -77,4 +90,4 @@ The whole documentation is also one text file for a coding agent, with the contr
 Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin that lists my notes.
 ```
 
-To add a plugin to Command Layer itself, work in a clone and see [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+Your own plugins need no clone. To change Command Layer itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone. It finds the rules in `CLAUDE.md` and `AGENTS.md`, and the tests run without Hammerspoon. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).

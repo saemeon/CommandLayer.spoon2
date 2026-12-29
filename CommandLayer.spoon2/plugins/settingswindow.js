@@ -372,6 +372,9 @@ function plugin(cl) {
                 opening = true
                 open()
             },
+        }, {
+            // For a plugin with a switch of its own, so that this one stays the only writer.
+            id: "settingswindow.set", run: ({ key, value }) => { changes.set({ key, property: undefined, value }) },
         }],
         context: { canHaveKeybinding: { item: true, get: (ctx, item) => whatRuns(item) !== null } },
         dispose() {

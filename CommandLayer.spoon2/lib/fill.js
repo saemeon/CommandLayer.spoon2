@@ -11,6 +11,10 @@ const appleScriptString = (value) => `"${String(value).replace(/\\/g, "\\\\").re
 
 const HOLE = /\$\{(?:([\w.]+)|(input|pick):([^}]*))\}/g
 
+/** The questions of a text, each once. The name of one is its hole. */
+const questionsOf = (text) => [...new Map([...text.matchAll(HOLE)].filter(([, , type]) => type).map(([name, , type, words]) =>
+    [name, type === "pick" ? { name, placeholder: "Which one", options: words.split(",").map((word) => word.trim()) } : { name, placeholder: words || "Text" }])).values()]
+
 /** Thrown when the person leaves a question: nothing is to run then. */
 class Left extends Error {}
 
@@ -20,7 +24,7 @@ class Left extends Error {}
  * @param {string} text
  * @param {(key: string) => any} read Gives the value of a key, or a promise of it
  * @param {(value: string) => string} [escape] How a value is written into the text
- * @param {(question: { placeholder: string, options?: string[] }) => Promise<any>} [ask]
+ * @param {(questions: { name: string, placeholder: string, options?: string[] }[]) => Promise<Record<string, any> | undefined>} [ask]
  * @returns {Promise<string>} A key with no value leaves nothing, written with `escape` too; the
  *   parts of a list are written one by one, with a space between
  */
@@ -31,15 +35,11 @@ async function fill(text, read, escape = String, ask) {
         const key = path?.split(".")[0]
         if (key && !values.has(key)) values.set(key, await read(key))
     }
-    const answers = new Map()
-    for (const [hole, , type, words] of holes) {
-        if (!type || answers.has(hole)) continue
-        const answer = await ask?.(type === "pick" ? { placeholder: "Which one", options: words.split(",").map((word) => word.trim()) } : { placeholder: words || "Text" })
-        if (answer === undefined || answer === null) throw new Left("no answer")
-        answers.set(hole, answer)
-    }
+    const questions = questionsOf(text)
+    const answers = questions.length ? await ask?.(questions) : {}
+    if (!answers) throw new Left("no answer")
     return text.replace(HOLE, (hole, path) => {
-        let value = answers.get(hole)
+        let value = answers[hole]
         if (path) {
             const [key, ...fields] = path.split(".")
             value = values.get(key)
@@ -50,10 +50,26 @@ async function fill(text, read, escape = String, ask) {
     })
 }
 
-/** What asks in the launcher, for `fill`. */
-const asker = (cl) => (question) => cl.executeCommand("quickOpen.input", question)
+/** Asks one question after the other in the launcher. Nothing when one was left. */
+async function askEach(cl, questions) {
+    const answers = {}
+    for (const { name, placeholder, options } of questions) {
+        const answer = await cl.executeCommand("quickOpen.input", { placeholder, options })
+        if (answer === undefined || answer === null) return undefined
+        answers[name] = answer
+    }
+    return answers
+}
+
+/**
+ * What asks, for `fill`: the launcher for one answer, a form for more.
+ * @param {any} cl
+ * @param {string} [title] What the form is for
+ */
+const asker = (cl, title) => (questions) => questions.length > 1 && cl.getCommands().some((command) => command.id === "form.open")
+    ? cl.executeCommand("form.open", { title, fields: questions }) : askEach(cl, questions)
 
 /** The context keys a text names. */
 const keysOf = (text) => [...new Set([...text.matchAll(HOLE)].flatMap(([, path]) => path ? [path.split(".")[0]] : []))]
 
-module.exports = { fill, asker, keysOf, Left, shellQuote, appleScriptString }
+module.exports = { fill, asker, askEach, questionsOf, keysOf, Left, shellQuote, appleScriptString }

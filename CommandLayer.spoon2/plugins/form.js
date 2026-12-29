@@ -1,0 +1,90 @@
+// Several questions in one window, for a command that needs more than one answer.
+
+"use strict"
+
+const { askEach } = require("../lib/fill.js")
+
+// The app in front is getting the focus back, and the command may type into it.
+const BACK_SECONDS = 0.15
+
+function plugin(cl) {
+    /** @type {{ id: number, title: string, fields: any[], finish: (answers?: any) => void } | null} The form on screen */
+    let shown = null
+    let count = 0
+
+    const optionOf = (option) => typeof option === "object" && option !== null ? option : { label: String(option), value: option }
+
+    /**
+     * Asks for several values.
+     * @param {{ title?: string, fields: { name: string, placeholder?: string, options?: any[] }[] }} form
+     * @returns {Promise<Record<string, any> | undefined>} The answers by name, or nothing when the form was left
+     */
+    async function open({ title = "Command Layer", fields }) {
+        shown?.finish()
+        await cl.executeCommand("quickOpen.hide")
+        /** @type {(answers?: any) => void} */
+        let answer = () => {}
+        const answered = new Promise((resolve) => { answer = resolve })
+        const mine = {
+            id: ++count, title, fields,
+            finish(answers) {
+                if (shown !== mine) return
+                shown = null
+                cl.host.formWindow.close()
+                cl.host.after(BACK_SECONDS, () => answer(answers))
+            },
+        }
+        shown = mine
+        if (!cl.host.formWindow?.open(() => mine.finish())) {
+            shown = null
+            // The launcher asks where there is no window for a form.
+            return askEach(cl, fields)
+        }
+        return answered
+    }
+
+    const does = {
+        submit({ values }) {
+            const { fields, finish } = /** @type {any} */ (shown)
+            const answers = {}
+            fields.forEach(({ name, placeholder, options }, index) => {
+                const value = options ? options.map(optionOf)[Number(values?.[index])]?.value : values?.[index]
+                if (value === undefined || String(value).trim() === "") throw new Error(`"${placeholder ?? name}" is empty`)
+                answers[name] = value
+            })
+            finish(answers)
+        },
+        cancel: () => shown?.finish(),
+    }
+
+    /** Answers one message of the page. */
+    function handle(text) {
+        try {
+            const message = JSON.parse(text)
+            if (!shown) return { done: true }
+            if (message?.do === "state") {
+                const { id, title, fields } = shown
+                return { state: JSON.stringify({ id, title, fields: fields.map(({ name, placeholder, options }) => ({ label: placeholder ?? name, options: options?.map((option) => optionOf(option).label) })) }) }
+            }
+            if (!Object.hasOwn(does, message?.do)) throw new Error("The page asked for something unknown")
+            does[message.do](message)
+            return { done: true }
+        } catch (error) {
+            return { error: error.message }
+        }
+    }
+
+    cl.host.formWindow?.connect(handle)
+
+    return {
+        name: "form", displayName: "Forms",
+        description: "Asks for several values in one window. A command, link, script or task of your own uses it when it has more than one ${input:…} or ${pick:…}. When this is off, the launcher asks one after the other.",
+        commands: [{ id: "form.open", run: open }],
+        dispose() {
+            shown?.finish()
+            cl.host.formWindow?.disconnect(handle)
+        },
+    }
+}
+
+module.exports = plugin

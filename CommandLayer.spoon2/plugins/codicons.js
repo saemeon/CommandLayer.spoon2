@@ -481,6 +481,7 @@ function plugin(cl) {
                 cl.alert(`Copied ${name}`)
             },
         }],
+        previews: { icon: ({ icon }) => ({ icon }) },
         sources: { "codicons.icons": { mode: "list", kinds: ["icon"], pickers: ["icons"], rows } },
         pickers: [{ name: "icons", description: "The icons a plugin or a list can use. Return copies the name.", title: "Icons", prefix: "icons ", placeholder: "Find an icon by its SF Symbol or codicon name", empty: "No such icon" }],
     }

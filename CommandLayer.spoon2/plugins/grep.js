@@ -6,6 +6,10 @@
 // Shorter text is on too many lines to be of use.
 const MIN_LENGTH = 3
 
+// Shown around a line found.
+const LINES_BEFORE = 6
+const LINES_AFTER = 40
+
 // Stands between the path, the line number and the text. A colon can be in a file's name.
 const SEPARATOR = "\x1f"
 
@@ -74,7 +78,7 @@ function plugin(cl) {
         const base = paths.length > 1 || !cl.host.fs.isDirectory(paths[0]) ? parentOf(paths[0]) : paths[0]
         const inside = base === "/" ? "/" : `${base}/`
         const rows = parseMatches(result.stdout, cl.setting("maxResults")).map(({ path, line, text }) => ({
-            key: `${path}:${line}`, path, line, label: text || nameOf(path),
+            kind: "textMatch", key: `${path}:${line}`, path, line, label: text || nameOf(path),
             description: `${path.startsWith(inside) ? path.slice(inside.length) : short(path)}:${line}`,
         }))
         // 1 is nothing found. After an error the lines found before it are still of use.
@@ -84,6 +88,14 @@ function plugin(cl) {
             return [...rows, notice(why, `The search in ${where} failed`)]
         }
         return rows.length > 0 ? rows : [notice(`No results for “${query.trim()}”`, `In ${where}`)]
+    }
+
+    // The lines around the one found.
+    async function preview({ path, line }) {
+        const first = Math.max(1, line - LINES_BEFORE)
+        const { stdout } = await cl.exec("/usr/bin/sed", ["-n", `${first},${line + LINES_AFTER}p;${line + LINES_AFTER}q`, path])
+        const lines = stdout.replace(/\n$/, "").split("\n")
+        return { text: lines.map((text, index) => `${first + index === line ? "▸" : " "} ${String(first + index).padStart(4)}  ${text.slice(0, 300).replace(/\t/g, "    ")}`).join("\n") }
     }
 
     return {
@@ -108,6 +120,7 @@ function plugin(cl) {
             },
             run: ({ match }) => cl.executeCommand("editor.open", { target: match.path, line: match.line }),
         }],
+        previews: { textMatch: preview },
         sources: {
             "grep.search": { mode: "search", delay: 0.15, rows: searchRows },
         },

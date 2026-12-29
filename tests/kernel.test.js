@@ -1233,6 +1233,54 @@ describe("core gaps", () => {
     })
 })
 
+describe("preview", () => {
+    const made = (settings = { "quickOpen.preview": true }) => {
+        const drawn = []
+        const shows = { doc: async ({ label }) => { if (label === "Bad") throw new Error("gone"); return { text: `in ${label}` } } }
+        const docs = () => ({
+            name: "docs", configurationDefaults: { "quickOpen.defaultPicker": "root" }, previews: shows, pickers: [{ name: "root", order: "given" }],
+            sources: { "docs.rows": { mode: "list", pickers: ["root"], rows: () => [...["One", "Two", "Bad"].map((label) => ({ kind: "doc", id: label, label })), { kind: "other", id: "x", label: "Other" }] } },
+        })
+        const all = setup([docs], { settings: JSON.stringify(settings) })
+        Object.assign(all.host.presenter, { preview: (content) => { drawn.push(content) } })
+        const highlight = async (label) => { all.host.highlight(label); all.host.presenter.onHighlight(all.host.selected); await tick() }
+        return { ...all, drawn, highlight }
+    }
+
+    it("shows the highlighted row, and nothing for one that has none or fails", async () => {
+        const { kernel, drawn, highlight, problems } = made()
+        assert.deepEqual(problems, [])
+        kernel.enter()
+        await tick()
+        await highlight("One")
+        await highlight("One")
+        assert.deepEqual(drawn, [{ text: "in One" }])
+        await highlight("Other")
+        await highlight("Bad")
+        assert.deepEqual(drawn.slice(1), [null, null])
+    })
+
+    it("drops one that comes after the highlight has moved on, or the launcher has closed", async () => {
+        const { kernel, drawn, highlight } = made()
+        kernel.enter()
+        await tick()
+        await Promise.all([highlight("One"), highlight("Two")])
+        assert.deepEqual(drawn, [{ text: "in Two" }])
+        const late = highlight("One")
+        kernel.hide()
+        await late
+        assert.equal(drawn.length, 1)
+    })
+
+    it("is off as shipped", async () => {
+        const { kernel, drawn, highlight } = made({})
+        kernel.enter()
+        await tick()
+        await highlight("One")
+        assert.deepEqual(drawn, [])
+    })
+})
+
 describe("a plugin that needs a program", () => {
     const here = new Set()
     const made = (settings, keybindings) => {

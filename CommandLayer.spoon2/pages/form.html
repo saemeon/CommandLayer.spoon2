@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Command Layer Form</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#d9d9de, #3a3a3e); --soft: light-dark(#6b6b70, #98989f); --card: light-dark(#fff, #262629); --page: light-dark(#f4f4f6, #1c1c1e); --accent: light-dark(#0a66d8, #4a9bff); }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px 22px; font: 13px/1.45 -apple-system, sans-serif; background: var(--page); cursor: default; }
+h1 { margin: 0 0 14px; font-size: 17px; }
+label { display: block; margin-bottom: 12px; color: var(--soft); }
+input, select, button { font: inherit; }
+input, select { display: block; width: 100%; margin-top: 3px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: CanvasText; }
+footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+button { border: 1px solid var(--line); background: var(--card); color: CanvasText; border-radius: 6px; padding: 4px 14px; }
+button.main { background: var(--accent); border-color: transparent; color: light-dark(#fff, #10131a); }
+#message { color: light-dark(#b3261e, #ff8a80); margin: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<form>
+<h1></h1>
+<div id="fields"></div>
+<p id="message" role="status"></p>
+<footer><button type="button" id="cancel">Cancel</button><button class="main">Run</button></footer>
+</form>
+<script>
+"use strict"
+const form = document.querySelector("form")
+const ask = async (message) => {
+    const answer = await window.webkit.messageHandlers.commandlayer.postMessage(JSON.stringify(message))
+    document.getElementById("message").textContent = answer?.error ?? ""
+    return answer
+}
+let asked = null
+async function refresh() {
+    const answer = await ask({ do: "state" })
+    // The same form drawn again would lose what was typed.
+    if (!answer?.state || answer.state === asked) return
+    asked = answer.state
+    const { title, fields } = JSON.parse(answer.state)
+    document.querySelector("h1").textContent = title
+    document.getElementById("fields").replaceChildren(...fields.map(({ label, options }) => {
+        const line = document.createElement("label")
+        const input = document.createElement(options ? "select" : "input")
+        input.required = true
+        if (options) input.append(...options.map((option, index) => new Option(option, String(index))))
+        else input.autocomplete = "off"
+        line.append(label, input)
+        return line
+    }))
+    form.querySelector("input, select")?.focus()
+}
+window.refresh = refresh
+form.onsubmit = (event) => {
+    event.preventDefault()
+    ask({ do: "submit", values: [...form.querySelectorAll("input, select")].map((input) => input.value) })
+}
+document.getElementById("cancel").onclick = () => ask({ do: "cancel" })
+window.addEventListener("keydown", (event) => { if (event.key === "Escape" && !event.isComposing) ask({ do: "cancel" }) })
+refresh()
+</script>
+</body>
+</html>

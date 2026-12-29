@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { create, placeOn, caretToEnd, imageOf } = require("../CommandLayer.spoon2/host/presenter.js")
+const { create, placeOn, beside, caretToEnd, imageOf } = require("../CommandLayer.spoon2/host/presenter.js")
 
 describe("the chooser's place", () => {
     it("is centred on the screen it is given, a quarter of the way down, at the set share of its width", () => {
@@ -140,5 +140,16 @@ describe("the glyph of an icon font", () => {
         style = "light"
         assert.equal(imageOf(icon), light)
         assert.equal(drawn, 2)
+    })
+})
+
+describe("the place of a preview", () => {
+    const screen = { x: 0, y: 25, w: 1440, h: 875 }
+    it("is to the right of the list, within the screen", () => {
+        assert.deepEqual(beside({ x: 432, y: 244, w: 576, h: 500 }, screen), { x: 1018, y: 244, w: 412, h: 500 })
+        assert.deepEqual(beside({ x: 432, y: 244, w: 576, h: 90 }, screen), { x: 1018, y: 244, w: 412, h: 360 })
+    })
+    it("is nowhere when the list leaves no room", () => {
+        assert.equal(beside({ x: 200, y: 244, w: 1040, h: 500 }, screen), null)
     })
 })

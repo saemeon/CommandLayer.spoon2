@@ -3,7 +3,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 
 ## In progress
 - [ ] [Settings window](#settings-window)
-- [ ] [Prototype of a web presenter](#prototype-of-a-web-presenter)
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
@@ -13,9 +12,10 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
-- A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser: Clipboard (blagerweij) in about 15 lines, ClipHistory (znull) with a wait of 0.25 s before the first preview.
+- Beside a row: tags. Instead of a list: a grid. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
 - The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).
 - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
+- More under `cmd+k` for a command, as Raycast has (owner, 2026-12-29, by voice): Add to Favorites, Copy Link (`plugins/urlhandler.js` runs one), Configure Command and Configure Plugin (the settings window at that place), Reset Ranking, Disable Command. The actions as a small panel over the list, as an experiment; the owner likes the step into a list. Then a calendar, seen in Raycast.
 - Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
 - Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. Its chooser mock lacks `refreshChoices`, `selectedRow`, `query` and more that `host/presenter.js` uses, so it fits the small services only.
 - A sign that a command is still running (AppLauncher.spoon2 shows a menu bar dot after 0.2 s). The launcher no longer waits for a slow command that stays, so no time limit is needed; only the sign is open.
@@ -65,15 +65,6 @@ done when: the README and the documentation describe the launcher as it is now, 
 - [x] the changes since the last release, read from `devdocs/log.md` and the commits: among them Spaces, your own actions with the right-click entry, questions in commands and links, project tasks, the learning order, `runCommands`, `when` in lists, Set Keybinding…
 - [x] the examples in the README's Configuration still fit the settings
 - [ ] the owner has read the short README and the pages in `docs/` (owner)
-
-#### Prototype of a web presenter
-done when: opening time, typing and focus are measured against the built-in list, and the owner has chosen whether to go on (owner)
-More forms, as the key panel is one: a grid, a list with a preview. The kernel needs no change to take a presenter.
-- [x] a list with a preview, measured (2026-12-29, `devdocs/log.md`); a grid drawn, its columns are still too wide
-- Q: Shall the web presenter be built, as a choice beside the Hammerspoon Chooser?
-  - why: it can draw a preview and a grid. It opens in about twice the time, has no glass, and makes Hammerspoon the app in front
-  - options: build it for single lists, the chooser stays the default | leave it
-  - proposed: build it for single lists, such as the icons as a grid and files with a preview
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
@@ -146,6 +137,9 @@ The command line tools (2026-12-29), each once its program is installed:
 - [ ] `bluetooth `: the headphones connected and disconnected; Translate on selected text, once English and German are downloaded in System Settings
 - [x] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app
 - [ ] New Claude Session… opens one in a project
+- [ ] Welcome: the permissions are right, a button opens System Settings, a switch turns a plugin on and the page stays
+- [ ] with `"quickOpen.preview": true`: `files ` shows a text, a picture and a folder beside the list; it goes with the list; the arrow keys stay quick
+- [ ] a shell command with two questions shows a form; tab, return and escape work, and the app in front has the focus back
 - [ ] a command whose program is missing (`>describe data`, DuckDB) is last and says what to install
 - [ ] qBittorrent: switched on and with the address set, `qbittorrent ` shows the downloads and their speed changes; a pick pauses one and resumes it; Set API Key… when it asks for a sign-in
 - [ ] Radarr and Sonarr: with an address set, `cmd+.` on an IMDb page opens the search with the title found
