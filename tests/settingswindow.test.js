@@ -40,8 +40,10 @@ function launcher(files = {}, more = []) {
     kernel = made.kernel
     timers.length = 0
     load()
-    const send = (message) => { const answer = page.handler(JSON.stringify(message)); if (answer.done) load(); return answer }
     const state = () => JSON.parse(page.handler(JSON.stringify({ do: "state" })).state)
+    // As the page does: it is drawn again once the launcher has read the files.
+    const send = (message) => { const answer = page.handler(JSON.stringify(message)); if (answer.done) { load(); state() } return answer }
+    if (page.handler) state()
     return { ...made, texts, page, send, state, list: (name) => state().lists.find((each) => each.name === name), settings: () => jsonc.parse(texts["settings.json"] ?? "").value, keys: () => jsonc.parse(texts["keybindings.json"] ?? "").value }
 }
 
@@ -212,7 +214,7 @@ describe("settings window", () => {
 
     it("names and describes each plugin, one that is off too", () => {
         const { state } = launcher({ "settings.json": '{ "demo.enabled": false }' })
-        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, pickers: [{ name: "demo", title: "Demo" }] })
+        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, pickers: [{ name: "demo", prefix: "demo ", title: "Demo" }] })
         assert.equal(state().settings.find((each) => each.key === "demo.enabled").description, "Switches Demo Plugin on. Shows a demo.")
     })
 
@@ -317,16 +319,14 @@ describe("settings window", () => {
 
     it("reads a part that is a list or an object as JSON, and a text as it is", () => {
         const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
-        const said = []
-        const make = new Function("say", "textControl", `${/const asText = [\s\S]*?\nfunction jsonControl[\s\S]*?\n}\n/.exec(html)?.[0]}; return jsonControl`)((text) => said.push(text), ({ value }, read) => ({ value, read }))
+        const make = new Function("textControl", `${/const asText = [\s\S]*?\nfunction jsonControl[\s\S]*?\n}\n/.exec(html)?.[0]}; return jsonControl`)(({ value }, read) => ({ value, read }))
         const typed = (type, text) => { let got; make({ key: "k 1 part", type }, (value) => { got = value }).read(text); return got }
         assert.equal(typed(["string", "array"], "ls -l | wc"), "ls -l | wc")
         assert.deepEqual(typed(["string", "array"], '["ls", "-l"]'), ["ls", "-l"])
         assert.deepEqual(typed("array", "[0, 0, 0.5, 1]"), [0, 0, 0.5, 1])
         assert.equal(typed("array", ""), null)
-        assert.equal(said.length, 0)
-        assert.equal(typed("array", "0, 0"), undefined)
-        assert.match(said[0], /part must be written as JSON/)
+        assert.equal(typed("array", "0, 0"), "0, 0")
+        assert.equal(typed(["string", "array"], "[ -f y ] && echo"), "[ -f y ] && echo")
         assert.equal(make({ key: "k", type: "array", value: [1, "a"] }, () => {}).value, '[1,"a"]')
     })
 
@@ -340,7 +340,7 @@ describe("settings window", () => {
 
     it("changes one field of a list and keeps the comments, then takes it back", () => {
         const { send, list, texts, settings } = launcher({ "settings.json": '// mine\n{\n    "demo.size": 4, // four\n}\n' })
-        assert.deepEqual(send({ do: "list", name: "demo", field: "order", value: "given" }), { done: true, name: null })
+        assert.deepEqual(send({ do: "list", name: "demo", field: "order", value: "given" }), { done: true, saved: true, name: null })
         assert.equal(list("demo").values.order, "given")
         assert.deepEqual(list("demo").changed, ["order"])
         assert.match(texts["settings.json"], /^\/\/ mine\n\{\n {4}"demo\.size": 4, \/\/ four\n/)
@@ -350,7 +350,7 @@ describe("settings window", () => {
 
     it("keeps the keys of a list whose prefix changes", async () => {
         const { send, list, kernel, host } = launcher({ "keybindings.json": '[{ "key": "cmd+e", "command": "quickOpen", "args": { "query": "demo " } }]' })
-        assert.deepEqual(send({ do: "list", name: "demo", field: "prefix", value: "d " }), { done: true, name: null })
+        assert.deepEqual(send({ do: "list", name: "demo", field: "prefix", value: "d " }), { done: true, saved: true, name: null })
         assert.deepEqual(list("demo").keys.map((entry) => entry.key).sort(), ["cmd+d", "cmd+e"])
         kernel.enter()
         kernel.press("cmd+d")
@@ -388,6 +388,75 @@ describe("settings window", () => {
         assert.deepEqual(settings(), {})
     })
 
+    it("shows a shipped key that the person's file removes, and puts it back", () => {
+        const { send, state, list, keys } = launcher()
+        send({ do: "removeKey", name: "demo", key: "cmd+d" })
+        assert.deepEqual(keys(), [{ key: "cmd+d", command: "-quickOpen" }])
+        assert.deepEqual(list("demo").keys, [{ key: "cmd+d", global: false, own: false, removed: true }])
+        assert.deepEqual(state().keybindings.filter((row) => row.what.name === "demo").map((row) => [row.key, row.removed, row.source]), [["cmd+d", true, "demo"]])
+        assert.ok(send({ do: "removeKey", name: "demo", key: "cmd+d" }).error)
+        assert.ok(send({ do: "restoreKey", name: "demo", key: "cmd+d" }).done)
+        assert.deepEqual(keys(), [])
+        assert.deepEqual(list("demo").keys, [{ key: "cmd+d", global: false, own: false }])
+        assert.match(send({ do: "restoreKey", name: "demo", key: "cmd+d" }).error, /was not removed/)
+    })
+
+    it("removes the key with the condition that was clicked", () => {
+        const file = [{ key: "f5", command: "workbench.reload", when: "a" }, { key: "f5", command: "workbench.reload", when: "b" }]
+        const { send, keys } = launcher({ "keybindings.json": JSON.stringify(file) })
+        assert.ok(send({ do: "removeKey", command: "workbench.reload", key: "f5", when: "a" }).done)
+        assert.deepEqual(keys(), [file[1]])
+    })
+
+    it("changes nothing until the page shows the file as it is", () => {
+        const { page, texts, state } = launcher()
+        const send = (message) => page.handler(JSON.stringify(message))
+        const show = (element) => ({ do: "show", name: "root", element, value: false })
+        assert.ok(send(show("demo.one")).saved)
+        const first = texts["settings.json"]
+        assert.match(send(show("workbench.reload")).error, /settings.json has just changed/)
+        assert.equal(texts["settings.json"], first)
+        state()
+        assert.ok(send(show("workbench.reload")).done)
+        texts["settings.json"] = '{ "demo.tags": ["typed in the editor"] }'
+        assert.match(send({ do: "set", key: "demo.tags", value: ["b"] }).error, /has just changed/)
+        assert.equal(send({ do: "edit", file: "settings" }).saved, false)
+    })
+
+    it("says when a change made no difference, as the files are not read again then", () => {
+        const { send } = launcher({ "settings.json": '{ "demo.size": 5 }' })
+        assert.equal(send({ do: "set", key: "demo.size", value: 5 }).saved, false)
+        assert.equal(send({ do: "set", key: "demo.size", value: 6 }).saved, true)
+    })
+
+    it("does not save over an entry it left out as wrong, but resets the setting", () => {
+        const text = '{ "demo.tags": ["a", 5], "pickers": { "root": { "without": ["demo.one", 5] } } }'
+        const { send, texts } = launcher({ "settings.json": text })
+        assert.match(send({ do: "set", key: "demo.tags", value: ["a", "b"] }).error, /Correct this in settings.json first. demo.tags, entry 2: must be string/)
+        assert.match(send({ do: "show", name: "root", element: "demo.one", value: true }).error, /Correct this .*without, entry 2/)
+        assert.equal(texts["settings.json"], text)
+        assert.ok(send({ do: "set", key: "demo.tags", value: null }).done)
+    })
+
+    it("leaves the keys alone when a new prefix cannot be saved, and does not write one twice", () => {
+        const broken = launcher({ "settings.json": '{ "pickers": [] }' })
+        assert.ok(broken.send({ do: "list", name: "demo", field: "prefix", value: "x " }).error)
+        assert.equal(broken.texts["keybindings.json"], null)
+        const { send, keys } = launcher()
+        for (const value of ["x ", null, "z "]) assert.ok(send({ do: "list", name: "demo", field: "prefix", value }).done)
+        assert.deepEqual(keys(), [{ key: "cmd+d", command: "quickOpen", args: { picker: "demo" } }])
+    })
+
+    it("does not give a list its shipped prefix back when another list has taken it", () => {
+        const { send } = launcher()
+        send({ do: "list", name: "demo", field: "prefix", value: "x " })
+        assert.ok(send({ do: "create", title: "Mine", prefix: "demo ", sources: ["demo.one"] }).done)
+        assert.match(send({ do: "list", name: "demo", field: "prefix", value: null }).error, /already opens Mine/)
+        assert.ok(send({ do: "create", title: "Bad", prefix: 5, sources: ["demo.one"] }).error)
+        assert.ok(send({ do: "create", title: "Bad", prefix: "", sources: ["zz"] }).error)
+        assert.ok(send({ do: "list", name: "demo", field: "constructor", value: 1 }).error)
+    })
+
     it("adds a key for a list and removes it again", () => {
         const { send, list, keys } = launcher({ "keybindings.json": '[\n    // first\n    { "key": "cmd+j", "command": "workbench.reload" }\n]\n' })
         send({ do: "addKey", name: "demo", key: "Shift+Cmd+L", global: true })
@@ -396,7 +465,7 @@ describe("settings window", () => {
         send({ do: "removeKey", name: "demo", key: "shift+cmd+l" })
         assert.deepEqual(keys(), [{ key: "cmd+j", command: "workbench.reload" }])
         send({ do: "removeKey", name: "demo", key: "cmd+d" })
-        assert.deepEqual(list("demo").keys, [])
+        assert.deepEqual(list("demo").keys.filter((entry) => !entry.removed), [])
     })
 
     it("gives a command a key, and takes a shipped one away", () => {

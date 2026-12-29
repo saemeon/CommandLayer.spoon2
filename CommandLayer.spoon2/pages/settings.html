@@ -23,6 +23,8 @@ table.keys th:nth-child(2) { width: 124px; }
 table.keys th:nth-child(3) { width: 104px; }
 table.keys th:nth-child(4) { width: 126px; }
 table.keys kbd { white-space: nowrap; }
+kbd.removed { text-decoration: line-through; opacity: .55; }
+main.saving { cursor: progress; }
 table.keys td { overflow-wrap: anywhere; }
 table.keys small { display: block; color: var(--soft); }
 table.keys tr[aria-selected=true] small { color: inherit; }
@@ -141,21 +143,64 @@ function el(tag, props = {}, ...children) {
 const say = (text) => { document.querySelector("#message").textContent = text }
 const ask = (message) => window.webkit.messageHandlers.commandlayer.postMessage(JSON.stringify(message))
 
+// From a change until the page is drawn from the new files. A click in between would start from what
+// was there before, so it does nothing, and a text that is entered then is saved after it.
+let saving = null
+const waiting = []
+const main = document.querySelector("main")
+const isText = (node) => node.matches?.("input[type=text], input[type=number], textarea")
+for (const kind of ["click", "change", "dragstart", "drop"]) {
+    main.addEventListener(kind, (event) => {
+        if (!saving) return
+        event.stopPropagation()
+        if (kind !== "change") event.preventDefault()
+        else if (event.target.ariaLabel) waiting.push([event.target.ariaLabel, event.target.value])
+    }, true)
+}
+function saved() {
+    clearTimeout(saving)
+    saving = null
+    main.classList.remove("saving")
+}
+
 async function change(message) {
+    if (saving) return { error: "A change is being saved" }
+    const from = window.event?.target
+    // The files are read again after a save, and the page with them; if not, the page asks by itself.
+    saving = setTimeout(() => window.refresh(), 3000)
+    main.classList.add("saving")
     const answer = await ask(message)
     say(answer.error ?? "")
-    // The files are read again after a save, and the page with them. A refused change is taken back now.
-    if (answer.error) draw()
+    if (!answer.saved) {
+        saved()
+        // A refused text stays in its field, to be corrected. A switch goes back.
+        if (!answer.error || !from || !isText(from)) draw()
+    }
+    return answer
+}
+
+// What is typed in the forms that add something, by the name of the form, until it is added.
+const forms = {}
+const formOf = (name, empty = {}) => forms[name] ??= empty
+async function submit(name, message) {
+    const answer = await message
+    if (answer && !answer.error) delete forms[name]
     return answer
 }
 
 window.refresh = async function refresh() {
     const answer = await ask({ do: "state" })
+    saved()
     if (answer.error) { say(answer.error); return }
     state = JSON.parse(answer.state)
     found = {}
     say(state.unreadable.length ? `${state.unreadable.join(" and ")} has a mistake; nothing can be changed until it is solved` : state.problems[0] ?? "")
     draw()
+    while (waiting.length && !saving) {
+        const [label, value] = waiting.shift()
+        const node = main.querySelector(`[aria-label="${CSS.escape(label)}"]`)
+        if (node && node.value !== value) { node.value = value; node.dispatchEvent(new Event("change", { bubbles: true })) }
+    }
 }
 
 async function loadElements(source) {
@@ -189,15 +234,20 @@ function chordOf(event) {
 
 // The keys of a list or a command, and a row to add one.
 function keyRows(keys, what) {
-    const rows = keys.map((key) => row(el("kbd", {}, key.key), [key.fixed && "set in Hammerspoon's init.js", key.global ? "works everywhere" : "works while the launcher is open", key.when && `when ${key.when}`].filter(Boolean).join(", "),
-        key.fixed ? null : el("button", { className: "x", ariaLabel: `Remove ${key.key}`, onclick: () => change({ do: "removeKey", ...what, key: key.key }) }, "✕")))
-    const everywhere = el("input", { type: "checkbox" })
-    const key = el("input", { type: "text", placeholder: "Press or type a key", ariaLabel: "New key", onkeydown(event) {
+    const rows = keys.map((key) => key.removed ? row(el("kbd", { className: "removed" }, key.key), "removed in keybindings.json",
+        el("button", { className: "plain", ariaLabel: `Put back ${key.key}`, onclick: () => change({ do: "restoreKey", ...what, key: key.key }) }, "Put Back")) : row(el("kbd", {}, key.key), [key.fixed && "set in Hammerspoon's init.js", key.global ? "works everywhere" : "works while the launcher is open", key.when && `when ${key.when}`].filter(Boolean).join(", "),
+        key.fixed ? null : el("button", { className: "x", ariaLabel: `Remove ${key.key}`, onclick: () => change({ do: "removeKey", ...what, key: key.key, when: key.when }) }, "✕")))
+    const name = `key ${JSON.stringify(what)}`
+    const typed = formOf(name, { key: "", global: false })
+    const everywhere = el("input", { type: "checkbox", checked: typed.global, onchange: () => { typed.global = everywhere.checked } })
+    const key = el("input", { type: "text", value: typed.key, placeholder: "Press or type a key", ariaLabel: "New key", oninput: () => { typed.key = key.value }, onkeydown(event) {
         const chord = chordOf(event)
-        if (chord) { event.preventDefault(); key.value = chord }
+        if (chord) { event.preventDefault(); typed.key = key.value = chord }
+        else if (event.key === "Enter") add()
     } })
+    const add = () => submit(name, change({ do: "addKey", ...what, ...typed }))
     return [...rows, row("Add a key", null, el("label", {}, everywhere, " everywhere"), key,
-        el("button", { className: "plain", onclick: () => change({ do: "addKey", ...what, key: key.value, global: everywhere.checked }) }, "Add"))]
+        el("button", { className: "plain", onclick: add }, "Add"))]
 }
 
 // The fields of a list that is a view, or the one the launcher opens with, that would do nothing or shut it.
@@ -236,7 +286,7 @@ function listPage(list) {
     const toggle = (name) => el("input", { type: "checkbox", checked: !list.without.includes(name), ariaLabel: `Show ${name}`, onchange: (event) => change({ do: "show", name: list.name, element: name, value: event.target.checked }) })
     const configure = (name) => {
         const target = state.lists.find((each) => each.name === name && each.parent)
-        return target ? [...(target.keys ?? []).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${name}`, onclick: () => go(name) }, "Configure…")] : []
+        return target ? [...(target.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${name}`, onclick: () => go(name) }, "Configure…")] : []
     }
     const element = ({ name, label }, className = "") => { const line = row(label, name, ...configure(name), toggle(name)); if (className) line.classList.add(className); return line }
     const listed = new Set([...list.entries.map((each) => each.name), ...list.sources, ...list.joined])
@@ -293,8 +343,9 @@ function valuesControl({ key, value, items, uniqueItems }, set) {
         const left = (items.enum ?? [true, false]).filter((each) => !values.includes(each) || !uniqueItems)
         return el("div", { className: "card values" }, ...values.map(taken), row(dropdown([["", "Add…"], ...left.map((each, index) => [String(index), String(each)])], "", (index) => { if (index) set([...values, left[index]]) }, { ariaLabel: `Add to ${key}` })))
     }
-    const more = el("input", { type: isNumber(items) ? "number" : "text", step: "any", ariaLabel: `Add to ${key}` })
-    const add = () => { if (more.value.trim()) set([...values, isNumber(items) ? Number(more.value) : more.value.trim()]) }
+    const typed = formOf(key, { more: "" })
+    const more = el("input", { type: isNumber(items) ? "number" : "text", step: "any", value: typed.more, ariaLabel: `Add to ${key}`, oninput: () => { typed.more = more.value } })
+    const add = () => { if (more.value.trim()) submit(key, set([...values, isNumber(items) ? Number(more.value) : more.value.trim()])) }
     more.onkeydown = (event) => { if (event.key === "Enter") add() }
     return el("div", { className: "card values" }, ...values.map(taken),
     el("div", { className: "row" }, more, el("button", { className: "plain", onclick: add }, "Add")))
@@ -302,12 +353,13 @@ function valuesControl({ key, value, items, uniqueItems }, set) {
 
 // The rows of an array whose order counts: moved by dragging or with the arrows, and taken out.
 function movable(entries, set, contentOf) {
-    const move = (from, to) => { if (from === to || !entries[from]) return draw(); entries.splice(to, 0, ...entries.splice(from, 1)); set(entries) }
+    const without = (index) => entries.filter((_, at) => at !== index)
+    const move = (from, to) => from === to || !entries[from] ? draw() : set(without(from).toSpliced(to, 0, entries[from]))
     return entries.map((entry, index) => {
         const line = row(...contentOf(entry, index),
             el("button", { className: "x", ariaLabel: `Up ${index + 1}`, disabled: index === 0, onclick: () => move(index, index - 1) }, "↑"),
             el("button", { className: "x", ariaLabel: `Down ${index + 1}`, disabled: index === entries.length - 1, onclick: () => move(index, index + 1) }, "↓"),
-            el("button", { className: "x", ariaLabel: `Remove ${index + 1}`, onclick: () => { entries.splice(index, 1); set(entries) } }, "✕"))
+            el("button", { className: "x", ariaLabel: `Remove ${index + 1}`, onclick: () => set(without(index)) }, "✕"))
         line.draggable = true
         line.ondragstart = (event) => event.dataTransfer.setData("text/plain", String(index))
         line.ondragover = (event) => { event.preventDefault(); line.classList.add("over") }
@@ -345,13 +397,13 @@ const commandControl = ({ key, value }, set) => el("div", { className: "card" },
 // A setting that holds commands in an order. Args are written in the file and kept here.
 function commandsControl({ key, value, items }, set) {
     const entries = (value ?? []).map((entry) => typeof entry === "string" ? { command: entry } : { ...entry })
-    const store = () => set(entries.map((entry) => Object.keys(entry).length === 1 ? entry.command : entry))
+    const store = (next = entries) => set(next.map((entry) => Object.keys(entry).length === 1 ? entry.command : entry))
     const isLine = (entry) => items.lines && entry.command === "-"
     const titled = (entry, index) => field(entry.title ?? "", (title) => { if (title.trim()) entry.title = title.trim(); else delete entry.title; store() }, { placeholder: "Own title", ariaLabel: `Title of ${key} ${index + 1}` })
     return el("div", { className: "card commands" },
         ...movable(entries, store, (entry, index) => isLine(entry) ? [el("hr"), null] : [commandName(entry.command), [commandName(entry.command) === entry.command ? null : entry.command, entry.args && `with ${JSON.stringify(entry.args)}`].filter(Boolean).join(" "), items.properties?.title ? titled(entry, index) : null]),
-        el("div", { className: "row", style: "align-items:start" }, commandSearch("Add a command…", (command) => { entries.push({ command }); store() }, `Add to ${key}`),
-            items.lines ? el("button", { className: "plain", onclick: () => { entries.push({ command: "-" }); store() } }, "Add a Line") : null))
+        el("div", { className: "row", style: "align-items:start" }, commandSearch("Add a command…", (command) => store([...entries, { command }]), `Add to ${key}`),
+            items.lines ? el("button", { className: "plain", onclick: () => store([...entries, { command: "-" }]) }, "Add a Line") : null))
 }
 
 // What only the file can change is shown as it is.
@@ -361,19 +413,21 @@ function shownValue(value) {
     return lines.length ? [el("div", { className: "card" }, ...lines.map(([label, note]) => row(label, note)))] : []
 }
 
-// A part of an entry that is a list or an object, or can be one, is written as JSON.
+// A part of an entry that is a list or an object, or can be one, is written as JSON. What does not read
+// as JSON is taken as a text, and refused where a text does not fit.
 const PLAIN = ["string", "number", "integer", "boolean"]
 const asText = (value) => value === undefined ? "" : typeof value === "string" ? value : JSON.stringify(value)
 function jsonControl({ key, type, value, editPresentation }, set) {
     const read = (text) => {
+        if (!text.trim()) return set(null)
         if ([type].flat().includes("string") && !/^\s*[[{]/.test(text)) return set(text)
-        try { set(text.trim() ? JSON.parse(text) : null) } catch { say(`${key.split(" ").at(-1)} must be written as JSON, such as ${type === "array" ? '[1, "two"]' : '{ "symbol": "play" }'}`) }
+        try { return set(JSON.parse(text)) } catch { return set(text) }
     }
-    return textControl({ key, value: asText(value), editPresentation }, read)
+    return textControl({ key, value: asText(value), editPresentation, placeholder: { array: '[1, "two"]', object: '{ "symbol": "play" }' }[type] ?? "" }, read)
 }
-const textControl = ({ key, value, editPresentation }, set) => editPresentation === "multilineText"
+const textControl = ({ key, value, editPresentation, placeholder = "" }, set) => editPresentation === "multilineText"
     ? el("textarea", { value: value ?? "", rows: Math.min(8, (value ?? "").split("\n").length), spellcheck: false, ariaLabel: key, onchange: (event) => set(event.target.value) })
-    : field(value ?? "", set, { ariaLabel: key })
+    : field(value ?? "", set, { ariaLabel: key, placeholder })
 
 // The parts of an entry, each with its name.
 const fieldsOf = (entry, properties, key, done) => Object.entries(properties).map(([name, declared]) => {
@@ -381,6 +435,9 @@ const fieldsOf = (entry, properties, key, done) => Object.entries(properties).ma
     const setting = { ...declared, key: `${key} ${name}`, value: entry[name] ?? declared.default }
     return el("label", {}, `${words(name)} `, PLAIN.includes(declared.type) ? control(setting, store) : jsonControl(setting, store))
 })
+
+// A form whose controls take each letter as it is typed, not only a finished text.
+const typing = (form) => { form.addEventListener("input", (event) => { if (isText(event.target)) event.target.dispatchEvent(new Event("change")) }); return form }
 
 // An array of objects: one row for each. When the first property is one of a set, choosing it adds
 // an entry; otherwise the parts of a new one are filled in first.
@@ -394,10 +451,10 @@ function arrayControl({ key, value, items, offered = () => true }, set) {
         return el("div", { className: "card" }, ...movable(entries, set, (entry, index) => [labelOf(entry[main]), null, ...fieldsOf(entry, others, `${key} ${index + 1}`, done)]),
             row("", null, dropdown([["", `Add a ${main}…`], ...choices(free)], "", (name) => set([...entries, { [main]: name }]), { ariaLabel: `Add to ${key}` })))
     }
-    const fresh = {}
+    const fresh = formOf(key)
     const form = (entry, name, whenDone) => el("div", { className: "fields" }, ...fieldsOf(entry, items.properties, name, whenDone))
     return el("div", { className: "card" }, ...movable(entries, set, (entry, index) => [form(entry, `${key} ${index + 1}`, done), null]),
-        row(form(fresh, `New in ${key}`, () => {}), null, el("button", { className: "plain", ariaLabel: `Add to ${key}`, onclick: () => set([...entries, fresh]) }, "Add")))
+        row(typing(form(fresh, `New in ${key}`, () => {})), null, el("button", { className: "plain", ariaLabel: `Add to ${key}`, onclick: () => submit(key, set([...entries, fresh])) }, "Add")))
 }
 
 // An object with names of the person's own: an array whose entries hold their name too, and their
@@ -408,19 +465,21 @@ function mapControl({ key, value, additionalProperties: declared }, set) {
     const empty = { string: "", boolean: false }[declared.type] ?? 0
     return arrayControl({ key, value: entries, items: { properties: { [NAME]: { type: "string" }, ...(declared.properties ?? { value: declared }) } } }, (next) => {
         const names = next.map((entry) => entry[NAME])
-        if (names.some((name) => !name) || new Set(names).size < names.length) { draw(); return say(`Each entry of ${key} needs a name of its own`) }
-        set(Object.fromEntries(next.map(({ [NAME]: name, ...each }) => [name, declared.properties ? each : each.value ?? empty])))
+        if (names.some((name) => !name) || new Set(names).size < names.length) { say(`Each entry of ${key} needs a name of its own`); return { error: true } }
+        return set(Object.fromEntries(next.map(({ [NAME]: name, ...each }) => [name, declared.properties ? each : each.value ?? empty])))
     })
 }
 
 function newList() {
-    const title = field("", () => {}, { ariaLabel: "Title" })
-    const prefix = field("", () => {}, { ariaLabel: "Prefix", placeholder: "such as “work ”" })
-    const source = dropdown(choices(state.sources.filter((each) => each.list).map((each) => each.name)), "", () => {}, { ariaLabel: "First source" })
+    const free = state.sources.filter((each) => each.list).map((each) => each.name)
+    const typed = formOf("+", { title: "", prefix: "", source: free[0] })
+    const title = field(typed.title, () => {}, { ariaLabel: "Title", oninput: () => { typed.title = title.value } })
+    const prefix = field(typed.prefix, () => {}, { ariaLabel: "Prefix", placeholder: "such as “work ”", oninput: () => { typed.prefix = prefix.value } })
+    const source = dropdown(choices(free), typed.source, (name) => { typed.source = name }, { ariaLabel: "First source" })
     return [el("h2", {}, "New List"), el("p", {}, "More sources can be added afterwards."),
         el("div", { className: "card" }, row("Title", null, title), row("Prefix", "A word ends with a space.", prefix), row("First source", null, source)),
         el("p", { style: "margin-top:14px" }, el("button", { className: "plain", onclick: async () => {
-            const answer = await change({ do: "create", title: title.value, prefix: prefix.value, sources: [source.value] })
+            const answer = await submit("+", change({ do: "create", title: typed.title, prefix: typed.prefix, sources: [typed.source] }))
             if (answer.name) page = `list:${answer.name}`
         } }, "Create"))]
 }
@@ -509,8 +568,8 @@ function keyTable(rows) {
     const lines = rows.flatMap((each, index) => {
         const id = JSON.stringify(each.what)
         const line = el("tr", { "aria-selected": String(editing === id), onclick: () => { editing = editing === id ? null : id; draw() } },
-            el("td", {}, each.label, el("small", {}, each.note)), el("td", {}, each.key ? el("kbd", {}, each.key) : el("button", { className: "x", ariaLabel: `Add a key for ${each.label}` }, "Add key")),
-            el("td", {}, each.key ? [each.global ? "everywhere" : "launcher open", each.when].filter(Boolean).join(", ") : ""), el("td", {}, each.source ?? ""))
+            el("td", {}, each.label, el("small", {}, each.note)), el("td", {}, each.key ? el("kbd", { className: each.removed ? "removed" : "" }, each.key) : el("button", { className: "x", ariaLabel: `Add a key for ${each.label}` }, "Add key")),
+            el("td", {}, each.removed ? "removed" : each.key ? [each.global ? "everywhere" : "launcher open", each.when].filter(Boolean).join(", ") : ""), el("td", {}, each.source ?? ""))
         const same = (other) => JSON.stringify(other.what) === id
         if (editing !== id || rows.findLastIndex(same) !== index) return [line]
         return [line, el("tr", { className: "edit" }, el("td", { colSpan: 4 }, el("div", { className: "card" }, ...keyRows(state.keybindings.filter((other) => same(other) && other.key), each.what))))]
@@ -589,7 +648,6 @@ function draw() {
     if (!list && !group && !["changed", "keys", "+"].includes(page)) return show("set:quickOpen")
 
     const nav = document.querySelector("nav")
-    const main = document.querySelector("main")
     const focused = document.activeElement?.closest("main")?.contains(document.activeElement) ? document.activeElement.ariaLabel : null
     const at = [nav.scrollTop, main.scrollTop]
     const current = list?.parent ? `list:${list.parent}` : page

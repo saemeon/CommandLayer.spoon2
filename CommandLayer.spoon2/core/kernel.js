@@ -163,6 +163,7 @@ function create(host, options = {}) {
     let style = {}
     /** @type {settingsFile.Keybinding[]} */
     let keybindings = []
+    let removedKeybindings = []
     /** @type {settingsFile.Problem[]} */
     let problems = []
     const frecency = frecencyStore.create(options.state?.frecency)
@@ -360,6 +361,7 @@ function create(host, options = {}) {
             getPlugins: () => described.map((each) => ({ ...each, requires: requirementOf(each.requires) })),
             getRows: rowsOf,
             getKeybindings: () => keybindings.slice(),
+            getRemovedKeybindings: () => removedKeybindings.slice(),
             getProblems: () => problems.slice(),
             isOpen: () => session !== null,
             getConfiguration: () => Object.entries(withChoices()).sort(([a], [b]) => a.localeCompare(b))
@@ -413,7 +415,7 @@ function create(host, options = {}) {
         // What draws with the presenter the kernel falls back on cannot be off.
         const needed = Object.values(declaration.presenters ?? {}).includes(host.presenter)
         if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: true, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${declaration.requires ? ` Requires ${declaration.requires.name}.` : ""}` }
-        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: declaration.requires, pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, title: picker.title ?? picker.name })) })
+        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: declaration.requires, pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) declared[`${name}.${key}`] = value
         if (!needed && raw[`${name}.enabled`] === false) return
         plugins.set(name, plugin)
@@ -530,7 +532,7 @@ function create(host, options = {}) {
         const user = settingsFile.readKeybindings(files.keybindings ?? null, "keybindings.json")
         problems.push(...user.problems)
         entries.push(...user.entries)
-        keybindings = settingsFile.effectiveKeybindings(entries)
+        ;({ kept: keybindings, removed: removedKeybindings } = settingsFile.effectiveKeybindings(entries))
         for (const entry of keybindings) {
             if (!commands.has(entry.command)) problem(entry.source, `${entry.chord}: there is no command "${entry.command}"`)
             const shorter = keybindings.find((other) => other.global && !other.when && entry.chord.startsWith(`${other.chord} `))

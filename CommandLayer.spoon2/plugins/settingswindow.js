@@ -45,10 +45,32 @@ function plugin(cl) {
         return isObject(value?.pickers) ? value.pickers : {}
     }
 
+    // The texts of the files that the page was drawn from, and whether a change wrote one.
+    let drawnFrom = {}
+    let saved = false
+    const textsNow = () => Object.fromEntries(Object.keys(FILES).map((file) => [file, cl.host.readUserFile(FILES[file])]))
+
+    // A change starts from what the page shows, so it waits until the page shows the file as it is.
+    function checkCurrent() {
+        const now = textsNow()
+        const other = Object.keys(FILES).find((file) => now[file] !== drawnFrom[file])
+        if (other) throw new Error(`${FILES[other]} has just changed and is read again. Try once more`)
+    }
+
+    // What the launcher left out of a list or an object as wrong is not on the page; saving would lose it.
+    function checkWhole(path, name, declared) {
+        const inFile = path.reduce((inner, key) => inner?.[key], readFile("settings").value)
+        const [mistake] = typeof inFile === "object" && inFile !== null ? clean(inFile, declared, name).mistakes : []
+        if (mistake) throw new Error(`Correct this in settings.json first. ${mistake}`)
+    }
+
     // Changes one value in a file as it is on the disk now. A mistake in it is the person's to solve.
     function write(file, path, value) {
-        const { text, error } = jsoncedit.set(cl.host.readUserFile(FILES[file]), path, value)
+        const before = cl.host.readUserFile(FILES[file])
+        const { text, error } = jsoncedit.set(before, path, value)
         if (error) throw new Error(`${FILES[file]} was not changed: ${error}`)
+        if (text === (before ?? "")) return
+        saved = true
         if (cl.host.writeUserFile(FILES[file], text) === false) throw new Error(`${FILES[file]} could not be written`)
     }
 
@@ -70,8 +92,14 @@ function plugin(cl) {
     const entryKeys = () => (cl.host.entryKeys?.() ?? []).map((key) => ({ key: normalizeKey(key) ?? key, global: true, fixed: true }))
     const keysFor = (what) => {
         const { is } = targetOf(what)
-        return cl.getKeybindings().filter(is).map((entry) => ({ key: entry.chord, global: entry.global, when: entry.when, own: entry.source === FILES.keybindings }))
+        return [
+            ...cl.getKeybindings().filter(is).map((entry) => ({ key: entry.chord, global: entry.global, when: entry.when, own: entry.source === FILES.keybindings })),
+            ...removedKeys().filter(is).map((entry) => ({ key: entry.chord, global: entry.global, when: entry.when, own: false, removed: true })),
+        ]
     }
+
+    // The keys of plugins that the person's file takes away.
+    const removedKeys = () => cl.getRemovedKeybindings().filter((entry) => entry.by === FILES.keybindings && entry.source !== FILES.keybindings)
 
     const titleOf = (command) => [command.category, command.title.replace("${query}", "…")].filter(Boolean).join(": ")
 
@@ -85,9 +113,9 @@ function plugin(cl) {
             return { what: { command: id, args }, plugin: command?.plugin, label: command ? titleOf(command) : id, note: [id, args && JSON.stringify(args)].filter(Boolean).join(" ") }
         }
         const start = pickers.find((picker) => picker.name === cl.setting("quickOpen.defaultPicker"))
-        const bound = cl.getKeybindings().map((entry) => {
+        const bound = [...cl.getKeybindings(), ...removedKeys()].map((entry) => {
             const picker = pickers.find((each) => opens(each, entry))
-            return { ...(picker ? listRow(picker) : commandRow(entry.command, entry.args)), key: entry.chord, global: entry.global, when: entry.when, source: entry.source.replace(/^plugin /, "") }
+            return { ...(picker ? listRow(picker) : commandRow(entry.command, entry.args)), key: entry.chord, global: entry.global, when: entry.when, removed: "by" in entry, source: entry.source.replace(/^plugin /, "") }
         })
         const rows = [...(start ? entryKeys().map((key) => ({ ...listRow(start), ...key, source: "init.js" })) : []), ...bound]
         const taken = new Set(rows.map((row) => JSON.stringify(row.what)))
@@ -117,6 +145,7 @@ function plugin(cl) {
     }
 
     function state() {
+        drawnFrom = textsNow()
         const changes = writtenPickers()
         const fields = Object.keys(listSchema()).filter((field) => !NOT_A_FIELD.includes(field))
         const sources = cl.getSources()
@@ -168,6 +197,8 @@ function plugin(cl) {
         const typed = (entry) => entry?.command === "quickOpen" && picker.prefix && entry.args?.query === picker.prefix
         for (const entry of cl.getKeybindings().filter(typed)) {
             const own = entry.source === FILES.keybindings ? list(readFile("keybindings").value).findIndex((each) => typed(each) && normalizeKey(each.key) === entry.chord) : -1
+            // It may open the list by its name already, beside a shipped key that types the prefix.
+            if (cl.getKeybindings().some((each) => each.chord === entry.chord && each.when === entry.when && each.args?.picker === picker.name)) continue
             if (own >= 0) write("keybindings", [own, "args"], { picker: picker.name })
             else write("keybindings", [-1], { key: entry.chord, command: "quickOpen", args: { picker: picker.name }, ...(entry.when ? { when: entry.when } : {}), ...(entry.global ? { global: true } : {}) })
         }
@@ -177,27 +208,34 @@ function plugin(cl) {
         /** A setting, or one property of it; without a value it goes back to its default. */
         set({ key, property, value }) {
             const setting = cl.getConfiguration().find((entry) => entry.key === key)
-            const declared = property === undefined ? setting : setting?.properties?.[property]
+            const declared = property === undefined ? setting : Object.hasOwn(setting?.properties ?? {}, property) ? setting?.properties?.[property] : undefined
             const name = property === undefined ? key : `${key}.${property}`
             if (!declared) throw new Error(`There is no setting "${name}"`)
-            if (value !== null) check(name, declared, value)
+            if (value !== null) {
+                check(name, declared, value)
+                checkWhole(property === undefined ? [key] : [key, property], name, declared)
+            }
             write("settings", property === undefined ? [key] : [key, property], value ?? undefined)
         },
         /** One field of a list; without a value it is as shipped again. */
         list({ name, field, value }) {
-            const declared = listSchema()[field]
+            const declared = Object.hasOwn(listSchema(), field) ? listSchema()[field] : undefined
             if (!declared || NOT_A_FIELD.includes(field)) throw new Error(`"${field}" cannot be changed here`)
-            if (value !== null) check(field, declared, value)
-            if (!(name in writtenPickers())) pickerOf(name)
-            if (field === "prefix") {
-                checkPrefix(name, value)
-                keepKeys(pickerOf(name))
+            if (value !== null) {
+                check(field, declared, value)
+                checkWhole(["pickers", name, field], field, declared)
             }
+            if (!Object.hasOwn(writtenPickers(), name)) pickerOf(name)
+            const picker = field === "prefix" ? pickerOf(name) : null
+            // Without a value the list has its shipped prefix again.
+            if (picker) checkPrefix(name, value ?? cl.getPlugins().flatMap((each) => each.pickers).find((each) => each.name === name)?.prefix)
             write("settings", ["pickers", name, field], value ?? undefined)
+            if (picker) keepKeys(picker)
         },
         /** Switches a source, a command or a list on or off in one list; only what is off is written. */
         show({ name, element, value }) {
             const picker = pickerOf(name)
+            for (const field of ["without", "sections"]) checkWhole(["pickers", name, field], field, listSchema()[field])
             const left = list(picker.without).filter((each) => each !== element)
             if (!value) left.push(element)
             write("settings", ["pickers", name, "without"], left.length ? left : undefined)
@@ -208,6 +246,8 @@ function plugin(cl) {
         reset({ name }) { write("settings", ["pickers", name], undefined) },
         create({ title, prefix, sources }) {
             if (typeof title !== "string" || title.trim() === "") throw new Error("A list needs a title")
+            if (prefix) check("prefix", listSchema().prefix, prefix)
+            check("sources", listSchema().sources, list(sources))
             checkPrefix("", prefix)
             const name = nameFor(title, [...cl.getPickers().map((picker) => picker.name), ...Object.keys(writtenPickers())])
             write("settings", ["pickers", name], { title: title.trim(), ...(prefix ? { prefix } : {}), sources: list(sources) })
@@ -223,17 +263,24 @@ function plugin(cl) {
             if (taken) throw new Error(`${chord} already runs ${taken.command}${taken.args ? ` ${JSON.stringify(taken.args)}` : ""}`)
             write("keybindings", [-1], { key: chord, ...entry, ...(global || chord.includes(" ") ? { global: true } : {}) })
         },
-        /** Takes the person's own entry out, or switches a shipped one off. */
-        removeKey({ key, ...what }) {
+        /** Takes the person's own entry out, or switches a shipped one off, as VS Code does. */
+        removeKey({ key, when, ...what }) {
             const { entry: { command }, is } = targetOf(what)
-            const found = keysFor(what).find((entry) => entry.key === key)
+            const found = keysFor(what).find((entry) => entry.key === key && !entry.removed && entry.when === when)
             if (!found) throw new Error(`${key} does not run this`)
             if (!found.own) {
                 write("keybindings", [-1], { key, command: `-${command}` })
                 return
             }
             const { value } = readFile("keybindings")
-            const index = list(value).findLastIndex((entry) => entry && is(entry) && normalizeKey(entry.key) === key)
+            const index = list(value).findLastIndex((entry) => entry && is(entry) && normalizeKey(entry.key) === key && entry.when === when)
+            write("keybindings", [index], undefined)
+        },
+        /** Takes out what switches a shipped key off. */
+        restoreKey({ key, ...what }) {
+            const { entry: { command } } = targetOf(what)
+            const index = list(readFile("keybindings").value).findLastIndex((entry) => entry?.command === `-${command}` && (entry.key === undefined || normalizeKey(entry.key) === key))
+            if (index < 0) throw new Error(`${key} was not removed`)
             write("keybindings", [index], undefined)
         },
         // The page names a link; only an address that a plugin declares is opened.
@@ -257,8 +304,10 @@ function plugin(cl) {
                 return cl.getRows(message.source).then((rows) => ({ elements: JSON.stringify(elementsOf(rows)) }), (error) => ({ error: error.message }))
             }
             if (!Object.hasOwn(changes, message?.do)) throw new Error("The page asked for something unknown")
+            if (!["open", "edit"].includes(message.do)) checkCurrent()
+            saved = false
             const result = /** @type {any} */ (changes)[message.do](message)
-            return { done: true, name: result?.name ?? null }
+            return { done: true, saved, name: result?.name ?? null }
         } catch (error) {
             return { error: error.message }
         }

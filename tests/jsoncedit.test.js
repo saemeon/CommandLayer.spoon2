@@ -58,6 +58,35 @@ describe("jsoncedit", () => {
         assert.equal(changed([-1], 1, "// k\n[\n    // none yet\n]\n"), "// k\n[\n    // none yet\n    1\n]\n")
     })
 
+    it("keeps the next value out of a comment, and stays inside the braces", () => {
+        const before = '{\n  "size": 5 // big\n  , "way": "b"\n  , "tags": ["a"]\n}'
+        assert.deepEqual(jsonc.parse(changed(["size"], undefined, before)), { value: { way: "b", tags: ["a"] }, error: null })
+        assert.match(changed(["size"], undefined, before), /\/\/ big\n/)
+        assert.deepEqual(jsonc.parse(changed(["way"], "x", '{\n  "size": 5 /* a */ } /* b */')), { value: { size: 5, way: "x" }, error: null })
+    })
+
+    it("keeps the comments of a list and of an object that change in one place", () => {
+        const before = '{\n  "tags": [\n    "a", // why a\n    // "old",\n    "b" // why b\n  ]\n}'
+        const tags = (value) => changed(["tags"], value, before)
+        assert.equal(tags(["a", "b", "c"]), before.replace('"b" // why b', '"b", // why b\n    "c"'))
+        assert.equal(tags(["a", "x"]), before.replace('"b"', '"x"'))
+        assert.equal(tags(["b"]), before.replace('"a",', ""))
+        assert.equal(tags(["a", "b"]), before)
+        const entries = '{ "l": [\n  { "title": "A", /* t */ "url": "x" }, // first\n  { "title": "B" }\n] }'
+        assert.equal(changed(["l"], [{ title: "A", url: "y", prefix: "p" }, { title: "B" }], entries), entries.replace('"x" }', '"y", "prefix": "p" }'))
+        assert.deepEqual(jsonc.parse(changed(["l"], [{ title: "B" }, { title: "A", url: "x" }], entries)).value.l, [{ title: "B" }, { title: "A", url: "x" }])
+    })
+
+    it("keeps an object with a comment in it when its last value goes", () => {
+        assert.equal(changed(["s", "a"], undefined, '{\n  "s": {\n    // "b": 2\n    "a": 1\n  }\n}'), '{\n  "s": {\n    // "b": 2\n  }\n}')
+    })
+
+    it("changes the value that counts when a name is there twice, and keeps the file's line ends", () => {
+        assert.equal(changed(["a"], 3, '{ "a": 1, "a": 2 }'), '{ "a": 1, "a": 3 }')
+        assert.equal(jsonc.parse(changed(["a"], undefined, '{ "a": 1, "b": 0, "a": 2 }')).value.a, undefined)
+        assert.equal(changed(["b"], [1], '{\r\n  "a": 1\r\n}\r\n'), '{\r\n  "a": 1,\r\n  "b": [\r\n    1\r\n  ]\r\n}\r\n')
+    })
+
     it("does not touch a file with a mistake, or a value of another shape", () => {
         const broken = '{ "a": 1 "b": 2 }'
         const result = set(broken, ["a"], 2)
