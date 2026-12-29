@@ -40,7 +40,7 @@ table.commands-of th:nth-child(2) { width: 86px; }
 table.commands-of th:nth-child(3) { width: 98px; }
 table.commands-of th:nth-child(4) { width: 82px; }
 table.commands-of th:nth-child(5) { width: 122px; }
-table.commands-of th:nth-child(6) { width: 60px; }
+table.commands-of th:nth-child(6) { width: 80px; }
 .commands-of td:nth-child(6) { text-align: center; }
 .commands-of td, .commands-of th { padding-left: 6px; padding-right: 6px; }
 .commands-of tr.off td:nth-child(-n+5) { opacity: .5; }
@@ -51,6 +51,11 @@ table.commands-of th:nth-child(6) { width: 60px; }
 .icon { flex: none; width: 18px; height: 18px; }
 kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
 nav button.inside { padding-left: 24px; }
+.info { position: relative; margin-left: 4px; color: var(--soft); cursor: default; }
+.tip { display: none; position: absolute; z-index: 2; top: 22px; left: -60px; width: 230px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: Canvas; color: CanvasText; box-shadow: 0 4px 16px rgb(0 0 0 / .3); font-weight: 400; white-space: normal; }
+.info:hover .tip, .info:focus .tip { display: block; }
+th:first-child .tip { left: 0; }
+th:nth-last-child(-n+2) .tip { left: auto; right: -8px; }
 details { margin: 10px 0 14px; }
 summary { cursor: default; padding-left: 17px; }
 details > p { padding-left: 17px; }
@@ -721,6 +726,18 @@ function commandSwitch(id, label, key = "quickOpen.without") {
     return el("input", { type: "checkbox", checked: !value.includes(id), ariaLabel: `Show ${label}`, onclick: (event) => event.stopPropagation(), onchange: (event) => setTo(key, event.target.checked ? value.filter((each) => each !== id) : [...value, id]) })
 }
 
+// What the columns of a table of keys mean, shown when the pointer is on the sign beside the label.
+const COLUMNS = {
+    Command: "What the key runs. The small text is its id, as keybindings.json names it.",
+    Name: "The app.",
+    Alias: "A short text of your own. Type it in the launcher, and this is the first row.",
+    Keybinding: "The keys that run it. Click the row to add or remove one.",
+    When: "Where the key works: everywhere on your Mac, or only while the launcher is open. A condition can follow, such as isCompact.",
+    Source: "Who set the key. keybindings.json is you, init.js is your Hammerspoon configuration, and any other name is the plugin that brings the key.",
+    Enabled: "Whether the launcher lists it. Its keys work also when it is off.",
+}
+const columnHead = (name) => el("th", {}, name, COLUMNS[name] ? el("span", { className: "info", tabIndex: 0, ariaLabel: `${name}: ${COLUMNS[name]}` }, "ⓘ", el("span", { className: "tip", ariaHidden: "true" }, COLUMNS[name])) : null)
+
 // Keys and what they run, with VS Code's columns; what has no key comes last. The keys of a clicked
 // row are changed below it.
 // The commands of a plugin and its things, such as apps, have their alias and their switch as well.
@@ -741,7 +758,7 @@ function keyTable(rows, ofPlugin = false, thing = null) {
         if (editing !== id || rows.findLastIndex(same) !== index) return [line]
         return [line, el("tr", { className: "edit" }, el("td", { colSpan: names.length }, el("div", { className: "card" }, ...keyRows(state.keybindings.filter((other) => same(other) && other.key), each.what))))]
     })
-    return el("table", { className: ofPlugin ? "keys commands-of" : "keys" }, el("thead", {}, el("tr", {}, ...names.map((name) => el("th", {}, name)))), el("tbody", {}, ...lines))
+    return el("table", { className: ofPlugin ? "keys commands-of" : "keys" }, el("thead", {}, el("tr", {}, ...names.map(columnHead))), el("tbody", {}, ...lines))
 }
 
 // What has an order comes first, as in VS Code.
