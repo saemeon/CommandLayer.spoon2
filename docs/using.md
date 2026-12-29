@@ -30,11 +30,27 @@ All of them can be changed. See [Keys](configuration.md#keys).
 
 `cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud or ask Claude about it.
 
+"Add to Favorites" keeps an app, a file, a command or a list at the top of the first list, before you type. "Remove from Favorites" takes it out again.
+
 You can add [actions of your own](configuration.md#your-own-actions).
 
 ## Order of the rows
 
 Typed text orders the rows by match. Among similar matches, what you use often comes first. What you picked for the same letters before counts most: if you pick Terminal for `t`, it comes first for `t`.
+
+When nothing matches, the launcher offers commands that take your text, such as a web search. You can [choose which](configuration.md#aliases-favorites-and-fallbacks).
+
+## System actions
+
+Lock Screen, Sleep, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.
+
+Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
+
+## Calendar and reminders
+
+- `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
+- "Join Next Meeting" opens the call whose start is nearest, up to 15 minutes ahead. It knows Zoom, Teams, Google Meet, Webex, Whereby, Jitsi and FaceTime links.
+- `remind ` adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
 
 ## Programs
 
@@ -51,3 +67,4 @@ macOS asks for these when a feature first needs them.
 - **Accessibility**: the hotkey, windows and menu items of other apps, and keys sent to an app.
 - **Automation**, per app: the browser (tabs), Finder and Terminal.
 - **Full Disk Access**: only for the browser's bookmarks and history.
+- **Calendars** and **Reminders**: only for the list of events and for adding a reminder.

@@ -23,6 +23,8 @@ module.exports = (host) => ({
     heldModifiers: () => hs.eventtap.currentModifiers().filter((name) => ["cmd", "alt", "ctrl", "shift"].includes(name)),
 
     lockScreen: () => hs.power.lockScreen(),
+    sleep: () => hs.power.systemSleep(),
+    startScreenSaver: () => hs.power.startScreensaver(),
 
     clipboard: {
         read: () => hs.pasteboard.readString(),

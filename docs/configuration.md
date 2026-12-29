@@ -140,6 +140,18 @@ An action is offered for a text, a file or a link: with `cmd+k` on a row, and wi
 
 "Run Task…", in the actions of a project, lists the tasks in its `.vscode/tasks.json`. The first time, it asks whether you trust the file, and again when the file has changed.
 
+## Aliases, favorites and fallbacks
+
+```json
+"aliases.commands": [{ "alias": "lh", "command": "windows.leftHalf" }],
+"favorites.commands": ["system.lockScreen", { "command": "quickOpen", "args": { "picker": "files" }, "title": "Files" }],
+"quickOpen.fallbacks": ["browser.searchWeb", "claude.ask"]
+```
+
+- An alias puts its command first when it is typed as it is.
+- Favorites come first in the first list while nothing is typed. `cmd+k` adds and removes them. If you set `sections` for `root` yourself, add `{ "source": "favorites", "title": "Favorites" }`.
+- Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
+
 ## Lists and their order
 
 A list has a name and, usually, a prefix. `pickers` in `settings.json` changes a list or adds one:

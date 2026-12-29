@@ -248,6 +248,7 @@ function create(host, options = {}) {
         "quickOpen.guideDelay": { type: "number", default: 0.2, minimum: 0, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
         "quickOpen.keyGroups": { type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string", description: "What the key guide says." }, icon: { type: "object", description: "An icon, such as { \"symbol\": \"play\" }." } } }, description: "Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m." },
         "quickOpen.preview": { type: "boolean", default: false, description: "Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list." },
+        "quickOpen.fallbacks": { type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
         "quickOpen.presenter": { type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
         "quickOpen.style": { type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
         "pickers": { type: "object", default: {}, description: "Changes to lists by name, and lists of your own." },
@@ -634,6 +635,9 @@ function create(host, options = {}) {
             if (!declared[key] || settings[`${key.split(".")[0]}.enabled`] === false) continue
             for (const message of schema.commandMistakes(key, read.values[key], declared[key], (id) => commands.has(id))) problem("settings.json", message)
         }
+        for (const id of settings["quickOpen.fallbacks"]) {
+            if (commands.has(id) && !textArgument(commands.get(id))) problem("settings.json", `quickOpen.fallbacks: "${id}" takes no text`)
+        }
         for (const keys of Object.keys(settings["quickOpen.keyGroups"])) {
             const chord = settingsFile.normalizeKey(keys)
             if (!chord?.includes(" ") || !keybindings.some((entry) => entry.chord.startsWith(`${chord} `))) {
@@ -726,7 +730,8 @@ function create(host, options = {}) {
 
     function textCommandRows(text, ctx) {
         const test = lookup(ctx)
-        return [...commands.values()]
+        const chosen = settings["quickOpen.fallbacks"].map((id) => commands.get(id)).filter(Boolean)
+        return (chosen.length ? chosen : [...commands.values()])
             .filter((command) => command.title && textArgument(command) && when.evaluate(command.when, test))
             .map((command) => textCommandRow(command, text))
     }

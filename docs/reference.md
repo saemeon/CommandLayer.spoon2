@@ -20,6 +20,7 @@ A prefix of a word ends with a space.
 | `brew info ` | Brew: Info on… | [Homebrew](#homebrew) |
 | `brew install ` | Brew: Install… | [Homebrew](#homebrew) |
 | `brew search ` | Brew: Search for… | [Homebrew](#homebrew) |
+| `calendar ` | Calendar | [Calendar](#calendar) |
 | `claude ` | Claude: Ask… | [Claude](#claude) |
 | `context ` | Context | [Context](#context) |
 | `files ` | Files | [Files](#files) |
@@ -34,6 +35,7 @@ A prefix of a word ends with a space.
 | `qbittorrent ` | qBittorrent | [qBittorrent](#qbittorrent) |
 | `radarr ` | Radarr: Search for… | [Radarr](#radarr) |
 | `recent ` | Recent | [Launcher](#launcher) |
+| `remind ` | Calendar: Add Reminder… | [Calendar](#calendar) |
 | `repos ` | Your Repositories | [GitHub](#github) |
 | `sessions ` | Claude Sessions | [Claude](#claude) |
 | `shortcuts ` | Shortcuts | [Shortcuts](#shortcuts) |
@@ -54,6 +56,7 @@ A prefix of a word ends with a space.
 | --- | --- | --- |
 | `pickers` |  | Changes to lists by name, and lists of your own. |
 | `quickOpen.defaultPicker` | `"root"` | The list the launcher opens with. |
+| `quickOpen.fallbacks` |  | The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text. |
 | `quickOpen.guideDelay` | `0.2` | The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing. |
 | `quickOpen.guidePresenter` | `"keyGuide"` | The presenter that shows the keys that can follow the first key of a sequence. |
 | `quickOpen.iconTheme` |  | The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols. |
@@ -65,6 +68,14 @@ A prefix of a word ends with a space.
 ## Plugins
 
 Each plugin has a switch in the settings window, or `"<name>.enabled"` in the file. Commands of a plugin whose program is missing come last in the lists and say what to install.
+
+### Aliases
+
+Gives a command a short text of your own. Typed as it is, the text puts the command first.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `aliases.commands` |  | Your aliases, such as lh for Left Half. |
 
 ### Ambient Context
 
@@ -132,6 +143,16 @@ Prefix: `tabs `, `bookmarks `, `history `
 
 Works out a sum as you type it in the launcher, also with roots, logarithms and sines. Pick the row to copy the result. The command line tool bc does the sum.
 
+### Calendar
+
+Lists your next events, joins the video call of one and adds a reminder, with a time such as "in 20 min", "at 15:30" or "tomorrow at 9". Reads macOS's Calendar and Reminders, after you allow it.
+
+Prefix: `calendar `, `remind `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `calendar.days` | `2` | How many days are listed, today included. |
+
 ### Claude
 
 Lists the running sessions of Claude Code and goes to one. Asks Claude about the selected text, or what you type: the question opens in Claude's app, or in a terminal with Claude Code.
@@ -176,6 +197,14 @@ Opens files and folders in your code editor, such as VS Code, Cursor, Zed or Sub
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `editor.application` | `"auto"` | The editor a file or folder opens in; auto is the first one installed. |
+
+### Favorites
+
+Keeps the rows you choose at the top of the first list. Press cmd+k on an app, a file, a command or a list, and pick Add to Favorites.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `favorites.commands` |  | Your favorites, from top to bottom. |
 
 ### Files
 
@@ -470,7 +499,7 @@ Lists the hosts in ~/.ssh/config. Connects to one with ssh in the terminal, or o
 
 ### System
 
-Locks the Mac, takes screenshots, opens Emoji &amp; Symbols and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.
+Locks, restarts and shuts down the Mac, empties the trash, starts dictation, takes screenshots and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.
 
 ### System Settings
 

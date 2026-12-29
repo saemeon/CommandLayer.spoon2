@@ -532,6 +532,9 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `settingswindow` | | `canHaveKeybinding` | `settingswindow.open`, `settingswindow.setKeybinding` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own; it alone writes the person's files, through `lib/jsoncedit.js` |
 | `welcome` | | | `welcome.open`: the start page. It lists what the plugins declare (`requires`, off as shipped) and `host.permissions` |
 | `form` | | | `form.open` with `{ title, fields: [{ name, placeholder, options }] }` gives the answers by name, or nothing when it was left; `lib/fill.js` uses it for more than one question |
+| `aliases` | | | the setting `aliases.commands`, `[{ alias, command, args }]` |
+| `favorites` | | `isFavorite`, `canBeFavorite` | `favorites.add` and `favorites.remove` with `{ row }`, through `settingswindow.set`; what a row runs is worked out in `lib/whatruns.js` |
+| `calendar` | `event` | `hasMeeting` | `calendar.join` and `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.addReminder` with `{ text }`, `calendar.allowAccess`; `host.calendar` and `host.permissions` |
 | `webview` | | | `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape |
 | `wezterm` | `weztermPane` | | `wezterm.focusPane` with `{ pane }` (an item or its number); no rows and no process while WezTerm is not running |
 | `yabai` | `yabaiSpace` | | `yabai.focusSpace` with `{ space }` (an item, a number or a label); no rows without its socket |

@@ -1,7 +1,10 @@
-// macOS itself: opening and revealing things, the clipboard, the lock, Emoji & Symbols and
-// the screenshots.
+// macOS itself: opening and revealing things, the clipboard, sleep, restart and the lock, the trash,
+// Emoji & Symbols, dictation and the screenshots.
 
 "use strict"
+
+// The item macOS adds to the Edit menu, in the languages with their own word for it.
+const DICTATION = /dictat|diktat|dictée|dictado|ditado|dettatura/i
 
 // By bundle id: the app has lived in more than one folder.
 const SCREENSHOT_BUNDLE = "com.apple.screenshot.launcher"
@@ -90,6 +93,27 @@ function plugin(cl) {
         else cl.host.keyStroke(modifiers, key)
     })
 
+    const script = (title, text) => cl.executeCommand("applescript.run", { title, script: text })
+
+    // One of the actions in the Apple menu, or like them.
+    const action = (id, title, symbol, run, confirm = undefined) => ({ id: `system.${id}`, title, category: "System", icon: { symbol }, ...(confirm ? { confirm } : {}), run })
+
+    // No call and no key starts dictation for certain, but each app has it in its Edit menu.
+    function startDictation(args, ctx) {
+        const app = ctx.frontmostAppID
+        const find = (items, path) => {
+            for (const item of items) {
+                if (DICTATION.test(item.title) && !item.items) return [...path, item.title]
+                const inside = item.items && find(item.items, [...path, item.title])
+                if (inside) return inside
+            }
+            return null
+        }
+        const path = app ? find(cl.host.menus.items(app), []) : null
+        if (!path) { cl.alert(`${ctx.frontmostAppName ?? "This app"} has no dictation in its Edit menu`); return undefined }
+        return cl.executeCommand("appmenus.select", { app, path })
+    }
+
     // macOS's own shortcuts, so the system takes the picture.
     const capture = (id, title, modifiers, key) => ({
         id: `system.${id}`, title, category: "Screenshot", icon: { symbol: id.startsWith("copy") ? "doc.on.clipboard" : "camera" },
@@ -98,7 +122,7 @@ function plugin(cl) {
 
     return {
         name: "system", displayName: "System",
-        description: "Locks the Mac, takes screenshots, opens Emoji & Symbols and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.",
+        description: "Locks, restarts and shuts down the Mac, empties the trash, starts dictation, takes screenshots and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.",
         commands: [
             { id: "system.open", run: (args) => open(args, "open", false) },
             { id: "system.reveal", run: (args) => open(args, "reveal", true) },
@@ -125,6 +149,15 @@ function plugin(cl) {
                 },
             },
             { id: "system.lockScreen", title: "Lock Screen", category: "System", icon: { symbol: "lock" }, run: () => cl.host.lockScreen() },
+            action("sleep", "Sleep", "moon.zzz", () => cl.host.sleep()),
+            action("startScreenSaver", "Start Screen Saver", "sparkles", () => cl.host.startScreenSaver()),
+            action("restart", "Restart…", "restart", () => script("Restart", 'tell application "System Events" to restart'), "Restart this Mac?"),
+            action("shutDown", "Shut Down…", "power", () => script("Shut Down", 'tell application "System Events" to shut down'), "Shut down this Mac?"),
+            action("logOut", "Log Out…", "rectangle.portrait.and.arrow.right", () => script("Log Out", 'tell application "System Events" to log out'), "Log out now?"),
+            // Finder fails on a trash that is empty already.
+            action("emptyTrash", "Empty Trash…", "trash", () => script("Empty Trash", 'tell application "Finder" to if (count of items in trash) > 0 then empty trash'), "Empty the trash? This cannot be undone."),
+            action("toggleDarkMode", "Toggle Dark Mode", "circle.lefthalf.filled", () => script("Toggle Dark Mode", 'tell application "System Events" to tell appearance preferences to set dark mode to not dark mode')),
+            action("startDictation", "Start Dictation", "mic", startDictation),
             {
                 id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", icon: { symbol: "face.smiling" },
                 run: (args, ctx) => press(["ctrl", "cmd"], "space", "Emoji & Symbols did not open", ctx),

@@ -1115,3 +1115,11 @@ Forms (`plugins/form.js`): no shipped command has two questions that do not depe
 A shell command given as a list read its context keys after the first question, when another app may be in front. It reads them before now.
 Found on the way: links did not take `${input:…}`, though the documentation said so.
 The settings window, the start page and the form are one kind of window (`host/services/pagewindows.js`); closing one gives the focus back.
+
+## [2026-12-29] done | System actions, aliases, favorites, a calendar, dictation and chosen fallbacks
+
+The owner chose all six from the comparison with Raycast's built-in extensions.
+Restart, shut down, log out, the trash and dark mode run through AppleScript, since `hs.*` has calls for sleep and the screen saver only.
+Dictation: no `hs.*` call starts it. Finder, VS Code, Claude and Brave each have "Start Dictation" in their Edit menu, so the command picks it there.
+Favorites are a list of commands in `settings.json`, written through `settingswindow.set`. What a row runs is worked out in `lib/whatruns.js`, as for a key.
+Events and reminders come from `hs.eventkit`. macOS is asked only by a pick, never by opening the list.

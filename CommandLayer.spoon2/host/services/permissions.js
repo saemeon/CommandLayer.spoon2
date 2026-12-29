@@ -12,16 +12,29 @@ const PERMISSIONS = {
     },
     automation: { title: "Automation", description: "The browser's tabs, Finder and Terminal. macOS asks for each app when it is first used.", pane: "Privacy_Automation" },
     fullDiskAccess: { title: "Full Disk Access", description: "Only for the browser's bookmarks and history.", pane: "Privacy_AllFiles" },
+    calendars: {
+        title: "Calendars", description: "Only for the list of your events.", pane: "Privacy_Calendars",
+        granted: () => hs.permissions.checkCalendars(), request: () => hs.permissions.requestCalendars(),
+    },
+    reminders: {
+        title: "Reminders", description: "Only to add a reminder.", pane: "Privacy_Reminders",
+        granted: () => hs.permissions.checkReminders(), request: () => hs.permissions.requestReminders(),
+    },
 }
 
 module.exports = () => ({
     permissions: {
         list: () => Object.entries(PERMISSIONS).map(([id, { title, description, granted }]) => ({ id, title, description, ...(granted ? { granted: granted() } : {}) })),
-        /** Has macOS ask for it, and shows where it is switched on. */
-        request(id) {
+        granted: (id) => PERMISSIONS[id]?.granted?.(),
+        /**
+         * Has macOS ask for it, and shows where it is switched on when that gave nothing.
+         * @returns {Promise<void>}
+         */
+        async request(id) {
             const permission = Object.hasOwn(PERMISSIONS, id) ? PERMISSIONS[id] : undefined
             if (!permission) return
-            permission.request?.()
+            // Only some of them say what the person answered.
+            if (await permission.request?.() === true) return
             hs.urlevent.openURL(PANE + permission.pane)
         },
     },

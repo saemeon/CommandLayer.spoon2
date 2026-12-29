@@ -6,6 +6,7 @@
 const jsoncedit = require("../lib/jsoncedit.js")
 const jsonc = require("../lib/jsonc.js")
 const { clean } = require("../core/schema.js")
+const { whatRuns } = require("../lib/whatruns.js")
 const { normalizeKey, editsText } = require("../core/settings.js")
 
 const FILES = { settings: "settings.json", keybindings: "keybindings.json" }
@@ -107,20 +108,6 @@ function plugin(cl) {
     /** @type {{ what: any, label: string } | null} */
     let target = null
     let opening = false
-
-    // What a key for a row runs, or null for a row that is not there tomorrow, such as a window. A
-    // row with a path is given to its command as the item that it is.
-    function whatRuns(item) {
-        if (item.kind === "picker" || item.picker) return { name: item.picker ?? item.id }
-        if (item.command === "quickOpen") return item.args?.picker ? { name: item.args.picker } : cl.getPickers().filter((picker) => picker.prefix && picker.prefix === item.args?.query).map((picker) => ({ name: picker.name }))[0] ?? null
-        if (item.kind === "command") return { command: item.id, ...(item.args && !String(item.key ?? "").startsWith("action:") && !item.textCommand ? { args: item.args } : {}) }
-        const command = cl.getCommands().find((each) => each.id === item.command)
-        if (!command) return null
-        if (item.args) return { command: item.command, args: JSON.parse(JSON.stringify(item.args)) }
-        const [argument] = Object.keys(command.args ?? {})
-        if (!argument || !item.path) return null
-        return { command: item.command, args: { [argument]: { kind: item.kind, id: item.id, label: item.label, path: item.path } } }
-    }
 
     const titleOf = (command) => [command.category, command.title.replace("${query}", "…")].filter(Boolean).join(": ")
 
@@ -368,7 +355,7 @@ function plugin(cl) {
             id: "settingswindow.setKeybinding", title: "Set Keybinding…", category: "Preferences", icon: { symbol: "keyboard" }, palette: false,
             args: { row: { when: "canHaveKeybinding" } },
             run: ({ row }) => {
-                target = { what: whatRuns(row), label: row.label }
+                target = { what: whatRuns(cl, row), label: row.label }
                 opening = true
                 open()
             },
@@ -376,7 +363,7 @@ function plugin(cl) {
             // For a plugin with a switch of its own, so that this one stays the only writer.
             id: "settingswindow.set", run: ({ key, value }) => { changes.set({ key, property: undefined, value }) },
         }],
-        context: { canHaveKeybinding: { item: true, get: (ctx, item) => whatRuns(item) !== null } },
+        context: { canHaveKeybinding: { item: true, get: (ctx, item) => whatRuns(cl, item) !== null } },
         dispose() {
             disposed = true
             cl.host.settingsWindow?.disconnect(handle)
