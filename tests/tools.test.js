@@ -470,3 +470,76 @@ describe("radarr, sonarr and imdb", () => {
         assert.match(made.alerts.join(), /Set the address of Sonarr.*No page of a film/)
     })
 })
+
+describe("qbittorrent", () => {
+    const { describe: line, curlConfig } = plugin("qbittorrent")
+    const TORRENTS = [
+        { hash: "a1", name: "Debian", state: "downloading", progress: 0.4399, dlspeed: 5_120_000, eta: 720 },
+        { hash: "b2", name: "Ubuntu", state: "stoppedDL", progress: 0.999, dlspeed: 0, eta: 8640000 },
+    ]
+    const settings = { "qbittorrent.address": "http://box.test:8080/" }
+    // As curl answers with its write-out, and security with a key or without one.
+    const server = (state) => (args, command) => {
+        if (command === "/usr/bin/security") return state.key ? { stdout: `${state.key}\n` } : { code: 44 }
+        return state.down ? { code: 7 } : { stdout: `${state.body ?? JSON.stringify(TORRENTS)}\n${state.status ?? 200}` }
+    }
+    const shown = async (state, options = { settings }) => {
+        const made = launcher("qbittorrent", server(state), options)
+        assert.deepEqual(made.problems, [])
+        await made.open("qbittorrent ")
+        await wait()
+        return Object.assign(made, { rows: () => made.host.view.rows.map((row) => [row.label, row.description]), curls: () => made.host.execs.filter((call) => call.command === "/usr/bin/curl") })
+    }
+
+    it("describes a download", () => {
+        assert.equal(line(TORRENTS[0]), "43 % · 5.1 MB/s · 12 min left")
+        assert.equal(line(TORRENTS[1]), "99 % · Paused")
+        assert.equal(line({ progress: 0.5, state: "forcedDL", dlspeed: 900, eta: 7500 }), "50 % · 900 B/s · 2 h 5 min left")
+        assert.equal(line({ progress: 0, state: "stalledDL", eta: 8640000 }), "0 % · Waiting for peers")
+    })
+
+    it("lists the downloads, and a pick pauses one or resumes it", async () => {
+        const made = await shown({})
+        assert.deepEqual(made.rows(), [["Downloading", "1 · 5.1 MB/s"], ["Debian", "43 % · 5.1 MB/s · 12 min left"], ["Ubuntu", "99 % · Paused"]])
+        await made.host.pick("Debian")
+        await wait()
+        assert.deepEqual(made.rows()[1], ["Debian", "43 % · Paused"])
+        await made.host.pick("Ubuntu")
+        await wait()
+        const sent = made.curls().map((call) => call.options.input).filter((input) => input.includes("data = "))
+        assert.match(sent[0], /torrents\/stop"[^]*data = "hashes=a1"/)
+        assert.match(sent[1], /torrents\/start"[^]*data = "hashes=b2"/)
+    })
+
+    it("sends the key from the Keychain for this address, and never in curl's arguments", async () => {
+        const made = await shown({ key: "qbt_secret" })
+        const [call] = made.curls()
+        assert.match(call.options.input, /header = "Authorization: Bearer qbt_secret"/)
+        assert.ok(!call.args.join(" ").includes("secret"))
+        const asked = made.host.execs.find(({ command }) => command === "/usr/bin/security")
+        assert.equal(asked.args[asked.args.indexOf("-a") + 1], "http://box.test:8080")
+    })
+
+    it("says what is wrong", async () => {
+        for (const [state, text] of [
+            [{ down: true }, "No answer from http://box.test:8080"], [{ status: 403, body: "Forbidden" }, "qBittorrent asks for an API key"],
+            [{ status: 401, key: "old" }, "qBittorrent refused the API key"], [{ status: 500 }, "qBittorrent answered with the error 500"],
+            [{ body: "<html>" }, "http://box.test:8080 is not qBittorrent"],
+        ]) assert.deepEqual((await shown(state)).rows(), [["Not connected", text]])
+        const unset = await shown({}, {})
+        assert.deepEqual(unset.rows(), [["Not connected", "Set the address of qBittorrent in the settings first"]])
+        assert.deepEqual(unset.host.execs, [])
+    })
+
+    it("asks for the key in the terminal, by the Keychain's own question", async () => {
+        const made = await shown({})
+        await made.kernel.executeCommand("qbittorrent.setApiKey")
+        const [, { cmd }] = made.calls.at(-1)
+        assert.equal(cmd.at(-1), "-w")
+        assert.equal(cmd[cmd.indexOf("-a") + 1], "http://box.test:8080")
+    })
+
+    it("lets no value end an option of curl", () => {
+        assert.equal(curlConfig([["url", 'http://a"\nheader = "x\\']]), 'url = "http://a\\"header = \\"x\\\\"')
+    })
+})

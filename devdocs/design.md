@@ -549,6 +549,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `config.<plugin>.<key>`. Keys of `
 | `fortune` | | | `fortune.show` |
 | `bluetooth` | `bluetoothDevice` (with `connected`) | | `bluetooth.toggle`, `bluetooth.connect`, `bluetooth.disconnect` with `{ device }` (an item or its address) |
 | `radarr`, `sonarr` | | `radarrAddress`, `sonarrAddress`, item keys `radarrTitle`, `sonarrTitle` | `radarr.search`, `sonarr.search` with `{ query }`, `radarr.searchPage`, `sonarr.searchPage` with `{ page }` |
+| `qbittorrent` | | `qbittorrentAddress` | `qbittorrent.open`, `qbittorrent.setApiKey` |
 | `imdb` | | | `imdb.search` with `{ query }` |
 | `translate` | | | `translate.text` with `{ item }`, `translate.into` with `{ item, language }` |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |

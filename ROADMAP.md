@@ -24,7 +24,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Right-click on a row shows its actions (`chooser.contextMenu`, `onContextMenuSelect`).
 - The path of the open document in `context ` (`AXDocument` of the focused window), as CopyPath does.
 - Selected text through a copy when Accessibility gives none, with the clipboard put back after, as ReadAloud does.
-- Rows for VPN connections (`scutil --nc`), for running Claude Code sessions (`claude agents --json`) and for menu bar extras (`AXExtrasMenuBar`; an app that does not answer costs 1.5 s).
+- Rows for VPN connections (`scutil --nc`) and for menu bar extras (`AXExtrasMenuBar`; an app that does not answer costs 1.5 s).
 - The connection type (USB, Bluetooth) beside each audio device.
 - A context key for "in a meeting", as WatchForMeeting has.
 - A console script for the on-screen checks, like AppLauncher.spoon2's `smoke.js`: it sets up each check and says what should be seen.
@@ -35,7 +35,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file, a page as Markdown), m1ddc (an external screen), yt-dlp. Asked and not wanted now: `networkQuality`, and the confetti tool of gradigit beside Raycast's.
 - A chat window of our own: not wanted (owner, 2026-12-29: "should we just dispatch? … more in our spirit"). Questions open in Claude's app or in Claude Code.
 - Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows; open a title in Plex
-- qBittorrent (owner, 2026-12-29): the active downloads as rows with progress and speed, a pick pauses or resumes one. Its web interface has to be on. `lib/panel.js` has what it needs: `each` for the rows, `every` to read again while the list is shown
 - Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
 ## Topics
@@ -148,6 +147,7 @@ The command line tools (2026-12-29), each once its program is installed:
 - [ ] `bluetooth `: the headphones connected and disconnected; Translate on selected text, once English and German are downloaded in System Settings
 - [x] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app
 - [ ] New Claude Session… opens one in a project
+- [ ] qBittorrent: with the address set, `qbittorrent ` shows the downloads and their speed changes; a pick pauses one and resumes it; Set API Key… when it asks for a sign-in
 - [ ] Radarr and Sonarr: with an address set, `cmd+.` on an IMDb page opens the search with the title found
 - [ ] Show QR Code for selected text, read by a phone; Read Aloud and Stop Reading
 

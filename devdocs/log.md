@@ -1077,3 +1077,9 @@ One plugin `arr` had the prefixes `movie ` and `series `. Each app is now a plug
 The README had 411 lines, most of them a reference (owner: "it should not be bloated. better have good documentation. the readme is really human facing"). It keeps what the launcher is, how to install it, the first keys, the settings window and the links.
 `docs/using.md`, `docs/configuration.md` and `docs/plugins.md` hold the rest. `docs/reference.md` lists every plugin, prefix and setting; `tools/generate-reference.js` writes it from the declarations, and a test fails when it is out of date.
 A test loads every example of the configuration page with all shipped plugins, and checks each link between the pages. The generated part of the README comes from the overview in `init.js`, which is shorter now.
+
+## [2026-12-29] done | qBittorrent: the active downloads
+
+`plugins/qbittorrent.js` is a panel that reads the list every two seconds while it is shown; a pick pauses or resumes a download.
+Sign-in: none, for networks that qBittorrent lets in without one, or an API key (qBittorrent 5.2 and later). No user name and password: they would need a session cookie, and a key can be revoked. The key is in the Keychain under the address, so another address never gets it; the person types it into the question of `security`, and curl reads it from its input.
+Pausing is `torrents/stop` and `torrents/start`, the names since qBittorrent 5.0.

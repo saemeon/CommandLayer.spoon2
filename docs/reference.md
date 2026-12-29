@@ -31,6 +31,7 @@ A prefix of a word ends with a space.
 | `processes ` | Processes | [Processes](#processes) |
 | `projects ` | Projects | [Projects](#projects) |
 | `prs ` | Your Pull Requests | [GitHub](#github) |
+| `qbittorrent ` | qBittorrent | [qBittorrent](#qbittorrent) |
 | `radarr ` | Radarr: Search for… | [Radarr](#radarr) |
 | `recent ` | Recent | [Launcher](#launcher) |
 | `repos ` | Your Repositories | [GitHub](#github) |
@@ -338,6 +339,16 @@ Prefix: `projects `
 | `projects.opensWith` | `"editor.open"` | The command that opens a project, given its path as target. |
 | `projects.remoteProjects` | `true` | VS Code's recent folders on SSH hosts, opened in a remote window. |
 | `projects.useEditorRecents` | `true` | VS Code's own recent folders ahead of the rest. |
+
+### qBittorrent
+
+Lists the active downloads of qBittorrent with progress and speed. Pick one to pause or resume it. Needs its web interface, and an API key if that asks for a sign-in.
+
+Prefix: `qbittorrent `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `qbittorrent.address` |  | Where the web interface of your qBittorrent is, such as http://localhost:8080. The key is not kept here but in macOS's Keychain, by the command Set API Key…. |
 
 ### QR Code
 
