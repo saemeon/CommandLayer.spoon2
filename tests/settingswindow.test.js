@@ -130,6 +130,13 @@ describe("settings window", () => {
         assert.ok(!keys().includes("cmd+j"))
     })
 
+    it("has a page whose script parses", () => {
+        const html = require("node:fs").readFileSync(require("node:path").join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const script = /<script>([\s\S]*)<\/script>/.exec(html)?.[1] ?? ""
+        assert.ok(script.includes("window.refresh"))
+        assert.doesNotThrow(() => new (require("node:vm").Script)(script))
+    })
+
     it("changes a list of texts, and refuses what is no text", () => {
         const { send, state } = launcher()
         const tags = () => state().settings.find((entry) => entry.key === "demo.tags")
