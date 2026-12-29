@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Command Layer Settings</title>
 <style>
 :root { color-scheme: light dark; --line: light-dark(#d9d9de, #3a3a3e); --soft: light-dark(#6b6b70, #98989f); --card: light-dark(#fff, #262629); --page: light-dark(#f4f4f6, #1c1c1e); --accent: light-dark(#0a66d8, #4a9bff); }
@@ -36,6 +36,18 @@ table.keys tbody tr:not(.edit):hover td { background: var(--card); }
 table.keys tbody tr[aria-selected=true]:hover td { background: var(--accent); }
 table.keys tr[aria-selected=true] button { color: inherit; }
 table.keys tr.edit td { padding: 8px 0 14px; }
+table.commands-of th:nth-child(2) { width: 86px; }
+table.commands-of th:nth-child(3) { width: 98px; }
+table.commands-of th:nth-child(4) { width: 82px; }
+table.commands-of th:nth-child(5) { width: 122px; }
+table.commands-of th:nth-child(6) { width: 28px; }
+.commands-of td, .commands-of th { padding-left: 6px; padding-right: 6px; }
+.commands-of tr.off td:nth-child(-n+5) { opacity: .5; }
+.commands-of input[type=text] { width: 100%; }
+.commands-of input[type=text]:not(:hover, :focus) { border-color: transparent; background: none; }
+.commands-of tr[aria-selected=true] input[type=text] { color: inherit; }
+.named { display: flex; align-items: center; gap: 9px; }
+.icon { flex: none; width: 18px; height: 18px; }
 kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
 nav button.group { justify-content: flex-start; }
 nav button.group::before { content: "›"; width: 8px; font-size: 18px; line-height: 18px; color: var(--soft); }
@@ -238,6 +250,33 @@ async function loadElements(source) {
     if (into === found) draw()
 }
 
+// The pictures of the commands' icons, asked for once and together for a page.
+const icons = {}
+let wanted = null
+function paint(node, { url, template }) {
+    if (template) node.style.cssText = `background: currentColor; mask: url(${url}) center / contain no-repeat`
+    else node.style.cssText = `background: url(${url}) center / contain no-repeat`
+}
+function iconOf(id) {
+    const node = el("span", { className: "icon", ariaHidden: "true" })
+    if (icons[id]) paint(node, icons[id])
+    else if (!(id in icons) && state.commands.find((command) => command.id === id)?.icon) {
+        if (!wanted) { wanted = []; setTimeout(loadIcons) }
+        wanted.push([id, node])
+    }
+    return node
+}
+async function loadIcons() {
+    const now = wanted
+    wanted = null
+    const answer = await ask({ do: "icons", ids: now.map(([id]) => id) })
+    const read = JSON.parse(answer.icons ?? "{}")
+    for (const [id, node] of now) {
+        icons[id] = read[id] ?? null
+        if (icons[id]) paint(node, icons[id])
+    }
+}
+
 const row = (label, note, ...controls) => el("div", { className: "row" }, el("div", { className: "grow" }, label, note ? el("small", {}, note) : null), ...controls)
 const field = (value, onSet, props = {}) => el("input", { type: "text", value, onchange: (event) => onSet(event.target.value), ...props })
 const dropdown = (options, value, onSet, props = {}) => {
@@ -325,7 +364,7 @@ function listPage(list) {
         const target = state.lists.find((each) => each.name === name && each.parent)
         return target ? [...(target.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${name}`, onclick: () => go(name) }, "Configure…")] : []
     }
-    const element = ({ name, label }, className = "") => { const line = row(label, name, ...configure(name), toggle(name)); if (className) line.classList.add(className); return line }
+    const element = ({ name, label }, className = "") => { const line = row(label, name, ...configure(name), toggle(name)); if (state.commands.some((command) => command.id === name)) line.prepend(iconOf(name)); if (className) line.classList.add(className); return line }
     const listed = new Set([...list.entries.map((each) => each.name), ...list.sources, ...list.joined])
     // The panel of a list is its own source; its elements are shown at once, those of another source when it is opened.
     const panel = `${list.name}.panel`
@@ -646,19 +685,43 @@ function colorControl({ key, value: given }, set) {
     return el("div", { className: "colour" }, swatch, code, value ? el("label", {}, "Opacity", slider, percent) : null)
 }
 
+// A setting of another plugin as the page of a command shows it, or nothing while that plugin is off.
+const settingNamed = (key) => state.settings.find((setting) => setting.key === key)
+const setTo = (key, value) => change({ do: "set", key, value: value.length ? value : null })
+
+// The alias of a command: an entry of its own with no arguments.
+function aliasField(id, label) {
+    const { value } = settingNamed("aliases.commands")
+    const isIts = (entry) => entry.command === id && !entry.args
+    const set = (text) => {
+        const others = (value ?? []).filter((entry) => !isIts(entry))
+        return setTo("aliases.commands", text.trim() ? [...others, { alias: text.trim(), command: id }] : others)
+    }
+    return field((value ?? []).find(isIts)?.alias ?? "", set, { placeholder: "Add alias", ariaLabel: `Alias of ${label}`, onclick: (event) => event.stopPropagation() })
+}
+function commandSwitch(id, label) {
+    const value = settingNamed("quickOpen.without").value ?? []
+    return el("input", { type: "checkbox", checked: !value.includes(id), ariaLabel: `Show ${label}`, onclick: (event) => event.stopPropagation(), onchange: (event) => setTo("quickOpen.without", event.target.checked ? value.filter((each) => each !== id) : [...value, id]) })
+}
+
 // Keys and what they run, with VS Code's columns; what has no key comes last. The keys of a clicked
 // row are changed below it.
-function keyTable(rows) {
+// The commands of a plugin have their alias and their switch as well.
+function keyTable(rows, ofPlugin = false) {
+    const names = ["Command", ...(ofPlugin ? ["Alias"] : []), "Keybinding", "When", "Source", ...(ofPlugin ? [""] : [])]
+    const off = settingNamed("quickOpen.without").value ?? []
     const lines = rows.flatMap((each, index) => {
         const id = JSON.stringify(each.what)
-        const line = el("tr", { "aria-selected": String(editing === id), onclick: () => { editing = editing === id ? null : id; draw(); if (editing) main.querySelector(`[aria-label="New key"]`)?.focus({ preventScroll: true }) } },
-            el("td", {}, each.label, el("small", {}, each.note)), el("td", {}, each.key ? el("button", { className: "key", ariaLabel: `Change ${each.key} of ${each.label}` }, el("kbd", { className: each.removed ? "removed" : "" }, each.key)) : el("button", { className: "x", ariaLabel: `Add a key for ${each.label}` }, "Add key")),
-            el("td", {}, each.removed ? "removed" : each.key ? [each.global ? "everywhere" : "launcher open", each.when].filter(Boolean).join(", ") : ""), el("td", {}, each.source ?? ""))
+        const own = ofPlugin && !each.what.args && rows.findIndex((other) => JSON.stringify(other.what) === id) === index && state.commands.find((command) => command.id === each.what.command)
+        const line = el("tr", { className: ofPlugin && off.includes(each.what.command) ? "off" : "", "aria-selected": String(editing === id), onclick: () => { editing = editing === id ? null : id; draw(); if (editing) main.querySelector(`[aria-label="New key"]`)?.focus({ preventScroll: true }) } },
+            el("td", {}, el("div", { className: "named" }, iconOf(each.what.command), el("div", {}, each.label, el("small", {}, each.note)))),
+            ...(ofPlugin ? [el("td", {}, own?.title && settingNamed("aliases.commands") ? aliasField(own.id, own.label) : null)] : []), el("td", {}, each.key ? el("button", { className: "key", ariaLabel: `Change ${each.key} of ${each.label}` }, el("kbd", { className: each.removed ? "removed" : "" }, each.key)) : el("button", { className: "x", ariaLabel: `Add a key for ${each.label}` }, "Add key")),
+            el("td", {}, each.removed ? "removed" : each.key ? [each.global ? "everywhere" : "launcher open", each.when].filter(Boolean).join(", ") : ""), el("td", {}, each.source ?? ""), ofPlugin ? el("td", {}, own?.title ? commandSwitch(own.id, own.label) : null) : null)
         const same = (other) => JSON.stringify(other.what) === id
         if (editing !== id || rows.findLastIndex(same) !== index) return [line]
-        return [line, el("tr", { className: "edit" }, el("td", { colSpan: 4 }, el("div", { className: "card" }, ...keyRows(state.keybindings.filter((other) => same(other) && other.key), each.what))))]
+        return [line, el("tr", { className: "edit" }, el("td", { colSpan: names.length }, el("div", { className: "card" }, ...keyRows(state.keybindings.filter((other) => same(other) && other.key), each.what))))]
     })
-    return el("table", { className: "keys" }, el("thead", {}, el("tr", {}, ...["Command", "Keybinding", "When", "Source"].map((name) => el("th", {}, name)))), el("tbody", {}, ...lines))
+    return el("table", { className: ofPlugin ? "keys commands-of" : "keys" }, el("thead", {}, el("tr", {}, ...names.map((name) => el("th", {}, name)))), el("tbody", {}, ...lines))
 }
 
 // What has an order comes first, as in VS Code.
@@ -704,9 +767,10 @@ function pluginPage(group) {
         ...(about?.requires ? [requirement(about, about.requires)] : [])),
         ...group.items.filter((item) => item.key !== toggle?.key).map(settingItem),
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
-            el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
-        ...keysOf(state.keybindings.filter((each) => each.plugin === group.id))]
+            ...(list.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
+        ...commandsOf(state.keybindings.filter((each) => each.plugin === group.id && each.what.command))]
 }
+const commandsOf = (rows) => rows.length ? [el("h3", {}, "Commands"), el("p", {}, "Click a row to change its keybindings. A command that is off is in no list, and keeps its keybindings."), keyTable(rows, true)] : []
 const keysOf = (rows) => rows.length ? [el("h3", {}, "Keybindings"), keyTable(rows)] : []
 
 function show(name) {

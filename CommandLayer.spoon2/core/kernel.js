@@ -249,6 +249,7 @@ function create(host, options = {}) {
         "quickOpen.keyGroups": { type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string", description: "What the key guide says." }, icon: { type: "object", description: "An icon, such as { \"symbol\": \"play\" }." } } }, description: "Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m." },
         "quickOpen.preview": { type: "boolean", default: false, description: "Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list." },
         "quickOpen.fallbacks": { type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
+        "quickOpen.without": { type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
         "quickOpen.presenter": { type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
         "quickOpen.style": { type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
         "pickers": { type: "object", default: {}, description: "Changes to lists by name, and lists of your own." },
@@ -451,6 +452,9 @@ function create(host, options = {}) {
 
     const owns = (plugin, id) => id === plugin.name || id.startsWith(plugin.name + ".")
 
+    const ofPluginOff = (id) => described.some((plugin) => settings[`${plugin.name}.enabled`] === false && owns(plugin, id))
+    const isOff = (id) => settings["quickOpen.without"].includes(id)
+
     function loadPlugin(factory, raw) {
         // `unnamed`: the problems reported while it loads, before its name is known.
         const plugin = { name: "", declaration: null, unnamed: [] }
@@ -633,7 +637,7 @@ function create(host, options = {}) {
         // A shipped command may belong to a plugin that is off; only what the person names is their mistake.
         for (const key of Object.keys(read.values)) {
             if (!declared[key] || settings[`${key.split(".")[0]}.enabled`] === false) continue
-            for (const message of schema.commandMistakes(key, read.values[key], declared[key], (id) => commands.has(id))) problem("settings.json", message)
+            for (const message of schema.commandMistakes(key, read.values[key], declared[key], (id) => commands.has(id) || (key === "quickOpen.without" && ofPluginOff(id)))) problem("settings.json", message)
         }
         for (const id of settings["quickOpen.fallbacks"]) {
             if (commands.has(id) && !textArgument(commands.get(id))) problem("settings.json", `quickOpen.fallbacks: "${id}" takes no text`)
@@ -650,7 +654,7 @@ function create(host, options = {}) {
             }
             for (const name of list(picker.without)) {
                 // What belongs to a plugin or a list that is off is left out anyway.
-                const off = settings.pickers?.[name]?.enabled === false || described.some((plugin) => settings[`${plugin.name}.enabled`] === false && owns(plugin, name))
+                const off = settings.pickers?.[name]?.enabled === false || ofPluginOff(name)
                 if (!off && !sources.has(name) && !commands.has(name) && !pickers.has(name)) problem(`picker ${picker.name}`, `without: there is no source, command or list "${name}"`)
             }
             // A shipped section may name what the person switched off or left out.
@@ -847,7 +851,7 @@ function create(host, options = {}) {
             }
             if (best) return { spec: best, text: level.query.slice(best.prefix.length) }
             for (const command of commands.values()) {
-                if (command.prefix && level.query.startsWith(command.prefix)) {
+                if (command.prefix && !isOff(command.id) && level.query.startsWith(command.prefix)) {
                     const placeholder = Object.values(command.args ?? {}).find((arg) => arg.text)?.placeholder ?? String(command.title ?? "").replace("${query}", "…")
                     return { spec: { name: command.id, command: command.id, placeholder }, text: level.query.slice(command.prefix.length) }
                 }
@@ -926,7 +930,7 @@ function create(host, options = {}) {
 
         const local = { activePicker: spec.name, hasQuery: text.trim() !== "" }
         const without = list(spec.without)
-        const visible = (row) => !without.includes(row.command) && !without.includes(row.picker) && (!row.when || when.evaluate(row.when, lookup(ctx, row, local)))
+        const visible = (row) => !without.includes(row.command) && !(row.kind === "command" && isOff(row.command)) && !without.includes(row.picker) && (!row.when || when.evaluate(row.when, lookup(ctx, row, local)))
             && (!spec.accept || spec.accept(row))
         const listNames = names.filter((name) => level.lists.has(name))
         if (!level.combined) {

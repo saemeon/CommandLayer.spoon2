@@ -64,6 +64,7 @@ A prefix of a word ends with a space.
 | `quickOpen.presenter` | `"chooser"` | What draws the launcher. A plugin can add another. |
 | `quickOpen.preview` | `false` | Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list. |
 | `quickOpen.style` |  | How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity. |
+| `quickOpen.without` |  | Commands that are switched off: no list shows them. Their keys still run them. |
 
 ## Plugins
 

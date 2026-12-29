@@ -67,7 +67,7 @@ describe("favorites", () => {
         assert.deepEqual(written[0], { key: "favorites.commands", value: [{ command: "demo.open", args: { app: { kind: "app", id: "x.mail", label: "Mail", path: "/A/Mail.app" } } }] })
         assert.deepEqual(written[1].value, [{ command: "quickOpen", args: { picker: "commands" } }])
 
-        const { kernel, host } = setup(plugins, { settings: JSON.stringify({ "favorites.commands": [...written[0].value, "demo.left"] }), keybindings: '[{ "key": "cmd+k", "command": "quickOpen.showActions" }]' })
+        const { kernel, host } = setup(plugins, { settings: JSON.stringify({ "favorites.commands": [...written[0].value, "demo.left"] }) })
         kernel.enter({ query: "" })
         await tick()
         assert.deepEqual(host.view.rows.slice(0, 2).map((row) => row.label), ["Mail", "Window: Left Half"])
@@ -76,16 +76,16 @@ describe("favorites", () => {
         await tick()
         assert.deepEqual(ran.at(-1), ["open", "/A/Mail.app"])
         const offered = async (query) => {
-            kernel.enter({ query: "" })
-            host.presenter.onQuery(query)
+            const made = setup(plugins, { settings: JSON.stringify({ "favorites.commands": written[0].value }), keybindings: '[{ "key": "cmd+k", "command": "quickOpen.showActions" }]' })
+            made.kernel.enter({ query: "" })
+            made.host.presenter.onQuery(query)
             await tick()
-            kernel.press("cmd+k")
+            made.kernel.press("cmd+k")
             await tick()
-            const labels = host.view.rows.map((row) => row.label).filter((label) => label.includes("Favorites"))
-            return labels
+            return made.host.view.rows.map((row) => row.label).filter((label) => label.includes("Favorites"))
         }
         assert.deepEqual(await offered("mail"), ["Remove from Favorites"])
-        assert.deepEqual(await offered("ask"), ["Add to Favorites"])
+        assert.deepEqual(await offered("left"), ["Add to Favorites"])
         await kernel.executeCommand("favorites.remove", { row: mail })
         assert.deepEqual(written.at(-1).value, ["demo.left"])
     })
@@ -110,6 +110,35 @@ describe("the fallbacks", () => {
         const { shown, problems } = await labels({ "quickOpen.fallbacks": ["demo.left", "demo.find"] })
         assert.ok(problems.some(({ message }) => message.includes('"demo.left" takes no text')))
         assert.deepEqual(shown, ["Find qqzz"])
+    })
+})
+
+describe("a command that is off", () => {
+    const open = async (query, settings) => {
+        const { kernel, host, problems } = setup([plugin("workbench"), demo([])], { settings: JSON.stringify(settings) })
+        kernel.enter({ query: "" })
+        host.presenter.onQuery(query)
+        await tick()
+        return { labels: host.view.rows.map((row) => row.label), problems, kernel }
+    }
+
+    it("is in no list, and still runs by its id", async () => {
+        const off = { "quickOpen.without": ["demo.left", "demo.ask", "demo.open"] }
+        assert.ok((await open("left", {})).labels.includes("Window: Left Half"))
+        assert.ok(!(await open("left", off)).labels.includes("Window: Left Half"))
+        assert.ok(!(await open(">left", off)).labels.includes("Window: Left Half"))
+        assert.deepEqual((await open("qqzz", off)).labels, ["Find qqzz"])
+        // What a command opens is not the command.
+        assert.ok((await open("mail", off)).labels.includes("Mail"))
+        const ran = []
+        await setup([plugin("workbench"), demo(ran)], { settings: JSON.stringify(off) }).kernel.executeCommand("demo.left")
+        assert.equal(ran.length, 1)
+    })
+
+    it("is a mistake only when no plugin has it", async () => {
+        const messages = async (settings) => (await open("", settings)).problems.map(({ message }) => message)
+        assert.deepEqual(await messages({ "demo.enabled": false, "quickOpen.without": ["demo.left"] }), [])
+        assert.ok((await messages({ "quickOpen.without": ["demo.gone"] })).some((message) => message.includes('there is no command "demo.gone"')))
     })
 })
 

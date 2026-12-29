@@ -186,7 +186,7 @@ function plugin(cl) {
             plugins: cl.getPlugins(),
             // One without a title is run by other plugins, and is known by its id.
             commands: cl.getCommands().map((command) => ({
-                id: command.id, plugin: command.plugin, title: command.title?.replace("${query}", "…"), label: command.title ? titleOf(command) : command.id, keys: keysFor({ command: command.id }),
+                id: command.id, plugin: command.plugin, title: command.title?.replace("${query}", "…"), label: command.title ? titleOf(command) : command.id, icon: Boolean(command.icon), keys: keysFor({ command: command.id }),
             })).sort((a, b) => a.label.localeCompare(b.label)),
             keybindings: keyTable(),
             settings: cl.getConfiguration().filter(({ key }) => key !== "pickers"),
@@ -317,7 +317,7 @@ function plugin(cl) {
     }
 
     /**
-     * Answers one message of the page: `{ state }`, `{ done }`, `{ error }`, or a promise of `{ elements }`.
+     * Answers one message of the page: `{ state }`, `{ icons }`, `{ done }`, `{ error }`, or a promise of `{ elements }`.
      * @param {string} text JSON, since an object loses the order of its fields on the way here
      */
     function handle(text) {
@@ -326,6 +326,10 @@ function plugin(cl) {
             if (message?.do === "state") return { state: JSON.stringify(state()) }
             if (message?.do === "elements") {
                 return cl.getRows(message.source).then((rows) => ({ elements: JSON.stringify(elementsOf(rows)) }), (error) => ({ error: error.message }))
+            }
+            if (message?.do === "icons") {
+                const icons = cl.getCommands().filter((command) => command.icon && list(message.ids).includes(command.id)).map((command) => [command.id, cl.host.iconUrl(command.icon)])
+                return { icons: JSON.stringify(Object.fromEntries(icons.filter(([, icon]) => icon))) }
             }
             if (!Object.hasOwn(changes, message?.do)) throw new Error("The page asked for something unknown")
             if (!["open", "edit"].includes(message.do)) checkCurrent()

@@ -151,7 +151,7 @@ function plugin(cl) {
             { id: "system.lockScreen", title: "Lock Screen", category: "System", icon: { symbol: "lock" }, run: () => cl.host.lockScreen() },
             action("sleep", "Sleep", "moon.zzz", () => cl.host.sleep()),
             action("startScreenSaver", "Start Screen Saver", "sparkles", () => cl.host.startScreenSaver()),
-            action("restart", "Restart…", "restart", () => script("Restart", 'tell application "System Events" to restart'), "Restart this Mac?"),
+            action("restart", "Restart…", "arrow.clockwise", () => script("Restart", 'tell application "System Events" to restart'), "Restart this Mac?"),
             action("shutDown", "Shut Down…", "power", () => script("Shut Down", 'tell application "System Events" to shut down'), "Shut down this Mac?"),
             action("logOut", "Log Out…", "rectangle.portrait.and.arrow.right", () => script("Log Out", 'tell application "System Events" to log out'), "Log out now?"),
             // Finder fails on a trash that is empty already.

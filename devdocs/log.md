@@ -1123,3 +1123,9 @@ Restart, shut down, log out, the trash and dark mode run through AppleScript, si
 Dictation: no `hs.*` call starts it. Finder, VS Code, Claude and Brave each have "Start Dictation" in their Edit menu, so the command picks it there.
 Favorites are a list of commands in `settings.json`, written through `settingswindow.set`. What a row runs is worked out in `lib/whatruns.js`, as for a key.
 Events and reminders come from `hs.eventkit`. macOS is asked only by a pick, never by opening the list.
+
+## [2026-12-29] done | The commands of a plugin in the settings window
+
+The owner's wish, after Raycast's settings: the section is called Commands and shows the icon, and a command can be switched off there. When and Source stay, as in VS Code; the word is keybinding.
+A command that is off is named in `quickOpen.without`, like `without` of a list. It keeps its keys, as in a list. An app or a file whose command is off stays.
+The page gets the icons as pictures (`host/services/icons.js`), only for the commands it shows: 198 take about 0.3 s. They are Apple's SF Symbols, whatever the icon theme.

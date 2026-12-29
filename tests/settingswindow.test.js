@@ -258,6 +258,27 @@ describe("settings window", () => {
         assert.deepEqual(linked("Nothing here", about), ["Nothing here"])
     })
 
+    it("gives the page the icons it asks for", () => {
+        const { page, host, state } = launcher()
+        host.iconUrl = (icon) => icon.symbol === "gearshape" ? { url: "data:x", template: true } : null
+        assert.equal(state().commands.find((each) => each.id === "settingswindow.open").icon, true)
+        const answer = page.handler(JSON.stringify({ do: "icons", ids: ["settingswindow.open", "workbench.reload", "no.such"] }))
+        assert.deepEqual(JSON.parse(answer.icons), { "settingswindow.open": { url: "data:x", template: true } })
+    })
+
+    it("writes one alias for a command, and leaves an alias with arguments", () => {
+        const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const source = /function aliasField\([\s\S]*?\n}\n/.exec(html)?.[0]
+        const entries = [{ alias: "a", command: "x.go" }, { alias: "b", command: "x.go", args: { to: 1 } }]
+        const sent = []
+        const make = new Function("settingNamed", "setTo", "field", `${source}; return aliasField`)(() => ({ value: entries }), (key, value) => sent.push(value), (value, set) => ({ value, set }))
+        const control = make("x.go", "Go")
+        assert.equal(control.value, "a")
+        control.set(" c ")
+        control.set("")
+        assert.deepEqual(sent, [[entries[1], { alias: "c", command: "x.go" }], [entries[1]]])
+    })
+
     describe("a setting that holds commands", () => {
         const holder = () => ({
             name: "holder", commands: ["quiet", "loud", "last"].map((name) => ({ id: `holder.${name}`, run() {} })),
