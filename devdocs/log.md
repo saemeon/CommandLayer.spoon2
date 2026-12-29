@@ -1160,3 +1160,10 @@ About shows the version and links to the changelog (the releases on GitHub), the
 
 On the page Search are also the aliases, the favorites and the field `textCommands` of the first list, beside the fallbacks. They keep their own pages, and aliases and favorites stay plugins.
 A plugin's setting asks for this with `category`, the field the kernel's settings had already. The search and Changed count such a setting once.
+
+## [2026-12-29] done | An alias, a keybinding and a switch for each app
+
+The page Applications of the settings window has a table of the apps, like that of commands. Its parts were there: the switch writes `apps.ignore`, the alias `aliases.commands` with the app as its argument.
+`lib/whatruns.js` makes the row for a kept entry (`rowFor`), for favorites and aliases alike, so an app found by its alias has the actions of an app.
+Which plugin has such a table is a constant of the page (`THINGS`). A second one would be a reason to let a plugin declare it.
+The settings of the key guide moved from a page Keys, which read like Keybindings, to the top of the page Keybindings, folded: they matter only with keys pressed one after the other.

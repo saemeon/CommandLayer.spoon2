@@ -51,6 +51,9 @@ table.commands-of th:nth-child(6) { width: 60px; }
 .icon { flex: none; width: 18px; height: 18px; }
 kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
 nav button.inside { padding-left: 24px; }
+details { margin: 10px 0 14px; }
+summary { cursor: default; padding-left: 17px; }
+details > p { padding-left: 17px; }
 nav { overflow: auto; border-right: 1px solid var(--line); padding: 8px; }
 nav button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 6px 10px; border-radius: 6px; text-align: left; }
 nav button[aria-current=true] { background: var(--accent); color: white; }
@@ -151,6 +154,10 @@ const folded = new Set()
 // The sources opened on a list's page, and what was found in each since the last refresh.
 const opened = new Set()
 let found = {}
+// What a plugin lists and has a table on its page: where the rows come from and the setting with the names that are off.
+const THINGS = { apps: { title: "Apps", source: "apps", off: "apps.ignore" } }
+let things = {}
+let read = new Set()
 let searched = ""
 
 // Every text comes in as text, never as HTML: titles come from plugins and files.
@@ -219,6 +226,7 @@ window.refresh = async function refresh() {
     if (answer.error) { say(answer.error); return }
     state = JSON.parse(answer.state)
     found = {}
+    read = new Set()
     say(unreadable())
     if (state.open) {
         // Opened for one command or list: its row, with the field for the key.
@@ -248,6 +256,17 @@ async function loadElements(source) {
     if (into === found) draw()
 }
 
+// Read again after each change; what was read before stays until then.
+async function loadThings(source) {
+    if (read.has(source)) return
+    read.add(source)
+    const answer = await ask({ do: "things", source })
+    if (answer.error) say(answer.error)
+    const before = JSON.stringify(things[source])
+    things[source] = answer.things ? JSON.parse(answer.things) : things[source] ?? []
+    if (JSON.stringify(things[source]) !== before) draw()
+}
+
 // The pictures of the commands' icons, asked for once and together for a page.
 const icons = {}
 let wanted = null
@@ -255,10 +274,10 @@ function paint(node, { url, template }) {
     if (template) node.style.cssText = `background: currentColor; mask: url(${url}) center / contain no-repeat`
     else node.style.cssText = `background: url(${url}) center / contain no-repeat`
 }
-function iconOf(id) {
+function iconOf(id, isThing = false) {
     const node = el("span", { className: "icon", ariaHidden: "true" })
     if (icons[id]) paint(node, icons[id])
-    else if (!(id in icons) && state.commands.find((command) => command.id === id)?.icon) {
+    else if (!(id in icons) && (isThing || state.commands.find((command) => command.id === id)?.icon)) {
         if (!wanted) { wanted = []; setTimeout(loadIcons) }
         wanted.push([id, node])
     }
@@ -687,34 +706,37 @@ function colorControl({ key, value: given }, set) {
 const settingNamed = (key) => state.settings.find((setting) => setting.key === key)
 const setTo = (key, value) => change({ do: "set", key, value: value.length ? value : null })
 
-// The alias of a command: an entry of its own with no arguments.
-function aliasField(id, label) {
+// The alias of a command, or of an app, which is a command with its arguments.
+function aliasField(id, label, args) {
     const { value } = settingNamed("aliases.commands")
-    const isIts = (entry) => entry.command === id && !entry.args
+    const isIts = (entry) => entry.command === id && JSON.stringify(entry.args) === JSON.stringify(args)
     const set = (text) => {
         const others = (value ?? []).filter((entry) => !isIts(entry))
-        return setTo("aliases.commands", text.trim() ? [...others, { alias: text.trim(), command: id }] : others)
+        return setTo("aliases.commands", text.trim() ? [...others, { alias: text.trim(), command: id, ...(args ? { args } : {}) }] : others)
     }
     return field((value ?? []).find(isIts)?.alias ?? "", set, { placeholder: "Add alias", ariaLabel: `Alias of ${label}`, onclick: (event) => event.stopPropagation() })
 }
-function commandSwitch(id, label) {
-    const value = settingNamed("quickOpen.without").value ?? []
-    return el("input", { type: "checkbox", checked: !value.includes(id), ariaLabel: `Show ${label}`, onclick: (event) => event.stopPropagation(), onchange: (event) => setTo("quickOpen.without", event.target.checked ? value.filter((each) => each !== id) : [...value, id]) })
+function commandSwitch(id, label, key = "quickOpen.without") {
+    const value = settingNamed(key).value ?? []
+    return el("input", { type: "checkbox", checked: !value.includes(id), ariaLabel: `Show ${label}`, onclick: (event) => event.stopPropagation(), onchange: (event) => setTo(key, event.target.checked ? value.filter((each) => each !== id) : [...value, id]) })
 }
 
 // Keys and what they run, with VS Code's columns; what has no key comes last. The keys of a clicked
 // row are changed below it.
-// The commands of a plugin have their alias and their switch as well.
-function keyTable(rows, ofPlugin = false) {
-    const names = ["Command", ...(ofPlugin ? ["Alias"] : []), "Keybinding", "When", "Source", ...(ofPlugin ? ["Enabled"] : [])]
-    const off = settingNamed("quickOpen.without").value ?? []
+// The commands of a plugin and its things, such as apps, have their alias and their switch as well.
+function keyTable(rows, ofPlugin = false, thing = null) {
+    const names = [thing ? "Name" : "Command", ...(ofPlugin ? ["Alias"] : []), "Keybinding", "When", "Source", ...(ofPlugin ? ["Enabled"] : [])]
+    const off = settingNamed(thing?.off ?? "quickOpen.without").value ?? []
     const lines = rows.flatMap((each, index) => {
         const id = JSON.stringify(each.what)
-        const own = ofPlugin && !each.what.args && rows.findIndex((other) => JSON.stringify(other.what) === id) === index && state.commands.find((command) => command.id === each.what.command)
+        const isFirst = rows.findIndex((other) => JSON.stringify(other.what) === id) === index
+        const own = !ofPlugin || !isFirst ? null : thing ? { id: each.what?.command, title: each.label, label: each.label, args: each.what?.args } : !each.what.args && state.commands.find((command) => command.id === each.what.command)
+        // An app that is off is not listed, so only its name is known.
+        if (!each.what) return [el("tr", { className: "off" }, el("td", {}, el("div", { className: "named" }, el("span", { className: "icon" }), el("div", {}, each.label))), ...names.slice(2).map(() => el("td", {})), el("td", {}, commandSwitch(each.label, each.label, thing.off)))]
         const line = el("tr", { className: ofPlugin && off.includes(each.what.command) ? "off" : "", "aria-selected": String(editing === id), onclick: () => { editing = editing === id ? null : id; draw(); if (editing) main.querySelector(`[aria-label="New key"]`)?.focus({ preventScroll: true }) } },
-            el("td", {}, el("div", { className: "named" }, iconOf(each.what.command), el("div", {}, each.label, el("small", {}, each.note)))),
-            ...(ofPlugin ? [el("td", {}, own?.title && settingNamed("aliases.commands") ? aliasField(own.id, own.label) : null)] : []), el("td", {}, each.key ? el("button", { className: "key", ariaLabel: `Change ${each.key} of ${each.label}` }, el("kbd", { className: each.removed ? "removed" : "" }, each.key)) : el("button", { className: "x", ariaLabel: `Add a key for ${each.label}` }, "Add key")),
-            el("td", {}, each.removed ? "removed" : each.key ? [each.global ? "everywhere" : "launcher open", each.when].filter(Boolean).join(", ") : ""), el("td", {}, each.source ?? ""), ofPlugin ? el("td", {}, own?.title ? commandSwitch(own.id, own.label) : null) : null)
+            el("td", {}, el("div", { className: "named" }, iconOf(each.icon ?? each.what.command, Boolean(each.icon)), el("div", {}, each.label, each.note ? el("small", {}, each.note) : null))),
+            ...(ofPlugin ? [el("td", {}, own?.title && settingNamed("aliases.commands") ? aliasField(own.id, own.label, own.args) : null)] : []), el("td", {}, each.key ? el("button", { className: "key", ariaLabel: `Change ${each.key} of ${each.label}` }, el("kbd", { className: each.removed ? "removed" : "" }, each.key)) : el("button", { className: "x", ariaLabel: `Add a key for ${each.label}` }, "Add key")),
+            el("td", {}, each.removed ? "removed" : each.key ? [each.global ? "everywhere" : "launcher open", each.when].filter(Boolean).join(", ") : ""), el("td", {}, each.source ?? ""), ofPlugin ? el("td", {}, own?.title ? thing ? commandSwitch(own.label, own.label, thing.off) : commandSwitch(own.id, own.label) : null) : null)
         const same = (other) => JSON.stringify(other.what) === id
         if (editing !== id || rows.findLastIndex(same) !== index) return [line]
         return [line, el("tr", { className: "edit" }, el("td", { colSpan: names.length }, el("div", { className: "card" }, ...keyRows(state.keybindings.filter((other) => same(other) && other.key), each.what))))]
@@ -726,7 +748,7 @@ function keyTable(rows, ofPlugin = false) {
 const byOrder = (a, b) => (a.order ?? Infinity) === (b.order ?? Infinity) ? 0 : (a.order ?? Infinity) - (b.order ?? Infinity)
 
 // The pages of the launcher's own settings, in this order.
-const CATEGORIES = ["General", "Search", "Appearance", "Keys"]
+const CATEGORIES = ["General", "Search", "Appearance", "Keybindings"]
 
 // The settings by their category, or by the first part of their keys: the launcher's own, then a group for each plugin.
 function settingGroups() {
@@ -780,10 +802,28 @@ function pluginPage(group) {
     const set = (value) => change({ do: "set", key: toggle.key, value: value === toggle.default ? null : value })
     return [el("div", { className: "inset" }, ...pageHead(group.title, about && linked(about.description, about), toggle ? control(toggle, set) : null),
         ...(about?.requires ? [requirement(about, about.requires)] : [])),
-        ...group.items.filter((item) => item.key !== toggle?.key).map(settingItem),
+        ...group.items.filter((item) => item.key !== toggle?.key && item.key !== THINGS[group.id]?.off).map(settingItem),
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
             ...(list.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
-        ...commandsOf(state.keybindings.filter((each) => each.plugin === group.id && each.what.command))]
+        ...commandsOf(state.keybindings.filter((each) => each.plugin === group.id && each.what.command && !(THINGS[group.id] && each.what.args))),
+        ...(THINGS[group.id] && !group.off ? thingsOf(THINGS[group.id]) : [])]
+}
+// Few people set these, so they are folded above the keys.
+let guideOpen = false
+const keyGuide = (items) => el("details", { open: guideOpen, ontoggle: (event) => { guideOpen = event.target.open } }, el("summary", {}, "Key Guide"),
+    el("p", {}, "For keys that you press one after the other, such as ctrl+alt+k and then m. After the first one, a panel shows what can follow. Without such a keybinding, these settings do nothing."), ...items.map(settingItem))
+
+// The table of what a plugin lists, such as the apps.
+function thingsOf(thing) {
+    loadThings(thing.source)
+    const listed = things[thing.source]
+    const rows = (listed ?? []).flatMap((each) => {
+        const bound = state.keybindings.filter((other) => JSON.stringify(other.what) === JSON.stringify(each.what))
+        return (bound.length ? bound : [{ what: each.what }]).map((other) => ({ ...other, label: each.label, note: "", icon: each.icon }))
+    })
+    const off = (settingNamed(thing.off).value ?? []).filter((name) => !rows.some((each) => each.label === name)).map((label) => ({ what: null, label }))
+    return [el("h3", {}, thing.title), el("p", {}, "Click a row to change its keybindings. What is off is in no list, and keeps its keybindings."),
+        listed ? keyTable([...rows, ...off].sort((a, b) => a.label.localeCompare(b.label)), true, thing) : el("p", {}, "Reading…")]
 }
 // What the launcher is, its version and where to read more.
 function aboutPage() {
@@ -830,7 +870,7 @@ function draw() {
     // While something is searched for, the sidebar shows where it was found.
     const hits = new Map()
     if (typed.length) {
-        for (const each of only((item, of) => matches(of.title, item.of, item.name, item.note, item.key))) hits.set(`set:${each.id}`, each)
+        for (const each of only((item, of) => matches(of.title, item.of, item.name, item.note, item.key))) hits.set(each.id === "Keybindings" ? "keys" : `set:${each.id}`, each)
         for (const each of state.lists.filter((one) => one.enabled)) {
             const items = fieldItems(each).filter((item) => matches(item.of, item.name, item.note, item.key))
             if (items.length) hits.set(`list:${each.name}`, { title: each.title || each.name, items })
@@ -848,7 +888,7 @@ function draw() {
         for (const each of found) each.classList.add("inside")
         return [el("button", { className: "group", "aria-expanded": String(isOpen), onclick: () => { if (folded.has(title)) folded.delete(title); else folded.add(title); draw() } }, title, isOpen ? null : el("small", {}, String(found.length))), ...(isOpen ? found : [])]
     }
-    const groupEntries = (plugin) => groups.filter((each) => each.plugin === plugin).map((each) => entry(`set:${each.id}`, each.title, "", each.off))
+    const groupEntries = (plugin) => groups.filter((each) => each.plugin === plugin && each.id !== "Keybindings").map((each) => entry(`set:${each.id}`, each.title, "", each.off))
     const nameOfList = (each) => each.title || each.name
     const lists = state.lists.filter((each) => !each.parent).sort((a, b) => isStart(b) - isStart(a) || nameOfList(a).localeCompare(nameOfList(b)))
     const shared = (each) => lists.filter((other) => nameOfList(other) === nameOfList(each)).length > 1
@@ -865,7 +905,7 @@ function draw() {
         main.replaceChildren(...(settings.length || keys.length ? [...settings, ...keys] : [el("p", {}, "No setting or key matches.")]))
     } else if (page === "changed") main.replaceChildren(...(count ? [...[...changed, ...changedLists].flatMap(settingsOf), ...keysOf(changedKeys)] : [el("p", {}, "Nothing is changed.")]))
     else if (page === "problems") main.replaceChildren(el("h2", {}, "Problems"), ...(state.problems.length ? [el("p", {}, "What is wrong is left out; everything else works. Correct it in the file, with the buttons at the top right."), el("div", { className: "card" }, ...state.problems.map((text) => row(text)))] : [el("p", {}, "There are no problems.")]))
-    else if (page === "keys") main.replaceChildren(el("h2", {}, "Keybindings"), keyTable(state.keybindings))
+    else if (page === "keys") main.replaceChildren(el("h2", {}, "Keybindings"), keyGuide(groups.find((each) => each.id === "Keybindings").items), keyTable(state.keybindings))
     else if (page === "about") main.replaceChildren(...aboutPage())
     else if (page === "+") main.replaceChildren(...newList())
     else if (list) main.replaceChildren(...listPage(list))

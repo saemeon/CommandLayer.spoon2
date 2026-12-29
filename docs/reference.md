@@ -76,7 +76,7 @@ Each plugin has a switch in the settings window, or `"<name>.enabled"` in the fi
 
 ### Aliases
 
-Gives a command a short text of your own. Typed as it is, the text puts the command first.
+Gives a command or an app a short text of your own. Typed as it is, the text puts it first.
 
 | Setting | Default | What it does |
 | --- | --- | --- |

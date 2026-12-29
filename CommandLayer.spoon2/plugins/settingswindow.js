@@ -104,6 +104,9 @@ function plugin(cl) {
     // The keys of plugins that the person's file takes away.
     const removedKeys = () => cl.getRemovedKeybindings().filter((entry) => entry.by === FILES.keybindings && entry.source !== FILES.keybindings)
 
+    /** @type {Map<string, any>} The icons of what a plugin lists, such as the apps, by source and id */
+    const thingIcons = new Map()
+
     // The row whose key the person wants to set, shown until another one is.
     /** @type {{ what: any, label: string } | null} */
     let target = null
@@ -319,7 +322,7 @@ function plugin(cl) {
     }
 
     /**
-     * Answers one message of the page: `{ state }`, `{ icons }`, `{ done }`, `{ error }`, or a promise of `{ elements }`.
+     * Answers one message of the page: `{ state }`, `{ icons }`, `{ done }`, `{ error }`, or a promise of `{ elements }` or `{ things }`.
      * @param {string} text JSON, since an object loses the order of its fields on the way here
      */
     function handle(text) {
@@ -329,9 +332,17 @@ function plugin(cl) {
             if (message?.do === "elements") {
                 return cl.getRows(message.source).then((rows) => ({ elements: JSON.stringify(elementsOf(rows)) }), (error) => ({ error: error.message }))
             }
+            if (message?.do === "things") {
+                return cl.getRows(message.source).then((rows) => {
+                    const things = list(rows).map((row) => ({ what: whatRuns(cl, row), label: row.label, icon: `${message.source}:${row.id}` }))
+                    for (const row of list(rows)) thingIcons.set(`${message.source}:${row.id}`, row.icon)
+                    return { things: JSON.stringify(things.filter(({ what }) => what)) }
+                }, (error) => ({ error: error.message }))
+            }
             if (message?.do === "icons") {
+                const things = list(message.ids).filter((id) => thingIcons.get(id)).map((id) => [id, cl.host.iconUrl(thingIcons.get(id))])
                 const icons = cl.getCommands().filter((command) => command.icon && list(message.ids).includes(command.id)).map((command) => [command.id, cl.host.iconUrl(command.icon)])
-                return { icons: JSON.stringify(Object.fromEntries(icons.filter(([, icon]) => icon))) }
+                return { icons: JSON.stringify(Object.fromEntries([...things, ...icons].filter(([, icon]) => icon))) }
             }
             if (!Object.hasOwn(changes, message?.do)) throw new Error("The page asked for something unknown")
             if (!["open", "edit"].includes(message.do)) checkCurrent()

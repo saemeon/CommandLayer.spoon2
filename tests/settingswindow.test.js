@@ -295,6 +295,23 @@ describe("settings window", () => {
         assert.deepEqual(JSON.parse(answer.icons), { "settingswindow.open": { url: "data:x", template: true } })
     })
 
+    it("gives the page the things a plugin lists, with what each runs and its icon", async () => {
+        const item = { kind: "app", id: "x.mail", label: "Mail", path: "/A/Mail.app" }
+        const lister = () => ({
+            name: "lister", commands: [{ id: "lister.open", args: { app: { kind: "app" } }, run() {} }],
+            sources: { lister: { mode: "list", rows: () => [{ ...item, icon: { app: "x.mail" }, command: "lister.open" }, { kind: "window", id: "1", label: "Gone tomorrow", command: "lister.open" }] } },
+        })
+        const { page, host, state, send } = launcher({}, [lister])
+        host.iconUrl = (icon) => ({ url: `data:${icon.app}`, template: false })
+        const what = { command: "lister.open", args: { app: { kind: "app", id: "x.mail", label: "Mail", path: "/A/Mail.app" } } }
+        const answer = await page.handler(JSON.stringify({ do: "things", source: "lister" }))
+        assert.deepEqual(JSON.parse(answer.things), [{ what, label: "Mail", icon: "lister:x.mail" }])
+        assert.deepEqual(JSON.parse(page.handler(JSON.stringify({ do: "icons", ids: ["lister:x.mail"] })).icons), { "lister:x.mail": { url: "data:x.mail", template: false } })
+        // The page finds the key again by what it runs.
+        assert.ok(send({ do: "addKey", ...what, key: "cmd+m", global: true }).done)
+        assert.deepEqual(state().keybindings.filter((each) => JSON.stringify(each.what) === JSON.stringify(what)).map((each) => each.key), ["cmd+m"])
+    })
+
     it("writes one alias for a command, and leaves an alias with arguments", () => {
         const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
         const source = /function aliasField\([\s\S]*?\n}\n/.exec(html)?.[0]
@@ -306,6 +323,10 @@ describe("settings window", () => {
         control.set(" c ")
         control.set("")
         assert.deepEqual(sent, [[entries[1], { alias: "c", command: "x.go" }], [entries[1]]])
+        const other = make("x.go", "Go", { to: 1 })
+        assert.equal(other.value, "b")
+        other.set("d")
+        assert.deepEqual(sent[2], [entries[0], { alias: "d", command: "x.go", args: { to: 1 } }])
     })
 
     describe("a setting that holds commands", () => {

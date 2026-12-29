@@ -14,6 +14,8 @@ Close the launcher without a pick and open it again within 90 seconds, and your 
 
 Arrow up in the empty field brings back the texts you picked something with, the latest first. "Clear Search History" forgets them.
 
+An alias is a short text of your own, such as `ff` for Firefox. Type it, and that app or command is the first row. Set it in the settings window, on the page of the plugin: an app's is under Applications.
+
 ## Keys
 
 These work while the launcher is open:

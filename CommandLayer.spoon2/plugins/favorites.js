@@ -2,7 +2,7 @@
 
 "use strict"
 
-const { whatRuns } = require("../lib/whatruns.js")
+const { whatRuns, rowFor } = require("../lib/whatruns.js")
 
 module.exports = (cl) => {
     // As it is kept: a list is opened by its name.
@@ -14,26 +14,6 @@ module.exports = (cl) => {
     const idOf = ({ command, args }) => JSON.stringify([command, args ?? null])
     const entries = () => cl.setting("commands").map((entry) => typeof entry === "string" ? { command: entry } : entry)
     const isKept = (row) => { const entry = entryOf(row); return entry !== null && entries().some((each) => idOf(each) === idOf(entry)) }
-
-    // A list or a group of keys opens as from its own row, so that escape leads back.
-    function opensOf(args, title, icon) {
-        if (args?.keys) return [{ key: `keys:${args.keys}`, label: title ?? args.keys, icon: icon ?? { symbol: "ellipsis" }, keys: args.keys }]
-        const picker = cl.getPickers().find((each) => args?.picker ? each.name === args.picker : each.prefix && each.prefix === args?.query)
-        if (!picker) return []
-        const how = picker.prefix && !picker.presenter ? { command: "quickOpen", args: { query: picker.prefix } } : { picker: picker.name }
-        return [{ kind: "picker", id: picker.name, label: title ?? picker.title ?? picker.name, icon: icon ?? { symbol: "magnifyingglass" }, ...how }]
-    }
-
-    function rowOf({ command: id, args, title, icon }) {
-        if (id === "quickOpen") return opensOf(args, title, icon)
-        const command = cl.getCommands().find((each) => each.id === id)
-        if (!command) return []
-        // An app or a settings pane is the same row as in its own list, with the same actions.
-        const item = Object.values(args ?? {}).find((value) => value?.kind && value.id !== undefined)
-        if (item) return [{ ...item, label: title ?? item.label, icon: icon ?? (item.path ? { file: item.path } : command.icon), command: id, args }]
-        const name = (command.title ?? id).replace("${query}", "…")
-        return [{ kind: "command", id, ...(args ? { key: `favorite:${idOf({ command: id, args })}` } : {}), label: title ?? (command.category ? `${command.category}: ${name}` : name), icon: icon ?? command.icon, when: command.when, command: id, args }]
-    }
 
     const write = (value) => cl.executeCommand("settingswindow.set", { key: "favorites.commands", value: value.length ? value : null })
 
@@ -68,6 +48,6 @@ module.exports = (cl) => {
             isFavorite: { item: true, get: (ctx, item) => isKept(item) },
             canBeFavorite: { item: true, get: (ctx, item) => entryOf(item) !== null && !isKept(item) },
         },
-        sources: { favorites: { mode: "list", pickers: ["root"], rows: () => entries().flatMap(rowOf) } },
+        sources: { favorites: { mode: "list", pickers: ["root"], rows: () => entries().flatMap((entry) => rowFor(cl, entry, `favorite:${idOf(entry)}`) ?? []) } },
     }
 }

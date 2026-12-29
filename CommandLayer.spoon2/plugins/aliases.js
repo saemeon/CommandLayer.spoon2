@@ -1,6 +1,8 @@
-// A short text of the person's own for a command: typed as it is, the command is the first row.
+// A short text of the person's own for a command or an app: typed as it is, that is the first row.
 
 "use strict"
+
+const { rowFor } = require("../lib/whatruns.js")
 
 module.exports = (cl) => {
     const told = new Set()
@@ -8,21 +10,17 @@ module.exports = (cl) => {
 
     function rows(query) {
         const typed = query.trim().toLowerCase()
-        return cl.setting("commands").filter(({ alias }) => alias.trim().toLowerCase() === typed).flatMap(({ alias, command: id, args }) => {
-            const command = cl.getCommands().find((each) => each.id === id)
-            if (!command) { problemOnce(`aliases.commands: "${alias}": there is no command "${id}"`); return [] }
-            const title = (command.title ?? id).replace("${query}", "…")
-            return [{
-                // The same row as in the list of commands, so it is there once.
-                kind: "command", id, ...(args ? { key: `alias:${alias}` } : {}), first: true, command: id, args, when: command.when, icon: command.icon,
-                label: command.category ? `${command.category}: ${title}` : title, description: `Alias ${alias}`,
-            }]
+        return cl.setting("commands").filter(({ alias }) => alias.trim().toLowerCase() === typed).flatMap(({ alias, command, args }) => {
+            // The same row as in its own list, so it is there once.
+            const row = rowFor(cl, { command, args }, `alias:${alias}`)
+            if (!row) problemOnce(`aliases.commands: "${alias}": there is no command "${command}"`)
+            return row ? [{ ...row, first: true, description: `Alias ${alias}` }] : []
         })
     }
 
     return {
         name: "aliases", displayName: "Aliases",
-        description: "Gives a command a short text of your own. Typed as it is, the text puts the command first.",
+        description: "Gives a command or an app a short text of your own. Typed as it is, the text puts it first.",
         configuration: {
             commands: {
                 category: "Search", type: "array", default: [], description: "Your aliases, such as lh for Left Half.",

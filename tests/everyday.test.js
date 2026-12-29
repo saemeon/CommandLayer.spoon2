@@ -46,6 +46,19 @@ describe("aliases", () => {
         assert.deepEqual(host.view.rows.slice(0, 2).map((row) => row.label), ["Window: Left Half", "Mail"])
     })
 
+    it("finds an app as the row it is, once, and opens it", async () => {
+        const app = { kind: "app", id: "x.mail", label: "Mail", path: "/A/Mail.app" }
+        const { kernel, host, ran } = start([{ alias: "post", command: "demo.open", args: { app } }])
+        kernel.enter({ query: "" })
+        host.presenter.onQuery("post")
+        await tick()
+        assert.deepEqual([host.view.rows[0].label, host.view.rows[0].kind, host.view.rows[0].description], ["Mail", "app", "Alias post"])
+        assert.equal(host.view.rows.filter((row) => row.label === "Mail").length, 1)
+        host.presenter.onPick(0, [])
+        await tick()
+        assert.deepEqual(ran, [["open", "/A/Mail.app"]])
+    })
+
     it("names an alias for a command that does not exist", async () => {
         const { kernel, host } = start([{ alias: "zq", command: "demo.gone" }])
         kernel.enter({ query: "" })

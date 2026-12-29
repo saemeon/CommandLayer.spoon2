@@ -29,4 +29,31 @@ function whatRuns(cl, item) {
     return { command: item.command, args: { [argument]: { kind: item.kind, id: item.id, label: item.label, path: item.path } } }
 }
 
-module.exports = { whatRuns }
+// A list or a group of keys opens as from its own row, so that escape leads back.
+function opensOf(cl, args, title, icon) {
+    if (args?.keys) return { key: `keys:${args.keys}`, label: title ?? args.keys, icon: icon ?? { symbol: "ellipsis" }, keys: args.keys }
+    const picker = cl.getPickers().find((each) => args?.picker ? each.name === args.picker : each.prefix && each.prefix === args?.query)
+    if (!picker) return null
+    const how = picker.prefix && !picker.presenter ? { command: "quickOpen", args: { query: picker.prefix } } : { picker: picker.name }
+    return { kind: "picker", id: picker.name, label: title ?? picker.title ?? picker.name, icon: icon ?? { symbol: "magnifyingglass" }, ...how }
+}
+
+/**
+ * The row for what is kept in a file: the other way round.
+ * @param {any} cl
+ * @param {{ command: string, args?: any, title?: string, icon?: any }} entry
+ * @param {string} key The row's key when it is a command with arguments
+ * @returns {any} Null when there is no such command or list
+ */
+function rowFor(cl, { command: id, args, title, icon }, key) {
+    if (id === "quickOpen") return opensOf(cl, args, title, icon)
+    const command = cl.getCommands().find((each) => each.id === id)
+    if (!command) return null
+    // An app or a settings pane is the same row as in its own list, with the same actions.
+    const item = Object.values(args ?? {}).find((value) => value?.kind && value.id !== undefined)
+    if (item) return { ...item, label: title ?? item.label, icon: icon ?? (item.path ? { file: item.path } : command.icon), command: id, args }
+    const name = (command.title ?? id).replace("${query}", "…")
+    return { kind: "command", id, ...(args ? { key } : {}), label: title ?? (command.category ? `${command.category}: ${name}` : name), icon: icon ?? command.icon, when: command.when, command: id, args }
+}
+
+module.exports = { whatRuns, rowFor }
