@@ -105,10 +105,8 @@ const PLACEHOLDER_SECONDS = 0.03
 
 /**
  * Creates the presenter.
- * @param {{ width: number, rows: number }} options The chooser's width as a share of the
- *   screen and its number of visible rows; read on each show
  */
-function create(options) {
+function create() {
     /** @type {HSChooser | null} */
     let chooser = null
     /** @type {HSChooserChoice[]} */
@@ -142,6 +140,8 @@ function create(options) {
 
     function build() {
         const made = hs.chooser.create()
+        made.width = PLAIN.width
+        made.visibleRows = PLAIN.visibleRows
         made.setChoices(() => choices)
         made.onQueryChange = (query) => presenter.onQuery?.(query)
         made.onSelect = (item) => {
@@ -211,8 +211,6 @@ function create(options) {
         applyStyle(view.style)
         choices = toChoices(view.rows)
         chooser.placeholder = view.placeholder
-        chooser.width = options.width
-        chooser.visibleRows = options.rows
         chooser.query = view.query
         if (chooser.isVisible) {
             chooser.refreshChoices()
@@ -222,7 +220,7 @@ function create(options) {
             // on the screen with the focused window.
             const screen = hs.screen.main()?.frame
             if (screen) {
-                const at = placeOn(screen, options.width)
+                const at = placeOn(screen, Number(view.style?.width ?? PLAIN.width))
                 chooser.frame = new HSRect(at.x, at.y, at.w, 0)
             }
             chooser.show()

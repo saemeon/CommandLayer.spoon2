@@ -1235,9 +1235,9 @@ describe("presenters", () => {
         assert.deepEqual(problems.map((text) => text.split(";")[0]), [
             'settings.json: quickOpen.style: borderColor must be a colour such as "#FF9500" or "#FF950080"',
             'settings.json: quickOpen.style: backgroundColor must be a colour such as "#FF9500" or "#FF950080"',
-            "settings.json: quickOpen.style: textSize must be a number of points",
-            "settings.json: quickOpen.style: borderWidth must be a number of points",
-            "settings.json: quickOpen.style: cornerRadius must be a number of points",
+            "settings.json: quickOpen.style: textSize must be a number",
+            "settings.json: quickOpen.style: borderWidth must be a number",
+            "settings.json: quickOpen.style: cornerRadius must be a number",
             'settings.json: quickOpen.style: there is no "colour"',
         ])
     })
@@ -1895,6 +1895,24 @@ describe("a list without a source", () => {
         }
         assert.deepEqual(await shown("root", ["p.a", "p.sub"]), ["b"])
         assert.deepEqual(await shown("p.view", ["p.a", "p.sub"]), ["b"])
+    })
+
+    it("checks the fields a person sets, and describes them in the schema", () => {
+        const made = start({ pickers: { root: { order: "sideways", colour: "red", title: "Mine", enabled: true } } })
+        assert.deepEqual(made.problems.map((problem) => problem.message), [
+            'pickers.root: "order" must be one of "use", "given"',
+            made.problems[1].message,
+        ])
+        assert.match(made.problems[1].message, /"colour" is no field of a list; there are prefix, /)
+        const { properties, definitions } = made.kernel.settingsSchema()
+        assert.deepEqual(properties.pickers.properties.root, { description: "Mine", $ref: "#/definitions/pickers" })
+        assert.deepEqual(definitions.pickers.properties.sources.items.enum, ["commands", "one", "two"])
+        assert.deepEqual(definitions.pickers.properties.sections.items.properties.source.enum, ["commands", "one", "two"])
+    })
+
+    it("takes the size of the launcher from the style", () => {
+        assert.deepEqual(start({ "quickOpen.style": { width: 0.5, visibleRows: 12 } }).problems, [])
+        assert.match(start({ "quickOpen.style": { width: 2 } }).problems[0].message, /width must be a number up to 1/)
     })
 
     it("says nothing about what belongs to a plugin that is off", () => {

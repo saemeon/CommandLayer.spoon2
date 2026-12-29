@@ -10,6 +10,7 @@ const frecencyStore = require("./frecency.js")
 const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
 const styles = require("./style.js")
+const pickerFields = require("./pickers.js")
 const { symbols } = require("../lib/chord.js")
 
 /**
@@ -79,7 +80,7 @@ const FIELDS = {
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
-    picker: ["name", "title", "description", "placeholder", "empty", "prefix", "sources", "without", "commands", "sections", "textCommands", "order", "presenter"],
+    picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
     entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat"],
 }
 
@@ -207,7 +208,14 @@ function create(host, options = {}) {
             "quickOpen.guidePresenter": (name) => presenters.get(name)?.displayName ?? name,
             "quickOpen.presenter": (name) => (name ? presenters.get(name) : host.presenter)?.displayName ?? name,
         }
-        return Object.fromEntries(Object.entries(declared).map(([key, declaration]) => [key,
+        const drawing = ["", ...presenters.keys()]
+        const lists = {
+            properties: Object.fromEntries([...pickers.values()].map((picker) => [picker.name, { description: picker.description ?? picker.title ?? picker.name }])),
+            additionalProperties: pickerFields.schemaFor({
+                sources: [...sources.keys()], presenters: drawing, presenterLabels: drawing.map((name) => name ? presenters.get(name)?.displayName ?? name : "The launcher's own"),
+            }),
+        }
+        return Object.fromEntries(Object.entries(declared).map(([key, declaration]) => [key, key === "pickers" ? { ...declaration, ...lists } :
             choices[key] ? { ...declaration, enum: choices[key], enumItemLabels: choices[key].map(labels[key]) } : declaration]))
     }
 
@@ -557,6 +565,11 @@ function create(host, options = {}) {
             } else if (change.enabled === false) {
                 pickers.delete(name)
             } else {
+                for (const [field, value] of Object.entries(change)) {
+                    const property = pickerFields.PROPERTIES[field]
+                    const wrong = property ? settingsFile.checkValue(value, property) : `is no field of a list; there are ${Object.keys(pickerFields.PROPERTIES).join(", ")}`
+                    if (wrong) problem("settings.json", `pickers.${name}: "${field}" ${wrong}`)
+                }
                 pickers.set(name, { ...(pickers.get(name) ?? { plugin: "settings.json" }), ...change, name })
             }
         }

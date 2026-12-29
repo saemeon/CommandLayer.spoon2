@@ -106,9 +106,9 @@ The launcher reloads the files when they are saved and shows mistakes in one ale
 
 Preferences: Open Settings, in the launcher or the menu bar, opens a window for the two files:
 
-- Lists: the prefix, the keys and the sources of each list, what comes first, and the order. A submenu of a panel is on the page of its panel. New lists are made here.
+- Lists: the keys, the sources and the fields of each list, such as its prefix, what comes first and the order. A submenu of a panel is on the page of its panel. New lists are made here.
 - Plugins: each plugin on or off, its settings, and the keys of its commands.
-- Settings: every setting, with a search, and a sketch of the look. A bar marks what you changed.
+- Settings: every setting, with a search. A bar marks what you changed.
 
 The window writes to `settings.json` and `keybindings.json`. Your comments and layout stay. A file with a mistake is not changed. Settings that hold a list or an object are edited in the file.
 
@@ -126,6 +126,7 @@ An item in the menu bar opens the launcher, its settings and your files, shows p
 
 - Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it the list is glass), `borderColor`, `textColor`, `subTextColor`, `queryColor`, `placeholderColor`, `selectionColor`.
 - Sizes in points: `borderWidth`, `cornerRadius`, and for the list `textSize`, `subTextSize`, `querySize`.
+- The size of the list: `width`, as a share of the screen (0.4), and `visibleRows` (10).
 
 ## Lists and their order
 
@@ -319,7 +320,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.39.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.40.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 

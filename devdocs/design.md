@@ -339,6 +339,8 @@ command alone. `plugins/brew.js` is the model.
 
 ### Picker
 
+The fields a person can set are declared once, in `core/pickers.js`: the schema of `settings.json`, the checks and the settings window come from it.
+
 | Field | Meaning |
 |---|---|
 | `name`, `title`, `placeholder`, `empty` | Its name, and what the field shows. |

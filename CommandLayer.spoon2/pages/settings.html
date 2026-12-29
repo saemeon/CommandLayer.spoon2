@@ -65,6 +65,9 @@ button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
 .setting p { margin: 0 0 6px; }
 .setting label.check { display: flex; gap: 8px; align-items: baseline; color: var(--soft); }
 .setting select, .setting input[type=text] { width: 300px; max-width: 100%; }
+.setting .card select { width: 230px; }
+.setting .card label input[type=text] { width: 110px; }
+.setting .card input[type=number] { width: 56px; }
 .colour { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .setting .colour input[type=text] { width: 96px; }
 .colour label { display: flex; align-items: center; gap: 8px; margin-left: 10px; color: var(--soft); }
@@ -72,9 +75,6 @@ button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
 .swatch { display: inline-block; width: 44px; height: 24px; border-radius: 5px; border: 1px solid var(--line); overflow: hidden; }
 .swatch input { width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; }
 .swatch.none { background: linear-gradient(to top left, transparent 47%, #e5484d 47%, #e5484d 53%, transparent 53%); }
-#preview { margin: 4px 0 14px 14px; padding: 26px 20px; border-radius: 8px; max-width: 520px; background: linear-gradient(120deg, #6f7fae, #b48aa6); color: CanvasText; }
-#preview > div { overflow: hidden; border-style: solid; }
-#preview .line { padding: 6px 14px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 </style>
 </head>
@@ -172,25 +172,31 @@ function keyRows(keys, what) {
         el("button", { className: "plain", onclick: () => change({ do: "addKey", ...what, key: key.value, global: everywhere.checked }) }, "Add"))]
 }
 
+// The fields of a list that is a view, or the one the launcher opens with, that would do nothing or shut it.
+const LEFT_OUT = { view: ["sections", "order", "textCommands"], start: ["prefix", "enabled"] }
+
+// Each declared field of a list as a setting; the sources have their own switches.
+function fieldItems(list) {
+    const start = list.name === state.settings.find((setting) => setting.key === "quickOpen.defaultPicker").value
+    const title = list.title || list.name
+    return Object.entries(state.fields).filter(([field]) => field !== "sources" && !(list.panel && LEFT_OUT.view.includes(field)) && !(start && LEFT_OUT.start.includes(field)) && (list.enabled || field === "enabled")).map(([field, declared]) => {
+        const set = (value) => change({ do: "list", name: list.name, field, value: value === "" || (field === "enabled" && value) ? null : value })
+        const key = `pickers.${list.name}.${field}`
+        const shown = [...(list.sources ?? []), ...(list.joined ?? [])].filter((source) => !list.without.includes(source))
+        const node = control({ ...declared, key, value: list.values[field] ?? declared.default, offered: (source) => shown.includes(source) }, set)
+        return settingItem({ key, of: title, name: words(field), note: declared.description, modified: list.changed.includes(field), reset: () => set(null), ...(declared.type === "boolean" ? { check: node } : { controls: [node] }) })
+    })
+}
+
 function listPage(list) {
     const set = (name, value) => change({ do: "list", name: list.name, field: name, value })
     const title = list.title || list.name
     const go = (name) => { chosen.lists = name; draw(); document.querySelector("main").scrollTop = 0 }
     const parent = state.lists.find((each) => each.name === list.parent)
     const back = parent ? [el("button", { className: "plain", style: "margin-bottom:12px", onclick: () => go(parent.name) }, `‹ ${parent.title || parent.name}`)] : []
-    if (!list.enabled) {
-        return [...back, el("h2", {}, title), el("p", {}, "This list is off."),
-            el("button", { className: "plain", onclick: () => set("enabled", null) }, "Switch On")]
-    }
-    const parts = [...back, el("h2", {}, title), el("p", {}, list.description || (list.panel ? "A view with a fixed set of commands." : ""))]
-
-    const keys = el("div", { className: "card" }, ...keyRows(list.keys, { name: list.name }))
-    if (list.name !== "root") {
-        parts.push(el("div", { className: "card" },
-            row("Title", null, field(list.title, (value) => set("title", value || null), { ariaLabel: "Title" })),
-            row("Prefix", "Typed first, it opens this list. A word ends with a space.", field(list.prefix, (value) => set("prefix", value || null), { ariaLabel: "Prefix" }))))
-    }
-    parts.push(el("h3", {}, "Keybindings"), keys)
+    if (!list.enabled) return [...back, el("h2", {}, title), el("p", {}, "This list is off."), ...fieldItems(list)]
+    const parts = [...back, el("h2", {}, title), el("p", {}, list.description),
+        el("h3", {}, "Keybindings"), el("div", { className: "card" }, ...keyRows(list.keys, { name: list.name }))]
     // A switch says whether the list shows the source, the command or the list of that name.
     const toggle = (name) => el("input", { type: "checkbox", checked: !list.without.includes(name), ariaLabel: `Show ${name}`, onchange: (event) => change({ do: "show", name: list.name, element: name, value: event.target.checked }) })
     const configure = (name) => {
@@ -215,40 +221,10 @@ function listPage(list) {
         const now = elements(panel).map((each) => each instanceof Node ? each : element(each))
         parts.push(el("h3", {}, "Elements"), el("p", {}, "What the list shows now. A command that is off here keeps its keys."), el("div", { className: "card" }, ...now, ...missing()), ...submenus())
     }
-    if (list.panel) return parts.concat(el("h3", {}, "Commands"), el("p", {}, "A command that is off here keeps its keys."), el("div", { className: "card" }, ...list.entries.map((each) => element(each)), ...missing()), ending(list))
+    if (list.panel) return parts.concat(el("h3", {}, "Commands"), el("p", {}, "A command that is off here keeps its keys."), el("div", { className: "card" }, ...list.entries.map((each) => element(each)), ...missing()), el("div", { style: "margin:18px 0 0 -17px" }, ...fieldItems(list)), ending(list))
 
     const every = [...list.sources, ...list.joined].filter((source) => source !== panel)
     const all = every.filter((source) => !list.without.includes(source))
-    const sections = list.sections.map((section) => ({ ...section }))
-    const store = () => set("sections", sections.length ? sections : list.own ? null : [])
-    const first = el("div", { className: "card" })
-    sections.forEach((section, index) => {
-        const line = row(labelOf(section.source), null,
-            el("label", {}, "limit ", el("input", { type: "number", min: 1, max: 50, value: section.limit ?? 3, onchange: (event) => { section.limit = Math.max(1, Number(event.target.value) || 3); store() } })),
-            field(section.title ?? "", (value) => { if (value) section.title = value; else delete section.title; store() }, { placeholder: "No title", ariaLabel: "Title of the section", style: "width:120px" }),
-            el("button", { className: "x", ariaLabel: "Up", disabled: index === 0, onclick: () => move(index, index - 1) }, "↑"),
-            el("button", { className: "x", ariaLabel: "Down", disabled: index === sections.length - 1, onclick: () => move(index, index + 1) }, "↓"),
-            el("button", { className: "x", ariaLabel: "Remove", onclick: () => { sections.splice(index, 1); store() } }, "✕"))
-        line.draggable = true
-        line.ondragstart = (event) => event.dataTransfer.setData("text/plain", String(index))
-        line.ondragover = (event) => { event.preventDefault(); line.classList.add("over") }
-        line.ondragleave = () => line.classList.remove("over")
-        line.ondrop = (event) => { event.preventDefault(); move(Number(event.dataTransfer.getData("text/plain")), index) }
-        first.append(line)
-    })
-    function move(from, to) {
-        if (from === to || !sections[from]) return draw()
-        sections.splice(to, 0, ...sections.splice(from, 1))
-        store()
-    }
-    const free = all.filter((source) => state.sources.some((each) => each.name === source && each.list) && !sections.some((section) => section.source === source))
-    first.append(row(sections.length ? "Then everything else" : "No sections", null,
-        dropdown([["", "Add a section…"], ...choices(free)], "", (source) => { sections.push({ source, limit: 3 }); store() }, { ariaLabel: "Add a section" })))
-    parts.push(el("h3", {}, "Sections"), el("p", {}, "What comes first while nothing is typed. Drag to change the order."), first)
-
-    parts.push(el("h3", {}, "Order"), el("div", { className: "card" }, row("Order of the rows after the sections", "While nothing is typed. Once you type, the best match comes first.",
-        dropdown([["", "Most used first"], ["given", "Given: as the sources have them"]], list.order, (value) => set("order", value || null), { ariaLabel: "Order" }))))
-
     const shown = el("div", { className: "card" })
     for (const source of every) {
         const isOpen = opened.has(source)
@@ -266,18 +242,37 @@ function listPage(list) {
     shown.append(row("Add a source", null, dropdown([["", "Choose…"], ...choices(more)], "", (source) => set("sources", [...list.sources, source]), { ariaLabel: "Add a source" })))
     parts.push(el("h3", {}, "Sources"), el("p", {}, "Where the rows come from. A switch hides a source, or one of its commands, in this list only."), shown)
     if (!list.joined.includes(panel)) parts.push(...submenus())
-    return parts.concat(ending(list))
+    return parts.concat(el("div", { style: "margin:18px 0 0 -17px" }, ...fieldItems(list)), ending(list))
 }
 
 function ending(list) {
-    if (list.name === "root" && !list.changed.length) return []
-    const buttons = el("p", { style: "margin-top:22px;display:flex;gap:8px" })
-    if (list.own) buttons.append(el("button", { className: "plain", onclick: () => { chosen.lists = "root"; change({ do: "reset", name: list.name }) } }, "Delete This List"))
-    else {
-        if (list.changed.length) buttons.append(el("button", { className: "plain", onclick: () => change({ do: "reset", name: list.name }) }, "Reset to Default"))
-        if (list.name !== "root") buttons.append(el("button", { className: "plain", onclick: () => change({ do: "list", name: list.name, field: "enabled", value: false }) }, "Switch Off"))
-    }
-    return [buttons]
+    if (!list.own && !list.changed.length) return []
+    return [el("p", { style: "margin-top:22px" }, el("button", { className: "plain", onclick: () => { if (list.own) chosen.lists = "root"; change({ do: "reset", name: list.name }) } }, list.own ? "Delete This List" : "Reset to Default"))]
+}
+
+// An array of objects: one row for each, with a control for each declared property. The first
+// property says what a new one is.
+function arrayControl({ key, value = [], items, offered = () => true }, set) {
+    const entries = value.map((entry) => ({ ...entry }))
+    const [main, ...others] = Object.entries(items.properties)
+    const move = (from, to) => { if (from === to || !entries[from]) return draw(); entries.splice(to, 0, ...entries.splice(from, 1)); set(entries) }
+    const lines = entries.map((entry, index) => {
+        const line = row(labelOf(entry[main[0]]), null, ...others.map(([name, declared]) => el("label", {}, `${words(name)} `, control({ ...declared, key: `${key} ${index + 1} ${name}`, value: entry[name] ?? declared.default }, (next) => {
+            if (next === null || next === "") delete entry[name]; else entry[name] = next
+            set(entries)
+        }))),
+        el("button", { className: "x", ariaLabel: `Up ${index + 1}`, disabled: index === 0, onclick: () => move(index, index - 1) }, "↑"),
+        el("button", { className: "x", ariaLabel: `Down ${index + 1}`, disabled: index === entries.length - 1, onclick: () => move(index, index + 1) }, "↓"),
+        el("button", { className: "x", ariaLabel: `Remove ${index + 1}`, onclick: () => { entries.splice(index, 1); set(entries) } }, "✕"))
+        line.draggable = true
+        line.ondragstart = (event) => event.dataTransfer.setData("text/plain", String(index))
+        line.ondragover = (event) => { event.preventDefault(); line.classList.add("over") }
+        line.ondragleave = () => line.classList.remove("over")
+        line.ondrop = (event) => { event.preventDefault(); move(Number(event.dataTransfer.getData("text/plain")), index) }
+        return line
+    })
+    const free = main[1].enum.filter((name) => offered(name) && !entries.some((entry) => entry[main[0]] === name))
+    return el("div", { className: "card" }, ...lines, row("", null, dropdown([["", `Add a ${main[0]}…`], ...choices(free)], "", (name) => set([...entries, { [main[0]]: name }]), { ariaLabel: `Add to ${key}` })))
 }
 
 function newList() {
@@ -295,9 +290,10 @@ function newList() {
 function control(setting, set) {
     const label = { ariaLabel: setting.key }
     if (setting.type === "boolean") return el("input", { type: "checkbox", checked: setting.value, onchange: (event) => set(event.target.checked), ...label })
-    if (setting.values) return dropdown([...new Set([...setting.values, setting.value ?? ""])].map((value) => [value, setting.labels?.[setting.values.indexOf(value)] || value]), setting.value, set, label)
+    if (setting.enum) return dropdown([...new Set([...setting.enum, setting.value ?? ""])].map((value) => [value, setting.enumItemLabels?.[setting.enum.indexOf(value)] || value]), setting.value, set, label)
     if (setting.format === "color-hex") return colorControl(setting, set)
     if (setting.type === "number") return el("input", { type: "number", step: "any", min: setting.minimum ?? setting.exclusiveMinimum ?? "", placeholder: setting.default ?? "", value: setting.value ?? "", onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)), ...label })
+    if (setting.type === "array" && setting.items?.properties) return arrayControl(setting, set)
     if (setting.type === "string") return field(setting.value ?? "", set, label)
     return el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json")
 }
@@ -346,7 +342,7 @@ function pluginTable() {
         rows.push(el("tr", { "aria-selected": selected(plugin), onclick: () => select(plugin) },
             el("td", {}, el("button", { className: "x", ariaLabel: isOpen ? `Close ${plugin}` : `Open ${plugin}`, style: commands.length ? "" : "visibility:hidden", onclick: () => { if (open.has(plugin)) open.delete(plugin); else open.add(plugin) } }, isOpen ? "▾" : "▸"), el("div", { className: "about" }, el("b", {}, about.displayName), el("small", {}, about.description))),
             el("td", { className: "key" }, commands.length ? `${commands.length} ${commands.length === 1 ? "command" : "commands"}` : ""),
-            el("td", { className: "on" }, el("input", { type: "checkbox", checked: toggle.value, ariaLabel: `${plugin} on`, onclick: (event) => event.stopPropagation(), onchange: (event) => change({ do: "set", key: toggle.key, value: event.target.checked === toggle.standard ? null : event.target.checked }) }))))
+            el("td", { className: "on" }, el("input", { type: "checkbox", checked: toggle.value, ariaLabel: `${plugin} on`, onclick: (event) => event.stopPropagation(), onchange: (event) => change({ do: "set", key: toggle.key, value: event.target.checked === toggle.default ? null : event.target.checked }) }))))
         if (isOpen) rows.push(...found.map((command) => el("tr", { className: "command", "aria-selected": selected(plugin, command.id), onclick: () => select(plugin, command.id) },
             el("td", {}, command.title), el("td", { className: "key" }, ...(command.keys.length ? command.keys.map((key) => el("kbd", {}, key.key)) : ["Add key"])), el("td", { className: "on" }))))
     }
@@ -363,10 +359,8 @@ function pluginDetails() {
     return [el("h2", {}, about.displayName), el("p", {}, about.description), ...(rows.length ? rows : [el("p", {}, "This plugin has no settings.")])]
 }
 
-const styleSetting = () => state.settings.find((setting) => setting.key === "quickOpen.style")
-
 // A colour: the field to choose it, its code, and how solid it is.
-function colorControl({ key, property, value }, set) {
+function colorControl({ key, value }, set) {
     const opacityOf = (text) => text?.length === 9 ? Math.round(parseInt(text.slice(7), 16) / 2.55) : 100
     const picker = el("input", { type: "color", value: value?.slice(0, 7) ?? "#808080", ariaLabel: `${key}, color` })
     const swatch = el("span", { className: value ? "swatch" : "swatch none", title: "Choose a colour", style: value ? `background:${value}` : "" }, picker)
@@ -380,25 +374,12 @@ function colorControl({ key, property, value }, set) {
         swatch.className = "swatch"
         swatch.style.background = full(picker.value)
         code.value = picker.value.toUpperCase()
-        document.querySelector("#preview")?.replaceChildren(preview({ ...styleSetting().value, [property]: full(picker.value) }))
     }
     picker.oninput = show
     slider.oninput = show
     picker.onchange = () => store(picker.value)
     slider.onchange = () => store(picker.value)
     return el("div", { className: "colour" }, swatch, code, value ? el("label", {}, "Opacity", slider, percent) : null)
-}
-
-// A sketch of the launcher, since a colour's name says little.
-function preview(own) {
-    const style = Object.fromEntries(Object.entries(styleSetting().properties).map(([name, declared]) => [name, own?.[name] ?? declared.default]))
-    const line = (css, ...children) => el("div", { className: "line", style: css }, ...children)
-    const item = (text, second, selected) => line(`background:${selected ? style.selectionColor ?? "#80808050" : "none"}`,
-        el("div", { style: `font-size:${style.textSize}px;color:${style.textColor ?? "CanvasText"}` }, text),
-        el("div", { style: `font-size:${style.subTextSize}px;color:${style.subTextColor ?? "GrayText"}` }, second))
-    return el("div", { style: `background:${style.backgroundColor ?? "color-mix(in srgb, Canvas 75%, transparent)"};border-color:${style.borderColor ?? "#80808060"};border-width:${style.borderWidth}px;border-radius:${style.cornerRadius}px` },
-        line(`font-size:${style.querySize}px;color:${style.queryColor ?? "CanvasText"}`, "no", el("span", { style: `color:${style.placeholderColor ?? "GrayText"}` }, "   Search apps, commands and more")),
-        item("Notes", "The selected row", true), item("Notion", "Another row", false))
 }
 
 // The groups on the left: the first part of the keys, the launcher's own first.
@@ -429,8 +410,7 @@ function settingsPage(nav, main) {
         .filter((group) => group.items.length)
     if (!shown.length) return main.replaceChildren(el("p", {}, typed.length ? "No setting matches." : "Nothing is changed."))
     main.replaceChildren(...shown.flatMap((group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), group.note ? el("p", { style: "margin-left:17px" }, group.note) : null,
-        ...group.items.flatMap((item, index) => [!typed.length && chosen.settings !== "changed" && item.key.startsWith("quickOpen.style.") && !group.items[index - 1]?.key.startsWith("quickOpen.style.")
-            ? el("div", { id: "preview", ariaLabel: "A sketch of the style" }, preview(styleSetting().value)) : null, settingItem(item)])]).filter(Boolean))
+        ...group.items.map(settingItem)]).filter(Boolean))
 }
 
 const searchField = document.querySelector("#search")

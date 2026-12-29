@@ -54,11 +54,11 @@ function exec(command, args = [], options = {}) {
 
 /**
  * Creates the host.
- * @param {{ userDir: string, width: number, rows: number }} spoon The Spoon's settings, read when used
+ * @param {{ userDir: string }} spoon The Spoon's settings, read when used
  * @returns {Record<string, any>}
  */
 function create(spoon) {
-    const presenter = Object.assign(presenterModule.create(spoon), { displayName: "Hammerspoon Chooser" })
+    const presenter = Object.assign(presenterModule.create(), { displayName: "Hammerspoon Chooser" })
     const home = hs.fs.homeDirectory()
     const expand = (path) => path === "~" ? home : path.startsWith("~/") ? home + path.slice(1) : path
     // `isFile`, `isDirectory` and `attributes` do not follow a symbolic link, and dotfiles are

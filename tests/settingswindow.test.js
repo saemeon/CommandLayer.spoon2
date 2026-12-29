@@ -55,7 +55,7 @@ describe("settings window", () => {
         assert.deepEqual(demoList.keys, [{ key: "cmd+d", global: false, own: false }])
         assert.equal(list("home").panel, true)
         assert.ok(["commands", "demo.two"].every((name) => state().sources.some((each) => each.name === name && each.list)))
-        assert.deepEqual(state().settings.find((entry) => entry.key === "demo.way").values, ["a", "b"])
+        assert.deepEqual(state().settings.find((entry) => entry.key === "demo.way").enum, ["a", "b"])
     })
 
     it("shows the launcher's own key at the list it opens, and does not offer to change it", () => {
@@ -67,12 +67,12 @@ describe("settings window", () => {
 
     it("offers what there is for a picker, a presenter and an icon theme", () => {
         const { state, send, settings } = launcher()
-        const values = (key) => state().settings.find((each) => each.key === key).values
+        const values = (key) => state().settings.find((each) => each.key === key).enum
         assert.deepEqual([values("quickOpen.presenter"), values("quickOpen.iconTheme"), values("quickOpen.guidePresenter")], [[""], [""], ["keyPanel", "keyGuide"]])
         assert.ok(values("quickOpen.defaultPicker").includes("demo"))
         send({ do: "set", key: "quickOpen.defaultPicker", value: "demo" })
         assert.deepEqual(settings(), { "quickOpen.defaultPicker": "demo" })
-        assert.match(send({ do: "set", key: "quickOpen.presenter", value: "keyPanel" }).error, /does not take/)
+        assert.match(send({ do: "set", key: "quickOpen.presenter", value: "keyPanel" }).error, /must be one of/)
     })
 
     it("sets one property of a setting and puts it back", () => {
@@ -85,6 +85,18 @@ describe("settings window", () => {
         assert.match(send({ do: "set", key: "quickOpen.style", property: "borderWidth", value: -1 }).error, /too small/)
         send({ do: "set", key: "quickOpen.style", property: "borderWidth", value: null })
         assert.deepEqual(settings(), { "quickOpen.style": { selectionColor: "#FF950073" } })
+    })
+
+    it("takes for a field of a list what its declaration takes", () => {
+        const { send, state } = launcher()
+        const set = (field, value) => send({ do: "list", name: "demo", field, value }).error
+        assert.match(set("order", "sideways"), /must be one of "use", "given"/)
+        assert.match(set("sections", [{ source: "nope" }]), /sections 1, source must be one of/)
+        assert.match(set("sections", [{ source: "demo.one", limit: 0 }]), /limit is too small/)
+        assert.match(set("sections", [{ source: "demo.one", colour: "red" }]), /has no "colour"/)
+        assert.equal(set("sections", [{ source: "demo.one", limit: 2, title: "One" }]), undefined)
+        assert.ok(state().fields.sections.items.properties.source.enum.includes("demo.one"))
+        assert.equal(state().fields.without, undefined)
     })
 
     it("switches a source and a command of a list off and on, and writes only what is off", () => {
@@ -141,7 +153,7 @@ describe("settings window", () => {
     it("changes one field of a list and keeps the comments, then takes it back", () => {
         const { send, list, texts, settings } = launcher({ "settings.json": '// mine\n{\n    "demo.size": 4, // four\n}\n' })
         assert.deepEqual(send({ do: "list", name: "demo", field: "order", value: "given" }), { done: true, name: null })
-        assert.equal(list("demo").order, "given")
+        assert.equal(list("demo").values.order, "given")
         assert.deepEqual(list("demo").changed, ["order"])
         assert.match(texts["settings.json"], /^\/\/ mine\n\{\n {4}"demo\.size": 4, \/\/ four\n/)
         send({ do: "list", name: "demo", field: "order", value: null })
@@ -161,7 +173,7 @@ describe("settings window", () => {
     it("puts sources first in a list", () => {
         const { send, list, state } = launcher()
         send({ do: "list", name: "root", field: "sections", value: [{ source: "demo.one", limit: 2 }] })
-        assert.deepEqual(list("root").sections, [{ source: "demo.one", limit: 2 }])
+        assert.deepEqual(list("root").values.sections, [{ source: "demo.one", limit: 2 }])
         assert.deepEqual(state().problems, [])
     })
 
@@ -222,7 +234,7 @@ describe("settings window", () => {
         const { send, settings } = launcher()
         send({ do: "set", key: "demo.way", value: "b" })
         assert.deepEqual(settings(), { "demo.way": "b" })
-        assert.match(send({ do: "set", key: "demo.way", value: "z" }).error, /does not take/)
+        assert.match(send({ do: "set", key: "demo.way", value: "z" }).error, /must be one of/)
         assert.match(send({ do: "set", key: "demo.size", value: "3" }).error, /must be number/)
         assert.match(send({ do: "set", key: "no.such", value: 1 }).error, /no setting/)
         send({ do: "set", key: "demo.way", value: null })

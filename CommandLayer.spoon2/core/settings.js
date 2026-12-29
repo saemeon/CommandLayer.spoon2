@@ -7,7 +7,7 @@ const jsonc = require("../lib/jsonc.js")
 const when = require("./when.js")
 
 /** @typedef {{ source: string, message: string }} Problem */
-/** @typedef {{ type?: string, default?: any, enum?: any[], description?: string }} SettingDeclaration */
+/** @typedef {{ type?: string, default?: any, enum?: any[], description?: string, properties?: Record<string, any>, additionalProperties?: any }} SettingDeclaration */
 /**
  * @typedef {object} Keybinding
  * @property {string} key The chord as written
@@ -219,10 +219,18 @@ function effectiveKeybindings(entries) {
  */
 function settingsSchema(declared) {
     const properties = { $schema: { type: "string" } }
+    const definitions = {}
     for (const [key, declaration] of Object.entries(declared).sort(([a], [b]) => a.localeCompare(b))) {
         properties[key] = {}
         for (const field of ["type", "default", "enum", "description", "items", "properties"]) {
             if (field in declaration) properties[key][field] = declaration[field]
+        }
+        // What every entry of an object looks like is written once, for the entries there are and new ones.
+        if (declaration.additionalProperties) {
+            definitions[key] = declaration.additionalProperties
+            const entry = { $ref: `#/definitions/${key}` }
+            properties[key].properties = Object.fromEntries(Object.entries(declaration.properties ?? {}).map(([name, own]) => [name, { ...own, ...entry }]))
+            properties[key].additionalProperties = entry
         }
     }
     return {
@@ -232,10 +240,11 @@ function settingsSchema(declared) {
         allowTrailingCommas: true,
         additionalProperties: false,
         properties,
+        definitions,
     }
 }
 
 module.exports = {
     normalizeChord, normalizeKey, editsText, readSettings, resolveSettings, readKeybindings,
-    effectiveKeybindings, settingsSchema,
+    effectiveKeybindings, settingsSchema, checkValue,
 }

@@ -53,18 +53,6 @@ const spoon = module.exports = {
      */
     userDir: "~/.config/Hammerspoon2/commandlayer",
 
-    /**
-     * The launcher's width, as a share of the screen's width.
-     * @type {number}
-     */
-    width: 0.4,
-
-    /**
-     * How many rows the launcher shows before it scrolls.
-     * @type {number}
-     */
-    rows: 10,
-
     bindings: {
         /** Opens the launcher, or closes it when it is open. */
         enter: { pressed: () => enter(), message: "Open the launcher" },

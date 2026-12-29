@@ -58,7 +58,7 @@ describe("the caret in the search field", () => {
         const turn = () => { for (const fn of timers.splice(0)) fn() }
         const view = (query) => ({ placeholder: "", query, selected: 0, rows: [] })
         try {
-            const presenter = create({ width: 0.4, rows: 10 })
+            const presenter = create()
             presenter.show(view(""))
             turn()
             assert.deepEqual([timers.length, field.state.AXSelectedTextRange], [0, { location: 0, length: 0 }])
@@ -103,7 +103,7 @@ describe("the style of the chooser", () => {
         globalThis.HSColor = /** @type {any} */ ({ rgb: (...parts) => parts })
         const view = (style) => ({ placeholder: "", query: "", selected: 0, rows: [], ...(style ? { style } : {}) })
         try {
-            const presenter = create({ width: 0.4, rows: 10 })
+            const presenter = create()
             presenter.show(view())
             assert.equal("borderColor" in chooser, false)
             presenter.show(view({ borderColor: "#FF0033", selectionColor: "#00ff0033", cornerRadius: 18 }))

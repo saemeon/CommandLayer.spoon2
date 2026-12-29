@@ -36,7 +36,7 @@ describe("the host's files, behind symbolic links", () => {
     fs.symlinkSync(dotfiles, userDir)
     fs.symlinkSync(path.join(dotfiles, "settings.json"), path.join(dotfiles, "linked.json"))
     globalThis.hs = /** @type {any} */ ({ fs: fakeFs })
-    const host = require("../CommandLayer.spoon2/host/index.js").create({ userDir, width: 0.4, rows: 10 })
+    const host = require("../CommandLayer.spoon2/host/index.js").create({ userDir })
     after(() => { fs.rmSync(root, { recursive: true }); delete globalThis.hs })
 
     it("reads a linked file, and gives the time its target was written", () => {
@@ -75,7 +75,7 @@ describe("the host's copy of the person's files", () => {
         }
         globalThis.hs = /** @type {any} */ ({ fs: fakeFs })
         try {
-            const host = require("../CommandLayer.spoon2/host/index.js").create({ userDir, width: 0.4, rows: 10 })
+            const host = require("../CommandLayer.spoon2/host/index.js").create({ userDir })
             let before = host.userFiles()
             const changed = () => { const now = host.userFiles(); const is = now !== before; before = now; return is }
             assert.equal(changed(), false)

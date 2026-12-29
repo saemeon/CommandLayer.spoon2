@@ -8,6 +8,8 @@ const points = (standard, description, /** @type {object} */ atLeast = { minimum
 const TEXT = { exclusiveMinimum: 0 }
 /** @type {Record<string, any>} */
 const PROPERTIES = {
+    width: { type: "number", default: 0.4, exclusiveMinimum: 0, maximum: 1, description: "The width of the launcher, as a share of the screen's width." },
+    visibleRows: { type: "number", default: 10, minimum: 1, description: "How many rows the launcher shows before it scrolls." },
     backgroundColor: color("The colour behind the whole launcher. Without it the launcher is glass."),
     borderColor: color("The line around the launcher."),
     borderWidth: points(1, "How thick the line around the launcher is, in points."),
@@ -37,9 +39,9 @@ function read(setting) {
             if (typeof value === "string" && /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) style[name] = value
             else problems.push(`${name} must be a colour such as "#FF9500" or "#FF950080"`)
         } else if (SIZES.includes(name)) {
-            // A border or a corner may be 0; text may not.
-            if (Number.isFinite(value) && (value > 0 || (value === 0 && !name.endsWith("Size")))) style[name] = value
-            else problems.push(`${name} must be a number of points`)
+            const { minimum = -Infinity, exclusiveMinimum = -Infinity, maximum = Infinity } = PROPERTIES[name]
+            if (Number.isFinite(value) && value >= minimum && value > exclusiveMinimum && value <= maximum) style[name] = value
+            else problems.push(`${name} must be a number${maximum === Infinity ? "" : ` up to ${maximum}`}`)
         } else {
             problems.push(`there is no "${name}"; there are ${[...COLORS, ...SIZES].join(", ")}`)
         }

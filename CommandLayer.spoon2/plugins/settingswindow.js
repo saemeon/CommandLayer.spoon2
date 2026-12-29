@@ -5,10 +5,11 @@
 
 const jsoncedit = require("../lib/jsoncedit.js")
 const jsonc = require("../lib/jsonc.js")
-const { normalizeKey, editsText } = require("../core/settings.js")
+const { normalizeKey, editsText, checkValue } = require("../core/settings.js")
 
 const FILES = { settings: "settings.json", keybindings: "keybindings.json" }
-const LIST_FIELDS = ["title", "prefix", "sources", "sections", "order", "enabled"]
+// Changed by the switches (`show`) or in the file.
+const NOT_A_FIELD = ["without", "commands"]
 
 const list = (value) => value === undefined ? [] : [value].flat()
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
@@ -26,8 +27,26 @@ function nameFor(title, taken) {
     return name
 }
 
+/** Throws when a value is not what a declaration, in JSON Schema's words, takes. */
+function check(name, declared, value) {
+    const wrong = checkValue(value, declared)
+    if (wrong) throw new Error(`${name} ${wrong}`)
+    if (declared.format === "color-hex" && !/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) throw new Error(`${name} must be a colour such as #FF9500`)
+    if (value < declared.minimum || value <= declared.exclusiveMinimum) throw new Error(`${name} is too small`)
+    if (value > declared.maximum) throw new Error(`${name} is too large`)
+    if (Array.isArray(value) && declared.items) value.forEach((each, index) => check(`${name} ${index + 1}`, declared.items, each))
+    if (isObject(value) && declared.properties) {
+        for (const [key, each] of Object.entries(value)) {
+            if (!declared.properties[key]) throw new Error(`${name} has no "${key}"`)
+            check(`${name}, ${key}`, declared.properties[key], each)
+        }
+    }
+}
+
 function plugin(cl) {
     let disposed = false
+
+    const listSchema = () => cl.getConfiguration().find((setting) => setting.key === "pickers")?.additionalProperties.properties
 
     const readFile = (file) => jsonc.parse(cl.host.readUserFile(FILES[file]) ?? "")
     const writtenPickers = () => {
@@ -84,30 +103,32 @@ function plugin(cl) {
 
     function state() {
         const changes = writtenPickers()
+        const fields = Object.keys(listSchema()).filter((field) => !NOT_A_FIELD.includes(field))
         const sources = cl.getSources()
         const lists = cl.getPickers().map((picker) => {
             const named = list(picker.sources)
             const joined = sources.filter((source) => list(source.pickers).includes(picker.name) && !named.includes(source.name)).map((source) => source.name)
             return {
                 name: picker.name, title: picker.title ?? "", prefix: picker.prefix ?? "", description: picker.description ?? (picker.placeholder === picker.title ? "" : picker.placeholder ?? ""),
-                panel: Boolean(picker.commands), own: picker.plugin === FILES.settings, enabled: true, order: picker.order ?? "",
-                sources: named, joined, without: list(picker.without), entries: elementsOf(list(picker.commands).map((entry) => typeof entry === "string" ? { command: entry } : entry)), sections: list(picker.sections), keys: [...(picker.name === cl.setting("quickOpen.defaultPicker") ? entryKeys() : []), ...keysFor({ name: picker.name })], changed: Object.keys(changes[picker.name] ?? {}),
+                panel: Boolean(picker.commands), own: picker.plugin === FILES.settings, enabled: true, values: Object.fromEntries(fields.map((field) => [field, picker[field]])),
+                sources: named, joined, without: list(picker.without), entries: elementsOf(list(picker.commands).map((entry) => typeof entry === "string" ? { command: entry } : entry)), keys: [...(picker.name === cl.setting("quickOpen.defaultPicker") ? entryKeys() : []), ...keysFor({ name: picker.name })], changed: Object.keys(changes[picker.name] ?? {}),
             }
         })
         const off = Object.entries(changes).filter(([, change]) => change?.enabled === false)
-            .map(([name, change]) => ({ name, title: change.title ?? name, enabled: false }))
+            .map(([name, change]) => ({ name, title: change.title ?? name, enabled: false, values: { enabled: false }, changed: Object.keys(change) }))
         // A submenu of a panel is named after it (`lib/panel.js`), so it belongs on the panel's page.
         const all = [...lists, ...off]
         const parentOf = (entry) => entry.panel ? undefined : all.filter((each) => entry.name.startsWith(`${each.name}.`)).sort((a, b) => a.name.length - b.name.length)[0]?.name
         return {
             lists: all.map((entry) => ({ ...entry, parent: parentOf(entry) })),
             sources: sources.map((source) => ({ name: source.name, label: labelOf(source), list: source.mode === "list" })).sort((a, b) => a.label.localeCompare(b.label)),
+            fields: Object.fromEntries(fields.map((field) => [field, listSchema()[field]])),
             plugins: cl.getPlugins(),
             commands: cl.getCommands().filter((command) => command.title).map((command) => ({
                 id: command.id, plugin: command.plugin, title: command.title.replace("${query}", "…"), keys: keysFor({ command: command.id }),
             })),
             settings: cl.getConfiguration().filter(({ key }) => key !== "pickers")
-                .map(({ key, type, properties, enum: values, enumItemLabels: labels, description, default: standard, value, modified }) => ({ key, type, properties, values, labels, description, standard, value, modified })),
+                .map(({ items, ...setting }) => setting),
             problems: cl.getProblems().map((problem) => `${problem.source}: ${problem.message}`),
             unreadable: Object.keys(FILES).filter((file) => readFile(file).error).map((file) => FILES[file]),
         }
@@ -141,17 +162,14 @@ function plugin(cl) {
             const declared = property === undefined ? setting : setting?.properties?.[property]
             const name = property === undefined ? key : `${key}.${property}`
             if (!declared) throw new Error(`There is no setting "${name}"`)
-            if (value !== null) {
-                if (typeof value !== declared.type || (declared.type === "number" && !Number.isFinite(value))) throw new Error(`${name} must be ${declared.type}`)
-                if (declared.enum && !declared.enum.includes(value)) throw new Error(`${name} does not take "${value}"`)
-                if (declared.format === "color-hex" && !/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) throw new Error(`${name} must be a colour such as #FF9500`)
-                if (value < declared.minimum || value <= declared.exclusiveMinimum) throw new Error(`${name} is too small`)
-            }
+            if (value !== null) check(name, declared, value)
             write("settings", property === undefined ? [key] : [key, property], value ?? undefined)
         },
         /** One field of a list; without a value it is as shipped again. */
         list({ name, field, value }) {
-            if (!LIST_FIELDS.includes(field)) throw new Error(`"${field}" cannot be changed here`)
+            const declared = listSchema()[field]
+            if (!declared || NOT_A_FIELD.includes(field)) throw new Error(`"${field}" cannot be changed here`)
+            if (value !== null) check(field, declared, value)
             if (!(name in writtenPickers())) pickerOf(name)
             if (field === "prefix") {
                 checkPrefix(name, value)

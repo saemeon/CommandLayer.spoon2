@@ -905,3 +905,16 @@ The owner wanted to switch the elements of a fixed list, such as the TV controls
 to its default. So `without` takes any name: a source, a command, or a picker the rows lead to. One filter in `compose`, no new field for plugins.
 `cl.getRows(source)` lets the window ask for the rows. An element hidden by its state now (the TV is off) has no switch until it is there; a text line has none.
 A name that is both a source and a picker leaves out both.
+
+## [2026-12-29] decision | The Lists page is derived too, and the sketch is gone
+The owner: the settings should be generated as far as possible. `core/pickers.js` declares the fields of a list as JSON Schema. The settings schema (one
+definition, used for each list by name, so an editor completes `pickers`), the checks of `settings.json` and the page all come from it. An array of objects
+gets a general form. Drawn by hand: the keys, which are in another file, and the switches, which join `sources`, `without` and what plugins add.
+A wrong or unknown field under `pickers` is now a problem shown. The sketch of the style is removed: a colour picker is enough.
+
+## [2026-12-29] decision | The size of the launcher is part of `quickOpen.style`
+`width` and `visibleRows` replace the Spoon's variables `width` and `rows`, a hard cut: a config that still sets those has no effect. So the settings are in
+the two JSON files; `init.js` keeps `userDir` and, for who wants it there, the key. The key can be in `keybindings.json` as `quickOpen` with `global`.
+
+## [2026-12-29] revisit | Web presenter
+Proposed to the owner in the review of the full setup to leave it: twice the opening time and a second way to draw everything. Not answered yet.

@@ -28,16 +28,6 @@ declare const _exports: {
      * @type {string}
      */
     userDir: string;
-    /**
-     * The launcher's width, as a share of the screen's width.
-     * @type {number}
-     */
-    width: number;
-    /**
-     * How many rows the launcher shows before it scrolls.
-     * @type {number}
-     */
-    rows: number;
     bindings: {
         /** Opens the launcher, or closes it when it is open. */
         enter: {
@@ -47,16 +37,6 @@ declare const _exports: {
                  * @type {string}
                  */
                 userDir: string;
-                /**
-                 * The launcher's width, as a share of the screen's width.
-                 * @type {number}
-                 */
-                width: number;
-                /**
-                 * How many rows the launcher shows before it scrolls.
-                 * @type {number}
-                 */
-                rows: number;
                 bindings: {
                     /** Opens the launcher, or closes it when it is open. */
                     enter: {
@@ -104,16 +84,6 @@ declare const spoon: {
      * @type {string}
      */
     userDir: string;
-    /**
-     * The launcher's width, as a share of the screen's width.
-     * @type {number}
-     */
-    width: number;
-    /**
-     * How many rows the launcher shows before it scrolls.
-     * @type {number}
-     */
-    rows: number;
     bindings: {
         /** Opens the launcher, or closes it when it is open. */
         enter: {
