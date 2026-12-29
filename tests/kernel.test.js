@@ -386,6 +386,20 @@ describe("pickers", () => {
         assert.equal(host.visible, false)
     })
 
+    it("closes on the key that opened it, and moves on a key of another list", async () => {
+        const { kernel, host } = setup([demo()], { keybindings: '[{ "key": "cmd+j", "command": "quickOpen", "args": { "query": ">" }, "global": true }]' })
+        kernel.press("alt+space")
+        await tick()
+        assert.equal(kernel.isOpen(), true)
+        kernel.press("cmd+j")
+        await tick()
+        assert.equal(host.view.query, ">")
+        assert.equal(kernel.isOpen(), true)
+        kernel.press("alt+space")
+        await tick()
+        assert.equal(kernel.isOpen(), false)
+    })
+
     it("closes every level when focus goes to another app", async () => {
         const { kernel, host } = setup([demo()])
         const closed = kernel.enter()

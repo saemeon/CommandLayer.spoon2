@@ -11,11 +11,10 @@
  *
  * @example
  * hs.spoons.use("CommandLayer", {
- *     hotkeys: "default",
  *     start: true,
  * })
  *
- * // or, with your files in another folder:
+ * // or, with your files in another folder and the launcher's key set here:
  * hs.spoons.use("CommandLayer", {
  *     config: { userDir: "~/dotfiles/commandlayer" },
  *     hotkeys: { enter: [["cmd"], "space"] },
@@ -43,7 +42,7 @@ let watcher = null
 let settle = null
 // What the files said when they were last read, so a save that changes nothing loads nothing.
 let lastRead = ""
-// The key that `hotkeys` gave the action `enter`, as `cmd+space`, for the settings window to show.
+// The key that `hotkeys` gave the action `enter`, as `cmd+space`. The default key is left out then.
 let entryKey = ""
 
 const spoon = module.exports = {
@@ -233,8 +232,7 @@ function bind() {
     const chords = kernel.chords()
     for (const chord of chords.global) {
         const key = hotkeyOf(chord, () => {
-            // The entry chord closes an open launcher, as every launcher's does.
-            if (!kernel.press(chord)) return
+            kernel.press(chord)
         })
         if (key?.enable()) globalKeys.push(key)
         else host.alert(`Command Layer: the key ${chord} could not be bound`)

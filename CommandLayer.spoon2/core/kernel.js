@@ -1373,6 +1373,12 @@ function create(host, options = {}) {
             enter({ keys: chord })
             return true
         }
+        // The key that opens the launcher closes it too, as every launcher's does.
+        const start = settings["quickOpen.defaultPicker"]
+        if (session && entry.global && entry.command === "quickOpen" && !entry.args?.query && (entry.args?.picker ?? start) === start) {
+            hide()
+            return true
+        }
         if (session) {
             const level = session.level
             const step = { "quickOpen.selectNext": 1, "quickOpen.selectPrevious": -1 }[entry.command]

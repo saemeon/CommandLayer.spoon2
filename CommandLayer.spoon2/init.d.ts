@@ -11,11 +11,10 @@
  *
  * @example
  * hs.spoons.use("CommandLayer", {
- *     hotkeys: "default",
  *     start: true,
  * })
  *
- * // or, with your files in another folder:
+ * // or, with your files in another folder and the launcher's key set here:
  * hs.spoons.use("CommandLayer", {
  *     config: { userDir: "~/dotfiles/commandlayer" },
  *     hotkeys: { enter: [["cmd"], "space"] },

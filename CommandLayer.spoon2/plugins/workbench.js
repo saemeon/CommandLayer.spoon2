@@ -80,6 +80,8 @@ module.exports = (cl) => {
             },
         ],
         keybindings: [
+            // Only while Hammerspoon's init.js gives the launcher no key.
+            ...(cl.host.entryKeys?.().length ? [] : [{ key: "alt+space", command: "quickOpen", global: true }]),
             { key: "cmd+shift+p", command: "quickOpen", args: { query: ">" } },
             { key: "cmd+o", command: "quickOpen", args: { query: ">" } },
             { key: "cmd+r", command: "quickOpen", args: { query: "recent " } },

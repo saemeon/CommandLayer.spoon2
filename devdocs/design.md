@@ -131,7 +131,7 @@ key, `in`, `not in`, and numeric comparison. `=~` takes a JavaScript regular exp
   more keys behind it leads to those, and back comes to the keys before. No letter is a hotkey
   until the guide is open. `quickOpen.keyGroups` names a key that more keys follow, and
   `quickOpen.guideDelay` is the wait before the guide is drawn. A chord that runs a command itself cannot start a sequence.
-- The Spoon exports one action, `enter`, with `alt+space` as its suggested hotkey.
+- The key of the launcher is a keybinding, `quickOpen` with `global`; `alt+space` ships. The Spoon also exports one action, `enter`; a hotkey for it in `init.js` replaces the shipped key.
 
 ## Matching and ranking
 

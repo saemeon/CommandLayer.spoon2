@@ -61,7 +61,7 @@ function plugin(cl) {
         if (cl.host.writeUserFile(FILES[file], text) === false) throw new Error(`${FILES[file]} could not be written`)
     }
 
-    const opens = (picker, entry) => entry.command === "quickOpen" && (entry.args?.picker === picker.name || (picker.prefix && entry.args?.query === picker.prefix))
+    const opens = (picker, entry) => entry.command === "quickOpen" && ((entry.args === undefined ? cl.setting("quickOpen.defaultPicker") : entry.args?.picker) === picker.name || (picker.prefix && entry.args?.query === picker.prefix))
 
     // What a key of the page runs: `{ command, args }` for a command, `{ name }` for a list, which
     // opens by its name or by its prefix as its text.

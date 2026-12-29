@@ -947,3 +947,9 @@ Not taken: icons in the sidebar (a plugin declares none, and a web page cannot d
 The owner sent a picture of VS Code's settings: the model is VS Code, and only the old table of plugins had to go. Taken from it: folded groups in the
 sidebar (Lists, Plugins), a search over the full width, and lists of texts or numbers edited in place. Nine settings of the plugins now declare what
 their list holds, which the settings schema passes on to an editor too. Lists of objects are edited in the file, as VS Code does.
+
+## [2026-12-29] decision | The key of the launcher is a keybinding
+The owner: "should we move this into our settings ?", then "Yes, move it". `alt+space` is shipped by `plugins/workbench.js` as `quickOpen` with `global`, so
+it is listed and changed like every other key, and it is there when `keybindings.json` does not parse. The Spoon guide leaves hotkeys to the user, so
+a hotkey in `init.js` still works and replaces the shipped key: an existing config sees no change.
+A `global` key of the first list closes the open launcher. Before, only the hotkey of `init.js` did; one from the file opened it again.

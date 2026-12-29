@@ -116,6 +116,20 @@ describe("settings window", () => {
         assert.deepEqual(keys(), ["f5"])
     })
 
+    it("ships alt+space, unless init.js gives the launcher a key", () => {
+        assert.deepEqual(setup([plugin("workbench")]).kernel.chords().global, ["alt+space"])
+        assert.deepEqual(setup([plugin("workbench")], { keybindings: "[{ broken" }).kernel.chords().global, ["alt+space"])
+        assert.ok(!launcher().state().keybindings.some((row) => row.key === "alt+space"))
+    })
+
+    it("counts a key that opens the launcher without a list as a key of the first list", () => {
+        const { send, state } = launcher({ "keybindings.json": '[{ "key": "cmd+j", "command": "quickOpen", "global": true }]' })
+        const keys = () => state().keybindings.filter((row) => row.what.name === "root").map((row) => row.key)
+        assert.ok(keys().includes("cmd+j"))
+        assert.equal(send({ do: "removeKey", name: "root", key: "cmd+j" }).error, undefined)
+        assert.ok(!keys().includes("cmd+j"))
+    })
+
     it("changes a list of texts, and refuses what is no text", () => {
         const { send, state } = launcher()
         const tags = () => state().settings.find((entry) => entry.key === "demo.tags")

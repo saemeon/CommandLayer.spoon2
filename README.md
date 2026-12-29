@@ -31,7 +31,7 @@ Most of this is done by tools that are already there, such as Spotlight, ripgrep
 | `cmd+.` | Context: actions for the page, selection and window in front |
 | `cmd+k` | Actions for the selected row |
 
-These are the defaults. `alt+space` is changed in `init.js`, everything else in two text files: `keybindings.json` for keys, `settings.json` for prefixes, the look, links, shell commands and lists. A change takes effect on save. [Plugins](#write-a-plugin) add more. See [Configuration](#configuration).
+These are the defaults. They are changed in two text files: `keybindings.json` for keys, `settings.json` for prefixes, the look, links, shell commands and lists. A change takes effect on save. [Plugins](#write-a-plugin) add more. See [Configuration](#configuration).
 
 The repository is set up for coding agents such as Claude Code: `AGENTS.md`, `CLAUDE.md` and `devdocs/design.md` describe the rules and the plugin contract, and the tests run without Hammerspoon. To change the launcher itself, clone the repository, give `path` instead of `source` in `init.js`, and let an agent work in the clone. Your own plugins need no clone; they go into your configuration folder.
 
@@ -50,12 +50,18 @@ Requires Hammerspoon 2.0.1 or later; tested on 2.0.1 only. In the Hammerspoon 2 
 ```js
 hs.spoons.use("CommandLayer", {
     source: "saemeon/CommandLayer.spoon2",
-    hotkeys: "default",
     start: true,
 })
 ```
 
-The default key is `alt+space`. For another key: `hotkeys: { enter: [["cmd"], "space"] }`.
+`alt+space` opens and closes the launcher. For another key, use the settings window (Keybindings, Root) or `keybindings.json`:
+
+```json
+{ "key": "cmd+space", "command": "quickOpen", "global": true },
+{ "key": "alt+space", "command": "-quickOpen" }
+```
+
+A key given as `hotkeys: { enter: [["cmd"], "space"] }` in `init.js` works too and replaces the default.
 
 ## Permissions
 
@@ -321,7 +327,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Spoon | Version | What it does |
 | --- | --- | --- |
-| [CommandLayer](#commandlayer) | 0.45.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
+| [CommandLayer](#commandlayer) | 0.46.0 | A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands. |
 
 ### CommandLayer
 
@@ -338,11 +344,10 @@ A change to a plugin needs a reload of Hammerspoon.
 ```js
 hs.spoons.use("CommandLayer", {
     source: "saemeon/CommandLayer.spoon2",
-    hotkeys: "default",
     start: true,
 })
 
-// or, with your files in another folder:
+// or, with your files in another folder and the launcher's key set here:
 hs.spoons.use("CommandLayer", {
     source: "saemeon/CommandLayer.spoon2",
     config: { userDir: "~/dotfiles/commandlayer" },
