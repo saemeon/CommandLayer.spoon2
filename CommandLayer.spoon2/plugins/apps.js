@@ -115,7 +115,7 @@ function plugin(cl) {
 
     return {
         name: "apps", displayName: "Applications",
-        description: "Opens, switches to, hides and quits applications.",
+        description: "Lists your installed applications. Opens one or switches to it, and hides it, quits it or shows it in Finder.",
         configuration: {
             searchPaths: {
                 type: "array", items: { type: "string" },

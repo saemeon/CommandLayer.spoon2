@@ -4,7 +4,7 @@
 
 module.exports = (cl) => ({
     name: "hammerspoon", displayName: "Hammerspoon",
-    description: "Reloads Hammerspoon and opens its console, settings and folder.",
+    description: "Reloads Hammerspoon, and opens its console, its settings and the folder with its files.",
     commands: [
         {
             id: "hammerspoon.reload", title: "Reload", category: "Hammerspoon", icon: { symbol: "arrow.clockwise" },

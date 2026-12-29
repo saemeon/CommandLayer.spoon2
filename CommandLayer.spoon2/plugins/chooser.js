@@ -6,7 +6,7 @@ const { CHOOSER } = require("../core/style.js")
 
 module.exports = (cl) => ({
     name: "chooser", displayName: "Hammerspoon Chooser",
-    description: "Draws a list with a search field.",
+    description: "Draws a list with a search field. The launcher uses it unless a list or a setting names another presenter.",
     configuration: CHOOSER,
     presenters: {
         chooser: Object.assign(cl.host.presenter, {

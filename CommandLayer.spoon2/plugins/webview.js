@@ -48,7 +48,7 @@ function plugin(cl) {
 
     return {
         name: "webview", displayName: "Web View",
-        description: "Shows a web page or file in a small window, for other plugins.",
+        description: "Shows a web page or file in a small window. You set its size here. Other plugins use it.",
         configuration: {
             width: { type: "number", default: 60, description: "The window's width, as a percentage of the screen." },
             height: { type: "number", default: 70, description: "The window's height, as a percentage of the screen." },

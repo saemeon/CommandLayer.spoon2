@@ -95,7 +95,8 @@ function plugin(cl) {
 
     return {
         name: "vscode", displayName: "VS Code",
-        description: "Runs commands of VS Code through its menus and command line tool.",
+        description: "Runs commands of VS Code from any app, such as Command Palette, Go to File and New Terminal, and opens files at a line. Uses its menus and command line tool.",
+        requires: { name: "VS Code", installed: () => cli() !== undefined, install: "brew install --cask visual-studio-code" },
         commands: [
             ...MENU_COMMANDS.map(({ id, title, symbol, path }) => command(id, title, symbol, () => selectMenu(path))),
             anywhere("open", "Open in VS Code", "chevron.left.forwardslash.chevron.right", openWith("--reuse-window"), anything),

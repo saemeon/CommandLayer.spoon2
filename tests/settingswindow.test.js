@@ -216,6 +216,25 @@ describe("settings window", () => {
         assert.equal(state().settings.find((each) => each.key === "demo.enabled").description, "Switches Demo Plugin on. Shows a demo.")
     })
 
+    it("says what a plugin requires and whether it is there, looked up each time", () => {
+        const programs = new Set(["one"])
+        const plugins = [
+            () => ({ name: "one", requires: { name: "One", program: "one", install: "brew install one" } }),
+            () => ({ name: "two", requires: { name: "Two", program: "two", install: "brew install two" } }),
+            () => ({ name: "three", requires: { name: "Three", installed: () => programs.has("three") } }),
+            () => ({ name: "four", requires: { name: "Four", installed: () => { throw new Error("no folder") } } }),
+        ]
+        const { kernel, problems } = setup([...plugins, (cl) => ({ name: "asks", commands: [{ id: "asks.all", run: () => cl.getPlugins().map((each) => each.requires?.installed) }] })],
+            { services: { hasProgram: (name) => programs.has(name) }, settings: '{ "two.enabled": false }' })
+        assert.deepEqual(problems, [])
+        assert.equal(kernel.settingsSchema().properties["two.enabled"].description, "Switches two on. Requires Two.")
+        return kernel.executeCommand("asks.all").then(async (first) => {
+            assert.deepEqual(first.slice(-5), [true, false, false, false, undefined])
+            programs.add("three")
+            assert.deepEqual((await kernel.executeCommand("asks.all")).slice(-5), [true, false, true, false, undefined])
+        })
+    })
+
     it("changes one field of a list and keeps the comments, then takes it back", () => {
         const { send, list, texts, settings } = launcher({ "settings.json": '// mine\n{\n    "demo.size": 4, // four\n}\n' })
         assert.deepEqual(send({ do: "list", name: "demo", field: "order", value: "given" }), { done: true, name: null })
@@ -324,11 +343,11 @@ describe("the shipped plugins", () => {
     const names = fs.readdirSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins")).map((file) => file.replace(/\.js$/, ""))
 
     for (const name of names) {
-        it(`${name} says what it does in one short text`, () => {
+        it(`${name} says what it does in a few short sentences`, () => {
             const text = fs.readFileSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins", `${name}.js`), "utf8")
             const [, title, description] = new RegExp(`name: "${name}", displayName: "([^"]+)",\\s+description: "([^"]+)"`).exec(text) ?? []
             assert.ok(title && description, "it has no displayName and description")
-            assert.ok(description.length <= 110 && description.endsWith("."), description)
+            assert.ok(description.length <= 200 && description.endsWith("."), `${description.length}: ${description}`)
         })
     }
 })

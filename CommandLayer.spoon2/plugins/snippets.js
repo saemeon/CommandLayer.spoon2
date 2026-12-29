@@ -16,7 +16,8 @@ module.exports = (cl) => {
 
     return {
         name: "snippets", displayName: "Snippets",
-        description: "Opens Raycast's snippet search. Needs Raycast.",
+        description: "Opens Raycast's search for snippets. Raycast keeps the snippets and inserts them.",
+        requires: { name: "Raycast", installed, install: "brew install --cask raycast" },
         commands: [{
             id: "snippets.open", title: "Search Snippets", category: "Raycast", icon: { symbol: "text.quote" },
             when: "snippetsInstalled", run: open,

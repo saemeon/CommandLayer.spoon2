@@ -408,12 +408,15 @@ function settingGroups() {
 const settingsOf = (group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), ...group.items.map(settingItem)]
 
 // The page of a plugin: what it is and its switch on top, then its settings, lists and keys.
+const requirement = ({ name, installed, install }) => el("p", { className: "about" }, "Requires ", el("b", {}, name), installed ? " · Installed" : " · Not installed", ...(!installed && install ? [". To install it: ", el("code", {}, install)] : []))
+
 function pluginPage(group) {
     const toggle = state.settings.find((setting) => setting.key === `${group.id}.enabled`)
     const about = state.plugins.find((plugin) => plugin.name === group.id)
     const lists = state.lists.filter((list) => list.plugin === group.id && !list.parent)
     const set = (value) => change({ do: "set", key: toggle.key, value: value === toggle.default ? null : value })
-    return [el("div", { className: "inset" }, ...pageHead(group.title, about?.description, toggle ? control(toggle, set) : null)),
+    return [el("div", { className: "inset" }, ...pageHead(group.title, about?.description, toggle ? control(toggle, set) : null),
+        ...(about?.requires ? [requirement(about.requires)] : [])),
         ...group.items.filter((item) => item.key !== toggle?.key).map(settingItem),
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
             el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),

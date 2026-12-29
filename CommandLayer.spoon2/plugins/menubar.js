@@ -57,7 +57,7 @@ module.exports = (cl) => {
 
     return {
         name: "menubar", displayName: "Menu Bar",
-        description: "Shows the launcher in the menu bar, with a sign when one of your files has a mistake.",
+        description: "Puts the launcher in the menu bar, with a menu of commands you can choose. Its sign changes when one of your files has a mistake.",
         configuration: {
             commands: {
                 type: "array", default: COMMANDS,

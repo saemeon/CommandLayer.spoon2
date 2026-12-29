@@ -967,3 +967,8 @@ chooser draws (`width`, `visibleRows`, `textSize`, `subTextSize`, `querySize`, `
 A shipped list whose presenter is off is a plain list, and no mistake. The chooser has no switch: the kernel falls back on it. `quickOpen.presenter` is
 `"chooser"` by default, no longer empty. Limits and colours are checked for every setting now, in `settings.json` as in the window.
 The page "Quick Open" keeps its name: it is VS Code's, and comes from the keys.
+
+## [2026-12-29] decision | A plugin declares what it requires
+The owner: "maybe the descriptions of the plugins could be a bit more precise, e.g. Github only says it needs gh", then "or we could have a requirement thingy".
+`requires: { name, install, program | installed }` in 13 plugins; the settings window says whether it is there and, when not, how to install it.
+The descriptions say what the plugin does in one to three sentences, 200 characters at most. Nothing is switched off by it: a plugin still answers for itself when its program is missing.

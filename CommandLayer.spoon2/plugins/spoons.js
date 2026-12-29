@@ -128,7 +128,7 @@ function plugin(cl) {
 
     return {
         name: "spoons", displayName: "Other Spoons",
-        description: "Runs the actions of other Hammerspoon Spoons.",
+        description: "Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings.",
         configuration: {
             skip: { type: "array", items: { type: "string" }, default: ["CommandLayer"], description: "Spoons whose actions are not offered." },
             methods: { type: "array", default: [], description: "Rows for methods of Spoons. { title, spoon, method, args } calls the method; a ${query} in args takes typed text, as a number with type: \"number\". { title, spoon, list, pick, args } shows what list() returns and calls pick with the value picked, then args." },

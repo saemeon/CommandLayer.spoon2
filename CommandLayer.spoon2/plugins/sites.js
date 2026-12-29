@@ -191,7 +191,7 @@ function plugin(cl) {
 
     return {
         name: "sites", displayName: "Site Commands",
-        description: "Adds commands for single web pages, from your files in sites/.",
+        description: "Adds commands for single web pages, such as a page's own keys or a script to run in it. You describe them in files in the folder sites.",
         commands: readCommands(),
     }
 }

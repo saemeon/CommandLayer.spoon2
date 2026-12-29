@@ -49,7 +49,7 @@ function plugin(cl) {
 
     return {
         name: "editor", displayName: "Editor",
-        description: "Opens files and folders in your code editor, for other plugins.",
+        description: "Opens files and folders in your code editor, such as VS Code, Cursor, Zed or Sublime Text. Other plugins use it.",
         configuration: {
             application: {
                 type: "string", default: "auto", enum: ["auto", ...EDITORS.map((editor) => editor.name)],

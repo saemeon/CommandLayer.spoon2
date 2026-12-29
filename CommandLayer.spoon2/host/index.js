@@ -111,6 +111,8 @@ function create(spoon) {
         },
         saveState: (state) => host.writeUserFile("state.json", JSON.stringify(state)),
 
+        hasProgram: (name) => PATH.some((folder) => hs.fs.exists(`${folder}/${name}`)),
+
         fs: {
             read: (path) => hs.fs.isFile(resolved(path)) ? hs.fs.read(resolved(path)) : null,
             exists: (path) => hs.fs.exists(expand(path)),

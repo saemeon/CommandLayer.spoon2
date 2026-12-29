@@ -345,7 +345,7 @@ function plugin(cl) {
 
     return {
         name: "browser", displayName: "Browser",
-        description: "Finds open tabs, bookmarks and history, opens web addresses and searches the web.",
+        description: "Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Reads the tabs of Safari and Chromium browsers; bookmarks and history of Chromium browsers only.",
         configuration: {
             application: { type: "string", default: "", description: "The bundle id of the browser a URL opens in; empty for the default browser." },
             profile: { type: "string", default: "Default", description: "The browser profile bookmarks and history are read from." },

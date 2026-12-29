@@ -65,6 +65,7 @@ const { symbols } = require("../lib/chord.js")
 
 /**
  * @typedef {object} Host What the kernel needs from the world.
+ * @property {(name: string) => boolean} [hasProgram] Whether a command line tool is on the PATH
  * @property {Presenter} presenter The presenter used when no other is chosen, or the chosen one fails
  * @property {() => number} now Milliseconds since the epoch
  * @property {(text: string) => void} alert
@@ -77,11 +78,12 @@ const { symbols } = require("../lib/chord.js")
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "iconThemes", "picked", "dispose"],
+    plugin: ["name", "displayName", "description", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "iconThemes", "picked", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
+    requirement: ["name", "program", "installed", "install"],
     entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat"],
 }
 
@@ -136,7 +138,7 @@ function create(host, options = {}) {
     /** @type {Map<string, any>} */
     const sources = new Map()
     // Every plugin with its name, its description and the pickers it declares, one that is switched off too.
-    /** @type {{ name: string, displayName: string, description: string, pickers: { name: string, title: string }[] }[]} */
+    /** @type {{ name: string, displayName: string, description: string, requires?: any, pickers: { name: string, title: string }[] }[]} */
     let described = []
     /** @type {Map<string, Presenter>} */
     const presenters = new Map()
@@ -354,7 +356,7 @@ function create(host, options = {}) {
             getCommands: () => [...commands.values()],
             getPickers: () => [...pickers.values()],
             getSources: () => [...sources.values()],
-            getPlugins: () => described.slice(),
+            getPlugins: () => described.map((each) => ({ ...each, requires: requirementOf(each.requires) })),
             getRows: rowsOf,
             getKeybindings: () => keybindings.slice(),
             getProblems: () => problems.slice(),
@@ -368,6 +370,19 @@ function create(host, options = {}) {
             getLogLevel: () => logLevel,
             setLogLevel: (level) => { if (LOG_LEVELS.includes(level)) logLevel = level },
         }
+    }
+
+    // What a plugin needs, and whether this Mac has it: the plugin's own check, or its program on the PATH.
+    function requirementOf(requires) {
+        if (!requires) return undefined
+        const { name, program, install } = requires
+        let installed = false
+        try {
+            installed = Boolean(requires.installed ? requires.installed() : host.hasProgram?.(program))
+        } catch (error) {
+            log("error", `requires ${name}: ${error.message}`)
+        }
+        return { name, install, installed }
     }
 
     const owns = (plugin, id) => id === plugin.name || id.startsWith(plugin.name + ".")
@@ -396,8 +411,8 @@ function create(host, options = {}) {
         plugin.declaration = declaration
         // What draws with the presenter the kernel falls back on cannot be off.
         const needed = Object.values(declaration.presenters ?? {}).includes(host.presenter)
-        if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: true, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}` }
-        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, title: picker.title ?? picker.name })) })
+        if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: true, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${declaration.requires ? ` Requires ${declaration.requires.name}.` : ""}` }
+        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", requires: declaration.requires, pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, title: picker.title ?? picker.name })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) declared[`${name}.${key}`] = value
         if (!needed && raw[`${name}.enabled`] === false) return
         plugins.set(name, plugin)
@@ -408,6 +423,7 @@ function create(host, options = {}) {
             }
         }
         known("plugin", declaration, "")
+        if (declaration.requires) known("requirement", declaration.requires, "requires: ")
         for (const [key, value] of Object.entries(declaration.configurationDefaults ?? {})) {
             plugin.defaults = { ...(plugin.defaults ?? {}), [key]: value }
         }

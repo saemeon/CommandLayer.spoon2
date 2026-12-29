@@ -213,10 +213,11 @@ the world through `cl`.
 | `configurationDefaults` | `{ "<setting>": value }`: another default for a declared setting. |
 | `commands` | A list of commands. |
 | `sources` | `{ "<name>": source }`. |
-| `displayName`, `description` | Its name for a person and one sentence on what it does, for the settings window and the schema. |
+| `displayName`, `description` | Its name for a person and one to three sentences on what it does, for the settings window and the schema. |
 | `pickers` | A list of pickers. |
 | `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |
 | `context` | `{ key: getter }` or `{ key: { get, when, item } }`. |
+| `requires` | `{ name, install, program }`: what has to be on the Mac, how to install it, and its command line tool. `installed: () => boolean` in place of `program` for anything else. For the settings window and the schema; the plugin loads without it. |
 | `presenters` | `{ "<name>": presenter }`, see "Presenter" below. The plugin of the one the kernel falls back on has no switch. |
 | `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |
@@ -234,7 +235,7 @@ the world through `cl`.
 | `cl.setContext(key, value)` | Sets a context key that has no getter. |
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
-| `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. `getPlugins` gives each plugin's `name`, `displayName`, `description` and the names and titles of its `pickers`, also when the plugin or a picker is off. |
+| `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `requires` (`{ name, install, installed }`, looked up at the call) and the names and titles of its `pickers`, also when the plugin or a picker is off. |
 | `cl.getConfiguration()` | Every setting by key, those of plugins that are off too: `{ key, value, modified, type, default, enum, description }`. `modified`: `settings.json` sets it. |
 | `cl.getRows(source)` | A promise of the rows a `"list"` source gives now, before any `when` is read. |
 | `cl.getContextKeys()` | The names of the context keys, without those of a row (`item`). Read a value with `cl.contextValue(ctx, key)`. |

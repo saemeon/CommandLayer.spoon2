@@ -73,7 +73,7 @@ function plugin(cl) {
 
     return {
         name: "developer", displayName: "Developer Tools",
-        description: "Shows the launcher's log, context keys and timings, to find a fault.",
+        description: "Helps to find a fault in the launcher: shows its log, the current value of every context key, and how long each part takes.",
         commands: [
             command("showLogs", "Show Logs", "terminal", { run: () => cl.executeCommand("hammerspoon.openConsole") }),
             command("setLogLevel", "Set Log Level…", "line.3.horizontal.decrease", {

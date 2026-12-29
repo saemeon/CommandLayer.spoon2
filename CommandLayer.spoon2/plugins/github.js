@@ -146,7 +146,8 @@ function plugin(cl) {
 
     return {
         name: "github", displayName: "GitHub",
-        description: "Lists your repositories, pull requests and issues. Needs GitHub's gh.",
+        description: "Lists your repositories, pull requests and issues, and those of a repository you choose. Opens them in the browser and clones repositories. Sign in once with gh auth login.",
+        requires: { name: "gh", program: "gh", install: "brew install gh" },
         configuration: {
             limit: { type: "number", default: 50, description: "The most repositories, issues or pull requests in one list." },
         },

@@ -267,7 +267,7 @@ function plugin(cl) {
 
     return {
         name: "settingswindow", displayName: "Settings Window",
-        description: "This window.",
+        description: "This window. Shows every setting, list and key, and writes your changes to settings.json and keybindings.json.",
         commands: [{
             id: "settingswindow.open", title: "Open Settings", category: "Preferences", icon: { symbol: "gearshape" },
             run: () => { if (!cl.host.settingsWindow.open()) cl.alert("The settings window needs macOS 26 or later") },

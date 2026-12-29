@@ -83,7 +83,7 @@ function plugin(cl) {
 
     return {
         name: "tasks", displayName: "Tasks",
-        description: "Runs the tasks of your tasks.json in the terminal.",
+        description: "Runs the tasks of the file tasks.json in your folder, in the terminal. The file has the same form as in VS Code.",
         commands: [
             {
                 id: "tasks.runTask", title: "Run Task", category: "Tasks", icon: { symbol: "play" },

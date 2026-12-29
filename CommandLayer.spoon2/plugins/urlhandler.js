@@ -71,7 +71,7 @@ function plugin(cl) {
 
     return {
         name: "urlhandler", displayName: "URL Handler",
-        description: "Lets a link run commands you allow, for a Stream Deck or a shortcut. Off as shipped.",
+        description: "Lets a link run a command, so that a Stream Deck, Karabiner or a shortcut can use the launcher. Runs only commands you list. Off as shipped.",
         configurationDefaults: { "urlhandler.enabled": false },
         configuration: {
             commands: {

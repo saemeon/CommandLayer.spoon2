@@ -89,7 +89,8 @@ function plugin(cl) {
 
     return {
         name: "grep", displayName: "Text Search",
-        description: "Searches the text of the files in a folder. Needs ripgrep.",
+        description: "Searches the text of all files in a folder as you type. A line you pick opens in the editor.",
+        requires: { name: "ripgrep", program: "rg", install: "brew install ripgrep" },
         configuration: {
             roots: { type: "array", items: { type: "string" }, default: [], description: "Folders Search In… offers first; ~ is your home folder." },
             maxResults: { type: "number", default: 200, description: "At most this many lines found, in all." },

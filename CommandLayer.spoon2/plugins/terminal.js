@@ -129,7 +129,7 @@ function plugin(cl) {
 
     return {
         name: "terminal", displayName: "Terminal",
-        description: "Opens folders and runs commands in the terminal app you choose.",
+        description: "Opens folders and runs commands in the terminal app that you choose in the settings. Other plugins use it.",
         configuration: {
             application: {
                 type: "string", default: "terminal", enum: Object.keys(TERMINALS),

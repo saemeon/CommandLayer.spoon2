@@ -25,7 +25,7 @@ module.exports = (cl) => {
 
     return {
         name: "help", displayName: "Help",
-        description: "Lists the prefixes and what each opens. Type ? to see them.",
+        description: "Lists every prefix and the list it opens. Type ? in the launcher to see them.",
         sources: {
             help: {
                 mode: "list",

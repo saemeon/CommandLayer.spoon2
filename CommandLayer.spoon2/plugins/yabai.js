@@ -84,7 +84,8 @@ function plugin(cl) {
 
     return {
         name: "yabai", displayName: "yabai",
-        description: "Goes to a yabai space. Needs yabai.",
+        description: "Lists the spaces of the window manager yabai and goes to the one you pick.",
+        requires: { name: "yabai", program: "yabai" },
         commands: [{
             id: "yabai.focusSpace", title: "Focus Space", category: "yabai", icon: { symbol: "macwindow" }, palette: false,
             args: { space: { kind: "yabaiSpace", pick: "yabai.spaces", placeholder: "Which space", empty: "No spaces" } },

@@ -99,7 +99,8 @@ function plugin(cl) {
 
     return {
         name: "raycast", displayName: "Raycast",
-        description: "Runs Raycast commands and script commands. Needs Raycast.",
+        description: "Runs Raycast commands that you list in the settings, and the script commands in your folders.",
+        requires: { name: "Raycast", installed, install: "brew install --cask raycast" },
         configuration: {
             commands: { type: "array", default: COMMANDS, description: "Raycast's deeplinks, each { title, url }. Raycast gives a command's url with cmd+k, Copy Deeplink." },
             scriptDirectories: { type: "array", items: { type: "string" }, default: [], description: "The folders of script commands added in Raycast's own settings. Each script is a row that Raycast runs." },
