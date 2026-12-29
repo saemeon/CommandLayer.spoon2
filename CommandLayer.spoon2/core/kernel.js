@@ -1325,7 +1325,14 @@ function create(host, options = {}) {
             if (!question) break
             ensureSession()
             const level = newLevel({ placeholder: question, presenter: current.level?.spec.presenter, rows: [{ label: "Yes", value: true, key: "yes" }, { label: "No", value: false, key: "no" }] }, { answering: true })
-            const outcome = await show(current, level)
+            let outcome = await show(current, level)
+            // A key is no answer: it leaves the question, or does nothing and the question stays.
+            while (outcome.type === "key") {
+                const result = await handleKey(current, level, outcome)
+                if (result === CLOSE || isReplace(result)) return leave(result)
+                if (result === POP) break
+                outcome = await show(current, level)
+            }
             if (outcome.type === CLOSE) return leave(CLOSE)
             if (outcome.type === "pick" && outcome.row.value === true) break
             // No, and escape, step back one argument and leave from the first.

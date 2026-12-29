@@ -1083,3 +1083,7 @@ A test loads every example of the configuration page with all shipped plugins, a
 `plugins/qbittorrent.js` is a panel that reads the list every two seconds while it is shown; a pick pauses or resumes a download.
 Sign-in: none, for networks that qBittorrent lets in without one, or an API key (qBittorrent 5.2 and later). No user name and password: they would need a session cookie, and a key can be revoked. The key is in the Keychain under the address, so another address never gets it; the person types it into the question of `security`, and curl reads it from its input.
 Pausing is `torrents/stop` and `torrents/start`, the names since qBittorrent 5.0.
+
+## [2026-12-29] done | A key in a Yes/No question is no answer
+
+The question took every key for No. It treats a key as the other questions do now: `cmd+k` does nothing there, and a key that opens a list leaves for that list.

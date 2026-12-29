@@ -12,7 +12,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
-- In a Yes/No question `cmd+k` counts as No, as every key with a command does. It should do nothing there.
+- Off as shipped, for plugins that serve one service or a small group (owner, 2026-12-29: "it would clutter many people"); which ones is open. `configurationDefaults` can say it already, but the kernel loads such a plugin all the same, as with `vscodebridge`.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - A detail pane beside the rows (a preview of the highlighted row), tags beside a row, a grid: presenter work. The view gets a field when a presenter draws it. Two listed Spoons do it with `chooser.onSelectionChange` and an `hs.canvas` beside the chooser: Clipboard (blagerweij) in about 15 lines, ClipHistory (znull) with a wait of 0.25 s before the first preview.
 - The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).
@@ -95,7 +95,7 @@ A job of theirs looks for the topic `hammerspoon2-spoon` twice a month, so it ma
 done when: Hammerspoon 1 is off for some days and nothing is missed (owner)
 Its scripts are ported to private files beside the launcher's, kept in the dotfiles, and on since 2026-12-28 on this Mac. Two
 apps must not hold the same keys, so the ported parts go off before Hammerspoon 1 runs again.
-- [ ] in the apps' settings: Hammerspoon 1 does not start at login, Hammerspoon 2 does
+- [x] in the apps' settings: Hammerspoon 1 does not start at login, Hammerspoon 2 does (this Mac)
 - [ ] the keyboard layer: symbols with option, function keys with hyper, window mode, F3 for the display, control twice
 - [ ] `media ` shows the right states of the speaker, the TV and the server; then one harmless action of each
 - [ ] the volume keys, held too; the remote's keys, in the launcher, in YouTube and on another web page

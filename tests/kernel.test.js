@@ -825,6 +825,32 @@ describe("the argument loop", () => {
         assert.equal(kernel.isOpen(), false)
     })
 
+    it("takes a key in a confirmation for no answer", async () => {
+        const log = []
+        const files = () => ({ name: "files", pickers: [{ name: "files", title: "Files", prefix: "files " }], sources: { files: { mode: "list", pickers: ["files"], rows: () => [{ label: "a.txt" }] } } })
+        const { kernel, host } = setup([demo(log), files], { keybindings: '[{ "key": "cmd+k", "command": "quickOpen.showActions" }, { "key": "cmd+p", "command": "quickOpen", "args": { "query": "files " } }]' })
+        kernel.enter()
+        kernel.executeCommand("demo.quit", { app: { kind: "app", id: "x", label: "X" } })
+        await tick()
+        assert.deepEqual(host.labels(), ["Yes", "No"])
+        kernel.press("cmd+k")
+        await tick()
+        assert.deepEqual(host.labels(), ["Yes", "No"])
+        kernel.press("cmd+p")
+        for (let i = 0; i < 5; i++) await tick()
+        assert.deepEqual(log, [])
+        // Asked from a list, the key goes on to the other list.
+        kernel.enter({ query: ">" })
+        await tick()
+        await host.pick("App: Quit")
+        await tick()
+        assert.deepEqual(host.labels(), ["Yes", "No"])
+        kernel.press("cmd+p")
+        for (let i = 0; i < 5; i++) await tick()
+        assert.deepEqual(host.labels(), ["a.txt"])
+        assert.deepEqual(log, [])
+    })
+
     it("asks for one of an argument's options and answers with its value", async () => {
         const log = []
         const { kernel, host } = setup([demo(log)])
