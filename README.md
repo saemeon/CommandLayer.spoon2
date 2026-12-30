@@ -33,6 +33,9 @@ hs.spoons.use("CommandLayer", {
 
 macOS asks for the Accessibility permission, and for each app the launcher controls, when a feature first needs it.
 
+> [!WARNING]
+> Hammerspoon then controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
+
 ## First steps
 
 `alt+space` opens the launcher. While it is open:

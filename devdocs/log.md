@@ -1257,3 +1257,4 @@ The owner sees the focus not going back. Letters typed after escape arrived in t
 
 ## [2026-12-30] finding | `hs2` gives any program Hammerspoon's permissions
 Found while testing: a window was closed through `hs2` after macOS had asked the owner about AppleScript. `hs.ipc.start()` in the person's `init.js` lets every program that runs `hs2` execute JavaScript in Hammerspoon.
+Decision (owner): the README warns of it near the top, and Claude is to be kept from `hs2` except in this repository. Other programs are left out of it.
