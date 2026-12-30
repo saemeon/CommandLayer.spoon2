@@ -4,16 +4,13 @@
 
 "use strict"
 
-const { fill, shellQuote } = require("../lib/fill.js")
+const { fill, fillArgs } = require("../lib/fill.js")
 
 const EVENT = "commandlayer-context"
 const isText = (value) => typeof value === "string" && value.trim() !== ""
 
 // What an action can be for, and the part of an item that it is about.
 const SUBJECTS = { text: (item) => item.text, file: (item) => item.kind === "app" ? undefined : item.path, link: (item) => item.url }
-
-// These fill `cmd` and `script` themselves, each value written so that it stays one word.
-const FILLS = ["shell.run", "applescript.run"]
 
 function plugin(cl) {
     let disposed = false
@@ -50,16 +47,6 @@ function plugin(cl) {
         })
     }
 
-    async function filledIn(value, read) {
-        if (typeof value === "string") return fill(value, read)
-        if (Array.isArray(value)) return Promise.all(value.map((each) => filledIn(each, read)))
-        if (typeof value !== "object" || value === null) return value
-        const parts = []
-        // A command line in another command's arguments is filled as one for the shell.
-        for (const [key, each] of Object.entries(value)) parts.push([key, key === "cmd" && typeof each === "string" ? await fill(each, read, shellQuote) : await filledIn(each, read)])
-        return Object.fromEntries(parts)
-    }
-
     async function run({ index, values }, ctx) {
         const entry = cl.setting("own")[index]
         if (!entry) { cl.alert("There is no such action"); return undefined }
@@ -70,8 +57,7 @@ function plugin(cl) {
             const alone = /^\$\{\w+\}$/.test(entry.open.trim())
             return cl.executeCommand("system.open", { target: await fill(entry.open.trim(), read, alone || !/^[a-z][a-z\d+.-]*:/i.test(entry.open.trim()) ? String : encodeURIComponent), title: entry.title })
         }
-        const args = entry.args ?? {}
-        return cl.executeCommand(entry.command, FILLS.includes(entry.command) ? { ...args, values } : await filledIn(args, read))
+        return cl.executeCommand(entry.command, await fillArgs(entry.command, entry.args ?? {}, values, read))
     }
 
     // A right-click entry opens this address. It carries nothing and only shows the Context list, so

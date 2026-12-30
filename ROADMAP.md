@@ -38,7 +38,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - A chat window of our own: not wanted (owner, 2026-12-29: "should we just dispatch? … more in our spirit"). Questions open in Claude's app or in Claude Code.
 - A media stack plugin (owner, 2026-12-30: "maybe at a later point … for the whole arr stack, and maybe Plex"): Sonarr, Radarr, qBittorrent, Plex and what else belongs to it, such as Prowlarr, Bazarr or Overseerr, in one place. `plex`, `sonarr`, `radarr` and `qbittorrent` stay plugins of their own until then.
 - Voice, the steps of `devdocs/design.md`, "From a text to what runs": a better input, such as cleaning the text while it is spoken, or Siri AI in place of Apple's recogniser; a matcher that suggests several commands for one sentence, such as "turn the TV off and my light on", as one row with `runCommands` (owner: "an idea for later").
-- A list of the person's own, from a shell command (owner, 2026-12-30: "bash commands that return lists"): `shell.lists`, each with a title, a command line whose lines become the rows, and the command that a picked row runs. Paths need no other form, since `ls -d ~/Papers/*.pdf` is one. A list that others give, such as `projects`, stays as it is.
 - A command id for each link and shell command of the person, so that keys, voice and `requires` treat them like any command; `kernel.js` in several files.
 - What a command requires (an experiment since 0.100.0, `devdocs/log.md`), the next steps once the owner has used it: whether another plugin is on, as `config.<plugin>.enabled`; `<command>.requires` in the settings window, and a completion of the ids in an editor; escape while a command waits; how to switch a state off; other comparisons than "is equal to", such as a volume of at least 20 (owner: equal is "okay for now"); the home server's NAS and containers.
 - Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows
@@ -118,6 +117,7 @@ Files, projects and git:
 - [ ] The start page and the page of a plugin in the settings window say what a missing program is and how to install it
 - [ ] Speak a Command with a word that fits several rows: the search opens, and "two" runs the second row; with your own voice
 - [ ] "command layer project" shows the projects with that name, and a number opens one; "Reddit tab" goes to the tab
+- [ ] a list of your own in `shell.lists`: its rows, its prefix, and a pick
 - [ ] `states `: a pick on WiiM Source changes the source of the speaker
 - [ ] `watch ` and a series opens its next episode in Plex in the browser, with the real server and token
 - [ ] Open With… for a URL (once with Safari)

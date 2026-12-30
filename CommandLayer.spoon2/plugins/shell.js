@@ -2,13 +2,17 @@
 
 "use strict"
 
-const { fill, asker, keysOf, questionsOf, Left, shellQuote } = require("../lib/fill.js")
+const { fill, fillArgs, asker, keysOf, questionsOf, Left, shellQuote } = require("../lib/fill.js")
 const { page, escapeHtml } = require("../lib/html.js")
 
 const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 
 // A program that thinks it writes to a terminal colours its text.
 const COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[\\d;?]*[A-Za-z]`, "g")
+// More rows than anyone reads.
+const MOST_LINES = 1000
+// How long what a command line said is used again while a person types after a prefix.
+const FRESH_MS = 5000
 const pageOf = (text) => page(`<pre>${escapeHtml(text.replace(COLOUR, ""))}</pre>`)
 
 function plugin(cl) {
@@ -76,16 +80,85 @@ function plugin(cl) {
         }))
     }
 
+    // ----- lists: each line that a command line prints is a row -----
+
+    /** @type {Map<string, { at: number, lines: Promise<string[]> }>} */
+    const said = new Map()
+
+    async function linesOf({ title, cmd, cwd }, ctx, signal) {
+        const line = await fill(cmd, (key) => cl.contextValue(ctx, key), shellQuote, () => { throw new Error("the command line of a list cannot ask a question") })
+        const { code, stdout, stderr } = await cl.exec("/bin/zsh", ["-lc", line], { signal, ...(cwd ? { cwd: cl.host.expand(cwd) } : {}) })
+        if (signal?.aborted) return []
+        const lines = [...new Set(stdout.replace(COLOUR, "").split("\n").map((each) => each.trim()).filter(Boolean))].slice(0, MOST_LINES)
+        // `ls` with one missing file still lists the others.
+        if (code !== 0 && !lines.length) {
+            cl.alert(`Failed: ${title}`)
+            cl.log("error", `${title}: ${stderr}`)
+        }
+        return lines
+    }
+
+    // A path is a file or folder with its actions, anything else a text.
+    function lineRow(line) {
+        const path = /^~?\//.test(line) ? cl.host.expand(line).replace(/(.)\/$/, "$1") : ""
+        if (!path || !cl.host.fs.exists(path)) return { kind: "shellLine", id: line, text: line, label: line }
+        return { kind: cl.host.fs.isDirectory(path) ? "folder" : "file", id: path, path, label: path.slice(path.lastIndexOf("/") + 1) || path, description: line, icon: { file: path } }
+    }
+
+    const listNamed = (list) => cl.setting("lists").find(({ title }) => title === (list?.id ?? list))
+    const listRows = () => cl.setting("lists").map(({ title }) => ({
+        kind: "shellList", id: title, label: title, description: "List of a shell command", icon: { symbol: "list.bullet" }, command: "shell.pickFromList",
+    }))
+
+    async function rowsOfList(query, ctx, signal, { list }) {
+        const entry = listNamed(list)
+        if (!entry) { cl.alert(`There is no list "${list?.id ?? list ?? ""}" in shell.lists`); return [] }
+        return (await linesOf(entry, ctx, signal)).map(lineRow)
+    }
+
+    // The prefix of a list with a text after it: its rows with all the words, in the first list.
+    async function prefixRows(query, ctx) {
+        const entry = cl.setting("lists").find(({ prefix }) => prefix && query.startsWith(prefix))
+        if (!entry) return []
+        let last = said.get(entry.title)
+        if (!last || cl.host.now() - last.at > FRESH_MS) said.set(entry.title, last = { at: cl.host.now(), lines: linesOf(entry, ctx) })
+        const typed = query.slice(entry.prefix.length).toLowerCase().split(/\s+/)
+        return (await last.lines).filter((line) => typed.every((word) => line.toLowerCase().includes(word)))
+            .map((line) => { const row = lineRow(line); return { ...row, first: true, command: "shell.pickFromList", args: { list: entry.title, line: row } } })
+    }
+
+    async function pickFromList({ list, line }, ctx) {
+        const entry = listNamed(list)
+        const text = typeof line === "string" ? line : line.path ?? line.text
+        if (!entry?.command) return cl.executeCommand(...(line.path || /^https?:/i.test(text) ? ["system.open", { target: text }] : ["system.copy", { text }]))
+        const values = { line: text }
+        return cl.executeCommand(entry.command, await fillArgs(entry.command, entry.args ?? {}, values, (key) => Object.hasOwn(values, key) ? values[key] : cl.contextValue(ctx, key)))
+    }
+
     return {
         name: "shell", displayName: "Shell Commands",
-        description: "Runs command lines. Each one that you name in the settings is a row in the launcher. Keys and other plugins can run one too. They run in the background, without a terminal window.",
+        description: "Runs command lines. Each one that you name in the settings is a row in the launcher, or a list whose rows are the lines it prints. Keys and other plugins can run one too. They run in the background, without a terminal window.",
         configuration: {
             commands: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "cmd"], properties: { title: { type: "string", description: "The name of the row." }, cmd: { description: "A text for zsh, or a list that is run as it is.", type: ["string", "array"], minItems: 1, items: { type: "string" }, editPresentation: "multilineText" }, cwd: { type: "string", description: "The folder it runs in." },
                 output: { type: "string", enum: ["alert", "window"], default: "alert", enumDescriptions: ["Its last line, for a moment.", "All of it, in a window."], description: "How what it says is shown." },
             } }, default: [], description: "Your own commands. ${key} in cmd is a context key, such as ${selectedText}; ${input:Which branch} asks you for a text and ${pick:one,two} for a choice." },
+            lists: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "cmd"], properties: {
+                title: { type: "string", description: "The name of the list." }, cmd: { type: "string", description: "A text for zsh. Each line that it prints is a row.", editPresentation: "multilineText" }, cwd: { type: "string", description: "The folder it runs in." },
+                prefix: { type: "string", description: "Typed first, it shows the rows of the list. A word ends with a space." },
+                command: { type: "string", format: "command", description: "The command that a picked row runs. Without one, a file, folder or address opens and another text is copied." },
+                args: { type: "object", description: "What command gets. ${line} is the picked line." },
+            } }, default: [], description: "Lists of your own, each from a command line such as ls -d ~/Papers/*.pdf." },
         },
-        commands: [{ id: "shell.run", run }],
-        sources: { "shell.commands": { mode: "list", pickers: ["root"], rows } },
+        commands: [
+            { id: "shell.run", run },
+            { id: "shell.pickFromList", run: pickFromList, args: { list: { kind: "shellList", pick: "shell.lists" }, line: { kind: ["shellLine", "file", "folder"], pick: "shell.list", placeholder: "Pick a row", empty: "The command printed nothing" } } },
+        ],
+        sources: {
+            "shell.commands": { mode: "list", pickers: ["root"], rows },
+            "shell.lists": { mode: "list", pickers: ["root"], rows: listRows },
+            "shell.list": { mode: "list", rows: rowsOfList },
+            "shell.prefix": { mode: "search", pickers: ["root"], rows: prefixRows },
+        },
     }
 }
 

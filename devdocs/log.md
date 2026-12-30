@@ -1469,3 +1469,6 @@ Owner: "if I say project command layer, it's kind of like a list as a hint"; "na
 
 ## [2026-12-30] done | Projects from folders that the person names
 `projects.folders` adds the git repositories in a folder, one level down, after those of VS Code and zoxide, so "wiki project" finds a repository not opened for a while (owner: "Yes, added").
+
+## [2026-12-30] done | Lists of the person's own, from command lines
+Owner: "bash commands that return lists". `shell.lists` in the Shell plugin; each printed line is a row. One command, `shell.pickFromList`, asks for the list and then for the row, so keys, favorites and voice work with it and the core needed no change: a plugin is loaded before the settings are resolved, so it cannot declare one list for each entry. Paths have no form of their own, as `ls -d` gives them.

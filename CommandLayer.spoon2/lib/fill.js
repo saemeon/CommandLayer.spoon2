@@ -72,4 +72,26 @@ const asker = (cl, title) => (questions) => questions.length > 1 && cl.getComman
 /** The context keys a text names. */
 const keysOf = (text) => [...new Set([...text.matchAll(HOLE)].flatMap(([, path]) => path ? [path.split(".")[0]] : []))]
 
-module.exports = { fill, asker, askEach, questionsOf, keysOf, Left, shellQuote, appleScriptString }
+// These fill `cmd` and `script` themselves, each value written so that it stays one word.
+const FILLS = ["shell.run", "applescript.run"]
+
+async function filledIn(value, read) {
+    if (typeof value === "string") return fill(value, read)
+    if (Array.isArray(value)) return Promise.all(value.map((each) => filledIn(each, read)))
+    if (typeof value !== "object" || value === null) return value
+    const parts = []
+    // A command line in another command's arguments is filled as one for the shell.
+    for (const [key, each] of Object.entries(value)) parts.push([key, key === "cmd" && typeof each === "string" ? await fill(each, read, shellQuote) : await filledIn(each, read)])
+    return Object.fromEntries(parts)
+}
+
+/**
+ * Fills the arguments that a person wrote for a command.
+ * @param {string} command Its id
+ * @param {Record<string, any>} args
+ * @param {Record<string, any>} values What `${key}` stands for
+ * @param {(key: string) => any} read Reads one of `values`, or a context key
+ */
+const fillArgs = async (command, args, values, read) => FILLS.includes(command) ? { ...args, values } : filledIn(args, read)
+
+module.exports = { fillArgs, fill, asker, askEach, questionsOf, keysOf, Left, shellQuote, appleScriptString }

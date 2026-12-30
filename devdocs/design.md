@@ -605,7 +605,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `processes` | `process` (with `pid`) | | `processes.quit`, `processes.forceQuit` with `{ process }` |
 | `quicklinks` | `quicklink` (with `url`) | `hasTextQuicklinks` | `quicklinks.open` with `{ url, query }`, `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl` |
 | `shortcuts` | `shortcut` | | `shortcuts.run` with `{ shortcut }` (a name or a row) |
-| `shell` | `shellCommand` | | `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it |
+| `shell` | `shellCommand`, `shellList`, `shellLine` (with `text`) | | `shell.pickFromList` with `{ list, line }`, a list of `shell.lists` by its title; `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it |
 | `actions` | | | `actions.run`, `actions.addToRightClickMenu`; the actions of `actions.own`, through the source `actions.own` |
 | `uv` | `uvTool`, `uvPython`, `pythonPackage` | | `uv.upgradeTool`, `uv.uninstallTool` with `{ tool }`, `uv.upgradeAllTools`, `uv.installTool`, `uv.uninstallPython`, `uv.showPackages` with `{ place }` (a project, a folder or a Python) |
 | `tldr` | `tldrPage` | | `tldr.copyExample`, `tldr.pasteExample` with `{ page, example }`, `tldr.update` |

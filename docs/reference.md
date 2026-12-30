@@ -533,11 +533,12 @@ Sends the files selected in Finder, a link or the selected text, with AirDrop or
 
 ### Shell Commands
 
-Runs command lines. Each one that you name in the settings is a row in the launcher. Keys and other plugins can run one too. They run in the background, without a terminal window.
+Runs command lines. Each one that you name in the settings is a row in the launcher, or a list whose rows are the lines it prints. Keys and other plugins can run one too. They run in the background, without a terminal window.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `shell.commands` |  | Your own commands. `${key}` in cmd is a context key, such as `${selectedText}`; `${input:Which branch}` asks you for a text and `${pick:one,two}` for a choice. |
+| `shell.lists` |  | Lists of your own, each from a command line such as ls -d ~/Papers/\*.pdf. |
 
 ### Shortcuts
 

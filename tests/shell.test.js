@@ -176,3 +176,87 @@ describe("questions and output of a command", () => {
         assert.match(pages[0].html, /<pre>&lt;b&gt;one&lt;\/b&gt;\ntwo &amp; three<\/pre>$/)
     })
 })
+
+describe("lists from command lines", () => {
+    const LISTS = [
+        { title: "Papers", cmd: "ls ~/Papers", prefix: "papers " },
+        { title: "Branches", cmd: "branches of ${appName}", cwd: "~/x", command: "shell.run", args: { cmd: "git switch ${line}" } },
+        { title: "Hosts", cmd: "hosts", command: "system.copy", args: { text: "ssh ${line}" } },
+        { title: "Broken", cmd: "fail" },
+    ]
+    const OUTPUT = { Papers: "/Users/me/Papers/One Net.pdf\n/Users/me/Papers/old/\n/Users/me/Papers/gone.pdf\nhttps://example.org\n\n", branches: "\u001b[32mmain\u001b[0m\nit's\nmain\n", hosts: "box\n", fail: "" }
+
+    function world() {
+        const ran = []
+        const system = () => ({ name: "system", commands: ["open", "copy"].map((name) => ({ id: `system.${name}`, run: (args) => { ran.push([name, args]) } })) })
+        const here = () => ({ name: "here", context: { appName: () => "Brave Browser" } })
+        const made = setup([plugin("workbench"), plugin("shell"), system, here], { settings: JSON.stringify({ "shell.lists": LISTS }), services: {
+            expand: (path) => path.replace(/^~/, "/Users/me"), fs: { exists: (path) => !path.includes("gone"), isDirectory: (path) => path.endsWith("old") },
+        } })
+        made.host.answers = (command, args) => { const key = Object.keys(OUTPUT).find((name) => args[1].includes(name)); return { stdout: OUTPUT[key] ?? "", code: key === "fail" ? 1 : 0, stderr: "boom" } }
+        const wait = async () => { for (let i = 0; i < 12; i++) await tick() }
+        const open = async (list) => { made.kernel.executeCommand("shell.pickFromList", { list }); await wait() }
+        return Object.assign(made, { ran, wait, open })
+    }
+
+    it("shows each list in the first list, and its lines as rows after a pick", async () => {
+        const { kernel, host, ran, wait, problems } = world()
+        assert.deepEqual(problems, [])
+        kernel.enter()
+        await wait()
+        await host.pick("Papers")
+        await wait()
+        assert.deepEqual(host.view.rows.map(({ label, kind }) => [label, kind]), [["One Net.pdf", "file"], ["old", "folder"], ["/Users/me/Papers/gone.pdf", "shellLine"], ["https://example.org", "shellLine"]])
+        await host.pick("One Net.pdf")
+        await wait()
+        assert.deepEqual(ran, [["open", { target: "/Users/me/Papers/One Net.pdf" }]])
+    })
+
+    it("opens an address, and copies another text", async () => {
+        for (const [row, call] of [["https://example.org", ["open", { target: "https://example.org" }]], ["/Users/me/Papers/gone.pdf", ["copy", { text: "/Users/me/Papers/gone.pdf" }]]]) {
+            const { host, ran, wait, open } = world()
+            await open("Papers")
+            await host.pick(row)
+            await wait()
+            assert.deepEqual(ran, [call])
+        }
+    })
+
+    it("gives the line to the command of the list, in a command line as one word", async () => {
+        const { host, wait, open } = world()
+        await open("Branches")
+        assert.deepEqual([host.labels(), host.execs[0].args[1], host.execs[0].options.cwd], [["main", "it's"], "branches of 'Brave Browser'", "/Users/me/x"])
+        await host.pick("it's")
+        await wait()
+        assert.equal(host.execs[1].args[1], "git switch 'it'\\''s'")
+        const hosts = world()
+        await hosts.open("Hosts")
+        await hosts.host.pick("box")
+        await hosts.wait()
+        assert.deepEqual(hosts.ran, [["copy", { text: "ssh box" }]])
+    })
+
+    it("shows the rows that fit after the prefix, and runs the command line once while typing", async () => {
+        const { kernel, host, ran, wait } = world()
+        kernel.enter()
+        await wait()
+        for (const text of ["papers ", "papers net", "papers net one"]) { await host.type(text); await wait() }
+        assert.deepEqual([host.view.rows[0].label, host.execs.length], ["One Net.pdf", 1])
+        await host.pick("One Net.pdf")
+        await wait()
+        assert.deepEqual(ran, [["open", { target: "/Users/me/Papers/One Net.pdf" }]])
+        host.time += 6000
+        kernel.enter({ query: "papers " })
+        await wait()
+        assert.equal(host.execs.length, 2)
+    })
+
+    it("says that a command line failed, and that a list is not there", async () => {
+        const failed = world()
+        await failed.open("Broken")
+        assert.deepEqual([failed.host.alerts, failed.host.logs.some((line) => /Broken: boom/.test(line))], [["Failed: Broken"], true])
+        const none = world()
+        await none.open("Nothing")
+        assert.match(none.host.alerts[0], /no list "Nothing"/)
+    })
+})

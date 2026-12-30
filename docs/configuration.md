@@ -5,6 +5,7 @@
 - [Keys](#keys)
 - [Links](#links)
 - [Shell commands](#shell-commands)
+- [Your own lists](#your-own-lists)
 - [Emails you send often](#emails-you-send-often)
 - [Your own actions](#your-own-actions)
 - [Tasks of a project](#tasks-of-a-project)
@@ -147,6 +148,24 @@ A key that opens one list, and a key that works in one app only:
 A command with more than one question asks them together, in a small window. Return runs it, escape leaves it. `"form.enabled": false` asks one after the other in the launcher.
 
 The same questions work in links and in AppleScripts (`applescript.scripts`).
+
+## Your own lists
+
+A list from a command line: each line that it prints is a row.
+
+```json
+"shell.lists": [
+    { "title": "Papers", "cmd": "ls -d ~/Papers/*.pdf", "prefix": "papers " },
+    { "title": "Branches", "cmd": "git branch --format='%(refname:short)'", "cwd": "~/Code/site",
+      "command": "shell.run", "args": { "cmd": "git -C ~/Code/site switch ${line}" } }
+]
+```
+
+- Pick Papers in the launcher and its rows appear, or type `papers ` and a part of a name.
+- A row that is a file or a folder has the actions of one with `cmd+k`. Return opens a file, a folder or a web address, and copies any other text.
+- `command` and `args` run something else with the row. `${line}` is the row's line. In a `cmd` it is one quoted word, so do not put quotes around it.
+- A key opens a list with `"command": "shell.pickFromList", "args": { "list": "Papers" }`.
+- A list has 1000 rows at most.
 
 ## Emails you send often
 
