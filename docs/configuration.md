@@ -185,7 +185,9 @@ These settings are on the page Search of the settings window.
 |---|---|
 | `quickOpen.matchType`: how a text finds a row | `fuzzy` (default): other letters may stand between the typed ones, so `stdio` finds Visual Studio Code. `words`: the letters stand together, or each part starts a word, so `vsc` finds it. `contiguous`: the letters stand together, so `stud` finds it |
 | `quickOpen.smartCase` | `false` (default): capitals make no difference. `true`: a capital you type finds only a capital. Accents never count: `zurich` finds Zürich |
-| `quickOpen.typoTolerance` | `true` (default): when nothing is found, one mistake in a word of four letters or more is allowed, so `settigns` finds System Settings |
+| `quickOpen.matchStrictness`: how loose a fuzzy match can be | `medium` (default): most letters stand together or start words. `low`: they can be anywhere in the title, in their order |
+| `quickOpen.typoTolerance` | From `0` to `4` (default `2`): when nothing is found, so many mistakes in a word are allowed, one for every four letters. `settigns` finds System Settings |
+| `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. The launcher has many already, such as `restart, reboot` and `settings, preferences` ([the list](../CommandLayer.spoon2/core/synonyms.js)) |
 | `ranking.usage`: which of the rows you used come first | `recency` (default): used last. `frequency`: used most. `frecency`: used often, where older use counts less |
 | `ranking.whenTyped`: what your use does once you type | `ignore`: nothing. `tiebreak`: decides between equal matches. `bonus` (default): counts beside the match. `first`: used rows come before all others that match |
 | `ranking.learn`: puts first what you picked for the same text before | `true` (default), `false` |

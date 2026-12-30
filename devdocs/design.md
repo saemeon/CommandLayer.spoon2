@@ -137,7 +137,7 @@ key, `in`, `not in`, and numeric comparison. `=~` takes a JavaScript regular exp
 
 ## Matching and ranking
 
-Matching is the kernel's (`core/match.js`): the vendored JavaScript port of fzf, synchronous, and `words` after VS Code. Accents and capitals are taken out of both sides first. When a list finds nothing and no source is still busy, `match.guess` allows one typing mistake a word; the text commands follow those rows. The order is a ranker's.
+Matching is the kernel's (`core/match.js`): the vendored JavaScript port of fzf, synchronous, and `words` after VS Code. Accents and capitals are taken out of both sides first. When a list finds nothing and no source is still busy, `guess` allows typing mistakes; the text commands follow those rows. A title is also found by the words that mean the same as one in it (`core/synonyms.js`, `quickOpen.synonyms`), for every row of every plugin. The order is a ranker's.
 A plugin brings one with `rankers`, and `quickOpen.ranker` chooses it; empty, or without the plugin, the better match comes first.
 
 | Member of a ranker | Meaning |
@@ -386,7 +386,7 @@ Every row is an item. `label` is required.
 |---|---|
 | `id`, `title`, `category` | The palette row reads `Category: Title`. A command without a title is in no list. `${query}` in the title is the typed text of a text command. |
 | `icon` | An icon descriptor, drawn on the command's row in the palette, in the actions and as a text command. |
-| `keywords` | Other words that find it, such as `["appearance", "theme"]` for Toggle Dark Mode. The id always does. |
+| `keywords` | Other words that find it, such as `["speech", "voice"]` for Start Dictation. The id always does, and so do the words in `core/synonyms.js`. |
 | `toggled` | A `when` clause that holds while what the command switches is on, as VS Code's `toggled`. The row then reads On or Off beside its key. A context key that answers with a promise fills in later, and the list does not wait. After the command ran, the keys are read anew. |
 | `palette: false` | Not in the palette (it is still offered on `cmd+k` and runs by id). |
 | `when` | The command is offered only while the clause holds. A key or a call by id still runs it, so `run` checks what it needs. |

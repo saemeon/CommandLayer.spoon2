@@ -2,9 +2,14 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const match = require("../CommandLayer.spoon2/core/match.js")
+const { create } = require("../CommandLayer.spoon2/core/match.js")
+const shipped = require("../CommandLayer.spoon2/core/synonyms.js")
 const settings = require("../CommandLayer.spoon2/core/settings.js")
 
+const match = {
+    find: (rows, text, at = undefined, type = "fuzzy", smartCase = false) => create({ type: /** @type {any} */ (type), smartCase }).find(rows, text, at),
+    guess: (rows, text) => create().guess(rows, text),
+}
 const labels = (found) => found.map((entry) => entry.row.label)
 
 describe("match", () => {
@@ -88,6 +93,49 @@ describe("match", () => {
         // The first letter, two mistakes, and a short word.
         assert.deepEqual([guessed("aettings"), guessed("settigsn"), guessed("mal"), guessed("mxl")], [[], [], [], []])
         assert.deepEqual(guessed("sxt volume"), [])
+    })
+
+    it("allows more mistakes in a longer word, up to the number set", () => {
+        const guess = (typos, text) => labels(create({ typos }).guess([{ label: "Screen Recording Preferences" }, { label: "Internationalisation" }], text))
+        // Two swaps in ten letters, three in twenty.
+        assert.deepEqual([1, 2, 4].map((typos) => guess(typos, "prefreneces").length), [0, 1, 1])
+        assert.deepEqual([0, 2, 3, 4].map((typos) => guess(typos, "itnernaitonalisaiton").length), [0, 0, 1, 1])
+        // Two in six letters are too many, whatever is set.
+        assert.deepEqual(guess(4, "rceodr"), [])
+    })
+
+    it("allows two mistakes from eight letters on", () => {
+        const match = create({ typos: 2 })
+        const all = [{ label: "System Preferences" }, { label: "Calendar" }]
+        assert.deepEqual(labels(match.guess(all, "prefrenecs")), ["System Preferences"])
+        assert.deepEqual(labels(match.guess(all, "calednra")), ["Calendar"])
+        assert.deepEqual(labels(match.guess(all, "prfrneecs")), [])
+    })
+
+    it("finds a title by a word that means the same, whole words and their plurals only", () => {
+        const all = [{ label: "Restart…" }, { label: "Shut Down…" }, { label: "Wi-Fi" }, { label: "Open Settings" }, { label: "Displays" }, { label: "Newsletter" }, { label: "Reboot Guide" }]
+        for (const type of /** @type {const} */ (["fuzzy", "contiguous", "words"])) {
+            const { find, guess } = create({ type, synonyms: shipped })
+            const found = (text) => labels(find(all, text))
+            assert.deepEqual([found("reboot"), found("power off"), found("wifi"), found("prefer"), found("monitor")], [["Reboot Guide", "Restart…"], ["Shut Down…"], ["Wi-Fi"], ["Open Settings"], ["Displays"]], type)
+            assert.deepEqual(found("create"), [], type)
+            assert.deepEqual(labels(guess(all, "reboto")), ["Restart…", "Reboot Guide"])
+        }
+        assert.deepEqual(labels(create({ synonyms: ["Newsletter, Bulletin"] }).find(all, "bulletin")), ["Newsletter"])
+    })
+
+    it("leaves out a scattered fuzzy match when it is strict", () => {
+        const all = ["Command: Show Problems", "Displays", "System Settings", "Visual Studio Code", "Google Chrome"].map((label) => ({ label }))
+        const strict = (text) => labels(create({ strictness: "medium" }).find(all, text))
+        assert.deepEqual(labels(match.find(all, "dspl")), ["Displays", "Command: Show Problems"])
+        assert.deepEqual([strict("dspl"), strict("setings"), strict("vsc"), strict("chrm"), strict("afari"), strict("isplay"), strict("cmd"), strict("sual oogle"), strict("sual tudio")], [["Displays"], ["System Settings"], ["Visual Studio Code"], ["Google Chrome"], [], ["Displays"], [], [], ["Visual Studio Code"]])
+    })
+
+    it("ships groups of at least two words, none twice in a group", () => {
+        for (const group of shipped) {
+            const words = group.split(", ")
+            assert.ok(words.length > 1 && new Set(words).size === words.length && group === group.toLowerCase(), group)
+        }
     })
 
     it("scores the best match with 1, and nothing without a text", () => {

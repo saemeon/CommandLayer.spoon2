@@ -62,6 +62,7 @@ A prefix of a word ends with a space.
 | `quickOpen.guidePresenter` | `"keyGuide"` | The presenter that shows the keys that can follow the first key of a sequence. |
 | `quickOpen.iconTheme` |  | The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols. |
 | `quickOpen.keyGroups` |  | Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m. |
+| `quickOpen.matchStrictness` | `"medium"` | How loose a fuzzy match can be. Words and Contiguous are stricter than both. |
 | `quickOpen.matchType` | `"fuzzy"` | How a text finds a row. Words finds less than fuzzy, as VS Code's command palette does, and contiguous finds the least. |
 | `quickOpen.presenter` | `"chooser"` | What draws the launcher. A plugin can add another. |
 | `quickOpen.preserveInput` | `90` | For how many seconds after closing the launcher without a pick it opens again with the same text. The text is selected, so typing replaces it. 0 always opens it empty. |
@@ -71,7 +72,8 @@ A prefix of a word ends with a space.
 | `quickOpen.showToggled` | `true` | Shows On or Off beside a command that switches something, such as Toggle Dark Mode. |
 | `quickOpen.smartCase` | `false` | A capital you type finds only a capital. Off, capitals make no difference. Accents never do: zurich finds Zürich. |
 | `quickOpen.style` |  | How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity. |
-| `quickOpen.typoTolerance` | `true` | When nothing is found, allows one wrong, missing, extra or swapped letter in a word of four letters or more: settigns finds System Settings. |
+| `quickOpen.synonyms` |  | Words of your own that mean the same, such as `bill, invoice`: a title with one of them is found by the other. Many are there already, such as `restart, reboot` and `settings, preferences`. |
+| `quickOpen.typoTolerance` | `2` | When nothing is found, how many wrong, missing, extra or swapped letters a word can have: settigns finds System Settings. A word needs four letters for each, so 3 needs 12 letters. The first letter has to be right. 0 allows none. |
 | `quickOpen.without` |  | Commands that are switched off: no list shows them. Their keys still run them. |
 
 ## Plugins

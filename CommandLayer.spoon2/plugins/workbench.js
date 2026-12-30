@@ -38,7 +38,7 @@ module.exports = (cl) => {
                 run: () => cl.executeCommand("quickOpen", { picker: "home" }),
             },
             {
-                id: "workbench.reload", title: "Reload", category: "Command Layer", keywords: ["restart", "refresh"], icon: { symbol: "arrow.clockwise" },
+                id: "workbench.reload", title: "Reload", category: "Command Layer", icon: { symbol: "arrow.clockwise" },
                 run: () => cl.host.restart(),
             },
             {

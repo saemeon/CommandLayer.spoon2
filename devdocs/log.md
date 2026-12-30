@@ -1216,3 +1216,10 @@ A row can have a `section`, given by its source or by a picker's `sections`. Unt
 
 ## [2026-12-30] done | Two commands of one title show their ids
 As VS Code's command palette does.
+
+## [2026-12-30] decision | Words that mean the same are one table for every row
+`keywords` on a command helps only commands whose author thought of the word. `core/synonyms.js` holds groups (`restart, reboot`), and a title with one word is found by the others: commands, apps, settings pages and menu items alike. `quickOpen.synonyms` adds a person's own. The match counts as one in the keywords, so a title with the typed word comes first. Asked by the owner: "it's really annoying if we don't find the thing because it's named differently".
+
+## [2026-12-30] done | Strictness and more typing mistakes
+`quickOpen.matchStrictness` (default medium) leaves out a fuzzy match whose letters are scattered inside words; before, `displ` found "Show Problems". `quickOpen.typoTolerance` is a number from 0 to 4 (default 2), at most one for every four letters. Regex is left out: a half-typed one is invalid, and `^`, `!` and `|` do most of it.
+Worst case in node, 5,000 rows that all match: 20 to 40 ms; the first text of a list 50 ms.

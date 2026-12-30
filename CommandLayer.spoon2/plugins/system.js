@@ -98,8 +98,7 @@ function plugin(cl) {
     // One of the actions in the Apple menu, or like them.
     // Other words people look for.
     const KEYWORDS = {
-        sleep: ["suspend"], restart: ["reboot"], shutDown: ["power off", "turn off"], logOut: ["sign out"], emptyTrash: ["bin", "delete"],
-        toggleDarkMode: ["appearance", "theme", "light"], startDictation: ["speech", "voice"],
+        emptyTrash: ["delete"], toggleDarkMode: ["light"], startDictation: ["speech", "voice"],
     }
     const action = (id, title, symbol, run, confirm = undefined) => ({ id: `system.${id}`, title, category: "System", ...(KEYWORDS[id] ? { keywords: KEYWORDS[id] } : {}), icon: { symbol }, ...(confirm ? { confirm } : {}), run })
 

@@ -8,7 +8,7 @@ module.exports = (cl) => ({
     links: { Hammerspoon: "https://github.com/Hammerspoon/hammerspoon2" },
     commands: [
         {
-            id: "hammerspoon.reload", title: "Reload", category: "Hammerspoon", keywords: ["restart", "refresh"], icon: { symbol: "arrow.clockwise" },
+            id: "hammerspoon.reload", title: "Reload", category: "Hammerspoon", icon: { symbol: "arrow.clockwise" },
             // A moment later, so the reload does not end the kernel while it is still running the pick.
             run: () => { cl.host.after(0.1, () => cl.host.hammerspoon.reload()) },
         },
