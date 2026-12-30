@@ -104,7 +104,7 @@ const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
     plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "needed", "dispose"],
-    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "keywords", "run", "released"],
+    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "run", "released"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
@@ -289,14 +289,13 @@ function create(host, options = {}) {
         "quickOpen.ranker": { category: "Search", order: 2, type: "string", default: "ranking", description: "What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use." },
         "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
         "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
-        "quickOpen.contextKeys": { category: "Requirements", order: 1, type: "object", default: {}, additionalProperties: { type: "object", required: ["check"], additionalProperties: false, properties: {
+        "contextKeys": { category: "General", type: "object", default: {}, additionalProperties: { type: "object", required: ["check"], additionalProperties: false, properties: {
             check: { type: "string", minLength: 1, description: "A command line. The key is true when it succeeds, and false when it does not." },
             title: { type: "string", description: "What to call it." },
             command: { type: "string", format: "command", description: "The command that makes it true, such as shell.run." },
             args: { type: "object", description: "The arguments of that command." },
             hint: { type: "string", description: "What you are told when it is not true and no command helps." },
         } }, description: "Experimental. Context keys of your own, by name, for a when clause or for what a command requires." },
-        "quickOpen.requires": { category: "Requirements", order: 2, type: "object", default: {}, additionalProperties: { type: "array", items: { type: "string", format: "when" } }, description: "Experimental. What has to be true before a command runs: its id, and conditions such as tailscaleOn or wiimSource == 'HDMI'. The launcher makes them true when it can, and otherwise the command does not run." },
         "quickOpen.showToggled": { category: "Appearance", type: "boolean", default: true, description: "Shows On or Off beside a command that switches something, such as Toggle Dark Mode." },
         "quickOpen.compact": { category: "Appearance", type: "boolean", default: false, description: "Shows only the search field until you type. Arrow down shows the list, with your favorites." },
         "quickOpen.presenter": { category: "Appearance", type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
@@ -541,23 +540,42 @@ function create(host, options = {}) {
     }
 
     function addOwnContextKeys() {
-        for (const [key, { check, ...entry }] of Object.entries(settings["quickOpen.contextKeys"])) {
-            if (contextKeys.has(key)) problem("settings.json", `quickOpen.contextKeys: there is a context key "${key}" already`)
+        for (const [key, { check, ...entry }] of Object.entries(settings.contextKeys)) {
+            if (contextKeys.has(key)) problem("settings.json", `contextKeys: there is a context key "${key}" already`)
             else contextKeys.set(key, { ...entry, get: () => checkLine(check), plugin: "settings.json" })
         }
     }
 
-    // What is wrong with the person's conditions, which would otherwise show at the first use.
+    // What a command requires: `<command>.requires` in settings.json stands for what its plugin declares.
+    /** @type {Map<string, string[]>} */
+    const ownRequires = new Map()
+    const requiredBy = (command) => ownRequires.get(command.id) ?? command.requires ?? []
+
+    // Takes these settings out of the others, which are declared one by one.
+    function takeRequires(values) {
+        ownRequires.clear()
+        return Object.fromEntries(Object.entries(values).filter(([key, value]) => {
+            if (!key.endsWith(settingsFile.REQUIRES_SUFFIX) || declared[key]) return true
+            const fits = schema.clean(value, settingsFile.REQUIRES, key)
+            for (const message of fits.mistakes) problem("settings.json", message)
+            if ("value" in fits) ownRequires.set(key.slice(0, -settingsFile.REQUIRES_SUFFIX.length), fits.value)
+            return false
+        }))
+    }
+
+    // What is wrong with conditions, which would otherwise show at the first use.
     function checkRequires() {
         for (const [key, { command }] of contextKeys) {
             if (command && !commands.has(command) && !ofPluginOff(command)) problem("context keys", `${key}: there is no command "${command}"`)
         }
-        for (const [id, clauses] of Object.entries(settings["quickOpen.requires"])) {
-            const place = `quickOpen.requires, ${id}`
-            if (!commands.has(id) && !ofPluginOff(id)) problem("settings.json", `${place}: there is no such command`)
-            for (const key of clauses.flatMap((clause) => when.keys(clause))) {
-                // The keys of a plugin that is off are not known, so nothing is said while the command's own is off.
-                if (commands.has(id) && !contextKeys.has(key) && !staticContext.has(key) && !key.startsWith("config.")) problem("settings.json", `${place}: there is no context key "${key}"`)
+        for (const id of ownRequires.keys()) if (!commands.has(id) && !ofPluginOff(id)) problem("settings.json", `"${id}.requires": there is no command "${id}"`)
+        // The conditions of a command whose plugin is off are not looked at, as its keys are not known either.
+        for (const [id, command] of commands) {
+            const place = ownRequires.has(id) ? "settings.json" : `plugin ${command.plugin}`
+            for (const clause of requiredBy(command)) {
+                const wrong = when.check(clause)
+                if (wrong) problem(place, `${id}.requires: ${wrong}`)
+                for (const key of when.keys(clause)) if (!contextKeys.has(key) && !staticContext.has(key) && !key.startsWith("config.")) problem(place, `${id}.requires: there is no context key "${key}"`)
             }
         }
     }
@@ -738,7 +756,7 @@ function create(host, options = {}) {
         problems.push(...own.problems)
         applyPickerSettings(own.values.pickers)
         const choices = withChoices()
-        const resolved = settingsFile.resolveSettings(others, choices)
+        const resolved = settingsFile.resolveSettings(takeRequires(others), choices)
         settings = { ...resolved.values, ...own.values }
         addOwnContextKeys()
         matcher = match.create({
@@ -1686,8 +1704,8 @@ function create(host, options = {}) {
         let result
         let done = true
         try {
-            const required = how.fixes ? undefined : settings["quickOpen.requires"][id]
-            result = required?.length ? requires.ensure(required).then((may) => {
+            const required = how.fixes ? [] : requiredBy(command)
+            result = required.length ? requires.ensure(required).then((may) => {
                 if (!may) return HELD
                 forgetKeys(ctx, required.flatMap((clause) => when.keys(clause)))
                 return command.run(values, ctx)

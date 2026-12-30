@@ -1397,3 +1397,6 @@ Replaces the entry before this one, after a long talk with the owner ("I'm not s
 - Faults of the trial that the review found: a `when` check that never answered blocked the command for good; not known passed for false; the command saw the values from before; two commands could set one key against each other.
 - `wiimSource` reported "Optical" where `wiim.source` takes `optical`. It has the command's words now.
 - Programs stay in the plugin's own `requires` for now: that mark is there at once, and 21 plugins use it.
+
+## [2026-12-30] decision | `requires` is a setting of each command
+Owner: "why in quickOpen? … maybe it should be more "plex.watch.requires" … overwrite the requires field"; "requires is just a setting of a command". A plugin declares `requires` on a command, and `<command>.requires` in settings.json stands for it. Also weighed: `commands: { "plex.watch": { requires } }`, as `pickers` has it; VS Code's settings are flat names with dots. A setting that a plugin declares under such a name comes first. The person's context keys are `contextKeys`, beside `pickers`.

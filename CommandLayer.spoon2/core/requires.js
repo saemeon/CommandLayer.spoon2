@@ -1,4 +1,4 @@
-// `requires`: conditions over context keys that are made true before a command runs. A context
+// `requires` of a command: conditions over context keys that are made true before a command runs. A context
 // key can name the command that changes what it reports. That command runs when the condition does
 // not hold, and the key is read again until it does. Nothing is watched meanwhile.
 

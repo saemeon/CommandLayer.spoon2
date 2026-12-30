@@ -231,7 +231,7 @@ the world through `cl`.
 | `displayName`, `description` | Its name for a person and a few sentences on what it does and which tool does the work, for the settings window and the schema. |
 | `pickers` | A list of pickers. |
 | `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |
-| `context` | `{ key: getter }` or `{ key: { get, when, item, title, command, args, hint } }`. The last four are for `quickOpen.requires` and the list of states: what to call it, the command that changes what the key reports, its arguments, and what the person can do themself. |
+| `context` | `{ key: getter }` or `{ key: { get, when, item, title, command, args, hint } }`. The last four are for `requires` of a command and the list of states: what to call it, the command that changes what the key reports, its arguments, and what the person can do themself. |
 | `links` | `{ "<word>": "https://…" }`: the pages of the tools its texts name. The settings window makes the word a link where it is first. |
 | `requires` | `{ name, install, program }`: what has to be on the Mac, how to install it, and its command line tool. `installed: () => boolean` in place of `program` for anything else. Without it the plugin's commands come last in every list, marked as not installed, and a pick or a key says what to install; `cl.executeCommand` still runs them. The kernel looks again at each open. `optional: true` when the plugin works without it: then it is only shown in the settings window. |
 | `presenters` | `{ "<name>": presenter }`, see "Presenter" below. The plugin of the one the kernel falls back on has no switch. |
@@ -244,11 +244,11 @@ the world through `cl`.
 
 ### What a command requires
 
-`quickOpen.requires` gives a command conditions over context keys (`core/requires.js`). The kernel makes them true after the arguments are known and before `run`, however the command is run. When one cannot be met, the command does not run, and neither do the steps after it in `runCommands`.
+`requires` of a command is a list of conditions over context keys (`core/requires.js`). The setting `<command>.requires` stands for what the plugin declares, as each person has a network and devices of their own. The kernel makes them true after the arguments are known and before `run`, however the command is run. When one cannot be met, the command does not run, and neither do the steps after it in `runCommands`.
 
 A context key reports, and a command acts, as in VS Code. So a key has no setter: it names the command that changes it. `key` runs that command with the key's `args`; `key == 'text'` adds the text as the argument `value`. The key has to report the same word as the command takes. Any other condition is only checked. The key is read anew before, and every second after, until the condition holds or 30 seconds are over. A key with no value after five seconds is not met, also under `!`. Two commands that change one key do it one after the other. The command that changes a key is run without its own conditions.
 
-`requires` of a plugin is another thing still: one program, which lists can mark as not installed at once.
+`requires` of the whole plugin is another thing still: one program, which lists can mark as not installed at once.
 
 ### Settings of a plugin
 
@@ -402,6 +402,7 @@ Every row is an item. `label` is required.
 | `icon` | An icon descriptor, drawn on the command's row in the palette, in the actions and as a text command. |
 | `keywords` | Other words that find it, such as `["speech", "voice"]` for Start Dictation. The id always does, and so do the words in `core/synonyms.js`. |
 | `toggled` | A `when` clause that holds while what the command switches is on, as VS Code's `toggled`. The row then reads On or Off beside its key. A context key that answers with a promise fills in later, and the list does not wait. After the command ran, the keys are read anew. |
+| `requires` | Experimental. A list of conditions that are made true before `run`, such as `["tailscaleOn"]`. See [What a command requires](#what-a-command-requires). |
 | `palette: false` | Not in the palette (it is still offered on `cmd+k` and runs by id). |
 | `when` | The command is offered only while the clause holds. A key or a call by id still runs it, so `run` checks what it needs. |
 | `args` | `{ name: argument }`, asked in this order. |

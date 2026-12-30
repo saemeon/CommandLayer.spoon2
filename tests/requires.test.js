@@ -18,6 +18,7 @@ describe("requires", () => {
             name: "films",
             commands: [
                 { id: "films.watch", title: "Watch", run: async (values, ctx) => { ran.push("watch"); return cl.contextValue(ctx, "lampColour") } },
+                { id: "films.lit", title: "Lit", requires: ["lampColour == 'red'"], run: () => { ran.push("lit") } },
                 { id: "films.list", title: "List", run: () => { ran.push("list") } },
                 { id: "films.tint", title: "Tint", confirm: async (values, ctx) => { await cl.contextValue(ctx, "lampColour"); return null }, run: (values, ctx) => cl.contextValue(ctx, "lampColour") },
                 { id: "films.look", title: "Look", run: async (values, ctx) => [await cl.contextValue(ctx, "vpnOn"), await cl.contextValue(ctx, "serverOn")] },
@@ -28,7 +29,7 @@ describe("requires", () => {
             commands: [{ id: "lamp.set", title: "Set", args: { value: { options: () => ["red", "blue"].map((value) => ({ label: value, value })) } }, run: ({ value }) => { sent.push(`lamp ${value}`); light.colour = value } }],
         })
         const made = setup([plugin("workbench"), plugin("shell"), films, lamp, plugin("states")], {
-            settings: JSON.stringify({ "quickOpen.contextKeys": keys, "quickOpen.requires": requires }),
+            settings: JSON.stringify({ contextKeys: keys, ...Object.fromEntries(Object.entries(requires).map(([id, clauses]) => [`${id}.requires`, clauses])) }),
             services: { after: (seconds, fn) => { timers.push([made.host.time + seconds * 1000, fn]) } },
         })
         if (!faulty) assert.deepEqual(made.problems, [])
@@ -144,10 +145,30 @@ describe("requires", () => {
         assert.deepEqual(await made.kernel.executeCommand("films.look"), [true, false])
     })
 
+    it("takes what the plugin declares, and the setting in its place", async () => {
+        const made = world({ requires: {} })
+        await run(made, "films.lit")
+        assert.deepEqual([made.sent, made.ran], [["lamp red"], ["lit"]])
+        const own = world({ requires: { "films.lit": [] } })
+        await run(own, "films.lit")
+        assert.deepEqual([own.sent, own.ran], [[], ["lit"]])
+    })
+
+    it("offers the setting to an editor", () => {
+        const { patternProperties } = world().kernel.settingsSchema()
+        const [pattern] = Object.keys(patternProperties)
+        assert.deepEqual([new RegExp(pattern).test("films.watch.requires"), new RegExp(pattern).test("films.watch")], [true, false])
+    })
+
     it("shows the mistakes in the settings", () => {
-        const made = world({ faulty: true, keys: { lampColour: SERVER, vpnOn: { ...VPN, command: "no.such" } }, requires: { "films.watch": ["nothing"], "films.none": [] } })
+        const made = world({ faulty: true, keys: { lampColour: SERVER, vpnOn: { ...VPN, command: "no.such" } }, requires: { "films.watch": ["nothing"], "films.none": [], "films.list": ["== 2"] } })
         const said = made.problems.map(({ message }) => message)
-        for (const part of ['a context key "lampColour" already', 'vpnOn: there is no command "no.such"', 'films.watch: there is no context key "nothing"', "films.none: there is no such command"]) assert.ok(said.some((each) => each.includes(part)), `${part} in ${said.join(" | ")}`)
+        for (const part of ['a context key "lampColour" already', 'vpnOn: there is no command "no.such"', 'films.watch.requires: there is no context key "nothing"', 'there is no command "films.none"', "films.list.requires"]) assert.ok(said.some((each) => each.includes(part)), `${part} in ${said.join(" | ")}`)
+    })
+
+    it("shows a wrong condition of a plugin", () => {
+        const made = setup([plugin("workbench"), () => ({ name: "bad", commands: [{ id: "bad.run", title: "Run", requires: ["== 2"], run: () => {} }] })], { settings: "{}" })
+        assert.deepEqual(made.problems.map(({ source, message }) => [source, message.startsWith("bad.run.requires: ")]), [["plugin bad", true]])
     })
 
     it("lists the states, and a pick changes one", async () => {

@@ -160,13 +160,11 @@ Select files in Finder and pick Send Mail to Work: a new email opens with the fi
 
 ## What a command requires
 
-Conditions that have to be true before a command runs. This is still an experiment, so the settings may change.
+Conditions that have to be true before a command runs. Every command has the setting `<command>.requires` for them. It takes the place of what the plugin says, and `[]` requires nothing. This is still an experiment, so the settings may change.
 
 ```json
-"quickOpen.requires": {
-    "plex.watch": ["tailscaleOn", "filmServerOn", "wiimSource == 'HDMI'"]
-},
-"quickOpen.contextKeys": {
+"plex.watch.requires": ["tailscaleOn", "filmServerOn", "wiimSource == 'HDMI'"],
+"contextKeys": {
     "filmServerOn": {
         "title": "Film Server",
         "check": "curl -sf -m 4 http://films.example:32400/identity",
@@ -181,10 +179,10 @@ A condition is a [when clause](#keys) over context keys. `when` only offers a co
 - Any other condition, such as `!tailscaleOn`, is only checked.
 - A context key that gives no value counts as not true, also with `!`.
 
-`quickOpen.contextKeys` adds context keys of your own, which work in every `when` clause too. `check` is a command line that succeeds while the key is true; it has five seconds. With `command` and `args` the launcher can make it true. For a command line that is `shell.run`:
+`contextKeys` adds context keys of your own, which work in every `when` clause too. `check` is a command line that succeeds while the key is true; it has five seconds. With `command` and `args` the launcher can make it true. For a command line that is `shell.run`:
 
 ```json
-"quickOpen.contextKeys": {
+"contextKeys": {
     "dockerOn": { "title": "Docker", "check": "docker info", "command": "shell.run", "args": { "cmd": "open -a OrbStack" } }
 }
 ```

@@ -44,7 +44,7 @@ function reference() {
             ]
             return { ...each, prefixes, settings: settings.filter(([key]) => key.startsWith(`${each.name}.`) && key !== `${each.name}.enabled`) }
         })
-    const own = settings.filter(([key]) => key.startsWith("quickOpen.") || key === "pickers")
+    const own = settings.filter(([key]) => key.startsWith("quickOpen.") || ["pickers", "contextKeys"].includes(key))
     const settingsTable = (list) => table(["Setting", "Default", "What it does"], list.map(([key, declared]) => [code(key), shownDefault(declared.default), prose(declared.description ?? "")]))
 
     const section = (each) => [

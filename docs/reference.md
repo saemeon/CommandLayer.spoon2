@@ -59,9 +59,9 @@ A prefix of a word ends with a space.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| `contextKeys` |  | Experimental. Context keys of your own, by name, for a when clause or for what a command requires. |
 | `pickers` |  | Changes to lists by name, and lists of your own. |
 | `quickOpen.compact` | `false` | Shows only the search field until you type. Arrow down shows the list, with your favorites. |
-| `quickOpen.contextKeys` |  | Experimental. Context keys of your own, by name, for a when clause or for what a command requires. |
 | `quickOpen.defaultPicker` | `"root"` | The list the launcher opens with. |
 | `quickOpen.fallbacks` |  | The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text. |
 | `quickOpen.guideDelay` | `0.2` | The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing. |
@@ -74,7 +74,6 @@ A prefix of a word ends with a space.
 | `quickOpen.preserveInput` | `90` | For how many seconds after closing the launcher without a pick it opens again with the same text. The text is selected, so typing replaces it. 0 always opens it empty. |
 | `quickOpen.preview` | `false` | Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list. |
 | `quickOpen.ranker` | `"ranking"` | What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use. |
-| `quickOpen.requires` |  | Experimental. What has to be true before a command runs: its id, and conditions such as tailscaleOn or wiimSource == 'HDMI'. The launcher makes them true when it can, and otherwise the command does not run. |
 | `quickOpen.screen` | `"focusedWindow"` | The screen the launcher opens on. |
 | `quickOpen.showToggled` | `true` | Shows On or Off beside a command that switches something, such as Toggle Dark Mode. |
 | `quickOpen.smartCase` | `false` | A capital you type finds only a capital. Off, capitals make no difference. Accents never do: zurich finds Zürich. |

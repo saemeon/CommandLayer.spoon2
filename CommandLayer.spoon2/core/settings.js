@@ -207,6 +207,10 @@ function effectiveKeybindings(entries) {
     return { kept, removed, idle }
 }
 
+// `plex.watch.requires` is a setting that every command has.
+const REQUIRES_SUFFIX = ".requires"
+const REQUIRES = { type: "array", items: { type: "string", format: "when" }, description: "Experimental. What has to be true before this command runs: conditions such as tailscaleOn or wiimSource == 'HDMI'. The launcher makes them true when it can; otherwise the command does not run." }
+
 /**
  * Builds a JSON Schema for settings.json, for completion in an editor.
  * @param {Record<string, SettingDeclaration>} declared
@@ -232,11 +236,12 @@ function settingsSchema(declared) {
         allowTrailingCommas: true,
         additionalProperties: false,
         properties,
+        patternProperties: { "^.+\\.requires$": REQUIRES },
         definitions,
     }
 }
 
 module.exports = {
     normalizeChord, normalizeKey, editsText, readSettings, resolveSettings, readKeybindings,
-    effectiveKeybindings, settingsSchema,
+    effectiveKeybindings, settingsSchema, REQUIRES, REQUIRES_SUFFIX,
 }
