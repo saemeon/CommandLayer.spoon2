@@ -132,6 +132,14 @@ This is an experiment. Switch the plugin Voice on and give "Listen for a Command
 
 macOS recognises the speech on this Mac and asks once whether Hammerspoon 2 may use the microphone. A command that asks something, such as Restart, still asks on the screen. The launcher cannot take free text this way.
 
+This recognition knows English only, and it fails when the region belongs to another language, such as English with the region Switzerland. Then give Hammerspoon 2 alone a plain English locale, and quit and open it:
+
+```bash
+defaults write net.tenshu.Hammerspoon-2 AppleLocale en_GB
+```
+
+`defaults delete net.tenshu.Hammerspoon-2 AppleLocale` takes it back.
+
 ## Programs
 
 Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and marked as not installed. Pick one to see how to install the program.

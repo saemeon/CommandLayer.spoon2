@@ -45,7 +45,7 @@ module.exports = Object.assign((cl) => {
             cl.alert(`“${phrase}”`)
             cl.executeCommand(command, args)
         })
-        if (!listening) { cl.alert("macOS has no speech recognition for this language"); return }
+        if (!listening) { cl.alert("macOS gives no speech recognition for your language and region. See Voice in docs/using.md"); return }
         cl.alert("Listening…")
         cl.host.after(cl.setting("seconds"), () => { if (mine === round) { stop(); cl.alert("Nothing recognised") } })
     }

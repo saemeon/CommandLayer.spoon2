@@ -237,6 +237,13 @@ describe("voice", () => {
         assert.deepEqual(made.ran, [["others.open", { app: "safari" }], ["others.next", { x: 1 }]])
     })
 
+    it("says so when macOS gives no recogniser, and can be tried again", async () => {
+        const made = setup([plugin("workbench"), plugin("voice")], { settings: JSON.stringify({ "voice.enabled": true }), services: { after: () => {}, voice: { listen: () => null } } })
+        await made.kernel.executeCommand("voice.listen")
+        await made.kernel.executeCommand("voice.listen")
+        assert.equal(made.host.alerts.filter((text) => /language and region/.test(text)).length, 2)
+    })
+
     it("stops by itself, and when it is run again", async () => {
         const made = await world()
         const first = await made.listen()

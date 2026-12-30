@@ -1299,3 +1299,6 @@ Owner's wish for the phone. macOS's AirDrop takes files and links but no text (`
 
 ## [2026-12-30] done | Richer fireworks and thunder
 Owner: both were boring. Fireworks: ten rockets that climb, burst as balls, golden willows, rings and a heart, glitter, and end with four together. Thunder: clouds, rain, and three branched strikes, more than a second apart as fast flashing can harm (instead of two flashes). `scene()` in `host/services/effects.js` builds an effect from things with their own steps. About 1,100 elements play with one delay over 50 ms. `imageFromCanvas()` draws a canvas that is never shown, so a moment of an effect can be looked at without the screen.
+
+## [2026-12-30] finding | macOS's speech recogniser fails for English with another region
+`NSSpeechRecognizer()` is nil for the locale `en_US@rg=chzzzz` (English, region Switzerland), also for `en_US@rg=gbzzzz`, `de_DE` and `de_CH`; it is there for `en_US` and `en_GB` (a test program on macOS 27.2, each with `-AppleLocale`). The speech data was installed all the time; the download macOS offers changes nothing. `AppleLocale` in the app's own defaults is enough. So `hs.voicecontrol` cannot take German; speech to text into the search field would.
