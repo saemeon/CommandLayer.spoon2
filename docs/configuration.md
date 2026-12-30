@@ -158,28 +158,36 @@ The same questions work in links and in AppleScripts (`applescript.scripts`).
 
 Select files in Finder and pick Send Mail to Work: a new email opens with the files, the address and the subject. You check it and send it. Without files it takes the selected text, or the address of the page in front.
 
-## Requirements
+## What a command requires
 
-What has to be there before a command runs. This is still an experiment, so the settings may change.
+Conditions that have to be true before a command runs. This is still an experiment, so the settings may change.
 
 ```json
-"quickOpen.requirements": [
-    { "name": "VPN", "check": "tailscale status", "start": "tailscale up", "stop": "tailscale down" },
-    { "name": "Film Server", "check": "curl -sf -m 3 http://films.example:32400/identity", "requires": ["VPN"], "hint": "start Plex on the server" },
-    { "name": "Film Sound", "when": "wiimSource == 'HDMI'", "command": "wiim.source", "args": { "value": "HDMI" } }
-],
-"quickOpen.requires": { "plex.watch": ["Film Server", "Film Sound"] }
+"quickOpen.requires": {
+    "plex.watch": ["tailscaleOn", "filmServerOn", "wiimSource == 'HDMI'"]
+},
+"quickOpen.contextKeys": {
+    "filmServerOn": {
+        "title": "Film Server",
+        "check": "curl -sf -m 4 http://films.example:32400/identity",
+        "hint": "start Plex on the server"
+    }
+}
 ```
 
-- **Is it there?** `check` is a command line that succeeds, within five seconds. Or `when` is a [when clause](#keys), which can also compare a value.
-- **Put it right:** `start` is a command line. Or `command`, with `args`, is a command of the launcher. The launcher then checks every second, for up to 30 seconds. With `"ask": true` you are asked first.
-- **It cannot be started:** leave both out, and you are told `hint`.
-- `requires` names what has to be met first. It can name a program that a plugin requires too, such as `ripgrep`. A program is not installed for you.
-- `stop` is run from the list only.
+A condition is a [when clause](#keys) over context keys. `when` only offers a command while the condition is true; `requires` makes it true first. The conditions are met one after the other, however the command is run.
 
-For `when`, WiiM tells `wiimSource`, `wiimOutput` and `wiimVolume` of the speaker in `wiim.defaultSpeaker`.
+- `tailscaleOn` and `wiimSource == 'HDMI'` can be changed: the context key names the command for it. The launcher runs that, looks every second whether the condition is true, and gives up after 30 seconds.
+- Any other condition, such as `!tailscaleOn`, is only checked.
+- A context key that gives no value counts as not true, also with `!`.
 
-In a list of steps for `runCommands`, `{ "command": "requirements.ensure", "args": { "name": "VPN" } }` does the same, and the steps after it run only when it is met.
+`quickOpen.contextKeys` adds context keys of your own, which work in every `when` clause too. `check` is a command line that succeeds while the key is true; it has five seconds. With `command` and `args` the launcher can make it true. For a command line that is `shell.run`:
+
+```json
+"quickOpen.contextKeys": {
+    "dockerOn": { "title": "Docker", "check": "docker info", "command": "shell.run", "args": { "cmd": "open -a OrbStack" } }
+}
+```
 
 ## Your own actions
 

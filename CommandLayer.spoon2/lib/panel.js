@@ -17,6 +17,8 @@
  * @property {(value: any) => string} [format] The text shown for a value
  * @property {(entry?: any) => any} [value] The text beside an action, a sub-panel or an entry
  * @property {(entry?: any) => any} [run] What an action does, or the pick of an entry
+ * @property {(entry: any) => { command: string, args?: object } | undefined} [command] In an `each`: another
+ *   command that the pick of this entry runs, in place of `run`
  * @property {() => any[]} [entries] The entries of an `each`, read at each draw
  * @property {(entry: any) => string} [key] What tells one entry from another; its `id`, or itself
  * @property {any} [icon] The rows' icon; for a stepper a list of two, to raise and to lower; in an
@@ -205,7 +207,7 @@ function panel(cl, spec) {
             if (item.items) picker(name, spec.title, item.items, item)
             const id = item.items ? null : command(item.id, spec.title, item, (values, entry) => item.run(entry))
             return guarded(() => item.entries().map((entry) => row(item, entry, {
-                key: item.id, label: item.label(entry), value: item.value?.(entry), row: id ? { command: id } : { picker: name },
+                key: item.id, label: item.label(entry), value: item.value?.(entry), row: item.command?.(entry) ?? (id ? { command: id } : { picker: name }),
             })))
         }
         throw new Error(`panel ${spec.name}: there is no item type "${item.type}"`)

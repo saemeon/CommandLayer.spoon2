@@ -231,7 +231,7 @@ the world through `cl`.
 | `displayName`, `description` | Its name for a person and a few sentences on what it does and which tool does the work, for the settings window and the schema. |
 | `pickers` | A list of pickers. |
 | `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |
-| `context` | `{ key: getter }` or `{ key: { get, when, item } }`. |
+| `context` | `{ key: getter }` or `{ key: { get, when, item, title, command, args, hint } }`. The last four are for `quickOpen.requires` and the list of states: what to call it, the command that changes what the key reports, its arguments, and what the person can do themself. |
 | `links` | `{ "<word>": "https://…" }`: the pages of the tools its texts name. The settings window makes the word a link where it is first. |
 | `requires` | `{ name, install, program }`: what has to be on the Mac, how to install it, and its command line tool. `installed: () => boolean` in place of `program` for anything else. Without it the plugin's commands come last in every list, marked as not installed, and a pick or a key says what to install; `cl.executeCommand` still runs them. The kernel looks again at each open. `optional: true` when the plugin works without it: then it is only shown in the settings window. |
 | `presenters` | `{ "<name>": presenter }`, see "Presenter" below. The plugin of the one the kernel falls back on has no switch. |
@@ -242,14 +242,13 @@ the world through `cl`.
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
 
-### Requirements
+### What a command requires
 
-A requirement is a name, a check, and a way to put it right (`core/requirements.js`). There is one kind, from two places:
+`quickOpen.requires` gives a command conditions over context keys (`core/requires.js`). The kernel makes them true after the arguments are known and before `run`, however the command is run. When one cannot be met, the command does not run, and neither do the steps after it in `runCommands`.
 
-- `requires` of a plugin: a program. Its check is whether it is installed, and it has a hint in place of a start.
-- `quickOpen.requirements`, the person's own: a command line or a `when` clause as the check, and a command line or a command as the start. An entry with the name of a program stands for that program.
+A context key reports, and a command acts, as in VS Code. So a key has no setter: it names the command that changes it. `key` runs that command with the key's `args`; `key == 'text'` adds the text as the argument `value`. The key has to report the same word as the command takes. Any other condition is only checked. The key is read anew before, and every second after, until the condition holds or 30 seconds are over. A key with no value after five seconds is not met, also under `!`. Two commands that change one key do it one after the other. The command that changes a key is run without its own conditions.
 
-`quickOpen.requires` says which command requires what. The kernel meets these after the arguments are known and before `run`, however the command is run. When one cannot be met, the command does not run, and neither do the steps after it in `runCommands`. A command that starts a requirement is run without its own.
+`requires` of a plugin is another thing still: one program, which lists can mark as not installed at once.
 
 ### Settings of a plugin
 
@@ -321,7 +320,7 @@ How the window works: the plugin `settingswindow` collects what is declared and 
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
 | `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (`{ name, install, installed }`, looked up at the call) and the names and titles of its `pickers`, also when the plugin or a picker is off. |
-| `cl.requirements` | Experimental. `list()` gives `{ name, hint, program, canStart, canStop, met, starting }` for each, where `met` is what the last check said; `check()` checks all, `ensure(names)` resolves with whether they are met, `stop(name)`. |
+| `cl.getStates()`, `cl.readStates()`, `cl.ensure(clauses)` | Experimental. The context keys with a `command` or a `hint`: `{ key, title, command, args, hint, value, isChanging }`, where `value` is what was read last; reads them all; and makes conditions true, resolving with whether they are. |
 | `cl.getConfiguration()` | Every setting by key, those of plugins that are off too: `{ key, value, modified, type, default, enum, description }`. `modified`: `settings.json` sets it. |
 | `cl.getRows(source)` | A promise of the rows a `"list"` source gives now, before any `when` is read. |
 | `cl.getContextKeys()` | The names of the context keys, without those of a row (`item`). Read a value with `cl.contextValue(ctx, key)`. |
@@ -602,8 +601,8 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `radarr`, `sonarr` | | `radarrAddress`, `sonarrAddress`, item keys `radarrTitle`, `sonarrTitle` | `radarr.search`, `sonarr.search` with `{ query }`, `radarr.searchPage`, `sonarr.searchPage` with `{ page }` |
 | `qbittorrent` | | `qbittorrentAddress` | `qbittorrent.open`, `qbittorrent.setApiKey` |
 | `plex` | | `plexAddress` | `plex.watch` with `{ title }`, `plex.setToken` |
-| `requirements` | | `requirementsToStart` | `requirements.ensure` with `{ name }`: starts it when it is not met; its result has the `code` 0 once it is |
-| `wiim` | | `wiimSpeaker`, `wiimSource`, `wiimOutput`, `wiimVolume`, of the default speaker | a command for each option, such as `wiim.source` with `{ entry, value }`; `entry` is the speaker |
+| `tailscale` | | `tailscaleOn` | `tailscale.up`, `tailscale.down` |
+| `wiim` | | `wiimSpeaker`, and `wiimSource` of it | a command for each option, such as `wiim.source` with `{ entry, value }`; `entry` is the speaker |
 | `imdb` | | | `imdb.search` with `{ query }` |
 | `translate` | | | `translate.text` with `{ item }`, `translate.into` with `{ item, language }` |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |
@@ -651,7 +650,7 @@ stays open and is not in the palette. `changed()` redraws an open panel.
 | `panel.stepper` | `id`, `label`, `get`, `set`, `step`, `min`, `max` | One row up, one row down. |
 | `panel.action` | `id`, `label`, `run`, `value` | Picking it runs it. |
 | `panel.sub` | `id`, `label`, `value`, `items` | Opens a panel of its own; `value` is its state on this row. |
-| `panel.each` | `id`, `entries`, `label(entry)`, `value(entry)`, `key(entry)`, and `run(entry)` or `items` | One row for each entry now. With `items`, a panel for the entry: its items get the entry as last argument. |
+| `panel.each` | `id`, `entries`, `label(entry)`, `value(entry)`, `key(entry)`, and `run(entry)` or `items`; `command(entry)` | One row for each entry now. `command` can give `{ command, args }` that the pick runs in place of `run`. With `items`, a panel for the entry: its items get the entry as last argument. |
 | `panel.from(source)` | | The rows of another source in this place, with their own commands and live values, such as `wiim.panel` of another plugin. A source that is not there gives none. |
 | `panel.group(label, items)` | | The items' rows, with the label before each value. |
 

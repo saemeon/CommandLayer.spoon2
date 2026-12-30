@@ -12,7 +12,7 @@ const settingsFile = require("./settings.js")
 const schema = require("./schema.js")
 const styles = require("./style.js")
 const pickerFields = require("./pickers.js")
-const requirementStore = require("./requirements.js")
+const requiresStore = require("./requires.js")
 const { symbols } = require("../lib/chord.js")
 
 /**
@@ -96,7 +96,7 @@ const { symbols } = require("../lib/chord.js")
  * @property {(seconds: number, fn: () => void) => void} [after] A timer; without one a search source's `delay` is not waited
  */
 
-// The result of a command whose requirements are not met.
+// The result of a command whose conditions in `requires` cannot be met.
 const HELD = Symbol("held")
 // Picks a row and keeps nothing of it.
 const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
@@ -108,6 +108,7 @@ const FIELDS = {
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
+    contextKey: ["get", "when", "item", "title", "command", "args", "hint"],
     requirement: ["name", "program", "installed", "install", "optional"],
     preset: ["title", "settings"],
     entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat", "when"],
@@ -288,8 +289,14 @@ function create(host, options = {}) {
         "quickOpen.ranker": { category: "Search", order: 2, type: "string", default: "ranking", description: "What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use." },
         "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
         "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
-        "quickOpen.requirements": { category: "Requirements", order: 1, type: "array", default: [], items: { type: "object", required: ["name"], additionalProperties: false, properties: requirementStore.PROPERTIES }, description: "Experimental. What a command can require, such as a VPN or a server: how to check it, and how to start it." },
-        "quickOpen.requires": { category: "Requirements", order: 2, type: "object", default: {}, additionalProperties: { type: "array", items: { type: "string" } }, description: "Experimental. What a command requires: its id, and names from the list above. They are started before it runs, and without them it does not run." },
+        "quickOpen.contextKeys": { category: "Requirements", order: 1, type: "object", default: {}, additionalProperties: { type: "object", required: ["check"], additionalProperties: false, properties: {
+            check: { type: "string", minLength: 1, description: "A command line. The key is true when it succeeds, and false when it does not." },
+            title: { type: "string", description: "What to call it." },
+            command: { type: "string", format: "command", description: "The command that makes it true, such as shell.run." },
+            args: { type: "object", description: "The arguments of that command." },
+            hint: { type: "string", description: "What you are told when it is not true and no command helps." },
+        } }, description: "Experimental. Context keys of your own, by name, for a when clause or for what a command requires." },
+        "quickOpen.requires": { category: "Requirements", order: 2, type: "object", default: {}, additionalProperties: { type: "array", items: { type: "string", format: "when" } }, description: "Experimental. What has to be true before a command runs: its id, and conditions such as tailscaleOn or wiimSource == 'HDMI'. The launcher makes them true when it can, and otherwise the command does not run." },
         "quickOpen.showToggled": { category: "Appearance", type: "boolean", default: true, description: "Shows On or Off beside a command that switches something, such as Toggle Dark Mode." },
         "quickOpen.compact": { category: "Appearance", type: "boolean", default: false, description: "Shows only the search field until you type. Arrow down shows the list, with your favorites." },
         "quickOpen.presenter": { category: "Appearance", type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
@@ -385,6 +392,12 @@ function create(host, options = {}) {
         return ctx
     }
 
+    // They are read again at the next use, since a command may have changed what they report.
+    function forgetKeys(ctx, keys) {
+        const state = contextState.get(ctx)
+        for (const key of keys) { state?.values.delete(key); state?.pending.delete(key) }
+    }
+
     /**
      * Returns a context key's value once it is known.
      * @param {Record<string, any>} ctx
@@ -463,7 +476,10 @@ function create(host, options = {}) {
             getPickers: () => [...pickers.values()],
             getSources: () => [...sources.values()],
             getPlugins: () => { lookForMissing(); return described.map((each) => ({ ...each, requires: requirementOf(each) })) },
-            requirements,
+            // The context keys that say how to change what they report, with what each said last.
+            getStates: () => changeable().map(([key, { title, command, args, hint }]) => ({ key, title: title ?? key, command, args, hint, value: requires.last(key), isChanging: requires.isChanging(key) })),
+            readStates: async () => { await Promise.all(changeable().map(([key]) => requires.read(key))) },
+            ensure: (clauses) => requires.ensure(clauses),
             getRows: rowsOf,
             getKeybindings: () => keybindings.slice(),
             getRemovedKeybindings: () => removedKeybindings.slice(),
@@ -497,51 +513,53 @@ function create(host, options = {}) {
         for (const [name, requires] of missing) if (isInstalled(requires)) missing.delete(name)
     }
 
-    const asRequirement = (requires) => ({ name: requires.name, hint: requires.install, program: true, check: () => isInstalled(requires) })
+    const changeable = () => [...contextKeys].filter(([, { item, command, hint }]) => !item && (command || hint))
 
-    // The person's own first, so that one can stand for a program; each name once.
-    function allRequirements() {
-        const all = new Map(settings["quickOpen.requirements"].map((each) => [each.name, each]))
-        const programs = [...plugins.values()].map(({ declaration }) => declaration.requires).filter(Boolean).map(asRequirement)
-        for (const each of programs.sort((a, b) => a.name.localeCompare(b.name))) if (!all.has(each.name)) all.set(each.name, each)
-        return [...all.values()]
-    }
-
-    const requirements = requirementStore.create({
-        all: allRequirements,
-        exec: (command, args, opts) => host.exec(command, args, opts),
+    const requires = requiresStore.create({
+        entryOf: (key) => contextKeys.get(key),
+        // In a context of its own, so that nothing read before counts.
+        read: (key) => contextValue(makeContext(), key),
+        run: async (id, args) => {
+            const ended = { done: false, result: undefined }
+            await runCommand(null, id, args, { via: "call", ended, fixes: true })
+            const { code, stderr } = ended.result ?? {}
+            if (ended.done && !code) return ""
+            return stderr?.trim().split("\n").pop() || `${id} did not work`
+        },
         after: (seconds, fn) => host.after(seconds, fn),
         now: () => host.now(),
         alert: (text) => host.alert(text),
-        // In a context of its own, so that nothing read before counts.
-        holds: async (clause) => {
-            const ctx = makeContext()
-            await Promise.all(when.keys(clause).map((key) => contextValue(ctx, key)))
-            return Boolean(when.evaluate(clause, lookup(ctx)))
-        },
-        run: async (id, args) => {
-            const ended = { done: false, result: undefined }
-            await runCommand(null, id, args, { via: "call", ended, starts: true })
-            return ended.done
-        },
-        ask: async (question) => {
-            const ended = { done: false, result: undefined }
-            await runCommand(null, { id: "requirements.ask", confirm: question, run: () => {} }, {}, { via: "call", ended, starts: true })
-            return ended.done
-        },
     })
 
-    // What is wrong with the person's requirements, which would otherwise show at the first use.
-    function checkRequirements() {
-        const names = new Set(allRequirements().map(({ name }) => name))
-        const unknown = (place, wanted) => { for (const name of wanted ?? []) if (!names.has(name)) problem("settings.json", `${place}: there is no requirement "${name}"`) }
-        for (const each of settings["quickOpen.requirements"]) {
-            const place = `quickOpen.requirements, ${each.name}`
-            if (!each.check && !each.when) problem("settings.json", `${place}: needs a "check" or a "when"`)
-            if (each.command && !commands.has(each.command) && !ofPluginOff(each.command)) problem("settings.json", `${place}: there is no command "${each.command}"`)
-            unknown(place, each.requires)
+    const CHECK_SECONDS = 5
+    // True or false by the exit code, and nothing when the command line does not end.
+    async function checkLine(line) {
+        const stopper = new AbortController()
+        host.after(CHECK_SECONDS, () => stopper.abort())
+        const { code } = await host.exec("/bin/sh", ["-c", line], { signal: stopper.signal })
+        return stopper.signal.aborted ? undefined : code === 0
+    }
+
+    function addOwnContextKeys() {
+        for (const [key, { check, ...entry }] of Object.entries(settings["quickOpen.contextKeys"])) {
+            if (contextKeys.has(key)) problem("settings.json", `quickOpen.contextKeys: there is a context key "${key}" already`)
+            else contextKeys.set(key, { ...entry, get: () => checkLine(check), plugin: "settings.json" })
         }
-        for (const [id, wanted] of Object.entries(settings["quickOpen.requires"])) unknown(`quickOpen.requires, ${id}`, wanted)
+    }
+
+    // What is wrong with the person's conditions, which would otherwise show at the first use.
+    function checkRequires() {
+        for (const [key, { command }] of contextKeys) {
+            if (command && !commands.has(command) && !ofPluginOff(command)) problem("context keys", `${key}: there is no command "${command}"`)
+        }
+        for (const [id, clauses] of Object.entries(settings["quickOpen.requires"])) {
+            const place = `quickOpen.requires, ${id}`
+            if (!commands.has(id) && !ofPluginOff(id)) problem("settings.json", `${place}: there is no such command`)
+            for (const key of clauses.flatMap((clause) => when.keys(clause))) {
+                // The keys of a plugin that is off are not known, so nothing is said while the command's own is off.
+                if (commands.has(id) && !contextKeys.has(key) && !staticContext.has(key) && !key.startsWith("config.")) problem("settings.json", `${place}: there is no context key "${key}"`)
+            }
+        }
     }
 
     const owns = (plugin, id) => id === plugin.name || id.startsWith(plugin.name + ".")
@@ -639,6 +657,7 @@ function create(host, options = {}) {
         }
         for (const [key, value] of Object.entries(declaration.context ?? {})) {
             const entry = typeof value === "function" ? { get: value } : value
+            known("contextKey", entry, `the context key "${key}": `)
             contextKeys.set(key, { ...entry, plugin: name })
         }
         const read = settingsFile.readKeybindings(declaration.keybindings ?? [], where)
@@ -721,6 +740,7 @@ function create(host, options = {}) {
         const choices = withChoices()
         const resolved = settingsFile.resolveSettings(others, choices)
         settings = { ...resolved.values, ...own.values }
+        addOwnContextKeys()
         matcher = match.create({
             type: settings["quickOpen.matchType"], strictness: settings["quickOpen.matchStrictness"], smartCase: settings["quickOpen.smartCase"],
             typos: settings["quickOpen.typoTolerance"], synonyms: [...synonyms, ...settings["quickOpen.synonyms"]],
@@ -800,7 +820,7 @@ function create(host, options = {}) {
             // A shipped list may name a presenter that is off; it is a plain list then.
             if (settings.pickers?.[picker.name]?.presenter && !presenters.has(picker.presenter)) problem(`picker ${picker.name}`, `there is no presenter "${picker.presenter}"`)
         }
-        checkRequirements()
+        checkRequires()
         return problems.slice()
     }
 
@@ -1558,7 +1578,7 @@ function create(host, options = {}) {
      * @param {any} current The open session, or null
      * @param {string | any} asked A command's id, or a command of the moment
      * @param {Record<string, any>} [given] Arguments that were given
-     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, ended?: { done: boolean, result: any }, starts?: boolean }} [how]
+     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, ended?: { done: boolean, result: any }, fixes?: boolean }} [how]
      * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
      */
     async function runCommand(current, asked, given, how = {}) {
@@ -1573,7 +1593,7 @@ function create(host, options = {}) {
             lookForMissing()
             const need = missing.get(command.plugin)
             if (need) {
-                host.alert(requirementStore.missingText(asRequirement(need)))
+                host.alert(`This needs ${need.name}, which is not installed${need.install ? `: ${need.install}` : ""}`)
                 return STAY
             }
         }
@@ -1666,8 +1686,12 @@ function create(host, options = {}) {
         let result
         let done = true
         try {
-            const required = how.starts ? undefined : settings["quickOpen.requires"][id]
-            result = required?.length ? requirements.ensure(required).then((may) => may ? command.run(values, ctx) : HELD) : command.run(values, ctx)
+            const required = how.fixes ? undefined : settings["quickOpen.requires"][id]
+            result = required?.length ? requires.ensure(required).then((may) => {
+                if (!may) return HELD
+                forgetKeys(ctx, required.flatMap((clause) => when.keys(clause)))
+                return command.run(values, ctx)
+            }) : command.run(values, ctx)
             // Picked in a launcher that stays open, a slow command is not waited for: the
             // launcher takes the next key, and the command says when its rows changed.
             if (current && !own && after !== CLOSE && how.via !== "call" && isThenable(result)) result.catch(failed).then(() => forgetToggled(command, ctx))

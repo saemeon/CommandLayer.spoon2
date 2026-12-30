@@ -270,4 +270,16 @@ function viewItems(text) {
     return kinds ? [...new Set(kinds)] : null
 }
 
-module.exports = { evaluate, check, keys, viewItems }
+/**
+ * What a clause plainly asks of one key: `key`, or `key == 'text'` with its value. Null for any other clause.
+ * @param {string} text
+ * @returns {{ key: string, value?: any } | null}
+ */
+function target(text) {
+    const { node } = parse(text)
+    if (node?.type === "key") return { key: node.name }
+    if (node?.type === "compare" && node.op === "==" && node.left.type === "key" && node.right.type === "literal" && typeof node.right.value !== "boolean") return { key: node.left.name, value: node.right.value }
+    return null
+}
+
+module.exports = { evaluate, check, keys, target, viewItems }

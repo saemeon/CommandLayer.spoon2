@@ -1389,3 +1389,11 @@ Owner: "commands can need services or resources … this would just generalize t
 - It is in the core, since the core held the requirements of plugins already. The first version was a plugin `services` with a hook `beforeRun` and stood beside the programs; both are gone.
 - The person says which command requires what, in `quickOpen.requires`, since the services are theirs.
 - Nothing is watched in the background: a check runs before a command and while the list is open.
+
+## [2026-12-30] decision | Context keys name their command, and `requires` lists conditions
+Replaces the entry before this one, after a long talk with the owner ("I'm not sure if I like requirements"; "tailscale itself … is in charge of knowing what to do"; "I think we should support values") and two reviews, one against the code and one against VS Code's source.
+- No new noun. A context key says what is true, `requires` what has to be, and the key names the command that makes it so. `cl.requirements` and `quickOpen.requirements` are gone.
+- No setter on a key: in VS Code keys describe and commands act, and `wiim.source` existed. VS Code has no `requires` for a command; `precondition` and `enablement` only gate, and `runCommands` has no `when`, wait or timeout.
+- Faults of the trial that the review found: a `when` check that never answered blocked the command for good; not known passed for false; the command saw the values from before; two commands could set one key against each other.
+- `wiimSource` reported "Optical" where `wiim.source` takes `optical`. It has the command's words now.
+- Programs stay in the plugin's own `requires` for now: that mark is there at once, and 21 plugins use it.

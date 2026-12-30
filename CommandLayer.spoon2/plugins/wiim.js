@@ -15,6 +15,8 @@ const READS = ["getPlayerStatus", "getMetaInfo", "EQGetBand", "getNewAudioOutput
 const BREAK = "\u001e"
 
 const SOURCES = { wifi: "Wi-Fi", bluetooth: "Bluetooth", "line-in": "Line In", optical: "Optical", HDMI: "HDMI", udisk: "USB Disk" }
+// The input that a number in the state stands for; the others come in by the network.
+const INPUTS = { 11: "udisk", 40: "line-in", 41: "bluetooth", 42: "udisk", 43: "optical" }
 // What plays, by the number in the state. The other numbers are Wi-Fi's own playlists.
 const MODES = { 1: "AirPlay", 2: "DLNA", 11: "USB Disk", 31: "Spotify", 32: "TIDAL", 40: "Line In", 41: "Bluetooth", 42: "USB Disk", 43: "Optical", 99: "In a group" }
 const OUTPUTS = { 1: "Optical", 2: "Line Out", 3: "Coaxial" }
@@ -35,7 +37,7 @@ function stateOf(answers) {
     if (!player || !/^\d+$/.test(player.vol)) return null
     return {
         volume: Number(player.vol), muted: player.mute === "1", playing: player.status === "play" || player.status === "loading",
-        source: MODES[player.mode] ?? SOURCES[eq?.source_name] ?? "Wi-Fi", repeat: Number(player.loop),
+        source: MODES[player.mode] ?? SOURCES[eq?.source_name] ?? "Wi-Fi", input: INPUTS[player.mode] ?? (eq?.source_name in SOURCES ? eq.source_name : "wifi"), repeat: Number(player.loop),
         title: known(meta?.metaData?.title), artist: known(meta?.metaData?.artist),
         eq: eq?.EQStat === "On" ? eq.Name ?? "On" : OFF, output: Number(output?.hardware), sleep: Math.max(0, Number(timer) || 0),
     }
@@ -181,14 +183,13 @@ function plugin(cl) {
         return (all.find(({ name }) => name === cl.setting("defaultSpeaker")) ?? (all.length === 1 ? all[0] : undefined))?.name
     }
 
-    // Something of that speaker's state, read anew when it is old.
-    const stateValue = (pick) => async () => {
+    // That speaker's input, read anew when it is old.
+    async function input() {
         const name = await current()
         const one = speakers().find((each) => each.name === name)
         if (!one) return undefined
         if (cl.host.now() - (readAt.get(name) ?? -Infinity) > FRESH) await read(one)
-        const state = now(one)
-        return state ? pick(state) : undefined
+        return now(one)?.input
     }
 
     const ICONS = {
@@ -227,7 +228,9 @@ function plugin(cl) {
         },
         commands, sources: parts.sources, pickers: parts.pickers,
         context: {
-            wiimSpeaker: current, wiimSource: stateValue(({ source }) => source), wiimOutput: stateValue((state) => OUTPUTS[state.output]), wiimVolume: stateValue(({ volume }) => volume),
+            wiimSpeaker: current,
+            // The same word as `wiim.source` takes: wifi, bluetooth, line-in, optical, HDMI or udisk.
+            wiimSource: { title: "WiiM Source", command: "wiim.source", hint: "is the speaker on, and named in wiim.defaultSpeaker?", get: input },
         },
         dispose: () => search?.stop(),
     }

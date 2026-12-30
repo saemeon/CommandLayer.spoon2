@@ -39,12 +39,12 @@ A prefix of a word ends with a space.
 | `recent ` | Recent | [Launcher](#launcher) |
 | `remind ` | Calendar: Add Reminder… | [Calendar](#calendar) |
 | `repos ` | Your Repositories | [GitHub](#github) |
-| `requirements ` | Requirements | [Requirements](#requirements) |
 | `sessions ` | Claude Sessions | [Claude](#claude) |
 | `shortcuts ` | Shortcuts | [Shortcuts](#shortcuts) |
 | `sonarr ` | Sonarr: Search for… | [Sonarr](#sonarr) |
 | `spaces ` | Spaces | [Spaces](#spaces) |
 | `spoons ` | Spoons | [Other Spoons](#other-spoons) |
+| `states ` | States | [States](#states) |
 | `systemsettings ` | System Settings | [System Settings](#system-settings) |
 | `tabs ` | Tabs | [Browser](#browser) |
 | `tldr ` | tldr | [tldr](#tldr) |
@@ -61,6 +61,7 @@ A prefix of a word ends with a space.
 | --- | --- | --- |
 | `pickers` |  | Changes to lists by name, and lists of your own. |
 | `quickOpen.compact` | `false` | Shows only the search field until you type. Arrow down shows the list, with your favorites. |
+| `quickOpen.contextKeys` |  | Experimental. Context keys of your own, by name, for a when clause or for what a command requires. |
 | `quickOpen.defaultPicker` | `"root"` | The list the launcher opens with. |
 | `quickOpen.fallbacks` |  | The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text. |
 | `quickOpen.guideDelay` | `0.2` | The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing. |
@@ -73,8 +74,7 @@ A prefix of a word ends with a space.
 | `quickOpen.preserveInput` | `90` | For how many seconds after closing the launcher without a pick it opens again with the same text. The text is selected, so typing replaces it. 0 always opens it empty. |
 | `quickOpen.preview` | `false` | Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list. |
 | `quickOpen.ranker` | `"ranking"` | What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use. |
-| `quickOpen.requirements` |  | Experimental. What a command can require, such as a VPN or a server: how to check it, and how to start it. |
-| `quickOpen.requires` |  | Experimental. What a command requires: its id, and names from the list above. They are started before it runs, and without them it does not run. |
+| `quickOpen.requires` |  | Experimental. What has to be true before a command runs: its id, and conditions such as tailscaleOn or wiimSource == 'HDMI'. The launcher makes them true when it can, and otherwise the command does not run. |
 | `quickOpen.screen` | `"focusedWindow"` | The screen the launcher opens on. |
 | `quickOpen.showToggled` | `true` | Shows On or Off beside a command that switches something, such as Toggle Dark Mode. |
 | `quickOpen.smartCase` | `false` | A capital you type finds only a capital. Off, capitals make no difference. Accents never do: zurich finds Zürich. |
@@ -499,12 +499,6 @@ Needs Raycast: brew install --cask raycast.
 | `raycast.commands` | a list | Raycast's deeplinks. Raycast gives a command's url with cmd+k, Copy Deeplink. |
 | `raycast.scriptDirectories` |  | The folders of script commands added in Raycast's own settings. Each script is a row that Raycast runs. |
 
-### Requirements
-
-Lists what your commands and plugins require, such as a program, a VPN or a server, and starts or stops it.
-
-Prefix: `requirements `
-
 ### Run Again
 
 Runs an earlier command again with the same choices, for example the same branch or window. Repeats the last one, or lets you pick.
@@ -583,6 +577,12 @@ Prefix: `spaces `
 
 Lists the hosts in ~/.ssh/config. Connects to one with ssh in the terminal, or opens it as a remote window in the editor.
 
+### States
+
+Lists what can be switched on or set before a command runs, such as a VPN or a speaker's source, and changes it.
+
+Prefix: `states `
+
 ### System
 
 Locks, restarts and shuts down the Mac, empties the trash, starts dictation, takes screenshots and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.
@@ -592,6 +592,12 @@ Locks, restarts and shuts down the Mac, empties the trash, starts dictation, tak
 Lists the pages of macOS System Settings, opens one or copies its link. Reads the pages from macOS itself, so they fit your version.
 
 Prefix: `systemsettings `
+
+### Tailscale
+
+Connects this Mac to your Tailscale network and disconnects it. Another command can require that it is on.
+
+Needs Tailscale: see tailscale.com/download.
 
 ### Tasks
 

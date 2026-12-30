@@ -37,7 +37,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file, a page as Markdown), m1ddc (an external screen), yt-dlp. Asked and not wanted now: `networkQuality`, and the confetti tool of gradigit beside Raycast's.
 - A chat window of our own: not wanted (owner, 2026-12-29: "should we just dispatch? … more in our spirit"). Questions open in Claude's app or in Claude Code.
 - A media stack plugin (owner, 2026-12-30: "maybe at a later point … for the whole arr stack, and maybe Plex"): Sonarr, Radarr, qBittorrent, Plex and what else belongs to it, such as Prowlarr, Bazarr or Overseerr, in one place. `plex`, `sonarr`, `radarr` and `qbittorrent` stay plugins of their own until then.
-- Requirements, after the first try (an experiment since 0.99.0): how other tools let a command require something, VS Code among them, looked up once the owner has an opinion of their own (owner, 2026-12-30: "start a review agent online that checks how other scripting tools do this"); whether a command of a plugin may declare its own; other comparisons than "is equal to", such as a volume of at least 20 (owner: equal is "okay for now"); the home server's NAS and containers.
+- What a command requires (an experiment since 0.100.0, `devdocs/log.md`), the next steps once the owner has used it: programs as context keys with a hint, so that one command can require one, with the mark "not installed" kept; whether another plugin is on, as `config.<plugin>.enabled`; `requires` in a command's declaration; a context key made from a condition with its own command, for a combination; how to switch a state off; other comparisons than "is equal to", such as a volume of at least 20 (owner: equal is "okay for now"); the home server's NAS and containers.
 - Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows
 - Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
@@ -111,7 +111,8 @@ done when: seen on screen: each line below is ticked, or its fault is an item of
 
 Files, projects and git:
 - [ ] an entry of `share.mails` opens an email with the files selected in Finder, its address and its subject
-- [ ] `requirements ` lists Tailscale and the Plex server with Ready or Not ready, and `watch ` starts Tailscale when it is off
+- [ ] `states ` lists Tailscale and the Plex server with On or Off, and `watch ` starts Tailscale when it is off
+- [ ] `states `: a pick on WiiM Source changes the source of the speaker
 - [ ] `watch ` and a series opens its next episode in Plex in the browser, with the real server and token
 - [ ] Open With… for a URL (once with Safari)
 - [ ] `cmd+k` on a repository clones it; the same with `cmd+.` and a repository's page in front of the browser

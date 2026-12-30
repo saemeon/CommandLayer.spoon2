@@ -1,0 +1,33 @@
+// Tailscale's private network, switched with its command line tool.
+
+"use strict"
+
+const TITLE = "Tailscale"
+// It gives up by itself, so that a sign-in that nobody does ends.
+const SIGN_IN = "25s"
+
+module.exports = (cl) => {
+    async function change(args, done) {
+        const result = await cl.exec("tailscale", args)
+        if (result.code !== 0) cl.alert(`${TITLE}: ${(result.stderr || result.stdout).trim().split("\n").pop() || "it did not answer"}`)
+        else cl.alert(done)
+        return result
+    }
+
+    return {
+        name: "tailscale", displayName: TITLE,
+        description: "Connects this Mac to your Tailscale network and disconnects it. Another command can require that it is on.",
+        links: { Tailscale: "https://tailscale.com" },
+        requires: { name: TITLE, program: "tailscale", install: "see tailscale.com/download" },
+        commands: [
+            { id: "tailscale.up", title: "Connect", category: TITLE, icon: { symbol: "network" }, keywords: ["vpn"], when: "!tailscaleOn", run: () => change(["up", `--timeout=${SIGN_IN}`], "Tailscale is connected") },
+            { id: "tailscale.down", title: "Disconnect", category: TITLE, icon: { symbol: "network" }, keywords: ["vpn"], when: "tailscaleOn", run: () => change(["down"], "Tailscale is disconnected") },
+        ],
+        context: {
+            tailscaleOn: {
+                title: TITLE, command: "tailscale.up", hint: "open Tailscale and sign in",
+                get: async () => cl.host.hasProgram("tailscale") ? (await cl.exec("tailscale", ["status"])).code === 0 : undefined,
+            },
+        },
+    }
+}
