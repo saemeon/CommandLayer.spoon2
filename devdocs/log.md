@@ -1302,3 +1302,6 @@ Owner: both were boring. Fireworks: ten rockets that climb, burst as balls, gold
 
 ## [2026-12-30] finding | macOS's speech recogniser fails for English with another region
 `NSSpeechRecognizer()` is nil for the locale `en_US@rg=chzzzz` (English, region Switzerland), also for `en_US@rg=gbzzzz`, `de_DE` and `de_CH`; it is there for `en_US` and `en_GB` (a test program on macOS 27.2, each with `-AppleLocale`). The speech data was installed all the time; the download macOS offers changes nothing. `AppleLocale` in the app's own defaults is enough. So `hs.voicecontrol` cannot take German; speech to text into the search field would.
+
+## [2026-12-30] finding | `hs.voicecontrol` hears but matches nothing on macOS 27.2
+Five phrases spoken by `say` next to the microphone, with lists of 1, 10, 483 and 486 phrases, and four tries by the owner with their own voice: each time macOS's log shows the utterance and `DidRecognizeFinalResultsCallback`, and no callback came. So the list is not the cause. Hammerspoon had the locale `en_GB`; `en_US` was not tried, nor a program other than Hammerspoon, so whether macOS or Hammerspoon loses the match is open. The next way to try is dictation into the search field.

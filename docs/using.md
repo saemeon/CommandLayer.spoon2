@@ -124,7 +124,7 @@ Confetti, Fireworks, Snow, Rain, Thunder and "Emoji Rain…" play over the scree
 
 ## Voice
 
-This is an experiment. Switch the plugin Voice on and give "Listen for a Command" a key. Press it and say one of these within five seconds:
+This is an experiment, and on macOS 27 it did not work in our tests: macOS hears the phrase but reports no match. Switch the plugin Voice on and give "Listen for a Command" a key. Press it and say one of these within five seconds:
 
 - the title of a command, such as "Toggle Dark Mode"; if several have the title, its category first, such as "Browser New Tab"
 - "open" and the name of an app
