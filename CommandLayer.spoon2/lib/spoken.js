@@ -5,8 +5,9 @@
 const synonyms = require("../core/synonyms.js")
 
 const words = (text) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").match(/[\p{L}\p{N}]+/gu) ?? []
-// Said before or after the name of an app, in English and German.
-const OPEN = new Set(["open", "launch", "start", "offne", "offnen", "starte", "starten"])
+// Said before or after the name of an app, in English and German. "Oben" is what is heard for an
+// "open" with a German accent.
+const OPEN = new Set(["open", "oben", "launch", "start", "offne", "offnen", "starte", "starten"])
 
 const titlesOf = (label) => [label, label.replace(/^[^:]*: /, "")]
 

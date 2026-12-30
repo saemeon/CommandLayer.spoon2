@@ -25,7 +25,7 @@ module.exports = [
     "processes, process, performance, activity monitor, task manager, cpu, memory, ram, running apps",
     "performance, activity monitor, task manager, system monitor, processes, cpu, memory, ram, resources, stats",
     "app, application, program, software",
-    "visual studio code, vs code, vscode",
+    "visual studio code, vs code, vscode, vs",
     "folder, directory",
     "file, document",
     "finder, explorer, file manager",

@@ -202,7 +202,7 @@ describe("spoken names", () => {
         assert.equal(label("safari new window"), "Safari: New Window")
         // Of an app one word is enough, also where commands have it.
         const more = [{ label: "Visual Studio Code", kind: "app", names: ["VS Code"] }, ...named("VS Code: New Terminal", "QR Code: Show")]
-        for (const said of ["VS Code", "open VS Code", "code", "Visual Studio Code öffnen"]) assert.equal(clearMatch(said, more)?.label, "Visual Studio Code", said)
+        for (const said of ["VS Code", "open VS Code", "Oben Visual Studio", "code", "Visual Studio Code öffnen"]) assert.equal(clearMatch(said, more)?.label, "Visual Studio Code", said)
         // Two windows, a half word, nothing, and a word that no row has.
         for (const text of ["new window", "mod", "", "...", "pizza"]) assert.equal(label(text), null, text)
     })
