@@ -131,6 +131,13 @@ Your own actions, and what is filled in (2026-12-29):
 - [ ] a shell command with `${input:…}` asks, and one with `"output": "window"` shows all it says
 - [ ] Run Task… on a project asks for trust once and runs in the terminal; Confetti
 
+Search and ranking (2026-12-30):
+- [ ] `zoom`: the one used last is first; `shift+return` runs it and the launcher stays, and VS Code or the browser zooms while it is open
+- [ ] the page Search of the settings window: Use beside VS Code sets the row, and Use beside Command Layer brings it back
+- [ ] On or Off beside Toggle Dark Mode, Toggle Microphone Mute and Toggle Full Screen is right, and changes after `shift+return`
+- [ ] `~/` in the first list shows the home folder; `cmd+p`, a file's name and `:12` opens the editor at line 12
+- [ ] `settigns`, `theme` and `reboot` find System Settings, Toggle Dark Mode and Restart
+
 Everyday commands (2026-12-29):
 - [ ] Sleep, Start Screen Saver, Toggle Dark Mode; Empty Trash asks first; Restart, Shut Down and Log Out ask first
 - [ ] Start Dictation with the cursor in a text field
