@@ -1199,3 +1199,11 @@ The Search page starts with matching and ranking. A plugin can declare `presets`
 
 ## [2026-12-30] done | On or Off beside a command that switches something
 A command declares `toggled`, a `when` clause over context keys (VS Code's name). Toggle Dark Mode, Toggle Microphone Mute and Toggle Full Screen have it. A slow key fills in after the list is drawn. Keep Awake has two commands of which one shows, so it needs none; VS Code's own toggles are left out, since only its menus know their state. `quickOpen.showToggled` turns it off.
+
+## [2026-12-30] finding | Ways of matching in other tools
+fzf, rofi, Raycast, Alfred, LaunchBar, VS Code, JetBrains, Albert, PowerToys, orderless, nucleo, fuzzysort, uFuzzy, Fuse.js, Typesense and Algolia were looked at. Three ways cover nearly all; the rest are options that go with every way (case, accents, word order, typos) or signs in the text.
+Not taken: regex and glob (a half-typed one is invalid), two mistakes or mistakes in normal results (noise in short titles), tf-idf (for long texts), pinyin (a large table). Open: a strictness like Raycast's, whose rule is not public; `words` and `contiguous` already find less.
+
+## [2026-12-30] done | Accents, capitals, word order and one typing mistake
+`GIT` found nothing before, since a capital counted; now `quickOpen.smartCase` asks for that. `words` finds words in any order, below those in order. `quickOpen.typoTolerance` runs only when nothing is found. Measured in node with 5,000 rows: fuzzy 10 to 20 ms, words 1 to 12 ms, the guess 9 ms.
+fzf's `$` is left out of the documentation: it looks at the end of the keywords, and a command's id is one.

@@ -69,7 +69,9 @@ A prefix of a word ends with a space.
 | `quickOpen.ranker` | `"ranking"` | What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use. |
 | `quickOpen.screen` | `"focusedWindow"` | The screen the launcher opens on. |
 | `quickOpen.showToggled` | `true` | Shows On or Off beside a command that switches something, such as Toggle Dark Mode. |
+| `quickOpen.smartCase` | `false` | A capital you type finds only a capital. Off, capitals make no difference. Accents never do: zurich finds Zürich. |
 | `quickOpen.style` |  | How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity. |
+| `quickOpen.typoTolerance` | `true` | When nothing is found, allows one wrong, missing, extra or swapped letter in a word of four letters or more: settigns finds System Settings. |
 | `quickOpen.without` |  | Commands that are switched off: no list shows them. Their keys still run them. |
 
 ## Plugins

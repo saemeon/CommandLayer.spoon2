@@ -272,6 +272,8 @@ function create(host, options = {}) {
         "quickOpen.keyGroups": { category: "Keybindings", type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string", description: "What the key guide says." }, icon: { type: "object", description: "An icon, such as { \"symbol\": \"play\" }." } } }, description: "Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m." },
         "quickOpen.preview": { category: "Appearance", type: "boolean", default: false, description: "Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list." },
         "quickOpen.matchType": { category: "Search", type: "string", default: "fuzzy", enum: ["fuzzy", "words", "contiguous"], enumItemLabels: ["Fuzzy", "Words", "Contiguous"], enumDescriptions: ["Other letters may stand between the typed ones: vsc finds Visual Studio Code.", "The typed letters stand together, or each part starts a word, in this order: vsc and vis code find Visual Studio Code, and stdio does not.", "The typed letters stand together: stud finds Visual Studio Code, and vsc does not. Words can be typed in any order."], order: 1, description: "How a text finds a row. Words finds less than fuzzy, as VS Code's command palette does, and contiguous finds the least." },
+        "quickOpen.smartCase": { category: "Search", order: 1.1, type: "boolean", default: false, description: "A capital you type finds only a capital. Off, capitals make no difference. Accents never do: zurich finds Zürich." },
+        "quickOpen.typoTolerance": { category: "Search", order: 1.2, type: "boolean", default: true, description: "When nothing is found, allows one wrong, missing, extra or swapped letter in a word of four letters or more: settigns finds System Settings." },
         "quickOpen.ranker": { category: "Search", order: 2, type: "string", default: "ranking", description: "What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use." },
         "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
         "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
@@ -1006,8 +1008,9 @@ function create(host, options = {}) {
     const keepRanking = () => withRanker((ranker, name) => { rankings[name] = ranker.save?.() })
 
     /** @returns {any[]} The rows that match, in the ranker's order. One it leaves out comes last. */
-    function ordered(rows, text, positions = undefined) {
-        const found = match.find(rows, text, positions, settings["quickOpen.matchType"]).map(({ row, score }) => ({ row, key: rowKey(row), score }))
+    function ordered(rows, text, positions = undefined, guessed = false) {
+        const matched = guessed ? match.guess(rows, text) : match.find(rows, text, positions, settings["quickOpen.matchType"], settings["quickOpen.smartCase"])
+        const found = matched.map(({ row, score }) => ({ row, key: rowKey(row), score }))
         const ranked = withRanker((ranker) => ranker.rank([...found], text).map((entry) => entry.row))
         const rest = found.map((entry) => entry.row)
         if (!ranked) return rest
@@ -1077,10 +1080,12 @@ function create(host, options = {}) {
             const reason = spec.validate?.(text.trim())
             rows.unshift({ label: text.trim(), description: reason || spec.placeholder, value: text.trim(), typed: true, key: "typed" })
         }
-        if (rows.length === 0 && text.trim() !== "" && spec.textCommands === "fallback") {
+        const pending = level.waiting || names.some((name) => (level.lists.get(name) ?? level.searches.get(name))?.pending)
+        const none = rows.length === 0 && text.trim() !== ""
+        if (none && !pending && settings["quickOpen.typoTolerance"]) for (const row of ordered(level.combined, text, undefined, true)) add(row)
+        if (none && spec.textCommands === "fallback") {
             for (const row of textCommandRows(text.trim(), ctx)) add(row)
         }
-        const pending = level.waiting || names.some((name) => (level.lists.get(name) ?? level.searches.get(name))?.pending)
         if (rows.length === 0 && pending) rows.push({ label: "Searching…", enabled: false, key: "busy" })
         if (rows.length === 0 && spec.empty) rows.push({ label: spec.empty, enabled: false, key: "empty" })
         return { spec, text, rows }

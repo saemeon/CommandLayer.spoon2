@@ -44,14 +44,41 @@ describe("match", () => {
         assert.deepEqual(words("git pu"), [["Git: Pull", "GitPu"]])
         assert.deepEqual(words("vscode"), [["Visual Studio Code", "VSCode"]])
         assert.deepEqual(words("vis code"), [["Visual Studio Code", "VisCode"]])
-        // Letters inside a word have to stand together, and words keep their order.
+        // Letters inside a word have to stand together. Words can come in another order.
         assert.deepEqual(words("stdio"), [])
-        assert.deepEqual(words("pull git"), [])
+        assert.deepEqual(words("pull git"), [["Git: Pull", "GitPull"]])
+        assert.deepEqual(words("pull page"), [])
         assert.deepEqual(words("ull"), [["Git: Pull", "ull"]])
         // A whole word before the starts of several.
         assert.deepEqual(match.find([{ label: "Paste All Links" }, { label: "My Pal" }], "pal", undefined, "words").map(({ row }) => row.label), ["My Pal", "Paste All Links"])
         assert.deepEqual(words("p").map(([label]) => label), ["Git: Pull", "Go to Page", "Log Popup", "openGitProject"])
         assert.deepEqual(match.find([{ label: "Quit", keywords: ["vscode"] }], "vscode", undefined, "words").length, 1)
+    })
+
+    it("does not look at accents and capitals, but at capitals with smartCase", () => {
+        const all = ["Zürich Map", "Café", "Łódź", "Smørrebrød", "Git: Pull", "Cafe\u0301 Noir"].map((label) => ({ label }))
+        for (const type of /** @type {const} */ (["fuzzy", "contiguous", "words"])) {
+            const found = (text, smart) => match.find(all, text, undefined, type, smart).map(({ row }) => row.label.normalize("NFC"))
+            assert.deepEqual([found("zurich"), found("ZÜRICH"), found("Zu\u0308rich")], [["Zürich Map"], ["Zürich Map"], ["Zürich Map"]], type)
+            assert.deepEqual([found("lodz"), found("smorrebrod"), found("GIT")], [["Łódź"], ["Smørrebrød"], ["Git: Pull"]], type)
+            assert.deepEqual(found("café").sort(), ["Café", "Café Noir"], type)
+            assert.deepEqual([found("GIT", true), found("Git", true), found("git", true)], [[], ["Git: Pull"], ["Git: Pull"]], type)
+        }
+        const at = new Map()
+        match.find(all, "map", at, "words")
+        assert.deepEqual(at.get(all[0]), [7, 8, 9])
+    })
+
+    it("guesses a text with one mistake in a word", () => {
+        const all = ["System Settings", "Safari", "Mail", "Set Volume"].map((label) => ({ label, keywords: label === "Mail" ? ["letters"] : [] }))
+        const guessed = (text) => match.guess(all, text).map(({ row }) => row.label)
+        // Swapped, wrong, missing, too many, and at the end.
+        for (const text of ["settigns", "sattings", "setings", "setttings", "settingz", "SETTIGNS"]) assert.deepEqual(guessed(text), ["System Settings"], text)
+        assert.deepEqual(guessed("sy settigns"), ["System Settings"])
+        assert.deepEqual(guessed("lettesr"), ["Mail"])
+        // The first letter, two mistakes, and a short word.
+        assert.deepEqual([guessed("aettings"), guessed("settigsn"), guessed("mal"), guessed("mxl")], [[], [], [], []])
+        assert.deepEqual(guessed("sxt volume"), [])
     })
 
     it("scores the best match with 1, and nothing without a text", () => {

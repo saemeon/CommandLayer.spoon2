@@ -137,7 +137,7 @@ key, `in`, `not in`, and numeric comparison. `=~` takes a JavaScript regular exp
 
 ## Matching and ranking
 
-Matching is the kernel's (`core/match.js`): the vendored JavaScript port of fzf, synchronous, and `words` after VS Code. The order is a ranker's.
+Matching is the kernel's (`core/match.js`): the vendored JavaScript port of fzf, synchronous, and `words` after VS Code. Accents and capitals are taken out of both sides first. When a list finds nothing and no source is still busy, `match.guess` allows one typing mistake a word; the text commands follow those rows. The order is a ranker's.
 A plugin brings one with `rankers`, and `quickOpen.ranker` chooses it; empty, or without the plugin, the better match comes first.
 
 | Member of a ranker | Meaning |

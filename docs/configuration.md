@@ -184,10 +184,14 @@ These settings are on the page Search of the settings window.
 | Setting | Values |
 |---|---|
 | `quickOpen.matchType`: how a text finds a row | `fuzzy` (default): other letters may stand between the typed ones, so `stdio` finds Visual Studio Code. `words`: the letters stand together, or each part starts a word, so `vsc` finds it. `contiguous`: the letters stand together, so `stud` finds it |
+| `quickOpen.smartCase` | `false` (default): capitals make no difference. `true`: a capital you type finds only a capital. Accents never count: `zurich` finds Zürich |
+| `quickOpen.typoTolerance` | `true` (default): when nothing is found, one mistake in a word of four letters or more is allowed, so `settigns` finds System Settings |
 | `ranking.usage`: which of the rows you used come first | `recency` (default): used last. `frequency`: used most. `frecency`: used often, where older use counts less |
 | `ranking.whenTyped`: what your use does once you type | `ignore`: nothing. `tiebreak`: decides between equal matches. `bonus` (default): counts beside the match. `first`: used rows come before all others that match |
 | `ranking.learn`: puts first what you picked for the same text before | `true` (default), `false` |
 | `quickOpen.ranker`: what orders the rows | `ranking` (default), a ranker of a [plugin](plugins.md), or empty for the match alone |
+
+With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has these letters together, `^map` starts with them, `git !push` is without push, and `maps | mail` is either.
 
 The table "Like Other Tools" on that page has settings that come close to VS Code, Albert, zoxide, rofi, Raycast, Flow Launcher, PowerToys Run, fzf and dmenu. Use sets a whole row. It is not exact: a tool can have scores of its own, and Spotlight, Alfred and LaunchBar do not say how they order.
 

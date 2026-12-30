@@ -202,6 +202,10 @@ describe("the match type", () => {
         assert.deepEqual(await found(contiguous, "gma"), [])
         assert.deepEqual(await found(contiguous, "amm"), ["Gamma"])
         assert.deepEqual(await found(contiguous, "mma ga"), ["Gamma"])
+        // Only when nothing is found, and not when it is switched off.
+        assert.deepEqual(await found({}, "gmamma"), ["Gamma"])
+        assert.deepEqual(await found({ "quickOpen.typoTolerance": false }, "gmamma"), [])
+        assert.deepEqual([await found({}, "GAMMA"), await found({ "quickOpen.smartCase": true, "quickOpen.typoTolerance": false }, "GAMMA")], [["Gamma"], []])
     })
 })
 
