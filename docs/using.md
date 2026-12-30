@@ -31,6 +31,10 @@ These work while the launcher is open:
 
 All of them can be changed. See [Keys](configuration.md#keys).
 
+## Files
+
+`cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
+
 ## Actions
 
 `cmd+k` shows what can be done with the selected row: a file can be opened with another app, copied or shown in Finder; an app can be quit. "Set Keybinding…" gives a row its own key.

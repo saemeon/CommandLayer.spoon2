@@ -55,6 +55,16 @@ function parseRecent(stdout) {
         .sort((a, b) => a.used < b.used ? 1 : a.used > b.used ? -1 : 0).map((file) => file.path)
 }
 
+/**
+ * Splits `file.py:12` into the name and the line. A text without a line is the name alone.
+ * @param {string} text
+ * @returns {{ name: string, line?: number }}
+ */
+function parseLine(text) {
+    const [, name, line] = /^(.*[^:\s]):(\d*)$/.exec(text.trim()) ?? [null, text.trim(), ""]
+    return Number(line) >= 1 ? { name, line: Number(line) } : { name }
+}
+
 const withoutSlash = (path) => path.length > 1 ? path.replace(/\/$/, "") : path
 const nameOf = (path) => withoutSlash(path).slice(withoutSlash(path).lastIndexOf("/") + 1)
 const parentOf = (path) => withoutSlash(path).slice(0, withoutSlash(path).lastIndexOf("/")) || "/"
@@ -74,6 +84,12 @@ function plugin(cl) {
     const row = (path, kind) => ({
         kind, id: path, path, label: nameOf(path), description: short(path), icon: { file: path }, command: "files.open",
     })
+
+    // A file found with a line opens in the editor there; a folder has no lines.
+    const rowAt = (path, line) => {
+        if (cl.host.fs.isDirectory(path)) return row(path, "folder")
+        return line ? { ...row(path, "file"), line, description: `${short(path)}:${line}`, command: "files.openInEditor" } : row(path, "file")
+    }
 
     // The list of the last open is shown at once and read again behind it.
     function readRecent() {
@@ -102,12 +118,27 @@ function plugin(cl) {
     }
 
     async function searchRows(query, ctx, signal) {
-        if (query.trim().length < 2) return []
-        const args = searchArgs(query, cl.host.expand(cl.setting("searchRoot")))
+        const { name, line } = parseLine(query)
+        if (name.length < 2 || isPath(name)) return []
+        const args = searchArgs(name, cl.host.expand(cl.setting("searchRoot")))
         const result = await cl.exec("/usr/bin/mdfind", args, { signal })
         if (signal?.aborted || result.code !== 0) return []
         return result.stdout.split("\n").filter(Boolean).slice(0, cl.setting("searchLimit"))
-            .map((path) => row(path, cl.host.fs.isDirectory(path) ? "folder" : "file"))
+            .map((path) => rowAt(path, line))
+    }
+
+    // A path typed as `/…` or `~/…`: what it names, then what is in its folder and starts the same.
+    const isPath = (text) => /^(~?\/|~$)/.test(text)
+    function pathRows(query) {
+        if (!isPath(query.trim())) return []
+        const { name, line } = parseLine(query)
+        const typed = cl.host.expand(name === "~" ? "~/" : name)
+        const folder = typed.slice(0, typed.lastIndexOf("/") + 1)
+        const start = typed.slice(folder.length)
+        const names = cl.host.fs.list(folder)
+            .filter((each) => each.toLowerCase().startsWith(start.toLowerCase()) && (start.startsWith(".") || !each.startsWith(".")))
+            .sort((a, b) => Number(b === start) - Number(a === start) || a.localeCompare(b))
+        return names.slice(0, cl.setting("searchLimit")).map((each) => rowAt(folder + each, line))
     }
 
     async function finderSelection() {
@@ -160,7 +191,7 @@ function plugin(cl) {
         commands: [
             command("open", "Open", (item) => cl.executeCommand("system.open", { target: pathsOf(item) })),
             command("openInEditor", "Open in Editor", async (item) => {
-                for (const path of pathsOf(item)) await cl.executeCommand("editor.open", { target: path })
+                for (const path of pathsOf(item)) await cl.executeCommand("editor.open", item.line ? { target: path, line: item.line } : { target: path })
             }),
             // A terminal opens in one folder: the first, or the folder a file is in.
             command("openInTerminal", "Open in Terminal", (item) =>
@@ -170,6 +201,7 @@ function plugin(cl) {
         ],
         sources: {
             "files.recent": { mode: "list", kinds: ["file"], pickers: ["files"], rows: recentRows },
+            "files.path": { mode: "search", kinds: ["file", "folder"], pickers: ["files", "root"], rows: pathRows },
             "files.search": { mode: "search", kinds: ["file", "folder"], pickers: ["files"], rows: searchRows },
         },
         previews: { file: preview, folder: preview, project: preview },
@@ -182,4 +214,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { namePredicate, searchArgs, parseRecent })
+module.exports = Object.assign(plugin, { namePredicate, searchArgs, parseRecent, parseLine })

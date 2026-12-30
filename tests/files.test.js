@@ -25,7 +25,7 @@ function withCommands(options) {
         services: {
             home: "/Users/me",
             expand: (path) => path.replace(/^~/, "/Users/me"),
-            fs: { isDirectory: (path) => !/\.\w+$/.test(path) },
+            fs: { isDirectory: (path) => !/\.\w+$/.test(path), list: (path) => options?.folders?.[path] ?? [] },
             applications: { running: () => [], frontmost: () => ({ id: options?.frontmost ?? "com.apple.finder", name: "Front" }) },
         },
     })
@@ -106,6 +106,42 @@ describe("files", () => {
         assert.deepEqual(host.execs.at(-1).args, ["-onlyin", "/Users/me/Git", "-name", "wiki"])
         assert.deepEqual(host.labels(), ["wiki", "wiki.md"])
         assert.equal(host.view.rows[0].description, "~/Git/wiki")
+    })
+
+    it("reads a line after a name", () => {
+        const { parseLine } = plugin("files")
+        assert.deepEqual(parseLine("run me.py:12"), { name: "run me.py", line: 12 })
+        assert.deepEqual(parseLine("run.py:"), { name: "run.py" })
+        assert.deepEqual(parseLine("run.py:0"), { name: "run.py" })
+        assert.deepEqual(parseLine("a:b"), { name: "a:b" })
+    })
+
+    it("opens name:12 in the editor at that line, and a folder as before", async () => {
+        const { kernel, host, calls } = withCommands()
+        kernel.enter({ query: "files wiki:12" })
+        await tick()
+        await tick()
+        assert.deepEqual(host.execs.at(-1).args.slice(-2), ["-name", "wiki"])
+        assert.deepEqual(host.view.rows.map((row) => row.description), ["~/Git/wiki", "~/wiki.md:12", "/tmp/wiki.txt:12"])
+        await host.pick("wiki.md")
+        assert.deepEqual(calls, [["editor.open", { target: "/Users/me/wiki.md", line: 12 }]])
+    })
+
+    it("finds a typed path in the root and in Files, without a search by name", async () => {
+        const { kernel, host, calls } = withCommands({ folders: { "/Users/me/": ["Git", "gin.txt", ".git", "Music"], "/Users/me/Git/": ["b.md", "a.md"] } })
+        const found = async (text) => { await host.type(text); await tick(); return host.view.rows.filter((row) => row.description?.startsWith("~/")).map((row) => row.label) }
+        kernel.enter()
+        await tick()
+        assert.deepEqual(await found("~"), ["gin.txt", "Git", "Music"])
+        assert.deepEqual(await found("~/Git"), ["Git"])
+        assert.deepEqual(await found("~/gi"), ["gin.txt", "Git"])
+        assert.deepEqual(await found("~/.g"), [".git"])
+        assert.deepEqual(await found("/Users/me/Git/"), ["a.md", "b.md"])
+        assert.deepEqual(await found("~/none/"), [])
+        assert.deepEqual(await found("files ~/Git/b.md:3"), ["b.md"])
+        assert.equal(host.execs.some((call) => call.args.includes("-name")), false)
+        await host.pick("b.md")
+        assert.deepEqual(calls, [["editor.open", { target: "/Users/me/Git/b.md", line: 3 }]])
     })
 
     it("opens a picked file with the system", async () => {

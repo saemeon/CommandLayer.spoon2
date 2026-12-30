@@ -1193,3 +1193,6 @@ The Search page starts with matching and ranking. A plugin can declare `presets`
 
 ## [2026-12-30] done | Run and keep the launcher open: shift+return
 `quickOpen.acceptInBackground` (VS Code's name for it, there on the right arrow in some lists), as a keybinding a person can change. It is `after: "stay"` for one pick, so every row has it. Raycast uses shift+cmd+return for Paste and Keep Window Open.
+
+## [2026-12-30] done | A line after a file name, and typed paths
+`name:12` in Files opens the editor there. A text that starts with `/` or `~` lists that folder, in the first list and in Files, and is not searched by name. A hidden file shows once its dot is typed.
