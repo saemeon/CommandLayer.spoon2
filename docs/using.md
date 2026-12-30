@@ -150,15 +150,6 @@ A word that is heard wrongly again and again becomes a search word of the right 
 
 You see what was picked before it runs. Press return, or answer: "yes" runs it, "continue" runs it and listens again, "stop" closes it. `"fm.askFirst": false` runs it at once.
 
-### Siri
-
-Siri can pass a sentence on through a shortcut of your own. In the Shortcuts app, make one with the name you want to say:
-
-1. "Ask for Input", with the question "What shall I do?"
-2. "Run Shell Script", with the input passed as arguments, and `"/path/to/CommandLayer.spoon2/scripts/say.sh" "$1"`
-
-It needs the plugin Apple's Language Model, and Hammerspoon's command line tool `hs2` switched on.
-
 ## Programs
 
 Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and say what they need. Pick one to see how to install it.
