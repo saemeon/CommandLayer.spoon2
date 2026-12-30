@@ -230,85 +230,116 @@ function speakWorld(plugins, { settings = {}, services = {}, answer = () => null
 }
 
 describe("voice", () => {
-    // `heard` is what the field holds at each look; the last one stays.
-    function world({ heard = [""], ready = 1, settings = {}, stops = [] } = {}) {
-        let [tries, on] = [0, false]
+    // `heard` is what the listener gives once it is told to finish.
+    function world({ heard = { text: "" }, built = true, error = "", settings = {} } = {}) {
+        const calls = []
         const made = speakWorld(["voice"], { settings, services: { voice: {
-start: () => { on = ++tries >= ready; return on },
-            stop: () => { if (on) stops.push("off"); on = false },
-            text: () => heard.length > 1 ? heard.shift() : heard[0],
+            isBuilt: () => built, build: async () => { calls.push("build"); built = !error; return error },
+            listen: (languages, done) => { calls.push(["listen", ...languages]); return { finish: () => { calls.push("finish"); done(heard) }, cancel: () => { calls.push("cancel"); done(null) } } },
         } } })
         const press = async () => { made.kernel.executeCommand("voice.search"); await wait() }
         // As a key does it: the command's own `released`.
         const release = async (after) => { made.host.time += after; made.kernel.getCommands().find(({ id }) => id === "voice.search").released(); await wait() }
-        return Object.assign(made, { press, release, stops, tries: () => tries })
+        return Object.assign(made, { press, release, calls })
     }
-    const speak = async (options) => { const made = world(options); await made.press(); await made.elapse(3); await made.release(900); await made.elapse(); return made }
+    const speak = async (options) => { const made = world(options); await made.press(); await made.release(900); return made }
 
-    it("runs what was said once the key is let go and the text is quiet", async () => {
-        const made = await speak({ heard: ["", "Dark", "Dark", "Dark mode"] })
-        assert.deepEqual([made.ran.map(([id]) => id), made.host.visible, made.stops, made.host.alerts], [["others.dark"], false, ["off"], ["System: Toggle Dark Mode"]])
-        for (const text of ["open Brave", "Brave öffnen"]) assert.deepEqual((await speak({ heard: [text] })).ran, [["apps.open", "Brave Browser"]])
-    })
-
-    it("does nothing while the key is held", async () => {
-        const made = world({ heard: ["Dark mode"] })
+    it("listens while the key is held, and runs what was said", async () => {
+        const made = world({ heard: { text: "Dark mode" }, settings: { "voice.languages": ["en_US", "de_CH"] } })
         await made.press()
-        await made.elapse()
-        assert.deepEqual([made.ran, made.host.visible, made.waiting()], [[], true, 0])
+        assert.deepEqual([made.ran, made.calls], [[], [["listen", "en_US", "de_CH"]]])
+        await made.release(900)
+        assert.deepEqual([made.ran.map(([id]) => id), made.host.alerts], [["others.dark"], ["System: Toggle Dark Mode"]])
+        for (const text of ["open Brave", "Brave öffnen"]) assert.deepEqual((await speak({ heard: { text } })).ran, [["apps.open", "Brave Browser"]])
     })
 
     it("takes a tap as the start, and the next one as the end", async () => {
-        const made = world({ heard: ["lock screen"] })
+        const made = world({ heard: { text: "lock screen" } })
         await made.press()
-        await made.elapse(3)
         await made.release(100)
-        await made.elapse()
-        assert.deepEqual([made.ran, made.host.visible], [[], true])
+        assert.deepEqual([made.ran, made.calls.length], [[], 1])
+        await made.press()
+        await made.release(100)
+        assert.deepEqual([made.ran.map(([id]) => id), made.calls.at(-1)], [["others.lock"], "finish"])
+    })
+
+    it("stops by itself after a while", async () => {
+        const made = world({ heard: { text: "lock screen" } })
         await made.press()
         await made.elapse()
         assert.deepEqual(made.ran.map(([id]) => id), ["others.lock"])
     })
 
-    it("leaves the list open when several fit, and still asks before a command that asks", async () => {
-        const several = await speak({ heard: ["screen"] })
-        assert.deepEqual([several.ran, several.host.visible], [[], true])
-        const restart = await speak({ heard: ["restart"] })
+    it("opens the search with the text when several fit, and still asks before a command that asks", async () => {
+        const several = await speak({ heard: { text: "screen" } })
+        assert.deepEqual([several.ran, several.host.visible, several.host.view.query], [[], true, "screen"])
+        const restart = await speak({ heard: { text: "restart" } })
         assert.deepEqual([restart.ran, restart.host.visible], [[], true])
     })
 
-    it("says so when nothing was heard, or when dictation does not start", async () => {
-        const silent = await speak({ heard: [""] })
-        assert.deepEqual([silent.host.alerts, silent.host.visible], [["Nothing heard"], false])
-        const made = world({ ready: Infinity })
-        await made.press()
-        await made.elapse()
-        assert.match(made.host.alerts.at(-1), /Dictation did not start/)
+    it("says what went wrong, and is quiet after a cancel", async () => {
+        assert.deepEqual((await speak({ heard: { text: " " } })).host.alerts, ["Nothing heard"])
+        assert.deepEqual((await speak({ heard: { error: "There is no microphone" } })).host.alerts, ["Voice: There is no microphone"])
+        const left = await speak({ heard: null })
+        assert.deepEqual([left.ran, left.host.alerts], [[], []])
     })
 
-    it("does not take the item that stops dictation for a start", () => {
-        const file = require.resolve("../CommandLayer.spoon2/host/services/voice.js")
-        const [chosen, before] = [[], global.hs]
-        let title = "Stop Dictation"
-        const app = { getMenuItems: () => [{ title: "Edit", items: [{ title, enabled: true }] }], selectMenuItemByPath: (path) => { chosen.push(path[1]); return true } }
-        global.hs = { appinfo: {}, application: { matchingBundleID: () => app }, ax: { applicationElement: () => null } }
-        try {
-            const { voice } = require(file)()
-            assert.equal(voice.start(), false)
-            title = "Start Dictation"
-            voice.stop()
-            assert.deepEqual([voice.start(), chosen], [true, ["Stop Dictation", "Start Dictation"]])
-        } finally { global.hs = before }
+    it("builds the listener at the first use, and does not listen yet", async () => {
+        const made = await speak({ built: false })
+        assert.deepEqual(made.calls, ["build"])
+        assert.match(made.host.alerts.at(-1), /^Ready/)
+        assert.equal((await speak({ built: false, error: "no compiler" })).host.alerts.at(-1), "Voice: no compiler")
     })
 
     it("gives the text to the command in its setting", async () => {
-        const made = await speak({ heard: ["Dark mode"], settings: { "voice.command": "others.take" } })
+        const made = await speak({ heard: { text: "Dark mode" }, settings: { "voice.command": "others.take" } })
         assert.deepEqual(made.ran, [["others.take", { text: "Dark mode" }]])
     })
+})
 
-    it("does nothing once the field asks for something else", async () => {
-        const made = await speak({ heard: ["Dark mode", null] })
-        assert.deepEqual(made.ran, [])
+describe("the listener", () => {
+    function start() {
+        const [written, log, before] = [[], [], global.hs]
+        const made = {}
+        const canvas = { level: () => canvas, clickActivating: () => canvas, ignoreMouseEvents: () => canvas, show() {}, replaceElements: (all) => { written.push(all[2].text) }, destroy: () => { log.push("display gone") } }
+        global.hs = /** @type {any} */ ({
+            screen: { main: () => ({ frame: { x: 0, y: 0, w: 1000, h: 800 } }) }, canvas: { create: () => canvas }, appinfo: { environment: {} },
+            hotkey: { create: (_, name, pressed) => { made[name] = pressed; return { enable() {}, disable: () => { log.push("escape free") }, destroy() {} } } },
+            task: { create: (_, args, ended, environment, stream) => { Object.assign(made, { args, ended, out: (text) => stream("stdout", text) }); return { isRunning: true, start() {}, closeInput: () => { log.push("input ends") }, terminate: () => { log.push("stopped") } } } },
+        })
+        const { voice } = require("../CommandLayer.spoon2/host/services/voice.js")({ home: "/home" })
+        const heard = []
+        const ear = voice.listen(["en_US"], (what) => { heard.push(what) })
+        return { ...made, made, ear, heard, written, log, restore: () => { global.hs = before } }
+    }
+
+    it("shows what it hears, also in cut lines, and gives the last text once", () => {
+        const { made, ear, heard, written, log, restore } = start()
+        try {
+            made.out('{"listening":true}\n{"live":"To')
+            made.out('ggle"}\n')
+            assert.deepEqual(written, ["…", "Speak now", "Toggle"])
+            ear.finish()
+            assert.deepEqual([heard, log], [[], ["input ends"]])
+            made.out('{"text":"Toggle"}\n')
+            made.ended()
+            assert.deepEqual(heard, [{ text: "Toggle" }])
+            assert.ok(log.includes("display gone") && log.includes("escape free"))
+        } finally { restore() }
+    })
+
+    it("stops on escape, and says so when the program ends early", () => {
+        const left = start()
+        try {
+            left.made.escape()
+            assert.deepEqual(left.heard, [null])
+            assert.ok(left.log.includes("stopped"))
+        } finally { left.restore() }
+        const broken = start()
+        try {
+            broken.made.ended()
+            assert.deepEqual(broken.heard, [{ error: "The listener stopped" }])
+        } finally { broken.restore() }
     })
 })
 

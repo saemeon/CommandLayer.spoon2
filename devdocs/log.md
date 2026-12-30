@@ -1348,3 +1348,6 @@ Owner: "research again … maybe try multiple different ways … kind of offer i
 - Giving `fm` both texts is worse (German 2 of 8). A list of our names (`contextualStrings`) helped 2 of 16 in the German voice and costs about 1 s.
 - The transcriber gave empty texts with the preset `phrase`; `progressiveShortDictation` works.
 - Siri AI: an app offers its own actions only with `@AppIntent(.tool)`, macOS 27.3, Xcode and a development signature (https://developer.apple.com/documentation/appintents/siri-ai-developer-preview). While Siri AI is on, Spotlight's icon is gone from the menu bar (owner). That Siri takes MCP servers is claimed by one blog and denied by two others.
+
+## [2026-12-30] done | Speak a Command has its own listener
+Owner, after a test in the terminal with their own voice: "Good, build it in". `lib/listen.swift` listens in all languages of `voice.languages` at once and keeps the text it is surest of; it runs only while the key is held, about 0.2 s from start to end with a sound file. It is the first compiled part: the source ships, and each Mac builds it once. Dictation in the launcher's field is gone, with its state that stayed on.

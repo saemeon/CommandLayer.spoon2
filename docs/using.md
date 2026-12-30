@@ -127,13 +127,19 @@ Confetti, Fireworks, Snow, Rain, Thunder and "Emoji Rain…" play over the scree
 
 These are experiments; any of them can change or go.
 
-**Speak a Command** opens the launcher with macOS's dictation on. Hold its key, speak, and let the key go; or tap it before and after. Dictation needs about a second to begin. It must be on in System Settings, Keyboard, and writes in the language you set there. Give it a key:
+**Speak a Command** listens while you hold its key, and shows what it hears. Speak, and let the key go; or tap it before and after. Escape stops it. Your voice stays on this Mac. Give it a key:
 
 ```json
 { "key": "ctrl+alt+v", "global": true, "command": "voice.search" }
 ```
 
-A command or app whose name you said runs, such as "dark mode", "open Safari" or "Safari öffnen". When several fit, the list stays open. A command that asks first, such as Restart, still asks.
+At the first use it builds a small program, which takes some seconds and needs macOS 26 and Apple's command line tools (`xcode-select --install`). macOS then asks once for the microphone. Say in `settings.json` which languages you speak; all are listened for at once:
+
+```json
+"voice.languages": ["en_US", "de_CH"]
+```
+
+A command or app whose name you said runs, such as "dark mode", "open Safari" or "Safari öffnen". When several fit, the search opens with what you said. A command that asks first, such as Restart, still asks.
 
 **Do What I Say** takes a whole sentence, such as "put this window on the left" or "Bildschirm sperren". Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept the terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Type `do ` and the sentence, or speak it: Speak a Command then passes on what you said. You see what was picked and press return; `fm.askFirst` changes that.
 

@@ -6,7 +6,7 @@
 const spoken = require("../lib/spoken.js")
 
 const NONE = "NONE"
-const INSTRUCTIONS = "The user speaks to a Mac in English, German or both. Choose the one command from the list that does what they say. A name without a colon is an app to open. Choose NONE when no command does it."
+const INSTRUCTIONS = "The user speaks to a Mac in English, German or both. Speech recognition may have misheard words that sound alike. Choose the one command from the list that does what they say. A name without a colon is an app to open. Choose NONE when no command does it."
 // `fm` takes the form of its answer from a file only. The texts come as arguments, never as a part of the script.
 const ASK = 'form=$(mktemp) && cat > "$form" && fm respond --greedy --no-stream --schema "$form" -i "$1" "$2"; code=$?; rm -f "$form"; exit $code'
 
