@@ -1178,3 +1178,12 @@ The project takes such requests: colours (#236, 8 days), text sizes (#226, 14 da
 ## [2026-12-30] done | The key beside a command works now, and a removal respects its condition
 Found by reading VS Code's source against ours. The key shown was the newest one, also when its `when` did not hold; now it is the newest that does. A condition on the row or the list is not known there, so such a key is shown.
 A `-command` entry with a `when` removed every key of the command. It removes the keys with the same condition now, and one that matches none is a problem. VS Code compares by implication, so `a` also removes `a && b`; here the conditions must be the same, spaces aside.
+
+## [2026-12-30] decision | The order is a plugin's: rankers
+The owner wants the last used command on top (Zoom In several times), and rankers that can be swapped. Read before: how about 25 tools rank, and VS Code's palette in its source at 1.151.1.
+They differ in what counts as use, in what use does once text is typed (nothing, tie-break, bonus, first), and in learning per text; these are the three settings of `plugins/ranking.js`.
+The old rule could not promise the last used row on top: used three times within an hour beat used once a minute ago. The default is now `recency` with `bonus` and learning.
+The ranker keeps its own numbers (the owner's idea, after zoxide), the kernel only saves them. Old picks fade with each new pick (Albert's rule), not with the clock, so a holiday changes nothing.
+What was picked for a text no longer fades. The numbers of `state.json` up to 0.70 are taken over. An application's internal command no longer counts as used beside the row that was picked.
+The actions of `cmd+k` have a fixed order: with the last used first, return would run the last action on any row.
+

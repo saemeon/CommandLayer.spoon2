@@ -114,7 +114,7 @@ describe("submenus as favorites", () => {
         },
         keybindings: [{ key: "ctrl+alt+k m", command: "sub.go", global: true }],
     })
-    const made = (settings, written = []) => setup([plugin("workbench"), plugin("favorites"), submenus, writer(written)], { settings: JSON.stringify(settings) })
+    const made = (settings, written = []) => setup([plugin("workbench"), plugin("ranking"), plugin("favorites"), submenus, writer(written)], { settings: JSON.stringify(settings) })
 
     it("keep their name and icon, and escape leads back", async () => {
         const written = []

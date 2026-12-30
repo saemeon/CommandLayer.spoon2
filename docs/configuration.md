@@ -7,6 +7,7 @@
 - [Shell commands](#shell-commands)
 - [Your own actions](#your-own-actions)
 - [Tasks of a project](#tasks-of-a-project)
+- [Search and ranking](#search-and-ranking)
 - [Lists and their order](#lists-and-their-order)
 - [Lists of commands](#lists-of-commands)
 - [Key sequences](#key-sequences)
@@ -167,6 +168,19 @@ An action is offered for a text, a file or a link: with `cmd+k` on a row, and wi
 - Favorites come first in the first list while nothing is typed. `cmd+k` adds and removes them. A list or submenu is `quickOpen` with its name as `picker`, or with the `keys` that lead to a group of keybindings; `icon` changes its icon. If you set `sections` for `root` yourself, add `{ "source": "favorites", "title": "Favorites" }`.
 - Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
 
+## Search and ranking
+
+These settings are on the page Search of the settings window.
+
+| Setting | Values |
+|---|---|
+| `ranking.usage`: which of the rows you used come first | `recency` (default): used last. `frequency`: used most. `frecency`: used often, where older use counts less |
+| `ranking.whenTyped`: what your use does once you type | `ignore`: nothing. `tiebreak`: decides between equal matches. `bonus` (default): counts beside the match. `first`: used rows come before all others that match |
+| `ranking.learn`: puts first what you picked for the same text before | `true` (default), `false` |
+| `quickOpen.ranker`: what orders the rows | `ranking` (default), a ranker of a [plugin](plugins.md), or empty for the match alone |
+
+The actions of `cmd+k` keep their place. What you used is kept in `state.json`.
+
 ## Lists and their order
 
 A list has a name and, usually, a prefix. `pickers` in `settings.json` changes a list or adds one:
@@ -190,7 +204,7 @@ A list has a name and, usually, a prefix. `pickers` in `settings.json` changes a
 
 - `root` is the list without a prefix. `sections`: what comes first while nothing is typed; the rest follows. The source has to be part of the list.
 - `"without": ["appmenus", "git.init"]` leaves a source, a command or another list out of a list. In the settings window these are switches.
-- `work` is a new list with the rows of two sources. With `"order": "given"` they stay in the order of `sources` while nothing is typed; without it, what is used often comes first.
+- `work` is a new list with the rows of two sources. With `"order": "given"` they stay in the order of `sources` while nothing is typed; without it, the rows you used come first.
 - Typed text always orders the rows by match.
 
 Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. New kinds of rows come from a [plugin](plugins.md).

@@ -42,7 +42,11 @@ You can add [actions of your own](configuration.md#your-own-actions).
 
 ## Order of the rows
 
-Typed text orders the rows by match. Among similar matches, what you use often comes first. What you picked for the same letters before counts most: if you pick Terminal for `t`, it comes first for `t`.
+With nothing typed, what you used last is on top. So Zoom In is there again when you want to zoom once more.
+
+Typed text orders the rows by match. Among similar matches, what you used last comes first. What you picked for the same letters before counts most: if you pick Terminal for `t`, it comes first for `t`.
+
+You can [choose another order](configuration.md#search-and-ranking). `cmd+k` and Reset Ranking forgets the use of one row, and the command "Reset Ranking of Everything" that of all.
 
 When nothing matches, the launcher offers commands that take your text, such as a web search. You can [choose which](configuration.md#aliases-favorites-and-fallbacks).
 

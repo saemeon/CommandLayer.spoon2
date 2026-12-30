@@ -137,9 +137,20 @@ key, `in`, `not in`, and numeric comparison. `=~` takes a JavaScript regular exp
 
 ## Matching and ranking
 
-Matching is the vendored JavaScript port of fzf, synchronous. Ranking is match score with
-frecency, zoxide's algorithm. A row that was picked for the very text that is typed counts more:
-`state.json` keeps the pairs of a short text and a row, in the same algorithm. Neither is a plug point.
+Matching is the kernel's: the vendored JavaScript port of fzf, synchronous. The order is a ranker's.
+A plugin brings one with `rankers`, and `quickOpen.ranker` chooses it; empty, or without the plugin, the better match comes first.
+
+| Member of a ranker | Meaning |
+|---|---|
+| `rank(found, text)` | Returns the entries `{ row, key, score }` in order. They come with the best match first; `score` is 1 for the best, and 0 for all with no text. Called for every key typed, so it has to be quick. |
+| `picked(key, text)` | Optional: a row was picked. `text` is empty when the row was not found by it. |
+| `forget(key)` | Optional: forgets a row, or every row without a key. |
+| `save()`, `load(saved)` | Optional: what the ranker keeps, as JSON. The kernel writes it to `state.json` under the ranker's name and never reads it. `load` gets `undefined` at first. |
+| `displayName` | Optional: its name for a person. |
+
+A ranker keeps its own numbers and has to bound them. It draws nothing and adds no rows: a row it leaves out comes last. One that
+fails is a problem shown. It is not asked about an untyped list with `order: "given"`, a view, or the rows that a search source returns.
+The shipped one is `plugins/ranking.js`: for each row, and for each short text and row, a count, a faded sum and the number of the last pick.
 
 ## The panel helper
 
@@ -187,7 +198,7 @@ where rows or state are wanted.
 
 ## Not in v2
 
-Profiles, an in-launcher settings and keybindings editor, swappable matchers and rankers,
+Profiles, an in-launcher settings and keybindings editor, swappable matchers,
 a second presenter of our own (the seam is there; the webview built for the Lua launcher was
 slower and took focus), a presenter for one picker only.
 
@@ -224,6 +235,7 @@ the world through `cl`.
 | `links` | `{ "<word>": "https://…" }`: the pages of the tools its texts name. The settings window makes the word a link where it is first. |
 | `requires` | `{ name, install, program }`: what has to be on the Mac, how to install it, and its command line tool. `installed: () => boolean` in place of `program` for anything else. Without it the plugin's commands come last in every list, marked as not installed, and a pick or a key says what to install; `cl.executeCommand` still runs them. The kernel looks again at each open. `optional: true` when the plugin works without it: then it is only shown in the settings window. |
 | `presenters` | `{ "<name>": presenter }`, see "Presenter" below. The plugin of the one the kernel falls back on has no switch. |
+| `rankers` | `{ "<name>": ranker }`, see "Matching and ranking" above. Experimental. |
 | `previews` | `{ "<kind>": (row) => content }`: what is in a row of that kind, or a promise of it: `{ text }`, `{ image: path }` or `{ icon }`; nothing for no preview. Experimental, asked for only while `quickOpen.preview` is on. |
 | `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |

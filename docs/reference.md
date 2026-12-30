@@ -66,6 +66,7 @@ A prefix of a word ends with a space.
 | `quickOpen.presenter` | `"chooser"` | What draws the launcher. A plugin can add another. |
 | `quickOpen.preserveInput` | `90` | For how many seconds after closing the launcher without a pick it opens again with the same text. The text is selected, so typing replaces it. 0 always opens it empty. |
 | `quickOpen.preview` | `false` | Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list. |
+| `quickOpen.ranker` | `"ranking"` | What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use. |
 | `quickOpen.screen` | `"focusedWindow"` | The screen the launcher opens on. |
 | `quickOpen.style` |  | How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity. |
 | `quickOpen.without` |  | Commands that are switched off: no list shows them. Their keys still run them. |
@@ -420,6 +421,16 @@ Prefix: `radarr `
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `radarr.address` |  | Where your Radarr is, such as http://localhost:7878. The commands show once it is set. |
+
+### Ranking
+
+Orders the rows by how well they match and by what you used. Press cmd+k on a row and pick Reset Ranking to forget its use.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `ranking.learn` | `true` | Puts first what you picked for the same text before. |
+| `ranking.usage` | `"recency"` | Which of the rows you used come first. |
+| `ranking.whenTyped` | `"bonus"` | What your use does once you type. With nothing typed it always decides. |
 
 ### Raycast
 

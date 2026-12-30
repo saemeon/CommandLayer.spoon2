@@ -6,7 +6,6 @@
 
 const when = require("./when.js")
 const match = require("./match.js")
-const frecencyStore = require("./frecency.js")
 const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
 const schema = require("./schema.js")
@@ -70,6 +69,17 @@ const { symbols } = require("../lib/chord.js")
  */
 
 /**
+ * @typedef {object} Ranker What orders the rows. It keeps its own numbers; the kernel saves them.
+ * @property {string} [displayName] Its name for a person
+ * @property {(found: { row: Row, key: string, score: number }[], text: string) => { row: Row, key: string, score: number }[]} rank
+ *   Returns the same entries in order. They come with the best match first; `score` is 1 for the best and 0 with no text
+ * @property {(key: string, text: string) => void} [picked] A row was picked. `text` is empty when the row was not found by it
+ * @property {(key?: string) => void} [forget] Forgets a row, or every row
+ * @property {() => any} [save] What to keep, as JSON
+ * @property {(saved: any) => void} [load] Gets back what `save` gave; undefined at first
+ */
+
+/**
  * @typedef {object} Host What the kernel needs from the world.
  * @property {(name: string) => boolean} [hasProgram] Whether a command line tool is on the PATH
  * @property {Presenter} presenter The presenter used when no other is chosen, or the chosen one fails
@@ -85,7 +95,7 @@ const { symbols } = require("../lib/chord.js")
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "previews", "iconThemes", "picked", "needed", "dispose"],
+    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "previews", "iconThemes", "picked", "needed", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
@@ -96,7 +106,7 @@ const FIELDS = {
 
 // The parts of a declaration that hold more than one thing, and how.
 const LISTS = ["commands", "pickers"]
-const OBJECTS = ["links", "configuration", "configurationDefaults", "sources", "presenters", "previews", "iconThemes", "context"]
+const OBJECTS = ["links", "configuration", "configurationDefaults", "sources", "presenters", "rankers", "previews", "iconThemes", "context"]
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
 
 /**
@@ -107,7 +117,7 @@ const isObject = (value) => typeof value === "object" && value !== null && !Arra
 function readable(declaration, report) {
     const read = { ...declaration }
     // An entry of these is an object with fields of its own.
-    const isEntry = (part, value) => isObject(value) || !["configuration", "sources", "presenters", ...LISTS].includes(part)
+    const isEntry = (part, value) => isObject(value) || !["configuration", "sources", "presenters", "rankers", ...LISTS].includes(part)
     for (const part of [...LISTS, ...OBJECTS]) {
         const value = declaration[part]
         if (value === undefined) continue
@@ -140,9 +150,6 @@ const BACK = "back"
 // The arrow keys pass over a row faster than this, and it needs no preview then.
 const PREVIEW_SECONDS = 0.1
 
-// What was picked for a text is remembered for texts up to this length: a longer one is not typed again.
-const LEARNED_LENGTH = 24
-const LEARNED_PICKS = 2000
 
 // The texts that arrow up brings back. A longer one is not kept.
 const INPUTS = 100
@@ -202,6 +209,8 @@ function create(host, options = {}) {
     let described = []
     /** @type {Map<string, Presenter>} */
     const presenters = new Map()
+    /** @type {Map<string, Ranker>} */
+    const rankers = new Map()
     /** @type {Map<string, (row: any) => any>} What shows a row of a kind */
     const previews = new Map()
     /** @type {Map<string, (icon: any) => any>} */
@@ -227,10 +236,8 @@ function create(host, options = {}) {
     let removedKeybindings = []
     /** @type {settingsFile.Problem[]} */
     let problems = []
-    const frecency = frecencyStore.create(options.state?.frecency)
-    // The same for a text and the row picked for it.
-    const learned = frecencyStore.create({ maxAge: LEARNED_PICKS, ...options.state?.learned })
-    const learnedKey = (text, row) => `${text.trim().toLowerCase()}\n${rowKey(row)}`
+    /** @type {Record<string, any>} What each ranker keeps, by its name */
+    const rankings = { ...options.state?.rankings }
     /** @type {string[]} The texts something was picked with, the latest last */
     let inputs = list(options.state?.inputs).filter((text) => typeof text === "string")
     /** @type {{ picker: string, query: string, at: number } | null} What was typed when the launcher was closed without a pick */
@@ -264,6 +271,7 @@ function create(host, options = {}) {
         "quickOpen.keyGroups": { category: "Keybindings", type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string", description: "What the key guide says." }, icon: { type: "object", description: "An icon, such as { \"symbol\": \"play\" }." } } }, description: "Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m." },
         "quickOpen.preview": { category: "Appearance", type: "boolean", default: false, description: "Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list." },
         "quickOpen.matchType": { category: "Search", type: "string", default: "fuzzy", enum: ["fuzzy", "contiguous"], enumItemLabels: ["Fuzzy", "Contiguous"], enumDescriptions: ["Other letters may stand between the typed ones: vsc finds Visual Studio Code.", "The typed letters stand together: stud finds Visual Studio Code, and vsc does not. Words can be typed in any order."], description: "How a text finds a row. Contiguous finds less." },
+        "quickOpen.ranker": { category: "Search", type: "string", default: "ranking", description: "What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use." },
         "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
         "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
         "quickOpen.compact": { category: "Appearance", type: "boolean", default: false, description: "Shows only the search field until you type. Arrow down shows the list, with your favorites." },
@@ -278,12 +286,14 @@ function create(host, options = {}) {
         const choices = {
             "quickOpen.defaultPicker": [...pickers.keys()],
             "quickOpen.iconTheme": ["", ...iconThemes.keys()],
+            "quickOpen.ranker": ["", ...rankers.keys()],
             "quickOpen.guidePresenter": [...presenters.keys()],
             "quickOpen.presenter": [...presenters].filter(([, presenter]) => !presenter.keysOnly).map(([name]) => name),
         }
         const labels = {
             "quickOpen.defaultPicker": (name) => pickers.get(name)?.title ?? name,
             "quickOpen.iconTheme": (name) => name || "SF Symbols",
+            "quickOpen.ranker": (name) => name ? rankers.get(name)?.displayName ?? name : "By match alone",
             "quickOpen.guidePresenter": (name) => presenters.get(name)?.displayName ?? name,
             "quickOpen.presenter": (name) => presenters.get(name)?.displayName ?? name,
         }
@@ -540,6 +550,10 @@ function create(host, options = {}) {
             sources.set(sourceName, { ...source, name: sourceName, plugin: name })
         }
         for (const [presenterName, presenter] of Object.entries(declaration.presenters ?? {})) presenters.set(presenterName, presenter)
+        for (const [rankerName, ranker] of Object.entries(declaration.rankers ?? {})) {
+            if (typeof ranker.rank === "function") rankers.set(rankerName, ranker)
+            else problem(where, `rankers, ${rankerName}: has no function "rank"`)
+        }
         for (const [kind, preview] of Object.entries(declaration.previews ?? {})) {
             if (typeof preview === "function") previews.set(kind, preview)
             else problem(where, `previews, ${kind}: must be a function`)
@@ -564,6 +578,7 @@ function create(host, options = {}) {
      */
     function unloadAll() {
         hide()
+        keepRanking()
         for (const plugin of [...plugins.values()].reverse()) {
             try {
                 plugin.declaration.dispose?.()
@@ -578,6 +593,7 @@ function create(host, options = {}) {
         missing.clear()
         pickers.clear()
         presenters.clear()
+        rankers.clear()
         previews.clear()
         iconThemes.clear()
         contextKeys.clear()
@@ -654,6 +670,8 @@ function create(host, options = {}) {
             const shorter = keybindings.find((other) => other.global && !other.when && entry.chord.startsWith(`${other.chord} `))
             if (shorter) problem(entry.source, `${entry.chord}: ${shorter.chord} already runs ${shorter.command}`)
         }
+        // Up to 0.70 the kernel kept the use itself: a ranker that knows that form takes it over.
+        withRanker((ranker, name) => ranker.load?.(options.state && !options.state.rankings && !(name in rankings) ? options.state : rankings[name]))
         style = settings["quickOpen.style"]
         // A shipped command may belong to a plugin that is off; only what the person names is their mistake.
         for (const key of Object.keys(read.values)) {
@@ -939,6 +957,33 @@ function create(host, options = {}) {
         }
     }
 
+    // Asks the ranker the person chose. One that fails is a problem shown, and the better match comes first then.
+    function withRanker(ask) {
+        const name = settings["quickOpen.ranker"]
+        const ranker = rankers.get(name)
+        if (!ranker) return undefined
+        try {
+            return ask(ranker, name)
+        } catch (error) {
+            problem("ranker", `the ranker "${name}" failed: ${error.message}`)
+            log("error", `ranker ${name}: ${error.stack ?? error.message}`)
+            rankers.delete(name)
+            return undefined
+        }
+    }
+
+    const keepRanking = () => withRanker((ranker, name) => { rankings[name] = ranker.save?.() })
+
+    /** @returns {any[]} The rows that match, in the ranker's order. One it leaves out comes last. */
+    function ordered(rows, text, positions = undefined) {
+        const found = match.find(rows, text, positions, settings["quickOpen.matchType"]).map(({ row, score }) => ({ row, key: rowKey(row), score }))
+        const ranked = withRanker((ranker) => ranker.rank([...found], text).map((entry) => entry.row))
+        const rest = found.map((entry) => entry.row)
+        if (!ranked) return rest
+        const known = new Set(rest)
+        return [...new Set([...ranked.filter((row) => known.has(row)), ...rest])]
+    }
+
     // Works out the rows a level shows for what is typed.
     function compose(level) {
         const ctx = session.ctx
@@ -961,7 +1006,7 @@ function create(host, options = {}) {
             const fixed = typeof spec.rows === "function" ? spec.rows() : list(spec.rows)
             level.combined = fixed.concat(namedRows(spec, ctx), ...listNames.map((name) => level.lists.get(name).rows))
         }
-        const score = spec.order === "given" || spec.commands ? () => 0 : (row) => frecency.score(rowKey(row), host.now())
+        const isGiven = spec.order === "given" || Boolean(spec.commands)
         const seen = new Set()
         const rows = []
         const positions = level.positions = new Map()
@@ -986,12 +1031,12 @@ function create(host, options = {}) {
                     if (add(row, title)) count++
                 }
             }
-            for (const row of match.rank(level.combined, "", score)) add(row)
+            for (const row of isGiven ? level.combined : ordered(level.combined, "")) add(row)
         } else {
             for (const name of names) {
                 for (const row of level.searches.get(name)?.rows ?? []) if (row.first) add(row)
             }
-            for (const row of match.rank(level.combined, text, score, (row) => learned.score(learnedKey(text, row), host.now()), positions, settings["quickOpen.matchType"])) add(row)
+            for (const row of ordered(level.combined, text, positions)) add(row)
             for (const row of level.combined) if (row.alwaysShow) add(row)
         }
         for (const name of names) {
@@ -1241,13 +1286,12 @@ function create(host, options = {}) {
         }
     }
 
-    const saveState = () => host.saveState?.({ frecency: frecency.toJSON(), learned: learned.toJSON(), inputs })
+    const saveState = () => { keepRanking(); host.saveState?.({ rankings, inputs }) }
 
     async function activate(current, level, row, text) {
-        frecency.add(rowKey(row), host.now())
-        // Only for rows that the text was matched with: a web search is not a pick for its text.
         const typed = (text ?? "").trim()
-        if (typed && typed.length <= LEARNED_LENGTH && level.combined?.includes(row)) learned.add(learnedKey(typed, row), host.now())
+        // The text only for rows that it was matched with: a web search is not a pick for its text.
+        withRanker((ranker) => ranker.picked?.(rowKey(row), level.combined?.includes(row) ? typed : ""))
         if (level.switches && typed && level.query.length <= INPUT_LENGTH) inputs = [...inputs.filter((each) => each !== level.query), level.query].slice(-INPUTS)
         saveState()
         if (row.picker) {
@@ -1293,7 +1337,7 @@ function create(host, options = {}) {
     }
 
     async function showActions(current, row) {
-        const spec = { placeholder: `Actions for ${row.label}`, rows: actionRows(row, current.ctx), empty: "No actions for this row", presenter: current.level?.spec.presenter }
+        const spec = { placeholder: `Actions for ${row.label}`, rows: actionRows(row, current.ctx), empty: "No actions for this row", presenter: current.level?.spec.presenter, order: "given" }
         const result = await navigate(current, newLevel(spec, { item: row, actions: true }))
         return result === BACK ? STAY : result
     }
@@ -1480,7 +1524,9 @@ function create(host, options = {}) {
 
         const after = how.row?.after ?? command.after ?? CLOSE
         if (current && after === CLOSE) closeSession(current)
-        frecency.add(`command:${id}`, host.now())
+        // Run by its key, or picked in a view or a favorite, it is used as the command too.
+        const key = `command:${id}`
+        if (how.via === "id" || (how.via === "pick" && how.row?.kind === "command" && rowKey(how.row) !== key)) withRanker((ranker) => ranker.picked?.(key, ""))
         if (how.via === "pick") tellPicked({ command: id, args: { ...values }, row: how.row })
         const failed = (error) => {
             log("error", `${id}: ${error.stack ?? error.message}`)
@@ -1572,6 +1618,10 @@ function create(host, options = {}) {
         commands.set("quickOpen.clearInputHistory", {
             id: "quickOpen.clearInputHistory", title: "Forget the texts typed before", palette: false, plugin: "",
             run: () => { inputs = []; saveState() },
+        })
+        commands.set("quickOpen.resetRanking", {
+            id: "quickOpen.resetRanking", title: "Forget the use of a row, or of every row", palette: false, plugin: "",
+            run: (/** @type {any} */ args) => { withRanker((ranker) => ranker.forget?.(args?.row ? rowKey(args.row) : undefined)); saveState() },
         })
         sources.set("commands", { name: "commands", plugin: "", mode: "list", rows: commandRows })
     }

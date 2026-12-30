@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick } = require("./fakehost.js")
+const { setup, tick, plugin } = require("./fakehost.js")
 
 // A plugin with a root picker, a palette, apps and folders, and commands on them.
 function demo(log = []) {
@@ -537,27 +537,6 @@ describe("pickers", () => {
         assert.deepEqual(host.view.rows.map((r) => [r.label, r.description]), [
             ["Safari", "Apps"], ["a", undefined], ["ro", undefined], ["Mail", undefined], ["Maps", undefined],
         ])
-    })
-
-    it("puts rows picked before first, and saves the picks", async () => {
-        const { kernel, host } = setup([demo()])
-        kernel.enter()
-        await tick()
-        await host.pick("Maps")
-        assert.ok(host.saved.frecency.entries["app:com.apple.Maps"])
-        kernel.enter()
-        await tick()
-        assert.deepEqual(host.labels(), ["Maps", "Safari", "Mail"])
-        await host.type("ma")
-        assert.deepEqual(host.labels(), ["Maps", "Mail"])
-    })
-
-    it("starts with the picks the host saved", async () => {
-        const state = { frecency: { entries: { "app:com.apple.mail": { rank: 5, last: 999_000 } } } }
-        const { kernel, host } = setup([demo()], { state })
-        kernel.enter()
-        await tick()
-        assert.deepEqual(host.labels(), ["Mail", "Safari", "Maps"])
     })
 
     it("alerts when no picker is set as the default", async () => {
@@ -1139,7 +1118,7 @@ describe("core gaps", () => {
         assert.deepEqual(first.host.labels(), ["Status", "Up", "Slow"])
         await first.host.type("s")
         assert.deepEqual(first.host.labels(), ["Status", "Slow"])
-        const byUse = setup([lamp({})])
+        const byUse = setup([lamp({}), plugin("ranking")])
         byUse.kernel.enter()
         await tick()
         await byUse.host.pick("Up")
@@ -2149,34 +2128,6 @@ describe("a list without a source", () => {
     it("names a source that does not exist, and a section that is not in the list", () => {
         assert.match(start({ pickers: { root: { without: ["three"] } } }).problems[0].message, /no source, command or list "three"/)
         assert.match(start({ pickers: { root: { without: ["one"], sections: [{ source: "one" }] } } }).problems[0].message, /sections: "one" is not a source of this list/)
-    })
-})
-
-describe("an order that learns from what is typed", () => {
-    const rows = ["TextEdit", "Terminal", "Things"].map((label) => ({ kind: "thing", id: label, label, command: "things.go" }))
-    const things = () => ({ name: "things", commands: [{ id: "things.go", run() {} }], sources: { things: { mode: "list", pickers: ["list"], rows: () => rows } }, pickers: [{ name: "list" }], configurationDefaults: { "quickOpen.defaultPicker": "list" } })
-    const typed = async (host, kernel, text) => { kernel.enter(); await tick(); await host.type(text); return host.labels() }
-
-    it("puts first what was picked for the same text, over what is used more, and keeps it", async () => {
-        const { host, kernel } = setup([things])
-        for (let i = 0; i < 5; i++) {
-            await typed(host, kernel, "")
-            await host.pick("Terminal")
-        }
-        assert.equal((await typed(host, kernel, "t"))[0], "Terminal")
-        await host.pick("Things")
-        assert.equal((await typed(host, kernel, " T "))[0], "Things")
-        const again = setup([things], { state: JSON.parse(JSON.stringify(host.saved)) })
-        assert.equal((await typed(again.host, again.kernel, "t"))[0], "Things")
-        // For another text it is one pick as any other.
-        assert.equal((await typed(again.host, again.kernel, "te"))[0], "Terminal")
-    })
-
-    it("keeps no empty text", async () => {
-        const { host, kernel } = setup([things])
-        await typed(host, kernel, "")
-        await host.pick("Terminal")
-        assert.deepEqual(host.saved.learned.entries, {})
     })
 })
 
