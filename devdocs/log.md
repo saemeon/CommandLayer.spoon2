@@ -1273,3 +1273,6 @@ Read through accessibility with Claude in front: the message box had the focus b
 
 ## [2026-12-30] finding | The lost focus is real, but intermittent
 Seen twice with Claude in front: once by the owner, once in a test that opened with `cmd+space` and closed with escape. Then the app in front reports no focused field until one clicks into it. In 11 later rounds (`cmd+space` or escape to close, open for 0.15 to 1.5 s) the field had the focus back within 0.35 s. Once lost, `HSApplication.activate(false)`, setting `AXFocused` on the field, and `focus()` on the app's focused window did not bring it back. A helper in the running Hammerspoon tries the window that was in front before and switching to Hammerspoon and back, and notes which works.
+
+## [2026-12-30] decision | `hs2` stays on until the launcher is finished
+Owner. Only the development uses it. Until then the owner's global `CLAUDE.md` tells Claude not to use it outside this repository; that is an instruction, not a lock. Afterwards `hs.ipc.start()` goes out of the `init.js` (ROADMAP).

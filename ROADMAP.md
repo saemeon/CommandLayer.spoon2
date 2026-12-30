@@ -95,6 +95,7 @@ apps must not hold the same keys, so the ported parts go off before Hammerspoon 
 - [ ] on the Mac with the home server: the look for updates, an update, a restart and Plex at login, each once for real
 - [ ] the volume display over a full-screen app; it may need Hammerspoon 2 set to "Menu bar only" in its settings
 - [ ] switch the other Mac over too; its Hammerspoon 1 uses the same dotfiles. The media control names the launcher's folder by this Mac's full path
+- [ ] when the launcher is finished: `hs2` off, by taking `hs.ipc.start()` out of the `init.js`
 - [ ] afterwards, on every Mac: the old scripts out of the dotfiles, and the app removed
 
 #### See it on screen
