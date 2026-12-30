@@ -203,6 +203,12 @@ describe("spoken names", () => {
         // Of an app one word is enough, also where commands have it.
         const more = [{ label: "Visual Studio Code", kind: "app", names: ["VS Code"] }, ...named("VS Code: New Terminal", "QR Code: Show")]
         for (const said of ["VS Code", "open VS Code", "Oben Visual Studio", "code", "Visual Studio Code öffnen"]) assert.equal(clearMatch(said, more)?.label, "Visual Studio Code", said)
+        // An app that was misheard, but no other app, and no command.
+        const heard = [...["Brave Browser", "Preview", "Mail", "Maps"].map((each) => ({ label: each, kind: "app" })), ...named("Browser: Open in Browser", "Brave Tools: Run")]
+        for (const said of ["open breathe browser, please", "Oben Brief Browser", "open breathe", "open in Brave browser"]) assert.equal(clearMatch(said, heard)?.label, "Brave Browser", said)
+        for (const said of ["open printer", "breathe", "open chrome browser", "Oben Brief"]) assert.equal(clearMatch(said, heard)?.label ?? null, null, said)
+        // Short words are too much alike.
+        assert.equal(clearMatch("open the maid", [{ label: "Mail", kind: "app" }]), null)
         // A whole sentence; the small words count where a title has them.
         for (const said of ["Open Safari, please.", "Could you please open the Safari app?", "Kannst du bitte Safari öffnen", "Ich möchte zu Safari", "switch to Safari"]) assert.equal(label(said), "Safari", said)
         assert.equal(label("Please toggle the dark mode"), "System: Toggle Dark Mode")
