@@ -380,7 +380,7 @@ function plugin(cl) {
             Documentation: "https://saemeon.github.io/CommandLayer.spoon2/",
         },
         commands: [{
-            id: "settingswindow.open", title: "Open Settings", category: "Preferences", icon: { symbol: "gearshape" },
+            id: "settingswindow.open", title: "Open Settings", category: "Preferences", keywords: ["preferences", "configuration", "options"], icon: { symbol: "gearshape" },
             run: open,
         }, {
             id: "settingswindow.setKeybinding", title: "Set Keybinding…", category: "Preferences", icon: { symbol: "keyboard" }, palette: false,

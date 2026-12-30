@@ -174,7 +174,10 @@ function create() {
         return rows.map((row, index) => {
             /** @type {HSChooserChoice} */
             const choice = { text: row.label, valid: row.enabled, index }
-            if (row.description) choice.subText = row.description
+            // The chooser draws no headings, so the first row of a section names it.
+            const heading = row.section !== rows[index - 1]?.section ? row.section : undefined
+            const below = [heading, row.description].filter(Boolean).join(" · ")
+            if (below) choice.subText = below
             const image = imageOf(row.icon)
             if (image) choice.image = image
             return choice

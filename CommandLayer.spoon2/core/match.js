@@ -7,6 +7,7 @@
 const { Fzf, extendedMatch } = require("../lib/fzf.umd.js")
 
 const KEYWORDS_LENGTH = 160
+const KEYWORDS_WEIGHT = 0.6
 // A mistake in a shorter word would find too much.
 const TYPO_LENGTH = 4
 
@@ -158,7 +159,15 @@ function find(rows, query, positions = undefined, type = "fuzzy", smartCase = fa
             positions.set(entry.item, [...entry.positions].filter((at) => at < length).sort((a, b) => a - b))
         }
     }
-    return best(found.map((entry, index) => ({ row: entry.item, index, score: entry.score })))
+    // The keywords are not on the screen, so a match there counts less, and its letters are not
+    // scattered over them. A text with fzf's signs is left to fzf.
+    const hasSigns = /(^|\s)['^!|]|\$(\s|$)/.test(typed)
+    const inKeywords = ({ item, positions: at }) => Boolean(item.keywords?.length) && [...at].some((place) => place >= item.label.length)
+    return best(found.flatMap((entry, index) => {
+        if (!inKeywords(entry)) return [{ row: entry.item, index, score: entry.score }]
+        const all = textOf(entry.item)
+        return hasSigns || matchWords(all, fold(all, keepCase), typed) ? [{ row: entry.item, index, score: entry.score * KEYWORDS_WEIGHT }] : []
+    }))
 }
 
 // The best match first and as 1, equal ones in their order.

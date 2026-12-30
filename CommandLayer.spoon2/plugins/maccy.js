@@ -25,7 +25,7 @@ module.exports = (cl) => {
         links: { Maccy: "https://maccy.app" },
         requires: { name: "Maccy", installed, install: "brew install --cask maccy" },
         commands: [{
-            id: "maccy.open", title: "Clipboard History", category: "Maccy", icon: { symbol: "doc.on.clipboard" },
+            id: "maccy.open", title: "Clipboard History", category: "Maccy", keywords: ["paste", "copied"], icon: { symbol: "doc.on.clipboard" },
             when: "maccyInstalled",
             // Maccy closes its window when that loses the focus, which moves once more just
             // after the launcher has closed.

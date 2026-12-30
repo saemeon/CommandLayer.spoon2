@@ -29,7 +29,7 @@ module.exports = (cl) => {
             command("volumeUp", "Volume Up", "speaker.wave.3.fill", "SOUND_UP"),
             command("mute", "Mute", "speaker.slash.fill", "MUTE"),
             {
-                id: "media.showControls", title: "Show Controls", category: "Media", icon: { symbol: "play" },
+                id: "media.showControls", title: "Show Controls", category: "Media", keywords: ["music", "play", "pause", "song"], icon: { symbol: "play" },
                 run: () => cl.executeCommand("quickOpen", { picker: "media.controls" }),
             },
         ],

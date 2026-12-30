@@ -85,6 +85,17 @@ function demo(log = []) {
     })
 }
 
+describe("the keywords of a command", () => {
+    it("find it as its title does, below a title", async () => {
+        const lamp = () => ({ name: "lamp", commands: [{ id: "lamp.a", title: "Toggle Lamp", keywords: ["light"], run: () => {} }, { id: "lamp.b", title: "Light Show", run: () => {} }], pickers: [{ name: "all", sources: ["commands"] }] })
+        const { kernel, host, problems } = setup([lamp])
+        kernel.enter({ picker: "all" })
+        await tick()
+        await host.type("light")
+        assert.deepEqual([host.labels(), problems], [["Light Show", "Toggle Lamp"], []])
+    })
+})
+
 describe("the state beside a command", () => {
     const launcher = async (settings, late = false) => {
         const state = { on: false, reads: 0, answer: null }
@@ -590,9 +601,26 @@ describe("pickers", () => {
         })
         kernel.enter()
         await tick()
-        assert.deepEqual(host.view.rows.map((r) => [r.label, r.description]), [
+        assert.deepEqual(host.view.rows.map((r) => [r.label, r.section]), [
             ["Safari", "Apps"], ["a", undefined], ["ro", undefined], ["Mail", undefined], ["Maps", undefined],
         ])
+    })
+
+    it("keeps the sections a source gives, with the row used last first in its own", async () => {
+        const days = () => ({
+            name: "days", commands: [{ id: "days.go", title: "Go", run: () => {} }], pickers: [{ name: "days" }],
+            sources: { "days.rows": { mode: "list", pickers: ["days"], rows: () => [["Tea", "Today"], ["Call", "Today"], ["Run", "Tomorrow"], ["Swim", "Tomorrow"]].map(([label, section]) => ({ key: label, label, section, command: "days.go" })) } },
+        })
+        const { kernel, host } = setup([days, plugin("ranking")])
+        const rows = () => host.view.rows.map((row) => [row.label, row.section])
+        kernel.enter({ picker: "days" })
+        await tick()
+        await host.pick("Swim")
+        kernel.enter({ picker: "days" })
+        await tick()
+        assert.deepEqual(rows(), [["Tea", "Today"], ["Call", "Today"], ["Swim", "Tomorrow"], ["Run", "Tomorrow"]])
+        await host.type("a")
+        assert.deepEqual(rows(), [["Tea", undefined], ["Call", undefined]])
     })
 
     it("alerts when no picker is set as the default", async () => {
@@ -1588,6 +1616,7 @@ describe("presenters", () => {
         seen.presenter.onQuery("aph")
         const alpha = seen.view.rows.find((row) => row.label === "Alpha")
         assert.deepEqual(alpha.positions, [0, 2, 3])
+        seen.presenter.onQuery("alph")
         // Beta matches by its keyword; none of the matched letters is in its label.
         assert.deepEqual(seen.view.rows.find((row) => row.label === "Beta").positions, [])
     })

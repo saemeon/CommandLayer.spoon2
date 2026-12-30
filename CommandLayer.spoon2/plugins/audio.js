@@ -41,17 +41,17 @@ function plugin(cl) {
         description: "Chooses the device that plays sound and the one that records it. Mutes and unmutes the microphone. Changes the same devices as the Sound page of System Settings.",
         commands: [
             {
-                id: "audio.setOutputDevice", title: "Set Output Device…", category: "Audio", icon: { symbol: "speaker.wave.2" },
+                id: "audio.setOutputDevice", title: "Set Output Device…", category: "Audio", keywords: ["sound", "speakers", "headphones"], icon: { symbol: "speaker.wave.2" },
                 args: { device: { placeholder: "Output device", empty: "No output devices", options: () => rows(cl.host.audio.outputs()) } },
                 run: ({ device }) => choose("output", cl.host.audio.outputs(), cl.host.audio.setOutput, device),
             },
             {
-                id: "audio.setInputDevice", title: "Set Input Device…", category: "Audio", icon: { symbol: "mic" },
+                id: "audio.setInputDevice", title: "Set Input Device…", category: "Audio", keywords: ["sound", "microphone"], icon: { symbol: "mic" },
                 args: { device: { placeholder: "Input device", empty: "No input devices", options: () => rows(cl.host.audio.inputs()) } },
                 run: ({ device }) => choose("input", cl.host.audio.inputs(), cl.host.audio.setInput, device),
             },
             {
-                id: "audio.toggleMicrophoneMute", title: "Toggle Microphone Mute", category: "Audio", icon: { symbol: "mic.slash" }, toggled: "microphoneMuted",
+                id: "audio.toggleMicrophoneMute", title: "Toggle Microphone Mute", category: "Audio", keywords: ["silence"], icon: { symbol: "mic.slash" }, toggled: "microphoneMuted",
                 args: { muted: { optional: true } }, run: toggleMute,
             },
         ],

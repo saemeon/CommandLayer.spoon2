@@ -169,7 +169,7 @@ function plugin(cl) {
     const asked = { kind: "window", pick: "windows", placeholder: "Which window" }
     const current = { ...asked, current: "focusedWindow", preferCurrent: true }
     const command = (id, title, run, more = {}) => ({
-        id: `windows.${id}`, title, category: "Window", icon: { symbol: more.symbol ?? "macwindow" }, ...(more.toggled ? { toggled: more.toggled } : {}), args: { window: current, ...(more.args ?? {}) },
+        id: `windows.${id}`, title, category: "Window", icon: { symbol: more.symbol ?? "macwindow" }, ...(more.toggled ? { toggled: more.toggled } : {}), ...(more.keywords ? { keywords: more.keywords } : {}), args: { window: current, ...(more.args ?? {}) },
         run: (values) => run(values.window, values),
     })
 
@@ -201,7 +201,7 @@ function plugin(cl) {
                 if (!cl.host.windows.focus(win.window)) cl.alert(`${win.label} is gone`)
             } },
             {
-                id: "windows.showControls", title: "Show Controls", category: "Window", icon: { symbol: "macwindow" },
+                id: "windows.showControls", title: "Show Controls", category: "Window", keywords: ["layout", "resize"], icon: { symbol: "macwindow" },
                 run: () => cl.executeCommand("quickOpen", { picker: "windows.controls" }),
             },
             command("close", "Close", (win) => cl.host.windows.close(win.window), { symbol: "xmark" }),
@@ -210,7 +210,7 @@ function plugin(cl) {
                 () => cl.host.windows.toggleFullScreen(win.window)), { symbol: "arrow.up.left.and.arrow.down.right", toggled: "isFullScreen" }),
             command("moveToNextScreen", "Move to Next Screen", (win) => dispatch(win, { id: "moveToNextScreen", title: "Move to Next Screen" },
                 () => cl.host.windows.moveToNextScreen(win.window, cl.setting("animationDuration"))), { symbol: "display.2" }),
-            ...LAYOUTS.map((layout) => command(layout.id, layout.title, (win) => move(win, layout), { symbol: layout.symbol })),
+            ...LAYOUTS.map((layout) => command(layout.id, layout.title, (win) => move(win, layout), { symbol: layout.symbol, keywords: layout.id === "maximise" ? ["maximize", "zoom"] : ["snap", "tile"] })),
             command("move", "Move to Layout…", (win, { layout }) => {
                 const found = typeof layout === "string"
                     ? [...cl.setting("layouts"), ...LAYOUTS].find((each) => each.title.toLowerCase() === layout.toLowerCase()) : layout

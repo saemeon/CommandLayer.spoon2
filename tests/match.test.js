@@ -69,6 +69,15 @@ describe("match", () => {
         assert.deepEqual(at.get(all[0]), [7, 8, 9])
     })
 
+    it("finds a keyword below a label, and only by the parts of its words", () => {
+        const all = [{ label: "Toggle Dark Mode", keywords: ["theme", "system.toggleDarkMode"] }, { label: "Theme Park" }, { label: "Show Problems", keywords: ["errors", "warnings"] }]
+        const found = (text) => match.find(all, text).map(({ row }) => row.label)
+        assert.deepEqual(found("theme"), ["Theme Park", "Toggle Dark Mode"])
+        assert.deepEqual([found("syst"), found("dark theme"), found("'theme")], [["Toggle Dark Mode"], ["Toggle Dark Mode"], ["Theme Park", "Toggle Dark Mode"]])
+        // s, o and p in the label, r and g far apart in the keywords.
+        assert.deepEqual([found("sprg"), found("shpb")], [[], ["Show Problems"]])
+    })
+
     it("guesses a text with one mistake in a word", () => {
         const all = ["System Settings", "Safari", "Mail", "Set Volume"].map((label) => ({ label, keywords: label === "Mail" ? ["letters"] : [] }))
         const guessed = (text) => match.guess(all, text).map(({ row }) => row.label)

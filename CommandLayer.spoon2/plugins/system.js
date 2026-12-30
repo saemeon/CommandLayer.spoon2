@@ -96,7 +96,12 @@ function plugin(cl) {
     const script = (title, text) => cl.executeCommand("applescript.run", { title, script: text })
 
     // One of the actions in the Apple menu, or like them.
-    const action = (id, title, symbol, run, confirm = undefined) => ({ id: `system.${id}`, title, category: "System", icon: { symbol }, ...(confirm ? { confirm } : {}), run })
+    // Other words people look for.
+    const KEYWORDS = {
+        sleep: ["suspend"], restart: ["reboot"], shutDown: ["power off", "turn off"], logOut: ["sign out"], emptyTrash: ["bin", "delete"],
+        toggleDarkMode: ["appearance", "theme", "light"], startDictation: ["speech", "voice"],
+    }
+    const action = (id, title, symbol, run, confirm = undefined) => ({ id: `system.${id}`, title, category: "System", ...(KEYWORDS[id] ? { keywords: KEYWORDS[id] } : {}), icon: { symbol }, ...(confirm ? { confirm } : {}), run })
 
     // No call and no key starts dictation for certain, but each app has it in its Edit menu.
     function startDictation(args, ctx) {
@@ -159,11 +164,11 @@ function plugin(cl) {
             { ...action("toggleDarkMode", "Toggle Dark Mode", "circle.lefthalf.filled", () => script("Toggle Dark Mode", 'tell application "System Events" to tell appearance preferences to set dark mode to not dark mode')), toggled: "isDark" },
             action("startDictation", "Start Dictation", "mic", startDictation),
             {
-                id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", icon: { symbol: "face.smiling" },
+                id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", keywords: ["smiley", "characters"], icon: { symbol: "face.smiling" },
                 run: (args, ctx) => press(["ctrl", "cmd"], "space", "Emoji & Symbols did not open", ctx),
             },
             {
-                id: "system.screenshotToolbar", title: "Show Toolbar", category: "Screenshot", icon: { symbol: "camera.viewfinder" },
+                id: "system.screenshotToolbar", title: "Show Toolbar", category: "Screenshot", keywords: ["recording", "capture"], icon: { symbol: "camera.viewfinder" },
                 run: () => open({ bundle: SCREENSHOT_BUNDLE, title: "Screenshot" }, "open", false),
             },
             capture("captureScreen", "Capture Entire Screen", ["cmd", "shift"], "3"),

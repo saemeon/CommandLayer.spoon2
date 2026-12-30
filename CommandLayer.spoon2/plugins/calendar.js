@@ -104,7 +104,7 @@ function plugin(cl) {
                     title: "Show in Calendar", script: `tell application "Calendar"\nactivate\nview calendar at ((current date) + (${Math.round((event.start - cl.host.now()) / 1000)}))\nend tell`,
                 }),
             },
-            { id: "calendar.joinNext", title: "Join Next Meeting", category: "Calendar", icon: { symbol: "video.fill" }, run: joinNext },
+            { id: "calendar.joinNext", title: "Join Next Meeting", category: "Calendar", keywords: ["video", "call"], icon: { symbol: "video.fill" }, run: joinNext },
             { id: "calendar.addReminder", title: "Add Reminder ${query}", category: "Calendar", icon: { symbol: "checklist" }, prefix: "remind ", args: { text: { text: true, placeholder: "Call Anna at 15:30" } }, run: remind },
             { id: "calendar.allowAccess", run: () => cl.host.permissions.request("calendars") },
         ],

@@ -1207,3 +1207,9 @@ Not taken: regex and glob (a half-typed one is invalid), two mistakes or mistake
 ## [2026-12-30] done | Accents, capitals, word order and one typing mistake
 `GIT` found nothing before, since a capital counted; now `quickOpen.smartCase` asks for that. `words` finds words in any order, below those in order. `quickOpen.typoTolerance` runs only when nothing is found. Measured in node with 5,000 rows: fuzzy 10 to 20 ms, words 1 to 12 ms, the guess 9 ms.
 fzf's `$` is left out of the documentation: it looks at the end of the keywords, and a command's id is one.
+
+## [2026-12-30] done | Other words that find a command
+VS Code finds commands by similar words with tf-idf over its descriptions. Here a command declares `keywords`, as a row does: with about 150 short titles that is exact, and a person sees why a row is there. A person's own words are aliases.
+
+## [2026-12-30] decision | Sections belong to the rows, and the presenter draws them (contract)
+A row can have a `section`, given by its source or by a picker's `sections`. Until now the kernel wrote the title into the first row's description, so a presenter with real headings would have shown it twice. The built-in chooser cannot draw a heading (see the finding on what it can draw) and still names the section on its first row. Asked by the owner: support sections even though the chooser does not draw them.

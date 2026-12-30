@@ -107,8 +107,8 @@ describe("apps", () => {
         assert.deepEqual([key.command, key.args], ["quickOpen", { query: "recent " }])
         await kernel.executeCommand(key.command, key.args)
         await tick()
-        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]),
-            [["New", "Recent apps"], ["Old", undefined], ["Mail", "Running"]])
+        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description, row.section]),
+            [["New", undefined, "Recent apps"], ["Old", undefined, "Recent apps"], ["Mail", "Running", "Recent apps"]])
     })
 
     it("finds an app by its file name and bundle id", async () => {

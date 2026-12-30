@@ -376,6 +376,7 @@ Every row is an item. `label` is required.
 | `first` | On a row of a `search` source: above the matching rows, for a row the person asked for by its prefix. |
 | `enabled: false` | Shown faded; picking it does nothing. |
 | `when` | The row is shown only while the clause holds. |
+| `section` | A heading for this row and those after it with the same one. The sections keep the order the source gives them, and the ranker orders the rows inside one. Ordered by what is typed, the rows have none. A picker's `sections` set it too. The chooser draws no headings and names the section on its first row; another presenter can draw them. |
 | `value` | In a question: the answer, in place of the row. |
 | any other field | Stays on the item: `path`, `url`, `pid`. A `when` clause reads it by name. |
 
@@ -385,6 +386,7 @@ Every row is an item. `label` is required.
 |---|---|
 | `id`, `title`, `category` | The palette row reads `Category: Title`. A command without a title is in no list. `${query}` in the title is the typed text of a text command. |
 | `icon` | An icon descriptor, drawn on the command's row in the palette, in the actions and as a text command. |
+| `keywords` | Other words that find it, such as `["appearance", "theme"]` for Toggle Dark Mode. The id always does. |
 | `toggled` | A `when` clause that holds while what the command switches is on, as VS Code's `toggled`. The row then reads On or Off beside its key. A context key that answers with a promise fills in later, and the list does not wait. After the command ran, the keys are read anew. |
 | `palette: false` | Not in the palette (it is still offered on `cmd+k` and runs by id). |
 | `when` | The command is offered only while the clause holds. A key or a call by id still runs it, so `run` checks what it needs. |
@@ -474,9 +476,9 @@ without `global` wins over a `global` entry of the same key.
 | `style()` | Optional: its own settings, put over `quickOpen.style` in the view. |
 
 `view` is `{ placeholder, query, selected, rows }`. A row has `label`, `description`, `icon`
-and `enabled`, and, when the row has them, `kind`, `id`, `section` (the title of the section
-it is in) and `positions` (the places in `label` of the letters the query matched). The
-chooser ignores the last four. `mnemonic` (the letter that picks the row) and `repeat` (a held
+and `enabled`, and, when the row has them, `kind`, `id`, `section` (its heading, drawn where
+it changes) and `positions` (the places in `label` of the letters the query matched). The
+chooser ignores `kind`, `id` and `positions`. `mnemonic` (the letter that picks the row) and `repeat` (a held
 key picks it again) are for a presenter with keys. `next` says what a pick does when it does not
 close the launcher: `"level"` leads to more rows, `"stay"` keeps these. A view with `delay` is
 drawn after so many seconds, but takes its keys at once. `style` is the setting `quickOpen.style` without

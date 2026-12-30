@@ -31,7 +31,7 @@ module.exports = (cl) => {
         configuration: { voice: { type: "string", default: "", description: "The name of the voice, such as Samantha. Empty takes the one of macOS's settings." } },
         commands: [
             {
-                id: "say.text", title: "Read Aloud", category: "Say", icon: { symbol: "speaker.wave.2" },
+                id: "say.text", title: "Read Aloud", category: "Say", keywords: ["speak", "speech", "voice"], icon: { symbol: "speaker.wave.2" },
                 args: { item: { kind: "text", current: "wholeSelectedText", preferCurrent: true, optional: true } }, run: say,
             },
             { id: "say.stop", title: "Stop Reading", category: "Say", icon: { symbol: "stop.circle" }, when: "speaking", run: stop },

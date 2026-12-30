@@ -96,7 +96,7 @@ const { symbols } = require("../lib/chord.js")
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
     plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "needed", "dispose"],
-    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "run"],
+    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "keywords", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
@@ -791,7 +791,7 @@ function create(host, options = {}) {
             if (!when.evaluate(command.when, test)) continue
             rows.push({
                 kind: "command", id: command.id, label: titleOf(command).replace("${query}", "…"),
-                description: besideCommand(command, ctx), keywords: [command.id], command: command.id, icon: command.icon,
+                description: besideCommand(command, ctx), keywords: [...list(command.keywords), command.id], command: command.id, icon: command.icon,
             })
         }
         return rows
@@ -1018,6 +1018,13 @@ function create(host, options = {}) {
         return [...new Set([...ranked.filter((row) => known.has(row)), ...rest])]
     }
 
+    // Puts the rows of a section together, the sections as their source gave them.
+    function bySection(rows, given) {
+        if (!given.some((row) => row.section)) return rows
+        const names = [...new Set(given.map((row) => row.section))]
+        return [...rows].sort((a, b) => names.indexOf(a.section) - names.indexOf(b.section))
+    }
+
     // Works out the rows a level shows for what is typed.
     function compose(level) {
         const ctx = session.ctx
@@ -1060,12 +1067,10 @@ function create(host, options = {}) {
                 let count = 0
                 for (const row of level.lists.get(section.source)?.rows ?? []) {
                     if (count >= (section.limit ?? 3)) break
-                    const title = !section.title ? null : count > 0 ? { section: section.title }
-                        : { section: section.title, description: row.description ? `${section.title} · ${row.description}` : section.title }
-                    if (add(row, title)) count++
+                    if (add(row, section.title ? { section: section.title } : null)) count++
                 }
             }
-            for (const row of isGiven ? level.combined : ordered(level.combined, "")) add(row)
+            for (const row of isGiven ? level.combined : bySection(ordered(level.combined, ""), level.combined)) add(row)
         } else {
             for (const name of names) {
                 for (const row of level.searches.get(name)?.rows ?? []) if (row.first) add(row)
@@ -1141,8 +1146,9 @@ function create(host, options = {}) {
             ...(Object.keys(drawn).length ? { style: drawn } : {}),
             rows: rows.map((row) => {
                 const shown = { label: row.label, description: row.description, icon: themed(row.icon), enabled: row.enabled !== false }
+                // Ordered by what is typed, the rows of a section are no longer together.
                 // What only a richer presenter draws is there when the row has it.
-                const more = { kind: row.kind, id: row.id, section: row.section, mnemonic: row.mnemonic, repeat: row.repeat, next: nextOf(row), positions: level.positions.get(row) }
+                const more = { kind: row.kind, id: row.id, section: level.positions.has(row) ? undefined : row.section, mnemonic: row.mnemonic, repeat: row.repeat, next: nextOf(row), positions: level.positions.get(row) }
                 for (const [key, value] of Object.entries(more)) if (value !== undefined) shown[key] = value
                 return shown
             }),

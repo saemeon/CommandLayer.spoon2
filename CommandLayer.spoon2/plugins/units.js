@@ -39,7 +39,7 @@ function plugin(cl) {
         links: { qalc: "https://qalculate.github.io" },
         requires: { name: "Qalculate", program: "qalc", install: "brew install libqalculate" },
         commands: [{
-            id: "units.updateRates", title: "Update Exchange Rates", category: "Units", icon: { symbol: "arrow.triangle.2.circlepath" },
+            id: "units.updateRates", title: "Update Exchange Rates", category: "Units", keywords: ["currency", "money"], icon: { symbol: "arrow.triangle.2.circlepath" },
             run: async () => {
                 const { code } = await cl.exec("qalc", ["-e", "-t", "1 EUR to USD"])
                 cl.alert(code === 0 ? "The exchange rates are up to date" : "The exchange rates could not be updated; is qalc installed?")

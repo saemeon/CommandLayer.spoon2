@@ -22,6 +22,24 @@ function searchField(value, location, length) {
     }
 }
 
+describe("the rows of the chooser", () => {
+    it("name a section on its first row", () => {
+        let choices = null
+        const chooser = { isVisible: false, setChoices(fn) { choices = fn }, refreshChoices() {}, show() { this.isVisible = true }, hide() {} }
+        globalThis.hs = /** @type {any} */ ({
+            chooser: { create: () => chooser }, screen: { main: () => null }, application: { frontmost: () => null, fromPID: () => null },
+            appinfo: { pid: 7 }, timer: { doAfter() {} },
+        })
+        const rows = [["Tea", "Today", "9:00"], ["Call", "Today"], ["Run", "Tomorrow"], ["Other"], ["More"]].map(([label, section, description]) => ({ label, section, description, enabled: true }))
+        try {
+            create().show(/** @type {any} */ ({ placeholder: "", query: "", selected: 0, rows }))
+            assert.deepEqual(choices().map((choice) => choice.subText), ["Today · 9:00", undefined, "Tomorrow", undefined, undefined])
+        } finally {
+            delete /** @type {any} */ (globalThis).hs
+        }
+    })
+})
+
 describe("the caret in the search field", () => {
     it("goes behind a text that is selected as a whole", () => {
         const field = searchField("files ", 0, 6)
