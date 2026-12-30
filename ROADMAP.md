@@ -37,6 +37,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file, a page as Markdown), m1ddc (an external screen), yt-dlp. Asked and not wanted now: `networkQuality`, and the confetti tool of gradigit beside Raycast's.
 - A chat window of our own: not wanted (owner, 2026-12-29: "should we just dispatch? … more in our spirit"). Questions open in Claude's app or in Claude Code.
 - A media stack plugin (owner, 2026-12-30: "maybe at a later point … for the whole arr stack, and maybe Plex"): Sonarr, Radarr, qBittorrent, Plex and what else belongs to it, such as Prowlarr, Bazarr or Overseerr, in one place. `plex`, `sonarr`, `radarr` and `qbittorrent` stay plugins of their own until then.
+- What a command needs first (owner, 2026-12-30: "define like a state … check if the NAS is connected, if Plex media server is up and running … combine multiple commands from multiple plugins"; "maybe this goes beyond what the command launcher should do"). A list by name in the settings, each entry a check and the command that puts it right; `watch ` would go through its list and then open Plex. The launcher checks and starts, and Docker and macOS manage. To be designed with the owner before anything is built.
 - Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows
 - Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
@@ -109,6 +110,7 @@ apps must not hold the same keys, so the ported parts go off before Hammerspoon 
 done when: seen on screen: each line below is ticked, or its fault is an item of its own (owner)
 
 Files, projects and git:
+- [ ] an entry of `share.mails` opens an email with the files selected in Finder, its address and its subject
 - [ ] `watch ` and a series opens its next episode in Plex in the browser, with the real server and token
 - [ ] Open With… for a URL (once with Safari)
 - [ ] `cmd+k` on a repository clones it; the same with `cmd+.` and a repository's page in front of the browser

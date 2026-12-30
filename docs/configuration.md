@@ -5,6 +5,7 @@
 - [Keys](#keys)
 - [Links](#links)
 - [Shell commands](#shell-commands)
+- [Emails you send often](#emails-you-send-often)
 - [Your own actions](#your-own-actions)
 - [Tasks of a project](#tasks-of-a-project)
 - [Search and ranking](#search-and-ranking)
@@ -146,6 +147,16 @@ A key that opens one list, and a key that works in one app only:
 A command with more than one question asks them together, in a small window. Return runs it, escape leaves it. `"form.enabled": false` asks one after the other in the launcher.
 
 The same questions work in links and in AppleScripts (`applescript.scripts`).
+
+## Emails you send often
+
+```json
+"share.mails": [
+    { "title": "Send Mail to Work", "to": "me@example.com", "subject": "For work" }
+]
+```
+
+Select files in Finder and pick Send Mail to Work: a new email opens with the files, the address and the subject. You check it and send it. Without files it takes the selected text, or the address of the page in front.
 
 ## Your own actions
 

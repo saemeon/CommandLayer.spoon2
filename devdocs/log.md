@@ -1367,3 +1367,6 @@ Owner: say "watch house" and Plex opens the series at its next episode. Read in 
 
 ## [2026-12-30] done | "watch House" opens Plex in the browser
 Owner: "Browser on this Mac". The plugin `plex`, switched off at first: `watch ` and a title searches the person's server and opens the page of the next episode, or of the film, on app.plex.tv. The token is in the Keychain. Tested with made-up answers only; that the server gives the next episode for `includeOnDeck=1` is taken from Plex's own client. `lib/curl.js` is what qBittorrent and Plex share.
+
+## [2026-12-30] done | Emails with an address and a subject: `share.mails`
+Owner: "a shortcut … send mail to work … auto-creates an email with the attachments, and defined email address in the config, and then would maybe already add a subject". No mail plugin of its own: macOS's sharing service takes `recipients` and `subject`, so each entry of `share.mails` is a row that runs `share.email` with them.

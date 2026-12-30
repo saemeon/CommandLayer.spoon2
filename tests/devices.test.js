@@ -209,14 +209,19 @@ describe("share", () => {
     const PAGE = { kind: "tab", id: "t", label: "Page", url: "https://example.com/a" }
     const FILES = { kind: "file", id: "f", label: "a.md", path: "/a.md", paths: ["/a.md", "/b.md"] }
 
-    async function send({ command = "share.airdrop", item, context = {}, fail } = {}) {
-        const [sent, services] = [[], []]
+    async function send({ command = "share.airdrop", item, context = {}, fail, settings = {}, pick } = {}) {
+        const [sent, services, extras] = [[], [], []]
         const others = () => ({ name: "others", context: Object.fromEntries(["finderSelection", "selectedText", "activeTab"].map((key) => [key, async () => context[key]])) })
-        const made = setup([plugin("workbench"), others, plugin("share")], { services: { sharing: { send: async (service, what) => { sent.push(what); services.push(service); if (fail) throw new Error(fail) } } } })
+        const made = setup([plugin("workbench"), others, plugin("share")], { services: { sharing: { send: async (service, what, more) => { sent.push(what); services.push(service); extras.push(more); if (fail) throw new Error(fail) } } }, settings: JSON.stringify(settings) })
         assert.deepEqual(made.problems, [])
-        await made.kernel.executeCommand(command, item ? { item } : {})
+        if (pick) {
+            made.kernel.enter()
+            await wait()
+            await made.host.type(pick)
+            await made.host.pick(pick)
+        } else await made.kernel.executeCommand(command, item ? { item } : {})
         await wait()
-        return { sent, services, alerts: made.host.alerts }
+        return { sent, services, extras, alerts: made.host.alerts }
     }
 
     it("sends every selected file, a page's address, or a text", async () => {
@@ -239,6 +244,12 @@ describe("share", () => {
         const mail = await send({ command: "share.email", context: { finderSelection: FILES } })
         assert.deepEqual([mail.services, mail.sent], [["mail"], [{ paths: ["/a.md", "/b.md"] }]])
         assert.deepEqual((await send({ context: { finderSelection: FILES } })).services, ["airdrop"])
+    })
+
+    it("opens an email that was named in the settings, with its addresses and subject", async () => {
+        const settings = { "share.mails": [{ title: "Send Mail to Work", to: "a@example.com, b@example.com", subject: "For work" }] }
+        const mail = await send({ settings, context: { finderSelection: FILES }, pick: "Send Mail to Work" })
+        assert.deepEqual([mail.services, mail.sent, mail.extras], [["mail"], [{ paths: ["/a.md", "/b.md"] }], [{ recipients: ["a@example.com", "b@example.com"], subject: "For work" }]])
     })
 
     it("says why it was not sent", async () => {

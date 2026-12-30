@@ -507,7 +507,11 @@ This window. Shows every setting, list and key, and writes your changes to setti
 
 ### Share
 
-Sends the files selected in Finder, a link or the selected text, with AirDrop or as a new email. macOS's own window opens, and you pick there who gets it.
+Sends the files selected in Finder, a link or the selected text, with AirDrop or as a new email. macOS's own window opens, and you check it there and send it.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `share.mails` |  | Emails that you send often. Each is a row in the launcher that opens a new email with its address and subject, and what is selected. |
 
 ### Shell Commands
 

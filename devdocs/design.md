@@ -585,7 +585,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `displays` | | `onlyDisplay` | `displays.resolution`, `displays.brightness.increase`, `displays.brightness.decrease`, `displays.makeMain` with `{ entry }` (a display's id) |
 | `layouts` | | | `layouts.select` with `{ layout }` (its name), `layouts.next` |
 | `effects` | | | `effects.confetti`, `effects.fireworks`, `effects.snow`, `effects.rain`, `effects.thunder`, `effects.emoji` with `{ text }` |
-| `share` | | | `share.airdrop`, `share.email` with `{ item }` (a file, link or text; without one `finderSelection`, `selectedText`, then `activeTab`) |
+| `share` | | | `share.airdrop`, `share.email` with `{ item }`, the email also with `{ to, subject }` (a file, link or text; without one `finderSelection`, `selectedText`, then `activeTab`) |
 | `radarr`, `sonarr` | | `radarrAddress`, `sonarrAddress`, item keys `radarrTitle`, `sonarrTitle` | `radarr.search`, `sonarr.search` with `{ query }`, `radarr.searchPage`, `sonarr.searchPage` with `{ page }` |
 | `qbittorrent` | | `qbittorrentAddress` | `qbittorrent.open`, `qbittorrent.setApiKey` |
 | `plex` | | `plexAddress` | `plex.watch` with `{ title }`, `plex.setToken` |

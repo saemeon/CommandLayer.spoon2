@@ -12,25 +12,38 @@ module.exports = (cl) => {
         return text ? isLink(text) ? { url: text } : { text } : null
     }
 
-    const send = (service, title) => async ({ item: given }, ctx) => {
+    const send = (service, title) => async ({ item: given, to = "", subject = "" }, ctx) => {
         let item = given
         for (const key of ["finderSelection", "selectedText", "activeTab"]) item ??= await cl.contextValue(ctx, key)
         const content = contentOf(item)
         if (!content) { cl.alert("Nothing is selected and no page is in front"); return }
         try {
-            await cl.host.sharing.send(service, content)
+            await cl.host.sharing.send(service, content, { recipients: to.split(",").map((each) => each.trim()).filter(Boolean), subject })
         } catch (error) {
             cl.alert(`${title}: ${error?.message ?? error}`)
         }
     }
 
+    // The person's own emails, each a row that opens one with its address and subject.
+    const mails = () => cl.setting("mails").map(({ title, to, subject }) => ({
+        kind: "mail", id: title, label: title, description: to, icon: { symbol: "envelope" }, command: "share.email", args: { to, subject },
+    }))
+
     const args = { item: { kind: ["file", "folder", "project", "text", "url", "tab", "quicklink"], optional: true } }
     return {
         name: "share", displayName: "Share",
-        description: "Sends the files selected in Finder, a link or the selected text, with AirDrop or as a new email. macOS's own window opens, and you pick there who gets it.",
+        description: "Sends the files selected in Finder, a link or the selected text, with AirDrop or as a new email. macOS's own window opens, and you check it there and send it.",
+        configuration: {
+            mails: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "to"], properties: {
+                title: { type: "string", description: "The name of the row, such as Send Mail to Work." },
+                to: { type: "string", description: "Who gets it. A comma separates several addresses." },
+                subject: { type: "string", description: "The subject it starts with." },
+            } }, default: [], description: "Emails that you send often. Each is a row in the launcher that opens a new email with its address and subject, and what is selected." },
+        },
         commands: [
             { id: "share.airdrop", title: "Send with AirDrop", category: "Share", keywords: ["phone", "iphone"], icon: { symbol: "square.and.arrow.up" }, args, run: send("airdrop", "AirDrop") },
             { id: "share.email", title: "Send by Email", category: "Share", keywords: ["mail", "attachment", "attach"], icon: { symbol: "envelope" }, args, run: send("mail", "Email") },
         ],
+        sources: { "share.mails": { mode: "list", pickers: ["root"], rows: mails } },
     }
 }
