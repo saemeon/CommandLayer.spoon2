@@ -618,7 +618,11 @@ Prefix: `uv `, `uv install `
 
 ### Voice
 
-Opens the launcher with macOS's dictation on, so you say what you look for. Give Search by Voice a key.
+Opens the launcher with macOS's dictation on, so you say what you look for. When that is clearly one command or app, it runs by itself. Give Search by Voice a key.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `voice.runDelay` | `1.5` | How many seconds after you stop speaking a clear match runs by itself. 0 never runs one. |
 
 ### VS Code
 

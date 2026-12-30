@@ -358,6 +358,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.displays.list()`, `.modes(id)`, `.setMode(id, mode)`, `.setBrightness(id, share)`, `.setMain(id)` | The displays as `{ id, name, main, mode, brightness }`, a mode as `{ width, height, scale, frequency }`; `brightness` is from 0 to 1, `null` when macOS cannot change it. The last three answer whether it worked. |
 | `host.layouts.list()`, `.select(layout)` | The keyboard layouts and input methods as `{ name, method, current }`. |
 | `host.voice.dictate()` | Starts or stops macOS's dictation in the launcher's search field; false while the field cannot take it. |
+| `host.voice.text()` | What dictation has written so far; `null` when it is off or the field asks for something else. |
 | `host.effects.play(name, text)` | An effect over the screen: `confetti`, `fireworks`, `snow`, `rain`, `thunder`, or `emoji` with the signs of `text`. |
 | `host.sharing.airDrop({ paths, url, text })` | Opens AirDrop's window for one of the three; a text goes as a file. Rejects with the reason. |
 | `host.translation.status(from, to)`, `.translate(text, from, to)` | macOS's own translation; `"installed"`, `"supported"` (not downloaded) or `"unsupported"`. |

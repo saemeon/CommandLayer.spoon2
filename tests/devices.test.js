@@ -187,28 +187,78 @@ describe("effects", () => {
 })
 
 describe("voice", () => {
-    function world(ready) {
-        const timers = []
+    const { clearMatch } = plugin("voice")
+    const named = (...labels) => labels.map((label) => ({ label }))
+
+    // `heard` is what dictation has written at each look; the last one stays.
+    async function world({ ready = 1, heard = [""], settings = {} } = {}) {
+        const [timers, ran] = [[], []]
         let tries = 0
-        const made = setup([plugin("workbench"), plugin("voice")], { services: { after: (seconds, fn) => { timers.push(fn) }, voice: { dictate: () => ++tries >= ready } } })
-        const elapse = () => { for (let turn = 0; turn < 50 && timers.length; turn++) timers.shift()() }
-        return Object.assign(made, { elapse, tries: () => tries })
+        const command = (id, title, more = {}) => ({ id, title, category: "System", run: (args) => { ran.push([id, args]) }, ...more })
+        const others = () => ({ name: "others", commands: [
+            command("others.dark", "Toggle Dark Mode"), command("others.lock", "Lock Screen"), command("others.sleep", "Sleep"), command("others.saver", "Start Screen Saver"),
+            command("others.restart", "Restart", { confirm: "Restart now?" }), command("others.open", "Open", { palette: false }),
+        ] })
+        const apps = () => ({ name: "apps", sources: { apps: { mode: "list", kinds: ["app"], pickers: ["root"], rows: () => [{ kind: "app", id: "a", label: "Safari", command: "others.open", args: { app: "safari" } }] } } })
+        const made = setup([plugin("workbench"), others, apps, plugin("voice")], { settings: JSON.stringify(settings), services: {
+            after: (seconds, fn) => { timers.push(fn) },
+            voice: { dictate: () => ++tries >= ready, text: () => heard.length > 1 ? heard.shift() : heard[0] },
+        } })
+        assert.deepEqual(made.problems, [])
+        made.kernel.executeCommand("voice.search")
+        await wait()
+        const opened = made.host.visible
+        for (let turn = 0; turn < 60 && timers.length; turn++) { await timers.shift()(); await wait(5) }
+        await wait()
+        return { ran, opened, open: made.host.visible, alerts: made.host.alerts, tries, looking: timers.length > 0 }
     }
 
-    it("opens the launcher, and starts dictation once the search field takes it", async () => {
-        const made = world(3)
-        await made.kernel.executeCommand("voice.search")
-        await wait()
-        assert.deepEqual([made.problems, made.host.visible], [[], true])
-        made.elapse()
-        assert.deepEqual([made.tries(), made.host.alerts], [3, []])
+    it("takes the only one of a name, or the only one with all the words", () => {
+        const rows = named("System: Toggle Dark Mode", "Calendar: Next Event", "Calendar", "Öffnungszeiten", "Safari", "Safari: New Window", "Browser: New Window")
+        const label = (text) => clearMatch(text, rows)?.label ?? null
+        assert.equal(label("Dark mode."), "System: Toggle Dark Mode")
+        assert.equal(label("calendar"), "Calendar")
+        assert.equal(label("Öffne Safari"), "Safari")
+        assert.equal(label("offnungszeiten"), "Öffnungszeiten")
+        assert.equal(label("safari new window"), "Safari: New Window")
+        // Two windows, a half word, nothing, and a word that no row has.
+        for (const text of ["new window", "mod", "", "...", "open", "pizza"]) assert.equal(label(text), null, text)
     })
 
-    it("says so when dictation does not start", async () => {
-        const made = world(Infinity)
-        await made.kernel.executeCommand("voice.search")
-        made.elapse()
-        assert.match(made.host.alerts.at(-1), /Dictation did not start/)
+    it("starts dictation once the search field takes it, and says when it does not", async () => {
+        const late = await world({ ready: 3 })
+        assert.deepEqual([late.opened, late.tries, late.alerts], [true, 3, []])
+        assert.match((await world({ ready: Infinity })).alerts.at(-1), /Dictation did not start/)
+    })
+
+    it("runs a clear match after a pause, also an app with its arguments", async () => {
+        const dark = await world({ heard: [null, null, "", "Dark", "Dark mode"] })
+        assert.deepEqual([dark.ran.map(([id]) => id), dark.open, dark.alerts], [["others.dark"], false, ["System: Toggle Dark Mode"]])
+        assert.deepEqual((await world({ heard: ["open Safari"] })).ran, [["others.open", { app: "safari" }]])
+    })
+
+    it("waits for the end of what is said", async () => {
+        // "Sleep" alone would be clear.
+        const said = await world({ heard: ["Sleep", "Sleep", "Sleep", "Sleep no lock", "Lock screen"] })
+        assert.deepEqual(said.ran.map(([id]) => id), ["others.lock"])
+    })
+
+    it("leaves the list open when several fit, and goes on listening", async () => {
+        const several = await world({ heard: ["screen"] })
+        assert.deepEqual([several.ran, several.open, several.looking], [[], true, true])
+    })
+
+    it("stops when dictation ends, or never begins", async () => {
+        for (const heard of [["screen", null], [null]]) {
+            const ended = await world({ heard })
+            assert.deepEqual([ended.ran, ended.open, ended.looking], [[], true, false])
+        }
+    })
+
+    it("still asks before a command that asks, and runs nothing when that is switched off", async () => {
+        const restart = await world({ heard: ["restart"] })
+        assert.deepEqual([restart.ran, restart.open], [[], true])
+        assert.deepEqual((await world({ heard: ["dark mode"], settings: { "voice.runDelay": 0 } })).ran, [])
     })
 })
 

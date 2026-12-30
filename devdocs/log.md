@@ -1308,3 +1308,6 @@ Five phrases spoken by `say` next to the microphone, with lists of 1, 10, 483 an
 
 ## [2026-12-30] decision | Voice is dictation into the search field
 The owner's test and two tries here: macOS's dictation writes into the launcher's field. "Start Dictation" in Hammerspoon's own Edit menu starts it, about a second after opening, without bringing Hammerspoon to the front. So `voice.search` opens the launcher and chooses that item, and the search is the filter. The phrase recogniser, its settings `voice.seconds` and `voice.phrases` and the locale workaround are gone; none was in a release.
+
+## [2026-12-30] done | Search by Voice runs a clear match by itself
+Owner: "lets try it. we can still throw it away". Clear is strict and not the ranking's best: the only command or app with this name, or the only one with all the words. The plugin reads the field through `host.voice.text()` and the rows through `cl.getRows`, so the kernel did not change; `plugins/voice.js` and `host/services/voice.js` are all there is to remove.
