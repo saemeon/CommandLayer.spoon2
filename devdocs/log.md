@@ -1427,3 +1427,17 @@ Owner's question. Half: a ranker orders rows for a person to pick from; voice ru
 - The language model needs no new contract: `fm.run` takes a text, so the first list can offer it when nothing matches, and it runs on return.
 - What can be shared: the rows and the small words. When nothing is certain, the search could open without the small words (about 7 lines).
 - The question with yes, continue or stop belongs to `voice.js`, not `fm.js` (about 35 lines move); the two plugins call each other now.
+
+## [2026-12-30] finding | A short list from Apple's model is not better than one pick
+Owner's idea: the model returns a selection when it is not sure. Measured with `fm`: 32 English sentences that mean a command (12 old, 20 new and freely worded) and 8 that mean nothing, 225 commands and 105 apps, one run.
+
+| Asked for | Right one first | Among three | Nothing for nonsense |
+| --- | --- | --- | --- |
+| One pick, as now | 19 of 32 | | 7 of 8 |
+| A list of up to three, in a fixed form | 15 | 21 | 0 |
+| Up to three names as plain text | 20 | 22 | 7 |
+
+- The list fills itself with poor rows, also for nonsense. As plain text the model mostly gives one name, and 4 times one that does not exist.
+- Of the 20 freely worded sentences one pick got 8: "be quiet", "skip this song" or "celebrate" say more than the model finds in a command's name.
+- Alone, plain text took 1.1 s and the fixed forms 2.5 to 3.2 s; with two at a time all took 3 to 5 s.
+- Agreed with the owner how to see voice: input, preparing the text, matchers that each give a list, the decision to run or to show, the answer. The strict name match gives a list of none or one. The model gets the sentence as it was said.
