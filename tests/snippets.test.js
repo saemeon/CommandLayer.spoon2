@@ -65,7 +65,7 @@ describe("snippets", () => {
     it("says so when it runs by id without Raycast, and opens nothing", async () => {
         const { kernel, host, opened } = launcher({ installed: false })
         await kernel.executeCommand("snippets.open")
-        assert.deepEqual(host.alerts, ["No snippets app is installed"])
+        assert.deepEqual(host.alerts, ["This needs Raycast: brew install --cask raycast"])
         assert.deepEqual(opened, [])
     })
 

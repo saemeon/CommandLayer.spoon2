@@ -164,7 +164,7 @@ describe("vscode", () => {
         const none = launcher({ installed: [] })
         await none.kernel.executeCommand("vscode.open", { target: "/a" })
         assert.deepEqual(none.programs(), [])
-        assert.deepEqual(none.host.alerts, ["code CLI not found"])
+        assert.deepEqual(none.host.alerts, ["This needs VS Code: brew install --cask visual-studio-code"])
     })
 
     it("says so when the CLI fails, and when an item has no path", async () => {

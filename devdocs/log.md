@@ -1400,3 +1400,9 @@ Replaces the entry before this one, after a long talk with the owner ("I'm not s
 
 ## [2026-12-30] decision | `requires` is a setting of each command
 Owner: "why in quickOpen? … maybe it should be more "plex.watch.requires" … overwrite the requires field"; "requires is just a setting of a command". A plugin declares `requires` on a command, and `<command>.requires` in settings.json stands for it. Also weighed: `commands: { "plex.watch": { requires } }`, as `pickers` has it; VS Code's settings are flat names with dots. A setting that a plugin declares under such a name comes first. The person's context keys are `contextKeys`, beside `pickers`.
+
+## [2026-12-30] decision | A program is a context key
+Owner: "couldn't we just drop programs and just make them contexts?"; "maybe there could just be a flag" for keys that are checked at once. Replaces the plugin's `requires: { name, program, install }`. A plugin declares `ripgrepInstalled` with `instant: true` and a hint, and requires it.
+- No short form `program: "rg"`: it stands for one line, `get: () => cl.host.hasProgram("rg")`, and would keep programs a special case. It can come later if it is missed.
+- The earlier form is not read any more; a plugin that has it is named as a problem, with the new form (owner: "ok lets leave it out").
+- Changed on purpose: `cl.executeCommand` no longer runs a command whose program is missing. No shipped plugin relied on it, and four plugins lost their own check for it.

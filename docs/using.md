@@ -161,11 +161,11 @@ It needs the plugin Apple's Language Model, and Hammerspoon's command line tool 
 
 ## Programs
 
-Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and marked as not installed. Pick one to see how to install the program.
+Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and say what they need. Pick one to see how to install it.
 
 ## States
 
-`states ` lists what can be switched on or set, such as Tailscale or the source of a WiiM speaker, and how it is now. A pick changes it, or asks for the value.
+`states ` lists what can be switched on or set, such as Tailscale or the source of a WiiM speaker, and how it is now. A pick changes it, or asks for the value. The programs that the plugins need are below, and whether each is there.
 
 A command can require a state: "Watch" can need Tailscale on and the speaker on HDMI. The launcher then sees to that first. When it does not work, the command does not run and you are told why. You say which command requires what in the [settings](configuration.md#what-a-command-requires).
 

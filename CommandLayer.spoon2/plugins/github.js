@@ -148,7 +148,7 @@ function plugin(cl) {
         name: "github", displayName: "GitHub",
         description: "Lists your repositories, pull requests and issues, and those of a repository you choose. Opens them in the browser and clones repositories. Sign in once with gh auth login. All of it comes from gh.",
         links: { gh: "https://cli.github.com" },
-        requires: { name: "gh", program: "gh", install: "brew install gh" },
+        requires: ["ghInstalled"],
         configuration: {
             limit: { type: "number", default: 50, description: "The most repositories, issues or pull requests in one list." },
         },
@@ -184,6 +184,7 @@ function plugin(cl) {
             { name: "issues", description: "The open issues assigned to you.", title: "Your Issues", prefix: "issues ", placeholder: "Open an issue assigned to you", empty: "No open issues assigned to you" },
         ],
         context: {
+            ghInstalled: { title: "gh", instant: true, get: () => cl.host.hasProgram("gh"), hint: "brew install gh" },
             // For a row with an address, wherever it comes from: a bookmark, a tab, a typed URL.
             githubRepository: { item: true, get: (ctx, item) => repositoryOf(item?.url) !== null },
         },

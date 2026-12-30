@@ -231,9 +231,9 @@ the world through `cl`.
 | `displayName`, `description` | Its name for a person and a few sentences on what it does and which tool does the work, for the settings window and the schema. |
 | `pickers` | A list of pickers. |
 | `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |
-| `context` | `{ key: getter }` or `{ key: { get, when, item, title, command, args, hint } }`. The last four are for `requires` of a command and the list of states: what to call it, the command that changes what the key reports, its arguments, and what the person can do themself. |
+| `context` | `{ key: getter }` or `{ key: { get, when, item, title, command, args, hint, instant } }`. The last five are for `requires`: what to call the key, the command that changes what it reports, its arguments, what the person can do themself, and `instant: true` when `get` answers at once, without a promise. |
 | `links` | `{ "<word>": "https://…" }`: the pages of the tools its texts name. The settings window makes the word a link where it is first. |
-| `requires` | `{ name, install, program }`: what has to be on the Mac, how to install it, and its command line tool. `installed: () => boolean` in place of `program` for anything else. Without it the plugin's commands come last in every list, marked as not installed, and a pick or a key says what to install; `cl.executeCommand` still runs them. The kernel looks again at each open. `optional: true` when the plugin works without it: then it is only shown in the settings window. |
+| `requires` | A list of conditions that every command of the plugin has, such as `["ripgrepInstalled"]`. See [What a command requires](#what-a-command-requires). |
 | `presenters` | `{ "<name>": presenter }`, see "Presenter" below. The plugin of the one the kernel falls back on has no switch. |
 | `rankers` | `{ "<name>": ranker }`, see "Matching and ranking" above. Experimental. |
 | `presets` | `[{ title, settings: { "<key>": value } }]`: settings that go together. The settings window shows them as a table, where a button sets a row. |
@@ -248,7 +248,14 @@ the world through `cl`.
 
 A context key reports, and a command acts, as in VS Code. So a key has no setter: it names the command that changes it. `key` runs that command with the key's `args`; `key == 'text'` adds the text as the argument `value`. The key has to report the same word as the command takes. Any other condition is only checked. The key is read anew before, and every second after, until the condition holds or 30 seconds are over. A key with no value after five seconds is not met, also under `!`. Two commands that change one key do it one after the other. The command that changes a key is run without its own conditions.
 
-`requires` of the whole plugin is another thing still: one program, which lists can mark as not installed at once.
+A program is a context key too:
+
+```js
+context: { ripgrepInstalled: { title: "ripgrep", instant: true, get: () => cl.host.hasProgram("rg"), hint: "brew install ripgrep" } },
+requires: ["ripgrepInstalled"],
+```
+
+A condition whose keys are all `instant`, with no `command`, is judged while a list is drawn. A command for which it does not hold comes last and says what it needs. It is judged again when the command runs, before any argument is asked for, and the person reads the `hint`. The launcher reads such a key once for each opening. `requires` of a plugin comes before that of its command, and no setting takes it away. An instant key with a `hint` that the plugin declares and does not require is shown in the settings window as something it can use.
 
 ### Settings of a plugin
 
@@ -319,7 +326,7 @@ How the window works: the plugin `settingswindow` collects what is declared and 
 | `cl.setContext(key, value)` | Sets a context key that has no getter. |
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
-| `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (`{ name, install, installed }`, looked up at the call) and the names and titles of its `pickers`, also when the plugin or a picker is off. |
+| `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (a list of `{ title, hint, met, optional }` for its instant keys, looked up at the call) and the names and titles of its `pickers`, also when the plugin or a picker is off. |
 | `cl.getStates()`, `cl.readStates()`, `cl.ensure(clauses)` | Experimental. The context keys with a `command` or a `hint`: `{ key, title, command, args, hint, value, isChanging }`, where `value` is what was read last; reads them all; and makes conditions true, resolving with whether they are. |
 | `cl.getConfiguration()` | Every setting by key, those of plugins that are off too: `{ key, value, modified, type, default, enum, description }`. `modified`: `settings.json` sets it. |
 | `cl.getRows(source)` | A promise of the rows a `"list"` source gives now, before any `when` is read. |

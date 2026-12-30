@@ -37,7 +37,8 @@ function plugin(cl) {
         name: "units", displayName: "Units and Currencies",
         description: "Converts what you type in the launcher, such as 5 miles to km or 20 usd to chf. Pick the row to copy the result. The command line tool qalc works it out on this Mac, with the exchange rates of its last update.",
         links: { qalc: "https://qalculate.github.io" },
-        requires: { name: "Qalculate", program: "qalc", install: "brew install libqalculate" },
+        requires: ["qalcInstalled"],
+        context: { qalcInstalled: { title: "Qalculate", instant: true, get: () => cl.host.hasProgram("qalc"), hint: "brew install libqalculate" } },
         commands: [{
             id: "units.updateRates", title: "Update Exchange Rates", category: "Units", keywords: ["currency", "money"], icon: { symbol: "arrow.triangle.2.circlepath" },
             run: async () => {

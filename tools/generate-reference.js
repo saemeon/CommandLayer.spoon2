@@ -51,7 +51,7 @@ function reference() {
         `### ${each.displayName}`,
         prose(each.description),
         off.has(each.name) && !each.description.includes("Off as shipped") && "Off as shipped.",
-        each.requires && `Needs ${prose(each.requires.name)}${each.requires.install ? `: ${prose(each.requires.install)}` : ""}.`.replace(/\.\.$/, "."),
+        ...each.requires.map(({ title, hint, optional }) => `${optional ? "Can use" : "Needs"} ${prose(title)}${hint ? `: ${prose(hint)}` : ""}.`.replace(/\.\.$/, ".")),
         each.prefixes.length && `Prefix: ${each.prefixes.map(({ prefix }) => code(prefix)).join(", ")}`,
         each.settings.length && settingsTable(each.settings),
     ].filter(Boolean).join("\n\n")

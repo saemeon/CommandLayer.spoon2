@@ -67,7 +67,7 @@ describe("maccy", () => {
         const made = launcher({ installed: false })
         await made.kernel.executeCommand("maccy.open")
         await made.later()
-        assert.deepEqual(made.host.alerts, ["Maccy is not installed"])
+        assert.deepEqual(made.host.alerts, ["This needs Maccy: brew install --cask maccy"])
         assert.deepEqual(made.opened(), [])
     })
 

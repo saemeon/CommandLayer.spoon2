@@ -8,8 +8,6 @@ module.exports = (cl) => {
     const installed = () => cl.host.fs.exists(MACCY)
 
     async function open() {
-        // A key or a call runs the command whatever its `when` says.
-        if (!installed()) { cl.alert("Maccy is not installed"); return }
         // Maccy is a menu bar app, which `cl.host.applications.running` leaves out.
         const running = (await cl.exec("/usr/bin/pgrep", ["-x", "Maccy"])).code === 0
         // Maccy shows its window when it is opened while it runs. In the background (-g), so
@@ -23,7 +21,7 @@ module.exports = (cl) => {
         name: "maccy", displayName: "Maccy",
         description: "Opens the clipboard history of the app Maccy, which keeps, searches and pastes what you copied.",
         links: { Maccy: "https://maccy.app" },
-        requires: { name: "Maccy", installed, install: "brew install --cask maccy" },
+        requires: ["maccyInstalled"],
         commands: [{
             id: "maccy.open", title: "Clipboard History", category: "Maccy", keywords: ["paste", "copied"], icon: { symbol: "doc.on.clipboard" },
             when: "maccyInstalled",
@@ -31,6 +29,6 @@ module.exports = (cl) => {
             // after the launcher has closed.
             run: () => { cl.host.after(0.1, open) },
         }],
-        context: { maccyInstalled: installed },
+        context: { maccyInstalled: { title: "Maccy", instant: true, get: installed, hint: "brew install --cask maccy" } },
     }
 }

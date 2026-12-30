@@ -50,11 +50,16 @@ function create({ entryOf, read, run, after, now, alert }) {
         return keys.every((key) => now.get(key) !== undefined) && when.evaluate(clause, (key) => now.get(key))
     }
 
-    function refusal(clause) {
+    /** What a person reads for a condition, such as "Tailscale" or "WiiM Source: HDMI". */
+    function nameOf(clause) {
         const target = when.target(clause)
+        if (!target) return clause
+        return target.value === undefined ? titleOf(target.key) : `${titleOf(target.key)}: ${target.value}`
+    }
+
+    function refusal(clause) {
         const hint = when.keys(clause).map((key) => entryOf(key)?.hint).find(Boolean)
-        const what = !target ? `This needs ${clause}` : target.value === undefined ? `${titleOf(target.key)} is not ready` : `${titleOf(target.key)} is not ${target.value}`
-        return hint ? `${what}: ${hint}` : what
+        return `This needs ${nameOf(clause)}${hint ? `: ${hint}` : ""}`
     }
 
     // What went wrong, or nothing once the condition holds.
@@ -99,7 +104,7 @@ function create({ entryOf, read, run, after, now, alert }) {
         return true
     }
 
-    return { ensure, read: valueOf, last: (key) => values.get(key), isChanging: (key) => changing.has(key) }
+    return { ensure, nameOf, refusal, read: valueOf, last: (key) => values.get(key), isChanging: (key) => changing.has(key) }
 }
 
 module.exports = { create }

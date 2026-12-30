@@ -72,7 +72,8 @@ function plugin(cl) {
         name: "uv", displayName: "uv",
         description: "Lists the Python tools and Python versions that uv has installed, to upgrade or remove them, and the packages in the environment of a project. uv does the work, in the terminal.",
         links: { uv: "https://docs.astral.sh/uv/" },
-        requires: { name: "uv", program: "uv", install: "brew install uv" },
+        requires: ["uvInstalled"],
+        context: { uvInstalled: { title: "uv", instant: true, get: () => cl.host.hasProgram("uv"), hint: "brew install uv" } },
         commands: [
             onTool("upgradeTool", "Upgrade Tool…", "arrow.up.circle", { run: ({ tool }) => inTerminal("Upgrade", ["uv", "tool", "upgrade", nameOf(tool)]) }),
             onTool("uninstallTool", "Uninstall Tool…", "trash", { confirm: "Uninstall ${tool.label}?", run: ({ tool }) => inTerminal("Uninstall", ["uv", "tool", "uninstall", nameOf(tool)]) }),

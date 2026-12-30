@@ -80,13 +80,13 @@ describe("requires", () => {
     it("does not run the command when a condition cannot be met, and says why", async () => {
         const off = world({ up: ["VPN"] })
         await run(off, "films.watch")
-        assert.deepEqual([off.ran, off.host.alerts], [[], ["Server is not ready: look at the server"]])
+        assert.deepEqual([off.ran, off.host.alerts], [[], ["This needs Server: look at the server"]])
         const failing = world({ lines: { "vpn up": () => ({ code: 1, stderr: "first\nno network\n" }) } })
         await run(failing, "films.watch")
         assert.deepEqual([failing.ran, failing.host.alerts.at(-1)], [[], "VPN: no network"])
         const slow = world({ lines: { "vpn up": () => 0 } })
         await run(slow, "films.watch", 32)
-        assert.deepEqual([slow.ran, slow.host.alerts.at(-1)], [[], "VPN is not ready"])
+        assert.deepEqual([slow.ran, slow.host.alerts.at(-1)], [[], "This needs VPN"])
     })
 
     it("sets a value with the key's command, and the command sees the new one", async () => {
@@ -103,7 +103,7 @@ describe("requires", () => {
         }
         const hanging = world({ requires: { "films.watch": ["vpnOn"] }, lines: { "vpn status": () => new Promise(() => {}) } })
         await run(hanging, "films.watch", 45)
-        assert.deepEqual([hanging.ran, hanging.host.alerts.at(-1)], [[], "VPN is not ready"])
+        assert.deepEqual([hanging.ran, hanging.host.alerts.at(-1)], [[], "This needs VPN"])
     })
 
     it("does not take a check that was ended for false", async () => {
@@ -137,7 +137,7 @@ describe("requires", () => {
         const made = world({ requires: { "films.watch": ["serverOn"] } })
         made.kernel.executeCommand("runCommands", { commands: ["films.watch", "films.list"] })
         await wait()
-        assert.deepEqual([made.ran, made.host.alerts], [[], ["Server is not ready: look at the server"]])
+        assert.deepEqual([made.ran, made.host.alerts], [[], ["This needs Server: look at the server"]])
     })
 
     it("uses a context key of the settings in a when clause too", async () => {
@@ -152,6 +152,35 @@ describe("requires", () => {
         const own = world({ requires: { "films.lit": [] } })
         await run(own, "films.lit")
         assert.deepEqual([own.sent, own.ran], [[], ["lit"]])
+    })
+
+    it("judges an instant key at once: for one command, before its questions, and for a call too", async () => {
+        const ran = []
+        const there = new Set()
+        const box = (cl) => ({
+            name: "box", context: { sawThere: { title: "Saw", instant: true, get: () => there.has("saw"), hint: "buy one" } },
+            commands: [
+                { id: "box.cut", title: "Cut", requires: ["sawThere"], args: { wood: { text: true } }, run: () => { ran.push("cut") } },
+                { id: "box.look", title: "Look", run: () => { ran.push("look") } }, { id: "box.all", title: "All", run: () => cl.executeCommand("box.cut", { wood: "oak" }) },
+            ],
+            sources: { "box.rows": { mode: "list", pickers: ["box"], rows: () => ["box.cut", "box.look"].map((command) => ({ label: command, command })) } }, pickers: [{ name: "box" }],
+        })
+        const made = setup([plugin("workbench"), box], { settings: "{}" })
+        assert.deepEqual(made.problems, [])
+        made.kernel.enter({ picker: "box" })
+        await wait()
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [["box.look", undefined], ["box.cut", "Needs Saw"]])
+        await made.host.pick("box.cut")
+        await made.kernel.executeCommand("box.all")
+        assert.deepEqual([ran, made.host.alerts], [[], ["This needs Saw: buy one", "This needs Saw: buy one"]])
+        there.add("saw")
+        await made.kernel.executeCommand("box.all")
+        assert.deepEqual(ran, ["cut"])
+    })
+
+    it("tells the author of a plugin with the earlier form", () => {
+        const made = setup([plugin("workbench"), () => ({ name: "old", requires: { name: "Tool", program: "tool" }, commands: [{ id: "old.go", title: "Go", run: () => {} }] })], { settings: "{}" })
+        assert.deepEqual(made.problems.map(({ message }) => message.slice(0, 41)), ["requires: must be a list of conditions, s"])
     })
 
     it("offers the setting to an editor", () => {
@@ -176,12 +205,12 @@ describe("requires", () => {
         const rows = () => Object.fromEntries(made.host.view.rows.map((row) => [row.label, row.description]))
         made.kernel.enter({ picker: "states" })
         await wait()
-        assert.deepEqual(rows(), { VPN: "Off", Server: "Off", Lamp: "white" })
+        assert.deepEqual(rows(), { VPN: "Off", Lamp: "white", Server: "Not ready" })
         await made.host.pick("VPN")
         await wait()
         assert.deepEqual([made.sent, rows().VPN], [["vpn up"], "Changing…"])
         await made.elapse(5)
-        assert.deepEqual([rows().VPN, rows().Server], ["On", "On"])
+        assert.deepEqual([rows().VPN, rows().Server], ["On", "Ready"])
         await made.host.pick("Lamp")
         await wait()
         assert.deepEqual(made.host.labels(), ["red", "blue"])

@@ -1413,12 +1413,12 @@ describe("a plugin that needs a program", () => {
         /** @type {string[]} */
         const ran = []
         const tool = () => ({
-            name: "tool", requires: { name: "Tool", program: "tool", install: "brew install tool" }, pickers: [{ name: "tool", title: "Tool", prefix: "tool " }],
+            name: "tool", requires: ["toolInstalled"], context: { toolInstalled: { title: "Tool", instant: true, get: () => here.has("tool"), hint: "brew install tool" } }, pickers: [{ name: "tool", title: "Tool", prefix: "tool " }],
             commands: [{ id: "tool.go", title: "Go Fast", run: () => { ran.push("tool") } }, { id: "tool.on", title: "On This", args: { item: { kind: "x" } }, run: () => {} }],
         })
         const other = () => ({ name: "other", configurationDefaults: { "quickOpen.defaultPicker": "root" }, pickers: [{ name: "root", placeholder: "Search" }, { name: "palette", prefix: ">", sources: ["commands"] }], keybindings: [{ key: "cmd+k", command: "quickOpen.showActions" }], commands: [{ id: "other.go", title: "Let Things Go", run: () => { ran.push("other") } }, { id: "other.on", title: "Zoom", args: { item: { kind: "x" } }, run: () => {} }],
             sources: { "other.rows": { mode: "list", pickers: ["root"], rows: () => [{ kind: "x", id: "1", label: "X" }] } } })
-        const all = setup([tool, other], { settings, keybindings, services: { hasProgram: (name) => here.has(name) } })
+        const all = setup([tool, other], { settings, keybindings })
         /** @type {string[]} */
         const alerts = []
         all.host.alert = (text) => alerts.push(text)
@@ -1430,13 +1430,13 @@ describe("a plugin that needs a program", () => {
     it("has its commands last, whatever is typed, with what is missing", async () => {
         const { open, rows, host, kernel } = made()
         // "Go Fast" is the better match.
-        assert.deepEqual(await open(">go"), ["Let Things Go", "Go Fast (Tool is not installed)"])
+        assert.deepEqual(await open(">go"), ["Let Things Go", "Go Fast (Needs Tool)"])
         await open("")
         host.highlight("X")
         kernel.press("cmd+k")
         await tick()
         await tick()
-        assert.deepEqual(rows(), ["Zoom", "On This (Tool is not installed)"])
+        assert.deepEqual(rows(), ["Zoom", "On This (Needs Tool)"])
     })
 
     it("says what to install in place of running, by a pick or a key, until it is there", async () => {
@@ -1447,7 +1447,7 @@ describe("a plugin that needs a program", () => {
         kernel.hide()
         kernel.press("ctrl+t")
         await tick()
-        assert.deepEqual([ran, alerts], [[], Array(2).fill("This needs Tool, which is not installed: brew install tool")])
+        assert.deepEqual([ran, alerts], [[], Array(2).fill("This needs Tool: brew install tool")])
         here.add("tool")
         assert.deepEqual(await open(">go"), ["Go Fast (⌃T)", "Let Things Go"])
         await host.pick("Go Fast")

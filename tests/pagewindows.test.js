@@ -94,7 +94,7 @@ describe("form", () => {
 })
 
 describe("welcome", () => {
-    const tool = () => ({ name: "tool", displayName: "Tool", description: "A tool.", requires: { name: "tool-cli", program: "tool", install: "brew install tool" } })
+    const tool = () => ({ name: "tool", displayName: "Tool", description: "A tool.", requires: ["toolInstalled"], context: { toolInstalled: { title: "tool-cli", instant: true, get: () => false, hint: "brew install tool" } } })
     const extra = () => ({ name: "extra", displayName: "Extra", description: "More.", configurationDefaults: { "extra.enabled": false } })
     const made = (files = {}) => {
         const texts = { "settings.json": null, "keybindings.json": null, "settings.schema.json": "{}", ...files }
@@ -119,7 +119,7 @@ describe("welcome", () => {
         const { key, permissions, programs, optional } = page.state()
         assert.equal(key, "⌥Space")
         assert.deepEqual(permissions.map((each) => each.granted), [false])
-        assert.deepEqual(programs.map((each) => [each.displayName, each.requires.install]), [["Tool", "brew install tool"]])
+        assert.deepEqual(programs.map((each) => [each.displayName, each.title, each.hint]), [["Tool", "tool-cli", "brew install tool"]])
         assert.deepEqual(optional.map((each) => [each.displayName, each.on]), [["Extra", false]])
     })
 

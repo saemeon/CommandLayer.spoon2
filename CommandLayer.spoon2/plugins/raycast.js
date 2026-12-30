@@ -49,7 +49,6 @@ function plugin(cl) {
      */
     function open({ target, title, fallbackText }) {
         if (!isText(target)) { cl.alert("Raycast: there is no deeplink to open"); return undefined }
-        if (!installed()) { cl.alert("Raycast is not installed"); return undefined }
         const text = fallbackText === undefined ? "" : `${target.includes("?") ? "&" : "?"}fallbackText=${encodeURIComponent(fallbackText)}`
         return cl.executeCommand("system.open", { target: target + text, title })
     }
@@ -96,7 +95,7 @@ function plugin(cl) {
         name: "raycast", displayName: "Raycast",
         description: "Runs Raycast commands that you list in the settings, and the script commands in your folders. Passes each one to Raycast as a link.",
         links: { Raycast: "https://www.raycast.com" },
-        requires: { name: "Raycast", installed, install: "brew install --cask raycast" },
+        requires: ["raycastInstalled"],
         configuration: {
             commands: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: { title: { type: "string", description: "The name of the row." }, url: { type: "string", description: "The deeplink, raycast://…" } } }, default: COMMANDS, description: "Raycast's deeplinks. Raycast gives a command's url with cmd+k, Copy Deeplink." },
             scriptDirectories: { type: "array", items: { type: "string" }, default: [], description: "The folders of script commands added in Raycast's own settings. Each script is a row that Raycast runs." },
@@ -104,7 +103,7 @@ function plugin(cl) {
         commands: [
             { id: "raycast.open", run: open },
         ],
-        context: { raycastInstalled: installed },
+        context: { raycastInstalled: { title: "Raycast", instant: true, get: installed, hint: "brew install --cask raycast" } },
         sources: {
             "raycast.commands": { mode: "list", pickers: ["root"], rows: commandRows },
             "raycast.scripts": { mode: "list", pickers: ["root"], rows: scriptRows },

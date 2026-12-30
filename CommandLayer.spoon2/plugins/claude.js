@@ -83,7 +83,7 @@ function plugin(cl) {
         name: "claude", displayName: "Claude",
         description: "Lists the running sessions of Claude Code and goes to one. Asks Claude about the selected text, or what you type: the question opens in Claude's app, or in a terminal with Claude Code.",
         links: { "Claude Code": "https://code.claude.com/docs" },
-        requires: { name: "Claude Code or Claude's app", installed: () => hasApp() || cl.host.hasProgram("claude"), install: "see claude.com/claude-code" },
+        requires: ["claudeInstalled"],
         configuration: {
             prompts: {
                 type: "array", items: { type: "string" },
@@ -121,7 +121,10 @@ function plugin(cl) {
         ],
         sources: { "claude.sessions": { mode: "list", kinds: ["claudeSession"], pickers: ["claude.sessions"], rows: sessionRows } },
         pickers: [{ name: "claude.sessions", title: "Claude Sessions", prefix: "sessions ", placeholder: "Go to a session", empty: "No session is running", order: "given", description: "The running sessions of Claude Code: those that wait for you first, then those that are ready, then those that work." }],
-        context: { claudeDesktop: hasApp },
+        context: {
+            claudeInstalled: { title: "Claude Code or Claude's app", instant: true, get: () => hasApp() || cl.host.hasProgram("claude"), hint: "see claude.com/claude-code" },
+            claudeDesktop: hasApp,
+        },
     }
 }
 

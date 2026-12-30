@@ -202,7 +202,7 @@ Prefix: `sessions `, `claude `
 
 Draws the rows with VS Code's icons in place of Apple's SF Symbols, and lists all icons to copy a name.
 
-Needs the Codicon font: brew install --cask font-codicon.
+Can use the Codicon font: brew install --cask font-codicon.
 
 Prefix: `icons `
 
@@ -578,7 +578,7 @@ Lists the hosts in ~/.ssh/config. Connects to one with ssh in the terminal, or o
 
 ### States
 
-Lists what can be switched on or set before a command runs, such as a VPN or a speaker's source, and changes it.
+Lists what can be switched on or set before a command runs, such as a VPN or a speaker's source, and changes it. Shows which programs are there.
 
 Prefix: `states `
 

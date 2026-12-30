@@ -18,12 +18,13 @@ module.exports = (cl) => {
         name: "tailscale", displayName: TITLE,
         description: "Connects this Mac to your Tailscale network and disconnects it. Another command can require that it is on.",
         links: { Tailscale: "https://tailscale.com" },
-        requires: { name: TITLE, program: "tailscale", install: "see tailscale.com/download" },
+        requires: ["tailscaleInstalled"],
         commands: [
             { id: "tailscale.up", title: "Connect", category: TITLE, icon: { symbol: "network" }, keywords: ["vpn"], when: "!tailscaleOn", run: () => change(["up", `--timeout=${SIGN_IN}`], "Tailscale is connected") },
             { id: "tailscale.down", title: "Disconnect", category: TITLE, icon: { symbol: "network" }, keywords: ["vpn"], when: "tailscaleOn", run: () => change(["down"], "Tailscale is disconnected") },
         ],
         context: {
+            tailscaleInstalled: { title: TITLE, instant: true, get: () => cl.host.hasProgram("tailscale"), hint: "see tailscale.com/download" },
             tailscaleOn: {
                 title: TITLE, command: "tailscale.up", hint: "open Tailscale and sign in",
                 get: async () => cl.host.hasProgram("tailscale") ? (await cl.exec("tailscale", ["status"])).code === 0 : undefined,

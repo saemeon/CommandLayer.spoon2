@@ -66,8 +66,8 @@ function draw({ key, permissions, programs, optional }) {
     $("permissions").replaceChildren(...permissions.map(({ id, title, description, granted }) => row(title, description,
         granted === true ? el("span", {}, "✓ Given") : button(granted === false ? "Allow…" : "Show…", `${title}: open System Settings`, { do: "permission", id }))))
     $("missing").hidden = programs.length === 0
-    $("programs").replaceChildren(...programs.map(({ name, displayName, requires }) => row(displayName, `Needs ${requires.name}`,
-        requires.install && el("code", {}, requires.install), requires.install && button("Copy", `Copy how to install ${requires.name}`, { do: "copy", name }))))
+    $("programs").replaceChildren(...programs.map(({ name, displayName, title, hint }) => row(displayName, `Needs ${title}`,
+        hint && el("code", {}, hint), hint && button("Copy", `Copy how to get ${title}`, { do: "copy", name, title }))))
     $("optional").replaceChildren(...optional.map(({ key: setting, displayName, description, on }) => {
         const box = el("input", { type: "checkbox", checked: on, onchange: async () => { if ((await ask({ do: "set", key: setting, value: box.checked }))?.error) box.checked = on } })
         box.setAttribute("aria-label", displayName)

@@ -12,11 +12,12 @@ function plugin(cl) {
     function state() {
         const plugins = cl.getPlugins()
         const settings = cl.getConfiguration()
-        const pick = ({ name, displayName, description, requires }) => ({ name, displayName, description, requires })
+        const pick = ({ name, displayName, description }) => ({ name, displayName, description })
         return {
             key: (cl.host.entryKeys?.() ?? []).map((key) => symbols(normalizeKey(key) ?? key))[0] ?? "",
             permissions: cl.host.permissions?.list() ?? [],
-            programs: plugins.filter((each) => each.requires && !each.requires.installed && !each.requires.optional && cl.setting(`${each.name}.enabled`) !== false).map(pick),
+            programs: plugins.filter((each) => cl.setting(`${each.name}.enabled`) !== false)
+                .flatMap((each) => each.requires.filter(({ met, optional }) => !met && !optional).map(({ title, hint }) => ({ ...pick(each), title, hint }))),
             // Off as shipped, whether it is on by now or not.
             optional: settings.filter(({ key, default: shipped }) => key.endsWith(".enabled") && shipped === false).map(({ key }) => {
                 const found = plugins.find((each) => `${each.name}.enabled` === key)
@@ -31,7 +32,7 @@ function plugin(cl) {
             return cl.executeCommand("settingswindow.set", { key, value: value === true })
         },
         permission: ({ id }) => cl.host.permissions.request(id),
-        copy: ({ name }) => cl.executeCommand("system.copy", { text: cl.getPlugins().find((each) => each.name === name)?.requires?.install ?? "" }),
+        copy: ({ name, title }) => cl.executeCommand("system.copy", { text: cl.getPlugins().find((each) => each.name === name)?.requires.find((each) => each.title === title)?.hint ?? "" }),
         settings: () => cl.executeCommand("settingswindow.open"),
         documentation: () => cl.executeCommand("system.open", { target: "https://saemeon.github.io/CommandLayer.spoon2/using.html" }),
         close: () => cl.host.welcomeWindow.close(),

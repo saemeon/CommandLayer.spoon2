@@ -66,9 +66,7 @@ function plugin(cl) {
     const cli = () => CLI.find((path) => cl.host.fs.exists(path))
 
     async function code(args, what) {
-        const bin = cli()
-        if (!bin) { cl.alert("code CLI not found"); return }
-        const result = await cl.exec(bin, args)
+        const result = await cl.exec(/** @type {string} */ (cli()), args)
         if (result.code !== 0) cl.alert(`Could not open ${what} in VS Code`)
     }
 
@@ -97,7 +95,7 @@ function plugin(cl) {
         name: "vscode", displayName: "VS Code",
         description: "Runs commands of VS Code from any app, such as Command Palette, Go to File and New Terminal, and opens files at a line. Uses its menus and command line tool.",
         links: { "VS Code": "https://code.visualstudio.com" },
-        requires: { name: "VS Code", installed: () => cli() !== undefined, install: "brew install --cask visual-studio-code" },
+        requires: ["vscodeInstalled"],
         commands: [
             ...MENU_COMMANDS.map(({ id, title, symbol, path }) => command(id, title, symbol, () => selectMenu(path))),
             anywhere("open", "Open in VS Code", "chevron.left.forwardslash.chevron.right", openWith("--reuse-window"), anything),
@@ -122,7 +120,7 @@ function plugin(cl) {
                 }),
                 { setting: { text: true, placeholder: "Setting id, such as editor.fontSize" } }),
         ],
-        context: { vscodeInstalled: () => cli() !== undefined },
+        context: { vscodeInstalled: { title: "VS Code", instant: true, get: () => cli() !== undefined, hint: "brew install --cask visual-studio-code" } },
     }
 }
 

@@ -43,12 +43,15 @@ function plugin(cl) {
         name: "duckdb", displayName: "DuckDB",
         description: "Shows what is in a CSV, Parquet or JSON file: each column with its type, smallest and largest value and empty cells, and the first rows. DuckDB reads the file on this Mac.",
         links: { DuckDB: "https://duckdb.org" },
-        requires: { name: "DuckDB", program: "duckdb", install: "brew install duckdb" },
+        requires: ["duckdbInstalled"],
         commands: [{
             id: "duckdb.describe", title: "Describe Data…", category: "DuckDB", icon: { symbol: "tablecells" },
             args: { file: { kind: "file", when: "isDataFile", placeholder: "Which CSV, Parquet or JSON file" } }, run: describe,
         }],
-        context: { isDataFile: { item: true, get: (ctx, item) => isDataFile(item) } },
+        context: {
+            duckdbInstalled: { title: "DuckDB", instant: true, get: () => cl.host.hasProgram("duckdb"), hint: "brew install duckdb" },
+            isDataFile: { item: true, get: (ctx, item) => isDataFile(item) },
+        },
     }
 }
 

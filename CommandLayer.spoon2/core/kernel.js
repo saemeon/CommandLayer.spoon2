@@ -108,8 +108,7 @@ const FIELDS = {
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
-    contextKey: ["get", "when", "item", "title", "command", "args", "hint"],
-    requirement: ["name", "program", "installed", "install", "optional"],
+    contextKey: ["get", "when", "item", "title", "command", "args", "hint", "instant"],
     preset: ["title", "settings"],
     entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat", "when"],
 }
@@ -213,9 +212,7 @@ function create(host, options = {}) {
     /** @type {Map<string, any>} */
     const sources = new Map()
     // Every plugin with its name, its description and the pickers it declares, one that is switched off too.
-    /** @type {{ name: string, displayName: string, description: string, links: Record<string, string>, requires?: any, presets: { title: string, settings: Record<string, any> }[], pickers: { name: string, title: string }[] }[]} */
-    /** @type {Map<string, any>} The plugins that are on but need something this Mac does not have: their rows come last and say so */
-    const missing = new Map()
+    /** @type {{ name: string, displayName: string, description: string, links: Record<string, string>, requires: string[], context: Record<string, any>, presets: { title: string, settings: Record<string, any> }[], pickers: { name: string, title: string }[] }[]} */
     let described = []
     /** @type {Map<string, Presenter>} */
     const presenters = new Map()
@@ -474,7 +471,7 @@ function create(host, options = {}) {
             getCommands: () => [...commands.values()],
             getPickers: () => [...pickers.values()],
             getSources: () => [...sources.values()],
-            getPlugins: () => { lookForMissing(); return described.map((each) => ({ ...each, requires: requirementOf(each) })) },
+            getPlugins: () => described.map(({ context, ...each }) => ({ ...each, requires: needsOf({ ...each, context }) })),
             // The context keys that say how to change what they report, with what each said last.
             getStates: () => changeable().map(([key, { title, command, args, hint }]) => ({ key, title: title ?? key, command, args, hint, value: requires.last(key), isChanging: requires.isChanging(key) })),
             readStates: async () => { await Promise.all(changeable().map(([key]) => requires.read(key))) },
@@ -495,24 +492,53 @@ function create(host, options = {}) {
         }
     }
 
-    // What a plugin needs, and whether this Mac has it: the plugin's own check, or its program on the PATH.
-    function isInstalled({ name, program, installed }) {
+    // Instant context keys, such as whether a program is there, are read once for each open launcher.
+    /** @type {Map<string, any>} */
+    const instants = new Map()
+
+    function readInstantly(key, entry) {
         try {
-            return Boolean(installed ? installed() : host.hasProgram ? host.hasProgram(program) : true)
+            const value = entry.get({})
+            return isThenable(value) ? undefined : value
         } catch (error) {
-            log("error", `requires ${name}: ${error.message}`)
-            return false
+            log("error", `context key ${key}: ${error.message}`)
+            return undefined
         }
     }
 
-    const requirementOf = ({ name: plugin, requires }) => requires && { name: requires.name, install: requires.install, ...(requires.optional ? { optional: true } : {}), installed: plugins.has(plugin) && !requires.optional ? !missing.has(plugin) : isInstalled(requires) }
-
-    // Once something is there it stays, until the files are read again; what is missing may have been installed.
-    function lookForMissing() {
-        for (const [name, requires] of missing) if (isInstalled(requires)) missing.delete(name)
+    function instantValue(key) {
+        if (!instants.has(key)) instants.set(key, readInstantly(key, contextKeys.get(key)))
+        return instants.get(key)
     }
 
-    const changeable = () => [...contextKeys].filter(([, { item, command, hint }]) => !item && (command || hint))
+    // Whether a condition can be judged while a list is drawn. One that a command can make true is not judged then.
+    function isInstant(clause, entryOf = (key) => contextKeys.get(key)) {
+        const keys = when.keys(clause)
+        return keys.length > 0 && keys.every((key) => entryOf(key)?.instant && !entryOf(key).command)
+    }
+    const holdsWith = (clause, valueOf) => when.keys(clause).every((key) => valueOf(key) !== undefined) && when.evaluate(clause, valueOf)
+
+    // The first condition that does not hold now, of a plugin and of its command.
+    const lacking = (clauses) => clauses.find((clause) => isInstant(clause) && !holdsWith(clause, instantValue))
+    const requiredByPlugin = (name) => plugins.get(name)?.requires ?? []
+    const conditionsOf = (command) => [...requiredByPlugin(command.plugin), ...requiredBy(command)]
+
+    // What a plugin needs to be there, for the pages that list the plugins, also those that are off.
+    function needsOf({ requires: clauses, context }) {
+        const entryOf = (key) => contextKeys.get(key) ?? context[key]
+        const valueOf = (key) => readInstantly(key, entryOf(key))
+        const need = (clause, optional) => {
+            const entry = entryOf(when.keys(clause)[0])
+            return { title: entry.title ?? clause, hint: entry.hint, met: holdsWith(clause, valueOf), optional }
+        }
+        const named = clauses.flatMap((clause) => when.keys(clause))
+        return [
+            ...clauses.filter((clause) => isInstant(clause, entryOf)).map((clause) => need(clause, false)),
+            ...Object.entries(context).filter(([key, entry]) => entry.instant && entry.hint && !named.includes(key)).map(([key]) => need(key, true)),
+        ]
+    }
+
+    const changeable = () => [...contextKeys].filter(([, { item, command, hint }]) => !item && (command || hint)).sort(([, a], [, b]) => Number(Boolean(b.command)) - Number(Boolean(a.command)))
 
     const requires = requiresStore.create({
         entryOf: (key) => contextKeys.get(key),
@@ -572,7 +598,7 @@ function create(host, options = {}) {
         // The conditions of a command whose plugin is off are not looked at, as its keys are not known either.
         for (const [id, command] of commands) {
             const place = ownRequires.has(id) ? "settings.json" : `plugin ${command.plugin}`
-            for (const clause of requiredBy(command)) {
+            for (const clause of conditionsOf(command)) {
                 const wrong = when.check(clause)
                 if (wrong) problem(place, `${id}.requires: ${wrong}`)
                 for (const key of when.keys(clause)) if (!contextKeys.has(key) && !staticContext.has(key) && !key.startsWith("config.")) problem(place, `${id}.requires: there is no context key "${key}"`)
@@ -612,20 +638,23 @@ function create(host, options = {}) {
         // What draws with the presenter the kernel falls back on cannot be off, nor what says so itself.
         const needed = declaration.needed === true || Object.values(declaration.presenters ?? {}).includes(host.presenter)
         const shipsOn = declaration.configurationDefaults?.[`${name}.enabled`] !== false
-        if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: shipsOn, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${declaration.requires ? ` Requires ${declaration.requires.name}.` : ""}` }
-        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: declaration.requires, presets: declaration.presets ?? [], pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
+        // Up to 0.101 it was one program, as an object.
+        const wrongForm = declaration.requires !== undefined && !Array.isArray(declaration.requires)
+        if (wrongForm) problem(where, 'requires: must be a list of conditions, such as ["toolInstalled"], with the context key declared in context')
+        plugin.requires = wrongForm ? [] : declaration.requires ?? []
+        const requiredTitles = plugin.requires.flatMap((clause) => when.keys(clause)).map((key) => declaration.context?.[key]?.title ?? key)
+        if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: shipsOn, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${requiredTitles.length ? ` Requires ${requiredTitles.join(", ")}.` : ""}` }
+        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => typeof entry !== "function")), presets: declaration.presets ?? [], pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) declared[`${name}.${key}`] = value
         const wish = raw[`${name}.enabled`]
         if (!needed && !(typeof wish === "boolean" ? wish : shipsOn)) return
         plugins.set(name, plugin)
-        if (declaration.requires && !declaration.requires.optional && !isInstalled(declaration.requires)) missing.set(name, declaration.requires)
         const known = (part, value, place) => {
             for (const key of Object.keys(value ?? {})) {
                 if (!FIELDS[part].includes(key)) problem(where, `${place}there is no field "${key}"`)
             }
         }
         known("plugin", declaration, "")
-        if (declaration.requires) known("requirement", declaration.requires, "requires: ")
         for (const [key, value] of Object.entries(declaration.configurationDefaults ?? {})) {
             plugin.defaults = { ...(plugin.defaults ?? {}), [key]: value }
         }
@@ -700,7 +729,7 @@ function create(host, options = {}) {
         commands.clear()
         sources.clear()
         described = []
-        missing.clear()
+        instants.clear()
         pickers.clear()
         presenters.clear()
         rankers.clear()
@@ -973,7 +1002,10 @@ function create(host, options = {}) {
         return names.filter((name) => sources.get(name).mode !== "actions" && !list(spec.without).includes(name))
     }
 
-    const needOf = (row) => missing.get(commands.get(row.command)?.plugin ?? pickers.get(row.picker)?.plugin)
+    function needOf(row) {
+        const command = commands.get(row.command)
+        return lacking(command ? conditionsOf(command) : requiredByPlugin(pickers.get(row.picker)?.plugin))
+    }
 
     // What cannot work yet says so and comes last, whatever was typed. A list of named commands keeps its order.
     function withMissingLast(rows, spec, positions) {
@@ -981,7 +1013,7 @@ function create(host, options = {}) {
         const marked = rows.map((row) => {
             const need = needOf(row)
             if (!need) return row
-            const shown = { ...row, description: `${need.name} is not installed` }
+            const shown = { ...row, description: `Needs ${requires.nameOf(need)}` }
             if (positions.has(row)) positions.set(shown, positions.get(row))
             return shown
         })
@@ -1329,7 +1361,7 @@ function create(host, options = {}) {
     }
 
     function openSession(ctx) {
-        lookForMissing()
+        instants.clear()
         session = { ctx: ctx ?? makeContext(), level: null, resolve: null, closed: false, invalidated: new Map(), resolved: [] }
         attach(defaultPresenter())
         host.onOpenChange?.(true)
@@ -1606,12 +1638,12 @@ function create(host, options = {}) {
             host.alert(`There is no command "${id}".`)
             return STAY
         }
-        // Other plugins call one as they always did, and get its own answer.
-        if (how.via !== "call" && missing.has(command.plugin)) {
-            lookForMissing()
-            const need = missing.get(command.plugin)
+        // Said before any question is asked. It may have been installed since it was read.
+        if (lacking(conditionsOf(command))) {
+            instants.clear()
+            const need = lacking(conditionsOf(command))
             if (need) {
-                host.alert(`This needs ${need.name}, which is not installed${need.install ? `: ${need.install}` : ""}`)
+                host.alert(requires.refusal(need))
                 return STAY
             }
         }
@@ -1704,7 +1736,7 @@ function create(host, options = {}) {
         let result
         let done = true
         try {
-            const required = how.fixes ? [] : requiredBy(command)
+            const required = how.fixes ? [] : conditionsOf(command).filter((clause) => !isInstant(clause))
             result = required.length ? requires.ensure(required).then((may) => {
                 if (!may) return HELD
                 forgetKeys(ctx, required.flatMap((clause) => when.keys(clause)))

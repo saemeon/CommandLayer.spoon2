@@ -100,7 +100,8 @@ module.exports = (cl) => {
     return {
         name: "voice", displayName: "Voice",
         description: "Say a command instead of typing it. Give Speak a Command a key: hold it, speak and let it go, or tap it and speak. Escape stops it. Your voice stays on this Mac.",
-        requires: { name: "Swift", program: "swiftc", install: "Run xcode-select --install in a terminal. The listener is built with it, once. It needs macOS 26." },
+        requires: ["swiftInstalled"],
+        context: { swiftInstalled: { title: "Swift", instant: true, get: () => cl.host.hasProgram("swiftc"), hint: "Run xcode-select --install in a terminal. The listener is built with it, once. It needs macOS 26." } },
         configuration: {
             silence: { type: "number", default: 1.2, minimum: 0, description: "For how many seconds you are quiet until what you said is sent. 0 waits for the key." },
             languages: { type: "array", items: { type: "string" }, default: ["en_US"], description: "The languages you speak, such as en_US and de_CH. All are listened for at once. Each must be a language of Dictation in System Settings, Keyboard." },

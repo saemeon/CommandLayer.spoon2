@@ -8,7 +8,6 @@ const { fill } = require("../lib/fill.js")
 // The extension's publisher and name, which VS Code takes as the host of its URLs.
 const EXTENSION = "saemeon.command-layer"
 const FOLDER = "~/.vscode/extensions"
-const MISSING = "VS Code does not have the Command Layer extension (Developer: Install Extension from Location…)"
 
 // Only unreserved characters are left as they are, so a value is one parameter whatever it holds.
 const encode = (text) => encodeURIComponent(text).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
@@ -39,7 +38,6 @@ function plugin(cl) {
     }
 
     function send(command, args) {
-        if (!installed()) { cl.alert(MISSING); return undefined }
         return cl.executeCommand("system.open", { target: urlOf(command, args), title: "VS Code" })
     }
 
@@ -58,7 +56,7 @@ function plugin(cl) {
         name: "vscodebridge", displayName: "VS Code Bridge",
         description: "Runs any VS Code command by its id, also with text you type. Off as shipped. Sends the command to the extension with a link.",
         links: { "VS Code": "https://code.visualstudio.com" },
-        requires: { name: "the Command Layer extension in VS Code", installed, install: "Developer: Install Extension from Location…, in VS Code" },
+        requires: ["vscodeExtensionInstalled"],
         configurationDefaults: { "vscodebridge.enabled": false },
         commands: [
             {
@@ -82,7 +80,10 @@ function plugin(cl) {
                 },
             }, ({ command: id }) => send(id.trim())),
         ],
-        context: { vscodeBridge: () => cl.setting("enabled") === true },
+        context: {
+            vscodeExtensionInstalled: { title: "the Command Layer extension in VS Code", instant: true, get: installed, hint: "Developer: Install Extension from Location…, in VS Code" },
+            vscodeBridge: () => cl.setting("enabled") === true,
+        },
     }
 }
 

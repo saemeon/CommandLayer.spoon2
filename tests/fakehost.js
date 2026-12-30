@@ -44,6 +44,7 @@ function createHost(services = {}) {
             const answer = await host.answers?.(command, args, options)
             return { code: 0, stdout: "", stderr: "", ...(answer ?? {}) }
         },
+        hasProgram: () => true,
         saveState: (state) => { host.saved = state },
         ...services,
 

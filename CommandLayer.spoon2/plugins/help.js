@@ -18,11 +18,11 @@ module.exports = (cl) => {
 
     // The lists of a plugin whose program is missing come last and say so.
     function pickerRows() {
-        const missing = new Map(cl.getPlugins().filter((each) => each.requires && !each.requires.optional && !each.requires.installed).map((each) => [each.name, each.requires.name]))
+        const missing = new Map(cl.getPlugins().flatMap((each) => each.requires.filter(({ met, optional }) => !met && !optional).slice(0, 1).map(({ title }) => [each.name, title])))
         const lists = cl.getPickers().filter((picker) => picker.prefix && picker.name !== "help")
         return [
             ...lists.filter((picker) => !missing.has(picker.plugin)).map(pickerRow),
-            ...lists.filter((picker) => missing.has(picker.plugin)).map((picker) => ({ ...pickerRow(picker), description: `${missing.get(picker.plugin)} is not installed` })),
+            ...lists.filter((picker) => missing.has(picker.plugin)).map((picker) => ({ ...pickerRow(picker), description: `Needs ${missing.get(picker.plugin)}` })),
         ]
     }
 

@@ -227,26 +227,24 @@ describe("settings window", () => {
 
     it("names and describes each plugin, one that is off too", () => {
         const { state } = launcher({ "settings.json": '{ "demo.enabled": false }' })
-        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, presets: [], pickers: [{ name: "demo", prefix: "demo ", title: "Demo", description: "" }] })
+        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, requires: [], presets: [], pickers: [{ name: "demo", prefix: "demo ", title: "Demo", description: "" }] })
         assert.equal(state().settings.find((each) => each.key === "demo.enabled").description, "Switches Demo Plugin on. Shows a demo.")
     })
 
     it("says what a plugin requires and whether it is there, looked up each time", () => {
         const programs = new Set(["one"])
         const plugins = [
-            () => ({ name: "one", requires: { name: "One", program: "one", install: "brew install one" } }),
-            () => ({ name: "two", requires: { name: "Two", program: "two", install: "brew install two" } }),
-            () => ({ name: "three", requires: { name: "Three", installed: () => programs.has("three") } }),
-            () => ({ name: "four", requires: { name: "Four", installed: () => { throw new Error("no folder") } } }),
+            ...["one", "two", "three"].map((name) => () => ({ name, requires: [`${name}There`], context: { [`${name}There`]: { title: name, instant: true, get: () => programs.has(name), hint: "get it" } } })),
+            () => ({ name: "four", requires: ["fourThere"], context: { fourThere: { instant: true, get: () => { throw new Error("no folder") } }, extra: { title: "Extra", instant: true, get: () => true, hint: "get it" } } }),
         ]
-        const { kernel, problems } = setup([...plugins, (cl) => ({ name: "asks", commands: [{ id: "asks.all", run: () => cl.getPlugins().map((each) => each.requires?.installed) }] })],
-            { services: { hasProgram: (name) => programs.has(name) }, settings: '{ "two.enabled": false }' })
+        const { kernel, problems } = setup([...plugins, (cl) => ({ name: "asks", commands: [{ id: "asks.all", run: () => cl.getPlugins().map((each) => each.requires.map(({ met, optional }) => optional ? "optional" : met)) }] })],
+            { settings: '{ "two.enabled": false }' })
         assert.deepEqual(problems, [])
-        assert.equal(kernel.settingsSchema().properties["two.enabled"].description, "Switches two on. Requires Two.")
+        assert.equal(kernel.settingsSchema().properties["two.enabled"].description, "Switches two on. Requires two.")
         return kernel.executeCommand("asks.all").then(async (first) => {
-            assert.deepEqual(first.slice(-5), [true, false, false, false, undefined])
+            assert.deepEqual(first.slice(-5), [[true], [false], [false], [false, "optional"], []])
             programs.add("three")
-            assert.deepEqual((await kernel.executeCommand("asks.all")).slice(-5), [true, false, true, false, undefined])
+            assert.deepEqual((await kernel.executeCommand("asks.all")).slice(-5), [[true], [false], [true], [false, "optional"], []])
         })
     })
 
@@ -684,9 +682,9 @@ describe("the shipped plugins", () => {
         })
 
         it(`${name} says what it does in a few short sentences`, () => {
-            const { displayName, description, links, requires } = plugin(name)(anything())
+            const { displayName, description, links, context } = plugin(name)(anything())
             assert.ok(typeof displayName === "string" && typeof description === "string", "it has no displayName and description")
-            const needed = String(requires?.name ?? "")
+            const needed = Object.values(context ?? {}).map((entry) => entry?.title ?? "").join(" ")
             for (const [link, url] of Object.entries(links ?? {})) {
                 assert.ok(description.includes(link) || needed.includes(link), `"${link}" is not in its text`)
                 assert.match(url, /^https:\/\//)

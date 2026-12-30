@@ -45,7 +45,8 @@ function plugin(cl) {
         name: "tldr", displayName: "tldr",
         description: "Shows short examples for a command line tool, such as tar or git commit, and copies or pastes the one you pick. The program tealdeer keeps the pages on this Mac.",
         links: { tealdeer: "https://tealdeer-rs.github.io/tealdeer/", examples: "https://tldr.sh" },
-        requires: { name: "tealdeer", program: "tldr", install: "brew install tealdeer" },
+        requires: ["tldrInstalled"],
+        context: { tldrInstalled: { title: "tealdeer", instant: true, get: () => cl.host.hasProgram("tldr"), hint: "brew install tealdeer" } },
         commands: [
             onExample("copyExample", "Copy Example…", "doc.on.doc", "system.copy"),
             // It is pasted without a return, so nothing runs before you have filled in its parts.

@@ -160,7 +160,7 @@ Select files in Finder and pick Send Mail to Work: a new email opens with the fi
 
 ## What a command requires
 
-Conditions that have to be true before a command runs. Every command has the setting `<command>.requires` for them. It takes the place of what the plugin says, and `[]` requires nothing. This is still an experiment, so the settings may change.
+Conditions that have to be true before a command runs. Every command has the setting `<command>.requires` for them. It takes the place of what the plugin says, and `[]` requires nothing. The program that a whole plugin needs stays required. This is still an experiment, so the settings may change.
 
 ```json
 "plex.watch.requires": ["tailscaleOn", "filmServerOn", "wiimSource == 'HDMI'"],
@@ -176,6 +176,7 @@ Conditions that have to be true before a command runs. Every command has the set
 A condition is a [when clause](#keys) over context keys. `when` only offers a command while the condition is true; `requires` makes it true first. The conditions are met one after the other, however the command is run.
 
 - `tailscaleOn` and `wiimSource == 'HDMI'` can be changed: the context key names the command for it. The launcher runs that, looks every second whether the condition is true, and gives up after 30 seconds.
+- The key of a program, such as `ripgrepInstalled`, is only checked, and at once: without the program the command is last in every list.
 - Any other condition, such as `!tailscaleOn`, is only checked.
 - A context key that gives no value counts as not true, also with `!`.
 
