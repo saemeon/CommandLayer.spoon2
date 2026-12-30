@@ -139,7 +139,7 @@ At the first use it builds a small program, which takes some seconds and needs m
 "voice.languages": ["en_US", "de_CH"]
 ```
 
-A command or app whose name you said runs, such as "dark mode", "open Safari" or "Safari öffnen". An app has its short names too, such as "VS Code" or just "code". "Add Search Words…" under `cmd+k` gives a row a name of your own, which you can also say. When several fit, the search opens with what you said. A command that asks first, such as Restart, still asks.
+A command or app whose name you said runs, such as "dark mode", "open Safari, please" or "Kannst du bitte Safari öffnen". An app has its short names too, such as "VS Code" or just "code". "Add Search Words…" under `cmd+k` gives a row a name of your own, which you can also say. When several fit, the search opens with what you said. A command that asks first, such as Restart, still asks.
 
 **Do What I Say** takes a whole sentence, such as "put this window on the left" or "Bildschirm sperren". Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept the terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Type `do ` and the sentence, or speak it: Speak a Command then passes on what you said. You see what was picked and press return; `fm.askFirst` changes that.
 

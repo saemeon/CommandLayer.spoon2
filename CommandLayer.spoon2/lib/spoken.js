@@ -7,7 +7,10 @@ const synonyms = require("../core/synonyms.js")
 const words = (text) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").match(/[\p{L}\p{N}]+/gu) ?? []
 // Said before or after the name of an app, in English and German. "Oben" is what is heard for an
 // "open" with a German accent.
-const OPEN = new Set(["open", "oben", "launch", "start", "offne", "offnen", "starte", "starten"])
+const OPEN = new Set("open oben launch start switch go show offne offnen starte starten wechsle gehe geh zeige zeig".split(" "))
+// What a sentence has beside the name, as `words` gives it.
+const SMALL = new Set(["please can could would will you i want need like to up the a an my me for now hey just app application",
+    "bitte kannst konntest wurdest du ich mochte will mir mal doch jetzt einmal der die das den dem ein eine einen mein meine meinen zu zum zur auf programm"].join(" ").split(" "))
 
 const titlesOf = (label) => [label, label.replace(/^[^:]*: /, "")]
 
@@ -19,7 +22,8 @@ function otherNames(label, groups) {
 
 /**
  * The one row that was clearly meant: the only one with this name, or the only one with all these
- * words. With a word such as "open", and when several fit, an app comes before a command.
+ * words. With a word such as "open", and when several fit, an app comes before a command. When
+ * nothing fits, it looks again without the small words of a sentence, such as "could you please".
  * @param {string} text What was said
  * @param {{ label: string, kind?: string, names?: string[] }[]} rows `names` are its other names
  * @returns {any} The row, or null when none or several fit
@@ -29,11 +33,17 @@ function clearMatch(text, rows) {
     const named = (said, among, namesOf) => only(among.filter((row) => namesOf(row).some((name) => words(name).join(" ") === said.join(" "))))
     const same = (said, among) => named(said, among, ({ label }) => titlesOf(label)) ?? named(said, among, ({ names = [] }) => names)
     const fits = (said, among) => said.length ? only(among.filter(({ label }) => said.every((word) => words(label).includes(word)))) : null
-    const said = words(text)
-    if (!said.length) return null
-    const name = OPEN.has(said[0]) ? said.slice(1) : OPEN.has(said[said.length - 1]) ? said.slice(0, -1) : []
     const apps = rows.filter(({ kind }) => kind === "app")
-    return same(said, rows) ?? (name.length ? same(name, apps) ?? fits(name, apps) : null) ?? fits(said, rows) ?? fits(said, apps)
+    const all = words(text)
+    const names = all.filter((word) => !SMALL.has(word))
+    return all.length ? matchOf(all) ?? (names.length && names.length < all.length ? matchOf(names) : null) : null
+
+    function matchOf(said) {
+        const name = OPEN.has(said[0]) ? said.slice(1) : OPEN.has(said[said.length - 1]) ? said.slice(0, -1) : []
+        const found = same(said, rows) ?? (name.length ? same(name, apps) ?? fits(name, apps) ?? same(name, rows) : null)
+        // "Open" by itself names nothing.
+        return found ?? (said.length > 1 || !OPEN.has(said[0]) ? fits(said, rows) ?? fits(said, apps) : null)
+    }
 }
 
 /**

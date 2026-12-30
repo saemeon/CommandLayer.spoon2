@@ -203,6 +203,11 @@ describe("spoken names", () => {
         // Of an app one word is enough, also where commands have it.
         const more = [{ label: "Visual Studio Code", kind: "app", names: ["VS Code"] }, ...named("VS Code: New Terminal", "QR Code: Show")]
         for (const said of ["VS Code", "open VS Code", "Oben Visual Studio", "code", "Visual Studio Code öffnen"]) assert.equal(clearMatch(said, more)?.label, "Visual Studio Code", said)
+        // A whole sentence; the small words count where a title has them.
+        for (const said of ["Open Safari, please.", "Could you please open the Safari app?", "Kannst du bitte Safari öffnen", "Ich möchte zu Safari", "switch to Safari"]) assert.equal(label(said), "Safari", said)
+        assert.equal(label("Please toggle the dark mode"), "System: Toggle Dark Mode")
+        assert.equal(clearMatch("go to file", named("VS Code: Go to File", "File"))?.label, "VS Code: Go to File")
+        for (const said of ["could you please", "please open"]) assert.equal(label(said), null, said)
         // Two windows, a half word, nothing, and a word that no row has.
         for (const text of ["new window", "mod", "", "...", "pizza"]) assert.equal(label(text), null, text)
     })
@@ -400,7 +405,7 @@ describe("fm", () => {
 
     it("runs it at once when it may, but for a command that asks", async () => {
         assert.deepEqual((await run("make it darker", says("System: Toggle Dark Mode"), { "fm.askFirst": false })).ran.map(([id]) => id), ["others.dark"])
-        assert.deepEqual((await run("the browser please", says("Safari"), { "fm.askFirst": false })).ran, [["apps.open", "Safari"]])
+        assert.deepEqual((await run("surf the web", says("Safari"), { "fm.askFirst": false })).ran, [["apps.open", "Safari"]])
         const restart = await run("start my mac again", says("System: Restart"), { "fm.askFirst": false })
         assert.deepEqual([restart.ran, restart.host.visible], [[], true])
     })
