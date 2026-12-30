@@ -123,40 +123,13 @@ Confetti, Fireworks, Snow, Rain, Thunder and "Emoji Rain…" play over the scree
 { "key": "ctrl+alt+f", "global": true, "command": "runCommands", "args": { "commands": ["system.emptyTrash", "effects.fireworks"] } }
 ```
 
-## Voice and whole sentences
-
-These are experiments; any of them can change or go.
-
-**Speak a Command** listens while you hold its key, and shows what it hears. Speak, and let the key go; or tap it before and after. Escape stops it. Your voice stays on this Mac. Give it a key:
-
-```json
-{ "key": "ctrl+alt+v", "global": true, "command": "voice.search" }
-```
-
-At the first use it builds a small program, which takes some seconds and needs macOS 26 and Apple's command line tools (`xcode-select --install`). macOS then asks once for the microphone. Say in `settings.json` which languages you speak; all are listened for at once:
-
-```json
-"voice.languages": ["en_US", "de_CH"]
-```
-
-A command or app whose name you said runs, such as "dark mode", "open Safari, please" or "Kannst du bitte Safari öffnen". An app has its short names too, such as "VS Code" or just "code". "Add Search Words…" under `cmd+k` gives a row a name of your own, which you can also say. When several fit, the search opens with what you said. A command that asks first, such as Restart, still asks.
-
-**Do What I Say** takes a whole sentence, such as "put this window on the left" or "Bildschirm sperren". Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept the terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Type `do ` and the sentence, or speak it: Speak a Command then passes on what you said. You see what was picked and press return; `fm.askFirst` changes that.
-
-**Siri** can pass a sentence on through a shortcut of your own. In the Shortcuts app, make one with the name you want to say:
-
-1. "Ask for Input", with the question "What shall I do?"
-2. "Run Shell Script", with the input passed as arguments, and `"/path/to/CommandLayer.spoon2/scripts/say.sh" "$1"`
-
-Then say "Siri" and the name. It needs the plugin above, and Hammerspoon's command line tool `hs2` switched on.
-
 ## Programs
 
 Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and marked as not installed. Pick one to see how to install the program.
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, Apple's Language Model, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 

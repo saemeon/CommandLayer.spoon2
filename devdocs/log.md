@@ -1351,3 +1351,6 @@ Owner: "research again … maybe try multiple different ways … kind of offer i
 
 ## [2026-12-30] done | Speak a Command has its own listener
 Owner, after a test in the terminal with their own voice: "Good, build it in". `lib/listen.swift` listens in all languages of `voice.languages` at once and keeps the text it is surest of; it runs only while the key is held, about 0.2 s from start to end with a sound file. It is the first compiled part: the source ships, and each Mac builds it once. Dictation in the launcher's field is gone, with its state that stayed on.
+
+## [2026-12-30] decision | Voice moves out of the repository
+Owner: "I don't want this in the productive repo yet. Let's keep this local for further development and experimentation." The plugins `voice` and `fm`, the listener and the script for Siri are now own plugins in the owner's folder. The kernel's `released` stays, since a plugin in that folder can use only the contract. Siri AI still has no German in 27.3, released on 2026-12-14 (https://www.apple.com/newsroom/2026/12/apple-expands-siri-ai-to-be-even-more-helpful-with-27-3-software-updates/).
