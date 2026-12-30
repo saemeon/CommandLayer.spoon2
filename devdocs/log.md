@@ -1270,3 +1270,6 @@ Owner's wish. In Brave, Claude, VS Code and TextEdit it holds what opens or star
 
 ## [2026-12-30] finding | Claude's message box has the focus back 0.1 s after escape
 Read through accessibility with Claude in front: the message box had the focus before, nothing had it while the launcher was open, and the message box had it again 0.1 s after escape. So opening and escape alone do not lose it. Not checked: closing after a command was picked, such as starting music.
+
+## [2026-12-30] finding | The lost focus is real, but intermittent
+Seen twice with Claude in front: once by the owner, once in a test that opened with `cmd+space` and closed with escape. Then the app in front reports no focused field until one clicks into it. In 11 later rounds (`cmd+space` or escape to close, open for 0.15 to 1.5 s) the field had the focus back within 0.35 s. Once lost, `HSApplication.activate(false)`, setting `AXFocused` on the field, and `focus()` on the app's focused window did not bring it back. A helper in the running Hammerspoon tries the window that was in front before and switching to Hammerspoon and back, and notes which works.
