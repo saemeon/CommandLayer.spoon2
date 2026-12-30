@@ -1293,3 +1293,6 @@ Raycast has dictation and Dictate to AI (text to its AI chat), not voice for its
 
 ## [2026-12-30] done | Confetti became the plugin Effects
 Owner's choice: fireworks, snow, rain, thunder and emoji rain too, and no broken glass. An effect is data (elements and timed changes) in `host/services/effects.js`, so a new one needs no drawing code. `confetti.show`, never pushed, is `effects.confetti`. Thunder flashes twice at most, as fast flashing can harm.
+
+## [2026-12-30] done | Send with AirDrop
+Owner's wish for the phone. macOS's AirDrop takes files and links but no text (`canShareItems` says no), so a text goes as a small file that is deleted afterwards. Selected text that looks like a path is sent as text: `hs.sharing` would take it for the file. Universal Clipboard is macOS's own; no call was found to start it or to choose a device.

@@ -109,6 +109,11 @@ macOS asks once whether Hammerspoon 2 may find devices on your local network.
 
 "Change Keyboard Layout…" and "Next Keyboard Layout" switch between the layouts that are switched on in System Settings, Keyboard.
 
+## To your phone
+
+- "Send with AirDrop" sends the files selected in Finder, the selected text, or the page in front. It is also under `cmd+k` on a file, a tab or a link. macOS's window opens and you pick the device there. Text arrives as a small file.
+- "Show QR Code" shows a text or a link to scan with the camera. Its plugin, QR Code, is off at first.
+
 ## Effects
 
 Confetti, Fireworks, Snow, Rain, Thunder and "Emoji Rain…" play over the screen for a few seconds and take no clicks. One can end a command of your own, here on a key:

@@ -82,6 +82,10 @@ A prefix of a word ends with a space.
 
 Each plugin has a switch in the settings window, or `"<name>.enabled"` in the file. Commands of a plugin whose program is missing come last in the lists and say what to install.
 
+### AirDrop
+
+Sends a file, a link or the selected text with AirDrop, for example to your phone. macOS's AirDrop window opens, and you pick the device there. Text goes as a small file.
+
 ### Aliases
 
 Gives a command or an app a short text of your own. Typed as it is, the text puts it first. Adds words of your own that a row is found by.

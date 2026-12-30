@@ -236,3 +236,39 @@ describe("voice", () => {
         assert.equal(second.stopped, true)
     })
 })
+
+describe("airdrop", () => {
+    const TEXT = { kind: "text", text: "hello" }
+    const PAGE = { kind: "tab", id: "t", label: "Page", url: "https://example.com/a" }
+    const FILES = { kind: "file", id: "f", label: "a.md", path: "/a.md", paths: ["/a.md", "/b.md"] }
+
+    async function send({ item, context = {}, fail } = {}) {
+        const sent = []
+        const others = () => ({ name: "others", context: Object.fromEntries(["finderSelection", "selectedText", "activeTab"].map((key) => [key, async () => context[key]])) })
+        const made = setup([plugin("workbench"), others, plugin("airdrop")], { services: { sharing: { airDrop: async (what) => { sent.push(what); if (fail) throw new Error(fail) } } } })
+        assert.deepEqual(made.problems, [])
+        await made.kernel.executeCommand("airdrop.send", item ? { item } : {})
+        await wait()
+        return { sent, alerts: made.host.alerts }
+    }
+
+    it("sends every selected file, a page's address, or a text", async () => {
+        assert.deepEqual((await send({ item: FILES })).sent, [{ paths: ["/a.md", "/b.md"] }])
+        assert.deepEqual((await send({ item: PAGE })).sent, [{ url: "https://example.com/a" }])
+        assert.deepEqual((await send({ item: TEXT })).sent, [{ text: "hello" }])
+        // Selected text that looks like a path is a text, never the file.
+        assert.deepEqual((await send({ item: { kind: "text", text: "/etc/hosts" } })).sent, [{ text: "/etc/hosts" }])
+        assert.deepEqual((await send({ item: { kind: "text", text: "see https://example.com" } })).sent, [{ text: "see https://example.com" }])
+    })
+
+    it("takes the selection first, then the page in front", async () => {
+        assert.deepEqual((await send({ context: { selectedText: TEXT, activeTab: PAGE } })).sent, [{ text: "hello" }])
+        assert.deepEqual((await send({ context: { activeTab: PAGE } })).sent, [{ url: "https://example.com/a" }])
+        const nothing = await send()
+        assert.deepEqual([nothing.sent, nothing.alerts], [[], ["Nothing is selected and no page is in front"]])
+    })
+
+    it("says why it was not sent", async () => {
+        assert.deepEqual((await send({ item: PAGE, fail: "it was cancelled" })).alerts, ["AirDrop: it was cancelled"])
+    })
+})
