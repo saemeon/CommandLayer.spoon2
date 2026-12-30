@@ -298,7 +298,7 @@ describe("settings window", () => {
         }
         assert.deepEqual(state().problems, [])
         send({ do: "preset", plugin: "ranking", title: "VS Code, command palette" })
-        assert.deepEqual(settings(), { "demo.size": 5, "quickOpen.matchType": "words", "ranking.whenTyped": "first", "ranking.learn": false })
+        assert.deepEqual(settings(), { "demo.size": 5, "quickOpen.matchType": "words", "ranking.whenTyped": "first", "ranking.learn": false, "ranking.unused": "alphabetical" })
         send({ do: "preset", plugin: "ranking", title: "Command Layer" })
         assert.deepEqual(settings(), { "demo.size": 5 })
         assert.match(send({ do: "preset", plugin: "ranking", title: "none" }).error, /no preset "none"/)

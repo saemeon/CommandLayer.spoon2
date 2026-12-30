@@ -47,7 +47,7 @@ You can add [actions of your own](configuration.md#your-own-actions).
 
 ## Order of the rows
 
-With nothing typed, what you used last is on top. So Zoom In is there again when you want to zoom once more.
+With nothing typed, what you used last is on top. So Zoom In is there again when you want to zoom once more. The rows you did not use follow under "Other".
 
 Typed text orders the rows by match. Among similar matches, what you used last comes first. What you picked for the same letters before counts most: if you pick Terminal for `t`, it comes first for `t`.
 

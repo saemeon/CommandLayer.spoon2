@@ -102,7 +102,7 @@ describe("commands of one title", () => {
         const { kernel, host } = setup([two])
         kernel.enter({ picker: "all" })
         await tick()
-        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [["Same", "two.a"], ["Same", "two.b  ⌘B"], ["Other", undefined]])
+        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [["Other", undefined], ["Same", "two.a"], ["Same", "two.b  ⌘B"]])
     })
 })
 
@@ -1098,7 +1098,7 @@ describe("context", () => {
         assert.deepEqual(host.labels(), ["Fast", "url none"])
         await tick()
         await tick()
-        assert.deepEqual(host.labels(), ["In browser", "Fast", "url https://x"])
+        assert.deepEqual(host.labels(), ["Fast", "In browser", "url https://x"])
     })
 
     it("reads settings as config. keys and keys a plugin set", async () => {
@@ -1108,7 +1108,7 @@ describe("context", () => {
         kernel.enter()
         await tick()
         await tick()
-        assert.deepEqual(host.labels(), ["In browser", "Flagged", "url https://x"])
+        assert.deepEqual(host.labels(), ["Flagged", "In browser", "url https://x"])
     })
 })
 

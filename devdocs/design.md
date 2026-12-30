@@ -142,7 +142,7 @@ A plugin brings one with `rankers`, and `quickOpen.ranker` chooses it; empty, or
 
 | Member of a ranker | Meaning |
 |---|---|
-| `rank(found, text)` | Returns the entries `{ row, key, score }` in order. They come with the best match first; `score` is 1 for the best, and 0 for all with no text. Called for every key typed, so it has to be quick. |
+| `rank(found, text)` | Returns the entries `{ row, key, score }` in order. They come with the best match first; `score` is 1 for the best, and 0 for all with no text. With no text, an entry may have a `section`, the heading of its row; a list whose rows have sections of their own keeps those. Called for every key typed, so it has to be quick. |
 | `picked(key, text)` | Optional: a row was picked. `text` is empty when the row was not found by it. |
 | `forget(key)` | Optional: forgets a row, or every row without a key. |
 | `save()`, `load(saved)` | Optional: what the ranker keeps, as JSON. The kernel writes it to `state.json` under the ranker's name and never reads it. `load` gets `undefined` at first. |

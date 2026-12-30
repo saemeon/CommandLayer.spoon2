@@ -72,8 +72,9 @@ const { symbols } = require("../lib/chord.js")
 /**
  * @typedef {object} Ranker What orders the rows. It keeps its own numbers; the kernel saves them.
  * @property {string} [displayName] Its name for a person
- * @property {(found: { row: Row, key: string, score: number }[], text: string) => { row: Row, key: string, score: number }[]} rank
- *   Returns the same entries in order. They come with the best match first; `score` is 1 for the best and 0 with no text
+ * @property {(found: { row: Row, key: string, score: number }[], text: string) => { row: Row, key: string, score: number, section?: string }[]} rank
+ *   Returns the same entries in order. They come with the best match first; `score` is 1 for the best and 0 with no text.
+ *   With no text, an entry may have a `section` for its row
  * @property {(key: string, text: string) => void} [picked] A row was picked. `text` is empty when the row was not found by it
  * @property {(key?: string) => void} [forget] Forgets a row, or every row
  * @property {() => any} [save] What to keep, as JSON
@@ -804,6 +805,7 @@ function create(host, options = {}) {
         }
         // Two of one title are told apart by their ids, as VS Code does.
         const count = new Map()
+        rows.sort((a, b) => a.label.localeCompare(b.label))
         for (const { label } of rows) count.set(label, (count.get(label) ?? 0) + 1)
         for (const row of rows) if (count.get(row.label) > 1) row.description = [row.id, row.description].filter(Boolean).join("  ")
         return rows
@@ -1020,10 +1022,10 @@ function create(host, options = {}) {
     const keepRanking = () => withRanker((ranker, name) => { rankings[name] = ranker.save?.() })
 
     /** @returns {any[]} The rows that match, in the ranker's order. One it leaves out comes last. */
-    function ordered(rows, text, positions = undefined, guessed = false) {
+    function ordered(rows, text, positions = undefined, guessed = false, sections = undefined) {
         const matched = guessed ? matcher.guess(rows, text) : matcher.find(rows, text, positions)
         const found = matched.map(({ row, score }) => ({ row, key: rowKey(row), score }))
-        const ranked = withRanker((ranker) => ranker.rank([...found], text).map((entry) => entry.row))
+        const ranked = withRanker((ranker) => ranker.rank([...found], text).map((entry) => { if (entry.section) sections?.set(entry.row, entry.section); return entry.row }))
         const rest = found.map((entry) => entry.row)
         if (!ranked) return rest
         const known = new Set(rest)
@@ -1082,7 +1084,9 @@ function create(host, options = {}) {
                     if (add(row, section.title ? { section: section.title } : null)) count++
                 }
             }
-            for (const row of isGiven ? level.combined : bySection(ordered(level.combined, ""), level.combined)) add(row)
+            const headings = new Map()
+            const ownSections = level.combined.some((row) => row.section)
+            for (const row of isGiven ? level.combined : bySection(ordered(level.combined, "", undefined, false, headings), level.combined)) add(row, !ownSections && headings.has(row) ? { section: headings.get(row) } : null)
         } else {
             for (const name of names) {
                 for (const row of level.searches.get(name)?.rows ?? []) if (row.first) add(row)

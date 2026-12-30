@@ -12,6 +12,7 @@ const ROWS = 3000
 const TEXT_LENGTH = 24
 // How much use counts beside a match, which is at most 1.
 const BONUS = 0.3
+const HEADINGS = { recency: "Recently used", frecency: "Often used", frequency: "Most used" }
 
 module.exports = (cl) => {
     // For each row, and for each text and row: how often it was picked, the sum of its picks with
@@ -57,6 +58,11 @@ module.exports = (cl) => {
         const share = shares[cl.setting("usage")]
         const role = text.trim() ? cl.setting("whenTyped") : "first"
         const uses = new Map(found.map((entry) => [entry, used[keyOf(entry.key, "")]]))
+        // Where use decides first, only so many of the used rows are in front.
+        if (role === "first") {
+            const front = found.filter((entry) => uses.get(entry)).sort((a, b) => value(uses.get(b)) - value(uses.get(a)))
+            for (const entry of front.slice(cl.setting("history"))) uses.delete(entry)
+        }
         const useOf = (entry) => { const use = uses.get(entry); return use ? value(use) : -1 }
 
         // The row picked last for this very text gets 1, the one before it a half, and so on. It does
@@ -73,9 +79,13 @@ module.exports = (cl) => {
         })
         const byUse = (a, b) => b.use - a.use
         const byMatch = (a, b) => (b.match + b.learned) - (a.match + a.learned)
-        const orders = role === "first" ? [(a, b) => b.learned - a.learned, byUse, byMatch] : [byMatch, byUse]
+        const byName = (a, b) => a.use < 0 && b.use < 0 ? a.entry.row.label.localeCompare(b.entry.row.label) : 0
+        const orders = [...(role === "first" ? [(a, b) => b.learned - a.learned, byUse, byMatch] : [byMatch, byUse]), ...(cl.setting("unused") === "alphabetical" ? [byName] : [])]
         scored.sort((a, b) => orders.reduce((sofar, order) => sofar || order(a, b), 0) || a.index - b.index)
-        return scored.map((each) => each.entry)
+        // A list of which nothing or everything was used needs no headings.
+        const isUsed = (each) => each.use >= 0
+        if (text.trim() || !cl.setting("sections") || !scored.some(isUsed) || scored.every(isUsed)) return scored.map((each) => each.entry)
+        return scored.map((each) => ({ ...each.entry, section: isUsed(each) ? HEADINGS[cl.setting("usage")] : "Other" }))
     }
 
     function forget(key) {
@@ -93,8 +103,8 @@ module.exports = (cl) => {
         used = Object.fromEntries(old.map(([key, entry], index) => [key, { count: Math.max(1, Math.round(entry.rank)), sum: entry.rank, at: index + 1 }]))
     }
 
-    const like = (title, matchType, usage, whenTyped, learn) => ({
-        title, settings: { ...(matchType ? { "quickOpen.matchType": matchType } : {}), "quickOpen.ranker": "ranking", ...(usage ? { "ranking.usage": usage } : {}), "ranking.whenTyped": whenTyped, "ranking.learn": learn },
+    const like = (title, matchType, usage, whenTyped, learn, more = {}) => ({
+        title, settings: { ...(matchType ? { "quickOpen.matchType": matchType } : {}), "quickOpen.ranker": "ranking", ...(usage ? { "ranking.usage": usage } : {}), "ranking.whenTyped": whenTyped, "ranking.learn": learn, "ranking.unused": "given", ...more },
     })
 
     return {
@@ -111,13 +121,20 @@ module.exports = (cl) => {
                 enumDescriptions: ["Only the match counts.", "The better match comes first; use decides when two match as well.", "A row you use can pass a slightly better match, not a much better one.", "Rows you used come before all others that match, as in VS Code's command palette."],
                 description: "What your use does once you type. With nothing typed it always decides.",
             },
+            history: { category: "Search", order: 3.1, type: "integer", minimum: 0, default: 50, description: "How many of the rows you used come first, where your use decides." },
+            unused: {
+                category: "Search", order: 3.2, type: "string", default: "given", enum: ["given", "alphabetical"], enumItemLabels: ["As the list gives them", "Alphabetical"],
+                enumDescriptions: ["Commands and apps by name, tabs and windows as they are open, and so on.", "All by name, whatever they are."],
+                description: "The order of the rows you did not use.",
+            },
+            sections: { category: "Search", order: 3.3, type: "boolean", default: true, description: "Says where the rows you used begin, and where the others do." },
             learn: { category: "Search", order: 5, type: "boolean", default: true, description: "Puts first what you picked for the same text before." },
         },
         // Read in the tools' code or documentation on 2026-12-30. They come close: a tool can have its own
         // scores, or put a full match first.
         presets: [
             like("Command Layer", "fuzzy", "recency", "bonus", true),
-            like("VS Code, command palette", "words", "recency", "first", false),
+            like("VS Code, command palette", "words", "recency", "first", false, { "ranking.history": 50, "ranking.unused": "alphabetical" }),
             like("Albert", undefined, "recency", "first", false),
             like("zoxide", "contiguous", "frecency", "first", false),
             like("rofi", "contiguous", "frequency", "first", false),

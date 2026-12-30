@@ -191,6 +191,9 @@ These settings are on the page Search of the settings window.
 | `quickOpen.typoTolerance` | From `0` to `4` (default `2`): when nothing is found, so many mistakes in a word are allowed, one for every four letters. `settigns` finds System Settings |
 | `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. The launcher has many already, such as `restart, reboot` and `settings, preferences` ([the list](../CommandLayer.spoon2/core/synonyms.js)) |
 | `ranking.usage`: which of the rows you used come first | `recency` (default): used last. `frequency`: used most. `frecency`: used often, where older use counts less |
+| `ranking.history` | How many of the rows you used come first (`50`), with nothing typed or where your use decides first |
+| `ranking.unused`: the order of the rows you did not use | `given` (default): as the list gives them, commands and apps by name. `alphabetical`: all by name |
+| `ranking.sections` | `true` (default) says where the rows you used begin, and where the others do |
 | `ranking.whenTyped`: what your use does once you type | `ignore`: nothing. `tiebreak`: decides between equal matches. `bonus` (default): counts beside the match. `first`: used rows come before all others that match |
 | `ranking.learn`: puts first what you picked for the same text before | `true` (default), `false` |
 | `quickOpen.ranker`: what orders the rows | `ranking` (default), a ranker of a [plugin](plugins.md), or empty for the match alone |

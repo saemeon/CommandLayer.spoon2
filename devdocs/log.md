@@ -1226,3 +1226,6 @@ Worst case in node, 5,000 rows that all match: 20 to 40 ms; the first text of a 
 
 ## [2026-12-30] finding | Why the console opens with the settings window
 A window made with `hs.ui.window` belongs to Hammerspoon 2: its name, its Dock icon. A click on the icon, or launching the app again, shows the console by default ("When launched while running", Advanced). With "Call hs.onRelaunch" it calls the config; the settings window answers that, unless the person's own config does. An icon and a name of its own would need a separate app.
+
+## [2026-12-30] done | Recently used, then the others
+After VS Code's palette, which shows the last 50 used and then the rest by name. `ranking.history` is the number, `ranking.unused` the order of the rest, and `ranking.sections` the headings. The rest stays as the list gives it by default, since tabs, windows and events have an order of their own; the commands themselves are now by name.

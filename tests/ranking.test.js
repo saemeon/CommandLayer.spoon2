@@ -138,6 +138,29 @@ describe("what was picked for a text", () => {
     })
 })
 
+describe("the rows you used and the others", () => {
+    const rows = async (made) => { await shown(made); return made.host.view.rows.map((row) => [row.label, row.section]) }
+
+    it("have headings, once some were used and not all", async () => {
+        const made = start(["Pear", "Apple", "Fig"])
+        assert.deepEqual(await rows(made), [["Pear", undefined], ["Apple", undefined], ["Fig", undefined]])
+        await pick(made, "Fig")
+        assert.deepEqual(await rows(made), [["Fig", "Recently used"], ["Pear", "Other"], ["Apple", "Other"]])
+        await made.host.type("p")
+        assert.ok(made.host.view.rows.every((row) => row.section === undefined))
+        await pick(made, "Apple")
+        await pick(made, "Pear")
+        assert.deepEqual(await rows(made), [["Pear", undefined], ["Apple", undefined], ["Fig", undefined]])
+    })
+
+    it("are the last used up to a number, then all by name, as in VS Code", async () => {
+        const made = start(["Pear", "Apple", "Fig", "Kiwi"], { "ranking.history": 2, "ranking.unused": "alphabetical", "ranking.sections": false })
+        assert.deepEqual((await rows(made)).map(([label]) => label), ["Apple", "Fig", "Kiwi", "Pear"])
+        for (const label of ["Kiwi", "Pear", "Fig"]) await pick(made, label)
+        assert.deepEqual(await rows(made), [["Fig", undefined], ["Pear", undefined], ["Apple", undefined], ["Kiwi", undefined]])
+    })
+})
+
 describe("shift+return", () => {
     const runs = []
     const zoom = () => ({

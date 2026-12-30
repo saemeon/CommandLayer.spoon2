@@ -433,7 +433,10 @@ Orders the rows by how well they match and by what you used. Press cmd+k on a ro
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| `ranking.history` | `50` | How many of the rows you used come first, where your use decides. |
 | `ranking.learn` | `true` | Puts first what you picked for the same text before. |
+| `ranking.sections` | `true` | Says where the rows you used begin, and where the others do. |
+| `ranking.unused` | `"given"` | The order of the rows you did not use. |
 | `ranking.usage` | `"recency"` | Which of the rows you used come first. |
 | `ranking.whenTyped` | `"bonus"` | What your use does once you type. With nothing typed it always decides. |
 
