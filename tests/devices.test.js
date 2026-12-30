@@ -197,13 +197,20 @@ describe("voice", () => {
         const command = (id, title, more = {}) => ({ id, title, category: "System", run: (args) => { ran.push([id, args]) }, ...more })
         const others = () => ({ name: "others", commands: [
             command("others.dark", "Toggle Dark Mode"), command("others.lock", "Lock Screen"), command("others.sleep", "Sleep"), command("others.saver", "Start Screen Saver"),
-            command("others.restart", "Restart", { confirm: "Restart now?" }), command("others.open", "Open", { palette: false }),
+            command("others.restart", "Restart", { confirm: "Restart now?" }), command("others.brave", "New Window", { category: "Brave Browser" }),
         ] })
-        const apps = () => ({ name: "apps", sources: { apps: { mode: "list", kinds: ["app"], pickers: ["root"], rows: () => [{ kind: "app", id: "a", label: "Safari", command: "others.open", args: { app: "safari" } }] } } })
+        // The real plugin, with two apps on this Mac.
+        const apps = (cl) => {
+            const real = plugin("apps")(cl)
+            return { ...real, commands: real.commands.map((each) => each.id === "apps.open" ? { ...each, run: ({ app }) => { ran.push(["apps.open", app.label]) } } : each) }
+        }
         const made = setup([plugin("workbench"), others, apps, plugin("voice")], { settings: JSON.stringify(settings), services: {
             after: (seconds, fn) => { timers.push(fn) },
+            expand: (path) => path, fs: { exists: () => false }, applications: { running: () => [], frontmost: () => null },
             voice: { dictate: () => ++tries >= ready, text: () => heard.length > 1 ? heard.shift() : heard[0] },
         } })
+        const app = (name, id) => `/Applications/${name}.app   kMDItemCFBundleIdentifier = ${id}   kMDItemDisplayName = ${name}`
+        made.host.answers = (program) => program === "/usr/bin/mdfind" ? { stdout: [app("Brave Browser", "com.brave.Browser"), app("Safari", "com.apple.Safari")].join("\n") } : null
         assert.deepEqual(made.problems, [])
         made.kernel.executeCommand("voice.search")
         await wait()
@@ -214,15 +221,17 @@ describe("voice", () => {
     }
 
     it("takes the only one of a name, or the only one with all the words", () => {
-        const rows = named("System: Toggle Dark Mode", "Calendar: Next Event", "Calendar", "Öffnungszeiten", "Safari", "Safari: New Window", "Browser: New Window")
+        const rows = [...["Calendar", "Öffnungszeiten", "Safari"].map((each) => ({ label: each, kind: "app" })), ...named("System: Toggle Dark Mode", "Calendar: Next Event", "Safari: New Window", "Browser: New Window", "Preferences: Open Settings")]
         const label = (text) => clearMatch(text, rows)?.label ?? null
         assert.equal(label("Dark mode."), "System: Toggle Dark Mode")
         assert.equal(label("calendar"), "Calendar")
         assert.equal(label("Öffne Safari"), "Safari")
+        assert.equal(label("Safari starten"), "Safari")
+        assert.equal(label("open settings"), "Preferences: Open Settings")
         assert.equal(label("offnungszeiten"), "Öffnungszeiten")
         assert.equal(label("safari new window"), "Safari: New Window")
         // Two windows, a half word, nothing, and a word that no row has.
-        for (const text of ["new window", "mod", "", "...", "open", "pizza"]) assert.equal(label(text), null, text)
+        for (const text of ["new window", "mod", "", "...", "pizza"]) assert.equal(label(text), null, text)
     })
 
     it("starts dictation once the search field takes it, and says when it does not", async () => {
@@ -234,7 +243,10 @@ describe("voice", () => {
     it("runs a clear match after a pause, also an app with its arguments", async () => {
         const dark = await world({ heard: [null, null, "", "Dark", "Dark mode"] })
         assert.deepEqual([dark.ran.map(([id]) => id), dark.open, dark.alerts], [["others.dark"], false, ["System: Toggle Dark Mode"]])
-        assert.deepEqual((await world({ heard: ["open Safari"] })).ran, [["others.open", { app: "safari" }]])
+        for (const text of ["open Brave", "Brave öffnen"]) assert.deepEqual((await world({ heard: [text] })).ran, [["apps.open", "Brave Browser"]])
+        assert.deepEqual((await world({ heard: ["Safari"] })).ran, [["apps.open", "Safari"]])
+        // A command has the word too, and nothing says that the app is meant.
+        assert.deepEqual((await world({ heard: ["Brave"] })).ran, [])
     })
 
     it("waits for the end of what is said", async () => {

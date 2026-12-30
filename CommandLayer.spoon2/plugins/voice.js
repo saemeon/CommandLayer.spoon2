@@ -10,25 +10,25 @@ const LOOK_EVERY = 0.3
 const BEGINS_WITHIN = 4
 
 const words = (text) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").match(/[\p{L}\p{N}]+/gu) ?? []
-// Said before the name of an app.
-const OPEN = new Set(["open", "launch", "start", "offne", "starte"])
+// Said before or after the name of an app, in English and German.
+const OPEN = new Set(["open", "launch", "start", "offne", "offnen", "starte", "starten"])
 
 /**
- * The one row that was clearly meant: the only one with this name, or the only one with all these words.
+ * The one row that was clearly meant: the only one with this name, or the only one with all these
+ * words. With a word such as "open", an app comes before a command that has the words.
  * @param {string} text What was said
- * @param {{ label: string }[]} rows
+ * @param {{ label: string, kind?: string }[]} rows
  * @returns {any} The row, or null when none or several fit
  */
 function clearMatch(text, rows) {
-    const find = (said) => {
-        if (!said.length) return null
-        const names = rows.map((row) => ({ row, name: words(row.label), title: words(row.label.replace(/^[^:]*: /, "")) }))
-        const same = names.filter(({ name, title }) => [name, title].some((each) => each.join(" ") === said.join(" ")))
-        const fit = same.length ? same : names.filter(({ name }) => said.every((word) => name.includes(word)))
-        return fit.length === 1 ? fit[0].row : fit.length ? null : undefined
-    }
+    const only = (found) => found.length === 1 ? found[0] : null
+    const same = (said, among) => only(among.filter(({ label }) => [label, label.replace(/^[^:]*: /, "")].some((name) => words(name).join(" ") === said.join(" "))))
+    const fits = (said, among) => said.length ? only(among.filter(({ label }) => said.every((word) => words(label).includes(word)))) : null
     const said = words(text)
-    return find(said) ?? (find(said) === undefined && OPEN.has(said[0]) ? find(said.slice(1)) : null) ?? null
+    if (!said.length) return null
+    const name = OPEN.has(said[0]) ? said.slice(1) : OPEN.has(said[said.length - 1]) ? said.slice(0, -1) : []
+    const apps = rows.filter(({ kind }) => kind === "app")
+    return same(said, rows) ?? (name.length ? same(name, apps) ?? fits(name, apps) : null) ?? fits(said, rows)
 }
 
 module.exports = Object.assign((cl) => {
@@ -40,7 +40,8 @@ module.exports = Object.assign((cl) => {
         if (!row) return false
         await cl.executeCommand("quickOpen.hide")
         cl.alert(row.label)
-        cl.executeCommand(row.command, row.args)
+        // The row of an app is itself what its command opens.
+        cl.executeCommand(row.command, row.kind === "app" ? { app: row } : row.args)
         return true
     }
 

@@ -126,7 +126,7 @@ Confetti, Fireworks, Snow, Rain, Thunder and "Emoji Rain…" play over the scree
 
 "Search by Voice" opens the launcher with macOS's dictation on. Say what you look for, such as "dark mode" or "open Safari".
 
-When only one command or app has that name, or all those words, it runs 1.5 seconds after you stop. Otherwise the list stays open, and you go on speaking or pick a row. A command that asks first, such as Restart, still asks. `voice.runDelay` changes the wait, and `0` never runs anything by itself. Give the command a key:
+When only one command or app has that name, or all those words, it runs 1.5 seconds after you stop. With "open" before or "öffnen" after it, only apps count: "open Brave" opens Brave Browser. Otherwise the list stays open, and you go on speaking or pick a row. A command that asks first, such as Restart, still asks. `voice.runDelay` changes the wait, and `0` never runs anything by itself. Give the command a key:
 
 ```json
 { "key": "ctrl+alt+v", "global": true, "command": "voice.search" }
