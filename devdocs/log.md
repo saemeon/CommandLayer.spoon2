@@ -1466,3 +1466,6 @@ Owner: "if I say project command layer, it's kind of like a list as a hint"; "na
 - With the word, one row runs and several are shown. Without it, only a whole name runs.
 - Files stay out ("I think it's too much"). Snippets cannot be said: Raycast keeps them and gives no list.
 - Tried on the real names (20 projects, 23 folders): the sentences of the owner find their rows. "Wiki project" and "toolkit" do not, since the list of projects has only VS Code's recent folders and those of zoxide.
+
+## [2026-12-30] done | Projects from folders that the person names
+`projects.folders` adds the git repositories in a folder, one level down, after those of VS Code and zoxide, so "wiki project" finds a repository not opened for a while (owner: "Yes, added").

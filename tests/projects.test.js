@@ -27,17 +27,19 @@ function launcher({ settings, storage = STORAGE, zoxide = "/Users/me/Git/toolkit
     const calls = []
     const state = { modified: 1, reads: 0 }
     const existing = ["/Users/me/Git/wiki", "/Users/me/work/all.code-workspace", "/Users/me/Git/toolkit", "/Users/me/Git/toolkit/.git",
-        "/Users/me/Git/wiki/.git", "/Users/me/Downloads"]
+        "/Users/me/Git/wiki/.git", "/Users/me/Downloads", "/Users/me/Git/zebra/.git", "/Users/me/Git/alpha/.git", "/Users/me/dotfiles/.git"]
     const editor = () => ({ name: "editor", commands: [{ id: "editor.open", run: (args) => { calls.push(["editor.open", args]) } }] })
     const other = () => ({ name: "other", commands: [{ id: "other.open", run: (args) => { calls.push(["other.open", args]) } }] })
     const made = setup([plugin("workbench"), plugin("projects"), editor, other], {
         settings,
         services: {
             home: "/Users/me",
+            expand: (path) => path.replace("~", "/Users/me"),
             fs: {
                 read: () => { state.reads++; return storage },
                 modified: () => state.modified,
                 exists: (path) => existing.includes(path),
+                list: (path) => path === "/Users/me/Git" ? ["zebra", "wiki", "notes", "toolkit", "alpha"] : [],
             },
         },
     })
@@ -67,6 +69,14 @@ describe("projects", () => {
         ])
         assert.deepEqual(plugin("projects").parseRecent("not json"), [])
         assert.deepEqual(plugin("projects").parseRecent(null), [])
+    })
+
+    it("adds the repositories in the named folders at the end, each once, and a named repository", async () => {
+        const { kernel, host, problems } = launcher({ settings: JSON.stringify({ "projects.folders": ["~/Git/", "~/dotfiles", "~/missing"], "projects.remoteProjects": false }) })
+        kernel.enter({ query: "projects " })
+        await tick()
+        await tick()
+        assert.deepEqual([host.labels(), problems], [["wiki", "all", "toolkit", "alpha", "zebra", "dotfiles"], []])
     })
 
     it("lists the editor's folders, then zoxide's git folders, without the missing", async () => {

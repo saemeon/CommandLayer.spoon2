@@ -1,4 +1,5 @@
-// The folders you work in: VS Code's Open Recent list first, then zoxide's folders.
+// The folders you work in: VS Code's Open Recent list first, then zoxide's folders, then the git
+// repositories in the folders you name.
 
 "use strict"
 
@@ -78,6 +79,14 @@ function plugin(cl) {
         return recent
     }
 
+    const isRepository = (path) => cl.host.fs.exists(`${path}/.git`)
+
+    // A named folder that is a repository itself, or those in it, one level down.
+    const repositoriesIn = (folder) => {
+        const path = cl.host.expand(folder).replace(/(.)\/$/, "$1")
+        return isRepository(path) ? [path] : cl.host.fs.list(path).map((name) => `${path}/${name}`).filter(isRepository).sort((a, b) => a.localeCompare(b))
+    }
+
     function rows() {
         visited.read()
         const list = []
@@ -98,8 +107,9 @@ function plugin(cl) {
             }
         }
         const onlyGit = cl.setting("onlyGitRepos")
-        for (const path of visited.last()?.folders ?? []) {
-            if (seen.has(path) || (onlyGit && !cl.host.fs.exists(`${path}/.git`))) continue
+        const often = (visited.last()?.folders ?? []).filter((path) => !onlyGit || isRepository(path))
+        for (const path of [...often, ...cl.setting("folders").flatMap(repositoriesIn)]) {
+            if (seen.has(path)) continue
             seen.add(path)
             list.push({ path, name: path.slice(path.lastIndexOf("/") + 1) || path })
         }
@@ -111,12 +121,13 @@ function plugin(cl) {
 
     return {
         name: "projects", displayName: "Projects",
-        description: "Lists the folders you work in: VS Code's recent folders first, from the file it saves, then the folders zoxide counts. Opens one in the editor or with another command.",
+        description: "Lists the folders you work in: VS Code's recent folders first, from the file it saves, then the folders zoxide counts, then the git repositories in folders you name. Opens one in the editor or with another command.",
         links: { "VS Code": "https://code.visualstudio.com", zoxide: "https://github.com/ajeetdsouza/zoxide" },
         configuration: {
             useEditorRecents: { type: "boolean", default: true, description: "VS Code's own recent folders ahead of the rest." },
             remoteProjects: { type: "boolean", default: true, description: "VS Code's recent folders on SSH hosts, opened in a remote window." },
             onlyGitRepos: { type: "boolean", default: true, description: "Of zoxide's folders, only those that are git repositories." },
+            folders: { type: "array", items: { type: "string" }, default: [], description: "Folders whose git repositories are always in the list, such as ~/Git, or a repository itself." },
             opensWith: { type: "string", format: "command", default: "editor.open", description: "The command that opens a project, given its path as target." },
         },
         commands: [{

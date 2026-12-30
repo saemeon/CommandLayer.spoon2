@@ -273,6 +273,12 @@ A list has a name and, usually, a prefix. `pickers` in `settings.json` changes a
 - `work` is a new list with the rows of two sources. With `"order": "given"` they stay in the order of `sources` while nothing is typed; without it, the rows you used come first.
 - Typed text always orders the rows by match.
 
+`projects` has the recent folders of VS Code and the ones zoxide counts. Name the folders where you keep your git repositories, and those are always in it, last:
+
+```json
+"projects.folders": ["~/Git", "~/dotfiles"]
+```
+
 Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. New kinds of rows come from a [plugin](plugins.md).
 
 ## Lists of commands

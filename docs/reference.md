@@ -425,12 +425,13 @@ Prefix: `processes `
 
 ### Projects
 
-Lists the folders you work in: VS Code's recent folders first, from the file it saves, then the folders zoxide counts. Opens one in the editor or with another command.
+Lists the folders you work in: VS Code's recent folders first, from the file it saves, then the folders zoxide counts, then the git repositories in folders you name. Opens one in the editor or with another command.
 
 Prefix: `projects `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| `projects.folders` |  | Folders whose git repositories are always in the list, such as ~/Git, or a repository itself. |
 | `projects.onlyGitRepos` | `true` | Of zoxide's folders, only those that are git repositories. |
 | `projects.opensWith` | `"editor.open"` | The command that opens a project, given its path as target. |
 | `projects.remoteProjects` | `true` | VS Code's recent folders on SSH hosts, opened in a remote window. |
