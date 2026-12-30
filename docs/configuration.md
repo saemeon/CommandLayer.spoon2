@@ -97,6 +97,8 @@ Another key for the launcher:
 { "key": "shift+enter", "command": "-quickOpen.acceptInBackground" }
 ```
 
+`quickOpen.acceptWithoutHistory` runs the row and keeps nothing of it. It has no key at first.
+
 A row that opens an app still closes the launcher, since the app comes to the front.
 
 A key given as `hotkeys: { enter: [["cmd"], "space"] }` in `init.js` works too and replaces the default.

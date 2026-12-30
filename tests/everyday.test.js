@@ -19,7 +19,57 @@ const demo = (ran) => () => ({
     sources: { "demo.apps": { mode: "list", kinds: ["app"], pickers: ["root"], rows: () => [{ kind: "app", id: "x.mail", path: "/A/Mail.app", label: "Mail", command: "demo.open" }] } },
 })
 
+describe("run without history", () => {
+    const start = () => {
+        const told = []
+        const ran = []
+        const birds = () => ({
+            name: "birds", commands: [{ id: "birds.sing", title: "Sing", category: "Birds", args: { bird: { kind: "bird" } }, run: ({ bird }) => { ran.push(bird.label) } }], picked: (pick) => told.push(pick.command),
+            sources: { birds: { mode: "list", pickers: ["root"], rows: () => ["Heron", "Wren"].map((name) => ({ kind: "bird", id: name, label: name, command: "birds.sing" })) } },
+        })
+        const made = setup([plugin("workbench"), plugin("ranking"), birds], { keybindings: '[{ "key": "cmd+k", "command": "quickOpen.showActions" }, { "key": "alt+enter", "command": "quickOpen.acceptWithoutHistory" }]' })
+        const open = async (text) => { made.kernel.enter(); await tick(); await made.host.type(text) }
+        return { ...made, told, ran, open, kept: () => JSON.stringify(made.host.saved ?? {}) }
+    }
+
+    it("runs the row from its actions and keeps nothing of it", async () => {
+        const made = start()
+        await made.open("wren")
+        made.kernel.press("cmd+k")
+        await tick()
+        await made.host.pick("Run without History")
+        await tick()
+        assert.deepEqual([made.ran, made.told], [["Wren"], []])
+        assert.doesNotMatch(made.kept(), /wren|Without/i)
+        await made.open("wren")
+        await made.host.pick("Wren")
+        assert.deepEqual(made.told, ["birds.sing"])
+        assert.match(made.kept(), /Wren/)
+    })
+
+    it("can have a key", async () => {
+        const made = start()
+        await made.open("heron")
+        made.kernel.press("alt+enter")
+        await tick()
+        await tick()
+        assert.deepEqual([made.ran, made.told, made.host.visible], [["Heron"], [], false])
+        assert.doesNotMatch(made.kept(), /heron/i)
+    })
+})
+
 describe("aliases", () => {
+    it("adds words that a row is found by, to those it has", async () => {
+        const written = []
+        const window = () => ({ name: "settingswindow", commands: [{ id: "settingswindow.set", run: (args) => { written.push(args) } }] })
+        const made = setup([plugin("workbench"), plugin("aliases"), window, demo([])], { settings: '{ "quickOpen.synonyms": ["bill, invoice", "Speed Meter, stats"] }' })
+        await made.kernel.executeCommand("aliases.addSearchWords", { row: { label: "Speed Meter", command: "x" }, words: "cpu,  stats " })
+        await made.kernel.executeCommand("aliases.addSearchWords", { row: { label: "Paint", command: "x" }, words: "draw" })
+        assert.deepEqual(written.map(({ key, value }) => [key, value]), [
+            ["quickOpen.synonyms", ["bill, invoice", "Speed Meter, stats, cpu"]], ["quickOpen.synonyms", ["bill, invoice", "Speed Meter, stats", "Paint, draw"]],
+        ])
+    })
+
     const start = (commands, ran = []) => ({ ran, ...setup([plugin("workbench"), plugin("aliases"), demo(ran)], { settings: JSON.stringify({ "aliases.commands": commands }) }) })
 
     it("puts the command first for its alias only, and once", async () => {

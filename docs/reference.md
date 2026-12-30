@@ -47,6 +47,7 @@ A prefix of a word ends with a space.
 | `tldr ` | tldr | [tldr](#tldr) |
 | `uv ` | uv | [uv](#uv) |
 | `uv install ` | uv: Install Tool… | [uv](#uv) |
+| `wiim ` | WiiM | [WiiM](#wiim) |
 | `windows ` | Open Windows | [Windows](#windows) |
 | `zoxide ` | zoxide | [zoxide](#zoxide) |
 
@@ -82,7 +83,7 @@ Each plugin has a switch in the settings window, or `"<name>.enabled"` in the fi
 
 ### Aliases
 
-Gives a command or an app a short text of your own. Typed as it is, the text puts it first.
+Gives a command or an app a short text of your own. Typed as it is, the text puts it first. Adds words of your own that a row is found by.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -625,6 +626,20 @@ The start page. Shows the permissions macOS has given, the programs that are mis
 Lists the open panes of the terminal app WezTerm and goes to the one you pick. Asks WezTerm's command line tool.
 
 Needs WezTerm: brew install --cask wezterm.
+
+### WiiM
+
+Steers WiiM speakers and streamers: play, volume, source, presets, equaliser and sleep timer. It finds them on your network by itself and uses WiiM's HTTP API.
+
+Off as shipped.
+
+Prefix: `wiim `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `wiim.defaultSpeaker` |  | The name of the speaker that the commands and keys mean. Without one they ask, if there is more than one speaker. |
+| `wiim.speakers` |  | Speakers that are not found by themselves, such as in another network. |
+| `wiim.volumeStep` | `5` | How far one step of the volume goes, of 100. |
 
 ### Windows
 

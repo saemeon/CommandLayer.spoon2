@@ -283,7 +283,7 @@ describe("bluetooth", () => {
         made.host.highlight("Pods")
         made.kernel.press("cmd+k")
         await wait()
-        assert.deepEqual(made.host.labels(), ["Connect or Disconnect…", "Disconnect…"])
+        assert.deepEqual(made.host.labels(), ["Connect or Disconnect…", "Disconnect…", "Run without History"])
         await made.kernel.executeCommand("bluetooth.toggle", { device: "bb" })
         assert.deepEqual(made.asked, [["disconnect", "bb"]])
     })

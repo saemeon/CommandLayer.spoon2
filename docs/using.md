@@ -61,6 +61,10 @@ Typed text orders the rows by match. Among similar matches, what you used last c
 
 You can [choose another order](configuration.md#search-and-ranking). `cmd+k` and Reset Ranking forgets the use of one row, and the command "Reset Ranking of Everything" that of all.
 
+To run a row and keep nothing of it, press `cmd+k` and pick "Run without History". It is then not under "Recently used", and your text is not kept.
+
+A row that you search under another name: press `cmd+k` on it and pick "Add Search Words…".
+
 When nothing matches, the launcher offers commands that take your text, such as a web search. You can [choose which](configuration.md#aliases-favorites-and-fallbacks).
 
 ## System actions
@@ -75,13 +79,25 @@ Start Dictation picks the item of that name in the Edit menu of the app in front
 - "Join Next Meeting" opens the call whose start is nearest, up to 15 minutes ahead. It knows Zoom, Teams, Google Meet, Webex, Whereby, Jitsi and FaceTime links.
 - `remind ` adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
 
+## WiiM speakers
+
+Switch the plugin WiiM on first. `wiim ` lists the speakers on your network with what they play. Pick one for its volume, source, presets, equaliser, repeat, output and sleep timer.
+
+Each option is a command too, such as "WiiM: Play or Pause". With more than one speaker it asks which one. `wiim.defaultSpeaker` sets the one that is meant. A key can name a speaker:
+
+```json
+{ "key": "ctrl+alt+up", "global": true, "command": "wiim.volume.increase", "args": { "entry": "Kitchen" } }
+```
+
+macOS asks once whether Hammerspoon 2 may find devices on your local network.
+
 ## Programs
 
 Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and marked as not installed. Pick one to see how to install the program.
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 

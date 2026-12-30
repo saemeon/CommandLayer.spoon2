@@ -1236,3 +1236,15 @@ The menu items of an app are in the first list only while it is in front. These 
 ## [2026-12-30] done | More words that mean the same, and menu items from any app
 `core/synonyms.js` has about 140 groups. `keywords` stays: rows use it since the start for what no table knows, as a tab's address or an app's file name; on a command it is for a word that fits only that one. A text of up to three letters matches there only at the start of a word (`end` found "agenda").
 A menu item kept as a favorite now starts its app. Two titles that differ only by the dots or in capitals show their ids too.
+
+## [2026-12-30] done | WiiM plugin, off at first
+Finds the speakers with Bonjour (`host.network`), and only once it is used, since macOS asks for the local network. Every option of a speaker is a command that takes the speaker's name. Built from WiiM's HTTP API document, version 1.2; `EQGetBand` and `getAudioInputCapbility` are not in it, so the plugin works without their answers. Left out: alarms, playing a URL, groups.
+
+## [2026-12-30] finding | A panel can show another plugin's live rows
+A picker may name any source, and a source redraws every open list that has it. So the kernel and the contract stay as they are; `panel.from(source)` in `lib/panel.js` puts such rows in their place.
+
+## [2026-12-30] done | Run without History, and words of the person's own
+`quickOpen.acceptWithoutHistory` is an action on each row that runs a command. "Add Search Words…" writes the row's title and the words as a group of `quickOpen.synonyms`: no new setting.
+
+## [2026-12-30] finding | The Dock's menu of an app cannot be read
+Its items exist only while the menu is open on screen. The menu bar of any running app can be read from behind, by `hs.ax`.

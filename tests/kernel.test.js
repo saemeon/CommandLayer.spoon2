@@ -861,7 +861,7 @@ describe("the argument loop", () => {
         kernel.press("cmd+k")
         await tick()
         assert.equal(host.view.placeholder, "Actions for Safari")
-        assert.deepEqual(host.labels(), ["Open", "Quit"])
+        assert.deepEqual(host.labels(), ["Open", "Quit", "Run without History"])
         await host.pick("Quit")
         assert.equal(host.view.placeholder, "Quit Safari?")
         await host.pick("Yes")

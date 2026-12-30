@@ -95,6 +95,9 @@ const { symbols } = require("../lib/chord.js")
  * @property {(seconds: number, fn: () => void) => void} [after] A timer; without one a search source's `delay` is not waited
  */
 
+// Picks a row and keeps nothing of it.
+const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
+
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
     plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "needed", "dispose"],
@@ -1293,7 +1296,7 @@ function create(host, options = {}) {
                 const chord = settingsFile.normalizeChord([...modifiers, "enter"].join("+"))
                 const entry = resolveKey(chord, row)
                 // A question takes its answer as with return alone.
-                if (entry && !(level.answering && entry.command === "quickOpen.acceptInBackground")) { settle({ type: "key", entry, row }); return }
+                if (entry && !(level.answering && ["quickOpen.acceptInBackground", WITHOUT_HISTORY].includes(entry.command))) { settle({ type: "key", entry, row }); return }
             }
             if (row.enabled === false) { settle({ type: "redraw" }); return }
             settle({ type: "pick", row, text: level.text })
@@ -1348,13 +1351,20 @@ function create(host, options = {}) {
 
     const saveState = () => { keepRanking(); host.saveState?.({ rankings, inputs }) }
 
-    // `after` is what happens to the launcher in place of what the row or its command says.
-    async function activate(current, level, row, text, after = undefined) {
-        const typed = (text ?? "").trim()
+    function remember(level, row, typed) {
         // The text only for rows that it was matched with: a web search is not a pick for its text.
         withRanker((ranker) => ranker.picked?.(rowKey(row), level.combined?.includes(row) ? typed : ""))
         if (level.switches && typed && level.query.length <= INPUT_LENGTH) inputs = [...inputs.filter((each) => each !== level.query), level.query].slice(-INPUTS)
         saveState()
+    }
+
+    // `after` is what happens to the launcher in place of what the row or its command says.
+    // `quiet` keeps nothing of the pick: no use for the ranking, no text, and no plugin is told.
+    async function activate(current, level, row, text, after = undefined, quiet = false) {
+        if (row.command === WITHOUT_HISTORY) return activate(current, level, row.args.row, row.args.text, after, true)
+        const typed = (text ?? "").trim()
+        if (!quiet) remember(level, row, typed)
+        // The text only for rows that it was matched with: a web search is not a pick for its text.
         if (row.picker) {
             const spec = pickers.get(row.picker)
             if (!spec) { host.alert(`There is no picker "${row.picker}".`); return STAY }
@@ -1367,7 +1377,7 @@ function create(host, options = {}) {
         if (row.command === "quickOpen" || row.command.startsWith("quickOpen.")) {
             return handleKey(current, level, { entry: { command: row.command, args: row.args }, row, picked: true })
         }
-        return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), row, via: "pick", after })
+        return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), row, via: "pick", after, quiet })
     }
 
     // The keys that can follow the ones pressed: each runs its command, or leads on to more keys.
@@ -1398,7 +1408,12 @@ function create(host, options = {}) {
     }
 
     async function showActions(current, row) {
-        const spec = { placeholder: `Actions for ${row.label}`, rows: actionRows(row, current.ctx), empty: "No actions for this row", presenter: current.level?.spec.presenter, order: "given" }
+        const rows = actionRows(row, current.ctx)
+        // A row that only opens a list or the launcher's own controls leaves nothing behind but its use.
+        if (rows.length && row.command && !row.command.startsWith("quickOpen") && !current.level?.answering) {
+            rows.push({ key: `action:${WITHOUT_HISTORY}`, label: commands.get(WITHOUT_HISTORY).title, icon: { symbol: "eye.slash" }, command: WITHOUT_HISTORY, args: { row, text: current.level?.text ?? "" } })
+        }
+        const spec = { placeholder: `Actions for ${row.label}`, rows, empty: "No actions for this row", presenter: current.level?.spec.presenter, order: "given" }
         const result = await navigate(current, newLevel(spec, { item: row, actions: true }))
         return result === BACK ? STAY : result
     }
@@ -1422,6 +1437,7 @@ function create(host, options = {}) {
             return showActions(current, row)
         }
         if (level.answering) return STAY
+        if (entry.command === WITHOUT_HISTORY) return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, undefined, true)
         if (entry.command === "quickOpen.acceptInBackground") return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, STAY)
         return runCommand(current, entry.command, entry.args, { item: row, via: "id" })
     }
@@ -1488,7 +1504,7 @@ function create(host, options = {}) {
      * @param {any} current The open session, or null
      * @param {string | any} asked A command's id, or a command of the moment
      * @param {Record<string, any>} [given] Arguments that were given
-     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any> }} [how]
+     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean }} [how]
      * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
      */
     async function runCommand(current, asked, given, how = {}) {
@@ -1588,8 +1604,8 @@ function create(host, options = {}) {
         if (current && after === CLOSE) closeSession(current)
         // Run by its key, or picked in a view or a favorite, it is used as the command too.
         const key = `command:${id}`
-        if (how.via === "id" || (how.via === "pick" && how.row?.kind === "command" && rowKey(how.row) !== key)) withRanker((ranker) => ranker.picked?.(key, ""))
-        if (how.via === "pick") tellPicked({ command: id, args: { ...values }, row: how.row })
+        if (!how.quiet && (how.via === "id" || (how.via === "pick" && how.row?.kind === "command" && rowKey(how.row) !== key))) withRanker((ranker) => ranker.picked?.(key, ""))
+        if (how.via === "pick" && !how.quiet) tellPicked({ command: id, args: { ...values }, row: how.row })
         const failed = (error) => {
             log("error", `${id}: ${error.stack ?? error.message}`)
             host.alert(`Could not run ${command.title ?? id}: ${error.message}`)
@@ -1679,6 +1695,7 @@ function create(host, options = {}) {
         control("quickOpen.selectPrevious", "Highlight the row before")
         control("quickOpen.accept", "Pick the highlighted row")
         control("quickOpen.acceptInBackground", "Pick the highlighted row and keep the launcher open")
+        control(WITHOUT_HISTORY, "Run without History")
         control("quickOpen.showRows", "Show the list of a compact launcher")
         control("quickOpen.showPreviousInput", "Bring back the text typed before")
         commands.set("quickOpen.clearInputHistory", {

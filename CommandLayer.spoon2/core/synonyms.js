@@ -23,6 +23,7 @@ module.exports = [
     "quit, exit, close",
     "force quit, kill, end task, terminate",
     "processes, activity monitor, task manager, cpu, running apps",
+    "performance, activity monitor, task manager, system monitor, cpu, memory, resources, stats",
     "app, application, program, software",
     "folder, directory",
     "file, document",

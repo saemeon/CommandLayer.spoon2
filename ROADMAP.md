@@ -140,6 +140,9 @@ Search and ranking (2026-12-30):
 - [ ] `cmd+k` on a menu item, Add to Favorites: it works from another app, and with its app closed
 - [ ] the empty launcher: Recently used, then Other
 - [ ] with "Call hs.onRelaunch" in Hammerspoon's Advanced settings, a click on its Dock icon opens the settings, not the console
+- [ ] WiiM: `wiim ` lists both speakers with what they play; volume, source, preset, equaliser, repeat, output and sleep timer; Media Control shows the same rows
+- [ ] `cmd+k`, Run without History: the row is not under Recently used
+- [ ] `cmd+k`, Add Search Words… on an app: the word finds it
 - [ ] `settigns`, `theme` and `reboot` find System Settings, Toggle Dark Mode and Restart
 
 Everyday commands (2026-12-29):

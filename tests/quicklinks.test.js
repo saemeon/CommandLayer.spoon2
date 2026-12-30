@@ -127,7 +127,7 @@ describe("quicklinks", () => {
         made.host.highlight("Team Wiki")
         made.kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(made.host.labels(), ["Copy URL"])
+        assert.deepEqual(made.host.labels(), ["Copy URL", "Run without History"])
         await made.host.pick("Copy URL")
         assert.deepEqual(made.calls, [["system.copy", { text: "https://wiki.example.org/home" }]])
     })

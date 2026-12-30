@@ -124,6 +124,11 @@ describe("match", () => {
         assert.deepEqual(labels(create({ synonyms: ["Newsletter, Bulletin"] }).find(all, "bulletin")), ["Newsletter"])
     })
 
+    it("finds a performance app as a task manager", () => {
+        const own = require("../CommandLayer.spoon2/core/match.js").create({ synonyms: require("../CommandLayer.spoon2/core/synonyms.js") })
+        for (const text of ["task manager", "cpu", "performance"]) assert.equal(own.find([{ label: "Speed Performance Meter" }, { label: "Notes" }], text)[0]?.row.label, "Speed Performance Meter", text)
+    })
+
     it("finds a short text in the keywords only where a word starts", () => {
         const all = [{ label: "Diary", keywords: ["agenda"] }, { label: "Weekend" }]
         for (const type of ["fuzzy", "contiguous", "words"]) {

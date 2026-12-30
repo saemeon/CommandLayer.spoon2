@@ -184,7 +184,7 @@ describe("ssh", () => {
 
     it("offers both commands on a host, and opens a remote window in the editor", async () => {
         const made = launcher()
-        assert.deepEqual((await actionsOn(made, "SSH: build")).sort(), ["Connect", "Connect in Editor"])
+        assert.deepEqual((await actionsOn(made, "SSH: build")).sort(), ["Connect", "Connect in Editor", "Run without History"])
         await made.host.pick("Connect in Editor")
         assert.deepEqual(made.calls, [["editor.open", { remote: "ssh-remote+build" }]])
     })

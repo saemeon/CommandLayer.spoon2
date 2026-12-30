@@ -98,7 +98,7 @@ describe("systemsettings", () => {
         made.host.highlight("Bluetooth")
         made.kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(made.host.labels(), ["Open Pane", "Copy URL"])
+        assert.deepEqual(made.host.labels(), ["Open Pane", "Copy URL", "Run without History"])
         await made.host.pick("Copy URL")
         assert.deepEqual(made.calls, [["system.copy", { text: `${SCHEME}com.apple.BluetoothSettings` }]])
     })

@@ -102,7 +102,7 @@ describe("zoxide", () => {
         host.highlight("notes")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(host.labels().sort(), ["Copy Path", "Open", "Open in Editor", "Open in Terminal", "Reveal in Finder"])
+        assert.deepEqual(host.labels().sort(), ["Copy Path", "Open", "Open in Editor", "Open in Terminal", "Reveal in Finder", "Run without History"])
         await host.pick("Open in Terminal")
         assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/work/notes" }]])
     })

@@ -455,7 +455,7 @@ when a command takes its kind; otherwise the pick does nothing.
 
 The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
 `quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.selectNext`,
-`quickOpen.selectPrevious`, `quickOpen.accept`, `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.showRows`, `quickOpen.showPreviousInput` and
+`quickOpen.selectPrevious`, `quickOpen.accept`, `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.showPreviousInput` and
 `quickOpen.clearInputHistory`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
 without `global` wins over a `global` entry of the same key.
@@ -627,6 +627,7 @@ stays open and is not in the palette. `changed()` redraws an open panel.
 | `panel.action` | `id`, `label`, `run`, `value` | Picking it runs it. |
 | `panel.sub` | `id`, `label`, `value`, `items` | Opens a panel of its own; `value` is its state on this row. |
 | `panel.each` | `id`, `entries`, `label(entry)`, `value(entry)`, `key(entry)`, and `run(entry)` or `items` | One row for each entry now. With `items`, a panel for the entry: its items get the entry as last argument. |
+| `panel.from(source)` | | The rows of another source in this place, with their own commands and live values, such as `wiim.panel` of another plugin. A source that is not there gives none. |
 | `panel.group(label, items)` | | The items' rows, with the label before each value. |
 
 Every item takes `icon` and `mnemonic` (for a stepper a list of two; in an `each` a function of

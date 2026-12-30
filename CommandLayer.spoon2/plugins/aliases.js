@@ -18,9 +18,20 @@ module.exports = (cl) => {
         })
     }
 
+    // The person's groups of synonyms, with the row's title as the first word of one.
+    const wordsOf = (text) => text.split(",").map((word) => word.trim()).filter(Boolean)
+    async function addWords({ row, words }) {
+        const title = row.label.split(",")[0].trim()
+        const groups = cl.setting("quickOpen.synonyms")
+        const isIts = (group) => wordsOf(group)[0]?.toLowerCase() === title.toLowerCase()
+        const all = [...new Set([...wordsOf(groups.find(isIts) ?? title), ...wordsOf(words)])].join(", ")
+        await cl.executeCommand("settingswindow.set", { key: "quickOpen.synonyms", value: [...groups.filter((group) => !isIts(group)), all] })
+        cl.alert(`Found by ${wordsOf(words).join(", ")} too: ${title}`)
+    }
+
     return {
         name: "aliases", displayName: "Aliases",
-        description: "Gives a command or an app a short text of your own. Typed as it is, the text puts it first.",
+        description: "Gives a command or an app a short text of your own. Typed as it is, the text puts it first. Adds words of your own that a row is found by.",
         configuration: {
             commands: {
                 category: "Search", type: "array", default: [], description: "Your aliases, such as lh for Left Half.",
@@ -34,6 +45,11 @@ module.exports = (cl) => {
                 },
             },
         },
+        commands: [{
+            id: "aliases.addSearchWords", title: "Add Search Words…", category: "Search", icon: { symbol: "text.magnifyingglass" }, palette: false,
+            args: { row: { when: "hasTitle" }, words: { text: true, placeholder: "Words that find it, such as task manager, cpu" } }, run: addWords,
+        }],
+        context: { hasTitle: { item: true, get: (ctx, item) => typeof item.label === "string" && item.label !== "" && Boolean(item.command || item.picker) } },
         sources: { aliases: { mode: "search", pickers: ["root", "commands"], rows } },
     }
 }

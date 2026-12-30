@@ -121,7 +121,7 @@ describe("calculator", () => {
         made.host.highlight("14")
         made.kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(made.host.labels(), ["Copy"])
+        assert.deepEqual(made.host.labels(), ["Copy", "Run without History"])
         await made.host.pick("Copy")
         assert.deepEqual(made.copied, ["14"])
         await type(made, ">Calculator")

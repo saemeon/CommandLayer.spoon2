@@ -6,7 +6,7 @@
 
 /**
  * @typedef {object} PanelItem
- * @property {string} type "status", "toggle", "choice", "stepper", "action", "sub", "each" or "group"
+ * @property {string} type "status", "toggle", "choice", "stepper", "action", "sub", "each", "group" or "from"
  * @property {string} [id] The command is `<plugin>.<id>`
  * @property {any} [label] The row's text; in an `each`, a function of the entry
  * @property {(entry?: any) => boolean} [when] The rows are shown only while this holds
@@ -22,7 +22,7 @@
  * @property {any} [icon] The rows' icon; for a stepper a list of two, to raise and to lower; in an
  *   `each`, a function of the entry too
  * @property {any} [mnemonic] The key that picks the row in a key panel, given as `icon` is
- * @property {number} [step]
+ * @property {number | (() => number)} [step]
  * @property {number} [min]
  * @property {number} [max]
  * @property {PanelItem[]} [items] The items of a group, of a sub-panel, or of each entry's own panel
@@ -48,6 +48,9 @@ const each = (item) => ({ ...item, type: "each" })
 /** Items under one name, which each of their rows carries. */
 const group = (label, items) => ({ type: "group", label, items })
 
+/** The rows of another source, such as another plugin's panel `<name>.panel`, with their own commands and live values. */
+const from = (source) => ({ type: "from", source })
+
 const isThenable = (value) => value !== null && typeof value === "object" && typeof value.then === "function"
 
 /**
@@ -58,7 +61,7 @@ const isThenable = (value) => value !== null && typeof value === "object" && typ
  *   `name` is the plugin's name and the picker's. `root` adds a row to the root picker that opens
  *   the panel, with `value` beside it. `refresh` reads the state from outside: it runs when the
  *   panel opens, at most once a second, and again every `every` seconds while the panel is shown.
- * @returns {{ commands: object[], sources: Record<string, object>, pickers: object[], changed: () => void }}
+ * @returns {{ commands: any[], sources: Record<string, object>, pickers: object[], changed: () => void }}
  *   `changed` redraws an open panel after the state changed from outside
  */
 function panel(cl, spec) {
@@ -118,17 +121,27 @@ function panel(cl, spec) {
     }
 
     function picker(name, title, items, scope, more) {
-        const source = `${name}.panel`
-        const builders = items.map((item) => build(item, null, scope, source))
-        sources[source] = {
-            mode: "list", pickers: [name],
-            rows: (query, ctx, signal, given) => {
-                refresh()
-                const entry = scope ? find(scope, given?.item?.args?.entry) : undefined
-                return scope && entry === undefined ? [] : builders.flatMap((rows) => rows(entry))
-            },
+        // The items before and after rows of another source are a source each, so that all keep their order.
+        const names = []
+        let builders = null
+        for (const item of items) {
+            if (item.type === "from") { names.push(item.source); builders = null; continue }
+            if (!builders) {
+                const own = builders = []
+                const source = names.some((each) => each in sources) ? `${name}.panel${names.length + 1}` : `${name}.panel`
+                names.push(source)
+                sources[source] = {
+                    mode: "list", pickers: [name],
+                    rows: (query, ctx, signal, given) => {
+                        refresh()
+                        const entry = scope ? find(scope, given?.item?.args?.entry) : undefined
+                        return scope && entry === undefined ? [] : own.flatMap((rows) => rows(entry))
+                    },
+                }
+            }
+            builders.push(build(item, null, scope, names.at(-1)))
         }
-        pickers.push({ name, title, ...(name === spec.name && spec.description ? { description: spec.description } : {}), placeholder: title, order: "given", ...(spec.presenter ? { presenter: spec.presenter } : {}), ...more })
+        pickers.push({ name, title, ...(name === spec.name && spec.description ? { description: spec.description } : {}), placeholder: title, order: "given", ...(items.some((item) => item.type === "from") ? { sources: names } : {}), ...(spec.presenter ? { presenter: spec.presenter } : {}), ...more })
     }
 
     // Returns what makes an item's rows, for the entry the panel is about when there is one.
@@ -167,10 +180,10 @@ function panel(cl, spec) {
         }
         if (item.type === "stepper") {
             const clamp = (value) => Math.min(item.max ?? Infinity, Math.max(item.min ?? -Infinity, value))
-            const step = item.step ?? 1
+            const step = () => (typeof item.step === "function" ? item.step() : item.step) ?? 1
             const by = (direction, word, place) => {
                 const id = command(`${item.id}.${direction}`, `${item.label}: ${word}`, scope,
-                    (values, entry) => item.set(clamp(item.get(entry) + (direction === "increase" ? step : -step)), entry))
+                    (values, entry) => item.set(clamp(item.get(entry) + (direction === "increase" ? step() : -step())), entry))
                 return (entry) => row(scope, entry, { key: `${item.id}.${direction}`, label: `${item.label}: ${word}`, value: shown(item, item.get(entry)), row: { command: id, repeat: true }, place })
             }
             const up = by("increase", "Increase", 0)
@@ -209,4 +222,4 @@ function panel(cl, spec) {
     return { commands, sources, pickers, changed }
 }
 
-module.exports = Object.assign(panel, { status, toggle, choice, stepper, action, sub, each, group })
+module.exports = Object.assign(panel, { status, toggle, choice, stepper, action, sub, each, group, from })
