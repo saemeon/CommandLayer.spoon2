@@ -1296,3 +1296,6 @@ Owner's choice: fireworks, snow, rain, thunder and emoji rain too, and no broken
 
 ## [2026-12-30] done | Send with AirDrop
 Owner's wish for the phone. macOS's AirDrop takes files and links but no text (`canShareItems` says no), so a text goes as a small file that is deleted afterwards. Selected text that looks like a path is sent as text: `hs.sharing` would take it for the file. Universal Clipboard is macOS's own; no call was found to start it or to choose a device.
+
+## [2026-12-30] done | Richer fireworks and thunder
+Owner: both were boring. Fireworks: ten rockets that climb, burst as balls, golden willows, rings and a heart, glitter, and end with four together. Thunder: clouds, rain, and three branched strikes, more than a second apart as fast flashing can harm (instead of two flashes). `scene()` in `host/services/effects.js` builds an effect from things with their own steps. About 1,100 elements play with one delay over 50 ms. `imageFromCanvas()` draws a canvas that is never shown, so a moment of an effect can be looked at without the screen.

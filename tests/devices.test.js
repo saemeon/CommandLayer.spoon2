@@ -155,14 +155,25 @@ describe("effects", () => {
         assert.deepEqual(EFFECTS.emoji(SIZE, half, " ").elements, [])
     })
 
-    it("ends thunder and fireworks with nothing left to see, after two flashes", () => {
-        for (const name of ["thunder", "fireworks"]) {
-            const { elements, changes } = EFFECTS[name](SIZE, half)
+    it("ends thunder and fireworks with nothing left to see", () => {
+        const alphas = ({ fillColor, strokeColor, fillGradientColors }) => (fillGradientColors ?? [fillColor ?? strokeColor]).map(({ alpha }) => alpha)
+        const above = ({ coordinates }) => coordinates?.every(({ y }) => y < 0)
+        for (const name of ["thunder", "fireworks"]) for (const random of [() => 0, half, () => 0.999]) {
+            const { elements, changes } = EFFECTS[name](SIZE, random)
             const last = elements.map((element) => ({ ...element }))
             for (const { set } of changes) last.forEach((element, index) => Object.assign(element, set(index)))
-            assert.ok(last.every((element) => (element.fillColor ?? element.strokeColor).alpha === 0), name)
+            assert.deepEqual(last.filter((element) => !above(element) && alphas(element).some((alpha) => alpha > 0)), [], name)
         }
-        assert.equal(EFFECTS.thunder(SIZE, half).changes.filter(({ set }) => set(1)?.fillColor.alpha > 0).length, 2)
+    })
+
+    it("lights the whole screen at most once a second, as fast flashing can harm", () => {
+        for (const name of ["thunder", "fireworks"]) {
+            const { elements, changes } = EFFECTS[name](SIZE, half)
+            const lights = elements.flatMap((element, index) => element.type === "rectangle" && element.fillColor.hex === "#cfdcff" ? [index] : [])
+            const times = changes.filter(({ set }) => lights.some((index) => set(index)?.fillColor.alpha > 0)).map(({ at }) => at)
+            assert.equal(times.length, name === "thunder" ? 3 : 0)
+            assert.ok(times.every((at, index) => !index || at - times[index - 1] > 1))
+        }
     })
 
     it("plays the effect of a command, and asks for the emoji", async () => {

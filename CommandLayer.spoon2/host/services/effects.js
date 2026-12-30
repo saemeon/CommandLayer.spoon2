@@ -52,53 +52,171 @@ const EFFECTS = {
             return { element: { type: "text", text: signs[index % signs.length], textSize, textAlignment: "center" }, place: ({ x, y }) => ({ frame: box({ x, y }, textSize * 1.6) }), at }
         } })
     },
-    // Two flashes and no more: fast flashing can harm.
+    // A storm: clouds, rain and three strikes. The strikes are more than a second apart, as fast flashing can harm.
     thunder({ w, h }, random) {
-        const steps = 9
-        let x = w * (0.3 + 0.4 * random())
-        const bolt = many(steps + 1, (index) => {
-            if (index) x += w * 0.09 * (random() - 0.5)
-            return { x, y: (h * 0.75 * index) / steps }
+        const END = 6.2
+        const between = (low, high) => low + (high - low) * random()
+        const strikes = [
+            { at: 0.9, x: w * between(0.12, 0.3), to: h * 0.6, size: 0.55, flash: 0.22 },
+            { at: 2.3, x: w * between(0.42, 0.62), to: h, size: 1, flash: 0.5 },
+            { at: 4, x: w * between(0.7, 0.88), to: h * 0.92, size: 0.8, flash: 0.35 },
+        ]
+        // Everything lights up at a strike, and is dark again soon after.
+        const lit = (key, dark, light) => strikes.flatMap(({ at, flash }) => [
+            { at, seconds: 0.05, to: { [key]: light(flash) } }, { at: at + 0.09, seconds: 0.6, curve: "easeOut", to: { [key]: dark } },
+        ])
+        const cover = (hex, alpha) => ({ type: "rectangle", action: "fill", fillColor: color(hex, alpha) })
+        const sky = { element: cover("#070a14", 0), steps: [{ at: 0, seconds: 0.7, to: { fillColor: color("#070a14", 0.68) } }, { at: END - 0.9, seconds: 0.9, to: { fillColor: color("#070a14", 0) } }] }
+        const flash = { element: cover("#cfdcff", 0), steps: lit("fillColor", color("#cfdcff", 0), (share) => color("#cfdcff", share)) }
+        const clouds = many(22, (index) => {
+            // Round, as the gradient is: an oval would cut it off.
+            const size = w * between(0.2, 0.34)
+            const [x, y] = [w * (index / 21) - size / 2, -size * between(0.5, 0.68)]
+            const shade = (hex, alpha) => [color(hex, alpha), color(hex, alpha * 0.8), color(hex, alpha * 0.3), color(hex, 0)]
+            return { element: { type: "oval", action: "fill", fillGradient: "radial", fillGradientColors: shade("#2b3145", 0), frame: box({ x, y }, size) }, steps: [
+                { at: 0, seconds: 0.8, to: { fillGradientColors: shade("#2b3145", 0.95) } },
+                { at: 0, seconds: END, curve: "linear", to: { frame: box({ x: x + w * between(0.03, 0.09), y }, size) } },
+                ...lit("fillGradientColors", shade("#2b3145", 0.95), (share) => shade("#8d9cc9", 0.6 + 0.35 * share)),
+                { at: END - 0.8, seconds: 0.8, to: { fillGradientColors: shade("#2b3145", 0) } },
+            ] }
         })
-        const line = (width, hex) => ({ type: "segments", action: "stroke", coordinates: bolt, strokeWidth: width, strokeColor: color(hex, 0) })
-        const looks = [{ hex: "#10131f", most: 0.55 }, { hex: "#ffffff", most: 0.6 }, { hex: "#9fc4ff", most: 0.6 }, { hex: "#ffffff", most: 1 }]
-        const light = (share) => (index) => index === 0 ? null : { [index === 1 ? "fillColor" : "strokeColor"]: color(looks[index].hex, looks[index].most * share) }
-        const dark = (alpha) => (index) => index === 0 ? { fillColor: color(looks[0].hex, alpha) } : null
-        return {
-            elements: [...looks.slice(0, 2).map(({ hex }) => ({ type: "rectangle", action: "fill", fillColor: color(hex, 0) })), line(14, looks[2].hex), line(4, looks[3].hex)],
-            changes: [
-                { at: 0, seconds: 0.5, set: dark(looks[0].most) },
-                { at: 0.6, seconds: 0.06, set: light(1) }, { at: 0.7, seconds: 0.35, set: light(0) },
-                { at: 1.3, seconds: 0.06, set: light(0.8) }, { at: 1.4, seconds: 0.7, set: light(0) },
-                { at: 2.1, seconds: 0.6, set: dark(0) },
-            ],
-        }
+        const drops = many(120, (index) => {
+            const [x, length, seconds] = [w * between(0, 1.15), between(35, 90), 0.5 + 0.1 * (index % 3)]
+            const drop = (y) => ({ coordinates: [{ x: x - y * SLANT, y }, { x: x - (y + length) * SLANT, y: y + length }] })
+            return { element: { type: "segments", action: "stroke", strokeColor: color("#a9c4e6", between(0.2, 0.5)), strokeWidth: 1.5, ...drop(-length - 10) }, steps: many(Math.floor((END - 1.4) / (seconds + 0.1)), (round) => {
+                const at = 0.3 + (index % 12) / 20 + round * (seconds + 0.1)
+                // Each drop falls again and again; it goes back up unseen.
+                return [{ at, seconds, curve: "linear", to: drop(h + 10) }, { at: at + seconds + 0.05, seconds: 0, to: drop(-length - 10) }]
+            }).flat() }
+        })
+        const bolts = strikes.flatMap(({ at, x, to, size }) => {
+            const trunk = bolt({ x, y: h * 0.04 }, { x: x + w * between(-0.1, 0.1), y: to }, 6, 0.2, random)
+            const twigs = many(7, (index) => {
+                const from = trunk[Math.floor(trunk.length * (0.12 + 0.1 * index))]
+                const [side, length] = [index % 2 ? 1 : -1, to * between(0.12, 0.3)]
+                return bolt(from, { x: from.x + side * length * between(0.5, 1), y: from.y + length * between(0.6, 1) }, 4, 0.22, random)
+            })
+            // A soft glow, a brighter one, and the white core.
+            const lines = [[trunk, 26, "#6f8cff", 0.16], [trunk, 11, "#9db4ff", 0.4], [trunk, 4, "#ffffff", 1], ...twigs.flatMap((twig) => [[twig, 8, "#8aa3ff", 0.22], [twig, 1.8, "#eef2ff", 0.9]])]
+            return lines.map(([coordinates, width, hex, alpha]) => ({
+                element: { type: "segments", action: "stroke", coordinates, strokeWidth: width * size, strokeColor: color(hex, 0) },
+                // Only the thin line flickers, not the screen.
+                steps: [[0, 0.04, 1], [0.08, 0.05, 0.35], [0.16, 0.04, 0.95], [0.24, 0.55, 0]].map(([after, seconds, share]) => ({ at: at + after, seconds, to: { strokeColor: color(hex, alpha * share) } })),
+            }))
+        })
+        return scene([sky, ...clouds, flash, ...drops, ...bolts])
     },
-    // Rockets burst one after the other, and their sparks sink and fade.
+    // Rockets climb, burst in different shapes, and their sparks sink and fade. Four at once end it.
     fireworks({ w, h }, random) {
-        const SPARKS = 36
-        const SIZE = 7
-        const rockets = many(6, (index) => ({ x: w * (0.15 + 0.7 * random()), y: h * (0.15 + 0.35 * random()), reach: h * (0.14 + 0.1 * random()), at: index * 0.45, hex: COLORS[index % COLORS.length] }))
-        const spark = (index, share, sink) => {
-            const { x, y, reach } = rockets[Math.floor(index / SPARKS)]
-            const angle = (2 * Math.PI * (index % SPARKS)) / SPARKS
-            // Two rings.
-            const far = reach * share * (index % 2 ? 1 : 0.6)
-            return box({ x: x + Math.cos(angle) * far, y: y + Math.sin(angle) * far + sink }, SIZE)
-        }
-        const of = (rocket, look) => (index) => Math.floor(index / SPARKS) === rocket ? look(index) : null
-        return {
-            elements: many(rockets.length * SPARKS, (index) => ({ type: "oval", action: "fill", fillColor: color(rockets[Math.floor(index / SPARKS)].hex, 0), frame: spark(index, 0, 0) })),
-            changes: rockets.flatMap(({ at, hex }, rocket) => [
-                { at, seconds: 0.05, set: of(rocket, () => ({ fillColor: color(hex, 1) })) },
-                { at: at + 0.05, seconds: 0.6, curve: /** @type {const} */ ("easeOut"), set: of(rocket, (index) => ({ frame: spark(index, 1, 0) })) },
-                { at: at + 0.65, seconds: 0.9, curve: /** @type {const} */ ("easeIn"), set: of(rocket, (index) => ({ frame: spark(index, 1.05, h * 0.06), fillColor: color(hex, 0) })) },
-            ]),
-        }
+        const between = (low, high) => low + (high - low) * random()
+        const kinds = ["ball", "willow", "ring", "ball", "heart", "willow", "ball", "ring", "willow", "ball"]
+        const last = kinds.length - 4
+        const END = 9.2
+        const night = { element: { type: "rectangle", action: "fill", fillColor: color("#050714", 0) }, steps: [{ at: 0, seconds: 0.6, to: { fillColor: color("#050714", 0.75) } }, { at: END - 0.8, seconds: 0.8, to: { fillColor: color("#050714", 0) } }] }
+        const rockets = kinds.flatMap((kind, index) => {
+            const at = index < last ? 0.2 + index * 0.75 : 5.1 + (index - last) * 0.18
+            const share = index < last ? between(0.15, 0.85) : 0.17 + 0.22 * (index - last)
+            const place = { x: w * share, y: h * between(0.28, 0.45) }
+            const hex = COLORS[index % COLORS.length]
+            const other = COLORS[(index + 2) % COLORS.length]
+            const burst = at + 0.75
+            const streak = (from, to) => ({ coordinates: [{ x: from.x, y: from.y }, { x: to.x, y: to.y }] })
+            const start = { x: place.x + w * between(-0.05, 0.05), y: h + 60 }
+            const rocket = { element: { type: "segments", action: "stroke", strokeWidth: 3, strokeColor: color("#ffe2a8", 0.9), ...streak(start, { ...start, y: h + 10 }) }, steps: [
+                { at, seconds: 0.75, curve: "easeOut", to: streak({ x: place.x, y: place.y + 40 }, place) },
+                { at: burst - 0.1, seconds: 0.2, to: { strokeColor: color("#ffe2a8", 0) } },
+            ] }
+            const glow = (size, alpha) => ({ frame: box({ x: place.x - size, y: place.y - size }, size * 2), fillGradientColors: [color("#ffffff", alpha), color(hex, alpha * 0.4), color(hex, 0)] })
+            const flash = { element: { type: "oval", action: "fill", fillGradient: "radial", ...glow(10, 0) }, steps: [
+                { at: burst, seconds: 0.08, to: glow(h * 0.1, 0.8) }, { at: burst + 0.09, seconds: 0.8, curve: "easeOut", to: glow(h * 0.2, 0) },
+            ] }
+            const reach = h * between(0.2, 0.27)
+            const sparks = directions(kind, random).map(({ x, y, inner }, each) => {
+                const willow = kind === "willow"
+                // A shape reads better in dots than in lines.
+                const dots = kind === "heart" || kind === "ring" && !inner
+                const [tint, sink, fade] = [willow ? "#ffcf70" : inner ? other : hex, h * (willow ? 0.24 : 0.07), willow ? 1.9 : 1.1]
+                const point = (far, down) => ({ x: place.x + x * reach * far, y: place.y + y * reach * far + down })
+                const tail = { element: { type: "segments", action: "stroke", strokeWidth: willow ? 2 : 1.8, strokeColor: color(tint, 0), ...streak(place, place) }, steps: [
+                    { at: burst, seconds: 0.05, to: { strokeColor: color(tint, willow ? 0.85 : 0.75) } },
+                    { at: burst, seconds: 0.7, curve: "easeOut", to: streak(point(willow ? 0.3 : 0.5, 0), point(1, 0)) },
+                    { at: burst + 0.7, seconds: fade, curve: "easeIn", to: { ...streak(point(willow ? 0.9 : 1, sink * 0.5), point(1.08, sink)), strokeColor: color(tint, 0) } },
+                ] }
+                const thick = willow ? 3.5 : dots ? 8 : 6
+                const ball = ({ x: left, y: top }, size) => ({ frame: box({ x: left - size / 2, y: top - size / 2 }, size) })
+                const head = { element: { type: "oval", action: "fill", fillColor: color("#ffffff", 0), ...ball(place, thick) }, steps: [
+                    { at: burst, seconds: 0.05, to: { fillColor: color("#ffffff", 1) } },
+                    { at: burst, seconds: 0.7, curve: "easeOut", to: ball(point(1, 0), thick) },
+                    { at: burst + 0.25, seconds: 0.45, to: { fillColor: color(willow ? "#fff0c4" : tint, 1) } },
+                    { at: burst + 0.7, seconds: fade, curve: "easeIn", to: { ...ball(point(1.08, sink), 1.5), fillColor: color(tint, 0) } },
+                ] }
+                const spark = dots ? [head] : [tail, head]
+                if (willow || each % 2) return spark
+                // Where a spark goes out, it glitters once.
+                const [size, when] = [between(3, 6), burst + between(1.1, 1.8)]
+                const glitter = { element: { type: "oval", action: "fill", fillColor: color("#fff6d8", 0), frame: box(point(between(0.8, 1.15), sink * between(0.3, 1)), size) }, steps: [
+                    { at: when, seconds: 0.05, to: { fillColor: color("#fff6d8", 1) } }, { at: when + 0.07, seconds: 0.3, to: { fillColor: color("#fff6d8", 0) } },
+                ] }
+                return [...spark, glitter]
+            })
+            return [flash, rocket, ...sparks.flat()]
+        })
+        return scene([night, ...rockets])
     },
 }
 
 const SLANT = 0.12
+
+/**
+ * An effect from things that each have their own steps.
+ * @param {{ element: Record<string, any>, steps: { at: number, seconds: number, curve?: any, to: Record<string, any> }[] }[]} things
+ * @returns {Effect}
+ */
+function scene(things) {
+    /** @type {Map<string, Change & { looks: Map<number, Record<string, any>> }>} */
+    const changes = new Map()
+    things.forEach(({ steps }, index) => {
+        for (const { at, seconds, curve = "easeInOut", to } of steps) {
+            const key = `${at} ${seconds} ${curve}`
+            if (!changes.has(key)) {
+                const looks = new Map()
+                changes.set(key, { at, seconds, curve, looks, set: (each) => looks.get(each) ?? null })
+            }
+            const { looks } = /** @type {any} */ (changes.get(key))
+            looks.set(index, { ...looks.get(index), ...to })
+        }
+    })
+    return { elements: things.map(({ element }) => element), changes: [...changes.values()].sort((a, b) => a.at - b.at) }
+}
+
+/** A jagged line between two points: each piece is bent in its middle, `depth` times. */
+function bolt(from, to, depth, bend, random) {
+    if (!depth) return [from, to]
+    const off = (random() - 0.5) * 2 * bend
+    const middle = { x: (from.x + to.x) / 2 + (to.y - from.y) * off, y: (from.y + to.y) / 2 - (to.x - from.x) * off }
+    return [...bolt(from, middle, depth - 1, bend, random), ...bolt(middle, to, depth - 1, bend, random).slice(1)]
+}
+
+/** Where the sparks of a burst fly: 1 is as far as the burst reaches. */
+function directions(kind, random) {
+    const around = (count, make) => many(count, (index) => make((2 * Math.PI * index) / count, index))
+    if (kind === "heart") return around(44, (turn) => ({ x: Math.sin(turn) ** 3, y: -(13 * Math.cos(turn) - 5 * Math.cos(2 * turn) - 2 * Math.cos(3 * turn) - Math.cos(4 * turn)) / 16 }))
+    if (kind === "ring") {
+        // A tilted ring around a small ball.
+        const tilt = (random() - 0.5) * 1.2
+        const ring = around(30, (turn) => {
+            const [x, y] = [Math.cos(turn) * 1.15, Math.sin(turn) * 0.35]
+            return { x: x * Math.cos(tilt) - y * Math.sin(tilt), y: x * Math.sin(tilt) + y * Math.cos(tilt) }
+        })
+        return [...ring, ...around(14, (turn) => ({ x: Math.cos(turn) * 0.5, y: Math.sin(turn) * 0.5, inner: true }))]
+    }
+    // A ball: seen from the front, its sparks end at all distances.
+    return around(kind === "willow" ? 40 : 60, (turn, index) => {
+        const inner = index % 3 === 0
+        const far = inner ? 0.35 + 0.2 * random() : 0.75 + 0.25 * random()
+        return { x: Math.cos(turn) * far, y: Math.sin(turn) * far, inner }
+    })
+}
 
 /**
  * Things that come down from above the screen until all are below it.
