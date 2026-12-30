@@ -104,8 +104,8 @@ const newTabScript = (bundle) => `tell application id ${appleScriptString(bundle
   end if
   activate
 end tell`
-const newWindowScript = (bundle) => `tell application id ${appleScriptString(bundle)}
-  make new window
+const newWindowScript = (bundle, isPrivate = false) => `tell application id ${appleScriptString(bundle)}
+  make new window${isPrivate ? ' with properties {mode:"incognito"}' : ""}
   activate
 end tell`
 const NEW_SAFARI_TAB = `tell application id "${SAFARI.id}"
@@ -352,9 +352,11 @@ function plugin(cl) {
         const wanted = cl.setting("application") || cl.host.defaultBrowser()
         const browser = known(ctx.frontmostAppID) ?? known(wanted)
         if (!browser) { cl.alert(`New Tab and New Window work in Safari and Chromium browsers, not in ${wanted || "your browser"}`); return }
+        // Safari has no word for it, but a menu item.
+        if (what === "private window" && browser === SAFARI) { await cl.executeCommand("appmenus.select", { app: SAFARI.id, path: ["File", "New Private Window"] }); return }
         // A browser that starts opens a window by itself.
-        if (!cl.host.applications.running().some((app) => app.id === browser.id)) { await cl.executeCommand("system.open", { bundle: browser.id, title: browser.name }); return }
-        const script = browser === SAFARI ? { tab: NEW_SAFARI_TAB, window: NEW_SAFARI_WINDOW }[what] : { tab: newTabScript, window: newWindowScript }[what](browser.id)
+        if (what !== "private window" && !cl.host.applications.running().some((app) => app.id === browser.id)) { await cl.executeCommand("system.open", { bundle: browser.id, title: browser.name }); return }
+        const script = browser === SAFARI ? { tab: NEW_SAFARI_TAB, window: NEW_SAFARI_WINDOW }[what] : { tab: newTabScript, window: newWindowScript, "private window": (id) => newWindowScript(id, true) }[what](browser.id)
         const result = await cl.exec("/usr/bin/osascript", ["-e", script])
         if (result.code !== 0 && !refused(result)) cl.alert(`${browser.name} did not open a new ${what}`)
     }
@@ -397,6 +399,7 @@ function plugin(cl) {
         commands: [
             { id: "browser.newTab", title: "New Tab", category: "Browser", icon: { symbol: "plus" }, run: (args, ctx) => openNew("tab", ctx) },
             { id: "browser.newWindow", title: "New Window", category: "Browser", icon: { symbol: "macwindow.badge.plus" }, run: (args, ctx) => openNew("window", ctx) },
+            { id: "browser.newPrivateWindow", title: "New Private Window", category: "Browser", icon: { symbol: "eye.slash" }, run: (args, ctx) => openNew("private window", ctx) },
             {
                 id: "browser.goToTab", title: "Go to Tab", category: "Browser", icon: { symbol: "safari" }, args: { tab: { kind: "tab", pick: "browser.tabs" } },
                 // A tab closed since, or a browser that may not be controlled, opens the URL instead.

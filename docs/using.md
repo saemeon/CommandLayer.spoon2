@@ -47,13 +47,11 @@ You can add [actions of your own](configuration.md#your-own-actions).
 
 ## Browser
 
-New Tab and New Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers.
+New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers.
 
-The menu items of an app are in the first list while that app is in front. A key in `keybindings.json` reaches one from anywhere, while the app runs:
+## Menu items of an app
 
-```json
-{ "key": "ctrl+alt+n", "global": true, "command": "appmenus.select", "args": { "app": "com.brave.Browser", "path": ["File", "New Private Window"] } }
-```
+The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick "Add to Favorites". It then works from any app, and starts its own app if that is not running. "Set Keybinding…" gives it a key.
 
 ## Order of the rows
 

@@ -98,11 +98,11 @@ describe("the keywords of a command", () => {
 
 describe("commands of one title", () => {
     it("show their ids", async () => {
-        const two = () => ({ name: "two", commands: ["a", "b", "c"].map((id) => ({ id: `two.${id}`, title: id === "c" ? "Other" : "Same", run: () => {} })), keybindings: [{ key: "cmd+b", command: "two.b" }], pickers: [{ name: "all", sources: ["commands"] }] })
+        const two = () => ({ name: "two", commands: ["a", "b", "c"].map((id) => ({ id: `two.${id}`, title: { a: "Same", b: "same…", c: "Other" }[id], run: () => {} })), keybindings: [{ key: "cmd+b", command: "two.b" }], pickers: [{ name: "all", sources: ["commands"] }] })
         const { kernel, host } = setup([two])
         kernel.enter({ picker: "all" })
         await tick()
-        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [["Other", undefined], ["Same", "two.a"], ["Same", "two.b  ⌘B"]])
+        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [["Other", undefined], ["Same", "two.a"], ["same…", "two.b  ⌘B"]])
     })
 })
 

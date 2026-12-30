@@ -803,11 +803,12 @@ function create(host, options = {}) {
                 description: besideCommand(command, ctx), keywords: [...list(command.keywords), command.id], command: command.id, icon: command.icon,
             })
         }
-        // Two of one title are told apart by their ids, as VS Code does.
+        // Two of one title are told apart by their ids, as VS Code does. The dots say only that one asks.
+        const plain = (label) => label.replace(/…$/, "").toLowerCase()
         const count = new Map()
         rows.sort((a, b) => a.label.localeCompare(b.label))
-        for (const { label } of rows) count.set(label, (count.get(label) ?? 0) + 1)
-        for (const row of rows) if (count.get(row.label) > 1) row.description = [row.id, row.description].filter(Boolean).join("  ")
+        for (const { label } of rows) count.set(plain(label), (count.get(plain(label)) ?? 0) + 1)
+        for (const row of rows) if (count.get(plain(row.label)) > 1) row.description = [row.id, row.description].filter(Boolean).join("  ")
         return rows
     }
 

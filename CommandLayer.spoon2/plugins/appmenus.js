@@ -4,6 +4,8 @@
 
 const SELECT_SECONDS = 0.08
 const SELECT_TRIES = 12
+// An app that starts first has its menus only after some seconds.
+const START_TRIES = 125
 
 /**
  * Lists the items of a menu tree that can be chosen, each with the path of titles to it.
@@ -56,22 +58,24 @@ function plugin(cl) {
         if (!hit || cl.host.now() - hit.at > cl.setting("cacheSeconds") * 1000) refresh(app)
         const name = ctx.frontmostAppName ?? ""
         return (hit?.items ?? []).map((item) => ({
-            kind: "menu", id: `${app}:${item.path.join(">")}`, label: item.title, app, path: item.path,
+            kind: "menu", id: `${app}:${item.path.join(">")}`, label: item.title, app, path: item.path, icon: { app },
+            args: { menu: { kind: "menu", id: `${app}:${item.path.join(">")}`, label: item.title, app, path: item.path } },
             description: [[name, ...item.path.slice(0, -1)].filter(Boolean).join(" ▸ "), item.shortcut].filter(Boolean).join(" · "), command: "appmenus.select",
         }))
     }
 
     // The app has to be in front before one of its menu items can be chosen, and how long that
     // takes varies: the item is tried again for up to a second.
-    function select({ menu, app = menu?.app, path = menu?.path }) {
+    async function select({ menu, app = menu?.app, path = menu?.path }) {
         if (!app || !Array.isArray(path)) return
-        if (!cl.host.menus.activate(app)) { cl.alert("No longer running"); return }
+        const isRunning = cl.host.menus.activate(app)
+        if (!isRunning) await cl.executeCommand("system.open", { bundle: app })
         const attempt = (left) => cl.host.after(SELECT_SECONDS, () => {
             if (cl.host.menus.select(app, path)) return
             if (left > 1) attempt(left - 1)
             else cl.alert("Menu item unavailable")
         })
-        attempt(SELECT_TRIES)
+        attempt(isRunning ? SELECT_TRIES : START_TRIES)
     }
 
     return {

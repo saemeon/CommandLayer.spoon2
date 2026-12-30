@@ -136,7 +136,8 @@ Search and ranking (2026-12-30):
 - [ ] the page Search of the settings window: Use beside VS Code sets the row, and Use beside Command Layer brings it back
 - [ ] On or Off beside Toggle Dark Mode, Toggle Microphone Mute and Toggle Full Screen is right, and changes after `shift+return`
 - [ ] `~/` in the first list shows the home folder; `cmd+p`, a file's name and `:12` opens the editor at line 12
-- [ ] Browser: New Tab and New Window from another app
+- [ ] Browser: New Tab, New Window and New Private Window from another app
+- [ ] `cmd+k` on a menu item, Add to Favorites: it works from another app, and with its app closed
 - [ ] the empty launcher: Recently used, then Other
 - [ ] with "Call hs.onRelaunch" in Hammerspoon's Advanced settings, a click on its Dock icon opens the settings, not the console
 - [ ] `settigns`, `theme` and `reboot` find System Settings, Toggle Dark Mode and Restart

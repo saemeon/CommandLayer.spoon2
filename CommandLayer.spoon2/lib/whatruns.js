@@ -51,7 +51,7 @@ function rowFor(cl, { command: id, args, title, icon }, key) {
     if (!command) return null
     // An app or a settings pane is the same row as in its own list, with the same actions.
     const item = Object.values(args ?? {}).find((value) => value?.kind && value.id !== undefined)
-    if (item) return { ...item, label: title ?? item.label, icon: icon ?? (item.path ? { file: item.path } : command.icon), command: id, args }
+    if (item) return { ...item, label: title ?? item.label, icon: icon ?? (typeof item.path === "string" ? { file: item.path } : command.icon), command: id, args }
     const name = (command.title ?? id).replace("${query}", "…")
     return { kind: "command", id, ...(args ? { key } : {}), label: title ?? (command.category ? `${command.category}: ${name}` : name), icon: icon ?? command.icon, when: command.when, command: id, args }
 }

@@ -29,7 +29,7 @@ function launcher({ settings, frontmost = { id: "com.apple.finder", name: "Finde
     const calls = []
     const timers = []
     const state = { menus: MENUS }
-    const made = setup([plugin("workbench"), plugin("apps"), plugin("appmenus")], {
+    const made = setup([plugin("workbench"), plugin("apps"), plugin("appmenus"), () => ({ name: "system", commands: [{ id: "system.open", run: (args) => { calls.push(["open", args.bundle]) } }] })], {
         settings,
         services: {
             expand: (path) => path,
@@ -219,10 +219,13 @@ describe("appmenus", () => {
         first.elapse()
         assert.deepEqual(first.host.alerts, ["Menu item unavailable"])
         assert.deepEqual(first.timers, [])
-        const second = launcher({ running: false })
+        const second = launcher({ running: false, selects: false })
         await second.kernel.executeCommand("appmenus.select", { app: "a", path: ["x"] })
-        assert.deepEqual(second.host.alerts, ["No longer running"])
-        assert.deepEqual(second.timers, [])
+        // An app that is not running is started, and has longer until its menus are there.
+        assert.deepEqual(second.calls.filter(([name]) => name === "open"), [["open", "a"]])
+        await tick()
+        for (let turn = 0; turn < 30; turn++) second.elapse()
+        assert.deepEqual([second.host.alerts, second.timers.length], [[], 1])
     })
 
     it("copies a menu item's path from its actions", async () => {

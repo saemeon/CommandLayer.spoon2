@@ -81,6 +81,7 @@ describe("browser", () => {
         assert.match((await ask({ frontmost: "com.apple.Safari", running: [BRAVE, "com.apple.Safari"] })).script, /com\.apple\.Safari[\s\S]*set current tab to \(make new tab\)/)
         assert.doesNotMatch((await ask({}, "browser.newWindow")).script, /new tab/)
         assert.match((await ask({ frontmost: "x", settings: '{ "browser.application": "com.google.Chrome" }', running: ["com.google.Chrome"] })).script, /com\.google\.Chrome/)
+        assert.match((await ask({}, "browser.newPrivateWindow")).script, /make new window with properties \{mode:"incognito"\}/)
         const none = await ask({ frontmost: "x", defaultBrowser: "org.mozilla.firefox" })
         assert.deepEqual([none.script, none.alerts.length], [undefined, 1])
     })

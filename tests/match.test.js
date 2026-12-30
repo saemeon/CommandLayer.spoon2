@@ -124,6 +124,14 @@ describe("match", () => {
         assert.deepEqual(labels(create({ synonyms: ["Newsletter, Bulletin"] }).find(all, "bulletin")), ["Newsletter"])
     })
 
+    it("finds a short text in the keywords only where a word starts", () => {
+        const all = [{ label: "Diary", keywords: ["agenda"] }, { label: "Weekend" }]
+        for (const type of ["fuzzy", "contiguous", "words"]) {
+            const found = (text) => labels(match.find(all, text, undefined, type)).sort()
+            assert.deepEqual([found("gen"), found("end"), found("age"), found("genda")], [[], ["Weekend"], ["Diary"], ["Diary"]], type)
+        }
+    })
+
     it("leaves out a scattered fuzzy match when it is strict", () => {
         const all = ["Command: Show Problems", "Displays", "System Settings", "Visual Studio Code", "Google Chrome"].map((label) => ({ label }))
         const strict = (text) => labels(create({ strictness: "medium" }).find(all, text))

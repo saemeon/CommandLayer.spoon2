@@ -1232,3 +1232,7 @@ After VS Code's palette, which shows the last 50 used and then the rest by name.
 
 ## [2026-12-30] done | New Tab and New Window from any app
 The menu items of an app are in the first list only while it is in front. These two are commands of the browser plugin through AppleScript, in the browser in front or the default one.
+
+## [2026-12-30] done | More words that mean the same, and menu items from any app
+`core/synonyms.js` has about 140 groups. `keywords` stays: rows use it since the start for what no table knows, as a tab's address or an app's file name; on a command it is for a word that fits only that one. A text of up to three letters matches there only at the start of a word (`end` found "agenda").
+A menu item kept as a favorite now starts its app. Two titles that differ only by the dots or in capitals show their ids too.

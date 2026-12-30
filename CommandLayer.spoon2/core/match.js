@@ -12,6 +12,9 @@ const KEYWORDS_WEIGHT = 0.6
 const LETTERS_PER_TYPO = 4
 // A strict fuzzy match may have one gap into the inside of a word for so many letters.
 const LETTERS_PER_GAP = 3
+// The score of a text in the middle of a word.
+const INSIDE = 0.6
+const SHORT_LENGTH = 4
 
 // The letters that Unicode does not take apart into a letter and an accent.
 const PLAIN = { ł: "l", Ł: "L", ø: "o", Ø: "O", đ: "d", Đ: "D", ı: "i", ß: "s" }
@@ -64,7 +67,7 @@ function matchWords(label, text, query) {
     }
     const inOrder = walk(0, 0)
     if (inOrder) return { score: 0.7, at: inOrder }
-    if (together > 0) return { score: 0.6, at: run(together, query.length) }
+    if (together > 0) return { score: INSIDE, at: run(together, query.length) }
     const parts = query.split(/\s+/)
     if (parts.length === 1) return null
     const found = parts.map((part) => matchWords(label, text, part))
@@ -162,6 +165,9 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
         return text
     }
 
+    // In the keywords, a short text counts only at the start of a word: `end` is not in "agenda".
+    const isInKeywords = (all, folded, typed) => { const found = matchWords(all, folded, typed); return Boolean(found) && (typed.length >= SHORT_LENGTH || !/^\w/.test(typed) || found?.score !== INSIDE) }
+
     const mistakesIn = (word) => Math.min(typos, Math.floor(word.length / LETTERS_PER_TYPO))
 
     // Too many bits of a typed word are inside words: `dspl` in "Command: Show Problems".
@@ -206,7 +212,7 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
             const matched = finder.flatMap(({ row, label, all, folded }, index) => {
                 const inLabel = matchWords(row.label, label, typed)
                 if (inLabel && positions) positions.set(row, inLabel.at)
-                const score = inLabel ? inLabel.score : matchWords(all, folded, typed) ? 0.4 : 0
+                const score = inLabel ? inLabel.score : isInKeywords(all, folded, typed) ? 0.4 : 0
                 return score ? [{ row, index, score }] : []
             })
             return best(matched)
@@ -224,7 +230,7 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
             // The keywords are not on the screen, so a match there counts less, and its letters are
             // not scattered over them.
             const isHidden = inLabel.length < places.length
-            if (isHidden && !hasSigns && !matchWords(textOf(row), fold(textOf(row), keepCase), typed)) return []
+            if (isHidden && !hasSigns && !isInKeywords(textOf(row), fold(textOf(row), keepCase), typed)) return []
             if (!isHidden && !hasSigns && type === "fuzzy" && strictness !== "low" && isScattered(row.label, fold(row.label, keepCase), typed, places)) return []
             positions?.set(row, inLabel)
             return [{ row, index, score: entry.score * (isHidden ? KEYWORDS_WEIGHT : 1) }]
