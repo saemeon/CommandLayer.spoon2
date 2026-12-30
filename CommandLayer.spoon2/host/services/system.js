@@ -22,6 +22,8 @@ module.exports = (host) => ({
     // The modifier keys that are held down now. Caps lock and fn change no shortcut.
     heldModifiers: () => hs.eventtap.currentModifiers().filter((name) => ["cmd", "alt", "ctrl", "shift"].includes(name)),
 
+    isDark: () => hs.hostinfo.interfaceStyle() === "dark",
+
     lockScreen: () => hs.power.lockScreen(),
     sleep: () => hs.power.systemSleep(),
     startScreenSaver: () => hs.power.startScreensaver(),

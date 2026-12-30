@@ -51,10 +51,11 @@ function plugin(cl) {
                 run: ({ device }) => choose("input", cl.host.audio.inputs(), cl.host.audio.setInput, device),
             },
             {
-                id: "audio.toggleMicrophoneMute", title: "Toggle Microphone Mute", category: "Audio", icon: { symbol: "mic.slash" },
+                id: "audio.toggleMicrophoneMute", title: "Toggle Microphone Mute", category: "Audio", icon: { symbol: "mic.slash" }, toggled: "microphoneMuted",
                 args: { muted: { optional: true } }, run: toggleMute,
             },
         ],
+        context: { microphoneMuted: anyMuted },
     }
 }
 

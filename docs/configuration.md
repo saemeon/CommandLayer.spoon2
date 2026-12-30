@@ -55,6 +55,7 @@ Your own plugins get a page too. See [Settings of a plugin](plugins.md#settings-
 
 - `quickOpen.screen`: the screen the launcher opens on: `focusedWindow` (the default), `mouse` or `primary`.
 - `quickOpen.preserveInput`: for how many seconds after closing the text comes back. `0` always opens the launcher empty.
+- `quickOpen.showToggled`: On or Off beside a command that switches something, such as Toggle Dark Mode. `false` leaves it out.
 - `quickOpen.compact`: `true` shows only the search field until you type. Arrow down shows the list.
 
 ## Files

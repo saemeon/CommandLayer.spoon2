@@ -68,6 +68,7 @@ A prefix of a word ends with a space.
 | `quickOpen.preview` | `false` | Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list. |
 | `quickOpen.ranker` | `"ranking"` | What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use. |
 | `quickOpen.screen` | `"focusedWindow"` | The screen the launcher opens on. |
+| `quickOpen.showToggled` | `true` | Shows On or Off beside a command that switches something, such as Toggle Dark Mode. |
 | `quickOpen.style` |  | How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity. |
 | `quickOpen.without` |  | Commands that are switched off: no list shows them. Their keys still run them. |
 

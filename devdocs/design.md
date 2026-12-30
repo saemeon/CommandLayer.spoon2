@@ -385,6 +385,7 @@ Every row is an item. `label` is required.
 |---|---|
 | `id`, `title`, `category` | The palette row reads `Category: Title`. A command without a title is in no list. `${query}` in the title is the typed text of a text command. |
 | `icon` | An icon descriptor, drawn on the command's row in the palette, in the actions and as a text command. |
+| `toggled` | A `when` clause that holds while what the command switches is on, as VS Code's `toggled`. The row then reads On or Off beside its key. A context key that answers with a promise fills in later, and the list does not wait. After the command ran, the keys are read anew. |
 | `palette: false` | Not in the palette (it is still offered on `cmd+k` and runs by id). |
 | `when` | The command is offered only while the clause holds. A key or a call by id still runs it, so `run` checks what it needs. |
 | `args` | `{ name: argument }`, asked in this order. |

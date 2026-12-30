@@ -85,6 +85,62 @@ function demo(log = []) {
     })
 }
 
+describe("the state beside a command", () => {
+    const launcher = async (settings, late = false) => {
+        const state = { on: false, reads: 0, answer: null }
+        const lamp = () => ({
+            name: "lamp", configurationDefaults: { "quickOpen.defaultPicker": "all" },
+            commands: [
+                { id: "lamp.toggle", title: "Toggle Lamp", toggled: "lampOn", after: "stay", run: () => { state.on = !state.on } },
+                { id: "lamp.slow", title: "Slow", toggled: "!lampOn", after: "stay", run: async () => { await tick(); state.on = !state.on } },
+                { id: "lamp.buy", title: "Buy Lamp", run: () => {} },
+            ],
+            keybindings: [{ key: "cmd+l", command: "lamp.toggle" }],
+            context: { lampOn: () => { state.reads++; return late ? new Promise((resolve) => { state.answer = () => resolve(state.on) }) : state.on } },
+            pickers: [{ name: "all", sources: ["commands"] }, { name: "named", commands: ["lamp.toggle"] }],
+        })
+        const made = setup([lamp], { settings: JSON.stringify(settings ?? {}) })
+        const beside = (label) => made.host.view.rows.find((row) => row.label === label).description
+        return { ...made, state, beside }
+    }
+
+    it("is shown with its key, and read anew after the command ran", async () => {
+        const { kernel, host, beside, problems } = await launcher()
+        assert.deepEqual(problems, [])
+        kernel.enter()
+        await tick()
+        assert.deepEqual(["Toggle Lamp", "Slow", "Buy Lamp"].map(beside), ["Off  ⌘L", "On", undefined])
+        await host.pick("Toggle Lamp")
+        assert.deepEqual(["Toggle Lamp", "Slow"].map(beside), ["On  ⌘L", "Off"])
+        await host.pick("Slow")
+        await tick()
+        await tick()
+        assert.equal(beside("Toggle Lamp"), "Off  ⌘L")
+    })
+
+    it("comes later when it is slow to read, in a list that names its commands too", async () => {
+        for (const picker of ["all", "named"]) {
+            const { kernel, beside, state } = await launcher({}, true)
+            kernel.enter({ picker })
+            await tick()
+            assert.equal(beside("Toggle Lamp"), "⌘L")
+            state.on = true
+            state.answer()
+            await tick()
+            assert.equal(beside("Toggle Lamp"), "On  ⌘L", picker)
+        }
+    })
+
+    it("is not read when the setting is off, and a wrong clause is a problem", async () => {
+        const { kernel, beside, state } = await launcher({ "quickOpen.showToggled": false })
+        kernel.enter()
+        await tick()
+        assert.deepEqual([beside("Toggle Lamp"), state.reads], ["⌘L", 0])
+        const wrong = setup([() => ({ name: "z", commands: [{ id: "z.a", title: "A", toggled: "a &&", run: () => {} }] })])
+        assert.match(wrong.problems[0].message, /z\.a: toggled: /)
+    })
+})
+
 describe("plugins", () => {
     it("registers what a plugin declares, and reports what is wrong", () => {
         const { kernel, problems } = setup([demo()])

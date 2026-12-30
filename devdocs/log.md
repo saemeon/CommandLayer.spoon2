@@ -1196,3 +1196,6 @@ The Search page starts with matching and ranking. A plugin can declare `presets`
 
 ## [2026-12-30] done | A line after a file name, and typed paths
 `name:12` in Files opens the editor there. A text that starts with `/` or `~` lists that folder, in the first list and in Files, and is not searched by name. A hidden file shows once its dot is typed.
+
+## [2026-12-30] done | On or Off beside a command that switches something
+A command declares `toggled`, a `when` clause over context keys (VS Code's name). Toggle Dark Mode, Toggle Microphone Mute and Toggle Full Screen have it. A slow key fills in after the list is drawn. Keep Awake has two commands of which one shows, so it needs none; VS Code's own toggles are left out, since only its menus know their state. `quickOpen.showToggled` turns it off.

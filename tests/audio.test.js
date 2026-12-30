@@ -43,6 +43,14 @@ async function toggle(options, args) {
 }
 
 describe("audio", () => {
+    it("says beside the command whether a microphone is muted", async () => {
+        const { kernel, host } = launcher()
+        const beside = async () => { kernel.hide(); kernel.enter({ query: ">Mute" }); await tick(); return host.view.rows[0].description }
+        assert.equal(await beside(), "Off")
+        await kernel.executeCommand("audio.toggleMicrophoneMute")
+        assert.equal(await beside(), "On")
+    })
+
     it("loads without problems", () => {
         assert.deepEqual(launcher().problems, [])
     })

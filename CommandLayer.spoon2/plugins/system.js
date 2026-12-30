@@ -156,7 +156,7 @@ function plugin(cl) {
             action("logOut", "Log Out…", "rectangle.portrait.and.arrow.right", () => script("Log Out", 'tell application "System Events" to log out'), "Log out now?"),
             // Finder fails on a trash that is empty already.
             action("emptyTrash", "Empty Trash…", "trash", () => script("Empty Trash", 'tell application "Finder" to if (count of items in trash) > 0 then empty trash'), "Empty the trash? This cannot be undone."),
-            action("toggleDarkMode", "Toggle Dark Mode", "circle.lefthalf.filled", () => script("Toggle Dark Mode", 'tell application "System Events" to tell appearance preferences to set dark mode to not dark mode')),
+            { ...action("toggleDarkMode", "Toggle Dark Mode", "circle.lefthalf.filled", () => script("Toggle Dark Mode", 'tell application "System Events" to tell appearance preferences to set dark mode to not dark mode')), toggled: "isDark" },
             action("startDictation", "Start Dictation", "mic", startDictation),
             {
                 id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", icon: { symbol: "face.smiling" },
@@ -172,6 +172,7 @@ function plugin(cl) {
             capture("copySelection", "Copy Selected Portion", ["ctrl", "cmd", "shift"], "4"),
         ],
         sources: { "system.openers": { mode: "list", rows: openerRows } },
+        context: { isDark: () => cl.host.isDark() },
     }
 }
 

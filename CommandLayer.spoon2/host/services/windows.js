@@ -58,6 +58,7 @@ module.exports = (host) => {
             },
             close: (id) => hs.window.forID(id)?.close() ?? false,
             minimize: (id) => hs.window.forID(id)?.minimize() ?? false,
+            isFullScreen: (id) => hs.window.forID(id)?.isFullscreen ?? false,
             toggleFullScreen: (id) => hs.window.forID(id)?.toggleFullscreen() ?? false,
             setFrame: (id, frame, duration = 0) =>
                 hs.window.forID(id)?.moveAndResize(new HSRect(frame.x, frame.y, frame.w, frame.h), duration) ?? false,

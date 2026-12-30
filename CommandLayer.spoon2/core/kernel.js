@@ -96,7 +96,7 @@ const { symbols } = require("../lib/chord.js")
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
     plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "needed", "dispose"],
-    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
+    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
@@ -275,6 +275,7 @@ function create(host, options = {}) {
         "quickOpen.ranker": { category: "Search", order: 2, type: "string", default: "ranking", description: "What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use." },
         "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
         "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
+        "quickOpen.showToggled": { category: "Appearance", type: "boolean", default: true, description: "Shows On or Off beside a command that switches something, such as Toggle Dark Mode." },
         "quickOpen.compact": { category: "Appearance", type: "boolean", default: false, description: "Shows only the search field until you type. Arrow down shows the list, with your favorites." },
         "quickOpen.presenter": { category: "Appearance", type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
         "quickOpen.style": { category: "Appearance", type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
@@ -413,6 +414,8 @@ function create(host, options = {}) {
     function contextResolved(ctx, key) {
         if (!session || session.ctx !== ctx) return
         session.resolved.push(key)
+        // The commands a picker names are no source, and show the state too.
+        if (session.level?.shownSpec?.commands) session.level.combined = null
         redraw()
     }
 
@@ -534,6 +537,8 @@ function create(host, options = {}) {
             }
             const wrong = command.when ? when.check(command.when) : null
             if (wrong) { problem(where, `${command.id}: when: ${wrong}`); continue }
+            const unclear = command.toggled ? when.check(command.toggled) : null
+            if (unclear) problem(where, `${command.id}: toggled: ${unclear}`)
             known("command", command, `${command.id}: `)
             for (const [argument, spec] of Object.entries(command.args ?? {})) known("argument", spec, `${command.id}, argument ${argument}: `)
             commands.set(command.id, { ...command, plugin: name })
@@ -753,6 +758,28 @@ function create(host, options = {}) {
         return found && symbols(found.chord)
     }
 
+    // Whether what a command switches is on now, and its key. A state that is still being read
+    // is left out, and the rows are drawn again once it is there.
+    function besideCommand(command, ctx) {
+        const test = lookup(ctx)
+        let state
+        if (command.toggled && settings["quickOpen.showToggled"]) {
+            const isOn = when.evaluate(command.toggled, test)
+            if (!when.keys(command.toggled).some((key) => contextState.get(ctx)?.pending.has(key))) state = isOn ? "On" : "Off"
+        }
+        return [state, firstChord(command.id, test)].filter(Boolean).join("  ") || undefined
+    }
+
+    // After its command ran, a state is read anew by the lists that show it.
+    function forgetToggled(command, ctx) {
+        const state = contextState.get(ctx)
+        if (!command.toggled || !state) return
+        for (const key of when.keys(command.toggled)) {
+            state.values.delete(key)
+            contextResolved(ctx, key)
+        }
+    }
+
     // The palette: every command with a title, unless it says `palette: false`.
     function commandRows(query, ctx) {
         const test = lookup(ctx)
@@ -762,7 +789,7 @@ function create(host, options = {}) {
             if (!when.evaluate(command.when, test)) continue
             rows.push({
                 kind: "command", id: command.id, label: titleOf(command).replace("${query}", "…"),
-                description: firstChord(command.id, test), keywords: [command.id], command: command.id, icon: command.icon,
+                description: besideCommand(command, ctx), keywords: [command.id], command: command.id, icon: command.icon,
             })
         }
         return rows
@@ -866,7 +893,6 @@ function create(host, options = {}) {
     // entry changes, or another picker, which goes back to this one.
     /** @returns {any[]} */
     function namedRows(spec, ctx) {
-        const test = lookup(ctx)
         return entriesOf(spec).flatMap(({ command: id, picker, args, title, icon, mnemonic, after, repeat, when: clause }, index) => {
             if (picker) {
                 const target = pickers.get(picker)
@@ -875,7 +901,7 @@ function create(host, options = {}) {
             const command = commands.get(id)
             return command ? [{
                 kind: "command", id, key: `view:${spec.name}:${index}`, command: id, args, mnemonic, after, repeat, when: clause && command.when ? `(${clause}) && (${command.when})` : clause ?? command.when,
-                label: title ?? (command.title ?? id).replace("${query}", "…"), icon: icon ?? command.icon, description: firstChord(id, test),
+                label: title ?? (command.title ?? id).replace("${query}", "…"), icon: icon ?? command.icon, description: besideCommand(command, ctx),
             }] : []
         })
     }
@@ -1546,8 +1572,11 @@ function create(host, options = {}) {
             result = command.run(values, ctx)
             // Picked in a launcher that stays open, a slow command is not waited for: the
             // launcher takes the next key, and the command says when its rows changed.
-            if (current && !own && after !== CLOSE && how.via !== "call" && isThenable(result)) result.catch(failed)
-            else result = await result
+            if (current && !own && after !== CLOSE && how.via !== "call" && isThenable(result)) result.catch(failed).then(() => forgetToggled(command, ctx))
+            else {
+                result = await result
+                forgetToggled(command, ctx)
+            }
         } catch (error) {
             failed(error)
             done = false
