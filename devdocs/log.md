@@ -1290,3 +1290,6 @@ Owner's wish after reading Hammerspoon's API.
 - Speech to a language model that gets the commands as tools: understands sentences, slow and the most to build.
 - macOS's own Voice Control: a custom command can open a URL, which `plugins/urlhandler.js` takes.
 Raycast has dictation and Dictate to AI (text to its AI chat), not voice for its commands, as far as its news say; Alfred has none of its own, its forum points to macOS's voice commands with an external trigger.
+
+## [2026-12-30] done | Confetti became the plugin Effects
+Owner's choice: fireworks, snow, rain, thunder and emoji rain too, and no broken glass. An effect is data (elements and timed changes) in `host/services/effects.js`, so a new one needs no drawing code. `confetti.show`, never pushed, is `effects.confetti`. Thunder flashes twice at most, as fast flashing can harm.

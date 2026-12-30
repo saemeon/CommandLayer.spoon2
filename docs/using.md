@@ -109,6 +109,14 @@ macOS asks once whether Hammerspoon 2 may find devices on your local network.
 
 "Change Keyboard Layout…" and "Next Keyboard Layout" switch between the layouts that are switched on in System Settings, Keyboard.
 
+## Effects
+
+Confetti, Fireworks, Snow, Rain, Thunder and "Emoji Rain…" play over the screen for a few seconds and take no clicks. One can end a command of your own, here on a key:
+
+```json
+{ "key": "ctrl+alt+f", "global": true, "command": "runCommands", "args": { "commands": ["system.emptyTrash", "effects.fireworks"] } }
+```
+
 ## Voice
 
 This is an experiment. Switch the plugin Voice on and give "Listen for a Command" a key. Press it and say one of these within five seconds:

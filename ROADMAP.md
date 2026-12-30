@@ -150,7 +150,7 @@ Search and ranking (2026-12-30):
 - [ ] `cmd+k`, Run without History: the row is not under Recently used
 - [ ] `cmd+k`, Add Search Words… on an app: the word finds it
 - [ ] `appmenus.apps`: the items of the named apps are in the first list from another app, and a pick runs them
-- [ ] Confetti: smooth, and gone after three seconds
+- [ ] Effects: Confetti, Fireworks, Snow, Rain, Thunder and Emoji Rain look right and run smoothly
 - [ ] `displays `: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back
 - [ ] Voice: macOS's question for the microphone, then ten titles and app names: how many are recognised
 - [ ] `settigns`, `theme` and `reboot` find System Settings, Toggle Dark Mode and Restart

@@ -188,10 +188,6 @@ Needs the Codicon font: brew install --cask font-codicon.
 
 Prefix: `icons `
 
-### Confetti
-
-Throws confetti over the screen. A command of your own can end with it.
-
 ### Context
 
 Lists what you can do with what is in front of you: the Finder selection, the web page, the selected text and the window. The actions come from the other plugins.
@@ -221,6 +217,10 @@ Opens files and folders in your code editor, such as VS Code, Cursor, Zed or Sub
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `editor.application` | `"auto"` | The editor a file or folder opens in; auto is the first one installed. |
+
+### Effects
+
+Shows confetti, fireworks, snow, rain, thunder or falling emoji over the screen for a few seconds. A command of your own can end with one.
 
 ### Favorites
 
