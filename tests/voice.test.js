@@ -157,13 +157,13 @@ describe("voice", () => {
         const lists = {
             name: "lists", commands: [{ id: "lists.project", args: { project: { kind: "project" } }, run: ({ project }) => { opened.push(project.label) } }, { id: "lists.folder", args: { folder: { kind: "folder" } }, run: ({ folder }) => { opened.push(`folder ${folder.label}`) } }],
             sources: {
-                "lists.projects": { mode: "list", pickers: ["root"], rows: () => ["CommandLayer.spoon2", "Commandlayer.spoon", "vscode-command-layer-extension", "wiki", "toolkit", "Safari", "pytemplate", "lock-tools"].map((label) => row("project", label)) },
-                "lists.folders": { mode: "list", rows: () => [row("folder", "wiki"), row("folder", "music")] },
+                "lists.projects": { mode: "list", pickers: ["root"], rows: () => ["CommandLayer.spoon2", "Commandlayer.spoon", "vscode-command-layer-extension", "wiki", "toolkit", "Safari", "pytemplate", "dotfiles"].map((label) => row("project", label)) },
+                "lists.folders": { mode: "list", rows: () => [row("folder", "wiki"), row("folder", "music"), row("folder", "CommandLayer.spoon")] },
             },
         }
         const opened = []
         const say = (text) => { opened.length = 0; return speak({ heard: { text }, extra: [() => lists], settings: { "voice.lists": { project: "lists.projects", folder: "lists.folders", app: "apps" } } }) }
-        for (const [text, name] of [["project wiki", "wiki"], ["Open the wiki project, please.", "wiki"], ["wiki", "wiki"], ["project Safari", "Safari"], ["projects tool kit", "toolkit"], ["folder wiki", "folder wiki"], ["project command layer spoon2", "CommandLayer.spoon2"]]) {
+        for (const [text, name] of [["project wiki", "wiki"], ["Open the wiki project, please.", "wiki"], ["wiki", "wiki"], ["project Safari", "Safari"], ["projects tool kit", "toolkit"], ["folder wiki", "folder wiki"], ["CommandLayer folder", "folder CommandLayer.spoon"], ["dotfiles", "dotfiles"], ["open dot files", "dotfiles"], ["project command layer spoon2", "CommandLayer.spoon2"]]) {
             await say(text)
             assert.deepEqual(opened, [name], text)
         }

@@ -1465,3 +1465,4 @@ Owner: "if I say project command layer, it's kind of like a list as a hint"; "na
 - Names are compared in pieces, without spaces, dots and capitals: "command layer" is `CommandLayer.spoon2`.
 - With the word, one row runs and several are shown. Without it, only a whole name runs.
 - Files stay out ("I think it's too much"). Snippets cannot be said: Raycast keeps them and gives no list.
+- Tried on the real names (20 projects, 23 folders): the sentences of the owner find their rows. "Wiki project" and "toolkit" do not, since the list of projects has only VS Code's recent folders and those of zoxide.
