@@ -1311,3 +1311,10 @@ The owner's test and two tries here: macOS's dictation writes into the launcher'
 
 ## [2026-12-30] done | Search by Voice runs a clear match by itself
 Owner: "lets try it. we can still throw it away". Clear is strict and not the ranking's best: the only command or app with this name, or the only one with all the words. The plugin reads the field through `host.voice.text()` and the rows through `cl.getRows`, so the kernel did not change; `plugins/voice.js` and `host/services/voice.js` are all there is to remove.
+
+## [2026-12-30] finding | Voice: what others do, and what Siri could reach
+Two research agents, from web pages; nothing tried. Owner: the running by itself "is not an ideal interface"; "a voice-based interface to a list selection", which then calls a command.
+- No launcher was found that documents running its own commands by voice. Voice tools share: hold a key, speak, release (no pause timer), a small display, Escape cancels. Home Assistant matches known sentences first and asks a language model only when none fits. Models choose worse from long lists, so give them 10 to 15 candidates.
+- Speech to text: `yap dictate` ends on SIGINT, which suits a released key, and has no live text; `hear` has. To choose: `fm` of macOS 27 answers in a given JSON form; its terms have to be accepted first (`sudo fm license`).
+- Siri runs a shortcut by its name, and "Ask for Input" may take speech there; an App Shortcut or App Intent has to be in Hammerspoon 2 itself, which has none. From macOS 27.3 an app can offer any action to Siri's new version (`@AppIntent(.tool)`, https://developer.apple.com/documentation/appintents/siri-ai-developer-preview), for now in development builds only, and that Siri knows no German.
+- A URL that takes free text would let any web page run any command, so `urlhandler` must not get one.
