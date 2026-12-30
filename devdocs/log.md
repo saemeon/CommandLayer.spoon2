@@ -1364,3 +1364,6 @@ Owner: say "watch house" and Plex opens the series at its next episode. Read in 
 - Plex's web app has a page for each title: `https://app.plex.tv/desktop/#!/server/<machineIdentifier>/details?key=%2Flibrary%2Fmetadata%2F<id>`.
 - Plex's own client asks a server with `includeOnDeck=1`, which should give the next episode of a series. The search is `/hubs/search?query=…`. Both need the person's token (`X-Plex-Token`).
 - The client sends `/player/playback/playMedia` and `/player/mirror/details` (shows the page of a title) to other players. Which players take them today is not known.
+
+## [2026-12-30] done | "watch House" opens Plex in the browser
+Owner: "Browser on this Mac". The plugin `plex`, switched off at first: `watch ` and a title searches the person's server and opens the page of the next episode, or of the film, on app.plex.tv. The token is in the Keychain. Tested with made-up answers only; that the server gives the next episode for `includeOnDeck=1` is taken from Plex's own client. `lib/curl.js` is what qBittorrent and Plex share.

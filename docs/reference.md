@@ -48,6 +48,7 @@ A prefix of a word ends with a space.
 | `tldr ` | tldr | [tldr](#tldr) |
 | `uv ` | uv | [uv](#uv) |
 | `uv install ` | uv: Install Tool… | [uv](#uv) |
+| `watch ` | Plex: Watch `${title}` | [Plex](#plex) |
 | `wiim ` | WiiM | [WiiM](#wiim) |
 | `windows ` | Open Windows | [Windows](#windows) |
 | `zoxide ` | zoxide | [zoxide](#zoxide) |
@@ -381,6 +382,18 @@ Prefix: `spoons `
 | --- | --- | --- |
 | `spoons.methods` |  | Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args. |
 | `spoons.skip` | `["CommandLayer"]` | Spoons whose actions are not offered. |
+
+### Plex
+
+Finds a series or film on your Plex server and opens it in the browser, a series at its next episode. It needs the address of your server and a token.
+
+Off as shipped.
+
+Prefix: `watch `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `plex.address` |  | Where your Plex server is, such as http://localhost:32400. The token is not kept here but in macOS's Keychain, by the command Set Token…. |
 
 ### Processes
 

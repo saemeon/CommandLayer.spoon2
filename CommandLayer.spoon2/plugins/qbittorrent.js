@@ -3,6 +3,7 @@
 
 "use strict"
 
+const curl = require("../lib/curl.js")
 const keychain = require("../lib/keychain.js")
 const panel = require("../lib/panel.js")
 
@@ -40,9 +41,6 @@ function describe({ progress = 0, state, dlspeed = 0, eta = UNKNOWN_ETA }) {
     return [done, `${sizeOf(dlspeed)}/s`, eta < UNKNOWN_ETA && timeOf(eta)].filter(Boolean).join(" · ")
 }
 
-/** Options for curl's --config, which it reads from its input: a key in its arguments could be seen by other programs. */
-const curlConfig = (options) => options.map(([name, value]) => `${name} = "${String(value).replace(/[\r\n]/g, "").replace(/["\\]/g, "\\$&")}"`).join("\n")
-
 function plugin(cl) {
     /** @type {{ hash: string, name: string, state: string, progress?: number, dlspeed?: number, eta?: number }[]} */
     let downloads = []
@@ -63,21 +61,16 @@ function plugin(cl) {
     async function call(path, data) {
         const where = address()
         const key = await keyFor(where)
-        const input = curlConfig([
-            ["url", `${where}/api/v2/${path}`], ["proto", "=http,https"], ["max-time", 5], ["write-out", "\\n%{http_code}"],
-            ...(key ? [["header", `Authorization: Bearer ${key}`]] : []), ...(data ? [["data", data]] : []),
-        ])
-        const { code, stdout } = await cl.exec("/usr/bin/curl", ["--silent", "--globoff", "--config", "-"], { input })
-        if (code !== 0) throw new Error(`No answer from ${where}`)
-        const end = stdout.lastIndexOf("\n")
-        const status = Number(stdout.slice(end + 1))
+        const answer = await curl.request(cl, `${where}/api/v2/${path}`, { headers: key ? [`Authorization: Bearer ${key}`] : [], data })
+        if (!answer) throw new Error(`No answer from ${where}`)
+        const { status, body } = answer
         if (status === 401 || status === 403) {
             // It may have been set meanwhile.
             known = null
             throw new Error(key ? "qBittorrent refused the API key" : "qBittorrent asks for an API key")
         }
         if (status < 200 || status > 299) throw new Error(`qBittorrent answered with the error ${status}`)
-        return stdout.slice(0, end)
+        return body
     }
 
     async function read() {
@@ -142,4 +135,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { describe, curlConfig })
+module.exports = Object.assign(plugin, { describe })

@@ -472,7 +472,8 @@ describe("radarr, sonarr and imdb", () => {
 })
 
 describe("qbittorrent", () => {
-    const { describe: line, curlConfig } = plugin("qbittorrent")
+    const { describe: line } = plugin("qbittorrent")
+    const { curlConfig } = require("../CommandLayer.spoon2/lib/curl.js")
     const TORRENTS = [
         { hash: "a1", name: "Debian", state: "downloading", progress: 0.4399, dlspeed: 5_120_000, eta: 720 },
         { hash: "b2", name: "Ubuntu", state: "stoppedDL", progress: 0.999, dlspeed: 0, eta: 8640000 },

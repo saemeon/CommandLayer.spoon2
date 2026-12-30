@@ -129,7 +129,7 @@ Some plugins call a program, such as ripgrep or `gh`. While it is missing, their
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, Plex, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 
