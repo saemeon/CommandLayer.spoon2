@@ -71,6 +71,14 @@ describe("projects", () => {
         assert.deepEqual(plugin("projects").parseRecent(null), [])
     })
 
+    it("lists a folder once when tools save its path with other capitals", async () => {
+        const { kernel, host } = launcher({ settings: JSON.stringify({ "projects.onlyGitRepos": false, "projects.remoteProjects": false }), zoxide: "/Users/me/git/Wiki\n/Users/me/Downloads\n" })
+        kernel.enter({ query: "projects " })
+        await tick()
+        await tick()
+        assert.deepEqual(host.labels(), ["wiki", "all", "Downloads"])
+    })
+
     it("adds the repositories in the named folders at the end, each once, and a named repository", async () => {
         const { kernel, host, problems } = launcher({ settings: JSON.stringify({ "projects.folders": ["~/Git/", "~/dotfiles", "~/missing"], "projects.remoteProjects": false }) })
         kernel.enter({ query: "projects " })

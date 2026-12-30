@@ -91,6 +91,8 @@ function plugin(cl) {
         visited.read()
         const list = []
         const seen = new Set()
+        // The Mac takes "Git" and "git" for one folder, and tools save either.
+        const isNew = (path) => !seen.has(path.toLowerCase()) && Boolean(seen.add(path.toLowerCase()))
         if (cl.setting("useEditorRecents")) {
             for (const project of editorRecents()) {
                 if (project.authority) {
@@ -100,8 +102,7 @@ function plugin(cl) {
                         host: project.host, description: `Project on ${project.host} · ${project.path}`,
                         icon: { symbol: "network" }, command: "editor.open", args: { target: project.path, remote: project.authority },
                     })
-                } else if (!seen.has(project.path) && cl.host.fs.exists(project.path)) {
-                    seen.add(project.path)
+                } else if (cl.host.fs.exists(project.path) && isNew(project.path)) {
                     list.push(project)
                 }
             }
@@ -109,8 +110,7 @@ function plugin(cl) {
         const onlyGit = cl.setting("onlyGitRepos")
         const often = (visited.last()?.folders ?? []).filter((path) => !onlyGit || isRepository(path))
         for (const path of [...often, ...cl.setting("folders").flatMap(repositoriesIn)]) {
-            if (seen.has(path)) continue
-            seen.add(path)
+            if (!isNew(path)) continue
             list.push({ path, name: path.slice(path.lastIndexOf("/") + 1) || path })
         }
         return list.map((project) => project.kind ? project : {
