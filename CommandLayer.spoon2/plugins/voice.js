@@ -3,8 +3,8 @@
 
 "use strict"
 
-/** A title as one says it. */
-const spoken = (title) => title.replace(/[…:]/g, " ").replace(/&/g, " and ").replace(/\s+/g, " ").trim().toLowerCase()
+/** A title as one says it: words only, without what is in brackets. */
+const spoken = (title) => title.replace(/\(.*?\)/g, " ").replace(/&/g, " and ").replace(/[^\p{L}\p{N}'’-]+/gu, " ").trim().toLowerCase()
 
 module.exports = Object.assign((cl) => {
     /** @type {{ stop: () => void } | null} */
@@ -24,7 +24,8 @@ module.exports = Object.assign((cl) => {
             if (id) known.set(spoken(`open ${name}`), { command: id, args })
         }
         for (const { id, title, category, palette } of cl.getCommands()) {
-            if (!title || palette === false || id === "voice.listen") continue
+            // A title such as "Search for ${query}" needs a text, which cannot be said here.
+            if (!title || title.includes("${") || palette === false || id === "voice.listen") continue
             known.set(spoken(`${category ?? ""} ${title}`), { command: id })
             // Several commands are called Open or Next.
             if (cl.getCommands().filter((each) => each.title === title && each.palette !== false).length === 1) known.set(spoken(title), { command: id })

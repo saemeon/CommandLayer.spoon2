@@ -194,7 +194,7 @@ describe("voice", () => {
         const command = (id, title, more = {}) => ({ id, title, run: (args) => { ran.push([id, args]) }, ...more })
         const others = () => ({
             name: "others",
-            commands: [command("others.dark", "Toggle Dark Mode"), command("others.next", "Next", { category: "Music" }), command("others.other", "Next", { category: "Desktop" }), command("others.hidden", "Secret", { palette: false }), command("others.open", "Open App", { palette: false })],
+            commands: [command("others.dark", "Toggle Dark Mode"), command("others.next", "Next", { category: "Music" }), command("others.other", "Next", { category: "Desktop" }), command("others.hidden", "Secret", { palette: false }), command("others.open", "Open App", { palette: false }), command("others.play", "Play/Pause (All)…"), command("others.search", "Search for ${query}", { args: { query: { text: true } } })],
         })
         const apps = () => ({ name: "apps", sources: { apps: { mode: "list", kinds: ["app"], pickers: ["root"], rows: () => [{ kind: "app", id: "a", label: "Safari", command: "others.open", args: { app: "safari" } }] } } })
         const made = setup([plugin("workbench"), others, apps, plugin("voice")], {
@@ -215,6 +215,9 @@ describe("voice", () => {
         assert.ok(one.phrases.includes("toggle dark mode") && one.phrases.includes("music next"))
         // Two commands have this title, and hidden ones cannot be said.
         assert.ok(!one.phrases.includes("next") && !one.phrases.includes("secret"))
+        // Only what can be said.
+        assert.ok(one.phrases.includes("play pause"))
+        assert.deepEqual(one.phrases.filter((phrase) => !/^[a-z ]+$/.test(phrase) || phrase.includes("query")), [])
         one.heard("toggle dark mode")
         await wait()
         assert.deepEqual([made.ran.map(([id]) => id), one.stopped], [["others.dark"], true])
