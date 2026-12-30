@@ -240,6 +240,7 @@ the world through `cl`.
 | `previews` | `{ "<kind>": (row) => content }`: what is in a row of that kind, or a promise of it: `{ text }`, `{ image: path }` or `{ icon }`; nothing for no preview. Experimental, asked for only while `quickOpen.preview` is on. |
 | `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |
+| `beforeRun` | `({ command, args }) => {}`: called before any command runs, by a pick, a key or `cl.executeCommand`. With a promise the command waits for it, and with `false` it does not run, nor do the steps after it in `runCommands`. The plugin tells the person why. An error lets the command run. Experimental, made for `services`. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
 
 ### Settings of a plugin
@@ -592,6 +593,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `radarr`, `sonarr` | | `radarrAddress`, `sonarrAddress`, item keys `radarrTitle`, `sonarrTitle` | `radarr.search`, `sonarr.search` with `{ query }`, `radarr.searchPage`, `sonarr.searchPage` with `{ page }` |
 | `qbittorrent` | | `qbittorrentAddress` | `qbittorrent.open`, `qbittorrent.setApiKey` |
 | `plex` | | `plexAddress` | `plex.watch` with `{ title }`, `plex.setToken` |
+| `services` | | `servicesListed` | `services.ensure` with `{ service }`, a name in `services.list` or a program that a plugin requires: starts it when it is off, with what it requires first; its result has the `code` 0 once it is on |
 | `imdb` | | | `imdb.search` with `{ query }` |
 | `translate` | | | `translate.text` with `{ item }`, `translate.into` with `{ item, language }` |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |

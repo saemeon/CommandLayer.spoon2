@@ -95,12 +95,14 @@ const { symbols } = require("../lib/chord.js")
  * @property {(seconds: number, fn: () => void) => void} [after] A timer; without one a search source's `delay` is not waited
  */
 
+// The result of a command that a plugin held back.
+const HELD = Symbol("held")
 // Picks a row and keeps nothing of it.
 const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "needed", "dispose"],
+    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "beforeRun", "needed", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "keywords", "run", "released"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
@@ -1612,7 +1614,8 @@ function create(host, options = {}) {
         let result
         let done = true
         try {
-            result = command.run(values, ctx)
+            const ready = beforeRun({ command: id, args: { ...values } })
+            result = ready ? ready.then((may) => may ? command.run(values, ctx) : HELD) : command.run(values, ctx)
             // Picked in a launcher that stays open, a slow command is not waited for: the
             // launcher takes the next key, and the command says when its rows changed.
             if (current && !own && after !== CLOSE && how.via !== "call" && isThenable(result)) result.catch(failed).then(() => forgetToggled(command, ctx))
@@ -1624,10 +1627,30 @@ function create(host, options = {}) {
             failed(error)
             done = false
         }
+        if (result === HELD) [result, done] = [undefined, false]
         if (how.ended) Object.assign(how.ended, { done, result })
         if (!current || after === CLOSE) return CLOSE
         if (own) return leave(CLOSE)
         return after === BACK ? POP : STAY
+    }
+
+    /**
+     * Asks the plugins before a command runs. One that gives a promise lets it wait, and false holds it back.
+     * @param {{ command: string, args: Record<string, any> }} what
+     * @returns {Promise<boolean> | null} Whether it may run, or null when no plugin has a say
+     */
+    function beforeRun(what) {
+        const answers = []
+        for (const plugin of plugins.values()) {
+            const failed = (error) => { log("error", `${plugin.name}: beforeRun: ${error.message}`) }
+            try {
+                const answer = plugin.declaration.beforeRun?.(what)
+                if (answer !== undefined) answers.push(Promise.resolve(answer).catch(failed))
+            } catch (error) {
+                failed(error)
+            }
+        }
+        return answers.length ? Promise.all(answers).then((all) => all.every((answer) => answer !== false)) : null
     }
 
     // Tells the plugins what a pick runs, before it runs: a reload would unload them.

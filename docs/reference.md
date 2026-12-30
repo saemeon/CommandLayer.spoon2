@@ -39,6 +39,7 @@ A prefix of a word ends with a space.
 | `recent ` | Recent | [Launcher](#launcher) |
 | `remind ` | Calendar: Add Reminder… | [Calendar](#calendar) |
 | `repos ` | Your Repositories | [GitHub](#github) |
+| `services ` | Services | [Services](#services) |
 | `sessions ` | Claude Sessions | [Claude](#claude) |
 | `shortcuts ` | Shortcuts | [Shortcuts](#shortcuts) |
 | `sonarr ` | Sonarr: Search for… | [Sonarr](#sonarr) |
@@ -515,6 +516,19 @@ Warns when macOS blocks the key presses that the launcher sends, because a passw
 ### Selected Text
 
 Uses the text that is selected in any app: looks it up, searches the web for it or copies it. Look Up opens the Dictionary app.
+
+### Services
+
+Starts what a command requires before it runs, such as a VPN or a server. You name the services in the settings, each with a check and a start. A list switches them, and shows which programs are installed.
+
+Off as shipped.
+
+Prefix: `services `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `services.list` |  | Your services. The command lines run in sh. |
+| `services.requires` |  | What a command requires: its id, and the names of the services. They are started before it runs. |
 
 ### Settings Window
 

@@ -1381,3 +1381,10 @@ The owner asked to check them. Not legal advice.
 - Apple shows this very use: the WWDC26 session 334 (https://developer.apple.com/videos/play/wwdc2026/334/) has a shell script that calls `fm respond` with a schema and moves files by the answer, and names automation as a purpose. It does not mention apps that others install.
 - The usage terms (https://support.apple.com/en-us/148587) let Apple slow down or stop excessive or automated use.
 - So the plugin stays as it is: off at first, each person accepts the terms, the model on the Mac only, one question for each sentence, and the pick is shown before it runs.
+
+## [2026-12-30] decision | A command can require services, a first try
+Owner: "commands can need services or resources? As they … already do now … with external tools … this would just generalize the needs"; when one is off, just start it; "Let's not cut this in stone".
+- One word, `requires`, for both. A service has a check and a start. A program that a plugin requires has a check and a hint, and is a service that cannot be started. The plugin `services` lists both, and either can be named.
+- The person says in `services.requires` which command requires what, since the services are theirs. A plugin declares programs only, as before.
+- The kernel knows no services. It got one hook, `beforeRun`, that can let a command wait or hold it back. No plugin of the launcher's had to change.
+- Nothing is watched in the background: a check runs before a command and while the list is open.

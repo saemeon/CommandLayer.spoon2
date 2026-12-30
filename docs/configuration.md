@@ -158,6 +158,26 @@ The same questions work in links and in AppleScripts (`applescript.scripts`).
 
 Select files in Finder and pick Send Mail to Work: a new email opens with the files, the address and the subject. You check it and send it. Without files it takes the selected text, or the address of the page in front.
 
+## Services
+
+The plugin Services is off at first and still an experiment, so its settings may change. It starts what a command requires:
+
+```json
+"services.enabled": true,
+"services.list": [
+    { "title": "VPN", "check": "tailscale status", "start": "tailscale up", "stop": "tailscale down" },
+    { "title": "Film Server", "check": "curl -sf -m 3 http://films.example:32400/identity", "requires": ["VPN"] }
+],
+"services.requires": { "plex.watch": ["Film Server"] }
+```
+
+- `check` is a command line that succeeds while the service is on. It has five seconds.
+- `start` switches it on. The launcher then checks every second, for up to 30 seconds. Without `start` you are told that the service is not running.
+- `stop` switches it off, and is run from the list only.
+- `requires` names what has to be on first. A program that a plugin requires, such as `ripgrep`, can be named too. It is not installed for you: you are told how to do it.
+
+In a list of steps for `runCommands`, `{ "command": "services.ensure", "args": { "service": "VPN" } }` does the same, and the steps after it run only when the service is on.
+
 ## Your own actions
 
 An action is offered for a text, a file or a link: with `cmd+k` on a row, and with `cmd+.` for what is in front.
