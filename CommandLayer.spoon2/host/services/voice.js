@@ -6,32 +6,43 @@
 // Dictation" or "Stop Dictation".
 const DICTATION = /dictat|diktat|dictée|dictado|ditado|dettatura/i
 
+// The item's name while dictation is on, in the same languages.
+const STOP = /stop|beenden|arrêter|detener|interromp|parar|termina/i
+
 const ourselves = () => hs.application.matchingBundleID(hs.appinfo.bundleIdentifier)
 const field = () => hs.ax.applicationElement(ourselves())?.attributeValue("AXFocusedUIElement") ?? null
 
-/** @type {{ path: string[], placeholder: any } | null} What `dictate` started: the item's name before, and the field it is for */
+/** @type {{ placeholder: any } | null} The field that dictation was started for */
 let started = null
+
+function item() {
+    for (const menu of ourselves()?.getMenuItems() ?? []) {
+        const found = (menu.items ?? []).find(({ title = "" }) => DICTATION.test(title))
+        if (found) return { menu: menu.title, title: found.title, enabled: found.enabled === true }
+    }
+    return null
+}
+
+const choose = ({ menu, title, enabled }) => enabled && ourselves()?.selectMenuItemByPath([menu, title]) === true
 
 module.exports = () => ({
     voice: {
         /**
-         * Chooses the dictation item in the Edit menu of Hammerspoon 2, which starts or stops it.
-         * @returns {boolean} false while no text field can take it
+         * Starts dictation with the item in the Edit menu of Hammerspoon 2.
+         * @returns {boolean} false while no text field can take it, or while macOS says that it is on already
          */
-        dictate() {
-            const app = ourselves()
-            for (const menu of app?.getMenuItems() ?? []) {
-                const item = (menu.items ?? []).find(({ title = "" }) => DICTATION.test(title))
-                if (!item) continue
-                const path = [menu.title, item.title]
-                if (item.enabled !== true || !app.selectMenuItemByPath(path)) return false
-                started = { path, placeholder: field()?.attributeValue("AXPlaceholderValue") }
-                return true
-            }
-            return false
+        start() {
+            const found = item()
+            if (!found || !choose(found)) return false
+            // Left on by a field that is gone: this was the way to stop it.
+            if (STOP.test(found.title)) return false
+            started = { placeholder: field()?.attributeValue("AXPlaceholderValue") }
+            return true
         },
-        // While dictation is on, the item has its other name.
-        isOn: () => started !== null && !ourselves()?.findMenuItemByPath(started.path),
+        stop() {
+            const found = item()
+            if (found && STOP.test(found.title)) choose(found)
+        },
         /**
          * What the field for which dictation was started holds now.
          * @returns {string | null} null when it now asks for something else

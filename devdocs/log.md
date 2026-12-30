@@ -1334,3 +1334,6 @@ Measured with `fm` on an M5 Pro, 225 commands and 105 apps, one run, sentences m
 - The whole list: 23 of 28 right (English 11 of 12, German 9 of 12, mixed 3 of 4), none picked for the 4 others, 2.4 s in the median. With our own name match first, as the plugin does it, 25 of 28.
 - The 12 best rows of our search: 13 of 28, 0.4 s. The search finds no German words for English names, so the right command is mostly not on the short list. The plugin gives the whole list.
 - The 3 that stay wrong picked a neighbour ("heller machen" gave Toggle Dark Mode), so it shows its pick before it runs.
+
+## [2026-12-30] finding | Dictation can stay on in Hammerspoon after its field is gone
+The owner held the key and no microphone came. With the launcher open, the item in Hammerspoon's Edit menu was "Stop Dictation" before anything was started, and choosing it changed nothing; key code 176 did not start it either. The launcher took that item for a start. Now it does not, and says to open Hammerspoon again. What leaves it on is not known; a launcher that closes while dictation runs is the guess. If it comes back, `yap` in place of dictation needs no field.

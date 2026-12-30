@@ -234,8 +234,9 @@ describe("voice", () => {
     function world({ heard = [""], ready = 1, settings = {}, stops = [] } = {}) {
         let [tries, on] = [0, false]
         const made = speakWorld(["voice"], { settings, services: { voice: {
-            dictate: () => { if (on) { on = false; stops.push("off"); return true } on = ++tries >= ready; return on },
-            isOn: () => on, text: () => heard.length > 1 ? heard.shift() : heard[0],
+start: () => { on = ++tries >= ready; return on },
+            stop: () => { if (on) stops.push("off"); on = false },
+            text: () => heard.length > 1 ? heard.shift() : heard[0],
         } } })
         const press = async () => { made.kernel.executeCommand("voice.search"); await wait() }
         // As a key does it: the command's own `released`.
@@ -283,6 +284,21 @@ describe("voice", () => {
         await made.press()
         await made.elapse()
         assert.match(made.host.alerts.at(-1), /Dictation did not start/)
+    })
+
+    it("does not take the item that stops dictation for a start", () => {
+        const file = require.resolve("../CommandLayer.spoon2/host/services/voice.js")
+        const [chosen, before] = [[], global.hs]
+        let title = "Stop Dictation"
+        const app = { getMenuItems: () => [{ title: "Edit", items: [{ title, enabled: true }] }], selectMenuItemByPath: (path) => { chosen.push(path[1]); return true } }
+        global.hs = { appinfo: {}, application: { matchingBundleID: () => app }, ax: { applicationElement: () => null } }
+        try {
+            const { voice } = require(file)()
+            assert.equal(voice.start(), false)
+            title = "Start Dictation"
+            voice.stop()
+            assert.deepEqual([voice.start(), chosen], [true, ["Stop Dictation", "Start Dictation"]])
+        } finally { global.hs = before }
     })
 
     it("gives the text to the command in its setting", async () => {

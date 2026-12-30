@@ -35,7 +35,7 @@ module.exports = (cl) => {
             waited += EVERY
             if ((!text || quiet < QUIET) && waited < END_WITHIN) { cl.host.after(EVERY, look); return }
             speaking = null
-            if (cl.host.voice.isOn()) cl.host.voice.dictate()
+            cl.host.voice.stop()
             if (text.trim()) act(text.trim())
             else { cl.executeCommand("quickOpen.hide"); cl.alert("Nothing heard") }
         }
@@ -60,10 +60,10 @@ module.exports = (cl) => {
         let waited = 0
         const start = () => {
             if (isOver(mine)) return
-            if (cl.host.voice.dictate()) return
+            if (cl.host.voice.start()) return
             waited += EVERY
             if (waited < START_WITHIN) cl.host.after(EVERY, start)
-            else { speaking = null; cl.alert("Dictation did not start. Is it on in System Settings, Keyboard?") }
+            else { speaking = null; cl.alert("Dictation did not start. Is it on in System Settings, Keyboard? If it is, quit Hammerspoon 2 and open it again.") }
         }
         cl.host.after(EVERY, start)
     }
