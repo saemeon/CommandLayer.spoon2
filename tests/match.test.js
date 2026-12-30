@@ -37,6 +37,23 @@ describe("match", () => {
         assert.equal(labels(match.find(rows, "s"))[0], "Safari")
     })
 
+    it("matches words as VS Code's command palette does", () => {
+        const all = ["Git: Pull", "Go to Page", "Log Popup", "Visual Studio Code", "openGitProject"].map((label) => ({ label }))
+        const words = (text) => { const at = new Map(); const found = match.find(all, text, at, "words"); return found.map(({ row }) => [row.label, at.get(row).map((each) => row.label[each]).join("")]) }
+        assert.deepEqual(words("gp"), [["Git: Pull", "GP"], ["Go to Page", "GP"], ["openGitProject", "GP"]])
+        assert.deepEqual(words("git pu"), [["Git: Pull", "GitPu"]])
+        assert.deepEqual(words("vscode"), [["Visual Studio Code", "VSCode"]])
+        assert.deepEqual(words("vis code"), [["Visual Studio Code", "VisCode"]])
+        // Letters inside a word have to stand together, and words keep their order.
+        assert.deepEqual(words("stdio"), [])
+        assert.deepEqual(words("pull git"), [])
+        assert.deepEqual(words("ull"), [["Git: Pull", "ull"]])
+        // A whole word before the starts of several.
+        assert.deepEqual(match.find([{ label: "Paste All Links" }, { label: "My Pal" }], "pal", undefined, "words").map(({ row }) => row.label), ["My Pal", "Paste All Links"])
+        assert.deepEqual(words("p").map(([label]) => label), ["Git: Pull", "Go to Page", "Log Popup", "openGitProject"])
+        assert.deepEqual(match.find([{ label: "Quit", keywords: ["vscode"] }], "vscode", undefined, "words").length, 1)
+    })
+
     it("scores the best match with 1, and nothing without a text", () => {
         assert.deepEqual(match.find(rows, "ma").map((entry) => entry.score), [1, 1])
         assert.ok(match.find(rows, "s").at(-1).score < 1)

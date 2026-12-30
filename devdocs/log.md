@@ -1187,3 +1187,6 @@ The ranker keeps its own numbers (the owner's idea, after zoxide), the kernel on
 What was picked for a text no longer fades. The numbers of `state.json` up to 0.70 are taken over. An application's internal command no longer counts as used beside the row that was picked.
 The actions of `cmd+k` have a fixed order: with the last used first, return would run the last action on any row.
 
+## [2026-12-30] done | Matching by words, and settings that come close to other tools
+`quickOpen.matchType` has `words`, after the filter of VS Code's command palette. Matching stays in the core (asked by the owner): it also says which letters were hit, and three ways cover the tools read.
+The Search page starts with matching and ranking. A plugin can declare `presets`; the ranking plugin has ten. Left out: tools with learned weights (smart-open, JetBrains), and those that do not publish their rule (Spotlight, Alfred, LaunchBar).

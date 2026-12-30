@@ -95,17 +95,18 @@ const { symbols } = require("../lib/chord.js")
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "previews", "iconThemes", "picked", "needed", "dispose"],
+    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "needed", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "run"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
     requirement: ["name", "program", "installed", "install", "optional"],
+    preset: ["title", "settings"],
     entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat", "when"],
 }
 
 // The parts of a declaration that hold more than one thing, and how.
-const LISTS = ["commands", "pickers"]
+const LISTS = ["commands", "pickers", "presets"]
 const OBJECTS = ["links", "configuration", "configurationDefaults", "sources", "presenters", "rankers", "previews", "iconThemes", "context"]
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
 
@@ -203,7 +204,7 @@ function create(host, options = {}) {
     /** @type {Map<string, any>} */
     const sources = new Map()
     // Every plugin with its name, its description and the pickers it declares, one that is switched off too.
-    /** @type {{ name: string, displayName: string, description: string, links: Record<string, string>, requires?: any, pickers: { name: string, title: string }[] }[]} */
+    /** @type {{ name: string, displayName: string, description: string, links: Record<string, string>, requires?: any, presets: { title: string, settings: Record<string, any> }[], pickers: { name: string, title: string }[] }[]} */
     /** @type {Map<string, any>} The plugins that are on but need something this Mac does not have: their rows come last and say so */
     const missing = new Map()
     let described = []
@@ -270,8 +271,8 @@ function create(host, options = {}) {
         "quickOpen.guideDelay": { category: "Keybindings", type: "number", default: 0.2, minimum: 0, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
         "quickOpen.keyGroups": { category: "Keybindings", type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string", description: "What the key guide says." }, icon: { type: "object", description: "An icon, such as { \"symbol\": \"play\" }." } } }, description: "Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m." },
         "quickOpen.preview": { category: "Appearance", type: "boolean", default: false, description: "Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list." },
-        "quickOpen.matchType": { category: "Search", type: "string", default: "fuzzy", enum: ["fuzzy", "contiguous"], enumItemLabels: ["Fuzzy", "Contiguous"], enumDescriptions: ["Other letters may stand between the typed ones: vsc finds Visual Studio Code.", "The typed letters stand together: stud finds Visual Studio Code, and vsc does not. Words can be typed in any order."], description: "How a text finds a row. Contiguous finds less." },
-        "quickOpen.ranker": { category: "Search", type: "string", default: "ranking", description: "What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use." },
+        "quickOpen.matchType": { category: "Search", type: "string", default: "fuzzy", enum: ["fuzzy", "words", "contiguous"], enumItemLabels: ["Fuzzy", "Words", "Contiguous"], enumDescriptions: ["Other letters may stand between the typed ones: vsc finds Visual Studio Code.", "The typed letters stand together, or each part starts a word, in this order: vsc and vis code find Visual Studio Code, and stdio does not.", "The typed letters stand together: stud finds Visual Studio Code, and vsc does not. Words can be typed in any order."], order: 1, description: "How a text finds a row. Words finds less than fuzzy, as VS Code's command palette does, and contiguous finds the least." },
+        "quickOpen.ranker": { category: "Search", order: 2, type: "string", default: "ranking", description: "What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use." },
         "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
         "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
         "quickOpen.compact": { category: "Appearance", type: "boolean", default: false, description: "Shows only the search field until you type. Arrow down shows the list, with your favorites." },
@@ -510,7 +511,7 @@ function create(host, options = {}) {
         const needed = declaration.needed === true || Object.values(declaration.presenters ?? {}).includes(host.presenter)
         const shipsOn = declaration.configurationDefaults?.[`${name}.enabled`] !== false
         if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: shipsOn, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${declaration.requires ? ` Requires ${declaration.requires.name}.` : ""}` }
-        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: declaration.requires, pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
+        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: declaration.requires, presets: declaration.presets ?? [], pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) declared[`${name}.${key}`] = value
         const wish = raw[`${name}.enabled`]
         if (!needed && !(typeof wish === "boolean" ? wish : shipsOn)) return
@@ -553,6 +554,10 @@ function create(host, options = {}) {
         for (const [rankerName, ranker] of Object.entries(declaration.rankers ?? {})) {
             if (typeof ranker.rank === "function") rankers.set(rankerName, ranker)
             else problem(where, `rankers, ${rankerName}: has no function "rank"`)
+        }
+        for (const preset of declaration.presets ?? []) {
+            known("preset", preset, `the preset "${preset.title}": `)
+            if (!isObject(preset.settings)) problem(where, `the preset "${preset.title}" has no settings`)
         }
         for (const [kind, preview] of Object.entries(declaration.previews ?? {})) {
             if (typeof preview === "function") previews.set(kind, preview)

@@ -56,6 +56,9 @@ nav button.inside { padding-left: 24px; }
 .info:hover .tip, .info:focus .tip { display: block; }
 th:first-child .tip { left: 0; }
 th:nth-last-child(-n+2) .tip { left: auto; right: -8px; }
+table.presets { margin-bottom: 24px; }
+table.presets td, table.presets th { padding-left: 6px; padding-right: 6px; }
+table.presets td:not(:first-child) { color: var(--soft); }
 details { margin: 10px 0 14px; }
 summary { cursor: default; padding-left: 17px; }
 details > p { padding-left: 17px; }
@@ -790,7 +793,9 @@ function withRelated(group, groups) {
     })
     const start = state.lists.find(isStart)
     const offers = start ? fieldItems(start).filter((item) => item.key.endsWith(".textCommands")) : []
-    return { ...group, items: [...group.items.flatMap((item) => item.key === "quickOpen.fallbacks" ? [item, ...offers] : [item]), ...related] }
+    const placeOf = (item) => state.settings.find((setting) => setting.key === item.key)?.order ?? 1000
+    const items = [...group.items.flatMap((item) => item.key === "quickOpen.fallbacks" ? [item, ...offers] : [item]), ...related]
+    return { ...group, items: items.sort((a, b) => placeOf(a) - placeOf(b)) }
 }
 
 const settingsOf = (group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), ...group.items.map(settingItem)]
@@ -810,6 +815,20 @@ function linked(text, { name, links }) {
     return parts
 }
 
+// Settings that go together, one row for each preset. The columns are the settings, and a row that is set now says so.
+function presetsOf({ name, presets }) {
+    const keys = [...new Set(presets.flatMap(({ settings }) => Object.keys(settings)))].filter((key) => new Set(presets.map(({ settings }) => settings[key])).size > 1)
+    const shown = (key, value) => value === undefined ? "–" : typeof value === "boolean" ? (value ? "Yes" : "No") : settingNamed(key).enumItemLabels?.[settingNamed(key).enum.indexOf(value)] ?? value
+    const isSet = ({ settings }) => Object.entries(settings).every(([key, value]) => settingNamed(key)?.value === value)
+    return [el("h3", {}, "Like Other Tools"), el("p", {}, "A row sets all its settings at once. It comes close to how that tool orders its list, not exactly: a tool can count in its own way. A dash leaves the setting as it is."),
+        el("table", { className: "presets" }, el("thead", {}, el("tr", {}, el("th", {}, "Tool"), ...keys.map((key) => el("th", {}, words(key.split(".")[1]))), el("th", {}))),
+            el("tbody", {}, ...presets.map((preset) => el("tr", {}, el("td", {}, preset.title), ...keys.map((key) => el("td", {}, shown(key, preset.settings[key]))),
+                el("td", {}, isSet(preset) ? "In use" : el("button", { ariaLabel: `Use ${preset.title}`, onclick: () => change({ do: "preset", plugin: name, title: preset.title }) }, "Use"))))))]
+}
+// On the page of the plugin, and on a page of the launcher that shows its settings.
+const presetsFor = (group) => state.plugins.filter((plugin) => plugin.presets.length && state.settings.some((setting) => setting.key.startsWith(`${plugin.name}.`) && (plugin.name === group.id || setting.category === group.id))
+    && settingNamed(`${plugin.name}.enabled`)?.value !== false).flatMap(presetsOf)
+
 const requirement = (about, { name, installed, install }) => el("p", { className: "about" }, "Requires ", el("b", {}, ...linked(name, about)), installed ? " · Installed" : " · Not installed", ...(!installed && install ? [". To install it: ", el("code", {}, install)] : []))
 
 function pluginPage(group) {
@@ -823,7 +842,7 @@ function pluginPage(group) {
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
             ...(list.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
         ...commandsOf(state.keybindings.filter((each) => each.plugin === group.id && each.what.command && !(THINGS[group.id] && each.what.args))),
-        ...(THINGS[group.id] && !group.off ? thingsOf(THINGS[group.id]) : [])]
+        ...(THINGS[group.id] && !group.off ? thingsOf(THINGS[group.id]) : []), ...presetsFor(group)]
 }
 // Few people set these, so they are folded above the keys.
 let guideOpen = false
@@ -926,7 +945,7 @@ function draw() {
     else if (page === "about") main.replaceChildren(...aboutPage())
     else if (page === "+") main.replaceChildren(...newList())
     else if (list) main.replaceChildren(...listPage(list))
-    else if (group) main.replaceChildren(...(group.plugin ? pluginPage(group) : settingsOf(withRelated(group, groups))))
+    else if (group) main.replaceChildren(...(group.plugin ? pluginPage(group) : [...settingsOf(withRelated(group, groups)), ...presetsFor(group)]))
     const problems = document.querySelector("#problems")
     problems.hidden = !state.problems.length
     problems.textContent = state.problems.length === 1 ? "1 problem" : `${state.problems.length} problems`

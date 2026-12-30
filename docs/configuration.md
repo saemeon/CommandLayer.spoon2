@@ -56,7 +56,6 @@ Your own plugins get a page too. See [Settings of a plugin](plugins.md#settings-
 - `quickOpen.screen`: the screen the launcher opens on: `focusedWindow` (the default), `mouse` or `primary`.
 - `quickOpen.preserveInput`: for how many seconds after closing the text comes back. `0` always opens the launcher empty.
 - `quickOpen.compact`: `true` shows only the search field until you type. Arrow down shows the list.
-- `quickOpen.matchType`: `fuzzy` (the default) lets other letters stand between the typed ones, so `vsc` finds Visual Studio Code. `contiguous` finds only letters that stand together, so there are fewer rows.
 
 ## Files
 
@@ -174,10 +173,13 @@ These settings are on the page Search of the settings window.
 
 | Setting | Values |
 |---|---|
+| `quickOpen.matchType`: how a text finds a row | `fuzzy` (default): other letters may stand between the typed ones, so `stdio` finds Visual Studio Code. `words`: the letters stand together, or each part starts a word, so `vsc` finds it. `contiguous`: the letters stand together, so `stud` finds it |
 | `ranking.usage`: which of the rows you used come first | `recency` (default): used last. `frequency`: used most. `frecency`: used often, where older use counts less |
 | `ranking.whenTyped`: what your use does once you type | `ignore`: nothing. `tiebreak`: decides between equal matches. `bonus` (default): counts beside the match. `first`: used rows come before all others that match |
 | `ranking.learn`: puts first what you picked for the same text before | `true` (default), `false` |
 | `quickOpen.ranker`: what orders the rows | `ranking` (default), a ranker of a [plugin](plugins.md), or empty for the match alone |
+
+The table "Like Other Tools" on that page has settings that come close to VS Code, Albert, zoxide, rofi, Raycast, Flow Launcher, PowerToys Run, fzf and dmenu. Use sets a whole row. It is not exact: a tool can have scores of its own, and Spotlight, Alfred and LaunchBar do not say how they order.
 
 The actions of `cmd+k` keep their place. What you used is kept in `state.json`.
 

@@ -227,7 +227,7 @@ describe("settings window", () => {
 
     it("names and describes each plugin, one that is off too", () => {
         const { state } = launcher({ "settings.json": '{ "demo.enabled": false }' })
-        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, pickers: [{ name: "demo", prefix: "demo ", title: "Demo", description: "" }] })
+        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, presets: [], pickers: [{ name: "demo", prefix: "demo ", title: "Demo", description: "" }] })
         assert.equal(state().settings.find((each) => each.key === "demo.enabled").description, "Switches Demo Plugin on. Shows a demo.")
     })
 
@@ -281,10 +281,27 @@ describe("settings window", () => {
             const groups = ["aliases", "favorites"].map((id) => ({ id, plugin: true, off: id === off, items: [] }))
             return make({ id: page, items: [{ key: "quickOpen.fallbacks" }, { key: "quickOpen.matchType" }] }, groups).items.map((item) => item.key)
         }
-        const own = ["quickOpen.fallbacks", "pickers.root.textCommands", "quickOpen.matchType"]
+        const own = ["quickOpen.matchType", "quickOpen.fallbacks", "pickers.root.textCommands"]
         assert.deepEqual(shown("Search"), [...own, "aliases.commands", "favorites.commands"])
         assert.deepEqual(shown("Search", "aliases"), [...own, "favorites.commands"])
         assert.deepEqual(shown("Appearance"), own)
+    })
+
+    it("sets the settings of a preset at once, and takes out what is the default", () => {
+        const { send, settings, state } = launcher({ "settings.json": '{ "demo.size": 5, "ranking.usage": "frequency" }' }, [plugin("ranking")])
+        const { presets } = state().plugins.find((each) => each.name === "ranking")
+        // Every shipped preset can be set, and is then what the settings hold.
+        for (const { title, settings: wanted } of presets) {
+            assert.ok(send({ do: "preset", plugin: "ranking", title }).done, title)
+            const now = Object.fromEntries(state().settings.map((each) => [each.key, each.value]))
+            for (const [key, value] of Object.entries(wanted)) assert.equal(now[key], value, `${title}: ${key}`)
+        }
+        assert.deepEqual(state().problems, [])
+        send({ do: "preset", plugin: "ranking", title: "VS Code, command palette" })
+        assert.deepEqual(settings(), { "demo.size": 5, "quickOpen.matchType": "words", "ranking.whenTyped": "first", "ranking.learn": false })
+        send({ do: "preset", plugin: "ranking", title: "Command Layer" })
+        assert.deepEqual(settings(), { "demo.size": 5 })
+        assert.match(send({ do: "preset", plugin: "ranking", title: "none" }).error, /no preset "none"/)
     })
 
     it("gives the page the icons it asks for", () => {

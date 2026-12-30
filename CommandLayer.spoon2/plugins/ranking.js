@@ -93,22 +93,40 @@ module.exports = (cl) => {
         used = Object.fromEntries(old.map(([key, entry], index) => [key, { count: Math.max(1, Math.round(entry.rank)), sum: entry.rank, at: index + 1 }]))
     }
 
+    const like = (title, matchType, usage, whenTyped, learn) => ({
+        title, settings: { ...(matchType ? { "quickOpen.matchType": matchType } : {}), "quickOpen.ranker": "ranking", ...(usage ? { "ranking.usage": usage } : {}), "ranking.whenTyped": whenTyped, "ranking.learn": learn },
+    })
+
     return {
         name: "ranking", displayName: "Ranking",
         description: "Orders the rows by how well they match and by what you used. Press cmd+k on a row and pick Reset Ranking to forget its use.",
         configuration: {
             usage: {
-                category: "Search", type: "string", default: "recency", enum: ["recency", "frecency", "frequency"], enumItemLabels: ["Last used", "Last and often used", "Most used"],
+                category: "Search", order: 3, type: "string", default: "recency", enum: ["recency", "frecency", "frequency"], enumItemLabels: ["Last used", "Last and often used", "Most used"],
                 enumDescriptions: ["What you used last comes first.", "What you use often comes first, and older use counts less.", "What you used most comes first."],
                 description: "Which of the rows you used come first.",
             },
             whenTyped: {
-                category: "Search", type: "string", default: "bonus", enum: ["ignore", "tiebreak", "bonus", "first"], enumItemLabels: ["Nothing", "Decides between equal matches", "Counts beside the match", "Decides first"],
+                category: "Search", order: 4, type: "string", default: "bonus", enum: ["ignore", "tiebreak", "bonus", "first"], enumItemLabels: ["Nothing", "Decides between equal matches", "Counts beside the match", "Decides first"],
                 enumDescriptions: ["Only the match counts.", "The better match comes first; use decides when two match as well.", "A row you use can pass a slightly better match, not a much better one.", "Rows you used come before all others that match, as in VS Code's command palette."],
                 description: "What your use does once you type. With nothing typed it always decides.",
             },
-            learn: { category: "Search", type: "boolean", default: true, description: "Puts first what you picked for the same text before." },
+            learn: { category: "Search", order: 5, type: "boolean", default: true, description: "Puts first what you picked for the same text before." },
         },
+        // Read in the tools' code or documentation on 2026-12-30. They come close: a tool can have its own
+        // scores, or put a full match first.
+        presets: [
+            like("Command Layer", "fuzzy", "recency", "bonus", true),
+            like("VS Code, command palette", "words", "recency", "first", false),
+            like("Albert", undefined, "recency", "first", false),
+            like("zoxide", "contiguous", "frecency", "first", false),
+            like("rofi", "contiguous", "frequency", "first", false),
+            like("Raycast", undefined, "frecency", "tiebreak", true),
+            like("Flow Launcher", undefined, "frequency", "bonus", true),
+            like("PowerToys Run", undefined, "frequency", "bonus", false),
+            like("fzf", "fuzzy", undefined, "ignore", false),
+            like("dmenu", "contiguous", undefined, "ignore", false),
+        ],
         rankers: { ranking: { displayName: "By match and use", load, save: () => ({ used, picks }), picked, rank, forget } },
         commands: [
             { id: "ranking.reset", title: "Reset Ranking", category: "Ranking", icon: { symbol: "arrow.counterclockwise" }, palette: false, args: { row: { when: "isRanked" } }, run: async ({ row }) => { await cl.executeCommand("quickOpen.resetRanking", { row }); cl.alert(`Its use is forgotten: ${row.label}`) } },

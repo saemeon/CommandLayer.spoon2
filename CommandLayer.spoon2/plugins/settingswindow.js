@@ -313,6 +313,15 @@ function plugin(cl) {
             write("keybindings", [index], undefined)
         },
         // The page names a link; only an address that a plugin declares is opened.
+        /** The settings of a preset, all at once. What is the default is taken out of the file. */
+        preset({ plugin: name, title }) {
+            const preset = cl.getPlugins().find((each) => each.name === name)?.presets.find((each) => each.title === title)
+            if (!preset) throw new Error(`there is no preset "${title}"`)
+            for (const [key, value] of Object.entries(preset.settings)) {
+                const same = JSON.stringify(cl.getConfiguration().find((entry) => entry.key === key)?.default) === JSON.stringify(value)
+                changes.set({ key, property: undefined, value: same ? null : value })
+            }
+        },
         open({ plugin: name, link }) {
             const url = cl.getPlugins().find((each) => each.name === name)?.links[link]
             if (!url) throw new Error(`there is no link "${link}"`)

@@ -62,7 +62,7 @@ A prefix of a word ends with a space.
 | `quickOpen.guidePresenter` | `"keyGuide"` | The presenter that shows the keys that can follow the first key of a sequence. |
 | `quickOpen.iconTheme` |  | The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols. |
 | `quickOpen.keyGroups` |  | Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m. |
-| `quickOpen.matchType` | `"fuzzy"` | How a text finds a row. Contiguous finds less. |
+| `quickOpen.matchType` | `"fuzzy"` | How a text finds a row. Words finds less than fuzzy, as VS Code's command palette does, and contiguous finds the least. |
 | `quickOpen.presenter` | `"chooser"` | What draws the launcher. A plugin can add another. |
 | `quickOpen.preserveInput` | `90` | For how many seconds after closing the launcher without a pick it opens again with the same text. The text is selected, so typing replaces it. 0 always opens it empty. |
 | `quickOpen.preview` | `false` | Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list. |
