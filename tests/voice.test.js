@@ -136,6 +136,12 @@ describe("voice", () => {
         assert.equal((await say("close the window of Safari")).host.view.query, "close window Safari")
     })
 
+    it("opens the list for a word that fits an app and other commands, and the app after open", async () => {
+        const { clearMatch } = require("../CommandLayer.spoon2/lib/spoken.js")
+        const rows = [{ label: "Screen Sharing", kind: "app" }, { label: "System: Lock Screen" }, { label: "System: Start Screen Saver" }, { label: "Brave Browser", kind: "app" }, { label: "Brave Browser: New Window" }]
+        assert.deepEqual(["screen", "open screen", "screen sharing", "brave"].map((text) => clearMatch(text, rows)?.label), [undefined, "Screen Sharing", "Screen Sharing", "Brave Browser"])
+    })
+
     it("takes a tap as the start, and the next one as the end", async () => {
         const made = world({ heard: { text: "lock screen" } })
         await made.press()

@@ -59,7 +59,7 @@ function otherNames(label, groups) {
 
 /**
  * The one row that was clearly meant: the only one with this name, or the only one with all these
- * words. With a word such as "open", and when several fit, an app comes before a command. When
+ * words. With a word such as "open" an app comes before a command. When
  * nothing fits, it looks again without the small words of a sentence, such as "could you please".
  * After "put" or "move", "it" is the window. After "open" an app may also sound a little different.
  * @param {string} text What was said
@@ -87,11 +87,18 @@ function clearMatch(text, rows) {
     }
     return null
 
+    // One app, unless a command has the words in its title too: "screen" is Lock Screen as well as
+    // Screen Sharing. In a category, as in "VS Code: New Terminal", they are the app's.
+    function alone(said) {
+        const title = ({ label }) => words(titlesOf(label)[1])
+        return rows.some((row) => row.kind !== "app" && said.every((word) => title(row).includes(word))) ? null : fits(said, apps)
+    }
+
     function matchOf(said) {
         const name = OPEN.has(said[0]) ? said.slice(1) : OPEN.has(said[said.length - 1]) ? said.slice(0, -1) : []
         const found = same(said, rows) ?? (name.length ? same(name, apps) ?? fits(name, apps) ?? same(name, rows) : null)
         // "Open" by itself names nothing.
-        return found ?? (said.length > 1 || !OPEN.has(said[0]) ? fits(said, rows) ?? fits(said, apps) ?? near(name, apps) : null)
+        return found ?? (said.length > 1 || !OPEN.has(said[0]) ? fits(said, rows) ?? alone(said) ?? near(name, apps) : null)
     }
 }
 

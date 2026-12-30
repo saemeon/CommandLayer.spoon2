@@ -1455,3 +1455,6 @@ Owner: "restructure the whole thing like this … then we have a clear process o
 
 ## [2026-12-30] finding | "Close Spotify" was about to quit the app in front
 Owner: "it doesn't tell in this command which app". The model picks a command only, and Quit without an app takes the one in front. Now the app is found in the sentence and given to the command, by name without the model where the rest is a command's title or another name of it. Any row for an app shows which one, also when it is the one in front.
+
+## [2026-12-30] finding | "Screen" opened Screen Sharing
+Owner: "screen just goes to screen sharing". An app came first whenever only one app fitted, however many commands fitted too. Without "open" a command now competes when it has the word in its title, and not when only its category has it, as in "VS Code: New Terminal".
