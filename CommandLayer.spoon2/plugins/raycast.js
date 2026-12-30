@@ -103,7 +103,6 @@ function plugin(cl) {
         },
         commands: [
             { id: "raycast.open", run: open },
-            { id: "raycast.confetti", title: "Confetti", category: "Raycast", icon: { symbol: "sparkles" }, when: "raycastInstalled", run: () => open({ target: "raycast://confetti", title: "Confetti" }) },
         ],
         context: { raycastInstalled: installed },
         sources: {

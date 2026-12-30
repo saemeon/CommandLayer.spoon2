@@ -39,11 +39,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
 - From Hammerspoon's whole API (read 2026-12-30, version 2.0.1), noted and not started:
-  - Voice (owner): `hs.voicecontrol` knows a fixed list of phrases and reports which one was said; no free text. So an input beside the keys, not a presenter: hold a key, say a command, an alias or a row of the open list. Needs the microphone permission. How well it hears names is not tried.
-  - Confetti of our own (owner): `hs.canvas.animate`, on a canvas that takes no clicks. Then it works without Raycast.
   - Share… on a file, a link or selected text: `hs.sharing.servicesFor`, AirDrop, Mail and Messages as rows.
-  - Displays: resolution, brightness and main screen (`HSScreen.setMode`, `setBrightness`, `setPrimary`).
-  - Keyboard layouts as rows (`hs.keycodes.layouts`, `setLayout`).
   - A notification when a long command ends, with a button that shows the output (`hs.notify`).
   - Sites and plugins with a secret: `hs.keychain`; the context key "in a meeting": `hs.camera`.
 
@@ -154,6 +150,9 @@ Search and ranking (2026-12-30):
 - [ ] `cmd+k`, Run without History: the row is not under Recently used
 - [ ] `cmd+k`, Add Search Words… on an app: the word finds it
 - [ ] `appmenus.apps`: the items of the named apps are in the first list from another app, and a pick runs them
+- [ ] Confetti: smooth, and gone after three seconds
+- [ ] `displays `: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back
+- [ ] Voice: macOS's question for the microphone, then ten titles and app names: how many are recognised
 - [ ] `settigns`, `theme` and `reboot` find System Settings, Toggle Dark Mode and Restart
 
 Everyday commands (2026-12-29):

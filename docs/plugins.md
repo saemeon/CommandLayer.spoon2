@@ -78,6 +78,10 @@ const answers = await cl.executeCommand("form.open", {
 previews: { note: ({ path }) => ({ text: cl.host.fs.read(path) }) },
 ```
 
+## Keys and passwords
+
+A key or password does not belong into `settings.json`. `lib/keychain.js` of the Spoon keeps it in macOS's Keychain, as [`plugins/qbittorrent.js`](../CommandLayer.spoon2/plugins/qbittorrent.js) does: `get(account)` reads it, and `ask(account, title)` lets the person type it in the terminal.
+
 ## More
 
 The fields are described in [`devdocs/design.md`](../devdocs/design.md#reference). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.

@@ -1276,3 +1276,17 @@ Seen twice with Claude in front: once by the owner, once in a test that opened w
 
 ## [2026-12-30] decision | `hs2` stays on until the launcher is finished
 Owner. Only the development uses it. Until then the owner's global `CLAUDE.md` tells Claude not to use it outside this repository; that is an instruction, not a lock. Afterwards `hs.ipc.start()` goes out of the `init.js` (ROADMAP).
+
+## [2026-12-30] done | Displays, keyboard layouts, confetti, a voice experiment, `lib/keychain.js`
+Owner's wish after reading Hammerspoon's API.
+- `displays`: one mode for each size. A new one goes back after 15 seconds unless kept, as a size the display cannot show leaves no picture. The brightness of an external display goes through `betterdisplaycli`.
+- Confetti is our own (`hs.canvas.animate`), so `raycast.confetti` is gone; the command is `confetti.show`.
+- `lib/keychain.js` is the code that qBittorrent had, for any plugin. It keeps `security` and not `hs.keychain`: with `security` the person types the key into the Keychain's own question, and the launcher would need a field for passwords otherwise.
+- `voice`: `hs.voicecontrol` is `NSSpeechRecognizer`, a fixed list of phrases. So it is input beside the keys and no presenter.
+
+## [2026-12-30] finding | Ways to steer a launcher by voice
+- A fixed list of phrases (ours now, Talon's command mode): sure and private, but one has to say the words as they are.
+- Speech to text into the search field, then the launcher's own ranking picks: free words, synonyms and typing mistakes work as with keys. macOS's dictation could fill the field without any code; `yap` (Homebrew, macOS 26) is a command line tool on Apple's SpeechAnalyzer that could give the text. Neither is tried.
+- Speech to a language model that gets the commands as tools: understands sentences, slow and the most to build.
+- macOS's own Voice Control: a custom command can open a URL, which `plugins/urlhandler.js` takes.
+Raycast has dictation and Dictate to AI (text to its AI chat), not voice for its commands, as far as its news say; Alfred has none of its own, its forum points to macOS's voice commands with an external trigger.

@@ -3,11 +3,12 @@
 
 "use strict"
 
+const keychain = require("../lib/keychain.js")
 const panel = require("../lib/panel.js")
 
 const SECONDS = 2
 // The key is kept for the address, so that another address never gets it.
-const KEYCHAIN = "CommandLayer qBittorrent"
+const SERVICE = "CommandLayer qBittorrent"
 // What qBittorrent gives as the time left when it does not know.
 const UNKNOWN_ETA = 8640000
 
@@ -46,6 +47,7 @@ function plugin(cl) {
     /** @type {{ hash: string, name: string, state: string, progress?: number, dlspeed?: number, eta?: number }[]} */
     let downloads = []
     let problem = ""
+    const secrets = keychain(cl, SERVICE)
     /** @type {{ address: string, key: string } | null} The key, once it was read */
     let known = null
 
@@ -53,10 +55,7 @@ function plugin(cl) {
     const isPaused = (download) => download.state === "stoppedDL"
 
     async function keyFor(where) {
-        if (known?.address !== where) {
-            const { code, stdout } = await cl.exec("/usr/bin/security", ["find-generic-password", "-s", KEYCHAIN, "-a", where, "-w"])
-            known = { address: where, key: code === 0 ? stdout.trim() : "" }
-        }
+        if (known?.address !== where) known = { address: where, key: await secrets.get(where) }
         return known.key
     }
 
@@ -104,8 +103,7 @@ function plugin(cl) {
     }
 
     const open = () => cl.executeCommand("browser.open", { page: { url: address() } })
-    // The person types the key into the Keychain's own question, so it is never in the launcher.
-    const setApiKey = () => cl.executeCommand("terminal.run", { cmd: ["security", "add-generic-password", "-U", "-s", KEYCHAIN, "-a", address(), "-w"], title: "qBittorrent API Key" })
+    const setApiKey = () => secrets.ask(address(), "qBittorrent API Key")
 
     const downloading = () => downloads.filter((each) => !isPaused(each))
     const parts = panel(cl, {

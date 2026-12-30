@@ -355,6 +355,10 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.urlEvents.bind(name, fn)`, `.unbind(name)` | `hammerspoon2://<name>?…` URLs; `fn` gets the decoded fields. |
 | `host.trust.has(name, text)`, `.add(name, text)` | What the person said yes to, for a text as it was then. |
 | `host.bluetooth.powered()`, `.list()`, `.connect(address)`, `.disconnect(address)` | The paired devices as `{ name, address, connected, battery, type }`; the last two reject with the reason. |
+| `host.displays.list()`, `.modes(id)`, `.setMode(id, mode)`, `.setBrightness(id, share)`, `.setMain(id)` | The displays as `{ id, name, main, mode, brightness }`, a mode as `{ width, height, scale, frequency }`; `brightness` is from 0 to 1, `null` when macOS cannot change it. The last three answer whether it worked. |
+| `host.layouts.list()`, `.select(layout)` | The keyboard layouts and input methods as `{ name, method, current }`. |
+| `host.voice.listen(phrases, heard)` | Listens for the phrases until `stop()` of what it returns is called; `heard` gets the phrase. `null` without speech recognition. |
+| `host.confetti.show()` | Confetti over the screen. |
 | `host.translation.status(from, to)`, `.translate(text, from, to)` | macOS's own translation; `"installed"`, `"supported"` (not downloaded) or `"unsupported"`. |
 | `host.quickActions.add(event)` | Writes the two Quick Actions of the right-click menu, which open `hammerspoon2://<event>`; answers what went wrong, or null. |
 | `host.after(seconds, fn)` | A timer. |
@@ -533,7 +537,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `media` | | | `media.playPause`, `media.nextTrack`, `media.previousTrack`, `media.volumeUp`, `media.volumeDown`, `media.mute` (through `host.systemKeyStroke(key)`), `media.showControls`: the view `media.controls` in the key panel |
 | `hammerspoon` | | | `hammerspoon.reload`, `hammerspoon.openConsole`, `hammerspoon.openSettings` (its own menu item, as there is no call), `hammerspoon.openConfigFolder` |
 | `maccy` | | `maccyInstalled` | `maccy.open` |
-| `raycast` | `raycastCommand` | `raycastInstalled` | `raycast.open` with `{ target, title, fallbackText }`; `raycast.confetti`; rows from `raycast.commands` and `raycast.scriptDirectories` |
+| `raycast` | `raycastCommand` | `raycastInstalled` | `raycast.open` with `{ target, title, fallbackText }`; rows from `raycast.commands` and `raycast.scriptDirectories` |
 | `ssh` | `sshHost` (with `host`) | | `ssh.connect` (also takes a `remoteProject`), `ssh.connectInEditor` |
 | `grep` | `textMatch` (with `path`, `line`) | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
 | `selection` | `text` (with `text`) | `selectedText` (up to 1,000 characters), `wholeSelectedText` (up to 50,000) | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
@@ -577,6 +581,10 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `say` | | `speaking` | `say.text` with `{ item }`, `say.stop` |
 | `fortune` | | | `fortune.show` |
 | `bluetooth` | `bluetoothDevice` (with `connected`) | | `bluetooth.toggle`, `bluetooth.connect`, `bluetooth.disconnect` with `{ device }` (an item or its address) |
+| `displays` | | `onlyDisplay` | `displays.resolution`, `displays.brightness.increase`, `displays.brightness.decrease`, `displays.makeMain` with `{ entry }` (a display's id) |
+| `layouts` | | | `layouts.select` with `{ layout }` (its name), `layouts.next` |
+| `confetti` | | | `confetti.show` |
+| `voice` | | | `voice.listen` |
 | `radarr`, `sonarr` | | `radarrAddress`, `sonarrAddress`, item keys `radarrTitle`, `sonarrTitle` | `radarr.search`, `sonarr.search` with `{ query }`, `radarr.searchPage`, `sonarr.searchPage` with `{ page }` |
 | `qbittorrent` | | `qbittorrentAddress` | `qbittorrent.open`, `qbittorrent.setApiKey` |
 | `imdb` | | | `imdb.search` with `{ query }` |

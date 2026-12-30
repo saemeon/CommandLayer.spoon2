@@ -103,13 +103,29 @@ Each option is a command too, such as "WiiM: Play or Pause". With more than one 
 
 macOS asks once whether Hammerspoon 2 may find devices on your local network.
 
+## Displays and keyboard layouts
+
+`displays ` lists the connected displays. Pick one to change its resolution or brightness, or to make it the main display. A new resolution goes back after 15 seconds unless you pick "Keep". macOS cannot change the brightness of most external displays; with [BetterDisplay](https://betterdisplay.pro) and its command line tool the launcher can.
+
+"Change Keyboard Layout…" and "Next Keyboard Layout" switch between the layouts that are switched on in System Settings, Keyboard.
+
+## Voice
+
+This is an experiment. Switch the plugin Voice on and give "Listen for a Command" a key. Press it and say one of these within five seconds:
+
+- the title of a command, such as "Toggle Dark Mode"; if several have the title, its category first, such as "Browser New Tab"
+- "open" and the name of an app
+- a phrase of your own from `voice.phrases`
+
+macOS recognises the speech on this Mac and asks once whether Hammerspoon 2 may use the microphone. A command that asks something, such as Restart, still asks on the screen. The launcher cannot take free text this way.
+
 ## Programs
 
 Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and marked as not installed. Pick one to see how to install the program.
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, Voice, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 

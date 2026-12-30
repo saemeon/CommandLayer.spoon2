@@ -23,6 +23,7 @@ A prefix of a word ends with a space.
 | `calendar ` | Calendar | [Calendar](#calendar) |
 | `claude ` | Claude: Ask… | [Claude](#claude) |
 | `context ` | Context | [Context](#context) |
+| `displays ` | Displays | [Displays](#displays) |
 | `files ` | Files | [Files](#files) |
 | `history ` | History | [Browser](#browser) |
 | `icons ` | Icons | [Codicons](#codicons) |
@@ -187,6 +188,10 @@ Needs the Codicon font: brew install --cask font-codicon.
 
 Prefix: `icons `
 
+### Confetti
+
+Throws confetti over the screen. A command of your own can end with it.
+
 ### Context
 
 Lists what you can do with what is in front of you: the Finder selection, the web page, the selected text and the window. The actions come from the other plugins.
@@ -196,6 +201,12 @@ Prefix: `context `
 ### Developer Tools
 
 Helps to find a fault in the launcher: shows its log, the current value of every context key, and how long each part takes.
+
+### Displays
+
+Changes the resolution and brightness of a display, and which one is the main display. The brightness of most external displays needs BetterDisplay.
+
+Prefix: `displays `
 
 ### DuckDB
 
@@ -325,6 +336,10 @@ Shows which keys can follow, after the first key of a sequence. Draws them as sm
 ### Key Panel
 
 Draws a list as tiles, each with a key that runs it. Home, the media controls and the window controls use it.
+
+### Keyboard Layouts
+
+Switches the keyboard layout or the input method. Lists those that are switched on in System Settings, Keyboard.
 
 ### Launcher
 
@@ -596,6 +611,17 @@ Lists the Python tools and Python versions that uv has installed, to upgrade or 
 Needs uv: brew install uv.
 
 Prefix: `uv `, `uv install `
+
+### Voice
+
+Runs a command that you say. Give Listen for a Command a key, press it and speak: a command's title, open and an app's name, or a phrase of your own. macOS recognises the speech on this Mac and asks for the microphone once. An experiment.
+
+Off as shipped.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `voice.phrases` |  | Your own phrases. |
+| `voice.seconds` | `5` | How long it listens. |
 
 ### VS Code
 
