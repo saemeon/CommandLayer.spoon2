@@ -1370,3 +1370,6 @@ Owner: "Browser on this Mac". The plugin `plex`, switched off at first: `watch `
 
 ## [2026-12-30] done | Emails with an address and a subject: `share.mails`
 Owner: "a shortcut … send mail to work … auto-creates an email with the attachments, and defined email address in the config, and then would maybe already add a subject". No mail plugin of its own: macOS's sharing service takes `recipients` and `subject`, so each entry of `share.mails` is a row that runs `share.email` with them.
+
+## [2026-12-30] decision | Voice is in the repository again
+Owner, after using it: "move voice control to the public repo". Two plugins stay two: `voice` listens and runs what was named, and works alone; `fm` picks a command for any other sentence, also a typed one, and is switched off at first since it needs Apple's terms accepted. They share `lib/spoken.js`. What was tried and measured is in `devdocs/voice.md`.

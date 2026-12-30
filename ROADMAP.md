@@ -11,7 +11,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
-- Voice: an experiment in the owner's own plugins, not here (`devdocs/log.md`, 2026-12-30). It comes back when it is good enough; the kernel keeps `released` for it.
+- Voice, what is left to try (`devdocs/voice.md`): a list of what was heard and what was picked, to work from real mistakes; Whisper in place of Apple's recogniser; Siri AI once it is out of its preview.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - Beside a row: tags. Instead of a list: a grid. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
 - The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).

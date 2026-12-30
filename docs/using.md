@@ -123,13 +123,49 @@ Confetti, Fireworks, Snow, Rain, Thunder and "Emoji Rain…" play over the scree
 { "key": "ctrl+alt+f", "global": true, "command": "runCommands", "args": { "commands": ["system.emptyTrash", "effects.fireworks"] } }
 ```
 
+## Voice
+
+Say a command instead of typing it. This is an experiment. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. Give **Speak a Command** a key:
+
+```json
+{ "key": "ctrl+alt+v", "global": true, "command": "voice.search" }
+```
+
+Tap the key and speak: it sends when you stop. Or hold it, speak and let go. Escape stops it. The first time it builds a small program, which takes some seconds, and macOS asks for the microphone.
+
+| You say | What happens |
+| --- | --- |
+| "dark mode", "open Safari, please" | The command or app with that name runs. |
+| "put this window on the left" | Window: Left Half runs. "It" and "this" are the window in front. |
+| "open Safari and continue" | Safari opens, and it listens for the next command. |
+| "watch House" | A command with a prefix gets the rest, here the one of Plex. `voice.prefixes` lists the prefixes that you can say. |
+
+A word that is heard wrongly again and again becomes a search word of the right row: `cmd+k`, "Add Search Words…". When nothing fits, the search opens with what you said.
+
+`voice.languages` has the languages you speak, `en_US` at first. Each must be a language of Dictation in System Settings, Keyboard. `voice.silence` is how long you are quiet until it sends.
+
+### Whole sentences
+
+**Do What I Say** takes a sentence that names no command, such as "make it darker". Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also type `do ` and the sentence.
+
+You see what was picked before it runs. Press return, or answer: "yes" runs it, "continue" runs it and listens again, "stop" closes it. `"fm.askFirst": false` runs it at once.
+
+### Siri
+
+Siri can pass a sentence on through a shortcut of your own. In the Shortcuts app, make one with the name you want to say:
+
+1. "Ask for Input", with the question "What shall I do?"
+2. "Run Shell Script", with the input passed as arguments, and `"/path/to/CommandLayer.spoon2/scripts/say.sh" "$1"`
+
+It needs the plugin Apple's Language Model, and Hammerspoon's command line tool `hs2` switched on.
+
 ## Programs
 
 Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and marked as not installed. Pick one to see how to install the program.
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, Plex, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, Plex, IMDb, QR Code, Fortune, Apple's Language Model, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 

@@ -24,6 +24,7 @@ A prefix of a word ends with a space.
 | `claude ` | Claude: Ask… | [Claude](#claude) |
 | `context ` | Context | [Context](#context) |
 | `displays ` | Displays | [Displays](#displays) |
+| `do ` | Apple's Language Model: Do What I Say | [Apple's Language Model](#apples-language-model) |
 | `files ` | Files | [Files](#files) |
 | `history ` | History | [Browser](#browser) |
 | `icons ` | Icons | [Codicons](#codicons) |
@@ -112,6 +113,20 @@ Prefix: `menus `
 | `appmenus.maxDepth` | `3` | How deep submenus are followed. |
 | `appmenus.maxItems` | `400` | At most this many menu items from one app. |
 | `appmenus.skipMenus` | `["Apple","Services"]` | Menus that are not listed, by title. |
+
+### Apple's Language Model
+
+Runs the command that you describe in your own words. Apple's language model on this Mac picks it.
+
+Off as shipped.
+
+Needs fm: It comes with macOS 27. Accept its terms once with sudo fm license.
+
+Prefix: `do `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `fm.askFirst` | `true` | Show what the model picked and wait for return. A name you say exactly runs at once. |
 
 ### AppleScript
 
@@ -632,6 +647,19 @@ Lists the Python tools and Python versions that uv has installed, to upgrade or 
 Needs uv: brew install uv.
 
 Prefix: `uv `, `uv install `
+
+### Voice
+
+Say a command instead of typing it. Give Speak a Command a key: hold it, speak and let it go, or tap it and speak. Escape stops it. Your voice stays on this Mac.
+
+Needs Swift: Run xcode-select --install in a terminal. The listener is built with it, once. It needs macOS 26.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `voice.command` | `"fm.run"` | The command that gets what you said, as its argument text, when it names no command or app. While that command is switched off, the search opens with it. |
+| `voice.languages` | `["en_US"]` | The languages you speak, such as en_US and de_CH. All are listened for at once. Each must be a language of Dictation in System Settings, Keyboard. |
+| `voice.prefixes` | `["watch"]` | The prefixes that you can say before a text, such as watch in “watch House”. |
+| `voice.silence` | `1.2` | For how many seconds you are quiet until what you said is sent. 0 waits for the key. |
 
 ### VS Code
 
