@@ -452,7 +452,7 @@ when a command takes its kind; otherwise the pick does nothing.
 
 The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
 `quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.selectNext`,
-`quickOpen.selectPrevious`, `quickOpen.accept`, `quickOpen.showRows`, `quickOpen.showPreviousInput` and
+`quickOpen.selectPrevious`, `quickOpen.accept`, `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.showRows`, `quickOpen.showPreviousInput` and
 `quickOpen.clearInputHistory`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
 without `global` wins over a `global` entry of the same key.

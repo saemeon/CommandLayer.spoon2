@@ -138,6 +138,54 @@ describe("what was picked for a text", () => {
     })
 })
 
+describe("shift+return", () => {
+    const runs = []
+    const zoom = () => ({
+        name: "zoom", configurationDefaults: { "quickOpen.defaultPicker": "list" },
+        commands: [
+            ...["In", "Out"].map((label) => ({ id: `zoom.${label}`, title: `Zoom ${label}`, run: () => { runs.push(label) } })),
+            { id: "zoom.to", title: "Zoom To", args: { size: { options: ["50", "100"] } }, run: ({ size }) => { runs.push(size) } },
+        ],
+        pickers: [{ name: "list", sources: ["commands"] }, { name: "more" }],
+        sources: { "zoom.off": { mode: "list", pickers: ["list"], rows: () => [{ label: "Off", enabled: false, command: "zoom.In" }] } },
+    })
+    const open = async (keybindings) => {
+        runs.length = 0
+        const made = setup([zoom, plugin("ranking")], { keybindings: JSON.stringify(keybindings ?? [{ key: "shift+enter", command: "quickOpen.acceptInBackground" }]) })
+        await shown(made, "zoom")
+        return made
+    }
+
+    it("runs the row and keeps the launcher open on it, with the text", async () => {
+        const made = await open()
+        await made.host.pick("Zoom Out", ["shift"])
+        assert.deepEqual([made.host.visible, made.host.view.query, made.host.labels()[made.host.view.selected]], [true, "zoom", "Zoom Out"])
+        await made.host.pick("Zoom Out", ["shift"])
+        assert.deepEqual(runs, ["Out", "Out"])
+        // It is a use like any other, and return closes as before.
+        assert.equal(made.host.labels()[0], "Zoom Out")
+        await made.host.pick("Zoom Out")
+        assert.deepEqual([made.kernel.isOpen(), runs.length], [false, 3])
+    })
+
+    it("comes back to the list after a question, whose answer it can pick too", async () => {
+        const made = await open()
+        await made.host.pick("Zoom To", ["shift"])
+        await made.host.pick("100", ["shift"])
+        assert.deepEqual([runs, made.kernel.isOpen(), made.host.view.query], [["100"], true, "zoom"])
+    })
+
+    it("does nothing on a row that cannot be picked, and works as another key", async () => {
+        const made = await open([{ key: "ctrl+enter", command: "quickOpen.acceptInBackground" }])
+        await made.host.type("")
+        await made.host.pick("Off", ["ctrl"])
+        assert.deepEqual([runs, made.kernel.isOpen()], [[], true])
+        await made.host.pick("Zoom In", ["ctrl"])
+        assert.deepEqual([runs, made.kernel.isOpen()], [["In"], true])
+        assert.deepEqual(made.kernel.chords().open, [])
+    })
+})
+
 describe("Reset Ranking", () => {
     it("forgets one row, with cmd+k on it, and is offered only for a row that was used", async () => {
         const made = start(ZOOM)

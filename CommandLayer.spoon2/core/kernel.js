@@ -1238,7 +1238,8 @@ function create(host, options = {}) {
             if (modifiers.length) {
                 const chord = settingsFile.normalizeChord([...modifiers, "enter"].join("+"))
                 const entry = resolveKey(chord, row)
-                if (entry) { settle({ type: "key", entry, row }); return }
+                // A question takes its answer as with return alone.
+                if (entry && !(level.answering && entry.command === "quickOpen.acceptInBackground")) { settle({ type: "key", entry, row }); return }
             }
             if (row.enabled === false) { settle({ type: "redraw" }); return }
             settle({ type: "pick", row, text: level.text })
@@ -1293,7 +1294,8 @@ function create(host, options = {}) {
 
     const saveState = () => { keepRanking(); host.saveState?.({ rankings, inputs }) }
 
-    async function activate(current, level, row, text) {
+    // `after` is what happens to the launcher in place of what the row or its command says.
+    async function activate(current, level, row, text, after = undefined) {
         const typed = (text ?? "").trim()
         // The text only for rows that it was matched with: a web search is not a pick for its text.
         withRanker((ranker) => ranker.picked?.(rowKey(row), level.combined?.includes(row) ? typed : ""))
@@ -1311,7 +1313,7 @@ function create(host, options = {}) {
         if (row.command === "quickOpen" || row.command.startsWith("quickOpen.")) {
             return handleKey(current, level, { entry: { command: row.command, args: row.args }, row, picked: true })
         }
-        return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), row, via: "pick" })
+        return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), row, via: "pick", after })
     }
 
     // The keys that can follow the ones pressed: each runs its command, or leads on to more keys.
@@ -1366,6 +1368,7 @@ function create(host, options = {}) {
             return showActions(current, row)
         }
         if (level.answering) return STAY
+        if (entry.command === "quickOpen.acceptInBackground") return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, STAY)
         return runCommand(current, entry.command, entry.args, { item: row, via: "id" })
     }
 
@@ -1431,7 +1434,7 @@ function create(host, options = {}) {
      * @param {any} current The open session, or null
      * @param {string | any} asked A command's id, or a command of the moment
      * @param {Record<string, any>} [given] Arguments that were given
-     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", ctx?: Record<string, any> }} [how]
+     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any> }} [how]
      * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
      */
     async function runCommand(current, asked, given, how = {}) {
@@ -1527,7 +1530,7 @@ function create(host, options = {}) {
             if (!stepBack()) return leave(STAY)
         }
 
-        const after = how.row?.after ?? command.after ?? CLOSE
+        const after = how.after ?? how.row?.after ?? command.after ?? CLOSE
         if (current && after === CLOSE) closeSession(current)
         // Run by its key, or picked in a view or a favorite, it is used as the command too.
         const key = `command:${id}`
@@ -1618,6 +1621,7 @@ function create(host, options = {}) {
         control("quickOpen.selectNext", "Highlight the next row")
         control("quickOpen.selectPrevious", "Highlight the row before")
         control("quickOpen.accept", "Pick the highlighted row")
+        control("quickOpen.acceptInBackground", "Pick the highlighted row and keep the launcher open")
         control("quickOpen.showRows", "Show the list of a compact launcher")
         control("quickOpen.showPreviousInput", "Bring back the text typed before")
         commands.set("quickOpen.clearInputHistory", {

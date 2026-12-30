@@ -87,6 +87,15 @@ Another key for the launcher:
 { "key": "alt+space", "command": "-quickOpen" }
 ```
 
+`shift+return` runs the highlighted row and keeps the launcher open, for example to zoom in several times. Another key for it:
+
+```json
+{ "key": "ctrl+enter", "command": "quickOpen.acceptInBackground" },
+{ "key": "shift+enter", "command": "-quickOpen.acceptInBackground" }
+```
+
+A row that opens an app still closes the launcher, since the app comes to the front.
+
 A key given as `hotkeys: { enter: [["cmd"], "space"] }` in `init.js` works too and replaces the default.
 
 A key that opens one list, and a key that works in one app only:

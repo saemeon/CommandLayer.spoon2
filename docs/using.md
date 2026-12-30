@@ -27,6 +27,7 @@ These work while the launcher is open:
 | `cmd+r` | Recent projects, tabs, windows and apps |
 | `cmd+.` | Context: actions for the page, selection and window in front |
 | `cmd+k` | Actions for the selected row |
+| `shift+return` | Runs the row and keeps the launcher open, to run it again |
 
 All of them can be changed. See [Keys](configuration.md#keys).
 

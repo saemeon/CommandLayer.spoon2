@@ -1190,3 +1190,6 @@ The actions of `cmd+k` have a fixed order: with the last used first, return woul
 ## [2026-12-30] done | Matching by words, and settings that come close to other tools
 `quickOpen.matchType` has `words`, after the filter of VS Code's command palette. Matching stays in the core (asked by the owner): it also says which letters were hit, and three ways cover the tools read.
 The Search page starts with matching and ranking. A plugin can declare `presets`; the ranking plugin has ten. Left out: tools with learned weights (smart-open, JetBrains), and those that do not publish their rule (Spotlight, Alfred, LaunchBar).
+
+## [2026-12-30] done | Run and keep the launcher open: shift+return
+`quickOpen.acceptInBackground` (VS Code's name for it, there on the right arrow in some lists), as a keybinding a person can change. It is `after: "stay"` for one pick, so every row has it. Raycast uses shift+cmd+return for Paste and Keep Window Open.
