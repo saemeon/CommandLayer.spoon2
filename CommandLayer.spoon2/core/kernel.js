@@ -98,6 +98,9 @@ const { symbols } = require("../lib/chord.js")
 
 // The result of a command whose conditions in `requires` cannot be met.
 const HELD = Symbol("held")
+// For how long rows that are listed outside the launcher wait for slow context keys.
+const ROWS_SECONDS = 1
+const CONTEXT_TYPES = { title: "string", hint: "string", command: "string", args: "object", instant: "boolean" }
 // Picks a row and keeps nothing of it.
 const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 
@@ -372,15 +375,18 @@ function create(host, options = {}) {
                         state.values.set(key, value)
                         return value
                     }
-                    state.pending.set(key, Promise.resolve(value).catch((error) => {
+                    const mine = Promise.resolve(value).catch((error) => {
                         log("error", `context key ${key}: ${error.message}`)
                     }).then((late) => {
                         taken()
+                        // Forgotten meanwhile, it says how things were before.
+                        if (state.pending.get(key) !== mine) return late
                         state.values.set(key, late)
                         state.pending.delete(key)
                         contextResolved(ctx, key)
                         return late
-                    }))
+                    })
+                    state.pending.set(key, mine)
                     return undefined
                 },
             })
@@ -521,7 +527,7 @@ function create(host, options = {}) {
     // The first condition that does not hold now, of a plugin and of its command.
     const lacking = (clauses) => clauses.find((clause) => isInstant(clause) && !holdsWith(clause, instantValue))
     const requiredByPlugin = (name) => plugins.get(name)?.requires ?? []
-    const conditionsOf = (command) => [...requiredByPlugin(command.plugin), ...requiredBy(command)]
+    const conditionsOf = (command) => [...requiredByPlugin(command.plugin), ...requiredBy(command)].flatMap(when.parts)
 
     // What a plugin needs to be there, for the pages that list the plugins, also those that are off.
     function needsOf({ requires: clauses, context }) {
@@ -544,12 +550,12 @@ function create(host, options = {}) {
         entryOf: (key) => contextKeys.get(key),
         // In a context of its own, so that nothing read before counts.
         read: (key) => contextValue(makeContext(), key),
-        run: async (id, args) => {
-            const ended = { done: false, result: undefined }
-            await runCommand(null, id, args, { via: "call", ended, fixes: true })
-            const { code, stderr } = ended.result ?? {}
+        run: async (id, args, changing) => {
+            const ended = { done: false, result: undefined, reason: "" }
+            await runCommand(null, id, args, { via: "call", ended, changing })
+            const { code, stderr, stdout } = ended.result ?? {}
             if (ended.done && !code) return ""
-            return stderr?.trim().split("\n").pop() || `${id} did not work`
+            return ended.reason || String(stderr || stdout || "").trim().split("\n").pop() || `${commands.get(id)?.title ?? id} did not work`
         },
         after: (seconds, fn) => host.after(seconds, fn),
         now: () => host.now(),
@@ -575,6 +581,8 @@ function create(host, options = {}) {
     // What a command requires: `<command>.requires` in settings.json stands for what its plugin declares.
     /** @type {Map<string, string[]>} */
     const ownRequires = new Map()
+    /** @type {Set<string>} The commands that wait for what they require */
+    const waiting = new Set()
     const requiredBy = (command) => ownRequires.get(command.id) ?? command.requires ?? []
 
     // Takes these settings out of the others, which are declared one by one.
@@ -591,16 +599,30 @@ function create(host, options = {}) {
 
     // What is wrong with conditions, which would otherwise show at the first use.
     function checkRequires() {
-        for (const [key, { command }] of contextKeys) {
+        for (const [key, { command, instant, get, plugin }] of contextKeys) {
+            if (instant) {
+                let value
+                try { value = get({}) } catch { /* Logged when it is read for a command. */ }
+                if (isThenable(value)) problem(`plugin ${plugin}`, `the context key "${key}" is instant, so its get must give the value and not a promise`)
+            }
             if (command && !commands.has(command) && !ofPluginOff(command)) problem("context keys", `${key}: there is no command "${command}"`)
         }
         for (const id of ownRequires.keys()) if (!commands.has(id) && !ofPluginOff(id)) problem("settings.json", `"${id}.requires": there is no command "${id}"`)
+        for (const id of ["quickOpen", "quickOpen.hide"]) if (ownRequires.has(id)) problem("settings.json", `"${id}.requires": opening and closing the launcher requires nothing`)
+        // Without the launcher open a key does not wait, and what is not known does not hold.
+        for (const { global, chord, source, when: clause } of keybindings) {
+            for (const key of global && clause ? when.keys(clause) : []) if (contextKeys.get(key)?.plugin === "settings.json") problem(source, `${chord}: when: "${key}" takes a moment to check, and a global key cannot wait; name it in requires of the command`)
+        }
         // The conditions of a command whose plugin is off are not looked at, as its keys are not known either.
         for (const [id, command] of commands) {
             const place = ownRequires.has(id) ? "settings.json" : `plugin ${command.plugin}`
             for (const clause of conditionsOf(command)) {
                 const wrong = when.check(clause)
                 if (wrong) problem(place, `${id}.requires: ${wrong}`)
+                const target = when.target(clause)
+                const setter = commands.get(contextKeys.get(target?.key ?? "")?.command)
+                if (target?.value !== undefined && setter && !setter.args?.value) problem(place, `${id}.requires: ${clause}: the command "${setter.id}" has no argument "value"`)
+                for (const key of when.keys(clause)) if (contextKeys.get(key)?.item) problem(place, `${id}.requires: "${key}" is about a row, not about the Mac`)
                 for (const key of when.keys(clause)) if (!contextKeys.has(key) && !staticContext.has(key) && !key.startsWith("config.")) problem(place, `${id}.requires: there is no context key "${key}"`)
             }
         }
@@ -641,7 +663,7 @@ function create(host, options = {}) {
         // Up to 0.101 it was one program, as an object.
         const wrongForm = declaration.requires !== undefined && !Array.isArray(declaration.requires)
         if (wrongForm) problem(where, 'requires: must be a list of conditions, such as ["toolInstalled"], with the context key declared in context')
-        plugin.requires = wrongForm ? [] : declaration.requires ?? []
+        plugin.requires = wrongForm ? [] : (declaration.requires ?? []).flatMap(when.parts)
         const requiredTitles = plugin.requires.flatMap((clause) => when.keys(clause)).map((key) => declaration.context?.[key]?.title ?? key)
         if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: shipsOn, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${requiredTitles.length ? ` Requires ${requiredTitles.join(", ")}.` : ""}` }
         described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => typeof entry !== "function")), presets: declaration.presets ?? [], pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
@@ -705,6 +727,9 @@ function create(host, options = {}) {
         for (const [key, value] of Object.entries(declaration.context ?? {})) {
             const entry = typeof value === "function" ? { get: value } : value
             known("contextKey", entry, `the context key "${key}": `)
+            if (contextKeys.has(key)) { problem(where, `there is a context key "${key}" already, of the plugin ${contextKeys.get(key).plugin}`); continue }
+            const wrongType = Object.entries(CONTEXT_TYPES).find(([field, type]) => entry?.[field] !== undefined && typeof entry[field] !== type)
+            if (typeof entry?.get !== "function" || wrongType) { problem(where, `the context key "${key}": ${wrongType ? `${wrongType[0]} must be a ${wrongType[1]}` : "it has no function get"}`); continue }
             contextKeys.set(key, { ...entry, plugin: name })
         }
         const read = settingsFile.readKeybindings(declaration.keybindings ?? [], where)
@@ -1025,7 +1050,15 @@ function create(host, options = {}) {
     async function rowsOf(name) {
         const source = sources.get(name)
         if (source?.mode !== "list") return []
-        const rows = await source.rows("", makeContext(), new AbortController().signal, {})
+        const ctx = makeContext()
+        const read = () => source.rows("", ctx, new AbortController().signal, {})
+        let rows = await read()
+        // Nothing draws these rows again, so a `when` clause that reads a slow key gets its value first.
+        const pending = contextState.get(ctx)?.pending
+        if (pending?.size) {
+            await Promise.race([Promise.all(pending.values()), new Promise((resolve) => { host.after?.(ROWS_SECONDS, () => resolve(undefined)) })])
+            rows = await read()
+        }
         return Array.isArray(rows) ? rows : []
     }
 
@@ -1628,7 +1661,7 @@ function create(host, options = {}) {
      * @param {any} current The open session, or null
      * @param {string | any} asked A command's id, or a command of the moment
      * @param {Record<string, any>} [given] Arguments that were given
-     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, ended?: { done: boolean, result: any }, fixes?: boolean }} [how]
+     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, ended?: { done: boolean, result: any, reason?: string }, changing?: Set<string> }} [how]
      * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
      */
     async function runCommand(current, asked, given, how = {}) {
@@ -1638,15 +1671,15 @@ function create(host, options = {}) {
             host.alert(`There is no command "${id}".`)
             return STAY
         }
-        // Said before any question is asked. It may have been installed since it was read.
-        if (lacking(conditionsOf(command))) {
-            instants.clear()
-            const need = lacking(conditionsOf(command))
-            if (need) {
-                host.alert(requires.refusal(need))
-                return STAY
-            }
+        // The command that changes a context key leaves its reason to the one that waits for the key.
+        const refuse = (reason, text = reason) => {
+            if (how.ended) how.ended.reason = reason
+            if (!how.changing) host.alert(text)
         }
+        // Said before any question is asked, and looked at again, as a program can come and go.
+        instants.clear()
+        const need = lacking(conditionsOf(command))
+        if (need) { refuse(requires.refusal(need)); return STAY }
         const ctx = current?.ctx ?? how.ctx ?? makeContext()
         const names = Object.keys(command.args ?? {})
         const values = { ...(given ?? {}) }
@@ -1725,23 +1758,36 @@ function create(host, options = {}) {
 
         const after = how.after ?? how.row?.after ?? command.after ?? CLOSE
         if (current && after === CLOSE) closeSession(current)
-        // Run by its key, or picked in a view or a favorite, it is used as the command too.
-        const key = `command:${id}`
-        if (!how.quiet && (how.via === "id" || (how.via === "pick" && how.row?.kind === "command" && rowKey(how.row) !== key))) withRanker((ranker) => ranker.picked?.(key, ""))
-        if (how.via === "pick" && !how.quiet) tellPicked({ command: id, args: { ...values }, row: how.row })
+        const start = () => {
+            // Run by its key, or picked in a view or a favorite, it is used as the command too.
+            const key = `command:${id}`
+            if (!how.quiet && (how.via === "id" || (how.via === "pick" && how.row?.kind === "command" && rowKey(how.row) !== key))) withRanker((ranker) => ranker.picked?.(key, ""))
+            if (how.via === "pick" && !how.quiet) tellPicked({ command: id, args: { ...values }, row: how.row })
+            return command.run(values, ctx)
+        }
+        const required = conditionsOf(command).filter((clause) => !isInstant(clause) && !when.keys(clause).some((name) => how.changing?.has(name)))
+        const startWhenMet = async () => {
+            // Pressed again meanwhile, it still runs once.
+            if (how.via !== "call" && waiting.has(id) && required.some((clause) => when.keys(clause).some(requires.isChanging))) {
+                refuse(`${command.title ?? id} is waiting already`)
+                return HELD
+            }
+            waiting.add(id)
+            const wrong = await requires.meetAll(required, how.changing).finally(() => waiting.delete(id))
+            // The plugins were unloaded meanwhile.
+            if (commands.get(id) !== command) return HELD
+            if (wrong) { refuse(wrong); return HELD }
+            forgetKeys(ctx, required.flatMap((clause) => when.keys(clause)))
+            return start()
+        }
         const failed = (error) => {
             log("error", `${id}: ${error.stack ?? error.message}`)
-            host.alert(`Could not run ${command.title ?? id}: ${error.message}`)
+            refuse(error.message, `Could not run ${command.title ?? id}: ${error.message}`)
         }
         let result
         let done = true
         try {
-            const required = how.fixes ? [] : conditionsOf(command).filter((clause) => !isInstant(clause))
-            result = required.length ? requires.ensure(required).then((may) => {
-                if (!may) return HELD
-                forgetKeys(ctx, required.flatMap((clause) => when.keys(clause)))
-                return command.run(values, ctx)
-            }) : command.run(values, ctx)
+            result = required.length ? startWhenMet() : start()
             // Picked in a launcher that stays open, a slow command is not waited for: the
             // launcher takes the next key, and the command says when its rows changed.
             if (current && !own && after !== CLOSE && how.via !== "call" && isThenable(result)) result.catch(failed).then(() => forgetToggled(command, ctx))

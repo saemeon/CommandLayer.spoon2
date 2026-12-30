@@ -39,7 +39,7 @@ The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock
 - The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
 - "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row.
 - An entry of a list, such as a link or a shell command, is one row. Click it to edit it.
-- A mistake in your files is counted at the top and shown at its setting.
+- A mistake in your files is counted at the top and shown at its setting. One in `<command>.requires` is only in the list of problems, as these settings have no field in the window yet.
 
 The window has no settings of its own. It reads what the launcher and the plugins declare, shows what `settings.json` and `keybindings.json` say, and writes your change into those files:
 
@@ -173,14 +173,14 @@ Conditions that have to be true before a command runs. Every command has the set
 }
 ```
 
-A condition is a [when clause](#keys) over context keys. `when` only offers a command while the condition is true; `requires` makes it true first. The conditions are met one after the other, however the command is run.
+A condition is a [when clause](#keys) over context keys. `when` only offers a command while the condition is true; `requires` makes it true first. The conditions are met one after the other, however the command is run. `"a && b"` is the same as two conditions.
 
-- `tailscaleOn` and `wiimSource == 'HDMI'` can be changed: the context key names the command for it. The launcher runs that, looks every second whether the condition is true, and gives up after 30 seconds.
-- The key of a program, such as `ripgrepInstalled`, is only checked, and at once: without the program the command is last in every list.
+- `tailscaleOn` and `wiimSource == 'HDMI'` can be changed: the context key names the command for it. The launcher runs that, looks every second whether the condition is true, and gives up after 30 seconds. That command can require something itself: with `"wiim.source.requires": ["tailscaleOn"]`, everything that needs the source gets Tailscale too.
+- The key of a program, such as `ripgrepInstalled`, is only checked, and at once: without the program the command is marked and comes last, except in a list whose commands you named yourself.
 - Any other condition, such as `!tailscaleOn`, is only checked.
 - A context key that gives no value counts as not true, also with `!`.
 
-`contextKeys` adds context keys of your own, which work in every `when` clause too. `check` is a command line that succeeds while the key is true; it has five seconds. With `command` and `args` the launcher can make it true. For a command line that is `shell.run`:
+`contextKeys` adds context keys of your own, which work in `when` clauses too. A global key cannot wait for a check, so its `when` cannot use them. `check` is a command line that succeeds while the key is true; it has five seconds. With `command` and `args` the launcher can make it true. For a command line that is `shell.run`:
 
 ```json
 "contextKeys": {

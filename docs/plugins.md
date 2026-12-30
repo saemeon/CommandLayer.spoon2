@@ -59,6 +59,29 @@ configuration: {
 
 This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in [`devdocs/design.md`](../devdocs/design.md#settings-of-a-plugin).
 
+## What a command needs
+
+`context` declares what is true on this Mac, and `requires` what has to be true before a command runs. This plugin needs the program `pandoc`, and one of its commands needs the VPN:
+
+```js
+context: {
+    pandocInstalled: { title: "pandoc", instant: true, get: () => cl.host.hasProgram("pandoc"), hint: "brew install pandoc" },
+    vpnOn: { title: "VPN", get: async () => (await cl.exec("vpn", ["status"])).code === 0, command: "notes.connect", hint: "open the VPN's app" },
+},
+requires: ["pandocInstalled"],
+commands: [
+    { id: "notes.connect", title: "Connect", category: "Notes", run: () => cl.exec("vpn", ["up"]) },
+    { id: "notes.publish", title: "Publish", category: "Notes", requires: ["vpnOn"], run: () => { /* … */ } },
+],
+```
+
+- `requires` of the plugin holds for all its commands, and `requires` of a command for that one.
+- `command` names the command that makes it true. The launcher runs it, waits, and then runs yours. Without one, the person reads the `hint`.
+- `instant: true` is for a `get` that answers at once, without a promise. A command that lacks such a thing is marked and comes last in the list.
+- For a value, write `"speakerSource == 'HDMI'"`. The key's command gets `HDMI` as its argument `value`.
+
+More is in [`devdocs/design.md`](../devdocs/design.md#what-a-command-requires).
+
 ## Asking for several values
 
 `form.open` shows one window with a field for each question. It gives the answers by name, or nothing when the form was left:

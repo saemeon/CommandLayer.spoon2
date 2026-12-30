@@ -1406,3 +1406,18 @@ Owner: "couldn't we just drop programs and just make them contexts?"; "maybe the
 - No short form `program: "rg"`: it stands for one line, `get: () => cl.host.hasProgram("rg")`, and would keep programs a special case. It can come later if it is missed.
 - The earlier form is not read any more; a plugin that has it is named as a problem, with the new form (owner: "ok lets leave it out").
 - Changed on purpose: `cl.executeCommand` no longer runs a command whose program is missing. No shipped plugin relied on it, and four plugins lost their own check for it.
+
+## [2026-12-30] finding | Four models reviewed the core and `requires`
+Opus, Fable, Sonnet and Haiku, each with a focus of its own; what they found was tried with scripts. The model holds, and all four advise against a named combination such as `filmSound`: the list in each command is clear, says which part failed, and keeps its order. Fixed in 0.103.0:
+- A key's command that ran something waiting for the same key started again for ever, and three presses made three tries.
+- The command that changes a key ran without its own conditions. It meets them now, which is most of what a combination would have given.
+- An instant key kept an old value for a command run by a key; an earlier condition could change back during the wait; a late answer replaced a newer one.
+- The useful message was replaced by "did not work"; `!key` gave the hint for the opposite; `a && b` and `key == true` were only checked.
+- Mistakes that nobody saw: a promise under `instant`, one key in two plugins, wrong types, a global key's `when` with a check, `quickOpen.requires`.
+Left: a wait cannot be cancelled; the arguments are asked for before the conditions are met; a WiiM source cannot be set with two speakers and no `wiim.defaultSpeaker`.
+
+## [2026-12-30] finding | What the four say about the whole tool
+- Agreed: the model is one, and everything being a command with an id is its strength; breadth has outrun proof, so use it before adding more; names first and the language model last is right for voice; remove the Siri route, the only feature that needs `hs2`.
+- Voice has a matcher of its own (`lib/spoken.js`) and hears fewer rows than typing finds: only commands, apps and `share.mails`. A log of what was heard and picked comes before any more tuning.
+- Fixed: rows listed outside the launcher did not wait for slow context keys, so voice heard "Connect" and not "Disconnect" while Tailscale was on.
+- Ideas: `kernel.js` in several files; a command id for each link and shell command of the person, so that keys, voice and `requires` treat them alike.

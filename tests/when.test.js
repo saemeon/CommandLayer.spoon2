@@ -83,6 +83,15 @@ describe("when", () => {
         assert.deepEqual(when.keys("viewItem == 'folder' && (gitRepository || !url)").sort(), ["gitRepository", "url", "viewItem"])
     })
 
+    it("splits what all has to hold, and only that", () => {
+        assert.deepEqual(when.parts("a && b == '&&' && (c && d)"), ["a", "b == '&&'", "(c && d)"])
+        for (const whole of ["a", "a || b && c", "(a && b)", "a && "]) assert.deepEqual(when.parts(whole), [whole])
+    })
+
+    it("finds the same with a regular expression each time", () => {
+        for (let i = 0; i < 3; i++) assert.equal(when.evaluate("a =~ /x/g", () => "x"), true)
+    })
+
     it("lists the item kinds a clause plainly requires", () => {
         assert.deepEqual(when.viewItems("viewItem == 'folder' && gitRepository"), ["folder"])
         assert.deepEqual(when.viewItems("viewItem == 'folder' || viewItem == 'project' && x"), ["folder", "project"])

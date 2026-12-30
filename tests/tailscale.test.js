@@ -26,6 +26,16 @@ describe("tailscale", () => {
         }
     })
 
+    it("is listed outside the launcher, as for voice, by how it is now", async () => {
+        const made = world(true)
+        let labels = []
+        const asks = (cl) => ({ name: "asks", commands: [{ id: "asks.rows", title: "Rows", run: async () => { labels = (await cl.getRows("commands")).map((row) => row.label) } }] })
+        const all = setup([plugin("workbench"), plugin("tailscale"), asks], { settings: "{}", services: { hasProgram: () => true } })
+        all.host.answers = made.host.answers
+        await all.kernel.executeCommand("asks.rows")
+        assert.deepEqual(labels.filter((label) => label.startsWith("Tailscale")), ["Tailscale: Disconnect"])
+    })
+
     it("connects and disconnects, and tells what went wrong", async () => {
         const made = world(true)
         await made.kernel.executeCommand("tailscale.down")

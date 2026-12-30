@@ -24,7 +24,7 @@ module.exports = (cl) => {
             { id: "tailscale.down", title: "Disconnect", category: TITLE, icon: { symbol: "network" }, keywords: ["vpn"], when: "tailscaleOn", run: () => change(["down"], "Tailscale is disconnected") },
         ],
         context: {
-            tailscaleInstalled: { title: TITLE, instant: true, get: () => cl.host.hasProgram("tailscale"), hint: "see tailscale.com/download" },
+            tailscaleInstalled: { title: "Tailscale's command line tool", instant: true, get: () => cl.host.hasProgram("tailscale"), hint: "see tailscale.com/download" },
             tailscaleOn: {
                 title: TITLE, command: "tailscale.up", hint: "open Tailscale and sign in",
                 get: async () => cl.host.hasProgram("tailscale") ? (await cl.exec("tailscale", ["status"])).code === 0 : undefined,

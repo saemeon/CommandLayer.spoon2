@@ -15,7 +15,7 @@ const parsed = new Map()
 /**
  * Splits a clause into tokens.
  * @param {string} text
- * @returns {{ type: string, value?: any }[]}
+ * @returns {{ type: string, value?: any, at?: number }[]}
  */
 function tokenize(text) {
     const tokens = []
@@ -25,7 +25,7 @@ function tokenize(text) {
         if (/\s/.test(c)) { i++; continue }
         const two = text.slice(i, i + 2)
         if (["==", "!=", "=~", "&&", "||", "<=", ">="].includes(two)) {
-            tokens.push({ type: two })
+            tokens.push({ type: two, at: i })
             i += 2
             // A regular expression follows `=~` directly.
             if (two === "=~") {
@@ -41,9 +41,10 @@ function tokenize(text) {
                 }
                 if (j >= text.length) throw new Error("the regular expression has no closing slash")
                 const source = text.slice(i + 1, j)
+                // With the flags g and y a second look would go on after the first find.
                 let k = j + 1
                 while (/[a-z]/.test(text[k] ?? "")) k++
-                tokens.push({ type: "regex", value: new RegExp(source, text.slice(j + 1, k)) })
+                tokens.push({ type: "regex", value: new RegExp(source, text.slice(j + 1, k).replace(/[gy]/g, "")) })
                 i = k
             }
             continue
@@ -271,15 +272,33 @@ function viewItems(text) {
 }
 
 /**
- * What a clause plainly asks of one key: `key`, or `key == 'text'` with its value. Null for any other clause.
+ * What a clause plainly asks of one key: `key` or `key == true`, or `key == 'text'` with its value. Null for any other clause.
  * @param {string} text
  * @returns {{ key: string, value?: any } | null}
  */
 function target(text) {
     const { node } = parse(text)
     if (node?.type === "key") return { key: node.name }
-    if (node?.type === "compare" && node.op === "==" && node.left.type === "key" && node.right.type === "literal" && typeof node.right.value !== "boolean") return { key: node.left.name, value: node.right.value }
+    if (node?.type === "compare" && node.op === "==" && node.left.type === "key" && node.right.type === "literal" && node.right.value !== false) return node.right.value === true ? { key: node.left.name } : { key: node.left.name, value: node.right.value }
     return null
 }
 
-module.exports = { evaluate, check, keys, target, viewItems }
+/**
+ * The clauses that all have to hold: `a && b` is two, `a || b` is one.
+ * @param {string} text
+ * @returns {string[]}
+ */
+function parts(text) {
+    if (parse(text).node?.type !== "and") return [text]
+    const found = []
+    let depth = 0
+    let from = 0
+    for (const { type, at = 0 } of tokenize(text)) {
+        if (type === "(") depth++
+        else if (type === ")") depth--
+        else if (type === "&&" && depth === 0) { found.push(text.slice(from, at).trim()); from = at + 2 }
+    }
+    return [...found, text.slice(from).trim()]
+}
+
+module.exports = { evaluate, check, keys, target, parts, viewItems }

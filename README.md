@@ -17,6 +17,7 @@ I built it for myself, to replace existing launchers with one whose functions an
 - **Developer tools**: git and GitHub, SSH hosts, tasks, Homebrew, Python tools, sessions of Claude Code.
 - **System**: System Settings, sound, playback, Bluetooth, downloads, screenshots, Shortcuts, processes.
 - **Small helpers**: sums, units, translation, QR codes.
+- **Voice** (an experiment): say a command instead of typing it.
 
 Most of this is done by tools that are already there, such as Spotlight, ripgrep, git and the Shortcuts app. Some features need their tool installed. The [reference](docs/reference.md) lists every plugin with what it needs.
 

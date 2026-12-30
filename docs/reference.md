@@ -596,7 +596,7 @@ Prefix: `systemsettings `
 
 Connects this Mac to your Tailscale network and disconnects it. Another command can require that it is on.
 
-Needs Tailscale: see tailscale.com/download.
+Needs Tailscale's command line tool: see tailscale.com/download.
 
 ### Tasks
 
@@ -738,7 +738,7 @@ Prefix: `windows `
 
 Lists the spaces of the window manager yabai and goes to the one you pick. yabai gives the list and does the switch.
 
-Needs yabai.
+Needs yabai: see github.com/asmvik/yabai.
 
 ### Your Actions
 

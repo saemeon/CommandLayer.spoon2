@@ -11,13 +11,15 @@ describe("requires", () => {
     const SERVER = { check: "ask server", title: "Server", hint: "look at the server" }
 
     // A lamp has a colour: a value that a condition names and a command sets. `answers: false` never tells it.
-    function world({ keys = { vpnOn: VPN, serverOn: SERVER }, requires = { "films.watch": ["vpnOn", "serverOn"] }, up = [], lines = {}, answers = true, faulty = false } = {}) {
+    function world({ keys = { vpnOn: VPN, serverOn: SERVER }, requires = { "films.watch": ["vpnOn", "serverOn"] }, up = [], lines = {}, answers = true, faulty = false, extra = [] } = {}) {
         const [on, ran, sent, timers] = [new Set(up), [], [], []]
         const light = { colour: "white" }
+        const picks = []
         const films = (cl) => ({
-            name: "films",
+            name: "films", picked: ({ command }) => { picks.push(command) },
             commands: [
-                { id: "films.watch", title: "Watch", run: async (values, ctx) => { ran.push("watch"); return cl.contextValue(ctx, "lampColour") } },
+                ...extra,
+                { id: "films.watch", title: "Watch", category: "Films", run: async (values, ctx) => { ran.push("watch"); return cl.contextValue(ctx, "lampColour") } },
                 { id: "films.lit", title: "Lit", requires: ["lampColour == 'red'"], run: () => { ran.push("lit") } },
                 { id: "films.list", title: "List", run: () => { ran.push("list") } },
                 { id: "films.tint", title: "Tint", confirm: async (values, ctx) => { await cl.contextValue(ctx, "lampColour"); return null }, run: (values, ctx) => cl.contextValue(ctx, "lampColour") },
@@ -48,7 +50,7 @@ describe("requires", () => {
                 for (const timer of timers.filter(([due]) => due <= made.host.time)) { timers.splice(timers.indexOf(timer), 1); await timer[1](); await wait(8) }
             }
         }
-        return Object.assign(made, { on, ran, sent, elapse, light, timers })
+        return Object.assign(made, { on, ran, sent, elapse, light, timers, picks })
     }
 
     // Runs a command and gives the time that it needs.
@@ -117,6 +119,22 @@ describe("requires", () => {
         assert.equal(await run(made, "films.tint"), "red")
     })
 
+    it("does not let a late answer replace a newer one", async () => {
+        let calls = 0
+        /** @type {(value: string) => void} */
+        let answerLate = () => {}
+        const made = setup([plugin("workbench"), (cl) => ({
+            name: "box", context: { lit: { get: () => calls++ ? Promise.resolve("red") : new Promise((resolve) => { answerLate = resolve }) } },
+            commands: [{ id: "box.look", title: "Look", requires: ["lit == 'red'"], confirm: (values, ctx) => { cl.contextValue(ctx, "lit"); return null }, run: async (values, ctx) => {
+                const first = await cl.contextValue(ctx, "lit")
+                answerLate("white")
+                await wait()
+                return [first, await cl.contextValue(ctx, "lit")]
+            } }],
+        })], { settings: "{}", services: { after: () => {} } })
+        assert.deepEqual(await made.kernel.executeCommand("box.look"), ["red", "red"])
+    })
+
     it("only checks a condition that does not say what to set", async () => {
         const made = world({ requires: { "films.watch": ["lampColour != 'white'"], "films.list": ["lampColour != 'red'"] } })
         await run(made, "films.watch")
@@ -131,6 +149,95 @@ describe("requires", () => {
         const other = world({ requires: { "films.watch": ["lampColour == 'red'"], "films.list": ["lampColour == 'blue'"] } })
         await Promise.all([run(other, "films.watch", 5), run(other, "films.list", 5)])
         assert.deepEqual([other.sent, other.ran], [["lamp red", "lamp blue"], ["watch", "list"]])
+    })
+
+    // A share needs the VPN: its key names a command that has a condition itself.
+    const SHARE = { check: "share status", title: "Share", command: "films.mount" }
+    const mounting = { "share status": () => made.on.has("Share") ? 0 : 1 }
+    let made = world({ requires: {} })
+    const withShare = (options) => {
+        const mount = { id: "films.mount", title: "Mount", run: () => { made.ran.push("mount"); if (options.boom) throw new Error("no such share"); made.on.add("Share") } }
+        made = world({ keys: { vpnOn: VPN, shareOn: SHARE }, lines: { ...mounting, ...options.lines }, extra: [mount], ...options.world })
+        return made
+    }
+
+    it("meets the conditions of the command that changes a key first", async () => {
+        withShare({ world: { requires: { "films.watch": ["shareOn"], "films.mount": ["vpnOn"] } } })
+        await run(made, "films.watch", 6)
+        assert.deepEqual([made.sent, made.ran], [["vpn up"], ["mount", "watch"]])
+        withShare({ world: { requires: { "films.watch": ["shareOn"], "films.mount": ["vpnOn"] } }, lines: { "vpn up": () => ({ code: 1, stdout: "To sign in, open x\n" }) } })
+        await run(made, "films.watch", 6)
+        assert.deepEqual([made.ran, made.host.alerts], [[], ["Starting Share…", "Starting VPN…", "Failed: VPN", "Share: VPN: To sign in, open x"]])
+        withShare({ boom: true, world: { requires: { "films.watch": ["shareOn"] } } })
+        await run(made, "films.watch", 6)
+        assert.deepEqual(made.host.alerts, ["Starting Share…", "Share: no such share"])
+    })
+
+    it("ends when a key's command runs something that waits for the same key", async () => {
+        const made = world({ keys: { vpnOn: { ...VPN, command: "runCommands", args: { commands: ["films.list", "shell.run"] } } }, requires: { "films.watch": ["vpnOn"], "films.list": ["vpnOn"] } })
+        const watched = run(made, "films.watch", 40)
+        await made.elapse(80)
+        await watched
+        assert.equal(made.host.alerts.filter((text) => text === "Starting VPN…").length, 1)
+        assert.deepEqual(made.ran, [])
+    })
+
+    it("runs once when it is pressed again while it waits, and counts as used only once it runs", async () => {
+        const made = world({ requires: { "films.watch": ["vpnOn"] } })
+        for (let i = 0; i < 3; i++) { made.kernel.enter({ query: ">watch" }); await wait(); await made.host.pick("Films: Watch"); await wait() }
+        assert.deepEqual([made.host.alerts, made.picks], [["Starting VPN…", "Watch is waiting already", "Watch is waiting already"], []])
+        await made.elapse(3)
+        assert.deepEqual([made.sent, made.ran, made.picks], [["vpn up"], ["watch"], ["films.watch"]])
+    })
+
+    it("looks at an earlier condition again after it waited for a later one", async () => {
+        const made = world({ requires: { "films.watch": ["lampColour == 'red'", "vpnOn"] }, lines: { "vpn up": () => { made.light.colour = "blue"; made.on.add("VPN"); return 0 } } })
+        await run(made, "films.watch", 6)
+        assert.deepEqual([made.ran, made.host.alerts.at(-1)], [[], "This needs Lamp: red"])
+    })
+
+    it("does not run the command of a plugin that was unloaded meanwhile", async () => {
+        const made = world({ requires: { "films.watch": ["vpnOn"] } })
+        const watched = made.kernel.executeCommand("films.watch")
+        await wait()
+        made.kernel.stop()
+        await made.elapse(35)
+        await watched
+        assert.deepEqual([made.ran, made.host.alerts], [[], ["Starting VPN…"]])
+    })
+
+    it("makes each part of && true, and takes == true for the key alone", async () => {
+        const made = world({ requires: { "films.watch": ["vpnOn == true && lampColour == 'red'"] } })
+        assert.equal(await run(made, "films.watch", 6), "red")
+        assert.deepEqual(made.sent, ["vpn up", "lamp red"])
+    })
+
+    it("gives the hint only where it helps", async () => {
+        const made = world({ up: ["VPN", "Server"], requires: { "films.watch": ["!serverOn"] } })
+        await run(made, "films.watch")
+        assert.deepEqual(made.host.alerts, ["This needs !serverOn"])
+    })
+
+    it("looks at an instant key each time the command runs", async () => {
+        const there = new Set(["saw"])
+        const ran = []
+        const made = setup([plugin("workbench"), () => ({ name: "box", requires: ["sawThere"], context: { sawThere: { title: "Saw", instant: true, get: () => there.has("saw") } }, commands: [{ id: "box.cut", title: "Cut", run: () => { ran.push("cut") } }] })], { settings: "{}" })
+        await made.kernel.executeCommand("box.cut")
+        there.clear()
+        await made.kernel.executeCommand("box.cut")
+        assert.deepEqual([ran, made.host.alerts], [["cut"], ["This needs Saw"]])
+    })
+
+    it("shows the mistakes of a plugin's context keys", () => {
+        const get = () => true
+        const first = () => ({ name: "first", context: { shared: get } })
+        const second = () => ({ name: "second", context: { shared: get, late: { instant: true, get: async () => true }, wordy: { get, hint: 5 }, empty: { title: "Empty" }, plain: { get, command: "second.go" }, ofRow: { item: true, get } },
+            commands: [{ id: "second.go", title: "Go", run: () => {} }, { id: "second.set", title: "Set", requires: ["plain == 'red'", "ofRow"], run: () => {} }] })
+        const { problems } = setup([plugin("workbench"), first, second], { settings: '{ "quickOpen.requires": ["shared"], "contextKeys": { "mine": { "check": "true" } } }', keybindings: '[{ "key": "ctrl+t", "command": "second.go", "when": "mine", "global": true }]' })
+        const said = problems.map(({ message }) => message)
+        const parts = ['"shared" already, of the plugin first', '"late" is instant', '"wordy": hint must be a string', '"empty": it has no function get', 'has no argument "value"', '"ofRow" is about a row', '"quickOpen.requires"', "a global key cannot wait"]
+        for (const part of parts) assert.ok(said.some((each) => each.includes(part)), `${part} in ${said.join(" | ")}`)
+        assert.equal(said.length, parts.length, said.join(" | "))
     })
 
     it("stops the commands that follow in runCommands", async () => {

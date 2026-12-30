@@ -16,7 +16,8 @@ const text = ({ value, command, isChanging, isRead }) => {
 
 module.exports = (cl) => {
     let isRead = false
-    const list = () => cl.getStates().map((each) => ({ ...each, isRead }))
+    // Two plugins can need the same app.
+    const list = () => cl.getStates().filter((each, i, all) => each.command || all.findIndex(({ title }) => title === each.title) === i).map((each) => ({ ...each, isRead }))
 
     const parts = panel(cl, {
         name: "states", title: "States", prefix: "states ", placeholder: "Pick one to change it", every: SECONDS,
