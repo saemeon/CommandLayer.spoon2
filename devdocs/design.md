@@ -357,7 +357,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.bluetooth.powered()`, `.list()`, `.connect(address)`, `.disconnect(address)` | The paired devices as `{ name, address, connected, battery, type }`; the last two reject with the reason. |
 | `host.displays.list()`, `.modes(id)`, `.setMode(id, mode)`, `.setBrightness(id, share)`, `.setMain(id)` | The displays as `{ id, name, main, mode, brightness }`, a mode as `{ width, height, scale, frequency }`; `brightness` is from 0 to 1, `null` when macOS cannot change it. The last three answer whether it worked. |
 | `host.layouts.list()`, `.select(layout)` | The keyboard layouts and input methods as `{ name, method, current }`. |
-| `host.voice.listen(phrases, heard)` | Listens for the phrases until `stop()` of what it returns is called; `heard` gets the phrase. `null` without speech recognition. |
+| `host.voice.dictate()` | Starts or stops macOS's dictation in the launcher's search field; false while the field cannot take it. |
 | `host.effects.play(name, text)` | An effect over the screen: `confetti`, `fireworks`, `snow`, `rain`, `thunder`, or `emoji` with the signs of `text`. |
 | `host.sharing.airDrop({ paths, url, text })` | Opens AirDrop's window for one of the three; a text goes as a file. Rejects with the reason. |
 | `host.translation.status(from, to)`, `.translate(text, from, to)` | macOS's own translation; `"installed"`, `"supported"` (not downloaded) or `"unsupported"`. |
@@ -586,7 +586,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `layouts` | | | `layouts.select` with `{ layout }` (its name), `layouts.next` |
 | `effects` | | | `effects.confetti`, `effects.fireworks`, `effects.snow`, `effects.rain`, `effects.thunder`, `effects.emoji` with `{ text }` |
 | `airdrop` | | | `airdrop.send` with `{ item }` (a file, link or text; without one `finderSelection`, `selectedText`, then `activeTab`) |
-| `voice` | | | `voice.listen` |
+| `voice` | | | `voice.search` |
 | `radarr`, `sonarr` | | `radarrAddress`, `sonarrAddress`, item keys `radarrTitle`, `sonarrTitle` | `radarr.search`, `sonarr.search` with `{ query }`, `radarr.searchPage`, `sonarr.searchPage` with `{ page }` |
 | `qbittorrent` | | `qbittorrentAddress` | `qbittorrent.open`, `qbittorrent.setApiKey` |
 | `imdb` | | | `imdb.search` with `{ query }` |

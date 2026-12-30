@@ -618,14 +618,7 @@ Prefix: `uv `, `uv install `
 
 ### Voice
 
-Runs a command that you say. Give Listen for a Command a key, press it and speak: a command's title, open and an app's name, or a phrase of your own. macOS recognises the speech on this Mac and asks for the microphone once. An experiment.
-
-Off as shipped.
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `voice.phrases` |  | Your own phrases. |
-| `voice.seconds` | `5` | How long it listens. |
+Opens the launcher with macOS's dictation on, so you say what you look for. Give Search by Voice a key.
 
 ### VS Code
 

@@ -1305,3 +1305,6 @@ Owner: both were boring. Fireworks: ten rockets that climb, burst as balls, gold
 
 ## [2026-12-30] finding | `hs.voicecontrol` hears but matches nothing on macOS 27.2
 Five phrases spoken by `say` next to the microphone, with lists of 1, 10, 483 and 486 phrases, and four tries by the owner with their own voice: each time macOS's log shows the utterance and `DidRecognizeFinalResultsCallback`, and no callback came. So the list is not the cause. Hammerspoon had the locale `en_GB`; `en_US` was not tried, nor a program other than Hammerspoon, so whether macOS or Hammerspoon loses the match is open. The next way to try is dictation into the search field.
+
+## [2026-12-30] decision | Voice is dictation into the search field
+The owner's test and two tries here: macOS's dictation writes into the launcher's field. "Start Dictation" in Hammerspoon's own Edit menu starts it, about a second after opening, without bringing Hammerspoon to the front. So `voice.search` opens the launcher and chooses that item, and the search is the filter. The phrase recogniser, its settings `voice.seconds` and `voice.phrases` and the locale workaround are gone; none was in a release.

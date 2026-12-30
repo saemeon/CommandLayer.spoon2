@@ -1,6 +1,6 @@
 "use strict"
 
-// The displays, the keyboard layouts, the effects and the voice experiment.
+// The displays, the keyboard layouts, the effects, voice and AirDrop.
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
@@ -187,74 +187,28 @@ describe("effects", () => {
 })
 
 describe("voice", () => {
-    async function world(settings = {}) {
-        const ran = []
+    function world(ready) {
         const timers = []
-        const listeners = []
-        const command = (id, title, more = {}) => ({ id, title, run: (args) => { ran.push([id, args]) }, ...more })
-        const others = () => ({
-            name: "others",
-            commands: [command("others.dark", "Toggle Dark Mode"), command("others.next", "Next", { category: "Music" }), command("others.other", "Next", { category: "Desktop" }), command("others.hidden", "Secret", { palette: false }), command("others.open", "Open App", { palette: false }), command("others.play", "Play/Pause (All)…"), command("others.search", "Search for ${query}", { args: { query: { text: true } } })],
-        })
-        const apps = () => ({ name: "apps", sources: { apps: { mode: "list", kinds: ["app"], pickers: ["root"], rows: () => [{ kind: "app", id: "a", label: "Safari", command: "others.open", args: { app: "safari" } }] } } })
-        const made = setup([plugin("workbench"), others, apps, plugin("voice")], {
-            settings: JSON.stringify({ "voice.enabled": true, ...settings }),
-            services: {
-                after: (seconds, fn) => { timers.push(fn) },
-                voice: { listen: (phrases, heard) => { const one = { phrases, heard, stopped: false }; listeners.push(one); return { stop: () => { one.stopped = true } } } },
-            },
-        })
-        const listen = async () => { await made.kernel.executeCommand("voice.listen"); await wait(); return listeners.at(-1) }
-        return Object.assign(made, { ran, listen, elapse: () => { for (const fn of timers.splice(0)) fn() } })
+        let tries = 0
+        const made = setup([plugin("workbench"), plugin("voice")], { services: { after: (seconds, fn) => { timers.push(fn) }, voice: { dictate: () => ++tries >= ready } } })
+        const elapse = () => { for (let turn = 0; turn < 50 && timers.length; turn++) timers.shift()() }
+        return Object.assign(made, { elapse, tries: () => tries })
     }
 
-    it("runs the command whose title was said, then stops listening", async () => {
-        const made = await world()
-        assert.deepEqual(made.problems, [])
-        const one = await made.listen()
-        assert.ok(one.phrases.includes("toggle dark mode") && one.phrases.includes("music next"))
-        // Two commands have this title, and hidden ones cannot be said.
-        assert.ok(!one.phrases.includes("next") && !one.phrases.includes("secret"))
-        // Only what can be said.
-        assert.ok(one.phrases.includes("play pause"))
-        assert.deepEqual(one.phrases.filter((phrase) => !/^[a-z ]+$/.test(phrase) || phrase.includes("query")), [])
-        one.heard("toggle dark mode")
+    it("opens the launcher, and starts dictation once the search field takes it", async () => {
+        const made = world(3)
+        await made.kernel.executeCommand("voice.search")
         await wait()
-        assert.deepEqual([made.ran.map(([id]) => id), one.stopped], [["others.dark"], true])
-        // The recogniser may report once more.
-        one.heard("toggle dark mode")
+        assert.deepEqual([made.problems, made.host.visible], [[], true])
         made.elapse()
-        await wait()
-        assert.equal(made.ran.length, 1)
-        assert.ok(!made.host.alerts.includes("Nothing recognised"))
+        assert.deepEqual([made.tries(), made.host.alerts], [3, []])
     })
 
-    it("opens an app, and takes the person's own phrases first", async () => {
-        const made = await world({ "voice.phrases": [{ phrase: "Toggle dark mode", command: "others.next", args: { x: 1 } }] })
-        const first = await made.listen()
-        first.heard("open safari")
-        await wait()
-        const second = await made.listen()
-        second.heard("toggle dark mode")
-        await wait()
-        assert.deepEqual(made.ran, [["others.open", { app: "safari" }], ["others.next", { x: 1 }]])
-    })
-
-    it("says so when macOS gives no recogniser, and can be tried again", async () => {
-        const made = setup([plugin("workbench"), plugin("voice")], { settings: JSON.stringify({ "voice.enabled": true }), services: { after: () => {}, voice: { listen: () => null } } })
-        await made.kernel.executeCommand("voice.listen")
-        await made.kernel.executeCommand("voice.listen")
-        assert.equal(made.host.alerts.filter((text) => /language and region/.test(text)).length, 2)
-    })
-
-    it("stops by itself, and when it is run again", async () => {
-        const made = await world()
-        const first = await made.listen()
+    it("says so when dictation does not start", async () => {
+        const made = world(Infinity)
+        await made.kernel.executeCommand("voice.search")
         made.elapse()
-        assert.deepEqual([first.stopped, made.host.alerts.at(-1)], [true, "Nothing recognised"])
-        const second = await made.listen()
-        await made.kernel.executeCommand("voice.listen")
-        assert.equal(second.stopped, true)
+        assert.match(made.host.alerts.at(-1), /Dictation did not start/)
     })
 })
 

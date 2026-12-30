@@ -124,21 +124,13 @@ Confetti, Fireworks, Snow, Rain, Thunder and "Emoji Rain…" play over the scree
 
 ## Voice
 
-This is an experiment, and on macOS 27 it did not work in our tests: macOS hears the phrase but reports no match. Switch the plugin Voice on and give "Listen for a Command" a key. Press it and say one of these within five seconds:
+"Search by Voice" opens the launcher with macOS's dictation on. Say what you look for, then press return as always. Give it a key:
 
-- the title of a command, such as "Toggle Dark Mode"; if several have the title, its category first, such as "Browser New Tab"
-- "open" and the name of an app
-- a phrase of your own from `voice.phrases`
-
-macOS recognises the speech on this Mac and asks once whether Hammerspoon 2 may use the microphone. A command that asks something, such as Restart, still asks on the screen. The launcher cannot take free text this way.
-
-This recognition works for English and not for German, and it fails when the region belongs to another language, such as English with the region Switzerland. Then give Hammerspoon 2 alone a plain English locale, and quit and open it:
-
-```bash
-defaults write net.tenshu.Hammerspoon-2 AppleLocale en_GB
+```json
+{ "key": "ctrl+alt+v", "global": true, "command": "voice.search" }
 ```
 
-`defaults delete net.tenshu.Hammerspoon-2 AppleLocale` takes it back.
+Dictation must be on in System Settings, Keyboard. It writes in the language you set there.
 
 ## Programs
 
@@ -146,7 +138,7 @@ Some plugins call a program, such as ripgrep or `gh`. While it is missing, their
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, Voice, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 
