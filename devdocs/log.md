@@ -1261,3 +1261,9 @@ Decision (owner): the README warns of it near the top, and Claude is to be kept 
 
 ## [2026-12-30] decision | Only the top section of the File menu is listed from another app
 Owner's wish. In Brave, Claude, VS Code and TextEdit it holds what opens or starts something; closing, saving and printing come after the first line. `sections` in an entry of `appmenus.apps` takes more. In the Finder the first section ends with closing.
+
+## [2026-12-30] finding | What can keep an agent from Hammerspoon's permissions
+- `hs2` reaches Hammerspoon through the Mach service `net.tenshu.Hammerspoon-2.ipc`. Under a macOS sandbox that denies the lookup of that name (`sandbox-exec`) `hs2` cannot connect, whatever script calls it. A check of the command's text cannot promise that.
+- With `hs.ipc` stopped no program gets in that way. In the owner's dotfiles nothing but the development of this Spoon uses `hs2`.
+- Keys sent to the launcher need the Accessibility permission, and a program that has it controls the Mac without the launcher.
+- The files in the config folder are run as code by Hammerspoon, so a program that may write there has its permissions too.
