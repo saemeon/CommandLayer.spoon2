@@ -1267,3 +1267,6 @@ Owner's wish. In Brave, Claude, VS Code and TextEdit it holds what opens or star
 - With `hs.ipc` stopped no program gets in that way. In the owner's dotfiles nothing but the development of this Spoon uses `hs2`.
 - Keys sent to the launcher need the Accessibility permission, and a program that has it controls the Mac without the launcher.
 - The files in the config folder are run as code by Hammerspoon, so a program that may write there has its permissions too.
+
+## [2026-12-30] finding | Claude's message box has the focus back 0.1 s after escape
+Read through accessibility with Claude in front: the message box had the focus before, nothing had it while the launcher was open, and the message box had it again 0.1 s after escape. So opening and escape alone do not lose it. Not checked: closing after a command was picked, such as starting music.
