@@ -1328,3 +1328,9 @@ Our own search, measured with 32 sentences (12 English, 12 German, 4 mixed, 4 th
 
 ## [2026-12-30] done | Send by Email
 Owner's wish: files selected in Finder as attachments. It is macOS's sharing, as AirDrop is, so the plugin `airdrop` became `share` (`share.airdrop`, `share.email`); it was in no release.
+
+## [2026-12-30] finding | Apple's model picks the right command for 23 of 28 sentences
+Measured with `fm` on an M5 Pro, 225 commands and 105 apps, one run, sentences made up by us: 28 that mean a command or an app, 4 that mean nothing.
+- The whole list: 23 of 28 right (English 11 of 12, German 9 of 12, mixed 3 of 4), none picked for the 4 others, 2.4 s in the median. With our own name match first, as the plugin does it, 25 of 28.
+- The 12 best rows of our search: 13 of 28, 0.4 s. The search finds no German words for English names, so the right command is mostly not on the short list. The plugin gives the whole list.
+- The 3 that stay wrong picked a neighbour ("heller machen" gave Toggle Dark Mode), so it shows its pick before it runs.
