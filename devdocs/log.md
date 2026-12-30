@@ -1325,3 +1325,6 @@ Owner: "lets explore all of this and try them all. i.e. build multiple plugins".
 - `fm`: a sentence becomes a command, picked by Apple's model on this Mac. The answer's form lists the names, so it cannot make one up. It shows its pick before it runs (`fm.askFirst`).
 - Siri: `scripts/say.sh` passes a sentence to `fm.run` through `hs2`; the shortcut is the person's own.
 Our own search, measured with 32 sentences (12 English, 12 German, 4 mixed, 4 that mean nothing): 4 of 28 were a clear and right match, none was wrong. People type names and speak in sentences.
+
+## [2026-12-30] done | Send by Email
+Owner's wish: files selected in Finder as attachments. It is macOS's sharing, as AirDrop is, so the plugin `airdrop` became `share` (`share.airdrop`, `share.email`); it was in no release.

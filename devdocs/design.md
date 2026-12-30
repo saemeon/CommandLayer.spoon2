@@ -360,7 +360,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.voice.dictate()` | Starts or stops macOS's dictation in the launcher's search field; false while the field cannot take it. |
 | `host.voice.isOn()`, `.text()` | Whether dictation is on, and what the field holds that it was started for; `null` once the field asks for something else. |
 | `host.effects.play(name, text)` | An effect over the screen: `confetti`, `fireworks`, `snow`, `rain`, `thunder`, or `emoji` with the signs of `text`. |
-| `host.sharing.airDrop({ paths, url, text })` | Opens AirDrop's window for one of the three; a text goes as a file. Rejects with the reason. |
+| `host.sharing.send(service, { paths, url, text })` | Opens the window of `airdrop` or `mail` (a new message) for one of the three; AirDrop gets a text as a file. Rejects with the reason. |
 | `host.translation.status(from, to)`, `.translate(text, from, to)` | macOS's own translation; `"installed"`, `"supported"` (not downloaded) or `"unsupported"`. |
 | `host.quickActions.add(event)` | Writes the two Quick Actions of the right-click menu, which open `hammerspoon2://<event>`; answers what went wrong, or null. |
 | `host.after(seconds, fn)` | A timer. |
@@ -587,7 +587,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `displays` | | `onlyDisplay` | `displays.resolution`, `displays.brightness.increase`, `displays.brightness.decrease`, `displays.makeMain` with `{ entry }` (a display's id) |
 | `layouts` | | | `layouts.select` with `{ layout }` (its name), `layouts.next` |
 | `effects` | | | `effects.confetti`, `effects.fireworks`, `effects.snow`, `effects.rain`, `effects.thunder`, `effects.emoji` with `{ text }` |
-| `airdrop` | | | `airdrop.send` with `{ item }` (a file, link or text; without one `finderSelection`, `selectedText`, then `activeTab`) |
+| `share` | | | `share.airdrop`, `share.email` with `{ item }` (a file, link or text; without one `finderSelection`, `selectedText`, then `activeTab`) |
 | `voice` | | | `voice.search` |
 | `fm` | | | `fm.run` with `{ text }`, a sentence in any words |
 | `radarr`, `sonarr` | | `radarrAddress`, `sonarrAddress`, item keys `radarrTitle`, `sonarrTitle` | `radarr.search`, `sonarr.search` with `{ query }`, `radarr.searchPage`, `sonarr.searchPage` with `{ page }` |

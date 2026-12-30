@@ -150,6 +150,7 @@ Search and ranking (2026-12-30):
 - [ ] `cmd+k`, Run without History: the row is not under Recently used
 - [ ] `cmd+k`, Add Search Words… on an app: the word finds it
 - [ ] `appmenus.apps`: the items of the named apps are in the first list from another app, and a pick runs them
+- [ ] Send by Email: two files selected in Finder become the attachments of one new message
 - [ ] Send with AirDrop: a file, a page and a selected text reach the phone; the window opens in front, and closing it says nothing
 - [ ] Effects: Confetti, Fireworks, Snow, Rain, Thunder and Emoji Rain look right and run smoothly
 - [ ] `displays `: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back

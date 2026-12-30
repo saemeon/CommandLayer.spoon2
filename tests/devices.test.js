@@ -364,19 +364,19 @@ describe("a key that is let go", () => {
     })
 })
 
-describe("airdrop", () => {
+describe("share", () => {
     const TEXT = { kind: "text", text: "hello" }
     const PAGE = { kind: "tab", id: "t", label: "Page", url: "https://example.com/a" }
     const FILES = { kind: "file", id: "f", label: "a.md", path: "/a.md", paths: ["/a.md", "/b.md"] }
 
-    async function send({ item, context = {}, fail } = {}) {
-        const sent = []
+    async function send({ command = "share.airdrop", item, context = {}, fail } = {}) {
+        const [sent, services] = [[], []]
         const others = () => ({ name: "others", context: Object.fromEntries(["finderSelection", "selectedText", "activeTab"].map((key) => [key, async () => context[key]])) })
-        const made = setup([plugin("workbench"), others, plugin("airdrop")], { services: { sharing: { airDrop: async (what) => { sent.push(what); if (fail) throw new Error(fail) } } } })
+        const made = setup([plugin("workbench"), others, plugin("share")], { services: { sharing: { send: async (service, what) => { sent.push(what); services.push(service); if (fail) throw new Error(fail) } } } })
         assert.deepEqual(made.problems, [])
-        await made.kernel.executeCommand("airdrop.send", item ? { item } : {})
+        await made.kernel.executeCommand(command, item ? { item } : {})
         await wait()
-        return { sent, alerts: made.host.alerts }
+        return { sent, services, alerts: made.host.alerts }
     }
 
     it("sends every selected file, a page's address, or a text", async () => {
@@ -393,6 +393,12 @@ describe("airdrop", () => {
         assert.deepEqual((await send({ context: { activeTab: PAGE } })).sent, [{ url: "https://example.com/a" }])
         const nothing = await send()
         assert.deepEqual([nothing.sent, nothing.alerts], [[], ["Nothing is selected and no page is in front"]])
+    })
+
+    it("attaches the files selected in Finder to an email", async () => {
+        const mail = await send({ command: "share.email", context: { finderSelection: FILES } })
+        assert.deepEqual([mail.services, mail.sent], [["mail"], [{ paths: ["/a.md", "/b.md"] }]])
+        assert.deepEqual((await send({ context: { finderSelection: FILES } })).services, ["airdrop"])
     })
 
     it("says why it was not sent", async () => {
