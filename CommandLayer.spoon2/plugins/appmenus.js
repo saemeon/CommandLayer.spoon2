@@ -81,13 +81,13 @@ function plugin(cl) {
             waiting = false
             const before = JSON.stringify([...chosen])
             const running = cl.host.applications.running()
-            for (const { app, menus, items } of cl.setting("apps")) {
+            for (const { app, menus, items, sections = 1 } of cl.setting("apps")) {
                 // The File menu is the third one, after Apple's and the app's own, in every language.
                 const found = cl.host.menus.items(app, (title, place) => menus ? menus.includes(title) : place === FILE_MENU)
                     .flatMap((menu) => (menu.items ?? []).map((item) => ({ ...item, path: [menu.title, item.title] })))
                 const name = running.find((each) => each.id === app)?.name ?? ""
                 // Without its menus the app is not running: what it had before stays, and a pick starts it.
-                if (found.length) chosen.set(app, found.filter((item) => !item.items && (items ? items.includes(item.title) : item.enabled !== false)).map((item) => rowOf(name, app, item)))
+                if (found.length) chosen.set(app, found.filter((item) => !item.items && (items ? items.includes(item.title) : item.enabled !== false && (item.section ?? 0) < sections)).map((item) => rowOf(name, app, item)))
             }
             if (JSON.stringify([...chosen]) !== before) cl.invalidate("appmenus.chosen")
         })
@@ -128,7 +128,8 @@ function plugin(cl) {
                     properties: {
                         app: { type: "string", description: "The app's bundle id, such as com.apple.finder." },
                         menus: { type: "array", items: { type: "string" }, description: "The menus to take, by title. Without it the File menu." },
-                        items: { type: "array", items: { type: "string" }, description: "Only these items, by title. Without it all that can be chosen from another app." },
+                        sections: { type: "integer", minimum: 1, description: "How many sections of each menu to take, from the top. Without it the first one." },
+                        items: { type: "array", items: { type: "string" }, description: "Only these items, by title. From any section. Without it what can be chosen from another app." },
                     },
                 },
             },

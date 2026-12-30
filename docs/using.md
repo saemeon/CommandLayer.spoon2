@@ -53,11 +53,12 @@ New Tab, New Window and New Private Window work from any app. They use the brows
 
 The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick "Add to Favorites". It then works from any app, and starts its own app if that is not running. "Set Keybinding…" gives it a key.
 
-For several items of an app, name the app in `settings.json`. Without `items` its whole File menu is listed, but for what cannot be chosen from another app:
+For several items of an app, name the app in `settings.json`. Its File menu is then listed up to the first line in it, but for what cannot be chosen from another app. `sections` takes more of the menu, `menus` names other menus, and `items` names single items:
 
 ```json
 "appmenus.apps": [
     { "app": "com.apple.finder" },
+    { "app": "com.apple.TextEdit", "sections": 2 },
     { "app": "com.brave.Browser", "items": ["New Private Window with Tor", "Reopen Closed Tab"] }
 ]
 ```

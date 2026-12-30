@@ -1258,3 +1258,6 @@ The owner sees the focus not going back. Letters typed after escape arrived in t
 ## [2026-12-30] finding | `hs2` gives any program Hammerspoon's permissions
 Found while testing: a window was closed through `hs2` after macOS had asked the owner about AppleScript. `hs.ipc.start()` in the person's `init.js` lets every program that runs `hs2` execute JavaScript in Hammerspoon.
 Decision (owner): the README warns of it near the top, and Claude is to be kept from `hs2` except in this repository. Other programs are left out of it.
+
+## [2026-12-30] decision | Only the top section of the File menu is listed from another app
+Owner's wish. In Brave, Claude, VS Code and TextEdit it holds what opens or starts something; closing, saving and printing come after the first line. `sections` in an entry of `appmenus.apps` takes more. In the Finder the first section ends with closing.

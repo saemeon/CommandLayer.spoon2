@@ -39,18 +39,20 @@ function shortcutOf(item) {
  * @param {any} bar The element of the menu bar
  * @param {() => number} now
  * @param {(title: string, place: number) => boolean} [wanted] Which menus of the bar are read, by title and place from 0
- * @returns {{ title: string, enabled: boolean, shortcut?: string, items?: any[] }[]} A separator has no title
+ * @returns {{ title: string, enabled: boolean, shortcut?: string, section?: number, items?: any[] }[]} A separator has no title; `section` counts those before
  */
 function readMenus(bar, now, wanted = () => true) {
     const until = now() + MAX_MS
     let nodes = 0
     const read = (parent) => {
         const found = []
+        let section = 0
         for (const [place, item] of parent.children().entries()) {
             if (++nodes > MAX_NODES || now() > until) break
             const title = item.attributeValue("AXTitle") ?? ""
+            if (!title) section++
             if (!title || (parent === bar && !wanted(title, place))) continue
-            const plain = { title, enabled: item.attributeValue("AXEnabled") !== false }
+            const plain = { title, enabled: item.attributeValue("AXEnabled") !== false, ...(section ? { section } : {}) }
             const [menu] = item.children()
             const shortcut = menu ? undefined : shortcutOf(item)
             found.push(menu ? { ...plain, items: read(menu) } : shortcut ? { ...plain, shortcut } : plain)

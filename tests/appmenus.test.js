@@ -96,8 +96,8 @@ describe("reading a menu bar", () => {
     it("copies the menus with their items, and leaves out separators", () => {
         const bar = element({}, [menu("File", item("New", "N", 0), item(null), item("Old", null, 0, null, { AXEnabled: false }), menu("Recent", item("a.md")))])
         assert.deepEqual(readMenus(bar, () => 0), [{ title: "File", enabled: true, items: [
-            { title: "New", enabled: true, shortcut: "⌘N" }, { title: "Old", enabled: false },
-            { title: "Recent", enabled: true, items: [{ title: "a.md", enabled: true }] },
+            { title: "New", enabled: true, shortcut: "⌘N" }, { title: "Old", enabled: false, section: 1 },
+            { title: "Recent", enabled: true, section: 1, items: [{ title: "a.md", enabled: true }] },
         ] }])
     })
 
@@ -237,7 +237,7 @@ describe("appmenus", () => {
     })
 
     it("lists the File menu of a chosen app while another is in front, and picks from it", async () => {
-        const menus = [{ title: "Apple", items: [leaf("Sleep")] }, { title: "Pages", items: [leaf("Hide")] }, { title: "Ablage", items: [leaf("New Letter"), leaf("Save", false), { title: "Recent", items: [leaf("Old")] }] }, { title: "View", items: [leaf("Zoom")] }]
+        const menus = [{ title: "Apple", items: [leaf("Sleep")] }, { title: "Pages", items: [leaf("Hide")] }, { title: "Ablage", items: [leaf("New Letter"), leaf("Save", false), { ...leaf("Close"), section: 1 }, { ...leaf("Print"), section: 2 }, { title: "Recent", items: [leaf("Old")] }] }, { title: "View", items: [leaf("Zoom")] }]
         const start = async (apps, more = {}) => {
             const asked = []
             const timers = []
@@ -258,6 +258,8 @@ describe("appmenus", () => {
         await made.elapse()
         assert.deepEqual(made.asked, [["pages", ["Ablage", "New Letter"]]])
         assert.deepEqual((await start([{ app: "pages", menus: ["View"] }])).menuRows(), [["Zoom", "Pages ▸ View"]])
+        assert.deepEqual((await start([{ app: "pages", sections: 2 }])).menuRows().map(([label]) => label).sort(), ["Close", "New Letter"])
+        assert.deepEqual((await start([{ app: "pages", items: ["Print"] }])).menuRows(), [["Print", "Pages ▸ Ablage"]])
         // An item that is asked for by name is there although it is grey from another app.
         assert.deepEqual((await start([{ app: "pages", items: ["Save"] }])).menuRows(), [["Save", "Pages ▸ Ablage"]])
         assert.deepEqual((await start([])).menuRows(), [])
