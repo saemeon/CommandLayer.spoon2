@@ -1421,3 +1421,9 @@ Left: a wait cannot be cancelled; the arguments are asked for before the conditi
 - Voice has a matcher of its own (`lib/spoken.js`) and hears fewer rows than typing finds: only commands, apps and `share.mails`. A log of what was heard and picked comes before any more tuning.
 - Fixed: rows listed outside the launcher did not wait for slow context keys, so voice heard "Connect" and not "Disconnect" while Tailscale was on.
 - Ideas: `kernel.js` in several files; a command id for each link and shell command of the person, so that keys, voice and `requires` treat them alike.
+
+## [2026-12-30] finding | Is voice another matcher and ranker?
+Owner's question. Half: a ranker orders rows for a person to pick from; voice runs one unseen, so it needs a judge that is certain or silent. Opus ran the sentences of the voice tests (`spoken.js` was tuned on them): the right row alone in 29 of 29 with `spoken.js`, 6 with `match.js`, and 11 with the small words removed, where it was first in 24. Run at once, "open printer" would have opened a private window.
+- The language model needs no new contract: `fm.run` takes a text, so the first list can offer it when nothing matches, and it runs on return.
+- What can be shared: the rows and the small words. When nothing is certain, the search could open without the small words (about 7 lines).
+- The question with yes, continue or stop belongs to `voice.js`, not `fm.js` (about 35 lines move); the two plugins call each other now.
