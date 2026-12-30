@@ -111,7 +111,7 @@ module.exports = (cl) => {
             id: "voice.search", title: "Speak a Command", category: "Voice", keywords: ["speech", "microphone"], icon: { symbol: "mic" },
             run: press, released: release,
         },
-        { id: "voice.matchName", title: "Find a Name in What Was Said", palette: false, after: "stay", run: (said) => spoken.matchName(cl, said) },
+        { id: "voice.matchName", title: "Find a Name in What Was Said", palette: false, after: "stay", run: (said, ctx) => spoken.matchName(cl, said, ctx) },
         { id: "voice.matchPrefix", title: "Find a Prefix in What Was Said", palette: false, after: "stay", run: (said) => spoken.matchPrefix(cl, said, cl.setting("prefixes")) }],
         dispose: stop,
     }

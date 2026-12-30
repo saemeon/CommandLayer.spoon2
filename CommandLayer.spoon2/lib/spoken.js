@@ -128,6 +128,55 @@ function firstMatch(guesses, rows) {
     return null
 }
 
+// The argument of a command that is an app, such as the one to quit.
+const appArgument = (command) => Object.entries(command?.args ?? {}).find(([, spec]) => [spec.kind].flat().includes("app"))
+
+/** The app with the longest name in a sentence, and the words beside it, or null. */
+function appIn(text, rows) {
+    const said = words(text)
+    let best = null
+    for (const app of rows.filter(({ kind }) => kind === "app")) {
+        for (const name of [app.label, ...app.names ?? []].map(words)) {
+            const at = said.findIndex((_, index) => name.length && name.every((word, i) => said[index + i] === word))
+            if (at >= 0 && name.length > (best?.length ?? 0)) best = { app, length: name.length, rest: [...said.slice(0, at), ...said.slice(at + name.length)] }
+        }
+    }
+    return best
+}
+
+/** The row of a command with its app, which its label names. */
+const withApp = (row, name, app) => ({ ...row, label: `${row.label} ${app.label}`, args: { ...row.args, [name]: app } })
+
+/**
+ * A command and the app it is for, such as "close Spotify". Here "close" can be a command's other name, since only few take an app.
+ * @param {any} cl
+ * @param {string} text
+ * @param {any[]} rows
+ */
+function appCommand(cl, text, rows) {
+    const found = appIn(text, rows)
+    if (!found) return null
+    const plain = (all) => all.filter((word) => !SMALL.has(word)).join(" ")
+    const said = plain(found.rest)
+    const fits = said ? cl.getCommands().filter((command) => appArgument(command) && [command.title, ...otherNames(command.title, synonyms)].some((name) => plain(words(name)) === said)) : []
+    const row = fits.length === 1 && rows.find((each) => each.kind === "command" && each.command === fits[0].id)
+    return row ? withApp(row, appArgument(fits[0])[0], found.app) : null
+}
+
+/**
+ * A row that takes an app, with the one that the sentence names or else the one it would take by itself, so that a person sees which.
+ * @param {any} cl
+ * @param {string} text
+ * @param {any} row
+ * @param {any[]} rows
+ * @param {any} ctx What the matcher's command got
+ */
+async function nameApp(cl, text, row, rows, ctx) {
+    const [name, spec] = row.kind === "command" && appArgument(cl.getCommands().find(({ id }) => id === row.command)) || []
+    const app = name && (appIn(text, rows)?.app ?? (spec.current && await cl.contextValue(ctx, spec.current)))
+    return app ? withApp(row, name, app) : row
+}
+
 // What says nothing about the row. More than for a name, as a person sees what the search finds.
 const NOT_SEARCHED = new Set([...SMALL, ...OPEN, ...PUT, ...AROUND, ...IT])
 
@@ -145,9 +194,12 @@ function withoutSmall(text) {
  * The matcher for names: one row that is certain, or none.
  * @param {any} cl
  * @param {{ text: string, guesses?: string[] }} said
+ * @param {any} ctx
  */
-async function matchName(cl, { text, guesses = [text] }) {
-    const row = firstMatch(guesses, await rowsToSay(cl))
+async function matchName(cl, { text, guesses = [text] }, ctx) {
+    const rows = await rowsToSay(cl)
+    const named = firstMatch(guesses, rows)
+    const row = named ? await nameApp(cl, text, named, rows, ctx) : guesses.map((guess) => appCommand(cl, guess, rows)).find(Boolean)
     return row && { rows: [row], certain: true }
 }
 
@@ -169,4 +221,4 @@ function matchPrefix(cl, { text, guesses = [text] }, prefixes) {
     return null
 }
 
-module.exports = { words, clearMatch, rowsToSay, withoutSmall, matchName, matchPrefix }
+module.exports = { words, clearMatch, rowsToSay, withoutSmall, matchName, matchPrefix, nameApp }

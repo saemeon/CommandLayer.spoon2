@@ -136,6 +136,7 @@ Tap the key and speak: it sends when you stop. Or hold it, speak and let go. Esc
 | You say | What happens |
 | --- | --- |
 | "dark mode", "open Safari, please" | The command or app with that name runs. |
+| "close Spotify", "hide Safari" | The command for the app that you named. Quit asks first. |
 | "put this window on the left" | Window: Left Half runs. "It" and "this" are the window in front. |
 | "open Safari and continue" | Safari opens, and it listens for the next command. |
 | "watch House" | A command with a prefix gets the rest, here the one of Plex. `voice.prefixes` lists the prefixes that you can say. |

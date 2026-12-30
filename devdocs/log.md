@@ -1452,3 +1452,6 @@ Owner: "restructure the whole thing like this … then we have a clear process o
 ## [2026-12-30] finding | Spoken numbers, and the search without small words
 - Numbers from one to six, "number two" and "the second one", with three voices of `say` as sound files: 44 of 45 were heard as the right row, one was not heard, and none picked a wrong row. A real voice is not tested.
 - The search with a whole sentence had the right row first in 8 of 29 cases, and in 24 with `withoutSmall`; in 16 cases that were not used for tuning, 4 and 14. It leaves out more words than the match for a name ("put", "this", "open" at any place), since a person looks at the list.
+
+## [2026-12-30] finding | "Close Spotify" was about to quit the app in front
+Owner: "it doesn't tell in this command which app". The model picks a command only, and Quit without an app takes the one in front. Now the app is found in the sentence and given to the command, by name without the model where the rest is a command's title or another name of it. Any row for an app shows which one, also when it is the one in front.

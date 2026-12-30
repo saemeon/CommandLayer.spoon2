@@ -41,13 +41,14 @@ module.exports = Object.assign((cl) => {
     }
 
     // A matcher: at most one row, which is shown first unless the person wants it at once.
-    async function match({ text }) {
+    async function match({ text }, ctx) {
         cl.alert("Thinking…")
-        const row = await choose(text, await spoken.rowsToSay(cl))
-        return row && { rows: [row], certain: !cl.setting("askFirst") }
+        const rows = await spoken.rowsToSay(cl)
+        const row = await choose(text, rows)
+        return row && { rows: [await spoken.nameApp(cl, text, row, rows, ctx)], certain: !cl.setting("askFirst") }
     }
 
-    const run = async ({ text }) => { await sentence.follow(cl, { text }, { matchers: [(said) => spoken.matchName(cl, said), match] }) }
+    const run = async ({ text }, ctx) => { await sentence.follow(cl, { text }, { matchers: [spoken.matchName.bind(null, cl), match].map((matcher) => (said) => matcher(said, ctx)) }) }
 
     return {
         name: "fm", displayName: "Apple's Language Model",

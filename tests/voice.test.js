@@ -124,6 +124,18 @@ describe("voice", () => {
         assert.deepEqual((await speak({ heard: { text: "lock mac" }, settings })).ran, [])
     })
 
+    it("quits the app that was named, not the one in front, and says which", async () => {
+        const quit = []
+        const applications = { running: () => [], frontmost: () => ({ id: "com.apple.Safari", name: "Safari" }), quit: (id) => { quit.push(id); return true } }
+        const say = (text, settings = {}) => speak({ heard: { text }, settings, services: { applications } })
+        const made = await say("Close Brave Browser.")
+        assert.deepEqual([made.host.view.placeholder, made.host.alerts, quit], ["Quit Brave Browser?", ["App: Quit Brave Browser"], []])
+        for (const text of ["quit VS Code", "please exit VS Code"]) await say(text, { "apps.confirmQuit": false })
+        await say("quit app", { "apps.confirmQuit": false, "quickOpen.synonyms": ["Quit, quit app"] })
+        assert.deepEqual(quit, ["com.microsoft.VSCode", "com.microsoft.VSCode", "com.apple.Safari"])
+        assert.equal((await say("close the window of Safari")).host.view.query, "close window Safari")
+    })
+
     it("takes a tap as the start, and the next one as the end", async () => {
         const made = world({ heard: { text: "lock screen" } })
         await made.press()
@@ -395,9 +407,9 @@ describe("fm", () => {
     const { formOf, readChoice } = plugin("fm")
     const says = (command) => ({ stdout: `\x1b[38;2;1;2;3m${JSON.stringify({ command })}\x1b[0m\n` })
 
-    async function run(text, reply, settings = {}) {
+    async function run(text, reply, settings = {}, services = {}) {
         const asked = []
-        const made = speakWorld(["fm"], { settings, answer: (program, args, options) => { if (program !== "/bin/sh") return null; asked.push({ args, form: JSON.parse(options.input) }); return reply } })
+        const made = speakWorld(["fm"], { settings, services, answer: (program, args, options) => { if (program !== "/bin/sh") return null; asked.push({ args, form: JSON.parse(options.input) }); return reply } })
         made.kernel.executeCommand("fm.run", { text })
         await wait(60)
         return Object.assign(made, { asked })
@@ -419,6 +431,14 @@ describe("fm", () => {
         await made.host.pick("System: Toggle Dark Mode")
         await wait()
         assert.deepEqual(made.ran.map(([id]) => id), ["others.dark"])
+    })
+
+    it("shows which app the picked command is for", async () => {
+        const applications = { running: () => [], frontmost: () => ({ id: "com.apple.Safari", name: "Safari" }) }
+        for (const [text, app] of [["I am done with Brave Browser", "Brave Browser"], ["I am done with this", "Safari"]]) {
+            const made = await run(text, says("App: Quit"), {}, { applications })
+            assert.equal(made.host.view.rows[0].label, `App: Quit ${app}`)
+        }
     })
 
     it("takes the sentence as it is typed, and shows it in the row", async () => {
