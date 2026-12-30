@@ -1448,3 +1448,7 @@ Owner: "restructure the whole thing like this … then we have a clear process o
 - The question with yes, continue or stop moved from `fm.js` to `lib/sentence.js`; `fm` and `voice` no longer call each other. The commands `voice.act`, `voice.next`, `voice.answer` and `voice.stop` are gone.
 - New: a number picks a row of any list that opened after speech, by `quickOpen.accept` with `index`.
 - The typed side stays as it is: one matcher of the kernel and an exchangeable ranker.
+
+## [2026-12-30] finding | Spoken numbers, and the search without small words
+- Numbers from one to six, "number two" and "the second one", with three voices of `say` as sound files: 44 of 45 were heard as the right row, one was not heard, and none picked a wrong row. A real voice is not tested.
+- The search with a whole sentence had the right row first in 8 of 29 cases, and in 17 with `withoutSmall`. A reviewer's longer list of words reached 24. In 16 cases that were not used for tuning it is 4 and 10. The list of `spoken.js` stays, as the strict match shares it.
