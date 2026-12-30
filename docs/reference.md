@@ -24,7 +24,7 @@ A prefix of a word ends with a space.
 | `claude ` | Claude: Ask… | [Claude](#claude) |
 | `context ` | Context | [Context](#context) |
 | `displays ` | Displays | [Displays](#displays) |
-| `do ` | Apple's Language Model: Do What I Say: `${text}` | [Apple's Language Model](#apples-language-model) |
+| `do ` | Apple's Language Model: Do What I Say | [Apple's Language Model](#apples-language-model) |
 | `files ` | Files | [Files](#files) |
 | `history ` | History | [Browser](#browser) |
 | `icons ` | Icons | [Codicons](#codicons) |

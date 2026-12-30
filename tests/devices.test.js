@@ -326,6 +326,19 @@ describe("fm", () => {
         assert.deepEqual(made.ran.map(([id]) => id), ["others.dark"])
     })
 
+    it("takes the sentence as it is typed, and shows it in the row", async () => {
+        const made = await run("lock screen", says("System: Toggle Dark Mode"))
+        made.kernel.enter({})
+        await wait()
+        await made.host.type("do make it darker")
+        const row = made.host.view.rows[0].label
+        assert.equal(row, "Apple's Language Model: Do What I Say make it darker")
+        await made.host.pick(row)
+        await wait(60)
+        assert.ok(made.asked[0].args.at(-1).endsWith('The user says: "make it darker"'))
+        assert.equal(made.host.view.rows[0].label, "System: Toggle Dark Mode")
+    })
+
     it("runs it at once when it may, but for a command that asks", async () => {
         assert.deepEqual((await run("make it darker", says("System: Toggle Dark Mode"), { "fm.askFirst": false })).ran.map(([id]) => id), ["others.dark"])
         assert.deepEqual((await run("the browser please", says("Safari"), { "fm.askFirst": false })).ran, [["apps.open", "Safari"]])

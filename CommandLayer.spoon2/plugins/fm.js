@@ -64,7 +64,7 @@ module.exports = Object.assign((cl) => {
             askFirst: { type: "boolean", default: true, description: "Show what the model picked and wait for return. A name you say exactly runs at once." },
         },
         commands: [{
-            id: "fm.run", title: "Do What I Say: ${text}", category: "Apple's Language Model", keywords: ["ask", "ai", "sentence"], icon: { symbol: "sparkles" }, prefix: "do ",
+            id: "fm.run", title: "Do What I Say", category: "Apple's Language Model", keywords: ["ask", "ai", "sentence"], icon: { symbol: "sparkles" }, prefix: "do ",
             args: { text: { text: true, placeholder: "Say what to do in your own words" } }, run,
         }],
     }
