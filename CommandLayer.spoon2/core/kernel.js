@@ -1504,13 +1504,12 @@ function create(host, options = {}) {
      * @param {any} current The open session, or null
      * @param {string | any} asked A command's id, or a command of the moment
      * @param {Record<string, any>} [given] Arguments that were given
-     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean }} [how]
+     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, ended?: { done: boolean, result: any } }} [how]
      * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
      */
     async function runCommand(current, asked, given, how = {}) {
         const command = typeof asked === "string" ? commands.get(asked) : asked
         const id = command?.id ?? asked
-        lastRun = { done: false, result: undefined }
         if (!command) {
             host.alert(`There is no command "${id}".`)
             return STAY
@@ -1625,7 +1624,7 @@ function create(host, options = {}) {
             failed(error)
             done = false
         }
-        lastRun = { done, result }
+        if (how.ended) Object.assign(how.ended, { done, result })
         if (!current || after === CLOSE) return CLOSE
         if (own) return leave(CLOSE)
         return after === BACK ? POP : STAY
@@ -1642,9 +1641,6 @@ function create(host, options = {}) {
         }
     }
 
-    // How the last command ended: `done` is false when it failed or a question was left.
-    let lastRun = { done: false, result: undefined }
-
     /**
      * Runs a command by id. Arguments that are missing are asked for.
      * @param {string} id
@@ -1657,10 +1653,13 @@ function create(host, options = {}) {
         return (await call(id === "quickOpen.input" ? question(args ?? {}) : id, args)).result
     }
 
+    // How a command ended: `done` is false when it failed or a question was left. Each call has its
+    // own, since another command can end in between.
     async function call(command, args) {
+        const ended = { done: false, result: undefined }
         // Run from inside an open launcher, the command asks in it.
-        await runCommand(session && !session.resolve ? session : null, command, args, { via: "call" })
-        return lastRun
+        await runCommand(session && !session.resolve ? session : null, command, args, { via: "call", ended })
+        return ended
     }
 
     // One question for a command that finds out while it runs: some text, or one of some options.

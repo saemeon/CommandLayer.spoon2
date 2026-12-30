@@ -1354,3 +1354,6 @@ Owner, after a test in the terminal with their own voice: "Good, build it in". `
 
 ## [2026-12-30] decision | Voice moves out of the repository
 Owner: "I don't want this in the productive repo yet. Let's keep this local for further development and experimentation." The plugins `voice` and `fm`, the listener and the script for Siri are now own plugins in the owner's folder. The kernel's `released` stays, since a plugin in that folder can use only the contract. Siri AI still has no German in 27.3, released on 2026-12-14 (https://www.apple.com/newsroom/2026/12/apple-expands-siri-ai-to-be-even-more-helpful-with-27-3-software-updates/).
+
+## [2026-12-30] finding | Two commands that overlap swapped their answers
+`executeCommand` read the result from one variable that all runs shared, so of two commands that ended together the first got the other's answer. It showed when a question was open and another command listened for a spoken answer. Each call has its own result now.
