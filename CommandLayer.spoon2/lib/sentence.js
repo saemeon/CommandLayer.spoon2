@@ -67,8 +67,9 @@ function withoutContinue({ text, guesses = [text] }) {
 async function run(cl, row) {
     await cl.executeCommand("quickOpen.hide")
     cl.alert(row.label)
-    // The row of an app is itself what its command opens.
-    return cl.executeCommand(row.command, row.kind === "app" ? { app: row } : row.args)
+    // The row of an app or a project is itself what its command opens.
+    const [name] = Object.entries(cl.getCommands().find(({ id }) => id === row.command)?.args ?? {}).find(([, spec]) => row.kind && [spec.kind].flat().includes(row.kind)) ?? []
+    return cl.executeCommand(row.command, name ? { [name]: row, ...row.args } : row.args)
 }
 
 /**
@@ -114,7 +115,7 @@ async function follow(cl, heard, { matchers, hear }) {
         }
         const shown = cl.executeCommand("quickOpen.input", {
             placeholder: hear ? `“${text}”: say yes, a number, continue or stop` : `“${text}”`,
-            options: [...rows.map((row, value) => ({ label: row.label, value, icon: row.icon })), { label: "Search for it instead", value: -1 }],
+            options: [...rows.map((row, value) => ({ label: row.label, value, icon: row.icon, description: row.description })), { label: "Search for it instead", value: -1 }],
         })
         const heardPick = hear ? hearPick(cl, hear) : null
         const value = await shown

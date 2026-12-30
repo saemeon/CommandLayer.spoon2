@@ -115,7 +115,7 @@ commands: [{
 }],
 ```
 
-Add it to the order: `"voice.matchers": ["voice.matchName", "notes.match", "voice.matchPrefix", "fm.match"]`.
+Add it to the order: `"voice.matchers": ["voice.matchName", "voice.matchList", "notes.match", "voice.matchPrefix", "fm.match"]`.
 
 ## Keys and passwords
 

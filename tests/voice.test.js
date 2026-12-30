@@ -152,6 +152,45 @@ describe("voice", () => {
         assert.deepEqual([made.ran.map(([id]) => id), made.calls.at(-1)], [["others.lock"], "finish"])
     })
 
+    it("finds the row of a list, with the word for the list as a hint", async () => {
+        const row = (kind, label) => ({ kind, id: label, label, command: `lists.${kind}` })
+        const lists = {
+            name: "lists", commands: [{ id: "lists.project", args: { project: { kind: "project" } }, run: ({ project }) => { opened.push(project.label) } }, { id: "lists.folder", args: { folder: { kind: "folder" } }, run: ({ folder }) => { opened.push(`folder ${folder.label}`) } }],
+            sources: {
+                "lists.projects": { mode: "list", pickers: ["root"], rows: () => ["CommandLayer.spoon2", "Commandlayer.spoon", "vscode-command-layer-extension", "wiki", "toolkit", "Safari", "pytemplate", "lock-tools"].map((label) => row("project", label)) },
+                "lists.folders": { mode: "list", rows: () => [row("folder", "wiki"), row("folder", "music")] },
+            },
+        }
+        const opened = []
+        const say = (text) => { opened.length = 0; return speak({ heard: { text }, extra: [() => lists], settings: { "voice.lists": { project: "lists.projects", folder: "lists.folders", app: "apps" } } }) }
+        for (const [text, name] of [["project wiki", "wiki"], ["Open the wiki project, please.", "wiki"], ["wiki", "wiki"], ["project Safari", "Safari"], ["projects tool kit", "toolkit"], ["folder wiki", "folder wiki"], ["project command layer spoon2", "CommandLayer.spoon2"]]) {
+            await say(text)
+            assert.deepEqual(opened, [name], text)
+        }
+        const three = ["CommandLayer.spoon2", "Commandlayer.spoon", "vscode-command-layer-extension"]
+        // Without the word, only names that begin so.
+        for (const [text, names] of [["project command layer", three], ["CommandLayer project", three], ["Open command layer project, please.", three], ["vscode command", three.slice(2)]]) {
+            const { host } = await say(text)
+            assert.deepEqual([opened, host.view.rows.map(({ label }) => label)], [[], [...names, "Search for it instead"]], text)
+        }
+        // The launcher's own commands have that name too, so the search shows all.
+        assert.equal((await say("command layer")).host.view.query, "command layer")
+        // What only sounds like it is shown first, an app stays the app, and a folder needs its word.
+        const near = await say("project pie template")
+        assert.deepEqual([opened, near.host.view.rows[0].label], [[], "pytemplate"])
+        for (const text of ["Safari", "Safari app"]) assert.deepEqual([(await say(text)).ran, opened], [[["apps.open", "Safari"]], []])
+        assert.deepEqual((await say("the studio app")).ran, [["apps.open", "Visual Studio Code"]])
+        assert.deepEqual([(await say("music")).host.view.query, opened], ["music", []])
+    })
+
+    it("has the lists read while the person speaks, since some come late", async () => {
+        let asked = 0
+        const slow = () => ({ name: "slow", sources: { slow: { mode: "list", rows: () => { asked++; return [] } } } })
+        const made = world({ heard: { text: "" }, extra: [slow], settings: { "voice.lists": { tab: "slow", gone: "no.list" } } })
+        await made.press()
+        assert.equal(asked, 1)
+    })
+
     it("gives what follows a prefix to its command", async () => {
         assert.deepEqual((await speak({ heard: { text: "Watch Dr. House, please." } })).ran, [["others.watch", { title: "Dr. House" }]])
         assert.deepEqual((await speak({ heard: { text: "What's house?", guesses: ["What's house?", "Watch house."] } })).ran, [["others.watch", { title: "house" }]])

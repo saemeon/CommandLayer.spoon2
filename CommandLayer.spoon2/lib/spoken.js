@@ -106,6 +106,8 @@ function clearMatch(text, rows) {
 const OWN = ["share.mails"]
 // The commands that take a sentence themselves.
 const WITHOUT = ["fm.", "voice."]
+// The rows that can be told apart by a number.
+const MOST = 9
 
 /**
  * The commands that can run now, the person's own ones, and the apps.
@@ -197,11 +199,10 @@ function withoutSmall(text) {
     return (kept.join(" ") || text).replace(/[\s.,!?]+$/, "")
 }
 
-/** Whether several rows have all the words of a text in their names, so the search lists them. */
-function namesSeveral(text, rows) {
-    const said = words(withoutSmall(text))
-    return rows.filter(({ label }) => said.every((word) => words(label).includes(word))).length > 1
-}
+// The rows that have all the words of a text in their names.
+const havingAll = (text, rows) => { const said = words(withoutSmall(text)); return rows.filter(({ label }) => said.every((word) => words(label).includes(word))) }
+/** Whether the search has several rows for a text. */
+const namesSeveral = (text, rows) => havingAll(text, rows).length > 1
 
 /**
  * The matcher for names: one row that is certain, or none.
@@ -214,6 +215,54 @@ async function matchName(cl, { text, guesses = [text] }, ctx) {
     const named = firstMatch(guesses, rows)
     const row = named ? await nameApp(cl, text, named, rows, ctx) : guesses.map((guess) => appCommand(cl, guess, rows)).find(Boolean)
     return row && { rows: [row], certain: true }
+}
+
+// "CommandLayer.spoon2" is said "command layer spoon two".
+const partsOf = (label) => words(label.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2"))
+
+/**
+ * The rows of a list with a name as it was said, in any pieces: "command layer" is CommandLayer.
+ * @param {string[]} said
+ * @param {any[]} rows
+ * @param {boolean} [fromStart] A part counts only at the start of the name
+ * @returns {{ rows: any[], how: "whole" | "part" | "near" }} The whole name, else what begins a name or a word in it, else what sounds like one
+ */
+function piecesIn(said, rows, fromStart = false) {
+    const key = said.join("")
+    const named = rows.filter((row) => row.command).map((row) => ({ row, parts: partsOf(row.label) }))
+    const those = (fits) => named.filter(({ parts }) => fits(parts)).map(({ row }) => row)
+    const whole = those((parts) => parts.join("") === key)
+    if (whole.length) return { rows: whole, how: "whole" }
+    const part = key.length < 3 ? [] : those((parts) => parts.join("").startsWith(key) || (!fromStart && (parts.some((_, index) => parts.slice(index).join("").startsWith(key)) || said.every((word) => parts.includes(word)))))
+    if (part.length) return { rows: part, how: "part" }
+    return { rows: key.length > 4 ? those((parts) => distance(key, parts.join("")) <= 0.3 * key.length) : [], how: "near" }
+}
+
+/**
+ * The matcher for the rows of lists. A word at the start or the end says which list, such as "project command layer".
+ * Without it, only the lists in the first picker are asked, and the start of a name counts only when no command has it.
+ * @param {any} cl
+ * @param {{ text: string, guesses?: string[] }} said
+ * @param {Record<string, string>} lists The source for each word
+ */
+async function matchList(cl, { text, guesses = [text] }, lists) {
+    const sources = cl.getSources().filter(({ name, mode }) => mode === "list" && Object.values(lists).includes(name))
+    const rowsOf = new Map(await Promise.all(sources.map(async ({ name }) => [name, await cl.getRows(name)])))
+    // "App" is a small word too, but here it can be the one for a list.
+    const plain = (guess) => { const said = words(guess).filter((word) => !SMALL.has(word) || lists[word]); return said.length > 1 && OPEN.has(said[0]) ? said.slice(1) : said }
+    for (const guess of guesses) {
+        const said = plain(guess)
+        for (const [word, name] of Object.entries(lists)) {
+            const isWord = (each) => each === word || each === `${word}s`
+            const rest = isWord(said[0]) ? said.slice(1) : isWord(said[said.length - 1]) ? said.slice(0, -1) : []
+            const found = rest.length ? piecesIn(rest, rowsOf.get(name) ?? []) : null
+            if (found?.rows.length) return { rows: found.rows.slice(0, MOST), certain: found.how !== "near" }
+        }
+    }
+    const said = plain(text)
+    const found = said.length ? piecesIn(said, sources.filter(({ pickers }) => [pickers].flat().includes("root")).flatMap(({ name }) => rowsOf.get(name)), true) : null
+    if (!found?.rows.length || found.how === "near" || (found.how === "part" && havingAll(text, await rowsToSay(cl)).length)) return null
+    return { rows: found.rows.slice(0, MOST), certain: found.how === "whole" }
 }
 
 /**
@@ -234,4 +283,4 @@ function matchPrefix(cl, { text, guesses = [text] }, prefixes) {
     return null
 }
 
-module.exports = { words, clearMatch, rowsToSay, withoutSmall, matchName, matchPrefix, nameApp, namesSeveral }
+module.exports = { words, clearMatch, rowsToSay, withoutSmall, matchName, matchList, matchPrefix, nameApp, namesSeveral }

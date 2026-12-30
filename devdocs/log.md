@@ -1458,3 +1458,10 @@ Owner: "it doesn't tell in this command which app". The model picks a command on
 
 ## [2026-12-30] finding | "Screen" opened Screen Sharing
 Owner: "screen just goes to screen sharing". An app came first whenever only one app fitted, however many commands fitted too. Without "open" a command now competes when it has the word in its title, and not when only its category has it, as in "VS Code: New Terminal".
+
+## [2026-12-30] decision | A word such as "project" says which list is meant
+Owner: "if I say project command layer, it's kind of like a list as a hint"; "naturally I would say CommandLayer project or Spotify app or Reddit tab".
+- `voice.lists` maps such a word to a source, beside `voice.prefixes`. So no new field for plugins, and the typed search stays as it is, where the prefix does this.
+- Names are compared in pieces, without spaces, dots and capitals: "command layer" is `CommandLayer.spoon2`.
+- With the word, one row runs and several are shown. Without it, only a whole name runs.
+- Files stay out ("I think it's too much"). Snippets cannot be said: Raycast keeps them and gives no list.

@@ -136,10 +136,14 @@ Tap the key and speak: it sends when you stop. Or hold it, speak and let go. Esc
 | You say | What happens |
 | --- | --- |
 | "dark mode", "open Safari, please" | The command or app with that name runs. |
+| "project wiki", "open the wiki project" | The project wiki opens. The word says which list is meant, first or last. |
+| "Reddit tab", "music folder", "Notes app" | The same for an open tab, a folder zoxide knows, and an app. |
 | "close Spotify", "hide Safari" | The command for the app that you named. Quit asks first. |
 | "put this window on the left" | Window: Left Half runs. "It" and "this" are the window in front. |
 | "open Safari and continue" | Safari opens, and it listens for the next command. |
 | "watch House" | A command with a prefix gets the rest, here the one of Plex. `voice.prefixes` lists the prefixes that you can say. |
+
+When several rows of that list fit, they are shown. `voice.lists` has these words, each with its list, so you can add one: `"bookmark": "browser.bookmarks"`. It replaces the shipped words, so keep those you use.
 
 A word that is heard wrongly again and again becomes a search word of the right row: `cmd+k`, "Add Search Words…". When nothing fits, the search opens with what you said, without words such as "could you please".
 
@@ -153,7 +157,7 @@ While a list is open after you spoke, it listens for your pick for some seconds:
 | "stop" | The list closes. |
 | anything else | It is taken as the next command. |
 
-What you mean is found by matchers, one after the other: a name, a prefix with a text, then Apple's language model. `voice.matchers` has their order. A [plugin](plugins.md#a-matcher-for-what-you-say) can add one.
+What you mean is found by matchers, one after the other: a name, a row of a list, a prefix with a text, then Apple's language model. `voice.matchers` has their order. A [plugin](plugins.md#a-matcher-for-what-you-say) can add one.
 
 `voice.languages` has the languages you speak, `en_US` at first. Each must be a language of Dictation in System Settings, Keyboard. `voice.silence` is how long you are quiet until it sends.
 
