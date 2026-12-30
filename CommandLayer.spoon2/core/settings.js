@@ -181,24 +181,30 @@ function readKeybindings(input, source) {
 
 /**
  * Applies removals: an entry whose command starts with `-` removes the entries before it
- * for that command, on its key only when it names one.
+ * for that command, on its key only when it names one, and with its condition only when it has one.
  * @param {Keybinding[]} entries Every entry, oldest first
- * @returns {{ kept: Keybinding[], removed: (Keybinding & { by: string })[] }} `by` is where the removal was written
+ * @returns {{ kept: Keybinding[], removed: (Keybinding & { by: string })[], idle: Keybinding[] }} `by` is where the
+ *   removal was written; `idle` are the removals whose condition no key has
  */
 function effectiveKeybindings(entries) {
     let kept = []
     const removed = []
+    const idle = []
+    const plain = (clause) => clause.replace(/\s+/g, "")
     for (const entry of entries) {
         if (entry.command.startsWith("-")) {
             const command = entry.command.slice(1)
             const stays = (e) => e.command !== command || (entry.chord !== null && e.chord !== entry.chord)
-            removed.push(...kept.filter((e) => !stays(e)).map((e) => ({ ...e, by: entry.source })))
+                || (entry.when !== undefined && (!e.when || plain(e.when) !== plain(entry.when)))
+            const gone = kept.filter((e) => !stays(e))
+            if (entry.when !== undefined && !gone.length) idle.push(entry)
+            removed.push(...gone.map((e) => ({ ...e, by: entry.source })))
             kept = kept.filter(stays)
         } else {
             kept.push(entry)
         }
     }
-    return { kept, removed }
+    return { kept, removed, idle }
 }
 
 /**

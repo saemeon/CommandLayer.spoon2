@@ -78,7 +78,7 @@ The launcher reloads the files when they are saved and shows mistakes in one ale
 
 ## Keys
 
-An entry of `keybindings.json` is `{ "key", "command", "args", "when" }`. An entry whose command starts with `-` removes a default key. With `"global": true` the key works everywhere, without it only while the launcher is open.
+An entry of `keybindings.json` is `{ "key", "command", "args", "when" }`. An entry whose command starts with `-` removes a default key; with a `when`, only a key with that same condition. With `"global": true` the key works everywhere, without it only while the launcher is open.
 
 Another key for the launcher:
 

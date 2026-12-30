@@ -1174,3 +1174,7 @@ no footer; other fields of a choice are handed back and not drawn. All rows have
 A row with `valid: false` as a heading is dimmed, takes a whole row and a `⌘` digit, and the arrow keys stop on it. `frame` and `onSelectionChange` are the only ways to put something beside it.
 `hs.ui.window` is native too, but has no text field, no scrolling and no glass, and is a normal window, not a panel that leaves the other app active. So a list of our own needs a web view (measured above).
 The project takes such requests: colours (#236, 8 days), text sizes (#226, 14 days), `onSelectionChange` (#390, 2 days), `frame` (#449, the same day).
+
+## [2026-12-30] done | The key beside a command works now, and a removal respects its condition
+Found by reading VS Code's source against ours. The key shown was the newest one, also when its `when` did not hold; now it is the newest that does. A condition on the row or the list is not known there, so such a key is shown.
+A `-command` entry with a `when` removed every key of the command. It removes the keys with the same condition now, and one that matches none is a problem. VS Code compares by implication, so `a` also removes `a && b`; here the conditions must be the same, spaces aside.

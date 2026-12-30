@@ -212,6 +212,58 @@ describe("keybindings", () => {
         assert.deepEqual(problems.filter((p) => p.source === "keybindings.json"), [])
     })
 
+    it("removes only the keys with the same condition when the removal has one, and says when there is none", () => {
+        const [one, two] = [
+            { key: "cmd+u", command: "demo.open", when: "frontmostApp == 'a'" },
+            { key: "cmd+u", command: "demo.open", when: "online" },
+        ]
+        const keysOf = (...removals) => {
+            const { kernel, problems } = setup([demo()], { keybindings: JSON.stringify([one, two, ...removals]) })
+            return {
+                left: kernel.getKeybindings().filter((entry) => entry.command === "demo.open").map((entry) => entry.when),
+                said: problems.filter((p) => p.source === "keybindings.json").map((p) => p.message),
+            }
+        }
+        assert.deepEqual(keysOf({ key: "cmd+u", command: "-demo.open", when: "frontmostApp=='a'" }), { left: ["online"], said: [] })
+        assert.deepEqual(keysOf({ command: "-demo.open", when: "online" }), { left: ["frontmostApp == 'a'"], said: [] })
+        assert.deepEqual(keysOf({ key: "cmd+u", command: "-demo.open" }), { left: [], said: [] })
+        assert.deepEqual(keysOf({ key: "cmd+u", command: "-demo.open", when: "offline" }), {
+            left: ["frontmostApp == 'a'", "online"], said: ['cmd+u: no key of "demo.open" has the condition "offline", so nothing is removed'],
+        })
+    })
+
+    it("shows a key beside a command only while its condition holds", async () => {
+        let app = "com.a"
+        const plugin = () => ({
+            name: "z", commands: ["one", "two", "three"].map((name) => ({ id: `z.${name}`, title: name, run() {} })),
+            context: { front: () => app },
+            pickers: [{ name: "root", sources: ["commands"] }, { name: "view", commands: ["z.one"] }],
+            keybindings: [
+                { key: "cmd+1", command: "z.one" },
+                { key: "cmd+2", command: "z.one", when: "front == 'com.a'" },
+                { key: "cmd+3", command: "z.two", when: "front == 'com.a'" },
+                { key: "cmd+4", command: "z.three", when: "viewItem == 'app'" },
+            ],
+        })
+        const { kernel, host } = setup([plugin])
+        const shown = async (picker) => {
+            kernel.enter({ picker })
+            await tick()
+            const found = Object.fromEntries(host.view.rows.map((row) => [row.label, row.description]))
+            host.presenter.onDismiss?.("away")
+            await tick()
+            return found
+        }
+        const first = await shown("root")
+        assert.deepEqual([first.one, first.two], ["⌘2", "⌘3"])
+        // Whether this one works depends on the row, so it is shown.
+        assert.equal(first.three, "⌘4")
+        app = "com.b"
+        const second = await shown("root")
+        assert.deepEqual([second.one, second.two], ["⌘1", undefined])
+        assert.equal((await shown("view")).one, "⌘1")
+    })
+
     it("reports entries that are wrong and does not bind them", () => {
         const { kernel, problems } = setup([demo()], {
             keybindings: `[

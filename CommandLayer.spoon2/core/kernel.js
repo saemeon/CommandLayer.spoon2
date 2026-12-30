@@ -640,7 +640,11 @@ function create(host, options = {}) {
         const user = settingsFile.readKeybindings(files.keybindings ?? null, "keybindings.json")
         problems.push(...user.problems)
         entries.push(...user.entries)
-        ;({ kept: keybindings, removed: removedKeybindings } = settingsFile.effectiveKeybindings(entries))
+        const effective = settingsFile.effectiveKeybindings(entries)
+        ;({ kept: keybindings, removed: removedKeybindings } = effective)
+        for (const { chord, command, when: clause, source } of effective.idle) {
+            problem(source, `${chord ? `${chord}: ` : ""}no key of "${command.slice(1)}" has the condition "${clause}", so nothing is removed`)
+        }
         for (const entry of keybindings) {
             if (!commands.has(entry.command)) {
                 const off = described.find((each) => !plugins.has(each.name) && owns(each, entry.command))
@@ -717,11 +721,13 @@ function create(host, options = {}) {
 
     const titleOf = (command) => command.category ? `${command.category}: ${command.title}` : command.title
 
-    function firstChord(id) {
-        for (let i = keybindings.length - 1; i >= 0; i--) {
-            if (keybindings[i].command === id && keybindings[i].args === undefined) return symbols(keybindings[i].chord)
-        }
-        return undefined
+    // The newest key of a command that works now. What a condition asks of the row or the list
+    // is not known here, so such a key is shown.
+    function firstChord(id, test) {
+        const ofRow = (key) => ["viewItem", "activePicker", "hasQuery"].includes(key) || contextKeys.get(key)?.item
+        const works = (clause) => when.evaluate(clause, test) || when.keys(clause).some(ofRow)
+        const found = keybindings.findLast((entry) => entry.command === id && entry.args === undefined && works(entry.when))
+        return found && symbols(found.chord)
     }
 
     // The palette: every command with a title, unless it says `palette: false`.
@@ -733,7 +739,7 @@ function create(host, options = {}) {
             if (!when.evaluate(command.when, test)) continue
             rows.push({
                 kind: "command", id: command.id, label: titleOf(command).replace("${query}", "…"),
-                description: firstChord(command.id), keywords: [command.id], command: command.id, icon: command.icon,
+                description: firstChord(command.id, test), keywords: [command.id], command: command.id, icon: command.icon,
             })
         }
         return rows
@@ -836,7 +842,8 @@ function create(host, options = {}) {
     // The rows of a picker that names its commands: each command as it is, with what the
     // entry changes, or another picker, which goes back to this one.
     /** @returns {any[]} */
-    function namedRows(spec) {
+    function namedRows(spec, ctx) {
+        const test = lookup(ctx)
         return entriesOf(spec).flatMap(({ command: id, picker, args, title, icon, mnemonic, after, repeat, when: clause }, index) => {
             if (picker) {
                 const target = pickers.get(picker)
@@ -845,7 +852,7 @@ function create(host, options = {}) {
             const command = commands.get(id)
             return command ? [{
                 kind: "command", id, key: `view:${spec.name}:${index}`, command: id, args, mnemonic, after, repeat, when: clause && command.when ? `(${clause}) && (${command.when})` : clause ?? command.when,
-                label: title ?? (command.title ?? id).replace("${query}", "…"), icon: icon ?? command.icon, description: firstChord(id),
+                label: title ?? (command.title ?? id).replace("${query}", "…"), icon: icon ?? command.icon, description: firstChord(id, test),
             }] : []
         })
     }
@@ -952,7 +959,7 @@ function create(host, options = {}) {
         const listNames = names.filter((name) => level.lists.has(name))
         if (!level.combined) {
             const fixed = typeof spec.rows === "function" ? spec.rows() : list(spec.rows)
-            level.combined = fixed.concat(namedRows(spec), ...listNames.map((name) => level.lists.get(name).rows))
+            level.combined = fixed.concat(namedRows(spec, ctx), ...listNames.map((name) => level.lists.get(name).rows))
         }
         const score = spec.order === "given" || spec.commands ? () => 0 : (row) => frecency.score(rowKey(row), host.now())
         const seen = new Set()
