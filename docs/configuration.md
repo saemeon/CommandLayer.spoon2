@@ -24,6 +24,8 @@ Every setting, with its default, is in the [reference](reference.md).
 
 "Open Settings", in the launcher or the menu bar, opens it. It needs macOS 26 or later.
 
+The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock. A click on that icon opens Hammerspoon's console. To open these settings instead, choose "Call hs.onRelaunch" for "When launched while running" in Hammerspoon's own settings, on the page Advanced.
+
 | Page | What is on it |
 |---|---|
 | Changed | Everything you have changed |

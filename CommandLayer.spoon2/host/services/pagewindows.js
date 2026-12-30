@@ -68,7 +68,8 @@ function pageWindow(host, page) {
                     .onMessage("commandlayer", (message) => answer ? answer(message) : { error: "The launcher is loading" })
                     .loadHTML(html)
                 const w = Math.min(page.w, screen.w)
-                const h = Math.min(page.h, screen.h)
+                // Some of the desktop stays in view on a small screen.
+                const h = Math.min(page.h, screen.h * 0.9)
                 const window = hs.ui.window({ x: screen.x + (screen.w - w) / 2, y: screen.y + (screen.h - h) / 2, w, h })
                     .windowTitle(page.title).allowResize(true).webview(view)
                 /** @type {{ window: HSUIWindow, view: UIWebView, closed?: () => void }} */
@@ -90,7 +91,7 @@ function pageWindow(host, page) {
 }
 
 module.exports = (host) => ({
-    settingsWindow: pageWindow(host, { title: "Command Layer Settings", file: "settings.html", w: 960, h: 640 }),
+    settingsWindow: pageWindow(host, { title: "Command Layer Settings", file: "settings.html", w: 1040, h: 960 }),
     welcomeWindow: pageWindow(host, { title: "Welcome to Command Layer", file: "welcome.html", w: 720, h: 640 }),
     formWindow: pageWindow(host, { title: "Command Layer Form", file: "form.html", w: 460, h: 380 }),
 })

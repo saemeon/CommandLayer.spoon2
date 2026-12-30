@@ -1223,3 +1223,6 @@ As VS Code's command palette does.
 ## [2026-12-30] done | Strictness and more typing mistakes
 `quickOpen.matchStrictness` (default medium) leaves out a fuzzy match whose letters are scattered inside words; before, `displ` found "Show Problems". `quickOpen.typoTolerance` is a number from 0 to 4 (default 2), at most one for every four letters. Regex is left out: a half-typed one is invalid, and `^`, `!` and `|` do most of it.
 Worst case in node, 5,000 rows that all match: 20 to 40 ms; the first text of a list 50 ms.
+
+## [2026-12-30] finding | Why the console opens with the settings window
+A window made with `hs.ui.window` belongs to Hammerspoon 2: its name, its Dock icon. A click on the icon, or launching the app again, shows the console by default ("When launched while running", Advanced). With "Call hs.onRelaunch" it calls the config; the settings window answers that, unless the person's own config does. An icon and a name of its own would need a separate app.

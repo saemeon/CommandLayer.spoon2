@@ -368,7 +368,11 @@ function plugin(cl) {
     }
 
     // The settings are known only after every plugin has loaded.
-    cl.host.after?.(0, () => { if (!disposed) cl.host.settingsWindow.connect(handle) })
+    cl.host.after?.(0, () => {
+        if (disposed) return
+        cl.host.settingsWindow.connect(handle)
+        cl.host.hammerspoon?.onRelaunch?.(() => { cl.executeCommand("settingswindow.open") })
+    })
 
     return {
         name: "settingswindow", displayName: "Settings Window",
@@ -398,6 +402,7 @@ function plugin(cl) {
         dispose() {
             disposed = true
             cl.host.settingsWindow?.disconnect(handle)
+            cl.host.hammerspoon?.onRelaunch?.(null)
         },
     }
 }

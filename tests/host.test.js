@@ -26,6 +26,27 @@ const fakeFs = {
     pathToAbsolute: (file) => fs.existsSync(file) ? fs.realpathSync(file) : null,
 }
 
+describe("a click on Hammerspoon's Dock icon", () => {
+    it("is answered, unless the person's own config does", () => {
+        const { hammerspoon } = require("../CommandLayer.spoon2/host/services/hammerspoon.js")()
+        const before = globalThis.hs
+        const hs = globalThis.hs = /** @type {any} */ ({ onRelaunch: null })
+        try {
+            const mine = () => {}
+            hammerspoon.onRelaunch(mine)
+            assert.equal(hs.onRelaunch, mine)
+            hammerspoon.onRelaunch(null)
+            assert.equal(hs.onRelaunch, null)
+            const theirs = hs.onRelaunch = () => {}
+            hammerspoon.onRelaunch(mine)
+            hammerspoon.onRelaunch(null)
+            assert.equal(hs.onRelaunch, theirs)
+        } finally {
+            globalThis.hs = before
+        }
+    })
+})
+
 describe("the host's files, behind symbolic links", () => {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "commandlayer-")))
     const dotfiles = path.join(root, "dotfiles")
