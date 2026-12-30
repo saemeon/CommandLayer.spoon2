@@ -38,6 +38,15 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows; open a title in Plex
 - Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
+- From Hammerspoon's whole API (read 2026-12-30, version 2.0.1), noted and not started:
+  - Voice (owner): `hs.voicecontrol` knows a fixed list of phrases and reports which one was said; no free text. So an input beside the keys, not a presenter: hold a key, say a command, an alias or a row of the open list. Needs the microphone permission. How well it hears names is not tried.
+  - Confetti of our own (owner): `hs.canvas.animate`, on a canvas that takes no clicks. Then it works without Raycast.
+  - Share… on a file, a link or selected text: `hs.sharing.servicesFor`, AirDrop, Mail and Messages as rows.
+  - Displays: resolution, brightness and main screen (`HSScreen.setMode`, `setBrightness`, `setPrimary`).
+  - Keyboard layouts as rows (`hs.keycodes.layouts`, `setLayout`).
+  - A notification when a long command ends, with a button that shows the output (`hs.notify`).
+  - Sites and plugins with a secret: `hs.keychain`; the context key "in a meeting": `hs.camera`.
+
 ## Topics
 
 ### Core
