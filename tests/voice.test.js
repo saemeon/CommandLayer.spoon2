@@ -217,7 +217,7 @@ describe("voice", () => {
 
     it("searches without the small words of a sentence", async () => {
         const { withoutSmall } = require("../CommandLayer.spoon2/lib/spoken.js")
-        for (const [said, kept] of [["Could you please open the screen?", "screen"], ["screen", "screen"], ["Open.", "Open"], ["please", "please"], ["Dr. House", "Dr. House"]]) assert.equal(withoutSmall(said), kept, said)
+        for (const [said, kept] of [["Could you please open the screen?", "screen"], ["Safari öffnen", "Safari"], ["put this window on the left", "window left"], ["screen", "screen"], ["Open.", "Open"], ["please", "please"], ["Dr. House", "Dr. House"]]) assert.equal(withoutSmall(said), kept, said)
         assert.equal((await speak({ heard: { text: "Could you open the screen, please?" } })).host.view.query, "screen")
     })
 })

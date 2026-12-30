@@ -128,15 +128,17 @@ function firstMatch(guesses, rows) {
     return null
 }
 
+// What says nothing about the row. More than for a name, as a person sees what the search finds.
+const NOT_SEARCHED = new Set([...SMALL, ...OPEN, ...PUT, ...AROUND, ...IT])
+
 /**
- * A sentence without its small words, for the search. A word such as "open" is left out where the search would look for it.
+ * A sentence without its small words, for the search.
  * @param {string} text
  * @returns {string} The whole text when nothing else is left
  */
 function withoutSmall(text) {
-    const kept = text.split(/\s+/).filter((part) => { const said = words(part); return said.length && !said.every((word) => SMALL.has(word)) })
-    const named = kept.length > 1 && OPEN.has(words(kept[0])[0]) ? kept.slice(1) : kept
-    return named.join(" ").replace(/[\s.,!?]+$/, "") || text
+    const kept = text.split(/\s+/).filter((part) => words(part).some((word) => !NOT_SEARCHED.has(word)))
+    return (kept.join(" ") || text).replace(/[\s.,!?]+$/, "")
 }
 
 /**
