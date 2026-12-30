@@ -153,7 +153,9 @@ Search and ranking (2026-12-30):
 - [ ] Send with AirDrop: a file, a page and a selected text reach the phone; the window opens in front, and closing it says nothing
 - [ ] Effects: Confetti, Fireworks, Snow, Rain, Thunder and Emoji Rain look right and run smoothly
 - [ ] `displays `: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back
-- [ ] Search by Voice: a command and an app that run by themselves, words that fit several rows, Restart asks; is 1.5 seconds right? Keep it or throw it away
+- [ ] Speak a Command: hold the key and let it go, tap before and after; are the first words lost while dictation begins?
+- [ ] Do What I Say: ten sentences of your own; does it pick the right command, and is it quick enough?
+- [ ] Siri: a shortcut with `scripts/say.sh`; which of the three ways stays?
 - [ ] `settigns`, `theme` and `reboot` find System Settings, Toggle Dark Mode and Restart
 
 Everyday commands (2026-12-29):

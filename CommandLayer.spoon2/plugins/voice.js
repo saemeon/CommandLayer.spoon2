@@ -1,91 +1,87 @@
-// Speak instead of typing: the launcher opens with macOS's dictation on, and its own search finds what
-// was said. When that is clearly one command or app, it runs after a short pause.
+// Speak instead of typing: the launcher opens with macOS's dictation on. Hold the key, speak and let it
+// go, or tap it and tap it again. Another command gets the text, such as `fm.run`, or the launcher's own
+// names are looked through.
 
 "use strict"
 
-// The search field takes dictation a moment after the launcher opens, and macOS needs another to begin.
+const spoken = require("../lib/spoken.js")
+
 const EVERY = 0.1
-const TRIES = 20
-const LOOK_EVERY = 0.3
-const BEGINS_WITHIN = 4
+// The search field takes dictation a moment after the launcher opens.
+const START_WITHIN = 2
+// A key that was down for less is a tap: dictation stays on until the next one.
+const TAP = 0.5
+// Dictation writes the last words a little after they were said.
+const QUIET = 0.7
+const END_WITHIN = 4
 
-const words = (text) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").match(/[\p{L}\p{N}]+/gu) ?? []
-// Said before or after the name of an app, in English and German.
-const OPEN = new Set(["open", "launch", "start", "offne", "offnen", "starte", "starten"])
+module.exports = (cl) => {
+    /** @type {{ since: number, ending: boolean } | null} */
+    let speaking = null
 
-/**
- * The one row that was clearly meant: the only one with this name, or the only one with all these
- * words. With a word such as "open", an app comes before a command that has the words.
- * @param {string} text What was said
- * @param {{ label: string, kind?: string }[]} rows
- * @returns {any} The row, or null when none or several fit
- */
-function clearMatch(text, rows) {
-    const only = (found) => found.length === 1 ? found[0] : null
-    const same = (said, among) => only(among.filter(({ label }) => [label, label.replace(/^[^:]*: /, "")].some((name) => words(name).join(" ") === said.join(" "))))
-    const fits = (said, among) => said.length ? only(among.filter(({ label }) => said.every((word) => words(label).includes(word)))) : null
-    const said = words(text)
-    if (!said.length) return null
-    const name = OPEN.has(said[0]) ? said.slice(1) : OPEN.has(said[said.length - 1]) ? said.slice(0, -1) : []
-    const apps = rows.filter(({ kind }) => kind === "app")
-    return same(said, rows) ?? (name.length ? same(name, apps) ?? fits(name, apps) : null) ?? fits(said, rows)
-}
+    const isOver = (mine) => speaking !== mine || !cl.isOpen()
 
-module.exports = Object.assign((cl) => {
-    let round = 0
-
-    async function run(text) {
-        const rows = (await Promise.all(["commands", "apps"].map((source) => cl.getRows(source)))).flat().filter((row) => row.command && row.command !== "voice.search")
-        const row = clearMatch(text, rows)
-        if (!row) return false
-        await cl.executeCommand("quickOpen.hide")
-        cl.alert(row.label)
-        // The row of an app is itself what its command opens.
-        cl.executeCommand(row.command, row.kind === "app" ? { app: row } : row.args)
-        return true
-    }
-
-    // Looks at what dictation writes, until it pauses on something clear.
-    function watch(mine) {
-        const delay = cl.setting("runDelay")
-        if (!delay) return
-        let [last, same, waited, tried] = ["", 0, 0, ""]
-        const look = async () => {
-            if (mine !== round || !cl.isOpen()) return
+    async function finish(mine) {
+        if (isOver(mine) || mine.ending) return
+        mine.ending = true
+        let [last, quiet, waited] = ["", 0, 0]
+        const look = () => {
+            if (isOver(mine)) return
             const text = cl.host.voice.text()
-            waited += LOOK_EVERY
-            // Before it has begun there is no text either.
-            if (text === null && (last || waited > BEGINS_WITHIN)) return
-            same = text === last ? same + LOOK_EVERY : 0
-            last = text ?? ""
-            if (last && last !== tried && same >= delay) {
-                tried = last
-                if (await run(last)) return
-            }
-            cl.host.after(LOOK_EVERY, look)
+            // The field now asks for something else.
+            if (text === null) { speaking = null; return }
+            quiet = text === last ? quiet + EVERY : 0
+            last = text
+            waited += EVERY
+            if ((!text || quiet < QUIET) && waited < END_WITHIN) { cl.host.after(EVERY, look); return }
+            speaking = null
+            if (cl.host.voice.isOn()) cl.host.voice.dictate()
+            if (text.trim()) act(text.trim())
+            else { cl.executeCommand("quickOpen.hide"); cl.alert("Nothing heard") }
         }
-        cl.host.after(LOOK_EVERY, look)
+        look()
     }
 
-    async function search() {
-        const mine = ++round
-        await cl.executeCommand("quickOpen")
-        const start = (left) => {
-            if (mine !== round) return
-            if (cl.host.voice.dictate()) watch(mine)
-            else if (left) cl.host.after(EVERY, () => start(left - 1))
-            else cl.alert("Dictation did not start. Is it on in System Settings, Keyboard?")
+    async function act(text) {
+        const command = cl.setting("command")
+        if (cl.getCommands().some(({ id }) => id === command)) {
+            await cl.executeCommand("quickOpen.hide")
+            return cl.executeCommand(command, { text })
         }
-        cl.host.after(EVERY, () => start(TRIES))
+        const row = spoken.clearMatch(text, await spoken.rowsToSay(cl, ["fm.", "voice."]))
+        // Without a clear one the list stays, with what was said in its field.
+        return row ? spoken.run(cl, row) : undefined
+    }
+
+    async function press() {
+        if (speaking && cl.isOpen()) { finish(speaking); return }
+        const mine = speaking = { since: cl.host.now(), ending: false }
+        await cl.executeCommand("quickOpen", { query: "" })
+        let waited = 0
+        const start = () => {
+            if (isOver(mine)) return
+            if (cl.host.voice.dictate()) return
+            waited += EVERY
+            if (waited < START_WITHIN) cl.host.after(EVERY, start)
+            else { speaking = null; cl.alert("Dictation did not start. Is it on in System Settings, Keyboard?") }
+        }
+        cl.host.after(EVERY, start)
+    }
+
+    function release() {
+        if (speaking && cl.host.now() - speaking.since >= TAP * 1000) finish(speaking)
     }
 
     return {
         name: "voice", displayName: "Voice",
-        description: "Opens the launcher with macOS's dictation on, so you say what you look for. When that is clearly one command or app, it runs by itself. Give Search by Voice a key.",
+        description: "Say a command instead of typing it, with macOS's dictation. Give Speak a Command a key: hold it, speak and let it go, or tap it before and after.",
         configuration: {
-            runDelay: { type: "number", default: 1.5, minimum: 0, maximum: 10, description: "How many seconds after you stop speaking a clear match runs by itself. 0 never runs one." },
+            command: { type: "string", format: "command", default: "fm.run", description: "The command that gets what you said, as its argument text. While that command is switched off, a command or app whose name you said runs." },
         },
-        commands: [{ id: "voice.search", title: "Search by Voice", category: "Voice", keywords: ["dictation", "speech", "microphone"], icon: { symbol: "mic" }, run: search }],
-        dispose: () => { round++ },
+        commands: [{
+            id: "voice.search", title: "Speak a Command", category: "Voice", keywords: ["dictation", "speech", "microphone"], icon: { symbol: "mic" },
+            after: "stay", run: press, released: release,
+        }],
+        dispose: () => { speaking = null },
     }
-}, { clearMatch })
+}

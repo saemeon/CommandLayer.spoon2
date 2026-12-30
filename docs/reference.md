@@ -24,6 +24,7 @@ A prefix of a word ends with a space.
 | `claude ` | Claude: Ask… | [Claude](#claude) |
 | `context ` | Context | [Context](#context) |
 | `displays ` | Displays | [Displays](#displays) |
+| `do ` | Apple's Language Model: Do What I Say: `${text}` | [Apple's Language Model](#apples-language-model) |
 | `files ` | Files | [Files](#files) |
 | `history ` | History | [Browser](#browser) |
 | `icons ` | Icons | [Codicons](#codicons) |
@@ -115,6 +116,20 @@ Prefix: `menus `
 | `appmenus.maxDepth` | `3` | How deep submenus are followed. |
 | `appmenus.maxItems` | `400` | At most this many menu items from one app. |
 | `appmenus.skipMenus` | `["Apple","Services"]` | Menus that are not listed, by title. |
+
+### Apple's Language Model
+
+Runs the command that you describe in your own words. Apple's language model on this Mac picks it.
+
+Off as shipped.
+
+Needs fm: It comes with macOS 27. Accept its terms once with sudo fm license.
+
+Prefix: `do `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `fm.askFirst` | `true` | Show what the model picked and wait for return. A name you say exactly runs at once. |
 
 ### AppleScript
 
@@ -618,11 +633,11 @@ Prefix: `uv `, `uv install `
 
 ### Voice
 
-Opens the launcher with macOS's dictation on, so you say what you look for. When that is clearly one command or app, it runs by itself. Give Search by Voice a key.
+Say a command instead of typing it, with macOS's dictation. Give Speak a Command a key: hold it, speak and let it go, or tap it before and after.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `voice.runDelay` | `1.5` | How many seconds after you stop speaking a clear match runs by itself. 0 never runs one. |
+| `voice.command` | `"fm.run"` | The command that gets what you said, as its argument text. While that command is switched off, a command or app whose name you said runs. |
 
 ### VS Code
 

@@ -122,17 +122,26 @@ Confetti, Fireworks, Snow, Rain, Thunder and "Emoji Rain…" play over the scree
 { "key": "ctrl+alt+f", "global": true, "command": "runCommands", "args": { "commands": ["system.emptyTrash", "effects.fireworks"] } }
 ```
 
-## Voice
+## Voice and whole sentences
 
-"Search by Voice" opens the launcher with macOS's dictation on. Say what you look for, such as "dark mode" or "open Safari".
+These are experiments; any of them can change or go.
 
-When only one command or app has that name, or all those words, it runs 1.5 seconds after you stop. With "open" before or "öffnen" after it, only apps count: "open Brave" opens Brave Browser. Otherwise the list stays open, and you go on speaking or pick a row. A command that asks first, such as Restart, still asks. `voice.runDelay` changes the wait, and `0` never runs anything by itself. Give the command a key:
+**Speak a Command** opens the launcher with macOS's dictation on. Hold its key, speak, and let the key go; or tap it before and after. Dictation needs about a second to begin. It must be on in System Settings, Keyboard, and writes in the language you set there. Give it a key:
 
 ```json
 { "key": "ctrl+alt+v", "global": true, "command": "voice.search" }
 ```
 
-Dictation must be on in System Settings, Keyboard. It writes in the language you set there.
+A command or app whose name you said runs, such as "dark mode", "open Safari" or "Safari öffnen". When several fit, the list stays open. A command that asks first, such as Restart, still asks.
+
+**Do What I Say** takes a whole sentence, such as "put this window on the left" or "Bildschirm sperren". Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept the terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Type `do ` and the sentence, or speak it: Speak a Command then passes on what you said. You see what was picked and press return; `fm.askFirst` changes that.
+
+**Siri** can pass a sentence on through a shortcut of your own. In the Shortcuts app, make one with the name you want to say:
+
+1. "Ask for Input", with the question "What shall I do?"
+2. "Run Shell Script", with the input passed as arguments, and `"/path/to/CommandLayer.spoon2/scripts/say.sh" "$1"`
+
+Then say "Siri" and the name. It needs the plugin above, and Hammerspoon's command line tool `hs2` switched on.
 
 ## Programs
 
@@ -140,7 +149,7 @@ Some plugins call a program, such as ripgrep or `gh`. While it is missing, their
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, IMDb, QR Code, Fortune, Apple's Language Model, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 

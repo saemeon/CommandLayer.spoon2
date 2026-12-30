@@ -1318,3 +1318,10 @@ Two research agents, from web pages; nothing tried. Owner: the running by itself
 - Speech to text: `yap dictate` ends on SIGINT, which suits a released key, and has no live text; `hear` has. To choose: `fm` of macOS 27 answers in a given JSON form; its terms have to be accepted first (`sudo fm license`).
 - Siri runs a shortcut by its name, and "Ask for Input" may take speech there; an App Shortcut or App Intent has to be in Hammerspoon 2 itself, which has none. From macOS 27.3 an app can offer any action to Siri's new version (`@AppIntent(.tool)`, https://developer.apple.com/documentation/appintents/siri-ai-developer-preview), for now in development builds only, and that Siri knows no German.
 - A URL that takes free text would let any web page run any command, so `urlhandler` must not get one.
+
+## [2026-12-30] done | Three ways to speak to the launcher, to try them side by side
+Owner: "lets explore all of this and try them all. i.e. build multiple plugins".
+- `voice`: hold the key, speak, let go; the pause of 1.5 seconds and `voice.runDelay` are gone. For it the contract has a new field of a command, `released`, called when the key that ran it is let go.
+- `fm`: a sentence becomes a command, picked by Apple's model on this Mac. The answer's form lists the names, so it cannot make one up. It shows its pick before it runs (`fm.askFirst`).
+- Siri: `scripts/say.sh` passes a sentence to `fm.run` through `hs2`; the shortcut is the person's own.
+Our own search, measured with 32 sentences (12 English, 12 German, 4 mixed, 4 that mean nothing): 4 of 28 were a clear and right match, none was wrong. People type names and speak in sentences.

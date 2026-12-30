@@ -358,7 +358,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.displays.list()`, `.modes(id)`, `.setMode(id, mode)`, `.setBrightness(id, share)`, `.setMain(id)` | The displays as `{ id, name, main, mode, brightness }`, a mode as `{ width, height, scale, frequency }`; `brightness` is from 0 to 1, `null` when macOS cannot change it. The last three answer whether it worked. |
 | `host.layouts.list()`, `.select(layout)` | The keyboard layouts and input methods as `{ name, method, current }`. |
 | `host.voice.dictate()` | Starts or stops macOS's dictation in the launcher's search field; false while the field cannot take it. |
-| `host.voice.text()` | What dictation has written so far; `null` when it is off or the field asks for something else. |
+| `host.voice.isOn()`, `.text()` | Whether dictation is on, and what the field holds that it was started for; `null` once the field asks for something else. |
 | `host.effects.play(name, text)` | An effect over the screen: `confetti`, `fireworks`, `snow`, `rain`, `thunder`, or `emoji` with the signs of `text`. |
 | `host.sharing.airDrop({ paths, url, text })` | Opens AirDrop's window for one of the three; a text goes as a file. Rejects with the reason. |
 | `host.translation.status(from, to)`, `.translate(text, from, to)` | macOS's own translation; `"installed"`, `"supported"` (not downloaded) or `"unsupported"`. |
@@ -399,6 +399,7 @@ Every row is an item. `label` is required.
 | `args` | `{ name: argument }`, asked in this order. |
 | `confirm` | A text with `${arg.field}`, or `(values, ctx) => text or null`, which may be a promise. Asked last, Yes or No. |
 | `after` | `"close"` (default: the launcher closes before `run`), `"stay"` (it stays, on the row that was picked) or `"back"` (one level up). With `"stay"` and `"back"` the launcher does not wait for a slow `run`: it takes the next key, and the command calls `cl.invalidate` when its rows changed. `cl.executeCommand` always waits. |
+| `released` | Called without arguments when the key that ran the command is let go, for one that lasts while a key is held, such as Speak a Command. Only for an entry with `global`. |
 | `prefix` | A text command's own prefix: typing it shows the command alone with the rest as its text. |
 | `run(values, ctx)` | May return a promise. An exception is one alert. |
 
@@ -588,6 +589,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `effects` | | | `effects.confetti`, `effects.fireworks`, `effects.snow`, `effects.rain`, `effects.thunder`, `effects.emoji` with `{ text }` |
 | `airdrop` | | | `airdrop.send` with `{ item }` (a file, link or text; without one `finderSelection`, `selectedText`, then `activeTab`) |
 | `voice` | | | `voice.search` |
+| `fm` | | | `fm.run` with `{ text }`, a sentence in any words |
 | `radarr`, `sonarr` | | `radarrAddress`, `sonarrAddress`, item keys `radarrTitle`, `sonarrTitle` | `radarr.search`, `sonarr.search` with `{ query }`, `radarr.searchPage`, `sonarr.searchPage` with `{ page }` |
 | `qbittorrent` | | `qbittorrentAddress` | `qbittorrent.open`, `qbittorrent.setApiKey` |
 | `imdb` | | | `imdb.search` with `{ query }` |

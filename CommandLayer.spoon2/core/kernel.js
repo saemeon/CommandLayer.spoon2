@@ -101,7 +101,7 @@ const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
     plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "needed", "dispose"],
-    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "keywords", "run"],
+    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "keywords", "run", "released"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
@@ -1774,6 +1774,25 @@ function create(host, options = {}) {
         return null
     }
 
+    // The commands that a key held down has run, by the chord.
+    const held = new Map()
+
+    /**
+     * Handles a chord that is let go: its command hears of it, if it asks to.
+     * @param {string} key The chord, in any spelling
+     */
+    function release(key) {
+        const chord = settingsFile.normalizeChord(key)
+        const command = commands.get(held.get(chord))
+        held.delete(chord)
+        if (!command?.released) return
+        try {
+            command.released()
+        } catch (error) {
+            log("error", `${command.id}, released: ${error.stack ?? error.message}`)
+        }
+    }
+
     /**
      * Handles a pressed chord.
      * @param {string} key The chord, in any spelling
@@ -1789,6 +1808,7 @@ function create(host, options = {}) {
             enter({ keys: chord })
             return true
         }
+        held.set(chord, entry.command)
         // The key that opens the launcher closes it too, as every launcher's does.
         const start = settings["quickOpen.defaultPicker"]
         if (session && entry.global && entry.command === "quickOpen" && !entry.args?.query && (entry.args?.picker ?? start) === start) {
@@ -1860,7 +1880,7 @@ function create(host, options = {}) {
     }
 
     return {
-        use, start, stop: unloadAll, enter, hide, escape, press, chords, invalidate, executeCommand, setting,
+        use, start, stop: unloadAll, enter, hide, escape, press, release, chords, invalidate, executeCommand, setting,
         isOpen: () => session !== null,
         getProblems: () => problems.slice(),
         getCommands: () => [...commands.values()],

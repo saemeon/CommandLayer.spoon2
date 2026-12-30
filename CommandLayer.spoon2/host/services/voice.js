@@ -30,15 +30,15 @@ module.exports = () => ({
             }
             return false
         },
+        // While dictation is on, the item has its other name.
+        isOn: () => started !== null && !ourselves()?.findMenuItemByPath(started.path),
         /**
-         * What dictation has written so far.
-         * @returns {string | null} null when it is off, or when the field now asks for something else
+         * What the field for which dictation was started holds now.
+         * @returns {string | null} null when it now asks for something else
          */
         text() {
-            // While dictation is on, the item has its other name.
-            if (!started || ourselves()?.findMenuItemByPath(started.path)) return null
             const now = field()
-            return now && now.attributeValue("AXPlaceholderValue") === started.placeholder ? String(now.attributeValue("AXValue") ?? "") : null
+            return started && now && now.attributeValue("AXPlaceholderValue") === started.placeholder ? String(now.attributeValue("AXValue") ?? "") : null
         },
     },
 })

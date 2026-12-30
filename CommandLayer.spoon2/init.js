@@ -219,10 +219,10 @@ function unbind() {
 }
 
 // A chord in the kernel's spelling, as hs.hotkey takes it.
-function hotkeyOf(chord, pressed) {
+function hotkeyOf(chord, pressed, released = null) {
     const parts = chord === "+" ? ["+"] : chord.endsWith("++") ? [...chord.slice(0, -2).split("+"), "+"] : chord.split("+")
     const key = parts.pop()
-    return hs.hotkey.create(parts, key === "enter" ? "return" : key, pressed)
+    return hs.hotkey.create(parts, key === "enter" ? "return" : key, pressed, released)
 }
 
 function bind() {
@@ -231,7 +231,7 @@ function bind() {
     for (const chord of chords.global) {
         const key = hotkeyOf(chord, () => {
             kernel.press(chord)
-        })
+        }, () => { kernel.release(chord) })
         if (key?.enable()) globalKeys.push(key)
         else host.alert(`Command Layer: the key ${chord} could not be bound`)
     }
