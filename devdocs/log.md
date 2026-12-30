@@ -1357,3 +1357,10 @@ Owner: "I don't want this in the productive repo yet. Let's keep this local for 
 
 ## [2026-12-30] finding | Two commands that overlap swapped their answers
 `executeCommand` read the result from one variable that all runs shared, so of two commands that ended together the first got the other's answer. It showed when a question was open and another command listened for a spoken answer. Each call has its own result now.
+
+## [2026-12-30] finding | How a series could open in Plex
+Owner: say "watch house" and Plex opens the series at its next episode. Read in the app and on the web, nothing tried against a server.
+- The Plex app for the Mac (1.115) declares no URL scheme and no scripting, so nothing can hand it a title.
+- Plex's web app has a page for each title: `https://app.plex.tv/desktop/#!/server/<machineIdentifier>/details?key=%2Flibrary%2Fmetadata%2F<id>`.
+- Plex's own client asks a server with `includeOnDeck=1`, which should give the next episode of a series. The search is `/hubs/search?query=…`. Both need the person's token (`X-Plex-Token`).
+- The client sends `/player/playback/playMedia` and `/player/mirror/details` (shows the page of a title) to other players. Which players take them today is not known.
