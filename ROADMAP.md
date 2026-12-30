@@ -11,7 +11,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
-- Voice, parked by the owner on 2026-12-30: Speak a Command, Do What I Say and `scripts/say.sh` stay as experiments. Next to try would be `yap` in place of macOS's dictation, and the choice by the model for words that dictation gets wrong. Or take all of it out.
+- Voice, parked on 2026-12-30: Speak a Command, Do What I Say and `scripts/say.sh` stay as experiments. Next, if the owner says yes: a small listener of our own in Swift, English and German at once, in place of dictation (`devdocs/log.md`).
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - Beside a row: tags. Instead of a list: a grid. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
 - The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).

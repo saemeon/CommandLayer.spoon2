@@ -1340,3 +1340,11 @@ The owner held the key and no microphone came. With the launcher open, the item 
 
 ## [2026-12-30] decision | Voice is parked
 Owner, after trying it with their own voice: "it works kind of, but not really smoothly. Also, it sometimes lags. Toggle is always understood as taco." The plugins stay as experiments; `fm` is off at first.
+
+## [2026-12-30] finding | Voice again: listening in two languages at once beats dictation
+Owner: "research again … maybe try multiple different ways … kind of offer it more control". Measured on sound files made with `say`, no microphone: 16 English commands in an English voice and in a German voice (as an accent), 8 German ones. One run; a real voice is not tried.
+- Dictation listens in one language, de_CH here. English commands come out as "Läuft" (left half) or "Merkst du Mais" (maximise). Text to command with our name match and `fm`: 24 of 40 right.
+- Apple's Speech library (`SpeechAnalyzer`, `DictationTranscriber`, macOS 26) in English and German at the same time, taking the text it is surer of (`transcriptionConfidence`): the right language in 38 of 40, the right command in 32 of 40, 0.1 to 0.2 s for the listening. It needs no text field, so nothing stays on. Swift from the command line tools builds it.
+- Giving `fm` both texts is worse (German 2 of 8). A list of our names (`contextualStrings`) helped 2 of 16 in the German voice and costs about 1 s.
+- The transcriber gave empty texts with the preset `phrase`; `progressiveShortDictation` works.
+- Siri AI: an app offers its own actions only with `@AppIntent(.tool)`, macOS 27.3, Xcode and a development signature (https://developer.apple.com/documentation/appintents/siri-ai-developer-preview). While Siri AI is on, Spotlight's icon is gone from the menu bar (owner). That Siri takes MCP servers is claimed by one blog and denied by two others.
