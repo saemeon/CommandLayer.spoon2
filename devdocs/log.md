@@ -1337,3 +1337,6 @@ Measured with `fm` on an M5 Pro, 225 commands and 105 apps, one run, sentences m
 
 ## [2026-12-30] finding | Dictation can stay on in Hammerspoon after its field is gone
 The owner held the key and no microphone came. With the launcher open, the item in Hammerspoon's Edit menu was "Stop Dictation" before anything was started, and choosing it changed nothing; key code 176 did not start it either. The launcher took that item for a start. Now it does not, and says to open Hammerspoon again. What leaves it on is not known; a launcher that closes while dictation runs is the guess. If it comes back, `yap` in place of dictation needs no field.
+
+## [2026-12-30] decision | Voice is parked
+Owner, after trying it with their own voice: "it works kind of, but not really smoothly. Also, it sometimes lags. Toggle is always understood as taco." The plugins stay as experiments; `fm` is off at first.

@@ -11,6 +11,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
+- Voice, parked by the owner on 2026-12-30: Speak a Command, Do What I Say and `scripts/say.sh` stay as experiments. Next to try would be `yap` in place of macOS's dictation, and the choice by the model for words that dictation gets wrong. Or take all of it out.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - Beside a row: tags. Instead of a list: a grid. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
 - The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).
@@ -154,9 +155,6 @@ Search and ranking (2026-12-30):
 - [ ] Send with AirDrop: a file, a page and a selected text reach the phone; the window opens in front, and closing it says nothing
 - [ ] Effects: Confetti, Fireworks, Snow, Rain, Thunder and Emoji Rain look right and run smoothly
 - [ ] `displays `: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back
-- [ ] Speak a Command: hold the key and let it go, tap before and after; are the first words lost while dictation begins?
-- [ ] Do What I Say: ten sentences of your own; does it pick the right command, and is it quick enough?
-- [ ] Siri: a shortcut with `scripts/say.sh`; which of the three ways stays?
 - [ ] `settigns`, `theme` and `reboot` find System Settings, Toggle Dark Mode and Restart
 
 Everyday commands (2026-12-29):
