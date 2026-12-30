@@ -1213,3 +1213,6 @@ VS Code finds commands by similar words with tf-idf over its descriptions. Here 
 
 ## [2026-12-30] decision | Sections belong to the rows, and the presenter draws them (contract)
 A row can have a `section`, given by its source or by a picker's `sections`. Until now the kernel wrote the title into the first row's description, so a presenter with real headings would have shown it twice. The built-in chooser cannot draw a heading (see the finding on what it can draw) and still names the section on its first row. Asked by the owner: support sections even though the chooser does not draw them.
+
+## [2026-12-30] done | Two commands of one title show their ids
+As VS Code's command palette does.

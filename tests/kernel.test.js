@@ -96,6 +96,16 @@ describe("the keywords of a command", () => {
     })
 })
 
+describe("commands of one title", () => {
+    it("show their ids", async () => {
+        const two = () => ({ name: "two", commands: ["a", "b", "c"].map((id) => ({ id: `two.${id}`, title: id === "c" ? "Other" : "Same", run: () => {} })), keybindings: [{ key: "cmd+b", command: "two.b" }], pickers: [{ name: "all", sources: ["commands"] }] })
+        const { kernel, host } = setup([two])
+        kernel.enter({ picker: "all" })
+        await tick()
+        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [["Same", "two.a"], ["Same", "two.b  ⌘B"], ["Other", undefined]])
+    })
+})
+
 describe("the state beside a command", () => {
     const launcher = async (settings, late = false) => {
         const state = { on: false, reads: 0, answer: null }

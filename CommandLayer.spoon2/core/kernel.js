@@ -794,6 +794,10 @@ function create(host, options = {}) {
                 description: besideCommand(command, ctx), keywords: [...list(command.keywords), command.id], command: command.id, icon: command.icon,
             })
         }
+        // Two of one title are told apart by their ids, as VS Code does.
+        const count = new Map()
+        for (const { label } of rows) count.set(label, (count.get(label) ?? 0) + 1)
+        for (const row of rows) if (count.get(row.label) > 1) row.description = [row.id, row.description].filter(Boolean).join("  ")
         return rows
     }
 
