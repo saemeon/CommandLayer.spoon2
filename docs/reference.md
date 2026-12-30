@@ -39,7 +39,7 @@ A prefix of a word ends with a space.
 | `recent ` | Recent | [Launcher](#launcher) |
 | `remind ` | Calendar: Add Reminder… | [Calendar](#calendar) |
 | `repos ` | Your Repositories | [GitHub](#github) |
-| `services ` | Services | [Services](#services) |
+| `requirements ` | Requirements | [Requirements](#requirements) |
 | `sessions ` | Claude Sessions | [Claude](#claude) |
 | `shortcuts ` | Shortcuts | [Shortcuts](#shortcuts) |
 | `sonarr ` | Sonarr: Search for… | [Sonarr](#sonarr) |
@@ -73,6 +73,8 @@ A prefix of a word ends with a space.
 | `quickOpen.preserveInput` | `90` | For how many seconds after closing the launcher without a pick it opens again with the same text. The text is selected, so typing replaces it. 0 always opens it empty. |
 | `quickOpen.preview` | `false` | Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list. |
 | `quickOpen.ranker` | `"ranking"` | What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use. |
+| `quickOpen.requirements` |  | Experimental. What a command can require, such as a VPN or a server: how to check it, and how to start it. |
+| `quickOpen.requires` |  | Experimental. What a command requires: its id, and names from the list above. They are started before it runs, and without them it does not run. |
 | `quickOpen.screen` | `"focusedWindow"` | The screen the launcher opens on. |
 | `quickOpen.showToggled` | `true` | Shows On or Off beside a command that switches something, such as Toggle Dark Mode. |
 | `quickOpen.smartCase` | `false` | A capital you type finds only a capital. Off, capitals make no difference. Accents never do: zurich finds Zürich. |
@@ -497,6 +499,12 @@ Needs Raycast: brew install --cask raycast.
 | `raycast.commands` | a list | Raycast's deeplinks. Raycast gives a command's url with cmd+k, Copy Deeplink. |
 | `raycast.scriptDirectories` |  | The folders of script commands added in Raycast's own settings. Each script is a row that Raycast runs. |
 
+### Requirements
+
+Lists what your commands and plugins require, such as a program, a VPN or a server, and starts or stops it.
+
+Prefix: `requirements `
+
 ### Run Again
 
 Runs an earlier command again with the same choices, for example the same branch or window. Repeats the last one, or lets you pick.
@@ -516,19 +524,6 @@ Warns when macOS blocks the key presses that the launcher sends, because a passw
 ### Selected Text
 
 Uses the text that is selected in any app: looks it up, searches the web for it or copies it. Look Up opens the Dictionary app.
-
-### Services
-
-Starts what a command requires before it runs, such as a VPN or a server. You name the services in the settings, each with a check and a start. A list switches them, and shows which programs are installed.
-
-Off as shipped.
-
-Prefix: `services `
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `services.list` |  | Your services. The command lines run in sh. |
-| `services.requires` |  | What a command requires: its id, and the names of the services. They are started before it runs. |
 
 ### Settings Window
 

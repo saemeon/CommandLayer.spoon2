@@ -181,6 +181,16 @@ function plugin(cl) {
         return (all.find(({ name }) => name === cl.setting("defaultSpeaker")) ?? (all.length === 1 ? all[0] : undefined))?.name
     }
 
+    // Something of that speaker's state, read anew when it is old.
+    const stateValue = (pick) => async () => {
+        const name = await current()
+        const one = speakers().find((each) => each.name === name)
+        if (!one) return undefined
+        if (cl.host.now() - (readAt.get(name) ?? -Infinity) > FRESH) await read(one)
+        const state = now(one)
+        return state ? pick(state) : undefined
+    }
+
     const ICONS = {
         playPause: "playpause", next: "forward.end", previous: "backward.end", "volume.increase": "speaker.wave.3", "volume.decrease": "speaker.wave.2", mute: "speaker.slash",
         source: "arrow.triangle.branch", preset: "star", equaliser: "slider.horizontal.3", repeat: "repeat", output: "cable.connector", sleepTimer: "timer", restart: "arrow.clockwise",
@@ -216,7 +226,9 @@ function plugin(cl) {
             },
         },
         commands, sources: parts.sources, pickers: parts.pickers,
-        context: { wiimSpeaker: current },
+        context: {
+            wiimSpeaker: current, wiimSource: stateValue(({ source }) => source), wiimOutput: stateValue((state) => OUTPUTS[state.output]), wiimVolume: stateValue(({ volume }) => volume),
+        },
         dispose: () => search?.stop(),
     }
 }

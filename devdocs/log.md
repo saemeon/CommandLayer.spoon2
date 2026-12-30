@@ -1382,9 +1382,10 @@ The owner asked to check them. Not legal advice.
 - The usage terms (https://support.apple.com/en-us/148587) let Apple slow down or stop excessive or automated use.
 - So the plugin stays as it is: off at first, each person accepts the terms, the model on the Mac only, one question for each sentence, and the pick is shown before it runs.
 
-## [2026-12-30] decision | A command can require services, a first try
-Owner: "commands can need services or resources? As they … already do now … with external tools … this would just generalize the needs"; when one is off, just start it; "Let's not cut this in stone".
-- One word, `requires`, for both. A service has a check and a start. A program that a plugin requires has a check and a hint, and is a service that cannot be started. The plugin `services` lists both, and either can be named.
-- The person says in `services.requires` which command requires what, since the services are theirs. A plugin declares programs only, as before.
-- The kernel knows no services. It got one hook, `beforeRun`, that can let a command wait or hold it back. No plugin of the launcher's had to change.
+## [2026-12-30] decision | One kind of requirement, a first try
+Owner: "commands can need services or resources … this would just generalize the needs"; "programs and services could also be the same thing, or we could just call them like requirements"; "a program cannot automatically be installed, but it can give a hint, or it can ask the user"; "services that have values"; when one is off, just start it; "Let's not cut this in stone".
+- A requirement is a check and a way to put it right: a start, a question first, or only a hint. A program that a plugin requires is one with a hint.
+- A value needs nothing of its own: the check is a `when` clause (`wiimSource == 'HDMI'`), the start is the command that sets it. WiiM got the context keys for it.
+- It is in the core, since the core held the requirements of plugins already. The first version was a plugin `services` with a hook `beforeRun` and stood beside the programs; both are gone.
+- The person says which command requires what, in `quickOpen.requires`, since the services are theirs.
 - Nothing is watched in the background: a check runs before a command and while the list is open.

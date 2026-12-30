@@ -240,8 +240,16 @@ the world through `cl`.
 | `previews` | `{ "<kind>": (row) => content }`: what is in a row of that kind, or a promise of it: `{ text }`, `{ image: path }` or `{ icon }`; nothing for no preview. Experimental, asked for only while `quickOpen.preview` is on. |
 | `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |
-| `beforeRun` | `({ command, args }) => {}`: called before any command runs, by a pick, a key or `cl.executeCommand`. With a promise the command waits for it, and with `false` it does not run, nor do the steps after it in `runCommands`. The plugin tells the person why. An error lets the command run. Experimental, made for `services`. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
+
+### Requirements
+
+A requirement is a name, a check, and a way to put it right (`core/requirements.js`). There is one kind, from two places:
+
+- `requires` of a plugin: a program. Its check is whether it is installed, and it has a hint in place of a start.
+- `quickOpen.requirements`, the person's own: a command line or a `when` clause as the check, and a command line or a command as the start. An entry with the name of a program stands for that program.
+
+`quickOpen.requires` says which command requires what. The kernel meets these after the arguments are known and before `run`, however the command is run. When one cannot be met, the command does not run, and neither do the steps after it in `runCommands`. A command that starts a requirement is run without its own.
 
 ### Settings of a plugin
 
@@ -313,6 +321,7 @@ How the window works: the plugin `settingswindow` collects what is declared and 
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
 | `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (`{ name, install, installed }`, looked up at the call) and the names and titles of its `pickers`, also when the plugin or a picker is off. |
+| `cl.requirements` | Experimental. `list()` gives `{ name, hint, program, canStart, canStop, met, starting }` for each, where `met` is what the last check said; `check()` checks all, `ensure(names)` resolves with whether they are met, `stop(name)`. |
 | `cl.getConfiguration()` | Every setting by key, those of plugins that are off too: `{ key, value, modified, type, default, enum, description }`. `modified`: `settings.json` sets it. |
 | `cl.getRows(source)` | A promise of the rows a `"list"` source gives now, before any `when` is read. |
 | `cl.getContextKeys()` | The names of the context keys, without those of a row (`item`). Read a value with `cl.contextValue(ctx, key)`. |
@@ -593,7 +602,8 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `radarr`, `sonarr` | | `radarrAddress`, `sonarrAddress`, item keys `radarrTitle`, `sonarrTitle` | `radarr.search`, `sonarr.search` with `{ query }`, `radarr.searchPage`, `sonarr.searchPage` with `{ page }` |
 | `qbittorrent` | | `qbittorrentAddress` | `qbittorrent.open`, `qbittorrent.setApiKey` |
 | `plex` | | `plexAddress` | `plex.watch` with `{ title }`, `plex.setToken` |
-| `services` | | `servicesListed` | `services.ensure` with `{ service }`, a name in `services.list` or a program that a plugin requires: starts it when it is off, with what it requires first; its result has the `code` 0 once it is on |
+| `requirements` | | `requirementsToStart` | `requirements.ensure` with `{ name }`: starts it when it is not met; its result has the `code` 0 once it is |
+| `wiim` | | `wiimSpeaker`, `wiimSource`, `wiimOutput`, `wiimVolume`, of the default speaker | a command for each option, such as `wiim.source` with `{ entry, value }`; `entry` is the speaker |
 | `imdb` | | | `imdb.search` with `{ query }` |
 | `translate` | | | `translate.text` with `{ item }`, `translate.into` with `{ item, language }` |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |

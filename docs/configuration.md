@@ -158,25 +158,28 @@ The same questions work in links and in AppleScripts (`applescript.scripts`).
 
 Select files in Finder and pick Send Mail to Work: a new email opens with the files, the address and the subject. You check it and send it. Without files it takes the selected text, or the address of the page in front.
 
-## Services
+## Requirements
 
-The plugin Services is off at first and still an experiment, so its settings may change. It starts what a command requires:
+What has to be there before a command runs. This is still an experiment, so the settings may change.
 
 ```json
-"services.enabled": true,
-"services.list": [
-    { "title": "VPN", "check": "tailscale status", "start": "tailscale up", "stop": "tailscale down" },
-    { "title": "Film Server", "check": "curl -sf -m 3 http://films.example:32400/identity", "requires": ["VPN"] }
+"quickOpen.requirements": [
+    { "name": "VPN", "check": "tailscale status", "start": "tailscale up", "stop": "tailscale down" },
+    { "name": "Film Server", "check": "curl -sf -m 3 http://films.example:32400/identity", "requires": ["VPN"], "hint": "start Plex on the server" },
+    { "name": "Film Sound", "when": "wiimSource == 'HDMI'", "command": "wiim.source", "args": { "value": "HDMI" } }
 ],
-"services.requires": { "plex.watch": ["Film Server"] }
+"quickOpen.requires": { "plex.watch": ["Film Server", "Film Sound"] }
 ```
 
-- `check` is a command line that succeeds while the service is on. It has five seconds.
-- `start` switches it on. The launcher then checks every second, for up to 30 seconds. Without `start` you are told that the service is not running.
-- `stop` switches it off, and is run from the list only.
-- `requires` names what has to be on first. A program that a plugin requires, such as `ripgrep`, can be named too. It is not installed for you: you are told how to do it.
+- **Is it there?** `check` is a command line that succeeds, within five seconds. Or `when` is a [when clause](#keys), which can also compare a value.
+- **Put it right:** `start` is a command line. Or `command`, with `args`, is a command of the launcher. The launcher then checks every second, for up to 30 seconds. With `"ask": true` you are asked first.
+- **It cannot be started:** leave both out, and you are told `hint`.
+- `requires` names what has to be met first. It can name a program that a plugin requires too, such as `ripgrep`. A program is not installed for you.
+- `stop` is run from the list only.
 
-In a list of steps for `runCommands`, `{ "command": "services.ensure", "args": { "service": "VPN" } }` does the same, and the steps after it run only when the service is on.
+For `when`, WiiM tells `wiimSource`, `wiimOutput` and `wiimVolume` of the speaker in `wiim.defaultSpeaker`.
+
+In a list of steps for `runCommands`, `{ "command": "requirements.ensure", "args": { "name": "VPN" } }` does the same, and the steps after it run only when it is met.
 
 ## Your own actions
 

@@ -143,4 +143,12 @@ describe("wiim", () => {
         await wait()
         assert.equal(made.rows()[1][1], "So What · Spotify · Volume 35")
     })
+
+    it("tells the source, the output and the volume to a when clause", async () => {
+        const seen = []
+        const reader = (cl) => ({ name: "reader", commands: [{ id: "reader.read", title: "Read", run: async (values, ctx) => { for (const key of ["wiimSource", "wiimOutput", "wiimVolume"]) seen.push(await cl.contextValue(ctx, key)) } }] })
+        const made = world({ settings: { "wiim.defaultSpeaker": "Kitchen" }, extra: [reader] })
+        await made.kernel.executeCommand("reader.read")
+        assert.deepEqual(seen, ["Spotify", "Line Out", 30])
+    })
 })

@@ -12,6 +12,7 @@ const settingsFile = require("./settings.js")
 const schema = require("./schema.js")
 const styles = require("./style.js")
 const pickerFields = require("./pickers.js")
+const requirementStore = require("./requirements.js")
 const { symbols } = require("../lib/chord.js")
 
 /**
@@ -95,14 +96,14 @@ const { symbols } = require("../lib/chord.js")
  * @property {(seconds: number, fn: () => void) => void} [after] A timer; without one a search source's `delay` is not waited
  */
 
-// The result of a command that a plugin held back.
+// The result of a command whose requirements are not met.
 const HELD = Symbol("held")
 // Picks a row and keeps nothing of it.
 const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "beforeRun", "needed", "dispose"],
+    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "needed", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "keywords", "run", "released"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
@@ -287,6 +288,8 @@ function create(host, options = {}) {
         "quickOpen.ranker": { category: "Search", order: 2, type: "string", default: "ranking", description: "What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use." },
         "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
         "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
+        "quickOpen.requirements": { category: "Requirements", order: 1, type: "array", default: [], items: { type: "object", required: ["name"], additionalProperties: false, properties: requirementStore.PROPERTIES }, description: "Experimental. What a command can require, such as a VPN or a server: how to check it, and how to start it." },
+        "quickOpen.requires": { category: "Requirements", order: 2, type: "object", default: {}, additionalProperties: { type: "array", items: { type: "string" } }, description: "Experimental. What a command requires: its id, and names from the list above. They are started before it runs, and without them it does not run." },
         "quickOpen.showToggled": { category: "Appearance", type: "boolean", default: true, description: "Shows On or Off beside a command that switches something, such as Toggle Dark Mode." },
         "quickOpen.compact": { category: "Appearance", type: "boolean", default: false, description: "Shows only the search field until you type. Arrow down shows the list, with your favorites." },
         "quickOpen.presenter": { category: "Appearance", type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
@@ -460,6 +463,7 @@ function create(host, options = {}) {
             getPickers: () => [...pickers.values()],
             getSources: () => [...sources.values()],
             getPlugins: () => { lookForMissing(); return described.map((each) => ({ ...each, requires: requirementOf(each) })) },
+            requirements,
             getRows: rowsOf,
             getKeybindings: () => keybindings.slice(),
             getRemovedKeybindings: () => removedKeybindings.slice(),
@@ -491,6 +495,53 @@ function create(host, options = {}) {
     // Once something is there it stays, until the files are read again; what is missing may have been installed.
     function lookForMissing() {
         for (const [name, requires] of missing) if (isInstalled(requires)) missing.delete(name)
+    }
+
+    const asRequirement = (requires) => ({ name: requires.name, hint: requires.install, program: true, check: () => isInstalled(requires) })
+
+    // The person's own first, so that one can stand for a program; each name once.
+    function allRequirements() {
+        const all = new Map(settings["quickOpen.requirements"].map((each) => [each.name, each]))
+        const programs = [...plugins.values()].map(({ declaration }) => declaration.requires).filter(Boolean).map(asRequirement)
+        for (const each of programs.sort((a, b) => a.name.localeCompare(b.name))) if (!all.has(each.name)) all.set(each.name, each)
+        return [...all.values()]
+    }
+
+    const requirements = requirementStore.create({
+        all: allRequirements,
+        exec: (command, args, opts) => host.exec(command, args, opts),
+        after: (seconds, fn) => host.after(seconds, fn),
+        now: () => host.now(),
+        alert: (text) => host.alert(text),
+        // In a context of its own, so that nothing read before counts.
+        holds: async (clause) => {
+            const ctx = makeContext()
+            await Promise.all(when.keys(clause).map((key) => contextValue(ctx, key)))
+            return Boolean(when.evaluate(clause, lookup(ctx)))
+        },
+        run: async (id, args) => {
+            const ended = { done: false, result: undefined }
+            await runCommand(null, id, args, { via: "call", ended, starts: true })
+            return ended.done
+        },
+        ask: async (question) => {
+            const ended = { done: false, result: undefined }
+            await runCommand(null, { id: "requirements.ask", confirm: question, run: () => {} }, {}, { via: "call", ended, starts: true })
+            return ended.done
+        },
+    })
+
+    // What is wrong with the person's requirements, which would otherwise show at the first use.
+    function checkRequirements() {
+        const names = new Set(allRequirements().map(({ name }) => name))
+        const unknown = (place, wanted) => { for (const name of wanted ?? []) if (!names.has(name)) problem("settings.json", `${place}: there is no requirement "${name}"`) }
+        for (const each of settings["quickOpen.requirements"]) {
+            const place = `quickOpen.requirements, ${each.name}`
+            if (!each.check && !each.when) problem("settings.json", `${place}: needs a "check" or a "when"`)
+            if (each.command && !commands.has(each.command) && !ofPluginOff(each.command)) problem("settings.json", `${place}: there is no command "${each.command}"`)
+            unknown(place, each.requires)
+        }
+        for (const [id, wanted] of Object.entries(settings["quickOpen.requires"])) unknown(`quickOpen.requires, ${id}`, wanted)
     }
 
     const owns = (plugin, id) => id === plugin.name || id.startsWith(plugin.name + ".")
@@ -749,6 +800,7 @@ function create(host, options = {}) {
             // A shipped list may name a presenter that is off; it is a plain list then.
             if (settings.pickers?.[picker.name]?.presenter && !presenters.has(picker.presenter)) problem(`picker ${picker.name}`, `there is no presenter "${picker.presenter}"`)
         }
+        checkRequirements()
         return problems.slice()
     }
 
@@ -1506,7 +1558,7 @@ function create(host, options = {}) {
      * @param {any} current The open session, or null
      * @param {string | any} asked A command's id, or a command of the moment
      * @param {Record<string, any>} [given] Arguments that were given
-     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, ended?: { done: boolean, result: any } }} [how]
+     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, ended?: { done: boolean, result: any }, starts?: boolean }} [how]
      * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
      */
     async function runCommand(current, asked, given, how = {}) {
@@ -1521,7 +1573,7 @@ function create(host, options = {}) {
             lookForMissing()
             const need = missing.get(command.plugin)
             if (need) {
-                host.alert(`This needs ${need.name}, which is not installed${need.install ? `: ${need.install}` : ""}`)
+                host.alert(requirementStore.missingText(asRequirement(need)))
                 return STAY
             }
         }
@@ -1614,8 +1666,8 @@ function create(host, options = {}) {
         let result
         let done = true
         try {
-            const ready = beforeRun({ command: id, args: { ...values } })
-            result = ready ? ready.then((may) => may ? command.run(values, ctx) : HELD) : command.run(values, ctx)
+            const required = how.starts ? undefined : settings["quickOpen.requires"][id]
+            result = required?.length ? requirements.ensure(required).then((may) => may ? command.run(values, ctx) : HELD) : command.run(values, ctx)
             // Picked in a launcher that stays open, a slow command is not waited for: the
             // launcher takes the next key, and the command says when its rows changed.
             if (current && !own && after !== CLOSE && how.via !== "call" && isThenable(result)) result.catch(failed).then(() => forgetToggled(command, ctx))
@@ -1632,25 +1684,6 @@ function create(host, options = {}) {
         if (!current || after === CLOSE) return CLOSE
         if (own) return leave(CLOSE)
         return after === BACK ? POP : STAY
-    }
-
-    /**
-     * Asks the plugins before a command runs. One that gives a promise lets it wait, and false holds it back.
-     * @param {{ command: string, args: Record<string, any> }} what
-     * @returns {Promise<boolean> | null} Whether it may run, or null when no plugin has a say
-     */
-    function beforeRun(what) {
-        const answers = []
-        for (const plugin of plugins.values()) {
-            const failed = (error) => { log("error", `${plugin.name}: beforeRun: ${error.message}`) }
-            try {
-                const answer = plugin.declaration.beforeRun?.(what)
-                if (answer !== undefined) answers.push(Promise.resolve(answer).catch(failed))
-            } catch (error) {
-                failed(error)
-            }
-        }
-        return answers.length ? Promise.all(answers).then((all) => all.every((answer) => answer !== false)) : null
     }
 
     // Tells the plugins what a pick runs, before it runs: a reload would unload them.

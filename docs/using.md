@@ -163,15 +163,15 @@ It needs the plugin Apple's Language Model, and Hammerspoon's command line tool 
 
 Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and marked as not installed. Pick one to see how to install the program.
 
-## Services
+## Requirements
 
-Off at first. `services ` lists the services that you named in the settings, such as a VPN or a server, with On or Off beside each. A pick starts one, or stops it after a question. The programs that plugins require are listed below them, as installed or not.
+A command can require something, such as a VPN, a server, or a speaker on the right input. It is checked before the command runs and started when it is missing. When that does not work, the command does not run and you are told why. You name such requirements in the [settings](configuration.md#requirements).
 
-A command can require services. They are started before it runs, and when one does not start, the command does not run and you are told why. [Configuration](configuration.md#services) has the settings.
+`requirements ` lists them with "Ready" or "Not ready", and below them the programs that plugins require. A pick starts one, or stops it after a question.
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, Plex, Services, IMDb, QR Code, Fortune, Apple's Language Model, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: WiiM, Radarr, Sonarr, qBittorrent, Plex, IMDb, QR Code, Fortune, Apple's Language Model, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 
