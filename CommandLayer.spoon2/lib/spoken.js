@@ -197,6 +197,12 @@ function withoutSmall(text) {
     return (kept.join(" ") || text).replace(/[\s.,!?]+$/, "")
 }
 
+/** Whether several rows have all the words of a text in their names, so the search lists them. */
+function namesSeveral(text, rows) {
+    const said = words(withoutSmall(text))
+    return rows.filter(({ label }) => said.every((word) => words(label).includes(word))).length > 1
+}
+
 /**
  * The matcher for names: one row that is certain, or none.
  * @param {any} cl
@@ -228,4 +234,4 @@ function matchPrefix(cl, { text, guesses = [text] }, prefixes) {
     return null
 }
 
-module.exports = { words, clearMatch, rowsToSay, withoutSmall, matchName, matchPrefix, nameApp }
+module.exports = { words, clearMatch, rowsToSay, withoutSmall, matchName, matchPrefix, nameApp, namesSeveral }

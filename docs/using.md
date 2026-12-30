@@ -159,7 +159,7 @@ What you mean is found by matchers, one after the other: a name, a prefix with a
 
 ### Whole sentences
 
-**Do What I Say** takes a sentence that names no command, such as "make it darker". Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also type `do ` and the sentence.
+**Do What I Say** takes a sentence that names no command, such as "make it darker". Words that several names have, such as "screen", open the search. Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also type `do ` and the sentence.
 
 You see what was picked before it runs. Press return, or say it as above. `"fm.askFirst": false` runs it at once.
 

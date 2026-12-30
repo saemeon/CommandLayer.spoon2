@@ -42,8 +42,10 @@ module.exports = Object.assign((cl) => {
 
     // A matcher: at most one row, which is shown first unless the person wants it at once.
     async function match({ text }, ctx) {
-        cl.alert("Thinking…")
         const rows = await spoken.rowsToSay(cl)
+        // The search lists them all, and better than one pick.
+        if (spoken.namesSeveral(text, rows)) return null
+        cl.alert("Thinking…")
         const row = await choose(text, rows)
         return row && { rows: [await spoken.nameApp(cl, text, row, rows, ctx)], certain: !cl.setting("askFirst") }
     }

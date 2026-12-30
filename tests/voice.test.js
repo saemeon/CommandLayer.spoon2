@@ -472,6 +472,11 @@ describe("fm", () => {
         assert.deepEqual([made.asked, made.ran.map(([id]) => id)], [[], ["others.lock"]])
     })
 
+    it("leaves words that several names have to the search", async () => {
+        const made = await run("screen, please", says("System: Lock Screen"))
+        assert.deepEqual([made.asked, made.host.visible, made.host.view.rows.length > 1], [[], true, true])
+    })
+
     it("opens the search with the text when nothing fits or the model fails", async () => {
         const none = await run("order a pizza", says("NONE"))
         assert.deepEqual([none.ran, none.host.visible, none.host.view.query], [[], true, "order a pizza"])
