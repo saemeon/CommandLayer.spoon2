@@ -51,6 +51,22 @@ macOS asks for the Accessibility permission, and for each app the launcher contr
 
 A word and a space opens one list, for example `windows ` or `tabs `. Type `?` to see them all.
 
+## How it works
+
+```text
+ keyboard ─┐             ┌─ clear: it runs
+           ├─▶ text ─▶ rows
+    voice ─┘             └─ else: the list ─▶ your pick runs
+                                              (keyboard or voice)
+```
+
+1. **You give a text**, typed or spoken.
+2. **Matchers find rows for it**: commands, apps, files and what else the plugins list. Typed text has the search, which also puts them in order. A spoken sentence is matched by name first, and by Apple's language model if you switch it on.
+3. **It runs, or you pick.** Typing always shows the list. A sentence that clearly names one thing runs at once.
+4. **You pick** with return, or by saying "yes" or "two".
+
+Every row is a command with an id. So a key, a list, a sentence and your own scripts all run the same things.
+
 ## Make it yours
 
 ![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)

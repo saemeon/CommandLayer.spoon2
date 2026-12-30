@@ -101,6 +101,22 @@ const answers = await cl.executeCommand("form.open", {
 previews: { note: ({ path }) => ({ text: cl.host.fs.read(path) }) },
 ```
 
+## A matcher for what you say
+
+A matcher finds rows for a spoken sentence. It is a command that gets `{ text, guesses }`: the sentence as it was heard, and what else it may have been. It returns `{ rows, certain }`, the best row first, or nothing. With `certain: true` a single row runs at once; otherwise the person sees the list and picks. Each matcher prepares the sentence as it needs it.
+
+```js
+commands: [{
+    id: "notes.match", title: "Find a Note in What Was Said", palette: false, after: "stay",
+    run: ({ text }) => {
+        const name = /^note (.+)/i.exec(text)?.[1]
+        return name && { rows: [{ label: `New note: ${name}`, command: "notes.create", args: { name } }], certain: true }
+    },
+}],
+```
+
+Add it to the order: `"voice.matchers": ["voice.matchName", "notes.match", "voice.matchPrefix", "fm.match"]`.
+
 ## Keys and passwords
 
 A key or password does not belong into `settings.json`. `lib/keychain.js` of the Spoon keeps it in macOS's Keychain, as [`plugins/qbittorrent.js`](../CommandLayer.spoon2/plugins/qbittorrent.js) does: `get(account)` reads it, and `ask(account, title)` lets the person type it in the terminal. `lib/curl.js` sends a request with it, so that no other program sees it in curl's arguments.

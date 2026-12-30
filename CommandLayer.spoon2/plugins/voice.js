@@ -1,8 +1,9 @@
 // Speak a command: hold a key, say it and let the key go. The command or app that was named runs.
-// Another sentence goes to a command, such as `fm.run`.
+// Voice only gives the text and hears the answers; what it means is found by the matchers in a setting.
 
 "use strict"
 
+const sentence = require("../lib/sentence.js")
 const spoken = require("../lib/spoken.js")
 
 // A key that was down for less is a tap: the listening goes on until you stop speaking.
@@ -19,22 +20,16 @@ module.exports = (cl) => {
     let speaking = null
     let building = false
 
+    // The commands that find what was meant, one after the other. One whose plugin is off is left out.
+    const matchers = () => cl.setting("matchers").filter((id) => cl.getCommands().some((command) => command.id === id)).map((id) => (said) => cl.executeCommand(id, said))
+
     async function act(heard) {
-        const { text, guesses, next } = spoken.withoutContinue(heard)
-        const row = spoken.firstMatch(guesses, await spoken.rowsToSay(cl, ["fm.", "voice."]))
-        if (row) {
-            await spoken.run(cl, row)
-            return next ? cl.executeCommand("voice.next") : undefined
+        for (let said = heard; said;) {
+            const { said: other, next } = await sentence.follow(cl, said, { matchers: matchers(), hear: { answer, stop } })
+            if (next) listenAgain()
+            // Something else was said in place of an answer.
+            said = other
         }
-        const asked = spoken.withPrefix(guesses, cl.setting("prefixes"), cl.getCommands())
-        if (asked) {
-            await cl.executeCommand(asked.id, asked.args)
-            return next ? cl.executeCommand("voice.next") : undefined
-        }
-        const command = cl.setting("command")
-        if (cl.getCommands().some(({ id }) => id === command)) return cl.executeCommand(command, { text, byVoice: true, next })
-        // The list opens, with what was said in its field.
-        return cl.executeCommand("quickOpen", { query: text })
     }
 
     async function build() {
@@ -49,20 +44,21 @@ module.exports = (cl) => {
     /**
      * Listens once.
      * @param {(heard: { text?: string, guesses?: string[], error?: string } | null) => void} done
-     * @param {{ held: boolean, quiet: number, longest: number, takesEscape?: boolean }} how In seconds
+     * @param {{ held: boolean, quiet: number, longest: number, forList?: boolean }} how In seconds. `forList`: only while the launcher is open, which takes escape itself
      */
-    function start(done, { held, quiet, longest, takesEscape = true }) {
+    function start(done, { held, quiet, longest, forList = false }) {
         /** @type {any} */
         const mine = { since: cl.host.now(), held, heard: "", changed: 0 }
         speaking = mine
         mine.ear = voice.listen(cl.setting("languages"), (heard) => {
             if (speaking === mine) speaking = null
             done(heard)
-        }, (text) => { if (text.trim() !== mine.heard) { mine.heard = text.trim(); mine.changed = cl.host.now() } }, takesEscape)
+        }, (text) => { if (text.trim() !== mine.heard) { mine.heard = text.trim(); mine.changed = cl.host.now() } }, !forList)
         // With the key still down a pause may be twice as long.
         const look = () => {
             if (speaking !== mine) return
-            if (mine.heard && cl.host.now() - mine.changed >= (mine.held ? 2 : 1) * quiet * 1000) mine.ear.finish()
+            if (forList && !cl.isOpen()) mine.ear.cancel()
+            else if (mine.heard && cl.host.now() - mine.changed >= (mine.held ? 2 : 1) * quiet * 1000) mine.ear.finish()
             else cl.host.after(EVERY, look)
         }
         if (quiet) look()
@@ -85,10 +81,13 @@ module.exports = (cl) => {
         }, { held, quiet: cl.setting("silence"), longest: LONGEST })
     }
 
-    // For a question that another plugin asks: what was said, or nothing.
+    const listenAgain = () => { if (!speaking && voice.isBuilt()) listen(false) }
+    const stop = () => speaking?.ear.cancel()
+
+    // What is said to an open list, or nothing.
     const answer = () => new Promise((resolve) => {
         if (speaking || !voice.isBuilt()) { resolve(null); return }
-        start((heard) => resolve(heard?.text?.trim() ? heard : null), { held: false, quiet: ANSWER_QUIET, longest: ANSWER_LONGEST, takesEscape: false })
+        start((heard) => resolve(heard?.text?.trim() ? heard : null), { held: false, quiet: ANSWER_QUIET, longest: ANSWER_LONGEST, forList: true })
     })
 
     function release() {
@@ -106,16 +105,14 @@ module.exports = (cl) => {
             silence: { type: "number", default: 1.2, minimum: 0, description: "For how many seconds you are quiet until what you said is sent. 0 waits for the key." },
             languages: { type: "array", items: { type: "string" }, default: ["en_US"], description: "The languages you speak, such as en_US and de_CH. All are listened for at once. Each must be a language of Dictation in System Settings, Keyboard." },
             prefixes: { type: "array", items: { type: "string" }, default: ["watch"], description: "The prefixes that you can say before a text, such as watch in “watch House”." },
-            command: { type: "string", format: "command", default: "fm.run", description: "The command that gets what you said, as its argument text, when it names no command or app. While that command is switched off, the search opens with it." },
+            matchers: { type: "array", items: { type: "string", format: "command" }, default: ["voice.matchName", "voice.matchPrefix", "fm.match"], description: "The commands that find what you meant, asked in this order until one finds something: a name, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens." },
         },
         commands: [{
             id: "voice.search", title: "Speak a Command", category: "Voice", keywords: ["speech", "microphone"], icon: { symbol: "mic" },
             run: press, released: release,
         },
-        { id: "voice.act", title: "Act on What Was Said", palette: false, run: act },
-        { id: "voice.next", title: "Listen for the Next Command", palette: false, run: () => { if (!speaking && voice.isBuilt()) listen(false) } },
-        { id: "voice.answer", title: "Hear an Answer", palette: false, after: "stay", run: answer },
-        { id: "voice.stop", title: "Stop Listening", palette: false, after: "stay", run: () => speaking?.ear.cancel() }],
-        dispose: () => { speaking?.ear.cancel() },
+        { id: "voice.matchName", title: "Find a Name in What Was Said", palette: false, after: "stay", run: (said) => spoken.matchName(cl, said) },
+        { id: "voice.matchPrefix", title: "Find a Prefix in What Was Said", palette: false, after: "stay", run: (said) => spoken.matchPrefix(cl, said, cl.setting("prefixes")) }],
+        dispose: stop,
     }
 }

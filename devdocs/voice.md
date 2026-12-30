@@ -1,6 +1,6 @@
 # Voice: what was tried and what is left
 
-The plugins `voice` (listens, and runs what was named) and `fm` (a sentence becomes a command), with `lib/spoken.js` for the names, `host/services/voice.js` and `lib/listen.swift` for the listening, and `tests/voice.test.js`.
+The plugins `voice` (listens, and runs what was named) and `fm` (a sentence becomes a command), with `lib/sentence.js` for the way from a sentence to what runs, `lib/spoken.js` for the names, `host/services/voice.js` and `lib/listen.swift` for the listening, and `tests/voice.test.js`.
 
 All numbers are from sound files made with `say`, one run each; no real voice was measured.
 
@@ -19,7 +19,7 @@ All numbers are from sound files made with `say`, one run each; no real voice wa
 | Training the recogniser with our names (`SFCustomLanguageModelData`) | The system refuses to build the model from a plain program: once "Caller lacks write access to outDirectory", then no reason given. Open. |
 
 ## Answering a pick by voice
-When `fm` shows its pick after a spoken sentence, the listener starts by itself for up to 12 seconds. "Yes", "do it", "run it", "okay" or "go" runs it, "continue" runs it and listens for the next command, "stop" or "cancel" closes it, another sentence is the next command. In four computer voices a lone "go" was understood 0 of 4 times (heard as "no", "cool" or nothing), the others and "stop" 4 of 4. So "no" is no answer: it asks again.
+When a list opens after a spoken sentence, the listener starts by itself for up to 12 seconds. "Yes", "do it", "run it", "okay" or "go" runs it, "continue" runs it and listens for the next command, "stop" or "cancel" closes it, another sentence is the next command. In four computer voices a lone "go" was understood 0 of 4 times (heard as "no", "cool" or nothing), the others and "stop" 4 of 4. So "no" is no answer: it asks again.
 
 "Continue" as the last word of a command ("open Safari and continue") also listens again after it.
 

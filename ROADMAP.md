@@ -37,7 +37,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file, a page as Markdown), m1ddc (an external screen), yt-dlp. Asked and not wanted now: `networkQuality`, and the confetti tool of gradigit beside Raycast's.
 - A chat window of our own: not wanted (owner, 2026-12-29: "should we just dispatch? … more in our spirit"). Questions open in Claude's app or in Claude Code.
 - A media stack plugin (owner, 2026-12-30: "maybe at a later point … for the whole arr stack, and maybe Plex"): Sonarr, Radarr, qBittorrent, Plex and what else belongs to it, such as Prowlarr, Bazarr or Overseerr, in one place. `plex`, `sonarr`, `radarr` and `qbittorrent` stay plugins of their own until then.
-- Voice and the search closer together (`devdocs/log.md`, 2026-12-30): the search opens without the small words when nothing is certain; the question with yes, continue or stop moves from `fm.js` to `voice.js`; a source says that its rows can be spoken; saying a number picks that row of the list (owner).
+- Voice, the steps of `devdocs/design.md`, "From a text to what runs": a source says that its rows can be spoken, in place of the list in `spoken.js`; a better input, such as cleaning the text while it is spoken, or Siri AI in place of Apple's recogniser; a matcher that suggests several commands for one sentence, such as "turn the TV off and my light on", as one row with `runCommands` (owner: "an idea for later").
 - A command id for each link and shell command of the person, so that keys, voice and `requires` treat them like any command; `kernel.js` in several files.
 - What a command requires (an experiment since 0.100.0, `devdocs/log.md`), the next steps once the owner has used it: whether another plugin is on, as `config.<plugin>.enabled`; `<command>.requires` in the settings window, and a completion of the ids in an editor; escape while a command waits; how to switch a state off; other comparisons than "is equal to", such as a volume of at least 20 (owner: equal is "okay for now"); the home server's NAS and containers.
 - Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows
@@ -115,6 +115,7 @@ Files, projects and git:
 - [ ] an entry of `share.mails` opens an email with the files selected in Finder, its address and its subject
 - [ ] `states ` lists Tailscale and the Plex server with On or Off, and `watch ` starts Tailscale when it is off
 - [ ] The start page and the page of a plugin in the settings window say what a missing program is and how to install it
+- [ ] Speak a Command with a word that fits several rows: the search opens, and "two" runs the second row; with your own voice
 - [ ] `states `: a pick on WiiM Source changes the source of the speaker
 - [ ] `watch ` and a series opens its next episode in Plex in the browser, with the real server and token
 - [ ] Open With… for a URL (once with Safari)

@@ -152,6 +152,20 @@ A ranker keeps its own numbers and has to bound them. It draws nothing and adds 
 fails is a problem shown. It is not asked about an untyped list with `order: "given"`, a view, or the rows that a search source returns.
 The shipped one is `plugins/ranking.js`: for each row, and for each short text and row, a count, a faded sum and the number of the last pick.
 
+## From a text to what runs
+
+| Step | Typed | Spoken |
+|---|---|---|
+| Input | the presenter's field | `host.voice` gives a text and its other guesses |
+| Match | `core/match.js`, for each key typed | the commands in `voice.matchers`, in their order, once |
+| Order | the ranker | the matcher itself, best row first |
+| Decide | always the list | one row with `certain` runs, anything else is a list |
+| Pick | return, `cmd+1` | the same rows by their number; `quickOpen.accept` with `{ index }`, from 0 |
+
+A matcher for a sentence is a command that gets `{ text, guesses }` and returns `{ rows, certain }` or nothing; the first that finds rows ends the search. It gets the sentence as it was said and prepares it itself: the name match leaves small words out, and the language model needs all of them. Only "continue" at the end is taken off before, as it says what comes afterwards. `lib/sentence.js` has this flow and knows neither where the text came from nor how a matcher works; `lib/spoken.js` has the matchers for names and prefixes. When none finds a row, the search opens, for spoken text without the small words.
+
+The two sides have a matcher each, since they answer different questions: the search orders what a person looks at, and the name match says which single row may run unseen (`devdocs/log.md`, 2026-12-30).
+
 ## The panel helper
 
 `lib/panel.js` turns a description into pickers and rows for state that is shown and
@@ -606,8 +620,8 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `layouts` | | | `layouts.select` with `{ layout }` (its name), `layouts.next` |
 | `effects` | | | `effects.confetti`, `effects.fireworks`, `effects.snow`, `effects.rain`, `effects.thunder`, `effects.emoji` with `{ text }` |
 | `share` | | | `share.airdrop`, `share.email` with `{ item }`, the email also with `{ to, subject }` (a file, link or text; without one `finderSelection`, `selectedText`, then `activeTab`) |
-| `voice` | | | `voice.search`; `voice.act` with `{ text, guesses }` does what was said, `voice.next` listens for a command, `voice.answer` resolves with what was said or `null`, `voice.stop` |
-| `fm` | | | `fm.run` with `{ text }`, a sentence in any words; with `byVoice` its question can be answered by voice, and with `next` it listens again afterwards |
+| `voice` | | | `voice.search`; the matchers `voice.matchName`, `voice.matchPrefix` with `{ text, guesses }` |
+| `fm` | | | `fm.run` with `{ text }`, a sentence in any words; the matcher `fm.match` with `{ text }` |
 | `radarr`, `sonarr` | | `radarrAddress`, `sonarrAddress`, item keys `radarrTitle`, `sonarrTitle` | `radarr.search`, `sonarr.search` with `{ query }`, `radarr.searchPage`, `sonarr.searchPage` with `{ page }` |
 | `qbittorrent` | | `qbittorrentAddress` | `qbittorrent.open`, `qbittorrent.setApiKey` |
 | `plex` | | `plexAddress` | `plex.watch` with `{ title }`, `plex.setToken` |

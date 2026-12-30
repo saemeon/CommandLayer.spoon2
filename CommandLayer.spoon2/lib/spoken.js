@@ -1,4 +1,5 @@
-// What a spoken text means: the commands and apps as a person says their names.
+// Finds what a spoken sentence names: the commands and apps as a person says them. Strict, as its row runs
+// unseen: exactly one row, or none.
 
 "use strict"
 
@@ -96,19 +97,20 @@ function clearMatch(text, rows) {
 
 // What the person named in the settings.
 const OWN = ["share.mails"]
+// The commands that take a sentence themselves.
+const WITHOUT = ["fm.", "voice."]
 
 /**
- * The commands that can run now, the person's own ones, and the apps, without those that begin with one of `without`.
+ * The commands that can run now, the person's own ones, and the apps.
  * An app has the other names that the search knows too; a command only the person's own, since a
  * word such as "close" stands for too many of them.
  * @param {any} cl
- * @param {string[]} without
  * @returns {Promise<any[]>}
  */
-async function rowsToSay(cl, without) {
+async function rowsToSay(cl) {
     const own = cl.setting("quickOpen.synonyms")
     const rows = await Promise.all(["commands", "apps", ...OWN.filter((id) => cl.getSources().some((source) => source.name === id))].map((source) => cl.getRows(source)))
-    return rows.flat().filter((row) => row.command && !without.some((start) => row.command.startsWith(start)))
+    return rows.flat().filter((row) => row.command && !WITHOUT.some((start) => row.command.startsWith(start)))
         .map((row) => ({ ...row, names: otherNames(row.label, row.kind === "app" ? [...synonyms, ...own] : [...SAID, ...own]) }))
 }
 
@@ -126,69 +128,43 @@ function firstMatch(guesses, rows) {
     return null
 }
 
-const YES = new Set(["go", "go ahead", "yes", "yeah", "yep", "ok", "okay", "do it", "run", "run it", "correct", "sure", "ja"])
-// Yes, and the next command follows.
-const CONTINUE = new Set(["continue", "yes continue", "yes and continue", "okay continue", "go on", "keep going"])
-const STOP = new Set(["stop", "stop it", "cancel", "never mind", "nevermind", "wrong"])
-// A lone "go" is often heard as "no" or "oh", so they are neither: the question stays.
-const UNCLEAR = new Set(["no", "nope", "know", "oh"])
-
 /**
- * What a spoken answer means. The first guess that is an answer counts.
- * @param {string[]} guesses Best first
- * @returns {"go" | "continue" | "stop" | "unclear" | null} null for another sentence
+ * A sentence without its small words, for the search. A word such as "open" is left out where the search would look for it.
+ * @param {string} text
+ * @returns {string} The whole text when nothing else is left
  */
-function answerOf(guesses) {
-    for (const guess of guesses) {
-        const said = words(guess).filter((word) => word !== "please").join(" ")
-        if (YES.has(said)) return "go"
-        if (CONTINUE.has(said)) return "continue"
-        if (STOP.has(said)) return "stop"
-        if (UNCLEAR.has(said)) return "unclear"
-    }
-    return null
-}
-
-// "Continue" at the end of a sentence, with at least one word before it.
-const AT_END = /^(.*?[\p{L}\p{N}].*?)[\s,.;]+(?:and[\s,]+)?continue[\s.,!?]*$/iu
-
-/**
- * A sentence without a "continue" at its end, and whether it had one. One of the first two guesses
- * must have it, one of each recogniser.
- * @param {{ text: string, guesses?: string[] }} heard
- * @returns {{ text: string, guesses: string[], next: boolean }}
- */
-function withoutContinue({ text, guesses = [text] }) {
-    const next = [text, ...guesses.slice(0, 2)].some((guess) => AT_END.test(guess))
-    const cut = (guess) => next ? guess.replace(AT_END, "$1") : guess
-    return { text: cut(text), guesses: guesses.map(cut), next }
+function withoutSmall(text) {
+    const kept = text.split(/\s+/).filter((part) => { const said = words(part); return said.length && !said.every((word) => SMALL.has(word)) })
+    const named = kept.length > 1 && OPEN.has(words(kept[0])[0]) ? kept.slice(1) : kept
+    return named.join(" ").replace(/[\s.,!?]+$/, "") || text
 }
 
 /**
- * The command whose prefix a sentence begins with, and the rest as its text: "watch House".
- * @param {string[]} guesses Best first
+ * The matcher for names: one row that is certain, or none.
+ * @param {any} cl
+ * @param {{ text: string, guesses?: string[] }} said
+ */
+async function matchName(cl, { text, guesses = [text] }) {
+    const row = firstMatch(guesses, await rowsToSay(cl))
+    return row && { rows: [row], certain: true }
+}
+
+/**
+ * The matcher for a prefix and a text, such as "watch House": the command that has the prefix, with the rest as its text.
+ * @param {any} cl
+ * @param {{ text: string, guesses?: string[] }} said
  * @param {string[]} prefixes The words that may be said so, such as "watch"
- * @param {any[]} commands
- * @returns {{ id: string, args: Record<string, string> } | null}
  */
-function withPrefix(guesses, prefixes, commands) {
+function matchPrefix(cl, { text, guesses = [text] }, prefixes) {
     for (const guess of guesses) {
         const [, first, rest] = /^\W*(\w+)[\s,:]+(.*?)(?:[\s,]+please)?[\s.,!?]*$/iu.exec(guess) ?? []
         const word = first?.toLowerCase()
         if (!rest || !prefixes.includes(word)) continue
-        const command = commands.find(({ prefix }) => prefix === `${word} `)
+        const command = cl.getCommands().find(({ prefix }) => prefix === `${word} `)
         const name = Object.entries(command?.args ?? {}).find(([, spec]) => spec.text)?.[0]
-        if (name) return { id: command.id, args: { [name]: rest } }
+        if (name) return { rows: [{ label: `${first} ${rest}`, command: command.id, args: { [name]: rest }, icon: command.icon }], certain: true }
     }
     return null
 }
 
-/** Closes the launcher, says what runs, and runs it. A command that asks first still does. */
-async function run(cl, row) {
-    await cl.executeCommand("quickOpen.hide")
-    cl.alert(row.label)
-    // The row of an app is itself what its command opens.
-    return cl.executeCommand(row.command, row.kind === "app" ? { app: row } : row.args)
-}
-
-module.exports = { clearMatch, firstMatch, answerOf, withoutContinue, withPrefix, rowsToSay, run }
+module.exports = { words, clearMatch, rowsToSay, withoutSmall, matchName, matchPrefix }

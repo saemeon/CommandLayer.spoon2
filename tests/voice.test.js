@@ -59,7 +59,7 @@ describe("a sentence about a window", () => {
 })
 
 // The launcher with some commands and the real apps plugin, for what follows a spoken text.
-function speakWorld(plugins, { settings = {}, services = {}, answer = () => null } = {}) {
+function speakWorld(plugins, { settings = {}, services = {}, answer = () => null, extra = [] } = {}) {
     const [timers, ran] = [[], []]
     const command = (id, title, more = {}) => ({ id, title, category: "System", run: (args) => { ran.push([id, args]) }, ...more })
     const others = () => ({ name: "others", context: { selectedText: async () => ({ kind: "text", text: "hello" }) }, commands: [
@@ -71,7 +71,7 @@ function speakWorld(plugins, { settings = {}, services = {}, answer = () => null
         const real = plugin("apps")(cl)
         return { ...real, commands: real.commands.map((each) => each.id === "apps.open" ? { ...each, run: ({ app }) => { ran.push(["apps.open", app.label]) } } : each) }
     }
-    const made = setup([plugin("workbench"), others, apps, ...plugins.map((name) => plugin(name))], { settings: JSON.stringify({ ...(plugins.includes("fm") ? { "fm.enabled": true } : {}), ...settings }), services: {
+    const made = setup([plugin("workbench"), others, apps, ...plugins.map((name) => plugin(name)), ...extra], { settings: JSON.stringify({ ...(plugins.includes("fm") ? { "fm.enabled": true } : {}), ...settings }), services: {
         after: (seconds, fn) => { timers.push([made.host.time + seconds * 1000, fn]) }, hasProgram: () => true,
         expand: (path) => path, fs: { exists: () => false }, applications: { running: () => [], frontmost: () => null }, voice: listener, ...services,
     } })
@@ -92,13 +92,13 @@ function speakWorld(plugins, { settings = {}, services = {}, answer = () => null
 
 describe("voice", () => {
     // `heard` is what the listener gives once it is told to finish.
-    function world({ heard = { text: "" }, built = true, error = "", settings = {}, plugins = [], services = {} } = {}) {
+    function world({ heard = { text: "" }, built = true, error = "", settings = {}, plugins = [], services = {}, extra = [] } = {}) {
         const calls = []
         listener = {
             isBuilt: () => built, build: async () => { calls.push("build"); built = !error; return error },
             listen: (languages, done, onText) => { made.say = onText; calls.push(["listen", ...languages]); return { finish: () => { calls.push("finish"); done(heard) }, cancel: () => { calls.push("cancel"); done(null) } } },
         }
-        const made = speakWorld(["voice", ...plugins], { settings, services })
+        const made = speakWorld(["voice", ...plugins], { settings, services, extra })
         const press = async () => { made.kernel.executeCommand("voice.search"); await wait() }
         // As a key does it: the command's own `released`.
         const release = async (after) => { made.host.time += after; made.kernel.getCommands().find(({ id }) => id === "voice.search").released(); await wait() }
@@ -205,9 +205,64 @@ describe("voice", () => {
         assert.deepEqual([loose.ran, loose.host.view.query], [[], "Chocolate"])
     })
 
-    it("gives a sentence that names nothing to the command in its setting", async () => {
-        const made = await speak({ heard: { text: "make it darker" }, settings: { "voice.command": "others.take" } })
-        assert.deepEqual(made.ran, [["others.take", { text: "make it darker", byVoice: true, next: false }]])
+    it("asks the matchers of its setting in their order, and any command can be one", async () => {
+        const asked = []
+        const matcher = (id, found) => ({ name: id, commands: [{ id: `${id}.match`, title: id, palette: false, run: (said) => { asked.push([id, said]); return found } }] })
+        const row = (label, command) => ({ label, command, args: {} })
+        const extra = [() => matcher("none", { rows: [] }), () => matcher("sure", { rows: [row("Lock It", "others.lock")], certain: true }), () => matcher("later", { rows: [row("Dark", "others.dark")], certain: true })]
+        const made = await speak({ heard: { text: "make it darker" }, extra, settings: { "voice.matchers": ["voice.matchName", "none.match", "sure.match", "later.match"] } })
+        assert.deepEqual(asked, ["none", "sure"].map((id) => [id, { text: "make it darker", guesses: ["make it darker"] }]))
+        assert.deepEqual([made.ran.map(([id]) => id), made.host.alerts], [["others.lock"], ["Lock It"]])
+    })
+
+    it("searches without the small words of a sentence", async () => {
+        const { withoutSmall } = require("../CommandLayer.spoon2/lib/spoken.js")
+        for (const [said, kept] of [["Could you please open the screen?", "screen"], ["screen", "screen"], ["Open.", "Open"], ["please", "please"], ["Dr. House", "Dr. House"]]) assert.equal(withoutSmall(said), kept, said)
+        assert.equal((await speak({ heard: { text: "Could you open the screen, please?" } })).host.view.query, "screen")
+    })
+})
+
+describe("a list that is answered by voice", () => {
+    // "screen" fits two commands, so the search opens with it.
+    async function world(...answers) {
+        const heard = [{ text: "screen" }, ...answers]
+        const calls = []
+        listener = { isBuilt: () => true, listen: (languages, done) => { calls.push("listen"); return { finish: () => done(heard.shift() ?? { text: "" }), cancel: () => { calls.push("cancel"); done(null) } } } }
+        const made = speakWorld(["voice"])
+        const listen = async () => { made.kernel.executeCommand("voice.search"); await wait(60) }
+        await listen()
+        await listen()
+        return Object.assign(made, { calls, end: listen })
+    }
+
+    it("picks the row with the number that was said", async () => {
+        for (const text of ["Two.", "Number two, please", "the second one", "to"]) {
+            const made = await world({ text })
+            const second = made.host.view.rows[1].label
+            assert.deepEqual([made.host.view.query, made.calls.length, made.ran], ["screen", 2, []])
+            await made.end()
+            assert.deepEqual([made.ran.length, made.host.visible], [1, false], text)
+            assert.equal(made.ran[0][0], second.includes("Lock") ? "others.lock" : "others.saver", text)
+        }
+    })
+
+    it("hears again after a number that no row has, takes yes for the highlighted row, and another sentence as the next", async () => {
+        const made = await world({ text: "Nine" }, { text: "Yes" })
+        const first = made.host.view.rows[0].label
+        await made.end()
+        assert.deepEqual([made.ran, made.calls.length, made.host.visible], [[], 3, true])
+        await made.end()
+        assert.equal(made.ran[0][0], first.includes("Lock") ? "others.lock" : "others.saver")
+        const other = await world({ text: "Dark mode" })
+        await other.end()
+        assert.deepEqual([other.ran.map(([id]) => id), other.host.visible], [["others.dark"], false])
+    })
+
+    it("stops listening when the list was closed by hand", async () => {
+        const made = await world({ text: "Two" })
+        made.kernel.hide()
+        await made.elapse(3)
+        assert.deepEqual([made.calls, made.ran], [["listen", "listen", "cancel"], []])
     })
 })
 
@@ -252,7 +307,7 @@ describe("a pick that is answered by voice", () => {
     })
 
     it("listens again after a sentence that ends with continue", async () => {
-        const { withoutContinue } = require("../CommandLayer.spoon2/lib/spoken.js")
+        const { withoutContinue } = require("../CommandLayer.spoon2/lib/sentence.js")
         for (const said of ["Lock screen and continue.", "Lock screen, continue", "Lock screen. Continue."]) assert.deepEqual(withoutContinue({ text: said }), { text: "Lock screen", guesses: ["Lock screen"], next: true }, said)
         for (const said of ["Continue.", "continue the music", "Discontinue"]) assert.deepEqual(withoutContinue({ text: said }), { text: said, guesses: [said], next: false }, said)
         // Named outright, and picked by the model after a yes.

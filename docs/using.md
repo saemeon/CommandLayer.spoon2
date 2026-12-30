@@ -140,7 +140,19 @@ Tap the key and speak: it sends when you stop. Or hold it, speak and let go. Esc
 | "open Safari and continue" | Safari opens, and it listens for the next command. |
 | "watch House" | A command with a prefix gets the rest, here the one of Plex. `voice.prefixes` lists the prefixes that you can say. |
 
-A word that is heard wrongly again and again becomes a search word of the right row: `cmd+k`, "Add Search Words…". When nothing fits, the search opens with what you said.
+A word that is heard wrongly again and again becomes a search word of the right row: `cmd+k`, "Add Search Words…". When nothing fits, the search opens with what you said, without words such as "could you please".
+
+While a list is open after you spoke, it listens for your pick for some seconds:
+
+| You say | What happens |
+| --- | --- |
+| "two", "number two", "the second one" | The second row runs. |
+| "yes" | The highlighted row runs. |
+| "continue" | The highlighted row runs, and it listens for the next command. |
+| "stop" | The list closes. |
+| anything else | It is taken as the next command. |
+
+What you mean is found by matchers, one after the other: a name, a prefix with a text, then Apple's language model. `voice.matchers` has their order. A [plugin](plugins.md#a-matcher-for-what-you-say) can add one.
 
 `voice.languages` has the languages you speak, `en_US` at first. Each must be a language of Dictation in System Settings, Keyboard. `voice.silence` is how long you are quiet until it sends.
 
@@ -148,7 +160,7 @@ A word that is heard wrongly again and again becomes a search word of the right 
 
 **Do What I Say** takes a sentence that names no command, such as "make it darker". Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also type `do ` and the sentence.
 
-You see what was picked before it runs. Press return, or answer: "yes" runs it, "continue" runs it and listens again, "stop" closes it. `"fm.askFirst": false` runs it at once.
+You see what was picked before it runs. Press return, or say it as above. `"fm.askFirst": false` runs it at once.
 
 ## Programs
 

@@ -1441,3 +1441,10 @@ Owner's idea: the model returns a selection when it is not sure. Measured with `
 - Of the 20 freely worded sentences one pick got 8: "be quiet", "skip this song" or "celebrate" say more than the model finds in a command's name.
 - Alone, plain text took 1.1 s and the fixed forms 2.5 to 3.2 s; with two at a time all took 3 to 5 s.
 - Agreed with the owner how to see voice: input, preparing the text, matchers that each give a list, the decision to run or to show, the answer. The strict name match gives a list of none or one. The model gets the sentence as it was said.
+
+## [2026-12-30] decision | From a sentence to what runs, in steps that can be exchanged
+Owner: "restructure the whole thing like this … then we have a clear process or flow … each step could be plugged"; "each ranker or matcher could have like a pre-processing"; and the pick from a list is input again, by keyboard, voice or what comes later.
+- A matcher is a command that returns rows, and `voice.matchers` has their order. So no new field for plugins. It replaces `voice.command`.
+- The question with yes, continue or stop moved from `fm.js` to `lib/sentence.js`; `fm` and `voice` no longer call each other. The commands `voice.act`, `voice.next`, `voice.answer` and `voice.stop` are gone.
+- New: a number picks a row of any list that opened after speech, by `quickOpen.accept` with `index`.
+- The typed side stays as it is: one matcher of the kernel and an exchangeable ranker.

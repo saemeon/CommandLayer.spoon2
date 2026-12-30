@@ -1826,6 +1826,7 @@ function create(host, options = {}) {
     async function executeCommand(id, args) {
         if (id === "quickOpen") { enter(args); return undefined }
         if (id === "quickOpen.hide") { hide(); return undefined }
+        if (id === "quickOpen.accept") return acceptRow(args?.index)
         return (await call(id === "quickOpen.input" ? question(args ?? {}) : id, args)).result
     }
 
@@ -1855,6 +1856,13 @@ function create(host, options = {}) {
             const { done, result } = await call(id, step.args)
             if (!done || (typeof result?.code === "number" && result.code !== 0)) return
         }
+    }
+
+    /** Picks a row of the open list, by its place from 0 or the highlighted one. False when there is none. */
+    function acceptRow(index = active.highlighted()) {
+        if (!session?.resolve || !session.level?.shown?.[index]) return false
+        active.onPick?.(index, [])
+        return true
     }
 
     // The picker's own controls are commands, so a key reaches them like any other.
@@ -2007,7 +2015,7 @@ function create(host, options = {}) {
                 level.expanded = true
                 redraw()
             } else if (entry.command === "quickOpen.accept") {
-                active.onPick?.(active.highlighted(), [])
+                acceptRow(entry.args?.index)
             } else if (!step) {
                 // While a question's command runs, the launcher takes no key.
                 settle({ type: "key", entry, row })

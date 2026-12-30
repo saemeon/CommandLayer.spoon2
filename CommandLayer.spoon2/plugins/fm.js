@@ -3,6 +3,7 @@
 
 "use strict"
 
+const sentence = require("../lib/sentence.js")
 const spoken = require("../lib/spoken.js")
 
 const NONE = "NONE"
@@ -39,41 +40,14 @@ module.exports = Object.assign((cl) => {
         return rows.find((row) => row.label === choice) ?? null
     }
 
-    // The question can be answered by voice too, when it was asked by voice.
-    async function ask(text, row, byVoice) {
-        const shown = cl.executeCommand("quickOpen.input", { placeholder: byVoice ? `“${text}”: say yes, continue or stop` : `“${text}”`, options: [{ label: row.label, value: true, icon: row.icon }, { label: "Search for it instead", value: false }] })
-        if (!byVoice) return shown
-        const picked = shown.then((value) => ({ value }))
-        for (;;) {
-            const heard = cl.executeCommand("voice.answer").then((said) => said ? { said } : new Promise(() => {}))
-            const first = await Promise.race([picked, heard])
-            if ("value" in first) { cl.executeCommand("voice.stop"); return first.value }
-            const answer = spoken.answerOf(first.said.guesses ?? [first.said.text])
-            if (answer === "unclear") continue
-            await cl.executeCommand("quickOpen.hide")
-            if (answer === "go" || answer === "continue") return answer
-            // Something else was said: that is the next command.
-            if (answer === null) cl.executeCommand("voice.act", first.said)
-            return undefined
-        }
+    // A matcher: at most one row, which is shown first unless the person wants it at once.
+    async function match({ text }) {
+        cl.alert("Thinking…")
+        const row = await choose(text, await spoken.rowsToSay(cl))
+        return row && { rows: [row], certain: !cl.setting("askFirst") }
     }
 
-    async function run({ text, byVoice = false, next = false }) {
-        const rows = await spoken.rowsToSay(cl, ["fm.", "voice."])
-        const known = spoken.clearMatch(text, rows)
-        if (!known) cl.alert("Thinking…")
-        const row = known ?? await choose(text, rows)
-        // The list shows what the search finds, and the text can be changed there.
-        if (!row) return cl.executeCommand("quickOpen", { query: text })
-        if (!known && cl.setting("askFirst")) {
-            const answer = await ask(text, row, byVoice)
-            if (answer === undefined) return undefined
-            if (!answer) return cl.executeCommand("quickOpen", { query: text })
-            next ||= answer === "continue"
-        }
-        await spoken.run(cl, row)
-        return next ? cl.executeCommand("voice.next") : undefined
-    }
+    const run = async ({ text }) => { await sentence.follow(cl, { text }, { matchers: [(said) => spoken.matchName(cl, said), match] }) }
 
     return {
         name: "fm", displayName: "Apple's Language Model",
@@ -88,6 +62,6 @@ module.exports = Object.assign((cl) => {
         commands: [{
             id: "fm.run", title: "Do What I Say", category: "Apple's Language Model", keywords: ["ask", "ai", "sentence"], icon: { symbol: "sparkles" }, prefix: "do ",
             args: { text: { text: true, placeholder: "Say what to do in your own words" } }, run,
-        }],
+        }, { id: "fm.match", title: "Find What a Sentence Means", palette: false, after: "stay", run: match }],
     }
 }, { formOf, readChoice })

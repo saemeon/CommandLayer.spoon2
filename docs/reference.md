@@ -670,8 +670,8 @@ Needs Swift: Run xcode-select --install in a terminal. The listener is built wit
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `voice.command` | `"fm.run"` | The command that gets what you said, as its argument text, when it names no command or app. While that command is switched off, the search opens with it. |
 | `voice.languages` | `["en_US"]` | The languages you speak, such as en_US and de_CH. All are listened for at once. Each must be a language of Dictation in System Settings, Keyboard. |
+| `voice.matchers` | `["voice.matchName","voice.matchPrefix","fm.match"]` | The commands that find what you meant, asked in this order until one finds something: a name, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens. |
 | `voice.prefixes` | `["watch"]` | The prefixes that you can say before a text, such as watch in “watch House”. |
 | `voice.silence` | `1.2` | For how many seconds you are quiet until what you said is sent. 0 waits for the key. |
 
