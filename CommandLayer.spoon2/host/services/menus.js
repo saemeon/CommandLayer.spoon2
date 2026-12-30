@@ -38,17 +38,18 @@ function shortcutOf(item) {
  * Copies a menu bar into plain objects.
  * @param {any} bar The element of the menu bar
  * @param {() => number} now
+ * @param {(title: string, place: number) => boolean} [wanted] Which menus of the bar are read, by title and place from 0
  * @returns {{ title: string, enabled: boolean, shortcut?: string, items?: any[] }[]} A separator has no title
  */
-function readMenus(bar, now) {
+function readMenus(bar, now, wanted = () => true) {
     const until = now() + MAX_MS
     let nodes = 0
     const read = (parent) => {
         const found = []
-        for (const item of parent.children()) {
+        for (const [place, item] of parent.children().entries()) {
             if (++nodes > MAX_NODES || now() > until) break
             const title = item.attributeValue("AXTitle") ?? ""
-            if (!title) continue
+            if (!title || (parent === bar && !wanted(title, place))) continue
             const plain = { title, enabled: item.attributeValue("AXEnabled") !== false }
             const [menu] = item.children()
             const shortcut = menu ? undefined : shortcutOf(item)
@@ -62,10 +63,10 @@ function readMenus(bar, now) {
 module.exports = Object.assign((host) => ({
     menus: {
         // Blocks while the application answers: 80 to 170 ms as measured.
-        items: (bundleId) => {
+        items: (bundleId, wanted) => {
             const app = hs.application.matchingBundleID(bundleId)
             const bar = app && hs.ax.applicationElement(app)?.attributeValue("AXMenuBar")
-            return bar ? readMenus(bar, host.now) : []
+            return bar ? readMenus(bar, host.now, wanted) : []
         },
         // Brings the application to the front; false when it is not running.
         activate: (bundleId) => hs.application.matchingBundleID(bundleId)?.activate() ?? false,

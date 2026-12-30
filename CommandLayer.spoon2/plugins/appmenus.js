@@ -4,6 +4,7 @@
 
 const SELECT_SECONDS = 0.08
 const SELECT_TRIES = 12
+const FILE_MENU = 2
 // An app that starts first has its menus only after some seconds.
 const START_TRIES = 125
 
@@ -57,11 +58,46 @@ function plugin(cl) {
         const hit = kept.get(app)
         if (!hit || cl.host.now() - hit.at > cl.setting("cacheSeconds") * 1000) refresh(app)
         const name = ctx.frontmostAppName ?? ""
-        return (hit?.items ?? []).map((item) => ({
+        return (hit?.items ?? []).map((item) => rowOf(name, app, item))
+    }
+
+    function rowOf(name, app, item) {
+        return {
             kind: "menu", id: `${app}:${item.path.join(">")}`, label: item.title, app, path: item.path, icon: { app },
             args: { menu: { kind: "menu", id: `${app}:${item.path.join(">")}`, label: item.title, app, path: item.path } },
             description: [[name, ...item.path.slice(0, -1)].filter(Boolean).join(" ▸ "), item.shortcut].filter(Boolean).join(" · "), command: "appmenus.select",
-        }))
+        }
+    }
+
+    // The menus of the chosen apps, which are few: 3 to 9 ms for one app's File menu.
+    /** @type {Map<string, any[]>} Their rows by bundle id */
+    const chosen = new Map()
+    let waiting = false
+
+    function readChosen() {
+        if (waiting) return
+        waiting = true
+        cl.host.after(0.05, () => {
+            waiting = false
+            const before = JSON.stringify([...chosen])
+            const running = cl.host.applications.running()
+            for (const { app, menus, items } of cl.setting("apps")) {
+                // The File menu is the third one, after Apple's and the app's own, in every language.
+                const found = cl.host.menus.items(app, (title, place) => menus ? menus.includes(title) : place === FILE_MENU)
+                    .flatMap((menu) => (menu.items ?? []).map((item) => ({ ...item, path: [menu.title, item.title] })))
+                const name = running.find((each) => each.id === app)?.name ?? ""
+                // Without its menus the app is not running: what it had before stays, and a pick starts it.
+                if (found.length) chosen.set(app, found.filter((item) => !item.items && (items ? items.includes(item.title) : item.enabled !== false)).map((item) => rowOf(name, app, item)))
+            }
+            if (JSON.stringify([...chosen]) !== before) cl.invalidate("appmenus.chosen")
+        })
+    }
+
+    function chosenRows(query, ctx) {
+        const apps = cl.setting("apps")
+        if (!apps.length) return []
+        readChosen()
+        return apps.filter(({ app }) => app !== ctx.frontmostAppID).flatMap(({ app }) => chosen.get(app) ?? [])
     }
 
     // The app has to be in front before one of its menu items can be chosen, and how long that
@@ -85,6 +121,17 @@ function plugin(cl) {
             maxDepth: { type: "number", default: 3, description: "How deep submenus are followed." },
             skipMenus: { type: "array", items: { type: "string" }, default: ["Apple", "Services"], description: "Menus that are not listed, by title." },
             cacheSeconds: { type: "number", default: 30, description: "How long an app's menus are kept before they are read again." },
+            apps: {
+                category: "Search", type: "array", default: [], description: "Apps whose menu items are always in the first list, not only while the app is in front.",
+                items: {
+                    type: "object", additionalProperties: false, required: ["app"],
+                    properties: {
+                        app: { type: "string", description: "The app's bundle id, such as com.apple.finder." },
+                        menus: { type: "array", items: { type: "string" }, description: "The menus to take, by title. Without it the File menu." },
+                        items: { type: "array", items: { type: "string" }, description: "Only these items, by title. Without it all that can be chosen from another app." },
+                    },
+                },
+            },
             maxItems: { type: "number", default: 400, description: "At most this many menu items from one app." },
         },
         commands: [
@@ -97,6 +144,7 @@ function plugin(cl) {
         ],
         sources: {
             appmenus: { mode: "list", kinds: ["menu"], pickers: ["root", "menus"], uses: ["frontmostAppID", "frontmostAppName"], rows },
+            "appmenus.chosen": { mode: "list", kinds: ["menu"], pickers: ["root"], uses: ["frontmostAppID"], rows: chosenRows },
         },
         pickers: [{ name: "menus", description: "The menu items of the app in front, to find and pick one without the mouse.", title: "App Menus", prefix: "menus ", placeholder: "Choose a menu item of the app in front", empty: "No menu items" }],
     }

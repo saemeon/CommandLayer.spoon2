@@ -105,6 +105,7 @@ Prefix: `menus `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| `appmenus.apps` |  | Apps whose menu items are always in the first list, not only while the app is in front. |
 | `appmenus.cacheSeconds` | `30` | How long an app's menus are kept before they are read again. |
 | `appmenus.maxDepth` | `3` | How deep submenus are followed. |
 | `appmenus.maxItems` | `400` | At most this many menu items from one app. |

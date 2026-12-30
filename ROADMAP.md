@@ -143,6 +143,7 @@ Search and ranking (2026-12-30):
 - [ ] WiiM: `wiim ` lists both speakers with what they play; volume, source, preset, equaliser, repeat, output and sleep timer; Media Control shows the same rows
 - [ ] `cmd+k`, Run without History: the row is not under Recently used
 - [ ] `cmd+k`, Add Search Words… on an app: the word finds it
+- [ ] `appmenus.apps`: the items of the named apps are in the first list from another app, and a pick runs them
 - [ ] `settigns`, `theme` and `reboot` find System Settings, Toggle Dark Mode and Restart
 
 Everyday commands (2026-12-29):

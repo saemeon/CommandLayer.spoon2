@@ -1248,3 +1248,12 @@ A picker may name any source, and a source redraws every open list that has it. 
 
 ## [2026-12-30] finding | The Dock's menu of an app cannot be read
 Its items exist only while the menu is open on screen. The menu bar of any running app can be read from behind, by `hs.ax`.
+
+## [2026-12-30] done | Menu items of chosen apps, always in the first list
+`appmenus.apps`. Only the wanted menus are read, on each opening: 3 to 9 ms for a File menu, so there is no cache at the start. The File menu is found by its place, not its name, which depends on the language. What is grey from behind is left out unless it is named.
+
+## [2026-12-30] finding | The text field has the keys back after escape
+The owner sees the focus not going back. Letters typed after escape arrived in the text field in Brave, in TextEdit, and with a window of Hammerspoon open behind. So it is not reproduced and nothing was changed. `HSWindow.focus()` gives the keys back but repeats that after 0.3 s, which would take them from a launcher that opened again; `HSApplication.activate(false)` does it once.
+
+## [2026-12-30] finding | `hs2` gives any program Hammerspoon's permissions
+Found while testing: a window was closed through `hs2` after macOS had asked the owner about AppleScript. `hs.ipc.start()` in the person's `init.js` lets every program that runs `hs2` execute JavaScript in Hammerspoon.

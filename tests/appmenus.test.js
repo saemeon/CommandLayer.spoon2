@@ -85,6 +85,14 @@ describe("reading a menu bar", () => {
         for (const char of [null, "", "\u0003", "\uf735"]) assert.equal(shortcutOf(item("x", char, 0)), undefined)
     })
 
+    it("reads only the menus that are wanted", () => {
+        const read = []
+        const menu = (title) => ({ attributeValue: (name) => name === "AXTitle" ? title : null, children: () => { read.push(title); return [] } })
+        const bar = { children: () => ["Apple", "Pages", "Ablage"].map(menu) }
+        assert.deepEqual(readMenus(bar, () => 0, (title, place) => place === 2).map(({ title }) => title), ["Ablage"])
+        assert.deepEqual([...new Set(read)], ["Ablage"])
+    })
+
     it("copies the menus with their items, and leaves out separators", () => {
         const bar = element({}, [menu("File", item("New", "N", 0), item(null), item("Old", null, 0, null, { AXEnabled: false }), menu("Recent", item("a.md")))])
         assert.deepEqual(readMenus(bar, () => 0), [{ title: "File", enabled: true, items: [
@@ -226,6 +234,33 @@ describe("appmenus", () => {
         await tick()
         for (let turn = 0; turn < 30; turn++) second.elapse()
         assert.deepEqual([second.host.alerts, second.timers.length], [[], 1])
+    })
+
+    it("lists the File menu of a chosen app while another is in front, and picks from it", async () => {
+        const menus = [{ title: "Apple", items: [leaf("Sleep")] }, { title: "Pages", items: [leaf("Hide")] }, { title: "Ablage", items: [leaf("New Letter"), leaf("Save", false), { title: "Recent", items: [leaf("Old")] }] }, { title: "View", items: [leaf("Zoom")] }]
+        const start = async (apps, more = {}) => {
+            const asked = []
+            const timers = []
+            const made = setup([plugin("workbench"), plugin("apps"), plugin("appmenus")], { settings: JSON.stringify({ "appmenus.apps": apps }), services: {
+                expand: (path) => path, after: (seconds, fn) => timers.push(fn),
+                applications: { running: () => [{ id: "pages", name: "Pages" }], frontmost: () => ({ id: "x", name: "X" }) },
+                menus: { items: (app, wanted) => app === "pages" ? menus.filter(({ title }, place) => !wanted || wanted(title, place)) : [], activate: () => true, select: (app, path) => { asked.push([app, path]); return true } }, ...more,
+            } })
+            const elapse = async () => { for (const fn of timers.splice(0)) fn(); await tick(); await tick() }
+            made.kernel.enter()
+            await tick()
+            await elapse()
+            return { ...made, asked, elapse, menuRows: () => made.host.view.rows.filter((row) => row.kind === "menu").map((row) => [row.label, row.description]) }
+        }
+        const made = await start([{ app: "pages" }])
+        assert.deepEqual([made.problems, made.menuRows()], [[], [["New Letter", "Pages ▸ Ablage"]]])
+        await made.host.pick("New Letter")
+        await made.elapse()
+        assert.deepEqual(made.asked, [["pages", ["Ablage", "New Letter"]]])
+        assert.deepEqual((await start([{ app: "pages", menus: ["View"] }])).menuRows(), [["Zoom", "Pages ▸ View"]])
+        // An item that is asked for by name is there although it is grey from another app.
+        assert.deepEqual((await start([{ app: "pages", items: ["Save"] }])).menuRows(), [["Save", "Pages ▸ Ablage"]])
+        assert.deepEqual((await start([])).menuRows(), [])
     })
 
     it("copies a menu item's path from its actions", async () => {
