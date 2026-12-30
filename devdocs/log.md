@@ -1373,3 +1373,11 @@ Owner: "a shortcut … send mail to work … auto-creates an email with the atta
 
 ## [2026-12-30] decision | Voice is in the repository again
 Owner, after using it: "move voice control to the public repo". Two plugins stay two: `voice` listens and runs what was named, and works alone; `fm` picks a command for any other sentence, also a typed one, and is switched off at first since it needs Apple's terms accepted. They share `lib/spoken.js`. What was tried and measured is in `devdocs/voice.md`.
+
+## [2026-12-30] finding | Apple's terms and the plugin `fm`
+The owner asked to check them. Not legal advice.
+- The tool's own terms (`fm license --show`, version 1.1) forbid to access Apple's models "programmatically … except as expressly permitted", and do not say what is permitted.
+- The macOS licence they point to (https://www.apple.com/legal/sla/docs/macOS27.pdf, EA2005, 6E) has a list of forbidden uses of artificial intelligence, such as deceit, getting round guardrails, or training another model. It says nothing for or against scripts. Picking one of the person's own commands is not on the list.
+- Apple shows this very use: the WWDC26 session 334 (https://developer.apple.com/videos/play/wwdc2026/334/) has a shell script that calls `fm respond` with a schema and moves files by the answer, and names automation as a purpose. It does not mention apps that others install.
+- The usage terms (https://support.apple.com/en-us/148587) let Apple slow down or stop excessive or automated use.
+- So the plugin stays as it is: off at first, each person accepts the terms, the model on the Mac only, one question for each sentence, and the pick is shown before it runs.
