@@ -200,6 +200,9 @@ describe("spoken names", () => {
         assert.equal(label("open settings"), "Preferences: Open Settings")
         assert.equal(label("offnungszeiten"), "Öffnungszeiten")
         assert.equal(label("safari new window"), "Safari: New Window")
+        // Of an app one word is enough, also where commands have it.
+        const more = [{ label: "Visual Studio Code", kind: "app", names: ["VS Code"] }, ...named("VS Code: New Terminal", "QR Code: Show")]
+        for (const said of ["VS Code", "open VS Code", "code", "Visual Studio Code öffnen"]) assert.equal(clearMatch(said, more)?.label, "Visual Studio Code", said)
         // Two windows, a half word, nothing, and a word that no row has.
         for (const text of ["new window", "mod", "", "...", "pizza"]) assert.equal(label(text), null, text)
     })
@@ -223,7 +226,7 @@ function speakWorld(plugins, { settings = {}, services = {}, answer = () => null
         expand: (path) => path, fs: { exists: () => false }, applications: { running: () => [], frontmost: () => null }, ...services,
     } })
     const app = (name, id) => `/Applications/${name}.app   kMDItemCFBundleIdentifier = ${id}   kMDItemDisplayName = ${name}`
-    made.host.answers = (program, args, options) => program === "/usr/bin/mdfind" ? { stdout: [app("Brave Browser", "com.brave.Browser"), app("Safari", "com.apple.Safari")].join("\n") } : answer(program, args, options)
+    made.host.answers = (program, args, options) => program === "/usr/bin/mdfind" ? { stdout: [app("Brave Browser", "com.brave.Browser"), app("Safari", "com.apple.Safari"), app("Visual Studio Code", "com.microsoft.VSCode")].join("\n") } : answer(program, args, options)
     assert.deepEqual(made.problems, [])
     const elapse = async (turns = 80) => { for (let turn = 0; turn < turns && timers.length; turn++) { const [seconds, fn] = timers.shift(); made.host.time += seconds * 1000; await fn(); await wait(3) } }
     return Object.assign(made, { ran, elapse, waiting: () => timers.length })
@@ -251,6 +254,15 @@ describe("voice", () => {
         await made.release(900)
         assert.deepEqual([made.ran.map(([id]) => id), made.host.alerts], [["others.dark"], ["System: Toggle Dark Mode"]])
         for (const text of ["open Brave", "Brave öffnen"]) assert.deepEqual((await speak({ heard: { text } })).ran, [["apps.open", "Brave Browser"]])
+    })
+
+    it("knows the other names of apps, and the person's own words for all", async () => {
+        const settings = { "quickOpen.synonyms": ["Safari, internet", "Toggle Dark Mode, night"] }
+        assert.deepEqual((await speak({ heard: { text: "open VS Code" }, settings })).ran, [["apps.open", "Visual Studio Code"]])
+        assert.deepEqual((await speak({ heard: { text: "internet" }, settings })).ran, [["apps.open", "Safari"]])
+        assert.deepEqual((await speak({ heard: { text: "night" }, settings })).ran.map(([id]) => id), ["others.dark"])
+        // The search knows "lock mac" for Lock Screen, but for a command only the person's own words count.
+        assert.deepEqual((await speak({ heard: { text: "lock mac" }, settings })).ran, [])
     })
 
     it("takes a tap as the start, and the next one as the end", async () => {
