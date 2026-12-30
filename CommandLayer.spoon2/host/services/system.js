@@ -13,6 +13,9 @@ module.exports = (host) => ({
         return host.exec("/usr/bin/open", [...args, ...[].concat(target)])
     },
 
+    // The bundle id of the app that opens web addresses.
+    defaultBrowser: () => hs.urlevent.getDefaultHandler("https"),
+
     // An environment variable of the app, or undefined.
     env: (name) => hs.appinfo.environment[name],
 

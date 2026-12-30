@@ -123,8 +123,8 @@ module.exports = (cl) => {
             },
             history: { category: "Search", order: 3.1, type: "integer", minimum: 0, default: 50, description: "How many of the rows you used come first, where your use decides." },
             unused: {
-                category: "Search", order: 3.2, type: "string", default: "given", enum: ["given", "alphabetical"], enumItemLabels: ["As the list gives them", "Alphabetical"],
-                enumDescriptions: ["Commands and apps by name, tabs and windows as they are open, and so on.", "All by name, whatever they are."],
+                category: "Search", order: 3.2, type: "string", default: "given", enum: ["given", "alphabetical"], enumItemLabels: ["As given", "Alphabetical"],
+                enumDescriptions: ["As the list gives them: commands and apps by name, tabs and windows as they are open, and so on.", "All by name, whatever they are."],
                 description: "The order of the rows you did not use.",
             },
             sections: { category: "Search", order: 3.3, type: "boolean", default: true, description: "Says where the rows you used begin, and where the others do." },
@@ -134,7 +134,7 @@ module.exports = (cl) => {
         // scores, or put a full match first.
         presets: [
             like("Command Layer", "fuzzy", "recency", "bonus", true),
-            like("VS Code, command palette", "words", "recency", "first", false, { "ranking.history": 50, "ranking.unused": "alphabetical" }),
+            like("VS Code, command palette", "words", "recency", "first", false, { "ranking.unused": "alphabetical" }),
             like("Albert", undefined, "recency", "first", false),
             like("zoxide", "contiguous", "frecency", "first", false),
             like("rofi", "contiguous", "frequency", "first", false),

@@ -35,13 +35,13 @@ const PAGES = [
     { id: 3, url: "https://example.org/old", title: "Old page", visited: 10 },
 ]
 
-function launcher({ settings, frontmost = BRAVE, running = [BRAVE], answer = {}, modified = { [FILE]: 5 } } = {}) {
+function launcher({ settings, defaultBrowser = "com.brave.browser", frontmost = BRAVE, running = [BRAVE], answer = {}, modified = { [FILE]: 5 } } = {}) {
     const calls = []
     const state = { tabs: TABS, reads: 0, modified, history: { [HISTORY]: { stdout: JSON.stringify(PAGES) } } }
     const made = setup([plugin("workbench"), plugin("apps"), plugin("browser")], {
         settings,
         services: {
-            expand: (path) => path,
+            expand: (path) => path, defaultBrowser: () => defaultBrowser,
             env: (name) => name === "TMPDIR" ? "/private/tmp-of-person/" : undefined,
             applications: { running: () => running.map((id) => ({ id })), frontmost: () => ({ id: frontmost, name: "Front" }) },
             fs: { modified: (path) => state.modified[path] ?? 0, read: () => { state.reads++; return state.unreadable ? null : BOOKMARKS } },
@@ -70,6 +70,36 @@ async function open(made, query) {
 }
 
 describe("browser", () => {
+    it("opens a new tab or window from any app, in the browser in front or the default one", async () => {
+        const ask = async (options, id = "browser.newTab") => {
+            const made = launcher(options)
+            await made.kernel.executeCommand(id)
+            return { script: made.scripts().at(-1), alerts: made.host.alerts, calls: made.calls }
+        }
+        const elsewhere = await ask({ frontmost: "com.apple.finder" })
+        assert.match(elsewhere.script, /application id "com\.brave\.Browser"[\s\S]*tell front window to make new tab[\s\S]*activate/)
+        assert.match((await ask({ frontmost: "com.apple.Safari", running: [BRAVE, "com.apple.Safari"] })).script, /com\.apple\.Safari[\s\S]*set current tab to \(make new tab\)/)
+        assert.doesNotMatch((await ask({}, "browser.newWindow")).script, /new tab/)
+        assert.match((await ask({ frontmost: "x", settings: '{ "browser.application": "com.google.Chrome" }', running: ["com.google.Chrome"] })).script, /com\.google\.Chrome/)
+        const none = await ask({ frontmost: "x", defaultBrowser: "org.mozilla.firefox" })
+        assert.deepEqual([none.script, none.alerts.length], [undefined, 1])
+    })
+
+    it("is in the first list from any app", async () => {
+        const made = launcher({ frontmost: "com.apple.finder" })
+        await open(made, "")
+        await made.host.type("new tab")
+        assert.equal(made.host.labels()[0], "Browser: New Tab")
+    })
+
+    it("starts a browser that is not running, which opens its own window", async () => {
+        const opened = []
+        const system = () => ({ name: "system", commands: [{ id: "system.open", run: (args) => { opened.push(args.bundle) } }] })
+        const { kernel, host } = setup([plugin("workbench"), plugin("browser"), system], { services: { expand: (path) => path, env: () => undefined, defaultBrowser: () => BRAVE, applications: { running: () => [], frontmost: () => ({ id: "x", name: "X" }) }, fs: { modified: () => 0 } } })
+        await kernel.executeCommand("browser.newTab")
+        assert.deepEqual([opened, host.execs.filter((call) => call.command === "/usr/bin/osascript").length], [[BRAVE], 0])
+    })
+
     it("loads without problems", () => {
         assert.deepEqual(launcher().problems, [])
     })

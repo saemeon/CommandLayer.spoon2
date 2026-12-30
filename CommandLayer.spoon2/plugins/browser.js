@@ -95,6 +95,32 @@ const GO_TO = "set active tab index of theWindow to i\n        set index of theW
 const GO_TO_SAFARI = "set current tab of theWindow to tab i of theWindow\n        set index of theWindow to 1\n        activate"
 const CLOSE = "close tab i of theWindow"
 
+// A tab in the front window, or a window when there is none.
+const newTabScript = (bundle) => `tell application id ${appleScriptString(bundle)}
+  if (count of windows) is 0 then
+    make new window
+  else
+    tell front window to make new tab
+  end if
+  activate
+end tell`
+const newWindowScript = (bundle) => `tell application id ${appleScriptString(bundle)}
+  make new window
+  activate
+end tell`
+const NEW_SAFARI_TAB = `tell application id "${SAFARI.id}"
+  if (count of windows) is 0 then
+    make new document
+  else
+    tell front window to set current tab to (make new tab)
+  end if
+  activate
+end tell`
+const NEW_SAFARI_WINDOW = `tell application id "${SAFARI.id}"
+  make new document
+  activate
+end tell`
+
 const activeTabScript = (bundle) => `tell application id ${appleScriptString(bundle)}
   if (count of windows) is 0 then return ""
   return (URL of active tab of front window) & linefeed & (title of active tab of front window)
@@ -320,6 +346,19 @@ function plugin(cl) {
 
     const open = (url) => cl.host.open(url, cl.setting("application") ? { bundle: cl.setting("application") } : {})
 
+    // From any app: in the browser in front, else in the one that URLs open in.
+    async function openNew(what, ctx) {
+        const known = (id) => WITH_TABS.find((each) => each.id.toLowerCase() === id?.toLowerCase())
+        const wanted = cl.setting("application") || cl.host.defaultBrowser()
+        const browser = known(ctx.frontmostAppID) ?? known(wanted)
+        if (!browser) { cl.alert(`New Tab and New Window work in Safari and Chromium browsers, not in ${wanted || "your browser"}`); return }
+        // A browser that starts opens a window by itself.
+        if (!cl.host.applications.running().some((app) => app.id === browser.id)) { await cl.executeCommand("system.open", { bundle: browser.id, title: browser.name }); return }
+        const script = browser === SAFARI ? { tab: NEW_SAFARI_TAB, window: NEW_SAFARI_WINDOW }[what] : { tab: newTabScript, window: newWindowScript }[what](browser.id)
+        const result = await cl.exec("/usr/bin/osascript", ["-e", script])
+        if (result.code !== 0 && !refused(result)) cl.alert(`${browser.name} did not open a new ${what}`)
+    }
+
     // Does something to a tab found by its URL. Returns false when the tab or the way to it is gone.
     async function onTab(tab, action) {
         if (!tab.browser) return false
@@ -356,6 +395,8 @@ function plugin(cl) {
             searchUrl: { type: "string", default: "https://duckduckgo.com/?q=%s", description: "The address of a web search; %s is the text." },
         },
         commands: [
+            { id: "browser.newTab", title: "New Tab", category: "Browser", icon: { symbol: "plus" }, run: (args, ctx) => openNew("tab", ctx) },
+            { id: "browser.newWindow", title: "New Window", category: "Browser", icon: { symbol: "macwindow.badge.plus" }, run: (args, ctx) => openNew("window", ctx) },
             {
                 id: "browser.goToTab", title: "Go to Tab", category: "Browser", icon: { symbol: "safari" }, args: { tab: { kind: "tab", pick: "browser.tabs" } },
                 // A tab closed since, or a browser that may not be controlled, opens the URL instead.

@@ -72,7 +72,7 @@ A prefix of a word ends with a space.
 | `quickOpen.showToggled` | `true` | Shows On or Off beside a command that switches something, such as Toggle Dark Mode. |
 | `quickOpen.smartCase` | `false` | A capital you type finds only a capital. Off, capitals make no difference. Accents never do: zurich finds Zürich. |
 | `quickOpen.style` |  | How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity. |
-| `quickOpen.synonyms` |  | Words of your own that mean the same, such as `bill, invoice`: a title with one of them is found by the other. Many are there already, such as `restart, reboot` and `settings, preferences`. |
+| `quickOpen.synonyms` |  | Words of your own that mean the same, such as bill, invoice: a title with one of them is found by the other. Many are there already, such as restart, reboot and settings, preferences. |
 | `quickOpen.typoTolerance` | `2` | When nothing is found, how many wrong, missing, extra or swapped letters a word can have: settigns finds System Settings. A word needs four letters for each, so 3 needs 12 letters. The first letter has to be right. 0 allows none. |
 | `quickOpen.without` |  | Commands that are switched off: no list shows them. Their keys still run them. |
 

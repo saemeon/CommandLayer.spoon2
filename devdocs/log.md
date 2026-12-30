@@ -1221,7 +1221,7 @@ As VS Code's command palette does.
 `keywords` on a command helps only commands whose author thought of the word. `core/synonyms.js` holds groups (`restart, reboot`), and a title with one word is found by the others: commands, apps, settings pages and menu items alike. `quickOpen.synonyms` adds a person's own. The match counts as one in the keywords, so a title with the typed word comes first. Asked by the owner: "it's really annoying if we don't find the thing because it's named differently".
 
 ## [2026-12-30] done | Strictness and more typing mistakes
-`quickOpen.matchStrictness` (default medium) leaves out a fuzzy match whose letters are scattered inside words; before, `displ` found "Show Problems". `quickOpen.typoTolerance` is a number from 0 to 4 (default 2), at most one for every four letters. Regex is left out: a half-typed one is invalid, and `^`, `!` and `|` do most of it.
+`quickOpen.matchStrictness` (default medium) leaves out a fuzzy match whose letters are scattered inside words; before, `dspl` found "Show Problems". `quickOpen.typoTolerance` is a number from 0 to 4 (default 2), at most one for every four letters. Regex is left out: a half-typed one is invalid, and `^`, `!` and `|` do most of it.
 Worst case in node, 5,000 rows that all match: 20 to 40 ms; the first text of a list 50 ms.
 
 ## [2026-12-30] finding | Why the console opens with the settings window
@@ -1229,3 +1229,6 @@ A window made with `hs.ui.window` belongs to Hammerspoon 2: its name, its Dock i
 
 ## [2026-12-30] done | Recently used, then the others
 After VS Code's palette, which shows the last 50 used and then the rest by name. `ranking.history` is the number, `ranking.unused` the order of the rest, and `ranking.sections` the headings. The rest stays as the list gives it by default, since tabs, windows and events have an order of their own; the commands themselves are now by name.
+
+## [2026-12-30] done | New Tab and New Window from any app
+The menu items of an app are in the first list only while it is in front. These two are commands of the browser plugin through AppleScript, in the browser in front or the default one.

@@ -45,6 +45,16 @@ All of them can be changed. See [Keys](configuration.md#keys).
 
 You can add [actions of your own](configuration.md#your-own-actions).
 
+## Browser
+
+New Tab and New Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers.
+
+The menu items of an app are in the first list while that app is in front. A key in `keybindings.json` reaches one from anywhere, while the app runs:
+
+```json
+{ "key": "ctrl+alt+n", "global": true, "command": "appmenus.select", "args": { "app": "com.brave.Browser", "path": ["File", "New Private Window"] } }
+```
+
 ## Order of the rows
 
 With nothing typed, what you used last is on top. So Zoom In is there again when you want to zoom once more. The rows you did not use follow under "Other".
