@@ -406,18 +406,18 @@ The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws th
 
 ```json
 "quickOpen.presenter": "richChooser",
-"richchooser.theme": "Dark Modern",
-"richchooser.lightTheme": "Light Modern"
+"richchooser.layout": "large",
+"richchooser.theme": "Graphite"
 ```
 
-- `richchooser.theme` gives the list the colours of a theme for VS Code. The settings window offers the themes that VS Code and its extensions have on your Mac.
-- `richchooser.lightTheme` is another one for when macOS is in light mode. Without it, the first one is used then too.
-- `richchooser.look` has the sizes and the layout, and the colours when no theme is chosen. It is one of the Spoon's looks: `standard`, `compact`, `large`, `vivid`, `plain`, or [one of your own](https://saemeon.github.io/Spoons2/RichChooser.html).
-- `richchooser.width` and `richchooser.textSize` are in points. Without them they are those of the look.
+- `richchooser.layout` has the sizes and what a row shows: `standard`, `large`, `compact`, `spacious`, `plain`, or [one of your own](https://saemeon.github.io/Spoons2/RichChooser.html).
+- `richchooser.theme` has the colours: `Amber`, `Violet`, `Graphite`, or a theme for VS Code. The settings window offers those that VS Code and its extensions have on your Mac. Each theme goes with each layout.
+- `richchooser.lightTheme` is another one for when macOS is in light mode. `Amber`, `Violet` and `Graphite` are light and dark, so they need none; most themes for VS Code are one of the two.
+- `richchooser.width` and `richchooser.textSize` are in points. Without them they are those of the layout.
 - `quickOpen.style` goes over the theme, so one colour of yours can replace the theme's. The settings of `chooser.` are not.
-- The settings window shows a picture of the list on the pages Appearance and RichChooser, in light or dark mode. It is beside the settings, or above them in a narrow window. It follows each change. This needs version 0.21 of the Spoon.
-- On a slow Mac: `plain` draws in about a third of the time of the other looks, and `"quickOpen.showKeybindings": false` saves up to a third in those. Themes and headings cost next to nothing. On an M-series Mac a draw takes 2 ms with `plain` and 7 to 12 ms with the others.
-- To go back, take `quickOpen.presenter` away. While the Spoon is not loaded, the launcher draws the list itself.
+- The settings window shows a picture of the list on the pages Appearance and RichChooser, in light or dark mode. It is beside the settings, or above them in a narrow window. It follows each change.
+- On a slow Mac: `plain` draws in about a third of the time of the other layouts, and `"quickOpen.showKeybindings": false` saves up to a third in those. Themes and headings cost next to nothing. On an M-series Mac a draw takes 2 ms with `plain` and 7 to 12 ms with the others.
+- To go back, take `quickOpen.presenter` away. While the Spoon is not loaded, or is older than version 0.22, the launcher draws the list itself.
 
 ### Tiles
 

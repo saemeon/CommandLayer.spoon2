@@ -2,41 +2,42 @@
 
 "use strict"
 
-// What the Spoon's own looks are like. Another look has its name only.
-const ABOUT = {
-    standard: "One line for each row, a header and a footer. Orange and gold.",
-    plain: "Only names and a highlight. Grey. The fastest to draw, for a slow Mac.",
-    vivid: "A large field, large icons, rows of two lines and a strong highlight. Violet.",
-    large: "Large icons and rows of two lines. Grey.",
-    compact: "Small rows without icons, and a frame around the field. Blue.",
+// What the Spoon's own layouts and themes are like. One of a person's own has its name only.
+const LAYOUTS = {
+    standard: "One line for each row, with a header and a footer.",
+    large: "Rows of two lines, and large icons.",
+    compact: "Small rows without icons, and a frame around the search field.",
+    spacious: "A large search field, large icons and rows of two lines. No headings.",
+    plain: "Only names and a highlight. The fastest to draw, for a slow Mac.",
 }
+const THEMES = { Amber: "Orange and gold.", Violet: "A strong violet highlight.", Graphite: "Neutral grey." }
+const TYPES = { dark: "Dark.", light: "Light.", both: "Light and dark." }
 
 module.exports = (cl) => {
     const presenter = cl.host.presenters.richChooser
-    const looks = presenter?.looks?.() ?? []
+    const layouts = presenter?.layouts?.() ?? []
     const themes = presenter?.themes?.() ?? []
-    // As a choice in the settings: nothing chosen comes first.
-    const themeChoice = (list, none) => list.length ? {
-        enum: ["", ...list.map(({ name }) => name)], enumItemLabels: [none, ...list.map(({ name }) => name)],
-        enumDescriptions: ["", ...list.map(({ type }) => type === "light" ? "Light" : "Dark")],
-    } : {}
-    // A look of a person's own is a choice too, once the Spoon is loaded.
+    const aboutTheme = ({ name, type }) => [THEMES[name], TYPES[type]].filter(Boolean).join(" ")
+    const lightThemes = themes.filter(({ type }) => type !== "dark")
+    // One of a person's own is a choice too, once the Spoon is loaded.
     const configuration = {
-        look: { category: "Appearance", order: 1, type: "string", ...(looks.length && { enum: looks, enumDescriptions: looks.map((name) => ABOUT[name] ?? "") }), default: "standard", description: "The sizes and the layout of the list, and its colours when no theme is chosen. All but plain take about equally long to draw. You can add your own look in your init.js." },
-        theme: { category: "Appearance", order: 2, type: "string", default: "", ...themeChoice(themes, "Default"), description: "The colours of the list, from a theme for VS Code. You can choose from the themes that VS Code and its extensions have on this Mac. All are equally fast." },
-        lightTheme: { category: "Appearance", order: 3, type: "string", default: "", ...themeChoice(themes.filter(({ type }) => type === "light"), "The same theme"), description: "Another theme for when macOS is in light mode. It needs a theme above." },
-        width: { order: 4, type: "number", exclusiveMinimum: 0, description: "The width of the launcher, in points. By default it is that of the look." },
-        textSize: { order: 5, type: "number", exclusiveMinimum: 0, description: "The size of the name in each row, in points. By default it is that of the look." },
+        layout: { category: "Appearance", order: 1, type: "string", ...(layouts.length && { enum: layouts, enumDescriptions: layouts.map((name) => LAYOUTS[name] ?? "") }), default: "standard", description: "The sizes, and what a row shows. All but plain take about equally long to draw. You can add your own in your init.js." },
+        theme: { category: "Appearance", order: 2, type: "string", ...(themes.length && { enum: themes.map(({ name }) => name), enumDescriptions: themes.map(aboutTheme) }), default: "Amber", description: "The colours. The first ones are RichChooser's own, the others are the themes that VS Code and its extensions have on this Mac. All are equally fast." },
+        lightTheme: { category: "Appearance", order: 3, type: "string", default: "", ...(themes.length && {
+            enum: ["", ...lightThemes.map(({ name }) => name)], enumItemLabels: ["The same theme", ...lightThemes.map(({ name }) => name)], enumDescriptions: ["", ...lightThemes.map(aboutTheme)],
+        }), description: "Another theme for when macOS is in light mode. You need it only for a theme that is not light and dark." },
+        width: { order: 4, type: "number", exclusiveMinimum: 0, description: "The width of the launcher, in points. By default it is that of the layout." },
+        textSize: { order: 5, type: "number", exclusiveMinimum: 0, description: "The size of the name in each row, in points. By default it is that of the layout." },
     }
     return {
         name: "richchooser", displayName: "RichChooser",
-        description: "Draws the list with headings, the letters that match, and the colours of a VS Code theme. Set quickOpen.presenter to richChooser to use it. Drawn by the Spoon RichChooser; without it the launcher uses the Hammerspoon Chooser.",
+        description: "Draws the list with headings, the letters that match, and the colours of a theme. Set quickOpen.presenter to richChooser to use it. Drawn by the Spoon RichChooser; without it the launcher uses the Hammerspoon Chooser.",
         links: { RichChooser: "https://github.com/saemeon/Spoons2#richchooser" },
         requires: ["richChooserLoaded"],
         context: {
             richChooserLoaded: {
                 title: "The Spoon RichChooser", instant: true, get: () => Boolean(presenter?.isAvailable()),
-                hint: 'Load it in your init.js: hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }).',
+                hint: 'Load it in your init.js: hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }). It has to be 0.22 or newer: hs.spoons.update("RichChooser").',
             },
         },
         configuration,

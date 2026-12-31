@@ -92,12 +92,12 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
         assert.deepEqual(given, ["4 min tea"])
     })
 
-    it("draws the launcher's list with RichChooser, in each of its looks", () => {
-        const { create, lookOf } = require("../CommandLayer.spoon2/host/richchooser.js")
+    it("draws the launcher's list with RichChooser, in each of its layouts and with each of its own themes", () => {
+        const { create, optionsOf } = require("../CommandLayer.spoon2/host/richchooser.js")
         const presenter = create({ imageOf: () => null, createPane: () => ({ show() {} }) })
-        assert.ok(presenter.looks().includes("standard"))
-        // The Spoon throws for an option, a colour or a size that it does not know.
-        for (const look of presenter.looks()) spoons.RichChooser.create({ look: lookOf({ look, width: 700, textSize: 15, backgroundColor: "#123", borderColor: "#FF9500", borderWidth: 3.5, cornerRadius: 5, selectionColor: "#0A84FF73", textColor: "#FFFFFF", subTextColor: "#888888" }) })
+        assert.ok(presenter.layouts().includes("standard"))
+        // The Spoon throws for an option it does not know, a colour in the layout and a size in the theme.
+        for (const layout of presenter.layouts()) for (const theme of ["Amber", "Violet", "Graphite"]) spoons.RichChooser.create(optionsOf({ layout, theme, lightTheme: "Amber", width: 700, textSize: 15, backgroundColor: "#123", borderColor: "#FF9500", borderWidth: 3.5, cornerRadius: 5, selectionColor: "#0A84FF73", textColor: "#FFFFFF", subTextColor: "#888888" }))
         const made = []
         const { create: real } = spoons.RichChooser
         spoons.RichChooser.create = (options) => { made.push(real(options)); return { show() {}, select() {}, hide() {} } }
@@ -107,7 +107,7 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
 
     it("has the methods that the launcher calls by name", () => {
         const voice = fs.readFileSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins", "voice.js"), "utf8")
-        const called = { KeyPanel: ["create"], RichChooser: ["create", "themes", "lookFromTheme", "picture"], VoiceInput: [...new Set([...voice.matchAll(/\bask\("(\w+)"/g)].map(([, method]) => method))] }
+        const called = { KeyPanel: ["create"], RichChooser: ["create", "themes", "picture"], VoiceInput: [...new Set([...voice.matchAll(/\bask\("(\w+)"/g)].map(([, method]) => method))] }
         assert.ok(called.VoiceInput.includes("listen"))
         for (const [name, methods] of Object.entries(called)) for (const method of methods) assert.equal(typeof spoons[name][method], "function", `${name}.${method}()`)
         // It draws the border of the person's style.

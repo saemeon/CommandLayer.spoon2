@@ -1696,3 +1696,6 @@ Owner: "add headings while typing and the keybindings on the right -> check if i
 - Headings while typing need the used rows together, so they are there with `ranking.whenTyped` `first`, as in VS Code, and `ranking.sections` switches them off. With `bonus` the used rows are among the others.
 - `quickOpen.showKeybindings` switches the keys off. A presenter with `drawsKeys` gets them in `keybinding`; for the others they stay in the description.
 - Measured on an M5 Pro with RichChooser 0.21.3, a list of 40 rows drawn into a picture, median of 9: standard 7 ms, with headings 7, with keys 9. plain 2, 2, 2. vivid 5, 6, 8. large 7, 7, 9. compact 8, 8, 12. A theme changes nothing in it, and takes 11 to 14 ms once after a load.
+
+## [2026-12-31] decision | The list has a layout and a theme, not a look
+Owner: "I think we shouldn't have like look theme. Maybe they should be kind of the same thing, or it should be theme and layout", and "Yes, split it" (in the session of RichChooser). `richchooser.look` becomes `richchooser.layout`: sizes and what a row shows, without colours. `richchooser.theme` has all colours, and `Amber` is its default, so no entry stands for no theme. `vivid` is now `spacious` with Violet. No release had `richchooser.look`, so nothing reads it any more. It needs RichChooser 0.22; with an older one the launcher draws the list itself.

@@ -46,7 +46,7 @@ What is useful without a launcher too, I build as a Spoon of its own, in [Spoons
 
 | Spoon | In the launcher |
 | --- | --- |
-| RichChooser | The list with headings, matched letters and the colours of a VS Code theme |
+| RichChooser | The list with headings, matched letters and the colours of a theme, also one for VS Code |
 | KeyPanel | Lists as tiles, each with a key |
 | VoiceInput | Say a command, or dictate |
 | Timers | `timer ` and a time and name; Pomodoro rounds |
