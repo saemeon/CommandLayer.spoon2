@@ -12,6 +12,14 @@
 const words = (name) => name.replace(/_/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/(^| )([a-z])/g, (found, space, letter) => space + letter.toUpperCase())
 
 const HOLE = "${query}"
+/** The same value with each text in it changed, also inside lists and objects. */
+const eachText = (value, change) => {
+    if (typeof value === "string") return change(value)
+    if (Array.isArray(value)) return value.map((each) => eachText(each, change))
+    if (typeof value !== "object" || value === null) return value
+    return Object.fromEntries(Object.entries(value).map(([key, each]) => [key, eachText(each, change)]))
+}
+
 const isText = (value) => typeof value === "string" && value !== ""
 
 /**
@@ -42,7 +50,11 @@ function plugin(cl) {
         })
     }
 
-    const takesText = (entry) => (entry.args ?? []).some((each) => typeof each === "string" && each.includes(HOLE))
+    const takesText = (entry) => {
+        let found = false
+        eachText(entry.args ?? [], (text) => { found ||= text.includes(HOLE) })
+        return found
+    }
 
     // A row with fixed arguments calls at once. The others are the item of a command that asks first.
     function methodRows() {
@@ -69,8 +81,8 @@ function plugin(cl) {
     }
 
     function callWithText({ entry, query }) {
-        const fill = (each) => each === HOLE ? (entry.number ? Number(query) : query) : typeof each === "string" ? each.split(HOLE).join(query) : each
-        return call({ spoon: entry.spoon, method: entry.method, args: entry.methodArgs.map(fill) })
+        const fill = (each) => each === HOLE ? (entry.number ? Number(query) : query) : each.split(HOLE).join(query)
+        return call({ spoon: entry.spoon, method: entry.method, args: eachText(entry.methodArgs, fill) })
     }
     const spoons = () => cl.host.spoons.list().filter((spoon) => !cl.setting("skip").includes(spoon.name))
 
@@ -80,7 +92,7 @@ function plugin(cl) {
             for (const action of spoon.actions) {
                 made.push({
                     kind: "spoonAction", id: `${spoon.name}.${action.name}`, label: `${spoon.name}: ${action.message || words(action.name)}`,
-                    description: "Spoon", keywords: [action.name], command: "spoons.run", args: { spoon: spoon.name, action: action.name },
+                    description: "Spoon", keywords: [action.name, ...(action.keywords ?? [])], icon: action.icon, command: "spoons.run", args: { spoon: spoon.name, action: action.name },
                 })
             }
         }
@@ -128,7 +140,7 @@ function plugin(cl) {
             methods: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "spoon"], properties: {
                 title: { type: "string", description: "The name of the row." }, spoon: { type: "string", description: "The name of the Spoon." },
                 method: { type: "string", description: "The method that the row calls." }, list: { type: "string", description: "Or a method that returns a list to choose from." },
-                pick: { type: "string", description: "The method that gets the value picked from the list." }, args: { type: "array", description: "What the method gets; ${query} is the text you type." },
+                pick: { type: "string", description: "The method that gets the value picked from the list." }, args: { type: "array", description: "What the method gets; ${query} is the text you type, also inside an object." },
                 type: { type: "string", enum: ["text", "number"], description: "What the typed text is passed as." }, fallback: { type: "string", description: "What opens when the Spoon is not loaded: an address, a file or an app." },
             } }, default: [], description: "Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args." },
         },

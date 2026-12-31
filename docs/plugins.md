@@ -174,6 +174,27 @@ Add it to the order: `"voice.matchers": ["voice.matchName", "voice.matchList", "
 
 A key or password does not belong into `settings.json`. `lib/keychain.js` of the Spoon keeps it in macOS's Keychain, as [`plugins/qbittorrent.js`](../CommandLayer.spoon2/plugins/qbittorrent.js) does: `get(account)` reads it, and `ask(account, title)` lets the person type it in the terminal. `lib/curl.js` sends a request with it, so that no other program sees it in curl's arguments.
 
+## If you write a Spoon
+
+A Spoon whose actions are enough needs no plugin: the launcher lists what it exports in `bindings`. Three fields of an action are used here. Hammerspoon knows `message` and ignores the other two.
+
+```js
+bindings: {
+    confetti: {
+        pressed: () => play("confetti"),
+        message: "Confetti",
+        icon: { symbol: "sparkles" },
+        keywords: ["party", "celebrate"],
+    },
+},
+```
+
+- `message`: the name of the row, after that of the Spoon. Without one, the action's name is written as words.
+- `icon`: `{ symbol }`, `{ app }`, `{ file }` or `{ path }`, as in a row of a plugin.
+- `keywords`: other words that find it.
+
+For a list, a prefix or a question of its own, write a plugin that calls the Spoon.
+
 ## More
 
 The fields are described in [`devdocs/design.md`](../devdocs/design.md#reference). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.

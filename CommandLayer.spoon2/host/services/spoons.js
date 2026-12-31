@@ -27,14 +27,21 @@ function handlerOf(binding) {
 }
 
 /**
- * The actions among a Spoon's `bindings`.
+ * The actions among a Spoon's `bindings`. Hammerspoon itself does not read `icon` and `keywords`.
  * @param {any} bindings
- * @returns {{ name: string, message: string }[]}
+ * @returns {{ name: string, message: string, icon?: Record<string, any>, keywords?: string[] }[]}
  */
 function actionsOf(bindings) {
     if (!bindings || typeof bindings !== "object") return []
     return Object.keys(bindings).filter((action) => handlerOf(bindings[action]))
-        .map((action) => ({ name: action, message: typeof bindings[action].message === "string" ? bindings[action].message : "" }))
+        .map((action) => {
+            const { message, icon, keywords } = bindings[action]
+            return {
+                name: action, message: typeof message === "string" ? message : "",
+                ...(icon && typeof icon === "object" ? { icon } : {}),
+                ...(Array.isArray(keywords) ? { keywords: keywords.filter((word) => typeof word === "string") } : {}),
+            }
+        })
 }
 
 // `value` is what the function returned, which may be a promise that fails later.

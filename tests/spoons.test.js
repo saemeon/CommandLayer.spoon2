@@ -9,7 +9,7 @@ function launcher(settings) {
     const opened = []
     const loaded = {
         CommandLayer: { actions: [{ name: "enter", message: "Open the launcher" }] },
-        Caffeine: { actions: [{ name: "toggle", message: "Toggle caffeine" }, { name: "break", message: "" }, { name: "later", message: "" }], methods: ["start", "boom", "slow", "ports", "report", "names"] },
+        Caffeine: { actions: [{ name: "toggle", message: "Toggle caffeine", icon: { symbol: "cup.and.saucer" }, keywords: ["espresso"] }, { name: "break", message: "" }, { name: "later", message: "" }], methods: ["start", "boom", "slow", "ports", "report", "names"] },
         Plain: { actions: [], methods: ["show"] },
     }
     const spoons = {
@@ -65,6 +65,24 @@ describe("spoons", () => {
         assert.deepEqual(host.labels(), ["CommandLayer: Open the launcher"])
     })
 
+    it("shows the icon of an action, and finds it by its other words", async () => {
+        const { kernel, host } = launcher()
+        kernel.enter()
+        await host.type("spoons espresso")
+        assert.deepEqual(host.view.rows.map(({ label, icon }) => [label, icon]), [["Caffeine: Toggle caffeine", { symbol: "cup.and.saucer" }]])
+    })
+
+    it("puts the typed text inside the options of a method", async () => {
+        const { kernel, host, calls } = launcher(JSON.stringify({ "spoons.methods": [{ title: "Start With…", spoon: "Caffeine", method: "start", args: ["now", { text: "${query}", more: ["for ${query}", 5] }] }] }))
+        kernel.enter({ query: "spoons start" })
+        await tick()
+        await host.pick("Start With…")
+        await host.type("tea")
+        await host.pick(0)
+        await tick()
+        assert.deepEqual(calls, ['Caffeine.start("now",{"text":"tea","more":["for tea",5]})'])
+    })
+
     it("says so when the Spoons export nothing", async () => {
         const { kernel, host } = launcher('{ "spoons.skip": ["CommandLayer", "Caffeine"] }')
         kernel.enter({ query: "spoons " })
@@ -111,6 +129,13 @@ describe("spoons, the forms Hammerspoon takes", () => {
         assert.deepEqual(service.actionsOf(bindings), [{ name: "plain", message: "" }, { name: "both", message: "Both" }, { name: "up", message: "" }])
         assert.deepEqual(service.actionsOf(undefined), [])
         assert.deepEqual(service.actionsOf(noop), [])
+    })
+
+    it("takes an icon and other words for an action, and leaves out what is neither", () => {
+        const pressed = () => {}
+        const icon = { symbol: "sparkles" }
+        assert.deepEqual(service.actionsOf({ a: { pressed, icon, keywords: ["party", 1, "hooray"] }, b: { pressed, icon: "sparkles", keywords: "party" } }),
+            [{ name: "a", message: "", icon, keywords: ["party", "hooray"] }, { name: "b", message: "" }])
     })
 
     it("writes an action that has no message as words", () => {

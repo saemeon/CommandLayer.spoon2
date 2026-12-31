@@ -1497,3 +1497,7 @@ Owner: "I think we should use the online spoon because this is kind of just like
 - The person loads the Spoon in `init.js`; the launcher downloads nothing. A presenter can say `isAvailable()`, asked before each list, so the order of the lines in `init.js` does not matter.
 - `plugins/effects.js` and `host/services/effects.js` are gone: a loaded Spoon's actions are listed anyway. Lost with it: icons, other words ("party") and the question for the emoji; given as feedback to ScreenEffects.
 - When a Spoon is enough: it offers actions only. A list, a prefix, a question or a state still needs a plugin, but a thin one that calls the Spoon.
+
+## [2026-12-31] decision | An action of a Spoon can bring an icon and other words
+Owner: "yes i think we should build icon, keywords". A binding of a Spoon may have `icon` and `keywords` beside Hammerspoon's `message` (0.111.0). The words stand with the Spoon, as its author knows them; a list of them here would be the plugin we just removed. Hammerspoon 2.0.1 ignores other fields of a binding (read in `hs.spoons.js`). The kernel did not change, only the plugin Other Spoons.
+`spoons.methods` fills `${query}` inside objects too, so a method that takes options, such as `play("emoji", { text })`, can ask for its text.

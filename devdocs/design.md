@@ -194,7 +194,8 @@ the app in front gets the focus back a moment later, which is why `plugins/syste
 
 `plugins/spoons.js` reads the `bindings` of every loaded Spoon and offers each action as a
 row, in the forms `hs.spoons` takes: a plain function, or an object with `pressed` or
-`released`. An action without a `message` is shown by its name as words. `spoons.call` runs
+`released`. An action without a `message` is shown by its name as words. Its
+`icon` and `keywords` are read too; Hammerspoon ignores them. `spoons.call` runs
 any method of a Spoon by name. What either returns is waited for, so a promise that fails
 gives an alert.
 
@@ -203,7 +204,7 @@ A Spoon without `bindings` gets rows through the setting `spoons.methods`. An en
 | Entry | Row |
 |---|---|
 | `{ title, spoon, method, args }` | Calls the method with `args`. |
-| the same with `${query}` in `args` | Asks for text first. An argument that is only `${query}` is the text, or a number with `type: "number"`. |
+| the same with `${query}` in `args`, also inside a list or an object | Asks for text first. An argument that is only `${query}` is the text, or a number with `type: "number"`. |
 | `{ title, spoon, list, pick, args }` | Calls `list()`, shows what it returns, and calls `pick` with the value picked, then `args`. An element is a text, a number, or an object with `text`, `subText`, `value` (the chooser's shape) or `name`, `doc`; without `value` the element itself is the value. |
 
 Before a plugin is written, look for a Spoon that does the job: `devdocs/log.md`, "Spoons

@@ -410,10 +410,13 @@ hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" })
 
 KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
 
-The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and `spoons ` lists only them. `spoons.skip` leaves a Spoon out. For a Spoon without `bindings`, use the setting `spoons.methods`:
+The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and `spoons ` lists only them. `spoons.skip` leaves a Spoon out. For anything else a Spoon can do, use the setting `spoons.methods`:
 
 ```json
 "spoons.methods": [
-    { "title": "Countdown 25 min", "spoon": "hs_countdown-gt", "method": "countdownStart", "args": [25] }
+    { "title": "Countdown 25 min", "spoon": "hs_countdown-gt", "method": "countdownStart", "args": [25] },
+    { "title": "Emoji Rain…", "spoon": "ScreenEffects", "method": "play", "args": ["emoji", { "text": "${query}" }] }
 ]
 ```
+
+The first starts a countdown of 25 minutes. The second asks for a text first and puts it where `${query}` is: type 🎈, and balloons fall.
