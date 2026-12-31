@@ -42,7 +42,7 @@ All of them can be changed. See [Keys](configuration.md#keys).
 
 Everything the launcher can do is a command, such as Lock Screen. It is what Hammerspoon calls an action of a Spoon, and the actions of [other Spoons](configuration.md#other-spoons) are commands here. The actions of a row are the commands that fit it, such as Reveal in Finder for a file. Without a row, such a command takes what is in front, or asks.
 
-`cmd+k` shows what can be done with the selected row: a file can be opened with another app, copied or shown in Finder; an app can be quit. "Set Keybinding…" gives a row its own key.
+`cmd+k` shows what can be done with the selected row: a file can be opened with another app, copied or shown in Finder; an app can be quit. "Set Keybinding…" gives a row its own key. With RichChooser 0.23 or newer they open as a small panel beside the row, with a search field of its own at the bottom, and escape goes back to the list. Otherwise they take the place of the list. What fits the kind of row comes first, and what fits any row last.
 
 `cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud, or ask Claude, ChatGPT, Gemini or Perplexity about it.
 

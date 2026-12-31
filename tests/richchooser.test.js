@@ -14,9 +14,12 @@ const SCREEN = { x: 100, y: 0, w: 1400, h: 800 }
 // closed before it reports a pick.
 function richChooser(made) {
     return {
+        /** Whether it is older than the option `over`. */
+        isOld: false,
         layouts: { standard: {}, compact: {} },
         themes: () => [{ name: "Dark Modern", type: "dark" }, { name: "Light Modern", type: "light" }],
         create(options) {
+            if (options.over && this.isOld) throw new Error('RichChooser: there is no option "over"')
             const state = { options, rows: [], selected: 0, isVisible: false, text: "", asked: 0, draws: 0 }
             const ask = (keep) => {
                 const mine = ++state.asked
@@ -26,12 +29,13 @@ function richChooser(made) {
                 state.rows = rows
                 state.selected = keep ? Math.max(0, rows.findIndex(({ id }) => id === before?.id)) : 0
                 state.draws++
-                options.layers[0]({ geometry: { panel: { x: 48, y: 48, w: 680, h: 300 } }, look: { top: 0.2, colors: { background: options.theme.colors?.background ?? ["#445566", "#000000"] } } })
+                options.layers?.[0]({ geometry: { panel: { x: 48, y: 48, w: 680, h: 300 } }, look: { top: 0.2, colors: { background: options.theme.colors?.background ?? ["#445566", "#000000"] } } })
                 options.onHighlight(state.rows[state.selected] ?? null)
             }
             const list = {
-                show(text) { state.isVisible = true; state.text = text; options.screen(); ask(); return list },
-                hide() { state.isVisible = false; return list },
+                show(text) { if (options.over) options.over.rest(); state.isVisible = true; state.text = text; options.screen(); ask(); return list },
+                rest() { state.isVisible = false; state.rests = true },
+                hide() { state.isVisible = false; state.rests = false; options.over?.hide(); return list },
                 refresh() { ask(true); return list },
                 select(index) { if (state.isVisible && state.rows[index] && index !== state.selected) { state.selected = index; options.onHighlight(state.rows[index]) } return list },
                 get selected() { return state.isVisible ? state.rows[state.selected] ?? null : null },
@@ -100,6 +104,36 @@ describe("the list drawn by RichChooser", () => {
         presenter.show(view([row("Tea")]))
         presenter.show(view([row("Open")], { placeholder: "Actions" }))
         assert.deepEqual(made.map((each) => [each.isVisible, each.options.placeholder]), [[false, "Search"], [true, "Actions"]])
+    })
+
+    it("draws the actions of a row over the list, which stays", () => {
+        const heard = []
+        const under = view([row("Tea"), row("Call")], { selected: 1 })
+        presenter.show(under)
+        presenter.onHighlight = (index) => heard.push(index)
+        presenter.onQuery = (text) => heard.push(text)
+        presenter.show(view([row("Open"), row("Copy")], { placeholder: "Actions", over: under }))
+        assert.deepEqual([made.length, made[0].rests, made[1].isVisible, made[1].options.placeholder], [2, true, true, "Actions"])
+        made[1].type("c")
+        assert.deepEqual(heard, [0, "c", 0])
+        presenter.show(under)
+        assert.deepEqual(made.map(({ isVisible, rests }) => [isVisible, Boolean(rests)]), [[false, false], [false, false], [true, false]])
+    })
+
+    it("draws the list again first, when something else was there in between", () => {
+        const under = view([row("Tea"), row("Call")], { selected: 1 })
+        presenter.show(view([row("Else")]))
+        presenter.show(view([row("Open")], { placeholder: "Actions", over: under }))
+        assert.deepEqual(made.map(({ rows, isVisible, rests }) => [rows[0].label, isVisible, Boolean(rests)]), [["Else", false, false], ["Tea", false, true], ["Open", true, false]])
+        assert.equal(made[1].selected, 1)
+    })
+
+    it("draws the actions as a list of their own with a Spoon that is too old", () => {
+        spoons.RichChooser.isOld = true
+        const under = view([row("Tea")])
+        presenter.show(under)
+        presenter.show(view([row("Open")], { placeholder: "Actions", over: under }))
+        assert.deepEqual(made.map(({ isVisible, options }) => [isVisible, options.placeholder]), [[false, "Search"], [true, "Actions"]])
     })
 
     it("leaves a symbol to the Spoon, which knows the colour of the text", () => {

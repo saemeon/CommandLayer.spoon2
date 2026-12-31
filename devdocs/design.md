@@ -72,7 +72,8 @@ A command argument says which items it accepts: a `kind`, or a `when` clause suc
 `viewItem == 'folder' && gitRepository`. From that one declaration the kernel derives both
 ways in:
 
-- `cmd+k` on a matching row offers the command, with the row given. This also holds for a row
+- `cmd+k` on a matching row offers the command, with the row given. Commands that name the kind come before those
+  that take any row, such as Set Keybinding. This also holds for a row
   of a question; a plain answer has no actions.
 - Picked from the palette, the command asks for the item.
 
@@ -567,6 +568,9 @@ close the launcher: `"level"` leads to more rows, `"stay"` keeps these. A view w
 drawn after so many seconds, but takes its keys at once. `style` is the setting `quickOpen.style` without
 its mistakes, when it says something: colours as `#RRGGBB` or `#RRGGBBAA` and sizes in points
 (`core/style.js`). A presenter draws what it can of it; the key panel takes no text sizes.
+`over` is there for the actions of a row: the view they belong to, with that row in `selected`. A presenter that can
+leaves it on the screen and draws the actions small above it; any other ignores it and draws a level like the rest.
+It is still a level of its own: escape goes back to the list through `show`.
 
 The hierarchy is in the pickers, not in the presenter: a pick can lead to more rows, and back
 goes up. A list and a panel are two ways to show the same levels, so no presenter keeps a

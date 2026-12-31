@@ -103,6 +103,7 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
         for (const layout of presenter.layouts()) for (const theme of ["Amber", "Violet", "Graphite"]) spoons.RichChooser.create({ layout: layoutOf({ layout, width: 700, textSize: 15, borderWidth: 3.5, cornerRadius: 5 }), theme: themeOf({ dark: theme, light: "Amber" }, COLORS) })
         const made = []
         const { create: real } = spoons.RichChooser
+        assert.doesNotThrow(() => real({ layout: layoutOf(), over: real({}) }), "the actions of a row need it")
         spoons.RichChooser.create = (options) => { made.push(real(options)); return { show() {}, select() {}, hide() {} } }
         try { presenter.show({ placeholder: "Search", query: "", selected: 0, rows: [{ label: "Tea", enabled: true }], theme: themeOf(undefined, {}) }) } finally { spoons.RichChooser.create = real }
         assert.equal(made.length, 1)

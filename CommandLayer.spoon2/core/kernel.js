@@ -54,6 +54,8 @@ const panel = require("../lib/panel.js")
  * @property {string} [screen] The setting `quickOpen.screen`, when it is not the default
  * @property {Record<string, string | number>} [style] The setting `quickOpen.style` and the presenter's own, when they say something
  * @property {{ extends: any, colors?: Record<string, string> }} theme The theme of the launcher (`core/theme.js`)
+ * @property {PresenterView} [over] The view this one belongs to, such as that of the row whose actions these are. A presenter
+ *   that can leaves it on the screen behind this one, and draws this one small. For any other it is a level like the rest
  */
 
 /**
@@ -1089,16 +1091,19 @@ function create(host, options = {}) {
                 log("error", `source ${source.name}: ${error.message}`)
             }
         }
+        // Then what is for its kind, and last what takes a row of any kind, such as giving it a key.
+        const forAny = []
         for (const command of commands.values()) {
             if (!command.title) continue
             const name = Object.keys(command.args ?? {}).find((n) => accepts(command.args[n], item, ctx))
             if (!name || !when.evaluate(command.when, lookup(ctx, item))) continue
-            rows.push({
+            const { kind, when: condition } = command.args[name]
+            ;(kind || when.viewItems(condition) ? rows : forAny).push({
                 kind: "command", id: command.id, key: `action:${item.kind}:${command.id}`, label: command.title.replace("${query}", "…"),
                 keywords: list(command.category), command: command.id, args: { [name]: item }, icon: command.icon,
             })
         }
-        return rows
+        return [...rows, ...forAny]
     }
 
     function sourcesOf(spec) {
@@ -1407,6 +1412,7 @@ function create(host, options = {}) {
             ...(settings["quickOpen.screen"] !== KERNEL_SETTINGS["quickOpen.screen"].default ? { screen: settings["quickOpen.screen"] } : {}),
             ...(Object.keys(drawn).length ? { style: drawn } : {}),
             theme: theme(),
+            ...(level.over ? { over: level.over } : {}),
             rows: rows.map((row) => {
                 const isText = row.keybinding && !active.drawsKeys
                 const shown = { label: row.label, description: isText ? [row.description, symbols(row.keybinding)].filter(Boolean).join("  ") : row.description, icon: themed(row.icon), enabled: row.enabled !== false }
@@ -1675,7 +1681,10 @@ function create(host, options = {}) {
             rows.push({ key: `action:${WITHOUT_HISTORY}`, label: commands.get(WITHOUT_HISTORY).title, icon: { symbol: "eye.slash" }, command: WITHOUT_HISTORY, args: { row, text: current.level?.text ?? "" } })
         }
         const spec = { placeholder: `Actions for ${row.label}`, rows, empty: "No actions for this row", presenter: current.level?.spec.presenter, order: "given" }
-        const result = await navigate(current, newLevel(spec, { item: row, actions: true }))
+        // The actions of an action are a level like the rest: a panel over a panel would be too much.
+        const behind = current.level?.actions ? undefined : current.level?.view
+        if (behind) behind.selected = Math.max(0, current.level.shown.indexOf(row))
+        const result = await navigate(current, newLevel(spec, { item: row, actions: true, over: behind }))
         return result === BACK ? STAY : result
     }
 

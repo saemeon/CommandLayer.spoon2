@@ -1742,3 +1742,10 @@ The launcher gave RichChooser a symbol as an image, which macOS colours for its 
 
 ## [2026-12-31] finding | Four models reviewed the README
 Corrected: the place of `init.js`, the start page, the plugins that are off at first, that the keys count while the launcher is open, that voice needs a Spoon, and "most" plugins with fewer than 100 lines (55 of 95). Two said the launcher's key needs Accessibility, as `docs/using.md` did. It is an `hs.hotkey`, for which Hammerspoon's API names no permission, so that page was wrong. Not tried on a Mac without the permission.
+
+## [2026-12-31] decision | The actions of a row are a small panel over the list
+Owner, on the picture of the actions: "It should open a small Command K field", with the search field at the bottom. This replaces the older wish for a step into a list. The view of the actions carries the view they belong to in `over`, and RichChooser 0.23 opens a chooser over another one. Search, order and picks stay in the kernel, so nothing else changed.
+- RichChooser's own menu of actions was not used: it has no search field, and a file has 19 actions.
+- The actions of an action take the place of the list, as before: a panel over a panel would be too much.
+- An older RichChooser and the other presenters draw the actions as a list of their own.
+- Plugins load by name, so "Add Search Words…" and "Add to Favorites" came before "Open". A command that takes a row of any kind now comes last.

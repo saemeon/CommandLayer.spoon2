@@ -71,6 +71,8 @@ function create({ imageOf, createPane }) {
     /** @type {any} Where the panel is on its canvas, and its background */
     let drawn = null
     let frontAtShow = null
+    /** @type {any} The view that is drawn */
+    let shown = null
     const pane = createPane()
 
     const presenter = {
@@ -117,23 +119,45 @@ function create({ imageOf, createPane }) {
 
     // It has one hint for as long as it is open, so each level opens a new one.
     function show(view) {
+        if (view.over && showOver(view)) return
         list?.hide()
-        rows = rowsOf(view)
-        query = view.query
-        screen = screenOf(view.screen)
-        frontAtShow = frontmost()
-        const mine = list = loaded().create({
-            layout: layoutOf(view.style), theme: view.theme, layers: [remember], placeholder: view.placeholder, rows: rowsFor, screen: () => screen,
+        open(view, { layers: [remember] })
+        if (view.query && view.selectQuery) {
+            const mine = list
+            hs.timer.doAfter(SELECT_SECONDS, () => { if (list === mine) selectText(view.query) })
+        }
+    }
+
+    /** As a small panel over the view it belongs to. False when the Spoon is older than 0.23, which cannot do that. */
+    function showOver(view) {
+        if (!list?.isVisible || shown !== view.over) show(view.over)
+        try {
+            open(view, { over: list })
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    function open(view, more) {
+        const options = {
+            layout: layoutOf(view.style), theme: view.theme, ...more, placeholder: view.placeholder, rows: rowsFor, screen: () => screen,
             // The kernel has a row that says so. Without rows there is only the field.
             empty: "",
             onPick: (row, modifiers) => { if (row && list === mine) presenter.onPick?.(row.index, modifiers) },
             onHighlight: (row) => { if (list === mine) presenter.onHighlight?.(row?.index ?? 0) },
             // It reports escape and a click elsewhere the same way. After escape the app is still in front.
             onDismiss: () => { if (list === mine) presenter.onDismiss?.(frontmost() === frontAtShow ? "escape" : "away") },
-        })
+        }
+        const mine = loaded().create(options)
+        list = mine
+        shown = view
+        rows = rowsOf(view)
+        query = view.query
+        screen = screenOf(view.screen)
+        frontAtShow = frontmost()
         mine.show(view.query)
         mine.select(view.selected)
-        if (view.query && view.selectQuery) hs.timer.doAfter(SELECT_SECONDS, () => { if (list === mine) selectText(view.query) })
     }
 
     // The query from last time: the next letter replaces it.
@@ -148,6 +172,7 @@ function create({ imageOf, createPane }) {
     }
 
     function update(view) {
+        shown = view
         rows = rowsOf(view)
         if (!list?.isVisible) return
         list.refresh()

@@ -45,6 +45,43 @@ function launcher(own, more = {}) {
     return Object.assign(made, { calls, events, alerts, actionsFor, pick })
 }
 
+describe("the actions of a row", () => {
+    const anyRow = () => ({ name: "anyrow", commands: [{ id: "anyrow.mark", title: "Mark", args: { row: { when: "viewItem" } }, run() {} }] })
+    const things = () => ({
+        name: "things", sources: { things: { mode: "list", pickers: ["root"], rows: () => ITEMS } },
+        commands: [{ id: "things.act", title: "Act on Text", args: { item: { kind: "text" } }, run() {} }, { id: "things.read", title: "Read", args: { item: { when: "viewItem == 'text'" } }, run() {} }],
+    })
+
+    it("are first those for its kind, then those for any row", async () => {
+        const { kernel, host } = setup([plugin("workbench"), anyRow, things])
+        kernel.enter()
+        await tick()
+        host.highlight("other text")
+        kernel.press("cmd+k")
+        await tick()
+        assert.deepEqual(host.labels().slice(0, 3), ["Act on Text", "Read", "Mark"])
+    })
+
+    it("tell the presenter which list they belong to, but not the actions of an action", async () => {
+        const { kernel, host } = setup([plugin("workbench"), anyRow, things])
+        kernel.enter()
+        await tick()
+        host.highlight("other text")
+        kernel.press("cmd+k")
+        await tick()
+        const { over } = host.view
+        assert.deepEqual([over.rows[over.selected].label, over.over], ["other text", undefined])
+        host.highlight("Read")
+        kernel.press("cmd+k")
+        await tick()
+        assert.deepEqual([host.view.placeholder, host.view.over], ["Actions for Read", undefined])
+        await host.escape()
+        assert.equal(host.view.over, over)
+        await host.escape()
+        assert.deepEqual([host.view.over, host.view.rows[host.view.selected].label], [undefined, "other text"])
+    })
+})
+
 describe("your actions", () => {
     it("are first, and only for what they are for", async () => {
         const made = launcher([TICKET, { title: "Count", for: "file", match: "\\.csv$", cmd: "wc -l ${path}" }, { title: "Any", command: "things.go" }])
