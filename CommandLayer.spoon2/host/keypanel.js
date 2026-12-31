@@ -94,6 +94,8 @@ function create(imageOf, look = "tiles") {
             const frame = frameOf(view.screen) ?? { x: 0, y: 0, w: 1440, h: 900 }
             panel = keyPanel.create({
                 ...content, look: lookOf(look, view.style), delay: view.delay, screen: () => ({ frame }),
+                // The launcher has it as a hotkey while it is open.
+                escape: false,
                 onPick: (row) => presenter.onPick?.(row.index, []),
                 // Backspace goes up a level, as escape does.
                 onBack: () => presenter.onDismiss?.("escape"),

@@ -1490,4 +1490,4 @@ Owner: "tell the Command layer to start using the key panel". `host/keypanel.js`
 - Copied to `lib/keypanel/` by `tools/copy-spoon.js`, which notes version and commit in `source.json`. A Spoon cannot load the files of another, and nobody should install two for one launcher.
 - `quickOpen.style` becomes a look; the width of the border is a layer of ours, as the Spoon draws 1 point.
 - New for a person: a pick that closes the panel runs when the key is let go, so a held key does not type into the app in front; a soft shadow; sharper symbols.
-- Open: escape, which the launcher holds as a hotkey while it is open. It works, but the Spoon tries to take it too.
+- Escape stays with the launcher, which holds it as a hotkey while it is open: KeyPanel 0.3.0 has `escape: false` for that (0.109.1).

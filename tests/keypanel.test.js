@@ -148,9 +148,9 @@ describe("the key panel", () => {
     })
 
     it("gives every key back when it hides, and leaves a key that is taken", () => {
-        const { app, presenter } = opened(ROWS, { taken: ["escape"] })
-        // 36 letters and digits, four arrows, return and backspace.
-        assert.equal(app.keys.size, 42)
+        const { app, presenter } = opened(ROWS, { taken: ["q"] })
+        // 36 letters and digits but q, four arrows, return and backspace. Escape is the launcher's.
+        assert.deepEqual([app.keys.size, app.keys.has("escape")], [41, false])
         presenter.hide()
         assert.deepEqual([app.keys.size, app.canvas, app.click], [0, null, null])
         presenter.hide()
