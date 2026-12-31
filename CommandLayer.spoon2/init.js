@@ -33,8 +33,8 @@ let settle = null
 let lastRead = ""
 // The key that `hotkeys` gave the action `enter`, as `cmd+space`. The default key is left out then.
 let entryKey = ""
-// The Spoons whose plugins are loaded, as one text.
-let withPlugin = ""
+// The Spoons that were loaded when the launcher last read them.
+let lastSpoons = ""
 
 const spoon = module.exports = {
     /**
@@ -140,21 +140,24 @@ function start() {
         }
     }
     kernel = kernelModule.create(host, { state: readState() })
-    host.restart = load
+    host.restart = () => show(load())
     host.entryKeys = () => entryKey ? [entryKey] : []
     for (const factory of pluginFactories()) kernel.use(factory)
-    load()
+    const problems = load()
     watch()
-    // Those that `init.js` loads after this one.
-    hs.timer.doAfter(0, loadLateSpoons)
+    // A Spoon that `init.js` loads after this one may bring what a setting names, so mistakes wait.
+    hs.timer.doAfter(0, () => { if (kernel && !loadLateSpoons()) show(problems) })
     return spoon
 }
 
+// Loads again when other Spoons are there than at the last load, and says whether it did.
 function loadLateSpoons() {
-    if (kernel && namesOf(host.spoons.withPlugin()) !== withPlugin) load()
+    if (loadedSpoons() === lastSpoons) return false
+    show(load())
+    return true
 }
 
-const namesOf = (spoons) => spoons.map(({ name }) => name).join(" ")
+const loadedSpoons = () => Object.keys(hs.spoons).sort().join(" ")
 
 /**
  * Stops the launcher and gives its keys back. Does nothing if it is not running.
@@ -214,18 +217,21 @@ function pluginFactories() {
     return factories
 }
 
-// Reads the files, loads every plugin from nothing and binds the keys.
+// Reads the files, loads every plugin from nothing and binds the keys. Returns the mistakes.
 function load() {
     // First, so a save while the files are read loads them once more.
     lastRead = host.userFiles()
     const settings = host.readUserFile("settings.json")
     const keybindings = host.readUserFile("keybindings.json")
-    const spoons = host.spoons.withPlugin()
-    withPlugin = namesOf(spoons)
-    const problems = kernel.start({ settings, keybindings, plugins: spoons.map(({ plugin }) => plugin) })
+    lastSpoons = loadedSpoons()
+    const problems = kernel.start({ settings, keybindings, plugins: host.spoons.withPlugin().map(({ plugin }) => plugin) })
     bind()
     const schema = JSON.stringify(kernel.settingsSchema(), null, 2)
     if (host.readUserFile("settings.schema.json") !== schema) host.writeUserFile("settings.schema.json", schema)
+    return problems
+}
+
+function show(problems) {
     if (problems.length) {
         const lines = problems.slice(0, 6).map((problem) => `${problem.source}: ${problem.message}`)
         if (problems.length > 6) lines.push(`and ${problems.length - 6} more`)
@@ -281,7 +287,7 @@ function watch() {
     watcher.setCallback(() => {
         settle?.stop()
         settle = hs.timer.doAfter(0.3, () => {
-            if (host.userFiles() !== lastRead) load()
+            if (host.userFiles() !== lastRead) show(load())
         })
     })
     watcher.start()

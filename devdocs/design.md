@@ -218,8 +218,9 @@ is a problem shown, and the first one keeps it.
 | with an icon and other words | `icon` and `keywords` in a binding |
 | Lists, prefixes, settings, keys, rankers | `commandLayer` |
 | One method as a row | Nothing: the person's setting `spoons.methods` |
+| Its texts, numbers and switches are settings | Nothing: `spoons.<Spoon>.<property>`, for each property that can be written. A name like a password, a token or a key is left out, as defaults are written into the schema |
 
-Its properties and its other methods are not read, as nothing says what they are for.
+Its other methods are not read, as nothing says what they are for.
 
 Before a plugin is written, look for a Spoon that does the job: `devdocs/log.md`, "Spoons
 worth using", and https://github.com/hugoh/awesome-hs2. Route to a Spoon when it saves real work: state it

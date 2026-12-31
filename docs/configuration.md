@@ -420,3 +420,14 @@ The actions that a loaded Spoon exports in `bindings` are in the first list by t
 ```
 
 The first starts a countdown of 25 minutes. The second asks for a text first and puts it where `${query}` is: type 🎈, and balloons fall.
+
+A property of a Spoon that is a text, a number or on and off is a setting too, on the page Other Spoons of the settings window:
+
+```jsonc
+"spoons.ScreenEffects.banner": "Well done"
+```
+
+- It wins over the `config` that `init.js` gives the Spoon. Without it, the Spoon has its own value again.
+- What the property is for is in the Spoon's documentation, since Hammerspoon does not tell.
+- Some Spoons read a property only when they start. Give those their value in `init.js`.
+- A property whose name looks like a password, a token or a key is left out. The values of the others are written into `settings.schema.json`, as every default is.

@@ -672,7 +672,7 @@ function settingItem({ key, of, name, note, modified, reset, check, controls }) 
 
 // The items of a declared setting: itself, or each property it declares. The names are the keys as words.
 function itemsOf(setting, of) {
-    const name = words(setting.key.slice(groupOf(setting).length + 1))
+    const name = setting.key.slice(groupOf(setting).length + 1).split(".").map(words).join(": ")
     const item = (key, label, group, declared, value, modified, property) => {
         const set = (next) => change({ do: "set", key: setting.key, ...(property ? { property } : {}), value: next })
         const node = control({ ...declared, key, property, value }, set)

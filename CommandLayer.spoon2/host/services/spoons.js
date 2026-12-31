@@ -61,11 +61,35 @@ const pluginOf = (name, spoon) => (cl) => {
     return made
 }
 
+const ABOUT = ["name", "author", "version", "description"]
+const isSimple = (value) => ["string", "number", "boolean"].includes(typeof value)
+// The value of a property is written into the settings' schema, where no password may be.
+const isSecret = (name) => /token|password|passphrase|secret|credential|key$/i.test(name)
+
+/** The names of the properties that a setting can hold: a text, a number, or on and off. */
+const simpleProperties = (spoon) => Object.entries(Object.getOwnPropertyDescriptors(spoon ?? {}))
+    .filter(([name, { writable, value }]) => writable && isSimple(value) && /^[a-z]\w*$/i.test(name) && !ABOUT.includes(name) && !isSecret(name))
+    .map(([name]) => name)
+
+// What each Spoon had before a setting changed it.
+/** @type {WeakMap<object, Record<string, any>>} */
+const before = new WeakMap()
+function ownValue(spoon, name) {
+    if (!before.has(spoon)) before.set(spoon, {})
+    const values = /** @type {Record<string, any>} */ (before.get(spoon))
+    if (!Object.hasOwn(values, name)) values[name] = spoon[name]
+    return values[name]
+}
+
 // `value` is what the function returned, which may be a promise that fails later.
 const service = () => ({
     spoons: {
         // `Object.keys(hs.spoons)` is exactly the loaded Spoons; a Spoon's actions are its `bindings`.
         list: () => Object.keys(loaded()).sort().map((name) => ({ name, actions: actionsOf(loaded()[name]?.bindings) })),
+        /** The simple properties of the other Spoons, each with the value that the Spoon or `init.js` gave it. */
+        properties: () => Object.keys(loaded()).sort().filter((spoon) => spoon !== "CommandLayer")
+            .flatMap((spoon) => simpleProperties(loaded()[spoon]).map((name) => ({ spoon, name, value: ownValue(loaded()[spoon], name) }))),
+        setProperty: (spoon, name, value) => { if (loaded()[spoon]) loaded()[spoon][name] = value },
         withPlugin: () => Object.keys(loaded()).sort().filter((name) => loaded()[name]?.commandLayer !== undefined)
             .map((name) => ({ name, plugin: pluginOf(name, loaded()[name]) })),
         run: (name, action) => attempt(handlerOf(loaded()[name]?.bindings?.[action]), loaded()[name], []),

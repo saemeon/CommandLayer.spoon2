@@ -39,6 +39,16 @@ function choiceRow(element, index) {
 function plugin(cl) {
     const reported = new Set()
 
+    // A setting of its own for each. The Spoon gets the value once the settings are read.
+    const properties = cl.host.spoons?.properties() ?? []
+    const settingOf = ({ spoon, name }) => `${spoon}.${name}`
+    Promise.resolve().then(() => {
+        for (const property of properties) {
+            const value = cl.setting("enabled") === false ? undefined : cl.setting(`spoons.${settingOf(property)}`)
+            cl.host.spoons.setProperty(property.spoon, property.name, value ?? property.value)
+        }
+    })
+
     // The person's entries that say which one to call. Another entry is a problem, shown once.
     function readMethods() {
         return cl.setting("methods").filter((entry) => {
@@ -134,7 +144,7 @@ function plugin(cl) {
 
     return {
         name: "spoons", displayName: "Other Spoons",
-        description: "Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings.",
+        description: "Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings, and set its properties.",
         configuration: {
             skip: { type: "array", items: { type: "string" }, default: ["CommandLayer"], description: "Spoons whose actions are not offered." },
             methods: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "spoon"], properties: {
@@ -143,6 +153,7 @@ function plugin(cl) {
                 pick: { type: "string", description: "The method that gets the value picked from the list." }, args: { type: "array", description: "What the method gets; ${query} is the text you type, also inside an object." },
                 type: { type: "string", enum: ["text", "number"], description: "What the typed text is passed as." }, fallback: { type: "string", description: "What opens when the Spoon is not loaded: an address, a file or an app." },
             } }, default: [], description: "Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args." },
+            ...Object.fromEntries(properties.map((property) => [settingOf(property), { type: typeof property.value, default: property.value, description: `The property ${property.name} of the Spoon ${property.spoon}.` }])),
         },
         commands: [
             { id: "spoons.run", run },

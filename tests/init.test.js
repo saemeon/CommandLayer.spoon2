@@ -13,12 +13,13 @@ function started(config, spoons = {}) {
     const given = /** @type {any} */ ([])
     const timers = []
     given.loads = []
+    given.alerts = []
     given.later = () => { for (const run of timers.splice(0)) run() }
     const [init, kernel, host] = FILES
     const stub = (file, exports) => { require.cache[file] = /** @type {any} */ ({ id: file, filename: file, loaded: true, exports }) }
     delete require.cache[init]
-    stub(kernel, { create: () => ({ use: (factory) => given.push(factory), start: ({ plugins }) => { given.loads.push(plugins); return [] }, isOpen: () => false, enter: () => {}, stop: () => {}, chords: () => ({ global: [], open: [] }), settingsSchema: () => ({}) }) })
-    stub(host, { create: () => ({ ...spoonsService(), fs: { list: () => [] }, userDir: () => "/user", userFiles: () => "", readUserFile: () => null, writeUserFile: () => {}, alert: () => {}, log: () => {} }) })
+    stub(kernel, { create: () => ({ use: (factory) => given.push(factory), start: ({ plugins }) => { given.loads.push(plugins); return given.loads.length === 1 ? config.mistakes ?? [] : [] }, isOpen: () => false, enter: () => {}, stop: () => {}, chords: () => ({ global: [], open: [] }), settingsSchema: () => ({}) }) })
+    stub(host, { create: () => ({ ...spoonsService(), fs: { list: () => [] }, userDir: () => "/user", userFiles: () => "", readUserFile: () => null, writeUserFile: () => {}, alert: (text) => given.alerts.push(text), log: () => {} }) })
     const quiet = { enable: () => true, disable() {}, destroy() {}, start() {}, stop() {}, setCallback() {} }
     globalThis.hs = /** @type {any} */ ({ spoons, timer: { doAfter: (seconds, run) => { timers.push(run); return quiet } }, fs: { isDirectory: () => true, createPathWatcher: () => quiet }, hotkey: { create: () => quiet } })
     given.spoon = Object.assign(require(init), config).start()
@@ -104,6 +105,19 @@ describe("the plugin of another Spoon", () => {
         spoons.Radio = { commandLayer: { ...lamp, name: "radio" } }
         spoon.enter()
         assert.deepEqual(loads.map((plugins) => plugins.length), [0, 1, 2])
+    })
+
+    it("shows the mistakes of the start at the end of init.js, unless a Spoon that came later mends them", () => {
+        const mistakes = [{ source: "settings.json", message: '"lamp.size" is not a setting' }]
+        const plain = started({ mistakes })
+        assert.deepEqual(plain.alerts, [])
+        plain.later()
+        assert.equal(plain.alerts.length, 1)
+        const spoons = /** @type {any} */ ({})
+        const mended = started({ mistakes }, spoons)
+        spoons.Lamp = { size: 3 }
+        mended.later()
+        assert.deepEqual(mended.alerts, [])
     })
 
     it("does nothing at the end of init.js when it was stopped", () => {

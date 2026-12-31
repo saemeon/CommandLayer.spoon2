@@ -7,12 +7,15 @@ const { setup, tick, plugin } = require("./fakehost.js")
 function launcher(settings) {
     const calls = []
     const opened = []
+    const set = {}
     const loaded = {
         CommandLayer: { actions: [{ name: "enter", message: "Open the launcher" }] },
         Caffeine: { actions: [{ name: "toggle", message: "Toggle caffeine", icon: { symbol: "cup.and.saucer" }, keywords: ["espresso"] }, { name: "break", message: "" }, { name: "later", message: "" }], methods: ["start", "boom", "slow", "ports", "report", "names"] },
         Plain: { actions: [], methods: ["show"] },
     }
     const spoons = {
+        properties: () => [{ spoon: "Caffeine", name: "banner", value: "Awake" }, { spoon: "Caffeine", name: "minutes", value: 5 }],
+        setProperty: (spoon, name, value) => { set[`${spoon}.${name}`] = value },
         list: () => Object.keys(loaded).map((name) => ({ name, actions: loaded[name].actions })),
         run(name, action) {
             if (!loaded[name]?.actions.some((each) => each.name === action)) return { found: false }
@@ -34,7 +37,7 @@ function launcher(settings) {
     }
     const system = () => ({ name: "system", commands: [{ id: "system.open", run: (args) => { opened.push(args.target) } }] })
     const made = setup([plugin("workbench"), plugin("spoons"), system], { settings, services: { spoons } })
-    return Object.assign(made, { calls, opened })
+    return Object.assign(made, { calls, opened, set })
 }
 
 describe("spoons", () => {
@@ -271,5 +274,48 @@ describe("spoons.methods", () => {
             "spoons.methods, entry 2: needs a title", "spoons.methods, entry 5, args: must be array, not string", "spoons.methods, entry 6: must be object, not string",
             ...["Half a list", "Both"].map((title) => `spoons.methods, "${title}": needs either a method, or a list with a pick`),
         ])
+    })
+})
+
+describe("the properties of a Spoon as settings", () => {
+    const service = require("../CommandLayer.spoon2/host/services/spoons.js")
+
+    it("gives a simple property a setting, and the Spoon the value a person wrote", async () => {
+        const { kernel, set, problems } = launcher('{ "spoons.Caffeine.banner": "Hello" }')
+        await tick()
+        assert.deepEqual(problems, [])
+        assert.deepEqual(set, { "Caffeine.banner": "Hello", "Caffeine.minutes": 5 })
+        const { properties } = kernel.settingsSchema()
+        assert.deepEqual([properties["spoons.Caffeine.banner"].type, properties["spoons.Caffeine.minutes"].type, properties["spoons.Caffeine.minutes"].default], ["string", "number", 5])
+    })
+
+    it("gives the Spoon its own value back when the plugin is off", async () => {
+        const { set } = launcher('{ "spoons.enabled": false, "spoons.Caffeine.banner": "Hello" }')
+        await tick()
+        assert.equal(set["Caffeine.banner"], "Awake")
+    })
+
+    it("shows a value of another type as a mistake, and keeps the Spoon's own", async () => {
+        const { set, problems } = launcher('{ "spoons.Caffeine.minutes": "many" }')
+        await tick()
+        assert.equal(problems.length, 1)
+        assert.equal(set["Caffeine.minutes"], 5)
+    })
+
+    it("reads texts, numbers and switches that can be written, and nothing that may be a secret", () => {
+        const Lamp = { name: "Lamp", version: "1", author: "a", description: "d", text: "a", size: 2, isOn: false, list: [], none: null, run() {}, apiToken: "x", password: "y", accessKey: "z", _own: 1, get live() { return 3 } }
+        Object.defineProperty(Lamp, "fixed", { value: 4, enumerable: true })
+        globalThis.hs = /** @type {any} */ ({ spoons: { CommandLayer: { userDir: "~" }, Lamp } })
+        try {
+            const { spoons } = service()
+            const read = () => spoons.properties().map(({ spoon, name, value }) => [spoon, name, value])
+            assert.deepEqual(read(), [["Lamp", "text", "a"], ["Lamp", "size", 2], ["Lamp", "isOn", false]])
+            // What the Spoon had is remembered when the setting has changed it.
+            spoons.setProperty("Lamp", "text", "b")
+            assert.equal(Lamp.text, "b")
+            assert.deepEqual(read()[0], ["Lamp", "text", "a"])
+        } finally {
+            delete globalThis.hs
+        }
     })
 })

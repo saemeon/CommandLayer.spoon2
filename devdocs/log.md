@@ -1508,3 +1508,7 @@ Everything adds up and nothing replaces: `bindings` stay rows beside it, and a n
 
 ## [2026-12-31] finding | What the first Spoon with a plugin needs
 WiiM's plugin, rewritten to call the WiiM Spoon, passes the 11 tests of `plugins/wiim.js` (a draft, not in this repository). It needs `lib/panel.js`, which a Spoon cannot reach: a loaded Spoon does not know its folder. Proposed to the owner: `cl.panel`.
+
+## [2026-12-31] decision | A Spoon's simple properties are settings
+Owner: "it would maybe make sense to have the settings thing, or let's try it". Texts, numbers and switches among the properties of a loaded Spoon are settings `spoons.<Spoon>.<property>` (0.113.0). `config` of `hs.spoons.use()` sets the same properties, so this is no new concept. The value a Spoon had is kept and given back when the setting goes.
+Mistakes at the start are now shown when `init.js` has run: a setting of a Spoon that is loaded further down was "not a setting" until then.

@@ -387,7 +387,7 @@ Puts the launcher in the menu bar, with a menu of commands you can choose. Its s
 
 ### Other Spoons
 
-Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings.
+Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings, and set its properties.
 
 Prefix: `spoons `
 
