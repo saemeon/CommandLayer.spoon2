@@ -16,6 +16,7 @@ I built it for myself, to replace existing launchers with one whose functions an
 - **Menu items**: run any menu item of the app in front.
 - **Developer tools**: git and GitHub, SSH hosts, tasks, Homebrew, Python tools, sessions of Claude Code.
 - **System**: System Settings, sound, playback, Bluetooth, downloads, screenshots, Shortcuts, processes.
+- **Other Spoons**: the actions of every Spoon you have loaded are in the list, with nothing to set up.
 - **Small helpers**: sums, units, translation, QR codes.
 - **Voice** (an experiment): say a command instead of typing it.
 

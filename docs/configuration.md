@@ -401,7 +401,7 @@ An item in the menu bar opens the launcher, its settings and your files, shows p
 
 ## Other Spoons
 
-The actions that a loaded Spoon exports in `bindings` are listed under `spoons `. For a Spoon without `bindings`, use the setting `spoons.methods`:
+The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and `spoons ` lists only them. `spoons.skip` leaves a Spoon out. For a Spoon without `bindings`, use the setting `spoons.methods`:
 
 ```json
 "spoons.methods": [
