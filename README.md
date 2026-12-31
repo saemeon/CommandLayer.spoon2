@@ -15,205 +15,229 @@ The goal is to do all that other launchers can do, and more, as soon as possible
 
 One launcher to search for commands and actions, and to run them. The commands dispatch to other tools (macOS, your apps, command line tools, other Spoons), and Command Layer itself has little logic beyond search and run. Plugins register the commands, so you can bridge to whatever tool you like.
 
-- **Search** by keyboard or voice (experimental, [how to set it up](docs/using.md#voice)).
-- <details>
-  <summary><b>Control</b> apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.</summary>
+<details>
+<summary><b>Search</b> by keyboard or voice.</summary>
 
-  Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. Each one can be switched off.
+Type a few letters; small typing mistakes are fine. Or hold a key and say it: voice is experimental ([how to set it up](docs/using.md#voice)).
 
-  - <details>
-    <summary>Spoons</summary>
+</details>
 
-    These are from [Spoons2](https://github.com/saemeon/Spoons2). None is needed. [How to load them](docs/configuration.md#other-spoons).
+<details>
+<summary><b>Control</b> apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.</summary>
 
-    - KeyPanel: shows the media controls as tiles, each with a key
-    - VoiceInput: say a command, or dictate
-    - Timers: `timer ` and a time and name; Pomodoro rounds
-    - ScreenEffects: confetti, fireworks, weather
-    - KeyboardLock: lock the keyboard to clean it
-    - AutoQuit: quit apps you do not use
-    - WiiM: the WiiM speakers in your network
-    - MediaStack: Plex, qBittorrent, Radarr and Sonarr
+Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. Each one can be switched off.
 
-    By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh, copies the text in an area of the screen.
+<blockquote>
 
-    </details>
-  - <details>
-    <summary>Apps, windows and desktops</summary>
+<details>
+<summary>Spoons</summary>
 
-    - [Applications](docs/reference.md#applications): open, switch to, hide or quit an app
-    - [Windows](docs/reference.md#windows): go to a window; halves, thirds, corners, next screen, your own layouts
-    - [Spaces](docs/reference.md#spaces): go to a desktop, add or remove one
-    - [App Menus](docs/reference.md#app-menus): run any menu item of the app in front
-    - [Displays](docs/reference.md#displays): resolution, brightness and the main display
-    - [yabai](docs/reference.md#yabai): the spaces of this window manager
+These are from [Spoons2](https://github.com/saemeon/Spoons2). None is needed. [How to load them](docs/configuration.md#other-spoons).
 
-    </details>
-  - <details>
-    <summary>Files, folders and projects</summary>
+- KeyPanel: shows the media controls as tiles, each with a key
+- VoiceInput: say a command, or dictate
+- Timers: `timer ` and a time and name; Pomodoro rounds
+- ScreenEffects: confetti, fireworks, weather
+- KeyboardLock: lock the keyboard to clean it
+- AutoQuit: quit apps you do not use
+- WiiM: the WiiM speakers in your network
+- MediaStack: Plex, qBittorrent, Radarr and Sonarr
 
-    - [Files](docs/reference.md#files): find, open, preview, move, rename and compress; recent files and downloads
-    - [Text Search](docs/reference.md#text-search): search the text of all files in a folder
-    - [Projects](docs/reference.md#projects): open a recent project or a git repository
-    - [zoxide](docs/reference.md#zoxide): the folders you visit most
-    - [Images](docs/reference.md#images): resize, convert and rotate pictures
+By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh, copies the text in an area of the screen.
 
-    </details>
-  - <details>
-    <summary>Notes and papers</summary>
+</details>
 
-    - [Notes](docs/reference.md#notes): find a note of Apple's Notes, or make one
-    - [Obsidian](docs/reference.md#obsidian): find notes, make one, add to the daily note
-    - [Zotero](docs/reference.md#zotero): find a paper, open its PDF, copy its citation
+<details>
+<summary>Apps, windows and desktops</summary>
 
-    </details>
-  - <details>
-    <summary>Web</summary>
+- [Applications](docs/reference.md#applications): open, switch to, hide or quit an app
+- [Windows](docs/reference.md#windows): go to a window; halves, thirds, corners, next screen, your own layouts
+- [Spaces](docs/reference.md#spaces): go to a desktop, add or remove one
+- [App Menus](docs/reference.md#app-menus): run any menu item of the app in front
+- [Displays](docs/reference.md#displays): resolution, brightness and the main display
+- [yabai](docs/reference.md#yabai): the spaces of this window manager
 
-    - [Browser](docs/reference.md#browser): tabs, bookmarks, history, addresses and web search
-    - [Quicklinks](docs/reference.md#quicklinks): your own links, also with a text you type
-    - [Site Commands](docs/reference.md#site-commands): commands of your own for single web pages
-    - [Web View](docs/reference.md#web-view): a page or a file in a small window
-    - [IMDb](docs/reference.md#imdb): search for a film, a series or a person
-    - [yt-dlp](docs/reference.md#yt-dlp): download the video of the page in front, or its sound
+</details>
 
-    </details>
-  - <details>
-    <summary>Text</summary>
+<details>
+<summary>Files, folders and projects</summary>
 
-    - [Selected Text](docs/reference.md#selected-text): look it up, search for it, copy it
-    - [Text](docs/reference.md#text): JSON, upper and lower case, Base64, hashes; paste without formatting
-    - [Translate](docs/reference.md#translate): on this Mac
-    - [TextCapture](docs/reference.md#textcapture): copy the text in an area of the screen
-    - [Say](docs/reference.md#say): read a text aloud
-    - [Large Type](docs/reference.md#large-type): a text in large letters across the screen
-    - [QR Code](docs/reference.md#qr-code): a text or a link to scan with a phone
-    - [Maccy](docs/reference.md#maccy): the clipboard history of this app
-    - [Snippets](docs/reference.md#snippets): Raycast's snippets
+- [Files](docs/reference.md#files): find, open, preview, move, rename and compress; recent files and downloads
+- [Text Search](docs/reference.md#text-search): search the text of all files in a folder
+- [Projects](docs/reference.md#projects): open a recent project or a git repository
+- [zoxide](docs/reference.md#zoxide): the folders you visit most
+- [Images](docs/reference.md#images): resize, convert and rotate pictures
 
-    </details>
-  - <details>
-    <summary>Sums, dates and tasks</summary>
+</details>
 
-    - [Calculator](docs/reference.md#calculator): sums as you type
-    - [Units and Currencies](docs/reference.md#units-and-currencies): `5 miles to km`, `20 usd to chf`
-    - [Calendar](docs/reference.md#calendar): next events, join a video call, add a reminder
-    - [Todoist](docs/reference.md#todoist): today's tasks, complete one, add one
+<details>
+<summary>Notes and papers</summary>
 
-    </details>
-  - <details>
-    <summary>AI</summary>
+- [Notes](docs/reference.md#notes): find a note of Apple's Notes, or make one
+- [Obsidian](docs/reference.md#obsidian): find notes, make one, add to the daily note
+- [Zotero](docs/reference.md#zotero): find a paper, open its PDF, copy its citation
 
-    - [Claude](docs/reference.md#claude): ask it about a text; go to a session of Claude Code
-    - [ChatGPT](docs/reference.md#chatgpt): ask it about a text
-    - [Gemini](docs/reference.md#gemini): ask it about a text
-    - [Perplexity](docs/reference.md#perplexity): ask it about a text
-    - [Apple's Language Model](docs/reference.md#apples-language-model): describe a command in your own words
+</details>
 
-    </details>
-  - <details>
-    <summary>Work with others</summary>
+<details>
+<summary>Web</summary>
 
-    - [Share](docs/reference.md#share): AirDrop and email, for files, links and text
-    - [Slack](docs/reference.md#slack): channels, people and messages
-    - [Linear](docs/reference.md#linear): your issues, and search in all
-    - [Notion](docs/reference.md#notion): pages and databases by title
+- [Browser](docs/reference.md#browser): tabs, bookmarks, history, addresses and web search
+- [Quicklinks](docs/reference.md#quicklinks): your own links, also with a text you type
+- [Site Commands](docs/reference.md#site-commands): commands of your own for single web pages
+- [Web View](docs/reference.md#web-view): a page or a file in a small window
+- [IMDb](docs/reference.md#imdb): search for a film, a series or a person
+- [yt-dlp](docs/reference.md#yt-dlp): download the video of the page in front, or its sound
 
-    </details>
-  - <details>
-    <summary>Developer tools</summary>
+</details>
 
-    - [Git](docs/reference.md#git): clone, pull, push, branches and stashes
-    - [GitHub](docs/reference.md#github): repositories, pull requests and issues
-    - [lazygit](docs/reference.md#lazygit): open a folder in it
-    - [VS Code](docs/reference.md#vs-code): run its commands from any app
-    - [VS Code Bridge](docs/reference.md#vs-code-bridge): run any of its commands by id
-    - [Editor](docs/reference.md#editor): open files and folders in the editor you use
-    - [Terminal](docs/reference.md#terminal): open folders and run commands in the terminal you use
-    - [WezTerm](docs/reference.md#wezterm): go to a pane
-    - [Tasks](docs/reference.md#tasks): your tasks, and those of a project, in VS Code's format
-    - [SSH Hosts](docs/reference.md#ssh-hosts): connect in the terminal or the editor
-    - [Docker](docs/reference.md#docker): start, stop and remove containers, logs, a shell
-    - [Homebrew](docs/reference.md#homebrew): install, search, update
-    - [uv](docs/reference.md#uv): Python tools, versions and packages
-    - [DuckDB](docs/reference.md#duckdb): columns and first rows of a CSV, Parquet or JSON file
-    - [tldr](docs/reference.md#tldr): short examples for a command line tool
-    - [Processes](docs/reference.md#processes): quit a process, see which program has a port
+<details>
+<summary>Text</summary>
 
-    </details>
-  - <details>
-    <summary>The Mac</summary>
+- [Selected Text](docs/reference.md#selected-text): look it up, search for it, copy it
+- [Text](docs/reference.md#text): JSON, upper and lower case, Base64, hashes; paste without formatting
+- [Translate](docs/reference.md#translate): on this Mac
+- [TextCapture](docs/reference.md#textcapture): copy the text in an area of the screen
+- [Say](docs/reference.md#say): read a text aloud
+- [Large Type](docs/reference.md#large-type): a text in large letters across the screen
+- [QR Code](docs/reference.md#qr-code): a text or a link to scan with a phone
+- [Maccy](docs/reference.md#maccy): the clipboard history of this app
+- [Snippets](docs/reference.md#snippets): Raycast's snippets
 
-    - [System](docs/reference.md#system): lock, restart, empty the trash, eject disks, screenshots
-    - [System Settings](docs/reference.md#system-settings): open any page
-    - [Media](docs/reference.md#media): play, pause, skip and volume
-    - [Audio Devices](docs/reference.md#audio-devices): choose speaker and microphone, mute
-    - [Bluetooth](docs/reference.md#bluetooth): connect and disconnect devices
-    - [Keep Awake](docs/reference.md#keep-awake): for some minutes, or until you say so
-    - [Keyboard Layouts](docs/reference.md#keyboard-layouts): switch the layout
-    - [Tailscale](docs/reference.md#tailscale): connect and disconnect
+</details>
 
-    </details>
-  - <details>
-    <summary>Your own scripts</summary>
+<details>
+<summary>Sums, dates and tasks</summary>
 
-    - [Shell Commands](docs/reference.md#shell-commands): a row for a command line, or a list from what it prints
-    - [AppleScript](docs/reference.md#applescript): a row for a script
-    - [Shortcuts](docs/reference.md#shortcuts): run a shortcut of Apple's app
-    - [Raycast](docs/reference.md#raycast): run Raycast's commands and your script commands
-    - [Your Actions](docs/reference.md#your-actions): your own entries for a text, a file or a link
-    - [Hammerspoon](docs/reference.md#hammerspoon): reload it, open its console
-    - [URL Handler](docs/reference.md#url-handler): a link runs a command, for a Stream Deck or a shortcut
-    - [Fortune](docs/reference.md#fortune): a random saying
+- [Calculator](docs/reference.md#calculator): sums as you type
+- [Units and Currencies](docs/reference.md#units-and-currencies): `5 miles to km`, `20 usd to chf`
+- [Calendar](docs/reference.md#calendar): next events, join a video call, add a reminder
+- [Todoist](docs/reference.md#todoist): today's tasks, complete one, add one
 
-    </details>
-  - <details>
-    <summary>The launcher itself</summary>
+</details>
 
-    - [Launcher](docs/reference.md#launcher): its lists and its key
-    - [Context](docs/reference.md#context): what you can do with what is in front of you
-    - [Favorites](docs/reference.md#favorites): rows that stay at the top
-    - [Aliases](docs/reference.md#aliases): short texts of your own for a row
-    - [Ranking](docs/reference.md#ranking): the order of the rows, by match and use
-    - [Run Again](docs/reference.md#run-again): the last commands with the same choices
-    - [Forms](docs/reference.md#forms): several questions in one window
-    - [Voice](docs/reference.md#voice): say a command, or dictate a text (an experiment)
-    - [Settings Window](docs/reference.md#settings-window): every setting, list and key
-    - [Menu Bar](docs/reference.md#menu-bar): a menu of commands
-    - [Help](docs/reference.md#help): all prefixes; type `?`
-    - [Welcome](docs/reference.md#welcome): permissions and missing programs, at the first start
-    - [RichChooser](docs/reference.md#richchooser): the list with headings and themes
-    - [Hammerspoon Chooser](docs/reference.md#hammerspoon-chooser): the plain list
-    - [Key Panel](docs/reference.md#key-panel): the media controls as tiles with keys
-    - [Codicons](docs/reference.md#codicons): VS Code's icons
-    - [Other Spoons](docs/reference.md#other-spoons): the actions of every Spoon you have loaded
-    - [Ambient Context](docs/reference.md#ambient-context): keys that depend on the clipboard or the network
-    - [States](docs/reference.md#states): what a command needs before it runs
-    - [Secure Input](docs/reference.md#secure-input): a warning when macOS blocks the launcher's key presses
-    - [Developer Tools](docs/reference.md#developer-tools): find what is slow or wrong in the launcher
+<details>
+<summary>AI</summary>
 
-    </details>
+- [Claude](docs/reference.md#claude): ask it about a text; go to a session of Claude Code
+- [ChatGPT](docs/reference.md#chatgpt): ask it about a text
+- [Gemini](docs/reference.md#gemini): ask it about a text
+- [Perplexity](docs/reference.md#perplexity): ask it about a text
+- [Apple's Language Model](docs/reference.md#apples-language-model): describe a command in your own words
 
-  </details>
-- <details>
-  <summary><b>Extend</b> it with a few lines of JavaScript, or let a coding agent write them.</summary>
+</details>
 
-  - **Plugins**: [write one](docs/plugins.md) for your own tool or list.
-  - **Without code**: add links, shell commands and lists in the settings.
-  - **Spoons**: every Spoon you load adds its actions too.
+<details>
+<summary>Work with others</summary>
 
-  </details>
-- <details>
-  <summary><b>Configure</b> its look, the order of the rows, the keys and every list.</summary>
+- [Share](docs/reference.md#share): AirDrop and email, for files, links and text
+- [Slack](docs/reference.md#slack): channels, people and messages
+- [Linear](docs/reference.md#linear): your issues, and search in all
+- [Notion](docs/reference.md#notion): pages and databases by title
 
-  - **Look**: choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), also one of VS Code.
-  - **Order**: rank the rows by [how well they match, and by what you used last, most or often](docs/configuration.md#search-and-ranking). A plugin can bring its own ranking.
-  - **Settings window**: "Open Settings" shows every setting, list and key (macOS 26 or later).
-  - **Text files**: the same settings are in `settings.json` and `keybindings.json`, for your dotfiles.
+</details>
 
-  ![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)
+<details>
+<summary>Developer tools</summary>
 
-  </details>
+- [Git](docs/reference.md#git): clone, pull, push, branches and stashes
+- [GitHub](docs/reference.md#github): repositories, pull requests and issues
+- [lazygit](docs/reference.md#lazygit): open a folder in it
+- [VS Code](docs/reference.md#vs-code): run its commands from any app
+- [VS Code Bridge](docs/reference.md#vs-code-bridge): run any of its commands by id
+- [Editor](docs/reference.md#editor): open files and folders in the editor you use
+- [Terminal](docs/reference.md#terminal): open folders and run commands in the terminal you use
+- [WezTerm](docs/reference.md#wezterm): go to a pane
+- [Tasks](docs/reference.md#tasks): your tasks, and those of a project, in VS Code's format
+- [SSH Hosts](docs/reference.md#ssh-hosts): connect in the terminal or the editor
+- [Docker](docs/reference.md#docker): start, stop and remove containers, logs, a shell
+- [Homebrew](docs/reference.md#homebrew): install, search, update
+- [uv](docs/reference.md#uv): Python tools, versions and packages
+- [DuckDB](docs/reference.md#duckdb): columns and first rows of a CSV, Parquet or JSON file
+- [tldr](docs/reference.md#tldr): short examples for a command line tool
+- [Processes](docs/reference.md#processes): quit a process, see which program has a port
+
+</details>
+
+<details>
+<summary>The Mac</summary>
+
+- [System](docs/reference.md#system): lock, restart, empty the trash, eject disks, screenshots
+- [System Settings](docs/reference.md#system-settings): open any page
+- [Media](docs/reference.md#media): play, pause, skip and volume
+- [Audio Devices](docs/reference.md#audio-devices): choose speaker and microphone, mute
+- [Bluetooth](docs/reference.md#bluetooth): connect and disconnect devices
+- [Keep Awake](docs/reference.md#keep-awake): for some minutes, or until you say so
+- [Keyboard Layouts](docs/reference.md#keyboard-layouts): switch the layout
+- [Tailscale](docs/reference.md#tailscale): connect and disconnect
+
+</details>
+
+<details>
+<summary>Your own scripts</summary>
+
+- [Shell Commands](docs/reference.md#shell-commands): a row for a command line, or a list from what it prints
+- [AppleScript](docs/reference.md#applescript): a row for a script
+- [Shortcuts](docs/reference.md#shortcuts): run a shortcut of Apple's app
+- [Raycast](docs/reference.md#raycast): run Raycast's commands and your script commands
+- [Your Actions](docs/reference.md#your-actions): your own entries for a text, a file or a link
+- [Hammerspoon](docs/reference.md#hammerspoon): reload it, open its console
+- [URL Handler](docs/reference.md#url-handler): a link runs a command, for a Stream Deck or a shortcut
+- [Fortune](docs/reference.md#fortune): a random saying
+
+</details>
+
+<details>
+<summary>The launcher itself</summary>
+
+- [Launcher](docs/reference.md#launcher): its lists and its key
+- [Context](docs/reference.md#context): what you can do with what is in front of you
+- [Favorites](docs/reference.md#favorites): rows that stay at the top
+- [Aliases](docs/reference.md#aliases): short texts of your own for a row
+- [Ranking](docs/reference.md#ranking): the order of the rows, by match and use
+- [Run Again](docs/reference.md#run-again): the last commands with the same choices
+- [Forms](docs/reference.md#forms): several questions in one window
+- [Voice](docs/reference.md#voice): say a command, or dictate a text (an experiment)
+- [Settings Window](docs/reference.md#settings-window): every setting, list and key
+- [Menu Bar](docs/reference.md#menu-bar): a menu of commands
+- [Help](docs/reference.md#help): all prefixes; type `?`
+- [Welcome](docs/reference.md#welcome): permissions and missing programs, at the first start
+- [RichChooser](docs/reference.md#richchooser): the list with headings and themes
+- [Hammerspoon Chooser](docs/reference.md#hammerspoon-chooser): the plain list
+- [Key Panel](docs/reference.md#key-panel): the media controls as tiles with keys
+- [Codicons](docs/reference.md#codicons): VS Code's icons
+- [Other Spoons](docs/reference.md#other-spoons): the actions of every Spoon you have loaded
+- [Ambient Context](docs/reference.md#ambient-context): keys that depend on the clipboard or the network
+- [States](docs/reference.md#states): what a command needs before it runs
+- [Secure Input](docs/reference.md#secure-input): a warning when macOS blocks the launcher's key presses
+- [Developer Tools](docs/reference.md#developer-tools): find what is slow or wrong in the launcher
+
+</details>
+
+</blockquote>
+
+</details>
+
+<details>
+<summary><b>Extend</b> it with a few lines of JavaScript, or let a coding agent write them.</summary>
+
+- **Plugins**: [write one](docs/plugins.md) for your own tool or list.
+- **Without code**: add links, shell commands and lists in the settings.
+- **Spoons**: every Spoon you load adds its actions too.
+
+</details>
+
+<details>
+<summary><b>Configure</b> its look, the order of the rows, the keys and every list.</summary>
+
+- **Look**: choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), also one of VS Code.
+- **Order**: rank the rows by [how well they match, and by what you used last, most or often](docs/configuration.md#search-and-ranking). A plugin can bring its own ranking.
+- **Settings window**: "Open Settings" shows every setting, list and key (macOS 26 or later).
+- **Text files**: the same settings are in `settings.json` and `keybindings.json`, for your dotfiles.
+
+![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)
+
+</details>
 
 ![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
 
