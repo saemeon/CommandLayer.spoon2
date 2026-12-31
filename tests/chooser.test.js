@@ -66,12 +66,10 @@ describe("the presenters as plugins", () => {
         assert.ok(keyPanel.view)
     })
 
-    it("ships the key panel as a plugin that can be off, with the theme of the list", () => {
-        const [keyPanel, richChooser] = [{}, { style: () => ({ theme: "Violet", lightTheme: "", width: 700 }) }]
-        const made = setup([(cl) => plugin("keypanel")({ ...cl, host: { ...cl.host, presenters: { keyPanel, richChooser } } })], { services: { presenters: {} } })
+    it("ships the key panel as a plugin that can be off", () => {
+        const made = setup([(cl) => plugin("keypanel")({ ...cl, host: { ...cl.host, presenters: { keyPanel: {} } } })], { services: { presenters: {} } })
         assert.deepEqual(made.problems, [])
         assert.deepEqual(made.kernel.settingsSchema().properties["quickOpen.guidePresenter"].enum, ["keyPanel"])
         assert.ok(made.kernel.settingsSchema().properties["keypanel.enabled"])
-        assert.deepEqual(/** @type {any} */ (keyPanel).style(), { theme: "Violet", lightTheme: "" })
     })
 })

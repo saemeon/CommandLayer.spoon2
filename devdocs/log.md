@@ -1726,3 +1726,10 @@ Owner: "It should really be cohesive, coherent, sharp to the point, not redundan
 - Missing: windows, and the permissions that the Spoons need.
 - Doubled: the keys and what a command is stood in the README and in "Using the launcher"; the credits in the README and in `PRIOR_ART.md`.
 - "Using the launcher" has contents in four groups, and its sections follow them. "Writing a plugin" begins with the coding agent.
+
+## [2026-12-31] decision | One theme for whoever draws
+Owner, through the session of Spoons2: "come up with a generic solution, and then let's migrate our tools onto this generic solution". The theme hung on the presenter `richChooser`, and the tiles and Voice each collected it by hand. Now a plugin declares `theme`, the kernel puts the colours of `quickOpen.style` over it, and gives the result to every presenter (`view.theme`) and every plugin (`cl.theme()`). The list, the tiles, Voice and the picture in the settings have this one value.
+- It is a theme that the Spoons resolve, not finished colours: they share the code for it, and light or dark is known only when something opens.
+- A theme that a person added to RichChooser goes along as an object, also when it names another one of theirs; that one was lost before.
+- Voice tries again without the theme only when the mistake is about the theme, and shows it as a problem. Before it did so for any mistake, silently.
+- The settings keep their names `richchooser.theme` and `richchooser.lightTheme`.

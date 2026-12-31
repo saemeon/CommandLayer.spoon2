@@ -395,7 +395,7 @@ Prefix: `awake `
 
 ### Key Panel
 
-Draws a list as tiles, each with a key that runs it. The media controls use it, and keys that you press one after the other. It has the theme of RichChooser. Needs the Spoon KeyPanel, 0.5 or newer; without it the media controls are a list with a search field.
+Draws a list as tiles, each with a key that runs it. The media controls use it, and keys that you press one after the other. It has the theme of the list. Needs the Spoon KeyPanel, 0.5 or newer; without it the media controls are a list with a search field.
 
 ### Keyboard Layouts
 

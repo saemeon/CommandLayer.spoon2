@@ -9,6 +9,7 @@ const match = require("./match.js")
 const synonyms = require("./synonyms.js")
 const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
+const { themeOf } = require("./theme.js")
 const schema = require("./schema.js")
 const styles = require("./style.js")
 const pickerFields = require("./pickers.js")
@@ -52,6 +53,7 @@ const panel = require("../lib/panel.js")
  * @property {boolean} [selectQuery] The query is from last time: typing replaces it
  * @property {string} [screen] The setting `quickOpen.screen`, when it is not the default
  * @property {Record<string, string | number>} [style] The setting `quickOpen.style` and the presenter's own, when they say something
+ * @property {{ extends: any, colors?: Record<string, string> }} theme The theme of the launcher (`core/theme.js`)
  */
 
 /**
@@ -72,7 +74,7 @@ const panel = require("../lib/panel.js")
  * @property {(content: { text?: string, image?: string, icon?: any } | null) => void} [preview] Shows this beside the
  *   rows, or nothing. A presenter without it shows no preview
  * @property {() => void} [escape] Closes as escape does, for a host whose escape key is a hotkey
- * @property {(style: Record<string, any>, appearance: "light" | "dark") => string | null} [picture] How it looks with
+ * @property {(style: Record<string, any>, appearance: "light" | "dark", theme: any) => string | null} [picture] How it looks with
  *   this style, as the address of an image, for the settings. Nothing is opened. Null when it cannot make one now
  */
 
@@ -113,7 +115,7 @@ const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "needed", "dispose"],
+    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "needed", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "run", "released"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
     panel: ["title", "description", "prefix", "placeholder", "root", "icon", "value", "refresh", "every", "presenter", "items"],
@@ -269,6 +271,8 @@ function create(host, options = {}) {
     let matcher = match.create()
     /** @type {Record<string, string | number>} */
     let style = {}
+    /** @type {{ plugin: string, get: () => any } | null} The plugin that says which theme the launcher has */
+    let themeFrom = null
     /** @type {settingsFile.Keybinding[]} */
     let keybindings = []
     let removedKeybindings = []
@@ -508,6 +512,7 @@ function create(host, options = {}) {
             executeCommand,
             setContext: (key, value) => { staticContext.set(key, value); redraw() },
             contextValue: (ctx, key) => contextValue(ctx, key),
+            theme,
             problem: (message) => {
                 problem(plugin.name ? `plugin ${plugin.name}` : "plugin", message)
                 if (!plugin.name) plugin.unnamed.push(problems[problems.length - 1])
@@ -524,7 +529,7 @@ function create(host, options = {}) {
             // What can draw, with a picture of it as it is set now.
             getPresenters: () => [...presenters].map(([key, presenter]) => ({
                 name: key, plugin: presenterPlugins.get(key), isActive: presenter === defaultPresenter(),
-                ...(presenter.picture && { picture: (/** @type {"light" | "dark"} */ appearance) => presenterOf(key)?.picture?.(styleOf(presenter), appearance) ?? null }),
+                ...(presenter.picture && { picture: (/** @type {"light" | "dark"} */ appearance) => presenterOf(key)?.picture?.(styleOf(presenter), appearance, theme()) ?? null }),
             })),
             getKeybindings: () => keybindings.slice(),
             getRemovedKeybindings: () => removedKeybindings.slice(),
@@ -790,7 +795,12 @@ function create(host, options = {}) {
             if (typeof preview === "function") previews.set(kind, preview)
             else problem(where, `previews, ${kind}: must be a function`)
         }
-        for (const [themeName, theme] of Object.entries(declaration.iconThemes ?? {})) iconThemes.set(themeName, theme)
+        for (const [themeName, iconTheme] of Object.entries(declaration.iconThemes ?? {})) iconThemes.set(themeName, iconTheme)
+        if (declaration.theme !== undefined) {
+            if (typeof declaration.theme !== "function") problem(where, "theme: must be a function")
+            else if (themeFrom) problem(where, `the plugin ${themeFrom.plugin} brings the theme already`)
+            else themeFrom = { plugin: name, get: declaration.theme }
+        }
         for (const picker of declaration.pickers ?? []) {
             if (typeof picker.name !== "string" || picker.name === "") { problem(where, "a picker has no name"); continue }
             known("picker", picker, `the picker "${picker.name}": `)
@@ -832,6 +842,7 @@ function create(host, options = {}) {
         rankers.clear()
         previews.clear()
         iconThemes.clear()
+        themeFrom = null
         contextKeys.clear()
         staticContext.clear()
         declared = {}
@@ -1395,6 +1406,7 @@ function create(host, options = {}) {
             ...(first && level.selectQuery ? { selectQuery: true } : {}),
             ...(settings["quickOpen.screen"] !== KERNEL_SETTINGS["quickOpen.screen"].default ? { screen: settings["quickOpen.screen"] } : {}),
             ...(Object.keys(drawn).length ? { style: drawn } : {}),
+            theme: theme(),
             rows: rows.map((row) => {
                 const isText = row.keybinding && !active.drawsKeys
                 const shown = { label: row.label, description: isText ? [row.description, symbols(row.keybinding)].filter(Boolean).join("  ") : row.description, icon: themed(row.icon), enabled: row.enabled !== false }
@@ -1484,6 +1496,15 @@ function create(host, options = {}) {
         return presenter && presenter.isAvailable?.() !== false ? presenter : undefined
     }
     const styleOf = (presenter) => ({ ...style, ...presenter.style?.() })
+    function theme() {
+        try {
+            return themeOf(themeFrom?.get(), style)
+        } catch (error) {
+            problem(`plugin ${themeFrom?.plugin}`, `theme: ${error.message}`)
+            themeFrom = null
+            return themeOf(undefined, style)
+        }
+    }
     const defaultPresenter = () => presenterOf(settings["quickOpen.presenter"]) ?? host.presenter
 
     // What the presenter shows beside the rows now, or is about to: the row's key, or null.

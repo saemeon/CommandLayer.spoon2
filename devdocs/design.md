@@ -278,6 +278,7 @@ the world through `cl`.
 | `presets` | `[{ title, settings: { "<key>": value } }]`: settings that go together. The settings window shows them as a table, where a button sets a row. |
 | `previews` | `{ "<kind>": (row) => content }`: what is in a row of that kind, or a promise of it: `{ text }`, `{ image: path }` or `{ icon }`; nothing for no preview. Experimental, asked for only while `quickOpen.preview` is on. |
 | `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
+| `theme` | `() => theme`: which theme the launcher has, as a name, `{ dark, light }` or `{ extends, colors }`. `richchooser` brings it from its settings. The first plugin with one keeps it, and a second is a problem shown. |
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
 
@@ -377,6 +378,7 @@ How the window works: the plugin `settingswindow` collects what is declared and 
 | `cl.alert(text)`, `cl.log(level, text)` | An alert on screen; a line in the console (`"error"` or `"info"`), with the plugin's name before the text. |
 | `cl.setContext(key, value)` | Sets a context key that has no getter. |
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
+| `cl.theme()` | The theme of the launcher, `{ extends, colors }`: what the plugin with `theme` says, `Amber` without one, and over it the colours of `quickOpen.style` in the words of a theme (`core/theme.js`). It is the same as `view.theme`, so whoever follows it has the colours of the list. Read it when something opens. |
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
 | `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (a list of `{ title, hint, met, optional }` for its instant keys, looked up at the call) and the names and titles of its `pickers`, also when the plugin or a picker is off. |
 | `cl.getStates()`, `cl.readStates()`, `cl.ensure(clauses)` | Experimental. The context keys with a `command` or a `hint`: `{ key, title, command, args, hint, value, isChanging }`, where `value` is what was read last; reads them all; and makes conditions true, resolving with whether they are. |
@@ -551,11 +553,11 @@ without `global` wins over a `global` entry of the same key.
 | `escape()` | Optional: closes as escape does, for a host whose escape key is a hotkey. |
 | `displayName`, `keysOnly` | Optional: its name for a person, and whether it draws keys only, so it cannot be the launcher's own. |
 | `drawsKeys` | Optional: `true` when it draws the key of a row itself, from `keybinding`. |
-| `picture(style, appearance)` | Optional: how it looks with this style in `"light"` or `"dark"`, as the address of an image. It opens nothing. The settings window shows it on Appearance and on the page of its plugin. |
+| `picture(style, appearance, theme)` | Optional: how it looks with this style and theme in `"light"` or `"dark"`, as the address of an image. It opens nothing. The settings window shows it on Appearance and on the page of its plugin. |
 | `isAvailable()` | Optional: whether it can draw now, asked before each list. While it says no, the launcher's own presenter draws. |
 | `style()` | Optional: its own settings, put over `quickOpen.style` in the view. |
 
-`view` is `{ placeholder, query, selected, rows }`. A row has `label`, `description`, `icon`
+`view` is `{ placeholder, query, selected, rows, theme }`. `theme` is that of `cl.theme()`. A row has `label`, `description`, `icon`
 and `enabled`, and, when the row has them, `kind`, `id`, `section` (its heading, drawn where
 it changes) and `positions` (the places in `label` of the letters the query matched). The
 chooser ignores `kind`, `id` and `positions`. `keybinding` is the signs of its key, such as `["⇧", "⌘", "P"]`, for a presenter
@@ -574,7 +576,7 @@ A picker can name its presenter. Actions, a question with a few fixed answers an
 then drawn by it too; a question that searches or takes text goes to the list. The host brings
 one for a searchable list, `richChooser`, drawn by the Spoon RichChooser (`host/richchooser.js`), and one, `keyPanel`: tiles with an icon, a name, a state and a key. The Spoon KeyPanel draws them when
 the person has loaded it; `host/keypanel.js` puts the view into its words. A row
-without a `mnemonic` gets a free letter. It has the theme of the list; `themeOf(style)` of the presenter `richChooser` gives that theme for another Spoon that draws, as `plugins/voice.js` does for VoiceInput. Backspace in a panel goes up a level, as escape does. Rows that cannot be picked are lines above the tiles.
+without a `mnemonic` gets a free letter. It has the theme of the list. Backspace in a panel goes up a level, as escape does. Rows that cannot be picked are lines above the tiles.
 While it is shown it takes every letter and digit, so a key without a tile does nothing.
 
 Who owns which key: the presenter owns the keys inside its own window (typing, arrows,

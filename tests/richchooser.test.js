@@ -5,7 +5,7 @@
 
 const { afterEach, beforeEach, describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { create, optionsOf } = require("../CommandLayer.spoon2/host/richchooser.js")
+const { create, layoutOf } = require("../CommandLayer.spoon2/host/richchooser.js")
 const { setup, plugin, tick } = require("./fakehost.js")
 
 const SCREEN = { x: 100, y: 0, w: 1400, h: 800 }
@@ -48,7 +48,7 @@ function richChooser(made) {
 }
 
 const row = (label, more = {}) => ({ label, enabled: true, ...more })
-const view = (rows, more = {}) => ({ placeholder: "Search", query: "", selected: 0, rows, ...more })
+const view = (rows, more = {}) => ({ placeholder: "Search", query: "", selected: 0, rows, theme: { extends: "Amber" }, ...more })
 
 describe("the list drawn by RichChooser", () => {
     /** @type {any[]} */
@@ -115,7 +115,7 @@ describe("the list drawn by RichChooser", () => {
         const given = []
         spoons.RichChooser.picture = ({ layout, theme, appearance, title }) => { given.push([layout, theme, appearance, title]); return { size: { w: 700, h: 500 }, toDataURL(type) { return `data:${type} ${this.size.w}x${this.size.h}` } } }
         /** @type {any} */ (globalThis).HSSize = class { constructor(w, h) { Object.assign(this, { w, h }) } }
-        assert.equal(presenter.picture({ layout: "compact", borderWidth: 3 }, "dark"), "data:png 420x300")
+        assert.equal(presenter.picture({ layout: "compact", borderWidth: 3 }, "dark", { extends: "Amber" }), "data:png 420x300")
         assert.deepEqual([given, made.length], [[[{ extends: "compact", borderWidth: 3 }, { extends: "Amber" }, "dark", ""]], 0])
     })
 
@@ -146,7 +146,7 @@ describe("the list drawn by RichChooser", () => {
     })
 
     it("puts the preview beside its panel", () => {
-        presenter.show(view([row("Tea")], { style: { backgroundColor: "#112233" } }))
+        presenter.show(view([row("Tea")], { theme: { extends: "Amber", colors: { background: "#112233" } } }))
         presenter.preview({ text: "x" })
         assert.deepEqual(previews.at(-1), [{ text: "x" }, { x: 460, y: 160, w: 680, h: 300 }, SCREEN, "#112233"])
         presenter.hide()
@@ -156,17 +156,13 @@ describe("the list drawn by RichChooser", () => {
         assert.equal(previews.at(-1)[3], "#445566", "without a colour of the person's, that of the theme")
     })
 
-    it("gives the Spoon the layout and the theme, with the person's style over them", () => {
-        presenter.show(view([], { style: { theme: "Dark Modern", layout: "compact", lightTheme: "", borderColor: "#FF9300" } }))
-        const { layout, theme } = made[0].options
-        assert.deepEqual([layout, theme], [{ extends: "compact" }, { extends: "Dark Modern", colors: { border: "#FF9300" } }])
-        assert.deepEqual(optionsOf(), { layout: { extends: "standard" }, theme: { extends: "Amber" } })
-        assert.deepEqual(optionsOf({ theme: "Dark Modern", lightTheme: "Light Modern" }).theme, { extends: { dark: "Dark Modern", light: "Light Modern" } })
-        // Sizes go to the layout and colours to the theme: the Spoon throws for one in the wrong place.
-        assert.deepEqual(optionsOf({ layout: "compact", width: 700, textSize: 15, borderWidth: 3, cornerRadius: 5, selectionColor: "#FA0", borderColor: "#FF9300", textColor: "#111111", subTextColor: "#222222", backgroundColor: "#333333" }), {
-            layout: { extends: "compact", width: 700, labelSize: 15, borderWidth: 3, radius: 5 },
-            theme: { extends: "Amber", colors: { background: "#333333", border: "#FF9300", selection: "#FFAA00", text: "#111111", dim: "#222222" } },
-        })
+    it("gives the Spoon the layout with the person's sizes, and the theme of the launcher", () => {
+        const theme = { extends: "Dark Modern", colors: { border: "#FF9300" } }
+        presenter.show(view([], { style: { layout: "compact", borderColor: "#FF9300" }, theme }))
+        assert.deepEqual([made[0].options.layout, made[0].options.theme], [{ extends: "compact" }, theme])
+        assert.deepEqual(layoutOf(), { extends: "standard" })
+        // The Spoon throws for a colour in the layout.
+        assert.deepEqual(layoutOf({ layout: "compact", width: 700, textSize: 15, borderWidth: 3, cornerRadius: 5, selectionColor: "#FA0" }), { extends: "compact", width: 700, labelSize: 15, borderWidth: 3, radius: 5 })
     })
 })
 
@@ -184,7 +180,7 @@ describe("the setting for what draws the list", () => {
     it("offers it, and gives it its own settings", async () => {
         const { kernel, problems, richChooser, host } = await open(true, { "richchooser.layout": "compact", "richchooser.width": 700 })
         assert.deepEqual([problems, richChooser.shows > 0, host.visible], [[], true, false])
-        assert.deepEqual(richChooser.view.style, { layout: "compact", theme: "Amber", lightTheme: "", width: 700 })
+        assert.deepEqual(richChooser.view.style, { layout: "compact", width: 700 })
         assert.ok(JSON.stringify(kernel.settingsSchema().properties["quickOpen.presenter"]).includes("richChooser"))
     })
 
@@ -212,7 +208,7 @@ describe("the setting for what draws the list", () => {
         // Each layout says what it is like, and comes before the colours.
         assert.deepEqual(properties["richchooser.layout"].enumDescriptions.map((text) => text.split(" ")[0]), ["One", "Small"])
         assert.ok(properties["richchooser.layout"].order < properties["richchooser.theme"].order)
-        assert.equal(richChooser.view.style.theme, "Dark Modern")
+        assert.equal(richChooser.view.theme.extends, "Dark Modern")
         assert.equal((await open(true, { "richchooser.theme": "Gone" })).problems.length, 1)
     })
 

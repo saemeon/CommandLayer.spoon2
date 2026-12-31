@@ -125,24 +125,28 @@ function speakWorld(plugins, { settings = {}, services = {}, answer = () => null
 }
 
 describe("voice", () => {
-    it("gives the display the theme of the list, and listens without one where the Spoon knows none", async () => {
-        for (const knows of [true, false]) {
+    it("listens in the theme of the launcher, and without one where the Spoon cannot take it, with a problem shown once", async () => {
+        const theme = { extends: "Amber", colors: { border: "#FF0033" } }
+        async function dictate(error, times = 1) {
             const given = []
             const call = (name, method, [options] = []) => {
                 if (method === "isBuilt") return { found: true, value: true }
                 given.push(options.theme)
-                if (!knows && "theme" in options) return { found: true, error: 'VoiceInput: there is no option "theme"' }
-                return { found: true, value: { finish() {}, cancel() {} } }
+                return error && (options.theme || !/theme/.test(error)) ? { found: true, error } : { found: true, value: { finish: options.onCancel, cancel() {} } }
             }
-            const richChooser = { style: () => ({ theme: "Violet", lightTheme: "" }), themeOf: (style) => style }
-            const { kernel, host } = setup([(cl) => plugin("voice")({ ...cl, host: { ...cl.host, presenters: { richChooser } } })], {
+            const { kernel, host } = setup([plugin("voice")], {
                 settings: '{ "quickOpen.style": { "borderColor": "#FF0033" } }',
                 services: { spoons: { list: () => [{ name: "VoiceInput", actions: [] }], properties: () => [], call } },
             })
-            await kernel.executeCommand("voice.dictate")
-            const theme = { borderColor: "#FF0033", theme: "Violet", lightTheme: "" }
-            assert.deepEqual([given, host.alerts], [knows ? [theme] : [theme, undefined], []])
+            // The second press of each two ends what the first began.
+            for (let i = 0; i < 2 * times - 1; i++) await kernel.executeCommand("voice.dictate")
+            return [given, kernel.getProblems().map(({ message }) => message), host.alerts]
         }
+        assert.deepEqual(await dictate(""), [[theme], [], []])
+        const wrong = 'VoiceInput: there is no theme "Gone"'
+        assert.deepEqual(await dictate(wrong, 2), [[theme, undefined, undefined], [`Voice listens in its own colours. ${wrong}`], []])
+        // Another mistake is told as before, and is not tried again.
+        assert.deepEqual(await dictate("VoiceInput: no microphone"), [[theme], [], ["Voice: no microphone"]])
     })
 
     // `heard` is what the listener gives once it is told to finish.

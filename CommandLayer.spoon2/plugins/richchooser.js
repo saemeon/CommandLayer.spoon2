@@ -43,9 +43,15 @@ module.exports = (cl) => {
         configuration,
         // Loading the Spoon is enough. Without it the launcher draws its own list.
         ...(presenter && { configurationDefaults: { "quickOpen.presenter": "richChooser" } }),
+        // Of the whole launcher, so the tiles and other Spoons that draw have it too.
+        theme: () => {
+            const [theme, light] = [cl.setting("theme"), cl.setting("lightTheme")]
+            const chosen = light ? { dark: theme, light } : theme
+            return presenter?.resolved?.(chosen) ?? chosen
+        },
         presenters: presenter && {
             richChooser: Object.assign(presenter, {
-                style: () => Object.fromEntries(Object.keys(configuration).map((name) => [name, cl.setting(name)]).filter(([, value]) => value !== undefined)),
+                style: () => Object.fromEntries(["layout", "width", "textSize"].map((name) => [name, cl.setting(name)]).filter(([, value]) => value !== undefined)),
             }),
         },
     }

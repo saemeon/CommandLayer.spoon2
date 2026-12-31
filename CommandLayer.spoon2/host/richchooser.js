@@ -12,7 +12,6 @@ function loaded() {
 }
 
 const LAYOUT = "standard"
-const THEME = "Amber"
 // The Spoon draws rows of its own into a picture. What the launcher does not have is left out.
 const PICTURE = { text: "s", title: "", hint: undefined, chips: undefined, footer: undefined, actions: undefined }
 // A picture is shown small, and most of its time goes into its pixels.
@@ -20,33 +19,29 @@ const PICTURE_SCALE = 0.6
 // The Spoon puts the caret behind a text it opens with, by a key it sends. This comes after it.
 const SELECT_SECONDS = 0.06
 
-/** The colour with all its letters, as the Spoon takes no short one. */
-const long = (color) => color.length < 7 ? color.replace(/[^#]/g, "$&$&") : color
-
 const given = (values) => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined))
 
 /**
- * The Spoon's layout and theme for the person's style. What is not set stays as these have it.
+ * The Spoon's layout for the person's style. What is not set stays as the layout has it.
  * @param {Record<string, any>} [style] `quickOpen.style` with the plugin's own settings
  */
-function optionsOf({ layout = LAYOUT, theme = THEME, lightTheme, width, textSize, backgroundColor, borderColor, borderWidth, cornerRadius, selectionColor, textColor, subTextColor } = {}) {
-    const colors = Object.entries(given({ background: backgroundColor, border: borderColor, selection: selectionColor, text: textColor, dim: subTextColor }))
-    return {
-        layout: { extends: layout, ...given({ width, labelSize: textSize, borderWidth, radius: cornerRadius }) },
-        theme: { extends: lightTheme ? { dark: theme, light: lightTheme } : theme, ...(colors.length && { colors: Object.fromEntries(colors.map(([name, color]) => [name, long(color)])) }) },
-    }
-}
-
-// A theme that the person added to RichChooser is not known to another Spoon by its name.
-const themeNamed = (name) => /** @type {any} */ (hs.spoons).RichChooser?.ownThemes?.[name] ?? name
+const layoutOf = ({ layout = LAYOUT, width, textSize, borderWidth, cornerRadius } = {}) =>
+    ({ extends: layout, ...given({ width, labelSize: textSize, borderWidth, radius: cornerRadius }) })
 
 /**
- * The theme of the list, for another Spoon that draws.
- * @param {Record<string, any>} [style] As for `optionsOf`
+ * A theme that the person added to the Spoon, in place of its name, as another Spoon does not know
+ * it. Any other name stays, and each Spoon finds it by itself.
+ * @param {any} theme A name, `{ dark, light }`, or an object that can name another in `extends`
+ * @param {string[]} [seen] The names on the way here: one that leads back to itself stays a name
  */
-function themeOf(style) {
-    const { extends: base, ...colors } = optionsOf(style).theme
-    return { ...colors, extends: typeof base === "string" ? themeNamed(base) : { dark: themeNamed(base.dark), light: themeNamed(base.light) } }
+function resolved(theme, seen = []) {
+    if (typeof theme === "string") {
+        const own = /** @type {any} */ (hs.spoons).RichChooser?.ownThemes ?? {}
+        const name = Object.keys(own).find((one) => one.toLowerCase() === theme.toLowerCase())
+        return name === undefined || seen.includes(name) ? theme : resolved(own[name], [...seen, name])
+    }
+    const parts = Object.entries(theme ?? {}).filter(([key]) => ["extends", "dark", "light"].includes(key))
+    return { ...theme, ...Object.fromEntries(parts.map(([key, value]) => [key, resolved(value, seen)])) }
 }
 
 /**
@@ -81,7 +76,7 @@ function create({ imageOf, createPane }) {
         layouts: () => Object.keys(loaded()?.layouts ?? {}),
         /** Its themes and those of VS Code on this Mac: `{ name, type }`. The type is dark, light or both. */
         themes: () => loaded()?.themes?.() ?? [],
-        themeOf, show, update, hide, escape, preview, picture, highlighted: () => list?.selected?.index ?? 0,
+        resolved, show, update, hide, escape, preview, picture, highlighted: () => list?.selected?.index ?? 0,
     }
 
     const rowsOf = (view) => view.rows.map((row, index) => ({
@@ -116,7 +111,7 @@ function create({ imageOf, createPane }) {
         screen = screenOf(view.screen)
         frontAtShow = frontmost()
         const mine = list = loaded().create({
-            ...optionsOf(view.style), layers: [remember], placeholder: view.placeholder, rows: rowsFor, screen: () => screen,
+            layout: layoutOf(view.style), theme: view.theme, layers: [remember], placeholder: view.placeholder, rows: rowsFor, screen: () => screen,
             // The kernel has a row that says so. Without rows there is only the field.
             empty: "",
             onPick: (row, modifiers) => { if (row && list === mine) presenter.onPick?.(row.index, modifiers) },
@@ -155,8 +150,8 @@ function create({ imageOf, createPane }) {
     }
 
     // It opens nothing.
-    function picture(style, appearance) {
-        const image = loaded()?.picture({ ...PICTURE, ...optionsOf(style), appearance })
+    function picture(style, appearance, theme) {
+        const image = loaded()?.picture({ ...PICTURE, layout: layoutOf(style), theme, appearance })
         if (!image) return null
         image.size = new HSSize(image.size.w * PICTURE_SCALE, image.size.h * PICTURE_SCALE)
         return image.toDataURL("png")
@@ -178,4 +173,4 @@ function create({ imageOf, createPane }) {
     return presenter
 }
 
-module.exports = { create, optionsOf, themeOf }
+module.exports = { create, layoutOf, resolved }

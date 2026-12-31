@@ -1,23 +1,16 @@
-// The key panel: a presenter that draws a picker's rows as tiles, each with a key that picks it. The Spoon KeyPanel draws them, when the person has loaded it. This file puts the
-// kernel's view into the Spoon's words.
+// The key panel: a presenter that draws a picker's rows as tiles, each with a key that picks
+// it. The Spoon KeyPanel draws them, when the person has loaded it. This file puts the kernel's
+// view into the Spoon's words.
 
 "use strict"
 
-const { optionsOf: listOptions, themeOf } = require("./richchooser.js")
+const { layoutOf } = require("./richchooser.js")
 const { frameOf } = require("./screens.js")
 
 /** The Spoon, or nothing while it is not loaded or older than 0.5, which has no layouts. Asked each time, as it may be loaded later. */
 function loaded() {
     const spoon = /** @type {any} */ (hs.spoons).KeyPanel
     return spoon?.layouts ? spoon : undefined
-}
-
-/**
- * The Spoon's layout and theme for the person's style: the sizes of the border, and the colours of the list.
- * @param {Record<string, any>} [style] `quickOpen.style` with the theme of the list
- */
-function optionsOf(style = {}) {
-    return { layout: listOptions({ ...style, layout: "tiles" }).layout, theme: themeOf(style) }
 }
 
 /**
@@ -64,7 +57,7 @@ function create(imageOf) {
         else {
             const frame = frameOf(view.screen) ?? { x: 0, y: 0, w: 1440, h: 900 }
             panel = loaded().create({
-                ...content, ...optionsOf(view.style), delay: view.delay, screen: () => ({ frame }),
+                ...content, layout: layoutOf({ ...view.style, layout: "tiles" }), theme: view.theme, delay: view.delay, screen: () => ({ frame }),
                 // The launcher has it as a hotkey while it is open.
                 escape: false,
                 onPick: (row) => presenter.onPick?.(row.index, []),
@@ -84,4 +77,4 @@ function create(imageOf) {
     return presenter
 }
 
-module.exports = { create, optionsOf }
+module.exports = { create }

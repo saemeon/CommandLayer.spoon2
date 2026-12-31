@@ -5,7 +5,7 @@
 
 const { afterEach, describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { create, optionsOf } = require("../CommandLayer.spoon2/host/keypanel.js")
+const { create } = require("../CommandLayer.spoon2/host/keypanel.js")
 
 const row = (label, more = {}) => ({ label, enabled: true, ...more })
 const SCREEN = { x: 100, y: 0, w: 1400, h: 800 }
@@ -109,20 +109,10 @@ describe("the key panel", () => {
         assert.deepEqual(reports, ["escape", "away"])
     })
 
-    it("has the theme of the list and the style of the settings, sizes in the layout and colours in the theme", () => {
-        const { made: [{ options }] } = opened(ROWS, { style: { theme: "Violet", lightTheme: "" } })
-        assert.deepEqual([options.layout, options.theme], [{ extends: "tiles" }, { extends: "Violet" }])
-        assert.deepEqual(optionsOf(), { layout: { extends: "tiles" }, theme: { extends: "Amber" } })
-        assert.deepEqual(optionsOf({ borderColor: "#FF0033", borderWidth: 4, cornerRadius: 20, textColor: "#FF0" }), {
-            layout: { extends: "tiles", borderWidth: 4, radius: 20 }, theme: { extends: "Amber", colors: { border: "#FF0033", text: "#FFFF00" } },
-        })
-    })
-
-    it("knows a theme that the person added to the Spoon of the list", () => {
-        opened()
-        const mint = { extends: "Graphite" }
-        Object.assign(/** @type {any} */ (globalThis).hs.spoons, { RichChooser: { ownThemes: { Mint: mint } } })
-        assert.deepEqual([optionsOf({ theme: "Mint" }).theme.extends, optionsOf({ theme: "Monokai", lightTheme: "Mint" }).theme.extends], [mint, { dark: "Monokai", light: mint }])
+    it("has the theme of the launcher, and the sizes of the style", () => {
+        const theme = { extends: "Violet", colors: { border: "#FF0033" } }
+        const { made: [{ options }] } = opened(ROWS, { style: { borderColor: "#FF0033", borderWidth: 4, cornerRadius: 20 }, theme })
+        assert.deepEqual([options.layout, options.theme], [{ extends: "tiles", borderWidth: 4, radius: 20 }, theme])
     })
 
     it("closes, also twice, and opens empty", () => {

@@ -28,17 +28,17 @@ module.exports = (cl) => {
     }
     const say = (error) => cl.alert(`Voice: ${String(error?.message ?? error).replace(/^VoiceInput: /, "")}`)
 
-    // The colours of the list, for the display of what is heard.
-    function theme() {
-        const { richChooser } = cl.host.presenters
-        return richChooser?.themeOf?.({ ...cl.setting("quickOpen.style"), ...richChooser.style?.() })
-    }
-
-    // A theme must not keep it from listening: VoiceInput knows none before 0.2, and throws.
+    // It listens in the theme of the launcher. A theme that it cannot take is a problem shown, once,
+    // and keeps nobody from speaking: it throws before it takes the microphone.
+    let isThemeWrong = false
     function openEar(options) {
+        if (isThemeWrong) return ask("listen", options)
         try {
-            return ask("listen", { ...options, theme: theme() })
-        } catch {
+            return ask("listen", { ...options, theme: cl.theme() })
+        } catch (error) {
+            if (!/\btheme\b/.test(error.message)) throw error
+            isThemeWrong = true
+            cl.problem(`Voice listens in its own colours. ${error.message}`)
             return ask("listen", options)
         }
     }

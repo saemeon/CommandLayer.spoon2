@@ -20,6 +20,9 @@ const nothing = () => new Proxy(function () {}, {
     construct: () => nothing(),
 })
 
+const { themeOf } = require("../CommandLayer.spoon2/core/theme.js")
+const COLORS = { backgroundColor: "#123", borderColor: "#FF9500", selectionColor: "#0A84FF73", textColor: "#FFFFFF", subTextColor: "#888888" }
+
 describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
     const spoons = {}
     const { hs: hsBefore } = /** @type {any} */ (globalThis)
@@ -93,22 +96,21 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
     })
 
     it("draws the launcher's list with RichChooser, in each of its layouts and with each of its own themes", () => {
-        const { create, optionsOf } = require("../CommandLayer.spoon2/host/richchooser.js")
+        const { create, layoutOf } = require("../CommandLayer.spoon2/host/richchooser.js")
         const presenter = create({ imageOf: () => null, createPane: () => ({ show() {} }) })
         assert.ok(presenter.layouts().includes("standard"))
         // The Spoon throws for an option it does not know, a colour in the layout and a size in the theme.
-        for (const layout of presenter.layouts()) for (const theme of ["Amber", "Violet", "Graphite"]) spoons.RichChooser.create(optionsOf({ layout, theme, lightTheme: "Amber", width: 700, textSize: 15, backgroundColor: "#123", borderColor: "#FF9500", borderWidth: 3.5, cornerRadius: 5, selectionColor: "#0A84FF73", textColor: "#FFFFFF", subTextColor: "#888888" }))
+        for (const layout of presenter.layouts()) for (const theme of ["Amber", "Violet", "Graphite"]) spoons.RichChooser.create({ layout: layoutOf({ layout, width: 700, textSize: 15, borderWidth: 3.5, cornerRadius: 5 }), theme: themeOf({ dark: theme, light: "Amber" }, COLORS) })
         const made = []
         const { create: real } = spoons.RichChooser
         spoons.RichChooser.create = (options) => { made.push(real(options)); return { show() {}, select() {}, hide() {} } }
-        try { presenter.show({ placeholder: "Search", query: "", selected: 0, rows: [{ label: "Tea", enabled: true }] }) } finally { spoons.RichChooser.create = real }
+        try { presenter.show({ placeholder: "Search", query: "", selected: 0, rows: [{ label: "Tea", enabled: true }], theme: themeOf(undefined, {}) }) } finally { spoons.RichChooser.create = real }
         assert.equal(made.length, 1)
     })
 
     it("gives VoiceInput a theme that it takes", () => {
-        const { themeOf } = require("../CommandLayer.spoon2/host/richchooser.js")
-        for (const theme of ["Amber", "Violet", "Graphite"]) spoons.VoiceInput.listen({ theme: themeOf({ theme, lightTheme: "Amber", borderColor: "#FF0033", textColor: "#FF0" }) }).stop()
-        assert.throws(() => spoons.VoiceInput.listen({ theme: themeOf({ theme: "Ambr" }) }), /no theme "Ambr"/)
+        for (const theme of ["Amber", "Violet", "Graphite"]) spoons.VoiceInput.listen({ theme: themeOf({ dark: theme, light: "Amber" }, COLORS) }).stop()
+        assert.throws(() => spoons.VoiceInput.listen({ theme: themeOf("Ambr", {}) }), /no theme "Ambr"/)
     })
 
     it("has the methods that the launcher calls by name", () => {
@@ -117,7 +119,6 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
         assert.ok(called.VoiceInput.includes("listen"))
         for (const [name, methods] of Object.entries(called)) for (const method of methods) assert.equal(typeof spoons[name][method], "function", `${name}.${method}()`)
         // It throws for a colour in the layout and a size in the theme.
-        const { optionsOf } = require("../CommandLayer.spoon2/host/keypanel.js")
-        for (const theme of ["Amber", "Violet", "Graphite"]) spoons.KeyPanel.create({ rows: [], ...optionsOf({ theme, lightTheme: "Amber", borderColor: "#FF0033", borderWidth: 4, cornerRadius: 20, textColor: "#FF0" }) })
+        for (const theme of ["Amber", "Violet", "Graphite"]) spoons.KeyPanel.create({ rows: [], layout: { extends: "tiles", borderWidth: 4, radius: 20 }, theme: themeOf({ dark: theme, light: "Amber" }, COLORS) })
     })
 })

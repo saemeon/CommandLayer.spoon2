@@ -94,6 +94,7 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 | `cl.log(level, text)` | Writes a line to Hammerspoon's console. `level` is `"info"` or `"error"`. |
 | `cl.invalidate(source)` | Says that the rows of a source have changed, so that an open list asks again. Without a source, all of the plugin. |
 | `cl.contextValue(ctx, key)` | Gives a promise of a context key's value. |
+| `cl.theme()` | Gives the [theme of the launcher](#follow-the-theme), for something that you draw. |
 | `cl.problem(message)` | Shows a mistake in the person's settings. |
 
 In your own plugin, call Hammerspoon as you do in `init.js`, such as `hs.application.frontmost()`. `cl` is for the launcher. The shipped plugins use `cl.host` in place of `hs`, only so that they can be tested without Hammerspoon.
@@ -191,6 +192,20 @@ const answers = await cl.executeCommand("form.open", {
 ```js
 previews: { note: ({ path }) => ({ text: cl.host.fs.read(path) }) },
 ```
+
+## Follow the theme
+
+What you draw can have the colours of the launcher's list. `cl.theme()` gives the theme that the person chose, with the colours of their `quickOpen.style` over it. Hand it to a Spoon that has an option `theme`, as those of [Spoons2](https://github.com/saemeon/Spoons2) do:
+
+```js
+run: () => { hs.spoons.KeyPanel.create({ title: "Tea", rows, theme: cl.theme() }).show() },
+```
+
+- Ask for it each time you open something, so a change in the settings shows at once.
+- It is `{ extends, colors }`. `extends` is the name of a theme, a theme itself, or `{ dark, light }`. `colors` has only the colours that the person set.
+- The Spoon finds the theme by its name, and picks dark or light. A name that it does not know makes it throw: tell the person with `cl.problem`, and go on without `theme`.
+- A [presenter](../devdocs/design.md#presenter) gets the same as `view.theme`.
+- It is there without RichChooser too.
 
 ## A matcher for what you say
 
