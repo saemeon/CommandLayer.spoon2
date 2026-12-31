@@ -1,15 +1,13 @@
 # Command Layer
 
-A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2). It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
+A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2): one place to search for commands and run them. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
+
+Plugins provide the commands, and other tools do the work: macOS, your apps, command line tools and Spoons, the add-ons for Hammerspoon. So you can connect whatever tool you like.
 
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum and the prefixes](assets/launcher.gif)
 
 I wanted a launcher that I can easily configure and extend as I want, and let others do the same if they want.
 The goal is to do what other launchers do, and more. This is an early version, so [missing plugins](CONTRIBUTING.md) are welcome.
-
-## What it does
-
-One launcher to search for commands and run them. Plugins provide the commands, and other tools do the work: macOS, your apps, command line tools and Spoons, the add-ons for Hammerspoon. So you can connect whatever tool you like.
 
 <details>
 <summary><b>Search</b> by keyboard or voice.</summary>
