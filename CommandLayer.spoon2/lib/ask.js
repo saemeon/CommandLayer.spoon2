@@ -38,4 +38,26 @@ function askCommands(cl, { name, displayName, ask }) {
     ]
 }
 
-module.exports = { askCommands, prompts }
+// A server refuses an address that is much longer. No service names a limit.
+const URL_MAX = 8000
+
+/**
+ * An `ask` that opens the page of an AI app in the browser, with the question in its address. A question that
+ * the address cannot take is copied, and the person is told to paste it.
+ * @param {any} cl
+ * @param {{ displayName: string, page: string, address?: string }} app `address`: what the encoded question is
+ *   added to; without one the page takes no question
+ * @returns {(prompt: string) => Promise<any>}
+ */
+function askInBrowser(cl, { displayName, page, address }) {
+    const open = (url) => cl.executeCommand("browser.open", { page: { kind: "url", id: url, url, label: displayName } })
+    return async (prompt) => {
+        const url = address && `${address}${encodeURIComponent(prompt)}`
+        if (url && url.length <= URL_MAX) return open(url)
+        await cl.executeCommand("system.copy", { text: prompt })
+        cl.alert(`${address ? "The question is too long for a link, so it is copied" : "The question is copied"}. Paste it into ${displayName}`)
+        return open(page)
+    }
+}
+
+module.exports = { askCommands, askInBrowser, prompts }

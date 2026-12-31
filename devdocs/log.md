@@ -1571,3 +1571,8 @@ New plugin `notes`, prefix `notes `. The example in `docs/plugins.md` had that n
 - The script is JavaScript for Automation. Its own work for 5,000 made-up notes took 2 ms; the usual loop in AppleScript took 3 seconds. How long Notes itself takes to answer is not measured, as that needs the owner's notes.
 - The script never names `body` or `plaintext`, so the text of a note is never read, locked or not.
 - Not known without trying: whether Notes gives the notes in Recently Deleted too.
+
+## [2026-12-31] done | Gemini and Perplexity
+New plugins `gemini` and `perplexity`. What they share with `chatgpt` is `askInBrowser` in `lib/ask.js`; `chatgpt` does the same as before.
+- Perplexity: `https://www.perplexity.ai/search?q=` is what guides for browsers name. Perplexity does not document it. Not tried.
+- Gemini: Google documents no such address, and a report in its developer forum of November 2026 says that a question is not carried over. Browser extensions add `?q=` themselves. So the question is copied and the page opened.

@@ -420,11 +420,13 @@ describe("imdb", () => {
     })
 })
 
+const asking = (name) => {
+    const made = launcher(name, () => ({}), { context: { wholeSelectedText: () => ({ kind: "text", id: "t", label: "Selected text", text: "a & b" }) } })
+    return Object.assign(made, { opened: () => made.calls.filter(([id]) => id === "browser.open").map(([, { page: { url } }]) => url) })
+}
+
 describe("chatgpt", () => {
-    const world = () => {
-        const made = launcher("chatgpt", () => ({}), { context: { wholeSelectedText: () => ({ kind: "text", id: "t", label: "Selected text", text: "a & b" }) } })
-        return Object.assign(made, { opened: () => made.calls.filter(([id]) => id === "browser.open").map(([, { page: { url } }]) => url) })
-    }
+    const world = () => asking("chatgpt")
 
     it("opens a typed question, and one about the selected text, in the browser", async () => {
         const made = world()
@@ -443,6 +445,34 @@ describe("chatgpt", () => {
         await made.kernel.executeCommand("chatgpt.ask", { query: long })
         assert.deepEqual([made.opened(), made.calls[0]], [["https://chatgpt.com/"], ["system.copy", { text: long }]])
         assert.match(made.alerts.join(), /too long.*copied/)
+    })
+})
+
+describe("perplexity", () => {
+    it("opens a typed question, and one about the selected text, in the browser", async () => {
+        const made = asking("perplexity")
+        await made.open("perplexity why & how?")
+        await made.pick("Perplexity: Ask why & how?")
+        made.kernel.executeCommand("perplexity.askAboutText")
+        await wait()
+        await made.pick("Explain this")
+        assert.deepEqual(made.problems, [])
+        assert.deepEqual(made.opened(), ["https://www.perplexity.ai/search?q=why%20%26%20how%3F", "https://www.perplexity.ai/search?q=Explain%20this%0A%0A%3Ctext%3E%0Aa%20%26%20b%0A%3C%2Ftext%3E"])
+    })
+})
+
+describe("gemini", () => {
+    it("copies the question, says so and opens the page", async () => {
+        const made = asking("gemini")
+        await made.open("gemini why & how?")
+        await made.pick("Gemini: Ask why & how?")
+        assert.deepEqual(made.problems, [])
+        assert.deepEqual([made.calls[0], made.opened()], [["system.copy", { text: "why & how?" }], ["https://gemini.google.com/app"]])
+        assert.deepEqual(made.alerts, ["The question is copied. Paste it into Gemini"])
+        made.kernel.executeCommand("gemini.askAboutText")
+        await wait()
+        await made.pick("Explain this")
+        assert.deepEqual(made.calls[2], ["system.copy", { text: "Explain this\n\n<text>\na & b\n</text>" }])
     })
 })
 

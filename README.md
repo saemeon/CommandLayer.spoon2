@@ -17,7 +17,7 @@ I built it for myself, to replace existing launchers with one whose functions an
 - **Developer tools**: git and GitHub, SSH hosts, tasks, Homebrew, Python tools, sessions of Claude Code.
 - **System**: System Settings, sound, playback, Bluetooth, screenshots, Shortcuts, processes and the ports they use.
 - **Other Spoons**: every action of a Spoon you have loaded is a command here, with nothing to set up.
-- **Text**: ask Claude or ChatGPT about it, translate it, format JSON, change upper and lower case.
+- **Text**: ask Claude, ChatGPT, Gemini or Perplexity about it, translate it, format JSON, change upper and lower case.
 - **Small helpers**: sums, units, QR codes.
 - **Voice** (an experiment): say a command instead of typing it, or dictate a text.
 

@@ -28,6 +28,7 @@ A prefix of a word ends with a space.
 | `do ` | Apple's Language Model: Do What I Say | [Apple's Language Model](#apples-language-model) |
 | `downloads ` | Downloads | [Files](#files) |
 | `files ` | Files | [Files](#files) |
+| `gemini ` | Gemini: Ask… | [Gemini](#gemini) |
 | `history ` | History | [Browser](#browser) |
 | `icons ` | Icons | [Codicons](#codicons) |
 | `imdb ` | IMDb: Search for… | [IMDb](#imdb) |
@@ -35,6 +36,7 @@ A prefix of a word ends with a space.
 | `menus ` | App Menus | [App Menus](#app-menus) |
 | `note ` | Notes: New Note… | [Notes](#notes) |
 | `notes ` | Notes | [Notes](#notes) |
+| `perplexity ` | Perplexity: Ask… | [Perplexity](#perplexity) |
 | `ports ` | Ports | [Processes](#processes) |
 | `processes ` | Processes | [Processes](#processes) |
 | `projects ` | Projects | [Projects](#projects) |
@@ -280,6 +282,16 @@ Off as shipped.
 
 Needs fortune: brew install fortune.
 
+### Gemini
+
+Asks Gemini about the selected text, or what you type. Gemini takes no question from another app, so the question is copied and Gemini's page opens in the browser. Paste it there.
+
+Prefix: `gemini `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `gemini.prompts` | a list | The questions that are offered for a selected text. |
+
 ### Git
 
 Runs git on a repository you pick: clone, pull, push, sync, and work with branches and stashes. Can ask before it pushes or deletes. GitHub's gh finds the repositories to clone.
@@ -420,6 +432,16 @@ Prefix: `spoons `
 | --- | --- | --- |
 | `spoons.methods` |  | Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args. |
 | `spoons.skip` | `["CommandLayer"]` | Spoons whose actions are not offered. |
+
+### Perplexity
+
+Asks Perplexity about the selected text, or what you type. The question opens in the browser, where you are signed in or not. It is part of the page's address, so the browser's history keeps it.
+
+Prefix: `perplexity `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `perplexity.prompts` | a list | The questions that are offered for a selected text. |
 
 ### Processes
 
