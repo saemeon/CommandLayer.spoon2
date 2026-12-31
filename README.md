@@ -10,7 +10,9 @@ Open apps, files, windows and browser tabs, and run commands, from one place. Ty
 
 ## Why
 
-I wanted a launcher that is mine: one that I can configure as I want, and that replaces the existing launchers for me. It should let others do the same. It has no store of extensions; for that, use Raycast or Alfred.
+I wanted a launcher that is mine: one that I can configure as I want, and that replaces the existing launchers for me. It should let others do the same.
+
+The goal is to do all that Raycast and Alfred do, and more, as soon as possible. New plugins come quickly, and everyone is welcome to [contribute](CONTRIBUTING.md), also for apps that I do not use myself.
 
 ## What it does
 
@@ -219,8 +221,6 @@ The keys are those of VS Code: `cmd+shift+p` lists the commands, `cmd+p` the fil
 - **Settings window**: "Open Settings" shows every setting, list and key (macOS 26 or later).
 - **Text files**: the same settings are in `settings.json` and `keybindings.json`, for your dotfiles.
 - **Your own**: add links, shell commands and lists in the settings, or [write a plugin](docs/plugins.md).
-
-Pull requests with plugins are very welcome, also for apps that I do not use myself: [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Documentation
 
