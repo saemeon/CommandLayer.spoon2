@@ -1739,3 +1739,6 @@ Owner: "Yes, split it". `llms.txt` was the whole documentation, about 32,000 wor
 
 ## [2026-12-31] finding | A light theme on a dark Mac had white symbols on white
 The launcher gave RichChooser a symbol as an image, which macOS colours for its own light or dark mode. It now gives the symbol's name, as the tiles did already, and the Spoon colours it like the text. Icons from a font (Codicons) still follow macOS and not the theme.
+
+## [2026-12-31] finding | Four models reviewed the README
+Corrected: the place of `init.js`, the start page, the plugins that are off at first, that the keys count while the launcher is open, that voice needs a Spoon, and "most" plugins with fewer than 100 lines (55 of 95). Two said the launcher's key needs Accessibility, as `docs/using.md` did. It is an `hs.hotkey`, for which Hammerspoon's API names no permission, so that page was wrong. Not tried on a Mac without the permission.

@@ -4,12 +4,10 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum and the prefixes](assets/launcher.gif)
 
-[Spoons2](https://github.com/saemeon/Spoons2) holds some Spoons used as building blocks and nice extensions: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
-
-## Why
-
 I wanted a launcher that I can easily configure and extend as I want, and let others do the same if they want.
 The goal is to do all that other launchers can do, and more, as soon as possible. Everyone is welcome to [contribute](CONTRIBUTING.md) missing plugins.
+
+[Spoons2](https://github.com/saemeon/Spoons2) holds some Spoons (add-ons for Hammerspoon) used as building blocks and nice extensions: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
 
 ## What it does
 
@@ -19,21 +17,21 @@ One launcher to search for commands and actions, and to run them. The commands d
 <summary><b>Search</b> by keyboard or voice.</summary>
 
 - **Keyboard**: open the launcher with a key and type a few letters. Small typing mistakes are fine.
-- **Voice**: hold a key and say the command, or dictate a text. This is experimental: [how to set it up](docs/using.md#voice).
+- **Voice** (experimental): hold a key and say the command, or dictate a text. It needs the Spoon VoiceInput: [how to set it up](docs/using.md#voice).
 
 </details>
 
 <details>
 <summary><b>Control</b> apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.</summary>
 
-Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. Each one can be switched off.
+Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. A few, such as Slack and Notion, are off at first. You can switch each one on or off.
 
 <blockquote>
 
 <details>
 <summary>Spoons</summary>
 
-These are from [Spoons2](https://github.com/saemeon/Spoons2). None is needed. [How to load them](docs/configuration.md#other-spoons).
+These are from [Spoons2](https://github.com/saemeon/Spoons2). The launcher runs without them. [How to load them](docs/configuration.md#other-spoons).
 
 - KeyPanel: shows the media controls as tiles, each with a key
 - VoiceInput: say a command, or dictate
@@ -102,8 +100,8 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 - [Say](docs/reference.md#say): read a text aloud
 - [Large Type](docs/reference.md#large-type): a text in large letters across the screen
 - [QR Code](docs/reference.md#qr-code): a text or a link to scan with a phone
-- [Maccy](docs/reference.md#maccy): the clipboard history of this app
-- [Snippets](docs/reference.md#snippets): Raycast's snippets
+- [Maccy](docs/reference.md#maccy): open the clipboard history of the app Maccy
+- [Snippets](docs/reference.md#snippets): open Raycast's search for snippets
 
 </details>
 
@@ -233,7 +231,7 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 
 - **Settings**: change everything in a window ("Open Settings"), or directly in the files (`settings.json`, `keybindings.json`). Both are the same settings, and the files fit into your dotfiles.
 - **Look**: choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), also one of VS Code, and set your own colours.
-- **Order**: rank the rows by [how well they match, and by what you used last, most or often](docs/configuration.md#search-and-ranking). A plugin can bring its own ranking.
+- **Order**: rank the rows by [how well they match, and by what you used last or most](docs/configuration.md#search-and-ranking). A plugin can bring its own ranking.
 - **Keys and lists**: give any command [a key](docs/configuration.md#keys), and choose [what each list shows](docs/configuration.md#lists-and-their-order) and its prefix.
 
 ![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)
@@ -245,7 +243,7 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 ## Quick start
 
 1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), version 2.0.1 or later (tested on 2.0.1 only). It needs macOS 27.
-2. Put this into its `init.js`, and reload Hammerspoon:
+2. Put this into `~/.config/Hammerspoon2/init.js`, and reload Hammerspoon:
 
    ```js
    hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" })
@@ -254,16 +252,17 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
        start: true,
    })
    ```
-3. Press `alt+space`, type a few letters, and press return.
+3. A start page opens. It shows the permissions, what is missing, and what you can switch on.
+4. Press `alt+space`, type a few letters, and press return.
+
+While the launcher is open, its keys are those of VS Code: `cmd+shift+p` lists the commands, `cmd+p` the files. `cmd+k` shows what you can do with the selected row. A prefix opens one list, such as `windows ` with the space; type `?` to see them all. [More](docs/using.md)
 
 [RichChooser](https://github.com/saemeon/Spoons2#richchooser) is another Spoon of mine that draws the list. The launcher works without it, but looks much better with it.
 
-macOS asks for the Accessibility permission, and for each app the launcher controls, when a feature first needs it.
+macOS asks for each permission, such as Accessibility for windows, when a feature first needs it.
 
 > [!WARNING]
-> Hammerspoon then controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
-
-The keys are those of VS Code: `cmd+shift+p` lists the commands, `cmd+p` the files. `cmd+k` shows what you can do with the selected row. A word and a space opens one list, such as `windows `; type `?` to see them all. [More](docs/using.md)
+> With Accessibility allowed, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
 
 ## Documentation
 
@@ -280,7 +279,7 @@ The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon
 <summary><b>How it dispatches</b></summary>
 
 - Git goes to `git`, a text search to ripgrep, a sum to `bc`.
-- A plugin says what there is and which tool to call. Most of them have fewer than 100 lines.
+- A plugin says what there is and which tool to call. More than half have fewer than 100 lines.
 - Where no tool does the job, the plugin has its own code. Window halves are an example.
 
 </details>
