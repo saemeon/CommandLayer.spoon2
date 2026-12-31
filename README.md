@@ -189,17 +189,19 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 
 </details>
 
-## Install
+## Quick start
 
-Requires Hammerspoon 2.0.1 or later; tested on 2.0.1 only. In the Hammerspoon 2 `init.js`:
+1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), version 2.0.1 or later (tested on 2.0.1 only).
+2. Put this into its `init.js`, and reload Hammerspoon:
 
-```js
-hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" })
-hs.spoons.use("CommandLayer", {
-    source: "saemeon/CommandLayer.spoon2",
-    start: true,
-})
-```
+   ```js
+   hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" })
+   hs.spoons.use("CommandLayer", {
+       source: "saemeon/CommandLayer.spoon2",
+       start: true,
+   })
+   ```
+3. Press `alt+space`, type a few letters, and press return.
 
 [RichChooser](https://github.com/saemeon/Spoons2#richchooser) is another Spoon of mine. It draws the list with headings, matched letters and themes, also those for VS Code. The launcher works without it, but looks much better with it.
 
@@ -208,9 +210,7 @@ macOS asks for the Accessibility permission, and for each app the launcher contr
 > [!WARNING]
 > Hammerspoon then controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
 
-## First steps
-
-`alt+space` opens the launcher. While it is open:
+While the launcher is open:
 
 | Key | Opens |
 | --- | --- |
@@ -223,22 +223,6 @@ macOS asks for the Accessibility permission, and for each app the launcher contr
 Everything the launcher can do is a **command**. It is what Hammerspoon calls an action of a Spoon: it has a name, and you can give it a key. The **actions** of a row are the commands that fit it: `cmd+k` on a file offers Reveal in Finder.
 
 A word and a space opens one list, for example `windows ` or `tabs `. Type `?` to see them all.
-
-## How it works
-
-```text
- keyboard ─┐             ┌─ clear: it runs
-           ├─▶ text ─▶ rows
-    voice ─┘             └─ else: the list ─▶ your pick runs
-                                              (keyboard or voice)
-```
-
-1. **You give a text**, typed or spoken.
-2. **Matchers find rows for it**: commands, apps, files and what else the plugins list. Typed text has the search, which also puts them in order. A spoken sentence is matched by name first, and by Apple's language model if you switch it on.
-3. **It runs, or you pick.** Typing always shows the list. A sentence that clearly names one thing runs at once.
-4. **You pick** with return, or by saying "yes" or "two".
-
-Every row is a command with an id. So a key, a list, a sentence and your own scripts all run the same things.
 
 ## Make it yours
 
@@ -268,6 +252,24 @@ It suits people who want their launcher's configuration in text files, with a wi
 Early version. It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon) for Hammerspoon 1, which I used for quite a while without problems. This version is written anew in JavaScript. Both were made with the help of Claude Code.
 
 ## Under the hood
+
+### From a text to a command
+
+```text
+ keyboard ─┐             ┌─ clear: it runs
+           ├─▶ text ─▶ rows
+    voice ─┘             └─ else: the list ─▶ your pick runs
+                                              (keyboard or voice)
+```
+
+1. **You give a text**, typed or spoken.
+2. **Matchers find rows for it**: commands, apps, files and what else the plugins list. Typed text has the search, which also puts them in order. A spoken sentence is matched by name first, and by Apple's language model if you switch it on.
+3. **It runs, or you pick.** Typing always shows the list. A sentence that clearly names one thing runs at once.
+4. **You pick** with return, or by saying "yes" or "two".
+
+Every row is a command with an id. So a key, a list, a sentence and your own scripts all run the same things.
+
+### The parts
 
 Where macOS, an app, another Spoon or a command line tool already does a job, a plugin calls it. Otherwise the plugin has its own code; the window layouts are an example.
 
