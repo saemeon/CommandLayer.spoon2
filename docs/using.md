@@ -103,6 +103,13 @@ Start Dictation picks the item of that name in the Edit menu of the app in front
 - "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result.
 - `claude ` and `chatgpt ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts` and `chatgpt.prompts`. ChatGPT opens in the browser. The question is part of the address, so the browser's history keeps it, and ChatGPT decides whether it waits for you to send it.
 
+## Notes
+
+- `notes ` finds a note of Apple's Notes app by its title, the one changed last first. A pick opens it. The launcher asks Notes for the titles only, never for the text of a note. A locked note stays locked, and Notes asks for its password.
+- `note ` and a text makes a new note and shows it. "New Note from Selected Text" does the same with the selected text. The first line is the title.
+
+Notes has to run for this, so macOS starts it when you open the list. macOS asks once whether Hammerspoon 2 may control it.
+
 ## Calendar and reminders
 
 - `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.

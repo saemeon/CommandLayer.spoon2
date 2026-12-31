@@ -1564,3 +1564,10 @@ New plugin `sips`, shown as Images: resize, convert and rotate what is selected 
 - It ends with code 0 when it cannot find the picture. Only the new file proves that it worked.
 - It reads WebP and cannot write it; a conversion works.
 - It keeps the orientation that a phone writes into a photo, in all four formats, so the picture is shown upright as before. Tried with a made-up picture with orientation 6.
+
+## [2026-12-31] done | Apple Notes by title, and new notes
+New plugin `notes`, prefix `notes `. The example in `docs/plugins.md` had that name and prefix, so it is now `journal`.
+- Quick with many notes: one question to Notes for each property of all notes (id, title, date), not one for each note. The list is kept in memory, shown at once and read again behind it.
+- The script is JavaScript for Automation. Its own work for 5,000 made-up notes took 2 ms; the usual loop in AppleScript took 3 seconds. How long Notes itself takes to answer is not measured, as that needs the owner's notes.
+- The script never names `body` or `plaintext`, so the text of a note is never read, locked or not.
+- Not known without trying: whether Notes gives the notes in Recently Deleted too.

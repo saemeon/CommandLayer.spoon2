@@ -33,6 +33,8 @@ A prefix of a word ends with a space.
 | `imdb ` | IMDb: Search for… | [IMDb](#imdb) |
 | `issues ` | Your Issues | [GitHub](#github) |
 | `menus ` | App Menus | [App Menus](#app-menus) |
+| `note ` | Notes: New Note… | [Notes](#notes) |
+| `notes ` | Notes | [Notes](#notes) |
 | `ports ` | Ports | [Processes](#processes) |
 | `processes ` | Processes | [Processes](#processes) |
 | `projects ` | Projects | [Projects](#projects) |
@@ -401,6 +403,12 @@ Puts the launcher in the menu bar, with a menu of commands you can choose. Its s
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `menubar.commands` | a list | The entries of the menu, from top to bottom. In the file, each is a command's id, { command, title, args }, or "-" for a line. |
+
+### Notes
+
+Finds the notes of Apple's Notes app by their title and opens one. Makes a new note from what you type or from the selected text. It asks Notes for the titles only, never for the text of a note.
+
+Prefix: `notes `, `note `
 
 ### Other Spoons
 
