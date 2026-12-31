@@ -1640,3 +1640,9 @@ Quick Look, Rename…, Compress and New Folder… in `files`; plain text, Markdo
 
 ## [2026-12-31] decision | One list of what could be built next
 Owner: "maybe we should have a roadmap with planned plugins and spoons". Plugins are at the top of the ideas in `ROADMAP.md` here, Spoons in the one of Spoons2. An idea becomes an item once the owner picks it.
+
+## [2026-12-31] done | The Spoons of Spoons2 are tested with the real launcher
+`tests/spoons2.test.js` loads every Spoon of Spoons2 into the real kernel: what they bring gives no problem, each of their lists opens, an action runs, `timer 4 min tea` starts a timer, and the methods that the launcher calls by name are there. Hammerspoon itself is replaced by something that does nothing. The folder is beside this repository or named by `SPOONS2`; without it the test is skipped and says so. GitHub's check fetches Spoons2 for it.
+
+## [2026-12-31] decision | A Spoon does not state the launcher version it needs, for now
+Proposed: a field for the lowest version. Owner: "for now no safety checks", but yes to tests with the real launcher.

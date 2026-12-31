@@ -1,0 +1,102 @@
+// The Spoons of the collection Spoons2 in the real launcher: their own tests use a stand-in for it.
+// They are looked for beside this repository, or in the folder that SPOONS2 names.
+
+"use strict"
+
+const { describe, it, before, after } = require("node:test")
+const assert = require("node:assert/strict")
+const fs = require("node:fs")
+const path = require("node:path")
+const { setup, plugin, tick } = require("./fakehost.js")
+const spoonsService = require("../CommandLayer.spoon2/host/services/spoons.js")
+
+const FOLDER = path.resolve(process.env.SPOONS2 ?? path.join(__dirname, "..", "..", "Spoons2"))
+const skip = fs.existsSync(FOLDER) ? false : `no Spoons2 at ${FOLDER}`
+
+/** Hammerspoon as something that takes any call and does nothing, as it is not what is tested. */
+const nothing = () => new Proxy(function () {}, {
+    get: (target, key) => key === Symbol.toPrimitive ? () => 0 : key === Symbol.iterator ? [][Symbol.iterator] : key === "then" ? undefined : nothing(),
+    apply: () => nothing(),
+    construct: () => nothing(),
+})
+
+describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
+    const spoons = {}
+    const { hs: hsBefore } = /** @type {any} */ (globalThis)
+    before(() => {
+        const any = nothing()
+        // @ts-ignore
+        globalThis.hs = new Proxy({ spoons }, { get: (known, key) => known[key] ?? any[key] })
+        for (const folder of fs.readdirSync(FOLDER).filter((name) => name.endsWith(".spoon2"))) spoons[folder.replace(".spoon2", "")] = require(path.join(FOLDER, folder, "init.js"))
+    })
+    // @ts-ignore
+    after(() => { globalThis.hs = hsBefore })
+
+    function launcher(settings = {}) {
+        const service = spoonsService().spoons
+        const made = setup([plugin("workbench"), plugin("system"), plugin("browser"), plugin("form"), plugin("spoons"), ...service.withPlugin().map((each) => each.plugin)],
+            { services: { spoons: service, after: () => () => {} }, settings: JSON.stringify(settings) })
+        return { ...made, service }
+    }
+    const settle = async () => { for (let turn = 0; turn < 20; turn++) await tick() }
+
+    it("loads what each of them brings, without a problem", () => {
+        const { problems, service } = launcher()
+        assert.deepEqual([...new Set(service.withPlugin().map(({ name }) => name))], ["MediaStack", "Timers", "WiiM"])
+        assert.deepEqual(problems, [])
+    })
+
+    it("opens each of their lists", async () => {
+        const { kernel, host, problems } = launcher({ "wiim.speakers": [{ name: "Kitchen", address: "10.0.0.1" }] })
+        const others = setup([plugin("workbench"), plugin("system"), plugin("browser"), plugin("form"), plugin("spoons")], { services: { spoons: spoonsService().spoons } }).kernel.getPickers().map(({ name }) => name)
+        const own = kernel.getPickers().map(({ name }) => name).filter((name) => !others.includes(name))
+        for (const name of ["plex", "qbittorrent", "radarr", "sonarr", "timers", "wiim"]) assert.ok(own.includes(name), name)
+        for (const name of own) {
+            kernel.enter({ picker: name })
+            await settle()
+            assert.equal(host.visible, true, name)
+            await host.type("a")
+            await settle()
+            kernel.hide()
+        }
+        assert.deepEqual([problems, host.logs.filter((line) => line.startsWith("error"))], [[], []])
+    })
+
+    it("lists the actions of each, and runs one", async () => {
+        const { kernel, host } = launcher()
+        const labels = []
+        kernel.enter({ picker: "spoons" })
+        await settle()
+        labels.push(...host.labels())
+        for (const name of ["AutoQuit", "KeyboardLock", "ScreenEffects", "ScreenText", "Timers"]) assert.ok(labels.some((label) => label.startsWith(`${name}: `)), name)
+        const { bindings } = spoons.KeyboardLock
+        const { lock } = bindings
+        let locked = 0
+        bindings.lock = typeof lock === "function" ? () => { locked++ } : { ...lock, pressed: () => { locked++ } }
+        kernel.executeCommand("spoons.run", { spoon: "KeyboardLock", action: "lock" })
+        await settle()
+        bindings.lock = lock
+        assert.deepEqual([locked, host.alerts], [1, []])
+    })
+
+    it("starts a timer from the text typed", async () => {
+        const { kernel, host } = launcher()
+        const given = []
+        const { startTimer } = spoons.Timers
+        spoons.Timers.startTimer = (text) => { given.push(text) }
+        kernel.enter({ query: "timer 4 min tea" })
+        await settle()
+        await host.pick(0)
+        await settle()
+        spoons.Timers.startTimer = startTimer
+        assert.deepEqual(given, ["4 min tea"])
+    })
+
+    it("has the methods that the launcher calls by name", () => {
+        const voice = fs.readFileSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins", "voice.js"), "utf8")
+        const called = { KeyPanel: ["create"], VoiceInput: [...new Set([...voice.matchAll(/\bask\("(\w+)"/g)].map(([, method]) => method))] }
+        assert.ok(called.VoiceInput.includes("listen"))
+        for (const [name, methods] of Object.entries(called)) for (const method of methods) assert.equal(typeof spoons[name][method], "function", `${name}.${method}()`)
+        assert.equal(typeof spoons.KeyPanel.layers.panel, "function")
+    })
+})

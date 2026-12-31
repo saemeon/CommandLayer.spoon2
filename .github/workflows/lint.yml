@@ -40,8 +40,16 @@ jobs:
       - name: Check the built files are up to date
         run: npm run build:check
 
+      # The tests load these Spoons into the launcher. After the lint, which would read them too.
+      - uses: actions/checkout@v7
+        with:
+          repository: saemeon/Spoons2
+          path: Spoons2
+
       - name: Check the tooling
         run: npm test
+        env:
+          SPOONS2: Spoons2
 
   typecheck:
     # Checks the Spoons against Hammerspoon 2's API, which catches misspelled functions and

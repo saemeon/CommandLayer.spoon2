@@ -16,6 +16,8 @@ npm run reference   # docs/reference.md, from the plugins
 npm run docs        # the website, from the README and docs/
 ```
 
+The tests load the Spoons of [Spoons2](https://github.com/saemeon/Spoons2) into the launcher when they find a clone of it beside this one, or in the folder that `SPOONS2` names. Without one, they skip that part.
+
 To run a clone in Hammerspoon 2, give its folder as `path` in place of `source`:
 
 ```js
