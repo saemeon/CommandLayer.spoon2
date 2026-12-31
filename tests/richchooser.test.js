@@ -202,14 +202,14 @@ describe("the list drawn by RichChooser", () => {
         const theme = { extends: "Dark Modern", colors: { border: "#FF9300" } }
         presenter.show(view([], { style: { layout: "compact", borderColor: "#FF9300" }, theme }))
         assert.deepEqual([made[0].options.layout, made[0].options.theme], [{ extends: "compact" }, theme])
-        assert.deepEqual(layoutOf(), { extends: "standard" })
+        assert.deepEqual(layoutOf(), { extends: "large" })
         // The Spoon throws for a colour in the layout.
         assert.deepEqual(layoutOf({ layout: "compact", width: 700, textSize: 15, borderWidth: 3, cornerRadius: 5, selectionColor: "#FA0" }), { extends: "compact", width: 700, labelSize: 15, borderWidth: 3, radius: 5 })
     })
 })
 
 describe("the setting for what draws the list", () => {
-    const presenterFor = (isLoaded) => ({ displayName: "RichChooser", shows: 0, isAvailable: () => isLoaded, layouts: () => isLoaded ? ["standard", "compact"] : [], themes: () => isLoaded ? [{ name: "Amber", type: "both" }, { name: "Dark Modern", type: "dark" }, { name: "Quiet Light", type: "light" }] : [], show(given) { this.shows++; this.view = given }, update() {}, hide() {}, highlighted: () => 0 })
+    const presenterFor = (isLoaded) => ({ displayName: "RichChooser", shows: 0, isAvailable: () => isLoaded, layouts: () => isLoaded ? ["large", "compact"] : [], themes: () => isLoaded ? [{ name: "Amber", type: "both" }, { name: "Dark Modern", type: "dark" }, { name: "Quiet Light", type: "light" }] : [], show(given) { this.shows++; this.view = given }, update() {}, hide() {}, highlighted: () => 0 })
     async function open(isLoaded, settings = {}) {
         const richChooser = presenterFor(isLoaded)
         // @ts-ignore
@@ -248,7 +248,7 @@ describe("the setting for what draws the list", () => {
         assert.deepEqual(properties["richchooser.lightTheme"].enum, ["", "Amber", "Quiet Light"])
         assert.deepEqual(properties["richchooser.theme"].enumDescriptions, ["Orange and gold. Light and dark.", "Dark.", "Light."])
         // Each layout says what it is like, and comes before the colours.
-        assert.deepEqual(properties["richchooser.layout"].enumDescriptions.map((text) => text.split(" ")[0]), ["One", "Small"])
+        assert.deepEqual(properties["richchooser.layout"].enumDescriptions.map((text) => text.split(" ")[0]), ["Rows", "Small"])
         assert.ok(properties["richchooser.layout"].order < properties["richchooser.theme"].order)
         assert.equal(richChooser.view.theme.extends, "Dark Modern")
         assert.equal((await open(true, { "richchooser.theme": "Gone" })).problems.length, 1)

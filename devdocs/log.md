@@ -1749,3 +1749,6 @@ Owner, on the picture of the actions: "It should open a small Command K field", 
 - The actions of an action take the place of the list, as before: a panel over a panel would be too much.
 - An older RichChooser and the other presenters draw the actions as a list of their own.
 - Plugins load by name, so "Add Search Words…" and "Add to Favorites" came before "Open". A command that takes a row of any kind now comes last.
+
+## [2026-12-31] decision | The layout `large` is the default
+Owner: "I want to make Amber the default theme. Like Amber large". Amber was the default already; the layout was `standard`. Who has set no layout sees larger rows, with the description on a second line. The pictures of the README show it.

@@ -11,7 +11,7 @@ function loaded() {
     return spoon?.layouts ? spoon : undefined
 }
 
-const LAYOUT = "standard"
+const LAYOUT = "large"
 // The Spoon draws rows of its own into a picture. What the launcher does not have is left out.
 const PICTURE = { text: "s", title: "", hint: undefined, chips: undefined, footer: undefined, actions: undefined }
 // A picture is shown small, and most of its time goes into its pixels.
