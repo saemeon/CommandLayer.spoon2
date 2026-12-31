@@ -6,18 +6,18 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 I wanted a launcher that is easy to configure and extend, for me and for others. It should do what other launchers do, and more.
 
-The launcher finds commands and runs them. Plugins or Spoons provide these commands, and macOS, your apps, command line tools and Spoons do the work. You can connect whatever tool you like. [Contributions are very welcome](CONTRIBUTING.md).
+The launcher finds commands and runs them. Plugins provide these commands, and macOS, your apps, command line tools and Spoons do the work. You can connect whatever tool you like. [Contributions are very welcome](CONTRIBUTING.md).
 
 <details>
 <summary><b>Search</b> by keyboard or voice.</summary>
 
-- **Keyboard**: open the launcher with a key and type a few letters. Small typing mistakes are fine.
+- **Keyboard**: open the launcher with a key and type.
 - **Voice** (experimental): hold a key and say the command, or dictate a text. It needs the Spoon VoiceInput: [how to set it up](docs/using.md#voice).
 
 </details>
 
 <details>
-<summary><b>Control</b> apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.</summary>
+<summary><b>Control</b> apps, windows, files, projects, the browser, AI, git, the settings of your Mac, and more.</summary>
 
 Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. A few, such as Slack and Notion, are off at first. You can switch each one on or off.
 
@@ -213,7 +213,7 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 </details>
 
 <details>
-<summary><b>Extend</b> it with a few lines of JavaScript, or let a coding agent write them.</summary>
+<summary><b>Extend</b> it with a few lines of JavaScript: a plugin or a Spoon.</summary>
 
 - **Write a plugin**: a JavaScript file that lists rows and commands, and calls the tool that does the work. [The guide](docs/plugins.md) starts with a complete example. A coding agent can write one from a sentence such as "write a plugin that lists my notes".
 - **Add your own entries in the settings**, without a plugin: [links](docs/configuration.md#links) such as a web search, [shell commands](docs/configuration.md#shell-commands) and scripts, and [lists](docs/configuration.md#your-own-lists) made from what a command line prints.
