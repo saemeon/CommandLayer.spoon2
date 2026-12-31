@@ -45,6 +45,15 @@ function createHost(services = {}) {
             return { code: 0, stdout: "", stderr: "", ...(answer ?? {}) }
         },
         hasProgram: () => true,
+        // The Keychain; `typed` is what the person enters in the dialog, and nothing is Cancel.
+        kept: new Map(),
+        typed: "",
+        secrets: {
+            get: async (key) => { await tick(); return host.kept.get(key) ?? null },
+            keys: () => [...host.kept.keys()],
+            ask: async (key, title, description) => { host.asked = { key, title, description }; if (host.typed) host.kept.set(key, host.typed); return Boolean(host.typed) },
+            delete: (key) => host.kept.delete(key),
+        },
         saveState: (state) => { host.saved = state },
         ...services,
 

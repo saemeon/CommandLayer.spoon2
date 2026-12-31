@@ -314,6 +314,7 @@ The words are those of JSON Schema with VS Code's additions. Only `type` is need
 |---|---|
 | `type: "boolean"` | a switch |
 | `type: "string"` | a text field; with `editPresentation: "multilineText"` a larger one |
+| `type: "string"` with `secret: true` | whether it is set, with buttons to set and remove it. See "Secret settings" below |
 | `type: "number"` or `"integer"` | a number field; with `null` in a list of types it can be empty |
 | `enum` | a menu; `enumItemLabels` name the choices, `enumDescriptions` say what each does |
 | `format: "color-hex"` | a colour field with its opacity |
@@ -336,6 +337,15 @@ What says more to a person: `description`, one or two sentences on what the sett
 - A word that is not known here still reaches the schema for an editor.
 - Every plugin has the setting `"<name>.enabled"`, unless it says `needed: true`.
 - Settings apply at once: read one when it is used, not when the plugin loads.
+
+**Secret settings.** `token: { type: "string", secret: true, description: "…" }` is a setting whose value is in the macOS Keychain and in no file.
+
+- The kernel adds the commands `<plugin>.setToken`, "Set Token…", and `<plugin>.removeToken`, "Remove Token", named after the key. A plugin that has a command with such an id is a problem shown.
+- The plugin reads it with `await cl.secrets.get("token")` when it needs it, and gets `undefined` while it is not set. `cl.setting` never gives it.
+- A value in `settings.json` is a problem shown that does not repeat it, and the schema for an editor allows none. A file that does not parse is reported without the text at which it stopped.
+- It is a setting of its own: a secret inside a list or an object, with another type or with a `default`, is a problem of the plugin.
+- `host.secrets` keeps it with `hs.keychain`, under the service `CommandLayer` and the account `<plugin>.<key>`. macOS's own dialog asks for it (`display dialog … with hidden answer`), and the value comes back as the output of `osascript`, never as an argument.
+- This hides it from other apps, from files and from the screen, not from code: every Spoon and plugin that is loaded can read what Hammerspoon keeps in the Keychain. `cl.secrets` gives a plugin its own settings only, which is order and not protection.
 
 A setting with a list of entries (`plugins/quicklinks.js` is a real one):
 
@@ -362,6 +372,7 @@ How the window works: the plugin `settingswindow` collects what is declared and 
 |---|---|
 | `cl.exec(command, args, { cwd, input, signal, env })` | Runs a program. Resolves with `{ code, stdout, stderr }` and never rejects. A name without `/` is found on the PATH with Homebrew's folders. |
 | `cl.setting(key)` | The plugin's own setting, or `"<other>.<key>"`. Read it when used: while a plugin loads it gives nothing. |
+| `cl.secrets.get(key)` | A promise of the plugin's own secret setting, or of `undefined`. Rejects for a setting that is not declared as secret, and when the Keychain cannot be read. |
 | `cl.invalidate(source)` | The source's rows changed; an open picker that shows it asks again. Without a name, every source of the plugin. |
 | `cl.executeCommand(id, args)` | Runs a command; resolves with what `run` returned. |
 | `cl.alert(text)`, `cl.log(level, text)` | An alert on screen; a line in the console (`"error"` or `"info"`), with the plugin's name before the text. |
@@ -405,6 +416,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. |
 | `host.permissions.list()`, `.request(id)` | What macOS lets Hammerspoon do, as `{ id, title, description, granted }`; no `granted` where macOS does not tell. |
 | `host.settingsWindow`, `host.welcomeWindow`, `host.formWindow` | A window with a page of `pages/`: `connect(handler)`, `disconnect(handler)`, `open(closed)`, `close()`. The page sends JSON to the handler. |
+| `host.secrets.get(key)`, `.keys()`, `.ask(key, title, description)`, `.delete(key)` | Secret settings by `<plugin>.<key>`. `get` is a promise, `keys` names those that are set, `ask` shows the dialog and resolves with whether one was saved. A plugin uses `cl.secrets`; this is for the kernel and the settings window. |
 | `host.openers(target)` | The apps that open a path or URL as `{ path, name, isDefault }`. |
 | `host.selection.read()` | The text selected in the app in front, through Accessibility; `null` for none, a password field or while Secure Input is on. |
 | `host.ambient.clipboardText(privateTypes)`, `.online()`, `.stopWatching()` | The clipboard as text, `null` for a private copy, whose text is never read; whether there is a route to the internet, a promise until macOS has reported once. |

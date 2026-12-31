@@ -5,7 +5,7 @@
 
 const jsoncedit = require("../lib/jsoncedit.js")
 const jsonc = require("../lib/jsonc.js")
-const { clean } = require("../core/schema.js")
+const { clean, words } = require("../core/schema.js")
 const { whatRuns } = require("../lib/whatruns.js")
 const { normalizeKey, editsText } = require("../core/settings.js")
 
@@ -158,6 +158,23 @@ function plugin(cl) {
         return [...found.values()]
     }
 
+    // Whether each secret is there; the secret itself never comes here.
+    function withSecrets(settings) {
+        if (!settings.some((setting) => setting.secret)) return settings
+        const kept = cl.host.secrets.keys()
+        return settings.map((setting) => setting.secret ? { ...setting, isSet: kept.includes(setting.key) } : setting)
+    }
+
+    // Not through the commands: those of a plugin that is off are not there.
+    async function changeSecret({ do: action, key }) {
+        const setting = cl.getConfiguration().find((entry) => entry.key === key && entry.secret)
+        if (!setting) throw new Error(`There is no secret setting "${key}"`)
+        if (action === "deleteSecret") { cl.host.secrets.delete(key); return }
+        const [owner, name] = [key.slice(0, key.indexOf(".")), key.slice(key.indexOf(".") + 1)]
+        const by = cl.getPlugins().find((each) => each.name === owner)?.displayName ?? owner
+        await cl.host.secrets.ask(key, `${by}: ${words(name)}`, setting.description)
+    }
+
     function state() {
         drawnFrom = textsNow()
         const changes = writtenPickers()
@@ -194,7 +211,7 @@ function plugin(cl) {
                 id: command.id, plugin: command.plugin, title: command.title?.replace("${query}", "…"), label: command.title ? titleOf(command) : command.id, icon: Boolean(command.icon), keys: keysFor({ command: command.id }),
             })).sort((a, b) => a.label.localeCompare(b.label)),
             keybindings: keyTable(),
-            settings: cl.getConfiguration().filter(({ key }) => key !== "pickers"),
+            settings: withSecrets(cl.getConfiguration().filter(({ key }) => key !== "pickers")),
             problems: cl.getProblems().map((problem) => `${problem.source}: ${problem.message}`),
             unreadable: Object.keys(FILES).filter((file) => readFile(file).error).map((file) => FILES[file]),
         }
@@ -338,6 +355,7 @@ function plugin(cl) {
         try {
             const message = JSON.parse(text)
             if (message?.do === "state") return { state: JSON.stringify(state()) }
+            if (["setSecret", "deleteSecret"].includes(message?.do)) return changeSecret(message).then(() => ({ done: true, saved: false }), (error) => ({ error: error.message }))
             if (message?.do === "elements") {
                 return cl.getRows(message.source).then((rows) => ({ elements: JSON.stringify(elementsOf(rows)) }), (error) => ({ error: error.message }))
             }

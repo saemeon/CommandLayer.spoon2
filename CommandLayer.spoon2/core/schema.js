@@ -34,6 +34,7 @@ const when = require("./when.js")
  * @property {string} [category] The page of the settings window: where a setting of the launcher is, and where one of a plugin is shown too
  * @property {number} [order]
  * @property {string} [deprecationMessage]
+ * @property {boolean} [secret] Kept in the Keychain and never in a file; only for a setting that is a text
  */
 
 const DATE = "\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])"
@@ -79,6 +80,20 @@ const isObject = (value) => typeof value === "object" && value !== null && !Arra
 const isMissing = (value) => value === undefined || (typeof value === "string" && value.trim() === "")
 // More choices than this are not listed in a message.
 const LISTED = 12
+
+/** A setting's name as a person reads it: `cloneRoots` is "Clone Roots". */
+const words = (name) => name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (letter) => letter.toUpperCase())
+
+/**
+ * Says what is wrong with a declaration's `secret`.
+ * @param {Declaration} declaration
+ * @returns {string | null}
+ */
+function secretMistake(declaration) {
+    if (declaration.secret) return declaration.type !== "string" ? 'a secret needs the type "string"' : "default" in declaration ? "a secret has no default" : null
+    const inner = [declaration.items, declaration.additionalProperties, ...Object.values(declaration.properties ?? {})].filter(isObject)
+    return inner.some((each) => each.secret || secretMistake(each)) ? "a secret has to be a setting of its own, not a part of one" : null
+}
 
 /**
  * Checks one value, without what is inside a list or an object.
@@ -131,6 +146,8 @@ function checkValue(value, declaration) {
  *   can be used; `whole` when nothing that is declared was left out
  */
 function clean(value, declaration, name) {
+    // Without the value: what is said here reaches the screen and the console.
+    if (declaration.secret) return { mistakes: [`${name}: is a secret and does not belong in settings.json. Take it out there, and enter it with the command "Set ${words(name.split(".").pop() ?? "")}…"`] }
     const wrong = checkValue(value, declaration)
     if (wrong) return { mistakes: [`${name}: ${wrong}`] }
     const mistakes = declaration.deprecationMessage ? [`${name}: ${declaration.deprecationMessage}`] : []
@@ -200,4 +217,4 @@ function withCommandIds(declaration, ids) {
     return { ...declaration, items: properties ? { anyOf: [id, object] } : id }
 }
 
-module.exports = { FORMATS, checkValue, clean, commandMistakes, withCommandIds }
+module.exports = { FORMATS, words, secretMistake, checkValue, clean, commandMistakes, withCommandIds }

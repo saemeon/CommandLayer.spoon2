@@ -1557,3 +1557,10 @@ Owner: "yes, build the first round. but for now only the plugins". New plugins `
 - JSON goes through `jq`, which macOS brings: `JSON.parse` rounds long numbers and puts keys such as "10" first.
 - Downloads are ordered by `kMDItemDateAdded`; a file's own date can be that of the server.
 - `text` reads the copied text through the context key `clipboard`, so a private copy such as a password is never shown.
+
+## [2026-12-31] decision | Secret settings are in the Keychain
+Owner agreed to this extension of the contract, for plugins that use an online account with a token a person makes once. Sign-in by OAuth stays out. A setting with `secret: true` gets the commands `<plugin>.set<Key>` and `<plugin>.remove<Key>`, and its plugin reads it with `cl.secrets.get(key)`.
+- Names: `secrets.get` is that of VS Code's `SecretStorage` (`context.secrets`), a promise of the text or `undefined`; the host's `keys` and `delete` are too. Without `store`, `delete` and `onDidChange` for plugins, as no plugin writes one yet. The mark `secret` is ours: VS Code has none in `configuration`, and its extensions each write the command that asks.
+- The commands come from the kernel, so that no plugin handles what is typed. The settings window asks the host directly, as the commands of a plugin that is off are not there.
+- Not a context key: a condition in `requires` waits 30 seconds, and a person may need longer to make a token.
+- JavaScript's message for a file that does not parse quotes the text it stopped at. For `settings.json` that text is left out, as it can be a token without quotes.

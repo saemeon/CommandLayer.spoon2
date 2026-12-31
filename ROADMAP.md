@@ -242,6 +242,12 @@ done when: seen on screen (owner)
 - [ ] `ports ` lists a local server; Quit ends it
 - [ ] Change Case… and Format JSON replace the selected text in an editor and in a browser
 
+#### Accounts with a token, on screen
+done when: seen on screen (owner)
+- [ ] Set Token… of a plugin: the dialog is in front and hides what is typed; Cancel changes nothing
+- [ ] the plugin's page in the settings window: Not set, Set…, Replace… and Remove, and the state changes without a reload; also while the plugin is off
+- [ ] a made-up value for the token in `settings.json`: an alert that does not show it, and a mark in the editor
+
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database
 - Lua: `extensions/browser/session.lua`, `browser.lua` (favicons)
