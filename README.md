@@ -2,7 +2,9 @@
 
 A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2). It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
-![Command shift P lists the commands, command P the files and command R what is recent; then a sum and the prefixes](assets/launcher.gif)
+![Command shift P lists the commands, command R what is recent and command P the files; command K opens the actions of a file in a small panel; then a sum, and a command that throws confetti](assets/launcher.gif)
+
+Confetti comes with the Spoon [ScreenEffects](https://github.com/saemeon/Spoons2#screeneffects).
 
 I wanted a launcher that is easy to configure and extend, for me and for others. It should do what other launchers do, and more.
 
