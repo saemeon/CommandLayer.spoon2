@@ -37,7 +37,7 @@ All of them can be changed. See [Keys](configuration.md#keys).
 
 ## Actions
 
-A command is anything the launcher can do. An action is a command for one thing, such as Reveal in Finder for a file or Quit for an app. Start with the thing and `cmd+k` shows its actions; start with the command and it takes what is in front, or asks. [Other Spoons](configuration.md#other-spoons) use the word differently: their actions are all that they offer to run.
+Everything the launcher can do is a command, such as Lock Screen. It is what Hammerspoon calls an action of a Spoon, and the actions of [other Spoons](configuration.md#other-spoons) are commands here. The actions of a row are the commands that fit it, such as Reveal in Finder for a file. Without a row, such a command takes what is in front, or asks.
 
 `cmd+k` shows what can be done with the selected row: a file can be opened with another app, copied or shown in Finder; an app can be quit. "Set Keybinding…" gives a row its own key.
 

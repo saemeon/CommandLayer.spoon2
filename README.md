@@ -16,7 +16,7 @@ I built it for myself, to replace existing launchers with one whose functions an
 - **Menu items**: run any menu item of the app in front.
 - **Developer tools**: git and GitHub, SSH hosts, tasks, Homebrew, Python tools, sessions of Claude Code.
 - **System**: System Settings, sound, playback, Bluetooth, downloads, screenshots, Shortcuts, processes.
-- **Other Spoons**: the actions of every Spoon you have loaded are in the list, with nothing to set up.
+- **Other Spoons**: every action of a Spoon you have loaded is a command here, with nothing to set up.
 - **Small helpers**: sums, units, translation, QR codes.
 - **Voice** (an experiment): say a command instead of typing it.
 
@@ -50,7 +50,7 @@ macOS asks for the Accessibility permission, and for each app the launcher contr
 | `cmd+.` | Actions for the page, selection and window in front |
 | `cmd+k` | Actions for the selected row |
 
-A **command** is anything the launcher can do, such as Lock Screen. An **action** is a command for one thing: Reveal in Finder is an action of a file.
+Everything the launcher can do is a **command**. It is what Hammerspoon calls an action of a Spoon: it has a name, and you can give it a key. The **actions** of a row are the commands that fit it: `cmd+k` on a file offers Reveal in Finder.
 
 A word and a space opens one list, for example `windows ` or `tabs `. Type `?` to see them all.
 

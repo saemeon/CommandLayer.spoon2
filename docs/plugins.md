@@ -35,6 +35,31 @@ module.exports = (cl) => {
 - `"notes.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 
+## What `cl` offers
+
+A plugin is a function that gets `cl`, its way to the launcher. These are the parts that most plugins need.
+
+**Properties**
+
+| Property | What it is |
+| --- | --- |
+| `cl.host` | What the Mac offers: `cl.host.fs` for files, `cl.host.clipboard`, `cl.host.applications`, `cl.host.windows`, `cl.host.open(target)` and more. |
+
+**Methods**
+
+| Method | What it does |
+| --- | --- |
+| `cl.setting(key)` | Gives a setting of the plugin. Call it when you need the value, not while the plugin loads. |
+| `cl.exec(command, args)` | Runs a program. Gives a promise of `{ code, stdout, stderr }`. |
+| `cl.executeCommand(id, args)` | Runs a command, of any plugin. Gives a promise of its result. |
+| `cl.alert(text)` | Shows a text on the screen for a moment. |
+| `cl.log(level, text)` | Writes a line to Hammerspoon's console. `level` is `"info"` or `"error"`. |
+| `cl.invalidate(source)` | Says that the rows of a source have changed, so that an open list asks again. |
+| `cl.contextValue(ctx, key)` | Gives a promise of a context key's value. |
+| `cl.problem(message)` | Shows a mistake in the person's settings. |
+
+All of them, and every part of `cl.host`, are in [`devdocs/design.md`](../devdocs/design.md#cl).
+
 ## Settings of a plugin
 
 `configuration` declares the settings of a plugin. The setting `folder` of the plugin `notes` is `"notes.folder"` in `settings.json`, and `cl.setting("folder")` reads it. The declaration also gives the control in the settings window, the check of the file and the completion in an editor:

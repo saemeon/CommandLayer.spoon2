@@ -36,7 +36,8 @@ A person's files are in `~/.config/Hammerspoon2/commandlayer/`: `settings.json`,
 |---|---|
 | Item | A thing with a `kind`: app, folder, window, number. Every row is an item. |
 | Command | Something the launcher can do, run by id, with declared arguments. |
-| Action | A command offered for an item, because an argument accepts it. Not a type of its own. A Spoon's actions are its `bindings`. |
+| Action | A command offered for an item, because an argument accepts it. Not a type of its own. What Hammerspoon calls an action, an entry of a Spoon's `bindings`, is a command here. |
+| Method | A function that code calls: on `cl`, on a Spoon, on `hs`. |
 | Source | One function that returns rows. |
 | Picker | A list you open: a title, a prefix, the sources that feed it, sections. Pure data. |
 | Context | What is in front when the launcher opens, as keys. |
