@@ -1668,4 +1668,4 @@ Owner: "this would allow to select a theme which just sets the according setting
 ## [2026-12-31] revisit | A preview of the look in the settings window
 Owner: "I once said I want this removed, but I really think we should have like … a settings preview, only for the appearance". The sketch that was removed on 2026-12-29 was a copy of the launcher in HTML. This one is a picture that the presenter draws itself (`picture(style, appearance)`), so there is nothing to keep alike.
 - It is a part of a presenter, not of every plugin. Owner: "I think only for the appearance, but maybe it would be simple and powerful for others as well". Most settings have nothing to show; a tile panel can have a picture later in the same way. A general one waits for a second plugin that needs it.
-- RichChooser has the picture; the Hammerspoon Chooser cannot be drawn without opening it, so it has none.
+- RichChooser has the picture since 0.21, made in under 0.2 seconds with a theme. Its title, bar and actions are left out, as the launcher has none; the Hammerspoon Chooser cannot be drawn without opening it, so it has none.

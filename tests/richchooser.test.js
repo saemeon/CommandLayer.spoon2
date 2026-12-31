@@ -108,9 +108,9 @@ describe("the list drawn by RichChooser", () => {
     it("gives a picture of the look for the settings, and opens nothing for it", () => {
         assert.equal(presenter.picture({ look: "compact" }, "dark"), null, "an older Spoon has none")
         const given = []
-        spoons.RichChooser.picture = (look, options) => { given.push([look, options]); return { toDataURL: (type) => `data:${type}` } }
+        spoons.RichChooser.picture = (look, options) => { given.push([look, options.appearance, options.title]); return { toDataURL: (type) => `data:${type}` } }
         assert.equal(presenter.picture({ look: "compact", borderWidth: 3 }, "dark"), "data:png")
-        assert.deepEqual([given, made.length], [[[{ extends: "compact", borderWidth: 3 }, { appearance: "dark" }]], 0])
+        assert.deepEqual([given, made.length], [[[{ extends: "compact", borderWidth: 3 }, "dark", ""]], 0])
     })
 
     it("tells a pick with the keys held, and which row is highlighted", () => {

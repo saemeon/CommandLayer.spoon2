@@ -9,6 +9,8 @@ const { screenOf } = require("./screens.js")
 const loaded = () => /** @type {any} */ (hs.spoons).RichChooser
 
 const LOOK = "standard"
+// The Spoon draws rows of its own into a picture. What the launcher does not have is left out.
+const PICTURE = { text: "s", title: "", hint: undefined, chips: undefined, footer: undefined, actions: undefined }
 // The Spoon puts the caret behind a text it opens with, by a key it sends. This comes after it.
 const SELECT_SECONDS = 0.06
 
@@ -141,9 +143,9 @@ function create({ imageOf, createPane }) {
         pane.show(content, at, area, drawn?.back)
     }
 
-    // The Spoon draws rows of its own into it, and opens nothing.
+    // It opens nothing.
     function picture(style, appearance) {
-        return loaded()?.picture?.(lookOf(style, fromTheme), { appearance })?.toDataURL("png") ?? null
+        return loaded()?.picture?.(lookOf(style, fromTheme), { ...PICTURE, appearance })?.toDataURL("png") ?? null
     }
 
     function hide() {
