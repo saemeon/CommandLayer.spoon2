@@ -6,6 +6,8 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 Open apps, files, windows and browser tabs, and run commands, from one place. Type a few letters, or say it. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
+**Goes well with [Spoons2](https://github.com/saemeon/Spoons2)**, my collection of Spoons for Hammerspoon 2: a richer list with themes, voice input, timers, screen effects and more. Each works without the launcher too.
+
 ## Why
 
 I wanted a launcher that is mine: one that I can configure as I want, and that replaces the existing launchers for me. It should let others do the same. It has no store of extensions; for that, use Raycast or Alfred.
@@ -168,7 +170,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 <details>
 <summary><b>Spoons that go well with it</b></summary>
 
-These are from my collection [Spoons2](https://github.com/saemeon/Spoons2). None is needed, and each works without the launcher too. [How to load them](docs/configuration.md#other-spoons).
+These are from [Spoons2](https://github.com/saemeon/Spoons2). None is needed. [How to load them](docs/configuration.md#other-spoons).
 
 - KeyPanel: shows the media controls as tiles, each with a key
 - VoiceInput: say a command, or dictate
