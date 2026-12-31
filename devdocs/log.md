@@ -1526,3 +1526,6 @@ Owner: "yes switch wiim". The Spoon WiiM 0.3.0 brings the plugin in `commandLaye
 ## [2026-12-31] done | Voice listens through the Spoon VoiceInput
 Owner: "now do the same for voice". The Spoon holds the listener, its display, escape, the pause and the longest time; `host/services/voice.js` and `lib/listen.swift` are gone (0.116.0). The plugin `voice` stays here and has no `commandLayer` in the Spoon: what a sentence means needs our commands, lists and ranking, and VoiceInput is of use without them. It calls the Spoon with `cl.host.spoons.call`, and requires it (`voiceInputLoaded`).
 The Spoon builds its own program, into `~/Library/Caches/VoiceInput`. The old one in `~/Library/Caches/CommandLayer` is not used any more.
+
+## [2026-12-31] finding | Most plugins have no core that could be a Spoon
+Of 83 plugins, 25 are parts of the launcher, 53 pass on to a tool or to Hammerspoon, and 5 have some core of their own. The inventory and the ways forward are in `devdocs/plugin-inventory.md`.
