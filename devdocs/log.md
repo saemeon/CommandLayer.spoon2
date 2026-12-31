@@ -1699,3 +1699,6 @@ Owner: "add headings while typing and the keybindings on the right -> check if i
 
 ## [2026-12-31] decision | The list has a layout and a theme, not a look
 Owner: "I think we shouldn't have like look theme. Maybe they should be kind of the same thing, or it should be theme and layout", and "Yes, split it" (in the session of RichChooser). `richchooser.look` becomes `richchooser.layout`: sizes and what a row shows, without colours. `richchooser.theme` has all colours, and `Amber` is its default, so no entry stands for no theme. `vivid` is now `spacious` with Violet. No release had `richchooser.look`, so nothing reads it any more. It needs RichChooser 0.22; with an older one the launcher draws the list itself.
+
+## [2026-12-31] decision | "What it does" in the README is the idea, and the full list is folded
+Owner: "what it does would be more meta level", with "a collapsible details panel that shows more", "maybe even be exhaustive", by topic as on the page awesome-hammerspoon. Each plugin has one short line that leads to the reference. A test compares the list with the reference, so a new plugin needs a line in `README.md`.

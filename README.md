@@ -10,19 +10,148 @@ I built it for myself, to replace existing launchers with one whose functions an
 
 ## What it does
 
-- **Apps and windows**: open and quit apps, go to a window, move it to a half, a third or the next screen, change desktops.
-- **Files and projects**: find, preview, rename and compress files, open the latest download or a recent project, search text in a folder, open notes in Obsidian, find papers in Zotero.
-- **Browser**: open tabs, bookmarks and history, search the web, download a video.
-- **Menu items**: run any menu item of the app in front.
-- **Developer tools**: git and GitHub, SSH hosts, tasks, Docker containers, Homebrew, Python tools, sessions of Claude Code.
-- **System**: System Settings, sound, playback, Bluetooth, screenshots, Shortcuts, processes and the ports they use.
-- **Other Spoons**: every action of a Spoon you have loaded is a command here, with nothing to set up. Some of the launcher's own features are [Spoons too](#works-with-other-spoons).
-- **Text**: ask Claude, ChatGPT, Gemini or Perplexity about it, translate it, format JSON, change upper and lower case, paste it without its formatting.
-- **Online accounts**, off at first: your tasks in Todoist, your issues in Linear, the pages of your Notion, and channels, people and messages in Slack.
-- **Small helpers**: sums, units, QR codes, a text in large letters across the screen.
-- **Voice** (an experiment): say a command instead of typing it, or dictate a text.
+It is one place to start things from. You type what you want, and the launcher finds it among your apps, files, windows, browser tabs and commands. What you pick can lead further: a file can be moved, a project opened, a text translated.
 
-Most of this is done by tools that are already there, such as Spotlight, ripgrep, git and the Shortcuts app. Some features need their tool installed. The [reference](docs/reference.md) lists every plugin with what it needs.
+It does little of the work itself. It hands over to tools that are already there, such as Spotlight, git, your browser or the Shortcuts app. So it can do what your tools can, and you can add your own.
+
+<details>
+<summary><b>Everything it can do</b>, by topic: 96 plugins</summary>
+
+Some need their tool, an account or [a Spoon](#works-with-other-spoons), and say so. Each one can be switched off.
+
+**Apps, windows and desktops**
+
+- [Applications](docs/reference.md#applications): open, switch to, hide or quit an app
+- [Windows](docs/reference.md#windows): go to a window; halves, thirds, corners, next screen, your own layouts
+- [Spaces](docs/reference.md#spaces): go to a desktop, add or remove one
+- [App Menus](docs/reference.md#app-menus): run any menu item of the app in front
+- [Displays](docs/reference.md#displays): resolution, brightness and the main display
+- [yabai](docs/reference.md#yabai): the spaces of this window manager
+
+**Files, folders and projects**
+
+- [Files](docs/reference.md#files): find, open, preview, move, rename and compress; recent files and downloads
+- [Text Search](docs/reference.md#text-search): search the text of all files in a folder
+- [Projects](docs/reference.md#projects): open a recent project or a git repository
+- [zoxide](docs/reference.md#zoxide): the folders you visit most
+- [Images](docs/reference.md#images): resize, convert and rotate pictures
+
+**Notes and papers**
+
+- [Notes](docs/reference.md#notes): find a note of Apple's Notes, or make one
+- [Obsidian](docs/reference.md#obsidian): find notes, make one, add to the daily note
+- [Zotero](docs/reference.md#zotero): find a paper, open its PDF, copy its citation
+
+**Web**
+
+- [Browser](docs/reference.md#browser): tabs, bookmarks, history, addresses and web search
+- [Quicklinks](docs/reference.md#quicklinks): your own links, also with a text you type
+- [Site Commands](docs/reference.md#site-commands): commands of your own for single web pages
+- [Web View](docs/reference.md#web-view): a page or a file in a small window
+- [IMDb](docs/reference.md#imdb): search for a film, a series or a person
+- [yt-dlp](docs/reference.md#yt-dlp): download the video of the page in front, or its sound
+
+**Text**
+
+- [Selected Text](docs/reference.md#selected-text): look it up, search for it, copy it
+- [Text](docs/reference.md#text): JSON, upper and lower case, Base64, hashes; paste without formatting
+- [Translate](docs/reference.md#translate): on this Mac
+- [TextCapture](docs/reference.md#textcapture): copy the text in an area of the screen
+- [Say](docs/reference.md#say): read a text aloud
+- [Large Type](docs/reference.md#large-type): a text in large letters across the screen
+- [QR Code](docs/reference.md#qr-code): a text or a link to scan with a phone
+- [Maccy](docs/reference.md#maccy): the clipboard history of this app
+- [Snippets](docs/reference.md#snippets): Raycast's snippets
+
+**Sums, dates and tasks**
+
+- [Calculator](docs/reference.md#calculator): sums as you type
+- [Units and Currencies](docs/reference.md#units-and-currencies): `5 miles to km`, `20 usd to chf`
+- [Calendar](docs/reference.md#calendar): next events, join a video call, add a reminder
+- [Todoist](docs/reference.md#todoist): today's tasks, complete one, add one
+
+**AI**
+
+- [Claude](docs/reference.md#claude): ask it about a text; go to a session of Claude Code
+- [ChatGPT](docs/reference.md#chatgpt): ask it about a text
+- [Gemini](docs/reference.md#gemini): ask it about a text
+- [Perplexity](docs/reference.md#perplexity): ask it about a text
+- [Apple's Language Model](docs/reference.md#apples-language-model): describe a command in your own words
+
+**Work with others**
+
+- [Share](docs/reference.md#share): AirDrop and email, for files, links and text
+- [Slack](docs/reference.md#slack): channels, people and messages
+- [Linear](docs/reference.md#linear): your issues, and search in all
+- [Notion](docs/reference.md#notion): pages and databases by title
+
+**Developer tools**
+
+- [Git](docs/reference.md#git): clone, pull, push, branches and stashes
+- [GitHub](docs/reference.md#github): repositories, pull requests and issues
+- [lazygit](docs/reference.md#lazygit): open a folder in it
+- [VS Code](docs/reference.md#vs-code): run its commands from any app
+- [VS Code Bridge](docs/reference.md#vs-code-bridge): run any of its commands by id
+- [Editor](docs/reference.md#editor): open files and folders in the editor you use
+- [Terminal](docs/reference.md#terminal): open folders and run commands in the terminal you use
+- [WezTerm](docs/reference.md#wezterm): go to a pane
+- [Tasks](docs/reference.md#tasks): your tasks, and those of a project, in VS Code's format
+- [SSH Hosts](docs/reference.md#ssh-hosts): connect in the terminal or the editor
+- [Docker](docs/reference.md#docker): start, stop and remove containers, logs, a shell
+- [Homebrew](docs/reference.md#homebrew): install, search, update
+- [uv](docs/reference.md#uv): Python tools, versions and packages
+- [DuckDB](docs/reference.md#duckdb): columns and first rows of a CSV, Parquet or JSON file
+- [tldr](docs/reference.md#tldr): short examples for a command line tool
+- [Processes](docs/reference.md#processes): quit a process, see which program has a port
+
+**The Mac**
+
+- [System](docs/reference.md#system): lock, restart, empty the trash, eject disks, screenshots
+- [System Settings](docs/reference.md#system-settings): open any page
+- [Media](docs/reference.md#media): play, pause, skip and volume
+- [Audio Devices](docs/reference.md#audio-devices): choose speaker and microphone, mute
+- [Bluetooth](docs/reference.md#bluetooth): connect and disconnect devices
+- [Keep Awake](docs/reference.md#keep-awake): for some minutes, or until you say so
+- [Keyboard Layouts](docs/reference.md#keyboard-layouts): switch the layout
+- [Tailscale](docs/reference.md#tailscale): connect and disconnect
+
+**Your own scripts**
+
+- [Shell Commands](docs/reference.md#shell-commands): a row for a command line, or a list from what it prints
+- [AppleScript](docs/reference.md#applescript): a row for a script
+- [Shortcuts](docs/reference.md#shortcuts): run a shortcut of Apple's app
+- [Raycast](docs/reference.md#raycast): run Raycast's commands and your script commands
+- [Your Actions](docs/reference.md#your-actions): your own entries for a text, a file or a link
+- [Hammerspoon](docs/reference.md#hammerspoon): reload it, open its console
+- [URL Handler](docs/reference.md#url-handler): a link runs a command, for a Stream Deck or a shortcut
+- [Fortune](docs/reference.md#fortune): a random saying
+
+**The launcher itself**
+
+- [Launcher](docs/reference.md#launcher): its lists and its key
+- [Context](docs/reference.md#context): what you can do with what is in front of you
+- [Favorites](docs/reference.md#favorites): rows that stay at the top
+- [Aliases](docs/reference.md#aliases): short texts of your own for a row
+- [Ranking](docs/reference.md#ranking): the order of the rows, by match and use
+- [Run Again](docs/reference.md#run-again): the last commands with the same choices
+- [Forms](docs/reference.md#forms): several questions in one window
+- [Voice](docs/reference.md#voice): say a command, or dictate a text (an experiment)
+- [Settings Window](docs/reference.md#settings-window): every setting, list and key
+- [Menu Bar](docs/reference.md#menu-bar): a menu of commands
+- [Help](docs/reference.md#help): all prefixes; type `?`
+- [Welcome](docs/reference.md#welcome): permissions and missing programs, at the first start
+- [RichChooser](docs/reference.md#richchooser): the list with headings and themes
+- [Hammerspoon Chooser](docs/reference.md#hammerspoon-chooser): the plain list
+- [Key Panel](docs/reference.md#key-panel): lists as tiles with keys
+- [Key Guide](docs/reference.md#key-guide): which keys can follow
+- [Codicons](docs/reference.md#codicons): VS Code's icons
+- [Other Spoons](docs/reference.md#other-spoons): the actions of every Spoon you have loaded
+- [Ambient Context](docs/reference.md#ambient-context): keys that depend on the clipboard or the network
+- [States](docs/reference.md#states): what a command needs before it runs
+- [Secure Input](docs/reference.md#secure-input): a warning when macOS blocks the launcher's key presses
+- [Developer Tools](docs/reference.md#developer-tools): find what is slow or wrong in the launcher
+
+</details>
 
 ## Install
 
