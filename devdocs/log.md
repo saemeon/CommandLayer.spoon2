@@ -1646,3 +1646,13 @@ Owner: "maybe we should have a roadmap with planned plugins and spoons". Plugins
 
 ## [2026-12-31] decision | A Spoon does not state the launcher version it needs, for now
 Proposed: a field for the lowest version. Owner: "for now no safety checks", but yes to tests with the real launcher.
+
+## [2026-12-31] done | RichChooser draws the launcher's list
+Owner: "Start using richChooser, also include it in the settings". A presenter `richChooser` (`host/richchooser.js`) and a plugin `richchooser` with `look`, `width` and `textSize`. `quickOpen.presenter` chooses it; the Hammerspoon Chooser stays the default and draws when the Spoon is not loaded.
+- The contract did not change. The kernel now asks the presenter of `quickOpen.presenter` too whether it can draw, as it did for that of a list.
+- The Spoon has one hint for as long as it is open, so each level opens a new list. A step takes 16 to 29 ms, measured in the app.
+- The Spoon is loaded, not copied into this repository, as with KeyPanel.
+- It writes "failed to enable hotkey: tab" to the console at each opening when the launcher has that key itself. Nothing is lost by it; told to the Spoon's session.
+
+## [2026-12-31] decision | Several rows at once and passing on a result stay ideas
+Owner: "we dont implement several rows or passing results yet. but keep them as ideas". They are in `ROADMAP.md`, Ideas.

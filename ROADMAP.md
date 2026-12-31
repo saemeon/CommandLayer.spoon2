@@ -257,6 +257,13 @@ done when: seen on screen (owner)
 - [ ] Todoist, with an account: `todoist ` lists the same tasks as Todoist's Today; Complete, also on a task that repeats; Open in the browser and in the app; Add Task… with a date, a project and a priority; a wrong token asks for another
 - [ ] Notion, with an account: `notion ` lists what was edited last, and finds a page and a database by title; a pick opens each in the browser, and with `notion.openIn` as `app` in Notion's app
 
+#### The list drawn by RichChooser, on screen
+done when: used for some days, and the owner says whether it becomes the default (owner)
+- [x] tried with real keys: open, type, arrows, `cmd+k`, escape, the text from last time (2026-12-31)
+- [ ] it looks right with your colours, in light and dark, and in the look you like
+- [ ] the preview is beside it, and the list is on the right screen with two screens
+- [ ] the mouse, the wheel, and a click on another app
+
 #### Files, text, disks and Large Type, on screen
 done when: seen on screen (owner)
 - [ ] "Quick Look" on a file selected in Finder: the panel is in front, and closes with escape or its button

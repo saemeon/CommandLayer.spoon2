@@ -569,7 +569,7 @@ hierarchy of its own.
 
 A picker can name its presenter. Actions, a question with a few fixed answers and Yes or No are
 then drawn by it too; a question that searches or takes text goes to the list. The host brings
-one, `keyPanel`: tiles with an icon, a name, a state and a key. The Spoon KeyPanel draws them when
+one for a searchable list, `richChooser`, drawn by the Spoon RichChooser (`host/richchooser.js`), and one, `keyPanel`: tiles with an icon, a name, a state and a key. The Spoon KeyPanel draws them when
 the person has loaded it; `host/keypanel.js` puts the view into its words. A row
 without a `mnemonic` gets a free letter. `keyGuide` is the same in small
 tiles along the lower edge. Backspace in a panel goes up a level, as escape does. Rows that cannot be picked are lines above the tiles.

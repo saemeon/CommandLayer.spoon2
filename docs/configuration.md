@@ -399,6 +399,22 @@ Lists with a search field are drawn by the plugin Hammerspoon Chooser, which has
 ```
 
 - `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
+### A list drawn by RichChooser
+
+The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws the same list with headings, and marks the letters that match. [Load it](#other-spoons), then choose it in the settings window under Quick Open, or in `settings.json`:
+
+```json
+"quickOpen.presenter": "richChooser",
+"richchooser.look": "compact"
+```
+
+- `richchooser.look` is one of the Spoon's looks: `standard`, `compact`, `large`, `vivid`, `plain`, or [one of your own](https://saemeon.github.io/Spoons2/RichChooser.html).
+- `richchooser.width` and `richchooser.textSize` are in points. Without them they are those of the look.
+- `quickOpen.style` is used too. The settings of `chooser.` are not.
+- To go back, take `quickOpen.presenter` away. While the Spoon is not loaded, the launcher draws the list itself.
+
+### Tiles
+
 - Tiles need the Spoon KeyPanel, [loaded in your `init.js`](#other-spoons). Without it, their lists are drawn with a search field.
 
 ## Menu bar
@@ -410,6 +426,7 @@ An item in the menu bar opens the launcher, its settings and your files, shows p
 The launcher uses other Spoons that you load in your `init.js`. These are from [Spoons2](https://github.com/saemeon/Spoons2), my collection. Each works without the launcher too. Load only those you want:
 
 ```js
+hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" })
 hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2" })
 hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" })
 hs.spoons.use("WiiM", { source: "saemeon/Spoons2" })
@@ -421,7 +438,7 @@ hs.spoons.use("Timers", { source: "saemeon/Spoons2", start: true })
 hs.spoons.use("AutoQuit", { source: "saemeon/Spoons2", config: { apps: { "com.apple.Preview": 30 } }, start: true })
 ```
 
-KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](using.md#wiim-speakers). VoiceInput listens for [Voice](using.md#voice). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](using.md#films-and-series). ScreenText, KeyboardLock, Timers and AutoQuit are [small helpers](using.md#timers-text-from-the-screen-and-more); AutoQuit quits only the apps you name there, each after its minutes. Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
+RichChooser draws [the list](#a-list-drawn-by-richchooser), once you choose it. KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](using.md#wiim-speakers). VoiceInput listens for [Voice](using.md#voice). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](using.md#films-and-series). ScreenText, KeyboardLock, Timers and AutoQuit are [small helpers](using.md#timers-text-from-the-screen-and-more); AutoQuit quits only the apps you name there, each after its minutes. Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
 
 The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and `spoons ` lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](plugins.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
 

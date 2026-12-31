@@ -46,6 +46,7 @@ What is useful without a launcher too, I build as a Spoon of its own, in [Spoons
 
 | Spoon | In the launcher |
 | --- | --- |
+| RichChooser | The list with headings, matched letters and a look of your choice |
 | KeyPanel | Lists as tiles, each with a key |
 | VoiceInput | Say a command, or dictate |
 | Timers | `timer ` and a time and name; Pomodoro rounds |

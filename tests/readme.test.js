@@ -129,7 +129,9 @@ describe("the documentation", () => {
             if (settings.pickers?.home) settings.pickers = { ...sound.pickers, ...settings.pickers }
             // The Spoons MediaStack and WiiM bring these.
             const plex = () => ({ name: "plex", commands: [{ id: "plex.watch", title: "Watch", run() {} }], context: { wiimSource: () => "HDMI" } })
-            const { problems } = setup([...names.map(plugin), plex], { settings: JSON.stringify(settings), keybindings: `[${isKeys ? text : text.includes("quickOpen.keyGroups") ? media : ""}]` })
+            // The host has this presenter; the stand-in for it has only the key panels.
+            const rich = () => ({ name: "rich", presenters: { richChooser: { show() {}, update() {}, hide() {}, highlighted: () => 0 } } })
+            const { problems } = setup([...names.map(plugin), plex, rich], { settings: JSON.stringify(settings), keybindings: `[${isKeys ? text : text.includes("quickOpen.keyGroups") ? media : ""}]` })
             assert.deepEqual(problems, [], text)
         }
     })

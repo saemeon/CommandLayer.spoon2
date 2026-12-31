@@ -1432,8 +1432,7 @@ function create(host, options = {}) {
     function show(current, level) {
         if (current.closed) return Promise.resolve({ type: CLOSE })
         current.level = level
-        const wanted = presenters.get(level.spec.presenter)
-        const presenter = wanted && wanted.isAvailable?.() !== false ? wanted : defaultPresenter()
+        const presenter = presenterOf(level.spec.presenter) ?? defaultPresenter()
         if (presenter !== active) {
             active.hide()
             attach(presenter)
@@ -1462,7 +1461,12 @@ function create(host, options = {}) {
         return session
     }
 
-    const defaultPresenter = () => presenters.get(settings["quickOpen.presenter"]) ?? host.presenter
+    // One that needs what is not loaded cannot draw now.
+    function presenterOf(name) {
+        const presenter = presenters.get(name)
+        return presenter && presenter.isAvailable?.() !== false ? presenter : undefined
+    }
+    const defaultPresenter = () => presenterOf(settings["quickOpen.presenter"]) ?? host.presenter
 
     // What the presenter shows beside the rows now, or is about to: the row's key, or null.
     let previewed = null

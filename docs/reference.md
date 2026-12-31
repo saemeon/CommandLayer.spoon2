@@ -567,6 +567,18 @@ Needs Raycast: brew install --cask raycast.
 | `raycast.commands` | a list | Raycast's deeplinks. Raycast gives a command's url with cmd+k, Copy Deeplink. |
 | `raycast.scriptDirectories` |  | The folders of script commands added in Raycast's own settings. Each script is a row that Raycast runs. |
 
+### RichChooser
+
+Draws the list with headings, the letters that match, and a look of your choice. Set quickOpen.presenter to richChooser to use it. Drawn by the Spoon RichChooser; without it the launcher uses the Hammerspoon Chooser.
+
+Needs The Spoon RichChooser: Load it in your init.js: hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }).
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `richchooser.look` | `"standard"` | How the list looks. RichChooser brings several looks, and you can add your own in your init.js. |
+| `richchooser.textSize` |  | The size of the name in each row, in points. By default it is that of the look. |
+| `richchooser.width` |  | The width of the launcher, in points. By default it is that of the look. |
+
 ### Run Again
 
 Runs an earlier command again with the same choices, for example the same branch or window. Repeats the last one, or lets you pick.

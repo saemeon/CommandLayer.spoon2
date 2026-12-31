@@ -116,6 +116,32 @@ function paneElements(content, at, back) {
     return drawn
 }
 
+/** The preview: a picture beside the list. It takes no keys and no focus, so the list works as without it. */
+function createPane() {
+    /** @type {HSCanvas | null} */
+    let pane = null
+    return {
+        /**
+         * @param {{ text?: string, image?: string, icon?: any } | null} content Nothing takes it away
+         * @param {{ x: number, y: number, w: number, h: number } | null} list
+         * @param {{ x: number, y: number, w: number, h: number }} [screen]
+         * @param {string} [back] The list's background colour
+         */
+        show(content, list, screen, back) {
+            const at = content && list && screen ? beside(list, screen) : null
+            if (!content || !at) {
+                pane?.destroy()
+                pane = null
+                return
+            }
+            pane ??= hs.canvas.create(at).level("modalPanel").clickActivating(false)
+            pane.setFrame(at)
+            pane.replaceElements(paneElements(content, at, back))
+            pane.show()
+        },
+    }
+}
+
 /**
  * Puts the caret behind the text of the search field. The chooser selects all of it when it gets
  * the keyboard, so the first key typed would replace a prefix.
@@ -287,23 +313,9 @@ function create() {
         chooser.selectedRow = view.selected
     }
 
-    /** @type {HSCanvas | null} */
-    let pane = null
-
-    // A picture beside the list. It takes no keys and no focus, so the list works as without it.
+    const pane = createPane()
     function preview(content) {
-        const list = chooser?.isVisible ? chooser.frame : null
-        const at = content && list && screen ? beside(list, screen) : null
-        if (!at) {
-            pane?.destroy()
-            pane = null
-            return
-        }
-        const drawn = paneElements(content, at, JSON.parse(drawnStyle).backgroundColor)
-        pane ??= hs.canvas.create(at).level("modalPanel").clickActivating(false)
-        pane.setFrame(at)
-        pane.replaceElements(drawn)
-        pane.show()
+        pane.show(content, chooser?.isVisible ? chooser.frame : null, screen, JSON.parse(drawnStyle).backgroundColor)
     }
 
     function hide() {
@@ -332,4 +344,4 @@ function create() {
     return presenter
 }
 
-module.exports = { create, imageOf, glyphImage, placeOn, beside, paneElements, caretToEnd }
+module.exports = { create, createPane, imageOf, glyphImage, placeOn, beside, paneElements, caretToEnd }

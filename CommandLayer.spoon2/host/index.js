@@ -6,6 +6,7 @@
 
 const presenterModule = require("./presenter.js")
 const keypanelModule = require("./keypanel.js")
+const richchooserModule = require("./richchooser.js")
 
 // Where command line tools are looked for, since Hammerspoon has no login shell's PATH.
 const PATH = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
@@ -71,6 +72,7 @@ function create(spoon) {
     const host = {
         presenter,
         presenters: {
+            richChooser: Object.assign(richchooserModule.create(presenterModule), { displayName: "RichChooser" }),
             keyPanel: Object.assign(keypanelModule.create(presenterModule.imageOf), { displayName: "Key Panel", keysOnly: true }),
             keyGuide: Object.assign(keypanelModule.create(presenterModule.imageOf, "guide"), { displayName: "Key Guide", keysOnly: true }),
         },
