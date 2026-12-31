@@ -1709,3 +1709,7 @@ Owner: "the rich chooser should be kind of a dependency or requirement. I mean, 
 
 ## [2026-12-31] decision | Tiles only for the media controls and key sequences, with the theme of the list
 Owner: "reduce it to the things that are useful. Yes, apply the theming". Home and the window controls are lists with a search field; the settings can turn any list of commands into tiles. The plugin Key Guide is gone. A key sequence keeps the tiles, as a list with a search field takes the next key as text. The tiles have the theme of RichChooser's settings, so there is one setting for both. This needs KeyPanel 0.5.
+
+## [2026-12-31] done | The GIF of the README shows RichChooser as it comes
+Owner: "since we now also in the README recommend a rich chooser, we should also show it in the screenshot, which is the default one". Layout standard, theme Amber. `spoon.picture()` of RichChooser draws each frame into a file, so nothing opens and nothing private can be in it.
+The rows of `>` and `?` come from the kernel on the fake host of the tests, with default settings, a short made-up history and two keybindings. Files, projects and sums are made up. The tiles are left out, as the installation does not name KeyPanel.

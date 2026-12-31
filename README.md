@@ -2,7 +2,7 @@
 
 A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2).
 
-![Command shift P lists the commands, command P the files and command R what is recent; then a sum, the prefixes and the Window list](assets/launcher.gif)
+![Command shift P lists the commands, command P the files and command R what is recent; then a sum and the prefixes](assets/launcher.gif)
 
 Open apps, files, windows and browser tabs, and run commands, from one place. Type a few letters, or say it. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
