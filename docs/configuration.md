@@ -401,7 +401,7 @@ Lists with a search field are drawn by the plugin Hammerspoon Chooser, which has
 - `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
 ### A list drawn by RichChooser
 
-The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws the same list with headings, and marks the letters that match. [Load it](#other-spoons), then choose it in the settings window under Quick Open, or in `settings.json`:
+The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws the same list with headings, and marks the letters that match. [Load it](#other-spoons), then choose it in the settings window, on the page General under Appearance, or in `settings.json`:
 
 ```json
 "quickOpen.presenter": "richChooser",
