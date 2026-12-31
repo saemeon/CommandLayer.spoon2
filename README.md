@@ -4,14 +4,7 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum, the prefixes and the Window list](assets/launcher.gif)
 
-It opens apps, files, windows and browser tabs, and runs commands. There are two ways to use it, and both reach the same commands:
-
-- **Keyboard**: press a key, type a few letters, press return.
-- **Voice**: hold a key and say it: "open Safari", "project wiki", "put this window on the left". Or dictate a text into any app. Your voice stays on your Mac.
-
-Voice is an experiment. It needs macOS 26, the Spoon VoiceInput and a key that you choose: [how to set it up](docs/using.md#voice).
-
-It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
+Open apps, files, windows and browser tabs, and run commands, from one place. Type a few letters, or say it. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
 ## Why
 
@@ -21,7 +14,12 @@ So everything is open to change: the lists, the keys, the look and the commands.
 
 ## What it does
 
-It is one place to start things from. You type what you want, and the launcher finds it. What you pick can lead further: a file can be moved, a project opened, a text translated. It covers:
+### Two ways to use it
+
+- **Keyboard**: press a key, type a few letters, press return.
+- **Voice** (an experiment): hold a key and say it: "open Safari", "project wiki", "put this window on the left". Or dictate a text into any app. Your voice stays on your Mac. [How to set it up](docs/using.md#voice).
+
+### What you can reach
 
 - **Apps, windows and desktops**, and the menu items of the app in front
 - **Files, folders and projects**
@@ -35,9 +33,11 @@ It is one place to start things from. You type what you want, and the launcher f
 - **The Mac**: settings, sound, Bluetooth, playback, screenshots
 - **Your own scripts**, shortcuts and Spoons
 
-It does little of the work itself. It hands over to tools that are already there, such as Spotlight, git, your browser or the Shortcuts app. So it can do what your tools can, and you can add your own.
+### How it does it
 
-**It works with other Spoons**, the extensions of Hammerspoon: the actions of every Spoon you load are commands here too, with nothing to set up. A Spoon can also [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
+It is a dispatcher. It finds what you mean and hands it to the tool that already does the job: macOS, an app, a command line tool or another Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`. Only where no tool does the job, such as for window halves, it has a little code of its own.
+
+That makes it easy to extend. A plugin says what there is and which tool to call, often in fewer than 100 lines. And the actions of every Spoon you load are commands here too, with nothing to set up; a Spoon can also [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
 
 <details>
 <summary><b>Detailed list</b>, by topic: 96 plugins</summary>
@@ -273,8 +273,6 @@ It suits people who want their launcher's configuration in text files, with a wi
 Every row is a command with an id. So a key, a list, a sentence and your own scripts all run the same things.
 
 ### The parts
-
-Where macOS, an app, another Spoon or a command line tool already does a job, a plugin calls it. Otherwise the plugin has its own code; the window layouts are an example.
 
 ```mermaid
 %%{init: {"flowchart": {"rankSpacing": 30, "nodeSpacing": 18, "padding": 10}}}%%
