@@ -575,7 +575,7 @@ Needs The Spoon RichChooser: Load it in your init.js: hs.spoons.use("RichChooser
 | `richchooser.layout` | `"standard"` | The sizes, and what a row shows. All but plain take about equally long to draw. You can add your own in your init.js. |
 | `richchooser.lightTheme` |  | Another theme for when macOS is in light mode. You need it only for a theme that is not light and dark. |
 | `richchooser.textSize` |  | The size of the name in each row, in points. By default it is that of the layout. |
-| `richchooser.theme` | `"Amber"` | The colours. The first ones are RichChooser's own, the others are the themes that VS Code and its extensions have on this Mac. All are equally fast. The tiles of the media controls have the same. |
+| `richchooser.theme` | `"Amber"` | The colours. The first ones are RichChooser's own, the others are the themes that VS Code and its extensions have on this Mac. All are equally fast. The tiles of the media controls and the display of Voice have the same. |
 | `richchooser.width` |  | The width of the launcher, in points. By default it is that of the layout. |
 
 ### Run Again

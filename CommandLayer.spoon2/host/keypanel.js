@@ -3,7 +3,7 @@
 
 "use strict"
 
-const { optionsOf: listOptions } = require("./richchooser.js")
+const { optionsOf: listOptions, themeOf } = require("./richchooser.js")
 const { frameOf } = require("./screens.js")
 
 /** The Spoon, or nothing while it is not loaded or older than 0.5, which has no layouts. Asked each time, as it may be loaded later. */
@@ -12,17 +12,12 @@ function loaded() {
     return spoon?.layouts ? spoon : undefined
 }
 
-// A theme that the person added to RichChooser is not known here by its name.
-const themeNamed = (name) => /** @type {any} */ (hs.spoons).RichChooser?.ownThemes?.[name] ?? name
-
 /**
  * The Spoon's layout and theme for the person's style: the sizes of the border, and the colours of the list.
  * @param {Record<string, any>} [style] `quickOpen.style` with the theme of the list
  */
-function optionsOf({ borderWidth, cornerRadius, theme, lightTheme, ...colors } = {}) {
-    const { layout, theme: made } = listOptions({ ...colors, layout: "tiles", borderWidth, cornerRadius, theme })
-    const named = themeNamed(made.extends)
-    return { layout, theme: { ...made, extends: lightTheme ? { dark: named, light: themeNamed(lightTheme) } : named } }
+function optionsOf(style = {}) {
+    return { layout: listOptions({ ...style, layout: "tiles" }).layout, theme: themeOf(style) }
 }
 
 /**

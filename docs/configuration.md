@@ -425,7 +425,7 @@ The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws th
 ### Tiles
 
 - Tiles need the Spoon KeyPanel, version 0.5 or newer, [loaded in your `init.js`](#other-spoons). Without it, their lists are drawn with a search field.
-- They have the theme of [the list](#a-list-drawn-by-richchooser): `richchooser.theme` and `richchooser.lightTheme`. `quickOpen.style` goes over it here too.
+- They have the theme of [the list](#a-list-drawn-by-richchooser): `richchooser.theme` and `richchooser.lightTheme`. `quickOpen.style` goes over it here too. The display of [Voice](using.md#voice) has the same colours, with VoiceInput 0.2 or newer.
 
 ## Menu bar
 

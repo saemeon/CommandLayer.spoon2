@@ -28,6 +28,21 @@ module.exports = (cl) => {
     }
     const say = (error) => cl.alert(`Voice: ${String(error?.message ?? error).replace(/^VoiceInput: /, "")}`)
 
+    // The colours of the list, for the display of what is heard.
+    function theme() {
+        const { richChooser } = cl.host.presenters
+        return richChooser?.themeOf?.({ ...cl.setting("quickOpen.style"), ...richChooser.style?.() })
+    }
+
+    // A theme must not keep it from listening: VoiceInput knows none before 0.2, and throws.
+    function openEar(options) {
+        try {
+            return ask("listen", { ...options, theme: theme() })
+        } catch {
+            return ask("listen", options)
+        }
+    }
+
     /** @type {{ since: number, held: boolean, ear: { finish: () => void, cancel: () => void } } | null} */
     let speaking = null
     let building = false
@@ -72,7 +87,7 @@ module.exports = (cl) => {
             done(heard)
         }
         try {
-            mine.ear = ask("listen", {
+            mine.ear = openEar({
                 languages: cl.setting("languages"), longest, escape: !forList,
                 // With the key still down a pause may be twice as long.
                 silence: () => (mine.held ? 2 : 1) * quiet,

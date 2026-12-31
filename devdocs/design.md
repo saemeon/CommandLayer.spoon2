@@ -575,7 +575,7 @@ A picker can name its presenter. Actions, a question with a few fixed answers an
 then drawn by it too; a question that searches or takes text goes to the list. The host brings
 one for a searchable list, `richChooser`, drawn by the Spoon RichChooser (`host/richchooser.js`), and one, `keyPanel`: tiles with an icon, a name, a state and a key. The Spoon KeyPanel draws them when
 the person has loaded it; `host/keypanel.js` puts the view into its words. A row
-without a `mnemonic` gets a free letter. It has the theme of the list. Backspace in a panel goes up a level, as escape does. Rows that cannot be picked are lines above the tiles.
+without a `mnemonic` gets a free letter. It has the theme of the list; `themeOf(style)` of the presenter `richChooser` gives that theme for another Spoon that draws, as `plugins/voice.js` does for VoiceInput. Backspace in a panel goes up a level, as escape does. Rows that cannot be picked are lines above the tiles.
 While it is shown it takes every letter and digit, so a key without a tile does nothing.
 
 Who owns which key: the presenter owns the keys inside its own window (typing, arrows,

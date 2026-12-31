@@ -1716,3 +1716,6 @@ The rows of `>` and `?` come from the kernel on the fake host of the tests, with
 
 ## [2026-12-31] decision | The README is in bullets, and what explains is folded
 Owner: "I still think the README has too much text". In sight are four bullets for What it does and four for Make it yours, which now names the themes. Folded are how it dispatches, the detailed list, the Spoons and Under the hood. "Who it is for" is one sentence in Why. From 1,191 to 713 words in sight.
+
+## [2026-12-31] decision | The display of Voice has the theme of the list
+Owner: "Yes, pass the theme". `themeOf` in `host/richchooser.js` gives the theme for another Spoon that draws, with the colours of `quickOpen.style`; the tiles and VoiceInput both take it. VoiceInput before 0.2 throws for the option, and for a theme that is not there, so the plugin then listens without one.
