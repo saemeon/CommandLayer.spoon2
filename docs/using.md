@@ -43,7 +43,7 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 
 `cmd+k` shows what can be done with the selected row: a file can be opened with another app, copied or shown in Finder; an app can be quit. "Set Keybinding…" gives a row its own key.
 
-`cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud, or ask Claude or ChatGPT about it.
+`cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud, or ask Claude, ChatGPT, Gemini or Perplexity about it.
 
 "Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again.
 
@@ -83,6 +83,13 @@ A row that you search under another name: press `cmd+k` on it and pick "Add Sear
 
 When nothing matches, the launcher offers commands that take your text, such as a web search. You can [choose which](configuration.md#aliases-favorites-and-fallbacks).
 
+## Pictures
+
+"Resize Image…", "Convert Image…" and "Rotate Image…" change the pictures selected in Finder. They are also under `cmd+k` on a picture. The result is a new file beside the original, such as `photo 1280px.jpg`. No file is ever replaced.
+
+- The size is that of the longer side in pixels. Pick one, or type a number. A smaller picture is made larger.
+- A picture becomes PNG, JPEG, HEIC or TIFF. macOS can read WebP but not write it, so convert such a picture before you resize or rotate it.
+
 ## System commands
 
 Lock Screen, Sleep, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.
@@ -94,7 +101,14 @@ Start Dictation picks the item of that name in the Edit menu of the app in front
 ## Text and questions
 
 - "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result.
-- `claude ` and `chatgpt ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts` and `chatgpt.prompts`. ChatGPT opens in the browser. The question is part of the address, so the browser's history keeps it, and ChatGPT decides whether it waits for you to send it.
+- `claude `, `chatgpt `, `gemini ` and `perplexity ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts`. ChatGPT and Perplexity open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. Gemini takes no question in its address: the question is copied, and you paste it into the page.
+
+## Notes
+
+- `notes ` finds a note of Apple's Notes app by its title, the one changed last first. A pick opens it. The launcher asks Notes for the titles only, never for the text of a note. A locked note stays locked, and Notes asks for its password.
+- `note ` and a text makes a new note and shows it. "New Note from Selected Text" does the same with the selected text. The first line is the title.
+
+Notes has to run for this, so macOS starts it when you open the list. macOS asks once whether Hammerspoon 2 may control it.
 
 ## Docker
 

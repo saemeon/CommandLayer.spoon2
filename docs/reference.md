@@ -30,6 +30,7 @@ A prefix of a word ends with a space.
 | `docker ` | Docker Containers | [Docker](#docker) |
 | `downloads ` | Downloads | [Files](#files) |
 | `files ` | Files | [Files](#files) |
+| `gemini ` | Gemini: Ask… | [Gemini](#gemini) |
 | `history ` | History | [Browser](#browser) |
 | `icons ` | Icons | [Codicons](#codicons) |
 | `imdb ` | IMDb: Search for… | [IMDb](#imdb) |
@@ -37,6 +38,9 @@ A prefix of a word ends with a space.
 | `menus ` | App Menus | [App Menus](#app-menus) |
 | `notion ` | Notion | [Notion](#notion) |
 | `obsidian ` | Obsidian Notes | [Obsidian](#obsidian) |
+| `note ` | Notes: New Note… | [Notes](#notes) |
+| `notes ` | Notes | [Notes](#notes) |
+| `perplexity ` | Perplexity: Ask… | [Perplexity](#perplexity) |
 | `ports ` | Ports | [Processes](#processes) |
 | `processes ` | Processes | [Processes](#processes) |
 | `projects ` | Projects | [Projects](#projects) |
@@ -292,6 +296,16 @@ Off as shipped.
 
 Needs fortune: brew install fortune.
 
+### Gemini
+
+Asks Gemini about the selected text, or what you type. Gemini takes no question from another app, so the question is copied and Gemini's page opens in the browser. Paste it there.
+
+Prefix: `gemini `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `gemini.prompts` | a list | The questions that are offered for a selected text. |
+
 ### Git
 
 Runs git on a repository you pick: clone, pull, push, sync, and work with branches and stashes. Can ask before it pushes or deletes. GitHub's gh finds the repositories to clone.
@@ -346,6 +360,14 @@ Installs, searches for and shows information on a package you type. Also updates
 Needs Homebrew: see brew.sh.
 
 Prefix: `brew install `, `brew search `, `brew info `
+
+### Images
+
+Resizes, converts and rotates pictures: those selected in Finder, or one from the list. The result is a new file beside the original, which stays as it is. sips, which macOS brings, does the work.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `sips.sizes` | `[640,1280,1920,2560]` | The sizes that Resize Image offers, in pixels of the longer side. You can type any other. |
 
 ### IMDb
 
@@ -431,6 +453,11 @@ Prefix: `obsidian `, `daily `
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `obsidian.vault` |  | The name of the vault for new notes and the daily note. Empty takes the one that you opened last. |
+### Notes
+
+Finds the notes of Apple's Notes app by their title and opens one. Makes a new note from what you type or from the selected text. It asks Notes for the titles only, never for the text of a note.
+
+Prefix: `notes `, `note `
 
 ### Other Spoons
 
@@ -442,6 +469,16 @@ Prefix: `spoons `
 | --- | --- | --- |
 | `spoons.methods` |  | Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args. |
 | `spoons.skip` | `["CommandLayer"]` | Spoons whose actions are not offered. |
+
+### Perplexity
+
+Asks Perplexity about the selected text, or what you type. The question opens in the browser, where you are signed in or not. It is part of the page's address, so the browser's history keeps it.
+
+Prefix: `perplexity `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `perplexity.prompts` | a list | The questions that are offered for a selected text. |
 
 ### Processes
 

@@ -630,6 +630,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `form` | | | `form.open` with `{ title, fields: [{ name, placeholder, options }] }` gives the answers by name, or nothing when it was left; `lib/fill.js` uses it for more than one question |
 | `aliases` | | | the setting `aliases.commands`, `[{ alias, command, args }]` |
 | `favorites` | | `isFavorite`, `canBeFavorite` | `favorites.add` and `favorites.remove` with `{ row }`, through `settingswindow.set`; what a row runs is worked out in `lib/whatruns.js`. A row can be a favorite, and have a keybinding, when it has a `path` or names its item in `args`, as `args: { pane: { kind, id, url, label } }`; a row that is gone tomorrow, such as a window, does neither |
+| `notes` | `note` | | `notes.open` with `{ note }` (an item or its id), `notes.newNote` with `{ query }`, `notes.newNoteFromText` with `{ item }`; titles only, through JavaScript for Automation |
 | `calendar` | `event` | `hasMeeting` | `calendar.join` and `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.addReminder` with `{ text }`, `calendar.allowAccess`; `host.calendar` and `host.permissions` |
 | `webview` | | | `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape |
 | `wezterm` | `weztermPane` | | `wezterm.focusPane` with `{ pane }` (an item or its number); no rows and no process while WezTerm is not running |
@@ -656,7 +657,9 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `docker` | `container` (with `state`, `addresses`) | | `docker.start`, `docker.stop`, `docker.restart`, `docker.remove`, `docker.showLogs`, `docker.openShell`, `docker.openInBrowser`, `docker.copyId` with `{ container }`; on a row only, not in the palette |
 | `obsidian` | `file` (a note, with `path`) | item key `obsidianNote` | `obsidian.open` with `{ note }`, `obsidian.newNote` and `obsidian.appendToDailyNote` with `{ query }`, `obsidian.openDailyNote` |
 | `zotero` | `zoteroItem` (with `itemType`, `citationKey`, `doi`, `link`, `pdf`) | | `zotero.showItem`, `zotero.openPdf`, `zotero.copyCitationKey`, `zotero.copyReference`, `zotero.copyDoi`, `zotero.copyLink` with `{ item }`; on a row only |
+| `perplexity`, `gemini` | | | `perplexity.ask` and `gemini.ask`, `perplexity.askAboutText` and `gemini.askAboutText`, as `chatgpt`; `askInBrowser` in `lib/ask.js` opens the page |
 | `text` | | `jqInstalled` | `text.formatJson`, `text.minifyJson` with `{ item }`, `text.changeCase` with `{ item, form }` |
+| `sips` | | `isPicture` of a row | `sips.resize` with `{ picture, size }`, `sips.convert` with `{ picture, format }`, `sips.rotate` with `{ picture, degrees }` |
 | `qrcode` | | | `qrcode.show` with `{ item }` |
 | `say` | | `speaking` | `say.text` with `{ item }`, `say.stop` |
 | `fortune` | | | `fortune.show` |

@@ -19,6 +19,7 @@ I built it for myself, to replace existing launchers with one whose functions an
 - **Other Spoons**: every action of a Spoon you have loaded is a command here, with nothing to set up.
 - **Text**: ask Claude or ChatGPT about it, translate it, format JSON, change upper and lower case.
 - **Online accounts**, off at first: your tasks in Todoist, and the pages of your Notion.
+- **Text**: ask Claude, ChatGPT, Gemini or Perplexity about it, translate it, format JSON, change upper and lower case.
 - **Small helpers**: sums, units, QR codes.
 - **Voice** (an experiment): say a command instead of typing it, or dictate a text.
 

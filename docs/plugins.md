@@ -2,23 +2,23 @@
 
 A plugin is a bridge: it connects a tool that can already do the job, such as an app, a command line program, a website or Hammerspoon itself, to the launcher. What no tool does yet is better as a [Spoon](#from-a-plugin-to-a-spoon).
 
-A plugin is one JavaScript file in the `plugins/` folder of your configuration. This one lists the Markdown files of a folder under the prefix `notes ` and opens the one you pick. Save it as `~/.config/Hammerspoon2/commandlayer/plugins/notes.js` and reload Hammerspoon.
+A plugin is one JavaScript file in the `plugins/` folder of your configuration. This one lists the Markdown files of a folder under the prefix `journal ` and opens the one you pick. Save it as `~/.config/Hammerspoon2/commandlayer/plugins/journal.js` and reload Hammerspoon.
 
 ```js
 module.exports = (cl) => {
     const folder = () => cl.host.expand(cl.setting("folder"))
     return {
-        name: "notes",
-        displayName: "Notes",
-        description: "Lists the notes of a folder.",
+        name: "journal",
+        displayName: "Journal",
+        description: "Lists the notes of a journal.",
         configuration: {
-            folder: { type: "string", default: "~/Notes", description: "The folder with the notes." },
+            folder: { type: "string", default: "~/Journal", description: "The folder with the notes." },
         },
-        pickers: [{ name: "notes", title: "Notes", prefix: "notes ", placeholder: "Open a note" }],
+        pickers: [{ name: "journal", title: "Journal", prefix: "journal ", placeholder: "Open a note" }],
         sources: {
-            notes: {
+            journal: {
                 mode: "list",
-                pickers: ["notes"],
+                pickers: ["journal"],
                 rows: () => cl.host.fs.list(folder()).filter((name) => name.endsWith(".md")).map((name) => {
                     const path = `${folder()}/${name}`
                     return { kind: "file", id: path, path, label: name, icon: { file: path }, command: "files.open" }
@@ -26,7 +26,7 @@ module.exports = (cl) => {
             },
         },
         commands: [
-            { id: "notes.openFolder", title: "Open Folder", category: "Notes", run: () => { cl.host.open(folder()) } },
+            { id: "journal.openFolder", title: "Open Folder", category: "Journal", run: () => { cl.host.open(folder()) } },
         ],
     }
 }
@@ -34,7 +34,7 @@ module.exports = (cl) => {
 
 - The rows have the kind `file`, so `cmd+k` offers the file actions on them, such as Copy Path and Reveal in Finder.
 - A command of yours becomes an action of a row when one of its arguments accepts the row's kind. There is nothing else to declare.
-- `"notes.folder"` in `settings.json` sets another folder.
+- `"journal.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 
 ## In your `init.js`
@@ -60,7 +60,7 @@ hs.spoons.use("CommandLayer", {
 - `run` can use everything that your `init.js` has loaded, such as another Spoon.
 - The ids start with the plugin's name.
 - A plugin that needs `cl` is a function, as in a file: `const mine = (cl) => ({ name: "mine", … })`.
-- `plugins: [require("./notes.js")]` takes one from a file of your own choice.
+- `plugins: [require("./journal.js")]` takes one from a file of your own choice.
 
 ## What `cl` offers
 
@@ -92,11 +92,11 @@ All of them, and every part of `cl.host`, are in [`devdocs/design.md`](../devdoc
 
 ## Settings of a plugin
 
-`configuration` declares the settings of a plugin. The setting `folder` of the plugin `notes` is `"notes.folder"` in `settings.json`, and `cl.setting("folder")` reads it. The declaration also gives the control in the settings window, the check of the file and the completion in an editor:
+`configuration` declares the settings of a plugin. The setting `folder` of the plugin `journal` is `"journal.folder"` in `settings.json`, and `cl.setting("folder")` reads it. The declaration also gives the control in the settings window, the check of the file and the completion in an editor:
 
 ```js
 configuration: {
-    folder: { type: "string", default: "~/Notes", description: "The folder with the notes." },
+    folder: { type: "string", default: "~/Journal", description: "The folder with the notes." },
     newestFirst: { type: "boolean", default: true, description: "Shows the newest note first." },
     most: { type: "integer", default: 50, minimum: 1, description: "How many notes are shown." },
     openWith: { type: "string", default: "editor", enum: ["editor", "terminal"], description: "What opens a note." },
@@ -122,12 +122,12 @@ This gives a text field, a switch, a number field, a menu, and a list of entries
 ```js
 context: {
     pandocInstalled: { title: "pandoc", instant: true, get: () => cl.host.hasProgram("pandoc"), hint: "brew install pandoc" },
-    vpnOn: { title: "VPN", get: async () => (await cl.exec("vpn", ["status"])).code === 0, command: "notes.connect", hint: "open the VPN's app" },
+    vpnOn: { title: "VPN", get: async () => (await cl.exec("vpn", ["status"])).code === 0, command: "journal.connect", hint: "open the VPN's app" },
 },
 requires: ["pandocInstalled"],
 commands: [
-    { id: "notes.connect", title: "Connect", category: "Notes", run: () => cl.exec("vpn", ["up"]) },
-    { id: "notes.publish", title: "Publish", category: "Notes", requires: ["vpnOn"], run: () => { /* … */ } },
+    { id: "journal.connect", title: "Connect", category: "Journal", run: () => cl.exec("vpn", ["up"]) },
+    { id: "journal.publish", title: "Publish", category: "Journal", requires: ["vpnOn"], run: () => { /* … */ } },
 ],
 ```
 
@@ -188,15 +188,15 @@ A matcher finds rows for a spoken sentence. It is a command that gets `{ text, g
 
 ```js
 commands: [{
-    id: "notes.match", title: "Find a Note in What Was Said", palette: false, after: "stay",
+    id: "journal.match", title: "Find a Note in What Was Said", palette: false, after: "stay",
     run: ({ text }) => {
         const name = /^note (.+)/i.exec(text)?.[1]
-        return name && { rows: [{ label: `New note: ${name}`, command: "notes.create", args: { name } }], certain: true }
+        return name && { rows: [{ label: `New note: ${name}`, command: "journal.create", args: { name } }], certain: true }
     },
 }],
 ```
 
-Add it to the order: `"voice.matchers": ["voice.matchName", "voice.matchList", "notes.match", "voice.matchPrefix", "fm.match"]`.
+Add it to the order: `"voice.matchers": ["voice.matchName", "voice.matchList", "journal.match", "voice.matchPrefix", "fm.match"]`.
 
 ## Keys and passwords
 
