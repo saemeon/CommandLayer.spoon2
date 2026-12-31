@@ -1675,3 +1675,6 @@ Owner: "The theme preview is really buggy … it's slow". Measured in the app: a
 - After a change in the window the files are loaded at once. A change made in an editor still waits, as an editor can write more than once.
 - The picture has 0.6 of its size, about 57 ms.
 - The real list cannot be in the window: `hs.ui` puts only a web page there. It could only lie beside or over it as a window of its own.
+
+## [2026-12-31] done | KeyPanel draws the border itself
+Owner, through the session of KeyPanel: "tell command layer to do it", "i mean regarding the border". KeyPanel has `borderWidth` in a look since 0.4.0, so our own copy of its layer `panel` and the list of its other layers are gone. The line is now on the edge of the panel, half of it outside, so the panel looks half the border's width larger on each side.

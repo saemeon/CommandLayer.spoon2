@@ -13,7 +13,6 @@ const SCREEN = { x: 100, y: 0, w: 1400, h: 800 }
 // The Spoon as far as it is used: a pick closes the panel, but not of a row that stays or leads.
 function keyPanelSpoon(made) {
     return {
-        layers: { panel: ({ frame }) => [{ type: "rectangle", strokeWidth: 1, frame }] },
         create(options) {
             const state = { options, rows: options.rows, selected: 0, isVisible: false }
             const panel = {
@@ -111,7 +110,7 @@ describe("the key panel", () => {
         opened()
         const look = lookOf("guide", { borderColor: "#FF0033", borderWidth: 4, cornerRadius: 20, backgroundColor: "#00000080" })
         assert.deepEqual([look.extends, look.radius, look.colors], ["guide", 20, { background: "#00000080", border: "#FF0033" }])
-        assert.deepEqual(look.layers[0]({ look, frame: { x: 40, y: 40, w: 100, h: 50 } }), [{ type: "rectangle", strokeWidth: 4, frame: { x: 42, y: 42, w: 96, h: 46 } }])
+        assert.deepEqual([look.borderWidth, "layers" in look], [4, false], "the Spoon draws the border, and brings its own layers")
         const { colors } = lookOf("tiles", { textColor: "#FF0", subTextColor: "#00FF00", selectionColor: "#0000FF" })
         assert.deepEqual([colors.text, colors.dim, colors.selection, colors.selectionBorder], ["#FF0", "#00FF00", "#0000FF", "#ffff008c"])
         assert.equal(lookOf("tiles", { textColor: "#FFFFFF80" }).colors.dim, "#ffffff4d")

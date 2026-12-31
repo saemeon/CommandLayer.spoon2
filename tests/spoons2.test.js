@@ -110,6 +110,10 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
         const called = { KeyPanel: ["create"], RichChooser: ["create", "themes", "lookFromTheme", "picture"], VoiceInput: [...new Set([...voice.matchAll(/\bask\("(\w+)"/g)].map(([, method]) => method))] }
         assert.ok(called.VoiceInput.includes("listen"))
         for (const [name, methods] of Object.entries(called)) for (const method of methods) assert.equal(typeof spoons[name][method], "function", `${name}.${method}()`)
-        assert.equal(typeof spoons.KeyPanel.layers.panel, "function")
+        // It draws the border of the person's style.
+        const { lookOf } = require("../CommandLayer.spoon2/host/keypanel.js")
+        const { colors, borderWidth, radius } = lookOf("tiles", { borderColor: "#FF0033", borderWidth: 4, cornerRadius: 20 })
+        const [line] = spoons.KeyPanel.layers.panel({ look: { colors: { background: "#000000", ...colors }, borderWidth, radius, shadow: 0 }, places: { panel: { x: 40, y: 40, w: 100, h: 50 } } }).filter((element) => element.strokeWidth)
+        assert.equal(line.strokeWidth, 4)
     })
 })

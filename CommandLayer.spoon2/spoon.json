@@ -1,7 +1,7 @@
 {
     "name": "CommandLayer",
     "author": "Simon Niederberger",
-    "version": "0.125.2",
+    "version": "0.125.3",
     "description": "A keyboard launcher shaped like VS Code's command palette: apps, files, windows, tabs, menu items and commands.",
     "minimumHSVersion": "2.0.1"
 }

@@ -10,19 +10,6 @@ const { frameOf } = require("./screens.js")
 /** The Spoon, or nothing while it is not loaded. Asked each time, as it may be loaded later. */
 const loaded = () => /** @type {any} */ (hs.spoons).KeyPanel
 
-// What the Spoon draws on the panel, from the bottom to the top.
-const ABOVE = ["title", "lines", "tiles", "selection", "icons", "keys", "labels", "descriptions", "marks"]
-
-// The Spoon's line around the panel is one point wide. It is drawn on the edge of its frame, half
-// of it outside, so a wider one needs a smaller frame.
-function panelWithBorder(context) {
-    const width = context.look.borderWidth
-    return loaded().layers.panel(context).map((element) => {
-        const { x, y, w, h } = element.frame
-        return { ...element, strokeWidth: width, frame: { x: x + width / 2, y: y + width / 2, w: w - width, h: h - width } }
-    })
-}
-
 const twoDigits = (share) => Math.round(share * 255).toString(16).padStart(2, "0")
 
 /** A colour with only a share of its own strength. */
@@ -36,7 +23,7 @@ function weaker(color, share) {
  * @param {string} name The look it starts from
  * @param {Record<string, any>} [style]
  */
-function lookOf(name, { backgroundColor, borderColor, textColor, subTextColor, selectionColor, borderWidth = 1, cornerRadius } = {}) {
+function lookOf(name, { backgroundColor, borderColor, textColor, subTextColor, selectionColor, borderWidth, cornerRadius } = {}) {
     const colors = {
         ...(textColor && {
             text: textColor, symbol: textColor, dim: weaker(textColor, 0.6), key: weaker(textColor, 0.14),
@@ -47,7 +34,7 @@ function lookOf(name, { backgroundColor, borderColor, textColor, subTextColor, s
         ...(subTextColor && { dim: subTextColor }),
         ...(selectionColor && { selection: selectionColor }),
     }
-    return { extends: name, colors, borderWidth, ...(cornerRadius !== undefined && { radius: cornerRadius }), layers: [panelWithBorder, ...ABOVE] }
+    return { extends: name, colors, ...(borderWidth !== undefined && { borderWidth }), ...(cornerRadius !== undefined && { radius: cornerRadius }) }
 }
 
 /**
