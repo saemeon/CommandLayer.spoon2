@@ -1726,4 +1726,3 @@ Owner: "It should really be cohesive, coherent, sharp to the point, not redundan
 - Missing: windows, and the permissions that the Spoons need.
 - Doubled: the keys and what a command is stood in the README and in "Using the launcher"; the credits in the README and in `PRIOR_ART.md`.
 - "Using the launcher" has contents in four groups, and its sections follow them. "Writing a plugin" begins with the coding agent.
-||||||| 91e90f5

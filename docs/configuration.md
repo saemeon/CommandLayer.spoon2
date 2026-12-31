@@ -433,8 +433,6 @@ Without RichChooser, the plugin Hammerspoon Chooser draws the list. It has setti
 ```
 
 - `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
-||||||| 91e90f5
-- They have the theme of [the list](#a-list-drawn-by-richchooser): `richchooser.theme` and `richchooser.lightTheme`. `quickOpen.style` goes over it here too.
 
 ## Menu bar
 
