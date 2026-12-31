@@ -13,15 +13,20 @@ The goal is to do all that other launchers can do, and more, as soon as possible
 
 ## What it does
 
-One launcher to search for commands and actions and to run them. It dispatches to other tools (macOS, your apps, command line tools, other Spoons) and has little logic of its own beyond search and run.
-
-- **Search** by keyboard or voice (experimental, [how to set it up](docs/using.md#voice)).
-- **Control** apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.
+One launcher to search for commands and actions, and to run them. It dispatches to other tools (macOS, your apps, command line tools, other Spoons) and has little logic of its own beyond search and run.
 
 <details>
-<summary><b>Detailed list</b>, by topic: 95 plugins</summary>
+<summary><b>Search</b> by keyboard or voice.</summary>
 
-Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. Each one can be switched off.
+- **Keyboard**: a few letters are enough. They need not stand together, and small typing mistakes are fine.
+- **Voice**: hold a key and say a command, or dictate a text. This is experimental: [how to set it up](docs/using.md#voice).
+
+</details>
+
+<details>
+<summary><b>Control</b> apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.</summary>
+
+The whole list, by topic: 95 plugins. Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. Each one can be switched off.
 
 **Spoons**
 
@@ -171,8 +176,26 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 
 </details>
 
-- **Extend** it: a plugin is a few lines of JavaScript, and a coding agent can [write it for you](docs/plugins.md). Every Spoon you load adds its actions too.
-- **Style** it: choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), also one of VS Code.
+<details>
+<summary><b>Extend</b> it with a few lines of JavaScript, or let a coding agent write them.</summary>
+
+- **Plugins**: [write one](docs/plugins.md) for your own tool or list.
+- **Without code**: add links, shell commands and lists in the settings.
+- **Spoons**: every Spoon you load adds its actions too.
+
+</details>
+
+<details>
+<summary><b>Configure</b> its look, the order of the rows, the keys and every list.</summary>
+
+- **Look**: choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), also one of VS Code.
+- **Order**: rank the rows by [how well they match, and by what you used last, most or often](docs/configuration.md#search-and-ranking). A plugin can bring its own ranking.
+- **Settings window**: "Open Settings" shows every setting, list and key (macOS 26 or later).
+- **Text files**: the same settings are in `settings.json` and `keybindings.json`, for your dotfiles.
+
+![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)
+
+</details>
 
 ![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
 
@@ -198,14 +221,6 @@ macOS asks for the Accessibility permission, and for each app the launcher contr
 > Hammerspoon then controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
 
 The keys are those of VS Code: `cmd+shift+p` lists the commands, `cmd+p` the files. `cmd+k` shows what you can do with the selected row. A word and a space opens one list, such as `windows `; type `?` to see them all. [More](docs/using.md)
-
-## Make it yours
-
-![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)
-
-- **Settings window**: "Open Settings" shows every setting, list and key (macOS 26 or later).
-- **Text files**: the same settings are in `settings.json` and `keybindings.json`, for your dotfiles.
-- **Your own**: add links, shell commands and lists in the settings, or [write a plugin](docs/plugins.md).
 
 ## Documentation
 
