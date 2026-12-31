@@ -194,6 +194,9 @@ describe("the setting for what draws the list", () => {
         assert.deepEqual(properties["richchooser.theme"].enum, ["", "Dark Modern", "Quiet Light"])
         assert.deepEqual(properties["richchooser.lightTheme"].enum, ["", "Quiet Light"])
         assert.equal(properties["richchooser.theme"].enumItemLabels[0], "Default")
+        // Each look says what it is like, and a look comes before the colours that go over it.
+        assert.deepEqual(properties["richchooser.look"].enumDescriptions.map((text) => text.split(" ")[0]), ["One", "Small"])
+        assert.ok(properties["richchooser.look"].order < properties["richchooser.theme"].order)
         assert.equal(richChooser.view.style.theme, "Dark Modern")
         assert.equal((await open(true, { "richchooser.theme": "Gone" })).problems.length, 1)
     })

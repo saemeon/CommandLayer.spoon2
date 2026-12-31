@@ -2,6 +2,15 @@
 
 "use strict"
 
+// What the Spoon's own looks are like. Another look has its name only.
+const ABOUT = {
+    standard: "One line for each row, a header and a footer. Orange and gold.",
+    plain: "Only names and a highlight. Grey.",
+    vivid: "A large field, large icons, rows of two lines and a strong highlight. Violet.",
+    large: "Large icons and rows of two lines. Grey.",
+    compact: "Small rows without icons, and a frame around the field. Blue.",
+}
+
 module.exports = (cl) => {
     const presenter = cl.host.presenters.richChooser
     const looks = presenter?.looks?.() ?? []
@@ -13,9 +22,9 @@ module.exports = (cl) => {
     } : {}
     // A look of a person's own is a choice too, once the Spoon is loaded.
     const configuration = {
-        theme: { category: "Appearance", order: 1, type: "string", default: "", ...themeChoice(themes, "Default"), description: "The colours of the list, from a theme for VS Code. You can choose from the themes that VS Code and its extensions have on this Mac." },
-        lightTheme: { category: "Appearance", order: 2, type: "string", default: "", ...themeChoice(themes.filter(({ type }) => type === "light"), "The same theme"), description: "Another theme for when macOS is in light mode. It needs a theme above." },
-        look: { category: "Appearance", order: 3, type: "string", ...(looks.length && { enum: looks }), default: "standard", description: "The sizes and the layout of the list, and its colours when no theme is chosen. You can add your own look in your init.js." },
+        look: { category: "Appearance", order: 1, type: "string", ...(looks.length && { enum: looks, enumDescriptions: looks.map((name) => ABOUT[name] ?? "") }), default: "standard", description: "The sizes and the layout of the list, and its colours when no theme is chosen. You can add your own look in your init.js." },
+        theme: { category: "Appearance", order: 2, type: "string", default: "", ...themeChoice(themes, "Default"), description: "The colours of the list, from a theme for VS Code. You can choose from the themes that VS Code and its extensions have on this Mac." },
+        lightTheme: { category: "Appearance", order: 3, type: "string", default: "", ...themeChoice(themes.filter(({ type }) => type === "light"), "The same theme"), description: "Another theme for when macOS is in light mode. It needs a theme above." },
         width: { order: 4, type: "number", exclusiveMinimum: 0, description: "The width of the launcher, in points. By default it is that of the look." },
         textSize: { order: 5, type: "number", exclusiveMinimum: 0, description: "The size of the name in each row, in points. By default it is that of the look." },
     }
