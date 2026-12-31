@@ -41,15 +41,17 @@ function searchArgs(query, root) {
 }
 
 /**
- * Reads what `mdfind -attr kMDItemLastUsedDate` prints, newest first.
+ * Reads what `mdfind -attr` prints for a date, newest first.
  * @param {string} stdout
+ * @param {string} [date] The attribute
  * @returns {string[]} Paths
  */
-function parseRecent(stdout) {
+function parseRecent(stdout, date = "kMDItemLastUsedDate") {
+    const mark = `   ${date} = `
     const files = []
     for (const line of stdout.split("\n")) {
-        const at = line.lastIndexOf("   kMDItemLastUsedDate = ")
-        if (at > 0) files.push({ path: line.slice(0, at), used: line.slice(at + 25) })
+        const at = line.lastIndexOf(mark)
+        if (at > 0) files.push({ path: line.slice(0, at), used: line.slice(at + mark.length) })
     }
     return files.filter((file) => file.used !== "(null)")
         .sort((a, b) => a.used < b.used ? 1 : a.used > b.used ? -1 : 0).map((file) => file.path)
@@ -64,6 +66,10 @@ function parseLine(text) {
     const [, name, line] = /^(.*[^:\s]):(\d*)$/.exec(text.trim()) ?? [null, text.trim(), ""]
     return Number(line) >= 1 ? { name, line: Number(line) } : { name }
 }
+
+// What a browser has not finished yet.
+const UNFINISHED = /\.(crdownload|download|part|partial)$/i
+const DOWNLOADED_DAYS = 365
 
 const withoutSlash = (path) => path.length > 1 ? path.replace(/\/$/, "") : path
 const nameOf = (path) => withoutSlash(path).slice(withoutSlash(path).lastIndexOf("/") + 1)
@@ -115,6 +121,33 @@ function plugin(cl) {
         if (recent === null) return readRecent().then(build)
         readRecent()
         return build(recent)
+    }
+
+    // By the date a file came into the folder: its own dates can be those of the server or an archive.
+    async function downloads(signal) {
+        const folder = withoutSlash(cl.host.expand(cl.setting("downloadsFolder")))
+        const { code, stdout, stderr } = await cl.exec("/usr/bin/mdfind", ["-onlyin", folder, "-attr", "kMDItemDateAdded", `kMDItemDateAdded >= $time.today(-${DOWNLOADED_DAYS})`], { signal })
+        if (signal?.aborted) return []
+        if (code !== 0) { cl.log("error", `mdfind: ${stderr}`); return [] }
+        return parseRecent(stdout, "kMDItemDateAdded").filter((path) => parentOf(path) === folder && !UNFINISHED.test(path)).slice(0, cl.setting("recentLimit"))
+    }
+    const kindOf = (path) => cl.host.fs.isDirectory(path) ? "folder" : "file"
+
+    async function openLatestDownload() {
+        const [path] = await downloads()
+        if (!path) { cl.alert("No download found"); return undefined }
+        return cl.executeCommand("system.open", { target: [path] })
+    }
+
+    async function moveTo({ target: item, folder }) {
+        const into = withoutSlash(folder.path)
+        for (const path of pathsOf(item).map(withoutSlash)) {
+            const to = `${into}/${nameOf(path)}`
+            if (cl.host.fs.exists(to)) { cl.alert(`${nameOf(into)} has ${nameOf(path)} already`); return }
+            const { code, stderr } = await cl.exec("/bin/mv", ["-n", path, `${into}/`])
+            if (code !== 0) { cl.alert(`Could not move ${nameOf(path)}: ${stderr.trim().split("\n")[0]}`); return }
+        }
+        cl.alert(`Moved to ${short(into)}`)
     }
 
     async function searchRows(query, ctx, signal) {
@@ -175,18 +208,19 @@ function plugin(cl) {
         kind: ["file", "folder", "project"], pick: "files", current: "finderSelection", preferCurrent: true,
         placeholder: "Search files by name",
     }
-    const SYMBOLS = { open: "doc", openInEditor: "chevron.left.forwardslash.chevron.right", openInTerminal: "terminal", revealInFinder: "folder", copyPath: "doc.on.doc" }
+    const SYMBOLS = { open: "doc", openInEditor: "chevron.left.forwardslash.chevron.right", openInTerminal: "terminal", revealInFinder: "folder", copyPath: "doc.on.doc", copy: "doc.on.clipboard" }
     const command = (id, title, run) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target }, run: ({ target: item }) => run(item) })
 
     return {
         name: "files", displayName: "Files",
-        description: "Lists recent files and finds files by name, with Spotlight. Opens them, also in the editor or terminal, shows them in Finder and copies their path.",
+        description: "Lists recent files and finds files by name, with Spotlight. Opens them, also in the editor or terminal, shows them in Finder, and copies or moves them. A second list has your downloads, the latest first.",
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             recentDays: { type: "integer", minimum: 1, default: 7, description: "How many days back a file counts as recently used." },
             recentLimit: { type: "integer", minimum: 1, default: 25, description: "At most this many recent files, before anything is typed." },
             searchLimit: { type: "integer", minimum: 1, default: 200, description: "At most this many files found by typing." },
             searchRoot: { type: "string", default: "~", description: "The folder file search looks in." },
+            downloadsFolder: { type: "string", default: "~/Downloads", description: "The folder of your downloads. Spotlight must know it." },
         },
         commands: [
             command("open", "Open", (item) => cl.executeCommand("system.open", { target: pathsOf(item) })),
@@ -197,15 +231,25 @@ function plugin(cl) {
             command("openInTerminal", "Open in Terminal", (item) =>
                 cl.executeCommand("terminal.open", { target: item.kind === "file" ? parentOf(item.path) : item.path })),
             command("revealInFinder", "Reveal in Finder", (item) => cl.executeCommand("system.reveal", { target: pathsOf(item) })),
+            command("copy", "Copy", (item) => { if (!cl.host.clipboard.writeFiles(pathsOf(item))) cl.alert(`Could not copy ${item.label ?? nameOf(item.path)}`) }),
             command("copyPath", "Copy Path", (item) => cl.executeCommand("system.copy", { text: pathsOf(item).join("\n") })),
+            {
+                id: "files.moveTo", title: "Move to…", category: "File", icon: { symbol: "folder.badge.plus" },
+                args: { target, folder: { kind: "folder", pick: "files", placeholder: "Type the name or path of a folder" } }, run: moveTo,
+            },
+            { id: "files.openLatestDownload", title: "Open Latest Download", category: "File", icon: { symbol: "arrow.down.circle" }, run: openLatestDownload },
         ],
         sources: {
             "files.recent": { mode: "list", kinds: ["file"], pickers: ["files"], rows: recentRows },
+            "files.downloads": { mode: "list", kinds: ["file", "folder"], pickers: ["files.downloads"], rows: async (query, ctx, signal) => (await downloads(signal)).map((path) => row(path, kindOf(path))) },
             "files.path": { mode: "search", kinds: ["file", "folder"], pickers: ["files", "root"], rows: pathRows },
             "files.search": { mode: "search", kinds: ["file", "folder"], pickers: ["files"], rows: searchRows },
         },
         previews: { file: preview, folder: preview, project: preview },
-        pickers: [{ name: "files", description: "Files you used lately, and any file by its name once you type.", title: "Files", prefix: "files ", placeholder: "Search files by name", empty: "No files" }],
+        pickers: [
+            { name: "files", description: "Files you used lately, and any file by its name once you type.", title: "Files", prefix: "files ", placeholder: "Search files by name", empty: "No files" },
+            { name: "files.downloads", description: "What came into your Downloads folder, the latest first.", title: "Downloads", prefix: "downloads ", placeholder: "The latest downloads", empty: "No downloads", order: "given" },
+        ],
         keybindings: [{ key: "cmd+p", command: "quickOpen", args: { query: "files " } }],
         context: {
             // What is selected in Finder, or its front folder; only while Finder is in front.

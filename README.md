@@ -11,14 +11,15 @@ I built it for myself, to replace existing launchers with one whose functions an
 ## What it does
 
 - **Apps and windows**: open and quit apps, go to a window, move it to a half, a third or the next screen, change desktops.
-- **Files and projects**: find files, open recent projects, search text in a folder.
+- **Files and projects**: find files, open the latest download or a recent project, search text in a folder.
 - **Browser**: open tabs, bookmarks and history, search the web.
 - **Menu items**: run any menu item of the app in front.
 - **Developer tools**: git and GitHub, SSH hosts, tasks, Homebrew, Python tools, sessions of Claude Code.
-- **System**: System Settings, sound, playback, Bluetooth, downloads, screenshots, Shortcuts, processes.
+- **System**: System Settings, sound, playback, Bluetooth, screenshots, Shortcuts, processes and the ports they use.
 - **Other Spoons**: every action of a Spoon you have loaded is a command here, with nothing to set up.
-- **Small helpers**: sums, units, translation, QR codes.
-- **Voice** (an experiment): say a command instead of typing it.
+- **Text**: ask Claude or ChatGPT about it, translate it, format JSON, change upper and lower case.
+- **Small helpers**: sums, units, QR codes.
+- **Voice** (an experiment): say a command instead of typing it, or dictate a text.
 
 Most of this is done by tools that are already there, such as Spotlight, ripgrep, git and the Shortcuts app. Some features need their tool installed. The [reference](docs/reference.md) lists every plugin with what it needs.
 

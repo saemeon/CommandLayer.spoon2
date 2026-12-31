@@ -52,6 +52,33 @@ function measured(processes, before, ms) {
     }).sort(byCpu)
 }
 
+/**
+ * Reads what `lsof -Fpcn` prints about the ports that programs listen on.
+ * @param {string} stdout
+ * @returns {{ port: number, pid: number, name: string, isLocal: boolean }[]} One for each program and
+ *   port, by port. `isLocal`: only this Mac can connect
+ */
+function parsePorts(stdout) {
+    const ports = new Map()
+    let pid = 0
+    let name = ""
+    for (const line of stdout.split("\n")) {
+        const value = line.slice(1)
+        if (line[0] === "p") pid = Number(value)
+        else if (line[0] === "c") name = value
+        else if (line[0] === "n") {
+            const [, address, port] = /^(.*):(\d+)$/.exec(value) ?? []
+            if (!port) continue
+            const isLocal = /^(127\.|\[::1\]$|localhost$)/.test(address)
+            // A program has one line for each kind of address.
+            const known = ports.get(`${pid}:${port}`)
+            if (known) known.isLocal &&= isLocal
+            else ports.set(`${pid}:${port}`, { port: Number(port), pid, name, isLocal })
+        }
+    }
+    return [...ports.values()].sort((a, b) => a.port - b.port)
+}
+
 function plugin(cl) {
     let waiting = false
     /** @type {{ processes: ReturnType<typeof parseProcesses>, at: number } | null} */
@@ -92,6 +119,23 @@ function plugin(cl) {
         }))
     }
 
+    // A port is listed as its process, so what ends a process ends what holds the port.
+    async function portRows(query, ctx, signal) {
+        const [{ stdout }, running] = await Promise.all([
+            cl.exec("/usr/sbin/lsof", ["-nP", "-iTCP", "-sTCP:LISTEN", "-Fpcn"], { signal }), cl.exec("/bin/ps", ["-Ao", COLUMNS], { signal }),
+        ])
+        if (signal.aborted) return []
+        // lsof cuts a long name.
+        const programs = new Map(parseProcesses(running.stdout).map((process) => [process.pid, process]))
+        return parsePorts(stdout).map(({ port, pid, name, isLocal }) => {
+            const program = programs.get(pid)
+            return {
+                kind: "process", id: `${pid}:${port}`, label: `${program?.name ?? name} on port ${port}`, pid, port, program: program?.command,
+                description: `${isLocal ? "Only from this Mac" : "Also from the network"} · pid ${pid}`, icon: { symbol: "network" },
+            }
+        })
+    }
+
     async function send(signal, process) {
         // To kill, 0 and negative numbers mean whole groups of processes.
         if (!Number.isInteger(process?.pid) || process.pid <= 0) { cl.alert("No process to quit"); return }
@@ -108,7 +152,7 @@ function plugin(cl) {
 
     return {
         name: "processes", displayName: "Processes",
-        description: "Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. The list comes from ps, and kill ends a process.",
+        description: "Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list has the ports that your programs listen on. The lists come from ps and lsof, and kill ends a process.",
         configuration: {
             refreshSeconds: { type: "number", minimum: 1, default: 2, description: "Seconds between two reads while the processes are shown." },
             limit: { type: "integer", minimum: 1, default: 50, description: "At most this many processes, the busiest." },
@@ -123,12 +167,21 @@ function plugin(cl) {
                 confirm: ({ process }) => `Force quit ${process?.label ?? "this process"}? Anything unsaved in it is lost.`,
                 run: ({ process }) => send("-9", process),
             },
+            {
+                id: "processes.openPort", title: "Open in the Browser", category: "Process", icon: { symbol: "globe" }, palette: false,
+                args: { process: { kind: "process", when: "port" } },
+                run: ({ process }) => { const url = `http://localhost:${process.port}`; return cl.executeCommand("browser.open", { page: { kind: "url", id: url, url, label: url } }) },
+            },
         ],
         sources: {
             processes: { mode: "list", kinds: ["process"], pickers: ["processes"], rows },
+            "processes.ports": { mode: "list", kinds: ["process"], pickers: ["processes.ports"], rows: portRows },
         },
-        pickers: [{ name: "processes", description: "The running processes, busiest first, to look at or to end.", title: "Processes", prefix: "processes ", placeholder: "Processes, busiest first", empty: "No processes", order: "given" }],
+        pickers: [
+            { name: "processes", description: "The running processes, busiest first, to look at or to end.", title: "Processes", prefix: "processes ", placeholder: "Processes, busiest first", empty: "No processes", order: "given" },
+            { name: "processes.ports", description: "The ports that your programs listen on, to see which program holds one and to end it. Those of other users are missing.", title: "Ports", prefix: "ports ", placeholder: "Which program uses a port", empty: "No program listens on a port", order: "given" },
+        ],
     }
 }
 
-module.exports = Object.assign(plugin, { parseProcesses, measured })
+module.exports = Object.assign(plugin, { parseProcesses, parsePorts, measured })

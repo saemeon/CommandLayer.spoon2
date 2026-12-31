@@ -1,5 +1,6 @@
 // Speak a command: hold a key, say it and let the key go. The command or app that was named runs.
-// The Spoon VoiceInput listens and gives the text; what it means is found by the matchers in a setting.
+// Or dictate: the text goes into the app in front. The Spoon VoiceInput listens and gives the text; what
+// a command means is found by the matchers in a setting.
 
 "use strict"
 
@@ -11,6 +12,9 @@ const SPOON = "VoiceInput"
 const TAP = 0.5
 const EVERY = 0.2
 const LONGEST = 30
+// Dictating, a person stops to think.
+const DICTATION_LONGEST = 300
+const DICTATION_QUIET = 2
 // An answer is short.
 const ANSWER_QUIET = 0.6
 const ANSWER_LONGEST = 12
@@ -86,21 +90,34 @@ module.exports = (cl) => {
         if (forList) look()
     }
 
-    async function press() {
+    // The key ends what it began, too.
+    const press = (begin) => async () => {
         if (speaking) { speaking.ear.finish(); return }
         if (!ask("isBuilt")) { await build(); return }
-        listen(true)
+        begin(true)
     }
+
+    // What was heard, or a word on why there is nothing. Null when it was stopped.
+    function textOf(heard) {
+        if (!heard) return null
+        if (heard.error) { say(heard.error); return null }
+        const text = heard.text?.trim()
+        if (!text) cl.alert("Nothing heard")
+        return text || null
+    }
+
+    const dictate = (held) => start((heard) => {
+        const text = textOf(heard)
+        if (text) cl.executeCommand("system.paste", { text })
+    }, { held, quiet: DICTATION_QUIET * cl.setting("silence"), longest: DICTATION_LONGEST })
 
     // Listens for a command. Without a held key it ends when nothing more is said.
     function listen(held) {
         // Some lists give their last rows at once and new ones a moment later, so they are asked while the person speaks.
         for (const { name } of cl.getSources()) if (Object.values(cl.setting("lists")).includes(name)) cl.getRows(name).catch((error) => cl.log("error", `voice: ${error.message}`))
         start((heard) => {
-            if (!heard) return
-            if (heard.error) say(heard.error)
-            else if (heard.text?.trim()) act({ ...heard, text: heard.text.trim() })
-            else cl.alert("Nothing heard")
+            const text = textOf(heard)
+            if (text) act({ ...heard, text })
         }, { held, quiet: cl.setting("silence"), longest: LONGEST })
     }
 
@@ -121,7 +138,7 @@ module.exports = (cl) => {
 
     return {
         name: "voice", displayName: "Voice",
-        description: "Say a command instead of typing it. Give Speak a Command a key: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.",
+        description: "Say a command instead of typing it, or dictate a text into the app in front. Give Speak a Command and Dictate a key each: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.",
         links: { VoiceInput: "https://github.com/saemeon/Spoons2#voiceinput" },
         requires: ["voiceInputLoaded"],
         context: { voiceInputLoaded: {
@@ -129,7 +146,7 @@ module.exports = (cl) => {
             hint: 'Load it in your init.js: hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }). It needs macOS 26.',
         } },
         configuration: {
-            silence: { type: "number", default: 1.2, minimum: 0, description: "For how many seconds you are quiet until what you said is sent. 0 waits for the key." },
+            silence: { type: "number", default: 1.2, minimum: 0, description: "For how many seconds you are quiet until what you said is sent, and twice as long for Dictate. 0 waits for the key." },
             languages: { type: "array", items: { type: "string" }, default: ["en_US"], description: "The languages you speak, such as en_US and de_CH. All are listened for at once. Each must be a language of Dictation in System Settings, Keyboard." },
             prefixes: { type: "array", items: { type: "string" }, default: ["watch"], description: "The prefixes that you can say before a text, such as watch in “watch House”." },
             lists: { type: "object", additionalProperties: { type: "string" }, default: { project: "projects", repository: "projects", link: "quicklinks.links", folder: "zoxide", tab: "browser.tabs", app: "apps", list: "shell.lists" }, description: "The lists whose rows you can say, each with the word that stands for it, such as in project wiki. It can come first or last." },
@@ -137,7 +154,11 @@ module.exports = (cl) => {
         },
         commands: [{
             id: "voice.search", title: "Speak a Command", category: "Voice", keywords: ["speech", "microphone"], icon: { symbol: "mic" },
-            run: press, released: release,
+            run: press(listen), released: release,
+        },
+        {
+            id: "voice.dictate", title: "Dictate", category: "Voice", keywords: ["speech", "microphone", "write"], icon: { symbol: "mic" },
+            run: press(dictate), released: release,
         },
         { id: "voice.matchName", title: "Find a Name in What Was Said", palette: false, after: "stay", run: (said, ctx) => spoken.matchName(cl, said, ctx) },
         { id: "voice.matchList", title: "Find a Row of a List in What Was Said", palette: false, after: "stay", run: (said) => spoken.matchList(cl, said, cl.setting("lists")) },

@@ -35,13 +35,15 @@ All of them can be changed. See [Keys](configuration.md#keys).
 
 `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
 
+`downloads ` lists what came into your Downloads folder, the latest first. "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
+
 ## Actions
 
 Everything the launcher can do is a command, such as Lock Screen. It is what Hammerspoon calls an action of a Spoon, and the actions of [other Spoons](configuration.md#other-spoons) are commands here. The actions of a row are the commands that fit it, such as Reveal in Finder for a file. Without a row, such a command takes what is in front, or asks.
 
 `cmd+k` shows what can be done with the selected row: a file can be opened with another app, copied or shown in Finder; an app can be quit. "Set Keybinding…" gives a row its own key.
 
-`cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud or ask Claude about it.
+`cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud, or ask Claude or ChatGPT about it.
 
 "Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again.
 
@@ -86,6 +88,13 @@ When nothing matches, the launcher offers commands that take your text, such as 
 Lock Screen, Sleep, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.
 
 Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
+
+`ports ` lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
+
+## Text and questions
+
+- "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result.
+- `claude ` and `chatgpt ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts` and `chatgpt.prompts`. ChatGPT opens in the browser. The question is part of the address, so the browser's history keeps it, and ChatGPT decides whether it waits for you to send it.
 
 ## Calendar and reminders
 
@@ -184,6 +193,16 @@ What you mean is found by matchers, one after the other: a name, a row of a list
 **Do What I Say** takes a sentence that names no command, such as "make it darker". Words that several names have, such as "screen", open the search. Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also type `do ` and the sentence.
 
 You see what was picked before it runs. Press return, or say it as above. `"fm.askFirst": false` runs it at once.
+
+### Dictate
+
+"Dictate" writes what you say into the app in front, in place of running it. Give it a key, which works like that of "Speak a Command":
+
+```json
+{ "key": "ctrl+alt+d", "global": true, "command": "voice.dictate" }
+```
+
+It waits twice as long for you to go on, and stops after five minutes. The text is pasted at the end, so it stays on the clipboard. macOS has a dictation of its own, "Start Dictation", which shows the words while you speak.
 
 ## Programs
 

@@ -234,6 +234,14 @@ Your own files:
 ### Plugins
 One item per plugin that is not built yet. The rules are in `CONTRIBUTING.md` and the Reference section of `devdocs/design.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.
 
+#### The first round from the Raycast list, on screen
+done when: seen on screen (owner)
+- [ ] `chatgpt ` and a question opens ChatGPT with the question filled in or sent; "Ask about Selected Text…" too
+- [ ] a key on `voice.dictate`: the words are in the app in front, held and tapped
+- [ ] `downloads ` lists the latest first; Copy and then `cmd+v` in Finder gives the file; Move to… moves it
+- [ ] `ports ` lists a local server; Quit ends it
+- [ ] Change Case… and Format JSON replace the selected text in an editor and in a browser
+
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database
 - Lua: `extensions/browser/session.lua`, `browser.lua` (favicons)

@@ -21,16 +21,19 @@ A prefix of a word ends with a space.
 | `brew install ` | Brew: Install… | [Homebrew](#homebrew) |
 | `brew search ` | Brew: Search for… | [Homebrew](#homebrew) |
 | `calendar ` | Calendar | [Calendar](#calendar) |
+| `chatgpt ` | ChatGPT: Ask… | [ChatGPT](#chatgpt) |
 | `claude ` | Claude: Ask… | [Claude](#claude) |
 | `context ` | Context | [Context](#context) |
 | `displays ` | Displays | [Displays](#displays) |
 | `do ` | Apple's Language Model: Do What I Say | [Apple's Language Model](#apples-language-model) |
+| `downloads ` | Downloads | [Files](#files) |
 | `files ` | Files | [Files](#files) |
 | `history ` | History | [Browser](#browser) |
 | `icons ` | Icons | [Codicons](#codicons) |
 | `imdb ` | IMDb: Search for… | [IMDb](#imdb) |
 | `issues ` | Your Issues | [GitHub](#github) |
 | `menus ` | App Menus | [App Menus](#app-menus) |
+| `ports ` | Ports | [Processes](#processes) |
 | `processes ` | Processes | [Processes](#processes) |
 | `projects ` | Projects | [Projects](#projects) |
 | `prs ` | Your Pull Requests | [GitHub](#github) |
@@ -180,6 +183,16 @@ Prefix: `calendar `, `remind `
 | --- | --- | --- |
 | `calendar.days` | `2` | How many days are listed, today included. |
 
+### ChatGPT
+
+Asks ChatGPT about the selected text, or what you type. The question opens in the browser, where you are signed in or not. It is part of the page's address, so the browser's history keeps it.
+
+Prefix: `chatgpt `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `chatgpt.prompts` | a list | The questions that are offered for a selected text. |
+
 ### Claude
 
 Lists the running sessions of Claude Code and goes to one. Asks Claude about the selected text, or what you type: the question opens in Claude's app, or in a terminal with Claude Code.
@@ -241,12 +254,13 @@ Keeps the rows you choose at the top of the first list. Press cmd+k on a row, su
 
 ### Files
 
-Lists recent files and finds files by name, with Spotlight. Opens them, also in the editor or terminal, shows them in Finder and copies their path.
+Lists recent files and finds files by name, with Spotlight. Opens them, also in the editor or terminal, shows them in Finder, and copies or moves them. A second list has your downloads, the latest first.
 
-Prefix: `files `
+Prefix: `files `, `downloads `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| `files.downloadsFolder` | `"~/Downloads"` | The folder of your downloads. Spotlight must know it. |
 | `files.recentDays` | `7` | How many days back a file counts as recently used. |
 | `files.recentLimit` | `25` | At most this many recent files, before anything is typed. |
 | `files.searchLimit` | `200` | At most this many files found by typing. |
@@ -393,9 +407,9 @@ Prefix: `spoons `
 
 ### Processes
 
-Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. The list comes from ps, and kill ends a process.
+Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list has the ports that your programs listen on. The lists come from ps and lsof, and kill ends a process.
 
-Prefix: `processes `
+Prefix: `processes `, `ports `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -556,6 +570,16 @@ Opens folders and runs commands in the terminal app that you choose in the setti
 | `terminal.application` | `"terminal"` | The terminal a folder opens in and a command runs in. |
 | `terminal.shell` |  | The shell a command runs in, as a login shell; empty for $SHELL. |
 
+### Text
+
+Changes the selected text in its place: formats JSON, and changes between upper and lower case, camelCase, snake_case and others. Without a selection it changes the text that you copied. JSON is formatted by jq, which macOS brings.
+
+Can use jq: brew install jq.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `text.indent` | `2` | How many spaces each level of formatted JSON is indented. |
+
 ### Text Search
 
 Searches the text of all files in a folder as you type. A line you pick opens in the editor. The results come from ripgrep's rg.
@@ -609,7 +633,7 @@ Prefix: `uv `, `uv install `
 
 ### Voice
 
-Say a command instead of typing it. Give Speak a Command a key: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.
+Say a command instead of typing it, or dictate a text into the app in front. Give Speak a Command and Dictate a key each: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.
 
 Needs The Spoon VoiceInput: Load it in your init.js: hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }). It needs macOS 26.
 
@@ -619,7 +643,7 @@ Needs The Spoon VoiceInput: Load it in your init.js: hs.spoons.use("VoiceInput",
 | `voice.lists` | a list | The lists whose rows you can say, each with the word that stands for it, such as in project wiki. It can come first or last. |
 | `voice.matchers` | a list | The commands that find what you meant, asked in this order until one finds something: a name, a row of a list such as a project, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens. |
 | `voice.prefixes` | `["watch"]` | The prefixes that you can say before a text, such as watch in “watch House”. |
-| `voice.silence` | `1.2` | For how many seconds you are quiet until what you said is sent. 0 waits for the key. |
+| `voice.silence` | `1.2` | For how many seconds you are quiet until what you said is sent, and twice as long for Dictate. 0 waits for the key. |
 
 ### VS Code
 

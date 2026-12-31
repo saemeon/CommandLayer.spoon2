@@ -34,5 +34,7 @@ module.exports = (host) => ({
     clipboard: {
         read: () => hs.pasteboard.readString(),
         write: (text) => hs.pasteboard.writeString(text),
+        // The files themselves, as Finder copies them.
+        writeFiles: (paths) => hs.pasteboard.writeURLs(paths.map((path) => hs.fs.urlFromPath(path))),
     },
 })

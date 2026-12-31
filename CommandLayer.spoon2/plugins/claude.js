@@ -3,9 +3,10 @@
 
 "use strict"
 
+const { askCommands, prompts } = require("../lib/ask.js")
+
 // Of a link's text the app keeps this many characters.
 const LINK_MAX = 14000
-const OTHER = "Other question…"
 
 // What a session does, as the person sees it, in the order that needs them first.
 const STATES = { waiting: "Waiting for you", idle: "Ready", busy: "Working" }
@@ -46,13 +47,6 @@ function plugin(cl) {
         return cl.executeCommand("terminal.run", { cmd: ["claude", "--tools", "", "--", prompt], target: cl.host.expand("~"), title: "Ask Claude" })
     }
 
-    async function askAboutText({ item, prompt }) {
-        const text = item?.text ?? (typeof item === "string" ? item : "")
-        if (!text.trim()) { cl.alert("No text selected"); return undefined }
-        const question = prompt === OTHER ? await cl.executeCommand("quickOpen.input", { placeholder: "What about this text" }) : prompt
-        return question ? ask(`${question}\n\n<text>\n${text}\n</text>`) : undefined
-    }
-
     async function sessionRows() {
         const [listed, processes] = await Promise.all([cl.exec("claude", ["agents", "--json"]), cl.exec("/bin/ps", ["-axo", "pid=,ppid=,comm="])])
         if (listed.code !== 0) return []
@@ -85,11 +79,7 @@ function plugin(cl) {
         links: { "Claude Code": "https://code.claude.com/docs" },
         requires: ["claudeInstalled"],
         configuration: {
-            prompts: {
-                type: "array", items: { type: "string" },
-                default: ["Explain this", "Summarise this in three sentences", "Correct the spelling and grammar, and give only the corrected text", "Translate this into English"],
-                description: "The questions that are offered for a selected text.",
-            },
+            prompts,
             openIn: {
                 type: "string", enum: ["app", "terminal"], enumItemLabels: ["Claude's app", "Terminal"], default: "app",
                 enumDescriptions: ["The question is filled in, and you send it.", "Claude Code starts with the question. It gets no tools there, so it only answers."],
@@ -106,18 +96,7 @@ function plugin(cl) {
                 args: { place: { kind: ["project", "folder"], pick: "projects", placeholder: "In which project" } },
                 run: ({ place }) => cl.executeCommand("system.open", { target: `claude://code/new?folder=${encodeURIComponent(cl.host.expand(place.path ?? place))}`, title: "New Claude Session" }),
             },
-            {
-                id: "claude.askAboutText", title: "Ask about Selected Text…", category: "Claude", icon: { symbol: "sparkles" },
-                args: {
-                    item: { kind: "text", current: "wholeSelectedText", preferCurrent: true, optional: true },
-                    prompt: { options: () => [...cl.setting("prompts"), OTHER], placeholder: "What about this text" },
-                },
-                run: askAboutText,
-            },
-            {
-                id: "claude.ask", title: "Ask ${query}", category: "Claude", icon: { symbol: "sparkles" }, prefix: "claude ",
-                args: { query: { text: true, placeholder: "Ask Claude" } }, run: ({ query }) => ask(query),
-            },
+            ...askCommands(cl, { name: "claude", displayName: "Claude", ask }),
         ],
         sources: { "claude.sessions": { mode: "list", kinds: ["claudeSession"], pickers: ["claude.sessions"], rows: sessionRows } },
         pickers: [{ name: "claude.sessions", title: "Claude Sessions", prefix: "sessions ", placeholder: "Go to a session", empty: "No session is running", order: "given", description: "The running sessions of Claude Code: those that wait for you first, then those that are ready, then those that work." }],

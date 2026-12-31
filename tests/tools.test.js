@@ -14,7 +14,7 @@ const wait = async (times = 8) => { for (let i = 0; i < times; i++) await tick()
 function launcher(name, answers, { context = {}, settings, exists = () => true, rows = [], services = {} } = {}) {
     const calls = []
     const record = (id) => ({ id, run: (args) => { calls.push([id, args]) } })
-    const targets = Object.entries({ terminal: ["run"], webview: ["open"], system: ["open", "copy", "paste"], calculator: ["copy"] })
+    const targets = Object.entries({ terminal: ["run"], webview: ["open"], system: ["open", "copy", "paste"], browser: ["open"], calculator: ["copy"] })
         .map(([target, ids]) => () => ({ name: target, commands: ids.map((id) => record(`${target}.${id}`)) }))
     const others = () => ({
         name: "others", context,
@@ -417,5 +417,94 @@ describe("imdb", () => {
         await host.pick("IMDb: Search for the wire")
         await wait()
         assert.deepEqual([calls, problems], [["https://www.imdb.com/find/?q=the%20wire"], []])
+    })
+})
+
+describe("chatgpt", () => {
+    const world = () => {
+        const made = launcher("chatgpt", () => ({}), { context: { wholeSelectedText: () => ({ kind: "text", id: "t", label: "Selected text", text: "a & b" }) } })
+        return Object.assign(made, { opened: () => made.calls.filter(([id]) => id === "browser.open").map(([, { page: { url } }]) => url) })
+    }
+
+    it("opens a typed question, and one about the selected text, in the browser", async () => {
+        const made = world()
+        await made.open("chatgpt why & how?")
+        await made.pick("ChatGPT: Ask why & how?")
+        made.kernel.executeCommand("chatgpt.askAboutText")
+        await wait()
+        await made.pick("Explain this")
+        assert.deepEqual(made.problems, [])
+        assert.deepEqual(made.opened().map((url) => [url.split("?")[0], new URL(url).searchParams.get("q")]), [["https://chatgpt.com/", "why & how?"], ["https://chatgpt.com/", "Explain this\n\n<text>\na & b\n</text>"]])
+    })
+
+    it("copies a question that is too long for a link, and says so", async () => {
+        const made = world()
+        const long = "ü".repeat(2000)
+        await made.kernel.executeCommand("chatgpt.ask", { query: long })
+        assert.deepEqual([made.opened(), made.calls[0]], [["https://chatgpt.com/"], ["system.copy", { text: long }]])
+        assert.match(made.alerts.join(), /too long.*copied/)
+    })
+})
+
+describe("text", () => {
+    const { CASES } = plugin("text")
+    const selected = (text) => ({ wholeSelectedText: () => text === undefined ? undefined : { kind: "text", id: "selectedText", label: "Selected text", text } })
+    const world = (text, clipboard, answers = () => ({})) => launcher("text", answers, { context: { ...selected(text), clipboard: () => clipboard } })
+
+    it("changes the case of names, by their words", () => {
+        const forms = (text) => ["camelCase", "PascalCase", "snake_case", "kebab-case", "CONSTANT_CASE"].map((name) => CASES[name](text))
+        assert.deepEqual(forms("parseHTTPUrl v2"), ["parseHttpUrlV2", "ParseHttpUrlV2", "parse_http_url_v2", "parse-http-url-v2", "PARSE_HTTP_URL_V2"])
+        assert.deepEqual(forms("grösse-über"), ["grösseÜber", "GrösseÜber", "grösse_über", "grösse-über", "GRÖSSE_ÜBER"])
+        assert.equal(CASES.snake_case("  firstName\n\n  lastName\n"), "  first_name\n\n  last_name\n")
+    })
+
+    it("changes the case of sentences, and keeps all else", () => {
+        assert.equal(CASES["Title Case"]("don't STOP (me now)\nwell-known"), "Don't Stop (Me Now)\nWell-Known")
+        assert.equal(CASES["Sentence case"]("HELLO THERE. it is 5.30! ok\nnew LINE"), "Hello there. It is 5.30! Ok\nNew line")
+    })
+
+    it("shows what each form gives, and puts the picked one in place of the selection", async () => {
+        const made = world("first name", "other")
+        assert.deepEqual(made.problems, [])
+        made.kernel.executeCommand("text.changeCase")
+        await wait()
+        assert.deepEqual(made.host.view.rows.filter(({ label }) => /^(camelCase|UPPER)/.test(label)).map(({ label, description }) => [label, description]), [["UPPER CASE", "FIRST NAME"], ["camelCase", "firstName"]])
+        await made.pick("camelCase")
+        assert.deepEqual(made.calls, [["system.paste", { text: "firstName" }]])
+    })
+
+    it("takes the copied text without a selection, and only copies the result", async () => {
+        const made = world(undefined, "copied text")
+        await made.kernel.executeCommand("text.changeCase", { form: "UPPER CASE" })
+        assert.deepEqual([made.calls, made.alerts], [[["system.copy", { text: "COPIED TEXT" }]], ["Copied"]])
+        // A text from elsewhere, and a launcher without the plugin that reads the clipboard.
+        const given = launcher("text", () => ({}))
+        await given.kernel.executeCommand("text.changeCase", { item: { kind: "text", id: "x", text: "a" }, form: "UPPER CASE" })
+        await given.kernel.executeCommand("text.changeCase", { form: "UPPER CASE" })
+        assert.deepEqual([given.calls, given.alerts], [[["system.copy", { text: "A" }]], ["Copied", "No text selected or copied"]])
+        const empty = world(undefined, undefined)
+        await empty.kernel.executeCommand("text.changeCase", { form: "UPPER CASE" })
+        assert.deepEqual([empty.calls, empty.alerts], [[], ["No text selected or copied"]])
+    })
+
+    const hasJq = (() => { try { execFileSync("jq", ["--version"]); return true } catch { return false } })()
+    it("formats JSON with jq, long numbers as they are, and says what is wrong", { skip: !hasJq && "needs jq" }, async () => {
+        const jq = (args, command, options) => {
+            if (command !== "jq") return {}
+            try { return { stdout: execFileSync("jq", args, { input: options, stdio: ["pipe", "pipe", "pipe"], encoding: "utf8" }) } } catch (error) { return { code: 2, stderr: error.stderr } }
+        }
+        const run = async (id, text) => {
+            const made = world(text, "")
+            const exec = made.host.answers
+            made.host.answers = (command, args, options) => command === "jq" ? jq(args, command, options?.input ?? options) : exec(command, args)
+            await made.kernel.executeCommand(id)
+            await wait()
+            return made
+        }
+        assert.deepEqual((await run("text.formatJson", '{"b":12345678901234567890,"a":[1]}')).calls, [["system.paste", { text: '{\n  "b": 12345678901234567890,\n  "a": [\n    1\n  ]\n}' }]])
+        assert.deepEqual((await run("text.minifyJson", '{ "a": 1 }')).calls, [["system.paste", { text: '{"a":1}' }]])
+        const wrong = await run("text.formatJson", "{a:1}")
+        assert.deepEqual(wrong.calls, [])
+        assert.match(wrong.alerts.join(), /^This is not JSON: /)
     })
 })

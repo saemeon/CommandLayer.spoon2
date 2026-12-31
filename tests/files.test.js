@@ -161,7 +161,7 @@ describe("files", () => {
         host.highlight("wiki")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(host.labels().sort(), ["Copy Path", "Open", "Open in Editor", "Open in Terminal", "Reveal in Finder", "Run without History"])
+        assert.deepEqual(host.labels().sort(), ["Copy", "Copy Path", "Move to…", "Open", "Open in Editor", "Open in Terminal", "Reveal in Finder", "Run without History"])
         await host.pick("Open in Terminal")
         assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/Git/wiki" }]])
     })
@@ -233,5 +233,56 @@ describe("files", () => {
         const icon = (path) => ({ icon: { file: path } })
         assert.deepEqual(drawn, [{ text: "a\nb" }, icon("/empty"), { text: "one\n    two\n" }, { image: "/p.PNG" }, icon("/cloud.md"), icon("/app.bin"), icon("/pipe.x")])
         assert.ok(!host.execs.some((call) => call.command === "/usr/bin/head" && /cloud|pipe/.test(call.args.at(-1))))
+    })
+
+    describe("downloads", () => {
+        const line = (path, day) => `/Users/me/Downloads/${path}   kMDItemDateAdded = 2026-12-${day} 10:00:00 +0000`
+        const ADDED = [line("old.pdf", 10), line("new file.zip", 30), line("half.zip.crdownload", 31), line("archive/inside.txt", 31), line("folder", 20)].join("\n")
+        const made = (stdout = ADDED) => {
+            const world = withCommands()
+            world.host.answers = (command, args) => args.includes("kMDItemDateAdded") ? { stdout } : { stdout: "" }
+            return world
+        }
+
+        it("lists what came into the folder, the latest first, without what is not finished or inside a folder", async () => {
+            const { kernel, host } = made()
+            kernel.enter({ query: "downloads " })
+            await tick()
+            await tick()
+            assert.deepEqual(host.view.rows.map(({ label, kind }) => [label, kind]), [["new file.zip", "file"], ["folder", "folder"], ["old.pdf", "file"]])
+            assert.deepEqual(host.execs.at(-1).args.slice(0, 2), ["-onlyin", "/Users/me/Downloads"])
+        })
+
+        it("opens the latest one, and says so when there is none", async () => {
+            const { kernel, calls } = made()
+            await kernel.executeCommand("files.openLatestDownload")
+            assert.deepEqual(calls, [["system.open", { target: ["/Users/me/Downloads/new file.zip"] }]])
+            const empty = made("")
+            await empty.kernel.executeCommand("files.openLatestDownload")
+            assert.deepEqual([empty.calls, empty.host.alerts], [[], ["No download found"]])
+        })
+    })
+
+    it("moves the files into a folder, and never over one that is there", async () => {
+        const there = new Set(["/t/b.txt"])
+        const moves = []
+        const { kernel, host } = setup([plugin("workbench"), plugin("apps"), plugin("files")], { services: {
+            home: "/me", expand: (path) => path, fs: { isDirectory: (path) => path === "/t", list: () => [], exists: (path) => there.has(path) }, applications: { running: () => [], frontmost: () => ({ id: "x", name: "X" }) },
+        } })
+        host.answers = (command, args) => { if (command === "/bin/mv") moves.push(args); return { stdout: "" } }
+        const move = (...paths) => kernel.executeCommand("files.moveTo", { target: { kind: "file", path: paths[0], paths }, folder: { kind: "folder", path: "/t/" } })
+        await move("/s/a.txt", "/s/c.txt")
+        await move("/s/b.txt")
+        assert.deepEqual(moves, [["-n", "/s/a.txt", "/t/"], ["-n", "/s/c.txt", "/t/"]])
+        assert.deepEqual(host.alerts, ["Moved to /t", "t has b.txt already"])
+    })
+
+    it("copies the files themselves", async () => {
+        const copied = []
+        const { kernel } = setup([plugin("workbench"), plugin("apps"), plugin("files")], { services: {
+            home: "/me", expand: (path) => path, clipboard: { writeFiles: (paths) => { copied.push(paths); return true } }, applications: { running: () => [], frontmost: () => ({ id: "x", name: "X" }) },
+        } })
+        await kernel.executeCommand("files.copy", { target: { kind: "file", path: "/a", paths: ["/a", "/b"] } })
+        assert.deepEqual(copied, [["/a", "/b"]])
     })
 })

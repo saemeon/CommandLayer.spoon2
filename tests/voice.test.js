@@ -149,6 +149,26 @@ describe("voice", () => {
         for (const text of ["open Brave", "Brave öffnen"]) assert.deepEqual((await speak({ heard: { text } })).ran, [["apps.open", "Brave Browser"]])
     })
 
+    it("dictates into the app in front, and runs nothing of what was said", async () => {
+        const pasted = []
+        const system = () => ({ name: "system", commands: [{ id: "system.paste", title: "Paste", palette: false, run: ({ text }) => { pasted.push(text) } }] })
+        const made = world({ heard: { text: " Dark mode \n" }, extra: [system] })
+        const { run, released } = made.kernel.getCommands().find(({ id }) => id === "voice.dictate")
+        assert.ok(run)
+        made.kernel.executeCommand("voice.dictate")
+        await wait()
+        made.host.time += 900
+        released()
+        await wait()
+        assert.deepEqual([pasted, made.ran, made.host.alerts], [["Dark mode"], [], []])
+        const silent = world({ heard: { text: " " }, extra: [system] })
+        silent.kernel.executeCommand("voice.dictate")
+        await wait()
+        silent.kernel.executeCommand("voice.dictate")
+        await wait()
+        assert.deepEqual([pasted.length, silent.host.alerts], [1, ["Nothing heard"]])
+    })
+
     it("knows the other names of apps, and the person's own words for all", async () => {
         const settings = { "quickOpen.synonyms": ["Safari, internet", "Toggle Dark Mode, night"] }
         assert.deepEqual((await speak({ heard: { text: "open VS Code" }, settings })).ran, [["apps.open", "Visual Studio Code"]])

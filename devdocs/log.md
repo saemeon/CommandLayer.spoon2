@@ -1550,3 +1550,10 @@ Owner, in the session that builds the Spoon MediaStack, on "Command Layer accept
 ## [2026-12-31] done | Plex, qBittorrent, Radarr and Sonarr come from the Spoon MediaStack
 Owner: "yes switch". The four plugins, `lib/arr.js`, `lib/curl.js` and `lib/keychain.js` are gone (0.118.0). Names, ids and settings are the same; the keys have to be entered again, as `hs.keychain` does not see what `security` stored. To name in the next release's notes, with WiiM and VoiceInput: these need their Spoon now.
 Tried before in a copy with made-up servers on localhost: the lists, "watch house", a search with "é", and a pause.
+
+## [2026-12-31] done | ChatGPT, dictation, downloads, ports, and changes to a text
+Owner: "yes, build the first round. but for now only the plugins". New plugins `chatgpt` and `text`; new in `voice` (`voice.dictate`), `files` (`downloads `, Copy, Move to…, Open Latest Download) and `processes` (`ports `). 0.119.0.
+- ChatGPT: `https://chatgpt.com/?q=` is not documented by OpenAI. Reports differ on whether it sends the question at once. Not tried with an account.
+- JSON goes through `jq`, which macOS brings: `JSON.parse` rounds long numbers and puts keys such as "10" first.
+- Downloads are ordered by `kMDItemDateAdded`; a file's own date can be that of the server.
+- `text` reads the copied text through the context key `clipboard`, so a private copy such as a password is never shown.

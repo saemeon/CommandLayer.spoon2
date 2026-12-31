@@ -15,10 +15,10 @@ const CODE = "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Help
 const commandOf = (pid) => plugin("processes").parseProcesses(PS).find((process) => String(process.pid) === pid)?.command ?? ""
 const BUSIEST_FIRST = ["Code Helper (Renderer)", "Core Audio Driver (ARK.driver)", "launchd", "autofsd"]
 
-function launcher({ settings, kill } = {}) {
+function launcher({ settings, kill, extra = [] } = {}) {
     const timers = []
     const state = { ps: { stdout: PS } }
-    const made = setup([plugin("workbench"), plugin("processes")], {
+    const made = setup([plugin("workbench"), plugin("processes"), ...extra], {
         settings,
         services: { after: (seconds, fn) => timers.push([seconds, fn]) },
     })
@@ -221,5 +221,37 @@ describe("processes", () => {
         state.ps = { stdout: PS }
         await elapse()
         assert.deepEqual(host.labels(), BUSIEST_FIRST)
+    })
+
+    describe("ports", () => {
+        const LSOF = "p5769\ncCore Aud\nf35\nn127.0.0.1:5432\nf36\nn[::1]:5432\np98043\ncCode Hel\nf3\nn*:3000\nf4\nn127.0.0.1:3000\nf5\nn[::1]:80\np1\ncx\nf1\nn*:*\n"
+
+        it("reads one for each program and port, and who can connect", () => {
+            assert.deepEqual(plugin("processes").parsePorts(LSOF), [
+                { port: 80, pid: 98043, name: "Code Hel", isLocal: true }, { port: 3000, pid: 98043, name: "Code Hel", isLocal: false }, { port: 5432, pid: 5769, name: "Core Aud", isLocal: true },
+            ])
+            assert.deepEqual(plugin("processes").parsePorts(""), [])
+        })
+
+        it("lists them with the program's whole name, quits the program and opens the page", async () => {
+            const opened = []
+            const made = launcher({ extra: [() => ({ name: "browser", commands: [{ id: "browser.open", title: "Open", palette: false, run: ({ page }) => { opened.push(page.url) } }] })] })
+            const answers = made.host.answers
+            made.host.answers = (command, args) => command === "/usr/sbin/lsof" ? { stdout: LSOF } : answers(command, args)
+            made.kernel.enter({ query: "ports " })
+            await made.settle()
+            const label = "Code Helper (Renderer) on port 3000"
+            assert.deepEqual(made.host.labels(), ["Code Helper (Renderer) on port 80", label, "Core Audio Driver (ARK.driver) on port 5432"])
+            assert.equal(made.host.view.rows[1].description, "Also from the network · pid 98043")
+            await made.host.pick(label)
+            assert.deepEqual(made.host.labels(), ["Quit", "Force Quit", "Open in the Browser"])
+            await made.host.pick("Open in the Browser")
+            await made.settle()
+            assert.deepEqual(opened, ["http://localhost:3000"])
+            made.kernel.enter({ query: "ports " })
+            await made.settle()
+            await made.act(label, "Quit")
+            assert.deepEqual(made.kills(), [["-TERM", "98043"]])
+        })
     })
 })
