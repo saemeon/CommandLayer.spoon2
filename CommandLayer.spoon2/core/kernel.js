@@ -56,6 +56,7 @@ const { symbols } = require("../lib/chord.js")
  * @typedef {object} Presenter What draws the picker. One is active for the whole launcher.
  * @property {string} [displayName] Its name for a person
  * @property {boolean} [keysOnly] It draws keys and takes no text
+ * @property {() => boolean} [isAvailable] Whether it can draw now. The launcher's own draws in its place when not
  * @property {() => Record<string, any>} [style] Its own settings, put over the style all presenters share
  * @property {(view: PresenterView) => void} show Opens the picker, or draws a new level in the open one
  * @property {(view: PresenterView) => void} update Draws the open level again
@@ -1374,7 +1375,8 @@ function create(host, options = {}) {
     function show(current, level) {
         if (current.closed) return Promise.resolve({ type: CLOSE })
         current.level = level
-        const presenter = presenters.get(level.spec.presenter) ?? defaultPresenter()
+        const wanted = presenters.get(level.spec.presenter)
+        const presenter = wanted && wanted.isAvailable?.() !== false ? wanted : defaultPresenter()
         if (presenter !== active) {
             active.hide()
             attach(presenter)

@@ -302,7 +302,7 @@ Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmar
 
 ## Lists of commands
 
-`commands` gives a list a fixed set of commands. With `"presenter": "keyPanel"` they are drawn as tiles, and one key runs a command. The tiles do not take the focus from the app in front. In `settings.json`:
+`commands` gives a list a fixed set of commands. With `"presenter": "keyPanel"` they are drawn as tiles, and one key runs a command. This needs the Spoon [KeyPanel](#other-spoons). The tiles do not take the focus from the app in front. In `settings.json`:
 
 ```json
 "pickers": {
@@ -393,13 +393,22 @@ Lists with a search field are drawn by the plugin Hammerspoon Chooser, which has
 ```
 
 - `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
-- Tiles are drawn by the plugins Key Panel and Key Guide. When one is off, its lists are drawn with a search field.
+- Tiles need the Spoon KeyPanel, [loaded in your `init.js`](#other-spoons). Without it, their lists are drawn with a search field.
 
 ## Menu bar
 
 An item in the menu bar opens the launcher, its settings and your files, shows problems and reloads. Its sign changes when one of your files has a mistake. `"menubar.enabled": false` removes it; `menubar.commands` sets its entries: a command's id, `{ "command", "title", "args" }`, or `"-"` for a line.
 
 ## Other Spoons
+
+The launcher uses other Spoons that you load in your `init.js`. These two are made to go with it:
+
+```js
+hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2" })
+hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" })
+```
+
+KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
 
 The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and `spoons ` lists only them. `spoons.skip` leaves a Spoon out. For a Spoon without `bindings`, use the setting `spoons.methods`:
 

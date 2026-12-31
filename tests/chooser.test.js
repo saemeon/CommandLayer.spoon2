@@ -50,6 +50,22 @@ describe("the presenters as plugins", () => {
         assert.equal(host.visible, true)
     })
 
+    it("draws a panel's rows in the list while the panel cannot draw", async () => {
+        const { host, kernel } = await open({}, {})
+        kernel.executeCommand("quickOpen.hide")
+        const { keyPanel } = host.presenters
+        keyPanel.isAvailable = () => false
+        kernel.executeCommand("quickOpen", { picker: "home" })
+        await tick()
+        assert.equal(keyPanel.view, null)
+        assert.ok(host.labels().includes("All Commands"))
+        kernel.executeCommand("quickOpen.hide")
+        keyPanel.isAvailable = () => true
+        kernel.executeCommand("quickOpen", { picker: "home" })
+        await tick()
+        assert.ok(keyPanel.view)
+    })
+
     it("ships the key panel and the key guide as plugins that can be off", () => {
         const [keyPanel, keyGuide] = [{}, {}]
         const made = setup(["keypanel", "keyguide"].map((name) => (cl) => plugin(name)({ ...cl, host: { ...cl.host, presenters: { keyPanel, keyGuide } } })), { services: { presenters: {} } })

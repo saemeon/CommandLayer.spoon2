@@ -21,7 +21,7 @@ CommandLayer.spoon2/        the Spoon; only this folder is installed
   init.js  spoon.json
   core/                     the kernel; never touches `hs`
   host/                     everything that touches `hs`: chooser, hotkeys, tasks, files
-  lib/                      helpers plugins import: the panel helper, the vendored fzf port; `keypanel/`, a copied Spoon
+  lib/                      helpers plugins import: the panel helper, the vendored fzf port
   plugins/                  one file per plugin
 tests/                      Node tests of core/ and of plugins against a fake host
 devdocs/                    this page, log.md, memory.md
@@ -393,7 +393,6 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.displays.list()`, `.modes(id)`, `.setMode(id, mode)`, `.setBrightness(id, share)`, `.setMain(id)` | The displays as `{ id, name, main, mode, brightness }`, a mode as `{ width, height, scale, frequency }`; `brightness` is from 0 to 1, `null` when macOS cannot change it. The last three answer whether it worked. |
 | `host.layouts.list()`, `.select(layout)` | The keyboard layouts and input methods as `{ name, method, current }`. |
 | `host.voice.listen(languages, done, onText, takesEscape)`, `.isBuilt()`, `.build()` | Listens with `lib/listen.swift`, shows what it hears, and gives `{ finish, cancel }`. `onText` gets the text so far. `done` gets `{ text, guesses }` (other readings, best first), `{ error }`, or `null` after a cancel or Escape. `build` compiles the program into `~/Library/Caches/CommandLayer` and resolves with what went wrong. |
-| `host.effects.play(name, text)` | An effect over the screen: `confetti`, `fireworks`, `snow`, `rain`, `thunder`, or `emoji` with the signs of `text`. |
 | `host.sharing.send(service, { paths, url, text })` | Opens the window of `airdrop` or `mail` (a new message) for one of the three; AirDrop gets a text as a file. Rejects with the reason. |
 | `host.translation.status(from, to)`, `.translate(text, from, to)` | macOS's own translation; `"installed"`, `"supported"` (not downloaded) or `"unsupported"`. |
 | `host.quickActions.add(event)` | Writes the two Quick Actions of the right-click menu, which open `hammerspoon2://<event>`; answers what went wrong, or null. |
@@ -515,6 +514,7 @@ without `global` wins over a `global` entry of the same key.
 | `preview(content)` | Optional: shows this beside the rows, without taking the focus; `null` takes it away. `hide()` does too. |
 | `escape()` | Optional: closes as escape does, for a host whose escape key is a hotkey. |
 | `displayName`, `keysOnly` | Optional: its name for a person, and whether it draws keys only, so it cannot be the launcher's own. |
+| `isAvailable()` | Optional: whether it can draw now, asked before each list. While it says no, the launcher's own presenter draws. |
 | `style()` | Optional: its own settings, put over `quickOpen.style` in the view. |
 
 `view` is `{ placeholder, query, selected, rows }`. A row has `label`, `description`, `icon`
@@ -533,9 +533,8 @@ hierarchy of its own.
 
 A picker can name its presenter. Actions, a question with a few fixed answers and Yes or No are
 then drawn by it too; a question that searches or takes text goes to the list. The host brings
-one, `keyPanel`: tiles with an icon, a name, a state and a key. The Spoon KeyPanel draws them;
-`host/keypanel.js` puts the view into its words, and `lib/keypanel/` is a copy made by
-`tools/copy-spoon.js`, never edited here. A row
+one, `keyPanel`: tiles with an icon, a name, a state and a key. The Spoon KeyPanel draws them when
+the person has loaded it; `host/keypanel.js` puts the view into its words. A row
 without a `mnemonic` gets a free letter. `keyGuide` is the same in small
 tiles along the lower edge. Backspace in a panel goes up a level, as escape does. Rows that cannot be picked are lines above the tiles.
 While it is shown it takes every letter and digit, so a key without a tile does nothing.
@@ -623,7 +622,6 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `bluetooth` | `bluetoothDevice` (with `connected`) | | `bluetooth.toggle`, `bluetooth.connect`, `bluetooth.disconnect` with `{ device }` (an item or its address) |
 | `displays` | | `onlyDisplay` | `displays.resolution`, `displays.brightness.increase`, `displays.brightness.decrease`, `displays.makeMain` with `{ entry }` (a display's id) |
 | `layouts` | | | `layouts.select` with `{ layout }` (its name), `layouts.next` |
-| `effects` | | | `effects.confetti`, `effects.fireworks`, `effects.snow`, `effects.rain`, `effects.thunder`, `effects.emoji` with `{ text }` |
 | `share` | | | `share.airdrop`, `share.email` with `{ item }`, the email also with `{ to, subject }` (a file, link or text; without one `finderSelection`, `selectedText`, then `activeTab`) |
 | `voice` | | | `voice.search`; the matchers `voice.matchName`, `voice.matchList`, `voice.matchPrefix` with `{ text, guesses }` |
 | `fm` | | | `fm.run` with `{ text }`, a sentence in any words; the matcher `fm.match` with `{ text }` |

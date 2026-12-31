@@ -1,20 +1,23 @@
 // The key panel and the key guide: presenters that draw a picker's rows as tiles, each with a key
-// that picks it. The Spoon KeyPanel draws them; its files are in `lib/keypanel/`, copied by
-// `tools/copy-spoon.js`. This file puts the kernel's view into the Spoon's words.
+// that picks it. The Spoon KeyPanel draws them, when the person has loaded it. This file puts the
+// kernel's view into the Spoon's words.
 
 "use strict"
 
 const styles = require("../core/style.js")
-const { layers } = require("../lib/keypanel/layers/index.js")
-const { resolve } = require("../lib/keypanel/looks.js")
-const keyPanel = require("../lib/keypanel/panel.js")
 const { frameOf } = require("./screens.js")
+
+/** The Spoon, or nothing while it is not loaded. Asked each time, as it may be loaded later. */
+const loaded = () => /** @type {any} */ (hs.spoons).KeyPanel
+
+// What the Spoon draws on the panel, from the bottom to the top.
+const ABOVE = ["title", "lines", "tiles", "selection", "icons", "keys", "labels", "descriptions", "marks"]
 
 // The Spoon's line around the panel is one point wide. It is drawn on the edge of its frame, half
 // of it outside, so a wider one needs a smaller frame.
 function panelWithBorder(context) {
     const width = context.look.borderWidth
-    return layers.panel(context).map((element) => {
+    return loaded().layers.panel(context).map((element) => {
         const { x, y, w, h } = element.frame
         return { ...element, strokeWidth: width, frame: { x: x + width / 2, y: y + width / 2, w: w - width, h: h - width } }
     })
@@ -44,8 +47,7 @@ function lookOf(name, { backgroundColor, borderColor, textColor, subTextColor, s
         ...(subTextColor && { dim: subTextColor }),
         ...(selectionColor && { selection: selectionColor }),
     }
-    const drawn = resolve(name, "light").layers.map((layer) => layer === "panel" ? panelWithBorder : layer)
-    return { extends: name, colors, borderWidth, ...(cornerRadius !== undefined && { radius: cornerRadius }), layers: drawn }
+    return { extends: name, colors, borderWidth, ...(cornerRadius !== undefined && { radius: cornerRadius }), layers: [panelWithBorder, ...ABOVE] }
 }
 
 /**
@@ -54,7 +56,7 @@ function lookOf(name, { backgroundColor, borderColor, textColor, subTextColor, s
  * @param {string} [look] The Spoon's look: `tiles` or `guide`
  */
 function create(imageOf, look = "tiles") {
-    /** @type {ReturnType<typeof keyPanel.create> | null} */
+    /** @type {any} */
     let panel = null
 
     const presenter = {
@@ -64,7 +66,7 @@ function create(imageOf, look = "tiles") {
         onPick: null,
         /** @type {((reason: "escape" | "away") => void) | null} */
         onDismiss: null,
-        show, update: show, hide, highlighted: () => panel?.selected?.index ?? 0,
+        isAvailable: () => Boolean(loaded()), show, update: show, hide, highlighted: () => panel?.selected?.index ?? 0,
     }
 
     // The Spoon colours a symbol like the text, and takes any other icon as an image.
@@ -92,7 +94,7 @@ function create(imageOf, look = "tiles") {
         if (panel?.isVisible) panel.update(content).select(selected)
         else {
             const frame = frameOf(view.screen) ?? { x: 0, y: 0, w: 1440, h: 900 }
-            panel = keyPanel.create({
+            panel = loaded().create({
                 ...content, look: lookOf(look, view.style), delay: view.delay, screen: () => ({ frame }),
                 // The launcher has it as a hotkey while it is open.
                 escape: false,

@@ -148,7 +148,7 @@ Your own actions, and what is filled in (2026-12-29):
 - [ ] Add to the Right-Click Menu, then a right-click on selected text and on a file in Finder opens `context `, with the text or the file still found
 - [ ] Set Keybinding… on a row opens the settings window at that row, and the next key pressed there is taken
 - [ ] a shell command with `${input:…}` asks, and one with `"output": "window"` shows all it says
-- [ ] Run Task… on a project asks for trust once and runs in the terminal; Confetti
+- [ ] Run Task… on a project asks for trust once and runs in the terminal
 
 Search and ranking (2026-12-30):
 - [ ] `zoom`: the one used last is first; `shift+return` runs it and the launcher stays, and VS Code or the browser zooms while it is open
@@ -165,7 +165,6 @@ Search and ranking (2026-12-30):
 - [ ] `appmenus.apps`: the items of the named apps are in the first list from another app, and a pick runs them
 - [ ] Send by Email: two files selected in Finder become the attachments of one new message
 - [ ] Send with AirDrop: a file, a page and a selected text reach the phone; the window opens in front, and closing it says nothing
-- [ ] Effects: Confetti, Fireworks, Snow, Rain, Thunder and Emoji Rain look right and run smoothly
 - [ ] `displays `: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back
 - [ ] `settigns`, `theme` and `reboot` find System Settings, Toggle Dark Mode and Restart
 

@@ -236,10 +236,6 @@ Opens files and folders in your code editor, such as VS Code, Cursor, Zed or Sub
 | --- | --- | --- |
 | `editor.application` | `"auto"` | The editor a file or folder opens in; auto is the first one installed. |
 
-### Effects
-
-Shows confetti, fireworks, snow, rain, thunder or falling emoji over the screen for a few seconds. A command of your own can end with one.
-
 ### Favorites
 
 Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites.
@@ -349,11 +345,11 @@ Prefix: `awake `
 
 ### Key Guide
 
-Shows which keys can follow, after the first key of a sequence. Draws them as small tiles at the lower edge of the screen.
+Shows which keys can follow, after the first key of a sequence. Draws them as small tiles at the lower edge of the screen. Needs the Spoon KeyPanel; without it they are a list with a search field.
 
 ### Key Panel
 
-Draws a list as tiles, each with a key that runs it. Home, the media controls and the window controls use it.
+Draws a list as tiles, each with a key that runs it. Home, the media controls and the window controls use it. Needs the Spoon KeyPanel; without it they are lists with a search field.
 
 ### Keyboard Layouts
 

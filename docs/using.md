@@ -119,10 +119,13 @@ macOS asks once whether Hammerspoon 2 may find devices on your local network.
 
 ## Effects
 
-Confetti, Fireworks, Snow, Rain, Thunder and "Emoji Rain…" play over the screen for a few seconds and take no clicks. One can end a command of your own, here on a key:
+Confetti, fireworks, weather and more come from the Spoon [ScreenEffects](https://github.com/saemeon/Spoons2). [Load it](configuration.md#other-spoons), and its actions are in the list. One can end a command of your own, here on a key:
 
 ```json
-{ "key": "ctrl+alt+f", "global": true, "command": "runCommands", "args": { "commands": ["system.emptyTrash", "effects.fireworks"] } }
+{ "key": "ctrl+alt+f", "global": true, "command": "runCommands", "args": { "commands": [
+    "system.emptyTrash",
+    { "command": "spoons.run", "args": { "spoon": "ScreenEffects", "action": "fireworks" } }
+] } }
 ```
 
 ## Voice

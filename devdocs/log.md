@@ -1491,3 +1491,9 @@ Owner: "tell the Command layer to start using the key panel". `host/keypanel.js`
 - `quickOpen.style` becomes a look; the width of the border is a layer of ours, as the Spoon draws 1 point.
 - New for a person: a pick that closes the panel runs when the key is let go, so a held key does not type into the app in front; a soft shadow; sharper symbols.
 - Escape stays with the launcher, which holds it as a hotkey while it is open: KeyPanel 0.3.0 has `escape: false` for that (0.109.1).
+
+## [2026-12-31] revisit | KeyPanel and ScreenEffects are loaded, not shipped
+Owner: "I think we should use the online spoon because this is kind of just like an extension … we don't want to ship this as itself." This reverses the copy of this morning (0.110.0).
+- The person loads the Spoon in `init.js`; the launcher downloads nothing. A presenter can say `isAvailable()`, asked before each list, so the order of the lines in `init.js` does not matter.
+- `plugins/effects.js` and `host/services/effects.js` are gone: a loaded Spoon's actions are listed anyway. Lost with it: icons, other words ("party") and the question for the emoji; given as feedback to ScreenEffects.
+- When a Spoon is enough: it offers actions only. A list, a prefix, a question or a state still needs a plugin, but a thin one that calls the Spoon.

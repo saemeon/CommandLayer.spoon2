@@ -1,6 +1,6 @@
 "use strict"
 
-// The displays, the keyboard layouts, the effects, a key that is let go and AirDrop.
+// The displays, the keyboard layouts, a key that is let go and AirDrop.
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
@@ -125,64 +125,6 @@ describe("keyboard layouts", () => {
         const made = world(["U.S."])
         await made.kernel.executeCommand("layouts.next")
         assert.match(made.host.alerts.at(-1), /only one keyboard layout/)
-    })
-})
-
-describe("effects", () => {
-    const { EFFECTS } = require("../CommandLayer.spoon2/host/services/effects.js")
-    const SIZE = { w: 1000, h: 500 }
-    const half = () => 0.5
-
-    it("lets confetti start in the lower corners, fly up and end below the screen", () => {
-        const { elements, changes: [up, down] } = EFFECTS.confetti(SIZE, half)
-        assert.deepEqual([...new Set(elements.map(({ frame }) => `${frame.x},${frame.y}`))], ["0,500", "1000,500"])
-        assert.ok(elements.every((_, index) => up.set(index).frame.y < 500 && down.set(index).frame.y > 500))
-    })
-
-    it("lets snow, rain and emoji fall from above the screen to below it", () => {
-        const top = ({ frame, coordinates }) => frame ? frame.y : coordinates[0].y
-        const bottom = ({ frame, coordinates }) => frame ? frame.y + frame.h : coordinates[1].y
-        for (const name of ["snow", "rain", "emoji"]) for (const random of [() => 0, half, () => 0.999]) {
-            const { elements, changes: [fall] } = EFFECTS[name](SIZE, random, "🎉")
-            assert.ok(elements.length && elements.every((element) => bottom(element) < 0), `${name} starts in sight`)
-            assert.ok(elements.every((_, index) => top(fall.set(index)) > SIZE.h), `${name} ends in sight`)
-        }
-    })
-
-    it("takes the signs of a text whole, and none from an empty one", () => {
-        const signs = EFFECTS.emoji(SIZE, half, "👩‍🚀 ❤️").elements.map(({ text }) => text)
-        assert.deepEqual([...new Set(signs)], ["👩‍🚀", "❤️"])
-        assert.deepEqual(EFFECTS.emoji(SIZE, half, " ").elements, [])
-    })
-
-    it("ends thunder and fireworks with nothing left to see", () => {
-        const alphas = ({ fillColor, strokeColor, fillGradientColors }) => (fillGradientColors ?? [fillColor ?? strokeColor]).map(({ alpha }) => alpha)
-        const above = ({ coordinates }) => coordinates?.every(({ y }) => y < 0)
-        for (const name of ["thunder", "fireworks"]) for (const random of [() => 0, half, () => 0.999]) {
-            const { elements, changes } = EFFECTS[name](SIZE, random)
-            const last = elements.map((element) => ({ ...element }))
-            for (const { set } of changes) last.forEach((element, index) => Object.assign(element, set(index)))
-            assert.deepEqual(last.filter((element) => !above(element) && alphas(element).some((alpha) => alpha > 0)), [], name)
-        }
-    })
-
-    it("lights the whole screen at most once a second, as fast flashing can harm", () => {
-        for (const name of ["thunder", "fireworks"]) {
-            const { elements, changes } = EFFECTS[name](SIZE, half)
-            const lights = elements.flatMap((element, index) => element.type === "rectangle" && element.fillColor.hex === "#cfdcff" ? [index] : [])
-            const times = changes.filter(({ set }) => lights.some((index) => set(index)?.fillColor.alpha > 0)).map(({ at }) => at)
-            assert.equal(times.length, name === "thunder" ? 3 : 0)
-            assert.ok(times.every((at, index) => !index || at - times[index - 1] > 1))
-        }
-    })
-
-    it("plays the effect of a command, and asks for the emoji", async () => {
-        const played = []
-        const made = setup([plugin("workbench"), plugin("effects")], { services: { effects: { play: (...what) => { played.push(what) } } } })
-        for (const { id } of made.kernel.getCommands().filter((command) => command.id.startsWith("effects.") && !command.args)) await made.kernel.executeCommand(id)
-        await made.kernel.executeCommand("effects.emoji", { text: "🍕" })
-        assert.deepEqual(played.map(([name]) => name).sort(), Object.keys(EFFECTS).sort())
-        assert.deepEqual(played.at(-1), ["emoji", "🍕"])
     })
 })
 
