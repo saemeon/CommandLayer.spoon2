@@ -183,20 +183,26 @@ macOS asks for the Accessibility permission, and for each app the launcher contr
 
 ## Works with other Spoons
 
-What is useful without a launcher too, I build as a Spoon of its own, in [Spoons2](https://github.com/saemeon/Spoons2). The launcher uses these when you load them, and works without them:
+What is useful without a launcher too, I build as a Spoon of its own, in [Spoons2](https://github.com/saemeon/Spoons2). The launcher works without them, and uses those you load. Start with these two:
 
-| Spoon | In the launcher |
-| --- | --- |
-| RichChooser | The list with headings, matched letters and the colours of a theme, also one for VS Code |
-| KeyPanel | Lists as tiles, each with a key |
-| VoiceInput | Say a command, or dictate |
-| Timers | `timer ` and a time and name; Pomodoro rounds |
-| ScreenEffects | Confetti, fireworks, weather |
-| WiiM | The WiiM speakers in your network |
-| MediaStack | Plex, qBittorrent, Radarr and Sonarr |
-| KeyboardLock, AutoQuit | Lock the keyboard to clean it; quit apps you do not use |
+- **RichChooser** draws the list with headings, matched letters and themes, also those for VS Code.
+- **KeyPanel** shows lists as tiles, each with a key.
 
-Each is one line in your `init.js`: [how to load them](docs/configuration.md#other-spoons). Spoons by others work too, such as [TextCapture](docs/using.md#timers-text-from-the-screen-and-more) for the text in an area of the screen, and a Spoon can [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
+Each is one line in your `init.js`: [how to load them](docs/configuration.md#other-spoons). Spoons by others work too: their actions are commands here, with nothing to set up. A Spoon can also [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
+
+<details>
+<summary><b>More Spoons</b> that the launcher uses</summary>
+
+- VoiceInput: say a command, or dictate
+- Timers: `timer ` and a time and name; Pomodoro rounds
+- ScreenEffects: confetti, fireworks, weather
+- KeyboardLock: lock the keyboard to clean it
+- AutoQuit: quit apps you do not use
+- WiiM: the WiiM speakers in your network
+- MediaStack: Plex, qBittorrent, Radarr and Sonarr
+- [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh: copy the text in an area of the screen
+
+</details>
 
 ## First steps
 
