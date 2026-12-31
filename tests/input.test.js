@@ -233,3 +233,21 @@ describe("the screen", () => {
         assert.equal(frameOf("mouse"), "third")
     })
 })
+
+describe("the arrow keys in a panel", () => {
+    it("belong to the panel, from before it takes them", async () => {
+        const { host, kernel, keys, type, open, pick } = launcher()
+        await open()
+        await type("al")
+        await pick()
+        await open()
+        assert.deepEqual(keys.now, ["up"])
+        const { keyPanel } = host.presenters
+        const { show } = keyPanel
+        let atShow
+        keyPanel.show = (view) => { atShow = keys.now; show.call(keyPanel, view) }
+        kernel.executeCommand("quickOpen", { picker: "home" })
+        await tick()
+        assert.deepEqual([atShow, keys.now], [[], []])
+    })
+})

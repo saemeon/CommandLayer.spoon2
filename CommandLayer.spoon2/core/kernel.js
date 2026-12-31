@@ -1332,6 +1332,8 @@ function create(host, options = {}) {
         }
         level.view = view
         level.selectQuery = false
+        // A panel has the arrows for its tiles, so the launcher lets go of them first.
+        if (active.keysOnly) host.onListKeys?.([])
         try {
             if (first) active.show(view)
             else active.update(view)
@@ -1357,7 +1359,7 @@ function create(host, options = {}) {
     }
 
     function updateListKeys(highlighted) {
-        host.onListKeys?.(session?.level ? LIST_KEYS.filter((chord) => resolveKey(chord, session.level.shown[highlighted] ?? null, highlighted)) : [])
+        host.onListKeys?.(session?.level && !active.keysOnly ? LIST_KEYS.filter((chord) => resolveKey(chord, session.level.shown[highlighted] ?? null, highlighted)) : [])
     }
 
     function redraw() {
