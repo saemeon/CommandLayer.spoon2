@@ -37,6 +37,18 @@ function optionsOf({ layout = LAYOUT, theme = THEME, lightTheme, width, textSize
     }
 }
 
+// A theme that the person added to RichChooser is not known to another Spoon by its name.
+const themeNamed = (name) => /** @type {any} */ (hs.spoons).RichChooser?.ownThemes?.[name] ?? name
+
+/**
+ * The theme of the list, for another Spoon that draws.
+ * @param {Record<string, any>} [style] As for `optionsOf`
+ */
+function themeOf(style) {
+    const { extends: base, ...colors } = optionsOf(style).theme
+    return { ...colors, extends: typeof base === "string" ? themeNamed(base) : { dark: themeNamed(base.dark), light: themeNamed(base.light) } }
+}
+
 /**
  * Creates the presenter.
  * @param {{ imageOf: (icon: any) => HSImage | null, createPane: () => { show: (content: any, list: any, screen?: any, back?: string) => void } }} chooser The parts it shares with the launcher's own
@@ -69,7 +81,7 @@ function create({ imageOf, createPane }) {
         layouts: () => Object.keys(loaded()?.layouts ?? {}),
         /** Its themes and those of VS Code on this Mac: `{ name, type }`. The type is dark, light or both. */
         themes: () => loaded()?.themes?.() ?? [],
-        show, update, hide, escape, preview, picture, highlighted: () => list?.selected?.index ?? 0,
+        themeOf, show, update, hide, escape, preview, picture, highlighted: () => list?.selected?.index ?? 0,
     }
 
     const rowsOf = (view) => view.rows.map((row, index) => ({
@@ -166,4 +178,4 @@ function create({ imageOf, createPane }) {
     return presenter
 }
 
-module.exports = { create, optionsOf }
+module.exports = { create, optionsOf, themeOf }

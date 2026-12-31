@@ -141,6 +141,7 @@ Files, projects and git:
 - [ ] `states ` lists Tailscale and the Plex server with On or Off, and `watch ` starts Tailscale when it is off
 - [ ] The start page and the page of a plugin in the settings window say what a missing program is and how to install it
 - [ ] Speak a Command with a word that fits several rows: the search opens, and "two" runs the second row; with your own voice
+- [ ] Speak a Command shows its display in the theme of the list, light and dark (VoiceInput 0.2)
 - [ ] "command layer project" shows the projects with that name, and a number opens one; "Reddit tab" goes to the tab
 - [ ] a list of your own in `shell.lists`: its rows, its prefix, and a pick
 - [ ] `states `: a pick on WiiM Source changes the source of the speaker

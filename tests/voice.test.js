@@ -125,6 +125,26 @@ function speakWorld(plugins, { settings = {}, services = {}, answer = () => null
 }
 
 describe("voice", () => {
+    it("gives the display the theme of the list, and listens without one where the Spoon knows none", async () => {
+        for (const knows of [true, false]) {
+            const given = []
+            const call = (name, method, [options] = []) => {
+                if (method === "isBuilt") return { found: true, value: true }
+                given.push(options.theme)
+                if (!knows && "theme" in options) return { found: true, error: 'VoiceInput: there is no option "theme"' }
+                return { found: true, value: { finish() {}, cancel() {} } }
+            }
+            const richChooser = { style: () => ({ theme: "Violet", lightTheme: "" }), themeOf: (style) => style }
+            const { kernel, host } = setup([(cl) => plugin("voice")({ ...cl, host: { ...cl.host, presenters: { richChooser } } })], {
+                settings: '{ "quickOpen.style": { "borderColor": "#FF0033" } }',
+                services: { spoons: { list: () => [{ name: "VoiceInput", actions: [] }], properties: () => [], call } },
+            })
+            await kernel.executeCommand("voice.dictate")
+            const theme = { borderColor: "#FF0033", theme: "Violet", lightTheme: "" }
+            assert.deepEqual([given, host.alerts], [knows ? [theme] : [theme, undefined], []])
+        }
+    })
+
     // `heard` is what the listener gives once it is told to finish.
     function world({ heard = { text: "" }, built = true, error = "", settings = {}, plugins = [], services = {}, extra = [] } = {}) {
         const calls = []

@@ -105,6 +105,12 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
         assert.equal(made.length, 1)
     })
 
+    it("gives VoiceInput a theme that it takes", () => {
+        const { themeOf } = require("../CommandLayer.spoon2/host/richchooser.js")
+        for (const theme of ["Amber", "Violet", "Graphite"]) spoons.VoiceInput.listen({ theme: themeOf({ theme, lightTheme: "Amber", borderColor: "#FF0033", textColor: "#FF0" }) }).stop()
+        assert.throws(() => spoons.VoiceInput.listen({ theme: themeOf({ theme: "Ambr" }) }), /no theme "Ambr"/)
+    })
+
     it("has the methods that the launcher calls by name", () => {
         const voice = fs.readFileSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins", "voice.js"), "utf8")
         const called = { KeyPanel: ["create"], RichChooser: ["create", "themes", "picture"], VoiceInput: [...new Set([...voice.matchAll(/\bask\("(\w+)"/g)].map(([, method]) => method))] }

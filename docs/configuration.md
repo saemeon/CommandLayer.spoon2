@@ -408,7 +408,7 @@ The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws th
 
 ### Your own colours
 
-`quickOpen.style` goes over the theme, in lists and in tiles. All fields are optional.
+`quickOpen.style` goes over the theme, in lists, in tiles and in the display of Voice. All fields are optional.
 
 ```json
 "quickOpen.style": { "borderColor": "#FF9500", "borderWidth": 1.5, "cornerRadius": 18, "selectionColor": "#0A84FF73" }
@@ -420,7 +420,7 @@ The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws th
 ### Tiles
 
 - Tiles need the Spoon KeyPanel, version 0.5 or newer, [loaded in your `init.js`](#other-spoons). Without it, their lists are drawn with a search field.
-- They have the theme of [the list](#a-list-drawn-by-richchooser): `richchooser.theme` and `richchooser.lightTheme`.
+- They have the theme of [the list](#a-list-drawn-by-richchooser): `richchooser.theme` and `richchooser.lightTheme`. The display of [Voice](using.md#voice) has it too, with VoiceInput 0.2 or newer.
 
 ### The simple list
 
@@ -433,6 +433,8 @@ Without RichChooser, the plugin Hammerspoon Chooser draws the list. It has setti
 ```
 
 - `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
+||||||| 91e90f5
+- They have the theme of [the list](#a-list-drawn-by-richchooser): `richchooser.theme` and `richchooser.lightTheme`. `quickOpen.style` goes over it here too.
 
 ## Menu bar
 

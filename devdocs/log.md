@@ -1717,9 +1717,13 @@ The rows of `>` and `?` come from the kernel on the fake host of the tests, with
 ## [2026-12-31] decision | The README is in bullets, and what explains is folded
 Owner: "I still think the README has too much text". In sight are four bullets for What it does and four for Make it yours, which now names the themes. Folded are how it dispatches, the detailed list, the Spoons and Under the hood. "Who it is for" is one sentence in Why. From 1,191 to 713 words in sight.
 
+## [2026-12-31] decision | The display of Voice has the theme of the list
+Owner: "Yes, pass the theme". `themeOf` in `host/richchooser.js` gives the theme for another Spoon that draws, with the colours of `quickOpen.style`; the tiles and VoiceInput both take it. VoiceInput before 0.2 throws for the option, and for a theme that is not there, so the plugin then listens without one.
+
 ## [2026-12-31] done | A review of the README and the documentation
 Owner: "It should really be cohesive, coherent, sharp to the point, not redundant". All pages were read, and each setting, command and file that they name was checked against the code.
 - Wrong: `PRIOR_ART.md` said that fzf-for-js is the only code of others, though jsonc-parser is in `lib/` too. `design.md` said that there is no second presenter, no settings window and no presenter for one picker. `configuration.md` said that Hammerspoon's chooser draws all lists. Three of its sections were not in its contents; a test compares them now.
 - Missing: windows, and the permissions that the Spoons need.
 - Doubled: the keys and what a command is stood in the README and in "Using the launcher"; the credits in the README and in `PRIOR_ART.md`.
 - "Using the launcher" has contents in four groups, and its sections follow them. "Writing a plugin" begins with the coding agent.
+||||||| 91e90f5
