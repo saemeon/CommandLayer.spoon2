@@ -338,7 +338,7 @@ What says more to a person: `description`, one or two sentences on what the sett
 - Every plugin has the setting `"<name>.enabled"`, unless it says `needed: true`.
 - Settings apply at once: read one when it is used, not when the plugin loads.
 
-**Secret settings.** `token: { type: "string", secret: true, description: "…" }` is a setting whose value is in the macOS Keychain and in no file.
+**Secret settings.** `token: { type: "string", secret: true, description: "…" }` is a setting whose value is in the macOS Keychain and in no file. `plugins/todoist.js` uses one, through `lib/account.js`.
 
 - The kernel adds the commands `<plugin>.setToken`, "Set Token…", and `<plugin>.removeToken`, "Remove Token", named after the key. A plugin that has a command with such an id is a problem shown.
 - The plugin reads it with `await cl.secrets.get("token")` when it needs it, and gets `undefined` while it is not set. `cl.setting` never gives it.
@@ -651,6 +651,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `units` | `number` | | the source `units.answer` in the root; `units.updateRates` |
 | `claude` | `claudeSession` (with `path`, `app`) | `claudeDesktop` | `claude.goToSession` with `{ session }`, `claude.newSession` with `{ place }`, `claude.askAboutText` with `{ item, prompt }`, `claude.ask` with `{ query }` |
 | `chatgpt` | | | `chatgpt.ask` with `{ query }`, `chatgpt.askAboutText` with `{ item, prompt }`; both this and `claude` have them from `lib/ask.js` |
+| `todoist` | `todoistTask` | | `todoist.open`, `todoist.complete` with `{ task }`, `todoist.addTask` with `{ query }`; the source `todoist.tasks`; off as shipped. `lib/account.js` sends its requests: `curl` gets the token in its input, and a failure is a text for the person |
 | `text` | | `jqInstalled` | `text.formatJson`, `text.minifyJson` with `{ item }`, `text.changeCase` with `{ item, form }` |
 | `qrcode` | | | `qrcode.show` with `{ item }` |
 | `say` | | `speaking` | `say.text` with `{ item }`, `say.stop` |

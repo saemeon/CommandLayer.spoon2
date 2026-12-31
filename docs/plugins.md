@@ -224,7 +224,7 @@ module.exports = (cl) => ({
 - The launcher adds two commands, here "Set Token…" (`weather.setToken`) and "Remove Token" (`weather.removeToken`), and buttons for both in the settings window. macOS asks for the value in a dialog that hides it.
 - The value is in macOS's Keychain. It is in no file, and `cl.setting` does not give it. If a person writes it into `settings.json`, they see a mistake that does not repeat it.
 - A secret is a setting of its own, with `type: "string"` and no `default`. It cannot be a part of a list or an object.
-- Read it when you need it, and do not keep it, show it or log it.
+- Read it when you need it, and do not keep it, show it or log it. [`plugins/todoist.js`](../CommandLayer.spoon2/plugins/todoist.js) is a real example.
 - Do not put it into the arguments of a program, where other programs see it. Give it to `curl` as input, with `--config -`, as here.
 - **Every Spoon and every plugin that you load can read what Hammerspoon keeps in the Keychain.** Load only those that you trust. Other apps cannot read it.
 

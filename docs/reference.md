@@ -48,6 +48,7 @@ A prefix of a word ends with a space.
 | `systemsettings ` | System Settings | [System Settings](#system-settings) |
 | `tabs ` | Tabs | [Browser](#browser) |
 | `tldr ` | tldr | [tldr](#tldr) |
+| `todoist ` | Todoist | [Todoist](#todoist) |
 | `uv ` | uv | [uv](#uv) |
 | `uv install ` | uv: Install Tool… | [uv](#uv) |
 | `windows ` | Open Windows | [Windows](#windows) |
@@ -600,6 +601,19 @@ Shows short examples for a command line tool, such as tar or git commit, and cop
 Needs tealdeer: brew install tealdeer.
 
 Prefix: `tldr `
+
+### Todoist
+
+Lists your tasks of today and those that are overdue, and completes or opens them. Adds a task from a text with its date, project and priority, such as “Pay the rent tomorrow #Home p1”. It uses your Todoist account, with a token that you make there.
+
+Off as shipped.
+
+Prefix: `todoist `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `todoist.openIn` | `"browser"` | Where a task opens. |
+| `todoist.token` |  | Your API token. It is in Todoist's settings, under Integrations: app.todoist.com/app/settings/integrations. It is kept in the macOS Keychain; enter it with the command "Set Token…". |
 
 ### Translate
 
