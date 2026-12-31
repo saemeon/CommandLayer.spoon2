@@ -1,4 +1,4 @@
-// The Key Guide, drawn by `host/keypanel.js`.
+// The Key Guide, drawn by the Spoon KeyPanel through `host/keypanel.js`.
 
 "use strict"
 

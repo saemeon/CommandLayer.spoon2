@@ -325,7 +325,7 @@ A key for it in `keybindings.json`:
 ```
 
 - `mnemonic`: the letter. If omitted, a free letter is used.
-- `"after": "stay"`: the list stays open.
+- `"after": "stay"`: the list stays open. Otherwise the command runs when you let the key go.
 - `"repeat"`: the command repeats while its key is held.
 
 Two such lists are included: Media: Show Controls and Window: Show Controls.

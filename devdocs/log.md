@@ -1484,3 +1484,10 @@ Not tried: typing, a change of height while typing, clicks, scrolling (`hs.canva
 ## [2026-12-31] decision | A plugin can stand in `init.js`
 `config: { plugins: [mine] }` takes declarations or `(cl) => declaration`, after the files (0.108.0). Someone who scripts Hammerspoon writes the first command where the other code is, and `run` reaches what `init.js` has loaded. The kernel did not change. Settings and keys stay in their files, since the settings window writes those and never `init.js`.
 Kept with it: "command" stays VS Code's word, though Hammerspoon calls the same thing an action of a Spoon; the documentation says so. Of other Spoons only the actions are listed: a method does not say which values it needs, and a setting does not say what it takes.
+
+## [2026-12-31] done | The Spoon KeyPanel draws the key panel and the key guide
+Owner: "tell the Command layer to start using the key panel". `host/keypanel.js` is now an adapter of about 100 lines; drawing, keys and places come from KeyPanel 0.2.0 (0.109.0).
+- Copied to `lib/keypanel/` by `tools/copy-spoon.js`, which notes version and commit in `source.json`. A Spoon cannot load the files of another, and nobody should install two for one launcher.
+- `quickOpen.style` becomes a look; the width of the border is a layer of ours, as the Spoon draws 1 point.
+- New for a person: a pick that closes the panel runs when the key is let go, so a held key does not type into the app in front; a soft shadow; sharper symbols.
+- Open: escape, which the launcher holds as a hotkey while it is open. It works, but the Spoon tries to take it too.

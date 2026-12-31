@@ -21,7 +21,7 @@ CommandLayer.spoon2/        the Spoon; only this folder is installed
   init.js  spoon.json
   core/                     the kernel; never touches `hs`
   host/                     everything that touches `hs`: chooser, hotkeys, tasks, files
-  lib/                      helpers plugins import: the panel helper, the vendored fzf port
+  lib/                      helpers plugins import: the panel helper, the vendored fzf port; `keypanel/`, a copied Spoon
   plugins/                  one file per plugin
 tests/                      Node tests of core/ and of plugins against a fake host
 devdocs/                    this page, log.md, memory.md
@@ -533,7 +533,9 @@ hierarchy of its own.
 
 A picker can name its presenter. Actions, a question with a few fixed answers and Yes or No are
 then drawn by it too; a question that searches or takes text goes to the list. The host brings
-one, `keyPanel` (`host/keypanel.js`): tiles with an icon, a name, a state and a key. A row
+one, `keyPanel`: tiles with an icon, a name, a state and a key. The Spoon KeyPanel draws them;
+`host/keypanel.js` puts the view into its words, and `lib/keypanel/` is a copy made by
+`tools/copy-spoon.js`, never edited here. A row
 without a `mnemonic` gets a free letter. `keyGuide` is the same in small
 tiles along the lower edge. Backspace in a panel goes up a level, as escape does. Rows that cannot be picked are lines above the tiles.
 While it is shown it takes every letter and digit, so a key without a tile does nothing.

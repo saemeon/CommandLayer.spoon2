@@ -198,6 +198,8 @@ The command line tools (2026-12-29), each once its program is installed:
 - [ ] Show QR Code for selected text, read by a phone; Read Aloud and Stop Reading
 
 The key panels:
+- [ ] Home and the media and window controls look right, drawn by the Spoon KeyPanel, with your colours and border
+- [ ] escape: Hammerspoon notes in its console that the key is taken each time a panel opens, as the launcher has it already; the Spoon needs an option to leave it out
 - [ ] the key guide: `ctrl+alt+k` and then the keys of the README's example; it appears after a moment, and known keys act before it does
 - [ ] app icons on tiles look right (a picture made of the panel was grey with one)
 

@@ -1,111 +1,61 @@
-// The key panel: a presenter that draws a picker's rows as tiles, each with a key that picks it.
-// It has no text field, so it fits a short, fixed list. The app in front stays in front.
-// It comes in shapes: large tiles in the middle, or small ones along the lower edge.
+// The key panel and the key guide: presenters that draw a picker's rows as tiles, each with a key
+// that picks it. The Spoon KeyPanel draws them; its files are in `lib/keypanel/`, copied by
+// `tools/copy-spoon.js`. This file puts the kernel's view into the Spoon's words.
 
 "use strict"
 
 const styles = require("../core/style.js")
+const { layers } = require("../lib/keypanel/layers/index.js")
+const { resolve } = require("../lib/keypanel/looks.js")
+const keyPanel = require("../lib/keypanel/panel.js")
 const { frameOf } = require("./screens.js")
 
-const LETTERS = "asdfghjklqwertyuiopzxcvbnm1234567890"
-const GAP = 8
-const PAD = 14
-const LINE = 22
+// The Spoon's line around the panel is one point wide. It is drawn on the edge of its frame, half
+// of it outside, so a wider one needs a smaller frame.
+function panelWithBorder(context) {
+    const width = context.look.borderWidth
+    return layers.panel(context).map((element) => {
+        const { x, y, w, h } = element.frame
+        return { ...element, strokeWidth: width, frame: { x: x + width / 2, y: y + width / 2, w: w - width, h: h - width } }
+    })
+}
 
-/**
- * How a panel looks: the size of a tile, how many stand side by side, and where the panel is.
- * @typedef {{
- *   tile: { w: number, h: number }, small?: boolean, columns: (count: number) => number,
- *   place: (size: { w: number, h: number }, screen: { x: number, y: number, w: number, h: number }) => { x: number, y: number },
- * }} Shape
- */
+const twoDigits = (share) => Math.round(share * 255).toString(16).padStart(2, "0")
 
-/** @type {Record<string, Shape>} */
-const SHAPES = {
-    middle: {
-        tile: { w: 116, h: 104 },
-        columns: (count) => Math.max(3, count <= 12 ? Math.min(count, 4) : 6),
-        place: ({ w, h }, screen) => ({ x: screen.x + (screen.w - w) / 2, y: screen.y + (screen.h - h) / 3 }),
-    },
-    // The keys that can follow, along the lower edge.
-    bottom: {
-        tile: { w: 230, h: 32 }, small: true,
-        columns: (count) => Math.max(1, Math.min(count, 4)),
-        place: ({ w, h }, screen) => ({ x: screen.x + (screen.w - w) / 2, y: screen.y + screen.h - h - 4 * GAP }),
-    },
+/** A colour with only a share of its own strength. */
+function weaker(color, share) {
+    const { red, green, blue, alpha } = styles.partsOf(color)
+    return `#${[red, green, blue, alpha * share].map(twoDigits).join("")}`
 }
 
 /**
- * Gives each row that can be picked its key: the one it asks for, else a free letter of its
- * label, else the next free one.
- * @param {{ label: string, enabled: boolean, mnemonic?: string }[]} rows
- * @returns {(string | undefined)[]} One per row; nothing for a row that cannot be picked, and
- *   for the rows left when all keys are used
+ * The Spoon's look for the person's `quickOpen.style`. What is not set stays as the Spoon has it.
+ * @param {string} name The look it starts from
+ * @param {Record<string, any>} [style]
  */
-function assignKeys(rows) {
-    const taken = new Set()
-    const take = (key) => { if (!key || taken.has(key)) return undefined; taken.add(key); return key }
-    const keys = rows.map((row) => {
-        const wanted = row.mnemonic?.toLowerCase()
-        return row.enabled && wanted?.length === 1 && LETTERS.includes(wanted) ? take(wanted) : undefined
-    })
-    rows.forEach((row, index) => {
-        if (!row.enabled || keys[index]) return
-        keys[index] = take([...row.label.toLowerCase(), ...LETTERS].find((letter) => LETTERS.includes(letter) && !taken.has(letter)))
-    })
-    return keys
-}
-
-/**
- * Works out the panel's size and which tiles are shown.
- * @param {number} count The number of tiles
- * @param {number} lines The number of lines above them
- * @param {number} selected The tile that has to be in sight
- * @param {{ x: number, y: number, w: number, h: number }} screen
- * @param {Shape} [shape]
- * @returns {{ frame: { x: number, y: number, w: number, h: number }, columns: number, first: number, last: number, top: number }}
- *   Tiles `first` to before `last` are shown, from `top` down
- */
-function layout(count, lines, selected, screen, shape = SHAPES.middle) {
-    const { tile } = shape
-    const columns = shape.columns(count)
-    const top = PAD + lines * LINE + GAP
-    const fit = Math.max(1, Math.floor((screen.h * 0.8 - top - PAD) / (tile.h + GAP)))
-    const all = Math.ceil(count / columns)
-    const rows = Math.min(all, fit)
-    const start = Math.max(0, Math.floor(selected / columns) - rows + 1)
-    const w = 2 * PAD + columns * tile.w + (columns - 1) * GAP
-    const h = top + rows * tile.h + Math.max(0, rows - 1) * GAP + PAD
-    const { x, y } = shape.place({ w, h }, screen)
-    return {
-        frame: { x: Math.round(x), y: Math.round(y), w, h },
-        columns, first: start * columns, last: Math.min(count, (start + rows) * columns), top,
+function lookOf(name, { backgroundColor, borderColor, textColor, subTextColor, selectionColor, borderWidth = 1, cornerRadius } = {}) {
+    const colors = {
+        ...(textColor && {
+            text: textColor, symbol: textColor, dim: weaker(textColor, 0.6), key: weaker(textColor, 0.14),
+            tile: weaker(textColor, 0.06), tileBorder: weaker(textColor, 0.08), selection: weaker(textColor, 0.06), selectionBorder: weaker(textColor, 0.55),
+        }),
+        ...(backgroundColor && { background: backgroundColor }),
+        ...(borderColor && { border: borderColor }),
+        ...(subTextColor && { dim: subTextColor }),
+        ...(selectionColor && { selection: selectionColor }),
     }
+    const drawn = resolve(name, "light").layers.map((layer) => layer === "panel" ? panelWithBorder : layer)
+    return { extends: name, colors, borderWidth, ...(cornerRadius !== undefined && { radius: cornerRadius }), layers: drawn }
 }
 
 /**
  * Creates the presenter.
  * @param {(icon: any) => HSImage | null} imageOf Makes the image of a row's icon
- * @param {Shape} [shape]
+ * @param {string} [look] The Spoon's look: `tiles` or `guide`
  */
-function create(imageOf, shape = SHAPES.middle) {
-    const { tile: size, small } = shape
-    /** @type {HSCanvas | null} */
-    let canvas = null
-    /** @type {any} What is drawn: the kernel's view */
-    let view = null
-    /** @type {{ row: any, index: number, key?: string }[]} The rows that can be picked */
-    let tiles = []
-    let selected = 0
-    let columns = 1
-    /** @type {HSHotkey[]} */
-    let keys = []
-    /** @type {HSEventTap | null} */
-    let clicks = null
-    /** @type {HSTimer | null} Runs until a panel that waits is drawn */
-    let waiting = null
-    /** @type {Map<string, HSImage | null>} */
-    const tinted = new Map()
+function create(imageOf, look = "tiles") {
+    /** @type {ReturnType<typeof keyPanel.create> | null} */
+    let panel = null
 
     const presenter = {
         /** @type {((query: string) => void) | null} */
@@ -114,166 +64,51 @@ function create(imageOf, shape = SHAPES.middle) {
         onPick: null,
         /** @type {((reason: "escape" | "away") => void) | null} */
         onDismiss: null,
-        show, update: draw, hide, highlighted: () => tiles[selected]?.index ?? 0,
+        show, update: show, hide, highlighted: () => panel?.selected?.index ?? 0,
     }
 
-    // A symbol is drawn black, which a dark panel does not show; so it is filled with the
-    // colour of the text. Pictures of apps and files stay as they are.
-    function iconOf(icon, color) {
-        const image = imageOf(icon)
-        if (!image || !icon.symbol) return image
-        const name = `${icon.symbol} ${JSON.stringify(color)}`
-        if (!tinted.has(name)) {
-            const sheet = hs.canvas.create({ x: 0, y: 0, w: 64, h: 64 })
-            sheet.appendElements([
-                { type: "image", image, frame: { x: 4, y: 4, w: 56, h: 56 }, imageScaling: "scaleProportionally" },
-                { type: "rectangle", action: "fill", fillColor: color, compositeRule: "sourceIn", frame: { x: 0, y: 0, w: 64, h: 64 } },
-            ])
-            tinted.set(name, sheet.imageFromCanvas())
-            sheet.destroy()
-        }
-        return tinted.get(name) ?? image
+    // The Spoon colours a symbol like the text, and takes any other icon as an image.
+    function iconOf(icon) {
+        if (!icon) return undefined
+        const image = imageOf({ ...icon, fallback: undefined })
+        if (!image) return iconOf(icon.fallback)
+        return icon.symbol ? { symbol: icon.symbol } : image
     }
 
-    function elements(place, lines, dark) {
-        const { backgroundColor, borderColor, textColor, subTextColor, selectionColor, borderWidth = 1, cornerRadius = 14 } = view.style ?? {}
-        const own = textColor && styles.partsOf(textColor)
-        const ink = (alpha) => own ? { ...own, alpha: own.alpha * alpha } : { white: dark ? 1 : 0, alpha }
-        const symbolColor = own || { white: dark ? 0.95 : 0.15, alpha: 1 }
-        const text = (value, frame, size, alpha, more = {}) => ({
-            type: "text", text: value, frame, textSize: size, textColor: ink(alpha), textAlignment: "center", textLineBreak: "truncateTail", ...more,
-        })
-        const wide = place.frame.w - 2 * PAD
-        /** @type {any[]} */
-        const drawn = [{
-            type: "rectangle", action: "strokeAndFill", roundedRectRadii: cornerRadius,
-            // The line is drawn on the edge of its frame, half of it outside.
-            frame: { x: borderWidth / 2, y: borderWidth / 2, w: place.frame.w - borderWidth, h: place.frame.h - borderWidth },
-            fillColor: backgroundColor ? styles.partsOf(backgroundColor) : { white: dark ? 0.13 : 0.96, alpha: 0.97 },
-            strokeColor: borderColor ? styles.partsOf(borderColor) : ink(0.2), strokeWidth: borderWidth,
-        }]
-        // What a pick does to the panel: an arrow leads to another one, a pin keeps it open.
-        const mark = (row, x, y) => {
-            const symbol = { level: "chevron.right", stay: "pin" }[row.next]
-            const image = symbol && iconOf({ symbol }, symbolColor)
-            if (image) drawn.push({ type: "image", image, imageAlpha: 0.6, frame: { x, y, w: 11, h: 11 }, imageScaling: "scaleProportionally" })
-        }
-        const badge = (key, x, y, side, letter) => {
-            drawn.push(
-                { type: "rectangle", action: "fill", frame: { x, y, w: side, h: side }, roundedRectRadii: 6, fillColor: ink(0.14) },
-                text(key.toUpperCase(), { x, y: y + 3, w: side, h: side - 4 }, letter, 0.95, { textWeight: "semibold" }),
-            )
-        }
-        lines.forEach((line, index) => {
-            drawn.push(text(line, { x: PAD, y: PAD + index * LINE, w: wide, h: LINE }, 13, index ? 0.6 : 0.85, { textAlignment: "left" }))
-        })
-        for (let i = place.first; i < place.last; i++) {
-            const { row, key } = tiles[i]
-            const at = i - place.first
-            const x = PAD + (at % place.columns) * (size.w + GAP)
-            const y = place.top + Math.floor(at / place.columns) * (size.h + GAP)
-            drawn.push({
-                type: "rectangle", action: "strokeAndFill", frame: { x, y, w: size.w, h: size.h }, roundedRectRadii: small ? 7 : 10, id: i, trackMouseUp: true,
-                fillColor: i === selected && selectionColor ? styles.partsOf(selectionColor) : ink(0.06), strokeColor: ink(i === selected ? 0.55 : 0.08), strokeWidth: i === selected ? 2 : 1,
+    // A row that cannot be picked is a line above the tiles.
+    function contentOf(view) {
+        const lines = view.rows.filter((row) => !row.enabled).map((row) => [row.label, row.description].filter(Boolean).join(": "))
+        const rows = view.rows.flatMap((row, index) => row.enabled ? [{
+            id: `${row.kind ?? ""} ${row.id ?? row.label}`, index, label: row.label, description: row.description,
+            key: row.mnemonic, icon: iconOf(row.icon), repeat: row.repeat, leads: row.next === "level", stay: row.next === "stay",
+        }] : [])
+        return { title: view.placeholder, lines, rows }
+    }
+
+    function show(view) {
+        const content = contentOf(view)
+        const selected = content.rows.findIndex((row) => row.index === view.selected)
+        // A pick that does not stay has closed it. When the kernel has more to show, it opens again.
+        if (panel?.isVisible) panel.update(content).select(selected)
+        else {
+            const frame = frameOf(view.screen) ?? { x: 0, y: 0, w: 1440, h: 900 }
+            panel = keyPanel.create({
+                ...content, look: lookOf(look, view.style), delay: view.delay, screen: () => ({ frame }),
+                onPick: (row) => presenter.onPick?.(row.index, []),
+                // Backspace goes up a level, as escape does.
+                onBack: () => presenter.onDismiss?.("escape"),
+                onDismiss: (reason) => presenter.onDismiss?.(reason),
             })
-            const image = row.icon ? iconOf(row.icon, symbolColor) : null
-            if (small) {
-                // One line: the key, the icon, the name.
-                if (key) badge(key, x + 5, y + 5, 22, 13)
-                if (image) drawn.push({ type: "image", image, frame: { x: x + 35, y: y + 7, w: 18, h: 18 }, imageScaling: "scaleProportionally" })
-                drawn.push(text(row.label, { x: x + 61, y: y + 7, w: size.w - 85, h: 20 }, 13, 0.95, { textAlignment: "left" }))
-                mark(row, x + size.w - 18, y + 11)
-                continue
-            }
-            if (image) drawn.push({ type: "image", image, frame: { x: x + 12, y: y + 12, w: 28, h: 28 }, imageScaling: "scaleProportionally" })
-            if (key) badge(key, x + size.w - 38, y + 12, 26, 15)
-            drawn.push(text(row.label, { x: x + 10, y: y + 52, w: size.w - 20, h: 20 }, 13, 0.95, { textAlignment: "left" }))
-            mark(row, x + size.w - 21, y + 77)
-            if (row.description) drawn.push(text(row.description, { x: x + 10, y: y + 73, w: size.w - 34, h: 18 }, 11, 0.6, { textAlignment: "left", ...(subTextColor ? { textColor: styles.partsOf(subTextColor) } : {}) }))
+            panel.select(selected).show()
         }
-        return drawn
-    }
-
-    function draw(next) {
-        view = next
-        const letters = assignKeys(view.rows)
-        tiles = view.rows.flatMap((row, index) => row.enabled ? [{ row, index, key: letters[index] }] : [])
-        selected = Math.max(0, tiles.findIndex((tile) => tile.index === view.selected))
-        paint()
-    }
-
-    function paint() {
-        const lines = [view.placeholder, ...view.rows.filter((row) => !row.enabled).map((row) => [row.label, row.description].filter(Boolean).join(": "))]
-        const screen = frameOf(view.screen) ?? { x: 0, y: 0, w: 1440, h: 900 }
-        const place = layout(tiles.length, lines.length, selected, screen, shape)
-        columns = place.columns
-        canvas ??= hs.canvas.create(place.frame).level("modalPanel").clickActivating(false)
-            .mouseCallback((_, message, id) => { if (message === "mouseUp" && typeof id === "number") pick(id) })
-        canvas.setFrame(place.frame)
-        canvas.replaceElements(elements(place, lines, hs.hostinfo.interfaceStyle() === "dark"))
-    }
-
-    function pick(index) {
-        const tile = tiles[index]
-        if (!tile) return
-        selected = index
-        presenter.onPick?.(tile.index, [])
-    }
-
-    function move(by) {
-        const to = selected + by
-        if (to < 0 || to >= tiles.length) return
-        selected = to
-        paint()
-    }
-
-    function takeKeys() {
-        const take = (name, pressed, repeated) => {
-            const key = hs.hotkey.create([], name, pressed, null, repeated)
-            // A key the person bound themself stays theirs.
-            if (key?.enable()) keys.push(key)
-        }
-        // Every letter, so one without a tile does not land in the app in front.
-        for (const letter of LETTERS) {
-            const find = () => tiles.findIndex((tile) => tile.key === letter)
-            take(letter, () => pick(find()), () => { if (tiles[find()]?.row.repeat) pick(find()) })
-        }
-        for (const [name, by] of /** @type {[string, () => number][]} */ ([["left", () => -1], ["right", () => 1], ["up", () => -columns], ["down", () => columns]])) {
-            take(name, () => move(by()), () => move(by()))
-        }
-        take("return", () => pick(selected), null)
-        // Backspace goes up a level, as escape does.
-        take("delete", () => presenter.onDismiss?.("escape"), null)
-        clicks = hs.eventtap.addWatcher([hs.eventtap.eventTypes.leftMouseDown], (event) => {
-            const at = event.location
-            const frame = canvas?.frame()
-            if (frame && (waiting || at.x < frame.x || at.y < frame.y || at.x > frame.x + frame.w || at.y > frame.y + frame.h)) presenter.onDismiss?.("away")
-            return true
-        }, true)
-        clicks?.start()
-    }
-
-    function show(next) {
-        const opening = !canvas
-        draw(next)
-        if (!opening) return
-        takeKeys()
-        // The keys work from the start, so a person who knows them sees nothing.
-        if (view.delay) waiting = hs.timer.doAfter(view.delay, () => { waiting = null; canvas?.show() })
-        else canvas?.show()
     }
 
     function hide() {
-        for (const key of keys.splice(0)) { key.disable(); key.destroy() }
-        if (clicks) hs.eventtap.removeWatcher(clicks.stop())
-        clicks = null
-        waiting?.stop()
-        waiting = null
-        canvas?.destroy()
-        canvas = null
+        panel?.hide()
+        panel = null
     }
 
     return presenter
 }
 
-module.exports = { create, assignKeys, layout, SHAPES }
+module.exports = { create, lookOf }
