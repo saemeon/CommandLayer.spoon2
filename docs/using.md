@@ -102,6 +102,16 @@ Start Dictation picks the item of that name in the Edit menu of the app in front
 
 It works with OrbStack, Docker Desktop and any other app that brings the `docker` command. That app has to run.
 
+## Notes in Obsidian
+
+`obsidian ` finds the notes of all your vaults by name, the one changed last first. Return opens the note in Obsidian. `cmd+k` has the actions of a file too, such as Reveal in Finder. A note that you find in another list has "Open in Obsidian" there.
+
+- "New Note" and a name makes a note in the folder that Obsidian has for new notes.
+- "Open Daily Note" opens the note of today, or makes it.
+- `daily ` and a text adds the text to the end of the daily note, and shows the note.
+
+These three use the vault that you opened last. `obsidian.vault` names another one. For the daily note, Obsidian's core plugin Daily notes has to be on.
+
 ## Calendar and reminders
 
 - `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.

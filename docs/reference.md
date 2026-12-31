@@ -24,6 +24,7 @@ A prefix of a word ends with a space.
 | `chatgpt ` | ChatGPT: Ask… | [ChatGPT](#chatgpt) |
 | `claude ` | Claude: Ask… | [Claude](#claude) |
 | `context ` | Context | [Context](#context) |
+| `daily ` | Obsidian: Append to Daily Note… | [Obsidian](#obsidian) |
 | `displays ` | Displays | [Displays](#displays) |
 | `do ` | Apple's Language Model: Do What I Say | [Apple's Language Model](#apples-language-model) |
 | `docker ` | Docker Containers | [Docker](#docker) |
@@ -34,6 +35,7 @@ A prefix of a word ends with a space.
 | `imdb ` | IMDb: Search for… | [IMDb](#imdb) |
 | `issues ` | Your Issues | [GitHub](#github) |
 | `menus ` | App Menus | [App Menus](#app-menus) |
+| `obsidian ` | Obsidian Notes | [Obsidian](#obsidian) |
 | `ports ` | Ports | [Processes](#processes) |
 | `processes ` | Processes | [Processes](#processes) |
 | `projects ` | Projects | [Projects](#projects) |
@@ -402,6 +404,18 @@ Puts the launcher in the menu bar, with a menu of commands you can choose. Its s
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `menubar.commands` | a list | The entries of the menu, from top to bottom. In the file, each is a command's id, { command, title, args }, or "-" for a line. |
+
+### Obsidian
+
+Finds the notes of your Obsidian vaults by name and opens them, the one changed last first. Makes a new note, opens the daily note and adds a text to it. Obsidian does this through its own links, and its core plugin Daily notes has to be on for the daily note.
+
+Needs Obsidian: brew install --cask obsidian.
+
+Prefix: `obsidian `, `daily `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `obsidian.vault` |  | The name of the vault for new notes and the daily note. Empty takes the one that you opened last. |
 
 ### Other Spoons
 

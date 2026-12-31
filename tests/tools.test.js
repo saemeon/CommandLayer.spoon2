@@ -597,3 +597,54 @@ describe("docker", () => {
         }
     })
 })
+
+describe("obsidian", () => {
+    const VAULTS = JSON.stringify({ vaults: { aa11: { path: "/v/Work", ts: 5 }, bb22: { path: "/v/My Notes", ts: 3, open: true }, cc33: { path: "/v/Old", ts: 9 } } })
+    // As stat prints them for find, which keeps the slash after the vault.
+    const FOUND = { "/v/Work/": "100 /v/Work//Plan.md\n", "/v/My Notes/": "300 /v/My Notes//Ideas/2026/A & B.md\n200 /v/My Notes//v1.2.md\n", "/v/Old/": "" }
+    const world = (options = {}) => {
+        const read = (path) => path === "/me/Library/Application Support/obsidian/obsidian.json" ? VAULTS : null
+        return launcher("obsidian", ([folder]) => ({ stdout: FOUND[folder] }), { services: { fs: { exists: () => true, read, isDirectory: () => false, modified: () => 0 } }, ...options })
+    }
+    const opened = (made) => made.calls.map(([, { target }]) => target)
+
+    it("reads the vaults, the open one first, then the one opened last", () => {
+        const { parseVaults } = plugin("obsidian")
+        assert.deepEqual(parseVaults(VAULTS).map(({ id, name }) => [id, name]), [["bb22", "My Notes"], ["cc33", "Old"], ["aa11", "Work"]])
+        assert.deepEqual([parseVaults(null), parseVaults("{}")], [[], []])
+    })
+
+    it("lists the notes of every vault, the one changed last first, and opens the one picked", async () => {
+        const made = world()
+        assert.deepEqual(made.problems, [])
+        await made.open("obsidian ")
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [["A & B", "My Notes/Ideas/2026"], ["v1.2", "My Notes"], ["Plan", "Work"]])
+        await made.pick("A & B")
+        assert.deepEqual(opened(made), ["obsidian://open?path=%2Fv%2FMy%20Notes%2FIdeas%2F2026%2FA%20%26%20B.md"])
+    })
+
+    it("offers a note of a vault to Obsidian from any list, and no other file", async () => {
+        const file = (path) => ({ kind: "file", id: path, label: path, path })
+        const made = world({ rows: ["/v/Work/Plan.md", "/v/Work/a.pdf", "/v/Workshop/x.md"].map(file) })
+        assert.ok((await made.actions("/v/Work/Plan.md")).includes("Open in Obsidian"))
+        for (const other of ["/v/Work/a.pdf", "/v/Workshop/x.md"]) assert.ok(!(await made.actions(other)).includes("Open in Obsidian"), other)
+    })
+
+    it("makes a note, opens the daily note and adds to it, in the vault opened last", async () => {
+        const made = world()
+        await made.kernel.executeCommand("obsidian.newNote", { query: "Q&A" })
+        await made.kernel.executeCommand("obsidian.openDailyNote")
+        await made.open("daily call Sam + Eva")
+        await made.pick("Obsidian: Append to Daily Note call Sam + Eva")
+        assert.deepEqual(opened(made), ["obsidian://new?vault=bb22&name=Q%26A", "obsidian://daily?vault=bb22", "obsidian://daily?vault=bb22&append=true&content=call%20Sam%20%2B%20Eva"])
+    })
+
+    it("takes the vault of the setting, and says when there is none of that name", async () => {
+        const made = world({ settings: { "obsidian.vault": "Work" } })
+        await made.kernel.executeCommand("obsidian.openDailyNote")
+        assert.deepEqual(opened(made), ["obsidian://daily?vault=aa11"])
+        const wrong = world({ settings: { "obsidian.vault": "Wrok" } })
+        await wrong.kernel.executeCommand("obsidian.openDailyNote")
+        assert.deepEqual([opened(wrong), wrong.alerts], [[], ['Obsidian has no vault "Wrok"']])
+    })
+})
