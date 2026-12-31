@@ -58,6 +58,8 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 | `cl.contextValue(ctx, key)` | Gives a promise of a context key's value. |
 | `cl.problem(message)` | Shows a mistake in the person's settings. |
 
+Your own plugin can also call Hammerspoon directly, such as `hs.application.frontmost()`. The shipped plugins use `cl.host` instead, so that they can be tested without Hammerspoon.
+
 All of them, and every part of `cl.host`, are in [`devdocs/design.md`](../devdocs/design.md#cl).
 
 ## Settings of a plugin
