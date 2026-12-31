@@ -639,6 +639,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `units` | `number` | | the source `units.answer` in the root; `units.updateRates` |
 | `claude` | `claudeSession` (with `path`, `app`) | `claudeDesktop` | `claude.goToSession` with `{ session }`, `claude.newSession` with `{ place }`, `claude.askAboutText` with `{ item, prompt }`, `claude.ask` with `{ query }` |
 | `chatgpt` | | | `chatgpt.ask` with `{ query }`, `chatgpt.askAboutText` with `{ item, prompt }`; both this and `claude` have them from `lib/ask.js` |
+| `docker` | `container` (with `state`, `addresses`) | | `docker.start`, `docker.stop`, `docker.restart`, `docker.remove`, `docker.showLogs`, `docker.openShell`, `docker.openInBrowser`, `docker.copyId` with `{ container }`; on a row only, not in the palette |
 | `text` | | `jqInstalled` | `text.formatJson`, `text.minifyJson` with `{ item }`, `text.changeCase` with `{ item, form }` |
 | `qrcode` | | | `qrcode.show` with `{ item }` |
 | `say` | | `speaking` | `say.text` with `{ item }`, `say.stop` |

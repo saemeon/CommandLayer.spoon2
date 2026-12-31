@@ -26,6 +26,7 @@ A prefix of a word ends with a space.
 | `context ` | Context | [Context](#context) |
 | `displays ` | Displays | [Displays](#displays) |
 | `do ` | Apple's Language Model: Do What I Say | [Apple's Language Model](#apples-language-model) |
+| `docker ` | Docker Containers | [Docker](#docker) |
 | `downloads ` | Downloads | [Files](#files) |
 | `files ` | Files | [Files](#files) |
 | `history ` | History | [Browser](#browser) |
@@ -229,6 +230,14 @@ Helps to find a fault in the launcher: shows its log, the current value of every
 Changes the resolution and brightness of a display, and which one is the main display. The brightness of most external displays needs BetterDisplay.
 
 Prefix: `displays `
+
+### Docker
+
+Lists the containers, the running ones first. Starts, stops and removes one, shows its logs, opens a shell in it or its page in the browser. All of it comes from Docker's command line tool, so any app that runs Docker will do.
+
+Needs docker: brew install --cask orbstack, or Docker Desktop.
+
+Prefix: `docker `
 
 ### DuckDB
 

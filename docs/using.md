@@ -96,6 +96,12 @@ Start Dictation picks the item of that name in the Edit menu of the app in front
 - "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result.
 - `claude ` and `chatgpt ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts` and `chatgpt.prompts`. ChatGPT opens in the browser. The question is part of the address, so the browser's history keeps it, and ChatGPT decides whether it waits for you to send it.
 
+## Docker
+
+`docker ` lists your containers, the running ones first. Pick one to start, stop or restart it, to read its logs or to open a shell in it. The logs and the shell open in your [terminal](reference.md#terminal). A container with a published port opens in the browser. Remove asks first, and is there only for a stopped container.
+
+It works with OrbStack, Docker Desktop and any other app that brings the `docker` command. That app has to run.
+
 ## Calendar and reminders
 
 - `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.

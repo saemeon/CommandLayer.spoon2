@@ -14,7 +14,7 @@ I built it for myself, to replace existing launchers with one whose functions an
 - **Files and projects**: find files, open the latest download or a recent project, search text in a folder.
 - **Browser**: open tabs, bookmarks and history, search the web.
 - **Menu items**: run any menu item of the app in front.
-- **Developer tools**: git and GitHub, SSH hosts, tasks, Homebrew, Python tools, sessions of Claude Code.
+- **Developer tools**: git and GitHub, SSH hosts, tasks, Docker containers, Homebrew, Python tools, sessions of Claude Code.
 - **System**: System Settings, sound, playback, Bluetooth, screenshots, Shortcuts, processes and the ports they use.
 - **Other Spoons**: every action of a Spoon you have loaded is a command here, with nothing to set up.
 - **Text**: ask Claude or ChatGPT about it, translate it, format JSON, change upper and lower case.

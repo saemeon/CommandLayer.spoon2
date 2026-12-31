@@ -508,3 +508,92 @@ describe("text", () => {
         assert.match(wrong.alerts.join(), /^This is not JSON: /)
     })
 })
+
+describe("docker", () => {
+    // As docker prints them with --format json: one object a line, the newest first.
+    const container = (ID, Names, State, Status, Ports = "") => JSON.stringify({ ID, Names, Image: `${Names}:1`, State, Status, Ports, Command: "\"run\"", Labels: "", Networks: "bridge" })
+    const PS = [
+        container("a1", "old", "exited", "Exited (0) 2 days ago"),
+        container("b2", "web", "running", "Up 3 hours", "0.0.0.0:8080->80/tcp, [::]:8080->80/tcp, 9000/tcp"),
+        container("c3", "db", "paused", "Up 3 hours (Paused)", "127.0.0.1:5432->5432/tcp"),
+        "",
+    ].join("\n")
+    const world = (answer = () => ({})) => launcher("docker", (args) => args[0] === "ps" ? { stdout: PS } : answer(args))
+    const onRow = async (made, label) => { await made.open("docker "); await made.pick(label); return made.host.labels() }
+
+    it("reads the ports that answer on this Mac", () => {
+        const { parseAddresses } = plugin("docker")
+        assert.deepEqual(parseAddresses("0.0.0.0:8080->80/tcp, [::]:8080->80/tcp, 9000/tcp"), ["localhost:8080"])
+        assert.deepEqual(parseAddresses("0.0.0.0:3000-3002->3000-3002/tcp, 192.168.0.2:81->80/tcp, 0.0.0.0:53->53/udp"), ["localhost:3000", "localhost:3001", "localhost:3002", "192.168.0.2:81"])
+        assert.deepEqual(parseAddresses(""), [])
+    })
+
+    it("lists the running ones first, with image, state and ports", async () => {
+        const made = world()
+        assert.deepEqual(made.problems, [])
+        await made.open("docker ")
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [
+            ["web", "Up 3 hours · web:1 · localhost:8080"], ["old", "Exited (0) 2 days ago · old:1"], ["db", "Up 3 hours (Paused) · db:1 · localhost:5432"],
+        ])
+        assert.deepEqual(made.ran(), [["docker", "ps", "--all", "--format", "json"]])
+    })
+
+    it("offers what fits the state of the container", async () => {
+        const made = world()
+        assert.deepEqual(await onRow(made, "web"), ["Open in the Browser", "Show Logs", "Open a Shell", "Restart", "Stop", "Copy ID"])
+        assert.deepEqual(await onRow(made, "db"), ["Show Logs", "Restart", "Stop", "Copy ID"])
+        assert.deepEqual(await onRow(made, "old"), ["Start", "Show Logs", "Copy ID", "Remove…"])
+    })
+
+    it("opens the page, the logs and a shell of the one picked, and copies its id", async () => {
+        const made = world()
+        for (const action of ["Open in the Browser", "Show Logs", "Open a Shell", "Copy ID"]) { await onRow(made, "web"); await made.pick(action) }
+        assert.deepEqual(made.calls.map(([id, args]) => [id, args.page?.url ?? args.cmd ?? args.text]), [
+            ["browser.open", "http://localhost:8080"],
+            ["terminal.run", ["docker", "logs", "--follow", "--tail", "1000", "b2"]],
+            ["terminal.run", ["docker", "exec", "-it", "b2", "sh", "-c", "exec $(command -v bash || command -v sh)"]],
+            ["system.copy", "b2"],
+        ])
+    })
+
+    it("asks which of several ports to open", async () => {
+        const made = world()
+        made.kernel.executeCommand("docker.openInBrowser", { container: { id: "x", label: "x", addresses: ["localhost:1", "localhost:2"] } })
+        await wait()
+        assert.deepEqual(made.calls, [])
+        await made.pick("localhost:2")
+        assert.equal(made.calls[0][1].page.url, "http://localhost:2")
+    })
+
+    it("stops and starts one, and removes one only after a question", async () => {
+        const made = world()
+        const changes = () => made.ran().filter((call) => call[1] !== "ps").map((call) => call.slice(1))
+        await onRow(made, "web")
+        await made.pick("Stop")
+        await onRow(made, "old")
+        await made.pick("Start")
+        await onRow(made, "old")
+        await made.pick("Remove…")
+        assert.deepEqual(changes(), [["stop", "b2"], ["start", "a1"]])
+        await made.pick("Yes")
+        assert.deepEqual(changes().at(-1), ["rm", "a1"])
+        assert.deepEqual(made.alerts, ["web is stopped", "old is started", "old is removed"])
+    })
+
+    it("says what is wrong: with a change, without docker, and while Docker is not running", async () => {
+        const refused = world(() => ({ code: 1, stderr: "Error response from daemon: no\n" }))
+        await onRow(refused, "web")
+        await refused.pick("Stop")
+        assert.deepEqual(refused.alerts, ["Docker: Error response from daemon: no"])
+        for (const [answer, label] of [
+            [{ code: 127, stderr: "env: docker: No such file or directory" }, "docker is not installed"],
+            [{ code: 1, stderr: "failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running" }, "Docker is not running"],
+            [{ code: 1, stderr: "Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?" }, "Docker is not running"],
+            [{ code: 1, stderr: "something else" }, "Docker could not be read"],
+        ]) {
+            const made = launcher("docker", () => answer)
+            await made.open("docker ")
+            assert.deepEqual(made.host.labels(), [label])
+        }
+    })
+})

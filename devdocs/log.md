@@ -1557,3 +1557,9 @@ Owner: "yes, build the first round. but for now only the plugins". New plugins `
 - JSON goes through `jq`, which macOS brings: `JSON.parse` rounds long numbers and puts keys such as "10" first.
 - Downloads are ordered by `kMDItemDateAdded`; a file's own date can be that of the server.
 - `text` reads the copied text through the context key `clipboard`, so a private copy such as a password is never shown.
+
+## [2026-12-31] done | Docker's containers
+New plugin `docker`, the first of the second round from the Raycast list. All of it is the `docker` command, so it does not matter which app runs Docker.
+- Docker did not run on this Mac while it was built, and starting it was not allowed. The message for that case is the real one. The rows and the actions are tested only against made-up output in the form that `docker ps --format json` documents.
+- Its commands are on a row only: in the first list, Stop and Restart would stand beside those of the Mac, also for the voice.
+- `docker rm` runs without `--force`, so a container that was started meanwhile is refused.
