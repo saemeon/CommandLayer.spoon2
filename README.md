@@ -4,8 +4,9 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum and the prefixes](assets/launcher.gif)
 
-I wanted a launcher that I can easily configure and extend as I want, and let others do the same if they want.
-The goal is to do what other launchers do, and more. Plugins provide the commands, and other tools do the work: macOS, your apps, command line tools and Spoons, the add-ons for Hammerspoon. So you can connect whatever tool you like. [Additional plugins](CONTRIBUTING.md) are welcome.
+I wanted a launcher that is easy to configure and extend, for me and for others. The goal is to do what other launchers do, and more.
+
+Plugins provide the commands, and the tools you already have do the work: macOS, your apps, command line tools and Spoons. So you can connect whatever tool you like. [Additional plugins](CONTRIBUTING.md) are welcome.
 
 <details>
 <summary><b>Search</b> by keyboard or voice.</summary>
@@ -234,7 +235,7 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 
 ![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
 
-[Spoons2](https://github.com/saemeon/Spoons2) holds some Spoons used as building blocks and nice extensions: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
+[Spoons2](https://github.com/saemeon/Spoons2) holds some Spoons (add-ons for Hammerspoon) used as building blocks and nice extensions: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
 
 ## Quick start
 
