@@ -10,7 +10,19 @@ I built it for myself, to replace existing launchers with one whose functions an
 
 ## What it does
 
-It is one place to start things from. You type what you want, and the launcher finds it among your apps, files, windows, browser tabs and commands. What you pick can lead further: a file can be moved, a project opened, a text translated.
+It is one place to start things from. You type what you want, and the launcher finds it. What you pick can lead further: a file can be moved, a project opened, a text translated. It covers:
+
+- **Apps, windows and desktops**, and the menu items of the app in front
+- **Files, folders and projects**
+- **Notes and papers**: Apple's Notes, Obsidian, Zotero
+- **Web**: tabs, bookmarks, history, search and your own links
+- **Text**: change, translate, read aloud, copy from the screen
+- **Sums, dates and tasks**
+- **AI**: ask Claude, ChatGPT, Gemini or Perplexity
+- **Work with others**: AirDrop, email, Slack, Linear, Notion
+- **Developer tools**: git, GitHub, VS Code, Docker, SSH, Homebrew
+- **The Mac**: settings, sound, Bluetooth, playback, screenshots
+- **Your own scripts**, shortcuts and Spoons
 
 It does little of the work itself. It hands over to tools that are already there, such as Spotlight, git, your browser or the Shortcuts app. So it can do what your tools can, and you can add your own.
 
