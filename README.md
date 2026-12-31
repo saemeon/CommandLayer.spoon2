@@ -247,10 +247,6 @@ The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon
 
 It suits people who want their launcher's configuration in text files, with a window to change them, and want to extend the launcher with JavaScript. It has no store of extensions; for that, use Raycast or Alfred.
 
-## Status
-
-Early version. It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon) for Hammerspoon 1, which I used for quite a while without problems. This version is written anew in JavaScript. Both were made with the help of Claude Code.
-
 ## Under the hood
 
 ### From a text to a command
@@ -301,7 +297,11 @@ flowchart LR
 
 [`devdocs/design.md`](devdocs/design.md) describes this in full.
 
-## Credits
+## About
+
+Early version. It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon) for Hammerspoon 1, which I used for quite a while without problems. This version is written anew in JavaScript. Both were made with the help of Claude Code.
+
+It builds on ideas and code of others:
 
 - [Visual Studio Code](https://github.com/microsoft/vscode): commands, `when` clauses, settings and keybindings.
 - [MenuHammer](https://github.com/FryJay/MenuHammer), [Spacemacs](https://github.com/syl20bnr/spacemacs) and [which-key](https://github.com/folke/which-key.nvim): the tiles and the guide.
