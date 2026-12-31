@@ -114,6 +114,15 @@ The token is in Todoist's settings, under [Integrations](https://app.todoist.com
 - "Todoist: Add Task…" takes a text as Todoist's own quick add does: `Pay the rent tomorrow #Home p1`.
 - `"todoist.openIn": "app"` opens tasks in Todoist's app.
 
+### Notion
+
+Make a connection at [app.notion.com/developers/connections](https://app.notion.com/developers/connections), with "API token" as its authentication method. Its token is on the tab Configuration. Then choose under "Content access" which pages it may see: it finds no others. Only an owner of the workspace can make a connection.
+
+- `notion ` and a text finds pages and databases by title. Without a text it lists what was edited last. Pick one to open it.
+- A new page takes a while until Notion's search finds it.
+- `"notion.openIn": "app"` opens pages in Notion's app. Notion does not document the addresses for this, so it could stop working.
+- The launcher changes nothing in Notion.
+
 ## WiiM speakers
 
 These come with the Spoon [WiiM](https://github.com/saemeon/Spoons2#wiim). [Load it](configuration.md#other-spoons) in your `init.js` first. `wiim ` lists the speakers on your network with what they play. Pick one for its volume, source, presets, equaliser, repeat, output and sleep timer.
@@ -228,7 +237,7 @@ A command can require a state: "Watch" can need Tailscale on and the speaker on 
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, Todoist, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, Todoist, Notion, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 

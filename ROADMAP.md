@@ -248,6 +248,7 @@ done when: seen on screen (owner)
 - [ ] the plugin's page in the settings window: Not set, Set…, Replace… and Remove, and the state changes without a reload; also while the plugin is off
 - [ ] a made-up value for the token in `settings.json`: an alert that does not show it, and a mark in the editor
 - [ ] Todoist, with an account: `todoist ` lists the same tasks as Todoist's Today; Complete, also on a task that repeats; Open in the browser and in the app; Add Task… with a date, a project and a priority; a wrong token asks for another
+- [ ] Notion, with an account: `notion ` lists what was edited last, and finds a page and a database by title; a pick opens each in the browser, and with `notion.openIn` as `app` in Notion's app
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database

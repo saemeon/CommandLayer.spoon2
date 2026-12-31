@@ -33,6 +33,7 @@ A prefix of a word ends with a space.
 | `imdb ` | IMDb: Search for… | [IMDb](#imdb) |
 | `issues ` | Your Issues | [GitHub](#github) |
 | `menus ` | App Menus | [App Menus](#app-menus) |
+| `notion ` | Notion | [Notion](#notion) |
 | `ports ` | Ports | [Processes](#processes) |
 | `processes ` | Processes | [Processes](#processes) |
 | `projects ` | Projects | [Projects](#projects) |
@@ -394,6 +395,19 @@ Puts the launcher in the menu bar, with a menu of commands you can choose. Its s
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `menubar.commands` | a list | The entries of the menu, from top to bottom. In the file, each is a command's id, { command, title, args }, or "-" for a line. |
+
+### Notion
+
+Finds the pages and databases of your Notion by title, and opens them in the browser or in Notion's app. Without a text it lists what was edited last. It only reads, with a token that you make in Notion, and sees only the pages that you give to it there.
+
+Off as shipped.
+
+Prefix: `notion `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `notion.openIn` | `"browser"` | Where a page opens. |
+| `notion.token` |  | The API token of a connection of yours. Make one at app.notion.com/developers/connections, and choose its pages there under Content access. It is kept in the macOS Keychain; enter it with the command "Set Token…". |
 
 ### Other Spoons
 

@@ -1570,3 +1570,10 @@ New plugin `todoist`, off at first, with a token in the secret setting `todoist.
 - Read in the documentation: `GET /tasks/filter` with `today | overdue`, `GET /projects`, `POST /tasks/{id}/close`, `POST /tasks/quick`. A task has no address of its own in the answer; `https://app.todoist.com/app/task/<id>` and `todoist://task?id=<id>` are documented.
 - The list is read at each opening and not kept, so that it is never old. It takes two requests at the same time, one for the names of the projects.
 - `lib/account.js` has what a service with a token needs: the header, a time limit of 15 seconds, and the texts for no token, a refused one and no connection. curl does not read `~/.curlrc`, as that could write a request with the token to a file.
+
+## [2026-12-31] done | Notion
+New plugin `notion`, off at first and read only, with a token in the secret setting `notion.token`. It uses `POST /v1/search` of Notion's API, version 2026-12-01, the latest one. Tested with made-up answers only; not tried with an account.
+- Since version 2025-09-03 the search gives data sources in place of databases. One with several tables gives a row for each; all are shown as "Database".
+- The page on data sources names no `url`, and the definition of the search does. A result without one is left out. To check with an account.
+- The app opens with `notion://` in place of `https://`. Notion does not document it, so the browser is the default.
+- It asks 0.4 seconds after the last key, as Notion allows 180 requests a minute.
