@@ -4,7 +4,14 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum, the prefixes and the Window list](assets/launcher.gif)
 
-It opens apps, files, windows and browser tabs, and runs commands, from one text field: press a key, type a few letters, press return. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
+It opens apps, files, windows and browser tabs, and runs commands. There are two ways to use it, and both reach the same commands:
+
+- **Keyboard**: press a key, type a few letters, press return.
+- **Voice**: hold a key and say it: "open Safari", "project wiki", "put this window on the left". Or dictate a text into any app. Your voice stays on your Mac.
+
+Voice is an experiment. It needs macOS 26, the Spoon VoiceInput and a key that you choose: [how to set it up](docs/using.md#voice).
+
+It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
 ## Why
 
