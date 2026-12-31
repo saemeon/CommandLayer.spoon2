@@ -18,11 +18,8 @@ const INPUTS = { 11: "udisk", 40: "line-in", 41: "bluetooth", 42: "udisk", 43: "
 // What plays, by the number in the state. The other numbers are Wi-Fi's own playlists.
 const MODES = { 1: "AirPlay", 2: "DLNA", 11: "USB Disk", 31: "Spotify", 32: "TIDAL", 40: "Line In", 41: "Bluetooth", 42: "USB Disk", 43: "Optical", 99: "In a group" }
 const OUTPUTS = { 1: "Optical", 2: "Line Out", 3: "Coaxial" }
-// The state has other numbers than the command that sets it.
-const REPEATS = [
-    { label: "Off", state: 4, value: 0 }, { label: "Repeat All", state: 0, value: -1 },
-    { label: "Repeat One", state: 1, value: 1 }, { label: "Shuffle", state: 2, value: 2 },
-]
+// By the number that a speaker both answers and takes. WiiM's document has others for the command.
+const REPEATS = [{ label: "Off", value: 4 }, { label: "Repeat All", value: 0 }, { label: "Repeat One", value: 1 }, { label: "Shuffle", value: 2 }]
 const MINUTES = [0, 15, 30, 45, 60, 90, 120]
 const OFF = "Off"
 
@@ -159,7 +156,7 @@ function plugin(cl) {
                         type: "choice", id: "equaliser", label: "Equaliser", icon: { symbol: "slider.horizontal.3" }, when: answers, get: (speaker) => now(speaker)?.eq, options: sounds, set: (eq, speaker) => tell(speaker, eq === OFF ? "EQOff" : `EQLoad:${encodeURIComponent(eq)}`, { eq }),
                     },
                     {
-                        type: "choice", id: "repeat", label: "Repeat and Shuffle", icon: { symbol: "repeat" }, when: answers, get: (speaker) => now(speaker)?.repeat, format: (state) => state === 3 ? "Shuffle Once" : REPEATS.find((each) => each.state === state)?.label ?? "",
+                        type: "choice", id: "repeat", label: "Repeat and Shuffle", icon: { symbol: "repeat" }, when: answers, get: (speaker) => now(speaker)?.repeat, format: (state) => state === 3 ? "Shuffle Once" : REPEATS.find((each) => each.value === state)?.label ?? "",
                         options: () => REPEATS.map(({ label, value }) => ({ label, value, key: label })), set: (value, speaker) => tell(speaker, `setPlayerCmd:loopmode:${value}`),
                     },
                     // Other models have outputs that WiiM's document has no number for.

@@ -76,7 +76,9 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 done when: the WiiM Spoon brings the plugin in `commandLayer`, `plugins/wiim.js` is gone, and the keys and settings of `wiim` still work
 - [x] a loaded Spoon brings a plugin (0.112.0)
 - [x] a panel is described in a field, so a Spoon needs no file of ours (0.114.0)
-- [ ] the plugin is in the Spoon and merged there
+- [x] the plugin is in the Spoon, on its branch: WiiM 0.3.0 (2026-12-31)
+- [ ] the branch is merged in Spoons2 (owner)
+- [ ] tried with the real speaker
 - [ ] `plugins/wiim.js` and its tests are removed here
 
 #### README and documentation after the recent changes

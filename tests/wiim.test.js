@@ -107,10 +107,19 @@ describe("wiim", () => {
         assert.equal(made.devices.get("10.0.0.1").vol, 50)
     })
 
-    it("sends what WiiM's document says for a preset, the sound, repeat, output and the timer", async () => {
+    it("sends the right command for a preset, the sound, repeat, output and the timer", async () => {
         const made = world({ names: ["Attic"] })
-        for (const [id, value] of [["preset", 6], ["equaliser", "R&B"], ["equaliser", "Off"], ["repeat", -1], ["output", 1], ["sleepTimer", 30], ["sleepTimer", 0]]) await made.kernel.executeCommand(`wiim.${id}`, { value })
-        assert.deepEqual(made.told.map(([, command]) => command), ["MCUKeyShortClick:6", "EQLoad:R%26B", "EQOff", "setPlayerCmd:loopmode:-1", "setAudioOutputHardwareMode:1", "setShutdown:1800", "setShutdown:-1"])
+        for (const [id, value] of [["preset", 6], ["equaliser", "R&B"], ["equaliser", "Off"], ["repeat", 4], ["output", 1], ["sleepTimer", 30], ["sleepTimer", 0]]) await made.kernel.executeCommand(`wiim.${id}`, { value })
+        assert.deepEqual(made.told.map(([, command]) => command), ["MCUKeyShortClick:6", "EQLoad:R%26B", "EQOff", "setPlayerCmd:loopmode:4", "setAudioOutputHardwareMode:1", "setShutdown:1800", "setShutdown:-1"])
+    })
+
+    it("turns the repeat off with the number that the speaker answers for off", async () => {
+        const made = world({ names: ["Attic"] })
+        made.kernel.executeCommand("wiim.repeat")
+        await wait()
+        await made.host.pick("Off")
+        await wait()
+        assert.deepEqual(made.told, [["Attic", "setPlayerCmd:loopmode:4"]])
     })
 
     it("asks before it restarts a speaker", async () => {

@@ -1516,3 +1516,6 @@ Mistakes at the start are now shown when `init.js` has run: a setting of a Spoon
 ## [2026-12-31] decision | A plugin describes its panel in the field `panel`
 Owner: "yes as a field", after asking whether a panel could be "part of a property". It replaces the proposed `cl.panel`, which was never built. The kernel builds it with `lib/panel.js` (0.114.0). `palette` in an `each` makes its items commands that ask for the entry: Displays and WiiM had each written that by hand. `cl.invalidate()` without a name draws all of a plugin's lists again.
 States, Displays, Keep Awake, qBittorrent and WiiM describe their panels so now, with 45 lines less. `lib/panel.js` can still be called, for a plugin that changes what comes out.
+
+## [2026-12-31] finding | WiiM's document has the wrong numbers for the repeat
+Found by the WiiM session on a WiiM Pro Plus: it takes 0 as Repeat All and 4 as Off, the numbers it also answers. The document says 0 for Off and -1 for All, so Off in `plugins/wiim.js` turned on Repeat All. Fixed in 0.114.1.
