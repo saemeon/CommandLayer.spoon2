@@ -1683,3 +1683,7 @@ Owner, through the session of KeyPanel: "tell command layer to do it", "i mean r
 Owner, through the session of Spoons2: "Use TextCapture", "Maybe just tell the command layer agent that to build the plugin". It replaces our Spoon ScreenText, which leaves Spoons2. The plugin `textcapture` has one command that calls the Spoon. The Spoon shows by itself whether text was copied.
 - It reads no picture files, whole screens or QR codes, as ScreenText did. Not built again here; the owner knows.
 - Its action is in `spoons.skip`, as the command has a title and search words that the Spoon's action lacks.
+
+## [2026-12-31] decision | The picture of the list is beside the settings
+Owner: "The appearance preview kind of scrolls with it, and this is not really nice behavior", "Maybe we should just open a preview next to it". It has a column of its own, and a place above the settings in a window narrower than 1040 points. The window opens 1240 points wide.
+The entry of `richchooser.theme` for no theme is called "Default": the owner found "The look's own colours" weird.

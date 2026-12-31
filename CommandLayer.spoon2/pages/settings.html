@@ -119,8 +119,20 @@ button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
 .setting code { margin-left: auto; padding-left: 14px; color: var(--soft); opacity: .7; font-size: 11px; user-select: text; }
 .setting p { margin: 0 0 6px; }
 .title { display: flex; align-items: baseline; justify-content: space-between; }
-.picture { position: sticky; top: -18px; z-index: 1; margin: 0 0 6px 14px; max-width: 666px; padding: 10px 0; text-align: center; background: var(--page); }
-.picture img { display: block; max-width: 100%; max-height: 38vh; margin: 0 auto 6px; }
+/* The picture of the launcher: beside the settings, or above them in a narrow window. It does not scroll with them. */
+aside { padding: 24px 24px 24px 0; text-align: center; }
+aside[hidden] { display: none; }
+aside img { display: block; width: 100%; max-height: calc(100vh - 140px); object-fit: contain; margin-bottom: 10px; }
+body:has(aside:not([hidden])) { grid-template: 44px 1fr / 230px 1fr minmax(0, 400px); }
+body:has(aside:not([hidden])) header { grid-column: 1 / 4; }
+@media (max-width: 1040px) {
+    body:has(aside:not([hidden])) { grid-template: 44px auto minmax(0, 1fr) / 230px 1fr; }
+    body:has(aside:not([hidden])) header { grid-column: 1 / 3; }
+    body:has(aside:not([hidden])) nav { grid-row: 2 / 4; }
+    aside { grid-area: 2 / 2; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+    aside img { max-height: 30vh; }
+    body:has(aside:not([hidden])) main { grid-area: 3 / 2; }
+}
 .inset { margin: 14px 14px 0 17px; max-width: 650px; }
 .title label { display: flex; gap: 6px; }
 p.about { margin: 0 0 12px; font-size: 14px; }
@@ -153,6 +165,7 @@ p.about { margin: 0 0 12px; font-size: 14px; }
 </header>
 <nav></nav>
 <main></main>
+<aside hidden></aside>
 <script>
 "use strict"
 let state = null
@@ -311,7 +324,7 @@ async function loadIcons() {
     }
 }
 
-// The picture of what draws the list, on top of a page that changes it.
+// The picture of what draws the list, for a page that changes it.
 function pictureOf(presenter) {
     const id = `${presenter.name} ${pictureFor}`
     if (!drawnPictures.has(id)) {
@@ -326,8 +339,8 @@ function pictureOf(presenter) {
     }
     if (!pictures[id]) return []
     const other = pictureFor === "dark" ? "light" : "dark"
-    return [el("div", { className: "picture" }, el("img", { src: pictures[id], alt: `The launcher in ${pictureFor} mode` }),
-        el("button", { className: "plain", onclick: () => { pictureFor = other; draw() } }, `Show ${words(other)} Mode`))]
+    return [el("img", { src: pictures[id], alt: `The launcher in ${pictureFor} mode` }),
+        el("button", { className: "plain", onclick: () => { pictureFor = other; draw() } }, `Show ${words(other)} Mode`)]
 }
 
 const row = (label, note, ...controls) => el("div", { className: "row" }, el("div", { className: "grow" }, label, note ? el("small", {}, note) : null), ...controls)
@@ -987,7 +1000,11 @@ function draw() {
     else if (page === "about") main.replaceChildren(...aboutPage())
     else if (page === "+") main.replaceChildren(...newList())
     else if (list) main.replaceChildren(...listPage(list))
-    else if (group) main.replaceChildren(...state.pictures.filter((each) => group.id === "Appearance" ? each.isActive : each.plugin === group.id).flatMap(pictureOf), ...(group.plugin ? pluginPage(group) : [...settingsOf(withRelated(group, groups)), ...presetsFor(group)]))
+    else if (group) main.replaceChildren(...(group.plugin ? pluginPage(group) : [...settingsOf(withRelated(group, groups)), ...presetsFor(group)]))
+    const shown = group && !typed.length ? state.pictures.filter((each) => group.id === "Appearance" ? each.isActive : each.plugin === group.id).flatMap(pictureOf) : []
+    const aside = document.querySelector("aside")
+    aside.replaceChildren(...shown)
+    aside.hidden = !shown.length
     const problems = document.querySelector("#problems")
     problems.hidden = !state.problems.length
     problems.textContent = state.problems.length === 1 ? "1 problem" : `${state.problems.length} problems`

@@ -193,6 +193,7 @@ describe("the setting for what draws the list", () => {
         assert.deepEqual(problems, [])
         assert.deepEqual(properties["richchooser.theme"].enum, ["", "Dark Modern", "Quiet Light"])
         assert.deepEqual(properties["richchooser.lightTheme"].enum, ["", "Quiet Light"])
+        assert.equal(properties["richchooser.theme"].enumItemLabels[0], "Default")
         assert.equal(richChooser.view.style.theme, "Dark Modern")
         assert.equal((await open(true, { "richchooser.theme": "Gone" })).problems.length, 1)
     })

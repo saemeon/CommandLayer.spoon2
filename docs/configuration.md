@@ -414,7 +414,7 @@ The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws th
 - `richchooser.look` has the sizes and the layout, and the colours when no theme is chosen. It is one of the Spoon's looks: `standard`, `compact`, `large`, `vivid`, `plain`, or [one of your own](https://saemeon.github.io/Spoons2/RichChooser.html).
 - `richchooser.width` and `richchooser.textSize` are in points. Without them they are those of the look.
 - `quickOpen.style` goes over the theme, so one colour of yours can replace the theme's. The settings of `chooser.` are not.
-- The settings window shows a picture of the list on the pages Appearance and RichChooser, in light or dark mode. It follows each change. This needs version 0.21 of the Spoon.
+- The settings window shows a picture of the list on the pages Appearance and RichChooser, in light or dark mode. It is beside the settings, or above them in a narrow window. It follows each change. This needs version 0.21 of the Spoon.
 - To go back, take `quickOpen.presenter` away. While the Spoon is not loaded, the launcher draws the list itself.
 
 ### Tiles
