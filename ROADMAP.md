@@ -249,6 +249,7 @@ done when: seen on screen (owner)
 - [ ] a made-up value for the token in `settings.json`: an alert that does not show it, and a mark in the editor
 - [ ] Todoist, with an account: `todoist ` lists the same tasks as Todoist's Today; Complete, also on a task that repeats; Open in the browser and in the app; Add Task… with a date, a project and a priority; a wrong token asks for another
 - [ ] Notion, with an account: `notion ` lists what was edited last, and finds a page and a database by title; a pick opens each in the browser, and with `notion.openIn` as `app` in Notion's app
+
 #### Docker, Obsidian and Zotero, on screen
 done when: seen on screen (owner)
 - [ ] `docker ` lists the containers while OrbStack runs, with state and ports; without it the list says that Docker is not running
@@ -259,6 +260,7 @@ done when: seen on screen (owner)
 - [ ] `zotero ` finds an item by title, author, year and citation key as fast as you type; return shows it in Zotero
 - [ ] Open PDF opens the PDF in Zotero; Copy Reference gives the reference in the style you want
 - [ ] with Zotero closed, `zotero ` says that it is not running
+
 #### Images, Apple Notes, Gemini and Perplexity, on screen
 done when: seen on screen (owner)
 - [ ] Resize Image…, Convert Image… and Rotate Image… on two pictures selected in Finder: the new files are beside them and look right, also for a photo of a phone held upright

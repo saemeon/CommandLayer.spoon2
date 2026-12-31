@@ -36,10 +36,10 @@ A prefix of a word ends with a space.
 | `imdb ` | IMDb: Search for… | [IMDb](#imdb) |
 | `issues ` | Your Issues | [GitHub](#github) |
 | `menus ` | App Menus | [App Menus](#app-menus) |
-| `notion ` | Notion | [Notion](#notion) |
-| `obsidian ` | Obsidian Notes | [Obsidian](#obsidian) |
 | `note ` | Notes: New Note… | [Notes](#notes) |
 | `notes ` | Notes | [Notes](#notes) |
+| `notion ` | Notion | [Notion](#notion) |
+| `obsidian ` | Obsidian Notes | [Obsidian](#obsidian) |
 | `perplexity ` | Perplexity: Ask… | [Perplexity](#perplexity) |
 | `ports ` | Ports | [Processes](#processes) |
 | `processes ` | Processes | [Processes](#processes) |
@@ -430,6 +430,12 @@ Puts the launcher in the menu bar, with a menu of commands you can choose. Its s
 | --- | --- | --- |
 | `menubar.commands` | a list | The entries of the menu, from top to bottom. In the file, each is a command's id, { command, title, args }, or "-" for a line. |
 
+### Notes
+
+Finds the notes of Apple's Notes app by their title and opens one. Makes a new note from what you type or from the selected text. It asks Notes for the titles only, never for the text of a note.
+
+Prefix: `notes `, `note `
+
 ### Notion
 
 Finds the pages and databases of your Notion by title, and opens them in the browser or in Notion's app. Without a text it lists what was edited last. It only reads, with a token that you make in Notion, and sees only the pages that you give to it there.
@@ -442,6 +448,7 @@ Prefix: `notion `
 | --- | --- | --- |
 | `notion.openIn` | `"browser"` | Where a page opens. |
 | `notion.token` |  | The API token of a connection of yours. Make one at app.notion.com/developers/connections, and choose its pages there under Content access. It is kept in the macOS Keychain; enter it with the command "Set Token…". |
+
 ### Obsidian
 
 Finds the notes of your Obsidian vaults by name and opens them, the one changed last first. Makes a new note, opens the daily note and adds a text to it. Obsidian does this through its own links, and its core plugin Daily notes has to be on for the daily note.
@@ -453,11 +460,6 @@ Prefix: `obsidian `, `daily `
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `obsidian.vault` |  | The name of the vault for new notes and the daily note. Empty takes the one that you opened last. |
-### Notes
-
-Finds the notes of Apple's Notes app by their title and opens one. Makes a new note from what you type or from the selected text. It asks Notes for the titles only, never for the text of a note.
-
-Prefix: `notes `, `note `
 
 ### Other Spoons
 
