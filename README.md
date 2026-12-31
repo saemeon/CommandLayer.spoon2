@@ -11,7 +11,7 @@ I built it for myself, to replace existing launchers with one whose functions an
 ## What it does
 
 - **Apps and windows**: open and quit apps, go to a window, move it to a half, a third or the next screen, change desktops.
-- **Files and projects**: find files, open the latest download or a recent project, search text in a folder, open notes in Obsidian.
+- **Files and projects**: find files, open the latest download or a recent project, search text in a folder, open notes in Obsidian, find papers in Zotero.
 - **Browser**: open tabs, bookmarks and history, search the web.
 - **Menu items**: run any menu item of the app in front.
 - **Developer tools**: git and GitHub, SSH hosts, tasks, Docker containers, Homebrew, Python tools, sessions of Claude Code.

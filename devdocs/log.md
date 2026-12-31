@@ -1559,7 +1559,7 @@ Owner: "yes, build the first round. but for now only the plugins". New plugins `
 - `text` reads the copied text through the context key `clipboard`, so a private copy such as a password is never shown.
 
 ## [2026-12-31] done | Docker's containers
-New plugin `docker`, the first of the second round from the Raycast list. All of it is the `docker` command, so it does not matter which app runs Docker.
+New plugin `docker`. All of it is the `docker` command, so it does not matter which app runs Docker.
 - Docker did not run on this Mac while it was built, and starting it was not allowed. The message for that case is the real one. The rows and the actions are tested only against made-up output in the form that `docker ps --format json` documents.
 - Its commands are on a row only: in the first list, Stop and Restart would stand beside those of the Mac, also for the voice.
 - `docker rm` runs without `--force`, so a container that was started meanwhile is refused.
@@ -1570,3 +1570,11 @@ New plugin `obsidian`. The links are those of https://obsidian.md/help/uri, read
 - A note has the kind `file`, so it has the file actions, and `obsidianNote` offers "Open in Obsidian" on a note in any list.
 - The source names no `kinds`: a question for any file would list every note as well.
 - A vault is named by its id from `obsidian.json`, as two vaults can have one name.
+
+## [2026-12-31] done | The Zotero library
+New plugin `zotero`, over the local API of Zotero (tried with version 11). It only sends GET requests.
+- Zotero searches, once for each key typed; the calls took about 0.1 seconds. The whole library at once took a second.
+- `qmode=titleCreatorYear` finds a citation key too, as tried here. The key is the field `citationKey`; before Zotero had it, Better BibTeX wrote it into Extra, and both are read.
+- `itemType` takes one exclusion only, so notes are left out and a PDF without an item stays. That one has no reference.
+- The API gives a reference as HTML. macOS's `textutil` makes the text, and the number that some styles put first is taken off.
+- Group libraries are left out: each has an address of its own.

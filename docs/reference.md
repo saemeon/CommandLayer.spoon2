@@ -54,6 +54,7 @@ A prefix of a word ends with a space.
 | `uv ` | uv | [uv](#uv) |
 | `uv install ` | uv: Install Tool… | [uv](#uv) |
 | `windows ` | Open Windows | [Windows](#windows) |
+| `zotero ` | Zotero Library | [Zotero](#zotero) |
 | `zoxide ` | zoxide | [zoxide](#zoxide) |
 
 ## Settings of the launcher
@@ -726,6 +727,19 @@ Actions of your own for a text, a file or a link. Each opens an address, runs a 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `actions.own` |  | Your own actions, each with one of open, cmd and command. `${text}`, `${path}` and `${url}` are what the action is for, `${0}` is what match found and `${1}` its first group. |
+
+### Zotero
+
+Finds items in your Zotero library by title, author, year or citation key. Shows one in Zotero, opens its PDF, and copies its citation key, DOI or reference. Zotero does the search, so it has to run. The library is only read.
+
+Needs Zotero: brew install --cask zotero.
+
+Prefix: `zotero `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `zotero.limit` | `50` | At most this many items in the list. |
+| `zotero.style` | `"apa"` | The style of a copied reference, by its id in Zotero's style repository, such as apa or chicago-author-date. Zotero must have it. |
 
 ### zoxide
 
