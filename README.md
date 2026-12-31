@@ -4,24 +4,21 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum and the prefixes](assets/launcher.gif)
 
-Open apps, files, windows and browser tabs, and run commands, from one place. Type a few letters, or say it.
-
-**Goes well with [Spoons2](https://github.com/saemeon/Spoons2)**, my collection of Spoons for Hammerspoon 2: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
+[Spoons2](https://github.com/saemeon/Spoons2) holds some Spoons used as building blocks and nice extensions: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
 
 ## Why
 
-I wanted a launcher that is mine: one that I can configure as I want, and that replaces the existing launchers for me. It should let others do the same.
-
-The goal is to do all that Raycast and Alfred do, and more, as soon as possible. New plugins come quickly, and everyone is welcome to [contribute](CONTRIBUTING.md), also for apps that I do not use myself.
+I wanted a launcher that I can easily configure and extend as I want, and let others do the same if they want.
+The goal is to do all that other launchers can do, and more, as soon as possible. Everyone is welcome to [contribute](CONTRIBUTING.md) missing plugins.
 
 ## What it does
 
-- **Two ways to use it**: the keyboard, or your voice (an experiment, [how to set it up](docs/using.md#voice)). It shows what it hears:<br>
-  <img src="assets/voice.png" alt="A red dot, and the words: put this window on the left" width="300">
-- **One place for** apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.
-- **Dispatches to other programs**: macOS, your apps, command line tools and other Spoons do the work.
-- **Easy to extend**: a plugin is a few lines of JavaScript, and a coding agent can [write it for you](docs/plugins.md). The actions of every Spoon you load are commands here too.
-- **Themes**: with RichChooser you choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), for dark and light mode. The themes for VS Code on your Mac work too.
+One launcher to search for commands and actions, and to run them. Plugins provide them. macOS, your apps, command line tools and other Spoons do the work.
+
+- **Covers** apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.
+- **Keyboard or voice**: type a few letters, or say it (an experiment, [how to set it up](docs/using.md#voice)).
+- **Easy to extend**: a plugin is a few lines of JavaScript, and a coding agent can [write it for you](docs/plugins.md). Every Spoon you load adds its actions too.
+- **Themes**: choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), also one of VS Code.
 
 ![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
 
