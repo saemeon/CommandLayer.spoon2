@@ -50,6 +50,8 @@ macOS asks for the Accessibility permission, and for each app the launcher contr
 | `cmd+.` | Actions for the page, selection and window in front |
 | `cmd+k` | Actions for the selected row |
 
+A **command** is anything the launcher can do, such as Lock Screen. An **action** is a command for one thing: Reveal in Finder is an action of a file.
+
 A word and a space opens one list, for example `windows ` or `tabs `. Type `?` to see them all.
 
 ## How it works

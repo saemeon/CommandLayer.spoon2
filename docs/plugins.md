@@ -31,6 +31,7 @@ module.exports = (cl) => {
 ```
 
 - The rows have the kind `file`, so `cmd+k` offers the file actions on them, such as Copy Path and Reveal in Finder.
+- A command of yours becomes an action of a row when one of its arguments accepts the row's kind. There is nothing else to declare.
 - `"notes.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 

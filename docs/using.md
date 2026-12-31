@@ -37,6 +37,8 @@ All of them can be changed. See [Keys](configuration.md#keys).
 
 ## Actions
 
+A command is anything the launcher can do. An action is a command for one thing, such as Reveal in Finder for a file or Quit for an app. Start with the thing and `cmd+k` shows its actions; start with the command and it takes what is in front, or asks. [Other Spoons](configuration.md#other-spoons) use the word differently: their actions are all that they offer to run.
+
 `cmd+k` shows what can be done with the selected row: a file can be opened with another app, copied or shown in Finder; an app can be quit. "Set Keybinding…" gives a row its own key.
 
 `cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud or ask Claude about it.
@@ -79,7 +81,7 @@ A row that you search under another name: press `cmd+k` on it and pick "Add Sear
 
 When nothing matches, the launcher offers commands that take your text, such as a web search. You can [choose which](configuration.md#aliases-favorites-and-fallbacks).
 
-## System actions
+## System commands
 
 Lock Screen, Sleep, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.
 
