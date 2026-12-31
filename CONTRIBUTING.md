@@ -1,6 +1,6 @@
 # Contributing
 
-Bug reports and pull requests are welcome. For a larger change, open an issue first.
+Bug reports and pull requests are welcome, above all new plugins: a plugin connects the launcher to a tool that already exists. [Writing a plugin](docs/plugins.md) shows how. For a larger change, open an issue first.
 
 ## Setup
 

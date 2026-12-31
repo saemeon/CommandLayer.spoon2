@@ -80,6 +80,8 @@ Every row is a command with an id. So a key, a list, a sentence and your own scr
 
 You can add links, shell commands, actions and lists there. For more, write a plugin: a few lines in your `init.js`, or one JavaScript file.
 
+Pull requests with plugins are very welcome, also for apps that I do not use myself. [CONTRIBUTING](CONTRIBUTING.md) says how.
+
 ## Documentation
 
 - [Using the launcher](docs/using.md): keys, lists, actions and permissions
