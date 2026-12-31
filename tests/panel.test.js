@@ -325,3 +325,87 @@ describe("a live panel", () => {
         assert.equal(device.reads, 1)
     })
 })
+
+describe("a panel as a field of a plugin", () => {
+    // Two lamps, described only with data and functions.
+    function lamps(more = {}, item = {}) {
+        const state = { Desk: { on: false, level: 50 }, Door: { on: true, level: 10 } }
+        const asked = []
+        const made = setup([plugin("workbench"), (cl) => ({
+            name: "lamp",
+            commands: [{ id: "lamp.dim", title: "Dim", run: () => { state.Desk.level = 1; cl.invalidate() } }],
+            panel: {
+                title: "Lamps", prefix: "lamp ", root: true, icon: { symbol: "lightbulb" },
+                items: [{
+                    type: "each", id: "one", entries: () => Object.keys(state), label: (name) => name, value: (name) => state[name].on ? "On" : "Off",
+                    palette: { title: "Lamp", placeholder: "Which lamp", before: (name, id) => { asked.push([name, id]); return name !== "Door" } },
+                    items: [
+                        { type: "toggle", id: "power", label: "Power", icon: { symbol: "power" }, get: (name) => state[name].on, set: (on, name) => { state[name].on = on } },
+                        { type: "stepper", id: "level", label: "Level", icon: [{ symbol: "plus" }, { symbol: "minus" }], step: 5, get: (name) => state[name].level, set: (level, name) => { state[name].level = level } },
+                        { type: "action", id: "reset", label: "Reset", confirm: (name) => `Reset ${name}?`, run: (name) => { state[name].level = 0 } },
+                    ],
+                    ...item,
+                }],
+                ...more,
+            },
+        })])
+        return Object.assign(made, { state, asked })
+    }
+
+    it("gives the lists and the commands, beside the plugin's own", async () => {
+        const { kernel, host, problems, state } = lamps()
+        assert.deepEqual(problems, [])
+        kernel.enter({ query: "lamp " })
+        await tick()
+        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [["Desk", "Off"], ["Door", "On"]])
+        await host.pick("Desk")
+        await tick()
+        await host.pick("Power")
+        await tick()
+        assert.equal(state.Desk.on, true)
+        // `cl.invalidate()` draws every list of the plugin again, the one of an entry too.
+        await kernel.executeCommand("lamp.dim")
+        await tick()
+        assert.equal(host.view.rows.find((row) => row.label === "Level: Increase").description, "1")
+    })
+
+    it("makes each row a command that asks which entry, with its icon", async () => {
+        const { kernel, host, state, asked } = lamps()
+        const command = (id) => kernel.getCommands().find((each) => each.id === id)
+        assert.deepEqual(["lamp.power", "lamp.level.increase", "lamp.level.decrease"].map((id) => [command(id).palette, command(id).icon.symbol]), [[true, "power"], [true, "plus"], [true, "minus"]])
+        kernel.executeCommand("lamp.level.increase")
+        await tick()
+        assert.deepEqual(host.view.rows.map((row) => [row.label, row.description]), [["Desk", "Off"], ["Door", "On"]])
+        await host.pick("Desk")
+        await tick()
+        assert.equal(state.Desk.level, 55)
+        // `before` said no.
+        await kernel.executeCommand("lamp.level.increase", { entry: "Door" })
+        assert.equal(state.Door.level, 10)
+        assert.deepEqual(asked, [["Desk", "level.increase"], ["Door", "level.increase"]])
+        await kernel.executeCommand("lamp.power", { entry: "Attic" })
+        assert.deepEqual(host.alerts, ["That lamp is not there"])
+    })
+
+    it("asks before an item with confirm", async () => {
+        const { kernel, host, state } = lamps()
+        kernel.executeCommand("lamp.reset", { entry: "Desk" })
+        await tick()
+        assert.deepEqual(host.labels(), ["Yes", "No"])
+        await host.pick("Yes")
+        await tick()
+        assert.equal(state.Desk.level, 0)
+    })
+
+    it("shows a mistake in it, and keeps the rest of the plugin", () => {
+        const mistake = (more, item) => { const { problems, kernel } = lamps(more, item); return [problems.map(({ source, message }) => `${source}: ${message}`), kernel.getCommands().some(({ id }) => id === "lamp.dim")] }
+        const items = (...given) => ({ items: given })
+        assert.deepEqual(mistake({ colour: "red" }), [['plugin lamp: panel: there is no field "colour"'], true])
+        assert.deepEqual(mistake(items({ type: "slider", id: "a" })), [['plugin lamp: panel: there is no item type "slider"'], true])
+        assert.deepEqual(mistake(items({ type: "toggle", id: "a", label: "A", get: () => true })), [['plugin lamp: panel: the toggle "a" needs set'], true])
+        assert.deepEqual(mistake(items({ type: "action", label: "A", run() {} })), [['plugin lamp: panel: the action "A" needs id'], true])
+        assert.deepEqual(mistake({ items: undefined }), [["plugin lamp: panel: it has no items"], true])
+        const { problems } = setup([() => ({ name: "lamp", panel: "lamps" })])
+        assert.deepEqual(problems.map(({ message }) => message), ['"panel" must be an object'])
+    })
+})

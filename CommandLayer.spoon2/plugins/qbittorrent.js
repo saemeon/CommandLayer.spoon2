@@ -5,7 +5,6 @@
 
 const curl = require("../lib/curl.js")
 const keychain = require("../lib/keychain.js")
-const panel = require("../lib/panel.js")
 
 const SECONDS = 2
 // The key is kept for the address, so that another address never gets it.
@@ -99,22 +98,22 @@ function plugin(cl) {
     const setApiKey = () => secrets.ask(address(), "qBittorrent API Key")
 
     const downloading = () => downloads.filter((each) => !isPaused(each))
-    const parts = panel(cl, {
-        name: "qbittorrent", title: "qBittorrent", prefix: "qbittorrent ", placeholder: "Pick a download to pause or resume it", every: SECONDS,
+    const panel = {
+        title: "qBittorrent", prefix: "qbittorrent ", placeholder: "Pick a download to pause or resume it", every: SECONDS,
         description: "The active downloads with their progress and speed, read again every two seconds.",
         refresh: read,
         items: [
-            panel.status({ id: "problem", label: "Not connected", icon: { symbol: "exclamationmark.triangle" }, when: () => problem !== "", get: () => problem }),
-            panel.status({
-                id: "speed", label: "Downloading", icon: { symbol: "arrow.down.circle" }, when: () => problem === "",
+            { type: "status", id: "problem", label: "Not connected", icon: { symbol: "exclamationmark.triangle" }, when: () => problem !== "", get: () => problem },
+            {
+                type: "status", id: "speed", label: "Downloading", icon: { symbol: "arrow.down.circle" }, when: () => problem === "",
                 get: () => downloading().length ? `${downloading().length} · ${sizeOf(downloading().reduce((sum, each) => sum + (each.dlspeed ?? 0), 0))}/s` : "Nothing",
-            }),
-            panel.each({
-                id: "pauseOrResume", entries: () => downloads, key: (each) => each.hash, label: (each) => each.name ?? each.hash,
+            },
+            {
+                type: "each", id: "pauseOrResume", entries: () => downloads, key: (each) => each.hash, label: (each) => each.name ?? each.hash,
                 value: describe, icon: (each) => ({ symbol: isPaused(each) ? "pause.fill" : "arrow.down" }), run: pauseOrResume,
-            }),
+            },
         ],
-    })
+    }
 
     return {
         name: "qbittorrent", displayName: "qBittorrent",
@@ -125,12 +124,10 @@ function plugin(cl) {
         },
         configurationDefaults: { "qbittorrent.enabled": false },
         commands: [
-            ...parts.commands,
             { id: "qbittorrent.open", title: "Open the Web Interface", category: "qBittorrent", icon: { symbol: "globe" }, when: "qbittorrentAddress", run: open },
             { id: "qbittorrent.setApiKey", title: "Set API Key…", category: "qBittorrent", icon: { symbol: "key" }, when: "qbittorrentAddress", run: setApiKey },
         ],
-        sources: parts.sources,
-        pickers: parts.pickers,
+        panel,
         context: { qbittorrentAddress: () => address() !== "" },
     }
 }

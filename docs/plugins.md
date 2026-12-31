@@ -79,7 +79,7 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 | `cl.executeCommand(id, args)` | Runs a command, of any plugin. Gives a promise of its result. |
 | `cl.alert(text)` | Shows a text on the screen for a moment. |
 | `cl.log(level, text)` | Writes a line to Hammerspoon's console. `level` is `"info"` or `"error"`. |
-| `cl.invalidate(source)` | Says that the rows of a source have changed, so that an open list asks again. |
+| `cl.invalidate(source)` | Says that the rows of a source have changed, so that an open list asks again. Without a source, all of the plugin. |
 | `cl.contextValue(ctx, key)` | Gives a promise of a context key's value. |
 | `cl.problem(message)` | Shows a mistake in the person's settings. |
 
@@ -134,6 +134,31 @@ commands: [
 - For a value, write `"speakerSource == 'HDMI'"`. The key's command gets `HDMI` as its argument `value`.
 
 More is in [`devdocs/design.md`](../devdocs/design.md#what-a-command-requires).
+
+## A panel: show a state and change it
+
+A panel is a list whose rows show how something is and change it, such as the volume of a speaker. Describe it in the field `panel`; the launcher makes the list, its rows and the commands behind them:
+
+```js
+module.exports = (cl) => {
+    const lamp = { on: false, level: 50 }
+    return {
+        name: "lamp",
+        panel: {
+            title: "Lamp", prefix: "lamp ",
+            items: [
+                { type: "toggle", id: "power", label: "Power", get: () => lamp.on, set: (on) => { lamp.on = on } },
+                { type: "stepper", id: "level", label: "Level", step: 10, min: 0, max: 100, get: () => lamp.level, set: (level) => { lamp.level = level } },
+                { type: "action", id: "reset", label: "Reset", run: () => { lamp.level = 50 } },
+            ],
+        },
+    }
+}
+```
+
+- `get` answers at once. To read the state from outside, such as from a device, give the panel a function `refresh`, and `every` for how many seconds until it reads again.
+- When the state changes by itself, call `cl.invalidate()`, and an open list shows it.
+- `type` is `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` or `from`. What each one takes is in [`devdocs/design.md`](../devdocs/design.md#panel).
 
 ## Asking for several values
 
@@ -193,7 +218,7 @@ bindings: {
 - `icon`: `{ symbol }`, `{ app }`, `{ file }` or `{ path }`, as in a row of a plugin.
 - `keywords`: other words that find it.
 
-For a list, a prefix, a ranker or a question of its own, let the Spoon bring a plugin in the field `commandLayer`. It is the same declaration as in a file, and the launcher loads it when the Spoon is loaded:
+For a list, a [panel](#a-panel-show-a-state-and-change-it), a prefix, a ranker or a question of its own, let the Spoon bring a plugin in the field `commandLayer`. It is the same declaration as in a file, and the launcher loads it when the Spoon is loaded:
 
 ```js
 module.exports = {

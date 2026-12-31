@@ -2,8 +2,6 @@
 
 "use strict"
 
-const panel = require("../lib/panel.js")
-
 /**
  * Reads the names of what holds the Mac awake from `pmset -g assertions`.
  * @param {string} text
@@ -53,7 +51,7 @@ function plugin(cl) {
         cl.host.after((until - cl.host.now()) / 1000, () => {
             if (running !== mine) return
             stop()
-            parts.changed()
+            cl.invalidate()
         })
     }
 
@@ -70,24 +68,24 @@ function plugin(cl) {
     const minutesLeft = () => running?.until ? Math.max(0, Math.ceil((running.until - cl.host.now()) / 60_000)) : 0
     const state = () => !running ? "Off" : running.until ? `${duration(minutesLeft())} left` : "Until you turn it off"
 
-    const parts = panel(cl, {
-        name: "keepawake", description: "Whether the Mac is kept awake, for how long and by what, and the switch for it.", title: "Keep Awake", prefix: "awake ", root: true,
+    const panel = {
+        description: "Whether the Mac is kept awake, for how long and by what, and the switch for it.", title: "Keep Awake", prefix: "awake ", root: true,
         items: [
-            panel.toggle({ id: "toggle", label: "Keep Awake", get: () => running !== null, set: (on) => on ? start(null) : stop() }),
-            panel.group("Timer", [
-                panel.status({ id: "state", label: "Now", get: state }),
-                panel.choice({
-                    id: "for", label: "Keep Awake For…", get: minutesLeft, set: (minutes) => start(Number(minutes)),
+            { type: "toggle", id: "toggle", label: "Keep Awake", get: () => running !== null, set: (on) => on ? start(null) : stop() },
+            { type: "group", label: "Timer", items: [
+                { type: "status", id: "state", label: "Now", get: state },
+                {
+                    type: "choice", id: "for", label: "Keep Awake For…", get: minutesLeft, set: (minutes) => start(Number(minutes)),
                     options: () => cl.setting("durations").filter((minutes) => typeof minutes === "number" && minutes > 0),
                     format: (minutes) => minutes ? duration(minutes) : "No timer",
-                }),
-                panel.stepper({
-                    id: "minutes", label: "Minutes", step: 15, min: 0, get: minutesLeft,
+                },
+                {
+                    type: "stepper", id: "minutes", label: "Minutes", step: 15, min: 0, get: minutesLeft,
                     set: (minutes) => minutes > 0 ? start(minutes) : stop(), format: (minutes) => minutes ? duration(minutes) : "No timer",
-                }),
-            ]),
+                },
+            ] },
         ],
-    })
+    }
 
     async function holders() {
         const result = await cl.exec("/usr/bin/pmset", ["-g", "assertions"])
@@ -103,13 +101,11 @@ function plugin(cl) {
             display: { type: "boolean", default: true, description: "Keep the display awake too, not only the machine." },
         },
         commands: [
-            ...parts.commands,
             { id: "keepawake.on", title: "Keep Awake", category: "Keep Awake", keywords: ["caffeine", "caffeinate"], icon: { symbol: "cup.and.saucer.fill" }, when: "!keepAwake", run: () => { start(null); if (running) cl.alert("Keeping awake") } },
             { id: "keepawake.off", title: "Allow Sleep", category: "Keep Awake", icon: { symbol: "moon.zzz" }, when: "keepAwake", run: () => { stop(); cl.alert("Sleep allowed again") } },
             { id: "keepawake.holders", title: "What Is Keeping It Awake", category: "Keep Awake", icon: { symbol: "questionmark.circle" }, run: holders },
         ],
-        sources: parts.sources,
-        pickers: parts.pickers,
+        panel,
         dispose() {
             disposed = true
             release()

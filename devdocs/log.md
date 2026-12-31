@@ -1512,3 +1512,7 @@ WiiM's plugin, rewritten to call the WiiM Spoon, passes the 11 tests of `plugins
 ## [2026-12-31] decision | A Spoon's simple properties are settings
 Owner: "it would maybe make sense to have the settings thing, or let's try it". Texts, numbers and switches among the properties of a loaded Spoon are settings `spoons.<Spoon>.<property>` (0.113.0). `config` of `hs.spoons.use()` sets the same properties, so this is no new concept. The value a Spoon had is kept and given back when the setting goes.
 Mistakes at the start are now shown when `init.js` has run: a setting of a Spoon that is loaded further down was "not a setting" until then.
+
+## [2026-12-31] decision | A plugin describes its panel in the field `panel`
+Owner: "yes as a field", after asking whether a panel could be "part of a property". It replaces the proposed `cl.panel`, which was never built. The kernel builds it with `lib/panel.js` (0.114.0). `palette` in an `each` makes its items commands that ask for the entry: Displays and WiiM had each written that by hand. `cl.invalidate()` without a name draws all of a plugin's lists again.
+States, Displays, Keep Awake, qBittorrent and WiiM describe their panels so now, with 45 lines less. `lib/panel.js` can still be called, for a plugin that changes what comes out.

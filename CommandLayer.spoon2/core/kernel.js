@@ -14,6 +14,7 @@ const styles = require("./style.js")
 const pickerFields = require("./pickers.js")
 const requiresStore = require("./requires.js")
 const { symbols } = require("../lib/chord.js")
+const panel = require("../lib/panel.js")
 
 /**
  * @typedef {object} Row A row of a picker. Every row is an item: a thing with a `kind`.
@@ -107,9 +108,10 @@ const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "needed", "dispose"],
+    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "picked", "needed", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "run", "released"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
+    panel: ["title", "description", "prefix", "placeholder", "root", "icon", "value", "refresh", "every", "presenter", "items"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
     contextKey: ["get", "when", "item", "title", "command", "args", "hint", "instant"],
@@ -119,7 +121,7 @@ const FIELDS = {
 
 // The parts of a declaration that hold more than one thing, and how.
 const LISTS = ["commands", "pickers", "presets"]
-const OBJECTS = ["links", "configuration", "configurationDefaults", "sources", "presenters", "rankers", "previews", "iconThemes", "context"]
+const OBJECTS = ["links", "configuration", "configurationDefaults", "sources", "presenters", "rankers", "previews", "iconThemes", "context", "panel"]
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
 
 /**
@@ -153,6 +155,23 @@ function readable(declaration, report) {
         })
     }
     return read
+}
+
+/** A declaration with the lists and commands of its field `panel` among its own. A mistake in it leaves the rest. */
+function withPanel(declaration, cl, report) {
+    const { panel: spec } = declaration
+    if (!spec) return declaration
+    for (const field of Object.keys(spec)) if (!FIELDS.panel.includes(field)) report(`panel: there is no field "${field}"`)
+    try {
+        const parts = panel(cl, { title: declaration.displayName ?? declaration.name, ...spec, name: declaration.name })
+        return {
+            ...declaration, commands: [...parts.commands, ...(declaration.commands ?? [])],
+            sources: { ...parts.sources, ...declaration.sources }, pickers: [...parts.pickers, ...(declaration.pickers ?? [])],
+        }
+    } catch (error) {
+        report(error.message)
+        return declaration
+    }
 }
 
 const CLOSE = "close"
@@ -467,7 +486,10 @@ function create(host, options = {}) {
             alert: (text) => host.alert(text),
             log: (level, text) => log(level, `${plugin.name}: ${text}`),
             setting: (key) => settings[key.includes(".") ? key : `${plugin.name}.${key}`],
-            invalidate,
+            invalidate: (name) => {
+                if (name !== undefined) invalidate(name)
+                else for (const source of [...sources.values()]) if (source.plugin === plugin.name) invalidate(source.name)
+            },
             executeCommand,
             setContext: (key, value) => { staticContext.set(key, value); redraw() },
             contextValue: (ctx, key) => contextValue(ctx, key),
@@ -637,9 +659,10 @@ function create(host, options = {}) {
     function loadPlugin(factory, raw) {
         // `unnamed`: the problems reported while it loads, before its name is known.
         const plugin = { name: "", declaration: null, unnamed: [] }
+        const cl = facade(plugin)
         let declaration
         try {
-            declaration = factory(facade(plugin))
+            declaration = factory(cl)
         } catch (error) {
             problem("plugin", `a plugin did not load: ${error.message}`)
             return
@@ -656,7 +679,7 @@ function create(host, options = {}) {
         }
         plugin.name = name
         const where = `plugin ${name}`
-        declaration = readable(declaration, (message) => problem(where, message))
+        declaration = withPanel(readable(declaration, (message) => problem(where, message)), cl, (message) => problem(where, message))
         plugin.declaration = declaration
         // What draws with the presenter the kernel falls back on cannot be off, nor what says so itself.
         const needed = declaration.needed === true || Object.values(declaration.presenters ?? {}).includes(host.presenter)

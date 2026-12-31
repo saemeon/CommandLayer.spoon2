@@ -3,8 +3,6 @@
 
 "use strict"
 
-const panel = require("../lib/panel.js")
-
 const SECONDS = 5
 // A state older than this is read again before a command changes it.
 const FRESH = 3000
@@ -92,7 +90,7 @@ function plugin(cl) {
         const all = speakers()
         search?.retry()
         await Promise.all(all.map(read))
-        parts.changed()
+        cl.invalidate()
     }
 
     // The new value is shown at once, and read again when the speaker has it.
@@ -134,47 +132,50 @@ function plugin(cl) {
     }
 
     const answers = (speaker) => Boolean(now(speaker))
-    const item = (make, id, label, symbol, more) => make({ id, label, icon: { symbol }, when: answers, ...more })
 
-    const parts = panel(cl, {
-        name: "wiim", title: "WiiM", description: "Your WiiM speakers and streamers, with what each one plays.", prefix: "wiim ", placeholder: "Choose a speaker",
+    const panel = {
+        title: "WiiM", description: "Your WiiM speakers and streamers, with what each one plays.", prefix: "wiim ", placeholder: "Choose a speaker",
         root: true, icon: { symbol: "hifispeaker" }, every: SECONDS, refresh,
         value: () => speakers().map(({ name }) => name).join(", ") || "No speaker found yet",
         items: [
-            panel.each({
-                id: "speaker", icon: { symbol: "hifispeaker" }, entries: speakers, label: ({ name }) => name, value: describe,
+            {
+                type: "each", id: "speaker", icon: { symbol: "hifispeaker" }, entries: speakers, label: ({ name }) => name, value: describe,
+                palette: {
+                    title: "Speaker", placeholder: "Which speaker", empty: "No speaker found", current: "wiimSpeaker",
+                    before: async (speaker) => { if (cl.host.now() - (readAt.get(speaker.name) ?? -Infinity) > FRESH) await read(speaker) },
+                },
                 items: [
-                    panel.status({ id: "now", label: "Now", get: (speaker) => speaker, format: describe }),
-                    item(panel.action, "playPause", "Play or Pause", "playpause", { run: (speaker) => tell(speaker, "setPlayerCmd:onepause", { playing: !now(speaker)?.playing }) }),
-                    item(panel.action, "next", "Next Track", "forward.end", { run: (speaker) => tell(speaker, "setPlayerCmd:next") }),
-                    item(panel.action, "previous", "Previous Track", "backward.end", { run: (speaker) => tell(speaker, "setPlayerCmd:prev") }),
-                    item(panel.stepper, "volume", "Volume", "speaker.wave.2", {
-                        min: 0, max: 100, step: () => cl.setting("volumeStep"), get: (speaker) => now(speaker)?.volume ?? 0, set: (volume, speaker) => tell(speaker, `setPlayerCmd:vol:${volume}`, { volume }),
-                    }),
-                    item(panel.toggle, "mute", "Mute", "speaker.slash", { get: (speaker) => now(speaker)?.muted, set: (muted, speaker) => tell(speaker, `setPlayerCmd:mute:${muted ? 1 : 0}`, { muted }) }),
-                    item(panel.choice, "source", "Source", "arrow.triangle.branch", { get: (speaker) => now(speaker)?.source, options: sources, set: (source, speaker) => tell(speaker, `setPlayerCmd:switchmode:${source}`) }),
-                    item(panel.choice, "preset", "Preset", "star", { get: () => "", options: presets, set: (number, speaker) => tell(speaker, `MCUKeyShortClick:${number}`) }),
-                    item(panel.choice, "equaliser", "Equaliser", "slider.horizontal.3", {
-                        get: (speaker) => now(speaker)?.eq, options: sounds, set: (eq, speaker) => tell(speaker, eq === OFF ? "EQOff" : `EQLoad:${encodeURIComponent(eq)}`, { eq }),
-                    }),
-                    item(panel.choice, "repeat", "Repeat and Shuffle", "repeat", {
-                        get: (speaker) => now(speaker)?.repeat, format: (state) => state === 3 ? "Shuffle Once" : REPEATS.find((each) => each.state === state)?.label ?? "",
+                    { type: "status", id: "now", label: "Now", get: (speaker) => speaker, format: describe },
+                    { type: "action", id: "playPause", label: "Play or Pause", icon: { symbol: "playpause" }, when: answers, run: (speaker) => tell(speaker, "setPlayerCmd:onepause", { playing: !now(speaker)?.playing }) },
+                    { type: "action", id: "next", label: "Next Track", icon: { symbol: "forward.end" }, when: answers, run: (speaker) => tell(speaker, "setPlayerCmd:next") },
+                    { type: "action", id: "previous", label: "Previous Track", icon: { symbol: "backward.end" }, when: answers, run: (speaker) => tell(speaker, "setPlayerCmd:prev") },
+                    {
+                        type: "stepper", id: "volume", label: "Volume", icon: [{ symbol: "speaker.wave.3" }, { symbol: "speaker.wave.2" }], when: answers, min: 0, max: 100, step: () => cl.setting("volumeStep"), get: (speaker) => now(speaker)?.volume ?? 0, set: (volume, speaker) => tell(speaker, `setPlayerCmd:vol:${volume}`, { volume }),
+                    },
+                    { type: "toggle", id: "mute", label: "Mute", icon: { symbol: "speaker.slash" }, when: answers, get: (speaker) => now(speaker)?.muted, set: (muted, speaker) => tell(speaker, `setPlayerCmd:mute:${muted ? 1 : 0}`, { muted }) },
+                    { type: "choice", id: "source", label: "Source", icon: { symbol: "arrow.triangle.branch" }, when: answers, get: (speaker) => now(speaker)?.source, options: sources, set: (source, speaker) => tell(speaker, `setPlayerCmd:switchmode:${source}`) },
+                    { type: "choice", id: "preset", label: "Preset", icon: { symbol: "star" }, when: answers, get: () => "", options: presets, set: (number, speaker) => tell(speaker, `MCUKeyShortClick:${number}`) },
+                    {
+                        type: "choice", id: "equaliser", label: "Equaliser", icon: { symbol: "slider.horizontal.3" }, when: answers, get: (speaker) => now(speaker)?.eq, options: sounds, set: (eq, speaker) => tell(speaker, eq === OFF ? "EQOff" : `EQLoad:${encodeURIComponent(eq)}`, { eq }),
+                    },
+                    {
+                        type: "choice", id: "repeat", label: "Repeat and Shuffle", icon: { symbol: "repeat" }, when: answers, get: (speaker) => now(speaker)?.repeat, format: (state) => state === 3 ? "Shuffle Once" : REPEATS.find((each) => each.state === state)?.label ?? "",
                         options: () => REPEATS.map(({ label, value }) => ({ label, value, key: label })), set: (value, speaker) => tell(speaker, `setPlayerCmd:loopmode:${value}`),
-                    }),
+                    },
                     // Other models have outputs that WiiM's document has no number for.
-                    item(panel.choice, "output", "Output", "cable.connector", {
-                        when: (speaker) => Boolean(OUTPUTS[now(speaker)?.output]), get: (speaker) => now(speaker)?.output, format: (output) => OUTPUTS[output] ?? "",
+                    {
+                        type: "choice", id: "output", label: "Output", icon: { symbol: "cable.connector" }, when: (speaker) => Boolean(OUTPUTS[now(speaker)?.output]), get: (speaker) => now(speaker)?.output, format: (output) => OUTPUTS[output] ?? "",
                         options: () => Object.entries(OUTPUTS).map(([value, label]) => ({ label, value: Number(value), key: value })), set: (output, speaker) => tell(speaker, `setAudioOutputHardwareMode:${output}`, { output }),
-                    }),
-                    item(panel.choice, "sleepTimer", "Sleep Timer", "timer", {
-                        get: (speaker) => Math.ceil((now(speaker)?.sleep ?? 0) / 60), format: (minutes) => minutes ? `${minutes} min` : OFF, options: () => MINUTES,
+                    },
+                    {
+                        type: "choice", id: "sleepTimer", label: "Sleep Timer", icon: { symbol: "timer" }, when: answers, get: (speaker) => Math.ceil((now(speaker)?.sleep ?? 0) / 60), format: (minutes) => minutes ? `${minutes} min` : OFF, options: () => MINUTES,
                         set: (minutes, speaker) => tell(speaker, `setShutdown:${minutes ? minutes * 60 : -1}`, { sleep: minutes * 60 }),
-                    }),
-                    item(panel.action, "restart", "Restart Speaker", "arrow.clockwise", { run: (speaker) => tell(speaker, "reboot") }),
+                    },
+                    { type: "action", id: "restart", label: "Restart Speaker", icon: { symbol: "arrow.clockwise" }, when: answers, confirm: ({ name }) => `Restart ${name}?`, run: (speaker) => tell(speaker, "reboot") },
                 ],
-            }),
+            },
         ],
-    })
+    }
 
     // The speaker that a command means: the chosen one, or the only one. Else the person is asked.
     async function current() {
@@ -192,27 +193,6 @@ function plugin(cl) {
         return now(one)?.input
     }
 
-    const ICONS = {
-        playPause: "playpause", next: "forward.end", previous: "backward.end", "volume.increase": "speaker.wave.3", "volume.decrease": "speaker.wave.2", mute: "speaker.slash",
-        source: "arrow.triangle.branch", preset: "star", equaliser: "slider.horizontal.3", repeat: "repeat", output: "cable.connector", sleepTimer: "timer", restart: "arrow.clockwise",
-    }
-    const speaker = { title: "Speaker", placeholder: "Which speaker", empty: "No speaker found", current: "wiimSpeaker", preferCurrent: true, options: () => speakers().map(({ name }) => ({ label: name, value: name, key: name, description: describe({ name }) })) }
-
-    // Each option of a speaker is a command too, for the first list and for a key.
-    const commands = parts.commands.map((command) => {
-        const id = command.id.slice("wiim.".length)
-        return {
-            ...command, palette: true, icon: { symbol: ICONS[id] }, args: { entry: speaker, ...command.args },
-            ...(id === "restart" ? { confirm: ({ entry }) => `Restart ${entry}?` } : {}),
-            run: async (values) => {
-                const one = speakers().find(({ name }) => name === values.entry)
-                if (!one) { cl.alert(`There is no speaker "${values.entry}" on the network`); return }
-                if (cl.host.now() - (readAt.get(one.name) ?? -Infinity) > FRESH) await read(one)
-                await command.run(values)
-            },
-        }
-    })
-
     return {
         name: "wiim", displayName: "WiiM",
         description: "Steers WiiM speakers and streamers: play, volume, source, presets, equaliser and sleep timer. It finds them on your network by itself and uses WiiM's HTTP API.",
@@ -226,7 +206,7 @@ function plugin(cl) {
                 items: { type: "object", additionalProperties: false, required: ["name", "address"], properties: { name: { type: "string", description: "What to call it." }, address: { type: "string", description: "Its IP address or host name." } } },
             },
         },
-        commands, sources: parts.sources, pickers: parts.pickers,
+        panel,
         context: {
             wiimSpeaker: current,
             // The same word as `wiim.source` takes: wifi, bluetooth, line-in, optical, HDMI or udisk.

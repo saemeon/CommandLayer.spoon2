@@ -3,8 +3,6 @@
 
 "use strict"
 
-const panel = require("../lib/panel.js")
-
 const BETTER = "betterdisplaycli"
 // Time to see whether the picture is there, as System Settings gives it.
 const KEEP_SECONDS = 15
@@ -79,49 +77,43 @@ function plugin(cl) {
         else if (answer === "back") back()
     }
 
-    const parts = panel(cl, {
-        name: "displays", title: "Displays", prefix: "displays ", placeholder: "Choose a display", refresh,
+    async function canChange(display, id) {
+        if (!id.startsWith("brightness.") || levelOf(display) !== null) return true
+        await refresh()
+        if (levelOf(display) !== null) return true
+        cl.alert(`macOS cannot change the brightness of ${display.name}. BetterDisplay can.`)
+        return false
+    }
+
+    const panel = {
+        title: "Displays", prefix: "displays ", placeholder: "Choose a display", refresh,
         description: "The connected displays: resolution, brightness and the main display.",
         items: [
-            panel.each({
-                id: "display", icon: { symbol: "display" }, entries: displays, label: ({ name }) => name, value: describe,
+            {
+                type: "each", id: "display", icon: { symbol: "display" }, entries: displays, label: ({ name }) => name, value: describe,
+                palette: { title: "Display", placeholder: "Which display", empty: "No displays", current: "onlyDisplay", before: canChange },
                 items: [
-                    panel.choice({
-                        id: "resolution", label: "Resolution", icon: { symbol: "arrow.up.left.and.arrow.down.right" }, get: ({ mode }) => mode, format: sizeOf, set: setMode,
+                    {
+                        type: "choice", id: "resolution", label: "Resolution", icon: { symbol: "arrow.up.left.and.arrow.down.right" }, get: ({ mode }) => mode, format: sizeOf, set: setMode,
                         options: (display) => best(cl.host.displays.modes(display.id)).map((mode) => ({
                             label: sizeOf(mode), value: mode, key: sizeOf(mode), description: [ratesOf(mode), sizeOf(mode) === sizeOf(display.mode) && "Current"].filter(Boolean).join(" · "),
                         })),
-                    }),
-                    panel.stepper({
-                        id: "brightness", label: "Brightness", icon: { symbol: "sun.max" }, min: 0, max: 100, step: 10, format: (percent) => `${percent} %`,
+                    },
+                    {
+                        type: "stepper", id: "brightness", label: "Brightness", icon: { symbol: "sun.max" }, min: 0, max: 100, step: 10, format: (percent) => `${percent} %`,
                         when: (display) => levelOf(display) !== null, get: (display) => Math.round((levelOf(display) ?? 0) * 100), set: setBrightness,
-                    }),
-                    panel.action({ id: "makeMain", label: "Make Main Display", icon: { symbol: "display" }, when: ({ main }) => !main, run: (display) => { attempt(display, "make it the main display", () => cl.host.displays.setMain(display.id)) } }),
+                    },
+                    { type: "action", id: "makeMain", label: "Make Main Display", icon: { symbol: "display" }, when: ({ main }) => !main, run: (display) => { attempt(display, "make it the main display", () => cl.host.displays.setMain(display.id)) } },
                 ],
-            }),
+            },
         ],
-    })
-
-    const ICONS = { resolution: "arrow.up.left.and.arrow.down.right", "brightness.increase": "sun.max", "brightness.decrease": "sun.max", makeMain: "display" }
-    const entry = { title: "Display", placeholder: "Which display", empty: "No displays", current: "onlyDisplay", preferCurrent: true, options: () => displays().map((display) => ({ label: display.name, value: display.id, key: display.id, description: describe(display) })) }
+    }
 
     return {
         name: "displays", displayName: "Displays",
         description: "Changes the resolution and brightness of a display, and which one is the main display. The brightness of most external displays needs BetterDisplay.",
         links: { BetterDisplay: "https://betterdisplay.pro" },
-        commands: parts.commands.map((command) => ({
-            ...command, palette: true, icon: { symbol: ICONS[command.id.slice("displays.".length)] }, args: { entry, ...command.args },
-            run: async (values) => {
-                const display = displays().find(({ id }) => id === values.entry)
-                if (!display) { cl.alert("That display is not connected"); return }
-                if (command.id.startsWith("displays.brightness.") && levelOf(display) === null) {
-                    await refresh()
-                    if (levelOf(display) === null) { cl.alert(`macOS cannot change the brightness of ${display.name}. BetterDisplay can.`); return }
-                }
-                await command.run(values)
-            },
-        })),
-        sources: parts.sources, pickers: parts.pickers,
+        panel,
         context: { onlyDisplay: () => { const all = displays(); return all.length === 1 ? all[0].id : undefined } },
     }
 }

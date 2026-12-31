@@ -1,6 +1,6 @@
 // The panel helper: turns a description of state that is shown and changed into pickers,
-// their rows and the commands behind them. It produces ordinary declarations, which a plugin
-// puts into its own; the kernel knows nothing of it.
+// their rows and the commands behind them. It produces ordinary declarations. The kernel builds
+// the field `panel` of a plugin with it, and a plugin can call it to change what comes out.
 
 "use strict"
 
@@ -27,6 +27,12 @@
  * @property {number | (() => number)} [step]
  * @property {number} [min]
  * @property {number} [max]
+ * @property {(entry?: any) => string} [confirm] The question before the item does its work
+ * @property {{ title: string, placeholder?: string, empty?: string, current?: string, before?: (entry: any, id: string) => any }} [palette]
+ *   In an `each` with `items`: every item is a command in the palette too, which asks for the entry.
+ *   `title` is what an entry is, `current` a context key with the key of the one to take, and
+ *   `before` runs first: false stops the command
+ * @property {string} [source] In a `from`: the source whose rows stand here
  * @property {PanelItem[]} [items] The items of a group, of a sub-panel, or of each entry's own panel
  */
 
@@ -55,6 +61,20 @@ const from = (source) => ({ type: "from", source })
 
 const isThenable = (value) => value !== null && typeof value === "object" && typeof value.then === "function"
 
+// What each type of item cannot do without.
+const NEEDS = {
+    status: ["label", "get"], toggle: ["id", "label", "get", "set"], choice: ["id", "label", "get", "set", "options"], stepper: ["id", "label", "get", "set"],
+    action: ["id", "label", "run"], sub: ["id", "label", "items"], each: ["id", "label", "entries"], group: ["label", "items"], from: ["source"],
+}
+
+function check(item) {
+    const needs = Object.hasOwn(NEEDS, item?.type) ? NEEDS[item.type] : null
+    if (!needs) throw new Error(`panel: there is no item type "${item?.type}"`)
+    const missing = needs.filter((field) => item[field] === undefined)
+    const name = typeof item.id === "string" ? item.id : typeof item.label === "string" ? item.label : ""
+    if (missing.length) throw new Error(`panel: the ${item.type} "${name}" needs ${missing.join(", ")}`)
+}
+
 /**
  * Builds the declarations of a panel.
  * @param {any} cl The plugin's `cl`
@@ -77,10 +97,17 @@ function panel(cl, spec) {
     const keyOf = (scope, entry) => String(scope.key ? scope.key(entry) : typeof entry === "object" && entry !== null ? entry.id : entry)
     const find = (scope, key) => scope.entries().find((entry) => keyOf(scope, entry) === key)
 
+    // What a command in the palette asks for.
+    const entryArgument = (scope) => ({
+        title: scope.palette.title, placeholder: scope.palette.placeholder, empty: scope.palette.empty,
+        ...(scope.palette.current ? { current: scope.palette.current, preferCurrent: true } : {}),
+        options: () => scope.entries().map((entry) => ({ label: scope.label(entry), value: keyOf(scope, entry), key: keyOf(scope, entry), description: scope.value?.(entry) })),
+    })
+
     // The icon and the key an item gives its rows, left out when it gives none.
-    function look(item, entry, place) {
+    function look(item, entry, place, fields = ["icon", "mnemonic"]) {
         const given = {}
-        for (const field of ["icon", "mnemonic"]) {
+        for (const field of fields) {
             const one = typeof item[field] === "function" ? item[field](entry) : item[field]
             const value = Array.isArray(one) ? one[place] : one
             if (value !== undefined) given[field] = value
@@ -107,13 +134,19 @@ function panel(cl, spec) {
 
     // A command that changes the state keeps the panel open, on the new values at once and
     // again when a slow change has landed.
-    function command(id, title, scope, run, args) {
+    function command(item, scope, run, { id = item.id, title = item.label, args = {}, place = 0 } = {}) {
         const full = `${spec.name}.${id}`
+        const palette = scope?.palette
         commands.push({
-            id: full, title, category: spec.title, palette: false, after: "stay", args,
+            id: full, title, category: spec.title, palette: Boolean(palette), after: "stay",
+            // An icon that depends on the entry is only the row's.
+            ...(palette && typeof item.icon !== "function" ? look(item, undefined, place, ["icon"]) : {}),
+            args: palette ? { entry: entryArgument(scope), ...args } : args,
+            ...(item.confirm ? { confirm: (values) => item.confirm(scope ? find(scope, values.entry) : undefined) } : {}),
             run: async (values) => {
                 const entry = scope ? find(scope, values.entry) : undefined
-                if (scope && entry === undefined) return
+                if (scope && entry === undefined) { if (palette) cl.alert(`That ${palette.title.toLowerCase()} is not there`); return }
+                if (palette?.before && await palette.before(entry, id) === false) return
                 let result
                 try { result = run(values, entry) } finally { changed() }
                 if (isThenable(result)) try { await result } finally { changed() }
@@ -127,7 +160,7 @@ function panel(cl, spec) {
         const names = []
         let builders = null
         for (const item of items) {
-            if (item.type === "from") { names.push(item.source); builders = null; continue }
+            if (item?.type === "from") { check(item); names.push(item.source); builders = null; continue }
             if (!builders) {
                 const own = builders = []
                 const source = names.some((each) => each in sources) ? `${name}.panel${names.length + 1}` : `${name}.panel`
@@ -148,6 +181,7 @@ function panel(cl, spec) {
 
     // Returns what makes an item's rows, for the entry the panel is about when there is one.
     function build(item, groupLabel, scope, source) {
+        check(item)
         const guarded = (rows) => (entry) => item.when && !item.when(entry) ? [] : rows(entry)
         const row = (rowScope, entry, more) => {
             const value = more.value === undefined || more.value === null ? "" : String(more.value)
@@ -167,7 +201,7 @@ function panel(cl, spec) {
             return guarded((entry) => [row(scope, entry, { key: item.id ?? item.label, value: shown(item, item.get(entry)), row: { enabled: false } })])
         }
         if (item.type === "toggle") {
-            const id = command(item.id, item.label, scope, (values, entry) => item.set(!item.get(entry), entry))
+            const id = command(item, scope, (values, entry) => item.set(!item.get(entry), entry))
             const text = (value) => item.format ? item.format(value) : value ? "On" : "Off"
             return guarded((entry) => [row(scope, entry, { key: item.id, value: text(item.get(entry)), row: { command: id } })])
         }
@@ -177,15 +211,15 @@ function panel(cl, spec) {
                 const found = item.options(scope ? find(scope, values.entry) : undefined)
                 return isThenable(found) ? found.then(asRows) : asRows(found)
             }
-            const id = command(item.id, item.label, scope, ({ value }, entry) => item.set(value, entry), { value: { options, placeholder: item.label } })
+            const id = command(item, scope, ({ value }, entry) => item.set(value, entry), { args: { value: { options, placeholder: item.label } } })
             return guarded((entry) => [row(scope, entry, { key: item.id, value: shown(item, item.get(entry)), row: { command: id } })])
         }
         if (item.type === "stepper") {
             const clamp = (value) => Math.min(item.max ?? Infinity, Math.max(item.min ?? -Infinity, value))
             const step = () => (typeof item.step === "function" ? item.step() : item.step) ?? 1
             const by = (direction, word, place) => {
-                const id = command(`${item.id}.${direction}`, `${item.label}: ${word}`, scope,
-                    (values, entry) => item.set(clamp(item.get(entry) + (direction === "increase" ? step() : -step())), entry))
+                const id = command(item, scope, (values, entry) => item.set(clamp(item.get(entry) + (direction === "increase" ? step() : -step())), entry),
+                    { id: `${item.id}.${direction}`, title: `${item.label}: ${word}`, place })
                 return (entry) => row(scope, entry, { key: `${item.id}.${direction}`, label: `${item.label}: ${word}`, value: shown(item, item.get(entry)), row: { command: id, repeat: true }, place })
             }
             const up = by("increase", "Increase", 0)
@@ -193,7 +227,7 @@ function panel(cl, spec) {
             return guarded((entry) => [up(entry), down(entry)])
         }
         if (item.type === "action") {
-            const id = command(item.id, item.label, scope, (values, entry) => item.run(entry))
+            const id = command(item, scope, (values, entry) => item.run(entry))
             return guarded((entry) => [row(scope, entry, { key: item.id, value: item.value?.(entry), row: { command: id } })])
         }
         if (item.type === "sub") {
@@ -202,17 +236,18 @@ function panel(cl, spec) {
             return guarded((entry) => [row(scope, entry, { key: item.id, value: item.value?.(entry), row: { picker: name } })])
         }
         if (item.type === "each") {
-            if (scope) throw new Error(`panel ${spec.name}: "${item.id}" is an each inside an each`)
+            if (scope) throw new Error(`panel: "${item.id}" is an each inside an each`)
             const name = `${spec.name}.${item.id}`
             if (item.items) picker(name, spec.title, item.items, item)
-            const id = item.items ? null : command(item.id, spec.title, item, (values, entry) => item.run(entry))
+            const id = item.items ? null : command(item, item, (values, entry) => item.run(entry), { title: spec.title })
             return guarded(() => item.entries().map((entry) => row(item, entry, {
                 key: item.id, label: item.label(entry), value: item.value?.(entry), row: item.command?.(entry) ?? (id ? { command: id } : { picker: name }),
             })))
         }
-        throw new Error(`panel ${spec.name}: there is no item type "${item.type}"`)
+        throw new Error(`panel: there is no item type "${item.type}"`)
     }
 
+    if (!Array.isArray(spec.items)) throw new Error("panel: it has no items")
     picker(spec.name, spec.title, spec.items, null, { prefix: spec.prefix, placeholder: spec.placeholder ?? spec.title })
     if (spec.root) {
         sources[`${spec.name}.panelEntry`] = {

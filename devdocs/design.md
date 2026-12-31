@@ -169,11 +169,13 @@ A matcher for a sentence is a command that gets `{ text, guesses }` and returns 
 
 The two sides have a matcher each, since they answer different questions: the search orders what a person looks at, and the name match says which single row may run unseen (`devdocs/log.md`, 2026-12-30).
 
-## The panel helper
+## Panels
 
-`lib/panel.js` turns a description into pickers and rows for state that is shown and
-changed: `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each` and `group`. It
-produces ordinary declarations and is not part of the kernel.
+A plugin describes a state that is shown and changed in its field `panel`, with items of the
+types `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` and `from`. The
+kernel lets `lib/panel.js` turn it into ordinary commands, sources and pickers beside the
+plugin's own, and knows nothing more of it. So a plugin that cannot load our files, such as one
+that a Spoon brings, has panels too.
 
 ## The presenter
 
@@ -263,6 +265,7 @@ the world through `cl`.
 | `sources` | `{ "<name>": source }`. |
 | `displayName`, `description` | Its name for a person and a few sentences on what it does and which tool does the work, for the settings window and the schema. |
 | `pickers` | A list of pickers. |
+| `panel` | A state that is shown and changed. See [Panel](#panel). |
 | `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |
 | `context` | `{ key: getter }` or `{ key: { get, when, item, title, command, args, hint, instant } }`. The last five are for `requires`: what to call the key, the command that changes what it reports, its arguments, what the person can do themself, and `instant: true` when `get` answers at once, without a promise. |
 | `links` | `{ "<word>": "https://…" }`: the pages of the tools its texts name. The settings window makes the word a link where it is first. |
@@ -355,7 +358,7 @@ How the window works: the plugin `settingswindow` collects what is declared and 
 |---|---|
 | `cl.exec(command, args, { cwd, input, signal, env })` | Runs a program. Resolves with `{ code, stdout, stderr }` and never rejects. A name without `/` is found on the PATH with Homebrew's folders. |
 | `cl.setting(key)` | The plugin's own setting, or `"<other>.<key>"`. Read it when used: while a plugin loads it gives nothing. |
-| `cl.invalidate(source)` | The source's rows changed; an open picker that shows it asks again. |
+| `cl.invalidate(source)` | The source's rows changed; an open picker that shows it asks again. Without a name, every source of the plugin. |
 | `cl.executeCommand(id, args)` | Runs a command; resolves with what `run` returned. |
 | `cl.alert(text)`, `cl.log(level, text)` | An alert on screen; a line in the console (`"error"` or `"info"`), with the plugin's name before the text. |
 | `cl.setContext(key, value)` | Sets a context key that has no getter. |
@@ -678,25 +681,33 @@ A getter that returns a promise gives `undefined` to another getter that reads i
 `ctx`. Two keys from one slow read share the promise in the plugin (`activeTab` in
 `plugins/browser.js`).
 
-### The panel helper
+### Panel
 
-`lib/panel.js`, used as `panel(cl, { name, title, prefix, root, value, refresh, every, items })`,
-returns `{ commands, sources, pickers, changed }` for a plugin to put in its declaration.
-`get` answers at once, so the plugin holds the state. Each item's command is `<name>.<id>`,
-stays open and is not in the palette. `changed()` redraws an open panel.
+`panel: { title, description, prefix, placeholder, root, icon, value, refresh, every, presenter, items }`
+in a declaration. `title` is the plugin's `displayName` when it is left out; `root: true` puts a
+row for the panel into the first list, with `value()` beside it. `get` answers at once, so the
+plugin holds the state. Each item's command is `<name>.<id>`, stays open and is not in the
+palette. `cl.invalidate()` draws an open panel again. A mistake in a panel is a problem shown,
+and leaves out the panel only.
 
-| Item | Fields | Rows |
+| `type` | Fields | Rows |
 |---|---|---|
-| `panel.status` | `label`, `get` | One line that cannot be picked. |
-| `panel.toggle` | `id`, `label`, `get`, `set` | Picking it changes it. |
-| `panel.choice` | `id`, `label`, `get`, `set`, `options` (may be a promise) | Picking it asks which. |
-| `panel.stepper` | `id`, `label`, `get`, `set`, `step`, `min`, `max` | One row up, one row down. |
-| `panel.action` | `id`, `label`, `run`, `value` | Picking it runs it. |
-| `panel.sub` | `id`, `label`, `value`, `items` | Opens a panel of its own; `value` is its state on this row. |
-| `panel.each` | `id`, `entries`, `label(entry)`, `value(entry)`, `key(entry)`, and `run(entry)` or `items`; `command(entry)` | One row for each entry now. `command` can give `{ command, args }` that the pick runs in place of `run`. With `items`, a panel for the entry: its items get the entry as last argument. |
-| `panel.from(source)` | | The rows of another source in this place, with their own commands and live values, such as `wiim.panel` of another plugin. A source that is not there gives none. |
-| `panel.group(label, items)` | | The items' rows, with the label before each value. |
+| `status` | `label`, `get` | One line that cannot be picked. |
+| `toggle` | `id`, `label`, `get`, `set` | Picking it changes it. |
+| `choice` | `id`, `label`, `get`, `set`, `options` (may be a promise) | Picking it asks which. |
+| `stepper` | `id`, `label`, `get`, `set`, `step`, `min`, `max` | One row up, one row down. |
+| `action` | `id`, `label`, `run`, `value` | Picking it runs it. |
+| `sub` | `id`, `label`, `value`, `items` | Opens a panel of its own; `value` is its state on this row. |
+| `each` | `id`, `entries`, `label(entry)`, `value(entry)`, `key(entry)`, and `run(entry)` or `items`; `command(entry)`, `palette` | One row for each entry now. `command` can give `{ command, args }` that the pick runs in place of `run`. With `items`, a panel for the entry: its items get the entry as last argument. |
+| `from` | `source` | The rows of another source in this place, with their own commands and live values, such as `wiim.panel` of another plugin. A source that is not there gives none. |
+| `group` | `label`, `items` | The items' rows, with the label before each value. |
 
+`palette: { title, placeholder, empty, current, before }` in an `each` puts the command of each of
+its items into the palette, with the argument `entry` that asks for the entry's key: `title` is
+what an entry is, such as "Speaker", and `current` a context key with the key of the one to take.
+`before(entry, id)` runs first and may return a promise; `false` stops the command.
+
+Every item can have `confirm: (entry) => question`.
 Every item takes `icon` and `mnemonic` (for a stepper a list of two; in an `each` a function of
 the entry too); `presenter` and `icon` of the panel itself are its pickers' presenter and the
 icon of its row in the root. Every item takes `when: (entry) => boolean`; its rows are there only while it holds. A panel's
@@ -714,9 +725,13 @@ Live rows, in one place:
 - Call `cl.invalidate` only when the rows changed. A source that calls it after every read
   never stops asking (`plugins/shortcuts.js` compares first).
 - To read again on a timer, start the timer from `rows` and check `cl.isOpen()` when it
-  fires (`plugins/processes.js`), or use `lib/panel.js`.
+  fires (`plugins/processes.js`), or describe a `panel`.
 - The kernel drops the rows of a cancelled call, so a test of a plugin's own `signal` check
   calls `rows` directly.
+
+`lib/panel.js` can be called too, by a plugin that changes what comes out:
+`panel(cl, { name, ...the fields above })` returns `{ commands, sources, pickers, changed }`, and
+`panel.toggle({ … })` and its like write the `type`.
 
 ### Tests
 
