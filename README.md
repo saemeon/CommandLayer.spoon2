@@ -4,9 +4,9 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum and the prefixes](assets/launcher.gif)
 
-I wanted a launcher that is easy to configure and extend, for me and for others. The goal is to do what other launchers do, and more.
+The launcher finds commands and runs them. Plugins or Spoons provide these commands, and macOS, your apps, command line tools and Spoons do the work. You can connect whatever tool you like.
 
-Plugins provide the commands, and the tools you already have do the work: macOS, your apps, command line tools and Spoons. So you can connect whatever tool you like. [Additional plugins](CONTRIBUTING.md) are welcome.
+I wanted a launcher that is easy to configure and extend, for me and for others. It should do what other launchers do, and more.
 
 <details>
 <summary><b>Search</b> by keyboard or voice.</summary>
