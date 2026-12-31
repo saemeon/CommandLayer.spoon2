@@ -1687,3 +1687,6 @@ Owner, through the session of Spoons2: "Use TextCapture", "Maybe just tell the c
 ## [2026-12-31] decision | The picture of the list is beside the settings
 Owner: "The appearance preview kind of scrolls with it, and this is not really nice behavior", "Maybe we should just open a preview next to it". It has a column of its own, and a place above the settings in a window narrower than 1040 points. The window opens 1240 points wide.
 The entry of `richchooser.theme` for no theme is called "Default": the owner found "The look's own colours" weird.
+
+## [2026-12-31] decision | The descriptions of the looks name no product
+Owner, asked whether they may say "like Raycast": "Without names". The settings say what each look is like in plain words. The same holds for the layouts, if looks become layouts.
