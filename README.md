@@ -13,7 +13,7 @@ The goal is to do all that other launchers can do, and more, as soon as possible
 
 ## What it does
 
-One launcher to search for commands and actions, and to run them. It dispatches to other tools (macOS, your apps, command line tools, other Spoons) and has little logic of its own beyond search and run.
+One launcher to search for commands and actions, and to run them. The commands dispatch to other tools (macOS, your apps, command line tools, other Spoons), and Command Layer itself has little logic beyond search and run. Plugins register the commands, so you can bridge to whatever tool you like.
 
 <details>
 <summary><b>Search</b> by keyboard or voice.</summary>
