@@ -243,7 +243,7 @@ On an IMDb page, `cmd+.` finds the title in Radarr or Sonarr.
 These come with Spoons. [Load them](configuration.md#other-spoons) in your `init.js` first.
 
 - [Timers](https://github.com/saemeon/Spoons2#timers): `timer ` and a time and a name, such as `timer 4 min tea`, starts a timer. `timer ` alone lists those that run. The Pomodoro rounds are commands.
-- [ScreenText](https://github.com/saemeon/Spoons2#screentext): draw an area of the screen, and its text is copied, also from a picture or a video. It needs the Screen Recording permission.
+- [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh: with "Copy Text from Screen" you draw an area, or press space for a window, and its text is copied, also from a picture or a video. It needs the Screen Recording permission.
 - [KeyboardLock](https://github.com/saemeon/Spoons2#keyboardlock): blocks the keyboard for some seconds, so that you can clean it. A click on its message ends it.
 - [AutoQuit](https://github.com/saemeon/Spoons2#autoquit): quits the apps that you named after some minutes without use. From the launcher you can pause it.
 

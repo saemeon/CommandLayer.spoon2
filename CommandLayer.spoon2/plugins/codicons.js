@@ -366,6 +366,7 @@ const CODICONS = {
     "text.quote": ["quote", 0xeb33],
     "textformat": ["case-sensitive", 0xeab1],
     "textformat.abc": ["symbol-string", 0xeb8d],
+    "text.viewfinder": ["screen-full", 0xeb4c],
     "textformat.size": ["text-size", 0xeb69],
     "timer": ["watch", 0xeb7c],
     "trash": ["trash", 0xea81],

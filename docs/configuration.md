@@ -436,13 +436,18 @@ hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" })
 hs.spoons.use("WiiM", { source: "saemeon/Spoons2" })
 hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" })
 hs.spoons.use("MediaStack", { source: "saemeon/Spoons2" })
-hs.spoons.use("ScreenText", { source: "saemeon/Spoons2" })
 hs.spoons.use("KeyboardLock", { source: "saemeon/Spoons2" })
 hs.spoons.use("Timers", { source: "saemeon/Spoons2", start: true })
 hs.spoons.use("AutoQuit", { source: "saemeon/Spoons2", config: { apps: { "com.apple.Preview": 30 } }, start: true })
 ```
 
-RichChooser draws [the list](#a-list-drawn-by-richchooser), once you choose it. KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](using.md#wiim-speakers). VoiceInput listens for [Voice](using.md#voice). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](using.md#films-and-series). ScreenText, KeyboardLock, Timers and AutoQuit are [small helpers](using.md#timers-text-from-the-screen-and-more); AutoQuit quits only the apps you name there, each after its minutes. Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
+RichChooser draws [the list](#a-list-drawn-by-richchooser), once you choose it. KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](using.md#wiim-speakers). VoiceInput listens for [Voice](using.md#voice). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](using.md#films-and-series). KeyboardLock, Timers and AutoQuit are [small helpers](using.md#timers-text-from-the-screen-and-more); AutoQuit quits only the apps you name there, each after its minutes. Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
+
+[TextCapture](https://github.com/hugoh/TextCapture.spoon2) is by hugoh. It copies the text in an area of the screen:
+
+```js
+hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spoon2/releases/latest/download/TextCapture.spoon2.zip" })
+```
 
 The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and `spoons ` lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](plugins.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
 

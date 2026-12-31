@@ -1678,3 +1678,8 @@ Owner: "The theme preview is really buggy … it's slow". Measured in the app: a
 
 ## [2026-12-31] done | KeyPanel draws the border itself
 Owner, through the session of KeyPanel: "tell command layer to do it", "i mean regarding the border". KeyPanel has `borderWidth` in a look since 0.4.0, so our own copy of its layer `panel` and the list of its other layers are gone. The line is now on the edge of the panel, half of it outside, so the panel looks half the border's width larger on each side.
+
+## [2026-12-31] decision | Text from the screen comes from the Spoon TextCapture
+Owner, through the session of Spoons2: "Use TextCapture", "Maybe just tell the command layer agent that to build the plugin". It replaces our Spoon ScreenText, which leaves Spoons2. The plugin `textcapture` has one command that calls the Spoon. The Spoon shows by itself whether text was copied.
+- It reads no picture files, whole screens or QR codes, as ScreenText did. Not built again here; the owner knows.
+- Its action is in `spoons.skip`, as the command has a title and search words that the Spoon's action lacks.

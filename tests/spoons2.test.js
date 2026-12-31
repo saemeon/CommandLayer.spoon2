@@ -68,7 +68,7 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
         kernel.enter({ picker: "spoons" })
         await settle()
         labels.push(...host.labels())
-        for (const name of ["AutoQuit", "KeyboardLock", "ScreenEffects", "ScreenText", "Timers"]) assert.ok(labels.some((label) => label.startsWith(`${name}: `)), name)
+        for (const name of ["AutoQuit", "KeyboardLock", "ScreenEffects", "Timers"]) assert.ok(labels.some((label) => label.startsWith(`${name}: `)), name)
         const { bindings } = spoons.KeyboardLock
         const { lock } = bindings
         let locked = 0

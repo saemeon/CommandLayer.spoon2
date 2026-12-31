@@ -50,13 +50,12 @@ What is useful without a launcher too, I build as a Spoon of its own, in [Spoons
 | KeyPanel | Lists as tiles, each with a key |
 | VoiceInput | Say a command, or dictate |
 | Timers | `timer ` and a time and name; Pomodoro rounds |
-| ScreenText | Copy the text in an area of the screen |
 | ScreenEffects | Confetti, fireworks, weather |
 | WiiM | The WiiM speakers in your network |
 | MediaStack | Plex, qBittorrent, Radarr and Sonarr |
 | KeyboardLock, AutoQuit | Lock the keyboard to clean it; quit apps you do not use |
 
-Each is one line in your `init.js`: [how to load them](docs/configuration.md#other-spoons). Spoons by others work too, and a Spoon can [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
+Each is one line in your `init.js`: [how to load them](docs/configuration.md#other-spoons). Spoons by others work too, such as [TextCapture](docs/using.md#timers-text-from-the-screen-and-more) for the text in an area of the screen, and a Spoon can [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
 
 ## First steps
 

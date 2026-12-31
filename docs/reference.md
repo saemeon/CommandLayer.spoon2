@@ -492,7 +492,7 @@ Prefix: `spoons `
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `spoons.methods` |  | Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args. |
-| `spoons.skip` | `["CommandLayer"]` | Spoons whose actions are not offered. |
+| `spoons.skip` | `["CommandLayer","TextCapture"]` | Spoons whose actions are not offered, such as one that has a plugin of its own. |
 
 ### Perplexity
 
@@ -719,6 +719,12 @@ Needs ripgrep: brew install ripgrep.
 | `grep.maxPerFile` | `5` | At most this many lines found in one file. |
 | `grep.maxResults` | `200` | At most this many lines found, in all. |
 | `grep.roots` |  | Folders Search In… offers first; ~ is your home folder. |
+
+### TextCapture
+
+Copies the text in an area of the screen that you select, also from a picture or a video. The Spoon TextCapture reads it, on this Mac.
+
+Needs The Spoon TextCapture: Load it in your init.js: hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spoon2/releases/latest/download/TextCapture.spoon2.zip" }).
 
 ### tldr
 
