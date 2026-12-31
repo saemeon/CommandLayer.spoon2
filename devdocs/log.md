@@ -1703,3 +1703,6 @@ Owner: "I think we shouldn't have like look theme. Maybe they should be kind of 
 ## [2026-12-31] decision | "What it does" in the README is the idea, and the full list is folded
 Owner: "what it does would be more meta level", with "a collapsible details panel that shows more", "maybe even be exhaustive", by topic as on the page awesome-hammerspoon. Each plugin has one short line that leads to the reference. A test compares the list with the reference, so a new plugin needs a line in `README.md`.
 Above it the topics stay in sight, each with a few words (owner: "keep a similar list as we had before, just not as detailed").
+
+## [2026-12-31] decision | RichChooser belongs to the installation, and is used once it is loaded
+Owner: "the rich chooser should be kind of a dependency or requirement. I mean, yes, it works without, but put it in install and say that it just looks much better". `quickOpen.presenter` is now `richChooser` by default, set by its plugin; without the Spoon the launcher draws its own list. The README has a section Why, and names the other Spoons folded in "What it does".

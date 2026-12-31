@@ -31,7 +31,7 @@ module.exports = (cl) => {
     }
     return {
         name: "richchooser", displayName: "RichChooser",
-        description: "Draws the list with headings, the letters that match, and the colours of a theme. Set quickOpen.presenter to richChooser to use it. Drawn by the Spoon RichChooser; without it the launcher uses the Hammerspoon Chooser.",
+        description: "Draws the list with headings, the letters that match, and the colours of a theme. The Spoon RichChooser draws it; without it the launcher uses the Hammerspoon Chooser. The setting quickOpen.presenter chooses between them.",
         links: { RichChooser: "https://github.com/saemeon/Spoons2#richchooser" },
         requires: ["richChooserLoaded"],
         context: {
@@ -41,6 +41,8 @@ module.exports = (cl) => {
             },
         },
         configuration,
+        // Loading the Spoon is enough. Without it the launcher draws its own list.
+        ...(presenter && { configurationDefaults: { "quickOpen.presenter": "richChooser" } }),
         presenters: presenter && {
             richChooser: Object.assign(presenter, {
                 style: () => Object.fromEntries(Object.keys(configuration).map((name) => [name, cl.setting(name)]).filter(([, value]) => value !== undefined)),

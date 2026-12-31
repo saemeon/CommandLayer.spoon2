@@ -180,8 +180,8 @@ that a Spoon brings, has panels too.
 ## The presenter
 
 What draws the picker is replaceable. One presenter is active for the whole launcher, chosen
-by the setting `quickOpen.presenter`; the host's chooser is the default, and it takes over,
-with a problem shown, when the chosen one is missing or fails. A plugin that supplies rows
+by the setting `quickOpen.presenter`; `richChooser` is the default, set by its plugin. The host's chooser takes over
+while the chosen one is not available, and, with a problem shown, when it is missing or fails. A plugin that supplies rows
 does not know how they are drawn. Every presenter comes with a plugin,
 the shipped ones too: `chooser`, `keypanel` and `keyguide`; what is drawn stays in `host/`. The kernel decides which rows there are and in what order;
 a presenter draws exactly those rows.

@@ -402,10 +402,9 @@ Lists with a search field are drawn by the plugin Hammerspoon Chooser, which has
 - `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
 ### A list drawn by RichChooser
 
-The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws the same list with headings, and marks the letters that match. [Load it](#other-spoons), then choose it in the settings window, on the page Appearance, or in `settings.json`:
+The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws the same list with headings, and marks the letters that match. [Load it](#other-spoons), and the launcher uses it. How it looks is on the page Appearance of the settings window, or in `settings.json`:
 
 ```json
-"quickOpen.presenter": "richChooser",
 "richchooser.layout": "large",
 "richchooser.theme": "Graphite"
 ```
@@ -417,7 +416,7 @@ The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws th
 - `quickOpen.style` goes over the theme, so one colour of yours can replace the theme's. The settings of `chooser.` are not.
 - The settings window shows a picture of the list on the pages Appearance and RichChooser, in light or dark mode. It is beside the settings, or above them in a narrow window. It follows each change.
 - On a slow Mac: `plain` draws in about a third of the time of the other layouts, and `"quickOpen.showKeybindings": false` saves up to a third in those. Themes and headings cost next to nothing. On an M-series Mac a draw takes 2 ms with `plain` and 7 to 12 ms with the others.
-- To go back, take `quickOpen.presenter` away. While the Spoon is not loaded, or is older than version 0.22, the launcher draws the list itself.
+- `"quickOpen.presenter": "chooser"` goes back to the launcher's own simple list. While the Spoon is not loaded, or is older than version 0.22, the launcher draws the list itself.
 
 ### Tiles
 
@@ -443,7 +442,7 @@ hs.spoons.use("Timers", { source: "saemeon/Spoons2", start: true })
 hs.spoons.use("AutoQuit", { source: "saemeon/Spoons2", config: { apps: { "com.apple.Preview": 30 } }, start: true })
 ```
 
-RichChooser draws [the list](#a-list-drawn-by-richchooser), once you choose it. KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](using.md#wiim-speakers). VoiceInput listens for [Voice](using.md#voice). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](using.md#films-and-series). KeyboardLock, Timers and AutoQuit are [small helpers](using.md#timers-text-from-the-screen-and-more); AutoQuit quits only the apps you name there, each after its minutes. Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
+RichChooser draws [the list](#a-list-drawn-by-richchooser). KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](using.md#wiim-speakers). VoiceInput listens for [Voice](using.md#voice). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](using.md#films-and-series). KeyboardLock, Timers and AutoQuit are [small helpers](using.md#timers-text-from-the-screen-and-more); AutoQuit quits only the apps you name there, each after its minutes. Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
 
 [TextCapture](https://github.com/hugoh/TextCapture.spoon2) is by hugoh. It copies the text in an area of the screen:
 

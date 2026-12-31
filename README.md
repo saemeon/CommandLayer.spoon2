@@ -6,7 +6,11 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 It opens apps, files, windows and browser tabs, and runs commands, from one text field: press a key, type a few letters, press return. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
-I built it for myself, to replace existing launchers with one whose functions and coverage I can freely configure and extend.
+## Why
+
+I wanted a launcher that is mine: one that I can configure as I want, and that replaces the existing launchers for me. It should let others do the same.
+
+So everything is open to change: the lists, the keys, the look and the commands. What is missing can be added freely, as a plugin of a few lines. With the help of AI that is easy today: describe what you want, and let a coding agent [write the plugin](docs/plugins.md).
 
 ## What it does
 
@@ -26,10 +30,12 @@ It is one place to start things from. You type what you want, and the launcher f
 
 It does little of the work itself. It hands over to tools that are already there, such as Spotlight, git, your browser or the Shortcuts app. So it can do what your tools can, and you can add your own.
 
+**It works with other Spoons**, the extensions of Hammerspoon: the actions of every Spoon you load are commands here too, with nothing to set up. A Spoon can also [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
+
 <details>
 <summary><b>Detailed list</b>, by topic: 96 plugins</summary>
 
-Some need their tool, an account or [a Spoon](#works-with-other-spoons), and say so. Each one can be switched off.
+Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. Each one can be switched off.
 
 **Apps, windows and desktops**
 
@@ -165,34 +171,12 @@ Some need their tool, an account or [a Spoon](#works-with-other-spoons), and say
 
 </details>
 
-## Install
-
-Requires Hammerspoon 2.0.1 or later; tested on 2.0.1 only. In the Hammerspoon 2 `init.js`:
-
-```js
-hs.spoons.use("CommandLayer", {
-    source: "saemeon/CommandLayer.spoon2",
-    start: true,
-})
-```
-
-macOS asks for the Accessibility permission, and for each app the launcher controls, when a feature first needs it.
-
-> [!WARNING]
-> Hammerspoon then controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
-
-## Works with other Spoons
-
-What is useful without a launcher too, I build as a Spoon of its own, in [Spoons2](https://github.com/saemeon/Spoons2). The launcher works without them, and uses those you load. Start with these two:
-
-- **RichChooser** draws the list with headings, matched letters and themes, also those for VS Code.
-- **KeyPanel** shows lists as tiles, each with a key.
-
-Each is one line in your `init.js`: [how to load them](docs/configuration.md#other-spoons). Spoons by others work too: their actions are commands here, with nothing to set up. A Spoon can also [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
-
 <details>
-<summary><b>More Spoons</b> that the launcher uses</summary>
+<summary><b>Spoons that go well with it</b></summary>
 
+These are from my collection [Spoons2](https://github.com/saemeon/Spoons2). None is needed, and each works without the launcher too. [How to load them](docs/configuration.md#other-spoons).
+
+- KeyPanel: shows some lists as tiles, each with a key
 - VoiceInput: say a command, or dictate
 - Timers: `timer ` and a time and name; Pomodoro rounds
 - ScreenEffects: confetti, fireworks, weather
@@ -200,9 +184,29 @@ Each is one line in your `init.js`: [how to load them](docs/configuration.md#oth
 - AutoQuit: quit apps you do not use
 - WiiM: the WiiM speakers in your network
 - MediaStack: Plex, qBittorrent, Radarr and Sonarr
-- [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh: copy the text in an area of the screen
+
+By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh, copies the text in an area of the screen.
 
 </details>
+
+## Install
+
+Requires Hammerspoon 2.0.1 or later; tested on 2.0.1 only. In the Hammerspoon 2 `init.js`:
+
+```js
+hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" })
+hs.spoons.use("CommandLayer", {
+    source: "saemeon/CommandLayer.spoon2",
+    start: true,
+})
+```
+
+[RichChooser](https://github.com/saemeon/Spoons2#richchooser) is another Spoon of mine. It draws the list with headings, matched letters and themes, also those for VS Code. The launcher works without it, but looks much better with it.
+
+macOS asks for the Accessibility permission, and for each app the launcher controls, when a feature first needs it.
+
+> [!WARNING]
+> Hammerspoon then controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
 
 ## First steps
 

@@ -570,7 +570,7 @@ Needs Raycast: brew install --cask raycast.
 
 ### RichChooser
 
-Draws the list with headings, the letters that match, and the colours of a theme. Set quickOpen.presenter to richChooser to use it. Drawn by the Spoon RichChooser; without it the launcher uses the Hammerspoon Chooser.
+Draws the list with headings, the letters that match, and the colours of a theme. The Spoon RichChooser draws it; without it the launcher uses the Hammerspoon Chooser. The setting quickOpen.presenter chooses between them.
 
 Needs The Spoon RichChooser: Load it in your init.js: hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }). It has to be 0.22 or newer: hs.spoons.update("RichChooser").
 

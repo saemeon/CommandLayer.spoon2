@@ -188,6 +188,20 @@ describe("the setting for what draws the list", () => {
         assert.ok(JSON.stringify(kernel.settingsSchema().properties["quickOpen.presenter"]).includes("richChooser"))
     })
 
+    it("is what draws the launcher once the Spoon is loaded, unless the person chose another", async () => {
+        const drawnBy = async (isLoaded, settings) => {
+            const richChooser = presenterFor(isLoaded)
+            // @ts-ignore
+            const { kernel, problems, host } = setup([plugin("workbench"), plugin("chooser"), plugin("richchooser")], { services: { presenters: { richChooser } }, settings })
+            kernel.enter({ query: "" })
+            await tick()
+            return [problems, richChooser.shows > 0, host.visible]
+        }
+        assert.deepEqual(await drawnBy(true, "{}"), [[], true, false])
+        assert.deepEqual(await drawnBy(false, "{}"), [[], false, true])
+        assert.deepEqual(await drawnBy(true, '{ "quickOpen.presenter": "chooser" }'), [[], false, true])
+    })
+
     it("offers the themes that are on this Mac, and the light ones for light mode", async () => {
         const { kernel, problems, richChooser } = await open(true, { "richchooser.theme": "Dark Modern" })
         const { properties } = kernel.settingsSchema()
