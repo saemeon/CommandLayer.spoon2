@@ -2,11 +2,18 @@
 
 `alt+space` opens and closes it. Type a few letters and press return.
 
+This page explains what needs a word. Every plugin, prefix and setting is in the [reference](reference.md).
+
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
+
+- The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
+- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
+- With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
+- When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [Permissions](#permissions)
 
 ## Lists and prefixes
 
-Without a prefix, the launcher searches apps, commands and other sources together. A prefix, such as `windows `, opens one list. `?` shows all prefixes, and the [reference](reference.md#prefixes) lists them. A list is also found by its name.
+Without a prefix, the launcher searches apps, commands and other sources together. A prefix, such as `windows `, opens one list. `?` shows [all prefixes](reference.md#prefixes). A list is also found by its name.
 
 Escape goes back one step, and closes the launcher from the first list. In a list of tiles, backspace does the same.
 
@@ -31,19 +38,6 @@ These work while the launcher is open:
 
 All of them can be changed. See [Keys](configuration.md#keys).
 
-## Files
-
-`cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
-
-`downloads ` lists what came into your Downloads folder, the latest first. "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
-
-These work on the files selected in Finder, and with `cmd+k` on any file:
-- "Quick Look" shows a file without opening it.
-- "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
-- "Compress" makes a zip file beside the files. Several files become `Archive.zip`.
-
-"New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
-
 ## Actions
 
 Everything the launcher can do is a command, such as Lock Screen. It is what Hammerspoon calls an action of a Spoon, and the actions of [other Spoons](configuration.md#other-spoons) are commands here. The actions of a row are the commands that fit it, such as Reveal in Finder for a file. Without a row, such a command takes what is in front, or asks.
@@ -55,35 +49,6 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 "Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again.
 
 You can add [actions of your own](configuration.md#your-own-actions).
-
-## Browser
-
-New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers.
-
-## Videos
-
-"Download Video" saves the video of the page in front, and "Download Audio of Video" only its sound. They are also under `cmd+k` on a tab or an address. [yt-dlp](https://github.com/yt-dlp/yt-dlp) does it in your [terminal](reference.md#terminal), where you see its progress, and `ctrl+c` stops it. It needs ffmpeg too: `brew install yt-dlp ffmpeg`.
-
-- The file goes to `ytdlp.folder`, your Downloads at first. A sound is an M4A, or what `ytdlp.audioFormat` says.
-- Of a playlist, it takes only the video on the page.
-- Many sites change often. When a download stops working, run `brew upgrade yt-dlp`.
-- Download only what you may.
-
-## Menu items of an app
-
-The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick "Add to Favorites". It then works from any app, and starts its own app if that is not running. "Set Keybinding…" gives it a key.
-
-For several items of an app, name the app in `settings.json`. Its File menu is then listed up to the first line in it, but for what cannot be chosen from another app. `sections` takes more of the menu, `menus` names other menus, and `items` names single items:
-
-```json
-"appmenus.apps": [
-    { "app": "com.apple.finder" },
-    { "app": "com.apple.TextEdit", "sections": 2 },
-    { "app": "com.brave.Browser", "items": ["New Private Window with Tor", "Reopen Closed Tab"] }
-]
-```
-
-The app has to run once before its items are there. A pick starts it again if it was closed.
 
 ## Order of the rows
 
@@ -98,165 +63,6 @@ To run a row and keep nothing of it, press `cmd+k` and pick "Run without History
 A row that you search under another name: press `cmd+k` on it and pick "Add Search Words…".
 
 When nothing matches, the launcher offers commands that take your text, such as a web search. You can [choose which](configuration.md#aliases-favorites-and-fallbacks).
-
-## Pictures
-
-"Resize Image…", "Convert Image…" and "Rotate Image…" change the pictures selected in Finder. They are also under `cmd+k` on a picture. The result is a new file beside the original, such as `photo 1280px.jpg`. No file is ever replaced.
-
-- The size is that of the longer side in pixels. Pick one, or type a number. A smaller picture is made larger.
-- A picture becomes PNG, JPEG, HEIC or TIFF. macOS can read WebP but not write it, so convert such a picture before you resize or rotate it.
-
-## System commands
-
-Lock Screen, Sleep, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.
-
-"Eject…" lists the disks, sticks, disk images and network shares, and ejects the one you pick. When a disk cannot go, the alert says what macOS answers.
-
-Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
-
-`ports ` lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
-
-## Text and questions
-
-- "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result.
-- "Encode or Decode…" does the same for Base64 and for text in a web address. It shows each result before you pick.
-- "Copy Hash…" copies the SHA-256, SHA-512, SHA-1 or MD5 of the selected text, or of the file selected in Finder. "Paste UUID" pastes a new one.
-- "Paste as Plain Text" pastes what you copied without its formatting. "Paste as Markdown" keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After both, the clipboard holds the pasted form.
-- `claude `, `chatgpt `, `gemini ` and `perplexity ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts`. ChatGPT and Perplexity open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. Gemini takes no question in its address: the question is copied, and you paste it into the page.
-
-## Notes
-
-- `notes ` finds a note of Apple's Notes app by its title, the one changed last first. A pick opens it. The launcher asks Notes for the titles only, never for the text of a note. A locked note stays locked, and Notes asks for its password.
-- `note ` and a text makes a new note and shows it. "New Note from Selected Text" does the same with the selected text. The first line is the title.
-
-Notes has to run for this, so macOS starts it when you open the list. macOS asks once whether Hammerspoon 2 may control it.
-
-## Docker
-
-`docker ` lists your containers, the running ones first. Pick one to start, stop or restart it, to read its logs or to open a shell in it. The logs and the shell open in your [terminal](reference.md#terminal). A container with a published port opens in the browser. Remove asks first, and is there only for a stopped container.
-
-It works with OrbStack, Docker Desktop and any other app that brings the `docker` command. That app has to run.
-
-## Notes in Obsidian
-
-`obsidian ` finds the notes of all your vaults by name, the one changed last first. Return opens the note in Obsidian. `cmd+k` has the actions of a file too, such as Reveal in Finder. A note that you find in another list has "Open in Obsidian" there.
-
-- "New Note" and a name makes a note in the folder that Obsidian has for new notes.
-- "Open Daily Note" opens the note of today, or makes it.
-- `daily ` and a text adds the text to the end of the daily note, and shows the note.
-
-These three use the vault that you opened last. `obsidian.vault` names another one. For the daily note, Obsidian's core plugin Daily notes has to be on.
-
-## Papers in Zotero
-
-`zotero ` shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. Return shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
-
-Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applications on this computer to communicate with Zotero". The launcher only reads your library. Group libraries are not searched.
-
-## Calendar and reminders
-
-- `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
-- "Join Next Meeting" opens the call whose start is nearest, up to 15 minutes ahead. It knows Zoom, Teams, Google Meet, Webex, Whereby, Jitsi and FaceTime links.
-- `remind ` adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
-
-## Online accounts
-
-These plugins are off at first. Switch one on in the settings window, make a token on the service's own page, and enter it with "Set Token…". It is kept in the [Keychain](configuration.md#keys-and-tokens).
-
-### Todoist
-
-The token is in Todoist's settings, under [Integrations](https://app.todoist.com/app/settings/integrations).
-
-- `todoist ` lists what is overdue and what is due today, with its project. Pick a task to open it, or press `cmd+k` and pick Complete. A task that repeats goes to its next date.
-- "Todoist: Add Task…" takes a text as Todoist's own quick add does: `Pay the rent tomorrow #Home p1`.
-- `"todoist.openIn": "app"` opens tasks in Todoist's app.
-
-### Notion
-
-Make a connection at [app.notion.com/developers/connections](https://app.notion.com/developers/connections), with "API token" as its authentication method. Its token is on the tab Configuration. Then choose under "Content access" which pages it may see: it finds no others. Only an owner of the workspace can make a connection.
-
-- `notion ` and a text finds pages and databases by title. Without a text it lists what was edited last. Pick one to open it.
-- A new page takes a while until Notion's search finds it.
-- `"notion.openIn": "app"` opens pages in Notion's app. Notion does not document the addresses for this, so it could stop working.
-- The launcher changes nothing in Notion.
-
-### Linear
-
-Make a personal API key in Linear's settings, under [Security & Access](https://linear.app/settings/account/security). The permission "Read" is enough. If you cannot make one, an admin of the workspace has to allow keys of members.
-
-- `linear ` lists the open issues that are assigned to you. A text searches all issues. Pick one to open it. `cmd+k` copies its ID, its link or its branch name.
-- "Linear: New Issue…" opens Linear's own page with your title.
-- The launcher changes nothing in Linear.
-
-### Slack
-
-Slack gives a token only to an app, so you make a small one for yourself:
-
-1. Open [this page of Slack](https://api.slack.com/apps?new_app=1&manifest_json=%7B%22display_information%22%3A%7B%22name%22%3A%22Command%20Layer%22%7D%2C%22oauth_config%22%3A%7B%22scopes%22%3A%7B%22user%22%3A%5B%22channels%3Aread%22%2C%22groups%3Aread%22%2C%22users%3Aread%22%2C%22search%3Aread%22%5D%7D%7D%7D). The name and the permissions are filled in. Pick your workspace and create the app.
-2. Pick "Install to Workspace" and allow it. Some workspaces ask an admin first.
-3. Copy the "User OAuth Token" under "OAuth & Permissions". It begins with `xoxp-`.
-
-- `slack ` lists your channels and the people of the workspace. A pick opens it in Slack's app. The list is read again after an hour.
-- `slack search ` finds messages, the latest first. It takes Slack's own words too, such as `from:@kim` and `in:#general`. Slack calls this way of searching old, so it could stop working.
-- The launcher only reads, and sends no message.
-
-## WiiM speakers
-
-These come with the Spoon [WiiM](https://github.com/saemeon/Spoons2#wiim). [Load it](configuration.md#other-spoons) in your `init.js` first. `wiim ` lists the speakers on your network with what they play. Pick one for its volume, source, presets, equaliser, repeat, output and sleep timer.
-
-Each option is a command too, such as "WiiM: Play or Pause". With more than one speaker it asks which one. `wiim.defaultSpeaker` sets the one that is meant. A key can name a speaker:
-
-```json
-{ "key": "ctrl+alt+up", "global": true, "command": "wiim.volume.increase", "args": { "entry": "Kitchen" } }
-```
-
-macOS asks once whether Hammerspoon 2 may find devices on your local network.
-
-## Films and series
-
-These come with the Spoon [MediaStack](https://github.com/saemeon/Spoons2#mediastack). [Load it](configuration.md#other-spoons) in your `init.js`, and set the address of each service that you have, such as `"plex.address": "http://localhost:32400"`. For the key of a service, run its command Set Token… or Set API Key…: it is kept in the macOS Keychain.
-
-| You type | What you get |
-| --- | --- |
-| `watch ` and a title | Its page in Plex, for a series that of the next episode |
-| `plex ` | What is playing on your server |
-| `qbittorrent ` | The downloads with their speed. Pick one to pause or resume it |
-| `radarr `, `sonarr ` | What is downloading, what comes next and what is missing. Type a title to see whether you have it |
-
-On an IMDb page, `cmd+.` finds the title in Radarr or Sonarr.
-
-## Displays and keyboard layouts
-
-`displays ` lists the connected displays. Pick one to change its resolution or brightness, or to make it the main display. A new resolution goes back after 15 seconds unless you pick "Keep". macOS cannot change the brightness of most external displays; with [BetterDisplay](https://betterdisplay.pro) and its command line tool the launcher can.
-
-"Change Keyboard Layout…" and "Next Keyboard Layout" switch between the layouts that are switched on in System Settings, Keyboard.
-
-## Sending files, links and text
-
-- "Send with AirDrop" sends the files selected in Finder, the selected text, or the page in front. It is also under `cmd+k` on a file, a tab or a link. macOS's window opens and you pick the device there. Text arrives as a small file.
-- "Send by Email" opens a new message with the same: the selected files as attachments, the text or the address.
-- "Show QR Code" shows a text or a link to scan with the camera. Its plugin, QR Code, is off at first.
-- "Show in Large Type" shows the selected text in letters as large as the screen allows, and `large ` shows what you type. A click or escape takes it away.
-
-## Timers, text from the screen and more
-
-These come with Spoons. [Load them](configuration.md#other-spoons) in your `init.js` first.
-
-- [Timers](https://github.com/saemeon/Spoons2#timers): `timer ` and a time and a name, such as `timer 4 min tea`, starts a timer. `timer ` alone lists those that run. The Pomodoro rounds are commands.
-- [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh: with "Copy Text from Screen" you draw an area, or press space for a window, and its text is copied, also from a picture or a video. It needs the Screen Recording permission.
-- [KeyboardLock](https://github.com/saemeon/Spoons2#keyboardlock): blocks the keyboard for some seconds, so that you can clean it. A click on its message ends it.
-- [AutoQuit](https://github.com/saemeon/Spoons2#autoquit): quits the apps that you named after some minutes without use. From the launcher you can pause it.
-
-## Effects
-
-Confetti, fireworks, weather and more come from the Spoon [ScreenEffects](https://github.com/saemeon/Spoons2). [Load it](configuration.md#other-spoons), and its actions are in the list. One can end a command of your own, here on a key:
-
-```json
-{ "key": "ctrl+alt+f", "global": true, "command": "runCommands", "args": { "commands": [
-    "system.emptyTrash",
-    { "command": "spoons.run", "args": { "spoon": "ScreenEffects", "action": "fireworks" } }
-] } }
-```
 
 ## Voice
 
@@ -312,13 +118,222 @@ You see what was picked before it runs. Press return, or say it as above. `"fm.a
 
 It waits twice as long for you to go on, and stops after five minutes. The text is pasted at the end, so it stays on the clipboard. macOS has a dictation of its own, "Start Dictation", which shows the words while you speak.
 
+## Windows
+
+`windows ` lists the open windows, and a pick goes to one. "Window: Left Half" and its like move the window in front: halves, thirds, corners, full screen and the next screen. "Window: Move to Layout…" also has layouts of your own, each with its left edge, top edge, width and height as shares of the screen:
+
+```json
+"windows.layouts": [{ "title": "Reading", "unit": [0.2, 0, 0.6, 1] }]
+```
+
+## Menu items of an app
+
+The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick "Add to Favorites". It then works from any app, and starts its own app if that is not running. "Set Keybinding…" gives it a key.
+
+For several items of an app, name the app in `settings.json`. Its File menu is then listed up to the first line in it, but for what cannot be chosen from another app. `sections` takes more of the menu, `menus` names other menus, and `items` names single items:
+
+```json
+"appmenus.apps": [
+    { "app": "com.apple.finder" },
+    { "app": "com.apple.TextEdit", "sections": 2 },
+    { "app": "com.brave.Browser", "items": ["New Private Window with Tor", "Reopen Closed Tab"] }
+]
+```
+
+The app has to run once before its items are there. A pick starts it again if it was closed.
+
+## Files
+
+`cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
+
+`downloads ` lists what came into your Downloads folder, the latest first. "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
+
+These work on the files selected in Finder, and with `cmd+k` on any file:
+- "Quick Look" shows a file without opening it.
+- "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
+- "Compress" makes a zip file beside the files. Several files become `Archive.zip`.
+
+"New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
+
+## Pictures
+
+"Resize Image…", "Convert Image…" and "Rotate Image…" change the pictures selected in Finder. They are also under `cmd+k` on a picture. The result is a new file beside the original, such as `photo 1280px.jpg`. No file is ever replaced.
+
+- The size is that of the longer side in pixels. Pick one, or type a number. A smaller picture is made larger.
+- A picture becomes PNG, JPEG, HEIC or TIFF. macOS can read WebP but not write it, so convert such a picture before you resize or rotate it.
+
+## Text and questions
+
+- "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result.
+- "Encode or Decode…" does the same for Base64 and for text in a web address. It shows each result before you pick.
+- "Copy Hash…" copies the SHA-256, SHA-512, SHA-1 or MD5 of the selected text, or of the file selected in Finder. "Paste UUID" pastes a new one.
+- "Paste as Plain Text" pastes what you copied without its formatting. "Paste as Markdown" keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After both, the clipboard holds the pasted form.
+- `claude `, `chatgpt `, `gemini ` and `perplexity ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts`. ChatGPT and Perplexity open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. Gemini takes no question in its address: the question is copied, and you paste it into the page.
+
+## Notes
+
+- `notes ` finds a note of Apple's Notes app by its title, the one changed last first. A pick opens it. The launcher asks Notes for the titles only, never for the text of a note. A locked note stays locked, and Notes asks for its password.
+- `note ` and a text makes a new note and shows it. "New Note from Selected Text" does the same with the selected text. The first line is the title.
+
+Notes has to run for this, so macOS starts it when you open the list. macOS asks once whether Hammerspoon 2 may control it.
+
+## Obsidian
+
+`obsidian ` finds the notes of all your vaults by name, the one changed last first. Return opens the note in Obsidian. `cmd+k` has the actions of a file too, such as Reveal in Finder. A note that you find in another list has "Open in Obsidian" there.
+
+- "New Note" and a name makes a note in the folder that Obsidian has for new notes.
+- "Open Daily Note" opens the note of today, or makes it.
+- `daily ` and a text adds the text to the end of the daily note, and shows the note.
+
+These three use the vault that you opened last. `obsidian.vault` names another one. For the daily note, Obsidian's core plugin Daily notes has to be on.
+
+## Zotero
+
+`zotero ` shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. Return shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
+
+Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applications on this computer to communicate with Zotero". The launcher only reads your library. Group libraries are not searched.
+
+## Calendar and reminders
+
+- `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
+- "Join Next Meeting" opens the call whose start is nearest, up to 15 minutes ahead. It knows Zoom, Teams, Google Meet, Webex, Whereby, Jitsi and FaceTime links.
+- `remind ` adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
+
+## Browser
+
+New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers.
+
+## Videos
+
+"Download Video" saves the video of the page in front, and "Download Audio of Video" only its sound. They are also under `cmd+k` on a tab or an address. [yt-dlp](https://github.com/yt-dlp/yt-dlp) does it in your [terminal](reference.md#terminal), where you see its progress, and `ctrl+c` stops it. It needs ffmpeg too: `brew install yt-dlp ffmpeg`.
+
+- The file goes to `ytdlp.folder`, your Downloads at first. A sound is an M4A, or what `ytdlp.audioFormat` says.
+- Of a playlist, it takes only the video on the page.
+- Many sites change often. When a download stops working, run `brew upgrade yt-dlp`.
+- Download only what you may.
+
+## Sending files, links and text
+
+- "Send with AirDrop" sends the files selected in Finder, the selected text, or the page in front. It is also under `cmd+k` on a file, a tab or a link. macOS's window opens and you pick the device there. Text arrives as a small file.
+- "Send by Email" opens a new message with the same: the selected files as attachments, the text or the address.
+- "Show QR Code" shows a text or a link to scan with the camera. Its plugin, QR Code, is off at first.
+- "Show in Large Type" shows the selected text in letters as large as the screen allows, and `large ` shows what you type. A click or escape takes it away.
+
+## System commands
+
+Lock Screen, Sleep, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.
+
+"Eject…" lists the disks, sticks, disk images and network shares, and ejects the one you pick. When a disk cannot go, the alert says what macOS answers.
+
+Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
+
+`ports ` lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
+
+## Displays and keyboard layouts
+
+`displays ` lists the connected displays. Pick one to change its resolution or brightness, or to make it the main display. A new resolution goes back after 15 seconds unless you pick "Keep". macOS cannot change the brightness of most external displays; with [BetterDisplay](https://betterdisplay.pro) and its command line tool the launcher can.
+
+"Change Keyboard Layout…" and "Next Keyboard Layout" switch between the layouts that are switched on in System Settings, Keyboard.
+
+## Docker
+
+`docker ` lists your containers, the running ones first. Pick one to start, stop or restart it, to read its logs or to open a shell in it. The logs and the shell open in your [terminal](reference.md#terminal). A container with a published port opens in the browser. Remove asks first, and is there only for a stopped container.
+
+It works with OrbStack, Docker Desktop and any other app that brings the `docker` command. That app has to run.
+
+## Online accounts
+
+These plugins are off at first. Switch one on in the settings window, make a token on the service's own page, and enter it with "Set Token…". It is kept in the [Keychain](configuration.md#keys-and-tokens).
+
+### Todoist
+
+The token is in Todoist's settings, under [Integrations](https://app.todoist.com/app/settings/integrations).
+
+- `todoist ` lists what is overdue and what is due today, with its project. Pick a task to open it, or press `cmd+k` and pick Complete. A task that repeats goes to its next date.
+- "Todoist: Add Task…" takes a text as Todoist's own quick add does: `Pay the rent tomorrow #Home p1`.
+- `"todoist.openIn": "app"` opens tasks in Todoist's app.
+
+### Notion
+
+Make a connection at [app.notion.com/developers/connections](https://app.notion.com/developers/connections), with "API token" as its authentication method. Its token is on the tab Configuration. Then choose under "Content access" which pages it may see: it finds no others. Only an owner of the workspace can make a connection.
+
+- `notion ` and a text finds pages and databases by title. Without a text it lists what was edited last. Pick one to open it.
+- A new page takes a while until Notion's search finds it.
+- `"notion.openIn": "app"` opens pages in Notion's app. Notion does not document the addresses for this, so it could stop working.
+- The launcher changes nothing in Notion.
+
+### Linear
+
+Make a personal API key in Linear's settings, under [Security & Access](https://linear.app/settings/account/security). The permission "Read" is enough. If you cannot make one, an admin of the workspace has to allow keys of members.
+
+- `linear ` lists the open issues that are assigned to you. A text searches all issues. Pick one to open it. `cmd+k` copies its ID, its link or its branch name.
+- "Linear: New Issue…" opens Linear's own page with your title.
+- The launcher changes nothing in Linear.
+
+### Slack
+
+Slack gives a token only to an app, so you make a small one for yourself:
+
+1. Open [this page of Slack](https://api.slack.com/apps?new_app=1&manifest_json=%7B%22display_information%22%3A%7B%22name%22%3A%22Command%20Layer%22%7D%2C%22oauth_config%22%3A%7B%22scopes%22%3A%7B%22user%22%3A%5B%22channels%3Aread%22%2C%22groups%3Aread%22%2C%22users%3Aread%22%2C%22search%3Aread%22%5D%7D%7D%7D). The name and the permissions are filled in. Pick your workspace and create the app.
+2. Pick "Install to Workspace" and allow it. Some workspaces ask an admin first.
+3. Copy the "User OAuth Token" under "OAuth & Permissions". It begins with `xoxp-`.
+
+- `slack ` lists your channels and the people of the workspace. A pick opens it in Slack's app. The list is read again after an hour.
+- `slack search ` finds messages, the latest first. It takes Slack's own words too, such as `from:@kim` and `in:#general`. Slack calls this way of searching old, so it could stop working.
+- The launcher only reads, and sends no message.
+
+## Timers, text from the screen and more
+
+These come with Spoons. [Load them](configuration.md#other-spoons) in your `init.js` first.
+
+- [Timers](https://github.com/saemeon/Spoons2#timers): `timer ` and a time and a name, such as `timer 4 min tea`, starts a timer. `timer ` alone lists those that run. The Pomodoro rounds are commands.
+- [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh: with "Copy Text from Screen" you draw an area, or press space for a window, and its text is copied, also from a picture or a video. It needs the Screen Recording permission.
+- [KeyboardLock](https://github.com/saemeon/Spoons2#keyboardlock): blocks the keyboard for some seconds, so that you can clean it. A click on its message ends it.
+- [AutoQuit](https://github.com/saemeon/Spoons2#autoquit): quits the apps that you named after some minutes without use. From the launcher you can pause it.
+
+## WiiM speakers
+
+These come with the Spoon [WiiM](https://github.com/saemeon/Spoons2#wiim). [Load it](configuration.md#other-spoons) in your `init.js` first. `wiim ` lists the speakers on your network with what they play. Pick one for its volume, source, presets, equaliser, repeat, output and sleep timer.
+
+Each option is a command too, such as "WiiM: Play or Pause". With more than one speaker it asks which one. `wiim.defaultSpeaker` sets the one that is meant. A key can name a speaker:
+
+```json
+{ "key": "ctrl+alt+up", "global": true, "command": "wiim.volume.increase", "args": { "entry": "Kitchen" } }
+```
+
+macOS asks once whether Hammerspoon 2 may find devices on your local network.
+
+## Films and series
+
+These come with the Spoon [MediaStack](https://github.com/saemeon/Spoons2#mediastack). [Load it](configuration.md#other-spoons) in your `init.js`, and set the address of each service that you have, such as `"plex.address": "http://localhost:32400"`. For the key of a service, run its command Set Token… or Set API Key…: it is kept in the macOS Keychain.
+
+| You type | What you get |
+| --- | --- |
+| `watch ` and a title | Its page in Plex, for a series that of the next episode |
+| `plex ` | What is playing on your server |
+| `qbittorrent ` | The downloads with their speed. Pick one to pause or resume it |
+| `radarr `, `sonarr ` | What is downloading, what comes next and what is missing. Type a title to see whether you have it |
+
+On an IMDb page, `cmd+.` finds the title in Radarr or Sonarr.
+
+## Effects
+
+Confetti, fireworks, weather and more come from the Spoon [ScreenEffects](https://github.com/saemeon/Spoons2). [Load it](configuration.md#other-spoons), and its actions are in the list. One can end a command of your own, here on a key:
+
+```json
+{ "key": "ctrl+alt+f", "global": true, "command": "runCommands", "args": { "commands": [
+    "system.emptyTrash",
+    { "command": "spoons.run", "args": { "spoon": "ScreenEffects", "action": "fireworks" } }
+] } }
+```
+
 ## Programs
 
 Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and say what they need. Pick one to see how to install it.
 
 ## States
 
-`states ` lists what can be switched on or set, such as Tailscale or the source of a WiiM speaker, and how it is now. A pick changes it, or asks for the value. The programs that the plugins need are below, and whether each is there.
+`states ` lists what can be switched on or set, such as Tailscale or the source of a WiiM speaker, and how it is now. A pick changes it, or asks for the value. The same list has the programs that the plugins need, and whether each is there.
 
 A command can require a state: "Watch" can need Tailscale on and the speaker on HDMI. The launcher then sees to that first. When it does not work, the command does not run and you are told why. You say which command requires what in the [settings](configuration.md#what-a-command-requires).
 
@@ -331,6 +346,7 @@ A few plugins that not many people need are switched off at first: IMDb, QR Code
 macOS asks for these when a feature first needs them.
 
 - **Accessibility**: the hotkey, windows and menu items of other apps, and keys sent to an app.
-- **Automation**, per app: the browser (tabs), Finder and Terminal.
+- **Automation**, per app: the browser (tabs), Finder, Terminal and Notes.
 - **Full Disk Access**: only for the browser's bookmarks and history.
 - **Calendars** and **Reminders**: only for the list of events and for adding a reminder.
+- For a Spoon: the **Microphone** (VoiceInput), **Screen Recording** (TextCapture) and the **Local Network** (WiiM).

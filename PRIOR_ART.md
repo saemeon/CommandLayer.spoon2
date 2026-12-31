@@ -3,8 +3,10 @@
 Command Layer is made of other people's ideas. This page says what each project does and what
 came from it. None of them endorses this one.
 
-The only code of others in the Spoon is [fzf-for-js](https://github.com/ajitid/fzf-for-js)
-(Ajit, BSD-3-Clause), with its licence in `CommandLayer.spoon2/lib/`. The repository's tooling is
+The code of others in the Spoon is [fzf-for-js](https://github.com/ajitid/fzf-for-js)
+(Ajit, BSD-3-Clause), which matches, and [jsonc-parser](https://github.com/microsoft/node-jsonc-parser)
+(Microsoft, MIT), which reads the files with their comments. Their licences are in
+`CommandLayer.spoon2/lib/`. The repository's tooling is
 [Spoons2Template](https://github.com/Hammerspoon/Spoons2Template). All else was read, not copied.
 
 The [first version](https://github.com/saemeon/CommandLayer.spoon), for Hammerspoon 1, has a
@@ -30,8 +32,8 @@ launchers in detail. Its ideas came along to this one.
   **[which-key](https://github.com/justbur/emacs-which-key)** (Emacs),
   **[which-key.nvim](https://github.com/folke/which-key.nvim)** (Neovim) and
   **[vscode-which-key](https://github.com/VSpaceCode/vscode-which-key)**. A tree of keys, and a
-  guide that shows what can follow. From them: the key guide, its delay, named groups, and the
-  home panel.
+  guide that shows what can follow. From them: the tiles of a key sequence, their delay, named
+  groups, and the Home list.
 - **[Transient](https://github.com/magit/transient)** (Emacs). Shows which keys keep a menu open;
   the pin on a tile.
 - **[hs_menu-gt](https://github.com/dmgerman/hammer2spoons)** (dmgerman). A grid of tiles with a
@@ -43,8 +45,8 @@ launchers in detail. Its ideas came along to this one.
 
 - **[Alfred](https://www.alfredapp.com)**. Actions on a selection, and searches offered when
   nothing matches.
-- **[Raycast](https://www.raycast.com)**. One list for everything; its extensions are reached
-  through deeplinks.
+- **[Raycast](https://www.raycast.com)**. One list for everything, and the layout of the
+  settings window; its extensions are reached through deeplinks.
 - **[Quicksilver](https://qsapp.com)** and **[LaunchBar](https://www.obdev.at/products/launchbar/)**.
   First the thing, then what to do with it.
 - **Seal** (Chris Jones), in the [official Spoons](https://github.com/Hammerspoon/Spoons). A launcher

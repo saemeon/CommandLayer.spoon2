@@ -206,19 +206,7 @@ macOS asks for the Accessibility permission, and for each app the launcher contr
 > [!WARNING]
 > Hammerspoon then controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
 
-While the launcher is open:
-
-| Key | Opens |
-| --- | --- |
-| `cmd+shift+p`, `cmd+o` | Commands |
-| `cmd+p` | Files |
-| `cmd+r` | Recent projects, tabs, windows and apps |
-| `cmd+.` | Actions for the page, selection and window in front |
-| `cmd+k` | Actions for the selected row |
-
-Everything the launcher can do is a **command**. It is what Hammerspoon calls an action of a Spoon: it has a name, and you can give it a key. The **actions** of a row are the commands that fit it: `cmd+k` on a file offers Reveal in Finder.
-
-A word and a space opens one list, for example `windows ` or `tabs `. Type `?` to see them all.
+The keys are those of VS Code: `cmd+shift+p` lists the commands, `cmd+p` the files. `cmd+k` shows what you can do with the selected row. A word and a space opens one list, such as `windows `; type `?` to see them all. [More](docs/using.md)
 
 ## Make it yours
 
@@ -297,12 +285,4 @@ flowchart LR
 
 Early version. It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon) for Hammerspoon 1, which I used for quite a while without problems. This version is written anew in JavaScript. Both were made with the help of Claude Code.
 
-It builds on ideas and code of others:
-
-- [Visual Studio Code](https://github.com/microsoft/vscode): commands, `when` clauses, settings and keybindings.
-- [MenuHammer](https://github.com/FryJay/MenuHammer), [Spacemacs](https://github.com/syl20bnr/spacemacs) and [which-key](https://github.com/folke/which-key.nvim): the tiles and the key sequences.
-- [jsonc-parser](https://github.com/microsoft/node-jsonc-parser): reading the files with their comments.
-- [Raycast](https://www.raycast.com): the layout of the settings window.
-- [fzf](https://github.com/junegunn/fzf), through [fzf-for-js](https://github.com/ajitid/fzf-for-js): matching.
-
-[`PRIOR_ART.md`](PRIOR_ART.md) has the full list.
+It builds on ideas and code of others, above all [Visual Studio Code](https://github.com/microsoft/vscode), [fzf](https://github.com/junegunn/fzf), [MenuHammer](https://github.com/FryJay/MenuHammer) and [Raycast](https://www.raycast.com): the [full list](PRIOR_ART.md).

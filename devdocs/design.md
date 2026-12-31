@@ -1,7 +1,7 @@
 # Design
 
-The contract between the kernel and its plugins, as agreed on 2026-12-28. Reasons and
-rejected options are in [log.md](log.md). The kernel exists since 2026-12-28; where this page
+The contract between the kernel and its plugins. Reasons and
+rejected options are in [log.md](log.md). Where this page
 and `core/kernel.js` differ, the code wins and this page is corrected. The field lists are in
 [Reference](#reference) at the end.
 
@@ -21,10 +21,11 @@ CommandLayer.spoon2/        the Spoon; only this folder is installed
   init.js  spoon.json
   core/                     the kernel; never touches `hs`
   host/                     everything that touches `hs`: chooser, hotkeys, tasks, files
-  lib/                      helpers plugins import: the panel helper, the vendored fzf port
+  lib/                      helpers plugins import: the panel helper, the vendored fzf and jsonc-parser
+  pages/                    the pages of the settings window and the start page
   plugins/                  one file per plugin
 tests/                      Node tests of core/ and of plugins against a fake host
-devdocs/                    this page, log.md, memory.md
+devdocs/                    this page and log.md
 ```
 
 A person's files are in `~/.config/Hammerspoon2/commandlayer/`: `settings.json`,
@@ -237,9 +238,7 @@ where rows or state are wanted.
 
 ## Not in v2
 
-Profiles, an in-launcher settings and keybindings editor, swappable matchers,
-a second presenter of our own (the seam is there; the webview built for the Lua launcher was
-slower and took focus), a presenter for one picker only.
+Profiles, and matchers for typed text that a plugin brings.
 
 ## Reference
 

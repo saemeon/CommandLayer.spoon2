@@ -37,6 +37,16 @@ module.exports = (cl) => {
 - `"journal.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 
+## With a coding agent
+
+The whole documentation is also one text file for a coding agent, with the contract for plugins: <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. Start Claude Code in the folder of your configuration and ask, for example:
+
+```text
+Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin that lists my notes.
+```
+
+Your own plugins need no clone. To change Command Layer itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone. It finds the rules in `CLAUDE.md` and `AGENTS.md`, and the tests run without Hammerspoon. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+
 ## In your `init.js`
 
 A small plugin can stand beside your other Hammerspoon code, without a file of its own:
@@ -341,13 +351,3 @@ A Spoon needs a `spoon.json` too: see [Hammerspoon's guide](https://github.com/H
 ## More
 
 The fields are described in [`devdocs/design.md`](../devdocs/design.md#reference). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.
-
-## With Claude Code
-
-The whole documentation is also one text file for a coding agent, with the contract for plugins: <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. Start Claude Code in the folder of your configuration and ask, for example:
-
-```text
-Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin that lists my notes.
-```
-
-Your own plugins need no clone. To change Command Layer itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone. It finds the rules in `CLAUDE.md` and `AGENTS.md`, and the tests run without Hammerspoon. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).

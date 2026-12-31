@@ -148,6 +148,14 @@ describe("the documentation", () => {
         }
     })
 
+    it("names every section in the contents of a page, in order", () => {
+        for (const file of ["docs/using.md", "docs/configuration.md"]) {
+            const text = read(file).replace(/^```.*?^```/gms, "")
+            const [head] = text.split(/^## /m)
+            assert.deepEqual([...head.matchAll(/\[([^\]]+)\]\(#/g)].map(([, name]) => name), [...text.matchAll(/^## (.+)$/gm)].map(([, name]) => name), file)
+        }
+    })
+
     it("lists every shipped plugin in the README, once", () => {
         const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8")
         const names = [...read("docs/reference.md").split("\n## Plugins")[1].matchAll(/^### (.+)$/gm)].map(([, name]) => name)

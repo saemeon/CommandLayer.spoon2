@@ -1,14 +1,17 @@
 # Configuration
 
 - [Settings window](#settings-window)
+- [Opening](#opening)
 - [Files](#files)
 - [Keys](#keys)
 - [Links](#links)
 - [Shell commands](#shell-commands)
 - [Your own lists](#your-own-lists)
 - [Emails you send often](#emails-you-send-often)
+- [What a command requires](#what-a-command-requires)
 - [Your own actions](#your-own-actions)
 - [Tasks of a project](#tasks-of-a-project)
+- [Aliases, favorites and fallbacks](#aliases-favorites-and-fallbacks)
 - [Search and ranking](#search-and-ranking)
 - [Lists and their order](#lists-and-their-order)
 - [Lists of commands](#lists-of-commands)
@@ -331,7 +334,7 @@ A key for it in `keybindings.json`:
 { "key": "ctrl+alt+s", "command": "quickOpen", "args": { "picker": "sound" }, "global": true }
 ```
 
-- `mnemonic`: the letter. If omitted, a free letter is used.
+- `mnemonic`: the letter of a tile. If omitted, a free letter is used.
 - `"after": "stay"`: the list stays open. Otherwise the command runs when you let the key go.
 - `"repeat"`: the command repeats while its key is held.
 
@@ -341,15 +344,15 @@ Two such lists are included: Media: Show Controls, drawn as tiles, and Window: S
 "pickers": { "windows.controls": { "presenter": "keyPanel" } }
 ```
 
-The Home list (View: Show Home) shows other lists. Return opens one, and escape goes back. Its rows are set in `settings.json`. A `mnemonic` is used when you draw the list as tiles:
+The Home list (View: Show Home) leads to other lists. Its rows are yours to set:
 
 ```json
 "pickers": {
     "home": {
         "commands": [
-            { "picker": "media.controls", "mnemonic": "m" },
-            { "picker": "sound", "title": "Sound", "mnemonic": "s" },
-            { "command": "system.lockScreen", "mnemonic": "l" }
+            "system.lockScreen",
+            { "picker": "media.controls" },
+            { "picker": "sound", "title": "Sound" }
         ]
     }
 }
@@ -382,31 +385,13 @@ This is experimental and off at first:
 "quickOpen.preview": true
 ```
 
-A pane to the right of the list then shows what is in the highlighted row: the start of a text file, a picture, the first page of a PDF, the names in a folder, or the lines around a line found with "Search In…". It needs room beside the list, so a wide `chooser.width` leaves it out. A file that is only in the cloud is not downloaded for it.
+A pane to the right of the list then shows what is in the highlighted row: the start of a text file, a picture, the first page of a PDF, the names in a folder, or the lines around a line found with "Search In…". It needs room beside the list, so a wide list leaves it out. A file that is only in the cloud is not downloaded for it.
 
 ## Style
 
-`quickOpen.style` in `settings.json` applies to all lists. All fields are optional.
-
-```json
-"quickOpen.style": { "borderColor": "#FF9500", "borderWidth": 1.5, "cornerRadius": 18, "selectionColor": "#0A84FF73" }
-```
-
-- Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it the list is glass), `borderColor`, `textColor`, `subTextColor`, `selectionColor`.
-- Sizes in points: `borderWidth`, `cornerRadius`.
-
-Lists with a search field are drawn by the plugin Hammerspoon Chooser, which has settings of its own:
-
-```json
-"chooser.width": 0.5,
-"chooser.visibleRows": 12,
-"chooser.textSize": 15
-```
-
-- `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
 ### A list drawn by RichChooser
 
-The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws the same list with headings, and marks the letters that match. [Load it](#other-spoons), and the launcher uses it. How it looks is on the page Appearance of the settings window, or in `settings.json`:
+The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws the list with headings, and marks the letters that match. [Load it](#other-spoons), and the launcher uses it. How it looks is on the page Appearance of the settings window, or in `settings.json`:
 
 ```json
 "richchooser.layout": "large",
@@ -417,15 +402,37 @@ The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws th
 - `richchooser.theme` has the colours: `Amber`, `Violet`, `Graphite`, or a theme for VS Code. The settings window offers those that VS Code and its extensions have on your Mac. Each theme goes with each layout.
 - `richchooser.lightTheme` is another one for when macOS is in light mode. `Amber`, `Violet` and `Graphite` are light and dark, so they need none; most themes for VS Code are one of the two.
 - `richchooser.width` and `richchooser.textSize` are in points. Without them they are those of the layout.
-- `quickOpen.style` goes over the theme, so one colour of yours can replace the theme's. The settings of `chooser.` are not.
-- The settings window shows a picture of the list on the pages Appearance and RichChooser, in light or dark mode. It is beside the settings, or above them in a narrow window. It follows each change.
-- On a slow Mac: `plain` draws in about a third of the time of the other layouts, and `"quickOpen.showKeybindings": false` saves up to a third in those. Themes and headings cost next to nothing. On an M-series Mac a draw takes 2 ms with `plain` and 7 to 12 ms with the others.
+- The settings window shows a picture of the list on the pages Appearance and RichChooser, in light or dark mode. It follows each change.
+- On a slow Mac: `plain` draws in about a third of the time of the other layouts, and `"quickOpen.showKeybindings": false` saves up to a third in those. Themes and headings cost next to nothing.
 - `"quickOpen.presenter": "chooser"` goes back to the launcher's own simple list. While the Spoon is not loaded, or is older than version 0.22, the launcher draws the list itself.
+
+### Your own colours
+
+`quickOpen.style` goes over the theme, in lists and in tiles. All fields are optional.
+
+```json
+"quickOpen.style": { "borderColor": "#FF9500", "borderWidth": 1.5, "cornerRadius": 18, "selectionColor": "#0A84FF73" }
+```
+
+- Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it the simple list is glass), `borderColor`, `textColor`, `subTextColor`, `selectionColor`.
+- Sizes in points: `borderWidth`, `cornerRadius`.
 
 ### Tiles
 
 - Tiles need the Spoon KeyPanel, version 0.5 or newer, [loaded in your `init.js`](#other-spoons). Without it, their lists are drawn with a search field.
-- They have the theme of [the list](#a-list-drawn-by-richchooser): `richchooser.theme` and `richchooser.lightTheme`. `quickOpen.style` goes over it here too.
+- They have the theme of [the list](#a-list-drawn-by-richchooser): `richchooser.theme` and `richchooser.lightTheme`.
+
+### The simple list
+
+Without RichChooser, the plugin Hammerspoon Chooser draws the list. It has settings of its own:
+
+```json
+"chooser.width": 0.5,
+"chooser.visibleRows": 12,
+"chooser.textSize": 15
+```
+
+- `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
 
 ## Menu bar
 
