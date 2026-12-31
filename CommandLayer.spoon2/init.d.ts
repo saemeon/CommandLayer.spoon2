@@ -14,6 +14,12 @@ declare const _exports: {
      * @type {string}
      */
     userDir: string;
+    /**
+     * Plugins of your own that are written in your `init.js` instead of a file in `plugins/`:
+     * each one an object, or a function that gets `cl` and returns it.
+     * @type {any[]}
+     */
+    plugins: any[];
     bindings: {
         /** Opens the launcher, or closes it when it is open. */
         enter: {
@@ -23,6 +29,12 @@ declare const _exports: {
                  * @type {string}
                  */
                 userDir: string;
+                /**
+                 * Plugins of your own that are written in your `init.js` instead of a file in `plugins/`:
+                 * each one an object, or a function that gets `cl` and returns it.
+                 * @type {any[]}
+                 */
+                plugins: any[];
                 bindings: {
                     /** Opens the launcher, or closes it when it is open. */
                     enter: {
@@ -70,6 +82,12 @@ declare const spoon: {
      * @type {string}
      */
     userDir: string;
+    /**
+     * Plugins of your own that are written in your `init.js` instead of a file in `plugins/`:
+     * each one an object, or a function that gets `cl` and returns it.
+     * @type {any[]}
+     */
+    plugins: any[];
     bindings: {
         /** Opens the launcher, or closes it when it is open. */
         enter: {

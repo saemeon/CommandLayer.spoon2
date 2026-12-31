@@ -77,7 +77,7 @@ hs.spoons.use("CommandLayer", {
 - `settings.json`: settings as in VS Code, for example `"quickOpen.iconTheme": "codicons"`. `"$schema": "./settings.schema.json"` turns on completion in an editor.
 - `keybindings.json`: a list of keys.
 - `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL.
-- `plugins/`: your own plugins, one file each.
+- `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](plugins.md#in-your-initjs).
 
 The launcher reloads the files when they are saved and shows mistakes in one alert. A change to a plugin needs a reload of Hammerspoon.
 

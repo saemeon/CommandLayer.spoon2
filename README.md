@@ -76,7 +76,7 @@ Every row is a command with an id. So a key, a list, a sentence and your own scr
 
 "Open Settings" in the launcher opens a window with every setting, list and key (macOS 26 or later). It writes two text files, `settings.json` and `keybindings.json`, which you can also edit by hand and keep in your dotfiles.
 
-You can add links, shell commands, actions and lists there. For more, a plugin is one JavaScript file.
+You can add links, shell commands, actions and lists there. For more, write a plugin: a few lines in your `init.js`, or one JavaScript file.
 
 ## Documentation
 

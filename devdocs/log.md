@@ -1480,3 +1480,7 @@ Tried in 2.0.1 on six rows, one run in glass and one in a dark colour: `chooser.
 One layout function and a list of layers drew four looks from the same rows: separators, headings, matched letters, keys, a footer and a detail pane, in 27 to 42 canvas elements.
 Limits seen: canvas text does not adapt to what is behind the glass, as the chooser's own does; `imageFromCanvas` draws a grey veil when an app icon is in it, the screen does not.
 Not tried: typing, a change of height while typing, clicks, scrolling (`hs.canvas` reports no scroll wheel), an input method, VoiceOver, lists longer than the panel. The prototype is in `tmp/richchooser/`, untracked.
+
+## [2026-12-31] decision | A plugin can stand in `init.js`
+`config: { plugins: [mine] }` takes declarations or `(cl) => declaration`, after the files (0.108.0). Someone who scripts Hammerspoon writes the first command where the other code is, and `run` reaches what `init.js` has loaded. The kernel did not change. Settings and keys stay in their files, since the settings window writes those and never `init.js`.
+Kept with it: "command" stays VS Code's word, though Hammerspoon calls the same thing an action of a Spoon; the documentation says so. Of other Spoons only the actions are listed: a method does not say which values it needs, and a setting does not say what it takes.

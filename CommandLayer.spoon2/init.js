@@ -41,6 +41,13 @@ const spoon = module.exports = {
      */
     userDir: "~/.config/Hammerspoon2/commandlayer",
 
+    /**
+     * Plugins of your own that are written in your `init.js` instead of a file in `plugins/`:
+     * each one an object, or a function that gets `cl` and returns it.
+     * @type {any[]}
+     */
+    plugins: [],
+
     bindings: {
         /** Opens the launcher, or closes it when it is open. */
         enter: { pressed: () => enter(), message: "Open the launcher" },
@@ -172,7 +179,8 @@ function readState() {
     }
 }
 
-// The shipped plugins, then the person's own. Each is one file that exports a function.
+// The shipped plugins, then the person's own: each is one file that exports a function. Last,
+// those that `init.js` gives.
 function pluginFactories() {
     const factories = []
     const folders = [`${__dirname}/plugins`, `${host.userDir()}/plugins`]
@@ -187,6 +195,8 @@ function pluginFactories() {
             }
         }
     }
+    const given = /** @type {any[]} */ ([]).concat(spoon.plugins ?? [])
+    for (const plugin of given) factories.push(typeof plugin === "function" ? plugin : () => plugin)
     return factories
 }
 

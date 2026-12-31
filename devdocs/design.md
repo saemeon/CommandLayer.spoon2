@@ -28,7 +28,8 @@ devdocs/                    this page, log.md, memory.md
 ```
 
 A person's files are in `~/.config/Hammerspoon2/commandlayer/`: `settings.json`,
-`keybindings.json`, `plugins/` and `sites/`. The Spoon has one property of its own, `userDir`.
+`keybindings.json`, `plugins/` and `sites/`. The Spoon has two properties of its own: `userDir`, and `plugins`,
+a list of declarations or `(cl) => declaration` that `init.js` gives. They load after the files.
 
 ## Concepts
 

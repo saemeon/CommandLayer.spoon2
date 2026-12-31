@@ -35,6 +35,31 @@ module.exports = (cl) => {
 - `"notes.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 
+## In your `init.js`
+
+A small plugin can stand beside your other Hammerspoon code, without a file of its own:
+
+```js
+const mine = {
+    name: "mine",
+    commands: [
+        { id: "mine.center", title: "Center Window", run: () => { hs.window.focusedWindow()?.centerOnScreen() } },
+    ],
+}
+
+hs.spoons.use("CommandLayer", {
+    source: "saemeon/CommandLayer.spoon2",
+    config: { plugins: [mine] },
+    start: true,
+})
+```
+
+- The command is found like any other, and can have a key, an alias and a place in the favorites.
+- `run` can use everything that your `init.js` has loaded, such as another Spoon.
+- The ids start with the plugin's name.
+- A plugin that needs `cl` is a function, as in a file: `const mine = (cl) => ({ name: "mine", … })`.
+- `plugins: [require("./notes.js")]` takes one from a file of your own choice.
+
 ## What `cl` offers
 
 A plugin is a function that gets `cl`, its way to the launcher. These are the parts that most plugins need.
