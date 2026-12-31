@@ -661,9 +661,9 @@ Prefix: `uv `, `uv install `
 
 ### Voice
 
-Say a command instead of typing it. Give Speak a Command a key: hold it, speak and let it go, or tap it and speak. Escape stops it. Your voice stays on this Mac.
+Say a command instead of typing it. Give Speak a Command a key: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.
 
-Needs Swift: Run xcode-select --install in a terminal. The listener is built with it, once. It needs macOS 26.
+Needs The Spoon VoiceInput: Load it in your init.js: hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }). It needs macOS 26.
 
 | Setting | Default | What it does |
 | --- | --- | --- |

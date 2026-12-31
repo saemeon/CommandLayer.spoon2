@@ -159,7 +159,7 @@ The shipped one is `plugins/ranking.js`: for each row, and for each short text a
 
 | Step | Typed | Spoken |
 |---|---|---|
-| Input | the presenter's field | `host.voice` gives a text and its other guesses |
+| Input | the presenter's field | the Spoon VoiceInput gives a text and its other guesses |
 | Match | `core/match.js`, for each key typed | the commands in `voice.matchers`, in their order, once |
 | Order | the ranker | the matcher itself, best row first |
 | Decide | always the list | one row with `certain` runs, anything else is a list |
@@ -411,7 +411,6 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.bluetooth.powered()`, `.list()`, `.connect(address)`, `.disconnect(address)` | The paired devices as `{ name, address, connected, battery, type }`; the last two reject with the reason. |
 | `host.displays.list()`, `.modes(id)`, `.setMode(id, mode)`, `.setBrightness(id, share)`, `.setMain(id)` | The displays as `{ id, name, main, mode, brightness }`, a mode as `{ width, height, scale, frequency }`; `brightness` is from 0 to 1, `null` when macOS cannot change it. The last three answer whether it worked. |
 | `host.layouts.list()`, `.select(layout)` | The keyboard layouts and input methods as `{ name, method, current }`. |
-| `host.voice.listen(languages, done, onText, takesEscape)`, `.isBuilt()`, `.build()` | Listens with `lib/listen.swift`, shows what it hears, and gives `{ finish, cancel }`. `onText` gets the text so far. `done` gets `{ text, guesses }` (other readings, best first), `{ error }`, or `null` after a cancel or Escape. `build` compiles the program into `~/Library/Caches/CommandLayer` and resolves with what went wrong. |
 | `host.sharing.send(service, { paths, url, text })` | Opens the window of `airdrop` or `mail` (a new message) for one of the three; AirDrop gets a text as a file. Rejects with the reason. |
 | `host.translation.status(from, to)`, `.translate(text, from, to)` | macOS's own translation; `"installed"`, `"supported"` (not downloaded) or `"unsupported"`. |
 | `host.quickActions.add(event)` | Writes the two Quick Actions of the right-click menu, which open `hammerspoon2://<event>`; answers what went wrong, or null. |

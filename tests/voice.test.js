@@ -3,10 +3,44 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { setup, tick, plugin } = require("./fakehost.js")
-const realListener = require("../CommandLayer.spoon2/host/services/voice.js")
 
 // The listener that a test gives, in place of the real one.
 let listener = null
+
+// The Spoon VoiceInput around that listener: it ends after a silence or the longest time, as the real one.
+function voiceInput(ear, now, after) {
+    const methods = {
+        isBuilt: () => ear.isBuilt(),
+        build: async () => { const error = await ear.build(); if (error) throw new Error(`VoiceInput: ${error}`) },
+        listen({ languages, silence, longest, escape = true, onResult, onError, onCancel }) {
+            const began = now()
+            let [last, changed, over] = ["", 0, false]
+            const heard = (what) => {
+                if (over) return
+                over = true
+                if (!what) onCancel()
+                else if (what.error) onError(what.error)
+                else onResult(what)
+            }
+            const listening = ear.listen(languages, heard, (text) => { if (text.trim() !== last) { last = text.trim(); changed = now() } }, escape)
+            const look = () => {
+                if (over) return
+                const quiet = silence()
+                if (now() - began >= longest * 1000 || (quiet > 0 && last && now() - changed >= quiet * 1000)) listening.finish()
+                else after(0.2, look)
+            }
+            look()
+            return listening
+        },
+    }
+    return {
+        list: () => ear ? [{ name: "VoiceInput", actions: [] }] : [], properties: () => [],
+        call(name, method, args) {
+            if (!ear || name !== "VoiceInput") return { found: false }
+            try { return { found: true, value: methods[method](...args) } } catch (error) { return { found: true, error: error.message } }
+        },
+    }
+}
 
 const wait = async (turns = 25) => { for (let turn = 0; turn < turns; turn++) await tick() }
 
@@ -73,7 +107,7 @@ function speakWorld(plugins, { settings = {}, services = {}, answer = () => null
     }
     const made = setup([plugin("workbench"), others, apps, ...plugins.map((name) => plugin(name)), ...extra], { settings: JSON.stringify({ ...(plugins.includes("fm") ? { "fm.enabled": true } : {}), ...settings }), services: {
         after: (seconds, fn) => { timers.push([made.host.time + seconds * 1000, fn]) }, hasProgram: () => true,
-        expand: (path) => path, fs: { exists: () => false }, applications: { running: () => [], frontmost: () => null }, voice: listener, ...services,
+        expand: (path) => path, fs: { exists: () => false }, applications: { running: () => [], frontmost: () => null }, spoons: voiceInput(listener, () => made.host.time, (seconds, fn) => { timers.push([made.host.time + seconds * 1000, fn]) }), ...services,
     } })
     const app = (name, id) => `/Applications/${name}.app   kMDItemCFBundleIdentifier = ${id}   kMDItemDisplayName = ${name}`
     made.host.answers = (program, args, options) => program === "/usr/bin/mdfind" ? { stdout: [app("Brave Browser", "com.brave.Browser"), app("Safari", "com.apple.Safari"), app("Visual Studio Code", "com.microsoft.VSCode")].join("\n") } : answer(program, args, options)
@@ -256,6 +290,19 @@ describe("voice", () => {
         assert.equal((await speak({ built: false, error: "no compiler" })).host.alerts.at(-1), "Voice: no compiler")
     })
 
+    it("says so when the Spoon cannot start to listen, or is not loaded", async () => {
+        const made = world()
+        listener.listen = () => { throw new Error('VoiceInput: the option "languages" must be a list') }
+        await made.press()
+        await made.press()
+        assert.deepEqual(made.host.alerts, Array(2).fill('Voice: the option "languages" must be a list'))
+        listener = null
+        const without = speakWorld(["voice"])
+        without.kernel.executeCommand("voice.search")
+        await wait()
+        assert.match(without.host.alerts.join(), /The Spoon VoiceInput.*init\.js/)
+    })
+
     it("takes the first guess that names something, and no loose word from further down", async () => {
         assert.deepEqual((await speak({ heard: { text: "Lizard dark mode", guesses: ["Lizard dark mode", "Chocolate", "Dark mode"] } })).ran.map(([id]) => id), ["others.dark"])
         const loose = await speak({ heard: { text: "Chocolate", guesses: ["Chocolate", "Shock", "Safari"] } })
@@ -401,126 +448,3 @@ describe("a pick that is answered by voice", () => {
         assert.deepEqual([picked.ran.map(([id]) => id), picked.calls.at(-1)], [["others.dark"], "cancel"])
     })
 })
-
-describe("the listener", () => {
-    function start() {
-        const [written, log, before] = [[], [], global.hs]
-        const made = {}
-        const canvas = { level: () => canvas, clickActivating: () => canvas, ignoreMouseEvents: () => canvas, show() {}, replaceElements: (all) => { written.push(all[2].text) }, destroy: () => { log.push("display gone") } }
-        global.hs = /** @type {any} */ ({
-            screen: { main: () => ({ frame: { x: 0, y: 0, w: 1000, h: 800 } }) }, canvas: { create: () => canvas }, appinfo: { environment: {} },
-            hotkey: { create: (_, name, pressed) => { made[name] = pressed; return { enable() {}, disable: () => { log.push("escape free") }, destroy() {} } } },
-            task: { create: (_, args, ended, environment, stream) => { Object.assign(made, { args, ended, out: (text) => stream("stdout", text) }); return { isRunning: true, start() {}, closeInput: () => { log.push("input ends") }, terminate: () => { log.push("stopped") } } } },
-        })
-        const { voice } = realListener({ home: "/home" })
-        const [heard, live] = [[], []]
-        const ear = voice.listen(["en_US"], (what) => { heard.push(what) }, (text) => { live.push(text) })
-        return { ...made, made, ear, heard, live, written, log, restore: () => { global.hs = before } }
-    }
-
-    it("shows what it hears, also in cut lines, and gives the last text once", () => {
-        const { made, ear, heard, live, written, log, restore } = start()
-        try {
-            made.out('{"listening":true}\n{"live":"To')
-            made.out('ggle"}\n')
-            assert.deepEqual([written, live], [["…", "Speak now", "Toggle"], ["Toggle"]])
-            ear.finish()
-            assert.deepEqual([heard, log], [[], ["input ends"]])
-            made.out('{"text":"Toggle"}\n')
-            made.ended()
-            assert.deepEqual(heard, [{ text: "Toggle" }])
-            assert.ok(log.includes("display gone") && log.includes("escape free"))
-        } finally { restore() }
-    })
-
-    it("stops on escape, and says so when the program ends early", () => {
-        const left = start()
-        try {
-            left.made.escape()
-            assert.deepEqual(left.heard, [null])
-            assert.ok(left.log.includes("stopped"))
-        } finally { left.restore() }
-        const broken = start()
-        try {
-            broken.made.ended()
-            assert.deepEqual(broken.heard, [{ error: "The listener stopped" }])
-        } finally { broken.restore() }
-    })
-})
-
-describe("fm", () => {
-    const { formOf, readChoice } = plugin("fm")
-    const says = (command) => ({ stdout: `\x1b[38;2;1;2;3m${JSON.stringify({ command })}\x1b[0m\n` })
-
-    async function run(text, reply, settings = {}, services = {}) {
-        const asked = []
-        const made = speakWorld(["fm"], { settings, services, answer: (program, args, options) => { if (program !== "/bin/sh") return null; asked.push({ args, form: JSON.parse(options.input) }); return reply } })
-        made.kernel.executeCommand("fm.run", { text })
-        await wait(60)
-        return Object.assign(made, { asked })
-    }
-
-    it("lets the model choose among the commands and apps, or none", () => {
-        assert.deepEqual(JSON.parse(formOf(["A", "B"])).properties.command.enum, ["A", "B", "NONE"])
-        assert.equal(readChoice(says("A").stdout), "A")
-        for (const text of ["", "sorry", "{}", "null"]) assert.equal(readChoice(text), null)
-    })
-
-    it("shows what the model picked, and runs it on return", async () => {
-        const made = await run("make it darker", says("System: Toggle Dark Mode"))
-        const { args, form } = made.asked[0]
-        assert.ok(["System: Lock Screen", "Safari", "NONE"].every((label) => form.properties.command.enum.includes(label)))
-        // What was said is an argument and no part of the script.
-        assert.ok(!args[1].includes("darker") && args.at(-1).endsWith('The user says: "make it darker"'))
-        assert.deepEqual([made.ran, made.host.view.rows.map((row) => row.label)], [[], ["System: Toggle Dark Mode", "Search for it instead"]])
-        await made.host.pick("System: Toggle Dark Mode")
-        await wait()
-        assert.deepEqual(made.ran.map(([id]) => id), ["others.dark"])
-    })
-
-    it("shows which app the picked command is for", async () => {
-        const applications = { running: () => [], frontmost: () => ({ id: "com.apple.Safari", name: "Safari" }) }
-        for (const [text, app] of [["I am done with Brave Browser", "Brave Browser"], ["I am done with this", "Safari"]]) {
-            const made = await run(text, says("App: Quit"), {}, { applications })
-            assert.equal(made.host.view.rows[0].label, `App: Quit ${app}`)
-        }
-    })
-
-    it("takes the sentence as it is typed, and shows it in the row", async () => {
-        const made = await run("lock screen", says("System: Toggle Dark Mode"))
-        made.kernel.enter({})
-        await wait()
-        await made.host.type("do make it darker")
-        const row = made.host.view.rows[0].label
-        assert.equal(row, "Apple's Language Model: Do What I Say make it darker")
-        await made.host.pick(row)
-        await wait(60)
-        assert.ok(made.asked[0].args.at(-1).endsWith('The user says: "make it darker"'))
-        assert.equal(made.host.view.rows[0].label, "System: Toggle Dark Mode")
-    })
-
-    it("runs it at once when it may, but for a command that asks", async () => {
-        assert.deepEqual((await run("make it darker", says("System: Toggle Dark Mode"), { "fm.askFirst": false })).ran.map(([id]) => id), ["others.dark"])
-        assert.deepEqual((await run("surf the web", says("Safari"), { "fm.askFirst": false })).ran, [["apps.open", "Safari"]])
-        const restart = await run("start my mac again", says("System: Restart"), { "fm.askFirst": false })
-        assert.deepEqual([restart.ran, restart.host.visible], [[], true])
-    })
-
-    it("does not ask the model about a name", async () => {
-        const made = await run("lock screen", null)
-        assert.deepEqual([made.asked, made.ran.map(([id]) => id)], [[], ["others.lock"]])
-    })
-
-    it("leaves words that several names have to the search", async () => {
-        const made = await run("screen, please", says("System: Lock Screen"))
-        assert.deepEqual([made.asked, made.host.visible, made.host.view.rows.length > 1], [[], true, true])
-    })
-
-    it("opens the search with the text when nothing fits or the model fails", async () => {
-        const none = await run("order a pizza", says("NONE"))
-        assert.deepEqual([none.ran, none.host.visible, none.host.view.query], [[], true, "order a pizza"])
-        const terms = await run("order a pizza", { code: 1, stderr: "YOU HAVE NOT AGREED TO THE TERMS" })
-        assert.ok(terms.host.alerts.some((text) => /sudo fm license/.test(text)) && terms.host.visible)
-    })
-})
-

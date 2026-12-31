@@ -407,9 +407,10 @@ The launcher uses other Spoons that you load in your `init.js`. These are made t
 hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2" })
 hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" })
 hs.spoons.use("WiiM", { source: "saemeon/Spoons2" })
+hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" })
 ```
 
-KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](using.md#wiim-speakers). Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
+KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](using.md#wiim-speakers). VoiceInput listens for [Voice](using.md#voice). Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
 
 The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and `spoons ` lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](plugins.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
 

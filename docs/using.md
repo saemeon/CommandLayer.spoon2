@@ -130,7 +130,7 @@ Confetti, fireworks, weather and more come from the Spoon [ScreenEffects](https:
 
 ## Voice
 
-Say a command instead of typing it. This is an experiment. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. Give **Speak a Command** a key:
+Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](configuration.md#other-spoons) in your `init.js` first. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. Give **Speak a Command** a key:
 
 ```json
 { "key": "ctrl+alt+v", "global": true, "command": "voice.search" }

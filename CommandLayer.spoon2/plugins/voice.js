@@ -1,11 +1,12 @@
 // Speak a command: hold a key, say it and let the key go. The command or app that was named runs.
-// Voice only gives the text and hears the answers; what it means is found by the matchers in a setting.
+// The Spoon VoiceInput listens and gives the text; what it means is found by the matchers in a setting.
 
 "use strict"
 
 const sentence = require("../lib/sentence.js")
 const spoken = require("../lib/spoken.js")
 
+const SPOON = "VoiceInput"
 // A key that was down for less is a tap: the listening goes on until you stop speaking.
 const TAP = 0.5
 const EVERY = 0.2
@@ -15,7 +16,14 @@ const ANSWER_QUIET = 0.6
 const ANSWER_LONGEST = 12
 
 module.exports = (cl) => {
-    const { voice } = cl.host
+    // A method of the Spoon. What it throws, its console line has too.
+    function ask(method, ...args) {
+        const { value, error } = cl.host.spoons.call(SPOON, method, args)
+        if (error) throw new Error(error)
+        return value
+    }
+    const say = (error) => cl.alert(`Voice: ${String(error?.message ?? error).replace(/^VoiceInput: /, "")}`)
+
     /** @type {{ since: number, held: boolean, ear: { finish: () => void, cancel: () => void } } | null} */
     let speaking = null
     let building = false
@@ -36,9 +44,14 @@ module.exports = (cl) => {
         if (building) return
         building = true
         cl.alert("Preparing the listener once. This takes some seconds…")
-        const error = await voice.build()
-        building = false
-        cl.alert(error ? `Voice: ${error}` : "Ready. Hold the key again and speak")
+        try {
+            await ask("build")
+            cl.alert("Ready. Hold the key again and speak")
+        } catch (error) {
+            say(error)
+        } finally {
+            building = false
+        }
     }
 
     /**
@@ -48,26 +61,34 @@ module.exports = (cl) => {
      */
     function start(done, { held, quiet, longest, forList = false }) {
         /** @type {any} */
-        const mine = { since: cl.host.now(), held, heard: "", changed: 0 }
+        const mine = { since: cl.host.now(), held }
         speaking = mine
-        mine.ear = voice.listen(cl.setting("languages"), (heard) => {
+        const end = (heard) => {
             if (speaking === mine) speaking = null
             done(heard)
-        }, (text) => { if (text.trim() !== mine.heard) { mine.heard = text.trim(); mine.changed = cl.host.now() } }, !forList)
-        // With the key still down a pause may be twice as long.
+        }
+        try {
+            mine.ear = ask("listen", {
+                languages: cl.setting("languages"), longest, escape: !forList,
+                // With the key still down a pause may be twice as long.
+                silence: () => (mine.held ? 2 : 1) * quiet,
+                onResult: end, onError: (error) => end({ error }), onCancel: () => end(null),
+            })
+        } catch (error) {
+            end({ error: error.message })
+            return
+        }
         const look = () => {
             if (speaking !== mine) return
-            if (forList && !cl.isOpen()) mine.ear.cancel()
-            else if (mine.heard && cl.host.now() - mine.changed >= (mine.held ? 2 : 1) * quiet * 1000) mine.ear.finish()
-            else cl.host.after(EVERY, look)
+            if (cl.isOpen()) cl.host.after(EVERY, look)
+            else mine.ear.cancel()
         }
-        if (quiet) look()
-        cl.host.after(longest, () => { if (speaking === mine) mine.ear.finish() })
+        if (forList) look()
     }
 
     async function press() {
         if (speaking) { speaking.ear.finish(); return }
-        if (!voice.isBuilt()) { await build(); return }
+        if (!ask("isBuilt")) { await build(); return }
         listen(true)
     }
 
@@ -77,18 +98,18 @@ module.exports = (cl) => {
         for (const { name } of cl.getSources()) if (Object.values(cl.setting("lists")).includes(name)) cl.getRows(name).catch((error) => cl.log("error", `voice: ${error.message}`))
         start((heard) => {
             if (!heard) return
-            if (heard.error) cl.alert(`Voice: ${heard.error}`)
+            if (heard.error) say(heard.error)
             else if (heard.text?.trim()) act({ ...heard, text: heard.text.trim() })
             else cl.alert("Nothing heard")
         }, { held, quiet: cl.setting("silence"), longest: LONGEST })
     }
 
-    const listenAgain = () => { if (!speaking && voice.isBuilt()) listen(false) }
+    const listenAgain = () => { if (!speaking && ask("isBuilt")) listen(false) }
     const stop = () => speaking?.ear.cancel()
 
     // What is said to an open list, or nothing.
     const answer = () => new Promise((resolve) => {
-        if (speaking || !voice.isBuilt()) { resolve(null); return }
+        if (speaking || !ask("isBuilt")) { resolve(null); return }
         start((heard) => resolve(heard?.text?.trim() ? heard : null), { held: false, quiet: ANSWER_QUIET, longest: ANSWER_LONGEST, forList: true })
     })
 
@@ -100,9 +121,13 @@ module.exports = (cl) => {
 
     return {
         name: "voice", displayName: "Voice",
-        description: "Say a command instead of typing it. Give Speak a Command a key: hold it, speak and let it go, or tap it and speak. Escape stops it. Your voice stays on this Mac.",
-        requires: ["swiftInstalled"],
-        context: { swiftInstalled: { title: "Swift", instant: true, get: () => cl.host.hasProgram("swiftc"), hint: "Run xcode-select --install in a terminal. The listener is built with it, once. It needs macOS 26." } },
+        description: "Say a command instead of typing it. Give Speak a Command a key: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.",
+        links: { VoiceInput: "https://github.com/saemeon/Spoons2#voiceinput" },
+        requires: ["voiceInputLoaded"],
+        context: { voiceInputLoaded: {
+            title: "The Spoon VoiceInput", instant: true, get: () => cl.host.spoons.list().some(({ name }) => name === SPOON),
+            hint: 'Load it in your init.js: hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }). It needs macOS 26.',
+        } },
         configuration: {
             silence: { type: "number", default: 1.2, minimum: 0, description: "For how many seconds you are quiet until what you said is sent. 0 waits for the key." },
             languages: { type: "array", items: { type: "string" }, default: ["en_US"], description: "The languages you speak, such as en_US and de_CH. All are listened for at once. Each must be a language of Dictation in System Settings, Keyboard." },

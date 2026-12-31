@@ -1,6 +1,6 @@
 # Voice: what was tried and what is left
 
-The plugins `voice` (listens, and runs what was named) and `fm` (a sentence becomes a command), with `lib/sentence.js` for the way from a sentence to what runs, `lib/spoken.js` for the names, `host/services/voice.js` and `lib/listen.swift` for the listening, and `tests/voice.test.js`.
+The plugins `voice` (listens, and runs what was named) and `fm` (a sentence becomes a command), with `lib/sentence.js` for the way from a sentence to what runs, `lib/spoken.js` for the names, the Spoon VoiceInput for the listening, and `tests/voice.test.js`.
 
 All numbers are from sound files made with `say`, one run each; no real voice was measured.
 
@@ -9,7 +9,7 @@ All numbers are from sound files made with `say`, one run each; no real voice wa
 | --- | --- |
 | `hs.voicecontrol`, fixed phrases | Hears, but matches nothing on macOS 27.2. Dropped. |
 | macOS's dictation in the search field | One language only (24 of 40 right), stayed on in Hammerspoon, cannot be steered. Dropped. |
-| Own listener (`listen.swift`, Apple's Speech library), English and German at once | 32 of 40 right, 0.1 to 0.2 s. Still possible with `voice.languages`. |
+| Own listener (now the Spoon VoiceInput, Apple's Speech library), English and German at once | 32 of 40 right, 0.1 to 0.2 s. Still possible with `voice.languages`. |
 | English only (owner, 2026-12-30), both of Apple's recognisers at once with their other guesses | On 32 English files 26 right, as many as before, but more of them at once by name (23 of 36 with four new sentences, none wrong). In use. |
 | Names, sentences, misheard apps (`spoken.js`) | At once, no model. In use. |
 | Apple's model on the Mac (`fm`) for other sentences | Whole list: 23 of 28 typed sentences, 2.4 s. The 12 best rows of the search: 13 of 28, 0.4 s. In use, asks first. |

@@ -33,7 +33,7 @@ hs.spoons.use("CommandLayer", {
 })
 ```
 
-Three more Spoons are optional: [KeyPanel](docs/configuration.md#other-spoons) for lists as tiles, ScreenEffects for confetti, and WiiM for WiiM speakers.
+Four more Spoons are optional: [KeyPanel](docs/configuration.md#other-spoons) for lists as tiles, ScreenEffects for confetti, WiiM for WiiM speakers, and VoiceInput to say a command.
 
 macOS asks for the Accessibility permission, and for each app the launcher controls, when a feature first needs it.
 
