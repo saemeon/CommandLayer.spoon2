@@ -66,7 +66,7 @@ When nothing matches, the launcher offers commands that take your text, such as 
 
 ## Voice
 
-Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](configuration.md#other-spoons) in your `init.js` first. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. Give **Speak a Command** a key:
+Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](configuration.md#other-spoons) in your `init.js` first. It needs Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. Give **Speak a Command** a key:
 
 ```json
 { "key": "ctrl+alt+v", "global": true, "command": "voice.search" }
@@ -104,7 +104,7 @@ What you mean is found by matchers, one after the other: a name, a row of a list
 
 ### Whole sentences
 
-**Do What I Say** takes a sentence that names no command, such as "make it darker". Words that several names have, such as "screen", open the search. Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also type `do ` and the sentence.
+**Do What I Say** takes a sentence that names no command, such as "make it darker". Words that several names have, such as "screen", open the search. Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also type `do ` and the sentence.
 
 You see what was picked before it runs. Press return, or say it as above. `"fm.askFirst": false` runs it at once.
 

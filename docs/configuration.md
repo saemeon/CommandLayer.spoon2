@@ -27,7 +27,7 @@ Every setting, with its default, is in the [reference](reference.md).
 
 ![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](../assets/settings.png)
 
-"Open Settings", in the launcher or the menu bar, opens it. It needs macOS 26 or later.
+"Open Settings", in the launcher or the menu bar, opens it.
 
 The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock. A click on that icon opens Hammerspoon's console. To open these settings instead, choose "Call hs.onRelaunch" for "When launched while running" in Hammerspoon's own settings, on the page Advanced.
 

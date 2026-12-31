@@ -18,7 +18,8 @@ One launcher to search for commands and actions, and to run them. The commands d
 <details>
 <summary><b>Search</b> by keyboard or voice.</summary>
 
-Type a few letters; small typing mistakes are fine. Or hold a key and say it: voice is experimental ([how to set it up](docs/using.md#voice)).
+- **Keyboard**: open the launcher with a key and type a few letters. Small typing mistakes are fine.
+- **Voice**: hold a key and say the command, or dictate a text. This is experimental: [how to set it up](docs/using.md#voice).
 
 </details>
 
@@ -221,19 +222,19 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 <details>
 <summary><b>Extend</b> it with a few lines of JavaScript, or let a coding agent write them.</summary>
 
-- **Plugins**: [write one](docs/plugins.md) for your own tool or list.
-- **Without code**: add links, shell commands and lists in the settings.
-- **Spoons**: every Spoon you load adds its actions too.
+- **Write a plugin**: a JavaScript file that lists rows and commands, and calls the tool that does the work. [The guide](docs/plugins.md) starts with a complete example. A coding agent can write one from a sentence such as "write a plugin that lists my notes".
+- **Add your own entries in the settings**, without a plugin: [links](docs/configuration.md#links) such as a web search, [shell commands](docs/configuration.md#shell-commands) and scripts, and [lists](docs/configuration.md#your-own-lists) made from what a command line prints.
+- **Load a Spoon**: its actions become commands here by themselves. A Spoon can also [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
 
 </details>
 
 <details>
 <summary><b>Configure</b> its look, the order of the rows, the keys and every list.</summary>
 
-- **Look**: choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), also one of VS Code.
+- **Settings**: change everything in a window ("Open Settings"), or directly in the files (`settings.json`, `keybindings.json`). Both are the same settings, and the files fit into your dotfiles.
+- **Look**: choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), also one of VS Code, and set your own colours.
 - **Order**: rank the rows by [how well they match, and by what you used last, most or often](docs/configuration.md#search-and-ranking). A plugin can bring its own ranking.
-- **Settings window**: "Open Settings" shows every setting, list and key (macOS 26 or later).
-- **Text files**: the same settings are in `settings.json` and `keybindings.json`, for your dotfiles.
+- **Keys and lists**: give any command [a key](docs/configuration.md#keys), and choose [what each list shows](docs/configuration.md#lists-and-their-order) and its prefix.
 
 ![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)
 
@@ -243,7 +244,7 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 
 ## Quick start
 
-1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), version 2.0.1 or later (tested on 2.0.1 only).
+1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), version 2.0.1 or later (tested on 2.0.1 only). It needs macOS 27.
 2. Put this into its `init.js`, and reload Hammerspoon:
 
    ```js
@@ -281,7 +282,6 @@ The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon
 - Git goes to `git`, a text search to ripgrep, a sum to `bc`.
 - A plugin says what there is and which tool to call. Most of them have fewer than 100 lines.
 - Where no tool does the job, the plugin has its own code. Window halves are an example.
-- A Spoon can [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
 
 </details>
 
