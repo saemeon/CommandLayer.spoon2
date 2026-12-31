@@ -193,7 +193,27 @@ bindings: {
 - `icon`: `{ symbol }`, `{ app }`, `{ file }` or `{ path }`, as in a row of a plugin.
 - `keywords`: other words that find it.
 
-For a list, a prefix or a question of its own, write a plugin that calls the Spoon.
+For a list, a prefix, a ranker or a question of its own, let the Spoon bring a plugin in the field `commandLayer`. It is the same declaration as in a file, and the launcher loads it when the Spoon is loaded:
+
+```js
+module.exports = {
+    lamps, turnOn,
+    commandLayer: (cl) => ({
+        name: "lamp",
+        commands: [{
+            id: "lamp.on", title: "Lamp On",
+            args: { lamp: { title: "Lamp", options: () => lamps().map((lamp) => ({ label: lamp.name, value: lamp.id })) } },
+            run: ({ lamp }) => turnOn(lamp),
+        }],
+    }),
+}
+```
+
+- Keep what the Spoon does apart from how it looks in the launcher. `commandLayer` calls the Spoon; the rest of the Spoon does not know the launcher, and works without it.
+- The plugin has its settings, its switch and its page in the settings window, like any other.
+- The actions in `bindings` stay in the list too.
+- It does not matter whether the Spoon is loaded before or after the launcher.
+- A name is used once. The launcher's own plugins come first, then the files in `plugins/`, then those in `init.js`, then those of Spoons. The first one with a name keeps it, and a second one is shown as a problem.
 
 ## More
 

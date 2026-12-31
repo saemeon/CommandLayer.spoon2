@@ -5,6 +5,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - [ ] [Settings window](#settings-window)
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
+- [ ] [WiiM through its Spoon](#wiim-through-its-spoon)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
 - [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
 - [ ] [Entry in the awesome-hs2 list](#entry-in-the-awesome-hs2-list) (owner)
@@ -70,6 +71,16 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
   - proposed: the screen to open on
 - [x] a key for the highlighted row, set from the launcher: Set Keybinding… (2026-12-29)
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
+
+#### WiiM through its Spoon
+done when: the WiiM Spoon brings the plugin in `commandLayer`, `plugins/wiim.js` is gone, and the keys and settings of `wiim` still work
+- [x] a loaded Spoon brings a plugin (0.112.0)
+- Q: Shall the panel helper be offered as `cl.panel`?
+  - why: a Spoon cannot reach `lib/panel.js`, and WiiM's list is built with it. A plugin of a person's own needs the full path today
+  - options: `cl.panel` | the Spoon writes its lists by hand
+  - proposed: `cl.panel`
+- [ ] the plugin is in the Spoon and merged there
+- [ ] `plugins/wiim.js` and its tests are removed here
 
 #### README and documentation after the recent changes
 done when: the README and the documentation describe the launcher as it is now, and the owner has read them (owner)

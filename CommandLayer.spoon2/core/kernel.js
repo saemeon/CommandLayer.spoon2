@@ -772,7 +772,8 @@ function create(host, options = {}) {
 
     /**
      * Reads the files and loads every plugin, from nothing. Call it again after a file changed.
-     * @param {{ settings?: string | null, keybindings?: string | null }} [files] The files' texts
+     * @param {{ settings?: string | null, keybindings?: string | null, plugins?: ((cl: object) => any)[] }} [files]
+     *   The files' texts, and plugins for this start only, loaded after those of `use`
      * @returns {settingsFile.Problem[]} The problems found
      */
     function start(files = {}) {
@@ -781,7 +782,7 @@ function create(host, options = {}) {
         const read = settingsFile.readSettings(files.settings ?? null)
         problems.push(...read.problems)
         registerControls()
-        for (const factory of factories) {
+        for (const factory of [...factories, ...(files.plugins ?? [])]) {
             try {
                 loadPlugin(factory, read.values)
             } catch (error) {

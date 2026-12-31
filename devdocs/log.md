@@ -1501,3 +1501,10 @@ Owner: "I think we should use the online spoon because this is kind of just like
 ## [2026-12-31] decision | An action of a Spoon can bring an icon and other words
 Owner: "yes i think we should build icon, keywords". A binding of a Spoon may have `icon` and `keywords` beside Hammerspoon's `message` (0.111.0). The words stand with the Spoon, as its author knows them; a list of them here would be the plugin we just removed. Hammerspoon 2.0.1 ignores other fields of a binding (read in `hs.spoons.js`). The kernel did not change, only the plugin Other Spoons.
 `spoons.methods` fills `${query}` inside objects too, so a method that takes options, such as `play("emoji", { text })`, can ask for its text.
+
+## [2026-12-31] decision | A Spoon can bring a plugin in `commandLayer`
+Owner: "separate what they do … from how they are used for the command layer", and "yes, start building it". A loaded Spoon with a field `commandLayer` gives the launcher a plugin, in the form of a file in `plugins/` (0.112.0). The core of the Spoon does not know the launcher.
+Everything adds up and nothing replaces: `bindings` stay rows beside it, and a name used twice is a problem shown. Rejected: a Spoon that replaces a shipped plugin of the same name, since loading a Spoon would then change the launcher without a word.
+
+## [2026-12-31] finding | What the first Spoon with a plugin needs
+WiiM's plugin, rewritten to call the WiiM Spoon, passes the 11 tests of `plugins/wiim.js` (a draft, not in this repository). It needs `lib/panel.js`, which a Spoon cannot reach: a loaded Spoon does not know its folder. Proposed to the owner: `cl.panel`.

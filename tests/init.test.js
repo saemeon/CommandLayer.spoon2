@@ -3,20 +3,25 @@
 const { describe, it, afterEach } = require("node:test")
 const assert = require("node:assert/strict")
 const { setup } = require("./fakehost.js")
+const spoonsService = require("../CommandLayer.spoon2/host/services/spoons.js")
 
 const FILES = ["init.js", "core/kernel.js", "host/index.js"].map((name) => require.resolve(`../CommandLayer.spoon2/${name}`))
 
-// What the Spoon gives the kernel when it starts with this config.
-function started(config) {
-    const given = []
+// What the Spoon gives the kernel when it starts with this config. `given.loads` has the plugins of
+// the other Spoons at each load, and `given.later` runs what waits for the end of `init.js`.
+function started(config, spoons = {}) {
+    const given = /** @type {any} */ ([])
+    const timers = []
+    given.loads = []
+    given.later = () => { for (const run of timers.splice(0)) run() }
     const [init, kernel, host] = FILES
     const stub = (file, exports) => { require.cache[file] = /** @type {any} */ ({ id: file, filename: file, loaded: true, exports }) }
     delete require.cache[init]
-    stub(kernel, { create: () => ({ use: (factory) => given.push(factory), start: () => [], chords: () => ({ global: [], open: [] }), settingsSchema: () => ({}) }) })
-    stub(host, { create: () => ({ fs: { list: () => [] }, userDir: () => "/user", userFiles: () => "", readUserFile: () => null, writeUserFile: () => {}, alert: () => {}, log: () => {} }) })
+    stub(kernel, { create: () => ({ use: (factory) => given.push(factory), start: ({ plugins }) => { given.loads.push(plugins); return [] }, isOpen: () => false, enter: () => {}, stop: () => {}, chords: () => ({ global: [], open: [] }), settingsSchema: () => ({}) }) })
+    stub(host, { create: () => ({ ...spoonsService(), fs: { list: () => [] }, userDir: () => "/user", userFiles: () => "", readUserFile: () => null, writeUserFile: () => {}, alert: () => {}, log: () => {} }) })
     const quiet = { enable: () => true, disable() {}, destroy() {}, start() {}, stop() {}, setCallback() {} }
-    globalThis.hs = /** @type {any} */ ({ fs: { isDirectory: () => true, createPathWatcher: () => quiet }, hotkey: { create: () => quiet } })
-    Object.assign(require(init), config).start()
+    globalThis.hs = /** @type {any} */ ({ spoons, timer: { doAfter: (seconds, run) => { timers.push(run); return quiet } }, fs: { isDirectory: () => true, createPathWatcher: () => quiet }, hotkey: { create: () => quiet } })
+    given.spoon = Object.assign(require(init), config).start()
     return given
 }
 
@@ -50,5 +55,76 @@ describe("plugins in init.js", () => {
     it("shows a mistake as a problem", () => {
         const { problems } = setup(started({ plugins: ["mine.js", null] }))
         assert.deepEqual(problems.map((problem) => problem.message), ["a plugin has no name", "a plugin has no name"])
+    })
+})
+
+describe("the plugin of another Spoon", () => {
+    const lamp = { name: "lamp", commands: [{ id: "lamp.on", title: "Lamp On", run() {} }] }
+
+    it("takes what a loaded Spoon exports as commandLayer, with the Spoon as this", async () => {
+        const said = []
+        const Radio = {
+            station: "Jazz",
+            commandLayer(cl) { return { name: "radio", commands: [{ id: "radio.play", title: "Play", run: () => { said.push(this.station, typeof cl.exec) } }] } },
+        }
+        const { loads } = started({}, { Lamp: { commandLayer: lamp }, Plain: { bindings: {} }, Radio })
+        const { kernel, problems } = setup(loads[0])
+        assert.deepEqual(problems, [])
+        assert.deepEqual(kernel.getCommands().map(({ id }) => id).filter((id) => /^(lamp|radio)/.test(id)), ["lamp.on", "radio.play"])
+        await kernel.executeCommand("radio.play")
+        assert.deepEqual(said, ["Jazz", "function"])
+    })
+
+    it("names the Spoon in a mistake, and loads the others", () => {
+        const { loads } = started({}, { Broken: { commandLayer() { throw new Error("no lamp") } }, Lamp: { commandLayer: lamp }, Text: { commandLayer: "lamp" } })
+        const { kernel, problems } = setup(loads[0])
+        assert.deepEqual(problems.map((problem) => problem.message), [
+            "a plugin did not load: the Spoon Broken: no lamp", "a plugin did not load: the Spoon Text: commandLayer must give a plugin with a name",
+        ])
+        assert.equal(kernel.getCommands().map(({ id }) => id).includes("lamp.on"), true)
+    })
+
+    it("leaves a name to the person's own plugin, and says that a Spoon has it too", async () => {
+        const ran = []
+        const given = started({ plugins: { ...lamp, commands: [{ ...lamp.commands[0], run: () => { ran.push("mine") } }] } }, { Lamp: { commandLayer: lamp } })
+        const { kernel, problems } = setup([...given, ...given.loads[0]])
+        await kernel.executeCommand("lamp.on")
+        assert.deepEqual(ran, ["mine"])
+        assert.deepEqual(problems.map(({ source, message }) => [source, message]), [["plugin lamp", "the name is used twice"]])
+    })
+
+    it("loads again once when a Spoon came later: at the end of init.js, or before it opens", () => {
+        const spoons = /** @type {any} */ ({})
+        const { loads, later, spoon } = started({}, spoons)
+        spoons.Lamp = { commandLayer: lamp }
+        later()
+        assert.deepEqual(loads.map((plugins) => plugins.length), [0, 1])
+        spoon.enter()
+        assert.equal(loads.length, 2)
+        spoons.Radio = { commandLayer: { ...lamp, name: "radio" } }
+        spoon.enter()
+        assert.deepEqual(loads.map((plugins) => plugins.length), [0, 1, 2])
+    })
+
+    it("does nothing at the end of init.js when it was stopped", () => {
+        const spoons = /** @type {any} */ ({})
+        const { loads, later, spoon } = started({}, spoons)
+        spoon.stop()
+        spoons.Lamp = { commandLayer: lamp }
+        later()
+        assert.equal(loads.length, 1)
+    })
+})
+
+describe("plugins given to one start", () => {
+    it("come after the others and are gone at the next start without them", () => {
+        const say = (title) => () => ({ name: "lamp", commands: [{ id: "lamp.on", title, run() {} }] })
+        const { kernel } = setup([say("Mine")])
+        const titles = () => kernel.getCommands().filter(({ id }) => id === "lamp.on" || id === "radio.play").map(({ title }) => title)
+        const radio = () => ({ name: "radio", commands: [{ id: "radio.play", title: "Play", run() {} }] })
+        assert.deepEqual(kernel.start({ plugins: [say("A Spoon's"), radio] }).map(({ message }) => message), ["the name is used twice"])
+        assert.deepEqual(titles(), ["Mine", "Play"])
+        assert.deepEqual(kernel.start({}), [])
+        assert.deepEqual(titles(), ["Mine"])
     })
 })

@@ -207,6 +207,20 @@ A Spoon without `bindings` gets rows through the setting `spoons.methods`. An en
 | the same with `${query}` in `args`, also inside a list or an object | Asks for text first. An argument that is only `${query}` is the text, or a number with `type: "number"`. |
 | `{ title, spoon, list, pick, args }` | Calls `list()`, shows what it returns, and calls `pick` with the value picked, then `args`. An element is a text, a number, or an object with `text`, `subText`, `value` (the chooser's shape) or `name`, `doc`; without `value` the element itself is the value. |
 
+A Spoon can bring a whole plugin in its field `commandLayer`: a declaration, or a function that
+gets `cl`. `init.js` hands these to `kernel.start()` at each load, after all other plugins, and
+loads again when a Spoon was loaded later. Nothing replaces anything: a name that is used twice
+is a problem shown, and the first one keeps it.
+
+| How far | What the Spoon does for it |
+|---|---|
+| Its actions are rows | Nothing: Hammerspoon's `bindings` |
+| with an icon and other words | `icon` and `keywords` in a binding |
+| Lists, prefixes, settings, keys, rankers | `commandLayer` |
+| One method as a row | Nothing: the person's setting `spoons.methods` |
+
+Its properties and its other methods are not read, as nothing says what they are for.
+
 Before a plugin is written, look for a Spoon that does the job: `devdocs/log.md`, "Spoons
 worth using", and https://github.com/hugoh/awesome-hs2. Route to a Spoon when it saves real work: state it
 keeps, a window it draws, a protocol it speaks. Dispatch is written as a plugin here, also at 100 lines or more, since it can then fit this

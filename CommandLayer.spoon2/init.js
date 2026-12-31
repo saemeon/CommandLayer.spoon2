@@ -33,6 +33,8 @@ let settle = null
 let lastRead = ""
 // The key that `hotkeys` gave the action `enter`, as `cmd+space`. The default key is left out then.
 let entryKey = ""
+// The Spoons whose plugins are loaded, as one text.
+let withPlugin = ""
 
 const spoon = module.exports = {
     /**
@@ -88,7 +90,11 @@ function init() {
 function enter() {
     if (!kernel) return spoon
     if (kernel.isOpen()) kernel.hide()
-    else kernel.enter()
+    else {
+        // One that was still being downloaded when the config had run.
+        loadLateSpoons()
+        kernel.enter()
+    }
     return spoon
 }
 
@@ -139,8 +145,16 @@ function start() {
     for (const factory of pluginFactories()) kernel.use(factory)
     load()
     watch()
+    // Those that `init.js` loads after this one.
+    hs.timer.doAfter(0, loadLateSpoons)
     return spoon
 }
+
+function loadLateSpoons() {
+    if (kernel && namesOf(host.spoons.withPlugin()) !== withPlugin) load()
+}
+
+const namesOf = (spoons) => spoons.map(({ name }) => name).join(" ")
 
 /**
  * Stops the launcher and gives its keys back. Does nothing if it is not running.
@@ -206,7 +220,9 @@ function load() {
     lastRead = host.userFiles()
     const settings = host.readUserFile("settings.json")
     const keybindings = host.readUserFile("keybindings.json")
-    const problems = kernel.start({ settings, keybindings })
+    const spoons = host.spoons.withPlugin()
+    withPlugin = namesOf(spoons)
+    const problems = kernel.start({ settings, keybindings, plugins: spoons.map(({ plugin }) => plugin) })
     bind()
     const schema = JSON.stringify(kernel.settingsSchema(), null, 2)
     if (host.readUserFile("settings.schema.json") !== schema) host.writeUserFile("settings.schema.json", schema)

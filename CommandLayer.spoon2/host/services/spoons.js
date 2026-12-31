@@ -44,11 +44,30 @@ function actionsOf(bindings) {
         })
 }
 
+/**
+ * The plugin a Spoon brings for the launcher in its field `commandLayer`: a declaration, or a
+ * function that gets `cl` and returns it.
+ * @param {string} name The Spoon's name, for the message of a mistake
+ * @param {any} spoon
+ */
+const pluginOf = (name, spoon) => (cl) => {
+    let made
+    try {
+        made = typeof spoon.commandLayer === "function" ? spoon.commandLayer(cl) : spoon.commandLayer
+    } catch (error) {
+        throw new Error(`the Spoon ${name}: ${error?.message ?? error}`, { cause: error })
+    }
+    if (typeof made?.name !== "string" || !made.name) throw new Error(`the Spoon ${name}: commandLayer must give a plugin with a name`)
+    return made
+}
+
 // `value` is what the function returned, which may be a promise that fails later.
 const service = () => ({
     spoons: {
         // `Object.keys(hs.spoons)` is exactly the loaded Spoons; a Spoon's actions are its `bindings`.
         list: () => Object.keys(loaded()).sort().map((name) => ({ name, actions: actionsOf(loaded()[name]?.bindings) })),
+        withPlugin: () => Object.keys(loaded()).sort().filter((name) => loaded()[name]?.commandLayer !== undefined)
+            .map((name) => ({ name, plugin: pluginOf(name, loaded()[name]) })),
         run: (name, action) => attempt(handlerOf(loaded()[name]?.bindings?.[action]), loaded()[name], []),
         call: (name, method, args) => attempt(loaded()[name]?.[method], loaded()[name], args),
     },
