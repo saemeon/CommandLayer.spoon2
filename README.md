@@ -27,7 +27,7 @@ It is one place to start things from. You type what you want, and the launcher f
 It does little of the work itself. It hands over to tools that are already there, such as Spotlight, git, your browser or the Shortcuts app. So it can do what your tools can, and you can add your own.
 
 <details>
-<summary><b>Everything it can do</b>, by topic: 96 plugins</summary>
+<summary><b>Detailed list</b>, by topic: 96 plugins</summary>
 
 Some need their tool, an account or [a Spoon](#works-with-other-spoons), and say so. Each one can be switched off.
 
