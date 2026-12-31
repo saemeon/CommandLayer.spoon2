@@ -61,6 +61,7 @@ function create({ imageOf, createPane }) {
         onDismiss: null,
         /** @type {((index: number) => void) | null} */
         onHighlight: null,
+        drawsKeys: true,
         isAvailable: () => Boolean(loaded()),
         /** The names of the looks, also those that a person added; none while the Spoon is not loaded. */
         looks: () => Object.keys(loaded()?.looks ?? {}),
@@ -71,7 +72,7 @@ function create({ imageOf, createPane }) {
 
     const rowsOf = (view) => view.rows.map((row, index) => ({
         index, id: `${row.kind ?? ""} ${row.id ?? row.label}`, label: row.label, description: row.description, section: row.section,
-        positions: row.positions, enabled: row.enabled, icon: imageOf(row.icon) ?? undefined,
+        positions: row.positions, keys: row.keybinding, enabled: row.enabled, icon: imageOf(row.icon) ?? undefined,
     }))
 
     // The Spoon asks for rows at each letter. The kernel answers with `update()` before this returns,

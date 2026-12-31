@@ -81,6 +81,11 @@ describe("the list drawn by RichChooser", () => {
         assert.equal(made[0].options.placeholder, "Search")
     })
 
+    it("draws the key of a row itself", () => {
+        presenter.show(view([row("Tea", { keybinding: ["⌘", "T"] })]))
+        assert.deepEqual([presenter.drawsKeys, made[0].rows[0].keys], [true, ["⌘", "T"]])
+    })
+
     it("asks the kernel once for each letter, and draws its answer once", () => {
         const asked = []
         presenter.show(view([row("Tea"), row("Call")], { selected: 1 }))

@@ -87,6 +87,7 @@ A prefix of a word ends with a space.
 | `quickOpen.preview` | `false` | Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list. |
 | `quickOpen.ranker` | `"ranking"` | What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use. |
 | `quickOpen.screen` | `"focusedWindow"` | The screen the launcher opens on. |
+| `quickOpen.showKeybindings` | `true` | Shows the key of a command beside it. Drawn as keys it takes a little longer; switch it off on a slow Mac. |
 | `quickOpen.showToggled` | `true` | Shows On or Off beside a command that switches something, such as Toggle Dark Mode. |
 | `quickOpen.smartCase` | `false` | A capital you type finds only a capital. Off, capitals make no difference. Accents never do: zurich finds Zürich. |
 | `quickOpen.style` |  | How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity. |
@@ -551,7 +552,7 @@ Orders the rows by how well they match and by what you used. Press cmd+k on a ro
 | --- | --- | --- |
 | `ranking.history` | `50` | How many of the rows you used come first, where your use decides. |
 | `ranking.learn` | `true` | Puts first what you picked for the same text before. |
-| `ranking.sections` | `true` | Says where the rows you used begin, and where the others do. |
+| `ranking.sections` | `true` | Says where the rows you used begin, and where the others do. While you type it does so if use decides first. |
 | `ranking.unused` | `"given"` | The order of the rows you did not use. |
 | `ranking.usage` | `"recency"` | Which of the rows you used come first. |
 | `ranking.whenTyped` | `"bonus"` | What your use does once you type. With nothing typed it always decides. |
@@ -576,9 +577,9 @@ Needs The Spoon RichChooser: Load it in your init.js: hs.spoons.use("RichChooser
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `richchooser.lightTheme` |  | Another theme for when macOS is in light mode. It needs a theme above. |
-| `richchooser.look` | `"standard"` | The sizes and the layout of the list, and its colours when no theme is chosen. You can add your own look in your init.js. |
+| `richchooser.look` | `"standard"` | The sizes and the layout of the list, and its colours when no theme is chosen. All but plain take about equally long to draw. You can add your own look in your init.js. |
 | `richchooser.textSize` |  | The size of the name in each row, in points. By default it is that of the look. |
-| `richchooser.theme` |  | The colours of the list, from a theme for VS Code. You can choose from the themes that VS Code and its extensions have on this Mac. |
+| `richchooser.theme` |  | The colours of the list, from a theme for VS Code. You can choose from the themes that VS Code and its extensions have on this Mac. All are equally fast. |
 | `richchooser.width` |  | The width of the launcher, in points. By default it is that of the look. |
 
 ### Run Again

@@ -145,7 +145,7 @@ A plugin brings one with `rankers`, and `quickOpen.ranker` chooses it; empty, or
 
 | Member of a ranker | Meaning |
 |---|---|
-| `rank(found, text)` | Returns the entries `{ row, key, score }` in order. They come with the best match first; `score` is 1 for the best, and 0 for all with no text. With no text, an entry may have a `section`, the heading of its row; a list whose rows have sections of their own keeps those. Called for every key typed, so it has to be quick. |
+| `rank(found, text)` | Returns the entries `{ row, key, score }` in order. They come with the best match first; `score` is 1 for the best, and 0 for all with no text. An entry may have a `section`, the heading of its row, as long as the rows of a section are together; a list whose rows have sections of their own keeps those. Called for every key typed, so it has to be quick. |
 | `picked(key, text)` | Optional: a row was picked. `text` is empty when the row was not found by it. |
 | `forget(key)` | Optional: forgets a row, or every row without a key. |
 | `save()`, `load(saved)` | Optional: what the ranker keeps, as JSON. The kernel writes it to `state.json` under the ranker's name and never reads it. `load` gets `undefined` at first. |
@@ -551,6 +551,7 @@ without `global` wins over a `global` entry of the same key.
 | `preview(content)` | Optional: shows this beside the rows, without taking the focus; `null` takes it away. `hide()` does too. |
 | `escape()` | Optional: closes as escape does, for a host whose escape key is a hotkey. |
 | `displayName`, `keysOnly` | Optional: its name for a person, and whether it draws keys only, so it cannot be the launcher's own. |
+| `drawsKeys` | Optional: `true` when it draws the key of a row itself, from `keybinding`. |
 | `picture(style, appearance)` | Optional: how it looks with this style in `"light"` or `"dark"`, as the address of an image. It opens nothing. The settings window shows it on Appearance and on the page of its plugin. |
 | `isAvailable()` | Optional: whether it can draw now, asked before each list. While it says no, the launcher's own presenter draws. |
 | `style()` | Optional: its own settings, put over `quickOpen.style` in the view. |
@@ -558,7 +559,8 @@ without `global` wins over a `global` entry of the same key.
 `view` is `{ placeholder, query, selected, rows }`. A row has `label`, `description`, `icon`
 and `enabled`, and, when the row has them, `kind`, `id`, `section` (its heading, drawn where
 it changes) and `positions` (the places in `label` of the letters the query matched). The
-chooser ignores `kind`, `id` and `positions`. `mnemonic` (the letter that picks the row) and `repeat` (a held
+chooser ignores `kind`, `id` and `positions`. `keybinding` is the signs of its key, such as `["⇧", "⌘", "P"]`, for a presenter
+with `drawsKeys`; for another one the key is in the description. `mnemonic` (the letter that picks the row) and `repeat` (a held
 key picks it again) are for a presenter with keys. `next` says what a pick does when it does not
 close the launcher: `"level"` leads to more rows, `"stay"` keeps these. A view with `delay` is
 drawn after so many seconds, but takes its keys at once. `style` is the setting `quickOpen.style` without

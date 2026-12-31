@@ -153,6 +153,25 @@ describe("the rows you used and the others", () => {
         assert.deepEqual(await rows(made), [["Pear", undefined], ["Apple", undefined], ["Fig", undefined]])
     })
 
+    it("keep their headings while you type, where use decides first", async () => {
+        const made = start(["Pear", "Apple", "Plum", "Grape"], { "ranking.whenTyped": "first" })
+        await pick(made, "Plum")
+        const typed = async (text) => { await made.host.type(text); return made.host.view.rows.map((row) => [row.label, row.section]) }
+        await shown(made)
+        const found = await typed("p")
+        assert.deepEqual([found[0], new Set(found.slice(1).map(([, section]) => section))], [["Plum", "Recently used"], new Set(["Other"])])
+        assert.deepEqual([found.length, made.host.view.rows[0].positions], [4, [0]], "the letters that match stay marked")
+        // Of the rows found none was used, so there is nothing to tell apart.
+        assert.deepEqual(await typed("pear"), [["Pear", undefined]])
+        for (const settings of [{ "ranking.whenTyped": "first", "ranking.sections": false }, { "ranking.whenTyped": "bonus" }]) {
+            const other = start(["Pear", "Plum"], settings)
+            await pick(other, "Plum")
+            await shown(other)
+            await other.host.type("p")
+            assert.deepEqual(other.host.view.rows.map((row) => row.section), [undefined, undefined], JSON.stringify(settings))
+        }
+    })
+
     it("are the last used up to a number, then all by name, as in VS Code", async () => {
         const made = start(["Pear", "Apple", "Fig", "Kiwi"], { "ranking.history": 2, "ranking.unused": "alphabetical", "ranking.sections": false })
         assert.deepEqual((await rows(made)).map(([label]) => label), ["Apple", "Fig", "Kiwi", "Pear"])

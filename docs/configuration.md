@@ -66,6 +66,7 @@ It is kept in macOS's Keychain and never in `settings.json`; one that you write 
 - `quickOpen.screen`: the screen the launcher opens on: `focusedWindow` (the default), `mouse` or `primary`.
 - `quickOpen.preserveInput`: for how many seconds after closing the text comes back. `0` always opens the launcher empty.
 - `quickOpen.showToggled`: On or Off beside a command that switches something, such as Toggle Dark Mode. `false` leaves it out.
+- `quickOpen.showKeybindings`: `false` leaves out the key beside a command. RichChooser draws it as keys at the right.
 - `quickOpen.compact`: `true` shows only the search field until you type. Arrow down shows the list.
 
 ## Files
@@ -261,7 +262,7 @@ These settings are on the page Search of the settings window.
 | `ranking.usage`: which of the rows you used come first | `recency` (default): used last. `frequency`: used most. `frecency`: used often, where older use counts less |
 | `ranking.history` | How many of the rows you used come first (`50`), with nothing typed or where your use decides first |
 | `ranking.unused`: the order of the rows you did not use | `given` (default): as the list gives them, commands and apps by name. `alphabetical`: all by name |
-| `ranking.sections` | `true` (default) says where the rows you used begin, and where the others do |
+| `ranking.sections` | `true` (default) says where the rows you used begin, and where the others do. While you type it does so with `"ranking.whenTyped": "first"`, as in VS Code; otherwise the used rows are among the others |
 | `ranking.whenTyped`: what your use does once you type | `ignore`: nothing. `tiebreak`: decides between equal matches. `bonus` (default): counts beside the match. `first`: used rows come before all others that match |
 | `ranking.learn`: puts first what you picked for the same text before | `true` (default), `false` |
 | `quickOpen.ranker`: what orders the rows | `ranking` (default), a ranker of a [plugin](plugins.md), or empty for the match alone |
@@ -415,6 +416,7 @@ The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws th
 - `richchooser.width` and `richchooser.textSize` are in points. Without them they are those of the look.
 - `quickOpen.style` goes over the theme, so one colour of yours can replace the theme's. The settings of `chooser.` are not.
 - The settings window shows a picture of the list on the pages Appearance and RichChooser, in light or dark mode. It is beside the settings, or above them in a narrow window. It follows each change. This needs version 0.21 of the Spoon.
+- On a slow Mac: `plain` draws in about a third of the time of the other looks, and `"quickOpen.showKeybindings": false` saves up to a third in those. Themes and headings cost next to nothing. On an M-series Mac a draw takes 2 ms with `plain` and 7 to 12 ms with the others.
 - To go back, take `quickOpen.presenter` away. While the Spoon is not loaded, the launcher draws the list itself.
 
 ### Tiles

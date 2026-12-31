@@ -13,7 +13,7 @@ const schema = require("./schema.js")
 const styles = require("./style.js")
 const pickerFields = require("./pickers.js")
 const requiresStore = require("./requires.js")
-const { symbols } = require("../lib/chord.js")
+const { symbols, signs } = require("../lib/chord.js")
 const panel = require("../lib/panel.js")
 
 /**
@@ -45,8 +45,9 @@ const panel = require("../lib/panel.js")
  * @property {string} placeholder
  * @property {string} query
  * @property {{ label: string, description?: string, icon?: any, enabled: boolean, kind?: string,
- *   id?: string, section?: string, positions?: number[] }[]} rows What to draw, all of it and in
- *   this order. `positions` are the places in `label` of the letters the query matched.
+ *   id?: string, section?: string, positions?: number[], keybinding?: string[] }[]} rows What to draw,
+ *   all of it and in this order. `positions` are the places in `label` of the letters the query
+ *   matched, `keybinding` the signs of its keys for a presenter that `drawsKeys`.
  * @property {number} selected The row to highlight
  * @property {boolean} [selectQuery] The query is from last time: typing replaces it
  * @property {string} [screen] The setting `quickOpen.screen`, when it is not the default
@@ -57,6 +58,7 @@ const panel = require("../lib/panel.js")
  * @typedef {object} Presenter What draws the picker. One is active for the whole launcher.
  * @property {string} [displayName] Its name for a person
  * @property {boolean} [keysOnly] It draws keys and takes no text
+ * @property {boolean} [drawsKeys] It draws the key of a row itself. Otherwise the key is in the description
  * @property {() => boolean} [isAvailable] Whether it can draw now. The launcher's own draws in its place when not
  * @property {() => Record<string, any>} [style] Its own settings, put over the style all presenters share
  * @property {(view: PresenterView) => void} show Opens the picker, or draws a new level in the open one
@@ -79,7 +81,7 @@ const panel = require("../lib/panel.js")
  * @property {string} [displayName] Its name for a person
  * @property {(found: { row: Row, key: string, score: number }[], text: string) => { row: Row, key: string, score: number, section?: string }[]} rank
  *   Returns the same entries in order. They come with the best match first; `score` is 1 for the best and 0 with no text.
- *   With no text, an entry may have a `section` for its row
+ *   An entry may have a `section` for its row, when the rows of a section are together
  * @property {(key: string, text: string) => void} [picked] A row was picked. `text` is empty when the row was not found by it
  * @property {(key?: string) => void} [forget] Forgets a row, or every row
  * @property {() => any} [save] What to keep, as JSON
@@ -322,6 +324,7 @@ function create(host, options = {}) {
             hint: { type: "string", description: "What you are told when it is not true and no command helps." },
         } }, description: "Experimental. Context keys of your own, by name, for a when clause or for what a command requires." },
         "quickOpen.showToggled": { category: "Appearance", type: "boolean", default: true, description: "Shows On or Off beside a command that switches something, such as Toggle Dark Mode." },
+        "quickOpen.showKeybindings": { category: "Appearance", type: "boolean", default: true, description: "Shows the key of a command beside it. Drawn as keys it takes a little longer; switch it off on a slow Mac." },
         "quickOpen.compact": { category: "Appearance", type: "boolean", default: false, description: "Shows only the search field until you type. Arrow down shows the list, with your favorites." },
         "quickOpen.presenter": { category: "Appearance", order: 0, type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
         "quickOpen.style": { category: "Appearance", type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
@@ -985,10 +988,10 @@ function create(host, options = {}) {
         const ofRow = (key) => ["viewItem", "activePicker", "hasQuery"].includes(key) || contextKeys.get(key)?.item
         const works = (clause) => when.evaluate(clause, test) || when.keys(clause).some(ofRow)
         const found = keybindings.findLast((entry) => entry.command === id && entry.args === undefined && works(entry.when))
-        return found && symbols(found.chord)
+        return found?.chord
     }
 
-    // Whether what a command switches is on now, and its key. A state that is still being read
+    // For a command's row: whether what it switches is on now, and its key. A state that is still being read
     // is left out, and the rows are drawn again once it is there.
     function besideCommand(command, ctx) {
         const test = lookup(ctx)
@@ -997,7 +1000,7 @@ function create(host, options = {}) {
             const isOn = when.evaluate(command.toggled, test)
             if (!when.keys(command.toggled).some((key) => contextState.get(ctx)?.pending.has(key))) state = isOn ? "On" : "Off"
         }
-        return [state, firstChord(command.id, test)].filter(Boolean).join("  ") || undefined
+        return { description: state, keybinding: settings["quickOpen.showKeybindings"] ? firstChord(command.id, test) : undefined }
     }
 
     // After its command ran, a state is read anew by the lists that show it.
@@ -1019,7 +1022,7 @@ function create(host, options = {}) {
             if (!when.evaluate(command.when, test)) continue
             rows.push({
                 kind: "command", id: command.id, label: titleOf(command).replace("${query}", "…"),
-                description: besideCommand(command, ctx), keywords: [...list(command.keywords), command.id], command: command.id, icon: command.icon,
+                ...besideCommand(command, ctx), keywords: [...list(command.keywords), command.id], command: command.id, icon: command.icon,
             })
         }
         // Two of one title are told apart by their ids, as VS Code does. The dots say only that one asks.
@@ -1108,7 +1111,7 @@ function create(host, options = {}) {
         const marked = rows.map((row) => {
             const need = needOf(row)
             if (!need) return row
-            const shown = { ...row, description: `Needs ${requires.nameOf(need)}` }
+            const shown = { ...row, description: `Needs ${requires.nameOf(need)}`, keybinding: undefined }
             if (positions.has(row)) positions.set(shown, positions.get(row))
             return shown
         })
@@ -1148,7 +1151,7 @@ function create(host, options = {}) {
             const command = commands.get(id)
             return command ? [{
                 kind: "command", id, key: `view:${spec.name}:${index}`, command: id, args, mnemonic, after, repeat, when: clause && command.when ? `(${clause}) && (${command.when})` : clause ?? command.when,
-                label: title ?? (command.title ?? id).replace("${query}", "…"), icon: icon ?? command.icon, description: besideCommand(command, ctx),
+                label: title ?? (command.title ?? id).replace("${query}", "…"), icon: icon ?? command.icon, ...besideCommand(command, ctx),
             }] : []
         })
     }
@@ -1296,6 +1299,9 @@ function create(host, options = {}) {
         const seen = new Set()
         const rows = []
         const positions = level.positions = new Map()
+        // The ranker's headings. A row with a heading of its own source has it in the row.
+        const headings = level.headings = new Map()
+        const ranked = level.combined.some((row) => row.section) ? undefined : headings
         const add = (row, extra) => {
             const key = rowKey(row)
             if (seen.has(key) || !visible(row)) return false
@@ -1315,14 +1321,12 @@ function create(host, options = {}) {
                     if (add(row, section.title ? { section: section.title } : null)) count++
                 }
             }
-            const headings = new Map()
-            const ownSections = level.combined.some((row) => row.section)
-            for (const row of isGiven ? level.combined : bySection(ordered(level.combined, "", undefined, false, headings), level.combined)) add(row, !ownSections && headings.has(row) ? { section: headings.get(row) } : null)
+            for (const row of isGiven ? level.combined : bySection(ordered(level.combined, "", undefined, false, ranked), level.combined)) add(row)
         } else {
             for (const name of names) {
                 for (const row of level.searches.get(name)?.rows ?? []) if (row.first) add(row)
             }
-            for (const row of ordered(level.combined, text, positions)) add(row)
+            for (const row of ordered(level.combined, text, positions, false, ranked)) add(row)
             for (const row of level.combined) if (row.alwaysShow) add(row)
         }
         for (const name of names) {
@@ -1392,10 +1396,11 @@ function create(host, options = {}) {
             ...(settings["quickOpen.screen"] !== KERNEL_SETTINGS["quickOpen.screen"].default ? { screen: settings["quickOpen.screen"] } : {}),
             ...(Object.keys(drawn).length ? { style: drawn } : {}),
             rows: rows.map((row) => {
-                const shown = { label: row.label, description: row.description, icon: themed(row.icon), enabled: row.enabled !== false }
+                const isText = row.keybinding && !active.drawsKeys
+                const shown = { label: row.label, description: isText ? [row.description, symbols(row.keybinding)].filter(Boolean).join("  ") : row.description, icon: themed(row.icon), enabled: row.enabled !== false }
                 // Ordered by what is typed, the rows of a section are no longer together.
                 // What only a richer presenter draws is there when the row has it.
-                const more = { kind: row.kind, id: row.id, section: level.positions.has(row) ? undefined : row.section, mnemonic: row.mnemonic, repeat: row.repeat, next: nextOf(row), positions: level.positions.get(row) }
+                const more = { kind: row.kind, id: row.id, section: level.headings.get(row) ?? (level.positions.has(row) ? undefined : row.section), keybinding: row.keybinding && !isText ? signs(row.keybinding) : undefined, mnemonic: row.mnemonic, repeat: row.repeat, next: nextOf(row), positions: level.positions.get(row) }
                 for (const [key, value] of Object.entries(more)) if (value !== undefined) shown[key] = value
                 return shown
             }),

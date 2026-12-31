@@ -97,6 +97,21 @@ describe("the keywords of a command", () => {
 })
 
 describe("commands of one title", () => {
+    it("show their key in the description, as keys where the presenter draws them, or not at all", async () => {
+        const lamp = () => ({ name: "lamp", context: { lampOn: () => true }, commands: [{ id: "lamp.toggle", title: "Toggle Lamp", toggled: "lampOn", run: () => {} }], keybindings: [{ key: "shift+cmd+l", command: "lamp.toggle" }], pickers: [{ name: "all", sources: ["commands"] }] })
+        const row = async (drawsKeys, settings) => {
+            const { kernel, host } = setup([lamp], { settings: JSON.stringify(settings) })
+            Object.assign(host.presenter, { drawsKeys })
+            kernel.enter({ picker: "all" })
+            await tick()
+            const { description, keybinding } = host.view.rows[0]
+            return [description, keybinding]
+        }
+        assert.deepEqual(await row(false, {}), ["On  ⇧⌘L", undefined])
+        assert.deepEqual(await row(true, {}), ["On", ["⇧", "⌘", "L"]])
+        for (const drawsKeys of [true, false]) assert.deepEqual(await row(drawsKeys, { "quickOpen.showKeybindings": false }), ["On", undefined])
+    })
+
     it("show their ids", async () => {
         const two = () => ({ name: "two", commands: ["a", "b", "c"].map((id) => ({ id: `two.${id}`, title: { a: "Same", b: "same…", c: "Other" }[id], run: () => {} })), keybindings: [{ key: "cmd+b", command: "two.b" }], pickers: [{ name: "all", sources: ["commands"] }] })
         const { kernel, host } = setup([two])

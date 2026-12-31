@@ -1690,3 +1690,9 @@ The entry of `richchooser.theme` for no theme is called "Default": the owner fou
 
 ## [2026-12-31] decision | The descriptions of the looks name no product
 Owner, asked whether they may say "like Raycast": "Without names". The settings say what each look is like in plain words. The same holds for the layouts, if looks become layouts.
+
+## [2026-12-31] decision | Headings while typing, and keybindings drawn as keys
+Owner: "add headings while typing and the keybindings on the right -> check if it is expensive. and make this configureabel. since if someone is on a slow computer we dont want it".
+- Headings while typing need the used rows together, so they are there with `ranking.whenTyped` `first`, as in VS Code, and `ranking.sections` switches them off. With `bonus` the used rows are among the others.
+- `quickOpen.showKeybindings` switches the keys off. A presenter with `drawsKeys` gets them in `keybinding`; for the others they stay in the description.
+- Measured on an M5 Pro with RichChooser 0.21.3, a list of 40 rows drawn into a picture, median of 9: standard 7 ms, with headings 7, with keys 9. plain 2, 2, 2. vivid 5, 6, 8. large 7, 7, 9. compact 8, 8, 12. A theme changes nothing in it, and takes 11 to 14 ms once after a load.

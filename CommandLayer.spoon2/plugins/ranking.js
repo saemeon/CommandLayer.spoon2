@@ -83,8 +83,9 @@ module.exports = (cl) => {
         const orders = [...(role === "first" ? [(a, b) => b.learned - a.learned, byUse, byMatch] : [byMatch, byUse]), ...(cl.setting("unused") === "alphabetical" ? [byName] : [])]
         scored.sort((a, b) => orders.reduce((sofar, order) => sofar || order(a, b), 0) || a.index - b.index)
         // A list of which nothing or everything was used needs no headings.
-        const isUsed = (each) => each.use >= 0
-        if (text.trim() || !cl.setting("sections") || !scored.some(isUsed) || scored.every(isUsed)) return scored.map((each) => each.entry)
+        const isUsed = (each) => each.use >= 0 || each.learned > 0
+        // Unless use decides first, the used rows are among the others.
+        if (role !== "first" || !cl.setting("sections") || !scored.some(isUsed) || scored.every(isUsed)) return scored.map((each) => each.entry)
         return scored.map((each) => ({ ...each.entry, section: isUsed(each) ? HEADINGS[cl.setting("usage")] : "Other" }))
     }
 
@@ -127,7 +128,7 @@ module.exports = (cl) => {
                 enumDescriptions: ["As the list gives them: commands and apps by name, tabs and windows as they are open, and so on.", "All by name, whatever they are."],
                 description: "The order of the rows you did not use.",
             },
-            sections: { category: "Search", order: 3.3, type: "boolean", default: true, description: "Says where the rows you used begin, and where the others do." },
+            sections: { category: "Search", order: 3.3, type: "boolean", default: true, description: "Says where the rows you used begin, and where the others do. While you type it does so if use decides first." },
             learn: { category: "Search", order: 5, type: "boolean", default: true, description: "Puts first what you picked for the same text before." },
         },
         // Read in the tools' code or documentation on 2026-12-30. They come close: a tool can have its own
