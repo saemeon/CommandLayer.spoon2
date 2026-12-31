@@ -1,4 +1,5 @@
-// Changes the selected text in its place: JSON through jq, and upper and lower case.
+// Changes the selected text in its place: JSON through jq, upper and lower case, Base64 and web
+// addresses. Pastes what was copied without its formatting or as Markdown, and makes hashes and UUIDs.
 
 "use strict"
 
@@ -23,6 +24,10 @@ const CASES = {
     CONSTANT_CASE: named((words) => words.join("_").toUpperCase()),
 }
 const SHORT = 60
+
+const HASHES = { "SHA-256": "256", "SHA-512": "512", "SHA-1": "1", MD5: null }
+// What a text that was no text before it was encoded looks like.
+const NO_TEXT = /[\0\ufffd]/
 
 const short = (text) => { const line = text.trim().replace(/\s+/g, " "); return line.length > SHORT ? `${line.slice(0, SHORT)}…` : line }
 
@@ -51,12 +56,60 @@ function plugin(cl) {
         },
     })
 
+    const NOTHING = "No text selected or copied"
+    const HANDED = { item: selection }
+
+    /** The text in another code; undefined when it is not in the one that it is read from. */
+    async function base64(text, options, end = (each) => each) {
+        const { code, stdout } = await cl.exec("/usr/bin/base64", options, { input: text })
+        return code === 0 && stdout && !NO_TEXT.test(stdout) ? end(stdout) : undefined
+    }
+    /** @type {Record<string, (text: string) => Promise<string | undefined>>} */
+    const codes = {
+        "Encode as Base64": (text) => base64(text, [], (given) => given.replace(/\s+/g, "")),
+        "Decode from Base64": (text) => base64(text.replace(/\s+/g, ""), ["-D"]),
+        "Encode for a URL": async (text) => encodeURIComponent(text),
+        "Decode from a URL": async (text) => { try { return decodeURIComponent(text.replace(/\+/g, " ")) } catch { return undefined } },
+    }
+
+    async function codeRows({ item }, ctx) {
+        const text = await textOf(item, ctx)
+        const given = await Promise.all(Object.entries(codes).map(async ([name, change]) => ({ name, result: text && await change(text) })))
+        return given.filter(({ result }) => result !== undefined && result !== "" && result !== text).map(({ name, result }) => ({ label: name, value: name, description: short(result) }))
+    }
+
+    // Of the selected text, else of the file selected in Finder, else of the copied text.
+    async function hash({ item: given, form }, ctx) {
+        const item = given ?? await cl.contextValue(ctx, "finderSelection")
+        if (!Object.hasOwn(HASHES, form)) { cl.alert(`There is no hash "${form}"`); return undefined }
+        const text = item?.path ? undefined : await textOf(item, ctx)
+        if (text === "") { cl.alert(NOTHING); return undefined }
+        const [program, options] = HASHES[form] ? ["/usr/bin/shasum", ["-a", HASHES[form]]] : ["/sbin/md5", ["-q"]]
+        const { code, stdout } = await cl.exec(program, item?.path ? [...options, item.path] : options, text === undefined ? {} : { input: text })
+        const [sum] = /[0-9a-f]{32,}/.exec(stdout) ?? []
+        if (code !== 0 || !sum) { cl.alert("The hash could not be made"); return undefined }
+        await cl.executeCommand("system.copy", { text: sum })
+        cl.alert(`Copied the ${form} of ${item?.path ? item.label ?? "the file" : "the text"}`)
+        return undefined
+    }
+
+    // `clipboard` is empty for a private copy, so the formatted form of one is not read either.
+    async function pasteAs(isMarkdown, ctx) {
+        const text = await cl.contextValue(ctx, "clipboard")
+        if (!text) { cl.alert("No text is copied"); return undefined }
+        const html = isMarkdown ? cl.host.clipboard.readHTML() : null
+        if (!html) return cl.executeCommand("system.paste", { text })
+        const { code, stdout } = await cl.exec("pandoc", ["--from", "html-native_divs-native_spans", "--to", "gfm-raw_html", "--wrap", "none"], { input: html })
+        if (code !== 0) { cl.alert("pandoc could not read what is copied"); return undefined }
+        return cl.executeCommand("system.paste", { text: stdout.trim() })
+    }
+
     return {
         name: "text", displayName: "Text",
-        description: "Changes the selected text in its place: formats JSON, and changes between upper and lower case, camelCase, snake_case and others. Without a selection it changes the text that you copied. JSON is formatted by jq, which macOS brings.",
-        links: { jq: "https://jqlang.org" },
+        description: "Changes the selected or copied text: formats JSON with jq, changes upper and lower case, and encodes Base64 and web addresses. Pastes a copy without its formatting, or as Markdown with pandoc. Makes hashes and UUIDs.",
+        links: { jq: "https://jqlang.org", pandoc: "https://pandoc.org" },
         configuration: { indent: { type: "integer", minimum: 1, maximum: 7, default: 2, description: "How many spaces each level of formatted JSON is indented." } },
-        context: { jqInstalled: { title: "jq", instant: true, get: () => cl.host.hasProgram("jq"), hint: "brew install jq" } },
+        context: { jqInstalled: { title: "jq", instant: true, get: () => cl.host.hasProgram("jq"), hint: "brew install jq" }, pandocInstalled: { title: "pandoc", instant: true, get: () => cl.host.hasProgram("pandoc"), hint: "brew install pandoc" } },
         commands: [
             { ...json("formatJson", "Format JSON", () => ["--indent", String(cl.setting("indent"))]), keywords: ["beautify", "pretty"] },
             { ...json("minifyJson", "Minify JSON", () => ["--compact-output"]), keywords: ["compact"] },
@@ -73,6 +126,27 @@ function plugin(cl) {
                     return give(item, CASES[form](text))
                 },
             },
+            {
+                id: "text.encode", title: "Encode or Decode…", category: "Text", keywords: ["base64", "url", "percent", "escape"], icon: { symbol: "arrow.left.arrow.right" },
+                args: { ...HANDED, form: { placeholder: "Into which form", options: codeRows, empty: NOTHING } },
+                run: async ({ item, form }, ctx) => {
+                    if (!Object.hasOwn(codes, form)) { cl.alert(`There is no form "${form}"`); return undefined }
+                    const text = await textOf(item, ctx)
+                    const result = text && await codes[form](text)
+                    if (!result) { cl.alert(text ? "The text is not in that form" : NOTHING); return undefined }
+                    return give(item, result)
+                },
+            },
+            {
+                id: "text.copyHash", title: "Copy Hash…", category: "Text", keywords: ["checksum", "sha256", "md5"], icon: { symbol: "number" },
+                args: { item: { ...selection, kind: ["text", "file"] }, form: { placeholder: "Which hash", options: Object.keys(HASHES) } }, run: hash,
+            },
+            {
+                id: "text.pasteUuid", title: "Paste UUID", category: "Text", keywords: ["guid", "random", "insert"], icon: { symbol: "key" },
+                run: async () => cl.executeCommand("system.paste", { text: (await cl.exec("/usr/bin/uuidgen", [])).stdout.trim().toLowerCase() }),
+            },
+            { id: "text.pastePlain", title: "Paste as Plain Text", category: "Text", keywords: ["formatting", "unformatted"], icon: { symbol: "doc.plaintext" }, run: (args, ctx) => pasteAs(false, ctx) },
+            { id: "text.pasteMarkdown", title: "Paste as Markdown", category: "Text", keywords: ["pandoc", "html"], icon: { symbol: "doc.text" }, requires: ["pandocInstalled"], run: (args, ctx) => pasteAs(true, ctx) },
         ],
     }
 }

@@ -72,7 +72,7 @@ describe("system", () => {
         await tick()
         assert.deepEqual(host.labels().filter((label) => /System|Screenshot/.test(label)).sort(), [
             "Screenshot: Capture Entire Screen", "Screenshot: Capture Selected Portion", "Screenshot: Copy Entire Screen",
-            "Screenshot: Copy Selected Portion", "Screenshot: Show Toolbar", "System: Emoji & Symbols", "System: Empty Trash…",
+            "Screenshot: Copy Selected Portion", "Screenshot: Show Toolbar", "System: Eject…", "System: Emoji & Symbols", "System: Empty Trash…",
             "System: Lock Screen", "System: Log Out…", "System: Restart…", "System: Shut Down…", "System: Sleep", "System: Start Dictation",
             "System: Start Screen Saver", "System: Toggle Dark Mode",
         ])

@@ -35,6 +35,7 @@ A prefix of a word ends with a space.
 | `icons ` | Icons | [Codicons](#codicons) |
 | `imdb ` | IMDb: Search for… | [IMDb](#imdb) |
 | `issues ` | Your Issues | [GitHub](#github) |
+| `large ` | Large Type: Show… in Large Type | [Large Type](#large-type) |
 | `linear ` | Linear | [Linear](#linear) |
 | `menus ` | App Menus | [App Menus](#app-menus) |
 | `note ` | Notes: New Note… | [Notes](#notes) |
@@ -275,7 +276,7 @@ Keeps the rows you choose at the top of the first list. Press cmd+k on a row, su
 
 ### Files
 
-Lists recent files and finds files by name, with Spotlight. Opens them, also in the editor or terminal, shows them in Finder, and copies or moves them. A second list has your downloads, the latest first.
+Lists recent files and finds files by name, with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. A second list has your downloads, the latest first.
 
 Prefix: `files `, `downloads `
 
@@ -402,6 +403,12 @@ Draws a list as tiles, each with a key that runs it. Home, the media controls an
 ### Keyboard Layouts
 
 Switches the keyboard layout or the input method. Lists those that are switched on in System Settings, Keyboard.
+
+### Large Type
+
+Shows the selected text, or what you type, in large letters across the screen, such as a phone number or a code. A click or escape takes it away.
+
+Prefix: `large `
 
 ### Launcher
 
@@ -647,7 +654,7 @@ Prefix: `states `
 
 ### System
 
-Locks, restarts and shuts down the Mac, empties the trash, starts dictation, takes screenshots and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.
+Locks, restarts and shuts down the Mac, empties the trash, ejects disks, starts dictation, takes screenshots and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.
 
 ### System Settings
 
@@ -676,9 +683,11 @@ Opens folders and runs commands in the terminal app that you choose in the setti
 
 ### Text
 
-Changes the selected text in its place: formats JSON, and changes between upper and lower case, camelCase, snake_case and others. Without a selection it changes the text that you copied. JSON is formatted by jq, which macOS brings.
+Changes the selected or copied text: formats JSON with jq, changes upper and lower case, and encodes Base64 and web addresses. Pastes a copy without its formatting, or as Markdown with pandoc. Makes hashes and UUIDs.
 
 Can use jq: brew install jq.
+
+Can use pandoc: brew install pandoc.
 
 | Setting | Default | What it does |
 | --- | --- | --- |

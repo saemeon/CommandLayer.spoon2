@@ -13,6 +13,14 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
+- **Plugins that could come next.** The owner picks. What is built is in `docs/reference.md`. Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
+  - Small: a new file from a folder of templates. Time zones, calendar week and Unix time, if `qalc` does not do them already. Add the selected text to what is copied.
+  - Small to medium: go to a folder in an Open or Save dialog, to be tried first. The recent documents of one app, if Spotlight can answer it. Jira, with a token.
+  - Medium: save the windows of a project and put them back.
+- **The launcher itself.**
+  - Small: send the typed text to a web search or another command although rows match.
+  - Medium: collect several rows, then act on all. Pick from the lines that a script gives. Pass the result of a command to the next one.
+- **Decided against** (`devdocs/log.md`): Dia, a chat window, a speed test, a tool for regular expressions, widgets, suggested keybindings.
 - Voice, what is left to try (`devdocs/voice.md`): a list of what was heard and what was picked, to work from real mistakes; Whisper in place of Apple's recogniser; Siri, "maybe for later" (owner): a shortcut that passes a sentence on, by a way without `hs2`, or Siri AI once it is out of its preview.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - Beside a row: tags. Instead of a list: a grid. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
@@ -36,13 +44,12 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - A view for the private media control plugin: plain commands in a key panel, with the owner's choice of keys.
 - Key panels: `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer); a key such as `/` that opens the same rows in the list, to search them (vscode-which-key).
 - "Clone Repository…" also on a page inside a GitHub repository, such as an issue. Now it is offered on the repository's main page only.
-- Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file, a page as Markdown), m1ddc (an external screen), yt-dlp. Asked and not wanted now: `networkQuality`, and the confetti tool of gradigit beside Raycast's.
+- Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file), m1ddc (an external screen). Asked and not wanted now: `networkQuality`, and the confetti tool of gradigit beside Raycast's.
 - A chat window of our own: not wanted (owner, 2026-12-29: "should we just dispatch? … more in our spirit"). Questions open in Claude's app or in Claude Code.
 - Voice, the steps of `devdocs/design.md`, "From a text to what runs": a better input, such as cleaning the text while it is spoken, or Siri AI in place of Apple's recogniser; a matcher that suggests several commands for one sentence, such as "turn the TV off and my light on", as one row with `runCommands` (owner: "an idea for later").
 - A command id for each link and shell command of the person, so that keys, voice and `requires` treat them like any command; `kernel.js` in several files.
 - What a command requires (an experiment since 0.100.0, `devdocs/log.md`), the next steps once the owner has used it: whether another plugin is on, as `config.<plugin>.enabled`; `<command>.requires` in the settings window, and a completion of the ids in an editor; escape while a command waits; how to switch a state off; other comparisons than "is equal to", such as a volume of at least 20 (owner: equal is "okay for now"); the home server's NAS and containers.
 - Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows
-- From Raycast's store (1,600 extensions by downloads, 2026-12-31, `devdocs/log.md`), proposed and not started. As Spoons: text from the screen, timers, a keyboard lock for cleaning.
 - Plugins, noted only, the owner decides when they start: calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
 - From Hammerspoon's whole API (read 2026-12-30, version 2.0.1), noted and not started:
@@ -249,6 +256,15 @@ done when: seen on screen (owner)
 - [ ] a made-up value for the token in `settings.json`: an alert that does not show it, and a mark in the editor
 - [ ] Todoist, with an account: `todoist ` lists the same tasks as Todoist's Today; Complete, also on a task that repeats; Open in the browser and in the app; Add Task… with a date, a project and a priority; a wrong token asks for another
 - [ ] Notion, with an account: `notion ` lists what was edited last, and finds a page and a database by title; a pick opens each in the browser, and with `notion.openIn` as `app` in Notion's app
+
+#### Files, text, disks and Large Type, on screen
+done when: seen on screen (owner)
+- [ ] "Quick Look" on a file selected in Finder: the panel is in front, and closes with escape or its button
+- [ ] "Rename…", "Compress" and "New Folder…" on files in Finder
+- [ ] "Paste as Plain Text" and, with pandoc, "Paste as Markdown" of a part of a web page
+- [ ] "Encode or Decode…" replaces the selected text; "Paste UUID" and "Copy Hash…"
+- [ ] "Eject…" lists a stick or a disk image and ejects it, and says why when a file on it is open
+- [ ] "Show in Large Type" and `large `: a short and a long text fill the screen, and a click or escape takes them away
 
 #### Video, Linear and Slack, on screen
 done when: seen on screen (owner)

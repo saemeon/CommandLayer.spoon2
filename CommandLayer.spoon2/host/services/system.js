@@ -31,9 +31,15 @@ module.exports = (host) => ({
     sleep: () => hs.power.systemSleep(),
     startScreenSaver: () => hs.power.startScreensaver(),
 
+    /** The volumes that can be ejected: disks, sticks, disk images and shares, but not the Mac's own. */
+    ejectable: () => Object.entries(hs.fs.volumes() ?? {}).filter(([, volume]) => !volume.isRootFileSystem && !volume.isInternal && volume.isBrowsable !== false)
+        .map(([path, { name, isLocal = true, totalCapacity = 0 }]) => ({ path, name: name ?? path.split("/").pop() ?? path, isLocal, size: totalCapacity })),
+
     clipboard: {
         read: () => hs.pasteboard.readString(),
         write: (text) => hs.pasteboard.writeString(text),
+        // The formatted form of a copy, or null. A caller looks first whether the copy is private.
+        readHTML: () => hs.pasteboard.readHTML(),
         // The files themselves, as Finder copies them.
         writeFiles: (paths) => hs.pasteboard.writeURLs(paths.map((path) => hs.fs.urlFromPath(path))),
     },

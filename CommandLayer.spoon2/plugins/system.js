@@ -118,6 +118,17 @@ function plugin(cl) {
         return cl.executeCommand("appmenus.select", { app, path })
     }
 
+    const diskRows = () => cl.host.ejectable().map(({ path, name, isLocal, size }) => ({
+        kind: "disk", id: path, path, label: name, isLocal, icon: { file: path },
+        description: [isLocal ? "" : "Network", size >= 1e9 ? `${(size / 1e9).toFixed(size < 1e10 ? 1 : 0)} GB` : size ? `${Math.round(size / 1e6)} MB` : ""].filter(Boolean).join(" · "),
+    }))
+
+    // diskutil, since it says why a disk stays, such as a file on it that is open.
+    async function eject({ disk: { path, label, isLocal } }) {
+        const { code, stdout, stderr } = await cl.exec("/usr/sbin/diskutil", [isLocal === false ? "unmount" : "eject", path])
+        cl.alert(code === 0 ? `${label} can be removed` : `${label} stays: ${(stderr.trim() || stdout.trim()).split("\n")[0]}`)
+    }
+
     // macOS's own shortcuts, so the system takes the picture.
     const capture = (id, title, modifiers, key) => ({
         id: `system.${id}`, title, category: "Screenshot", icon: { symbol: id.startsWith("copy") ? "doc.on.clipboard" : "camera" },
@@ -126,7 +137,7 @@ function plugin(cl) {
 
     return {
         name: "system", displayName: "System",
-        description: "Locks, restarts and shuts down the Mac, empties the trash, starts dictation, takes screenshots and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.",
+        description: "Locks, restarts and shuts down the Mac, empties the trash, ejects disks, starts dictation, takes screenshots and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.",
         commands: [
             { id: "system.open", run: (args) => open(args, "open", false) },
             { id: "system.reveal", run: (args) => open(args, "reveal", true) },
@@ -160,6 +171,10 @@ function plugin(cl) {
             action("logOut", "Log Out…", "rectangle.portrait.and.arrow.right", () => script("Log Out", 'tell application "System Events" to log out'), "Log out now?"),
             // Finder fails on a trash that is empty already.
             action("emptyTrash", "Empty Trash…", "trash", () => script("Empty Trash", 'tell application "Finder" to if (count of items in trash) > 0 then empty trash'), "Empty the trash? This cannot be undone."),
+            {
+                id: "system.eject", title: "Eject…", category: "System", keywords: ["disk", "drive", "unmount", "usb"], icon: { symbol: "externaldrive" },
+                args: { disk: { kind: "disk", pick: "system.disks", placeholder: "Which disk", empty: "No disk to eject" } }, run: eject,
+            },
             { ...action("toggleDarkMode", "Toggle Dark Mode", "circle.lefthalf.filled", () => script("Toggle Dark Mode", 'tell application "System Events" to tell appearance preferences to set dark mode to not dark mode')), toggled: "isDark" },
             action("startDictation", "Start Dictation", "mic", startDictation),
             {
@@ -175,7 +190,7 @@ function plugin(cl) {
             capture("copyScreen", "Copy Entire Screen", ["ctrl", "cmd", "shift"], "3"),
             capture("copySelection", "Copy Selected Portion", ["ctrl", "cmd", "shift"], "4"),
         ],
-        sources: { "system.openers": { mode: "list", rows: openerRows } },
+        sources: { "system.openers": { mode: "list", rows: openerRows }, "system.disks": { mode: "list", kinds: ["disk"], rows: diskRows } },
         context: { isDark: () => cl.host.isDark() },
     }
 }

@@ -37,6 +37,13 @@ All of them can be changed. See [Keys](configuration.md#keys).
 
 `downloads ` lists what came into your Downloads folder, the latest first. "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
 
+These work on the files selected in Finder, and with `cmd+k` on any file:
+- "Quick Look" shows a file without opening it.
+- "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
+- "Compress" makes a zip file beside the files. Several files become `Archive.zip`.
+
+"New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
+
 ## Actions
 
 Everything the launcher can do is a command, such as Lock Screen. It is what Hammerspoon calls an action of a Spoon, and the actions of [other Spoons](configuration.md#other-spoons) are commands here. The actions of a row are the commands that fit it, such as Reveal in Finder for a file. Without a row, such a command takes what is in front, or asks.
@@ -103,6 +110,8 @@ When nothing matches, the launcher offers commands that take your text, such as 
 
 Lock Screen, Sleep, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.
 
+"Eject…" lists the disks, sticks, disk images and network shares, and ejects the one you pick. When a disk cannot go, the alert says what macOS answers.
+
 Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
 
 `ports ` lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
@@ -110,6 +119,9 @@ Start Dictation picks the item of that name in the Edit menu of the app in front
 ## Text and questions
 
 - "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result.
+- "Encode or Decode…" does the same for Base64 and for text in a web address. It shows each result before you pick.
+- "Copy Hash…" copies the SHA-256, SHA-512, SHA-1 or MD5 of the selected text, or of the file selected in Finder. "Paste UUID" pastes a new one.
+- "Paste as Plain Text" pastes what you copied without its formatting. "Paste as Markdown" keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After both, the clipboard holds the pasted form.
 - `claude `, `chatgpt `, `gemini ` and `perplexity ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts`. ChatGPT and Perplexity open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. Gemini takes no question in its address: the question is copied, and you paste it into the page.
 
 ## Notes
@@ -224,6 +236,7 @@ On an IMDb page, `cmd+.` finds the title in Radarr or Sonarr.
 - "Send with AirDrop" sends the files selected in Finder, the selected text, or the page in front. It is also under `cmd+k` on a file, a tab or a link. macOS's window opens and you pick the device there. Text arrives as a small file.
 - "Send by Email" opens a new message with the same: the selected files as attachments, the text or the address.
 - "Show QR Code" shows a text or a link to scan with the camera. Its plugin, QR Code, is off at first.
+- "Show in Large Type" shows the selected text in letters as large as the screen allows, and `large ` shows what you type. A click or escape takes it away.
 
 ## Effects
 

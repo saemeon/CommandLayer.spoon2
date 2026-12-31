@@ -150,6 +150,65 @@ function plugin(cl) {
         cl.alert(`Moved to ${short(into)}`)
     }
 
+    /** @type {AbortController | null} The panel of Quick Look on the screen */
+    let quickLook = null
+    // macOS's own panel. The program ends when the person closes it, so nothing waits for it.
+    function showQuickLook(item) {
+        quickLook?.abort()
+        const mine = quickLook = new AbortController()
+        cl.exec("/usr/bin/qlmanage", ["-p", ...pathsOf(item)], { signal: mine.signal }).then(() => { if (quickLook === mine) quickLook = null })
+    }
+
+    /** What is wrong with a name in this folder; nothing when it can be used. */
+    const mistakeInName = (name, folder) => !name || /^\.{1,2}$/.test(name) || name.includes("/") ? `"${name}" is no name for a file` : cl.host.fs.exists(`${folder}/${name}`) ? `${nameOf(folder)} has ${name} already` : undefined
+    const failed = (what, { stderr }) => { cl.alert(`Could not ${what}: ${stderr.trim().split("\n")[0]}`) }
+
+    async function rename({ target: item, name: typed }) {
+        if (item.paths?.length > 1) { cl.alert("Rename takes one file at a time"); return }
+        const path = withoutSlash(item.path)
+        const [folder, old] = [parentOf(path), nameOf(path)]
+        const extension = cl.host.fs.isDirectory(path) ? "" : /[^.](\.[^./\s]+)$/.exec(old)?.[1] ?? ""
+        const given = typed.trim()
+        const name = extension && /[^.]/.test(given) && !/\.[^./\s]+$/.test(given) ? given + extension : given
+        // macOS finds a file under its name in other capital letters too, and may still rename it so.
+        const isSame = name !== old && name.toLowerCase() === old.toLowerCase()
+        const mistake = isSame ? undefined : mistakeInName(name, folder)
+        if (mistake) { cl.alert(mistake); return }
+        const result = await cl.exec("/bin/mv", [...(isSame ? [] : ["-n"]), path, `${folder}/${name}`])
+        if (result.code !== 0) failed(`rename ${old}`, result)
+        else cl.alert(`Renamed to ${name}`)
+    }
+
+    // A file "a.txt" gives "a.txt.zip", and several give "Archive.zip", as in Finder.
+    async function compress(item) {
+        const paths = pathsOf(item).map(withoutSlash)
+        const folder = parentOf(paths[0])
+        if (paths.some((path) => parentOf(path) !== folder)) { cl.alert("Compress takes files of one folder"); return }
+        const start = `${folder}/${paths.length > 1 ? "Archive" : nameOf(paths[0])}`
+        let to = `${start}.zip`
+        for (let number = 2; cl.host.fs.exists(to); number++) to = `${start} ${number}.zip`
+        const result = await cl.exec("/usr/bin/zip", ["-q", "-r", "-y", to, ...paths.map((path) => `./${nameOf(path)}`), "-x", "*.DS_Store"], { cwd: folder })
+        if (result.code !== 0) failed("compress", { stderr: result.stderr || result.stdout })
+        else cl.alert(`Made ${nameOf(to)}`)
+    }
+
+    async function newFolder({ folder, name: typed }) {
+        const parent = withoutSlash(folder.path)
+        const name = typed.trim()
+        const mistake = mistakeInName(name, parent)
+        if (mistake) { cl.alert(mistake); return undefined }
+        const result = await cl.exec("/bin/mkdir", [`${parent}/${name}`])
+        if (result.code !== 0) { failed(`make ${name}`, result); return undefined }
+        return cl.executeCommand("system.reveal", { target: `${parent}/${name}` })
+    }
+
+    // The folder of Finder's front window, or the desktop.
+    async function finderFolder() {
+        const { code, stdout } = await cl.exec("/usr/bin/osascript", ["-e", 'tell application "Finder" to get POSIX path of (insertion location as alias)'])
+        const path = code === 0 ? withoutSlash(stdout.trim()) : ""
+        return path ? { kind: "folder", id: path, path, label: nameOf(path) } : undefined
+    }
+
     async function searchRows(query, ctx, signal) {
         const { name, line } = parseLine(query)
         if (name.length < 2 || isPath(name)) return []
@@ -208,12 +267,12 @@ function plugin(cl) {
         kind: ["file", "folder", "project"], pick: "files", current: "finderSelection", preferCurrent: true,
         placeholder: "Search files by name",
     }
-    const SYMBOLS = { open: "doc", openInEditor: "chevron.left.forwardslash.chevron.right", openInTerminal: "terminal", revealInFinder: "folder", copyPath: "doc.on.doc", copy: "doc.on.clipboard" }
+    const SYMBOLS = { open: "doc", openInEditor: "chevron.left.forwardslash.chevron.right", openInTerminal: "terminal", revealInFinder: "folder", copyPath: "doc.on.doc", copy: "doc.on.clipboard", quickLook: "eye", rename: "pencil", compress: "doc.zipper" }
     const command = (id, title, run) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target }, run: ({ target: item }) => run(item) })
 
     return {
         name: "files", displayName: "Files",
-        description: "Lists recent files and finds files by name, with Spotlight. Opens them, also in the editor or terminal, shows them in Finder, and copies or moves them. A second list has your downloads, the latest first.",
+        description: "Lists recent files and finds files by name, with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. A second list has your downloads, the latest first.",
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             recentDays: { type: "integer", minimum: 1, default: 7, description: "How many days back a file counts as recently used." },
@@ -232,6 +291,17 @@ function plugin(cl) {
                 cl.executeCommand("terminal.open", { target: item.kind === "file" ? parentOf(item.path) : item.path })),
             command("revealInFinder", "Reveal in Finder", (item) => cl.executeCommand("system.reveal", { target: pathsOf(item) })),
             command("copy", "Copy", (item) => { if (!cl.host.clipboard.writeFiles(pathsOf(item))) cl.alert(`Could not copy ${item.label ?? nameOf(item.path)}`) }),
+            { ...command("quickLook", "Quick Look", showQuickLook), keywords: ["preview", "show"] },
+            {
+                ...command("rename", "Rename…", undefined), run: rename,
+                args: { target, name: { text: true, placeholder: "New name. Without an ending it keeps its own" } },
+            },
+            { ...command("compress", "Compress", compress), keywords: ["zip", "archive"] },
+            {
+                id: "files.newFolder", title: "New Folder…", category: "File", keywords: ["directory", "make"], icon: { symbol: "folder.badge.plus" },
+                args: { folder: { kind: "folder", pick: "files", current: "finderFolder", preferCurrent: true, placeholder: "In which folder" }, name: { text: true, placeholder: "Name of the folder" } },
+                run: newFolder,
+            },
             command("copyPath", "Copy Path", (item) => cl.executeCommand("system.copy", { text: pathsOf(item).join("\n") })),
             {
                 id: "files.moveTo", title: "Move to…", category: "File", icon: { symbol: "folder.badge.plus" },
@@ -254,6 +324,7 @@ function plugin(cl) {
         context: {
             // What is selected in Finder, or its front folder; only while Finder is in front.
             finderSelection: { when: "frontmostAppID == 'com.apple.finder'", get: finderSelection },
+            finderFolder: { when: "frontmostAppID == 'com.apple.finder'", get: finderFolder },
         },
     }
 }

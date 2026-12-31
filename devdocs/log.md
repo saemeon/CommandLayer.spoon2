@@ -1629,3 +1629,14 @@ New plugins `linear` and `slack`, off at first and read only, with a token in a 
 - `slack search ` is a list of its own, so that a name typed to go to a channel is not sent as a search.
 - `ytdlp` runs in the terminal: it shows the progress and the mistakes, and can be stopped there, with nothing to build. A person's own configuration of yt-dlp applies.
 - The README had "Text" twice since the merge of 0.120.0.
+
+## [2026-12-31] done | Files, text codes, disks and Large Type
+Quick Look, Rename…, Compress and New Folder… in `files`; plain text, Markdown, Base64, web addresses, hashes and UUIDs in `text`; Eject… in `system`; the new plugin `largetype`. The commands for files and text were tested with macOS's own programs on made-up files. Quick Look, ejecting, pandoc and Large Type were not run for real.
+- Quick Look is `qlmanage -p`, which macOS describes as a tool for debugging. Hammerspoon 2 has no call for the panel.
+- Compress uses `zip` and not `ditto`, as `ditto -k` takes one source only. `zip` leaves out Finder tags and other extended attributes.
+- Rename leaves an existing file alone (`mv -n`), except when only capital letters change: then macOS says that the name is taken, by the same file.
+- Ejecting uses `diskutil`, as `hs.fs.ejectVolume` gives no reason when a disk stays.
+- "Paste as Markdown" reads the formatted copy only when the context key `clipboard` is set, so never a private one.
+
+## [2026-12-31] decision | One list of what could be built next
+Owner: "maybe we should have a roadmap with planned plugins and spoons". Plugins are at the top of the ideas in `ROADMAP.md` here, Spoons in the one of Spoons2. An idea becomes an item once the owner picks it.

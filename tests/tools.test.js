@@ -757,6 +757,99 @@ describe("zotero", () => {
     })
 })
 
+describe("text in other codes, hashes and pasting", () => {
+    // The real programs of macOS, as they are on every Mac.
+    const real = (args, command, input) => {
+        try { return { stdout: execFileSync(command, args, { input, encoding: "utf8" }) } } catch (error) { return { code: error.status ?? 1, stderr: String(error.stderr ?? "") } }
+    }
+    function world({ selected, copied, html = null, file } = {}) {
+        const made = launcher("text", () => undefined, {
+            context: {
+                wholeSelectedText: () => selected && { kind: "text", id: "selectedText", label: "Selected text", text: selected },
+                clipboard: () => copied, finderSelection: () => file && { kind: "file", id: file, path: file, label: file.split("/").pop() },
+            },
+            services: { clipboard: { readHTML: () => html } },
+        })
+        made.host.answers = async (command, args, options) => command === "pandoc" ? { stdout: `md of ${options.input}\n` } : real(args, command, options?.input)
+        return made
+    }
+    const run = async (made, id) => { made.kernel.hide(); made.kernel.executeCommand(id); await wait(30) }
+
+    it("shows what each code gives, and puts the picked one in place of the selection", async () => {
+        const made = world({ selected: "grüße & co" })
+        assert.deepEqual(made.problems, [])
+        await run(made, "text.encode")
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [["Encode as Base64", "Z3LDvMOfZSAmIGNv"], ["Encode for a URL", "gr%C3%BC%C3%9Fe%20%26%20co"]])
+        await made.pick("Encode for a URL")
+        assert.deepEqual(made.calls, [["system.paste", { text: "gr%C3%BC%C3%9Fe%20%26%20co" }]])
+    })
+
+    it("decodes, and says when a text is in no such code", async () => {
+        const made = world({ copied: "Z3LDvMOf\nZQ==" })
+        await made.kernel.executeCommand("text.encode", { form: "Decode from Base64" })
+        await new Promise((resolve) => setTimeout(resolve, 60))
+        assert.deepEqual(made.calls, [["system.copy", { text: "grüße" }]])
+        const wrong = world({ copied: "100%" })
+        await wrong.kernel.executeCommand("text.encode", { form: "Decode from a URL" })
+        await wait()
+        assert.deepEqual([wrong.calls, wrong.alerts], [[], ["The text is not in that form"]])
+    })
+
+    it("copies the hash of a text, and of the file selected in Finder", async () => {
+        const made = world({ selected: "abc", file: __filename })
+        for (const form of ["SHA-256", "MD5"]) { await made.kernel.executeCommand("text.copyHash", { form }); await new Promise((resolve) => setTimeout(resolve, 80)) }
+        // The known values of "abc".
+        assert.deepEqual(made.calls.map(([, { text }]) => text), ["ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "900150983cd24fb0d6963f7d28e17f72"])
+        const file = world({ file: __filename, copied: "other" })
+        await file.kernel.executeCommand("text.copyHash", { form: "SHA-1" })
+        await new Promise((resolve) => setTimeout(resolve, 80))
+        assert.equal(file.calls[0][1].text, require("node:crypto").createHash("sha1").update(require("node:fs").readFileSync(__filename)).digest("hex"))
+    })
+
+    it("pastes a new UUID", async () => {
+        const made = world()
+        await made.kernel.executeCommand("text.pasteUuid")
+        await new Promise((resolve) => setTimeout(resolve, 60))
+        assert.match(made.calls[0][1].text, /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/)
+    })
+
+    it("pastes a copy as plain text or as Markdown, and reads nothing of a private one", async () => {
+        const made = world({ copied: "Hi", html: "<b>Hi</b>" })
+        for (const id of ["text.pastePlain", "text.pasteMarkdown"]) await run(made, id)
+        assert.deepEqual(made.calls, [["system.paste", { text: "Hi" }], ["system.paste", { text: "md of <b>Hi</b>" }]])
+        const hidden = world({ html: "<b>secret</b>" })
+        await run(hidden, "text.pasteMarkdown")
+        assert.deepEqual([hidden.calls, hidden.alerts], [[], ["No text is copied"]])
+    })
+})
+
+describe("Large Type", () => {
+    const { fit } = require("../CommandLayer.spoon2/lib/fit.js")
+    const sizes = { smallest: 10, largest: 100 }
+    // Each letter is half as wide as it is high.
+    const widthOf = (text) => text.length / 2
+
+    it("takes the largest letters that fit, and breaks between words", () => {
+        assert.deepEqual(fit("hi", { w: 1000, h: 1000 }, widthOf, sizes), { size: 100, lines: ["hi"], height: 125 })
+        // Ten letters of 100 points need 500; at 80 points "one" and "two" are below each other in 200.
+        assert.deepEqual(fit("one two", { w: 130, h: 200 }, widthOf, sizes), { size: 80, lines: ["one", "two"], height: 200 })
+        assert.deepEqual(fit("a\n\nb", { w: 500, h: 500 }, widthOf, sizes).lines, ["a", "", "b"])
+        assert.equal(fit("x".repeat(20), { w: 300, h: 500 }, widthOf, sizes).size, 30)
+    })
+
+    it("shows the selected or typed text, and says when there is none", async () => {
+        const shown = []
+        const made = launcher("largetype", () => undefined, { context: { wholeSelectedText: () => ({ kind: "text", id: "selectedText", label: "x", text: " 4711 " }) }, services: { largeType: { show: (text) => shown.push(text), hide() {} } } })
+        assert.deepEqual(made.problems, [])
+        await made.kernel.executeCommand("largetype.show")
+        await wait()
+        await made.kernel.executeCommand("largetype.showTyped", { query: "y".repeat(600) })
+        await made.kernel.executeCommand("largetype.show", { item: { kind: "text", text: " " } })
+        assert.deepEqual([shown[0], shown[1].length, shown.length, made.alerts], ["4711", 501, 2, ["No text selected"]])
+    })
+})
+
 describe("yt-dlp", () => {
     const page = { kind: "url", id: "https://example.com/watch?v=1&list=2", url: "https://example.com/watch?v=1&list=2", label: "A film" }
 
