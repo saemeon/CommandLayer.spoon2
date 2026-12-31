@@ -1529,3 +1529,9 @@ The Spoon builds its own program, into `~/Library/Caches/VoiceInput`. The old on
 
 ## [2026-12-31] finding | Most plugins have no core that could be a Spoon
 Of 83 plugins, 25 are parts of the launcher, 53 pass on to a tool or to Hammerspoon, and 5 have some core of their own. The inventory and the ways forward are in `devdocs/plugin-inventory.md`.
+
+## [2026-12-31] decision | The part that is of use alone knows no `cl`
+Owner: "Should we generally try to work without CL? As good as possible", and "yes, write it". `cl` is for the launcher: rows, questions, settings, other commands. What does the work and would be of use on a hotkey is written without it, in new plugins and in old ones when they change; no plugin is rewritten for it. The shipped plugins keep `cl.host` in place of `hs`, for the tests. In `docs/plugins.md`, "From a plugin to a Spoon", with an example that a test runs.
+
+## [2026-12-31] decision | The media stack becomes a Spoon
+Owner: "I really think I want 'arr' spoon that holds like plex, qubit, torrent, radar, sonar, etc. Like the whole stack". It is built in Spoons2. The plugins plex, qbittorrent, radarr and sonarr stay here until it is ready, and are removed then, as with WiiM.

@@ -6,6 +6,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [WiiM through its Spoon](#wiim-through-its-spoon)
+- [ ] [The media stack through its Spoon](#the-media-stack-through-its-spoon)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
 - [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
 - [ ] [Entry in the awesome-hs2 list](#entry-in-the-awesome-hs2-list) (owner)
@@ -37,7 +38,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - "Clone Repository…" also on a page inside a GitHub repository, such as an issue. Now it is offered on the repository's main page only.
 - Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file, a page as Markdown), m1ddc (an external screen), yt-dlp. Asked and not wanted now: `networkQuality`, and the confetti tool of gradigit beside Raycast's.
 - A chat window of our own: not wanted (owner, 2026-12-29: "should we just dispatch? … more in our spirit"). Questions open in Claude's app or in Claude Code.
-- A media stack plugin (owner, 2026-12-30: "maybe at a later point … for the whole arr stack, and maybe Plex"): Sonarr, Radarr, qBittorrent, Plex and what else belongs to it, such as Prowlarr, Bazarr or Overseerr, in one place. `plex`, `sonarr`, `radarr` and `qbittorrent` stay plugins of their own until then.
 - Voice, the steps of `devdocs/design.md`, "From a text to what runs": a better input, such as cleaning the text while it is spoken, or Siri AI in place of Apple's recogniser; a matcher that suggests several commands for one sentence, such as "turn the TV off and my light on", as one row with `runCommands` (owner: "an idea for later").
 - A command id for each link and shell command of the person, so that keys, voice and `requires` treat them like any command; `kernel.js` in several files.
 - What a command requires (an experiment since 0.100.0, `devdocs/log.md`), the next steps once the owner has used it: whether another plugin is on, as `config.<plugin>.enabled`; `<command>.requires` in the settings window, and a completion of the ids in an editor; escape while a command waits; how to switch a state off; other comparisons than "is equal to", such as a volume of at least 20 (owner: equal is "okay for now"); the home server's NAS and containers.
@@ -80,6 +80,12 @@ done when: the WiiM Spoon brings the plugin in `commandLayer`, `plugins/wiim.js`
 - [x] the branch is merged in Spoons2 (2026-12-31)
 - [ ] tried with the real speaker
 - [x] `plugins/wiim.js` and its tests are removed here (0.115.0)
+
+#### The media stack through its Spoon
+done when: one Spoon in Spoons2 works with Plex, qBittorrent, Radarr and Sonarr, alone and in the launcher through `commandLayer`, and the four plugins are gone here
+- [ ] the Spoon is built in Spoons2
+- [ ] the ids and settings in use keep working: `plex.watch`, `plex.address`
+- [ ] `plugins/plex.js`, `qbittorrent.js`, `radarr.js`, `sonarr.js` and what only they use are removed here
 
 #### README and documentation after the recent changes
 done when: the README and the documentation describe the launcher as it is now, and the owner has read them (owner)

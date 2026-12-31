@@ -169,3 +169,29 @@ describe("the documentation", () => {
         assert.ok(!files["index.html"].includes("flowchart"))
     })
 })
+
+describe("the example of a Spoon", () => {
+    it("works without the launcher, and as a panel in it", async () => {
+        const [, core, layer] = /## From a plugin to a Spoon[\s\S]*?```js\n([\s\S]*?)```[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/plugins.md")) ?? []
+        const load = (code, values) => { const module = { exports: /** @type {any} */ (null) }; new Function("module", ...Object.keys(values), code)(module, ...Object.values(values)); return module.exports }
+        const awake = new Set()
+        let ends = null
+        const caffeine = load(core, { require: () => load(layer, {}), hs: {
+            power: { preventSleep: (kind) => Boolean(awake.add(kind)), allowSleep: (kind) => awake.delete(kind) },
+            timer: { doAfter: (seconds, fn) => { ends = [seconds, fn]; return { stop() {} } } },
+        } })
+        caffeine.bindings.toggle.pressed()
+        assert.deepEqual([...awake], ["display"])
+        // What was held is let go, also when the property has changed meanwhile.
+        caffeine.display = false
+        caffeine.bindings.toggle.pressed()
+        assert.deepEqual([...awake], [])
+        const { kernel, host, problems } = setup([plugin("workbench"), caffeine.commandLayer])
+        kernel.enter({ query: "caffeine " })
+        await settle()
+        await host.pick("Keep Awake for an Hour")
+        assert.deepEqual([[...awake], ends?.[0]], [["systemIdle"], 3600])
+        ends?.[1]()
+        assert.deepEqual([[...awake], caffeine.isOn(), problems], [[], false, []])
+    })
+})

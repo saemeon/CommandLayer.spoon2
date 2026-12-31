@@ -224,6 +224,9 @@ is a problem shown, and the first one keeps it.
 
 Its other methods are not read, as nothing says what they are for.
 
+A part that would be of use on a hotkey, without the launcher, is written without `cl`, in a new plugin
+and in an old one when it is changed (`docs/plugins.md`, "From a plugin to a Spoon").
+
 Before a plugin is written, look for a Spoon that does the job: `devdocs/log.md`, "Spoons
 worth using", and https://github.com/hugoh/awesome-hs2. Route to a Spoon when it saves real work: state it
 keeps, a window it draws, a protocol it speaks. Dispatch is written as a plugin here, also at 100 lines or more, since it can then fit this

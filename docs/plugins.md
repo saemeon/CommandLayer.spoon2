@@ -83,7 +83,7 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 | `cl.contextValue(ctx, key)` | Gives a promise of a context key's value. |
 | `cl.problem(message)` | Shows a mistake in the person's settings. |
 
-Your own plugin can also call Hammerspoon directly, such as `hs.application.frontmost()`. The shipped plugins use `cl.host` instead, so that they can be tested without Hammerspoon.
+In your own plugin, call Hammerspoon as you do in `init.js`, such as `hs.application.frontmost()`. `cl` is for the launcher. The shipped plugins use `cl.host` in place of `hs`, only so that they can be tested without Hammerspoon.
 
 All of them, and every part of `cl.host`, are in [`devdocs/design.md`](../devdocs/design.md#cl).
 
@@ -239,6 +239,72 @@ module.exports = {
 - The actions in `bindings` stay in the list too, and the Spoon's simple properties are [settings](configuration.md#other-spoons) without it.
 - It does not matter whether the Spoon is loaded before or after the launcher.
 - A name is used once. The launcher's own plugins come first, then the files in `plugins/`, then those in `init.js`, then those of Spoons. The first one with a name keeps it, and a second one is shown as a problem.
+
+## From a plugin to a Spoon
+
+Ask: would someone use this on a hotkey, without the launcher? Then write that part without `cl`, as functions that call `hs` and give back a value. The plugin only connects them to the launcher. Such a part can become a Spoon at any time. A plugin that only lists things or passes them on needs none of this.
+
+Here is a Spoon that keeps the Mac awake. `Caffeine.spoon2/init.js` does the work and does not know the launcher:
+
+```js
+let timer = null
+let held = null
+let changed = () => {}
+
+const spoon = module.exports = {
+    display: true,
+    bindings: { toggle: { pressed: () => { held ? stop() : start() }, message: "Keep Awake" } },
+    commandLayer: (cl) => require("./commandlayer.js")(cl, spoon),
+    start, stop, isOn: () => held !== null, onChange: (fn) => { changed = fn }, shutdown: stop,
+}
+
+function start(minutes) {
+    stop()
+    const kind = spoon.display ? "display" : "systemIdle"
+    if (!hs.power.preventSleep(kind)) return false
+    held = kind
+    if (minutes) timer = hs.timer.doAfter(minutes * 60, stop)
+    changed()
+    return true
+}
+
+function stop() {
+    timer?.stop()
+    timer = null
+    if (held) hs.power.allowSleep(held)
+    held = null
+    changed()
+}
+```
+
+`Caffeine.spoon2/commandlayer.js` is the plugin:
+
+```js
+module.exports = (cl, caffeine) => {
+    caffeine.onChange(() => cl.invalidate())
+    return {
+        name: "caffeine", displayName: "Caffeine",
+        description: "Keeps the Mac awake.",
+        panel: { title: "Caffeine", prefix: "caffeine ", items: [
+            { type: "toggle", id: "toggle", label: "Keep Awake", get: caffeine.isOn, set: (on) => { on ? caffeine.start() : caffeine.stop() } },
+            { type: "action", id: "hour", label: "Keep Awake for an Hour", run: () => { caffeine.start(60) } },
+        ] },
+        dispose: () => caffeine.onChange(() => {}),
+    }
+}
+```
+
+What changes on the way:
+
+| In the plugin | In the Spoon |
+| --- | --- |
+| `cl.host.…` | `hs.…` |
+| `cl.alert(text)` | Give back a value or throw an error, and let the plugin show it |
+| `cl.invalidate()` | Call a function that the plugin gives, as `onChange` here |
+| `cl.setting(name)` | A property, or an argument |
+| `lib/curl.js`, `lib/keychain.js` | `hs.http`, `hs.keychain` |
+
+A Spoon needs a `spoon.json` too: see [Hammerspoon's guide](https://github.com/Hammerspoon/Spoons2Template). [WiiM](https://github.com/saemeon/Spoons2#wiim) is a larger example of the same form.
 
 ## More
 
