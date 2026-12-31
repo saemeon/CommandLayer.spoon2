@@ -1519,3 +1519,6 @@ States, Displays, Keep Awake, qBittorrent and WiiM describe their panels so now,
 
 ## [2026-12-31] finding | WiiM's document has the wrong numbers for the repeat
 Found by the WiiM session on a WiiM Pro Plus: it takes 0 as Repeat All and 4 as Off, the numbers it also answers. The document says 0 for Off and -1 for All, so Off in `plugins/wiim.js` turned on Repeat All. Fixed in 0.114.1.
+
+## [2026-12-31] done | WiiM comes from its Spoon
+Owner: "yes switch wiim". The Spoon WiiM 0.3.0 brings the plugin in `commandLayer`, with the same command ids and settings, so `plugins/wiim.js`, its tests and `host/services/network.js` are gone (0.115.0). Without the Spoon, a setting such as `wiim.defaultSpeaker` is shown as "not a setting": to name in the next release's notes.

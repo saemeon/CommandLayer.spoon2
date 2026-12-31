@@ -409,3 +409,25 @@ describe("a panel as a field of a plugin", () => {
         assert.deepEqual(problems.map(({ message }) => message), ['"panel" must be an object'])
     })
 })
+
+describe("the rows of another plugin in a panel", () => {
+    it("stand in their place, live, and steer the other plugin", async () => {
+        const levels = { Kitchen: 30, Office: 10 }
+        const other = () => ({ name: "speakers", panel: { title: "Speakers", items: [{
+            type: "each", id: "louder", entries: () => Object.keys(levels), label: (name) => name, value: (name) => levels[name], run: (name) => { levels[name] += 5 },
+        }] } })
+        const home = () => ({ name: "home", panel: { title: "Home", prefix: "home ", items: [
+            { type: "status", label: "Lamp", get: () => "On" }, { type: "from", source: "speakers.panel" }, { type: "from", source: "missing.panel" }, { type: "status", label: "Door", get: () => "Shut" },
+        ] } })
+        const { kernel, host, problems } = setup([plugin("workbench"), home, other])
+        const rows = () => host.view.rows.map((row) => [row.label, row.description])
+        kernel.enter({ query: "home " })
+        await tick()
+        assert.deepEqual(rows(), [["Lamp", "On"], ["Kitchen", "30"], ["Office", "10"], ["Door", "Shut"]])
+        await host.pick("Kitchen")
+        await tick()
+        assert.deepEqual([levels, rows()[1]], [{ Kitchen: 35, Office: 10 }, ["Kitchen", "35"]])
+        // A source that is not there is told, and gives no rows.
+        assert.deepEqual(problems.map(({ message }) => message), ['there is no source "missing.panel"'])
+    })
+})

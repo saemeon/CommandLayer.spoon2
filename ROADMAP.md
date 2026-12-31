@@ -77,9 +77,9 @@ done when: the WiiM Spoon brings the plugin in `commandLayer`, `plugins/wiim.js`
 - [x] a loaded Spoon brings a plugin (0.112.0)
 - [x] a panel is described in a field, so a Spoon needs no file of ours (0.114.0)
 - [x] the plugin is in the Spoon, on its branch: WiiM 0.3.0 (2026-12-31)
-- [ ] the branch is merged in Spoons2 (owner)
+- [x] the branch is merged in Spoons2 (2026-12-31)
 - [ ] tried with the real speaker
-- [ ] `plugins/wiim.js` and its tests are removed here
+- [x] `plugins/wiim.js` and its tests are removed here (0.115.0)
 
 #### README and documentation after the recent changes
 done when: the README and the documentation describe the launcher as it is now, and the owner has read them (owner)

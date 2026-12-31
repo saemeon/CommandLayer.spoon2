@@ -648,7 +648,6 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `qbittorrent` | | `qbittorrentAddress` | `qbittorrent.open`, `qbittorrent.setApiKey` |
 | `plex` | | `plexAddress` | `plex.watch` with `{ title }`, `plex.setToken` |
 | `tailscale` | | `tailscaleOn` | `tailscale.up`, `tailscale.down` |
-| `wiim` | | `wiimSpeaker`, and `wiimSource` of it | a command for each option, such as `wiim.source` with `{ entry, value }`; `entry` is the speaker |
 | `imdb` | | | `imdb.search` with `{ query }` |
 | `translate` | | | `translate.text` with `{ item }`, `translate.into` with `{ item, language }` |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |
@@ -699,7 +698,7 @@ and leaves out the panel only.
 | `action` | `id`, `label`, `run`, `value` | Picking it runs it. |
 | `sub` | `id`, `label`, `value`, `items` | Opens a panel of its own; `value` is its state on this row. |
 | `each` | `id`, `entries`, `label(entry)`, `value(entry)`, `key(entry)`, and `run(entry)` or `items`; `command(entry)`, `palette` | One row for each entry now. `command` can give `{ command, args }` that the pick runs in place of `run`. With `items`, a panel for the entry: its items get the entry as last argument. |
-| `from` | `source` | The rows of another source in this place, with their own commands and live values, such as `wiim.panel` of another plugin. A source that is not there gives none. |
+| `from` | `source` | The rows of another source in this place, with their own commands and live values, such as `wiim.panel` of the Spoon WiiM. A source that is not there gives none. |
 | `group` | `label`, `items` | The items' rows, with the label before each value. |
 
 `palette: { title, placeholder, empty, current, before }` in an `each` puts the command of each of

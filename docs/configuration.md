@@ -194,7 +194,7 @@ Conditions that have to be true before a command runs. Every command has the set
 
 A condition is a [when clause](#keys) over context keys. `when` only offers a command while the condition is true; `requires` makes it true first. The conditions are met one after the other, however the command is run. `"a && b"` is the same as two conditions.
 
-- `tailscaleOn` and `wiimSource == 'HDMI'` can be changed: the context key names the command for it. The launcher runs that, looks every second whether the condition is true, and gives up after 30 seconds. That command can require something itself: with `"wiim.source.requires": ["tailscaleOn"]`, everything that needs the source gets Tailscale too.
+- `tailscaleOn` and `wiimSource == 'HDMI'` can be changed: the context key names the command for it. `wiimSource` comes with the [Spoon WiiM](#other-spoons). The launcher runs that command, looks every second whether the condition is true, and gives up after 30 seconds. That command can require something itself: with `"wiim.source.requires": ["tailscaleOn"]`, everything that needs the source gets Tailscale too.
 - The key of a program, such as `ripgrepInstalled`, is only checked, and at once: without the program the command is marked and comes last, except in a list whose commands you named yourself.
 - Any other condition, such as `!tailscaleOn`, is only checked.
 - A context key that gives no value counts as not true, also with `!`.
@@ -401,14 +401,15 @@ An item in the menu bar opens the launcher, its settings and your files, shows p
 
 ## Other Spoons
 
-The launcher uses other Spoons that you load in your `init.js`. These two are made to go with it:
+The launcher uses other Spoons that you load in your `init.js`. These are made to go with it:
 
 ```js
 hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2" })
 hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" })
+hs.spoons.use("WiiM", { source: "saemeon/Spoons2" })
 ```
 
-KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
+KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](using.md#wiim-speakers). Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
 
 The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and `spoons ` lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](plugins.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
 
