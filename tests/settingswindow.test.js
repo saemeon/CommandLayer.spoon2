@@ -70,7 +70,7 @@ describe("settings window", () => {
     it("offers what there is for a picker, a presenter and an icon theme", () => {
         const { state, send, settings } = launcher({}, [plugin("chooser")])
         const values = (key) => state().settings.find((each) => each.key === key).enum
-        assert.deepEqual([values("quickOpen.presenter"), values("quickOpen.iconTheme"), values("quickOpen.guidePresenter")], [["chooser"], [""], ["keyPanel", "keyGuide", "chooser"]])
+        assert.deepEqual([values("quickOpen.presenter"), values("quickOpen.iconTheme"), values("quickOpen.guidePresenter")], [["chooser"], [""], ["keyPanel", "chooser"]])
         assert.ok(values("quickOpen.defaultPicker").includes("demo"))
         send({ do: "set", key: "quickOpen.defaultPicker", value: "demo" })
         assert.deepEqual(settings(), { "quickOpen.defaultPicker": "demo" })

@@ -6,20 +6,23 @@ const { setup, tick, plugin } = require("./fakehost.js")
 
 const NAMES = ["workbench", "media", "windows", "context", "keepawake", "shortcuts", "processes", "systemsettings"]
 
-function launcher(options) {
+function launcher({ settings = "{}", isList = false } = {}) {
+    const given = JSON.parse(settings)
+    // Home is a list; a person can have its tiles.
+    if (!isList) given.pickers = { ...given.pickers, home: { presenter: "keyPanel", ...given.pickers?.home } }
     const pressed = []
     const services = {
         systemKeyStroke: (key) => { pressed.push(key) }, after: (seconds, fn) => fn(), home: "/Users/me", expand: (path) => path,
         fs: { isDirectory: () => false, modified: () => 0, read: () => null, exists: () => false, list: () => [] },
     }
-    const made = setup(NAMES.map(plugin), { services, ...options })
+    const made = setup(NAMES.map(plugin), { services, settings: JSON.stringify(given) })
     const panel = made.host.presenters.keyPanel
     const press = async (letter) => { panel.onPick(panel.view.rows.findIndex((row) => row.mnemonic === letter), []); await tick() }
     return Object.assign(made, { panel, press, pressed })
 }
 
-describe("the home panel", () => {
-    it("has a tile with a key and an icon for each view", async () => {
+describe("Home", () => {
+    it("as tiles has a key and an icon for each view", async () => {
         const { kernel, panel, problems } = launcher()
         assert.deepEqual(problems, [])
         kernel.executeCommand("workbench.showHome")
@@ -50,8 +53,8 @@ describe("the home panel", () => {
         assert.equal(kernel.isOpen(), false)
     })
 
-    it("is the same hierarchy in the list, when the settings take its presenter away", async () => {
-        const { kernel, host, panel, problems } = launcher({ settings: '{ "pickers": { "home": { "presenter": "" } } }' })
+    it("is a list with the same hierarchy as shipped", async () => {
+        const { kernel, host, panel, problems } = launcher({ isList: true })
         assert.deepEqual(problems, [])
         kernel.executeCommand("workbench.showHome")
         await tick()

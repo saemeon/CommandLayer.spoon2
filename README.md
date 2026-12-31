@@ -40,7 +40,7 @@ It is a dispatcher. It finds what you mean and hands it to the tool that already
 That makes it easy to extend. A plugin says what there is and which tool to call, often in fewer than 100 lines. And the actions of every Spoon you load are commands here too, with nothing to set up; a Spoon can also [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
 
 <details>
-<summary><b>Detailed list</b>, by topic: 96 plugins</summary>
+<summary><b>Detailed list</b>, by topic: 95 plugins</summary>
 
 Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. Each one can be switched off.
 
@@ -167,8 +167,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Welcome](docs/reference.md#welcome): permissions and missing programs, at the first start
 - [RichChooser](docs/reference.md#richchooser): the list with headings and themes
 - [Hammerspoon Chooser](docs/reference.md#hammerspoon-chooser): the plain list
-- [Key Panel](docs/reference.md#key-panel): lists as tiles with keys
-- [Key Guide](docs/reference.md#key-guide): which keys can follow
+- [Key Panel](docs/reference.md#key-panel): the media controls as tiles with keys
 - [Codicons](docs/reference.md#codicons): VS Code's icons
 - [Other Spoons](docs/reference.md#other-spoons): the actions of every Spoon you have loaded
 - [Ambient Context](docs/reference.md#ambient-context): keys that depend on the clipboard or the network
@@ -183,7 +182,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 
 These are from my collection [Spoons2](https://github.com/saemeon/Spoons2). None is needed, and each works without the launcher too. [How to load them](docs/configuration.md#other-spoons).
 
-- KeyPanel: shows some lists as tiles, each with a key
+- KeyPanel: shows the media controls as tiles, each with a key
 - VoiceInput: say a command, or dictate
 - Timers: `timer ` and a time and name; Pomodoro rounds
 - ScreenEffects: confetti, fireworks, weather
@@ -309,7 +308,7 @@ Early version. It is the successor of [CommandLayer.spoon](https://github.com/sa
 It builds on ideas and code of others:
 
 - [Visual Studio Code](https://github.com/microsoft/vscode): commands, `when` clauses, settings and keybindings.
-- [MenuHammer](https://github.com/FryJay/MenuHammer), [Spacemacs](https://github.com/syl20bnr/spacemacs) and [which-key](https://github.com/folke/which-key.nvim): the tiles and the guide.
+- [MenuHammer](https://github.com/FryJay/MenuHammer), [Spacemacs](https://github.com/syl20bnr/spacemacs) and [which-key](https://github.com/folke/which-key.nvim): the tiles and the key sequences.
 - [jsonc-parser](https://github.com/microsoft/node-jsonc-parser): reading the files with their comments.
 - [Raycast](https://www.raycast.com): the layout of the settings window.
 - [fzf](https://github.com/junegunn/fzf), through [fzf-for-js](https://github.com/ajitid/fzf-for-js): matching.

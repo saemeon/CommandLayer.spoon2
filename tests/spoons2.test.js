@@ -110,10 +110,8 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
         const called = { KeyPanel: ["create"], RichChooser: ["create", "themes", "picture"], VoiceInput: [...new Set([...voice.matchAll(/\bask\("(\w+)"/g)].map(([, method]) => method))] }
         assert.ok(called.VoiceInput.includes("listen"))
         for (const [name, methods] of Object.entries(called)) for (const method of methods) assert.equal(typeof spoons[name][method], "function", `${name}.${method}()`)
-        // It draws the border of the person's style.
-        const { lookOf } = require("../CommandLayer.spoon2/host/keypanel.js")
-        const { colors, borderWidth, radius } = lookOf("tiles", { borderColor: "#FF0033", borderWidth: 4, cornerRadius: 20 })
-        const [line] = spoons.KeyPanel.layers.panel({ look: { colors: { background: "#000000", ...colors }, borderWidth, radius, shadow: 0 }, places: { panel: { x: 40, y: 40, w: 100, h: 50 } } }).filter((element) => element.strokeWidth)
-        assert.equal(line.strokeWidth, 4)
+        // It throws for a colour in the layout and a size in the theme.
+        const { optionsOf } = require("../CommandLayer.spoon2/host/keypanel.js")
+        for (const theme of ["Amber", "Violet", "Graphite"]) spoons.KeyPanel.create({ rows: [], ...optionsOf({ theme, lightTheme: "Amber", borderColor: "#FF0033", borderWidth: 4, cornerRadius: 20, textColor: "#FF0" }) })
     })
 })

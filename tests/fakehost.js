@@ -29,8 +29,8 @@ function createHost(services = {}) {
             hide() { host.visible = false },
             highlighted: () => host.selected,
         },
-        // The key panels keep what they were given; a test picks through its `onPick`.
-        presenters: Object.fromEntries(["keyPanel", "keyGuide"].map((name) => [name, {
+        // The key panel keeps what it was given; a test picks through its `onPick`.
+        presenters: Object.fromEntries(["keyPanel"].map((name) => [name, {
             onQuery: null, onPick: null, onDismiss: null, view: null, keysOnly: true,
             show(view) { this.view = view }, update(view) { this.view = view }, hide() { this.view = null }, highlighted: () => 0,
         }])),

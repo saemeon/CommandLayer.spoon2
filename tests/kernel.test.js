@@ -1908,7 +1908,7 @@ describe("a key made of several keys", () => {
             ],
             pickers: [{ name: "root", title: "Everything", sources: ["commands"] }, { name: "f", title: "Files", prefix: "f " }],
         })], { settings: JSON.stringify({ "quickOpen.defaultPicker": "root", ...settings }), keybindings: JSON.stringify(entries) })
-        const panel = made.host.presenters.keyGuide
+        const panel = made.host.presenters.keyPanel
         const labels = () => panel.view?.rows.map((row) => `${row.mnemonic} ${row.label}`)
         const press = async (letter) => { panel.onPick(panel.view.rows.findIndex((row) => row.mnemonic === letter), []); await tick() }
         return Object.assign(made, { log, panel, labels, press })

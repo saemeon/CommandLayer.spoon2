@@ -5,7 +5,7 @@
 
 const { afterEach, describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { create, lookOf } = require("../CommandLayer.spoon2/host/keypanel.js")
+const { create, optionsOf } = require("../CommandLayer.spoon2/host/keypanel.js")
 
 const row = (label, more = {}) => ({ label, enabled: true, ...more })
 const SCREEN = { x: 100, y: 0, w: 1400, h: 800 }
@@ -13,6 +13,7 @@ const SCREEN = { x: 100, y: 0, w: 1400, h: 800 }
 // The Spoon as far as it is used: a pick closes the panel, but not of a row that stays or leads.
 function keyPanelSpoon(made) {
     return {
+        layouts: { tiles: {}, guide: {} },
         create(options) {
             const state = { options, rows: options.rows, selected: 0, isVisible: false }
             const panel = {
@@ -39,11 +40,11 @@ function keyPanelSpoon(made) {
 const imageOf = (icon) => icon.symbol === "unknown" || !(icon.symbol ?? icon.app) ? null : `image of ${icon.symbol ?? icon.app}`
 const ROWS = [row("Speaker", { enabled: false, description: "35" }), row("Pause", { icon: { symbol: "pause" } }), row("Louder", { mnemonic: "k", repeat: true, next: "stay", description: "35", icon: { app: "x" } })]
 
-function opened(rows = ROWS, more = {}, look = undefined) {
+function opened(rows = ROWS, more = {}) {
     const made = []
     globalThis.hs = /** @type {any} */ ({ spoons: { KeyPanel: keyPanelSpoon(made) }, screen: { main: () => ({ frame: SCREEN }) } })
     const reports = []
-    const presenter = create(/** @type {any} */ (imageOf), look)
+    const presenter = create(/** @type {any} */ (imageOf))
     presenter.onPick = (index) => reports.push(index)
     presenter.onDismiss = (reason) => reports.push(reason)
     const view = (changed) => ({ placeholder: "Media", query: "", selected: 0, rows, ...changed })
@@ -57,6 +58,8 @@ describe("the key panel", () => {
     it("can draw only while the Spoon is loaded", () => {
         const { presenter } = opened()
         assert.equal(presenter.isAvailable(), true)
+        delete (/** @type {any} */ (globalThis).hs.spoons.KeyPanel.layouts)
+        assert.equal(presenter.isAvailable(), false, "one before 0.5 has no layouts")
         delete (/** @type {any} */ (globalThis).hs.spoons.KeyPanel)
         assert.equal(presenter.isAvailable(), false)
     })
@@ -106,14 +109,20 @@ describe("the key panel", () => {
         assert.deepEqual(reports, ["escape", "away"])
     })
 
-    it("follows the style of the settings, as the list does", () => {
+    it("has the theme of the list and the style of the settings, sizes in the layout and colours in the theme", () => {
+        const { made: [{ options }] } = opened(ROWS, { style: { theme: "Violet", lightTheme: "" } })
+        assert.deepEqual([options.layout, options.theme], [{ extends: "tiles" }, { extends: "Violet" }])
+        assert.deepEqual(optionsOf(), { layout: { extends: "tiles" }, theme: { extends: "Amber" } })
+        assert.deepEqual(optionsOf({ borderColor: "#FF0033", borderWidth: 4, cornerRadius: 20, textColor: "#FF0" }), {
+            layout: { extends: "tiles", borderWidth: 4, radius: 20 }, theme: { extends: "Amber", colors: { border: "#FF0033", text: "#FFFF00" } },
+        })
+    })
+
+    it("knows a theme that the person added to the Spoon of the list", () => {
         opened()
-        const look = lookOf("guide", { borderColor: "#FF0033", borderWidth: 4, cornerRadius: 20, backgroundColor: "#00000080" })
-        assert.deepEqual([look.extends, look.radius, look.colors], ["guide", 20, { background: "#00000080", border: "#FF0033" }])
-        assert.deepEqual([look.borderWidth, "layers" in look], [4, false], "the Spoon draws the border, and brings its own layers")
-        const { colors } = lookOf("tiles", { textColor: "#FF0", subTextColor: "#00FF00", selectionColor: "#0000FF" })
-        assert.deepEqual([colors.text, colors.dim, colors.selection, colors.selectionBorder], ["#FF0", "#00FF00", "#0000FF", "#ffff008c"])
-        assert.equal(lookOf("tiles", { textColor: "#FFFFFF80" }).colors.dim, "#ffffff4d")
+        const mint = { extends: "Graphite" }
+        Object.assign(/** @type {any} */ (globalThis).hs.spoons, { RichChooser: { ownThemes: { Mint: mint } } })
+        assert.deepEqual([optionsOf({ theme: "Mint" }).theme.extends, optionsOf({ theme: "Monokai", lightTheme: "Mint" }).theme.extends], [mint, { dark: "Monokai", light: mint }])
     })
 
     it("closes, also twice, and opens empty", () => {

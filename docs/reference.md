@@ -77,7 +77,7 @@ A prefix of a word ends with a space.
 | `quickOpen.defaultPicker` | `"root"` | The list the launcher opens with. |
 | `quickOpen.fallbacks` |  | The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text. |
 | `quickOpen.guideDelay` | `0.2` | The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing. |
-| `quickOpen.guidePresenter` | `"keyGuide"` | The presenter that shows the keys that can follow the first key of a sequence. |
+| `quickOpen.guidePresenter` | `"keyPanel"` | The presenter that shows the keys that can follow the first key of a sequence. |
 | `quickOpen.iconTheme` |  | The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols. |
 | `quickOpen.keyGroups` |  | Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m. |
 | `quickOpen.matchStrictness` | `"medium"` | How loose a fuzzy match can be. Words and Contiguous are stricter than both. |
@@ -393,13 +393,9 @@ Prefix: `awake `
 | `keepawake.display` | `true` | Keep the display awake too, not only the machine. |
 | `keepawake.durations` | `[15,60,120]` | The minutes Keep Awake For… offers. |
 
-### Key Guide
-
-Shows which keys can follow, after the first key of a sequence. Draws them as small tiles at the lower edge of the screen. Needs the Spoon KeyPanel; without it they are a list with a search field.
-
 ### Key Panel
 
-Draws a list as tiles, each with a key that runs it. Home, the media controls and the window controls use it. Needs the Spoon KeyPanel; without it they are lists with a search field.
+Draws a list as tiles, each with a key that runs it. The media controls use it, and keys that you press one after the other. It has the theme of RichChooser. Needs the Spoon KeyPanel, 0.5 or newer; without it the media controls are a list with a search field.
 
 ### Keyboard Layouts
 
@@ -579,7 +575,7 @@ Needs The Spoon RichChooser: Load it in your init.js: hs.spoons.use("RichChooser
 | `richchooser.layout` | `"standard"` | The sizes, and what a row shows. All but plain take about equally long to draw. You can add your own in your init.js. |
 | `richchooser.lightTheme` |  | Another theme for when macOS is in light mode. You need it only for a theme that is not light and dark. |
 | `richchooser.textSize` |  | The size of the name in each row, in points. By default it is that of the layout. |
-| `richchooser.theme` | `"Amber"` | The colours. The first ones are RichChooser's own, the others are the themes that VS Code and its extensions have on this Mac. All are equally fast. |
+| `richchooser.theme` | `"Amber"` | The colours. The first ones are RichChooser's own, the others are the themes that VS Code and its extensions have on this Mac. All are equally fast. The tiles of the media controls have the same. |
 | `richchooser.width` |  | The width of the launcher, in points. By default it is that of the layout. |
 
 ### Run Again

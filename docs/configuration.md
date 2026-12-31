@@ -32,7 +32,7 @@ The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock
 |---|---|
 | Changed | Everything you have changed |
 | General, Search, Appearance | The settings of the launcher itself. Search also has the aliases, the favorites and whether the first list offers fallbacks |
-| Keybindings | Every key, with what it runs and when it works. Click a row to add or remove its keys. The settings of the key guide are folded on top |
+| Keybindings | Every key, with what it runs and when it works. Click a row to add or remove its keys. The settings for key sequences are folded on top |
 | Lists | For each list: its keys, sources, prefix, order and what comes first. New lists are made here. The lists of a plugin that is off are not shown |
 | Plugins | For each plugin: its switch, its settings, its lists and its commands. A command has an alias, its keybindings and a switch, and so has each app on the page Applications |
 | About | The version, and links to the changelog, the code and the documentation |
@@ -309,7 +309,7 @@ Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmar
 
 ## Lists of commands
 
-`commands` gives a list a fixed set of commands. With `"presenter": "keyPanel"` they are drawn as tiles, and one key runs a command. This needs the Spoon [KeyPanel](#other-spoons). The tiles do not take the focus from the app in front. In `settings.json`:
+`commands` gives a list a fixed set of commands. With `"presenter": "keyPanel"` they are drawn as tiles, and one key runs a command. This needs the Spoon [KeyPanel](#tiles). The tiles do not take the focus from the app in front. In `settings.json`:
 
 ```json
 "pickers": {
@@ -335,9 +335,13 @@ A key for it in `keybindings.json`:
 - `"after": "stay"`: the list stays open. Otherwise the command runs when you let the key go.
 - `"repeat"`: the command repeats while its key is held.
 
-Two such lists are included: Media: Show Controls and Window: Show Controls.
+Two such lists are included: Media: Show Controls, drawn as tiles, and Window: Show Controls, with a search field. `"presenter": "keyPanel"` turns the second into tiles too, and `"presenter": ""` turns the first into a list with a search field:
 
-The Home list (View: Show Home) shows other lists as tiles. A key opens a list; escape or backspace goes back. Its tiles are set in `settings.json`:
+```json
+"pickers": { "windows.controls": { "presenter": "keyPanel" } }
+```
+
+The Home list (View: Show Home) shows other lists. Return opens one, and escape goes back. Its rows are set in `settings.json`. A `mnemonic` is used when you draw the list as tiles:
 
 ```json
 "pickers": {
@@ -353,7 +357,7 @@ The Home list (View: Show Home) shows other lists as tiles. A key opens a list; 
 
 ## Key sequences
 
-A key in `keybindings.json` can be followed by letters or digits. After the first key, a guide at the lower edge of the screen lists the keys that can follow:
+A key in `keybindings.json` can be followed by letters or digits. After the first key, tiles show the keys that can follow. This needs the Spoon [KeyPanel](#tiles):
 
 ```json
 { "key": "ctrl+alt+k h", "command": "workbench.showHome", "global": true },
@@ -362,13 +366,13 @@ A key in `keybindings.json` can be followed by letters or digits. After the firs
 { "key": "ctrl+alt+k r", "command": "quickOpen", "args": { "query": "recent " }, "global": true }
 ```
 
-The guide appears after 0.2 seconds (`quickOpen.guideDelay`); the keys work before that. A group of keys gets a name in `settings.json`:
+The tiles appear after 0.2 seconds (`quickOpen.guideDelay`); the keys work before that. A group of keys gets a name in `settings.json`:
 
 ```json
 "quickOpen.keyGroups": { "ctrl+alt+k m": { "title": "Media", "icon": { "symbol": "play" } } }
 ```
 
-In the guide and in tiles, an arrow marks one that opens another list, and a pin marks one that keeps the list open.
+An arrow marks a tile that opens another list, and a pin marks one that keeps the tiles open.
 
 ## Preview
 
@@ -420,7 +424,8 @@ The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws th
 
 ### Tiles
 
-- Tiles need the Spoon KeyPanel, [loaded in your `init.js`](#other-spoons). Without it, their lists are drawn with a search field.
+- Tiles need the Spoon KeyPanel, version 0.5 or newer, [loaded in your `init.js`](#other-spoons). Without it, their lists are drawn with a search field.
+- They have the theme of [the list](#a-list-drawn-by-richchooser): `richchooser.theme` and `richchooser.lightTheme`. `quickOpen.style` goes over it here too.
 
 ## Menu bar
 
@@ -442,7 +447,7 @@ hs.spoons.use("Timers", { source: "saemeon/Spoons2", start: true })
 hs.spoons.use("AutoQuit", { source: "saemeon/Spoons2", config: { apps: { "com.apple.Preview": 30 } }, start: true })
 ```
 
-RichChooser draws [the list](#a-list-drawn-by-richchooser). KeyPanel draws the tiles of Home, the media controls and the window controls, and the key guide. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](using.md#wiim-speakers). VoiceInput listens for [Voice](using.md#voice). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](using.md#films-and-series). KeyboardLock, Timers and AutoQuit are [small helpers](using.md#timers-text-from-the-screen-and-more); AutoQuit quits only the apps you name there, each after its minutes. Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
+RichChooser draws [the list](#a-list-drawn-by-richchooser). KeyPanel draws the [tiles](#tiles) of the media controls and of key sequences. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](using.md#wiim-speakers). VoiceInput listens for [Voice](using.md#voice). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](using.md#films-and-series). KeyboardLock, Timers and AutoQuit are [small helpers](using.md#timers-text-from-the-screen-and-more); AutoQuit quits only the apps you name there, each after its minutes. Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
 
 [TextCapture](https://github.com/hugoh/TextCapture.spoon2) is by hugoh. It copies the text in an area of the screen:
 

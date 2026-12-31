@@ -197,7 +197,7 @@ describe("submenus as favorites", () => {
         await tick()
         host.presenter.onPick(0, [])
         await tick()
-        assert.deepEqual(host.presenters.keyGuide.view.rows.map((row) => row.label), ["Go"])
+        assert.deepEqual(host.presenters.keyPanel.view.rows.map((row) => row.label), ["Go"])
     })
 
     it("are not offered for a submenu of one entry", async () => {

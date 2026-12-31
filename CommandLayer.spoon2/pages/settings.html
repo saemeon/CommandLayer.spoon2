@@ -901,8 +901,8 @@ function pluginPage(group) {
 }
 // Few people set these, so they are folded above the keys.
 let guideOpen = false
-const keyGuide = (items) => el("details", { open: guideOpen, ontoggle: (event) => { guideOpen = event.target.open } }, el("summary", {}, "Key Guide"),
-    el("p", {}, "For keys that you press one after the other, such as ctrl+alt+k and then m. After the first one, a panel shows what can follow. Without such a keybinding, these settings do nothing."), ...items.map(settingItem))
+const keyGuide = (items) => el("details", { open: guideOpen, ontoggle: (event) => { guideOpen = event.target.open } }, el("summary", {}, "Key sequences"),
+    el("p", {}, "For keys that you press one after the other, such as ctrl+alt+k and then m. After the first one, tiles show what can follow. Without such a keybinding, these settings do nothing."), ...items.map(settingItem))
 
 // The table of what a plugin lists, such as the apps.
 function thingsOf(thing) {

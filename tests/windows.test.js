@@ -91,8 +91,8 @@ describe("windows", () => {
         assert.deepEqual(actions(), [["setFrame", 11, { x: 1512, y: 25, w: 720, h: 875 }, 0.2]])
     })
 
-    it("moves the window you are in with one key of its panel, and closes", async () => {
-        const { kernel, host, actions, problems } = launcher()
+    it("moves the window you are in with one key, where the controls are tiles, and closes", async () => {
+        const { kernel, host, actions, problems } = launcher({ settings: '{ "pickers": { "windows.controls": { "presenter": "keyPanel" } } }' })
         assert.deepEqual(problems, [])
         const panel = host.presenters.keyPanel
         const press = async (letter) => {

@@ -1706,3 +1706,6 @@ Above it the topics stay in sight, each with a few words (owner: "keep a similar
 
 ## [2026-12-31] decision | RichChooser belongs to the installation, and is used once it is loaded
 Owner: "the rich chooser should be kind of a dependency or requirement. I mean, yes, it works without, but put it in install and say that it just looks much better". `quickOpen.presenter` is now `richChooser` by default, set by its plugin; without the Spoon the launcher draws its own list. The README has a section Why, and names the other Spoons folded in "What it does".
+
+## [2026-12-31] decision | Tiles only for the media controls and key sequences, with the theme of the list
+Owner: "reduce it to the things that are useful. Yes, apply the theming". Home and the window controls are lists with a search field; the settings can turn any list of commands into tiles. The plugin Key Guide is gone. A key sequence keeps the tiles, as a list with a search field takes the next key as text. The tiles have the theme of RichChooser's settings, so there is one setting for both. This needs KeyPanel 0.5.

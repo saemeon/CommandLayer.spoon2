@@ -132,7 +132,7 @@ key, `in`, `not in`, and numeric comparison. `=~` takes a JavaScript regular exp
   picker are active while one is open.
 - A key can be a chord and the letters or digits pressed after it, `"ctrl+alt+k m p"`, always
   with `global: true`. Only the first chord is bound. It opens the guide: the keys that can
-  follow, drawn by the presenter that `quickOpen.guidePresenter` names (`keyGuide`). A key with
+  follow, drawn by the presenter that `quickOpen.guidePresenter` names (`keyPanel`). A key with
   more keys behind it leads to those, and back comes to the keys before. No letter is a hotkey
   until the guide is open. `quickOpen.keyGroups` names a key that more keys follow, and
   `quickOpen.guideDelay` is the wait before the guide is drawn. A chord that runs a command itself cannot start a sequence.
@@ -183,7 +183,7 @@ What draws the picker is replaceable. One presenter is active for the whole laun
 by the setting `quickOpen.presenter`; `richChooser` is the default, set by its plugin. The host's chooser takes over
 while the chosen one is not available, and, with a problem shown, when it is missing or fails. A plugin that supplies rows
 does not know how they are drawn. Every presenter comes with a plugin,
-the shipped ones too: `chooser`, `keypanel` and `keyguide`; what is drawn stays in `host/`. The kernel decides which rows there are and in what order;
+the shipped ones too: `chooser`, `richchooser` and `keypanel`; what is drawn stays in `host/`. The kernel decides which rows there are and in what order;
 a presenter draws exactly those rows.
 
 A plugin that wants its own surface needs no presenter. A command can open another picker
@@ -575,8 +575,7 @@ A picker can name its presenter. Actions, a question with a few fixed answers an
 then drawn by it too; a question that searches or takes text goes to the list. The host brings
 one for a searchable list, `richChooser`, drawn by the Spoon RichChooser (`host/richchooser.js`), and one, `keyPanel`: tiles with an icon, a name, a state and a key. The Spoon KeyPanel draws them when
 the person has loaded it; `host/keypanel.js` puts the view into its words. A row
-without a `mnemonic` gets a free letter. `keyGuide` is the same in small
-tiles along the lower edge. Backspace in a panel goes up a level, as escape does. Rows that cannot be picked are lines above the tiles.
+without a `mnemonic` gets a free letter. It has the theme of the list. Backspace in a panel goes up a level, as escape does. Rows that cannot be picked are lines above the tiles.
 While it is shown it takes every letter and digit, so a key without a tile does nothing.
 
 Who owns which key: the presenter owns the keys inside its own window (typing, arrows,
@@ -603,7 +602,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `git` | `branch`, `stash` | item key `gitRepository` | sources `git.repositories` (`owner/name`), `git.branches`, `git.stashes` for a question after `repository` |
 | `github` | `url` | item key `githubRepository` | `github.openIssue`, `github.openPullRequest` with `{ repository }`, `github.cloneRepository` with a `url` or `tab` item; sources `github.myRepositories`, `github.myPullRequests`, `github.myIssues` |
 | `zoxide` | `folder` | | `zoxide.open` with `{ folder }` (an item or a path), which counts the visit; both this and `projects` read through `lib/zoxide.js` |
-| `windows` | `window` | `focusedWindow` | `windows.move` with `{ layout }`; `windows.showControls`: the view `windows.controls` in the key panel; the setting `windows.provider` sends the moves to Rectangle, yabai, AeroSpace or Raycast |
+| `windows` | `window` | `focusedWindow` | `windows.move` with `{ layout }`; `windows.showControls`: the view `windows.controls`; the setting `windows.provider` sends the moves to Rectangle, yabai, AeroSpace or Raycast |
 | `spaces` | `desktop`, `fullscreenSpace` | | `spaces.goTo` with `{ space }` (an item or a desktop's number), `spaces.next`, `spaces.previous`, `spaces.add`, `spaces.remove`, `spaces.missionControl`, `spaces.appExpose`, `spaces.showDesktop` |
 | `appmenus` | `menu` | | `appmenus.select` with `{ app, path }` |
 | `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open`, `browser.searchWeb`; the `history ` picker is behind its prefix only and its rows save no URL |

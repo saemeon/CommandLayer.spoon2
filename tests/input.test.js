@@ -14,7 +14,7 @@ const demo = () => ({
 })
 
 function launcher(settings = {}, state = undefined) {
-    const made = setup([plugin("workbench"), demo], { settings: JSON.stringify(settings), state })
+    const made = setup([plugin("workbench"), plugin("media"), demo], { settings: JSON.stringify(settings), state })
     const keys = { now: [] }
     made.host.onListKeys = (chords) => { keys.now = chords }
     made.host.saveState = (saved) => { made.host.saved = saved }
@@ -246,7 +246,7 @@ describe("the arrow keys in a panel", () => {
         const { show } = keyPanel
         let atShow
         keyPanel.show = (view) => { atShow = keys.now; show.call(keyPanel, view) }
-        kernel.executeCommand("quickOpen", { picker: "home" })
+        kernel.executeCommand("quickOpen", { picker: "media.controls" })
         await tick()
         assert.deepEqual([atShow, keys.now], [[], []])
     })

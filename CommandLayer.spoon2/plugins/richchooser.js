@@ -22,7 +22,7 @@ module.exports = (cl) => {
     // One of a person's own is a choice too, once the Spoon is loaded.
     const configuration = {
         layout: { category: "Appearance", order: 1, type: "string", ...(layouts.length && { enum: layouts, enumDescriptions: layouts.map((name) => LAYOUTS[name] ?? "") }), default: "standard", description: "The sizes, and what a row shows. All but plain take about equally long to draw. You can add your own in your init.js." },
-        theme: { category: "Appearance", order: 2, type: "string", ...(themes.length && { enum: themes.map(({ name }) => name), enumDescriptions: themes.map(aboutTheme) }), default: "Amber", description: "The colours. The first ones are RichChooser's own, the others are the themes that VS Code and its extensions have on this Mac. All are equally fast." },
+        theme: { category: "Appearance", order: 2, type: "string", ...(themes.length && { enum: themes.map(({ name }) => name), enumDescriptions: themes.map(aboutTheme) }), default: "Amber", description: "The colours. The first ones are RichChooser's own, the others are the themes that VS Code and its extensions have on this Mac. All are equally fast. The tiles of the media controls have the same." },
         lightTheme: { category: "Appearance", order: 3, type: "string", default: "", ...(themes.length && {
             enum: ["", ...lightThemes.map(({ name }) => name)], enumItemLabels: ["The same theme", ...lightThemes.map(({ name }) => name)], enumDescriptions: ["", ...lightThemes.map(aboutTheme)],
         }), description: "Another theme for when macOS is in light mode. You need it only for a theme that is not light and dark." },

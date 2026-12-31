@@ -1,48 +1,35 @@
-// The key panel and the key guide: presenters that draw a picker's rows as tiles, each with a key
-// that picks it. The Spoon KeyPanel draws them, when the person has loaded it. This file puts the
+// The key panel: a presenter that draws a picker's rows as tiles, each with a key that picks it. The Spoon KeyPanel draws them, when the person has loaded it. This file puts the
 // kernel's view into the Spoon's words.
 
 "use strict"
 
-const styles = require("../core/style.js")
+const { optionsOf: listOptions } = require("./richchooser.js")
 const { frameOf } = require("./screens.js")
 
-/** The Spoon, or nothing while it is not loaded. Asked each time, as it may be loaded later. */
-const loaded = () => /** @type {any} */ (hs.spoons).KeyPanel
-
-const twoDigits = (share) => Math.round(share * 255).toString(16).padStart(2, "0")
-
-/** A colour with only a share of its own strength. */
-function weaker(color, share) {
-    const { red, green, blue, alpha } = styles.partsOf(color)
-    return `#${[red, green, blue, alpha * share].map(twoDigits).join("")}`
+/** The Spoon, or nothing while it is not loaded or older than 0.5, which has no layouts. Asked each time, as it may be loaded later. */
+function loaded() {
+    const spoon = /** @type {any} */ (hs.spoons).KeyPanel
+    return spoon?.layouts ? spoon : undefined
 }
 
+// A theme that the person added to RichChooser is not known here by its name.
+const themeNamed = (name) => /** @type {any} */ (hs.spoons).RichChooser?.ownThemes?.[name] ?? name
+
 /**
- * The Spoon's look for the person's `quickOpen.style`. What is not set stays as the Spoon has it.
- * @param {string} name The look it starts from
- * @param {Record<string, any>} [style]
+ * The Spoon's layout and theme for the person's style: the sizes of the border, and the colours of the list.
+ * @param {Record<string, any>} [style] `quickOpen.style` with the theme of the list
  */
-function lookOf(name, { backgroundColor, borderColor, textColor, subTextColor, selectionColor, borderWidth, cornerRadius } = {}) {
-    const colors = {
-        ...(textColor && {
-            text: textColor, symbol: textColor, dim: weaker(textColor, 0.6), key: weaker(textColor, 0.14),
-            tile: weaker(textColor, 0.06), tileBorder: weaker(textColor, 0.08), selection: weaker(textColor, 0.06), selectionBorder: weaker(textColor, 0.55),
-        }),
-        ...(backgroundColor && { background: backgroundColor }),
-        ...(borderColor && { border: borderColor }),
-        ...(subTextColor && { dim: subTextColor }),
-        ...(selectionColor && { selection: selectionColor }),
-    }
-    return { extends: name, colors, ...(borderWidth !== undefined && { borderWidth }), ...(cornerRadius !== undefined && { radius: cornerRadius }) }
+function optionsOf({ borderWidth, cornerRadius, theme, lightTheme, ...colors } = {}) {
+    const { layout, theme: made } = listOptions({ ...colors, layout: "tiles", borderWidth, cornerRadius, theme })
+    const named = themeNamed(made.extends)
+    return { layout, theme: { ...made, extends: lightTheme ? { dark: named, light: themeNamed(lightTheme) } : named } }
 }
 
 /**
  * Creates the presenter.
  * @param {(icon: any) => HSImage | null} imageOf Makes the image of a row's icon
- * @param {string} [look] The Spoon's look: `tiles` or `guide`
  */
-function create(imageOf, look = "tiles") {
+function create(imageOf) {
     /** @type {any} */
     let panel = null
 
@@ -82,7 +69,7 @@ function create(imageOf, look = "tiles") {
         else {
             const frame = frameOf(view.screen) ?? { x: 0, y: 0, w: 1440, h: 900 }
             panel = loaded().create({
-                ...content, look: lookOf(look, view.style), delay: view.delay, screen: () => ({ frame }),
+                ...content, ...optionsOf(view.style), delay: view.delay, screen: () => ({ frame }),
                 // The launcher has it as a hotkey while it is open.
                 escape: false,
                 onPick: (row) => presenter.onPick?.(row.index, []),
@@ -102,4 +89,4 @@ function create(imageOf, look = "tiles") {
     return presenter
 }
 
-module.exports = { create, lookOf }
+module.exports = { create, optionsOf }
