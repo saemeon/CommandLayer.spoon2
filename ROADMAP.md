@@ -246,6 +246,9 @@ done when: seen on screen (owner)
 done when: seen on screen (owner)
 - [ ] Resize Image…, Convert Image… and Rotate Image… on two pictures selected in Finder: the new files are beside them and look right, also for a photo of a phone held upright
 - [ ] `notes `: macOS asks once, the titles come, the note changed last is first, and a pick opens the note; how long the first list takes; whether notes in Recently Deleted are in it
+- [ ] with Dia open and in front: macOS asks once, `tabs ` lists its tabs, a pick goes to one, Close Tab closes one; `cmd+.` finds its page
+- [ ] Dia: New Tab, also with all windows closed; New Window and New Private Window, which pick "New Window" and "New Incognito Window" in its File menu
+- [ ] Dia: a bookmark is under `bookmarks ` and a page under `history `, once Hammerspoon 2 has Full Disk Access
 - [ ] `perplexity ` and a question opens Perplexity with its answer; `gemini ` opens Gemini, an alert says that the question is copied, and `cmd+v` puts it there
 - [ ] `note ` and a text, and New Note from Selected Text with several lines: the note opens with its first line as the title
 

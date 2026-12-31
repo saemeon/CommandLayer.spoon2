@@ -51,7 +51,7 @@ You can add [actions of your own](configuration.md#your-own-actions).
 
 ## Browser
 
-New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers.
+New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers such as Chrome, Brave, Edge, Vivaldi, Arc and Dia.
 
 ## Menu items of an app
 

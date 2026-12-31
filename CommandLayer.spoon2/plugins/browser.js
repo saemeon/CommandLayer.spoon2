@@ -13,6 +13,7 @@ const BROWSERS = [
     { id: "com.microsoft.edgemac", name: "Edge", data: `${SUPPORT}/Microsoft Edge` },
     { id: "com.vivaldi.Vivaldi", name: "Vivaldi", data: `${SUPPORT}/Vivaldi` },
     { id: "company.thebrowser.Browser", name: "Arc", data: `${SUPPORT}/Arc/User Data` },
+    { id: "company.thebrowser.dia", name: "Dia", data: `${SUPPORT}/Dia/User Data` },
 ]
 // Safari has other words for its tabs, and its files are not read.
 const SAFARI = { id: "com.apple.Safari", name: "Safari" }
@@ -73,6 +74,26 @@ tell application id "${SAFARI.id}"
   return out
 end tell`
 
+// The same lines for Dia, which knows the active tab of a window and not its number.
+const diaTabsScript = (bundle) => `set sep to character id 9
+tell application id ${appleScriptString(bundle)}
+  set out to ""
+  set w to 0
+  repeat with theWindow in windows
+    set w to w + 1
+    try
+      set current to id of active tab of theWindow
+      set ids to id of tabs of theWindow
+      set urls to URL of tabs of theWindow
+      set titles to title of tabs of theWindow
+      repeat with i from 1 to count of urls
+        if item i of urls is not missing value then set out to out & w & sep & i & sep & (item i of ids is current) & sep & (item i of urls) & sep & (item i of titles) & linefeed
+      end repeat
+    end try
+  end repeat
+  return out
+end tell`
+
 // Finds the tab by its URL, since tabs move and close between the list and the pick, and
 // does `action` with window `theWindow` and tab number `i`. Prints "gone" when it is not there.
 const onTabScript = (bundle, url, action) => `tell application id ${appleScriptString(bundle)}
@@ -93,6 +114,7 @@ end tell`
 
 const GO_TO = "set active tab index of theWindow to i\n        set index of theWindow to 1\n        activate"
 const GO_TO_SAFARI = "set current tab of theWindow to tab i of theWindow\n        set index of theWindow to 1\n        activate"
+const GO_TO_DIA = "focus tab i of theWindow\n        activate"
 const CLOSE = "close tab i of theWindow"
 
 // A tab in the front window, or a window when there is none.
@@ -121,6 +143,16 @@ const NEW_SAFARI_WINDOW = `tell application id "${SAFARI.id}"
   activate
 end tell`
 
+// Dia lets no script make a window. `reopen` is a click on its Dock icon, which opens one.
+const newDiaTabScript = (bundle) => `tell application id ${appleScriptString(bundle)}
+  if (count of windows) is 0 then
+    reopen
+  else
+    tell front window to make new tab
+  end if
+  activate
+end tell`
+
 const activeTabScript = (bundle) => `tell application id ${appleScriptString(bundle)}
   if (count of windows) is 0 then return ""
   return (URL of active tab of front window) & linefeed & (title of active tab of front window)
@@ -130,6 +162,24 @@ const SAFARI_ACTIVE_TAB = `tell application id "${SAFARI.id}"
   if (count of documents) is 0 then return ""
   return (URL of front document) & linefeed & (name of front document)
 end tell`
+
+// What each browser is asked with. A new window is a script, or the menu item where there is no word for it.
+const CHROMIUM = {
+    tabs: tabsScript, goTo: GO_TO, activeTab: activeTabScript,
+    tab: newTabScript, window: newWindowScript, "private window": (bundle) => newWindowScript(bundle, true),
+}
+/** @type {Record<string, Record<string, any>>} */
+const WORDS = {
+    [SAFARI.id]: {
+        tabs: () => SAFARI_TABS, goTo: GO_TO_SAFARI, activeTab: () => SAFARI_ACTIVE_TAB,
+        tab: () => NEW_SAFARI_TAB, window: () => NEW_SAFARI_WINDOW, "private window": ["File", "New Private Window"],
+    },
+    "company.thebrowser.dia": {
+        tabs: diaTabsScript, goTo: GO_TO_DIA, activeTab: activeTabScript,
+        tab: newDiaTabScript, window: ["File", "New Window"], "private window": ["File", "New Incognito Window"],
+    },
+}
+const wordsOf = (id) => WORDS[id] ?? CHROMIUM
 
 /**
  * Reads the lines of the tabs script.
@@ -230,7 +280,7 @@ function plugin(cl) {
     async function readTabs(browser) {
         if (reading.has(browser.id)) return
         reading.add(browser.id)
-        const result = await cl.exec("/usr/bin/osascript", ["-e", browser === SAFARI ? SAFARI_TABS : tabsScript(browser.id)])
+        const result = await cl.exec("/usr/bin/osascript", ["-e", wordsOf(browser.id).tabs(browser.id)])
         reading.delete(browser.id)
         if (result.code !== 0) { refused(result); return }
         const before = JSON.stringify(tabs.get(browser.id) ?? [])
@@ -352,12 +402,11 @@ function plugin(cl) {
         const wanted = cl.setting("application") || cl.host.defaultBrowser()
         const browser = known(ctx.frontmostAppID) ?? known(wanted)
         if (!browser) { cl.alert(`New Tab and New Window work in Safari and Chromium browsers, not in ${wanted || "your browser"}`); return }
-        // Safari has no word for it, but a menu item.
-        if (what === "private window" && browser === SAFARI) { await cl.executeCommand("appmenus.select", { app: SAFARI.id, path: ["File", "New Private Window"] }); return }
+        const word = wordsOf(browser.id)[what]
         // A browser that starts opens a window by itself.
         if (what !== "private window" && !cl.host.applications.running().some((app) => app.id === browser.id)) { await cl.executeCommand("system.open", { bundle: browser.id, title: browser.name }); return }
-        const script = browser === SAFARI ? { tab: NEW_SAFARI_TAB, window: NEW_SAFARI_WINDOW }[what] : { tab: newTabScript, window: newWindowScript, "private window": (id) => newWindowScript(id, true) }[what](browser.id)
-        const result = await cl.exec("/usr/bin/osascript", ["-e", script])
+        if (Array.isArray(word)) { await cl.executeCommand("appmenus.select", { app: browser.id, path: word }); return }
+        const result = await cl.exec("/usr/bin/osascript", ["-e", word(browser.id)])
         if (result.code !== 0 && !refused(result)) cl.alert(`${browser.name} did not open a new ${what}`)
     }
 
@@ -379,7 +428,7 @@ function plugin(cl) {
     async function readActiveTab(ctx) {
         const browser = WITH_TABS.find((each) => each.id === ctx.frontmostAppID)
         if (!browser) return undefined
-        const result = await cl.exec("/usr/bin/osascript", ["-e", browser === SAFARI ? SAFARI_ACTIVE_TAB : activeTabScript(browser.id)])
+        const result = await cl.exec("/usr/bin/osascript", ["-e", wordsOf(browser.id).activeTab(browser.id)])
         if (result.code !== 0) { refused(result); return undefined }
         const [url, ...title] = result.stdout.replace(/\n$/, "").split("\n")
         return url ? tabRow(browser, { url, title: title.join(" ") }) : undefined
@@ -403,7 +452,7 @@ function plugin(cl) {
             {
                 id: "browser.goToTab", title: "Go to Tab", category: "Browser", icon: { symbol: "safari" }, args: { tab: { kind: "tab", pick: "browser.tabs" } },
                 // A tab closed since, or a browser that may not be controlled, opens the URL instead.
-                run: async ({ tab }) => { if (!await onTab(tab, tab.browser === SAFARI.id ? GO_TO_SAFARI : GO_TO)) await open(tab.url) },
+                run: async ({ tab }) => { if (!await onTab(tab, wordsOf(tab.browser).goTo)) await open(tab.url) },
             },
             {
                 id: "browser.closeTab", title: "Close Tab", category: "Browser", icon: { symbol: "xmark.square" },
@@ -445,4 +494,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { parseTabs, parseUrl, parseBookmarks, appleScriptString })
+module.exports = Object.assign(plugin, { parseTabs, parseUrl, parseBookmarks, appleScriptString, WORDS })

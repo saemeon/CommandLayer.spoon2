@@ -1576,3 +1576,10 @@ New plugin `notes`, prefix `notes `. The example in `docs/plugins.md` had that n
 New plugins `gemini` and `perplexity`. What they share with `chatgpt` is `askInBrowser` in `lib/ask.js`; `chatgpt` does the same as before.
 - Perplexity: `https://www.perplexity.ai/search?q=` is what guides for browsers name. Perplexity does not document it. Not tried.
 - Gemini: Google documents no such address, and a report in its developer forum of November 2026 says that a question is not carried over. Browser extensions add `?q=` themselves. So the question is copied and the page opened.
+
+## [2026-12-31] done | Dia among the browsers
+Tabs, bookmarks and history of Dia (`company.thebrowser.dia`), read from the installed version 1.63.0.
+- Its scripting dictionary is not Chromium's: a window has an `active tab` and no number for it, a tab takes `focus`, and a script cannot make a window. So Dia has scripts of its own in `plugins/browser.js`, and what differs between the browsers is in one table, `WORDS`.
+- New Window and New Private Window pick items of its File menu. "New Incognito Window" is a text in the app; "New Window" is assumed.
+- Its data is in `Dia/User Data`, as Chromium lays it out. A new profile has no `Bookmarks` file yet, so that part is not checked against a real one.
+- The scripts were compiled against the installed app, not run.
