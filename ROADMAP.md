@@ -242,6 +242,10 @@ done when: seen on screen (owner)
 - [ ] `ports ` lists a local server; Quit ends it
 - [ ] Change Case… and Format JSON replace the selected text in an editor and in a browser
 
+#### Images, Apple Notes, Gemini, Perplexity and Dia, on screen
+done when: seen on screen (owner)
+- [ ] Resize Image…, Convert Image… and Rotate Image… on two pictures selected in Finder: the new files are beside them and look right, also for a photo of a phone held upright
+
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database
 - Lua: `extensions/browser/session.lua`, `browser.lua` (favicons)

@@ -83,6 +83,13 @@ A row that you search under another name: press `cmd+k` on it and pick "Add Sear
 
 When nothing matches, the launcher offers commands that take your text, such as a web search. You can [choose which](configuration.md#aliases-favorites-and-fallbacks).
 
+## Pictures
+
+"Resize Image…", "Convert Image…" and "Rotate Image…" change the pictures selected in Finder. They are also under `cmd+k` on a picture. The result is a new file beside the original, such as `photo 1280px.jpg`. No file is ever replaced.
+
+- The size is that of the longer side in pixels. Pick one, or type a number. A smaller picture is made larger.
+- A picture becomes PNG, JPEG, HEIC or TIFF. macOS can read WebP but not write it, so convert such a picture before you resize or rotate it.
+
 ## System commands
 
 Lock Screen, Sleep, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.

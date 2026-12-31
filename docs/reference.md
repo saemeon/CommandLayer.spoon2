@@ -333,6 +333,14 @@ Needs Homebrew: see brew.sh.
 
 Prefix: `brew install `, `brew search `, `brew info `
 
+### Images
+
+Resizes, converts and rotates pictures: those selected in Finder, or one from the list. The result is a new file beside the original, which stays as it is. sips, which macOS brings, does the work.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `sips.sizes` | `[640,1280,1920,2560]` | The sizes that Resize Image offers, in pixels of the longer side. You can type any other. |
+
 ### IMDb
 
 Searches IMDb in the browser for the film, series or person you type.

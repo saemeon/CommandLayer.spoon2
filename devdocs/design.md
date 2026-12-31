@@ -640,6 +640,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `claude` | `claudeSession` (with `path`, `app`) | `claudeDesktop` | `claude.goToSession` with `{ session }`, `claude.newSession` with `{ place }`, `claude.askAboutText` with `{ item, prompt }`, `claude.ask` with `{ query }` |
 | `chatgpt` | | | `chatgpt.ask` with `{ query }`, `chatgpt.askAboutText` with `{ item, prompt }`; both this and `claude` have them from `lib/ask.js` |
 | `text` | | `jqInstalled` | `text.formatJson`, `text.minifyJson` with `{ item }`, `text.changeCase` with `{ item, form }` |
+| `sips` | | `isPicture` of a row | `sips.resize` with `{ picture, size }`, `sips.convert` with `{ picture, format }`, `sips.rotate` with `{ picture, degrees }` |
 | `qrcode` | | | `qrcode.show` with `{ item }` |
 | `say` | | `speaking` | `say.text` with `{ item }`, `say.stop` |
 | `fortune` | | | `fortune.show` |

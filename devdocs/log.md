@@ -1557,3 +1557,10 @@ Owner: "yes, build the first round. but for now only the plugins". New plugins `
 - JSON goes through `jq`, which macOS brings: `JSON.parse` rounds long numbers and puts keys such as "10" first.
 - Downloads are ordered by `kMDItemDateAdded`; a file's own date can be that of the server.
 - `text` reads the copied text through the context key `clipboard`, so a private copy such as a password is never shown.
+
+## [2026-12-31] done | Images through sips
+New plugin `sips`, shown as Images: resize, convert and rotate what is selected in Finder.
+- sips writes over a file that is there, so the plugin looks for a free name first: `photo 1280px.jpg`, then `photo 1280px 2.jpg`.
+- It ends with code 0 when it cannot find the picture. Only the new file proves that it worked.
+- It reads WebP and cannot write it; a conversion works.
+- It keeps the orientation that a phone writes into a photo, in all four formats, so the picture is shown upright as before. Tried with a made-up picture with orientation 6.
