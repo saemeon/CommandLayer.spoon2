@@ -1,10 +1,10 @@
 # Command Layer
 
-A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2).
+A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2). It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum and the prefixes](assets/launcher.gif)
 
-Open apps, files, windows and browser tabs, and run commands, from one place. Type a few letters, or say it. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
+Open apps, files, windows and browser tabs, and run commands, from one place. Type a few letters, or say it.
 
 **Goes well with [Spoons2](https://github.com/saemeon/Spoons2)**, my collection of Spoons for Hammerspoon 2: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
 
