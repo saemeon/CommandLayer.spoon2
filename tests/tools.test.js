@@ -796,11 +796,20 @@ describe("text in other codes, hashes and pasting", () => {
         assert.deepEqual([wrong.calls, wrong.alerts], [[], ["The text is not in that form"]])
     })
 
-    it("copies the hash of a text, and of the file selected in Finder", async () => {
+    // The hash of "abc" is a known value in each form.
+    async function hashOfAbc(form) {
         const made = world({ selected: "abc", file: __filename })
-        for (const form of ["SHA-256", "MD5"]) { await made.kernel.executeCommand("text.copyHash", { form }); await new Promise((resolve) => setTimeout(resolve, 80)) }
-        // The known values of "abc".
-        assert.deepEqual(made.calls.map(([, { text }]) => text), ["ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "900150983cd24fb0d6963f7d28e17f72"])
+        await made.kernel.executeCommand("text.copyHash", { form })
+        await new Promise((resolve) => setTimeout(resolve, 80))
+        return made.calls[0]?.[1].text
+    }
+
+    it("copies an MD5 hash", { skip: process.platform !== "darwin" && "needs macOS's md5" }, async () => {
+        assert.equal(await hashOfAbc("MD5"), "900150983cd24fb0d6963f7d28e17f72")
+    })
+
+    it("copies the hash of a text, and of the file selected in Finder", async () => {
+        assert.equal(await hashOfAbc("SHA-256"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
         const file = world({ file: __filename, copied: "other" })
         await file.kernel.executeCommand("text.copyHash", { form: "SHA-1" })
         await new Promise((resolve) => setTimeout(resolve, 80))
