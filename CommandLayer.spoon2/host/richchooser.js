@@ -17,13 +17,14 @@ const long = (color) => color.length < 7 ? color.replace(/[^#]/g, "$&$&") : colo
 
 /**
  * The Spoon's look for the person's style. What is not set stays as the look has it.
- * @param {Record<string, any>} [style] `quickOpen.style` with the plugin's own `look`, `width` and `textSize`
+ * @param {Record<string, any>} [style] `quickOpen.style` with the plugin's own settings
+ * @param {(theme: string | { dark: string, light: string }, look: string) => any} [fromTheme] Makes a look with the colours of a theme
  */
-function lookOf({ look = LOOK, width, textSize, backgroundColor, borderColor, borderWidth, cornerRadius, selectionColor, textColor, subTextColor } = {}) {
+function lookOf({ look = LOOK, theme, lightTheme, width, textSize, backgroundColor, borderColor, borderWidth, cornerRadius, selectionColor, textColor, subTextColor } = {}, fromTheme) {
     const given = (values) => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined))
     const colors = given({ background: backgroundColor, border: borderColor, selection: selectionColor, text: textColor, dim: subTextColor })
     return {
-        extends: look, ...given({ width, labelSize: textSize, borderWidth, radius: cornerRadius }),
+        extends: theme && fromTheme ? fromTheme(lightTheme ? { dark: theme, light: lightTheme } : theme, look) : look, ...given({ width, labelSize: textSize, borderWidth, radius: cornerRadius }),
         ...(Object.keys(colors).length && { colors: Object.fromEntries(Object.entries(colors).map(([name, color]) => [name, long(color)])) }),
     }
 }
@@ -40,7 +41,8 @@ function create({ imageOf, createPane }) {
     let query = ""
     /** @type {any} */
     let screen = null
-    let back
+    /** @type {Map<string, any>} The looks made from themes, as it takes time to read their files */
+    const themed = new Map()
     /** @type {any} Where the panel is on its canvas, and the look */
     let drawn = null
     let frontAtShow = null
@@ -58,6 +60,8 @@ function create({ imageOf, createPane }) {
         isAvailable: () => Boolean(loaded()),
         /** The names of the looks, also those that a person added; none while the Spoon is not loaded. */
         looks: () => Object.keys(loaded()?.looks ?? {}),
+        /** The themes of VS Code on this Mac: `{ name, type }`. */
+        themes: () => loaded()?.themes?.() ?? [],
         show, update, hide, escape, preview, highlighted: () => list?.selected?.index ?? 0,
     }
 
@@ -76,9 +80,16 @@ function create({ imageOf, createPane }) {
         return rows
     }
 
+    function fromTheme(theme, look) {
+        const key = JSON.stringify([theme, look])
+        if (!themed.has(key)) themed.set(key, loaded().lookFromTheme(theme, look))
+        return themed.get(key)
+    }
+
     // Draws nothing: the Spoon tells a layer where the panel is.
     function remember({ geometry, look }) {
-        drawn = { panel: geometry.panel, top: look.top }
+        // A background can be a list of colours, from left to right.
+        drawn = { panel: geometry.panel, top: look.top, back: [look.colors?.background].flat()[0] }
         return []
     }
 
@@ -90,10 +101,9 @@ function create({ imageOf, createPane }) {
         rows = rowsOf(view)
         query = view.query
         screen = screenOf(view.screen)
-        back = view.style?.backgroundColor
         frontAtShow = frontmost()
         const mine = list = loaded().create({
-            look: lookOf(view.style), layers: [remember], placeholder: view.placeholder, rows: rowsFor, screen: () => screen,
+            look: lookOf(view.style, fromTheme), layers: [remember], placeholder: view.placeholder, rows: rowsFor, screen: () => screen,
             // The kernel has a row that says so. Without rows there is only the field.
             empty: "",
             onPick: (row, modifiers) => { if (row && list === mine) presenter.onPick?.(row.index, modifiers) },
@@ -128,7 +138,7 @@ function create({ imageOf, createPane }) {
         const area = screen?.frame
         const at = content && list?.isVisible && drawn && area
             ? { x: area.x + (area.w - drawn.panel.w) / 2, y: area.y + area.h * drawn.top, w: drawn.panel.w, h: drawn.panel.h } : null
-        pane.show(content, at, area, back)
+        pane.show(content, at, area, drawn?.back)
     }
 
     function hide() {

@@ -99,13 +99,15 @@ function imageOf(icon) {
  * @returns {any[]}
  */
 function paneElements(content, at, back) {
-    const dark = hs.hostinfo.interfaceStyle() === "dark"
+    const ground = back && styles.partsOf(back)
+    // A dark theme stays dark when macOS is light.
+    const dark = ground ? 0.3 * ground.red + 0.59 * ground.green + 0.11 * ground.blue < 0.5 : hs.hostinfo.interfaceStyle() === "dark"
     const ink = dark ? 1 : 0
     const inner = { x: PREVIEW.pad, y: PREVIEW.pad, w: at.w - 2 * PREVIEW.pad, h: at.h - 2 * PREVIEW.pad }
     /** @type {any[]} */
     const drawn = [{
         type: "rectangle", action: "strokeAndFill", frame: { x: 0.5, y: 0.5, w: at.w - 1, h: at.h - 1 }, roundedRectRadii: 12,
-        fillColor: back ? styles.partsOf(back) : { white: dark ? 0.13 : 0.97, alpha: 0.98 }, strokeColor: { white: ink, alpha: 0.15 }, strokeWidth: 1,
+        fillColor: ground || { white: dark ? 0.13 : 0.97, alpha: 0.98 }, strokeColor: { white: ink, alpha: 0.15 }, strokeWidth: 1,
     }]
     // Not kept, as the icons are: a photo is large.
     const image = content.image ? HSImage.fromPath(content.image) : null

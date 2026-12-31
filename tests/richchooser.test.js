@@ -15,6 +15,8 @@ const SCREEN = { x: 100, y: 0, w: 1400, h: 800 }
 function richChooser(made) {
     return {
         looks: { standard: {}, compact: {} },
+        themes: () => [{ name: "Dark Modern", type: "dark" }, { name: "Light Modern", type: "light" }],
+        lookFromTheme(theme, look) { made.themesRead = (made.themesRead ?? 0) + 1; return { from: theme, extends: look } },
         create(options) {
             const state = { options, rows: [], selected: 0, isVisible: false, text: "", asked: 0, draws: 0 }
             const ask = (keep) => {
@@ -25,7 +27,7 @@ function richChooser(made) {
                 state.rows = rows
                 state.selected = keep ? Math.max(0, rows.findIndex(({ id }) => id === before?.id)) : 0
                 state.draws++
-                options.layers[0]({ geometry: { panel: { x: 48, y: 48, w: 680, h: 300 } }, look: { top: 0.2 } })
+                options.layers[0]({ geometry: { panel: { x: 48, y: 48, w: 680, h: 300 } }, look: { top: 0.2, colors: { background: options.look.colors?.background ?? ["#445566", "#000000"] } } })
                 options.onHighlight(state.rows[state.selected] ?? null)
             }
             const list = {
@@ -135,6 +137,20 @@ describe("the list drawn by RichChooser", () => {
         assert.deepEqual(previews.at(-1), [{ text: "x" }, { x: 460, y: 160, w: 680, h: 300 }, SCREEN, "#112233"])
         presenter.hide()
         assert.deepEqual(previews.at(-1).slice(0, 2), [null, null])
+        presenter.show(view([row("Tea")]))
+        presenter.preview({ text: "x" })
+        assert.equal(previews.at(-1)[3], "#445566", "without a colour of the person's, that of the look")
+    })
+
+    it("takes the colours of a theme, reads it once, and puts the person's own over them", () => {
+        const looks = () => made.map(({ options }) => options.look)
+        presenter.show(view([], { style: { theme: "Dark Modern", look: "compact", borderColor: "#FF9300" } }))
+        presenter.show(view([], { style: { theme: "Dark Modern", look: "compact" } }))
+        assert.deepEqual([looks(), made.themesRead], [[{ extends: { from: "Dark Modern", extends: "compact" }, colors: { border: "#FF9300" } }, { extends: { from: "Dark Modern", extends: "compact" } }], 1])
+        presenter.show(view([], { style: { theme: "Dark Modern", lightTheme: "Light Modern" } }))
+        assert.deepEqual(looks().at(-1).extends, { from: { dark: "Dark Modern", light: "Light Modern" }, extends: "standard" })
+        // Without a theme, one for light mode alone changes nothing.
+        assert.deepEqual(lookOf({ theme: "", lightTheme: "Light Modern" }, () => assert.fail("no theme is chosen")), { extends: "standard" })
     })
 
     it("takes the person's style over the look", () => {
@@ -145,7 +161,7 @@ describe("the list drawn by RichChooser", () => {
 })
 
 describe("the setting for what draws the list", () => {
-    const presenterFor = (isLoaded) => ({ displayName: "RichChooser", shows: 0, isAvailable: () => isLoaded, looks: () => isLoaded ? ["standard", "compact"] : [], show(given) { this.shows++; this.view = given }, update() {}, hide() {}, highlighted: () => 0 })
+    const presenterFor = (isLoaded) => ({ displayName: "RichChooser", shows: 0, isAvailable: () => isLoaded, looks: () => isLoaded ? ["standard", "compact"] : [], themes: () => isLoaded ? [{ name: "Dark Modern", type: "dark" }, { name: "Quiet Light", type: "light" }] : [], show(given) { this.shows++; this.view = given }, update() {}, hide() {}, highlighted: () => 0 })
     async function open(isLoaded, settings = {}) {
         const richChooser = presenterFor(isLoaded)
         // @ts-ignore
@@ -158,8 +174,18 @@ describe("the setting for what draws the list", () => {
     it("offers it, and gives it its own settings", async () => {
         const { kernel, problems, richChooser, host } = await open(true, { "richchooser.look": "compact", "richchooser.width": 700 })
         assert.deepEqual([problems, richChooser.shows > 0, host.visible], [[], true, false])
-        assert.deepEqual(richChooser.view.style, { look: "compact", width: 700 })
+        assert.deepEqual(richChooser.view.style, { theme: "", lightTheme: "", look: "compact", width: 700 })
         assert.ok(JSON.stringify(kernel.settingsSchema().properties["quickOpen.presenter"]).includes("richChooser"))
+    })
+
+    it("offers the themes that are on this Mac, and the light ones for light mode", async () => {
+        const { kernel, problems, richChooser } = await open(true, { "richchooser.theme": "Dark Modern" })
+        const { properties } = kernel.settingsSchema()
+        assert.deepEqual(problems, [])
+        assert.deepEqual(properties["richchooser.theme"].enum, ["", "Dark Modern", "Quiet Light"])
+        assert.deepEqual(properties["richchooser.lightTheme"].enum, ["", "Quiet Light"])
+        assert.equal(richChooser.view.style.theme, "Dark Modern")
+        assert.equal((await open(true, { "richchooser.theme": "Gone" })).problems.length, 1)
     })
 
     it("leaves the list to the launcher's own while the Spoon is not loaded", async () => {

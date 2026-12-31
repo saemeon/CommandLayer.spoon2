@@ -405,12 +405,15 @@ The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws th
 
 ```json
 "quickOpen.presenter": "richChooser",
-"richchooser.look": "compact"
+"richchooser.theme": "Dark Modern",
+"richchooser.lightTheme": "Light Modern"
 ```
 
-- `richchooser.look` is one of the Spoon's looks: `standard`, `compact`, `large`, `vivid`, `plain`, or [one of your own](https://saemeon.github.io/Spoons2/RichChooser.html).
+- `richchooser.theme` gives the list the colours of a theme for VS Code. The settings window offers the themes that VS Code and its extensions have on your Mac.
+- `richchooser.lightTheme` is another one for when macOS is in light mode. Without it, the first one is used then too.
+- `richchooser.look` has the sizes and the layout, and the colours when no theme is chosen. It is one of the Spoon's looks: `standard`, `compact`, `large`, `vivid`, `plain`, or [one of your own](https://saemeon.github.io/Spoons2/RichChooser.html).
 - `richchooser.width` and `richchooser.textSize` are in points. Without them they are those of the look.
-- `quickOpen.style` is used too. The settings of `chooser.` are not.
+- `quickOpen.style` goes over the theme, so one colour of yours can replace the theme's. The settings of `chooser.` are not.
 - To go back, take `quickOpen.presenter` away. While the Spoon is not loaded, the launcher draws the list itself.
 
 ### Tiles

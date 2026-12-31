@@ -1656,3 +1656,11 @@ Owner: "Start using richChooser, also include it in the settings". A presenter `
 
 ## [2026-12-31] decision | Several rows at once and passing on a result stay ideas
 Owner: "we dont implement several rows or passing results yet. but keep them as ideas". They are in `ROADMAP.md`, Ideas.
+
+## [2026-12-31] decision | A theme for VS Code gives the list its colours
+Owner: "this would allow to select a theme which just sets the according settings. I think this would be the main way of people using it".
+- `richchooser.theme` and `richchooser.lightTheme` name a theme; RichChooser 0.20 reads it. Its colours are not written into `quickOpen.style`: as in VS Code the theme is one setting, and one's own colours go over it. So a theme can be changed or taken away without leftovers.
+- `look` stays, for sizes and layout.
+- The preview beside the list takes the list's background, and its text is light or dark after that, not after macOS.
+- Listing the 19 themes of VS Code takes 27 ms when the launcher loads, and a theme is read once, about 12 ms.
+- Only the list has the theme. The tiles of KeyPanel cannot take one yet.

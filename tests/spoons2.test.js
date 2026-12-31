@@ -107,7 +107,7 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
 
     it("has the methods that the launcher calls by name", () => {
         const voice = fs.readFileSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins", "voice.js"), "utf8")
-        const called = { KeyPanel: ["create"], RichChooser: ["create"], VoiceInput: [...new Set([...voice.matchAll(/\bask\("(\w+)"/g)].map(([, method]) => method))] }
+        const called = { KeyPanel: ["create"], RichChooser: ["create", "themes", "lookFromTheme"], VoiceInput: [...new Set([...voice.matchAll(/\bask\("(\w+)"/g)].map(([, method]) => method))] }
         assert.ok(called.VoiceInput.includes("listen"))
         for (const [name, methods] of Object.entries(called)) for (const method of methods) assert.equal(typeof spoons[name][method], "function", `${name}.${method}()`)
         assert.equal(typeof spoons.KeyPanel.layers.panel, "function")

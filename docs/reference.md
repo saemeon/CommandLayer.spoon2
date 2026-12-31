@@ -569,14 +569,16 @@ Needs Raycast: brew install --cask raycast.
 
 ### RichChooser
 
-Draws the list with headings, the letters that match, and a look of your choice. Set quickOpen.presenter to richChooser to use it. Drawn by the Spoon RichChooser; without it the launcher uses the Hammerspoon Chooser.
+Draws the list with headings, the letters that match, and the colours of a VS Code theme. Set quickOpen.presenter to richChooser to use it. Drawn by the Spoon RichChooser; without it the launcher uses the Hammerspoon Chooser.
 
 Needs The Spoon RichChooser: Load it in your init.js: hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }).
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `richchooser.look` | `"standard"` | How the list looks. RichChooser brings several looks, and you can add your own in your init.js. |
+| `richchooser.lightTheme` |  | Another theme for when macOS is in light mode. It needs a theme above. |
+| `richchooser.look` | `"standard"` | The sizes and the layout of the list, and its colours when no theme is chosen. You can add your own look in your init.js. |
 | `richchooser.textSize` |  | The size of the name in each row, in points. By default it is that of the look. |
+| `richchooser.theme` |  | The colours of the list, from a theme for VS Code. You can choose from the themes that VS Code and its extensions have on this Mac. |
 | `richchooser.width` |  | The width of the launcher, in points. By default it is that of the look. |
 
 ### Run Again
