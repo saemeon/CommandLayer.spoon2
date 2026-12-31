@@ -1620,3 +1620,12 @@ New plugins `gemini` and `perplexity`. What they share with `chatgpt` is `askInB
 
 ## [2026-12-31] decision | No Dia
 Owner: "ok no dia integration". The browsers stay as they were.
+
+## [2026-12-31] done | Linear, Slack and video downloads
+New plugins `linear` and `slack`, off at first and read only, with a token in a secret setting; and `ytdlp`. Tested with made-up answers only. Both services were asked once with a made-up token, to see how they refuse it: Linear with 401 and a list of errors, Slack with 200 and `ok: false`.
+- `lib/account.js` got `scheme` (Linear takes a personal key without `Bearer`) and `mistakeOf`, for a service that answers 200 when something is wrong.
+- Linear: `searchIssues`, as `issueSearch` is deprecated; thirty searches a minute. No address of the desktop app is documented, so an issue opens by its web address.
+- Slack: `search.messages` is a legacy method. Its successor `assistant.search.context` is for apps that use AI features and needs a permission for each kind of conversation, so it is not used. Slack counts an app that a person makes for their own workspace as internal, so the lower limits for apps outside its marketplace do not apply.
+- `slack search ` is a list of its own, so that a name typed to go to a channel is not sent as a search.
+- `ytdlp` runs in the terminal: it shows the progress and the mistakes, and can be stopped there, with nothing to build. A person's own configuration of yt-dlp applies.
+- The README had "Text" twice since the merge of 0.120.0.

@@ -12,14 +12,13 @@ I built it for myself, to replace existing launchers with one whose functions an
 
 - **Apps and windows**: open and quit apps, go to a window, move it to a half, a third or the next screen, change desktops.
 - **Files and projects**: find files, open the latest download or a recent project, search text in a folder, open notes in Obsidian, find papers in Zotero.
-- **Browser**: open tabs, bookmarks and history, search the web.
+- **Browser**: open tabs, bookmarks and history, search the web, download a video.
 - **Menu items**: run any menu item of the app in front.
 - **Developer tools**: git and GitHub, SSH hosts, tasks, Docker containers, Homebrew, Python tools, sessions of Claude Code.
 - **System**: System Settings, sound, playback, Bluetooth, screenshots, Shortcuts, processes and the ports they use.
 - **Other Spoons**: every action of a Spoon you have loaded is a command here, with nothing to set up.
-- **Text**: ask Claude or ChatGPT about it, translate it, format JSON, change upper and lower case.
-- **Online accounts**, off at first: your tasks in Todoist, and the pages of your Notion.
 - **Text**: ask Claude, ChatGPT, Gemini or Perplexity about it, translate it, format JSON, change upper and lower case.
+- **Online accounts**, off at first: your tasks in Todoist, your issues in Linear, the pages of your Notion, and channels, people and messages in Slack.
 - **Small helpers**: sums, units, QR codes.
 - **Voice** (an experiment): say a command instead of typing it, or dictate a text.
 

@@ -756,3 +756,26 @@ describe("zotero", () => {
         assert.deepEqual([made.alerts, made.calls], [['Zotero has no style "nope"'], []])
     })
 })
+
+describe("yt-dlp", () => {
+    const page = { kind: "url", id: "https://example.com/watch?v=1&list=2", url: "https://example.com/watch?v=1&list=2", label: "A film" }
+
+    it("downloads the video of a page in the terminal, one and no list", async () => {
+        const made = launcher("ytdlp", () => undefined)
+        assert.deepEqual(made.problems, [])
+        await made.kernel.executeCommand("ytdlp.downloadVideo", { page })
+        assert.deepEqual(made.calls, [["terminal.run", { cmd: ["yt-dlp", "--no-playlist", "--trim-filenames", "120", "--preset-alias", "mp4", "--paths", "/me/Downloads", "--", page.url], title: "Download Video" }]])
+    })
+
+    it("takes only the sound, in the format and folder that are set", async () => {
+        const made = launcher("ytdlp", () => undefined, { settings: { "ytdlp.audioFormat": "mp3", "ytdlp.folder": "~/Music" } })
+        await made.kernel.executeCommand("ytdlp.downloadAudio", { page })
+        assert.deepEqual(made.calls[0][1].cmd.slice(4), ["--format", "ba/b", "--extract-audio", "--audio-format", "mp3", "--paths", "/me/Music", "--", page.url])
+    })
+
+    it("does nothing for a page that is not on the web", async () => {
+        const made = launcher("ytdlp", () => undefined)
+        await made.kernel.executeCommand("ytdlp.downloadVideo", { page: { ...page, url: "about:blank" } })
+        assert.deepEqual([made.calls, made.alerts], [[], ["This is no web page"]])
+    })
+})

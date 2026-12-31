@@ -52,7 +52,7 @@ Your own plugins get a page too. See [Settings of a plugin](plugins.md#settings-
 
 ### Keys and tokens
 
-Some plugins need a token or a key of an account, such as [Todoist and Notion](using.md#online-accounts). "Set Token…", in the launcher or on the plugin's page in the window, asks for it in a dialog that hides it, and "Remove Token" takes it away. The window shows only whether there is one.
+Some plugins need a token or a key of an account, such as [Todoist, Notion, Linear and Slack](using.md#online-accounts). "Set Token…", in the launcher or on the plugin's page in the window, asks for it in a dialog that hides it, and "Remove Token" takes it away. The window shows only whether there is one.
 
 It is kept in macOS's Keychain and never in `settings.json`; one that you write there is shown as a mistake. Every Spoon and every plugin that you load can read what Hammerspoon keeps in the Keychain, so load only those that you trust. Other apps cannot read it.
 

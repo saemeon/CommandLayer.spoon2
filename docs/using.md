@@ -53,6 +53,15 @@ You can add [actions of your own](configuration.md#your-own-actions).
 
 New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers.
 
+## Videos
+
+"Download Video" saves the video of the page in front, and "Download Audio of Video" only its sound. They are also under `cmd+k` on a tab or an address. [yt-dlp](https://github.com/yt-dlp/yt-dlp) does it in your [terminal](reference.md#terminal), where you see its progress, and `ctrl+c` stops it. It needs ffmpeg too: `brew install yt-dlp ffmpeg`.
+
+- The file goes to `ytdlp.folder`, your Downloads at first. A sound is an M4A, or what `ytdlp.audioFormat` says.
+- Of a playlist, it takes only the video on the page.
+- Many sites change often. When a download stops working, run `brew upgrade yt-dlp`.
+- Download only what you may.
+
 ## Menu items of an app
 
 The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick "Add to Favorites". It then works from any app, and starts its own app if that is not running. "Set Keybinding…" gives it a key.
@@ -158,6 +167,26 @@ Make a connection at [app.notion.com/developers/connections](https://app.notion.
 - A new page takes a while until Notion's search finds it.
 - `"notion.openIn": "app"` opens pages in Notion's app. Notion does not document the addresses for this, so it could stop working.
 - The launcher changes nothing in Notion.
+
+### Linear
+
+Make a personal API key in Linear's settings, under [Security & Access](https://linear.app/settings/account/security). The permission "Read" is enough. If you cannot make one, an admin of the workspace has to allow keys of members.
+
+- `linear ` lists the open issues that are assigned to you. A text searches all issues. Pick one to open it. `cmd+k` copies its ID, its link or its branch name.
+- "Linear: New Issue…" opens Linear's own page with your title.
+- The launcher changes nothing in Linear.
+
+### Slack
+
+Slack gives a token only to an app, so you make a small one for yourself:
+
+1. Open [this page of Slack](https://api.slack.com/apps?new_app=1&manifest_json=%7B%22display_information%22%3A%7B%22name%22%3A%22Command%20Layer%22%7D%2C%22oauth_config%22%3A%7B%22scopes%22%3A%7B%22user%22%3A%5B%22channels%3Aread%22%2C%22groups%3Aread%22%2C%22users%3Aread%22%2C%22search%3Aread%22%5D%7D%7D%7D). The name and the permissions are filled in. Pick your workspace and create the app.
+2. Pick "Install to Workspace" and allow it. Some workspaces ask an admin first.
+3. Copy the "User OAuth Token" under "OAuth & Permissions". It begins with `xoxp-`.
+
+- `slack ` lists your channels and the people of the workspace. A pick opens it in Slack's app. The list is read again after an hour.
+- `slack search ` finds messages, the latest first. It takes Slack's own words too, such as `from:@kim` and `in:#general`. Slack calls this way of searching old, so it could stop working.
+- The launcher only reads, and sends no message.
 
 ## WiiM speakers
 
@@ -273,7 +302,7 @@ A command can require a state: "Watch" can need Tailscale on and the speaker on 
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, Todoist, Notion, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, Todoist, Notion, Linear, Slack, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 

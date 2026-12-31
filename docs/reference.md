@@ -35,6 +35,7 @@ A prefix of a word ends with a space.
 | `icons ` | Icons | [Codicons](#codicons) |
 | `imdb ` | IMDb: Search for… | [IMDb](#imdb) |
 | `issues ` | Your Issues | [GitHub](#github) |
+| `linear ` | Linear | [Linear](#linear) |
 | `menus ` | App Menus | [App Menus](#app-menus) |
 | `note ` | Notes: New Note… | [Notes](#notes) |
 | `notes ` | Notes | [Notes](#notes) |
@@ -50,6 +51,8 @@ A prefix of a word ends with a space.
 | `repos ` | Your Repositories | [GitHub](#github) |
 | `sessions ` | Claude Sessions | [Claude](#claude) |
 | `shortcuts ` | Shortcuts | [Shortcuts](#shortcuts) |
+| `slack ` | Slack | [Slack](#slack) |
+| `slack search ` | Slack Messages | [Slack](#slack) |
 | `spaces ` | Spaces | [Spaces](#spaces) |
 | `spoons ` | Spoons | [Other Spoons](#other-spoons) |
 | `states ` | States | [States](#states) |
@@ -412,6 +415,18 @@ Opens a folder or project in lazygit, a git program for the terminal.
 
 Needs lazygit: brew install lazygit.
 
+### Linear
+
+Lists the open issues that are assigned to you in Linear, and finds any issue by its text. Opens one, or copies its ID, link or branch name. A new issue starts on Linear's own page with your title. It only reads, with an API key that you make there.
+
+Off as shipped.
+
+Prefix: `linear `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `linear.token` |  | Your personal API key, with the permission Read. Make one at linear.app/settings/account/security. It is kept in the macOS Keychain; enter it with the command "Set Token…". |
+
 ### Maccy
 
 Opens the clipboard history of the app Maccy, which keeps, searches and pastes what you copied.
@@ -595,6 +610,18 @@ Prefix: `shortcuts `
 ### Site Commands
 
 Adds commands for single web pages, such as a page's own keys or a script to run in it. You describe them in files in the folder sites.
+
+### Slack
+
+Lists the channels and people of your Slack workspace, and opens one in Slack's app. A second list searches messages. It only reads, with the token of a small app of your own.
+
+Off as shipped.
+
+Prefix: `slack `, `slack search `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `slack.token` |  | The User OAuth Token of your own Slack app. It begins with xoxp-. It is kept in the macOS Keychain; enter it with the command "Set Token…". |
 
 ### Snippets
 
@@ -793,6 +820,17 @@ Actions of your own for a text, a file or a link. Each opens an address, runs a 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `actions.own` |  | Your own actions, each with one of open, cmd and command. `${text}`, `${path}` and `${url}` are what the action is for, `${0}` is what match found and `${1}` its first group. |
+
+### yt-dlp
+
+Downloads the video of the page in front, or only its sound. yt-dlp does it in the terminal and knows thousands of sites. Your own yt-dlp settings apply too.
+
+Needs yt-dlp: brew install yt-dlp ffmpeg.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `ytdlp.audioFormat` | `"m4a"` | The format of a sound. |
+| `ytdlp.folder` | `"~/Downloads"` | The folder for videos and sounds. |
 
 ### Zotero
 

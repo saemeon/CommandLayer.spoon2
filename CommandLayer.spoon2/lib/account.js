@@ -14,9 +14,10 @@ function parsed(body) {
 
 /**
  * @param {any} cl The plugin's `cl`
- * @param {{ name: string, displayName: string, headers?: string[] }} service `name` is the plugin's
+ * @param {{ name: string, displayName: string, headers?: string[], scheme?: string, mistakeOf?: (answer: any) => { reason?: string, needsToken?: boolean } | undefined }} service
+ *   `name` is the plugin's; `scheme` is the word before the token; `mistakeOf` finds what is wrong in an answer
  */
-const account = (cl, { name, displayName, headers = [] }) => ({
+const account = (cl, { name, displayName, headers = [], scheme = "Bearer ", mistakeOf = () => undefined }) => ({
     /**
      * Sends one request.
      * @param {string} url
@@ -30,7 +31,7 @@ const account = (cl, { name, displayName, headers = [] }) => ({
         if (!token) fail("no token is set", { needsToken: true })
         const input = curlConfig([
             ["url", url], ["proto", "=https"], ["connect-timeout", 5], ["max-time", 15], ["write-out", "\\n%{http_code}"],
-            ...[`Authorization: Bearer ${token}`, ...headers, ...(data ? ["Content-Type: application/json"] : [])].map((header) => ["header", header]),
+            ...[`Authorization: ${scheme}${token}`, ...headers, ...(data ? ["Content-Type: application/json"] : [])].map((header) => ["header", header]),
             ...(data ? [["data-raw", JSON.stringify(data)]] : []), ...(method ? [["request", method]] : []),
         ])
         // Without the person's own .curlrc, which could write the request to a file.
@@ -39,8 +40,10 @@ const account = (cl, { name, displayName, headers = [] }) => ({
         const end = stdout.lastIndexOf("\n")
         const status = Number(stdout.slice(end + 1))
         const answer = parsed(stdout.slice(0, end))
-        if (status === 401) fail("the token is refused", { needsToken: true })
+        const mistake = mistakeOf(answer)
+        if (status === 401 || mistake?.needsToken) fail(mistake?.reason ?? "the token is refused", { needsToken: true })
         if (status === 429) fail("too many requests, try again in a minute")
+        if (mistake) fail(mistake.reason ?? `it answered with ${status}`)
         if (status < 200 || status > 299) fail(answer?.message ?? answer?.error ?? `it answered with ${status}`)
         return answer
     },

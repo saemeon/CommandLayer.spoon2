@@ -250,6 +250,12 @@ done when: seen on screen (owner)
 - [ ] Todoist, with an account: `todoist ` lists the same tasks as Todoist's Today; Complete, also on a task that repeats; Open in the browser and in the app; Add Task… with a date, a project and a priority; a wrong token asks for another
 - [ ] Notion, with an account: `notion ` lists what was edited last, and finds a page and a database by title; a pick opens each in the browser, and with `notion.openIn` as `app` in Notion's app
 
+#### Video, Linear and Slack, on screen
+done when: seen on screen (owner)
+- [ ] "Download Video" and "Download Audio of Video" on a page with a video: the terminal shows the progress, and QuickTime plays the file
+- [ ] Linear, with an account: `linear ` lists your open issues, and a text finds others; a pick opens the issue; New Issue has the title
+- [ ] Slack, with an account: the page for the new app has the name and the permissions filled in; `slack ` lists channels and people, and a pick opens each in Slack's app; `slack search ` finds messages
+
 #### Docker, Obsidian and Zotero, on screen
 done when: seen on screen (owner)
 - [ ] `docker ` lists the containers while OrbStack runs, with state and ports; without it the list says that Docker is not running
