@@ -377,6 +377,8 @@ function plugin(cl) {
             if (!["open", "edit"].includes(message.do)) checkCurrent()
             saved = false
             const result = /** @type {any} */ (changes)[message.do](message)
+            // At once, as macOS takes its time to say that a file changed. The page gets its answer first.
+            if (saved) cl.host.after?.(0, () => { cl.host.restart?.() })
             return { done: true, saved, name: result?.name ?? null }
         } catch (error) {
             return { error: error.message }

@@ -108,8 +108,9 @@ describe("the list drawn by RichChooser", () => {
     it("gives a picture of the look for the settings, and opens nothing for it", () => {
         assert.equal(presenter.picture({ look: "compact" }, "dark"), null, "an older Spoon has none")
         const given = []
-        spoons.RichChooser.picture = (look, options) => { given.push([look, options.appearance, options.title]); return { toDataURL: (type) => `data:${type}` } }
-        assert.equal(presenter.picture({ look: "compact", borderWidth: 3 }, "dark"), "data:png")
+        spoons.RichChooser.picture = (look, options) => { given.push([look, options.appearance, options.title]); return { size: { w: 700, h: 500 }, toDataURL(type) { return `data:${type} ${this.size.w}x${this.size.h}` } } }
+        /** @type {any} */ (globalThis).HSSize = class { constructor(w, h) { Object.assign(this, { w, h }) } }
+        assert.equal(presenter.picture({ look: "compact", borderWidth: 3 }, "dark"), "data:png 420x300")
         assert.deepEqual([given, made.length], [[[{ extends: "compact", borderWidth: 3 }, "dark", ""]], 0])
     })
 

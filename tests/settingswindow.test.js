@@ -44,7 +44,7 @@ function launcher(files = {}, more = []) {
     // As the page does: it is drawn again once the launcher has read the files.
     const send = (message) => { const answer = page.handler(JSON.stringify(message)); if (answer.done) { load(); state() } return answer }
     if (page.handler) state()
-    return { ...made, texts, page, send, state, list: (name) => state().lists.find((each) => each.name === name), settings: () => jsonc.parse(texts["settings.json"] ?? "").value, keys: () => jsonc.parse(texts["keybindings.json"] ?? "").value }
+    return { ...made, texts, page, settle, send, state, list: (name) => state().lists.find((each) => each.name === name), settings: () => jsonc.parse(texts["settings.json"] ?? "").value, keys: () => jsonc.parse(texts["keybindings.json"] ?? "").value }
 }
 
 describe("settings window", () => {
@@ -308,6 +308,14 @@ describe("settings window", () => {
         assert.equal(state().commands.find((each) => each.id === "settingswindow.open").icon, true)
         const answer = page.handler(JSON.stringify({ do: "icons", ids: ["settingswindow.open", "workbench.reload", "no.such"] }))
         assert.deepEqual(JSON.parse(answer.icons), { "settingswindow.open": { url: "data:x", template: true } })
+    })
+
+    it("loads the files at once after a change, and not after one that changes nothing", () => {
+        const made = launcher({ "settings.json": '{ "demo.size": 4 }' })
+        let loads = 0
+        made.host.restart = () => { loads++ }
+        const send = (value) => { made.state(); const answer = made.page.handler(JSON.stringify({ do: "set", key: "demo.size", value })); const before = loads; made.settle(); return [answer.saved, before, loads] }
+        assert.deepEqual([send(5), send(5)], [[true, 0, 1], [false, 1, 1]])
     })
 
     it("gives the page a picture of what draws the list, as it is set now", () => {

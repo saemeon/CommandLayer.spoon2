@@ -11,6 +11,8 @@ const loaded = () => /** @type {any} */ (hs.spoons).RichChooser
 const LOOK = "standard"
 // The Spoon draws rows of its own into a picture. What the launcher does not have is left out.
 const PICTURE = { text: "s", title: "", hint: undefined, chips: undefined, footer: undefined, actions: undefined }
+// A picture is shown small, and most of its time goes into its pixels.
+const PICTURE_SCALE = 0.6
 // The Spoon puts the caret behind a text it opens with, by a key it sends. This comes after it.
 const SELECT_SECONDS = 0.06
 
@@ -145,7 +147,10 @@ function create({ imageOf, createPane }) {
 
     // It opens nothing.
     function picture(style, appearance) {
-        return loaded()?.picture?.(lookOf(style, fromTheme), { ...PICTURE, appearance })?.toDataURL("png") ?? null
+        const image = loaded()?.picture?.(lookOf(style, fromTheme), { ...PICTURE, appearance })
+        if (!image) return null
+        image.size = new HSSize(image.size.w * PICTURE_SCALE, image.size.h * PICTURE_SCALE)
+        return image.toDataURL("png")
     }
 
     function hide() {

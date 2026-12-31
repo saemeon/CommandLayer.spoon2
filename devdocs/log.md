@@ -1669,3 +1669,9 @@ Owner: "this would allow to select a theme which just sets the according setting
 Owner: "I once said I want this removed, but I really think we should have like … a settings preview, only for the appearance". The sketch that was removed on 2026-12-29 was a copy of the launcher in HTML. This one is a picture that the presenter draws itself (`picture(style, appearance)`), so there is nothing to keep alike.
 - It is a part of a presenter, not of every plugin. Owner: "I think only for the appearance, but maybe it would be simple and powerful for others as well". Most settings have nothing to show; a tile panel can have a picture later in the same way. A general one waits for a second plugin that needs it.
 - RichChooser has the picture since 0.21, made in under 0.2 seconds with a theme. Its title, bar and actions are left out, as the launcher has none; the Hammerspoon Chooser cannot be drawn without opening it, so it has none.
+
+## [2026-12-31] finding | What made the settings window slow after a change
+Owner: "The theme preview is really buggy … it's slow". Measured in the app: a load of the launcher takes 45 ms and the drawing of the picture 25 ms, but the window waited for macOS to say that the file changed, then 0.3 seconds more, with its controls locked; and the PNG at full size took 145 to 175 ms.
+- After a change in the window the files are loaded at once. A change made in an editor still waits, as an editor can write more than once.
+- The picture has 0.6 of its size, about 57 ms.
+- The real list cannot be in the window: `hs.ui` puts only a web page there. It could only lie beside or over it as a window of its own.
