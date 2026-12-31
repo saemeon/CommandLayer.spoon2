@@ -39,7 +39,7 @@ module.exports = (cl) => {
 
 ## With a coding agent
 
-The whole documentation is also one text file for a coding agent, with the contract for plugins: <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. Start Claude Code in the folder of your configuration and ask, for example:
+There is a short overview for a coding agent, which says what each page is for: <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. The agent then reads only the page that it needs. Start Claude Code in the folder of your configuration and ask, for example:
 
 ```text
 Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin that lists my notes.

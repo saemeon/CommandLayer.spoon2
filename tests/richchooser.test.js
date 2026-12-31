@@ -102,6 +102,14 @@ describe("the list drawn by RichChooser", () => {
         assert.deepEqual(made.map((each) => [each.isVisible, each.options.placeholder]), [[false, "Search"], [true, "Actions"]])
     })
 
+    it("leaves a symbol to the Spoon, which knows the colour of the text", () => {
+        const icons = [{ symbol: "folder" }, { app: "x" }, { app: "gone", fallback: { symbol: "globe" } }, undefined]
+        const image = { image: "x" }
+        const own = create({ imageOf: (icon) => icon.app === "gone" ? null : image, createPane: () => ({ show() {} }) })
+        own.show(view(icons.map((icon) => row("Tea", { icon }))))
+        assert.deepEqual(made.at(-1).rows.map(({ icon }) => icon), [{ symbol: "folder" }, image, { symbol: "globe" }, undefined])
+    })
+
     it("takes rows that come late", () => {
         presenter.show(view([row("Tea")]))
         presenter.update(view([row("New"), row("Tea")], { selected: 1 }))

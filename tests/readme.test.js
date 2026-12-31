@@ -183,10 +183,10 @@ describe("the documentation", () => {
             }
         }
         assert.ok(files["index.html"].includes("Learn more"))
-        // The text for a coding agent holds every page and the contract.
-        for (const file of ["using.md", "configuration.md", "plugins.md", "reference.md", "../devdocs/design.md"]) {
-            assert.ok(files["llms.txt"].includes(fs.readFileSync(path.join(__dirname, "../docs", file), "utf8")), file)
-        }
+        // The overview for a coding agent links every page and the contract, and stays short.
+        const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\(https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/main\/(.+?)\): /gm)].map(([, , file]) => file)
+        assert.deepEqual(linked.sort(), ["README.md", ...fs.readdirSync(path.join(__dirname, "../docs")).filter((file) => file.endsWith(".md")).map((file) => `docs/${file}`), "devdocs/design.md"].sort())
+        assert.ok(files["llms.txt"].split(/\s+/).length < 300)
         assert.ok(!files["index.html"].includes("flowchart"))
     })
 })

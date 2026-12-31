@@ -1733,3 +1733,9 @@ Owner, through the session of Spoons2: "come up with a generic solution, and the
 - A theme that a person added to RichChooser goes along as an object, also when it names another one of theirs; that one was lost before.
 - Voice tries again without the theme only when the mistake is about the theme, and shows it as a problem. Before it did so for any mistake, silently.
 - The settings keep their names `richchooser.theme` and `richchooser.lightTheme`.
+
+## [2026-12-31] decision | The text for coding agents is an overview
+Owner: "Yes, split it". `llms.txt` was the whole documentation, about 32,000 words. It is now a list of the pages, with what each is for and its length. It links the files on GitHub, so nothing is there twice and their links to each other work.
+
+## [2026-12-31] finding | A light theme on a dark Mac had white symbols on white
+The launcher gave RichChooser a symbol as an image, which macOS colours for its own light or dark mode. It now gives the symbol's name, as the tiles did already, and the Spoon colours it like the text. Icons from a font (Codicons) still follow macOS and not the theme.

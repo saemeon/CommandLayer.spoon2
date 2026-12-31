@@ -45,6 +45,18 @@ function resolved(theme, seen = []) {
 }
 
 /**
+ * A row's icon for a Spoon: a symbol by its name, so the Spoon colours it like the text of its
+ * theme, and any other icon as an image.
+ * @param {(icon: any) => HSImage | null} imageOf
+ * @param {any} icon
+ */
+function iconOf(imageOf, icon) {
+    if (!icon) return undefined
+    if (!imageOf({ ...icon, fallback: undefined })) return iconOf(imageOf, icon.fallback)
+    return icon.symbol ? { symbol: icon.symbol } : imageOf(icon)
+}
+
+/**
  * Creates the presenter.
  * @param {{ imageOf: (icon: any) => HSImage | null, createPane: () => { show: (content: any, list: any, screen?: any, back?: string) => void } }} chooser The parts it shares with the launcher's own
  */
@@ -81,7 +93,7 @@ function create({ imageOf, createPane }) {
 
     const rowsOf = (view) => view.rows.map((row, index) => ({
         index, id: `${row.kind ?? ""} ${row.id ?? row.label}`, label: row.label, description: row.description, section: row.section,
-        positions: row.positions, keys: row.keybinding, enabled: row.enabled, icon: imageOf(row.icon) ?? undefined,
+        positions: row.positions, keys: row.keybinding, enabled: row.enabled, icon: iconOf(imageOf, row.icon),
     }))
 
     // The Spoon asks for rows at each letter. The kernel answers with `update()` before this returns,
@@ -173,4 +185,4 @@ function create({ imageOf, createPane }) {
     return presenter
 }
 
-module.exports = { create, layoutOf, resolved }
+module.exports = { create, iconOf, layoutOf, resolved }

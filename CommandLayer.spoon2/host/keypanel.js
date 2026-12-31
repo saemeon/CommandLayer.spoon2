@@ -4,7 +4,7 @@
 
 "use strict"
 
-const { layoutOf } = require("./richchooser.js")
+const { iconOf, layoutOf } = require("./richchooser.js")
 const { frameOf } = require("./screens.js")
 
 /** The Spoon, or nothing while it is not loaded or older than 0.5, which has no layouts. Asked each time, as it may be loaded later. */
@@ -31,20 +31,12 @@ function create(imageOf) {
         isAvailable: () => Boolean(loaded()), show, update: show, hide, highlighted: () => panel?.selected?.index ?? 0,
     }
 
-    // The Spoon colours a symbol like the text, and takes any other icon as an image.
-    function iconOf(icon) {
-        if (!icon) return undefined
-        const image = imageOf({ ...icon, fallback: undefined })
-        if (!image) return iconOf(icon.fallback)
-        return icon.symbol ? { symbol: icon.symbol } : image
-    }
-
     // A row that cannot be picked is a line above the tiles.
     function contentOf(view) {
         const lines = view.rows.filter((row) => !row.enabled).map((row) => [row.label, row.description].filter(Boolean).join(": "))
         const rows = view.rows.flatMap((row, index) => row.enabled ? [{
             id: `${row.kind ?? ""} ${row.id ?? row.label}`, index, label: row.label, description: row.description,
-            key: row.mnemonic, icon: iconOf(row.icon), repeat: row.repeat, leads: row.next === "level", stay: row.next === "stay",
+            key: row.mnemonic, icon: iconOf(imageOf, row.icon), repeat: row.repeat, leads: row.next === "level", stay: row.next === "stay",
         }] : [])
         return { title: view.placeholder, lines, rows }
     }

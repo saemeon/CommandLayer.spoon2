@@ -25,8 +25,25 @@ const PAGES = [
 // The options of hs.spoons.use, from the comments in init.js. The name is the one the page always had.
 const OPTIONS = { to: "CommandLayer.html", title: "Options in init.js" }
 
-// Everything in one text, for a coding agent that writes a plugin or a configuration.
-const AGENT = { to: "llms.txt", files: [...PAGES.map((page) => page.file), "devdocs/design.md"] }
+// An overview for a coding agent, in the form of https://llmstxt.org. The pages stay where they are, on
+// GitHub, so their links to each other work.
+const AGENT = {
+    to: "llms.txt",
+    parts: {
+        "To write a plugin": {
+            "docs/plugins.md": "start here: an example, then lists, commands, settings, forms, previews and themes",
+            "devdocs/design.md": "the full contract: every field of a plugin and every member of `cl`. Search it for the one you need",
+        },
+        "To configure it": {
+            "docs/configuration.md": "the settings and key files, with examples",
+            "docs/reference.md": "every plugin with its commands, prefixes and settings",
+        },
+        "To use it": {
+            "README.md": "what it does, and how to install it",
+            "docs/using.md": "keys, lists, actions, voice and permissions",
+        },
+    },
+}
 
 const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 // As GitHub names a heading, so the links of the Markdown files work here too.
@@ -102,6 +119,13 @@ ${body}
 `
 }
 
+function agentText(slug) {
+    const words = (file) => Math.round(fs.readFileSync(path.join(ROOT, file), "utf8").split(/\s+/).length / 100) * 100
+    const line = ([file, about]) => `- [${file}](https://raw.githubusercontent.com/${slug}/main/${file}): ${about} (${words(file)} words)`
+    const parts = Object.entries(AGENT.parts).map(([title, pages]) => `## ${title}\n\n${Object.entries(pages).map(line).join("\n")}\n`)
+    return `# ${NAME}\n\n> A keyboard launcher for macOS, built on Hammerspoon 2. A plugin is a JavaScript file that lists rows and commands.\n\nRead only the page that you need.\n\n${parts.join("\n")}`
+}
+
 /**
  * The files of the site.
  * @returns {Record<string, string>} Each page's text by its name
@@ -115,10 +139,7 @@ function site() {
         const text = fs.readFileSync(path.join(ROOT, file), "utf8")
         files[to] = layout({ title, current: to, repository, body: html(file, file === "README.md" ? overview(text) : text, repository) })
     }
-    files[AGENT.to] = AGENT.files.map((file) => {
-        const text = fs.readFileSync(path.join(ROOT, file), "utf8")
-        return `<!-- ${repository}/blob/main/${file} -->\n\n${file === "README.md" ? overview(text) : text}`
-    }).join("\n")
+    files[AGENT.to] = agentText(slug)
     const spoons = findSpoons().map(readSpoon)
     const spoon = spoons[0]
     const page = spoonPage({ spoon, analysis: analyseSource(spoon.source), spoons, repoName: NAME, slug })

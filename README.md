@@ -6,7 +6,7 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 Open apps, files, windows and browser tabs, and run commands, from one place. Type a few letters, or say it. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
-**Goes well with [Spoons2](https://github.com/saemeon/Spoons2)**, my collection of Spoons for Hammerspoon 2: a richer list with themes, voice input, timers, screen effects and more. Each works without the launcher too.
+**Goes well with [Spoons2](https://github.com/saemeon/Spoons2)**, my collection of Spoons for Hammerspoon 2: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
 
 ## Why
 
@@ -14,10 +14,14 @@ I wanted a launcher that is mine: one that I can configure as I want, and that r
 
 ## What it does
 
-- **Two ways to use it**: the keyboard, or your voice (an experiment, [how to set it up](docs/using.md#voice)).
+- **Two ways to use it**: the keyboard, or your voice (an experiment, [how to set it up](docs/using.md#voice)). It shows what it hears:<br>
+  <img src="assets/voice.png" alt="A red dot, and the words: put this window on the left" width="300">
 - **One place for** apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.
 - **Dispatches to other programs**: macOS, your apps, command line tools and other Spoons do the work.
 - **Easy to extend**: a plugin is a few lines of JavaScript, and a coding agent can [write it for you](docs/plugins.md). The actions of every Spoon you load are commands here too.
+- **Themes**: with RichChooser you choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), for dark and light mode. The themes for VS Code on your Mac work too.
+
+![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
 
 <details>
 <summary><b>How it dispatches</b></summary>
@@ -214,7 +218,6 @@ The keys are those of VS Code: `cmd+shift+p` lists the commands, `cmd+p` the fil
 
 - **Settings window**: "Open Settings" shows every setting, list and key (macOS 26 or later).
 - **Text files**: the same settings are in `settings.json` and `keybindings.json`, for your dotfiles.
-- **Themes**: with RichChooser you choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser). The themes for VS Code on your Mac work too.
 - **Your own**: add links, shell commands and lists in the settings, or [write a plugin](docs/plugins.md).
 
 Pull requests with plugins are very welcome, also for apps that I do not use myself: [CONTRIBUTING](CONTRIBUTING.md).
