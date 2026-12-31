@@ -206,6 +206,7 @@ function plugin(cl) {
             sources: sources.map((source) => ({ name: source.name, label: labelOf(source), list: source.mode === "list" })).sort((a, b) => a.label.localeCompare(b.label)),
             fields: Object.fromEntries(fields.map((field) => [field, listSchema()[field]])),
             plugins: cl.getPlugins(),
+            pictures: cl.getPresenters().filter((presenter) => presenter.picture).map(({ name, plugin, isActive }) => ({ name, plugin, isActive })),
             // One without a title is run by other plugins, and is known by its id.
             commands: cl.getCommands().map((command) => ({
                 id: command.id, plugin: command.plugin, title: command.title?.replace("${query}", "…"), label: command.title ? titleOf(command) : command.id, icon: Boolean(command.icon), keys: keysFor({ command: command.id }),
@@ -366,6 +367,7 @@ function plugin(cl) {
                     return { things: JSON.stringify(things.filter(({ what }) => what)) }
                 }, (error) => ({ error: error.message }))
             }
+            if (message?.do === "picture") return { picture: cl.getPresenters().find(({ name }) => name === message.presenter)?.picture?.(message.appearance) ?? null }
             if (message?.do === "icons") {
                 const things = list(message.ids).filter((id) => thingIcons.get(id)).map((id) => [id, cl.host.iconUrl(thingIcons.get(id))])
                 const icons = cl.getCommands().filter((command) => command.icon && list(message.ids).includes(command.id)).map((command) => [command.id, cl.host.iconUrl(command.icon)])

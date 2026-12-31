@@ -70,6 +70,8 @@ const panel = require("../lib/panel.js")
  * @property {(content: { text?: string, image?: string, icon?: any } | null) => void} [preview] Shows this beside the
  *   rows, or nothing. A presenter without it shows no preview
  * @property {() => void} [escape] Closes as escape does, for a host whose escape key is a hotkey
+ * @property {(style: Record<string, any>, appearance: "light" | "dark") => string | null} [picture] How it looks with
+ *   this style, as the address of an image, for the settings. Nothing is opened. Null when it cannot make one now
  */
 
 /**
@@ -240,6 +242,8 @@ function create(host, options = {}) {
     let described = []
     /** @type {Map<string, Presenter>} */
     const presenters = new Map()
+    /** @type {Map<string, string>} The plugin that brought each presenter */
+    const presenterPlugins = new Map()
     /** @type {Map<string, Ranker>} */
     const rankers = new Map()
     /** @type {Map<string, (row: any) => any>} What shows a row of a kind */
@@ -319,7 +323,7 @@ function create(host, options = {}) {
         } }, description: "Experimental. Context keys of your own, by name, for a when clause or for what a command requires." },
         "quickOpen.showToggled": { category: "Appearance", type: "boolean", default: true, description: "Shows On or Off beside a command that switches something, such as Toggle Dark Mode." },
         "quickOpen.compact": { category: "Appearance", type: "boolean", default: false, description: "Shows only the search field until you type. Arrow down shows the list, with your favorites." },
-        "quickOpen.presenter": { category: "Appearance", type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
+        "quickOpen.presenter": { category: "Appearance", order: 0, type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
         "quickOpen.style": { category: "Appearance", type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
         "pickers": { type: "object", default: {}, description: "Changes to lists by name, and lists of your own." },
     }
@@ -514,6 +518,11 @@ function create(host, options = {}) {
             readStates: async () => { await Promise.all(changeable().map(([key]) => requires.read(key))) },
             ensure: (clauses) => requires.ensure(clauses),
             getRows: rowsOf,
+            // What can draw, with a picture of it as it is set now.
+            getPresenters: () => [...presenters].map(([key, presenter]) => ({
+                name: key, plugin: presenterPlugins.get(key), isActive: presenter === defaultPresenter(),
+                ...(presenter.picture && { picture: (/** @type {"light" | "dark"} */ appearance) => presenterOf(key)?.picture?.(styleOf(presenter), appearance) ?? null }),
+            })),
             getKeybindings: () => keybindings.slice(),
             getRemovedKeybindings: () => removedKeybindings.slice(),
             getProblems: () => problems.slice(),
@@ -762,7 +771,10 @@ function create(host, options = {}) {
             known("source", source, `the source "${sourceName}": `)
             sources.set(sourceName, { ...source, name: sourceName, plugin: name })
         }
-        for (const [presenterName, presenter] of Object.entries(declaration.presenters ?? {})) presenters.set(presenterName, presenter)
+        for (const [presenterName, presenter] of Object.entries(declaration.presenters ?? {})) {
+            presenters.set(presenterName, presenter)
+            presenterPlugins.set(presenterName, name)
+        }
         for (const [rankerName, ranker] of Object.entries(declaration.rankers ?? {})) {
             if (typeof ranker.rank === "function") rankers.set(rankerName, ranker)
             else problem(where, `rankers, ${rankerName}: has no function "rank"`)
@@ -1369,7 +1381,7 @@ function create(host, options = {}) {
         level.shown = rows
         level.text = text
         level.drawnQuery = level.query
-        const drawn = { ...style, ...active.style?.() }
+        const drawn = styleOf(active)
         /** @type {PresenterView} */
         const view = {
             placeholder: spec.placeholder ?? spec.title ?? "",
@@ -1466,6 +1478,7 @@ function create(host, options = {}) {
         const presenter = presenters.get(name)
         return presenter && presenter.isAvailable?.() !== false ? presenter : undefined
     }
+    const styleOf = (presenter) => ({ ...style, ...presenter.style?.() })
     const defaultPresenter = () => presenterOf(settings["quickOpen.presenter"]) ?? host.presenter
 
     // What the presenter shows beside the rows now, or is about to: the row's key, or null.

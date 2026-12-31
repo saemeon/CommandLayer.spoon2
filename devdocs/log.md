@@ -1664,3 +1664,8 @@ Owner: "this would allow to select a theme which just sets the according setting
 - The preview beside the list takes the list's background, and its text is light or dark after that, not after macOS.
 - Listing the 19 themes of VS Code takes 27 ms when the launcher loads, and a theme is read once, about 12 ms.
 - Only the list has the theme. The tiles of KeyPanel cannot take one yet.
+
+## [2026-12-31] revisit | A preview of the look in the settings window
+Owner: "I once said I want this removed, but I really think we should have like … a settings preview, only for the appearance". The sketch that was removed on 2026-12-29 was a copy of the launcher in HTML. This one is a picture that the presenter draws itself (`picture(style, appearance)`), so there is nothing to keep alike.
+- It is a part of a presenter, not of every plugin. Owner: "I think only for the appearance, but maybe it would be simple and powerful for others as well". Most settings have nothing to show; a tile panel can have a picture later in the same way. A general one waits for a second plugin that needs it.
+- RichChooser has the picture; the Hammerspoon Chooser cannot be drawn without opening it, so it has none.

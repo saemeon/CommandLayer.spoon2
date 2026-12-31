@@ -310,6 +310,15 @@ describe("settings window", () => {
         assert.deepEqual(JSON.parse(answer.icons), { "settingswindow.open": { url: "data:x", template: true } })
     })
 
+    it("gives the page a picture of what draws the list, as it is set now", () => {
+        const drawer = (isAvailable) => ({ show() {}, update() {}, hide() {}, highlighted: () => 0, isAvailable: () => isAvailable, style: () => ({ size: 5 }), picture: (style, appearance) => `data:${JSON.stringify(style)} ${appearance}` })
+        const made = launcher({ "settings.json": '{ "quickOpen.presenter": "own", "quickOpen.style": { "borderWidth": 3 } }' }, [() => ({ name: "drawers", presenters: { own: drawer(true), away: drawer(false) } })])
+        assert.deepEqual(made.state().pictures, [{ name: "own", plugin: "drawers", isActive: true }, { name: "away", plugin: "drawers", isActive: false }])
+        const ask = (presenter) => made.page.handler(JSON.stringify({ do: "picture", presenter, appearance: "dark" }))
+        assert.deepEqual(ask("own"), { picture: 'data:{"borderWidth":3,"size":5} dark' })
+        assert.deepEqual([ask("away"), ask("none")], [{ picture: null }, { picture: null }])
+    })
+
     it("gives the page the things a plugin lists, with what each runs and its icon", async () => {
         const item = { kind: "app", id: "x.mail", label: "Mail", path: "/A/Mail.app" }
         const lister = () => ({

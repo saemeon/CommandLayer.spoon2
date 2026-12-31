@@ -62,7 +62,7 @@ function create({ imageOf, createPane }) {
         looks: () => Object.keys(loaded()?.looks ?? {}),
         /** The themes of VS Code on this Mac: `{ name, type }`. */
         themes: () => loaded()?.themes?.() ?? [],
-        show, update, hide, escape, preview, highlighted: () => list?.selected?.index ?? 0,
+        show, update, hide, escape, preview, picture, highlighted: () => list?.selected?.index ?? 0,
     }
 
     const rowsOf = (view) => view.rows.map((row, index) => ({
@@ -139,6 +139,11 @@ function create({ imageOf, createPane }) {
         const at = content && list?.isVisible && drawn && area
             ? { x: area.x + (area.w - drawn.panel.w) / 2, y: area.y + area.h * drawn.top, w: drawn.panel.w, h: drawn.panel.h } : null
         pane.show(content, at, area, drawn?.back)
+    }
+
+    // The Spoon draws rows of its own into it, and opens nothing.
+    function picture(style, appearance) {
+        return loaded()?.picture?.(lookOf(style, fromTheme), { appearance })?.toDataURL("png") ?? null
     }
 
     function hide() {

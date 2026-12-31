@@ -119,6 +119,8 @@ button.x { border: 0; background: none; color: var(--soft); padding: 2px 6px; }
 .setting code { margin-left: auto; padding-left: 14px; color: var(--soft); opacity: .7; font-size: 11px; user-select: text; }
 .setting p { margin: 0 0 6px; }
 .title { display: flex; align-items: baseline; justify-content: space-between; }
+.picture { position: sticky; top: -18px; z-index: 1; margin: 0 0 6px 14px; max-width: 666px; padding: 10px 0; text-align: center; background: var(--page); }
+.picture img { display: block; max-width: 100%; max-height: 38vh; margin: 0 auto 6px; }
 .inset { margin: 14px 14px 0 17px; max-width: 650px; }
 .title label { display: flex; gap: 6px; }
 p.about { margin: 0 0 12px; font-size: 14px; }
@@ -168,6 +170,11 @@ const THINGS = { apps: { title: "Apps", source: "apps", off: "apps.ignore" } }
 let things = {}
 let read = new Set()
 let searched = ""
+
+// How the launcher looks as it is set now, and whether for light or dark. The one from before stays until the new one is there.
+const pictures = {}
+let drawnPictures = new Set()
+let pictureFor = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 
 // Every text comes in as text, never as HTML: titles come from plugins and files.
 function el(tag, props = {}, ...children) {
@@ -236,6 +243,7 @@ window.refresh = async function refresh() {
     state = JSON.parse(answer.state)
     found = {}
     read = new Set()
+    drawnPictures = new Set()
     say(unreadable())
     if (state.open) {
         // Opened for one command or list: its row, with the field for the key.
@@ -301,6 +309,25 @@ async function loadIcons() {
         icons[id] = read[id] ?? null
         if (icons[id]) paint(node, icons[id])
     }
+}
+
+// The picture of what draws the list, on top of a page that changes it.
+function pictureOf(presenter) {
+    const id = `${presenter.name} ${pictureFor}`
+    if (!drawnPictures.has(id)) {
+        const asked = drawnPictures.add(id)
+        ask({ do: "picture", presenter: presenter.name, appearance: pictureFor }).then(({ picture, error }) => {
+            if (asked !== drawnPictures) return
+            if (error) say(error)
+            if (pictures[id] === picture) return
+            pictures[id] = picture
+            draw()
+        })
+    }
+    if (!pictures[id]) return []
+    const other = pictureFor === "dark" ? "light" : "dark"
+    return [el("div", { className: "picture" }, el("img", { src: pictures[id], alt: `The launcher in ${pictureFor} mode` }),
+        el("button", { className: "plain", onclick: () => { pictureFor = other; draw() } }, `Show ${words(other)} Mode`))]
 }
 
 const row = (label, note, ...controls) => el("div", { className: "row" }, el("div", { className: "grow" }, label, note ? el("small", {}, note) : null), ...controls)
@@ -960,7 +987,7 @@ function draw() {
     else if (page === "about") main.replaceChildren(...aboutPage())
     else if (page === "+") main.replaceChildren(...newList())
     else if (list) main.replaceChildren(...listPage(list))
-    else if (group) main.replaceChildren(...(group.plugin ? pluginPage(group) : [...settingsOf(withRelated(group, groups)), ...presetsFor(group)]))
+    else if (group) main.replaceChildren(...state.pictures.filter((each) => group.id === "Appearance" ? each.isActive : each.plugin === group.id).flatMap(pictureOf), ...(group.plugin ? pluginPage(group) : [...settingsOf(withRelated(group, groups)), ...presetsFor(group)]))
     const problems = document.querySelector("#problems")
     problems.hidden = !state.problems.length
     problems.textContent = state.problems.length === 1 ? "1 problem" : `${state.problems.length} problems`
