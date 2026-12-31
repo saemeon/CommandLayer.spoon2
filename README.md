@@ -13,29 +13,30 @@ The goal is to do all that other launchers can do, and more, as soon as possible
 
 ## What it does
 
-One launcher to search for commands and actions, and to run them. Plugins provide them. macOS, your apps, command line tools and other Spoons do the work.
+One launcher to search for commands and actions and to run them. It dispatches to other tools (macOS, your apps, command line tools, other Spoons) and has little logic of its own beyond search and run.
 
-- **Covers** apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.
-- **Keyboard or voice**: type a few letters, or say it (an experiment, [how to set it up](docs/using.md#voice)).
-- **Easy to extend**: a plugin is a few lines of JavaScript, and a coding agent can [write it for you](docs/plugins.md). Every Spoon you load adds its actions too.
-- **Themes**: choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), also one of VS Code.
-
-![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
-
-<details>
-<summary><b>How it dispatches</b></summary>
-
-- Git goes to `git`, a text search to ripgrep, a sum to `bc`.
-- A plugin says what there is and which tool to call. Most of them have fewer than 100 lines.
-- Where no tool does the job, the plugin has its own code. Window halves are an example.
-- A Spoon can [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
-
-</details>
+- **Search** by keyboard or voice (experimental, [how to set it up](docs/using.md#voice)).
+- **Control** apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.
 
 <details>
 <summary><b>Detailed list</b>, by topic: 95 plugins</summary>
 
 Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. Each one can be switched off.
+
+**Spoons**
+
+These are from [Spoons2](https://github.com/saemeon/Spoons2). None is needed. [How to load them](docs/configuration.md#other-spoons).
+
+- KeyPanel: shows the media controls as tiles, each with a key
+- VoiceInput: say a command, or dictate
+- Timers: `timer ` and a time and name; Pomodoro rounds
+- ScreenEffects: confetti, fireworks, weather
+- KeyboardLock: lock the keyboard to clean it
+- AutoQuit: quit apps you do not use
+- WiiM: the WiiM speakers in your network
+- MediaStack: Plex, qBittorrent, Radarr and Sonarr
+
+By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh, copies the text in an area of the screen.
 
 **Apps, windows and desktops**
 
@@ -170,23 +171,10 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 
 </details>
 
-<details>
-<summary><b>Spoons that go well with it</b></summary>
+- **Extend** it: a plugin is a few lines of JavaScript, and a coding agent can [write it for you](docs/plugins.md). Every Spoon you load adds its actions too.
+- **Style** it: choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser), also one of VS Code.
 
-These are from [Spoons2](https://github.com/saemeon/Spoons2). None is needed. [How to load them](docs/configuration.md#other-spoons).
-
-- KeyPanel: shows the media controls as tiles, each with a key
-- VoiceInput: say a command, or dictate
-- Timers: `timer ` and a time and name; Pomodoro rounds
-- ScreenEffects: confetti, fireworks, weather
-- KeyboardLock: lock the keyboard to clean it
-- AutoQuit: quit apps you do not use
-- WiiM: the WiiM speakers in your network
-- MediaStack: Plex, qBittorrent, Radarr and Sonarr
-
-By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh, copies the text in an area of the screen.
-
-</details>
+![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
 
 ## Quick start
 
@@ -229,6 +217,16 @@ The keys are those of VS Code: `cmd+shift+p` lists the commands, `cmd+p` the fil
 The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon2/).
 
 ## Under the hood
+
+<details>
+<summary><b>How it dispatches</b></summary>
+
+- Git goes to `git`, a text search to ripgrep, a sum to `bc`.
+- A plugin says what there is and which tool to call. Most of them have fewer than 100 lines.
+- Where no tool does the job, the plugin has its own code. Window halves are an example.
+- A Spoon can [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
+
+</details>
 
 <details>
 <summary><b>How a text becomes a command, and the parts</b></summary>
