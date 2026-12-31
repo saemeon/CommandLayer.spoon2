@@ -235,7 +235,7 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 
 ![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
 
-[Spoons2](https://github.com/saemeon/Spoons2) holds some Spoons (add-ons for Hammerspoon) used as building blocks and nice extensions: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
+[Spoons2](https://github.com/saemeon/Spoons2) holds some Spoons used as building blocks and nice extensions: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
 
 ## Quick start
 
