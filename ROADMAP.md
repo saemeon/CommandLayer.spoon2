@@ -84,6 +84,7 @@ done when: the WiiM Spoon brings the plugin in `commandLayer`, `plugins/wiim.js`
 
 #### The media stack through its Spoon
 done when: one Spoon in Spoons2 works with Plex, qBittorrent, Radarr and Sonarr, alone and in the launcher through `commandLayer`, and the four plugins are gone here
+- [x] a Spoon can bring several plugins (0.117.0)
 - [ ] the Spoon is built in Spoons2
 - [ ] the ids and settings in use keep working: `plex.watch`, `plex.address`
 - [ ] `plugins/plex.js`, `qbittorrent.js`, `radarr.js`, `sonarr.js` and what only they use are removed here

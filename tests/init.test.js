@@ -85,6 +85,27 @@ describe("the plugin of another Spoon", () => {
         assert.equal(kernel.getCommands().map(({ id }) => id).includes("lamp.on"), true)
     })
 
+    it("takes a list, each a plugin of its own, and a mistake in one stays there", async () => {
+        const said = []
+        const Stack = {
+            station: "Jazz",
+            commandLayer: [
+                lamp, function (cl) { return { name: "radio", commands: [{ id: "radio.play", title: "Play", run: () => { said.push(this.station, cl.setting("volume")) } }], configuration: { volume: { type: "number", default: 3, description: "How loud." } } } },
+                () => { throw new Error("no fan") }, { title: "Fan" }, { ...lamp, name: "heater", commands: [] },
+            ],
+        }
+        const { loads } = started({}, { Stack, Empty: { commandLayer: [] } })
+        assert.equal(loads[0].length, 5)
+        const { kernel, problems } = setup(loads[0], { settings: JSON.stringify({ "lamp.enabled": false }) })
+        assert.deepEqual(problems.map((problem) => problem.message), [
+            "a plugin did not load: the Spoon Stack: no fan", "a plugin did not load: the Spoon Stack: commandLayer[3] must give a plugin with a name",
+        ])
+        const ids = kernel.getCommands().map(({ id }) => id)
+        assert.deepEqual([ids.includes("lamp.on"), ids.includes("radio.play")], [false, true])
+        await kernel.executeCommand("radio.play")
+        assert.deepEqual(said, ["Jazz", 3])
+    })
+
     it("leaves a name to the person's own plugin, and says that a Spoon has it too", async () => {
         const ran = []
         const given = started({ plugins: { ...lamp, commands: [{ ...lamp.commands[0], run: () => { ran.push("mine") } }] } }, { Lamp: { commandLayer: lamp } })

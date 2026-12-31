@@ -45,20 +45,24 @@ function actionsOf(bindings) {
 }
 
 /**
- * The plugin a Spoon brings for the launcher in its field `commandLayer`: a declaration, or a
- * function that gets `cl` and returns it.
+ * The plugins a Spoon brings for the launcher in its field `commandLayer`: a declaration, a function
+ * that gets `cl` and returns it, or a list of these. Each is loaded on its own.
  * @param {string} name The Spoon's name, for the message of a mistake
  * @param {any} spoon
+ * @returns {((cl: any) => any)[]}
  */
-const pluginOf = (name, spoon) => (cl) => {
-    let made
-    try {
-        made = typeof spoon.commandLayer === "function" ? spoon.commandLayer(cl) : spoon.commandLayer
-    } catch (error) {
-        throw new Error(`the Spoon ${name}: ${error?.message ?? error}`, { cause: error })
-    }
-    if (typeof made?.name !== "string" || !made.name) throw new Error(`the Spoon ${name}: commandLayer must give a plugin with a name`)
-    return made
+function pluginsOf(name, spoon) {
+    const isList = Array.isArray(spoon.commandLayer)
+    return (isList ? spoon.commandLayer : [spoon.commandLayer]).map((given, index) => (cl) => {
+        let made
+        try {
+            made = typeof given === "function" ? given.call(spoon, cl) : given
+        } catch (error) {
+            throw new Error(`the Spoon ${name}: ${error?.message ?? error}`, { cause: error })
+        }
+        if (typeof made?.name !== "string" || !made.name) throw new Error(`the Spoon ${name}: commandLayer${isList ? `[${index}]` : ""} must give a plugin with a name`)
+        return made
+    })
 }
 
 const ABOUT = ["name", "author", "version", "description"]
@@ -91,7 +95,7 @@ const service = () => ({
             .flatMap((spoon) => simpleProperties(loaded()[spoon]).map((name) => ({ spoon, name, value: ownValue(loaded()[spoon], name) }))),
         setProperty: (spoon, name, value) => { if (loaded()[spoon]) loaded()[spoon][name] = value },
         withPlugin: () => Object.keys(loaded()).sort().filter((name) => loaded()[name]?.commandLayer !== undefined)
-            .map((name) => ({ name, plugin: pluginOf(name, loaded()[name]) })),
+            .flatMap((name) => pluginsOf(name, loaded()[name]).map((plugin) => ({ name, plugin }))),
         run: (name, action) => attempt(handlerOf(loaded()[name]?.bindings?.[action]), loaded()[name], []),
         call: (name, method, args) => attempt(loaded()[name]?.[method], loaded()[name], args),
     },

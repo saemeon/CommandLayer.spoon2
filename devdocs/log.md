@@ -1543,3 +1543,6 @@ Read: the 1,600 entries that the store's own list gave first, with their downloa
 - Spoons: text from the screen (70k; `screencapture -i` and `hs.ocr`), timers (136k), keyboard lock (90k).
 - To take over from the keyboard lock: it ends at a set time in any case, when its program hangs, and when the display changes. Not to take over from timers: a shell process and a file for each timer; `hs.timer` and the end time are enough, as in `plugins/keepawake.js`.
 - Not: `speedtest` (`networkQuality` was not wanted), video downloads (`yt-dlp` is noted already).
+
+## [2026-12-31] decision | A Spoon may bring several plugins
+Owner, in the session that builds the Spoon MediaStack, on "Command Layer accepts a list of plugins from one Spoon": "yes. we can still iterate and change". `commandLayer` takes a list, so that plex, qbittorrent, radarr and sonarr keep their names, ids and settings in one Spoon. One declaration or function works as before.

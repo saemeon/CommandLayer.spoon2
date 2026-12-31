@@ -210,7 +210,8 @@ A Spoon without `bindings` gets rows through the setting `spoons.methods`. An en
 | `{ title, spoon, list, pick, args }` | Calls `list()`, shows what it returns, and calls `pick` with the value picked, then `args`. An element is a text, a number, or an object with `text`, `subText`, `value` (the chooser's shape) or `name`, `doc`; without `value` the element itself is the value. |
 
 A Spoon can bring a whole plugin in its field `commandLayer`: a declaration, or a function that
-gets `cl`. `init.js` hands these to `kernel.start()` at each load, after all other plugins, and
+gets `cl`. A list of these brings several, each with its own name, `cl`, settings and switch, and
+a mistake in one does not reach the others. `init.js` hands these to `kernel.start()` at each load, after all other plugins, and
 loads again when a Spoon was loaded later. Nothing replaces anything: a name that is used twice
 is a problem shown, and the first one keeps it.
 
