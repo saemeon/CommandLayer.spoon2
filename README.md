@@ -20,7 +20,7 @@ One launcher to search for commands and actions, and to run them. The commands d
 <details>
 <summary><b>Control</b> apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.</summary>
 
-The whole list, by topic: 95 plugins. Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. Each one can be switched off.
+Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. Each one can be switched off.
 
 **Spoons**
 

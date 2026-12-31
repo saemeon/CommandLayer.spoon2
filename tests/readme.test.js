@@ -162,7 +162,6 @@ describe("the documentation", () => {
         const listed = [...read("README.md").matchAll(/^- \[(.+?)\]\(docs\/reference\.md#/gm)].map(([, name]) => name)
         assert.ok(names.length > 50)
         assert.deepEqual(listed.sort(), names.sort())
-        assert.ok(read("README.md").includes(`by topic: ${names.length} plugins`))
     })
 
     it("names every shipped plugin and setting in the reference, as they are now", () => {
