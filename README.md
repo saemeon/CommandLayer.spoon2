@@ -239,6 +239,8 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 
 ## Quick start
 
+This is an early version.
+
 1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), version 2.0.1 or later (tested on 2.0.1 only). It needs macOS 27.
 2. Put this into `~/.config/Hammerspoon2/init.js`, and reload Hammerspoon:
 
