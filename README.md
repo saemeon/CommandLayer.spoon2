@@ -16,7 +16,7 @@ I built it for myself, to replace existing launchers with one whose functions an
 - **Menu items**: run any menu item of the app in front.
 - **Developer tools**: git and GitHub, SSH hosts, tasks, Docker containers, Homebrew, Python tools, sessions of Claude Code.
 - **System**: System Settings, sound, playback, Bluetooth, screenshots, Shortcuts, processes and the ports they use.
-- **Other Spoons**: every action of a Spoon you have loaded is a command here, with nothing to set up.
+- **Other Spoons**: every action of a Spoon you have loaded is a command here, with nothing to set up. Some of the launcher's own features are [Spoons too](#works-with-other-spoons).
 - **Text**: ask Claude, ChatGPT, Gemini or Perplexity about it, translate it, format JSON, change upper and lower case, paste it without its formatting.
 - **Online accounts**, off at first: your tasks in Todoist, your issues in Linear, the pages of your Notion, and channels, people and messages in Slack.
 - **Small helpers**: sums, units, QR codes, a text in large letters across the screen.
@@ -35,12 +35,27 @@ hs.spoons.use("CommandLayer", {
 })
 ```
 
-Five more Spoons are optional: [KeyPanel](docs/configuration.md#other-spoons) for lists as tiles, ScreenEffects for confetti, WiiM for WiiM speakers, VoiceInput to say a command, and MediaStack for Plex, qBittorrent, Radarr and Sonarr.
-
 macOS asks for the Accessibility permission, and for each app the launcher controls, when a feature first needs it.
 
 > [!WARNING]
 > Hammerspoon then controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
+
+## Works with other Spoons
+
+What is useful without a launcher too, I build as a Spoon of its own, in [Spoons2](https://github.com/saemeon/Spoons2). The launcher uses these when you load them, and works without them:
+
+| Spoon | In the launcher |
+| --- | --- |
+| KeyPanel | Lists as tiles, each with a key |
+| VoiceInput | Say a command, or dictate |
+| Timers | `timer ` and a time and name; Pomodoro rounds |
+| ScreenText | Copy the text in an area of the screen |
+| ScreenEffects | Confetti, fireworks, weather |
+| WiiM | The WiiM speakers in your network |
+| MediaStack | Plex, qBittorrent, Radarr and Sonarr |
+| KeyboardLock, AutoQuit | Lock the keyboard to clean it; quit apps you do not use |
+
+Each is one line in your `init.js`: [how to load them](docs/configuration.md#other-spoons). Spoons by others work too, and a Spoon can [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
 
 ## First steps
 

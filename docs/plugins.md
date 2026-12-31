@@ -336,7 +336,7 @@ What changes on the way:
 
 For a web request there is `hs.http`. It has no time limit, so for a server at home use `curl` through `hs.task`.
 
-A Spoon needs a `spoon.json` too: see [Hammerspoon's guide](https://github.com/Hammerspoon/Spoons2Template). [WiiM](https://github.com/saemeon/Spoons2#wiim) is a larger example of the same form.
+A Spoon needs a `spoon.json` too: see [Hammerspoon's guide](https://github.com/Hammerspoon/Spoons2Template). [WiiM](https://github.com/saemeon/Spoons2#wiim), [Timers](https://github.com/saemeon/Spoons2#timers) and [MediaStack](https://github.com/saemeon/Spoons2#mediastack) are larger examples of the same form.
 
 ## More
 

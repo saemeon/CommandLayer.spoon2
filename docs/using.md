@@ -238,6 +238,15 @@ On an IMDb page, `cmd+.` finds the title in Radarr or Sonarr.
 - "Show QR Code" shows a text or a link to scan with the camera. Its plugin, QR Code, is off at first.
 - "Show in Large Type" shows the selected text in letters as large as the screen allows, and `large ` shows what you type. A click or escape takes it away.
 
+## Timers, text from the screen and more
+
+These come with Spoons. [Load them](configuration.md#other-spoons) in your `init.js` first.
+
+- [Timers](https://github.com/saemeon/Spoons2#timers): `timer ` and a time and a name, such as `timer 4 min tea`, starts a timer. `timer ` alone lists those that run. The Pomodoro rounds are commands.
+- [ScreenText](https://github.com/saemeon/Spoons2#screentext): draw an area of the screen, and its text is copied, also from a picture or a video. It needs the Screen Recording permission.
+- [KeyboardLock](https://github.com/saemeon/Spoons2#keyboardlock): blocks the keyboard for some seconds, so that you can clean it. A click on its message ends it.
+- [AutoQuit](https://github.com/saemeon/Spoons2#autoquit): quits the apps that you named after some minutes without use. From the launcher you can pause it.
+
 ## Effects
 
 Confetti, fireworks, weather and more come from the Spoon [ScreenEffects](https://github.com/saemeon/Spoons2). [Load it](configuration.md#other-spoons), and its actions are in the list. One can end a command of your own, here on a key:
