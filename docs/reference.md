@@ -33,6 +33,7 @@ A prefix of a word ends with a space.
 | `imdb ` | IMDb: Search for… | [IMDb](#imdb) |
 | `issues ` | Your Issues | [GitHub](#github) |
 | `menus ` | App Menus | [App Menus](#app-menus) |
+| `notion ` | Notion | [Notion](#notion) |
 | `ports ` | Ports | [Processes](#processes) |
 | `processes ` | Processes | [Processes](#processes) |
 | `projects ` | Projects | [Projects](#projects) |
@@ -48,6 +49,7 @@ A prefix of a word ends with a space.
 | `systemsettings ` | System Settings | [System Settings](#system-settings) |
 | `tabs ` | Tabs | [Browser](#browser) |
 | `tldr ` | tldr | [tldr](#tldr) |
+| `todoist ` | Todoist | [Todoist](#todoist) |
 | `uv ` | uv | [uv](#uv) |
 | `uv install ` | uv: Install Tool… | [uv](#uv) |
 | `windows ` | Open Windows | [Windows](#windows) |
@@ -394,6 +396,19 @@ Puts the launcher in the menu bar, with a menu of commands you can choose. Its s
 | --- | --- | --- |
 | `menubar.commands` | a list | The entries of the menu, from top to bottom. In the file, each is a command's id, { command, title, args }, or "-" for a line. |
 
+### Notion
+
+Finds the pages and databases of your Notion by title, and opens them in the browser or in Notion's app. Without a text it lists what was edited last. It only reads, with a token that you make in Notion, and sees only the pages that you give to it there.
+
+Off as shipped.
+
+Prefix: `notion `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `notion.openIn` | `"browser"` | Where a page opens. |
+| `notion.token` |  | The API token of a connection of yours. Make one at app.notion.com/developers/connections, and choose its pages there under Content access. It is kept in the macOS Keychain; enter it with the command "Set Token…". |
+
 ### Other Spoons
 
 Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings, and set its properties.
@@ -600,6 +615,19 @@ Shows short examples for a command line tool, such as tar or git commit, and cop
 Needs tealdeer: brew install tealdeer.
 
 Prefix: `tldr `
+
+### Todoist
+
+Lists your tasks of today and those that are overdue, and completes or opens them. Adds a task from a text with its date, project and priority, such as “Pay the rent tomorrow #Home p1”. It uses your Todoist account, with a token that you make there.
+
+Off as shipped.
+
+Prefix: `todoist `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `todoist.openIn` | `"browser"` | Where a task opens. |
+| `todoist.token` |  | Your API token. It is in Todoist's settings, under Integrations: app.todoist.com/app/settings/integrations. It is kept in the macOS Keychain; enter it with the command "Set Token…". |
 
 ### Translate
 

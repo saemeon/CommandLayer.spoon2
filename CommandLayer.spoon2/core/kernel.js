@@ -92,6 +92,7 @@ const panel = require("../lib/panel.js")
  * @property {(text: string) => void} alert
  * @property {(level: string, text: string) => void} log
  * @property {(command: string, args: string[], options?: object) => Promise<{ code: number, stdout: string, stderr: string }>} exec
+ * @property {{ get: (key: string) => Promise<string | null>, ask: (key: string, title: string, description?: string) => Promise<boolean>, delete: (key: string) => boolean }} [secrets] Needed once a plugin declares a secret setting
  * @property {(state: object) => void} [saveState]
  * @property {(open: boolean) => void} [onOpenChange]
  * @property {(chords: string[]) => void} [onListKeys] Called with the arrow keys the launcher takes from the list now
@@ -486,6 +487,13 @@ function create(host, options = {}) {
             alert: (text) => host.alert(text),
             log: (level, text) => log(level, `${plugin.name}: ${text}`),
             setting: (key) => settings[key.includes(".") ? key : `${plugin.name}.${key}`],
+            secrets: {
+                get: async (key) => {
+                    const name = `${plugin.name}.${key}`
+                    if (!declared[name]?.secret) throw new Error(`"${name}" is not declared as a secret setting`)
+                    return await host.secrets?.get(name) ?? undefined
+                },
+            },
             invalidate: (name) => {
                 if (name !== undefined) invalidate(name)
                 else for (const source of [...sources.values()]) if (source.plugin === plugin.name) invalidate(source.name)
@@ -656,6 +664,23 @@ function create(host, options = {}) {
     const ofPluginOff = (id) => described.some((plugin) => settings[`${plugin.name}.enabled`] === false && owns(plugin, id))
     const isOff = (id) => settings["quickOpen.without"].includes(id)
 
+    // The person enters a secret setting with a command, as it is in no file.
+    function secretCommands(name, { displayName = name, configuration = {} }) {
+        return Object.entries(configuration).filter(([, { secret }]) => secret).flatMap(([key, { description }]) => {
+            const title = schema.words(key)
+            const id = title.replaceAll(" ", "")
+            const full = `${name}.${key}`
+            return [{
+                id: `${name}.set${id}`, title: `Set ${title}…`, category: displayName, icon: { symbol: "key" },
+                run: async () => { if (await host.secrets?.ask(full, `${displayName}: ${title}`, description)) host.alert(`${displayName}: ${title} is saved in the Keychain`) },
+            }, {
+                id: `${name}.remove${id}`, title: `Remove ${title}`, category: displayName, icon: { symbol: "trash" },
+                confirm: `Remove ${displayName}: ${title} from the Keychain?`,
+                run: () => { host.alert(host.secrets?.delete(full) ? `${displayName}: ${title} is removed` : `${displayName}: ${title} was not set`) },
+            }]
+        })
+    }
+
     function loadPlugin(factory, raw) {
         // `unnamed`: the problems reported while it loads, before its name is known.
         const plugin = { name: "", declaration: null, unnamed: [] }
@@ -691,7 +716,11 @@ function create(host, options = {}) {
         const requiredTitles = plugin.requires.flatMap((clause) => when.keys(clause)).map((key) => declaration.context?.[key]?.title ?? key)
         if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: shipsOn, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${requiredTitles.length ? ` Requires ${requiredTitles.join(", ")}.` : ""}` }
         described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => typeof entry !== "function")), presets: declaration.presets ?? [], pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
-        for (const [key, value] of Object.entries(declaration.configuration ?? {})) declared[`${name}.${key}`] = value
+        for (const [key, value] of Object.entries(declaration.configuration ?? {})) {
+            const wrong = schema.secretMistake(value)
+            if (wrong) problem(where, `${name}.${key}: ${wrong}`)
+            declared[`${name}.${key}`] = value.secret ? { ...value, default: undefined } : value
+        }
         const wish = raw[`${name}.enabled`]
         if (!needed && !(typeof wish === "boolean" ? wish : shipsOn)) return
         plugins.set(name, plugin)
@@ -715,6 +744,10 @@ function create(host, options = {}) {
             if (unclear) problem(where, `${command.id}: toggled: ${unclear}`)
             known("command", command, `${command.id}: `)
             for (const [argument, spec] of Object.entries(command.args ?? {})) known("argument", spec, `${command.id}, argument ${argument}: `)
+            commands.set(command.id, { ...command, plugin: name })
+        }
+        for (const command of secretCommands(name, declaration)) {
+            if (commands.has(command.id)) problem(where, `the command "${command.id}" is the launcher's own, for a secret setting`)
             commands.set(command.id, { ...command, plugin: name })
         }
         for (const [sourceName, source] of Object.entries(declaration.sources ?? {})) {

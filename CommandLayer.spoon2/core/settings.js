@@ -86,7 +86,8 @@ function editsText(chord) {
 function readSettings(text, source = "settings.json") {
     if (text === null || text === undefined) return { values: {}, problems: [] }
     const { value, error } = jsonc.parse(text)
-    if (error) return { values: {}, problems: [{ source, message: `does not parse: ${error}` }] }
+    // JavaScript quotes the text it stopped at, which could be a password written without quotes.
+    if (error) return { values: {}, problems: [{ source, message: `does not parse: ${error.replace(/["'].*["']/s, "…")}` }] }
     if (value === undefined) return { values: {}, problems: [] }
     if (typeof value !== "object" || value === null || Array.isArray(value)) {
         return { values: {}, problems: [{ source, message: "must hold one object" }] }
@@ -220,6 +221,12 @@ function settingsSchema(declared) {
     const properties = { $schema: { type: "string" } }
     const definitions = {}
     for (const [key, declaration] of Object.entries(declared).sort(([a], [b]) => a.localeCompare(b))) {
+        if (declaration.secret) {
+            const { description = "" } = declaration
+            // Any value is marked as a mistake.
+            properties[key] = { description: `${description} It is kept in the macOS Keychain; enter it with the command "Set ${schema.words(key.split(".").pop() ?? "")}…".`.trim(), not: {}, errorMessage: "A secret does not belong in this file", doNotSuggest: true }
+            continue
+        }
         properties[key] = { ...declaration }
         // What every entry of an object looks like is written once, for the entries there are and new ones.
         if (typeof declaration.additionalProperties === "object") {

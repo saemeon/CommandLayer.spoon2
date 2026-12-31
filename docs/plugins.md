@@ -77,6 +77,7 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 | Method | What it does |
 | --- | --- |
 | `cl.setting(key)` | Gives a setting of the plugin. Call it when you need the value, not while the plugin loads. |
+| `cl.secrets.get(key)` | Gives a promise of a [secret setting](#keys-and-passwords), or of nothing while it is not set. |
 | `cl.exec(command, args)` | Runs a program. Gives a promise of `{ code, stdout, stderr }`. |
 | `cl.executeCommand(id, args)` | Runs a command, of any plugin. Gives a promise of its result. |
 | `cl.alert(text)` | Shows a text on the screen for a moment. |
@@ -199,7 +200,33 @@ Add it to the order: `"voice.matchers": ["voice.matchName", "voice.matchList", "
 
 ## Keys and passwords
 
-A key or password does not belong into `settings.json`. Keep it in macOS's Keychain with `hs.keychain`: `hs.keychain.set(service, account, secret)` stores it, and `await hs.keychain.get(service, account)` reads it. Every Spoon and plugin that you load can read it too. Do not put a key into the arguments of a program, where other programs see it: give it to `curl` as input, with `--config -`.
+A key, a token or a password does not belong in `settings.json`. Declare it as a setting with `secret: true`, and read it with `cl.secrets.get`:
+
+```js
+module.exports = (cl) => ({
+    name: "weather", displayName: "Weather",
+    configuration: {
+        token: { type: "string", secret: true, description: "The token from your account's page." },
+    },
+    commands: [{
+        id: "weather.show", title: "Show Weather",
+        run: async () => {
+            const token = await cl.secrets.get("token")
+            if (!token) return cl.executeCommand("weather.setToken")
+            const input = `header = "Authorization: Bearer ${token}"\nurl = "https://example.com/today"\nmax-time = 10\n`
+            const { stdout } = await cl.exec("/usr/bin/curl", ["--silent", "--config", "-"], { input })
+            cl.alert(stdout)
+        },
+    }],
+})
+```
+
+- The launcher adds two commands, here "Set Token…" (`weather.setToken`) and "Remove Token" (`weather.removeToken`), and buttons for both in the settings window. macOS asks for the value in a dialog that hides it.
+- The value is in macOS's Keychain. It is in no file, and `cl.setting` does not give it. If a person writes it into `settings.json`, they see a mistake that does not repeat it.
+- A secret is a setting of its own, with `type: "string"` and no `default`. It cannot be a part of a list or an object.
+- Read it when you need it, and do not keep it, show it or log it. [`plugins/todoist.js`](../CommandLayer.spoon2/plugins/todoist.js) is a real example.
+- Do not put it into the arguments of a program, where other programs see it. Give it to `curl` as input, with `--config -`, as here.
+- **Every Spoon and every plugin that you load can read what Hammerspoon keeps in the Keychain.** Load only those that you trust. Other apps cannot read it.
 
 ## If you write a Spoon
 

@@ -102,6 +102,27 @@ Start Dictation picks the item of that name in the Edit menu of the app in front
 - "Join Next Meeting" opens the call whose start is nearest, up to 15 minutes ahead. It knows Zoom, Teams, Google Meet, Webex, Whereby, Jitsi and FaceTime links.
 - `remind ` adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
 
+## Online accounts
+
+These plugins are off at first. Switch one on in the settings window, make a token on the service's own page, and enter it with "Set Token…". It is kept in the [Keychain](configuration.md#keys-and-tokens).
+
+### Todoist
+
+The token is in Todoist's settings, under [Integrations](https://app.todoist.com/app/settings/integrations).
+
+- `todoist ` lists what is overdue and what is due today, with its project. Pick a task to open it, or press `cmd+k` and pick Complete. A task that repeats goes to its next date.
+- "Todoist: Add Task…" takes a text as Todoist's own quick add does: `Pay the rent tomorrow #Home p1`.
+- `"todoist.openIn": "app"` opens tasks in Todoist's app.
+
+### Notion
+
+Make a connection at [app.notion.com/developers/connections](https://app.notion.com/developers/connections), with "API token" as its authentication method. Its token is on the tab Configuration. Then choose under "Content access" which pages it may see: it finds no others. Only an owner of the workspace can make a connection.
+
+- `notion ` and a text finds pages and databases by title. Without a text it lists what was edited last. Pick one to open it.
+- A new page takes a while until Notion's search finds it.
+- `"notion.openIn": "app"` opens pages in Notion's app. Notion does not document the addresses for this, so it could stop working.
+- The launcher changes nothing in Notion.
+
 ## WiiM speakers
 
 These come with the Spoon [WiiM](https://github.com/saemeon/Spoons2#wiim). [Load it](configuration.md#other-spoons) in your `init.js` first. `wiim ` lists the speakers on your network with what they play. Pick one for its volume, source, presets, equaliser, repeat, output and sleep timer.
@@ -216,7 +237,7 @@ A command can require a state: "Watch" can need Tailscale on and the speaker on 
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, Todoist, Notion, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 

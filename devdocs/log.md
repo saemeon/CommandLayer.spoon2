@@ -1557,3 +1557,23 @@ Owner: "yes, build the first round. but for now only the plugins". New plugins `
 - JSON goes through `jq`, which macOS brings: `JSON.parse` rounds long numbers and puts keys such as "10" first.
 - Downloads are ordered by `kMDItemDateAdded`; a file's own date can be that of the server.
 - `text` reads the copied text through the context key `clipboard`, so a private copy such as a password is never shown.
+
+## [2026-12-31] decision | Secret settings are in the Keychain
+Owner agreed to this extension of the contract, for plugins that use an online account with a token a person makes once. Sign-in by OAuth stays out. A setting with `secret: true` gets the commands `<plugin>.set<Key>` and `<plugin>.remove<Key>`, and its plugin reads it with `cl.secrets.get(key)`.
+- Names: `secrets.get` is that of VS Code's `SecretStorage` (`context.secrets`), a promise of the text or `undefined`; the host's `keys` and `delete` are too. Without `store`, `delete` and `onDidChange` for plugins, as no plugin writes one yet. The mark `secret` is ours: VS Code has none in `configuration`, and its extensions each write the command that asks.
+- The commands come from the kernel, so that no plugin handles what is typed. The settings window asks the host directly, as the commands of a plugin that is off are not there.
+- Not a context key: a condition in `requires` waits 30 seconds, and a person may need longer to make a token.
+- JavaScript's message for a file that does not parse quotes the text it stopped at. For `settings.json` that text is left out, as it can be a token without quotes.
+
+## [2026-12-31] done | Todoist
+New plugin `todoist`, off at first, with a token in the secret setting `todoist.token`. It uses Todoist's API v1 (`https://api.todoist.com/api/v1`), which replaced REST v2 and Sync v9. Tested with made-up answers only, and curl's reading of its input against a server on this Mac. Not tried with an account.
+- Read in the documentation: `GET /tasks/filter` with `today | overdue`, `GET /projects`, `POST /tasks/{id}/close`, `POST /tasks/quick`. A task has no address of its own in the answer; `https://app.todoist.com/app/task/<id>` and `todoist://task?id=<id>` are documented.
+- The list is read at each opening and not kept, so that it is never old. It takes two requests at the same time, one for the names of the projects.
+- `lib/account.js` has what a service with a token needs: the header, a time limit of 15 seconds, and the texts for no token, a refused one and no connection. curl does not read `~/.curlrc`, as that could write a request with the token to a file.
+
+## [2026-12-31] done | Notion
+New plugin `notion`, off at first and read only, with a token in the secret setting `notion.token`. It uses `POST /v1/search` of Notion's API, version 2026-12-01, the latest one. Tested with made-up answers only; not tried with an account.
+- Since version 2025-09-03 the search gives data sources in place of databases. One with several tables gives a row for each; all are shown as "Database".
+- The page on data sources names no `url`, and the definition of the search does. A result without one is left out. To check with an account.
+- The app opens with `notion://` in place of `https://`. Notion does not document it, so the browser is the default.
+- It asks 0.4 seconds after the last key, as Notion allows 180 requests a minute.

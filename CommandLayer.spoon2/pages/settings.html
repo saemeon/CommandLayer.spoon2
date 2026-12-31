@@ -98,6 +98,7 @@ textarea { font: 12px/1.4 ui-monospace, monospace; padding: 4px 7px; border: 1px
 .setting .card .fields :is(input[type=text], select, textarea) { display: block; width: 100%; margin-top: 2px; }
 .fields small { display: block; margin-top: 2px; opacity: .8; }
 .choice small { display: block; color: var(--soft); margin-top: 5px; }
+.secret { display: flex; align-items: center; gap: 8px; }
 .asfile .card { margin-bottom: 8px; }
 .asfile small { overflow-wrap: anywhere; }
 .row.over { box-shadow: inset 0 2px var(--accent); }
@@ -639,8 +640,22 @@ function control(setting, set) {
 }
 const inFile = ({ value }) => el("div", { className: "asfile" }, ...shownValue(value), el("button", { className: "plain", onclick: () => change({ do: "edit", file: "settings" }) }, "Edit in settings.json"))
 
+// A secret is never here, only whether there is one. macOS's own dialog asks for it.
+function secretControl({ key, isSet }) {
+    const does = (action) => async (event) => {
+        event.target.disabled = true
+        const answer = await ask({ do: action, key })
+        await window.refresh()
+        if (answer.error) say(answer.error)
+    }
+    return el("div", { className: "secret" }, el("span", {}, isSet ? "Set, in the Keychain" : "Not set"),
+        el("button", { ariaLabel: `Set ${key}`, onclick: does("setSecret") }, isSet ? "Replace…" : "Set…"),
+        isSet ? el("button", { ariaLabel: `Remove ${key}`, onclick: does("deleteSecret") }, "Remove") : null)
+}
+
 function controlOf(setting, set) {
     const label = { ariaLabel: setting.key }
+    if (setting.secret) return secretControl(setting)
     if (setting.type === "boolean") return el("input", { type: "checkbox", checked: setting.value, onchange: (event) => set(event.target.checked), ...label })
     if (setting.enum) return choiceControl(setting, set, label)
     if (setting.format === "color-hex") return colorControl(setting, set)
