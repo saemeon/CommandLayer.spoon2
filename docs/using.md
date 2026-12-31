@@ -96,6 +96,28 @@ Start Dictation picks the item of that name in the Edit menu of the app in front
 - "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result.
 - `claude ` and `chatgpt ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts` and `chatgpt.prompts`. ChatGPT opens in the browser. The question is part of the address, so the browser's history keeps it, and ChatGPT decides whether it waits for you to send it.
 
+## Docker
+
+`docker ` lists your containers, the running ones first. Pick one to start, stop or restart it, to read its logs or to open a shell in it. The logs and the shell open in your [terminal](reference.md#terminal). A container with a published port opens in the browser. Remove asks first, and is there only for a stopped container.
+
+It works with OrbStack, Docker Desktop and any other app that brings the `docker` command. That app has to run.
+
+## Notes in Obsidian
+
+`obsidian ` finds the notes of all your vaults by name, the one changed last first. Return opens the note in Obsidian. `cmd+k` has the actions of a file too, such as Reveal in Finder. A note that you find in another list has "Open in Obsidian" there.
+
+- "New Note" and a name makes a note in the folder that Obsidian has for new notes.
+- "Open Daily Note" opens the note of today, or makes it.
+- `daily ` and a text adds the text to the end of the daily note, and shows the note.
+
+These three use the vault that you opened last. `obsidian.vault` names another one. For the daily note, Obsidian's core plugin Daily notes has to be on.
+
+## Papers in Zotero
+
+`zotero ` shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. Return shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
+
+Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applications on this computer to communicate with Zotero". The launcher only reads your library. Group libraries are not searched.
+
 ## Calendar and reminders
 
 - `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.

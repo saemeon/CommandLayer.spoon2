@@ -1577,3 +1577,23 @@ New plugin `notion`, off at first and read only, with a token in the secret sett
 - The page on data sources names no `url`, and the definition of the search does. A result without one is left out. To check with an account.
 - The app opens with `notion://` in place of `https://`. Notion does not document it, so the browser is the default.
 - It asks 0.4 seconds after the last key, as Notion allows 180 requests a minute.
+## [2026-12-31] done | Docker's containers
+New plugin `docker`. All of it is the `docker` command, so it does not matter which app runs Docker.
+- Docker did not run on this Mac while it was built, and starting it was not allowed. The message for that case is the real one. The rows and the actions are tested only against made-up output in the form that `docker ps --format json` documents.
+- Its commands are on a row only: in the first list, Stop and Restart would stand beside those of the Mac, also for the voice.
+- `docker rm` runs without `--force`, so a container that was started meanwhile is refused.
+
+## [2026-12-31] done | Obsidian's notes
+New plugin `obsidian`. The links are those of https://obsidian.md/help/uri, read that day: `open`, `new`, and `daily`, which takes `append` and `content` as `new` does. All that was asked for works without a plugin from Obsidian's community; `daily` needs the core plugin Daily notes. No link was opened while it was built.
+- The list comes from `find`, not from Spotlight, which can leave a folder out..
+- A note has the kind `file`, so it has the file actions, and `obsidianNote` offers "Open in Obsidian" on a note in any list.
+- The source names no `kinds`: a question for any file would list every note as well.
+- A vault is named by its id from `obsidian.json`, as two vaults can have one name.
+
+## [2026-12-31] done | The Zotero library
+New plugin `zotero`, over the local API of Zotero (tried with version 11). It only sends GET requests.
+- Zotero searches, once for each key typed; the calls took about 0.1 seconds. The whole library at once took a second.
+- `qmode=titleCreatorYear` finds a citation key too, as tried here. The key is the field `citationKey`; before Zotero had it, Better BibTeX wrote it into Extra, and both are read.
+- `itemType` takes one exclusion only, so notes are left out and a PDF without an item stays. That one has no reference.
+- The API gives a reference as HTML. macOS's `textutil` makes the text, and the number that some styles put first is taken off.
+- Group libraries are left out: each has an address of its own.

@@ -42,8 +42,8 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - A command id for each link and shell command of the person, so that keys, voice and `requires` treat them like any command; `kernel.js` in several files.
 - What a command requires (an experiment since 0.100.0, `devdocs/log.md`), the next steps once the owner has used it: whether another plugin is on, as `config.<plugin>.enabled`; `<command>.requires` in the settings window, and a completion of the ids in an editor; escape while a command waits; how to switch a state off; other comparisons than "is equal to", such as a volume of at least 20 (owner: equal is "okay for now"); the home server's NAS and containers.
 - Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows
-- From Raycast's store (1,600 extensions by downloads, 2026-12-31, `devdocs/log.md`), proposed and not started. As bridges: Zotero, Docker, Obsidian, open ports (in `processes`), the latest download (in `files`). As Spoons: text from the screen, timers, a keyboard lock for cleaning.
-- Plugins, noted only, the owner decides when they start: Zotero (search the library, open a PDF, copy a citation key); calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
+- From Raycast's store (1,600 extensions by downloads, 2026-12-31, `devdocs/log.md`), proposed and not started. As Spoons: text from the screen, timers, a keyboard lock for cleaning.
+- Plugins, noted only, the owner decides when they start: calendar (next events, join a meeting, add a reminder; `hs.eventkit`); screen text (text of a part of the screen, copied; `screencapture -i`, `hs.ocr.recognizeText`).
 
 - From Hammerspoon's whole API (read 2026-12-30, version 2.0.1), noted and not started:
   - Share… on a file, a link or selected text: `hs.sharing.servicesFor`, AirDrop, Mail and Messages as rows.
@@ -249,6 +249,16 @@ done when: seen on screen (owner)
 - [ ] a made-up value for the token in `settings.json`: an alert that does not show it, and a mark in the editor
 - [ ] Todoist, with an account: `todoist ` lists the same tasks as Todoist's Today; Complete, also on a task that repeats; Open in the browser and in the app; Add Task… with a date, a project and a priority; a wrong token asks for another
 - [ ] Notion, with an account: `notion ` lists what was edited last, and finds a page and a database by title; a pick opens each in the browser, and with `notion.openIn` as `app` in Notion's app
+#### Docker, Obsidian and Zotero, on screen
+done when: seen on screen (owner)
+- [ ] `docker ` lists the containers while OrbStack runs, with state and ports; without it the list says that Docker is not running
+- [ ] Show Logs and Open a Shell open in the terminal; Open in the Browser shows the page of a published port
+- [ ] Stop, Start and Restart work, and Remove asks first
+- [ ] `obsidian ` lists the notes, and return opens one in Obsidian; with `cmd+k`, Reveal in Finder shows it
+- [ ] New Note makes a note of that name; Open Daily Note opens today's; `daily ` and a text adds it at the end
+- [ ] `zotero ` finds an item by title, author, year and citation key as fast as you type; return shows it in Zotero
+- [ ] Open PDF opens the PDF in Zotero; Copy Reference gives the reference in the style you want
+- [ ] with Zotero closed, `zotero ` says that it is not running
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database

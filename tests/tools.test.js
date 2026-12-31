@@ -508,3 +508,221 @@ describe("text", () => {
         assert.match(wrong.alerts.join(), /^This is not JSON: /)
     })
 })
+
+describe("docker", () => {
+    // As docker prints them with --format json: one object a line, the newest first.
+    const container = (ID, Names, State, Status, Ports = "") => JSON.stringify({ ID, Names, Image: `${Names}:1`, State, Status, Ports, Command: "\"run\"", Labels: "", Networks: "bridge" })
+    const PS = [
+        container("a1", "old", "exited", "Exited (0) 2 days ago"),
+        container("b2", "web", "running", "Up 3 hours", "0.0.0.0:8080->80/tcp, [::]:8080->80/tcp, 9000/tcp"),
+        container("c3", "db", "paused", "Up 3 hours (Paused)", "127.0.0.1:5432->5432/tcp"),
+        "",
+    ].join("\n")
+    const world = (answer = () => ({})) => launcher("docker", (args) => args[0] === "ps" ? { stdout: PS } : answer(args))
+    const onRow = async (made, label) => { await made.open("docker "); await made.pick(label); return made.host.labels() }
+
+    it("reads the ports that answer on this Mac", () => {
+        const { parseAddresses } = plugin("docker")
+        assert.deepEqual(parseAddresses("0.0.0.0:8080->80/tcp, [::]:8080->80/tcp, 9000/tcp"), ["localhost:8080"])
+        assert.deepEqual(parseAddresses("0.0.0.0:3000-3002->3000-3002/tcp, 192.168.0.2:81->80/tcp, 0.0.0.0:53->53/udp"), ["localhost:3000", "localhost:3001", "localhost:3002", "192.168.0.2:81"])
+        assert.deepEqual(parseAddresses(""), [])
+    })
+
+    it("lists the running ones first, with image, state and ports", async () => {
+        const made = world()
+        assert.deepEqual(made.problems, [])
+        await made.open("docker ")
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [
+            ["web", "Up 3 hours · web:1 · localhost:8080"], ["old", "Exited (0) 2 days ago · old:1"], ["db", "Up 3 hours (Paused) · db:1 · localhost:5432"],
+        ])
+        assert.deepEqual(made.ran(), [["docker", "ps", "--all", "--format", "json"]])
+    })
+
+    it("offers what fits the state of the container", async () => {
+        const made = world()
+        assert.deepEqual(await onRow(made, "web"), ["Open in the Browser", "Show Logs", "Open a Shell", "Restart", "Stop", "Copy ID"])
+        assert.deepEqual(await onRow(made, "db"), ["Show Logs", "Restart", "Stop", "Copy ID"])
+        assert.deepEqual(await onRow(made, "old"), ["Start", "Show Logs", "Copy ID", "Remove…"])
+    })
+
+    it("opens the page, the logs and a shell of the one picked, and copies its id", async () => {
+        const made = world()
+        for (const action of ["Open in the Browser", "Show Logs", "Open a Shell", "Copy ID"]) { await onRow(made, "web"); await made.pick(action) }
+        assert.deepEqual(made.calls.map(([id, args]) => [id, args.page?.url ?? args.cmd ?? args.text]), [
+            ["browser.open", "http://localhost:8080"],
+            ["terminal.run", ["docker", "logs", "--follow", "--tail", "1000", "b2"]],
+            ["terminal.run", ["docker", "exec", "-it", "b2", "sh", "-c", "exec $(command -v bash || command -v sh)"]],
+            ["system.copy", "b2"],
+        ])
+    })
+
+    it("asks which of several ports to open", async () => {
+        const made = world()
+        made.kernel.executeCommand("docker.openInBrowser", { container: { id: "x", label: "x", addresses: ["localhost:1", "localhost:2"] } })
+        await wait()
+        assert.deepEqual(made.calls, [])
+        await made.pick("localhost:2")
+        assert.equal(made.calls[0][1].page.url, "http://localhost:2")
+    })
+
+    it("stops and starts one, and removes one only after a question", async () => {
+        const made = world()
+        const changes = () => made.ran().filter((call) => call[1] !== "ps").map((call) => call.slice(1))
+        await onRow(made, "web")
+        await made.pick("Stop")
+        await onRow(made, "old")
+        await made.pick("Start")
+        await onRow(made, "old")
+        await made.pick("Remove…")
+        assert.deepEqual(changes(), [["stop", "b2"], ["start", "a1"]])
+        await made.pick("Yes")
+        assert.deepEqual(changes().at(-1), ["rm", "a1"])
+        assert.deepEqual(made.alerts, ["web is stopped", "old is started", "old is removed"])
+    })
+
+    it("says what is wrong: with a change, without docker, and while Docker is not running", async () => {
+        const refused = world(() => ({ code: 1, stderr: "Error response from daemon: no\n" }))
+        await onRow(refused, "web")
+        await refused.pick("Stop")
+        assert.deepEqual(refused.alerts, ["Docker: Error response from daemon: no"])
+        for (const [answer, label] of [
+            [{ code: 127, stderr: "env: docker: No such file or directory" }, "docker is not installed"],
+            [{ code: 1, stderr: "failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running" }, "Docker is not running"],
+            [{ code: 1, stderr: "Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?" }, "Docker is not running"],
+            [{ code: 1, stderr: "something else" }, "Docker could not be read"],
+        ]) {
+            const made = launcher("docker", () => answer)
+            await made.open("docker ")
+            assert.deepEqual(made.host.labels(), [label])
+        }
+    })
+})
+
+describe("obsidian", () => {
+    const VAULTS = JSON.stringify({ vaults: { aa11: { path: "/v/Work", ts: 5 }, bb22: { path: "/v/My Notes", ts: 3, open: true }, cc33: { path: "/v/Old", ts: 9 } } })
+    // As stat prints them for find, which keeps the slash after the vault.
+    const FOUND = { "/v/Work/": "100 /v/Work//Plan.md\n", "/v/My Notes/": "300 /v/My Notes//Ideas/2026/A & B.md\n200 /v/My Notes//v1.2.md\n", "/v/Old/": "" }
+    const world = (options = {}) => {
+        const read = (path) => path === "/me/Library/Application Support/obsidian/obsidian.json" ? VAULTS : null
+        return launcher("obsidian", ([folder]) => ({ stdout: FOUND[folder] }), { services: { fs: { exists: () => true, read, isDirectory: () => false, modified: () => 0 } }, ...options })
+    }
+    const opened = (made) => made.calls.map(([, { target }]) => target)
+
+    it("reads the vaults, the open one first, then the one opened last", () => {
+        const { parseVaults } = plugin("obsidian")
+        assert.deepEqual(parseVaults(VAULTS).map(({ id, name }) => [id, name]), [["bb22", "My Notes"], ["cc33", "Old"], ["aa11", "Work"]])
+        assert.deepEqual([parseVaults(null), parseVaults("{}")], [[], []])
+    })
+
+    it("lists the notes of every vault, the one changed last first, and opens the one picked", async () => {
+        const made = world()
+        assert.deepEqual(made.problems, [])
+        await made.open("obsidian ")
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [["A & B", "My Notes/Ideas/2026"], ["v1.2", "My Notes"], ["Plan", "Work"]])
+        await made.pick("A & B")
+        assert.deepEqual(opened(made), ["obsidian://open?path=%2Fv%2FMy%20Notes%2FIdeas%2F2026%2FA%20%26%20B.md"])
+    })
+
+    it("offers a note of a vault to Obsidian from any list, and no other file", async () => {
+        const file = (path) => ({ kind: "file", id: path, label: path, path })
+        const made = world({ rows: ["/v/Work/Plan.md", "/v/Work/a.pdf", "/v/Workshop/x.md"].map(file) })
+        assert.ok((await made.actions("/v/Work/Plan.md")).includes("Open in Obsidian"))
+        for (const other of ["/v/Work/a.pdf", "/v/Workshop/x.md"]) assert.ok(!(await made.actions(other)).includes("Open in Obsidian"), other)
+    })
+
+    it("makes a note, opens the daily note and adds to it, in the vault opened last", async () => {
+        const made = world()
+        await made.kernel.executeCommand("obsidian.newNote", { query: "Q&A" })
+        await made.kernel.executeCommand("obsidian.openDailyNote")
+        await made.open("daily call Sam + Eva")
+        await made.pick("Obsidian: Append to Daily Note call Sam + Eva")
+        assert.deepEqual(opened(made), ["obsidian://new?vault=bb22&name=Q%26A", "obsidian://daily?vault=bb22", "obsidian://daily?vault=bb22&append=true&content=call%20Sam%20%2B%20Eva"])
+    })
+
+    it("takes the vault of the setting, and says when there is none of that name", async () => {
+        const made = world({ settings: { "obsidian.vault": "Work" } })
+        await made.kernel.executeCommand("obsidian.openDailyNote")
+        assert.deepEqual(opened(made), ["obsidian://daily?vault=aa11"])
+        const wrong = world({ settings: { "obsidian.vault": "Wrok" } })
+        await wrong.kernel.executeCommand("obsidian.openDailyNote")
+        assert.deepEqual([opened(wrong), wrong.alerts], [[], ['Obsidian has no vault "Wrok"']])
+    })
+})
+
+describe("zotero", () => {
+    // In the form of Zotero's local API, version 3.
+    const attachment = (key, attachmentType) => ({ attachment: { href: `http://localhost:23119/api/users/1/items/${key}`, type: "application/json", attachmentType } })
+    const ITEMS = [
+        { key: "AAAA1111", links: attachment("PDFA1111", "application/pdf"), meta: { creatorSummary: "Doe and Roe", parsedDate: "2020-05-01" }, data: { itemType: "journalArticle", title: "On Made-up Things", publicationTitle: "Journal of Examples", citationKey: "doe_2020_made", DOI: "10.1000/x1", url: "https://example.org/x1" } },
+        { key: "BBBB2222", links: attachment("EPUB2222", "application/epub+zip"), meta: { creatorSummary: "Poe" }, data: { itemType: "book", title: "A Book", DOI: "10.1000/b2", extra: "Note: x\nCitation Key: poeBook" } },
+        { key: "CCCC3333", links: {}, meta: {}, data: { itemType: "attachment", title: "Scan", contentType: "application/pdf" } },
+    ]
+    const world = (answer = () => ({ stdout: JSON.stringify(ITEMS) }), options = {}) => launcher("zotero", (args, command) => answer(args, command), options)
+    const onRow = async (made, label) => { await made.open("zotero "); made.host.highlight(label); made.kernel.press("cmd+k"); await wait(); return made.host.labels() }
+    const asked = (args) => args.filter((_, at) => args[at - 1] === "--data-urlencode")
+
+    it("shows the latest items, then what Zotero finds for the text", async () => {
+        const made = world()
+        assert.deepEqual(made.problems, [])
+        await made.open("zotero ")
+        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [
+            ["On Made-up Things", "Doe and Roe · 2020 · Journal of Examples · doe_2020_made"], ["A Book", "Poe · poeBook"], ["Scan", ""],
+        ])
+        await made.host.type("zotero doe & roe 2020")
+        await wait()
+        const [first, last] = [made.ran()[0], made.ran().at(-1)]
+        assert.deepEqual([first[0], first.at(-1)], ["/usr/bin/curl", "http://localhost:23119/api/users/0/items/top"])
+        assert.deepEqual(asked(first), ["itemType=-note", "limit=50", "sort=dateAdded", "direction=desc"])
+        assert.deepEqual(asked(last).slice(-2), ["q=doe & roe 2020", "qmode=titleCreatorYear"])
+        // Without one of these curl would write to the library.
+        assert.ok(made.ran().every((call) => call.includes("--get")))
+    })
+
+    it("offers what the item has", async () => {
+        const made = world()
+        const always = "Run without History"
+        assert.deepEqual((await onRow(made, "On Made-up Things")).filter((label) => label !== always), ["Show in Zotero", "Open PDF", "Copy Citation Key", "Copy Reference", "Copy DOI", "Copy Link"])
+        assert.deepEqual((await onRow(made, "A Book")).filter((label) => label !== always), ["Show in Zotero", "Copy Citation Key", "Copy Reference", "Copy DOI", "Copy Link"])
+        assert.deepEqual((await onRow(made, "Scan")).filter((label) => label !== always), ["Show in Zotero", "Open PDF"])
+    })
+
+    it("shows the item in Zotero, opens its PDF and copies its key and address", async () => {
+        const made = world()
+        await made.open("zotero ")
+        await made.pick("On Made-up Things")
+        for (const action of ["Open PDF", "Copy Citation Key", "Copy DOI", "Copy Link"]) { await onRow(made, "On Made-up Things"); await made.pick(action) }
+        await onRow(made, "A Book")
+        await made.pick("Copy Link")
+        await onRow(made, "Scan")
+        await made.pick("Open PDF")
+        assert.deepEqual(made.calls.map(([, args]) => args.target ?? args.text), [
+            "zotero://select/library/items/AAAA1111", "zotero://open-pdf/library/items/PDFA1111", "doe_2020_made", "10.1000/x1", "https://example.org/x1",
+            "https://doi.org/10.1000/b2", "zotero://open-pdf/library/items/CCCC3333",
+        ])
+    })
+
+    it("copies the reference in the style of the setting, as text on one line", async () => {
+        const made = world((args, command) => command === "/usr/bin/textutil" ? { stdout: "[1]\nJ. Doe, “Things,”\nJ. Ex., 2020.\n" } : { stdout: "<div>made up</div>" }, { settings: { "zotero.style": "ieee" } })
+        await made.kernel.executeCommand("zotero.copyReference", { item: { kind: "zoteroItem", id: "AAAA1111" } })
+        const [curl, textutil] = made.host.execs
+        assert.deepEqual([curl.args.at(-1), asked(curl.args)], ["http://localhost:23119/api/users/0/items/AAAA1111", ["format=bib", "style=ieee"]])
+        assert.equal(textutil.options.input, "<div>made up</div>")
+        assert.deepEqual(made.calls, [["system.copy", { text: "J. Doe, “Things,” J. Ex., 2020." }]])
+    })
+
+    it("says what is wrong", async () => {
+        const failed = (code, stderr) => () => ({ code, stderr })
+        for (const [answer, label] of [
+            [failed(7, "curl: (7) Failed to connect to localhost port 23119"), "Zotero is not running"],
+            [failed(22, "curl: (22) The requested URL returned error: 403"), "Zotero does not let other programs read the library"],
+            [failed(28, "curl: (28) Operation timed out"), "Zotero could not be read"],
+        ]) {
+            const made = world(answer)
+            await made.open("zotero ")
+            assert.deepEqual(made.host.labels(), [label])
+        }
+        const made = world(failed(22, "curl: (22) The requested URL returned error: 400"), { settings: { "zotero.style": "nope" } })
+        await made.kernel.executeCommand("zotero.copyReference", { item: { kind: "zoteroItem", id: "AAAA1111" } })
+        assert.deepEqual([made.alerts, made.calls], [['Zotero has no style "nope"'], []])
+    })
+})

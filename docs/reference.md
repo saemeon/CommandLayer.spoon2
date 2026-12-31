@@ -24,8 +24,10 @@ A prefix of a word ends with a space.
 | `chatgpt ` | ChatGPT: Ask… | [ChatGPT](#chatgpt) |
 | `claude ` | Claude: Ask… | [Claude](#claude) |
 | `context ` | Context | [Context](#context) |
+| `daily ` | Obsidian: Append to Daily Note… | [Obsidian](#obsidian) |
 | `displays ` | Displays | [Displays](#displays) |
 | `do ` | Apple's Language Model: Do What I Say | [Apple's Language Model](#apples-language-model) |
+| `docker ` | Docker Containers | [Docker](#docker) |
 | `downloads ` | Downloads | [Files](#files) |
 | `files ` | Files | [Files](#files) |
 | `history ` | History | [Browser](#browser) |
@@ -34,6 +36,7 @@ A prefix of a word ends with a space.
 | `issues ` | Your Issues | [GitHub](#github) |
 | `menus ` | App Menus | [App Menus](#app-menus) |
 | `notion ` | Notion | [Notion](#notion) |
+| `obsidian ` | Obsidian Notes | [Obsidian](#obsidian) |
 | `ports ` | Ports | [Processes](#processes) |
 | `processes ` | Processes | [Processes](#processes) |
 | `projects ` | Projects | [Projects](#projects) |
@@ -53,6 +56,7 @@ A prefix of a word ends with a space.
 | `uv ` | uv | [uv](#uv) |
 | `uv install ` | uv: Install Tool… | [uv](#uv) |
 | `windows ` | Open Windows | [Windows](#windows) |
+| `zotero ` | Zotero Library | [Zotero](#zotero) |
 | `zoxide ` | zoxide | [zoxide](#zoxide) |
 
 ## Settings of the launcher
@@ -232,6 +236,14 @@ Changes the resolution and brightness of a display, and which one is the main di
 
 Prefix: `displays `
 
+### Docker
+
+Lists the containers, the running ones first. Starts, stops and removes one, shows its logs, opens a shell in it or its page in the browser. All of it comes from Docker's command line tool, so any app that runs Docker will do.
+
+Needs docker: brew install --cask orbstack, or Docker Desktop.
+
+Prefix: `docker `
+
 ### DuckDB
 
 Shows what is in a CSV, Parquet or JSON file: each column with its type, smallest and largest value and empty cells, and the first rows. DuckDB reads the file on this Mac.
@@ -408,6 +420,17 @@ Prefix: `notion `
 | --- | --- | --- |
 | `notion.openIn` | `"browser"` | Where a page opens. |
 | `notion.token` |  | The API token of a connection of yours. Make one at app.notion.com/developers/connections, and choose its pages there under Content access. It is kept in the macOS Keychain; enter it with the command "Set Token…". |
+### Obsidian
+
+Finds the notes of your Obsidian vaults by name and opens them, the one changed last first. Makes a new note, opens the daily note and adds a text to it. Obsidian does this through its own links, and its core plugin Daily notes has to be on for the daily note.
+
+Needs Obsidian: brew install --cask obsidian.
+
+Prefix: `obsidian `, `daily `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `obsidian.vault` |  | The name of the vault for new notes and the daily note. Empty takes the one that you opened last. |
 
 ### Other Spoons
 
@@ -731,6 +754,19 @@ Actions of your own for a text, a file or a link. Each opens an address, runs a 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `actions.own` |  | Your own actions, each with one of open, cmd and command. `${text}`, `${path}` and `${url}` are what the action is for, `${0}` is what match found and `${1}` its first group. |
+
+### Zotero
+
+Finds items in your Zotero library by title, author, year or citation key. Shows one in Zotero, opens its PDF, and copies its citation key, DOI or reference. Zotero does the search, so it has to run. The library is only read.
+
+Needs Zotero: brew install --cask zotero.
+
+Prefix: `zotero `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `zotero.limit` | `50` | At most this many items in the list. |
+| `zotero.style` | `"apa"` | The style of a copied reference, by its id in Zotero's style repository, such as apa or chicago-author-date. Zotero must have it. |
 
 ### zoxide
 
