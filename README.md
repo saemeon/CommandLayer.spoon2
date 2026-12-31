@@ -5,13 +5,11 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 ![Command shift P lists the commands, command P the files and command R what is recent; then a sum and the prefixes](assets/launcher.gif)
 
 I wanted a launcher that I can easily configure and extend as I want, and let others do the same if they want.
-The goal is to do all that other launchers can do, and more, as soon as possible. Everyone is welcome to [contribute](CONTRIBUTING.md) missing plugins.
-
-[Spoons2](https://github.com/saemeon/Spoons2) holds some Spoons (add-ons for Hammerspoon) used as building blocks and nice extensions: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
+The goal is to do what other launchers do, and more. This is an early version, so [missing plugins](CONTRIBUTING.md) are welcome.
 
 ## What it does
 
-One launcher to search for commands and actions, and to run them. The commands dispatch to other tools (macOS, your apps, command line tools, other Spoons), and Command Layer itself has little logic beyond search and run. Plugins register the commands, so you can bridge to whatever tool you like.
+One launcher to search for commands and run them. Plugins provide the commands, and other tools do the work: macOS, your apps, command line tools and Spoons, the add-ons for Hammerspoon. So you can connect whatever tool you like.
 
 <details>
 <summary><b>Search</b> by keyboard or voice.</summary>
@@ -27,24 +25,6 @@ One launcher to search for commands and actions, and to run them. The commands d
 Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. A few, such as Slack and Notion, are off at first. You can switch each one on or off.
 
 <blockquote>
-
-<details>
-<summary>Spoons</summary>
-
-These are from [Spoons2](https://github.com/saemeon/Spoons2). The launcher runs without them. [How to load them](docs/configuration.md#other-spoons).
-
-- KeyPanel: shows the media controls as tiles, each with a key
-- VoiceInput: say a command, or dictate
-- Timers: `timer ` and a time and name; Pomodoro rounds
-- ScreenEffects: confetti, fireworks, weather
-- KeyboardLock: lock the keyboard to clean it
-- AutoQuit: quit apps you do not use
-- WiiM: the WiiM speakers in your network
-- MediaStack: Plex, qBittorrent, Radarr and Sonarr
-
-By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh, copies the text in an area of the screen.
-
-</details>
 
 <details>
 <summary>Apps, windows and desktops</summary>
@@ -213,6 +193,24 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 
 </details>
 
+<details>
+<summary>Spoons</summary>
+
+These are from [Spoons2](https://github.com/saemeon/Spoons2). The launcher runs without them. [How to load them](docs/configuration.md#other-spoons).
+
+- KeyPanel: shows the media controls as tiles, each with a key
+- VoiceInput: say a command, or dictate
+- Timers: `timer ` and a time and name; Pomodoro rounds
+- ScreenEffects: confetti, fireworks, weather
+- KeyboardLock: lock the keyboard to clean it
+- AutoQuit: quit apps you do not use
+- WiiM: the WiiM speakers in your network
+- MediaStack: Plex, qBittorrent, Radarr and Sonarr
+
+By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh, copies the text in an area of the screen.
+
+</details>
+
 </blockquote>
 
 </details>
@@ -239,6 +237,8 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 </details>
 
 ![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
+
+[Spoons2](https://github.com/saemeon/Spoons2) holds some Spoons used as building blocks and nice extensions: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
 
 ## Quick start
 
@@ -337,6 +337,6 @@ flowchart LR
 
 ## About
 
-Early version. It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon) for Hammerspoon 1, which I used for quite a while without problems. This version is written anew in JavaScript. Both were made with the help of Claude Code.
+It is the successor of [CommandLayer.spoon](https://github.com/saemeon/CommandLayer.spoon) for Hammerspoon 1, which I used for quite a while without problems. This version is written anew in JavaScript. Both were made with the help of Claude Code.
 
 It builds on ideas and code of others, above all [Visual Studio Code](https://github.com/microsoft/vscode), [fzf](https://github.com/junegunn/fzf), [MenuHammer](https://github.com/FryJay/MenuHammer) and [Raycast](https://www.raycast.com): the [full list](PRIOR_ART.md).
