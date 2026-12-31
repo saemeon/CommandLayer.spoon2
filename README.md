@@ -213,7 +213,7 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 </details>
 
 <details>
-<summary><b>Extend</b> it with a few lines of JavaScript: a plugin or a Spoon.</summary>
+<summary><b>Write</b> your own plugin or Spoon to extend it.</summary>
 
 - **Write a plugin**: a JavaScript file that lists rows and commands, and calls the tool that does the work. [The guide](docs/plugins.md) starts with a complete example. A coding agent can write one from a sentence such as "write a plugin that lists my notes".
 - **Add your own entries in the settings**, without a plugin: [links](docs/configuration.md#links) such as a web search, [shell commands](docs/configuration.md#shell-commands) and scripts, and [lists](docs/configuration.md#your-own-lists) made from what a command line prints.
