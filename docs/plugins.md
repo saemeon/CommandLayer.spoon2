@@ -199,7 +199,7 @@ Add it to the order: `"voice.matchers": ["voice.matchName", "voice.matchList", "
 
 ## Keys and passwords
 
-A key or password does not belong into `settings.json`. `lib/keychain.js` of the Spoon keeps it in macOS's Keychain, as [`plugins/qbittorrent.js`](../CommandLayer.spoon2/plugins/qbittorrent.js) does: `get(account)` reads it, and `ask(account, title)` lets the person type it in the terminal. `lib/curl.js` sends a request with it, so that no other program sees it in curl's arguments.
+A key or password does not belong into `settings.json`. Keep it in macOS's Keychain with `hs.keychain`: `hs.keychain.set(service, account, secret)` stores it, and `await hs.keychain.get(service, account)` reads it. Every Spoon and plugin that you load can read it too. Do not put a key into the arguments of a program, where other programs see it: give it to `curl` as input, with `--config -`.
 
 ## If you write a Spoon
 
@@ -305,8 +305,9 @@ What changes on the way:
 | `cl.alert(text)` | Give back a value or throw an error, and let the plugin show it |
 | `cl.invalidate()` | Call a function that the plugin gives, as `onChange` here |
 | `cl.setting(name)` | A property, or an argument |
-| `lib/curl.js` | `hs.http`; or `curl` through `hs.task`, for a time limit and for a server at home with plain `http` |
-| `lib/keychain.js` | `hs.keychain` |
+| `cl.exec(program, args)` | `hs.task` |
+
+For a web request there is `hs.http`. It has no time limit, so for a server at home use `curl` through `hs.task`.
 
 A Spoon needs a `spoon.json` too: see [Hammerspoon's guide](https://github.com/Hammerspoon/Spoons2Template). [WiiM](https://github.com/saemeon/Spoons2#wiim) is a larger example of the same form.
 

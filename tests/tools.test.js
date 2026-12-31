@@ -406,141 +406,16 @@ describe("the sessions of Claude Code", () => {
     })
 })
 
-describe("radarr, sonarr and imdb", () => {
-    const { imdbTitle } = require("../CommandLayer.spoon2/lib/arr.js")
-    const tab = (label, url = "https://www.imdb.com/title/tt1375666/?ref_=x") => ({ kind: "tab", id: url, label, url })
-    const addresses = { "radarr.address": "http://localhost:7878/", "sonarr.address": "https://media.example/sonarr" }
-    const browsing = (settings, page) => {
-        const calls = []
-        const browser = () => ({ name: "browser", commands: [{ id: "browser.open", run: ({ page: { url } }) => { calls.push(url) } }], context: { activeTab: () => page }, sources: { "browser.tabs": { mode: "list", kinds: ["tab"], pickers: ["root"], rows: () => page ? [page] : [] } } })
-        const made = setup([plugin("workbench"), browser, plugin("radarr"), plugin("sonarr"), plugin("imdb")], { settings: JSON.stringify({ "radarr.enabled": true, "sonarr.enabled": true, "imdb.enabled": true, ...settings }) })
-        const alerts = []
-        made.host.alert = (text) => alerts.push(text)
-        return Object.assign(made, { calls, alerts })
-    }
-
-    it("tells a film from a series by the page's title, and offers both when it does not say", () => {
-        assert.deepEqual(imdbTitle(tab("Inception (2010) - IMDb")), { id: "tt1375666", finds: ["film"] })
-        for (const title of ["Dark (TV Series 2017–2020) - IMDb", "Chernobyl (TV Mini Series 2019) - IMDb"]) assert.deepEqual(imdbTitle(tab(title))?.finds, ["series"])
-        assert.deepEqual(imdbTitle(tab("IMDb", "https://m.imdb.com/de/title/tt5753856/")), { id: "tt5753856", finds: ["film", "series"] })
-        for (const url of ["https://www.imdb.com/name/nm0000138/", "https://example.org/imdb.com/title/tt1375666/", undefined]) assert.equal(imdbTitle({ url }), null)
-    })
-
-    it("offers the page's film on the tab, and opens Radarr's search with its id", async () => {
-        const made = browsing(addresses, tab("Inception (2010) - IMDb"))
-        assert.deepEqual(made.problems, [])
-        made.kernel.enter()
-        await wait()
-        made.host.highlight("Inception (2010) - IMDb")
-        made.kernel.press("cmd+k")
-        await wait()
-        assert.deepEqual(made.host.labels().filter((label) => label.startsWith("Find")), ["Find This IMDb Page in Radarr"])
-        await made.host.pick("Find This IMDb Page in Radarr")
-        await wait()
-        assert.deepEqual(made.calls, ["http://localhost:7878/add/new?term=imdb%3Att1375666"])
-    })
-
+describe("imdb", () => {
     it("searches for a typed title by its prefix", async () => {
-        const made = browsing(addresses)
-        made.kernel.enter()
+        const calls = []
+        const browser = () => ({ name: "browser", commands: [{ id: "browser.open", run: ({ page: { url } }) => { calls.push(url) } }] })
+        const { kernel, host, problems } = setup([plugin("workbench"), browser, plugin("imdb")], { settings: JSON.stringify({ "imdb.enabled": true }) })
+        kernel.enter()
         await wait()
-        await made.host.type("sonarr the wire")
-        assert.deepEqual(made.host.labels(), ["Sonarr: Search for the wire"])
-        await made.host.pick("Sonarr: Search for the wire")
+        await host.type("imdb the wire")
+        await host.pick("IMDb: Search for the wire")
         await wait()
-        made.kernel.enter()
-        await wait()
-        await made.host.type("imdb the wire")
-        await made.host.pick("IMDb: Search for the wire")
-        await wait()
-        assert.deepEqual(made.calls, ["https://media.example/sonarr/add/new?term=the%20wire", "https://www.imdb.com/find/?q=the%20wire"])
-    })
-
-    it("offers nothing without an address, and says what is missing", async () => {
-        const made = browsing({ "radarr.address": "http://localhost:7878" }, tab("IMDb"))
-        made.kernel.enter()
-        await wait()
-        made.host.highlight("IMDb")
-        made.kernel.press("cmd+k")
-        await wait()
-        assert.deepEqual(made.host.labels().filter((label) => label.startsWith("Find")), ["Find This IMDb Page in Radarr"])
-        await made.kernel.executeCommand("sonarr.search", { query: "x" })
-        await made.kernel.executeCommand("radarr.searchPage", { page: "https://example.org" })
-        assert.deepEqual(made.calls, [])
-        assert.match(made.alerts.join(), /Set the address of Sonarr.*No page of a film/)
-    })
-})
-
-describe("qbittorrent", () => {
-    const { describe: line } = plugin("qbittorrent")
-    const { curlConfig } = require("../CommandLayer.spoon2/lib/curl.js")
-    const TORRENTS = [
-        { hash: "a1", name: "Debian", state: "downloading", progress: 0.4399, dlspeed: 5_120_000, eta: 720 },
-        { hash: "b2", name: "Ubuntu", state: "stoppedDL", progress: 0.999, dlspeed: 0, eta: 8640000 },
-    ]
-    const settings = { "qbittorrent.address": "http://box.test:8080/" }
-    // As curl answers with its write-out, and security with a key or without one.
-    const server = (state) => (args, command) => {
-        if (command === "/usr/bin/security") return state.key ? { stdout: `${state.key}\n` } : { code: 44 }
-        return state.down ? { code: 7 } : { stdout: `${state.body ?? JSON.stringify(TORRENTS)}\n${state.status ?? 200}` }
-    }
-    const shown = async (state, options = { settings }) => {
-        const made = launcher("qbittorrent", server(state), options)
-        assert.deepEqual(made.problems, [])
-        await made.open("qbittorrent ")
-        await wait()
-        return Object.assign(made, { rows: () => made.host.view.rows.map((row) => [row.label, row.description]), curls: () => made.host.execs.filter((call) => call.command === "/usr/bin/curl") })
-    }
-
-    it("describes a download", () => {
-        assert.equal(line(TORRENTS[0]), "43 % · 5.1 MB/s · 12 min left")
-        assert.equal(line(TORRENTS[1]), "99 % · Paused")
-        assert.equal(line({ progress: 0.5, state: "forcedDL", dlspeed: 900, eta: 7500 }), "50 % · 900 B/s · 2 h 5 min left")
-        assert.equal(line({ progress: 0, state: "stalledDL", eta: 8640000 }), "0 % · Waiting for peers")
-    })
-
-    it("lists the downloads, and a pick pauses one or resumes it", async () => {
-        const made = await shown({})
-        assert.deepEqual(made.rows(), [["Downloading", "1 · 5.1 MB/s"], ["Debian", "43 % · 5.1 MB/s · 12 min left"], ["Ubuntu", "99 % · Paused"]])
-        await made.host.pick("Debian")
-        await wait()
-        assert.deepEqual(made.rows()[1], ["Debian", "43 % · Paused"])
-        await made.host.pick("Ubuntu")
-        await wait()
-        const sent = made.curls().map((call) => call.options.input).filter((input) => input.includes("data = "))
-        assert.match(sent[0], /torrents\/stop"[^]*data = "hashes=a1"/)
-        assert.match(sent[1], /torrents\/start"[^]*data = "hashes=b2"/)
-    })
-
-    it("sends the key from the Keychain for this address, and never in curl's arguments", async () => {
-        const made = await shown({ key: "qbt_secret" })
-        const [call] = made.curls()
-        assert.match(call.options.input, /header = "Authorization: Bearer qbt_secret"/)
-        assert.ok(!call.args.join(" ").includes("secret"))
-        const asked = made.host.execs.find(({ command }) => command === "/usr/bin/security")
-        assert.equal(asked.args[asked.args.indexOf("-a") + 1], "http://box.test:8080")
-    })
-
-    it("says what is wrong", async () => {
-        for (const [state, text] of [
-            [{ down: true }, "No answer from http://box.test:8080"], [{ status: 403, body: "Forbidden" }, "qBittorrent asks for an API key"],
-            [{ status: 401, key: "old" }, "qBittorrent refused the API key"], [{ status: 500 }, "qBittorrent answered with the error 500"],
-            [{ body: "<html>" }, "http://box.test:8080 is not qBittorrent"],
-        ]) assert.deepEqual((await shown(state)).rows(), [["Not connected", text]])
-        const unset = await shown({}, {})
-        assert.deepEqual(unset.rows(), [["Not connected", "Set the address of qBittorrent in the settings first"]])
-        assert.deepEqual(unset.host.execs, [])
-    })
-
-    it("asks for the key in the terminal, by the Keychain's own question", async () => {
-        const made = await shown({})
-        await made.kernel.executeCommand("qbittorrent.setApiKey")
-        const [, { cmd }] = made.calls.at(-1)
-        assert.equal(cmd.at(-1), "-w")
-        assert.equal(cmd[cmd.indexOf("-a") + 1], "http://box.test:8080")
-    })
-
-    it("lets no value end an option of curl", () => {
-        assert.equal(curlConfig([["url", 'http://a"\nheader = "x\\']]), 'url = "http://a\\"header = \\"x\\\\"')
+        assert.deepEqual([calls, problems], [["https://www.imdb.com/find/?q=the%20wire"], []])
     })
 })

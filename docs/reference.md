@@ -34,14 +34,11 @@ A prefix of a word ends with a space.
 | `processes ` | Processes | [Processes](#processes) |
 | `projects ` | Projects | [Projects](#projects) |
 | `prs ` | Your Pull Requests | [GitHub](#github) |
-| `qbittorrent ` | qBittorrent | [qBittorrent](#qbittorrent) |
-| `radarr ` | Radarr: Search for… | [Radarr](#radarr) |
 | `recent ` | Recent | [Launcher](#launcher) |
 | `remind ` | Calendar: Add Reminder… | [Calendar](#calendar) |
 | `repos ` | Your Repositories | [GitHub](#github) |
 | `sessions ` | Claude Sessions | [Claude](#claude) |
 | `shortcuts ` | Shortcuts | [Shortcuts](#shortcuts) |
-| `sonarr ` | Sonarr: Search for… | [Sonarr](#sonarr) |
 | `spaces ` | Spaces | [Spaces](#spaces) |
 | `spoons ` | Spoons | [Other Spoons](#other-spoons) |
 | `states ` | States | [States](#states) |
@@ -50,7 +47,6 @@ A prefix of a word ends with a space.
 | `tldr ` | tldr | [tldr](#tldr) |
 | `uv ` | uv | [uv](#uv) |
 | `uv install ` | uv: Install Tool… | [uv](#uv) |
-| `watch ` | Plex: Watch `${title}` | [Plex](#plex) |
 | `windows ` | Open Windows | [Windows](#windows) |
 | `zoxide ` | zoxide | [zoxide](#zoxide) |
 
@@ -395,18 +391,6 @@ Prefix: `spoons `
 | `spoons.methods` |  | Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args. |
 | `spoons.skip` | `["CommandLayer"]` | Spoons whose actions are not offered. |
 
-### Plex
-
-Finds a series or film on your Plex server and opens it in the browser, a series at its next episode. It needs the address of your server and a token.
-
-Off as shipped.
-
-Prefix: `watch `
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `plex.address` |  | Where your Plex server is, such as http://localhost:32400. The token is not kept here but in macOS's Keychain, by the command Set Token…. |
-
 ### Processes
 
 Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. The list comes from ps, and kill ends a process.
@@ -432,18 +416,6 @@ Prefix: `projects `
 | `projects.remoteProjects` | `true` | VS Code's recent folders on SSH hosts, opened in a remote window. |
 | `projects.useEditorRecents` | `true` | VS Code's own recent folders ahead of the rest. |
 
-### qBittorrent
-
-Lists the active downloads of qBittorrent with progress and speed. Pick one to pause or resume it. Needs its web interface, and an API key if that asks for a sign-in.
-
-Off as shipped.
-
-Prefix: `qbittorrent `
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `qbittorrent.address` |  | Where the web interface of your qBittorrent is, such as http://localhost:8080. The key is not kept here but in macOS's Keychain, by the command Set API Key…. |
-
 ### QR Code
 
 Shows the selected text, or the address of a page or link, as a QR code, for example to open it on your phone. macOS draws it; nothing leaves this Mac.
@@ -457,18 +429,6 @@ Opens links that you name in the settings. A link can take text you type, for ex
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `quicklinks.links` |  | Your own links. A `${query}` in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as `${selectedText}`, is filled from what is in front. |
-
-### Radarr
-
-Opens the search of Radarr for a film: for what you type, or for the IMDb page in front of the browser. You add it there. It needs the address of your Radarr.
-
-Off as shipped.
-
-Prefix: `radarr `
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `radarr.address` |  | Where your Radarr is, such as http://localhost:7878. The commands show once it is set. |
 
 ### Ranking
 
@@ -550,18 +510,6 @@ Adds commands for single web pages, such as a page's own keys or a script to run
 Opens Raycast's search for snippets. Raycast keeps the snippets and inserts them; the launcher only opens its search.
 
 Needs Raycast: brew install --cask raycast.
-
-### Sonarr
-
-Opens the search of Sonarr for a series: for what you type, or for the IMDb page in front of the browser. You add it there. It needs the address of your Sonarr.
-
-Off as shipped.
-
-Prefix: `sonarr `
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `sonarr.address` |  | Where your Sonarr is, such as http://localhost:8989. The commands show once it is set. |
 
 ### Spaces
 

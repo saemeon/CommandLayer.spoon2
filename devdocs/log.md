@@ -1546,3 +1546,7 @@ Read: the 1,600 entries that the store's own list gave first, with their downloa
 
 ## [2026-12-31] decision | A Spoon may bring several plugins
 Owner, in the session that builds the Spoon MediaStack, on "Command Layer accepts a list of plugins from one Spoon": "yes. we can still iterate and change". `commandLayer` takes a list, so that plex, qbittorrent, radarr and sonarr keep their names, ids and settings in one Spoon. One declaration or function works as before.
+
+## [2026-12-31] done | Plex, qBittorrent, Radarr and Sonarr come from the Spoon MediaStack
+Owner: "yes switch". The four plugins, `lib/arr.js`, `lib/curl.js` and `lib/keychain.js` are gone (0.118.0). Names, ids and settings are the same; the keys have to be entered again, as `hs.keychain` does not see what `security` stored. To name in the next release's notes, with WiiM and VoiceInput: these need their Spoon now.
+Tried before in a copy with made-up servers on localhost: the lists, "watch house", a search with "é", and a pause.

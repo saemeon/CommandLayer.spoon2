@@ -19,7 +19,7 @@ A core here is a part that is of use without the launcher, such as on a plain ho
 | calendar | Finds the meeting to join, reads "tomorrow at 9" | Only "join the next meeting" is of use on a key |
 | plex, qbittorrent | A small client for each server | No: their value is the list, and they need `lib/curl.js` and `lib/keychain.js` |
 
-WiiM and the listener of voice had the largest cores and are Spoons since 0.115.0 and 0.116.0.
+WiiM and the listener of voice had the largest cores and are Spoons since 0.115.0 and 0.116.0. After this inventory the owner chose a Spoon for plex, qbittorrent, radarr and sonarr too: MediaStack, since 0.118.0.
 
 ## How far
 - **Into a Spoon that needs the launcher: near.** 58 plugins load no file of the launcher, and a plugin's file is what `commandLayer` takes. `displays` and `keepawake` loaded so, unchanged, in a test with a fake host. The other 25 need files of `lib/` or `core/`, which a Spoon cannot load.

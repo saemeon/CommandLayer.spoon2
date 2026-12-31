@@ -127,7 +127,9 @@ describe("the documentation", () => {
             const isKeys = text.startsWith("{")
             const settings = isKeys ? sound : JSON.parse(`{ ${text} }`)
             if (settings.pickers?.home) settings.pickers = { ...sound.pickers, ...settings.pickers }
-            const { problems } = setup(names.map(plugin), { settings: JSON.stringify(settings), keybindings: `[${isKeys ? text : text.includes("quickOpen.keyGroups") ? media : ""}]` })
+            // The Spoons MediaStack and WiiM bring these.
+            const plex = () => ({ name: "plex", commands: [{ id: "plex.watch", title: "Watch", run() {} }], context: { wiimSource: () => "HDMI" } })
+            const { problems } = setup([...names.map(plugin), plex], { settings: JSON.stringify(settings), keybindings: `[${isKeys ? text : text.includes("quickOpen.keyGroups") ? media : ""}]` })
             assert.deepEqual(problems, [], text)
         }
     })

@@ -105,6 +105,19 @@ Each option is a command too, such as "WiiM: Play or Pause". With more than one 
 
 macOS asks once whether Hammerspoon 2 may find devices on your local network.
 
+## Films and series
+
+These come with the Spoon [MediaStack](https://github.com/saemeon/Spoons2#mediastack). [Load it](configuration.md#other-spoons) in your `init.js`, and set the address of each service that you have, such as `"plex.address": "http://localhost:32400"`. For the key of a service, run its command Set Token… or Set API Key…: it is kept in the macOS Keychain.
+
+| You type | What you get |
+| --- | --- |
+| `watch ` and a title | Its page in Plex, for a series that of the next episode |
+| `plex ` | What is playing on your server |
+| `qbittorrent ` | The downloads with their speed. Pick one to pause or resume it |
+| `radarr `, `sonarr ` | What is downloading, what comes next and what is missing. Type a title to see whether you have it |
+
+On an IMDb page, `cmd+.` finds the title in Radarr or Sonarr.
+
 ## Displays and keyboard layouts
 
 `displays ` lists the connected displays. Pick one to change its resolution or brightness, or to make it the main display. A new resolution goes back after 15 seconds unless you pick "Keep". macOS cannot change the brightness of most external displays; with [BetterDisplay](https://betterdisplay.pro) and its command line tool the launcher can.
@@ -184,7 +197,7 @@ A command can require a state: "Watch" can need Tailscale on and the speaker on 
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: Radarr, Sonarr, qBittorrent, Plex, IMDb, QR Code, Fortune, Apple's Language Model, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 
