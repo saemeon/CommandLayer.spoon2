@@ -1535,3 +1535,11 @@ Owner: "Should we generally try to work without CL? As good as possible", and "y
 
 ## [2026-12-31] decision | The media stack becomes a Spoon
 Owner: "I really think I want 'arr' spoon that holds like plex, qubit, torrent, radar, sonar, etc. Like the whole stack". It is built in Spoons2. The plugins plex, qbittorrent, radarr and sonarr stay here until it is ready, and are removed then, as with WiiM.
+
+## [2026-12-31] finding | Raycast's extensions, and what would make sense here
+Owner: "scan raycast extension and mirror them if designed well", for Spoons and plugins; and "plugins in general just kind of like provide a bridge to integrate perfectly capable external tools to our launcher". So: a capable tool exists, then a plugin; the capability is missing, then a Spoon.
+Read: the 1,600 entries that the store's own list gave first, with their downloads, and the code of the candidates (`raycast/extensions`, MIT). About 13 of the 50 most used are covered here already. Most of the others are clients of an online service with an account, AI chats, or searches of one website, which a quicklink does.
+- Bridges: Zotero (9k; reads a copy of the database, finds by citation key), Docker (58k; containers by state, start, stop, restart, remove), Obsidian (197k; open, append to the daily note), ports (70k; which process holds a port), the latest download (94k; open, copy, show, move).
+- Spoons: text from the screen (70k; `screencapture -i` and `hs.ocr`), timers (136k), keyboard lock (90k).
+- To take over from the keyboard lock: it ends at a set time in any case, when its program hangs, and when the display changes. Not to take over from timers: a shell process and a file for each timer; `hs.timer` and the end time are enough, as in `plugins/keepawake.js`.
+- Not: `speedtest` (`networkQuality` was not wanted), video downloads (`yt-dlp` is noted already).

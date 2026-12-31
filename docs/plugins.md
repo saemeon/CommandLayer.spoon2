@@ -1,5 +1,7 @@
 # Writing a plugin
 
+A plugin is a bridge: it connects a tool that can already do the job, such as an app, a command line program, a website or Hammerspoon itself, to the launcher. What no tool does yet is better as a [Spoon](#from-a-plugin-to-a-spoon).
+
 A plugin is one JavaScript file in the `plugins/` folder of your configuration. This one lists the Markdown files of a folder under the prefix `notes ` and opens the one you pick. Save it as `~/.config/Hammerspoon2/commandlayer/plugins/notes.js` and reload Hammerspoon.
 
 ```js
