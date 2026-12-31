@@ -1713,3 +1713,6 @@ Owner: "reduce it to the things that are useful. Yes, apply the theming". Home a
 ## [2026-12-31] done | The GIF of the README shows RichChooser as it comes
 Owner: "since we now also in the README recommend a rich chooser, we should also show it in the screenshot, which is the default one". Layout standard, theme Amber. `spoon.picture()` of RichChooser draws each frame into a file, so nothing opens and nothing private can be in it.
 The rows of `>` and `?` come from the kernel on the fake host of the tests, with default settings, a short made-up history and two keybindings. Files, projects and sums are made up. The tiles are left out, as the installation does not name KeyPanel.
+
+## [2026-12-31] decision | The README is in bullets, and what explains is folded
+Owner: "I still think the README has too much text". In sight are four bullets for What it does and four for Make it yours, which now names the themes. Folded are how it dispatches, the detailed list, the Spoons and Under the hood. "Who it is for" is one sentence in Why. From 1,191 to 713 words in sight.

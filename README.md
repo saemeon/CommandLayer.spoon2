@@ -8,36 +8,24 @@ Open apps, files, windows and browser tabs, and run commands, from one place. Ty
 
 ## Why
 
-I wanted a launcher that is mine: one that I can configure as I want, and that replaces the existing launchers for me. It should let others do the same.
-
-So everything is open to change: the lists, the keys, the look and the commands. What is missing can be added freely, as a plugin of a few lines. With the help of AI that is easy today: describe what you want, and let a coding agent [write the plugin](docs/plugins.md).
+I wanted a launcher that is mine: one that I can configure as I want, and that replaces the existing launchers for me. It should let others do the same. It has no store of extensions; for that, use Raycast or Alfred.
 
 ## What it does
 
-### Two ways to use it
+- **Two ways to use it**: the keyboard, or your voice (an experiment, [how to set it up](docs/using.md#voice)).
+- **One place for** apps, windows, files, projects, notes, browser tabs, bookmarks, text, sums, tasks, AI, git, and the settings of your Mac.
+- **Dispatches to other programs**: macOS, your apps, command line tools and other Spoons do the work.
+- **Easy to extend**: a plugin is a few lines of JavaScript, and a coding agent can [write it for you](docs/plugins.md). The actions of every Spoon you load are commands here too.
 
-- **Keyboard**: press a key, type a few letters, press return.
-- **Voice** (an experiment): hold a key and say it: "open Safari", "project wiki", "put this window on the left". Or dictate a text into any app. Your voice stays on your Mac. [How to set it up](docs/using.md#voice).
+<details>
+<summary><b>How it dispatches</b></summary>
 
-### What you can reach
+- Git goes to `git`, a text search to ripgrep, a sum to `bc`.
+- A plugin says what there is and which tool to call. Most of them have fewer than 100 lines.
+- Where no tool does the job, the plugin has its own code. Window halves are an example.
+- A Spoon can [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
 
-- **Apps, windows and desktops**, and the menu items of the app in front
-- **Files, folders and projects**
-- **Notes and papers**: Apple's Notes, Obsidian, Zotero
-- **Web**: tabs, bookmarks, history, search and your own links
-- **Text**: change, translate, read aloud, copy from the screen
-- **Sums, dates and tasks**
-- **AI**: ask Claude, ChatGPT, Gemini or Perplexity
-- **Work with others**: AirDrop, email, Slack, Linear, Notion
-- **Developer tools**: git, GitHub, VS Code, Docker, SSH, Homebrew
-- **The Mac**: settings, sound, Bluetooth, playback, screenshots
-- **Your own scripts**, shortcuts and Spoons
-
-### How it does it
-
-It is a dispatcher. It finds what you mean and hands it to the tool that already does the job: macOS, an app, a command line tool or another Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`. Only where no tool does the job, such as for window halves, it has a little code of its own.
-
-That makes it easy to extend. A plugin says what there is and which tool to call, often in fewer than 100 lines. And the actions of every Spoon you load are commands here too, with nothing to set up; a Spoon can also [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
+</details>
 
 <details>
 <summary><b>Detailed list</b>, by topic: 95 plugins</summary>
@@ -209,7 +197,7 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
    ```
 3. Press `alt+space`, type a few letters, and press return.
 
-[RichChooser](https://github.com/saemeon/Spoons2#richchooser) is another Spoon of mine. It draws the list with headings, matched letters and themes, also those for VS Code. The launcher works without it, but looks much better with it.
+[RichChooser](https://github.com/saemeon/Spoons2#richchooser) is another Spoon of mine that draws the list. The launcher works without it, but looks much better with it.
 
 macOS asks for the Accessibility permission, and for each app the launcher controls, when a feature first needs it.
 
@@ -234,11 +222,12 @@ A word and a space opens one list, for example `windows ` or `tabs `. Type `?` t
 
 ![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)
 
-"Open Settings" in the launcher opens a window with every setting, list and key (macOS 26 or later). It writes two text files, `settings.json` and `keybindings.json`, which you can also edit by hand and keep in your dotfiles.
+- **Settings window**: "Open Settings" shows every setting, list and key (macOS 26 or later).
+- **Text files**: the same settings are in `settings.json` and `keybindings.json`, for your dotfiles.
+- **Themes**: with RichChooser you choose a [layout and a theme](docs/configuration.md#a-list-drawn-by-richchooser). The themes for VS Code on your Mac work too.
+- **Your own**: add links, shell commands and lists in the settings, or [write a plugin](docs/plugins.md).
 
-You can add links, shell commands, actions and lists there. For more, write a plugin: a few lines in your `init.js`, or one JavaScript file.
-
-Pull requests with plugins are very welcome, also for apps that I do not use myself. [CONTRIBUTING](CONTRIBUTING.md) says how.
+Pull requests with plugins are very welcome, also for apps that I do not use myself: [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Documentation
 
@@ -249,11 +238,10 @@ Pull requests with plugins are very welcome, also for apps that I do not use mys
 
 The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon2/).
 
-## Who it is for
-
-It suits people who want their launcher's configuration in text files, with a window to change them, and want to extend the launcher with JavaScript. It has no store of extensions; for that, use Raycast or Alfred.
-
 ## Under the hood
+
+<details>
+<summary><b>How a text becomes a command, and the parts</b></summary>
 
 ### From a text to a command
 
@@ -300,6 +288,8 @@ flowchart LR
 - **Settings** are declared by the plugins and kept in your files, which the kernel reads and checks. The settings window is a plugin too: it draws what is declared and writes your files.
 
 [`devdocs/design.md`](devdocs/design.md) describes this in full.
+
+</details>
 
 ## About
 
