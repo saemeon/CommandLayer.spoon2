@@ -159,7 +159,7 @@ describe("the documentation", () => {
     it("lists every shipped plugin in the README, once", () => {
         const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8")
         const names = [...read("docs/reference.md").split("\n## Plugins")[1].matchAll(/^### (.+)$/gm)].map(([, name]) => name)
-        const listed = [...read("README.md").matchAll(/^- \[(.+?)\]\(docs\/reference\.md#/gm)].map(([, name]) => name)
+        const listed = [...read("README.md").matchAll(/^ *- \[(.+?)\]\(docs\/reference\.md#/gm)].map(([, name]) => name)
         assert.ok(names.length > 50)
         assert.deepEqual(listed.sort(), names.sort())
     })
