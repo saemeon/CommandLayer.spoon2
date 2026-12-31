@@ -1472,3 +1472,11 @@ Owner: "if I say project command layer, it's kind of like a list as a hint"; "na
 
 ## [2026-12-30] done | Lists of the person's own, from command lines
 Owner: "bash commands that return lists". `shell.lists` in the Shell plugin; each printed line is a row. One command, `shell.pickFromList`, asks for the list and then for the row, so keys, favorites and voice work with it and the core needed no change: a plugin is loaded before the settings are resolved, so it cannot declare one list for each entry. Paths have no form of their own, as `ls -d` gives them.
+
+## [2026-12-31] finding | A list of our own can sit on the Hammerspoon Chooser
+Asked by the owner: a chooser that can look like VS Code, Raycast, Alfred or Spotlight by configuration. This corrects "a list of our own needs a web view" (2026-12-29).
+The chooser keeps the search field, the keys, the glass and the shadow. Its row text and selection are made clear, `visibleRows` is 1, and `textSize` is set so that this one row is as high as our list. A canvas over it draws the rows.
+Tried in 2.0.1 on six rows, one run in glass and one in a dark colour: `chooser.show()` 9 and 6 ms, the canvas 3 to 4 ms, an arrow key until the new rows are handed over 8 to 9 ms (31 ms for the first). When the screen has drawn is not measured. The app in front stayed in front.
+One layout function and a list of layers drew four looks from the same rows: separators, headings, matched letters, keys, a footer and a detail pane, in 27 to 42 canvas elements.
+Limits seen: canvas text does not adapt to what is behind the glass, as the chooser's own does; `imageFromCanvas` draws a grey veil when an app icon is in it, the screen does not.
+Not tried: typing, a change of height while typing, clicks, scrolling (`hs.canvas` reports no scroll wheel), an input method, VoiceOver, lists longer than the panel. The prototype is in `tmp/richchooser/`, untracked.
