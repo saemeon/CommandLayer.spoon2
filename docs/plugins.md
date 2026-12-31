@@ -305,7 +305,8 @@ What changes on the way:
 | `cl.alert(text)` | Give back a value or throw an error, and let the plugin show it |
 | `cl.invalidate()` | Call a function that the plugin gives, as `onChange` here |
 | `cl.setting(name)` | A property, or an argument |
-| `lib/curl.js`, `lib/keychain.js` | `hs.http`, `hs.keychain` |
+| `lib/curl.js` | `hs.http`; or `curl` through `hs.task`, for a time limit and for a server at home with plain `http` |
+| `lib/keychain.js` | `hs.keychain` |
 
 A Spoon needs a `spoon.json` too: see [Hammerspoon's guide](https://github.com/Hammerspoon/Spoons2Template). [WiiM](https://github.com/saemeon/Spoons2#wiim) is a larger example of the same form.
 
