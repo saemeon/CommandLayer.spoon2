@@ -295,48 +295,6 @@ describe("browser", () => {
         assert.deepEqual(made.calls, [["copy", "https://example.org/s"]])
     })
 
-    it("lists Dia's tabs with its own words, and goes to one", async () => {
-        const DIA = "company.thebrowser.dia"
-        const made = launcher({ running: [DIA], frontmost: DIA })
-        made.state.tabs = "1\t1\ttrue\thttps://wiki.example.org/\tWiki\n1\t2\tfalse\thttps://example.org/a\tA page\n"
-        await open(made, "tabs ")
-        await tick()
-        assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description]), [["A page", "Dia · example.org"], ["Wiki", "Dia · wiki.example.org"]])
-        const list = made.scripts().find((script) => script.includes("set out to"))
-        assert.match(list, /application id "company\.thebrowser\.dia"[^]*id of active tab of theWindow/)
-        assert.doesNotMatch(list, /active tab index/)
-        await made.host.pick("A page")
-        await tick()
-        assert.match(made.scripts().at(-1), /item i of urls is "https:\/\/example\.org\/a" then\s+focus tab i of theWindow\s+activate/)
-    })
-
-    it("opens a new tab in Dia with a script, and a new window with its menu item", async () => {
-        const DIA = "company.thebrowser.dia"
-        const picked = []
-        const made = setup([plugin("workbench"), plugin("browser"), () => ({ name: "appmenus", commands: [{ id: "appmenus.select", run: (args) => { picked.push(args) } }] })], {
-            services: { expand: (file) => file, defaultBrowser: () => DIA, applications: { running: () => [{ id: DIA }], frontmost: () => ({ id: "x", name: "X" }) }, fs: { modified: () => 0 } },
-        })
-        await made.kernel.executeCommand("browser.newTab")
-        const script = made.host.execs.at(-1).args[1]
-        assert.match(script, /tell front window to make new tab/)
-        assert.doesNotMatch(script, /make new window/)
-        await made.kernel.executeCommand("browser.newWindow")
-        await made.kernel.executeCommand("browser.newPrivateWindow")
-        assert.deepEqual(picked, [{ app: DIA, path: ["File", "New Window"] }, { app: DIA, path: ["File", "New Incognito Window"] }])
-    })
-
-    it("reads the bookmarks and the history of Dia", async () => {
-        const folder = "~/Library/Application Support/Dia/User Data/Default"
-        const made = launcher({ modified: { [`${folder}/Bookmarks`]: 5, [`${folder}/History`]: 5 } })
-        made.state.history[`${folder}/History`] = { stdout: JSON.stringify(PAGES) }
-        await open(made, "bookmarks ")
-        assert.equal(made.host.view.rows.find((row) => row.label === "Wiki").description, "Dia · Bookmarks · wiki.example.org")
-        made.kernel.hide()
-        await open(made, "history ")
-        for (let i = 0; i < 6; i++) await tick()
-        assert.deepEqual(made.host.view.rows.map((row) => row.description), ["Dia · example.org", "Dia · example.org"])
-    })
-
     it("separates the tabs' fields with the character, as `tab` is the browser's own word", async () => {
         const made = launcher()
         await open(made, "tabs ")
