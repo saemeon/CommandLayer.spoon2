@@ -206,7 +206,7 @@ Escape and "no" go back to the question before. If there was none, nothing runs.
 
 **If something fails**, while it asks or while it runs, you read why in an alert. Closing the launcher does not stop a command that runs or waits.
 
-A command can run others. `runCommands` runs several, one after the other, and stops at the first that fails.
+A command can run others. `runCommands` runs several, one after the other, and stops at the first that fails. An item that one gives back, such as a new file, goes to the next.
 
 ## Conditions and requirements
 

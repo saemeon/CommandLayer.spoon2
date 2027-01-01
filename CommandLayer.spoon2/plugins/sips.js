@@ -16,6 +16,8 @@ const LARGEST = 20000
 
 const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 const isSize = (size) => Number.isInteger(size) && size >= 1 && size <= LARGEST
+// What a command returns that made nothing, or not all of it: a sequence stops there.
+const FAILED = { code: 1 }
 const sizeOf = (text) => /^\d+$/.test(text) ? Number(text) : NaN
 
 function plugin(cl) {
@@ -36,7 +38,7 @@ function plugin(cl) {
 
     // One after the other, so that two pictures do not get the same name.
     async function write(paths, options, addition, extension) {
-        if (!paths.length) { cl.alert("No picture selected"); return undefined }
+        if (!paths.length) { cl.alert("No picture selected"); return FAILED }
         const made = []
         const failed = []
         for (const path of paths) {
@@ -50,26 +52,27 @@ function plugin(cl) {
         }
         const said = made.length > 1 ? `Made ${made.length} pictures` : made.map((path) => `Made ${nameOf(path)}`).join("")
         cl.alert([said, ...failed].filter(Boolean).join("\n"))
-        return made
+        if (failed.length) return FAILED
+        return { kind: "file", id: made[0], path: made[0], label: nameOf(made[0]), ...(made.length > 1 ? { paths: made } : {}) }
     }
 
     function resize({ picture, size }) {
         const pixels = typeof size === "string" ? sizeOf(size) : size
-        if (!isSize(pixels)) { cl.alert(`"${size}" is no size in pixels`); return undefined }
+        if (!isSize(pixels)) { cl.alert(`"${size}" is no size in pixels`); return FAILED }
         return write(pathsOf(picture), ["--resampleHeightWidthMax", String(pixels)], ` ${pixels}px`)
     }
 
     function convert({ picture, format }) {
         const to = Object.hasOwn(FORMATS, format) ? FORMATS[format] : undefined
-        if (!to) { cl.alert(`There is no format "${format}"`); return undefined }
+        if (!to) { cl.alert(`There is no format "${format}"`); return FAILED }
         const paths = pathsOf(picture)
         const others = paths.filter((path) => !to.same.test(path))
-        if (paths.length && !others.length) { cl.alert(`${paths.length > 1 ? "The pictures are" : `${nameOf(paths[0])} is`} ${format} already`); return undefined }
+        if (paths.length && !others.length) { cl.alert(`${paths.length > 1 ? "The pictures are" : `${nameOf(paths[0])} is`} ${format} already`); return FAILED }
         return write(others, ["--setProperty", "format", to.format], "", to.extension)
     }
 
     function rotate({ picture, degrees }) {
-        if (!Object.values(TURNS).includes(degrees)) { cl.alert("A picture is rotated by 90, 180 or 270 degrees"); return undefined }
+        if (!Object.values(TURNS).includes(degrees)) { cl.alert("A picture is rotated by 90, 180 or 270 degrees"); return FAILED }
         return write(pathsOf(picture), ["--rotate", String(degrees)], " rotated")
     }
 

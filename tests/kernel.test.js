@@ -2279,6 +2279,48 @@ describe("runCommands", () => {
         assert.deepEqual(made.ran, [])
     })
 
+    describe("the item that a command returns", () => {
+        const PHOTO = { kind: "photo", id: "new", label: "new", isSmall: true }
+        async function sequence(commands, returned = PHOTO) {
+            const ran = []
+            const take = (name) => (args) => { ran.push([name, args.it?.id ?? args.it]) }
+            const { kernel, host } = setup([() => ({
+                name: "s", context: { front: () => ({ kind: "photo", id: "front", label: "front", isSmall: true }) },
+                commands: [
+                    { id: "s.make", run: () => returned },
+                    { id: "s.send", args: { it: { kind: "photo", current: "front" } }, run: take("send") },
+                    { id: "s.large", title: "Large", args: { it: { kind: "photo", when: "!isSmall", current: "front" } }, run: take("large") },
+                    { id: "s.read", args: { it: { kind: "text", optional: true } }, run: take("read") },
+                    { id: "s.last", run: take("last") },
+                ],
+            })])
+            kernel.executeCommand("runCommands", { commands })
+            for (let i = 0; i < 20; i++) await tick()
+            return { ran, alerts: host.alerts }
+        }
+
+        it("goes to the next command, which takes it by its kind", async () => {
+            assert.deepEqual((await sequence(["s.make", "s.send"])).ran, [["send", "new"]])
+        })
+
+        it("leaves an argument that the step names, and a command that takes another kind", async () => {
+            assert.deepEqual((await sequence(["s.make", { command: "s.send", args: { it: "mine" } }])).ran, [["send", "mine"]])
+            assert.deepEqual((await sequence(["s.make", "s.read"])).ran, [["read", undefined]])
+        })
+
+        it("goes to the next one only", async () => {
+            assert.deepEqual((await sequence(["s.make", "s.last", "s.send"])).ran, [["last", undefined], ["send", "front"]])
+        })
+
+        it("stops when the command cannot use it, and takes nothing in its place", async () => {
+            assert.deepEqual(await sequence(["s.make", "s.large", "s.last"]), { ran: [], alerts: ["Large does not work on new now"] })
+        })
+
+        it("is no item without a kind", async () => {
+            for (const value of [["a"], "photo", { id: "new" }, null]) assert.deepEqual((await sequence(["s.make", "s.send"], value)).ran, [["send", "front"]])
+        })
+    })
+
     it("names a command of a keybinding that does not exist", () => {
         const made = steps([], JSON.stringify([{ key: "cmd+j", command: "runCommands", args: { commands: ["s.one", { command: "s.gone" }] } }]))
         assert.deepEqual(made.problems.map((each) => each.message), ['cmd+j: there is no command "s.gone"'])

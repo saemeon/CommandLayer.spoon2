@@ -490,7 +490,20 @@ Every row is an item. `label` is required.
 | `after` | `"close"` (default: the launcher closes before `run`), `"stay"` (it stays, on the row that was picked) or `"back"` (one level up). With `"stay"` and `"back"` the launcher does not wait for a slow `run`: it takes the next key, and the command calls `cl.invalidate` when its rows changed. `cl.executeCommand` always waits. |
 | `released` | Called without arguments when the key that ran the command is let go, for one that lasts while a key is held, such as Speak a Command. Only for an entry with `global`. |
 | `prefix` | A text command's own prefix: typing it shows the command alone with the rest as its text. |
-| `run(values, ctx)` | May return a promise. An exception is one alert. |
+| `run(values, ctx)` | May return a promise. An exception is one alert. What it returns is below. |
+
+What `run` returns, also as a promise, is one of these:
+
+| Returned | What becomes of it |
+|---|---|
+| nothing | The command did its work. |
+| `{ code, stdout, stderr }` | As `cl.exec` gives it. A `code` other than 0 is a failure: `runCommands` stops there, and a requirement is not met. |
+| an item: an object with a `kind` | In `runCommands` the next command gets it, as if it had been picked: its first argument that takes the item and that the step does not name. |
+| another value | Only for who called: `cl.executeCommand` resolves with what was returned, whichever of these it is. |
+
+An item of a kind that the next command does not take is left aside. One of the right kind that its `when` refuses stops
+the sequence, as nothing else is taken in its place. Only the next command gets it. A command that gives an item returns
+a `code` when it fails, such as `{ code: 1 }`: after a return of nothing the next command would take what is in front.
 
 A text command is a command with an argument that has `text: true`. The palette offers it
 with what is typed as its text; a picker with `textCommands: "fallback"` (the root) offers
@@ -724,7 +737,8 @@ each; a question that is left runs nothing. A plugin asks in the middle of its w
 `cl.executeCommand("quickOpen.input", { placeholder, options })` resolves with the answer, or
 with undefined. Asked while a list stays open (`after: "stay"`, `shift+return`), it stands over the
 list, and the list comes back. `runCommands` with `{ commands: [id or { command, args }] }` runs several, one
-after the other, and stops at one that fails, is left at a question, or returns a `code` other than 0. A plugin whose rows come from a setting or a file follows
+after the other, and stops at one that fails, is left at a question, or returns a `code` other than 0. An item that
+one returns goes to the next: `sips.resize`, `sips.convert`, `sips.rotate` and `files.compress` give the new file. A plugin whose rows come from a setting or a file follows
 `plugins/shell.js`: one command, and each row carries its `args`.
 
 A row's `icon` is `{ app: bundleID }`, `{ file: path }`, `{ fileType: uti }`,

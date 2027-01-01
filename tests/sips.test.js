@@ -46,6 +46,23 @@ describe("sips", () => {
         assert.deepEqual(made.alerts, ["Made a.b 900px.JPG"])
     })
 
+    it("gives the new pictures to the next command, and stops a sequence when one failed", async () => {
+        const sent = []
+        const made = launcher({ files: ["/p/a.png", "/p/b.png", "/p/bad.png"], selection: file("/p/front.png"), refuse: { "/p/bad.png": { code: 1, stderr: "Error: no" } } })
+        made.kernel.use(() => ({ name: "post", commands: [{ id: "post.send", args: { item: { kind: "file", current: "finderSelection" } }, run: ({ item }) => { sent.push(item) } }] }))
+        made.kernel.start()
+        const resizeAndSend = (picture) => made.run("runCommands", { commands: [{ command: "sips.resize", args: { picture, size: 30 } }, "post.send"] })
+        await resizeAndSend(file("/p/a.png"))
+        await resizeAndSend(file("/p/a.png", "/p/b.png"))
+        assert.deepEqual(sent, [
+            { kind: "file", id: "/p/a 30px.png", path: "/p/a 30px.png", label: "a 30px.png" },
+            { kind: "file", id: "/p/a 30px 2.png", path: "/p/a 30px 2.png", label: "a 30px 2.png", paths: ["/p/a 30px 2.png", "/p/b 30px.png"] },
+        ])
+        await resizeAndSend(file("/p/a.png", "/p/bad.png"))
+        await resizeAndSend(file("/p/notes.txt"))
+        assert.equal(sent.length, 2)
+    })
+
     it("takes a typed size, and refuses what is none", async () => {
         const made = launcher({ files: ["/p/a.png"], selection: file("/p/a.png") })
         await made.run("sips.resize")

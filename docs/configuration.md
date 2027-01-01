@@ -177,6 +177,17 @@ In the open launcher, such a key gives its command the highlighted row. If the r
 { "key": "ctrl+alt+l", "command": "runCommands", "args": { "commands": ["media.playPause", "system.lockScreen"] }, "global": true }
 ```
 
+What one command makes, the next one gets. This key makes the picture selected in Finder smaller and sends the new one with AirDrop:
+
+```json
+{ "key": "ctrl+alt+s", "global": true, "when": "frontmostAppID == 'com.apple.finder'", "command": "runCommands", "args": { "commands": [
+    { "command": "sips.resize", "args": { "size": 1280 } },
+    "share.airdrop"
+] } }
+```
+
+Resize, Convert and Rotate Image and Compress give their new file. After any other command, the next one takes what is in front, as it does alone. If a picture could not be changed, nothing is sent.
+
 ## Links
 
 ```json

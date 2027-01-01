@@ -236,6 +236,7 @@ With such a dialog in front, open the launcher, find a folder, press `cmd+k` and
 
 - The size is that of the longer side in pixels. Pick one, or type a number. A smaller picture is made larger.
 - A picture becomes PNG, JPEG, HEIC or TIFF. macOS can read WebP but not write it, so convert such a picture before you resize or rotate it.
+- One key can make a picture smaller and send the new one: see [Keys](configuration.md#keys).
 
 ## PDFs
 

@@ -1847,3 +1847,12 @@ Owner: "its not our goal to provide full ai integration. if someone builds a spo
 
 ## [2027-01-01] done | New files, templates and recent documents (0.138.0)
 The list `new ` gathers by title or the keyword `new`, and names no plugin. Recent documents come from the app's own File menu, so only while it runs: Spotlight does not know which app opened a file, and macOS's own lists could not be read ("Operation not permitted").
+
+## [2027-01-01] decision | Five extensions of the core
+Owner: "yes i like all extensions. we can also still later change aspects of them. but lets build them", and "i think i also want the pass result on now". This replaces the earlier "not yet". The plan, with what is open, is `devdocs/core-extensions.md`.
+
+## [2027-01-01] done | The item that a command returns goes to the next (0.139.0)
+In `runCommands`, by kind, as if it had been picked. No new word or field; what `run` may return is now written down in `devdocs/design.md`.
+- An item that the next command refuses by its `when` stops the sequence, as for a key on a row. Otherwise the command would act on the Finder selection in its place.
+- For the same reason a command that gives an item has to return a `code` when it fails. The image commands returned nothing or a list of paths; they now give a `file`, and `{ code: 1 }` when a picture failed, also when others were made.
+- `files.compress` gives its archive. Other commands that make a file can follow when a sequence needs them.

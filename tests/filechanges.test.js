@@ -81,6 +81,18 @@ describe("changing files", () => {
         assert.deepEqual(listed("Archive.zip"), ["-b.txt", "a.txt", "c/"])
     })
 
+    it("gives the archive to the next command, and stops a sequence when it made none", async () => {
+        const made = world(["a.txt", "c/", "c/d.txt"])
+        const taken = []
+        made.kernel.use(() => ({ name: "post", commands: [{ id: "post.send", args: { item: { kind: "file", optional: true } }, run: ({ item }) => { taken.push(item) } }] }))
+        made.kernel.start()
+        const compressAndSend = (target) => made.run("runCommands", { commands: [{ command: "files.compress", args: { target } }, "post.send"] })
+        await compressAndSend(made.item("a.txt"))
+        await compressAndSend(made.item("a.txt", "c/d.txt"))
+        const path_ = `${made.folder}/a.txt.zip`
+        assert.deepEqual(taken, [{ kind: "file", id: path_, path: path_, label: "a.txt.zip" }])
+    })
+
     it("makes a folder and shows it, but not a second one of that name", async () => {
         const made = world(["a/"])
         const folder = { kind: "folder", id: made.folder, path: `${made.folder}/`, label: "x" }

@@ -225,13 +225,14 @@ function plugin(cl) {
     async function compress(item) {
         const paths = pathsOf(item).map(withoutSlash)
         const folder = parentOf(paths[0])
-        if (paths.some((path) => parentOf(path) !== folder)) { cl.alert("Compress takes files of one folder"); return }
+        if (paths.some((path) => parentOf(path) !== folder)) { cl.alert("Compress takes files of one folder"); return { code: 1 } }
         const start = `${folder}/${paths.length > 1 ? "Archive" : nameOf(paths[0])}`
         let to = `${start}.zip`
         for (let number = 2; cl.host.fs.exists(to); number++) to = `${start} ${number}.zip`
         const result = await cl.exec("/usr/bin/zip", ["-q", "-r", "-y", to, ...paths.map((path) => `./${nameOf(path)}`), "-x", "*.DS_Store"], { cwd: folder })
-        if (result.code !== 0) failed("compress", { stderr: result.stderr || result.stdout })
-        else cl.alert(`Made ${nameOf(to)}`)
+        if (result.code !== 0) { failed("compress", { stderr: result.stderr || result.stdout }); return result }
+        cl.alert(`Made ${nameOf(to)}`)
+        return { kind: "file", id: to, path: to, label: nameOf(to) }
     }
 
     async function newFolder({ folder, name: typed }) {

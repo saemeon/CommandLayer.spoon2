@@ -1852,8 +1852,9 @@ function create(host, options = {}) {
                     continue
                 }
                 if (item && accepts(spec, item, ctx)) { values[name] = item; item = null; continue }
-                // A key means the highlighted row: when the row cannot be used, nothing else is taken in its place.
-                if (item && how.via === "id" && kindsOf(spec)?.includes(item.kind)) {
+                // A key means the highlighted row, and a step of `runCommands` what the one before made: when it
+                // cannot be used, nothing else is taken in its place.
+                if (item && how.via !== "pick" && kindsOf(spec)?.includes(item.kind)) {
                     refuse(`${command.title ?? id} does not work on ${item.label ?? "this row"} now`)
                     return leave(STAY)
                 }
@@ -1978,12 +1979,12 @@ function create(host, options = {}) {
 
     // How a command ended: `done` is false when it failed or a question was left. Each call has its
     // own, since another command can end in between.
-    async function call(command, args) {
+    async function call(command, args, item = undefined) {
         const ended = { done: false, result: undefined }
         // Run from inside an open launcher, the command asks in it.
         // One that runs while the list is open again asks over the list, and the list comes back.
         const over = session?.resolve && session.running > 0 && !session.level?.answering && command?.id === "quickOpen.input"
-        await runCommand(session && (!session.resolve || over) ? session : null, command, args, { via: "call", ended })
+        await runCommand(session && (!session.resolve || over) ? session : null, command, args, { via: "call", ended, item })
         return ended
     }
 
@@ -1994,15 +1995,17 @@ function create(host, options = {}) {
     }
 
     // VS Code's `runCommands`: one after the other, until one fails. A program that ends with
-    // another code than 0 has failed too.
+    // another code than 0 has failed too. An item that one returns is for the next, as if it had been picked.
     async function runCommands({ commands: steps }) {
         if (!Array.isArray(steps) || !steps.length) { host.alert("runCommands: there are no commands to run"); return }
+        let item
         for (const step of steps) {
             const id = step?.command ?? step
             if (!commands.has(id)) { host.alert(`There is no command "${id}".`); return }
             if (id === "quickOpen" || id === "quickOpen.hide") { executeCommand(id, step.args); continue }
-            const { done, result } = await call(id, step.args)
+            const { done, result } = await call(id, step.args, item)
             if (!done || (typeof result?.code === "number" && result.code !== 0)) return
+            item = typeof result?.kind === "string" ? result : undefined
         }
     }
 
