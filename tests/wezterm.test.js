@@ -42,9 +42,9 @@ describe("wezterm", () => {
     it("reads the panes: number, title and folder", () => {
         const { parsePanes } = plugin("wezterm")
         assert.deepEqual(parsePanes(JSON.stringify([...PANES, pane(5, "", "file:///odd%zz"), { title: "no number" }, null])), [
-            { pane: 0, title: "zsh", folder: "/Users/me/Git/my repo" },
-            { pane: 4, title: "vim notes", folder: "/etc" },
-            { pane: 5, title: "WezTerm", folder: "/odd%zz" },
+            { pane: 0, title: "zsh", folder: "/Users/me/Git/my repo", terminal: "/dev/ttys003" },
+            { pane: 4, title: "vim notes", folder: "/etc", terminal: "/dev/ttys003" },
+            { pane: 5, title: "WezTerm", folder: "/odd%zz", terminal: "/dev/ttys003" },
         ])
         assert.equal(parsePanes("not json"), null)
         assert.equal(parsePanes("{}"), null)
@@ -149,5 +149,17 @@ describe("wezterm", () => {
         assert.equal(made.host.execs.length, 2)
         assert.deepEqual(made.paneLabels(), ["zsh", "vim notes"])
         assert.deepEqual(made.host.alerts, [])
+    })
+
+    it("focuses the pane of a terminal for another plugin, and answers whether there is one", async () => {
+        const made = launcher()
+        made.state.list = { stdout: JSON.stringify([pane(0, "zsh", ""), { ...pane(4, "zellij", ""), tty_name: "/dev/ttys008" }]) }
+        assert.equal(await made.kernel.executeCommand("wezterm.focusTerminal", { terminals: ["/dev/ttys001", "/dev/ttys008"] }), true)
+        assert.deepEqual(made.host.execs.at(-1).args.slice(-2), ["--pane-id", "4"])
+        assert.deepEqual(made.state.focused, [WEZTERM])
+        assert.equal(await made.kernel.executeCommand("wezterm.focusTerminal", { terminals: ["/dev/ttys001"] }), false)
+        made.state.running = []
+        assert.equal(await made.kernel.executeCommand("wezterm.focusTerminal", { terminals: ["/dev/ttys008"] }), false)
+        assert.deepEqual([made.state.focused.length, made.host.alerts], [1, []])
     })
 })
