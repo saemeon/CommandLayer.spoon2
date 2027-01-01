@@ -40,6 +40,28 @@ describe("the rows of the chooser", () => {
     })
 })
 
+describe("the glyphs of the chooser", () => {
+    it("are left out while the list has more than a thousand, since each is drawn at once", () => {
+        let choices = null
+        const chooser = { isVisible: false, setChoices(fn) { choices = fn }, refreshChoices() {}, show() {}, hide() {} }
+        globalThis.hs = /** @type {any} */ ({
+            chooser: { create: () => chooser }, screen: { main: () => null }, application: { frontmost: () => null, fromPID: () => null },
+            appinfo: { pid: 7 }, timer: { doAfter() {} }, hostinfo: { interfaceStyle: () => "light" },
+            canvas: { create: () => ({ minimumTextSize: (/** @type {any} */ look) => ({ w: look.textFont ? 2 : 1, h: 1 }), appendElements() {}, imageFromCanvas: () => "drawn", destroy() {} }) },
+        })
+        const drawn = (count) => {
+            const rows = Array.from({ length: count }, (_, index) => ({ label: "x", enabled: true, icon: { font: "many", glyph: `g${index}` } }))
+            create().show(/** @type {any} */ ({ placeholder: "", query: "", selected: 0, rows }))
+            return choices().filter((choice) => choice.image).length
+        }
+        try {
+            assert.deepEqual([drawn(1000), drawn(1001)], [1000, 0])
+        } finally {
+            delete /** @type {any} */ (globalThis).hs
+        }
+    })
+})
+
 describe("the caret in the search field", () => {
     it("goes behind a text that is selected as a whole", () => {
         const field = searchField("files ", 0, 6)

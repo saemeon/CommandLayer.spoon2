@@ -1958,3 +1958,7 @@ Settings `voice.words`, `voice.replace`, `voice.cleanUp` and `voice.mute`, all o
 
 ## [2027-01-01] finding | Emoji & Symbols has the globe key now
 Owner: "the emoji picker does not seem to open anymore". On macOS 27.2.1 the menu item has the globe key in all nine apps looked at, and macOS's log shows no request for the picker from the app in front after the launcher pressed `ctrl+cmd+space`. The command now picks the item in the menu of the app in front, as Start Dictation does; the key is left for an app without the item.
+
+## [2027-01-01] done | All emoji as a grid
+Owner: "can we also build emoji as chooser grid". The plugin Emoji reads macOS's own files in the private framework CoreEmoji: 1,900 names, and about 25 search words for each, by a number that is the place in `emojimeta.dat`. Nothing is shipped or downloaded; the order is the collation "emoji" of `Intl`. These files are not documented, so a test reads the real ones, and without the words the names still work. Search words of a row now count up to 400 characters (160 before), as macOS has more for an emoji. Left out: skin tones, other languages.
+Open: fuzzy matching puts `locomotive` before ❤️ for `love`. With `contiguous` the order is good, but a list cannot have a way of matching of its own yet.

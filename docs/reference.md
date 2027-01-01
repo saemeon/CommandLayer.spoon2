@@ -33,6 +33,7 @@ A prefix of a word ends with a space.
 | `docker ` | Docker Containers | [Docker](#docker) |
 | `doi ` | Papers | [Papers](#papers) |
 | `downloads ` | Downloads | [Files](#files) |
+| `emoji ` | Emoji | [Emoji](#emoji) |
 | `event ` | Event | [Calendar](#calendar) |
 | `files ` | Files | [Files](#files) |
 | `find spoons ` | Find Spoons | [Find Spoons](#find-spoons) |
@@ -300,6 +301,12 @@ Opens files and folders in your code editor, such as VS Code, Cursor, Zed or Sub
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `editor.application` | `"auto"` | The editor a file or folder opens in; auto is the first one installed. |
+
+### Emoji
+
+Shows all emoji as a grid and pastes the one you pick. Finds them by name and by other words, such as lol or congrats. macOS brings the names and the words, in English.
+
+Prefix: `emoji `
 
 ### Favorites
 

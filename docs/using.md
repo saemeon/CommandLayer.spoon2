@@ -10,7 +10,7 @@ The start page opens by itself once, on the very first start. It shows the permi
 - [The launcher](#the-launcher): [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [States](#states)
 - [Apps and windows](#apps-and-windows): [Apps](#apps), [Menu items of an app](#menu-items-of-an-app), [Windows](#windows), [Displays and keyboard layouts](#displays-and-keyboard-layouts)
 - [Files and folders](#files-and-folders): [Files](#files), [The open document](#the-open-document), [New files and folders](#new-files-and-folders), [Downloads and screenshots](#downloads-and-screenshots), [Collect files, then act on all](#collect-files-then-act-on-all), [Pictures](#pictures), [PDFs](#pdfs), [Videos](#videos), [Go to a folder in an Open or Save dialog](#go-to-a-folder-in-an-open-or-save-dialog)
-- [Text](#text): [Text and questions](#text-and-questions), [Translating](#translating), [Rewriting a text](#rewriting-a-text), [Asking an AI](#asking-an-ai), [What you copied before](#what-you-copied-before), [Collecting quotes](#collecting-quotes), [Sending files, links and text](#sending-files-links-and-text)
+- [Text](#text): [Text and questions](#text-and-questions), [Emoji](#emoji), [Translating](#translating), [Rewriting a text](#rewriting-a-text), [Asking an AI](#asking-an-ai), [What you copied before](#what-you-copied-before), [Collecting quotes](#collecting-quotes), [Sending files, links and text](#sending-files-links-and-text)
 - [Answers as you type](#answers-as-you-type): [Sums and dates](#sums-and-dates), [Units and currencies](#units-and-currencies), [Colours](#colours), [Papers by DOI](#papers-by-doi)
 - [Calendar, notes and the web](#calendar-notes-and-the-web): [Calendar and reminders](#calendar-and-reminders), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Browser](#browser), [Online accounts](#online-accounts)
 - [The Mac and its tools](#the-mac-and-its-tools): [System commands](#system-commands), [Focus](#focus), [VPN](#vpn), [Docker](#docker), [Zellij](#zellij), [More commands](#more-commands)
@@ -317,6 +317,13 @@ With such a dialog in front, open the launcher, find a folder, press `cmd+k` and
 - "Paste as Plain Text" pastes what you copied without its formatting. "Paste as Markdown" keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After both, the clipboard holds the pasted form.
 - "Insert Snippet…" pastes a text of your own, with today's date, the clipboard or your answer filled in. You write them in [the settings](configuration.md#snippets), and each is also a row in the launcher. To have a text appear while you type, such as your name for `;sig`, load the Spoon [Snippets](https://github.com/treyg/hs2-spoons). Its snippets are then in the launcher too.
 - "Read Aloud" reads the selected text, and "Look Up" shows it in the dictionary.
+
+### Emoji
+
+`emoji ` shows all emoji, as a grid with the Spoon [RichChooser](configuration.md#a-list-drawn-by-richchooser) 0.24 or newer. Type a name or what you mean, such as `lol`, `congrats` or `switzerland`. Return pastes the emoji into the app in front, and `cmd+k` has Copy Emoji. Those you used last come first.
+
+- macOS brings the names and the words, in English. A new emoji is there once your macOS has it.
+- The emoji have no other skin tones here. For those, and for other characters, open macOS's own window with "Emoji & Symbols".
 
 ### Translating
 

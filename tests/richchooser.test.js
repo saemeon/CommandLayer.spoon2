@@ -159,6 +159,15 @@ describe("the list drawn by RichChooser", () => {
         assert.deepEqual(made.at(-1).rows.map(({ icon }) => icon), [{ symbol: "folder" }, { app: "x" }, { file: "/a.txt" }, image, { symbol: "globe" }, undefined])
     })
 
+    it("makes an icon only when the Spoon draws its row", () => {
+        const asked = []
+        const own = create({ imageOf: (icon) => { asked.push(icon.glyph); return icon }, createPane: () => ({ show() {} }) })
+        own.show(view(["a", "b"].map((glyph) => row(glyph, { icon: { font: "letters", glyph } }))))
+        assert.deepEqual(asked, [])
+        assert.equal(made.at(-1).rows[1].icon.glyph, "b")
+        assert.deepEqual([...new Set(asked)], ["b"])
+    })
+
     it("takes rows that come late", () => {
         presenter.show(view([row("Tea")]))
         presenter.update(view([row("New"), row("Tea")], { selected: 1 }))

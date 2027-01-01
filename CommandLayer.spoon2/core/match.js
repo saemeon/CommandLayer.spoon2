@@ -6,7 +6,7 @@
 // @ts-ignore The vendored file is not type-checked.
 const { Fzf, extendedMatch } = require("../lib/fzf.umd.js")
 
-const KEYWORDS_LENGTH = 160
+const KEYWORDS_LENGTH = 400
 const KEYWORDS_WEIGHT = 0.6
 // One typing mistake for so many letters: more in a short word would find too much.
 const LETTERS_PER_TYPO = 4

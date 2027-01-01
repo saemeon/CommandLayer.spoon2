@@ -99,7 +99,9 @@ function create({ imageOf, createPane }, fixed = undefined) {
 
     const rowsOf = (view) => view.rows.map((row, index) => ({
         index, id: `${row.kind ?? ""} ${row.id ?? row.label}`, label: row.label, description: row.description, section: row.section,
-        positions: row.positions, keys: row.keybinding, enabled: row.enabled, picked: row.picked, icon: iconOf(imageOf, row.icon),
+        positions: row.positions, keys: row.keybinding, enabled: row.enabled, picked: row.picked,
+        // Asked for when the row is drawn: a list can have thousands, and an icon takes some milliseconds.
+        get icon() { return iconOf(imageOf, row.icon) },
     }))
 
     // The Spoon asks for rows at each letter. The kernel answers with `update()` before this returns,

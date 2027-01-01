@@ -39,6 +39,9 @@ function beside(list, screen) {
 }
 
 const GLYPH = 64
+// The chooser wants the image of every row at once, and a glyph takes a millisecond or two to draw.
+// A list with more of them has none until a typed text leaves fewer rows.
+const MOST_GLYPHS = 1000
 // An image has one colour, so there is one for each appearance of macOS.
 const GLYPH_COLORS = { light: { red: 0.25, green: 0.25, blue: 0.28, alpha: 1 }, dark: { red: 0.88, green: 0.88, blue: 0.9, alpha: 1 } }
 
@@ -199,6 +202,7 @@ function create() {
     }
 
     function toChoices(rows) {
+        const hasGlyphs = rows.filter((row) => row.icon?.glyph).length <= MOST_GLYPHS
         return rows.map((row, index) => {
             /** @type {HSChooserChoice} */
             const choice = { text: row.label, valid: row.enabled, index }
@@ -206,7 +210,7 @@ function create() {
             const heading = row.section !== rows[index - 1]?.section ? row.section : undefined
             const below = [heading, row.description].filter(Boolean).join(" · ")
             if (below) choice.subText = below
-            const image = imageOf(row.icon)
+            const image = row.icon?.glyph && !hasGlyphs ? null : imageOf(row.icon)
             if (image) choice.image = image
             return choice
         })
