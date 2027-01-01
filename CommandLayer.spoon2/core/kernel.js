@@ -1082,8 +1082,8 @@ function create(host, options = {}) {
         return when.evaluate(spec.when, lookup(ctx, item))
     }
 
-    // The commands that take an item: what cmd+k offers on a row.
-    function actionRows(item, ctx) {
+    // The commands that take an item: what cmd+k offers on a row. `ofKind` leaves out those that take any item.
+    function actionRows(item, ctx, ofKind = false) {
         const rows = []
         // Actions made for this item come first: a person's own are among them.
         for (const source of sources.values()) {
@@ -1106,7 +1106,18 @@ function create(host, options = {}) {
                 keywords: list(command.category), command: command.id, args: { [name]: item }, icon: command.icon,
             })
         }
-        return [...rows, ...forAny]
+        return ofKind ? rows : [...rows, ...forAny]
+    }
+
+    // Whether a row runs a command that still needs a text and does not refuse this one. A check that fails, as
+    // it needs an answer that comes first, is made again when the command runs.
+    function takesText(row, text) {
+        const spec = Object.entries(commands.get(row.command)?.args ?? {}).find(([name, arg]) => arg.text && !(name in (row.args ?? {})))?.[1]
+        try {
+            return Boolean(spec && !spec.validate?.(text, row.args ?? {}))
+        } catch {
+            return true
+        }
     }
 
     function sourcesOf(spec) {
@@ -1312,7 +1323,8 @@ function create(host, options = {}) {
         const listNames = names.filter((name) => level.lists.has(name))
         if (!level.combined) {
             const fixed = typeof spec.rows === "function" ? spec.rows() : list(spec.rows)
-            level.combined = fixed.concat(namedRows(spec, ctx), ...listNames.map((name) => level.lists.get(name).rows))
+            const given = listNames.flatMap((name) => level.lists.get(name).rows)
+            level.combined = fixed.concat(namedRows(spec, ctx), spec.change ? given.flatMap(spec.change) : given)
         }
         const isGiven = spec.order === "given" || Boolean(spec.commands)
         const seen = new Set()
@@ -1648,7 +1660,7 @@ function create(host, options = {}) {
         if (row.command === "quickOpen" || row.command.startsWith("quickOpen.")) {
             return handleKey(current, level, { entry: { command: row.command, args: row.args }, row, picked: true })
         }
-        return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), row, via: "pick", after, quiet })
+        return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), ...(row.sent ? { text: row.sent } : {}), row, via: "pick", after, quiet })
     }
 
     // The keys that can follow the ones pressed: each runs its command, or leads on to more keys.
@@ -1692,6 +1704,25 @@ function create(host, options = {}) {
         return result === BACK ? STAY : result
     }
 
+    // What can take the text that was typed: the commands for an item of kind `text`, and every row of the first list
+    // that runs a command with a text. The field is free to search them.
+    async function sendText(current, level) {
+        const sent = (level.text ?? "").trim()
+        // The field of actions and of this list searches them.
+        if (!sent || level.actions) return STAY
+        const rows = actionRows({ kind: "text", id: "typed", label: sent, text: sent }, current.ctx, true)
+        const first = pickers.get(settings["quickOpen.defaultPicker"]) ?? level.spec
+        const behind = level.view
+        if (behind) behind.selected = active.highlighted()
+        const spec = {
+            placeholder: `Send “${sent}” to…`, rows, empty: "Nothing takes this text", presenter: level.spec.presenter,
+            sources: sourcesOf(first).filter((name) => sources.get(name).mode === "list"), without: first.without,
+            change: (row) => takesText(row, sent) && !(row.kind === "command" && rows.some(({ command }) => command === row.command)) ? [{ ...row, sent }] : [],
+        }
+        const result = await navigate(current, newLevel(spec, { actions: true, over: behind }))
+        return result === BACK ? STAY : result
+    }
+
     // A key pressed while a level is shown, or a picked row that runs one of the picker's controls.
     async function handleKey(current, level, outcome) {
         const { entry, row, picked } = outcome
@@ -1711,6 +1742,7 @@ function create(host, options = {}) {
             return showActions(current, row)
         }
         if (level.answering) return STAY
+        if (entry.command === "quickOpen.sendText") return sendText(current, level)
         if (entry.command === WITHOUT_HISTORY) return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, undefined, true)
         if (entry.command === "quickOpen.acceptInBackground") return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, STAY)
         return runCommand(current, entry.command, entry.args, { item: row, via: "id" })
@@ -2025,6 +2057,7 @@ function create(host, options = {}) {
         control("quickOpen.back", "Go back one level")
         control("quickOpen.hide", "Close the launcher")
         control("quickOpen.showActions", "Show the actions for the highlighted row")
+        control("quickOpen.sendText", "Send the typed text to a command")
         control("quickOpen.selectNext", "Highlight the next row")
         control("quickOpen.selectPrevious", "Highlight the row before")
         control("quickOpen.accept", "Pick the highlighted row")

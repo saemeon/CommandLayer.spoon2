@@ -6,10 +6,10 @@ The model stays: items with a kind, commands whose arguments accept a kind, list
 | | What a person sees | New in the contract | State |
 |---|---|---|---|
 | 1. Pass a result on | `runCommands` can resize a picture and send the new one | a rule for what `run` returns | built, 0.141.0 |
-| 2. Send the text | the typed text goes to a command, also when rows match | one command, `quickOpen.sendText` | open: the way in |
+| 2. Send the text | the typed text goes to a command, also when rows match | one command, `quickOpen.sendText` | built, 0.143.0 |
 | 3. A modifier as a key | `shift shift` or `rightcmd` opens the launcher | two more spellings of a key | built, 0.142.0 |
-| 4. A grid | icons or screenshots in columns | nothing for a plugin; a presenter named `grid` | open: who draws it |
-| 5. Several items | mark rows, then act on all | `many: true` on an argument | open: the key, what return does |
+| 4. A grid | icons or screenshots in columns | nothing for a plugin; a presenter named `grid` | to build, drawn by RichChooser |
+| 5. Several items | mark rows, then act on all | `many: true` on an argument | to build |
 
 ## 1. Pass a result on
 
@@ -26,7 +26,7 @@ May break: a command that returns an object with a `kind` for another reason. No
 
 ## 2. Send the text
 
-Type `berlin`, press a key, and a small panel opens over the list: `Send "berlin" to…`. You search in it, and return runs
+Type `berlin`, press `shift+cmd+k`, and a small panel opens over the list: `Send "berlin" to…`. You search in it, and return runs
 the row with the text. It lists:
 
 - the commands that take an item of kind `text`, as `cmd+k` on selected text does
@@ -39,8 +39,8 @@ What had to be settled:
 - A command whose `validate` refuses the text is not listed. One whose check needs an earlier answer is listed, and asks.
 - `quickOpen.fallbacks` changes only what is offered when nothing matches. This panel has every command.
 
-May break: nothing. Open: a key and the prefix `send `, or the prefix only. With a prefix alone the rest of the line is the text,
-so the field is not free to search for the command.
+May break: nothing. There is no prefix `send `: the rest of the line would be the text, so the field would not be free to search for
+the command.
 
 ## 3. A modifier as a key
 
@@ -67,12 +67,12 @@ drawing changes. Without what draws it, it is a plain list.
 - Left and right move in the grid, so they no longer move in the text while it is shown.
 - First lists: `icons ` and `screenshots `.
 
-Open: who draws it. RichChooser is the better place, as it has the field, the themes and the highlight; its roadmap has a grid as an
-idea. That is work in the repository Spoons2. Drawing it here would write much of RichChooser again.
+RichChooser draws it, as it has the field, the themes and the highlight. That is work in the repository Spoons2. Drawing it here would
+write much of RichChooser again.
 
 ## 5. Several items
 
-A key marks the highlighted row, and the list stays. With marks, `cmd+k` shows only the actions that take all of them.
+`tab` marks the highlighted row, and the list stays. It is an entry of the keybindings, so a person can change it. With marks, `cmd+k` shows only the actions that take all of them.
 
 - `many: true` on an argument: `run` then gets a list, also for one item, so a command has one case to write.
 - A command without `many` is not offered for several. Nothing is run once for each item in secret.
@@ -84,4 +84,4 @@ A key marks the highlighted row, and the list stays. With marks, `cmd+k` shows o
 May break: nothing for a plugin without `many`. It is the largest change, as it touches the session, `accepts`, the argument loop and
 each presenter.
 
-Open: the key (`tab` marks in fzf), and whether return with marks opens the actions or runs the usual command for all.
+Return with marks opens the actions, so nothing runs by surprise.

@@ -1888,3 +1888,12 @@ In `runCommands`, by kind, as if it had been picked. No new word or field; what 
 - The Spoon ModifiersBinding was not taken: the key would then be set in `init.js` and not in `keybindings.json`.
 - One watcher hears the modifiers, the other keys and the clicks. A second watcher that runs only while a modifier is down would hear less, but macOS keeps no order between two, and `cmd+c` could then count as a tap. It only listens, so no key is held up.
 - Not proved on screen: what `hs.eventtap` reports with real keys was read in its source, not run.
+
+## [2027-01-01] decision | The way into the other three extensions
+Owner: sending the text by `shift+cmd+k`; marking by "tab but make configurable"; return with marks shows the actions; the grid "anyway. we can later change it", drawn by RichChooser.
+
+## [2027-01-01] done | The typed text goes to a command (0.143.0)
+`quickOpen.sendText` opens a panel over the list, drawn as the actions of a row are.
+- It lists the commands for an item of kind `text`, but not those for any item, and every row of the first list whose command still needs a text. `quickOpen.fallbacks` does not limit it, `quickOpen.without` does.
+- A command that takes a text both ways is listed once, with the item.
+- The check of a command sees the text before the panel lists it. A check that fails because an earlier answer is missing lists the command, and is made again when it runs.

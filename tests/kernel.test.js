@@ -2327,6 +2327,99 @@ describe("runCommands", () => {
     })
 })
 
+describe("sending the typed text", () => {
+    const TEXT = { text: true }
+    async function world(settings = {}, more = {}) {
+        const ran = []
+        const take = (name) => (args) => { ran.push([name, args]) }
+        const made = setup([plugin("workbench"), () => ({
+            name: "s", commands: [
+                { id: "s.install", title: "Install ${query}", category: "Brew", args: { name: TEXT }, run: take("install") },
+                { id: "s.volume", title: "Set Volume", args: { percent: { ...TEXT, validate: (text) => /^\d+$/.test(text) ? undefined : "No number" } }, run: take("volume") },
+                { id: "s.careful", title: "Careful", args: { how: { options: ["a"] }, name: { ...TEXT, validate: (text, { how }) => how.length === 1 ? undefined : "No" } }, run: take("careful") },
+                { id: "s.say", title: "Say It", args: { item: { kind: "text" }, tone: { ...TEXT, optional: true } }, run: take("say") },
+                { id: "s.any", title: "Takes Any", args: { item: { when: "viewItem" } }, run: take("any") },
+                { id: "s.plain", title: "Plain", run: take("plain") },
+                { id: "s.search", args: { site: { kind: "site" }, query: TEXT }, run: take("search") },
+            ],
+            sources: {
+                "s.rows": { mode: "list", pickers: ["root"], rows: () => [
+                    { kind: "site", id: "maps", label: "Maps", command: "s.search" },
+                    { kind: "site", id: "berlin", label: "Berlin Guide", command: "s.plain" },
+                    { kind: "site", id: "done", label: "Maps of Rome", command: "s.search", args: { query: "rome" } },
+                ] },
+            },
+            pickers: [{ name: "sites", prefix: "sites ", sources: ["s.rows"] }], ...more,
+        })], { settings: JSON.stringify(settings) })
+        assert.deepEqual(made.problems, [])
+        made.kernel.enter()
+        await tick()
+        const send = async (text) => { await made.host.type(text); made.kernel.press("cmd+shift+k"); await tick() }
+        return { ...made, ran, send }
+    }
+
+    it("lists what takes the text, also when rows match it, and no more", async () => {
+        const made = await world()
+        await made.send("berlin")
+        assert.equal(made.host.view.placeholder, "Send “berlin” to…")
+        assert.equal(made.host.view.query, "")
+        assert.deepEqual(made.host.labels().sort(), ["Brew: Install …", "Careful", "Maps", "Say It"])
+    })
+
+    it("is searched, and gives the text and not what was typed there", async () => {
+        const made = await world()
+        await made.send("berlin")
+        await made.host.type("inst")
+        assert.deepEqual(made.host.labels(), ["Brew: Install …"])
+        await made.host.pick("Brew: Install …")
+        assert.deepEqual(made.ran, [["install", { name: "berlin" }]])
+        assert.equal(made.kernel.isOpen(), false)
+    })
+
+    it("gives a row the text beside itself, and a command for texts one item and no second text", async () => {
+        const made = await world()
+        await made.send(" sites berlin ".trimStart())
+        await made.host.pick("Maps")
+        assert.deepEqual([made.ran[0][0], made.ran[0][1].site.id, made.ran[0][1].query], ["search", "maps", "berlin"])
+        made.kernel.enter()
+        await tick()
+        await made.send("berlin")
+        await made.host.pick("Say It")
+        assert.deepEqual(made.ran[1], ["say", { item: { kind: "text", id: "typed", label: "berlin", text: "berlin" } }])
+    })
+
+    it("offers a command whose check refuses the text only for another text", async () => {
+        const made = await world()
+        await made.send("30")
+        await made.host.pick("Set Volume")
+        assert.deepEqual(made.ran, [["volume", { percent: "30" }]])
+    })
+
+    it("asks for an argument that comes first, and then checks the text", async () => {
+        const made = await world()
+        await made.send("berlin")
+        await made.host.pick("Careful")
+        assert.deepEqual(made.host.labels(), ["a"])
+        await made.host.pick("a")
+        assert.deepEqual(made.ran, [["careful", { how: "a", name: "berlin" }]])
+    })
+
+    it("leaves out what is switched off, and goes back to the text", async () => {
+        const made = await world({ "quickOpen.without": ["s.install"] })
+        await made.send("berlin")
+        assert.ok(!made.host.labels().includes("Brew: Install …"))
+        await made.host.escape()
+        assert.equal(made.host.view.query, "berlin")
+    })
+
+    it("does nothing without a text", async () => {
+        const made = await world()
+        const before = made.host.shows
+        await made.send("")
+        assert.equal(made.host.shows, before)
+    })
+})
+
 describe("when on a section and an entry of a list", () => {
     const place = () => ({
         name: "p", context: { place: () => "work" }, commands: ["a", "b"].map((id) => ({ id: `p.${id}`, title: id.toUpperCase(), run() {} })),

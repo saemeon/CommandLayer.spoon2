@@ -91,6 +91,7 @@ module.exports = (cl) => {
             { key: "cmd+o", command: "quickOpen", args: { query: ">" } },
             { key: "cmd+r", command: "quickOpen", args: { query: "recent " } },
             { key: "cmd+k", command: "quickOpen.showActions" },
+            { key: "shift+cmd+k", command: "quickOpen.sendText", when: "hasQuery" },
             { key: "shift+enter", command: "quickOpen.acceptInBackground" },
             { key: "up", command: "quickOpen.showPreviousInput", when: "hasPreviousInput" },
             { key: "down", command: "quickOpen.showRows", when: "isCompact" },
