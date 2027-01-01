@@ -1,5 +1,5 @@
-// Texts of the person's own, pasted with their placeholders filled in, and Raycast's snippet search
-// for the snippets that Raycast keeps.
+// Texts of the person's own, pasted with their placeholders filled in, those of the Spoon Snippets,
+// and Raycast's snippet search for the snippets that Raycast keeps.
 
 "use strict"
 
@@ -7,6 +7,8 @@ const { fillWhole } = require("../lib/fill.js")
 
 const RAYCAST = "/Applications/Raycast.app"
 const SEARCH_SNIPPETS = "raycast://extensions/raycast/snippets/search-snippets"
+// https://github.com/treyg/hs2-spoons: it replaces a trigger while you type, and holds its texts by trigger.
+const SPOON = "Snippets"
 const SHORT = 60
 
 const textOf = ({ body }) => [].concat(body).join("\n")
@@ -22,14 +24,28 @@ module.exports = (cl) => {
     const open = () => cl.executeCommand("system.open", { target: SEARCH_SNIPPETS, title: "Raycast's snippet search" })
 
     // The row names the snippet and does not carry its text, so what is saved of a row does not either.
-    const rows = () => cl.setting("snippets").map((snippet) => ({
-        kind: "snippet", id: snippet.title, label: snippet.title, description: short(textOf(snippet)), icon: { symbol: "text.quote" },
-        command: "snippets.insert", args: { snippet: snippet.title },
-    }))
+    const row = (title, description) => ({ kind: "snippet", id: title, label: title, description, icon: { symbol: "text.quote" }, command: "snippets.insert", args: { snippet: title } })
+
+    const ownSnippet = (title) => cl.setting("snippets").find((each) => each.title === title)
+    const spoonTexts = () => cl.host.spoons?.texts(SPOON, "snippets") ?? []
+
+    // Of two with one name the first is shown, and `insert` takes that one too.
+    const rows = () => [
+        ...cl.setting("snippets").map((snippet) => row(snippet.title, short(textOf(snippet)))),
+        ...spoonTexts().map(({ name, text }) => row(name, ["Spoon Snippets", text && short(text)].filter(Boolean).join(" · "))),
+    ]
+
+    // As the Spoon has it: what looks like a placeholder is a part of its text.
+    async function insertOfSpoon(name) {
+        const { value, error } = cl.host.spoons.text(SPOON, "snippets", name)
+        if (error) throw new Error(error)
+        return cl.executeCommand("system.paste", { text: value })
+    }
 
     async function insert({ snippet: given }, ctx) {
         const title = given?.id ?? given
-        const snippet = cl.setting("snippets").find((each) => each.title === title)
+        const snippet = ownSnippet(title)
+        if (!snippet && spoonTexts().some(({ name }) => name === title)) return insertOfSpoon(title)
         if (!snippet) { cl.alert(`There is no snippet "${title}" in snippets.snippets`); return undefined }
         const text = await fillWhole(cl, ctx, textOf(snippet), { what: "snippet", title })
         return text === undefined ? undefined : cl.executeCommand("system.paste", { text })
@@ -37,8 +53,8 @@ module.exports = (cl) => {
 
     return {
         name: "snippets", displayName: "Snippets",
-        description: "Pastes texts that you keep in the settings, with the date, the clipboard or your answers filled in. Opens Raycast's search for snippets too, for those that Raycast keeps.",
-        links: { "search for snippets": "https://manual.raycast.com/snippets", Raycast: "https://www.raycast.com" },
+        description: "Pastes texts that you keep in the settings, with the date, the clipboard or your answers filled in, and those of the Spoon Snippets. Opens Raycast's search for snippets.",
+        links: { "search for snippets": "https://manual.raycast.com/snippets", Raycast: "https://www.raycast.com", "Spoon Snippets": "https://github.com/treyg/hs2-spoons" },
         configuration: {
             snippets: {
                 type: "array", default: [],
@@ -63,7 +79,7 @@ module.exports = (cl) => {
         ],
         sources: { "snippets.list": { mode: "list", kinds: ["snippet"], pickers: ["root"], rows } },
         context: {
-            hasSnippets: () => cl.setting("snippets").length > 0,
+            hasSnippets: () => cl.setting("snippets").length > 0 || spoonTexts().length > 0,
             snippetsInstalled: { title: "Raycast", instant: true, get: installed, hint: "brew install --cask raycast" },
         },
     }

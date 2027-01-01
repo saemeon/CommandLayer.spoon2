@@ -419,7 +419,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.heldModifiers()` | The modifier keys that are down now. |
 | `host.windows.focus(id)`, `.close`, `.minimize`, `.toggleFullScreen`, `.setFrame(id, frame, seconds)`, `.moveToNextScreen` | By window id. |
 | `host.menus.items(id)`, `.activate(id)`, `.select(id, path)` | An app's menu tree as `{ title, enabled, shortcut, items }`, without separators; `items` blocks while the app answers. |
-| `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. |
+| `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. `.texts(name, property)` gives the texts a Spoon holds by name as `{ name, text }`, without `text` for one that a function gives; `.text(name, property, key)` answers like `call` and calls that function. |
 | `host.permissions.list()`, `.request(id)` | What macOS lets Hammerspoon do, as `{ id, title, description, granted }`; no `granted` where macOS does not tell. |
 | `host.settingsWindow`, `host.welcomeWindow`, `host.formWindow` | A window with a page of `pages/`: `connect(handler)`, `disconnect(handler)`, `open(closed)`, `close()`. The page sends JSON to the handler. |
 | `host.secrets.get(key)`, `.keys()`, `.ask(key, title, description)`, `.delete(key)` | Secret settings by `<plugin>.<key>`. `get` is a promise, `keys` names those that are set, `ask` shows the dialog and resolves with whether one was saved. A plugin uses `cl.secrets`; this is for the kernel and the settings window. |
@@ -616,7 +616,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
 | `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window |
 | `system` | `disk` (with `path`) | | `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy`, `system.paste` with `{ text }` |
-| `snippets` | `snippet` (without its text) | `hasSnippets`, `snippetsInstalled` | `snippets.insert` with `{ snippet }`, one of `snippets.snippets` by its title; `snippets.open` |
+| `snippets` | `snippet` (without its text) | `hasSnippets`, `snippetsInstalled` | `snippets.insert` with `{ snippet }`, one of `snippets.snippets` by its title, or of the Spoon Snippets by its trigger; `snippets.open` |
 | `systemsettings` | `systemSettingsPane` (with `url`) | | `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }` |
 | `media` | | | `media.playPause`, `media.nextTrack`, `media.previousTrack`, `media.volumeUp`, `media.volumeDown`, `media.mute` (through `host.systemKeyStroke(key)`), `media.showControls`: the view `media.controls` in the key panel |
 | `hammerspoon` | | | `hammerspoon.reload`, `hammerspoon.openConsole`, `hammerspoon.openSettings` (its own menu item, as there is no call), `hammerspoon.openConfigFolder` |

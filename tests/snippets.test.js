@@ -3,6 +3,7 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { setup, tick, plugin } = require("./fakehost.js")
+const spoonsService = require("../CommandLayer.spoon2/host/services/spoons.js")
 
 const DEEPLINK = "raycast://extensions/raycast/snippets/search-snippets"
 const LABEL = "Raycast: Search Snippets"
@@ -167,4 +168,55 @@ describe("snippets of the person's own", () => {
         await made.pick("Signature")
         assert.equal(made.written.length, 1)
     })
+})
+
+describe("the snippets of the Spoon Snippets", () => {
+    const TEXTS = { ";sig": "Best ${date}", ";n": () => { made.count++; return `number ${made.count}` }, ";bad": () => { throw new Error("broken") }, Mine: "theirs", ";odd": 3 }
+    const made = { count: 0 }
+
+    function withSpoon(run, snippets = TEXTS) {
+        return async () => {
+            const before = globalThis.hs
+            globalThis.hs = /** @type {any} */ ({ spoons: snippets ? { Snippets: { snippets } } : {} })
+            made.count = 0
+            const written = []
+            try {
+                const launcher = setup([plugin("workbench"), plugin("system"), plugin("snippets")], {
+                    settings: JSON.stringify({ "snippets.snippets": [{ title: "Mine", body: "mine" }] }),
+                    services: { ...spoonsService(), fs: { exists: () => false }, clipboard: { write: (text) => { written.push(text) } }, after() {} },
+                })
+                launcher.kernel.enter()
+                await tick()
+                await run({ ...launcher, written })
+            } finally {
+                globalThis.hs = before
+            }
+        }
+    }
+    const shown = (host) => host.view.rows.filter((row) => row.kind === "snippet").map(({ label, description }) => [label, description])
+
+    it("are rows beside the person's own, which win, and no function is called for them", withSpoon(({ host, problems }) => {
+        assert.deepEqual(problems, [])
+        assert.deepEqual(shown(host).sort(), [[";bad", "Spoon Snippets"], [";n", "Spoon Snippets"], [";sig", "Spoon Snippets · Best ${date}"], ["Mine", "mine"]])
+        assert.equal(made.count, 0)
+    }))
+
+    it("are pasted as the Spoon has them, and a function is called once at the pick", withSpoon(async ({ host, kernel, written }) => {
+        await host.pick(";n")
+        await tick()
+        assert.deepEqual([written, made.count], [["number 1"], 1])
+        for (const snippet of [";sig", "Mine"]) await kernel.executeCommand("snippets.insert", { snippet })
+        assert.deepEqual(written, ["number 1", "Best ${date}", "mine"])
+    }))
+
+    it("paste nothing when the function fails", withSpoon(async ({ host, written }) => {
+        await host.pick(";bad")
+        await tick()
+        assert.deepEqual([written, host.alerts.length], [[], 1])
+        assert.match(host.alerts[0], /broken/)
+    }))
+
+    it("are not there without the Spoon", withSpoon(({ host }) => {
+        assert.deepEqual(shown(host), [["Mine", "mine"]])
+    }, null))
 })
