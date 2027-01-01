@@ -2,6 +2,8 @@
 
 "use strict"
 
+const { readEvent, icsOf } = require("../lib/event.js")
+
 const MEETING = /https:\/\/(?:[\w-]+\.)*(?:zoom\.us|teams\.microsoft\.com|teams\.live\.com|meet\.google\.com|webex\.com|whereby\.com|meet\.jit\.si|facetime\.apple\.com)\/[^\s<>"')\]]+/i
 const DAY = 24 * 60 * 60 * 1000
 const MINUTE = 60 * 1000
@@ -128,6 +130,30 @@ function plugin(cl) {
         cl.alert(saved ? `Reminder added: ${title}${due ? ` (${dayOf(due)}, ${time(due)})` : ""}` : "The reminder could not be saved")
     }
 
+    // What was understood, so that a wrong reading is seen before anything is made of it.
+    function newEventRows(query) {
+        if (!query.trim()) return []
+        const read = readEvent(query, cl.host.now())
+        if ("problem" in read) return [{ key: "calendar:notRead", label: read.problem, icon: { symbol: "calendar.badge.exclamationmark" }, enabled: false }]
+        const { title, start, end, allDay } = read
+        const isPast = (allDay ? end : start) <= cl.host.now()
+        const day = new Date(start).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+        const until = `${time(end)}${end >= startOfDay(start, 1) ? " the next day" : ""}`
+        return [{
+            key: "calendar:newEvent", label: title, description: [day, allDay ? "All day" : `${time(start)}–${until}`, isPast && "In the past"].filter(Boolean).join(" · "),
+            icon: { symbol: "calendar.badge.plus" }, command: "calendar.addEvent", args: { title, start, end, allDay },
+        }]
+    }
+
+    // As a file, since hs.eventkit makes no events: the calendar app asks for the calendar and saves it.
+    function addEvent({ title, start, end, allDay }) {
+        const now = cl.host.now()
+        const id = `${now}-${Math.random().toString(36).slice(2)}@commandlayer`
+        const path = cl.host.pages.write("event.ics", icsOf({ title, start, end, allDay }, { id, now }))
+        if (!path) { cl.alert("The event could not be written to a file"); return undefined }
+        return cl.executeCommand("system.open", { target: path, title: "the new event" })
+    }
+
     async function reminderRows() {
         if (!cl.host.permissions.granted("reminders")) {
             return [{ key: "calendar:allowReminders", label: "Allow Access to Reminders…", description: "macOS asks once", icon: { symbol: "lock" }, command: "calendar.allowReminders" }]
@@ -162,7 +188,7 @@ function plugin(cl) {
 
     return {
         name: "calendar", displayName: "Calendar",
-        description: "Lists your next events and joins the video call of one. Shows the event that is about to start on top of the first list. Lists, completes and adds reminders, with a time such as \"in 20 min\" or \"tomorrow at 9\". Reads macOS's Calendar and Reminders, after you allow it.",
+        description: "Lists your next events, joins the video call of one, and shows the one about to start on top of the first list. Makes an event from one line, which your calendar app saves. Lists, completes and adds reminders. Reads macOS's Calendar and Reminders, after you allow it.",
         configuration: {
             days: { type: "integer", default: 2, minimum: 1, maximum: 31, description: "How many days are listed, today included." },
             showNext: { type: "boolean", default: true, description: "Shows an event that runs or starts in the next 15 minutes on top of the first list, while nothing is typed." },
@@ -178,6 +204,7 @@ function plugin(cl) {
             },
             { id: "calendar.joinNext", title: "Join Next Meeting", category: "Calendar", keywords: ["video", "call"], icon: { symbol: "video.fill" }, run: joinNext },
             { id: "calendar.addReminder", title: "Add Reminder ${query}", category: "Calendar", icon: { symbol: "checklist" }, prefix: "remind ", args: { text: { text: true, placeholder: "Call Anna at 15:30" } }, run: remind },
+            { id: "calendar.addEvent", run: addEvent },
             { id: "calendar.completeReminder", title: "Complete Reminder", category: "Calendar", icon: { symbol: "checkmark.circle" }, palette: false, after: "back", args: { reminder: { kind: "reminder", pick: "calendar.reminders" } }, run: complete },
             { id: "calendar.allowReminders", run: () => cl.host.permissions.request("reminders") },
             { id: "calendar.allowAccess", run: () => cl.host.permissions.request("calendars") },
@@ -186,10 +213,14 @@ function plugin(cl) {
         sources: {
             calendar: { mode: "list", kinds: ["event"], pickers: ["calendar"], rows },
             "calendar.next": { mode: "list", pickers: ["root"], rows: next },
+            "calendar.newEvent": { mode: "search", pickers: ["newEvent"], rows: newEventRows },
             "calendar.reminders": { mode: "list", kinds: ["reminder"], pickers: ["reminders"], rows: reminderRows },
         },
         pickers: [{ name: "calendar", title: "Calendar", description: "Your next events. A pick joins the video call, or shows the event in Calendar.", prefix: "calendar ", placeholder: "Search your next events", order: "given", empty: "Nothing more" }, {
             name: "reminders", title: "Reminders", description: "Your reminders that are not completed. A pick offers to complete one.", prefix: "reminders ", placeholder: "Search your reminders", order: "given", empty: "No reminders",
+        }, {
+            name: "newEvent", title: "New Event", description: "Makes an event from a title, a day and a time. The row shows what was understood, and a pick hands it to your calendar app.",
+            prefix: "event ", placeholder: "Lunch with Anna tomorrow 12:30", empty: "Type a title, a day and a time",
         }],
     }
 }
