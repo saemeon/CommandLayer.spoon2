@@ -323,26 +323,27 @@ The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon
 flowchart LR
     you(["You"])
     presenter["<b>Presenter</b><br>how it looks<br><br>Searchable list<br>Interactive panel<br>Actions for an item"]
-    kernel["<b>Kernel</b><br>finds and ranks,<br>runs your choice"]
-    plugins["<b>Plugins</b><br>define the commands<br><br>Windows → macOS<br>Tabs → Brave<br>Search In… → ripgrep<br>Git → git, lazygit<br>Help → own code<br>...<br>Presenter, icon theme"]
+    core["<b>Core</b><br>matches, ranks,<br>runs your choice"]
+    plugins["<b>Plugins</b><br>define the commands<br><br>Windows → macOS<br>Tabs → Brave<br>Search In… → ripgrep<br>Git → git, lazygit<br>Help → own code<br>...<br>Presenter, ranker, icon theme"]
     tools["<b>External tools</b><br>do the work<br><br>macOS<br>Apps<br>Command line tools<br>Other Spoons"]
 
     you -- "search and<br>choose" --> presenter
-    presenter -- "search text,<br>your choice" --> kernel
-    kernel -- "run the<br>chosen command" --> plugins
+    presenter -- "search text,<br>your choice" --> core
+    core -- "run the<br>chosen command" --> plugins
     plugins -- "dispatch" --> tools
-    presenter <-- "opens it with<br>a ranked list" --> kernel
-    kernel <-- "available commands<br>and items" --> plugins
+    presenter <-- "opens it with<br>a ranked list" --> core
+    core <-- "available commands<br>and items" --> plugins
     presenter <-- "configure" --> plugins
 
     %% Real arrows back would reorder the boxes, so the last three hide their front heads.
     linkStyle 4,5,6 marker-end:none
 ```
 
-- The **kernel** matches the typed text, asks the plugins for rows and runs commands by id.
+- The **core** asks the plugins for rows, matches them with your text, has the ranker put them in order, and runs the command you pick.
+- The **ranker** decides the order, by match and by what you use. It is a plugin and can be replaced.
 - A **plugin** is one JavaScript file that declares commands, sources, lists and keys. Where no tool does the job, it has its own code. Window halves are an example.
 - The **presenter** draws the rows and reports the pick. It is a plugin and can be replaced.
-- **Settings** are declared by the plugins and kept in your files, which the kernel reads and checks. The settings window is a plugin too: it draws what is declared and writes your files.
+- **Settings** are declared by the plugins and kept in your files, which the core reads and checks. The settings window is a plugin too: it draws what is declared and writes your files.
 
 [`devdocs/design.md`](devdocs/design.md) describes this in full.
 
