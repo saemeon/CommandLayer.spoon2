@@ -932,9 +932,9 @@ function aboutPage() {
 const commandsOf = (rows) => rows.length ? [el("h3", {}, "Commands"), el("p", {}, "Click a row to change its keybindings. A command that is off is in no list, and keeps its keybindings."), keyTable(rows, true)] : []
 const keysOf = (rows) => rows.length ? [el("h3", {}, "Keybindings"), keyTable(rows)] : []
 
-// The keys that a person starts with: those of every app that open the first list, or belong to a plugin with a main page.
+// The keys that a person starts with: those of every app that open the default picker, or belong to a plugin with a main page.
 const firstKeys = (mains) => state.keybindings.filter((each) => each.key && each.global && !each.removed
-    && (each.what.name ? state.lists.some((list) => isStart(list) && list.name === each.what.name) : mains.some(({ group }) => group.id === each.plugin)))
+    && ((each.what.command === "quickOpen" && !each.what.args) || mains.some(({ group }) => group.id === each.plugin)))
 const firstKeysOf = (rows) => rows.length ? [...keysOf(rows), el("p", {}, "These work in every app. All others are under ", el("a", { href: "#", onclick: (event) => { event.preventDefault(); show("keys") } }, "Keybindings"), ".")] : []
 
 function show(name) {

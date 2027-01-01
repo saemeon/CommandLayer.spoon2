@@ -125,11 +125,13 @@ describe("settings window", () => {
     })
 
     it("counts a key that opens the launcher without a list as a key of the first list", () => {
-        const { send, state } = launcher({ "keybindings.json": '[{ "key": "cmd+j", "command": "quickOpen", "global": true }]' })
-        const keys = () => state().keybindings.filter((row) => row.what.name === "root").map((row) => row.key)
-        assert.ok(keys().includes("cmd+j"))
-        assert.equal(send({ do: "removeKey", name: "root", key: "cmd+j" }).error, undefined)
-        assert.ok(!keys().includes("cmd+j"))
+        for (const what of [{ name: "root" }, { command: "quickOpen" }]) {
+            const { send, state, list } = launcher({ "keybindings.json": '[{ "key": "cmd+j", "command": "quickOpen", "global": true }]' })
+            const keys = () => [list("root").keys.some(({ key }) => key === "cmd+j"), state().keybindings.find(({ key }) => key === "cmd+j")?.label]
+            assert.deepEqual(keys(), [true, "Default Picker: Root"])
+            assert.equal(send({ do: "removeKey", ...what, key: "cmd+j" }).error, undefined)
+            assert.deepEqual(keys(), [false, undefined])
+        }
     })
 
     it("has a page whose script parses", () => {
@@ -300,9 +302,18 @@ describe("settings window", () => {
         const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
         const source = /const firstKeys = [\s\S]*?\)\)\)\n/.exec(html)?.[0]
         const { state } = launcher({ "keybindings.json": '[{ "key": "ctrl+alt+v", "global": true, "command": "voice.search" }, { "key": "ctrl+alt+d", "global": true, "command": "demo.other" }, { "key": "cmd+j", "command": "voice.dictate" }]' }, [plugin("voice")])
-        const keys = (mains) => new Function("state", "isStart", `${source}; return firstKeys`)(state(), (list) => list.name === "root")(mains).map((each) => [each.key, each.what.name ?? each.what.command])
-        assert.deepEqual(keys([{ group: { id: "voice" } }]), [["cmd+space", "root"], ["ctrl+alt+v", "voice.search"]])
-        assert.deepEqual(keys([]), [["cmd+space", "root"]])
+        const keys = (mains) => new Function("state", `${source}; return firstKeys`)(state())(mains).map((each) => [each.key, each.label])
+        assert.deepEqual(keys([{ group: { id: "voice" } }]), [["cmd+space", "Default Picker: Root"], ["ctrl+alt+v", "Voice: Speak a Command"]])
+        assert.deepEqual(keys([]), [["cmd+space", "Default Picker: Root"]])
+    })
+
+    it("shows the key of the default picker as one, and a key added there follows the setting", () => {
+        const { state, send, keys } = launcher({ "settings.json": '{ "quickOpen.defaultPicker": "demo" }' })
+        const rows = () => state().keybindings.filter((each) => each.what.command === "quickOpen" && each.key).map(({ key, label, note }) => [key, label, note])
+        assert.deepEqual(rows(), [["cmd+space", "Default Picker: Demo", "quickOpen"]])
+        assert.ok(send({ do: "addKey", command: "quickOpen", key: "ctrl+space", global: true }).done)
+        assert.deepEqual(keys(), [{ key: "ctrl+space", command: "quickOpen", global: true }])
+        assert.deepEqual(rows().map(([key]) => key).sort(), ["cmd+space", "ctrl+space"])
     })
 
     it("sets the settings of a preset at once, and takes out what is the default", () => {

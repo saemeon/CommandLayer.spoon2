@@ -123,12 +123,15 @@ function plugin(cl) {
             const command = commands.find((each) => each.id === id)
             return { what: { command: id, args }, plugin: command?.plugin, label: command ? titleOf(command) : id, note: [id, args && JSON.stringify(args)].filter(Boolean).join(" ") }
         }
+        // A key without a list opens the one of this setting, whichever it is.
         const start = pickers.find((picker) => picker.name === cl.setting("quickOpen.defaultPicker"))
+        const startRow = { what: { command: "quickOpen" }, plugin: start?.plugin, label: `Default Picker: ${start?.title ?? start?.name ?? ""}`, note: "quickOpen" }
+        const isStart = (entry) => entry.command === "quickOpen" && entry.args === undefined
         const bound = [...cl.getKeybindings(), ...removedKeys()].map((entry) => {
             const picker = pickers.find((each) => opens(each, entry))
-            return { ...(picker ? listRow(picker) : commandRow(entry.command, entry.args)), key: entry.chord, global: entry.global, when: entry.when, own: entry.source === FILES.keybindings, removed: "by" in entry, source: entry.source.replace(/^plugin /, "") }
+            return { ...(isStart(entry) ? startRow : picker ? listRow(picker) : commandRow(entry.command, entry.args)), key: entry.chord, global: entry.global, when: entry.when, own: entry.source === FILES.keybindings, removed: "by" in entry, source: entry.source.replace(/^plugin /, "") }
         })
-        const rows = [...(start ? entryKeys().map((key) => ({ ...listRow(start), ...key, source: "init.js" })) : []), ...bound]
+        const rows = [...(start ? entryKeys().map((key) => ({ ...startRow, ...key, source: "init.js" })) : []), ...bound]
         const taken = new Set(rows.map((row) => JSON.stringify(row.what)))
         const byLabel = (a, b) => a.label.localeCompare(b.label)
         const wanted = target && !target.what.name ? [{ ...commandRow(target.what.command, target.what.args), label: target.label }] : []
