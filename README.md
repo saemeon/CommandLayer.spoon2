@@ -103,7 +103,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Large Type](docs/reference.md#large-type): a text in large letters across the screen
 - [QR Code](docs/reference.md#qr-code): a text or a link to scan with a phone
 - [Maccy](docs/reference.md#maccy): open the clipboard history of the app Maccy
-- [Snippets](docs/reference.md#snippets): open Raycast's search for snippets
+- [Snippets](docs/reference.md#snippets): paste texts of your own, or open Raycast's search for snippets
 
 </details>
 

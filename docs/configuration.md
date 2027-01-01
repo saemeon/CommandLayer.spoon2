@@ -6,6 +6,7 @@
 - [Keys](#keys)
 - [Links](#links)
 - [Placeholders](#placeholders)
+- [Snippets](#snippets)
 - [Shell commands](#shell-commands)
 - [Your own lists](#your-own-lists)
 - [Emails you send often](#emails-you-send-often)
@@ -148,7 +149,7 @@ The launcher takes a key with `"global": true` in every app. Where its condition
 
 ## Placeholders
 
-They work in links, in shell commands and in AppleScripts (`applescript.scripts`). In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
+They work in links, in snippets, in shell commands and in AppleScripts (`applescript.scripts`). In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
 
 | Placeholder | What it becomes |
 |---|---|
@@ -183,6 +184,23 @@ Steps are in `y`, `M`, `w`, `d`, `h` and `m`: years, months, weeks, days, hours 
 - `${selectedText:/upcase}`, `/downcase`, and `/capitalize` for the first letter.
 - `${clipboard:/trim}` without the space around it.
 - Several, one after the other: `${clipboard:/trim:/downcase}`.
+
+## Snippets
+
+Texts that you write often. Pick one in the launcher and it is pasted into the app in front.
+
+```json
+"snippets.snippets": [
+    { "title": "Signature", "body": ["Kind regards", "Ada"] },
+    { "title": "Meeting Notes", "body": "# ${input:Topic}\n${date:D MMMM YYYY}\n\n" },
+    { "title": "Quote", "body": "> ${clipboard:/trim}" }
+]
+```
+
+- `body` is a text, or a list of its lines. Its [placeholders](#placeholders) are filled in first. When one has no value, or you leave a question, nothing is pasted.
+- The text goes through the clipboard and stays there.
+- "Insert Snippet…" shows only the snippets. A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Signature" }`.
+- A snippet does not appear by itself while you type. [Raycast](https://www.raycast.com) does that: "Search Snippets" opens its snippets.
 
 ## Shell commands
 
