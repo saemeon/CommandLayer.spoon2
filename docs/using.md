@@ -131,7 +131,9 @@ It waits twice as long for you to go on, and stops after five minutes. The text 
 - Each goes before its part of `unit`. Side Column is 420 points wide at the right edge: a window with a width or height in points moves back onto the screen when it does not fit.
 - What is left out stays as the window has it: `{ "title": "Laptop Size", "width": 1280, "height": 800 }` changes the size only.
 
-`windows.provider` lets Rectangle, yabai, AeroSpace or Raycast move the windows. A move that the tool does not have says so; none of them has your own layouts.
+"Window: Restore" puts a window back where it was before the launcher last moved it. A second Restore undoes the first. The launcher remembers this until Hammerspoon 2 quits or reloads. It knows nothing of a move that you made with the mouse or another tool. When the display is no longer connected, the window stays and the launcher says so.
+
+`windows.provider` lets Rectangle, yabai, AeroSpace or Raycast move the windows. A move that the tool does not have says so; none of them has your own layouts. Restore is then the one of Rectangle or Raycast; yabai and AeroSpace have none.
 
 ## Menu items of an app
 

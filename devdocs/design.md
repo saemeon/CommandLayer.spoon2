@@ -413,8 +413,10 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.applications.running()`, `.frontmost()` | `{ id, name, pid, path, hidden }`; `id` is the bundle id. |
 | `host.applications.launchOrFocus(id)`, `.hide(id)`, `.quit(id)` | By bundle id. |
 | `host.env(name)`, `host.keyStroke(modifiers, key)`, `host.lockScreen()` | An environment variable of the app; a key pressed in the app that has focus; the lock. |
-| `host.windows.list(source)`, `.focused()` | `{ id, title, app, appId, minimized, frame, screen }`; `screen` is the usable area of the window's screen. The source `recent` (default) has minimised windows and other Spaces, last used first. `focused` is null for Finder's desktop. |
+| `host.windows.list(source)`, `.focused()` | `{ id, title, app, appId, minimized, frame, screen, display }`; `screen` is the usable area of the window's screen, and `display` its `{ id, name }`. The source `recent` (default) has minimised windows and other Spaces, last used first. `focused` is null for Finder's desktop. |
 | `host.windows.get(id)` | The same for one window as it is now, `null` when it is gone. |
+| `host.windows.displays()` | The connected displays as `{ id, name, screen }`. |
+| `host.windows.remember(id, place)`, `.remembered(id)` | Where a window was, for Restore: the last 200, in memory, kept over a reload of the files. |
 | `host.windows.observe()`, `.unobserve()` | Lets `recent` know who gets focus. |
 | `host.power.prevent(display)`, `.allow()` | Holds the Mac awake through Hammerspoon. `.remember(until)`, `.forget()` and `.remembered()` carry it over a reload of the config. |
 | `host.heldModifiers()` | The modifier keys that are down now. |

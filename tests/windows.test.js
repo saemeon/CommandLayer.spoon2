@@ -6,7 +6,8 @@ const { setup, tick, plugin } = require("./fakehost.js")
 
 // A screen beside the main one, below its menu bar: 1440 by 875 usable points.
 const SCREEN = { x: 1512, y: 25, w: 1440, h: 875 }
-const win = (id, title, app, more = {}) => ({ id, title, app, appId: `com.example.${app.toLowerCase()}`, minimized: false, frame: { x: 0, y: 0, w: 100, h: 100 }, screen: SCREEN, ...more })
+const DISPLAY = { id: "B", name: "DELL" }
+const win = (id, title, app, more = {}) => ({ id, title, app, appId: `com.example.${app.toLowerCase()}`, minimized: false, frame: { x: 0, y: 0, w: 100, h: 100 }, screen: SCREEN, display: DISPLAY, ...more })
 const WINDOWS = [win(11, "Inbox", "Mail"), win(12, "design.md", "Code"), win(13, "", "Finder"), win(14, "Old", "Notes")]
 
 function launcher({ settings, focused = WINDOWS[0], ok = true, windows = WINDOWS } = {}) {
@@ -19,6 +20,7 @@ function launcher({ settings, focused = WINDOWS[0], ok = true, windows = WINDOWS
             after: (seconds, fn) => timers.push(fn),
             windows: {
                 list: (source) => { calls.push(["list", source]); return windows },
+                remembered: () => null, remember() {}, displays: () => [],
                 observe: () => calls.push(["observe"]), unobserve: () => calls.push(["unobserve"]),
                 focused: () => focused, get: (id) => windows.find((each) => each.id === id) ?? null,
                 focus: record("focus"), close: record("close"), minimize: record("minimize"),
@@ -127,7 +129,7 @@ describe("windows", () => {
         await tick()
         assert.deepEqual(panel.view.rows.map((row) => `${row.mnemonic} ${row.label}`), [
             "s Left Half", "f Right Half", "e Top Half", "d Bottom Half", "j Left Third", "k Middle Third", "l Right Third", "u Left Two Thirds",
-            "m Maximise", "c Centre", "n Move to Next Screen", "t Toggle Full Screen",
+            "m Maximise", "c Centre", "r Restore", "n Move to Next Screen", "t Toggle Full Screen",
         ])
         kernel.hide()
         await press("f")
@@ -211,6 +213,114 @@ describe("windows", () => {
     })
 })
 
+// A desk whose windows move: the main display, and the one beside it.
+const MAIN = { id: "A", name: "Built-in", screen: { x: 0, y: 25, w: 1500, h: 900 } }
+const BESIDE = { ...DISPLAY, screen: SCREEN }
+function desk({ windows, displays = [MAIN, BESIDE], settings, file = null, rounds = (frame) => frame } = {}) {
+    const world = { windows, displays, file, focused: windows[0]?.id, log: [] }
+    const places = new Map()
+    const at = (id) => world.windows.find((each) => each.id === id) ?? null
+    const on = ({ x }) => world.displays.find(({ screen }) => x >= screen.x && x < screen.x + screen.w)
+    const made = setup([plugin("workbench"), plugin("windows")], {
+        settings,
+        services: {
+            after() {},
+            readUserFile: (name) => { assert.equal(name, "arrangements.json"); return world.file },
+            writeUserFile: (name, text) => { assert.equal(name, "arrangements.json"); world.file = text; return true },
+            windows: {
+                // As the host does, a description that stays as it was.
+                observe() {}, unobserve() {}, get: (id) => at(id) && { ...at(id) }, focused: () => at(world.focused), displays: () => world.displays,
+                list: (source) => source === "ordered" ? world.windows.filter((each) => !each.minimized && !each.elsewhere) : world.windows,
+                isFullScreen: (id) => Boolean(at(id)?.full),
+                unminimize: (id) => { world.log.push(["unminimize", id]); at(id).minimized = false; return true },
+                setFrame(id, frame) {
+                    if (!at(id) || at(id).stuck) return false
+                    const display = on(frame)
+                    Object.assign(at(id), { frame: rounds(frame), screen: display.screen, display: { id: display.id, name: display.name } })
+                    return true
+                },
+                moveToNextScreen(id) {
+                    const next = world.displays[(world.displays.findIndex((each) => each.id === at(id).display.id) + 1) % world.displays.length]
+                    return this.setFrame(id, { ...at(id).frame, x: next.screen.x })
+                },
+                remember: (id, place) => places.set(id, place), remembered: (id) => places.get(id) ?? null,
+            },
+        },
+    })
+    const run = async (id, args) => { await made.kernel.executeCommand(`windows.${id}`, args); await tick() }
+    return Object.assign(made, { world, run, frame: (id) => Object.values(at(id).frame) })
+}
+const onMain = (id, title, app, [x, y, w, h], more = {}) => win(id, title, app, { frame: { x, y, w, h }, screen: MAIN.screen, display: { id: "A", name: "Built-in" }, ...more })
+
+describe("windows.restore", () => {
+    const mail = (more) => [onMain(1, "Inbox", "Mail", [100, 200, 600, 400], more)]
+
+    it("puts a window back where it was before the last move, and the second time undoes that", async () => {
+        const { run, frame, host } = desk({ windows: mail() })
+        await run("leftHalf")
+        assert.deepEqual(frame(1), [0, 25, 750, 900])
+        await run("restore")
+        assert.deepEqual(frame(1), [100, 200, 600, 400])
+        await run("restore")
+        assert.deepEqual(frame(1), [0, 25, 750, 900])
+        await run("rightHalf")
+        await run("restore")
+        assert.deepEqual(frame(1), [0, 25, 750, 900])
+        assert.deepEqual(host.alerts, [])
+    })
+
+    it("does not take the same layout twice for a move, also where the app rounds its size", async () => {
+        for (const rounds of [(frame) => frame, (frame) => ({ ...frame, w: frame.w - 7, h: frame.h - 12 })]) {
+            const { run, world } = desk({ windows: mail(), rounds })
+            await run("leftHalf")
+            await run("leftHalf")
+            await run("restore")
+            const { x, y } = world.windows[0].frame
+            assert.deepEqual([x, y], [100, 200])
+        }
+        const there = desk({ windows: [onMain(1, "Inbox", "Mail", [0, 25, 750, 900])] })
+        await there.run("leftHalf")
+        await there.run("restore")
+        assert.deepEqual(there.host.alerts, ["The launcher has not moved Inbox"])
+    })
+
+    it("brings a window back from the next screen, and remembers nothing with one display", async () => {
+        const two = desk({ windows: mail() })
+        await two.run("moveToNextScreen")
+        assert.equal(two.world.windows[0].display.id, "B")
+        await two.run("restore")
+        assert.deepEqual([two.world.windows[0].display.id, two.frame(1)], ["A", [100, 200, 600, 400]])
+        const one = desk({ windows: mail(), displays: [MAIN] })
+        await one.run("moveToNextScreen")
+        await one.run("restore")
+        assert.deepEqual(one.host.alerts, ["The launcher has not moved Inbox"])
+    })
+
+    it("follows a display that lies elsewhere or has another resolution", () => {
+        const { placedFrame } = plugin("windows")
+        const place = { display: { id: "A" }, screen: MAIN.screen, frame: { x: 150, y: 115, w: 600, h: 450 } }
+        assert.deepEqual(placedFrame(place, [{ id: "A", screen: { x: -1500, y: 25, w: 1500, h: 900 } }]), { x: -1350, y: 115, w: 600, h: 450 })
+        assert.deepEqual(placedFrame(place, [{ id: "A", screen: { x: 0, y: 25, w: 3000, h: 1800 } }]), { x: 300, y: 205, w: 1200, h: 900 })
+        const beside = { display: DISPLAY, screen: SCREEN, frame: { x: 1612, y: 125, w: 600, h: 400 } }
+        assert.deepEqual(placedFrame(beside, [{ id: "B", screen: { ...SCREEN, x: -1440 } }]), { x: -1340, y: 125, w: 600, h: 400 })
+        assert.equal(placedFrame(place, [BESIDE]), null)
+    })
+
+    it("says so when there is nothing to put back, the display is gone or the window did not move", async () => {
+        const { run, frame, host, world } = desk({ windows: [win(2, "Notes", "Notes", { frame: { x: 1600, y: 100, w: 400, h: 300 } })] })
+        await run("restore")
+        await run("moveToNextScreen")
+        world.displays = [MAIN]
+        const now = frame(2)
+        await run("restore")
+        assert.deepEqual(frame(2), now)
+        world.displays = [MAIN, BESIDE]
+        world.windows[0].stuck = true
+        await run("restore")
+        assert.deepEqual(host.alerts, ["The launcher has not moved Notes", "Notes was on DELL, which is not connected", "Could not move Notes"])
+    })
+})
+
 describe("windows.provider", () => {
     // The tools are installed at the paths given, and focus arrives `delay` timers after it is asked for.
     function provided(provider, { installed, delay = 1, answers, ok = true, settings = {}, focused = 11 } = {}) {
@@ -226,6 +336,7 @@ describe("windows.provider", () => {
                     fn()
                 }),
                 windows: {
+                    remembered: () => null, remember() {}, displays: () => [], get: (id) => WINDOWS.find((each) => each.id === id),
                     list: () => WINDOWS, observe() {}, unobserve() {},
                     focused: () => WINDOWS.find((each) => each.id === current),
                     focus: (id) => { log.push(["focus", id]); if (ok) wanted = id; return ok },
@@ -282,8 +393,8 @@ describe("windows.provider", () => {
     })
 
     it("sends fourths and sixths to each tool that has them, and says who lacks full height or width", async () => {
-        const ids = ["firstFourth", "secondFourth", "thirdFourth", "lastFourth", "topLeftSixth", "topMiddleSixth", "topRightSixth", "bottomLeftSixth", "bottomMiddleSixth", "bottomRightSixth", "maximiseHeight", "maximiseWidth"]
-        const names = ["first-fourth", "second-fourth", "third-fourth", "last-fourth", "top-left-sixth", "top-center-sixth", "top-right-sixth", "bottom-left-sixth", "bottom-center-sixth", "bottom-right-sixth", "maximize-height", "maximize-width"]
+        const ids = ["firstFourth", "secondFourth", "thirdFourth", "lastFourth", "topLeftSixth", "topMiddleSixth", "topRightSixth", "bottomLeftSixth", "bottomMiddleSixth", "bottomRightSixth", "maximiseHeight", "restore", "maximiseWidth"]
+        const names = ["first-fourth", "second-fourth", "third-fourth", "last-fourth", "top-left-sixth", "top-center-sixth", "top-right-sixth", "bottom-left-sixth", "bottom-center-sixth", "bottom-right-sixth", "maximize-height", "restore", "maximize-width"]
         const all = async (made) => { for (const id of ids) await made.kernel.executeCommand(`windows.${id}`); return made }
         const raycast = await all(provided("raycast", { installed: [RAYCAST] }))
         assert.deepEqual([raycast.log.map((call) => call[2].split("/").pop()), raycast.host.alerts], [names, []])
@@ -294,7 +405,7 @@ describe("windows.provider", () => {
             "1:4:0:0:1:1", "1:4:1:0:1:1", "1:4:2:0:1:1", "1:4:3:0:1:1",
             "2:3:0:0:1:1", "2:3:1:0:1:1", "2:3:2:0:1:1", "2:3:0:1:1:1", "2:3:1:1:1:1", "2:3:2:1:1:1",
         ])
-        assert.deepEqual(yabai.host.alerts, ['yabai has no "Maximise Height"', 'yabai has no "Maximise Width"'])
+        assert.deepEqual(yabai.host.alerts, ['yabai has no "Maximise Height"', 'yabai has no "Restore"', 'yabai has no "Maximise Width"'])
     })
 
     it("sends the next screen and full screen to AeroSpace, and says it has no layouts", async () => {
@@ -397,6 +508,19 @@ describe("the windows service", () => {
         assert.equal(service({ focused: [9, { isStandard: false }] }).windows.focused(), null)
         assert.equal(service({ focused: [9] }).windows.focused().id, 9)
         assert.equal(service().windows.focused(), null)
+    })
+
+    it("says which display a window is on, and keeps the last 200 places", () => {
+        const frame = { x: 0, y: 25, w: 1500, h: 900 }
+        const screen = { uuid: "A", name: "Built-in", frame }
+        const { windows } = service({ windows: [[1, { screen }]] })
+        globalThis.hs.screen = /** @type {any} */ ({ all: () => [screen] })
+        assert.deepEqual([windows.get(1).display, windows.get(1).screen], [{ id: "A", name: "Built-in" }, frame])
+        assert.deepEqual(windows.displays(), [{ id: "A", name: "Built-in", screen: frame }])
+        for (let id = 1; id <= 200; id++) windows.remember(id, { id })
+        windows.remember(1, { id: "again" })
+        windows.remember(201, { id: 201 })
+        assert.deepEqual([windows.remembered(1), windows.remembered(2), windows.remembered(3)], [{ id: "again" }, null, { id: 3 }])
     })
 
     it("brings a window out of the Dock, gives it focus and raises it", () => {

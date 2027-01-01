@@ -40,7 +40,7 @@ const SHARED = {
     firstFourth: "first-fourth", secondFourth: "second-fourth", thirdFourth: "third-fourth", lastFourth: "last-fourth",
     topLeftSixth: "top-left-sixth", topMiddleSixth: "top-center-sixth", topRightSixth: "top-right-sixth",
     bottomLeftSixth: "bottom-left-sixth", bottomMiddleSixth: "bottom-center-sixth", bottomRightSixth: "bottom-right-sixth",
-    maximiseHeight: "maximize-height", moveToNextScreen: "next-display",
+    maximiseHeight: "maximize-height", restore: "restore", moveToNextScreen: "next-display",
 }
 
 // -g: the app that is opened stays behind, so the window to move keeps the focus.
@@ -60,7 +60,7 @@ const PROVIDERS = {
         call: (path, action) => openUrl(`rectangle://execute-action?name=${action}`),
     },
     yabai: {
-        title: "yabai", lacks: "Has no Maximise Height, no Maximise Width and not your own layouts.", paths: ["/opt/homebrew/bin/yabai", "/usr/local/bin/yabai"],
+        title: "yabai", lacks: "Has no Maximise Height, no Maximise Width, no Restore and not your own layouts.", paths: ["/opt/homebrew/bin/yabai", "/usr/local/bin/yabai"],
         actions: {
             maximise: grid("1:1:0:0:1:1"), leftHalf: grid("1:2:0:0:1:1"), rightHalf: grid("1:2:1:0:1:1"),
             topHalf: grid("2:1:0:0:1:1"), bottomHalf: grid("2:1:0:1:1:1"),
@@ -94,7 +94,7 @@ const PROVIDERS = {
 // The keys of the panel. E, S, D and F lie as the halves do; J, K and L are the thirds.
 const KEYS = {
     leftHalf: "s", rightHalf: "f", topHalf: "e", bottomHalf: "d", leftThird: "j", middleThird: "k", rightThird: "l", leftTwoThirds: "u",
-    maximise: "m", centre: "c", moveToNextScreen: "n", toggleFullScreen: "t",
+    maximise: "m", centre: "c", restore: "r", moveToNextScreen: "n", toggleFullScreen: "t",
 }
 
 // Other words for a layout that is no part of a grid, and for a fourth.
@@ -126,6 +126,24 @@ function layoutFrame(screen, { unit = [null, null, null, null], x, y, width, hei
     const [top, h] = along(screen.y, screen.h, y, height, [unit[1], unit[3]], [now.y, now.h])
     const frame = { x: Math.round(left), y: Math.round(top), w: Math.round(w), h: Math.round(h) }
     return frame
+}
+
+const sameFrame = (one, other) => ["x", "y", "w", "h"].every((part) => Math.abs(one[part] - other[part]) <= 1)
+
+// Where a window is, in a form that outlives a change of the displays.
+const placeOf = ({ display, screen, frame }) => ({ display, screen, frame })
+
+/**
+ * The frame of a place now: on the same display wherever that is, and scaled when its usable area has another size.
+ * @param {{ display: { id: string }, screen: { x: number, y: number, w: number, h: number }, frame: { x: number, y: number, w: number, h: number } }} place
+ * @param {{ id: string, screen: { x: number, y: number, w: number, h: number } }[]} displays
+ * @returns {{ x: number, y: number, w: number, h: number } | null} Null when the display is not connected
+ */
+function placedFrame({ display, screen: was, frame }, displays) {
+    const is = displays.find((each) => each.id === display.id)?.screen
+    if (!is) return null
+    const unit = [(frame.x - was.x) / was.w, (frame.y - was.y) / was.h, frame.w / was.w, frame.h / was.h]
+    return layoutFrame(is, { unit }, frame)
 }
 
 const POINTS = ["x", "y", "width", "height"]
@@ -198,12 +216,46 @@ function plugin(cl) {
         cl.problem(`windows.provider is "${cl.setting("provider")}", but ${provider.title} is not installed, so the layout commands do nothing`)
     })
 
+    /**
+     * Gives a window a frame, and remembers for Restore where it was.
+     * @param {any} now The window as it is now
+     * @param {{ x: number, y: number, w: number, h: number }} frame
+     * @returns {boolean} Whether it moved
+     */
+    function put(now, frame) {
+        const { windows } = cl.host
+        const before = windows.remembered(now.id)
+        // A terminal rounds its size, so the same layout again finds it a little off. It did not go anywhere.
+        const again = before?.to && sameFrame(before.to, frame) && now.frame.x === frame.x && now.frame.y === frame.y
+        if (!windows.setFrame(now.id, frame, cl.setting("animationDuration"))) return false
+        if (!again && !sameFrame(now.frame, frame)) windows.remember(now.id, { ...placeOf(now), to: frame })
+        return true
+    }
+
+    const restore = (win) => dispatch(win, { id: "restore", title: "Restore" }, () => {
+        const place = cl.host.windows.remembered(win.window)
+        if (!place) { cl.alert(`The launcher has not moved ${win.label}`); return }
+        const now = cl.host.windows.get(win.window)
+        if (!now) { cl.alert(`${win.label} is gone`); return }
+        const frame = placedFrame(place, cl.host.windows.displays())
+        if (!frame) { cl.alert(`${win.label} was on ${place.display.name}, which is not connected`); return }
+        if (!now.frame || !put(now, frame)) cl.alert(`Could not move ${win.label}`)
+    })
+
+    const moveToNextScreen = (win) => dispatch(win, { id: "moveToNextScreen", title: "Move to Next Screen" }, () => {
+        const { windows } = cl.host
+        const now = windows.get(win.window)
+        const done = windows.moveToNextScreen(win.window, cl.setting("animationDuration"))
+        // With one display it stays where it is.
+        if (done && now?.frame && now.display && windows.displays().length > 1) windows.remember(now.id, placeOf(now))
+    })
+
     const move = (win, layout) => dispatch(win, layout, () => {
         // The row is as old as the list, and the window may have moved since.
         const now = cl.host.windows.get(win.window)
         if (!now) { cl.alert(`${win.label} is gone`); return }
         if (!now.screen) { cl.alert(`${win.label} is on no screen`); return }
-        if (!now.frame || !cl.host.windows.setFrame(win.window, layoutFrame(now.screen, layout, now.frame), cl.setting("animationDuration"))) {
+        if (!now.frame || !put(now, layoutFrame(now.screen, layout, now.frame))) {
             cl.alert(`Could not move ${win.label}`)
         }
     })
@@ -217,7 +269,7 @@ function plugin(cl) {
 
     return {
         name: "windows", displayName: "Windows",
-        description: "Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, fourths, sixths, corners, full height or width, full screen, next screen or your own layouts. Hammerspoon moves the window, or the window manager you choose in the settings.",
+        description: "Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, fourths, sixths, full screen, next screen or your own layouts, and puts it back. Hammerspoon moves the window, or the window manager you choose in the settings.",
         configuration: {
             source: {
                 type: "string", default: "recent", enum: ["recent", "ordered", "visible", "all"],
@@ -253,8 +305,8 @@ function plugin(cl) {
             command("minimize", "Minimise", (win) => cl.host.windows.minimize(win.window), { symbol: "minus" }),
             command("toggleFullScreen", "Toggle Full Screen", (win) => dispatch(win, { id: "toggleFullScreen", title: "Toggle Full Screen" },
                 () => cl.host.windows.toggleFullScreen(win.window)), { symbol: "arrow.up.left.and.arrow.down.right", toggled: "isFullScreen" }),
-            command("moveToNextScreen", "Move to Next Screen", (win) => dispatch(win, { id: "moveToNextScreen", title: "Move to Next Screen" },
-                () => cl.host.windows.moveToNextScreen(win.window, cl.setting("animationDuration"))), { symbol: "display.2" }),
+            command("moveToNextScreen", "Move to Next Screen", moveToNextScreen, { symbol: "display.2" }),
+            command("restore", "Restore", restore, { symbol: "arrow.uturn.backward", keywords: ["undo", "previous", "size"] }),
             ...LAYOUTS.map((layout) => command(layout.id, layout.title, (win) => move(win, layout), { symbol: layout.symbol, keywords: KEYWORDS[layout.id] ?? ["snap", "tile"] })),
             command("move", "Move to Layout…", (win, { layout }) => {
                 const found = typeof layout === "string"
@@ -289,4 +341,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { layoutFrame, LAYOUTS })
+module.exports = Object.assign(plugin, { layoutFrame, placedFrame, LAYOUTS })
