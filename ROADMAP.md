@@ -205,7 +205,7 @@ Search and ranking (2026-12-30):
 Everyday commands (2026-12-29):
 - [ ] Sleep, Start Screen Saver, Toggle Dark Mode; Empty Trash asks first; Restart, Shut Down and Log Out ask first
 - [ ] Start Dictation with the cursor in a text field
-- [ ] **Emoji**: the grid opens fast, `lol` finds 😂, and a pick lands in the text field; typing stays quick
+- [x] **Emoji**: the grid opens fast, `lol` finds 😂, and a pick lands in the text field; typing stays quick
 - [ ] Emoji & Symbols opens in the browser, VS Code and Notes, and a pick lands in the text field
 - [ ] the settings window, a plugin's page: icons, an alias typed there, a command switched off and on
 - [ ] close the launcher with a text and open it again: the text is there and selected; arrow up in the empty field brings back earlier texts, and moves in the list as before elsewhere
