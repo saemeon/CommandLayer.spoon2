@@ -39,8 +39,10 @@ const AGENT = {
         },
         "To configure it": {
             "docs/configuration.md": "the settings and key files, with examples",
-            "docs/events.md": "commands on an event, a button on the desktop, and questions from a script",
             "docs/reference.md": "every plugin with its commands, prefixes and settings",
+        },
+        "To run its commands from outside": {
+            "docs/events.md": "start here to run a command from the command line or as an agent, and for events, widgets and scripts",
         },
         "To use it": {
             "README.md": "what it does, and how to install it",

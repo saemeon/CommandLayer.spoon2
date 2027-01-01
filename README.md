@@ -312,14 +312,14 @@ Keys while the launcher is open, most of them as in VS Code:
 [More](docs/using.md)
 
 > [!WARNING]
-> Hammerspoon needs the permission to control other apps, which macOS calls [System & App Protection Override](docs/using.md#permissions) (before 27.3, Device Control and Data Access). With it, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
+> Hammerspoon needs the permission to control other apps, which macOS calls [System & App Protection Override](docs/using.md#permissions) (before 27.3, Device Control and Data Access). With it, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents. There is [a limited way](docs/events.md#from-the-command-line-and-with-an-agent) for them to run the commands you choose.
 
 ## Documentation
 
 - [How it works](docs/how-it-works.md): the parts, and the way from a key to a finished command
 - [Using the launcher](docs/using.md): keys, lists, actions and permissions
 - [Configuration](docs/configuration.md): the settings window, the files, and examples
-- [From outside](docs/events.md): commands on an event, a button on the desktop, and questions from a script
+- [From outside](docs/events.md): commands on an event, a button on the desktop, [the command line and agents](docs/events.md#from-the-command-line-and-with-an-agent), and questions from a script
 - [Writing a plugin](docs/plugins.md): an example, its settings, and working with a coding agent
 - [Reference](docs/reference.md): every plugin, prefix and setting
 
