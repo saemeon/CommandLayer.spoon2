@@ -15,17 +15,17 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Ideas
 - **Plugins that could come next.** The owner picks. What is built is in `docs/reference.md`. Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
   - Small: a new file from a folder of templates. Add the selected text to what is copied.
-  - Small to medium: go to a folder in an Open or Save dialog, to be tried first. The recent documents of one app, if Spotlight can answer it. Jira, with a token.
+  - Small to medium: the recent documents of one app, if Spotlight can answer it. Jira, with a token.
 - **The launcher itself.**
   - Small: send the typed text to a web search or another command although rows match.
-  - Medium: collect several rows, then act on all. Pick from the lines that a script gives. Pass the result of a command to the next one.
+  - Medium: collect rows of any kind, not only files, then act on all: an argument that says it takes several items, and `cmd+k` with only the actions that fit all of them; `core/` and a new contract version. Pick from the lines that a script gives. Pass the result of a command to the next one.
 - **Decided against** (`devdocs/log.md`): Dia, a chat window, a speed test, a tool for regular expressions, widgets, suggested keybindings.
 - Voice, what is left to try (`devdocs/voice.md`): a list of what was heard and what was picked, to work from real mistakes; Whisper in place of Apple's recogniser; Siri, "maybe for later" (owner): a shortcut that passes a sentence on, by a way without `hs2`, or Siri AI once it is out of its preview.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - Beside a row: tags. Instead of a list: a grid. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
 - The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).
 - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
-- More under `cmd+k` for a command, as Raycast has (owner, 2026-12-29, by voice): Copy Link (`plugins/urlhandler.js` runs one), Configure Command and Configure Plugin (the settings window at that place), Reset Ranking.
+- More under `cmd+k` for a command, as Raycast has (owner, 2026-12-29, by voice): Reset Ranking. The others are built.
 - From Raycast's settings pages (screenshots of the owner, 2026-12-29, "for completeness", to be discussed): suggested keybindings.
 - From Raycast's built-in extensions, left out: contacts (no `hs.*` call), Focus, notes, typing practice, widgets, AI, MCP.
 - Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
@@ -243,6 +243,14 @@ Apps, windows, dates and links (2027-01-01):
 - [ ] a snippet of your own pastes into the app in front, also after a question; `${selectedText}` in it reads that app
 - [ ] `revealIfOpen` goes to the open tab in Brave and in Safari; a link with `application` opens in that app
 - [ ] `scholar networks` opens Google Scholar with its results (your own `quicklinks.links` replace the shipped ones)
+
+Files, PDFs and links to commands (2027-01-01):
+- [ ] Paste Latest Screenshot in Mail, Slack, a browser and a text editor; a new screenshot is found soon after its thumbnail is gone
+- [ ] Split into Pages, Extract Text and Make Smaller, on PDFs selected in Finder and with `cmd+k`, also on the Desktop
+- [ ] Add to Collection goes back to the list; "All N Items" in `collection ` opens the actions, and one runs on all
+- [ ] with `"filedialog.enabled": true`: Go to Folder in Dialog in an Open and a Save dialog, as a window and as a sheet, also in TextEdit
+- [ ] with URL Handler on: Copy Link on a command, its question is readable in full, and the copied link runs the command with its arguments
+- [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Plugin on a command and on a list
 
 Your own files:
 - [ ] a row from `spoons.methods` runs with a real Spoon

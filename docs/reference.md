@@ -23,6 +23,7 @@ A prefix of a word ends with a space.
 | `calendar ` | Calendar | [Calendar](#calendar) |
 | `chatgpt ` | ChatGPT: Ask… | [ChatGPT](#chatgpt) |
 | `claude ` | Claude: Ask… | [Claude](#claude) |
+| `collection ` | Collection | [Collection](#collection) |
 | `context ` | Context | [Context](#context) |
 | `daily ` | Obsidian: Append to Daily Note… | [Obsidian](#obsidian) |
 | `displays ` | Displays | [Displays](#displays) |
@@ -51,6 +52,7 @@ A prefix of a word ends with a space.
 | `remind ` | Calendar: Add Reminder… | [Calendar](#calendar) |
 | `reminders ` | Reminders | [Calendar](#calendar) |
 | `repos ` | Your Repositories | [GitHub](#github) |
+| `screenshots ` | Screenshots | [Files](#files) |
 | `sessions ` | Claude Sessions | [Claude](#claude) |
 | `shortcuts ` | Shortcuts | [Shortcuts](#shortcuts) |
 | `slack ` | Slack | [Slack](#slack) |
@@ -231,6 +233,12 @@ Can use the Codicon font: brew install --cask font-codicon.
 
 Prefix: `icons `
 
+### Collection
+
+Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is kept until you clear it or Hammerspoon reloads.
+
+Prefix: `collection `
+
 ### Context
 
 Lists what you can do with what is in front of you: the Finder selection, the web page, the selected text and the window. The actions come from the other plugins.
@@ -283,15 +291,15 @@ Keeps the rows you choose at the top of the first list. Press cmd+k on a row, su
 
 ### Files
 
-Lists recent files and finds files by name, with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. A second list has your downloads, the latest first.
+Lists recent files and finds files by name, with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. Two more lists have your downloads and your screenshots, the latest first. Pastes the latest screenshot.
 
-Prefix: `files `, `downloads `
+Prefix: `files `, `downloads `, `screenshots `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `files.downloadsFolder` | `"~/Downloads"` | The folder of your downloads. Spotlight must know it. |
 | `files.recentDays` | `7` | How many days back a file counts as recently used. |
-| `files.recentLimit` | `25` | At most this many recent files before anything is typed, and downloads. |
+| `files.recentLimit` | `25` | At most this many recent files before anything is typed, downloads and screenshots. |
 | `files.searchLimit` | `200` | At most this many files found by typing. |
 | `files.searchRoot` | `"~"` | The folder file search looks in. |
 
@@ -486,6 +494,12 @@ Prefix: `obsidian `, `daily `
 | --- | --- | --- |
 | `obsidian.vault` |  | The name of the vault for new notes and the daily note. Empty takes the one that you opened last. |
 
+### Open and Save Dialogs
+
+Experimental. Takes the Open or Save dialog in front to a folder that you pick in the launcher. It uses macOS's own Go to the Folder field.
+
+Off as shipped.
+
 ### Other Spoons
 
 Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings, and set its properties.
@@ -496,6 +510,14 @@ Prefix: `spoons `
 | --- | --- | --- |
 | `spoons.methods` |  | Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args. |
 | `spoons.skip` | `["CommandLayer","TextCapture"]` | Spoons whose actions are not offered, such as one that has a plugin of its own. |
+
+### PDF
+
+Splits a PDF into its pages, takes its text out and makes it smaller: the PDFs selected in Finder, or one from the list. The result is new and beside the original, which stays as it is. qpdf, pdftotext and macOS do the work.
+
+Can use qpdf: brew install qpdf.
+
+Can use pdftotext: brew install poppler.
 
 ### Perplexity
 

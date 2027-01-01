@@ -1797,3 +1797,15 @@ Four agents each described the core from another side, to find the clearest expl
 Owner: "we really need to nail the documentation of the core and the model". `docs/how-it-works.md` is made from the four descriptions, and the README has the short version. It starts from one example, the row for Mail, since definitions first were "a bit too abstract" (owner).
 - Commands act on **items**. That is the word of the code and of VS Code's `viewItem`; "thing" only explains it, and "object" is a word of JavaScript.
 - "Source" may still change (owner). CommandProvider would be wrong, since a source gives rows; RowProvider would be right, but would rename `sources` in the plugins and in the settings of people.
+
+## [2027-01-01] done | Screenshots, PDFs, a collection of files, and links to commands
+Chosen by the owner, built in two sessions, merged in 0.136.0. Tested against the fake host, the PDF tools also with the real programs; what has to be seen is in "See it on screen".
+- Paste Latest Screenshot and `screenshots `; Split into Pages, Extract Text and Make Smaller; the collection, whose "All N Items" is one item with many paths, so the file actions take it as they are.
+- Copy Link asks before it adds a command to `urlhandler.commands`, since any web page can then run it. Configure Command and Configure Plugin open the settings window at that place.
+- Go to Folder in Dialog is off as shipped: it types into macOS's own path field and is not proved on screen.
+
+## [2027-01-01] finding | What makes a PDF smaller
+`qpdf` saves next to nothing on a scan. macOS's filter "Reduce File Size" took a scan of 600 dpi from 4.47 to 0.20 MB, but made one of 150 dpi twelve times larger. So both are tried, and the filter counts only when it saves 10% more. It lowers pictures to 144 dpi.
+
+## [2027-01-01] finding | A key for one Mac does nothing on its first press
+A `global` key with a `hostName` condition does nothing on the first press after a reload, as the name is read only then. Documented, not changed.
