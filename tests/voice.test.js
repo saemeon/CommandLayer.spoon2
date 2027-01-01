@@ -149,6 +149,18 @@ describe("voice", () => {
         assert.deepEqual(await dictate("VoiceInput: no microphone"), [[theme], [], ["Voice: no microphone"]])
     })
 
+    it("has a key in every app while the Spoon is loaded, which the person can change or take away", () => {
+        const keys = (names, keybindings = null) => {
+            const { kernel, problems } = setup([plugin("voice")], { keybindings, services: { spoons: { list: () => names.map((name) => ({ name, actions: [] })), properties: () => [], call: () => ({ found: false }) } } })
+            return [problems, kernel.chords().global]
+        }
+        assert.deepEqual(keys([]), [[], []])
+        assert.deepEqual(keys(["VoiceInput"]), [[], ["ctrl+alt+v"]])
+        // The same key in the person's own file, as the documentation said before, is no mistake.
+        assert.deepEqual(keys(["VoiceInput"], '[{ "key": "ctrl+alt+v", "global": true, "command": "voice.search" }]'), [[], ["ctrl+alt+v"]])
+        assert.deepEqual(keys(["VoiceInput"], '[{ "key": "ctrl+alt+v", "command": "-voice.search" }]'), [[], []])
+    })
+
     // `heard` is what the listener gives once it is told to finish.
     function world({ heard = { text: "" }, built = true, error = "", settings = {}, plugins = [], services = {}, extra = [] } = {}) {
         const calls = []

@@ -285,6 +285,26 @@ describe("settings window", () => {
         assert.deepEqual(shown("Appearance"), own)
     })
 
+    it("has a page beside the launcher's own for a plugin whose settings name one, also while it is off", () => {
+        const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const source = ["const CATEGORIES = .*\n", "const mainPages = [\\s\\S]*?\n}\\)\n"].map((each) => new RegExp(each).exec(html)?.[0]).join("")
+        for (const settings of ["{}", '{ "voice.enabled": false }']) {
+            const { state } = launcher({ "settings.json": settings }, [plugin("aliases"), plugin("voice")])
+            const pages = new Function("state", "groupOf", `${source}; return mainPages`)(state(), (setting) => setting.key.split(".")[0])
+            const groups = [{ id: "Search" }, { id: "aliases", plugin: true }, { id: "voice", plugin: true }]
+            assert.deepEqual(pages(groups), [{ page: "set:Voice", title: "Voice", group: groups[2] }])
+        }
+    })
+
+    it("lists the keys that a person starts with on the page General", () => {
+        const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const source = /const firstKeys = [\s\S]*?\)\)\)\n/.exec(html)?.[0]
+        const { state } = launcher({ "keybindings.json": '[{ "key": "ctrl+alt+v", "global": true, "command": "voice.search" }, { "key": "ctrl+alt+d", "global": true, "command": "demo.other" }, { "key": "cmd+j", "command": "voice.dictate" }]' }, [plugin("voice")])
+        const keys = (mains) => new Function("state", "isStart", `${source}; return firstKeys`)(state(), (list) => list.name === "root")(mains).map((each) => [each.key, each.what.name ?? each.what.command])
+        assert.deepEqual(keys([{ group: { id: "voice" } }]), [["cmd+space", "root"], ["ctrl+alt+v", "voice.search"]])
+        assert.deepEqual(keys([]), [["cmd+space", "root"]])
+    })
+
     it("sets the settings of a preset at once, and takes out what is the default", () => {
         const { send, settings, state } = launcher({ "settings.json": '{ "demo.size": 5, "ranking.usage": "frequency" }' }, [plugin("ranking")])
         const { presets } = state().plugins.find((each) => each.name === "ranking")

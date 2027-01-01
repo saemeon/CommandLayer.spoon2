@@ -839,6 +839,12 @@ function settingGroups() {
     return [...groups.values()].sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title))
 }
 
+// A category that is none of the launcher's own is a page beside them: that of the plugin whose settings name it.
+const mainPages = (groups) => groups.filter((group) => group.plugin).flatMap((group) => {
+    const named = state.settings.find((setting) => groupOf(setting) === group.id && setting.category && !CATEGORIES.includes(setting.category))
+    return named ? [{ page: `set:${named.category}`, title: named.category, group }] : []
+})
+
 // What belongs to a page of the launcher too, and has its own page elsewhere: the settings of plugins that name
 // the page as their category, and beside the fallbacks whether the first list offers them.
 function withRelated(group, groups) {
@@ -926,6 +932,11 @@ function aboutPage() {
 const commandsOf = (rows) => rows.length ? [el("h3", {}, "Commands"), el("p", {}, "Click a row to change its keybindings. A command that is off is in no list, and keeps its keybindings."), keyTable(rows, true)] : []
 const keysOf = (rows) => rows.length ? [el("h3", {}, "Keybindings"), keyTable(rows)] : []
 
+// The keys that a person starts with: those of every app that open the first list, or belong to a plugin with a main page.
+const firstKeys = (mains) => state.keybindings.filter((each) => each.key && each.global && !each.removed
+    && (each.what.name ? state.lists.some((list) => isStart(list) && list.name === each.what.name) : mains.some(({ group }) => group.id === each.plugin)))
+const firstKeysOf = (rows) => rows.length ? [...keysOf(rows), el("p", {}, "These work in every app. All others are under ", el("a", { href: "#", onclick: (event) => { event.preventDefault(); show("keys") } }, "Keybindings"), ".")] : []
+
 function show(name) {
     page = name
     if (/^list:|^\+$/.test(name)) folded.delete("Lists")
@@ -948,7 +959,8 @@ function draw() {
     const only = (keep) => groups.map((group) => ({ ...group, items: group.items.filter((item) => keep(item, group)) })).filter((group) => group.items.length)
     const changed = only((item) => item.modified)
     const list = state.lists.find((each) => `list:${each.name}` === page)
-    const group = groups.find((each) => `set:${each.id}` === page)
+    const mains = mainPages(groups)
+    const group = groups.find((each) => `set:${each.id}` === page) ?? mains.find((each) => each.page === page)?.group
     if (!list && !group && !["changed", "keys", "problems", "about", "+"].includes(page)) return show("set:General")
 
     const nav = document.querySelector("nav")
@@ -984,7 +996,7 @@ function draw() {
     const lists = state.lists.filter((each) => !each.parent).sort((a, b) => isStart(b) - isStart(a) || nameOfList(a).localeCompare(nameOfList(b)))
     const shared = (each) => lists.filter((other) => nameOfList(other) === nameOfList(each)).length > 1
     nav.replaceChildren(...[
-        ...[entry("changed", "Changed", String(count)), ...groupEntries(false), entry("keys", "Keybindings")],
+        ...[entry("changed", "Changed", String(count)), ...groupEntries(false), ...mains.map((each) => entry(each.page, each.title, "", each.group.off)), entry("keys", "Keybindings")],
         ...section("Lists", [...lists.map((each) => entry(`list:${each.name}`, nameOfList(each), shownPrefix(each.prefix ?? "") || (shared(each) ? each.name : ""), !each.enabled)), entry("+", "New List…")]),
         ...section("Plugins", groupEntries(true)),
         entry("about", "About"),
@@ -1000,7 +1012,7 @@ function draw() {
     else if (page === "about") main.replaceChildren(...aboutPage())
     else if (page === "+") main.replaceChildren(...newList())
     else if (list) main.replaceChildren(...listPage(list))
-    else if (group) main.replaceChildren(...(group.plugin ? pluginPage(group) : [...settingsOf(withRelated(group, groups)), ...presetsFor(group)]))
+    else if (group) main.replaceChildren(...(group.plugin ? pluginPage(group) : [...settingsOf(withRelated(group, groups)), ...(group.id === "General" ? firstKeysOf(firstKeys(mains)) : []), ...presetsFor(group)]))
     const shown = group && !typed.length ? state.pictures.filter((each) => group.id === "Appearance" ? each.isActive : each.plugin === group.id).flatMap(pictureOf) : []
     const aside = document.querySelector("aside")
     aside.replaceChildren(...shown)

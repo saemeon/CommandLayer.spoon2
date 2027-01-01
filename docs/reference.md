@@ -776,7 +776,7 @@ Prefix: `uv `, `uv install `
 
 ### Voice
 
-Say a command instead of typing it, or dictate a text into the app in front. Give Speak a Command and Dictate a key each: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.
+Say a command instead of typing it, or dictate a text into the app in front. Speak a Command has the key ctrl+alt+v, and you can give Dictate one: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.
 
 Needs The Spoon VoiceInput: Load it in your init.js: hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }). It needs macOS 26.
 

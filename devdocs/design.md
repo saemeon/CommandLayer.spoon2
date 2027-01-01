@@ -330,7 +330,7 @@ The words are those of JSON Schema with VS Code's additions. Only `type` is need
 
 What limits a value: `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minLength`, `maxLength`, `pattern` with `patternErrorMessage`, `required`, `additionalProperties: false`, `minItems`, `maxItems`, `uniqueItems`, and every `format` that VS Code checks (`uri`, `date`, `time`, `email`, `regex`, …).
 
-What says more to a person: `description`, one or two sentences on what the setting does; `order`, where what has one comes first; `deprecationMessage`, shown when the file has the setting, which is hidden otherwise. A setting of the kernel itself has a `category`, its page in the settings window; a plugin's settings are on the page of the plugin, and one with a `category` (`General`, `Search`, `Appearance` or `Keybindings`) is on that page too while the plugin is on.
+What says more to a person: `description`, one or two sentences on what the setting does; `order`, where what has one comes first; `deprecationMessage`, shown when the file has the setting, which is hidden otherwise. A setting of the kernel itself has a `category`, its page in the settings window; a plugin's settings are on the page of the plugin, and one with a `category` (`General`, `Search`, `Appearance` or `Keybindings`) is on that page too while the plugin is on. Another `category`, such as `Voice`, is a page beside these, which shows the page of the plugin.
 
 - The name in the window is made from the key: `cloneRoots` is "Clone Roots". There is no field for another name.
 - `default` is what `cl.setting` gives while the file says nothing. One that does not fit its own declaration is a problem of the plugin.

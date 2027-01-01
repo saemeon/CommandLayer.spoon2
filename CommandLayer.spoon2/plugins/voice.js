@@ -26,6 +26,7 @@ module.exports = (cl) => {
         if (error) throw new Error(error)
         return value
     }
+    const isLoaded = () => (cl.host.spoons?.list() ?? []).some(({ name }) => name === SPOON)
     const say = (error) => cl.alert(`Voice: ${String(error?.message ?? error).replace(/^VoiceInput: /, "")}`)
 
     // It listens in the theme of the launcher. A theme that it cannot take is a problem shown, once,
@@ -153,19 +154,19 @@ module.exports = (cl) => {
 
     return {
         name: "voice", displayName: "Voice",
-        description: "Say a command instead of typing it, or dictate a text into the app in front. Give Speak a Command and Dictate a key each: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.",
+        description: "Say a command instead of typing it, or dictate a text into the app in front. Speak a Command has the key ctrl+alt+v, and you can give Dictate one: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.",
         links: { VoiceInput: "https://github.com/saemeon/Spoons2#voiceinput" },
         requires: ["voiceInputLoaded"],
         context: { voiceInputLoaded: {
-            title: "The Spoon VoiceInput", instant: true, get: () => cl.host.spoons.list().some(({ name }) => name === SPOON),
+            title: "The Spoon VoiceInput", instant: true, get: isLoaded,
             hint: 'Load it in your init.js: hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }). It needs macOS 26.',
         } },
         configuration: {
-            silence: { type: "number", default: 1.2, minimum: 0, description: "For how many seconds you are quiet until what you said is sent, and twice as long for Dictate. 0 waits for the key." },
-            languages: { type: "array", items: { type: "string" }, default: ["en_US"], description: "The languages you speak, such as en_US and de_CH. All are listened for at once. Each must be a language of Dictation in System Settings, Keyboard." },
-            prefixes: { type: "array", items: { type: "string" }, default: ["watch"], description: "The prefixes that you can say before a text, such as watch in “watch House”." },
-            lists: { type: "object", additionalProperties: { type: "string" }, default: { project: "projects", repository: "projects", link: "quicklinks.links", folder: "zoxide", tab: "browser.tabs", app: "apps", list: "shell.lists" }, description: "The lists whose rows you can say, each with the word that stands for it, such as in project wiki. It can come first or last." },
-            matchers: { type: "array", items: { type: "string", format: "command" }, default: ["voice.matchName", "voice.matchList", "voice.matchPrefix", "fm.match"], description: "The commands that find what you meant, asked in this order until one finds something: a name, a row of a list such as a project, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens." },
+            silence: { category: "Voice", type: "number", default: 1.2, minimum: 0, description: "For how many seconds you are quiet until what you said is sent, and twice as long for Dictate. 0 waits for the key." },
+            languages: { category: "Voice", type: "array", items: { type: "string" }, default: ["en_US"], description: "The languages you speak, such as en_US and de_CH. All are listened for at once. Each must be a language of Dictation in System Settings, Keyboard." },
+            prefixes: { category: "Voice", type: "array", items: { type: "string" }, default: ["watch"], description: "The prefixes that you can say before a text, such as watch in “watch House”." },
+            lists: { category: "Voice", type: "object", additionalProperties: { type: "string" }, default: { project: "projects", repository: "projects", link: "quicklinks.links", folder: "zoxide", tab: "browser.tabs", app: "apps", list: "shell.lists" }, description: "The lists whose rows you can say, each with the word that stands for it, such as in project wiki. It can come first or last." },
+            matchers: { category: "Voice", type: "array", items: { type: "string", format: "command" }, default: ["voice.matchName", "voice.matchList", "voice.matchPrefix", "fm.match"], description: "The commands that find what you meant, asked in this order until one finds something: a name, a row of a list such as a project, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens." },
         },
         commands: [{
             id: "voice.search", title: "Speak a Command", category: "Voice", keywords: ["speech", "microphone"], icon: { symbol: "mic" },
@@ -178,6 +179,8 @@ module.exports = (cl) => {
         { id: "voice.matchName", title: "Find a Name in What Was Said", palette: false, after: "stay", run: (said, ctx) => spoken.matchName(cl, said, ctx) },
         { id: "voice.matchList", title: "Find a Row of a List in What Was Said", palette: false, after: "stay", run: (said) => spoken.matchList(cl, said, cl.setting("lists")) },
         { id: "voice.matchPrefix", title: "Find a Prefix in What Was Said", palette: false, after: "stay", run: (said) => spoken.matchPrefix(cl, said, cl.setting("prefixes")) }],
+        // It counts in every app, so it is taken only when something can listen.
+        keybindings: isLoaded() ? [{ key: "ctrl+alt+v", command: "voice.search", global: true }] : [],
         dispose: stop,
     }
 }
