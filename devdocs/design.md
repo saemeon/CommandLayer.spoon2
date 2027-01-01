@@ -710,6 +710,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `imdb` | | | `imdb.search` with `{ query }` |
 | `translate` | | | `translate.text` with `{ item }`, `translate.into` with `{ item, language }`; the source `translate.answer` in the root, a `text` with the id `translation`. It waits for a pause in the typing itself, as a `delay` would hold up every other text |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |
+| `findspoons` | `communitySpoon` (with `url`, and `line` where the list leaves no doubt) | | `findspoons.openPage`, `findspoons.copyLine` with `{ spoon }` (an item); the source `findspoons.list`, read from awesome-hs2 when its picker opens. It installs nothing |
 | `spoons` | `spoonAction`, `spoonMethod`, `spoonTextMethod`, `spoonList` | | `spoons.run` with `{ spoon, action }`, `spoons.call` with `{ spoon, method, args, fallback }`; `spoons.callWithText` and `spoons.pickFrom` take a row of `spoons.methods` |
 
 Commands as data: the settings `shell.commands` and `applescript.scripts` hold a person's own

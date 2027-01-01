@@ -9,7 +9,7 @@ The start page opens by itself once, on the very first start. It shows the permi
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
 - What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Colours](#colours), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
-- When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [Permissions](#permissions)
+- When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [More Spoons](#more-spoons), [Permissions](#permissions)
 
 ## Lists and prefixes
 
@@ -489,6 +489,10 @@ A command can require a state: "Watch" can need Tailscale on and the speaker on 
 ## Plugins that are off
 
 A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, Todoist, Notion, Linear, Slack, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+
+## More Spoons
+
+`find spoons ` lists the Spoons that others have made. A pick opens the page of one. [Read its code before you load it](configuration.md#find-a-spoon).
 
 ## Permissions
 

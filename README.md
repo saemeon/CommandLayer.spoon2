@@ -220,6 +220,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Key Panel](docs/reference.md#key-panel): the media controls as tiles with keys
 - [Codicons](docs/reference.md#codicons): VS Code's icons
 - [Other Spoons](docs/reference.md#other-spoons): the actions of every Spoon you have loaded
+- [Find Spoons](docs/reference.md#find-spoons): the Spoons that others have made
 - [Ambient Context](docs/reference.md#ambient-context): keys that depend on the clipboard or the network
 - [States](docs/reference.md#states): what a command needs before it runs
 - [Secure Input](docs/reference.md#secure-input): a warning when macOS blocks the launcher's key presses

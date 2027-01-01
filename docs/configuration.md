@@ -602,6 +602,17 @@ RichChooser draws [the list](#a-list-drawn-by-richchooser). KeyPanel draws the [
 hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spoon2/releases/latest/download/TextCapture.spoon2.zip" })
 ```
 
+### Find a Spoon
+
+`find spoons ` lists the Spoons of the community list [awesome-hs2](https://github.com/hugoh/awesome-hs2) with what each does, and marks those you have loaded. It goes by the name, so another Spoon of the same name is marked too. A pick opens the page of the Spoon. "Copy Line for init.js", under `cmd+k`, copies the line that installs and loads it, such as `hs.spoons.use("ColorPicker", { source: "treyg/hs2-spoons" })`.
+
+- **Read the code of a Spoon before you load it.** A Spoon can do all that Hammerspoon can: read your screen, press keys, run programs. The Spoons of the list are not reviewed.
+- The launcher installs nothing and does not change your `init.js`. You paste the line there yourself. The page of the Spoon says whether it also needs hotkeys, settings or `start: true`.
+- A Spoon has no such line when its name and its folder on GitHub do not match. Its page says how to install it.
+- The list is fetched from GitHub when you open it, and kept for a day or until Hammerspoon reloads.
+
+### The actions of a Spoon
+
 The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and `spoons ` lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](plugins.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
 
 ```json
