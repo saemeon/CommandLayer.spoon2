@@ -1,5 +1,6 @@
 // Changes the selected text in its place: JSON through jq, upper and lower case, Base64 and web
-// addresses. Pastes what was copied without its formatting or as Markdown, and makes hashes and UUIDs.
+// addresses. Pastes what was copied without its formatting or as Markdown, counts words, and makes hashes,
+// UUIDs and passwords.
 
 "use strict"
 
@@ -28,6 +29,39 @@ const SHORT = 60
 const HASHES = { "SHA-256": "256", "SHA-512": "512", "SHA-1": "1", MD5: null }
 // What a text that was no text before it was encoded looks like.
 const NO_TEXT = /[\0\ufffd]/
+
+// Without the letters and digits that look like another one: l, I, O, 0 and 1.
+const LETTERS = ["abcdefghijkmnopqrstuvwxyz", "ABCDEFGHJKLMNPQRSTUVWXYZ", "23456789"]
+const SIGNS = "-_.!?@#%+=*:"
+
+/**
+ * A password with at least one character of each set; each that fits is equally likely.
+ * @param {number[]} bytes Random, from 0 to 255
+ * @param {number} length
+ * @param {string[]} sets
+ * @returns {string | null} null when the bytes do not give one
+ */
+function passwordFrom(bytes, length, sets) {
+    const all = sets.join("")
+    // A byte above the last whole multiple would make the first characters likelier.
+    const indexes = bytes.filter((byte) => byte < 256 - 256 % all.length).map((byte) => byte % all.length)
+    for (let from = 0; from + length <= indexes.length; from += length) {
+        const password = indexes.slice(from, from + length).map((index) => all[index]).join("")
+        if (sets.every((set) => [...set].some((character) => password.includes(character)))) return password
+    }
+    return null
+}
+
+/** As a word processor counts: what stands between spaces and has a letter or a digit is a word. */
+function countsOf(text) {
+    const characters = [...text.replace(/\r\n/g, "\n")]
+    return {
+        words: text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length,
+        characters: characters.filter((each) => each !== "\n").length,
+        withoutSpaces: characters.filter((each) => !/\s/.test(each)).length,
+        lines: text.split("\n").filter((line) => line.trim()).length,
+    }
+}
 
 const short = (text) => { const line = text.trim().replace(/\s+/g, " "); return line.length > SHORT ? `${line.slice(0, SHORT)}…` : line }
 
@@ -93,6 +127,26 @@ function plugin(cl) {
         return undefined
     }
 
+    async function count({ item }, ctx) {
+        const text = await textOf(item, ctx)
+        if (!text.trim()) { cl.alert(NOTHING); return undefined }
+        const counts = countsOf(text)
+        const said = (number, unit) => `${number.toLocaleString()} ${unit}${number === 1 ? "" : "s"}`
+        cl.alert(`${item ? "" : "Copied text: "}${said(counts.words, "word")}\n${said(counts.characters, "character")}, ${counts.withoutSpaces.toLocaleString()} without spaces\n${said(counts.lines, "line")} with text`)
+        return counts
+    }
+
+    async function generatePassword() {
+        const length = cl.setting("passwordLength")
+        // macOS's own source of random numbers for keys. 16 times as many as needed, as some are left out.
+        const { code, stdout } = await cl.exec("/usr/bin/openssl", ["rand", "-hex", String(length * 16)])
+        const bytes = code === 0 ? (stdout.match(/[0-9a-f]{2}/g) ?? []).map((each) => parseInt(each, 16)) : []
+        const password = passwordFrom(bytes, length, cl.setting("passwordSigns") ? [...LETTERS, SIGNS] : LETTERS)
+        if (!password) { cl.alert("No password could be made"); return }
+        await cl.executeCommand("system.copy", { text: password, isPrivate: true })
+        cl.alert(`Copied a password of ${length} characters`)
+    }
+
     // `clipboard` is empty for a private copy, so the formatted form of one is not read either.
     async function pasteAs(isMarkdown, ctx) {
         const text = await cl.contextValue(ctx, "clipboard")
@@ -106,9 +160,13 @@ function plugin(cl) {
 
     return {
         name: "text", displayName: "Text",
-        description: "Changes the selected or copied text: formats JSON with jq, changes upper and lower case, and encodes Base64 and web addresses. Pastes a copy without its formatting, or as Markdown with pandoc. Makes hashes and UUIDs.",
+        description: "Changes the selected or copied text: formats JSON with jq, changes upper and lower case, and encodes Base64 and web addresses. Pastes a copy without its formatting, or as Markdown with pandoc. Counts words, and makes hashes, UUIDs and passwords.",
         links: { jq: "https://jqlang.org", pandoc: "https://pandoc.org" },
-        configuration: { indent: { type: "integer", minimum: 1, maximum: 7, default: 2, description: "How many spaces each level of formatted JSON is indented." } },
+        configuration: {
+            indent: { type: "integer", minimum: 1, maximum: 7, default: 2, description: "How many spaces each level of formatted JSON is indented." },
+            passwordLength: { type: "integer", minimum: 12, maximum: 128, default: 20, description: "How many characters a generated password has." },
+            passwordSigns: { type: "boolean", default: true, description: `Whether a generated password has signs (${SIGNS}) beside letters and digits.` },
+        },
         context: { jqInstalled: { title: "jq", instant: true, get: () => cl.host.hasProgram("jq"), hint: "brew install jq" }, pandocInstalled: { title: "pandoc", instant: true, get: () => cl.host.hasProgram("pandoc"), hint: "brew install pandoc" } },
         commands: [
             { ...json("formatJson", "Format JSON", () => ["--indent", String(cl.setting("indent"))]), keywords: ["beautify", "pretty"] },
@@ -145,10 +203,12 @@ function plugin(cl) {
                 id: "text.pasteUuid", title: "Paste UUID", category: "Text", keywords: ["guid", "random", "insert"], icon: { symbol: "key" },
                 run: async () => cl.executeCommand("system.paste", { text: (await cl.exec("/usr/bin/uuidgen", [])).stdout.trim().toLowerCase() }),
             },
+            { id: "text.count", title: "Count Words", category: "Text", keywords: ["word count", "characters", "length"], icon: { symbol: "number" }, args: HANDED, run: count },
+            { id: "text.generatePassword", title: "Generate Password", category: "Text", keywords: ["random", "secure", "secret"], icon: { symbol: "key" }, run: generatePassword },
             { id: "text.pastePlain", title: "Paste as Plain Text", category: "Text", keywords: ["formatting", "unformatted"], icon: { symbol: "doc.plaintext" }, run: (args, ctx) => pasteAs(false, ctx) },
             { id: "text.pasteMarkdown", title: "Paste as Markdown", category: "Text", keywords: ["pandoc", "html"], icon: { symbol: "doc.text" }, requires: ["pandocInstalled"], run: (args, ctx) => pasteAs(true, ctx) },
         ],
     }
 }
 
-module.exports = Object.assign(plugin, { CASES })
+module.exports = Object.assign(plugin, { CASES, passwordFrom, countsOf })

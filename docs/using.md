@@ -233,11 +233,33 @@ Split and Make Smaller need [qpdf](https://qpdf.readthedocs.io): `brew install q
 ## Text and questions
 
 - "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result.
+- "Fix Spelling and Grammar", "Improve Writing" and "Make Shorter" [rewrite the selected text](#rewriting-a-text) in its place.
 - "Encode or Decode…" does the same for Base64 and for text in a web address. It shows each result before you pick.
 - "Copy Hash…" copies the SHA-256, SHA-512, SHA-1 or MD5 of the selected text, or of the file selected in Finder. "Paste UUID" pastes a new one.
+- "Count Words" shows the words, characters and lines of the selected text, or of the text that you copied.
+- "Generate Password" copies a new password of 20 characters. It is not shown. It is marked as private, as password managers do it, so a clipboard history such as Maccy leaves it out. `text.passwordLength` and `text.passwordSigns` change what it is made of.
 - "Paste as Plain Text" pastes what you copied without its formatting. "Paste as Markdown" keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After both, the clipboard holds the pasted form.
 - "Insert Snippet…" pastes a text of your own, with today's date, the clipboard or your answer filled in. You write them in [the settings](configuration.md#snippets), and each is also a row in the launcher. To have a text appear while you type, such as your name for `;sig`, load the Spoon [Snippets](https://github.com/treyg/hs2-spoons). Its snippets are then in the launcher too.
 - `claude `, `chatgpt `, `gemini ` and `perplexity ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts`. ChatGPT and Perplexity open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. Gemini takes no question in its address: the question is copied, and you paste it into the page.
+
+### Translating
+
+- Type a text and its language, such as `good morning in german` or `guten Morgen auf Englisch`. When you stop typing, the translation is a row. Pick it to copy it. The name of the language has to be the last word. A text that starts with a number is left to [units and dates](#sums-and-dates).
+- "Translate" translates the selected text into the first of your languages, `translate.languages`, and a text in that language into the next. "Translate Into…" asks for the language.
+
+macOS translates on this Mac. Download the languages first: System Settings, General, Language & Region, Translation Languages.
+
+### Rewriting a text
+
+Select a text in any app and pick "Fix Spelling and Grammar", "Improve Writing" or "Make Shorter". The answer replaces the selection after one to six seconds. Apple's language model on this Mac writes it, and no text leaves the Mac. The language of the text stays. You can add [your own](configuration.md#rewriting-a-text).
+
+- Undo in the app (`cmd+z`) brings the old text back. The new one stays on the clipboard.
+- Read the result. The model overlooks mistakes, above all in German, and "Improve Writing" and "Make Shorter" can change the meaning. A text that gives orders, such as "answer only with…", can mislead it.
+- A text can have 2,000 characters, as the model loses sentences of a longer one.
+- Nothing changes, and the launcher says so, when the answer is empty, when a correction has lost or gained a part, and when nothing is selected. A password field counts as nothing selected.
+- When you select something else before the answer is there, the answer is copied and not pasted.
+
+It needs macOS 27 with Apple Intelligence. Accept the model's terms once with `sudo fm license`. On a Mac without it, "Rewrite Selected Text…" says what is missing, and the others are not shown.
 
 ## Notes
 
@@ -335,6 +357,8 @@ Toggle Hidden Files shows or hides the files in Finder whose names start with a 
 Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
 
 `ports ` lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
+
+"Copy Local IP Address" copies the address of this Mac in your own network. "Copy Public IP Address" copies the one that websites see. For that it asks [ipify](https://www.ipify.org), and only when you pick it. `myip.service` names another website.
 
 ## Displays and keyboard layouts
 

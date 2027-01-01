@@ -369,6 +369,86 @@ describe("translate", () => {
         for (const text of ["The cat sat on the mat", "Où est la bibliothèque ?"]) await made.kernel.executeCommand("translate.text", { item: text })
         assert.deepEqual(made.asked, [["en", "de"], ["fr", "en"]])
     })
+
+    describe("as you type", () => {
+        const { parsePhrase } = plugin("translate")
+        // `pause()` lets the time pass that the typing has to pause for.
+        const typing = async ({ guesses = { en: 0.9 }, status = "installed", languages = ["en", "de"] } = {}) => {
+            const made = { asked: [], translated: [], timers: [] }
+            const services = {
+                translation: { status: async (from, to) => { made.asked.push([from, to]); return status }, translate: async (text) => { made.translated.push(text); return `<${text}>` } },
+                after: (seconds, run) => { made.timers.push({ seconds, run }) },
+            }
+            Object.assign(made, launcher("translate", () => ({ stdout: JSON.stringify(guesses) }), { services, settings: { "translate.languages": languages } }))
+            const pause = async () => { for (const { run } of made.timers.splice(0)) run(); for (let i = 0; i < 12; i++) await tick() }
+            made.kernel.enter()
+            await tick()
+            await pause()
+            return Object.assign(made, { pause, rows: () => made.host.view.rows.filter((row) => row.id === "translation") })
+        }
+
+        it("reads a text with a language behind it, by any of the language's names", () => {
+            const own = ["en", "de-CH"]
+            assert.deepEqual(parsePhrase("good morning in german", own), { text: "good morning", to: "de-CH" })
+            assert.deepEqual(parsePhrase(" Good morning into  French ", own), { text: "Good morning", to: "fr" })
+            assert.deepEqual(parsePhrase("Guten Morgen auf Englisch", own), { text: "Guten Morgen", to: "en" })
+            assert.deepEqual(parsePhrase("see you in an hour in español", own), { text: "see you in an hour", to: "es" })
+        })
+
+        it("leaves times, dates, units and every other text alone", async () => {
+            const taken = { dates: ["time in tokyo", "9am new york in zurich", "15:30 in new york"], units: ["20 km in miles", "20 usd in chf", "$20 in eur"] }
+            for (const text of taken.dates) assert.ok(plugin("dates").readQuestion(text, Date.UTC(2027, 0, 1)), text)
+            for (const text of taken.units) assert.ok(plugin("units").parseConversion(text), text)
+            const made = await typing()
+            for (const text of [...taken.dates, ...taken.units, "20 km in german", "in german", "german", "good morning in germany", "good morning in german class", "a in german", "built in", "?! in german"]) {
+                assert.equal(parsePhrase(text, ["en", "de"]), null, text)
+                await made.host.type(text)
+            }
+            assert.deepEqual([made.timers, made.asked], [[], []])
+        })
+
+        it("asks once the typing pauses, and only for the last text", async () => {
+            const made = await typing()
+            for (const text of ["good morning in german", "good mornings in german"]) await made.host.type(text)
+            assert.deepEqual([made.timers.map(({ seconds }) => seconds), made.asked], [[0.6, 0.6], []])
+            await made.pause()
+            assert.deepEqual([made.asked, made.translated], [[["en", "de"]], ["good mornings"]])
+            assert.equal(made.host.execs.filter(({ command }) => command === "/usr/bin/osascript").length, 1)
+            assert.deepEqual(made.rows().map(({ label, description }) => [label, description]), [["<good mornings>", "good mornings · English to German"]])
+        })
+
+        it("copies the translation that is picked, and keeps it out of the history", async () => {
+            const made = await typing()
+            await made.host.type("good morning in german")
+            await made.pause()
+            await made.host.pick("<good morning>")
+            await made.pause()
+            assert.deepEqual(made.calls, [["system.copy", { text: "<good morning>" }]])
+            assert.ok(made.host.saved)
+            assert.ok(!JSON.stringify(made.host.saved).includes("<good morning>"))
+        })
+
+        it("never takes the text for one in the language that was asked for", async () => {
+            const made = await typing({ guesses: { de: 0.9, fr: 0.01 } })
+            await made.host.type("menu in german")
+            await made.pause()
+            const none = await typing({ guesses: {} })
+            await none.host.type("xy in english")
+            await none.pause()
+            assert.deepEqual([made.asked, none.asked], [[["fr", "de"]], [["de", "en"]]])
+        })
+
+        it("says what to download, and nothing about a pair that macOS does not have", async () => {
+            const made = await typing({ status: "supported" })
+            await made.host.type("good morning in german")
+            await made.pause()
+            assert.deepEqual(made.rows().map(({ label, enabled }) => [label, enabled]), [["Download English and German to translate this", false]])
+            const none = await typing({ status: "unsupported" })
+            await none.host.type("good morning in german")
+            await none.pause()
+            assert.deepEqual([none.rows(), none.translated], [[], []])
+        })
+    })
 })
 
 describe("the sessions of Claude Code", () => {
@@ -754,6 +834,72 @@ describe("zotero", () => {
         const made = world(failed(22, "curl: (22) The requested URL returned error: 400"), { settings: { "zotero.style": "nope" } })
         await made.kernel.executeCommand("zotero.copyReference", { item: { kind: "zoteroItem", id: "AAAA1111" } })
         assert.deepEqual([made.alerts, made.calls], [['Zotero has no style "nope"'], []])
+    })
+})
+
+describe("counting words", () => {
+    const { countsOf } = plugin("text")
+    const said = async (selected, copied) => {
+        const made = launcher("text", () => undefined, { context: { wholeSelectedText: () => selected && { kind: "text", id: "selectedText", label: "Selected text", text: selected }, clipboard: () => copied } })
+        await made.kernel.executeCommand("text.count")
+        assert.deepEqual(made.calls, [])
+        return made.alerts
+    }
+
+    it("counts as a word processor does", () => {
+        assert.deepEqual(countsOf("Don't stop – it's well-known.\r\n\r\nÜber 3.5 👍"), { words: 6, characters: 39, withoutSpaces: 33, lines: 2 })
+        assert.deepEqual(countsOf(""), { words: 0, characters: 0, withoutSpaces: 0, lines: 0 })
+    })
+
+    it("says which text it was, and takes the copied one without a selection", async () => {
+        assert.deepEqual(await said("one", "two words"), ["1 word\n3 characters, 3 without spaces\n1 line with text"])
+        assert.deepEqual(await said(undefined, "two words"), ["Copied text: 2 words\n9 characters, 8 without spaces\n1 line with text"])
+        assert.deepEqual(await said(undefined, undefined), ["No text selected or copied"])
+    })
+})
+
+describe("passwords", () => {
+    const { passwordFrom } = plugin("text")
+    const generate = async (settings, answer) => {
+        const made = launcher("text", (args) => answer ?? ({ stdout: require("node:crypto").randomBytes(Number(args[2])).toString("hex") + "\n" }), { settings })
+        await made.kernel.executeCommand("text.generatePassword")
+        return made
+    }
+
+    it("takes each character from a byte, leaves out bytes that are not fair, and a password without each set", () => {
+        // Five characters: 255 is above the last whole multiple of 5, and "aba" has no digit.
+        assert.equal(passwordFrom([255, 0, 1, 0, 2, 5, 4], 3, ["ab", "123"]), "1a3")
+        assert.equal(passwordFrom([0, 1, 0], 3, ["ab", "123"]), null)
+        assert.equal(passwordFrom([], 3, ["ab"]), null)
+    })
+
+    it("copies it as private and never shows it", async () => {
+        const made = await generate({})
+        const [[id, { text, isPrivate }]] = made.calls
+        assert.deepEqual([made.calls.length, id, isPrivate, text.length], [1, "system.copy", true, 20])
+        for (const set of [/[a-z]/, /[A-Z]/, /[2-9]/, /[-_.!?@#%+=*:]/]) assert.match(text, set)
+        assert.deepEqual(made.alerts, ["Copied a password of 20 characters"])
+        assert.ok(!JSON.stringify([made.host.logs, made.host.saved]).includes(text))
+        const [{ command, args }] = made.host.execs
+        assert.deepEqual([command, args], ["/usr/bin/openssl", ["rand", "-hex", "320"]])
+    })
+
+    it("has the length and the characters of the settings", async () => {
+        const made = await generate({ "text.passwordLength": 64, "text.passwordSigns": false })
+        assert.match(made.calls[0][1].text, /^[A-Za-z2-9]{64}$/)
+    })
+
+    it("copies nothing when there are no random numbers", async () => {
+        for (const answer of [{ code: 1, stdout: require("node:crypto").randomBytes(320).toString("hex") }, { stdout: "" }]) {
+            const made = await generate({}, answer)
+            assert.deepEqual([made.calls, made.alerts], [[], ["No password could be made"]])
+        }
+    })
+
+    it("is made with macOS's openssl", { skip: process.platform !== "darwin" && "needs macOS" }, async () => {
+        const passwords = []
+        for (let i = 0; i < 2; i++) passwords.push((await generate({}, { stdout: execFileSync("/usr/bin/openssl", ["rand", "-hex", "320"], { encoding: "utf8" }) })).calls[0][1].text)
+        assert.notEqual(passwords[0], passwords[1])
     })
 })
 

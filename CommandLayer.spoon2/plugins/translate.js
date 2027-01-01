@@ -1,4 +1,5 @@
-// Translates the selected text with macOS's own translation, which works on this Mac.
+// Translates the selected text, and a text typed with its language behind it ("good morning in german"),
+// with macOS's own translation, which works on this Mac.
 
 "use strict"
 
@@ -17,6 +18,13 @@ const OWN_WEIGHT = 10
 const WHERE = "System Settings, General, Language & Region, Translation Languages"
 const SHORT = 200
 
+// What macOS translates into. Each is found by its name in English, in the person's languages and in itself.
+const TARGETS = ["ar", "zh", "nl", "en", "fr", "de", "hi", "id", "it", "ja", "ko", "pl", "pt", "ru", "es", "th", "tr", "uk", "vi"]
+// Only a whole phrase, and the name of a language has to end it. One that starts with a number, or with a
+// currency, is about units, times or dates.
+const PHRASE = /^(?![\d$€£¥+-])(.*\p{L}.*?)\s+(?:in|into|auf|ins)\s+(\p{L}+)$/u
+const PAUSE_SECONDS = 0.6
+
 const base = (language) => language.split("-")[0].toLowerCase()
 
 /**
@@ -29,17 +37,60 @@ function likeliest(guesses, own) {
     return Object.entries(guesses).sort((a, b) => weight(b) - weight(a))[0]?.[0] ?? ""
 }
 
+/** @param {string} language @param {string} inLanguage */
+function nameIn(language, inLanguage) {
+    try { return new Intl.DisplayNames([inLanguage], { type: "language" }).of(language)?.toLowerCase() } catch { return undefined }
+}
+
+/**
+ * The text and the language that a phrase asks for.
+ * @param {string} query
+ * @param {string[]} own The person's languages
+ * @returns {{ text: string, to: string } | null}
+ */
+function parsePhrase(query, own) {
+    const [, text, name] = PHRASE.exec(query.trim()) ?? []
+    if (!text || (text.match(/\p{L}/gu) ?? []).length < 2) return null
+    const wanted = name.toLowerCase()
+    const code = TARGETS.find((each) => ["en", each, ...own].some((inLanguage) => nameIn(each, inLanguage) === wanted))
+    // One of the person's own can say more, such as de-CH.
+    return code ? { text: text.trim(), to: own.find((each) => base(each) === code) ?? code } : null
+}
+
 function plugin(cl) {
     const nameOf = (language) => {
         try { return new Intl.DisplayNames(["en"], { type: "language" }).of(language) ?? language } catch { return language }
+    }
+
+    async function guessesOf(text) {
+        const { code, stdout } = await cl.exec("/usr/bin/osascript", ["-l", "JavaScript", "-e", RECOGNISE], { input: text })
+        return code === 0 ? JSON.parse(stdout) : {}
+    }
+
+    // The translation of what is typed, once the typing pauses. A source's `delay` would hold every other text up too.
+    async function answer({ text, to }, signal) {
+        await new Promise((resolve) => cl.host.after(PAUSE_SECONDS, () => resolve(undefined)))
+        if (signal.aborted) return []
+        const own = cl.setting("languages")
+        // Nobody asks for a language that the text is in already, so that guess is a wrong one.
+        const guesses = Object.fromEntries(Object.entries(await guessesOf(text)).filter(([language]) => base(language) !== base(to)))
+        const from = likeliest(guesses, own) || own.find((each) => base(each) !== base(to))
+        if (signal.aborted || !from) return []
+        const status = await cl.host.translation.status(from, to)
+        if (signal.aborted || !["installed", "supported"].includes(status)) return []
+        const languages = `${nameOf(from)} to ${nameOf(to)}`
+        // The id is not the text: history is kept under it, in a file.
+        const row = { kind: "text", id: "translation", icon: { symbol: "globe" } }
+        if (status === "supported") return [{ ...row, label: `Download ${nameOf(from)} and ${nameOf(to)} to translate this`, description: WHERE, enabled: false }]
+        const result = await cl.host.translation.translate(text, from, to)
+        return signal.aborted ? [] : [{ ...row, label: result, text: result, description: `${text} · ${languages}`, command: "translate.copy" }]
     }
 
     async function translate({ item, language }) {
         const text = (item?.text ?? (typeof item === "string" ? item : "")).trim()
         if (!text) { cl.alert("No text selected"); return undefined }
         const languages = cl.setting("languages")
-        const guessed = await cl.exec("/usr/bin/osascript", ["-l", "JavaScript", "-e", RECOGNISE], { input: text })
-        const from = guessed.code === 0 ? likeliest(JSON.parse(guessed.stdout), languages) : ""
+        const from = likeliest(await guessesOf(text), languages)
         if (!from) { cl.alert("The language of the text could not be recognised"); return undefined }
         // Into the first language, and a text that is in it already into the next one.
         const to = language ?? languages.find((each) => base(each) !== base(from))
@@ -60,7 +111,7 @@ function plugin(cl) {
 
     return {
         name: "translate", displayName: "Translate",
-        description: "Translates the selected text and copies the result. macOS translates it on this Mac, once you have downloaded the languages in System Settings. No text leaves the Mac.",
+        description: "Translates the selected text, or what you type with a language behind it, such as good morning in german, and copies the result. macOS translates it on this Mac, once you have downloaded the languages in System Settings. No text leaves the Mac.",
         configuration: {
             languages: {
                 type: "array", items: { type: "string", pattern: "^[a-z]{2,3}(-[A-Z]{2})?$", patternErrorMessage: "a language code such as en or de-CH" }, default: ["en", "de"], uniqueItems: true,
@@ -74,8 +125,19 @@ function plugin(cl) {
                 args: { item, language: { options: () => cl.setting("languages").map((language) => ({ label: nameOf(language), value: language, description: language })), placeholder: "Into which language" } },
                 run: translate,
             },
+            { id: "translate.copy", title: "Copy Translation", category: "Translate", icon: { symbol: "doc.on.doc" }, palette: false, args: { item: { when: "viewItem == 'text' && id == 'translation'" } }, run: ({ item }) => cl.executeCommand("system.copy", { text: item.text }) },
         ],
+        sources: {
+            "translate.answer": {
+                mode: "search", kinds: ["text"], pickers: ["root"],
+                // Any other text is answered at once: a promise would show "Searching…".
+                rows: (query, ctx, signal) => {
+                    const phrase = parsePhrase(query, cl.setting("languages"))
+                    return phrase ? answer(phrase, signal) : []
+                },
+            },
+        },
     }
 }
 
-module.exports = Object.assign(plugin, { likeliest })
+module.exports = Object.assign(plugin, { likeliest, parsePhrase })
