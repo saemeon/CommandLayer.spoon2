@@ -1830,3 +1830,7 @@ The owner went through the words with me. The pages use them first; models revie
 
 ## [2027-01-01] decision | Changes to the core are listed apart from plugins
 Owner: "clearly mark them in the sense that those are kind of extensions or changes to the core or the workflow model, which is okay, but we just need to be more careful with those because they're not just kind of like plugins we build". They have their own group in the ideas of `ROADMAP.md`, need an agreed design first, and are built one at a time.
+
+## [2027-01-01] decision | Events come from outside
+Owner: "maybe also we should just clearly in the documentation describe how this can be done". A command on an event needs nothing in the core, since `executeCommand` and the links are there. Shortcuts has triggers on the Mac for a display, an app, a time and more (its own texts on macOS 27.2, and Apple's guide), MacWatcher has sleep, wake and the theme, and `init.js` the rest. So no Spoon for events is built. Not tried with a real event.
+- Left open: a command that would have to ask, or asks if the person is sure, opens the launcher though nobody is there.
