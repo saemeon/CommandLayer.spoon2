@@ -1884,3 +1884,6 @@ Owner: "could we offer a action to setup a apple shortcut ?". "Create Apple Shor
 
 ## [2027-01-01] decision | One overview of plugins, Spoons and extensions
 Owner: "we kind of have one big feature plugin spoon extension overview to work on". `devdocs/plugin-inventory.md` went into it, brought up to date: 105 plugins, of which 26 are parts of the launcher, 8 have some core of their own and 71 pass on. The overview is kept on the owner's Mac and is not published, as it also holds the notes on other launchers.
+
+## [2027-01-01] done | The launcher is in the awesome-hs2 list
+The entry is in https://github.com/hugoh/awesome-hs2, seen in its README today. The topic is closed.

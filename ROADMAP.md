@@ -9,7 +9,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - [ ] [The media stack through its Spoon](#the-media-stack-through-its-spoon)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
 - [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
-- [ ] [Entry in the awesome-hs2 list](#entry-in-the-awesome-hs2-list) (owner)
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
@@ -101,6 +100,7 @@ done when: the README and the documentation describe the launcher as it is now, 
 - [x] the settings window: what it changes, how it is opened, a picture; how a plugin declares its settings
 - [x] the changes since the last release, read from `devdocs/log.md` and the commits: among them Spaces, your own actions with the right-click entry, questions in commands and links, project tasks, the learning order, `runCommands`, `when` in lists, Set Keybinding…
 - [x] the examples in the README's Configuration still fit the settings
+- [ ] once the five extensions of the core are in `main`: review the README and every page in `docs/` again, for correctness against the code, clarity and structure (owner, 2027-01-01)
 - [ ] the owner has read the short README and the pages in `docs/` (owner)
 
 #### New Terminal in VS Code does nothing
@@ -108,15 +108,6 @@ done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
 - the menu item is enabled and the click answers true, but no shell starts. The wait added in 0.15.0 is not the cause (`devdocs/log.md`)
 - [ ] look at it together with the owner, in a VS Code window without work in it
 - [ ] then Go to File…, Toggle Terminal and Toggle Sidebar
-
-#### Entry in the awesome-hs2 list
-done when: the entry is in https://github.com/hugoh/awesome-hs2, or the owner drops it (owner)
-Goes in `data/spoons.yaml` there, category `launchers`. What the list asks for is there: public, MIT, a release, and an install with `hs.spoons.use()` tested on a clean start.
-A job of theirs looks for the topic `hammerspoon2-spoon` twice a month, so it may be found without us.
-- Q: Shall the entry be proposed there as a pull request?
-  - why: it is a public step under your name
-  - options: now | after some days of use | wait until their job finds it
-  - proposed: after some days of use
 
 #### Switch over from Hammerspoon 1
 done when: Hammerspoon 1 is off for some days and nothing is missed (owner)
