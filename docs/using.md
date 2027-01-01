@@ -375,6 +375,8 @@ Toggle Hidden Files shows or hides the files in Finder whose names start with a 
 
 "Set Volume to…" asks for a number from 0 to 100. macOS cannot change the volume of some devices, such as many external displays. A key can name the number: `{ "key": "ctrl+alt+0", "global": true, "command": "audio.setVolume", "args": { "percent": 30 } }`.
 
+"Dismiss Notifications" closes the notifications on screen. Of a stack it clears all, and if Notification Centre is open, those in it too. It presses only their Close or Clear All, never another button such as Reply. It needs the permission to control other apps.
+
 "Eject…" lists the disks, sticks, disk images and network shares, and ejects the one you pick. When a disk cannot go, the alert says what macOS answers.
 
 Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
@@ -518,7 +520,7 @@ A few plugins that not many people need are switched off at first: IMDb, QR Code
 
 macOS asks for most of these when a feature first needs them. It never asks for Full Disk Access: switch that on in System Settings, Privacy & Security.
 
-- The control of other apps: their windows and menu items, and keys sent to an app. Its name depends on your macOS:
+- The control of other apps: their windows and menu items, the notifications on screen, and keys sent to an app. Its name depends on your macOS:
     - **System & App Protection Override** from macOS 27.3 on. There, "Accessibility" is a setting of its own for assistive technology, and the launcher does not need it. You can allow single apps only; the launcher then controls those and no others. What you allowed before 27.3 stays allowed.
     - **Device Control and Data Access** in macOS 27.0 to 27.2.
     - **Accessibility** in older versions.

@@ -85,7 +85,7 @@ describe("system", () => {
         await tick()
         assert.deepEqual(host.labels().filter((label) => /System|Screenshot/.test(label)).sort(), [
             "Screenshot: Capture Entire Screen", "Screenshot: Capture Selected Portion", "Screenshot: Copy Entire Screen",
-            "Screenshot: Copy Selected Portion", "Screenshot: Show Toolbar", "System: Eject…", "System: Emoji & Symbols", "System: Empty Trash…",
+            "Screenshot: Copy Selected Portion", "Screenshot: Show Toolbar", "System: Dismiss Notifications", "System: Eject…", "System: Emoji & Symbols", "System: Empty Trash…",
             "System: Lock Screen", "System: Log Out…", "System: Restart…", "System: Shut Down…", "System: Sleep", "System: Sleep Displays", "System: Start Dictation",
             "System: Start Screen Saver", "System: Toggle Dark Mode", "System: Toggle Hidden Files", "System: Toggle Stage Manager",
         ])
@@ -349,5 +349,96 @@ describe("the host's openers", () => {
     it("lists the apps for a URL's scheme, also a default that is not among the others", () => {
         assert.deepEqual(openers("https://example.com:8080/a"), [{ ...A, isDefault: true }, { ...B, isDefault: false }])
         assert.deepEqual(openers("zzz:foo"), [])
+    })
+})
+
+describe("system.dismissNotifications", () => {
+    function start(answers, { granted = true } = {}) {
+        const timers = []
+        const asked = []
+        let closes = 0
+        const made = setup([plugin("workbench"), plugin("system")], { services: {
+            after: (seconds, fn) => timers.push(fn),
+            permissions: { granted: () => granted, request: async (id) => { asked.push(id) } },
+            notifications: { close: () => answers[Math.min(closes++, answers.length - 1)] },
+        } })
+        const run = async () => {
+            await made.kernel.executeCommand("system.dismissNotifications")
+            while (timers.length) timers.shift()()
+            return { closes, alerts: made.host.alerts, asked }
+        }
+        return run()
+    }
+
+    it("closes until none is left, and says nothing", async () => {
+        assert.deepEqual(await start([{ closed: 2, left: 0 }, { closed: 1, left: 0 }, { closed: 0, left: 0 }]), { closes: 3, alerts: [], asked: [] })
+    })
+
+    it("says when there is none, and when one stays", async () => {
+        assert.deepEqual((await start([{ closed: 0, left: 0 }])).alerts, ["Found no notifications on screen"])
+        assert.deepEqual((await start([{ closed: 1, left: 1 }, { closed: 0, left: 1 }])).alerts, ["One notification could not be closed"])
+    })
+
+    it("stops after ten rounds when macOS says closed and they stay", async () => {
+        assert.deepEqual(await start([{ closed: 1, left: 0 }]), { closes: 10, alerts: ["There are still notifications on screen"], asked: [] })
+    })
+
+    it("asks for the permission and touches nothing without it", async () => {
+        const { closes, alerts, asked } = await start([{ closed: 1, left: 0 }], { granted: false })
+        assert.deepEqual([closes, alerts.length, asked], [0, 1, ["accessibility"]])
+    })
+})
+
+describe("the host's notifications", () => {
+    afterEach(() => { delete globalThis.hs })
+
+    const named = (name) => `Name:${name}\nTarget:0x0\nSelector:(null)`
+    /** An element that records what is pressed on it. */
+    const element = (subrole, actions = [], children = [], pressed = []) => ({
+        subrole, pressed, children: () => children, actionNames: () => actions,
+        performAction: (action) => { if (action.includes("gone")) throw new Error("gone"); pressed.push(action); return true },
+    })
+    function close(...notifications) {
+        const window = element("AXSystemDialog", ["AXRaise"], [element(null, [named("Close")], notifications)])
+        globalThis.hs = /** @type {any} */ ({
+            accessibilityTimeout: 0, application: { matchingBundleID: (id) => id === "com.apple.notificationcenterui" ? {} : null },
+            ax: { applicationElement: () => element(null, [], [window]) },
+        })
+        const result = require("../CommandLayer.spoon2/host/services/notifications.js")().notifications.close()
+        assert.equal(globalThis.hs.accessibilityTimeout, 0)
+        return { ...result, pressed: notifications.map((each) => each.pressed) }
+    }
+
+    it("closes an alert, a banner and a stack by the action for it only", () => {
+        const buttons = ["AXPress", named("Reply"), named("Delete"), named("Join"), named("Show Details")]
+        const alert = element("AXNotificationCenterAlert", [...buttons, named("Close")])
+        const banner = element("AXNotificationCenterBanner", [named("Schließen"), ...buttons])
+        const stack = element("AXNotificationCenterAlertStack", [...buttons, named("Close"), named("Clear All")], [element("AXNotificationCenterAlert", [named("Close")])])
+        assert.deepEqual(close(alert, banner, stack), { closed: 3, left: 0, pressed: [[named("Close")], [named("Schließen")], [named("Clear All")]] })
+        assert.deepEqual(stack.children()[0].pressed, [])
+    })
+
+    it("leaves one without a known close, with a longer name for it, or with two of that name", () => {
+        const unknown = element("AXNotificationCenterAlert", ["AXPress", named("Reply")])
+        const longer = element("AXNotificationCenterAlert", [named("Close Ticket"), named("Close and Delete")])
+        const twice = element("AXNotificationCenterAlert", [named("Close"), named("Close")])
+        assert.deepEqual(close(unknown, longer, twice), { closed: 0, left: 3, pressed: [[], [], []] })
+    })
+
+    it("closes what is in a stack that has no action for all", () => {
+        const inner = element("AXNotificationCenterAlert", [named("Close")])
+        assert.equal(close(element("AXNotificationCenterAlertStack", ["AXPress"], [inner])).closed, 1)
+        assert.deepEqual(inner.pressed, [named("Close")])
+    })
+
+    it("presses nothing in another structure, and finds nothing without Notification Centre", () => {
+        assert.deepEqual(close(element("AXSomethingNew", [named("Close")])), { closed: 0, left: 0, pressed: [[]] })
+        globalThis.hs.application.matchingBundleID = () => null
+        assert.deepEqual(require("../CommandLayer.spoon2/host/services/notifications.js")().notifications.close(), { closed: 0, left: 0 })
+    })
+
+    it("goes on after one that is gone by itself", () => {
+        const gone = element("AXNotificationCenterBanner", ["Name:Close\ngone"])
+        assert.deepEqual(close(gone, element("AXNotificationCenterAlert", [named("Close")])), { closed: 1, left: 1, pressed: [[], [named("Close")]] })
     })
 })
