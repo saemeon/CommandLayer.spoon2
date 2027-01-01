@@ -11,13 +11,14 @@ const INPUTS = [{ uid: "mic-usb", name: "Studio Mic" }, { uid: "mic-built-in", n
 
 // As `hs.audiodevice` does it, a device without a mute reads as not muted whatever is set.
 function launcher({ outputs = OUTPUTS, inputs = INPUTS, works = true, muted = [], noMute = [], stuck = false } = {}) {
-    const state = { output: "built-in", input: "mic-usb", muted: new Set(muted) }
+    const state = { volume: 0.5, output: "built-in", input: "mic-usb", muted: new Set(muted) }
     const list = (devices, current) => devices.map((device) => ({ ...device, current: device.uid === current }))
     const audio = {
         outputs: () => list(outputs, state.output),
         inputs: () => list(inputs, state.input),
         setOutput(uid) { if (works) state.output = uid; return works },
         setInput(uid) { if (works) state.input = uid; return works },
+        setVolume(share) { if (works) state.volume = share; return works },
         inputMuted: (uid) => state.muted.has(uid),
         setInputMuted(uid, value) {
             if (noMute.includes(uid) || stuck) return
@@ -84,6 +85,53 @@ describe("audio", () => {
         await made.host.escape()
         await made.kernel.executeCommand("audio.setOutputDevice", { device: "usb-1" })
         assert.equal(made.state.output, "usb-1")
+    })
+
+    it("asks for the volume as a number, and refuses what is none", async () => {
+        const made = launcher()
+        await ask(made, "Set Volume to…")
+        assert.equal(made.host.view.placeholder, "Volume from 0 to 100")
+        await made.host.type("101")
+        await made.host.pick("101")
+        assert.deepEqual([made.host.view.rows[0].description, made.state.volume], ["A whole number from 0 to 100", 0.5])
+        await made.host.type("30 %")
+        await made.host.pick("30 %")
+        assert.equal(made.state.volume, 0.3)
+        assert.deepEqual(made.host.alerts, ["A whole number from 0 to 100"])
+    })
+
+    it("takes a volume from a key, and says when it is wrong or cannot be set", async () => {
+        const { kernel, host, state } = launcher()
+        await kernel.executeCommand("audio.setVolume", { percent: 0 })
+        assert.equal(state.volume, 0)
+        await kernel.executeCommand("audio.setVolume", { percent: "loud" })
+        assert.deepEqual([state.volume, host.alerts], [0, ["Volume: a whole number from 0 to 100"]])
+        const fixed = launcher({ works: false })
+        await fixed.kernel.executeCommand("audio.setVolume", { percent: 20 })
+        assert.deepEqual(fixed.host.alerts, ["macOS cannot change the volume of MacBook Pro Speakers"])
+    })
+
+    it("reads a percentage", () => {
+        const read = ["0", "100", " 30% ", "101", "-5", "3.5", "", undefined].map(plugin("audio").parsePercent)
+        assert.deepEqual(read, [0, 100, 30, null, null, null, null, null])
+    })
+
+    it("sets the volume of the current device, which plays again when it was muted", () => {
+        const before = globalThis.hs
+        const device = { volume: 0.5, muted: true }
+        let current = /** @type {any} */ (device)
+        globalThis.hs = /** @type {any} */ ({ audiodevice: { defaultOutputDevice: () => current } })
+        try {
+            const { audio } = require("../CommandLayer.spoon2/host/services/audio.js")()
+            assert.deepEqual([audio.setVolume(0), device], [true, { volume: 0, muted: true }])
+            assert.deepEqual([audio.setVolume(0.3), device], [true, { volume: 0.3, muted: false }])
+            current = { volume: null, muted: false }
+            assert.deepEqual([audio.setVolume(0.3), current.volume], [false, null])
+            current = null
+            assert.equal(audio.setVolume(0.3), false)
+        } finally {
+            globalThis.hs = before
+        }
     })
 
     it("says when there are no devices", async () => {

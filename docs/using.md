@@ -7,7 +7,7 @@ This page explains what needs a word. Every plugin, prefix and setting is in the
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
 
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
-- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
+- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
 - When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [Permissions](#permissions)
 
@@ -231,7 +231,11 @@ Quit and Restart ask first, unless you switch `apps.confirmQuit` off. Force Quit
 
 ## System commands
 
-Lock Screen, Sleep, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.
+Lock Screen, Sleep, Sleep Displays, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode, Toggle Hidden Files, Toggle Stage Manager and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.
+
+Toggle Hidden Files shows or hides the files in Finder whose names start with a dot. Finder has to start again for it, so its windows close. While Finder is busy, such as with a copy, it does not quit and nothing changes.
+
+"Set Volume to…" asks for a number from 0 to 100. macOS cannot change the volume of some devices, such as many external displays. A key can name the number: `{ "key": "ctrl+alt+0", "global": true, "command": "audio.setVolume", "args": { "percent": 30 } }`.
 
 "Eject…" lists the disks, sticks, disk images and network shares, and ejects the one you pick. When a disk cannot go, the alert says what macOS answers.
 

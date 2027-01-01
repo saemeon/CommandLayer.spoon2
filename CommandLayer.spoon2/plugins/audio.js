@@ -1,6 +1,16 @@
-// Sound: which device plays it, which one listens, and muting the microphones.
+// Sound: which device plays it and how loud, which one listens, and muting the microphones.
 
 "use strict"
+
+/**
+ * Reads a volume in percent, such as "30" or "30 %".
+ * @param {unknown} text
+ * @returns {number | null} A whole number from 0 to 100, or null
+ */
+function parsePercent(text) {
+    const found = /^(\d{1,3})\s*%?$/.exec(String(text ?? "").trim())
+    return found && Number(found[1]) <= 100 ? Number(found[1]) : null
+}
 
 function plugin(cl) {
     // The key is the UID, since two devices can share a name.
@@ -14,6 +24,14 @@ function plugin(cl) {
         const device = devices.find((each) => each.uid === uid)
         if (!device) cl.alert(`No such ${kind} device`)
         else if (!set(uid)) cl.alert(`Could not switch to ${device.name}`)
+    }
+
+    const NO_PERCENT = "A whole number from 0 to 100"
+
+    function setVolume({ percent }) {
+        const volume = parsePercent(percent)
+        if (volume === null) cl.alert(`Volume: ${NO_PERCENT.toLowerCase()}`)
+        else if (!cl.host.audio.setVolume(volume / 100)) cl.alert(`macOS cannot change the volume of ${cl.host.audio.outputs().find((device) => device.current)?.name ?? "this device"}`)
     }
 
     const anyMuted = () => cl.host.audio.inputs().some((device) => cl.host.audio.inputMuted(device.uid))
@@ -38,7 +56,7 @@ function plugin(cl) {
 
     return {
         name: "audio", displayName: "Audio Devices",
-        description: "Chooses the device that plays sound and the one that records it. Mutes and unmutes the microphone. Changes the same devices as the Sound page of System Settings.",
+        description: "Chooses the device that plays sound and the one that records it. Sets the volume to a number. Mutes and unmutes the microphone. Changes the same devices as the Sound page of System Settings.",
         commands: [
             {
                 id: "audio.setOutputDevice", title: "Set Output Device…", category: "Audio", keywords: ["sound", "speakers", "headphones"], icon: { symbol: "speaker.wave.2" },
@@ -51,6 +69,11 @@ function plugin(cl) {
                 run: ({ device }) => choose("input", cl.host.audio.inputs(), cl.host.audio.setInput, device),
             },
             {
+                id: "audio.setVolume", title: "Set Volume to…", category: "Audio", keywords: ["sound", "loud"], icon: { symbol: "speaker.wave.3" },
+                args: { percent: { text: true, placeholder: "Volume from 0 to 100", validate: (text) => parsePercent(text) === null ? NO_PERCENT : null } },
+                run: setVolume,
+            },
+            {
                 id: "audio.toggleMicrophoneMute", title: "Toggle Microphone Mute", category: "Audio", icon: { symbol: "mic.slash" }, toggled: "microphoneMuted",
                 args: { muted: { optional: true } }, run: toggleMute,
             },
@@ -59,4 +82,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = plugin
+module.exports = Object.assign(plugin, { parsePercent })

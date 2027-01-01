@@ -1,5 +1,5 @@
 // macOS itself: opening and revealing things, the clipboard, sleep, restart and the lock, the trash,
-// Emoji & Symbols, dictation and the screenshots.
+// Emoji & Symbols, dictation, the screenshots, hidden files and Stage Manager.
 
 "use strict"
 
@@ -33,6 +33,20 @@ function openWithTarget(item) {
     // The type of a file without an extension is read from the file, so it speaks for itself only.
     return { target: item.path, key: item.kind === "file" ? `path:${item.path}` : "folder" }
 }
+
+// The key that picked the command is let go only after it ran, and that would wake the displays.
+const DISPLAYS_SECONDS = 1
+
+// Finder reads the setting when it starts, and writes its own settings when it quits. It is asked
+// to quit, not killed: while it copies files it stays, and then nothing changes.
+const hiddenFilesScript = (shown) => `tell application "Finder" to quit
+repeat 50 times
+    if application "Finder" is not running then exit repeat
+    delay 0.1
+end repeat
+if application "Finder" is running then error "Finder did not quit"
+do shell script "/usr/bin/defaults write com.apple.finder AppleShowAllFiles -bool ${shown}"
+launch application "Finder"`
 
 // The default first, then by name.
 const byDefaultThenName = (a, b) => Number(b.isDefault) - Number(a.isDefault) || a.name.localeCompare(b.name)
@@ -95,10 +109,26 @@ function plugin(cl) {
 
     const script = (title, text) => cl.executeCommand("applescript.run", { title, script: text })
 
+    // A switch of macOS as its settings have it. One that was never set is off.
+    const isSet = async (domain, key) => /^(1|true|yes)$/i.test((await cl.exec("/usr/bin/defaults", ["read", domain, key])).stdout.trim())
+    const showsHiddenFiles = () => isSet("com.apple.finder", "AppleShowAllFiles")
+    const stageManager = () => isSet("com.apple.WindowManager", "GloballyEnabled")
+
+    async function toggleStageManager() {
+        const { code } = await cl.exec("/usr/bin/defaults", ["write", "com.apple.WindowManager", "GloballyEnabled", "-bool", String(!await stageManager())])
+        if (code !== 0) cl.alert("Could not switch Stage Manager")
+    }
+
+    const sleepDisplays = () => cl.host.after(DISPLAYS_SECONDS, async () => {
+        const { code } = await cl.exec("/usr/bin/pmset", ["displaysleepnow"])
+        if (code !== 0) cl.alert("Could not put the displays to sleep")
+    })
+
     // One of the actions in the Apple menu, or like them.
     // Other words people look for.
     const KEYWORDS = {
         emptyTrash: ["delete"], toggleDarkMode: ["light"], startDictation: ["speech", "voice"],
+        sleepDisplays: ["screen", "monitor", "turn off"], toggleHiddenFiles: ["dotfiles", "invisible", "show", "finder"], toggleStageManager: ["windows"],
     }
     const action = (id, title, symbol, run, confirm = undefined) => ({ id: `system.${id}`, title, category: "System", ...(KEYWORDS[id] ? { keywords: KEYWORDS[id] } : {}), icon: { symbol }, ...(confirm ? { confirm } : {}), run })
 
@@ -137,7 +167,7 @@ function plugin(cl) {
 
     return {
         name: "system", displayName: "System",
-        description: "Locks, restarts and shuts down the Mac, empties the trash, ejects disks, starts dictation, takes screenshots and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.",
+        description: "Locks, restarts and shuts down the Mac, empties the trash, ejects disks, shows hidden files, switches Stage Manager, starts dictation and takes screenshots. Opens an item with an app you choose. Other plugins open and copy through it. Uses macOS's own keys and commands.",
         commands: [
             { id: "system.open", run: (args) => open(args, "open", false) },
             { id: "system.reveal", run: (args) => open(args, "reveal", true) },
@@ -165,6 +195,7 @@ function plugin(cl) {
             },
             { id: "system.lockScreen", title: "Lock Screen", category: "System", icon: { symbol: "lock" }, run: () => cl.host.lockScreen() },
             action("sleep", "Sleep", "moon.zzz", () => cl.host.sleep()),
+            action("sleepDisplays", "Sleep Displays", "display", sleepDisplays),
             action("startScreenSaver", "Start Screen Saver", "sparkles", () => cl.host.startScreenSaver()),
             action("restart", "Restart…", "arrow.clockwise", () => script("Restart", 'tell application "System Events" to restart'), "Restart this Mac?"),
             action("shutDown", "Shut Down…", "power", () => script("Shut Down", 'tell application "System Events" to shut down'), "Shut down this Mac?"),
@@ -176,6 +207,8 @@ function plugin(cl) {
                 args: { disk: { kind: "disk", pick: "system.disks", placeholder: "Which disk", empty: "No disk to eject" } }, run: eject,
             },
             { ...action("toggleDarkMode", "Toggle Dark Mode", "circle.lefthalf.filled", () => script("Toggle Dark Mode", 'tell application "System Events" to tell appearance preferences to set dark mode to not dark mode')), toggled: "isDark" },
+            { ...action("toggleHiddenFiles", "Toggle Hidden Files", "eye", async () => script("Toggle Hidden Files", hiddenFilesScript(!await showsHiddenFiles()))), toggled: "showsHiddenFiles" },
+            { ...action("toggleStageManager", "Toggle Stage Manager", "rectangle.3.group", toggleStageManager), toggled: "stageManager" },
             action("startDictation", "Start Dictation", "mic", startDictation),
             {
                 id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", keywords: ["smiley", "characters"], icon: { symbol: "face.smiling" },
@@ -191,8 +224,8 @@ function plugin(cl) {
             capture("copySelection", "Copy Selected Portion", ["ctrl", "cmd", "shift"], "4"),
         ],
         sources: { "system.openers": { mode: "list", rows: openerRows }, "system.disks": { mode: "list", kinds: ["disk"], rows: diskRows } },
-        context: { isDark: () => cl.host.isDark() },
+        context: { isDark: () => cl.host.isDark(), showsHiddenFiles, stageManager },
     }
 }
 
-module.exports = Object.assign(plugin, { openWithTarget })
+module.exports = Object.assign(plugin, { openWithTarget, hiddenFilesScript })
