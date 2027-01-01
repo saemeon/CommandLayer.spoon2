@@ -66,7 +66,7 @@ These work while the launcher is open:
 | `cmd+p` | Files |
 | `cmd+r` | Recent projects, tabs, windows and apps |
 | `cmd+.` | Context: actions for the page, selection, open document and window in front |
-| `cmd+k` | Actions for the selected row |
+| `cmd+k` | Actions for the highlighted row |
 | `tab` | Selects the row, to act on several |
 | `shift+cmd+k` | Sends the text you typed to a command |
 | `shift+return` | Runs the row and keeps the launcher open, to run it again |
@@ -77,7 +77,7 @@ All of them can be changed. See [Keys](configuration.md#keys).
 
 Everything the launcher can do is a command, such as Lock Screen. It is what Hammerspoon calls an action of a Spoon, and the actions of [other Spoons](configuration.md#other-spoons) are commands here. The actions of a row are the commands that fit it, such as Reveal in Finder for a file. Without a row, such a command takes what is in front, or asks.
 
-`cmd+k` shows what can be done with the selected row: a file can be opened with another app, copied or shown in Finder; an app can be quit. "Set Keybinding…" gives a row its own key. With the Spoon [RichChooser](configuration.md#a-list-drawn-by-richchooser) 0.23 or newer, the actions open as a small panel beside the row. It has a search field of its own at the bottom, and escape goes back to the list. Otherwise the actions take the place of the list. What fits the kind of row comes first, and what fits any row last.
+`cmd+k` shows what can be done with the highlighted row: a file can be opened with another app, copied or shown in Finder; an app can be quit. "Set Keybinding…" gives a row its own key. With the Spoon [RichChooser](configuration.md#a-list-drawn-by-richchooser) 0.23 or newer, the actions open as a small panel beside the row. It has a search field of its own at the bottom, and escape goes back to the list. Otherwise the actions take the place of the list. What fits the kind of row comes first, and what fits any row last.
 
 `tab` selects the row and goes on to the next, and `tab` on it again takes it out. A selected row has a ✓. You can type something else in between: what you selected stays until the launcher closes. Then `cmd+k` or return shows the actions that take all of them, such as Copy, Move to… and Compress for files, Quit for apps, or Close Tab for tabs. Nothing runs before you pick one. A question that takes several answers, such as which apps to quit, works the same way, and return gives it all you selected. For files from different lists and for later, there is the [collection](#collect-files-then-act-on-all).
 

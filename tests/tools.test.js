@@ -138,7 +138,8 @@ describe("duckdb", () => {
 
     it("says what is wrong", async () => {
         const made = launcher("duckdb", () => ({ code: 1, stderr: "Invalid Input Error: broken\nmore" }))
-        await assert.rejects(made.kernel.executeCommand("duckdb.describe", { file: "/d/a.csv" }), { message: "Invalid Input Error: broken" })
+        await made.kernel.executeCommand("duckdb.describe", { file: "/d/a.csv" })
+        assert.match(made.alerts.join(), /: Invalid Input Error: broken$/)
         assert.deepEqual(made.calls, [])
     })
 })

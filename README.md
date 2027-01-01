@@ -317,7 +317,7 @@ Keys while the launcher is open, most of them as in VS Code:
 - `cmd+shift+p`: commands by name, such as Lock Screen
 - `cmd+p`: files
 - `cmd+r`: what is recent
-- `cmd+k`: what you can do with the selected row
+- `cmd+k`: what you can do with the highlighted row
 - `tab`: select several rows
 - `?`: all lists. Type the name of a list and press return to open it, such as `tabs`.
 

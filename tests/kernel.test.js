@@ -2725,3 +2725,17 @@ describe("a mistake costs one part", () => {
         assert.ok(!/hunter2|assword/.test(made.problems[0].message))
     })
 })
+
+describe("a command that fails later", () => {
+    it("says so once, also when another command called it", async () => {
+        const fails = async () => { throw new Error("boom") }
+        const { kernel, host } = setup([(cl) => ({ name: "a", commands: [{ id: "a.inner", title: "Inner", run: fails }, { id: "a.outer", title: "Outer", run: () => cl.executeCommand("a.inner") }] })])
+        assert.equal(await kernel.executeCommand("a.outer"), undefined)
+        assert.deepEqual(host.alerts, ["Could not run Inner: boom"])
+    })
+
+    it("is a problem at the start when it has nothing to run, as is a source without rows", () => {
+        const { problems } = setup([() => ({ name: "a", commands: [{ id: "a.go", title: "Go" }], sources: { a: { mode: "list", pickers: ["root"] } } })])
+        assert.deepEqual(problems.map(({ message }) => message), ['the command "a.go" has no function "run"', 'the source "a" has no function "rows"'])
+    })
+})

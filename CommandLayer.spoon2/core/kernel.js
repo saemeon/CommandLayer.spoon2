@@ -767,6 +767,7 @@ function create(host, options = {}) {
             if (unclear) problem(where, `${command.id}: toggled: ${unclear}`)
             // Without its conditions it could run when it must not.
             if (command.requires !== undefined && !(Array.isArray(command.requires) && command.requires.every((clause) => typeof clause === "string"))) { problem(where, `${command.id}: requires: must be a list of conditions, such as ["online"]`); continue }
+            if (typeof command.run !== "function") { problem(where, `the command "${command.id}" has no function "run"`); continue }
             if (commands.has(command.id)) problem(where, `the command "${command.id}" is there twice`)
             known("command", command, `${command.id}: `)
             for (const [argument, spec] of Object.entries(command.args ?? {})) known("argument", spec, `${command.id}, argument ${argument}: `)
@@ -785,6 +786,7 @@ function create(host, options = {}) {
                 problem(where, `the source "${sourceName}" needs mode "list", "search" or "actions"`)
                 continue
             }
+            if (typeof source.rows !== "function") { problem(where, `the source "${sourceName}" has no function "rows"`); continue }
             known("source", source, `the source "${sourceName}": `)
             sources.set(sourceName, { ...source, name: sourceName, plugin: name })
         }
@@ -2050,6 +2052,8 @@ function create(host, options = {}) {
         } catch (error) {
             failed(error)
             done = false
+            // Else a caller gets the rejected promise too, and says the same mistake again.
+            result = undefined
         }
         if (result === HELD) [result, done] = [undefined, false]
         if (how.ended) Object.assign(how.ended, { done, result })

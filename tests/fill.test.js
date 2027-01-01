@@ -148,8 +148,10 @@ describe("the clipboard and the selection in a shell command", () => {
     })
 
     it("run nothing inside quotes", async () => {
-        const { kernel, ran } = launcher()
-        for (const cmd of ['echo "${clipboard}"', ["zsh", "-c", "echo '${selectedText}'"]]) await assert.rejects(kernel.executeCommand("shell.run", { cmd }), /out of the quotes/)
+        const { kernel, host, ran } = launcher()
+        for (const cmd of ['echo "${clipboard}"', ["zsh", "-c", "echo '${selectedText}'"]]) await kernel.executeCommand("shell.run", { cmd })
+        assert.equal(host.alerts.length, 2)
+        for (const text of host.alerts) assert.match(text, /out of the quotes/)
         assert.deepEqual(ran(), [])
     })
 })

@@ -1979,3 +1979,6 @@ Core: one bad part of a plugin (a wrong `requires`, a context key that is `null`
 Plugins: Sync and Publish Branch ask as Push does; Merge and Rebase take a branch that is only on the remote; a date or a unit is copied also without the Calculator; the Calculator takes `sin`, `cos`, `atan`, `ln` and `exp`; a selection that is too long is said to be so, and the copied text no longer stands for it.
 Texts: 78 descriptions rewritten: what it does for a person, how it starts, which permission it needs, and not how it is built. The reference was generated without the presenters of a Mac and gave a wrong default for `quickOpen.presenter`.
 Two findings were wrong: "Keep Awake: Keep Awake" and "States: States" are not in the palette.
+
+## [2027-01-02] done | The findings of the last reviewer
+A command whose `run` fails after a while is said once, and no longer a second time by the command that called it. A command without `run` and a source without `rows` are problems at the start. `exec` resolves also when Hammerspoon throws. Left for the owner: the kernel names the kind `text`, the panel helper names `root`, and most `quickOpen.*` controls do nothing as a step of `runCommands`.

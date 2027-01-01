@@ -135,7 +135,7 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 | `cl.setting(key)` | Gives a setting of the plugin. Call it when you need the value, not while the plugin loads. |
 | `cl.secrets.get(key)` | Gives a promise of a [secret setting](#keys-and-passwords), or of nothing while it is not set. |
 | `cl.exec(command, args, options)` | Runs a program. Gives a promise of `{ code, stdout, stderr }`. It does not throw when the program fails, so check `code`. `options` can have `cwd`, `input`, `env` and `signal`. |
-| `cl.executeCommand(id, args)` | Runs a command, of any plugin. Gives a promise of its result. |
+| `cl.executeCommand(id, args)` | Runs a command, of any plugin. Gives a promise of its result, or of nothing when it failed, which the person has read in an alert by then. |
 | `cl.alert(text)` | Shows a text on the screen for a moment. |
 | `cl.log(level, text)` | Writes a line to Hammerspoon's console. `level` is `"info"` or `"error"`. |
 | `cl.invalidate(source)` | Says that the rows of a source have changed, so that an open list asks again. Without a source, all of the plugin. |
@@ -192,7 +192,7 @@ All plugins share the names of context keys, so start yours with the name of the
 
 - `requires` of the plugin holds for all its commands, and `requires` of a command for that one.
 - `command` names the command that makes it true. The launcher runs it, waits, and then runs yours. Without one, the person reads the `hint`.
-- `instant: true` is for a `get` that answers at once, without a promise. If it is missing, the command says what it needs and comes last in the list.
+- `instant: true` is for a `get` that answers at once, without a promise. While such a key is false, the command says what it needs and comes last in the list.
 - For a value, write `"speakerSource == 'HDMI'"`. The key's command gets `HDMI` as its argument `value`.
 
 More is in [`devdocs/design.md`](../devdocs/design.md#what-a-command-requires).
@@ -230,18 +230,6 @@ hs.spoons.use("CommandLayer", {
 - A command whose title starts with "New", or with `"new"` in its `keywords`, is also in the list **New**.
 - A plugin that needs `cl` is a function, as in a file: `const mine = (cl) => ({ name: "mine", … })`.
 - `plugins: [require("./journal.js")]` takes one from a file of your own choice.
-
-## With a coding agent
-
-There is a short overview for a coding agent, which says what each page is for: <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. The agent then reads only the page that it needs. Start Claude Code in the folder of your configuration and ask, for example:
-
-```text
-Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin that lists my notes.
-```
-
-Your own plugins need no clone. To change Command Layer itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone. It finds the rules in `CLAUDE.md` and `AGENTS.md`, and the tests run without Hammerspoon. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-
-An agent can also run the commands of the launcher: see [From the command line and with an agent](events.md#from-the-command-line-and-with-an-agent).
 
 ## A panel: show a state and change it
 
@@ -459,6 +447,18 @@ What changes on the way:
 For a web request there is `hs.http`. It has no time limit, so for a server at home use `curl` through `hs.task`.
 
 A Spoon needs a `spoon.json` too: see [Hammerspoon's guide](https://github.com/Hammerspoon/Spoons2Template). [WiiM](https://github.com/saemeon/Spoons2#wiim), [Timers](https://github.com/saemeon/Spoons2#timers) and [MediaStack](https://github.com/saemeon/Spoons2#mediastack) are larger examples of the same form.
+
+## With a coding agent
+
+There is a short overview for a coding agent, which says what each page is for: <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. The agent then reads only the page that it needs. Start Claude Code in the folder of your configuration and ask, for example:
+
+```text
+Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin that lists my notes.
+```
+
+Your own plugins need no clone. To change Command Layer itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone. It finds the rules in `CLAUDE.md` and `AGENTS.md`, and the tests run without Hammerspoon. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+
+An agent can also run the commands of the launcher: see [From the command line and with an agent](events.md#from-the-command-line-and-with-an-agent).
 
 ## More
 

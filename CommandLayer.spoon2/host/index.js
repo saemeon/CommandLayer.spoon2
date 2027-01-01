@@ -52,7 +52,7 @@ function exec(command, args = [], options = {}) {
             task.closeInput()
         }
         options.signal?.addEventListener("abort", () => { if (task.isRunning) task.terminateProcessGroup() })
-    })
+    }).catch((error) => ({ code: -1, stdout: "", stderr: String(error?.message ?? error) }))
 }
 
 /**
