@@ -49,6 +49,7 @@ A prefix of a word ends with a space.
 | `prs ` | Your Pull Requests | [GitHub](#github) |
 | `recent ` | Recent | [Launcher](#launcher) |
 | `remind ` | Calendar: Add Reminder… | [Calendar](#calendar) |
+| `reminders ` | Reminders | [Calendar](#calendar) |
 | `repos ` | Your Repositories | [GitHub](#github) |
 | `sessions ` | Claude Sessions | [Claude](#claude) |
 | `shortcuts ` | Shortcuts | [Shortcuts](#shortcuts) |
@@ -153,17 +154,17 @@ Runs AppleScripts. Each script that you name in the settings is a row in the lau
 
 ### Applications
 
-Lists your installed applications. Opens one or switches to it, and hides it, quits it or shows it in Finder. The list comes from Spotlight.
+Lists your installed applications. Opens one or switches to it, and hides it, quits it, restarts it or shows it in Finder. The list comes from Spotlight.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `apps.confirmQuit` | `true` | Ask before quitting an app. |
+| `apps.confirmQuit` | `true` | Ask before quitting or restarting an app. Force Quit and the commands that quit several apps always ask. |
 | `apps.ignore` |  | Names of apps that are never listed. |
 | `apps.searchPaths` | a list | The folders apps are listed from. |
 
 ### Audio Devices
 
-Chooses the device that plays sound and the one that records it. Mutes and unmutes the microphone. Changes the same devices as the Sound page of System Settings.
+Chooses the device that plays sound and the one that records it. Sets the volume to a number. Mutes and unmutes the microphone. Changes the same devices as the Sound page of System Settings.
 
 ### Bluetooth
 
@@ -186,17 +187,18 @@ Prefix: `tabs `, `bookmarks `, `history `
 
 ### Calculator
 
-Works out a sum as you type it in the launcher, also with roots, logarithms and sines. Pick the row to copy the result. The command line tool bc does the sum.
+Works out a sum as you type it in the launcher, also with percentages (80 + 20%, 20% of 80), roots, logarithms and sines. Pick the row to copy the result. The command line tool bc does the sum.
 
 ### Calendar
 
-Lists your next events, joins the video call of one and adds a reminder, with a time such as "in 20 min", "at 15:30" or "tomorrow at 9". Reads macOS's Calendar and Reminders, after you allow it.
+Lists your next events and joins the video call of one. Shows the event that is about to start on top of the first list. Lists, completes and adds reminders, with a time such as "in 20 min" or "tomorrow at 9". Reads macOS's Calendar and Reminders, after you allow it.
 
-Prefix: `calendar `, `remind `
+Prefix: `calendar `, `reminders `, `remind `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `calendar.days` | `2` | How many days are listed, today included. |
+| `calendar.showNext` | `true` | Shows an event that runs or starts in the next 15 minutes on top of the first list, while nothing is typed. |
 
 ### ChatGPT
 
@@ -234,6 +236,10 @@ Prefix: `icons `
 Lists what you can do with what is in front of you: the Finder selection, the web page, the selected text and the window. The actions come from the other plugins.
 
 Prefix: `context `
+
+### Dates and Times
+
+Answers questions about dates as you type them in the launcher, such as today + 30 days, days until 24 December, time in Tokyo, week number and unix 1700000000. Pick the row to copy the answer. No other program is needed.
 
 ### Developer Tools
 
@@ -534,11 +540,11 @@ Off as shipped.
 
 ### Quicklinks
 
-Opens links that you name in the settings. A link can take text you type, for example to search one website.
+Searches websites such as Google Scholar and GitHub for the text you type, and opens links that you name in the settings.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `quicklinks.links` |  | Your own links. A `${query}` in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as `${selectedText}`, is filled from what is in front. |
+| `quicklinks.links` | a list | Your own links, in place of the web searches that are here at first. A `${query}` in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as `${selectedText}` or `${clipboard}`, is filled from what is in front, and `${date}` with the date. `${query:/downcase}` and the like change a value. |
 
 ### Ranking
 
@@ -616,7 +622,7 @@ Runs command lines. Each one that you name in the settings is a row in the launc
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `shell.commands` |  | Your own commands. `${key}` in cmd is a context key, such as `${selectedText}`; `${input:Which branch}` asks you for a text and `${pick:one,two}` for a choice. |
+| `shell.commands` |  | Your own commands. `${key}` in cmd is a context key, such as `${selectedText}` or `${clipboard}`, and is one quoted word, so put no quotes around it; `${date}` is today; `${input:Which branch}` asks you for a text and `${pick:one,two}` for a choice. |
 | `shell.lists` |  | Lists of your own, each from a command line such as ls -d ~/Papers/\*.pdf. |
 
 ### Shortcuts
@@ -643,9 +649,13 @@ Prefix: `slack `, `slack search `
 
 ### Snippets
 
-Opens Raycast's search for snippets. Raycast keeps the snippets and inserts them; the launcher only opens its search.
+Pastes texts that you keep in the settings, with the date, the clipboard or your answers filled in, and those of the Spoon Snippets. Opens Raycast's search for snippets.
 
-Needs Raycast: brew install --cask raycast.
+Can use Raycast: brew install --cask raycast.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `snippets.snippets` |  | Your own texts. `${date}`, `${clipboard}`, `${selectedText}` and other context keys are filled in; `${input:Name}` asks you for a text and `${pick:one,two}` for a choice. |
 
 ### Spaces
 
@@ -665,7 +675,7 @@ Prefix: `states `
 
 ### System
 
-Locks, restarts and shuts down the Mac, empties the trash, ejects disks, starts dictation, takes screenshots and opens an item with an app you choose. Other plugins use it to open and copy things. Uses macOS's own keys and its open command.
+Locks, restarts and shuts down the Mac, empties the trash, ejects disks, shows hidden files, switches Stage Manager, starts dictation and takes screenshots. Opens an item with an app you choose. Other plugins open and copy through it. Uses macOS's own keys and commands.
 
 ### System Settings
 
@@ -821,14 +831,14 @@ Needs WezTerm: brew install --cask wezterm.
 
 ### Windows
 
-Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, corners, full screen, next screen or your own layouts. Hammerspoon moves the window, or the window manager you choose in the settings.
+Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, fourths, sixths, full screen, next screen or your own layouts, and puts it back. Saves where all windows are. Hammerspoon moves them, or the window manager you choose in the settings.
 
 Prefix: `windows `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `windows.animationDuration` | `0` | Seconds a window takes to move with Hammerspoon; 0 moves it at once. |
-| `windows.layouts` |  | Your own layouts for Move to Layout…. |
+| `windows.layouts` |  | Your own layouts for Move to Layout…. Each has a unit, or values in points, or both: a value in points goes before its part of the unit. What is left out stays as the window has it. |
 | `windows.limit` | `50` | At most this many windows are listed. |
 | `windows.provider` | `"hammerspoon"` | What moves windows: the layouts, the next screen and full screen. A move the tool does not have says so. |
 | `windows.source` | `"recent"` | Which windows are listed. |

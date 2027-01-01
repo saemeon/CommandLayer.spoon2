@@ -14,9 +14,8 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
 - **Plugins that could come next.** The owner picks. What is built is in `docs/reference.md`. Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
-  - Small: a new file from a folder of templates. Time zones, calendar week and Unix time, if `qalc` does not do them already. Add the selected text to what is copied.
+  - Small: a new file from a folder of templates. Add the selected text to what is copied.
   - Small to medium: go to a folder in an Open or Save dialog, to be tried first. The recent documents of one app, if Spotlight can answer it. Jira, with a token.
-  - Medium: save the windows of a project and put them back.
 - **The launcher itself.**
   - Small: send the typed text to a web search or another command although rows match.
   - Medium: collect several rows, then act on all. Pick from the lines that a script gives. Pass the result of a command to the next one.
@@ -227,6 +226,23 @@ The key panels:
 - [ ] a key sequence: `ctrl+alt+k` and then the keys of the example in `docs/configuration.md`; the tiles appear after a moment, and known keys act before they do
 - [ ] app icons on tiles look right (a picture made of the panel was grey with one)
 
+Apps, windows, dates and links (2027-01-01):
+- [ ] Restart on an app, also one with unsaved work; Force Quit asks first
+- [ ] Quit All Apps and Quit All but This leave Finder and Hammerspoon running, and an app can still ask to save; Hide Others
+- [ ] Sleep Displays: they stay asleep. Toggle Hidden Files: Finder comes back with the change. Toggle Stage Manager works at once; On or Off is right beside both
+- [ ] Set Volume to…, also on a display whose volume macOS cannot change
+- [ ] after the update to macOS 27.3: the page that "Allow…" on the start page opens
+- [ ] Maximise Height and Width, a fourth, a sixth, and a layout of your own in points, also added in the settings window with some fields empty
+- [ ] Restore after Left Half and after Move to Next Screen, also with a terminal
+- [ ] Save Arrangement…, move the windows, put them back: with two displays, with one unplugged, with a minimised window, and with one on another desktop
+- [ ] with Raycast as provider: a fourth, a sixth, Maximise Width and Restore
+- [ ] `80 + 20%`, `today + 30 days` and `time in tokyo` give one row each, and a pick copies it
+- [ ] `reminders ` asks for access by a pick only, then lists; Complete Reminder on a test reminder, and on one that repeats
+- [ ] an event in the next 15 minutes is on top of the empty launcher, which opens as fast as before; return joins the call
+- [ ] a snippet of your own pastes into the app in front, also after a question; `${selectedText}` in it reads that app
+- [ ] `revealIfOpen` goes to the open tab in Brave and in Safari; a link with `application` opens in that app
+- [ ] `scholar networks` opens Google Scholar with its results (your own `quicklinks.links` replace the shipped ones)
+
 Your own files:
 - [ ] a row from `spoons.methods` runs with a real Spoon
 - [ ] a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager
@@ -234,10 +250,6 @@ Your own files:
 - Q: Will you allow Hammerspoon 2 to control Terminal when macOS asks?
   - why: `terminal.run` in Terminal.app goes through AppleScript. macOS's prompt takes the focus and closes the launcher once. Finder and Brave are allowed already
   - options: done | later | drop
-- Q: Shall `quicklinks.links` ship the six searches the Lua launcher had as defaults?
-  - why: none ship, so the plugin shows nothing until you add links to `settings.json`
-  - options: (a) ship the six; (b) ship none and you add your own
-  - proposed: (a), they are data and you can remove them
 
 ### Plugins
 One item per plugin that is not built yet. The rules are in `CONTRIBUTING.md` and the Reference section of `devdocs/design.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.

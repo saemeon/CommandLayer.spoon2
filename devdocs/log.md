@@ -1763,3 +1763,22 @@ One compared it with the code, one read it as a newcomer and as a plugin author.
 - A second round took the plugin guide, by running its examples, and the text on each plugin. It found three bugs as well: `${selectedText}` in a shell command gives an object, a long selection is shared as the page in front, and a link whose only hole is a question opens without asking.
 - Left as it is: the text is not kept when the launcher is closed from the actions of a row. The documentation says so now.
 - `kernel` stays the word in the code and here; the README says core.
+
+## [2027-01-01] done | Fifteen features for apps, windows, dates, reminders and links
+The owner chose them from a list; four sessions built them, merged in 0.135.0. Tested against the fake host only; what has to be seen is in "See it on screen".
+- Apps and system: Restart, Force Quit, Quit All Apps, Quit All but This, Hide Others, Sleep Displays, Toggle Hidden Files, Toggle Stage Manager, Set Volume to….
+- Windows: fourths, sixths, full height and width, layouts in points, Restore, and arrangements. "Arrangement" is the word for all windows, since "layout" is the place of one.
+- Percent in sums, dates, time zones, calendar week and Unix time in plain JavaScript (`plugins/dates.js`), so without `qalc`. The list `reminders `, and the next event on top of the empty launcher.
+- Placeholders for the date and the clipboard, with modifiers; snippets of the person's own; links that open in an app or go to the open tab.
+
+## [2027-01-01] decision | Web searches ship as links
+This answers the question on the six searches of the Lua launcher: yes, with Google Scholar among them. Its Hammerspoon search is left out, as its address gives a 404. Links of the person's own replace the shipped ones.
+
+## [2027-01-01] finding | A placeholder inside quotes of a shell command could run as code
+`echo "${selectedText}"` put the quoted value inside other quotes, which ends them. Such a command is now refused with a message, so an existing one needs its quotes removed. The same risk is in AppleScripts, where only the documentation warns.
+
+## [2027-01-01] finding | The permission to control other apps has three names
+"Accessibility" before macOS 27, "Device Control and Data Access" in 27.0 to 27.2 (seen on 27.2.1), and "System & App Protection Override" from 27.3 on (Apple). The start page shows the one of this macOS.
+
+## [2027-01-01] decision | The ColorPicker of treyg is used, none is built
+It shows macOS's own magnifier and copies `#RRGGBB`. Its action is a row once the Spoon is loaded. For expansion while typing, the Spoon Snippets of the same author is named in the documentation. Both were read, not run.
