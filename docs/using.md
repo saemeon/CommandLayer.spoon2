@@ -7,7 +7,7 @@ This page explains what needs a word. Every plugin, prefix and setting is in the
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
 
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
-- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [What you copied before](#what-you-copied-before), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Colours](#colours), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
+- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [What you copied before](#what-you-copied-before), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Papers by DOI](#papers-by-doi), [Sums and dates](#sums-and-dates), [Colours](#colours), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
 - When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [More Spoons](#more-spoons), [Permissions](#permissions)
 
@@ -326,6 +326,31 @@ These three use the vault that you opened last. `obsidian.vault` names another o
 `zotero ` shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. Return shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
 
 Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applications on this computer to communicate with Zotero". The launcher only reads your library. Group libraries are not searched.
+
+## Papers by DOI
+
+Type or paste a DOI or an arXiv number in the first list, and the paper is a row. Return opens its page. `cmd+k` has the rest:
+
+- "Copy BibTeX" copies its entry for LaTeX.
+- "Copy Reference" copies it as a formatted reference, in the style of `zotero.style`.
+- "Open PDF on arXiv", for a paper of arXiv.
+- "Find in Zotero" shows it in your library. A paper that is there already also has its own row, with its title.
+
+`doi ` with nothing typed lists the paper that you selected, else the one of the page in front, else the one you copied. So do the commands, such as "Paper: Copy BibTeX", so you can give one a key. They are also under `cmd+k` on a tab, a link and a text that names one paper, for example the selected text in `context `. In a longer text a DOI is found too, such as at the end of a reference. `doi ` also says when the paper is not in your Zotero library.
+
+| What is read | Example |
+| --- | --- |
+| A DOI | `10.1257/aer.20181169`, `doi:10.1257/aer.20181169`, `https://doi.org/10.1257/aer.20181169` |
+| An arXiv number | `2301.01234`, `arXiv:2301.01234v2`, `math/0301234`, `https://arxiv.org/abs/2301.01234` |
+| The address of a publisher with the DOI in it, in `doi ` and under `cmd+k` | `https://www.aeaweb.org/articles?id=10.1257/aer.20181169` |
+
+- Many publishers have no DOI in their addresses, such as ScienceDirect, JSTOR and Nature. Select or copy the DOI on the page.
+- The first list takes only what is clearly a paper. `10.5000/2` is a sum there, and a number such as `1012.5000` is a number. With `doi ` or `arxiv:` before it, each is read as a paper.
+- To add a paper to Zotero, open its page and save it with the Zotero Connector of your browser.
+
+**What is sent.** Nothing while you type, except the question to Zotero on this Mac. "Copy BibTeX" and "Copy Reference" send the DOI to doi.org, which passes the request on to the service where the DOI is registered: Crossref for most journals, DataCite for arXiv. As with every website, they see your IP address. The request has no name, no email address and no account. Opening a page or a PDF is a visit in your browser.
+
+**What comes back.** The entry and the reference are as the publisher registered them, so check names, capitals and the key. The entry is always that of the newest version of an arXiv paper. DataCite uses APA for a style that it does not know, and does not say so. You are told when a DOI is not known, when there is no BibTeX for it and when there is no connection.
 
 ## Sums and dates
 

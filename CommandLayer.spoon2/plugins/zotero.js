@@ -2,10 +2,13 @@
 
 "use strict"
 
+const { readPaper, papersIn, isSame } = require("../lib/papers.js")
+
 const TITLE = "Zotero"
 const APP = "/Applications/Zotero.app"
 const LIBRARY = "http://localhost:23119/api/users/0/items"
 const SECONDS = "10"
+const MOST_CITING = "100"
 
 // What curl ends with: nobody listens, and an answer that is an error.
 const NO_CONNECTION = 7
@@ -32,6 +35,14 @@ function parseItem({ key, meta = {}, links = {}, data }) {
     }
 }
 
+/**
+ * Whether an item of Zotero's API is this paper, by its DOI or its arXiv number. Zotero also finds the
+ * items whose PDF only cites it.
+ * @param {any} data
+ * @param {import("../lib/papers.js").Paper} paper
+ */
+const isPaper = ({ DOI, url, archiveID, extra = "" }, paper) => [DOI, url, archiveID, ...extra.split("\n")].some((text) => papersIn(text).some((each) => isSame(each, paper)))
+
 function plugin(cl) {
     const read = (path, parameters, signal) => cl.exec("/usr/bin/curl", [
         "--silent", "--show-error", "--fail", "--max-time", SECONDS, "--get", ...Object.entries(parameters).flatMap(([name, value]) => ["--data-urlencode", `${name}=${value}`]), `${LIBRARY}${path}`,
@@ -49,9 +60,43 @@ function plugin(cl) {
         const result = await read("/top", { itemType: "-note", limit: cl.setting("limit"), sort: "dateAdded", direction: "desc", ...(text ? { q: text, qmode: "titleCreatorYear" } : {}) }, signal)
         if (signal?.aborted) return []
         if (result.code !== 0) return [{ ...problemOf(result), enabled: false }]
-        return JSON.parse(result.stdout).map(parseItem).map(({ id, title, about, ...more }) => ({
-            kind: "zoteroItem", id, label: title, description: about, ...more, icon: { symbol: SYMBOLS[more.itemType] ?? "doc.text" }, command: "zotero.showItem",
-        }))
+        return JSON.parse(result.stdout).map(rowOf)
+    }
+
+    function rowOf(item) {
+        const { id, title, about, ...more } = parseItem(item)
+        return { kind: "zoteroItem", id, label: title, description: about, ...more, icon: { symbol: SYMBOLS[more.itemType] ?? "doc.text" }, command: "zotero.showItem" }
+    }
+
+    /** The items that are this paper, or what went wrong. */
+    async function find(paper, signal) {
+        const result = await read("/top", { itemType: "-note", limit: MOST_CITING, q: paper.arxiv ?? paper.doi, qmode: "everything" }, signal)
+        if (result.code !== 0) return { rows: [], problem: problemOf(result) }
+        return { rows: JSON.parse(result.stdout).filter(({ data }) => isPaper(data, paper)).map(rowOf) }
+    }
+
+    const inLibrary = (rows) => rows.map((row) => ({ ...row, description: ["In your Zotero library", row.description].filter(Boolean).join(" · ") }))
+
+    // In the first list only a paper that is there, as nobody asked for Zotero.
+    async function typedPaper(paper, signal) {
+        const { rows: found } = await find(paper, signal)
+        return inLibrary(found)
+    }
+
+    async function listedPaper(query, ctx, signal) {
+        if (!cl.host.fs.exists(APP)) return []
+        const papers = query.trim() ? papersIn(query) : [await cl.contextValue(ctx, "currentPaper")].filter(Boolean)
+        if (papers.length !== 1) return []
+        const { rows: found, problem } = await find(papers[0], signal)
+        if (signal?.aborted) return []
+        return found.length ? inLibrary(found) : [{ ...(problem ?? { label: "Not in your Zotero library" }), enabled: false }]
+    }
+
+    async function showPaper({ paper }) {
+        const { rows: [found], problem } = await find(paper)
+        if (found) return open("select", found.id, TITLE)
+        cl.alert(problem ? problem.label : `${paper.label} is not in your Zotero library`)
+        return undefined
     }
 
     const open = (action, key, title) => cl.executeCommand("system.open", { target: `zotero://${action}/library/items/${key}`, title })
@@ -84,7 +129,7 @@ function plugin(cl) {
         requires: ["zoteroInstalled"],
         configuration: {
             limit: { type: "integer", minimum: 1, maximum: 100, default: 50, description: "At most this many items in the list." },
-            style: { type: "string", default: "apa", description: "The style of a copied reference, by its id in Zotero's style repository, such as apa or chicago-author-date. Zotero must have it." },
+            style: { type: "string", default: "apa", description: "The style of a copied reference, by its id in Zotero's style repository, such as apa or chicago-author-date. Zotero must have it. Papers uses it too." },
         },
         commands: [
             command("showItem", "Show in Zotero", "books.vertical", "", ({ item }) => open("select", item.id, TITLE)),
@@ -93,8 +138,20 @@ function plugin(cl) {
             command("copyReference", "Copy Reference", "text.quote", "itemType != 'attachment'", copyReference),
             command("copyDoi", "Copy DOI", "doc.on.doc", "doi", copy("doi")),
             command("copyLink", "Copy Link", "link", "link", copy("link")),
+            { id: "zotero.showPaper", run: showPaper },
         ],
-        sources: { zotero: { mode: "search", kinds: ["zoteroItem"], pickers: ["zotero"], rows } },
+        sources: {
+            zotero: { mode: "search", kinds: ["zoteroItem"], pickers: ["zotero"], rows },
+            "zotero.typedPaper": {
+                mode: "search", pickers: ["root"],
+                // Any other text is answered at once: a promise would show "Searching…".
+                rows: (query, ctx, signal) => {
+                    const paper = readPaper(query, cl.host.now())
+                    return paper && cl.host.fs.exists(APP) ? typedPaper(paper, signal) : []
+                },
+            },
+            "zotero.paper": { mode: "search", pickers: ["papers"], rows: listedPaper },
+        },
         pickers: [{ name: "zotero", title: "Zotero Library", description: "The items of your Zotero library, the latest first, found by title, author, year or citation key.", prefix: "zotero ", placeholder: "Title, author, year or citation key", empty: "No items" }],
         context: {
             zoteroInstalled: { title: TITLE, instant: true, get: () => cl.host.fs.exists(APP), hint: "brew install --cask zotero" },

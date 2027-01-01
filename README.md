@@ -89,6 +89,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Notes](docs/reference.md#notes): find a note of Apple's Notes, or make one
 - [Obsidian](docs/reference.md#obsidian): find notes, make one, add to the daily note
 - [Zotero](docs/reference.md#zotero): find a paper, open its PDF, copy its citation
+- [Papers](docs/reference.md#papers): open a paper by its DOI or arXiv number, copy its BibTeX or reference
 
 </details>
 
