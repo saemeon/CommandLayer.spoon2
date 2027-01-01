@@ -1818,3 +1818,12 @@ Chosen by the owner, merged in 0.137.0. `rewrite.prompts` are rows that change t
 Tried with invented texts, 0.3 to 6 seconds each. Correcting works in English and mostly in German: `Ich habe … gegangen` was left in one answer. Improve Writing and Make Shorter can change the meaning, so their result has to be read.
 - From a long text it leaves out sentences and says nothing: 8 of 45 at 2,900 characters, none of 31 at 2,000. So 2,000 is the limit, and a correction with other lines or another length is refused. One short sentence can still get lost.
 - An instruction inside the text is edited and not followed, but a forged closing tag misled Improve Writing and Make Shorter. What they can do is change that text, nothing else.
+
+## [2027-01-01] decision | The words of the model, before the code
+The owner went through the words with me. The pages use them first; models review them before the code is renamed.
+- **Row** is no word of the model: a row and its item are one object, and "row" is only the line on the screen.
+- **Filter** decides what stays and **rank** the order, since "match" sounds like both. A matcher stays the word for speech.
+- **Context** is the state of the Mac now, made of context keys. Some hold an item, such as `frontmostApp`, and some only yes or no.
+- **Condition** (`when`) and **requirement** (`requires`) are parts of their own. A prefix belongs to a list more than to a command.
+- **List** stays: ItemList adds nothing, and Collection is a plugin. **Catalog** is enough, as there is one.
+- Favorites and aliases are plugins made of these parts, so they are no words of the core.
