@@ -110,7 +110,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 <details>
 <summary>Sums, dates and tasks</summary>
 
-- [Calculator](docs/reference.md#calculator): sums as you type
+- [Calculator](docs/reference.md#calculator): sums as you type, also `80 + 20%`
 - [Units and Currencies](docs/reference.md#units-and-currencies): `5 miles to km`, `20 usd to chf`
 - [Calendar](docs/reference.md#calendar): next events, join a video call, add a reminder
 - [Todoist](docs/reference.md#todoist): today's tasks, complete one, add one

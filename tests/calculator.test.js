@@ -70,6 +70,28 @@ describe("calculator", () => {
         for (const [text, expected] of Object.entries(cases)) assert.equal(parseExpression(text), expected, text)
     })
 
+    it("writes a percentage out for bc, as a share of what stands before it", () => {
+        const cases = {
+            "20% of 80": "20/100*80", "20% of 80 + 5": "20/100*80 + 5", "7.5 % of (80+20) =": "7.5/100*(80+20)", "80 + 20%": "(80)*(1+20/100)", "80-20%": "(80)*(1-20/100)",
+            "50+30 + 20%": "(50+30)*(1+20/100)", "80 - 20% - 10%": "((80)*(1-20/100))*(1-10/100)", "80 * 20%": "80*(20/100)", "80/20%": "80/(20/100)",
+            "17 % 5": null, "20%": null, "-20%": null, "%": null, "20% of": null, "20% of people": null, "100% real": null, "80 + 20% x": null, "(80 + 20%) * 2": null,
+        }
+        for (const [text, expected] of Object.entries(cases)) assert.equal(parseExpression(text), expected, text)
+    })
+
+    it("gets these numbers from bc for percentages", { skip: !require("node:fs").existsSync("/usr/bin/bc") && "there is no /usr/bin/bc" }, () => {
+        for (const [text, expected] of [["20% of 80", "16"], ["20% of 80 + 5", "21"], ["80 + 20%", "96"], ["80 - 20%", "64"], ["50+30 + 20%", "96"], ["80 - 20% - 10%", "57.6"], ["80 * 20%", "16"], ["80 / 20%", "400"]]) {
+            const { stdout } = require("node:child_process").spawnSync("/usr/bin/bc", ["-l"], { input: `${parseExpression(text)}\n`, encoding: "utf8" })
+            assert.equal(parseAnswer(stdout), expected, text)
+        }
+    })
+
+    it("shows a percentage as it was typed", async () => {
+        const made = launcher({ "(80)*(1+20/100)\n": { stdout: "96.00000000000000000000\n" } })
+        await type(made, "80 + 20%")
+        assert.deepEqual(made.host.view.rows.map(({ label, description }) => [label, description]), [["96", "80 + 20% ="]])
+    })
+
     it("reads bc's number without its padding, its line breaks and its bare point", () => {
         const cases = {
             "2.50000000000000000000\n": "2.5", "4.00000000000000000000\n": "4", ".33333333333333333333\n": "0.33333333333333333333",
