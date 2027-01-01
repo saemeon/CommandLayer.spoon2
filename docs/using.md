@@ -188,6 +188,15 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 
 "New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
 
+### Collect files, then act on all
+
+"Add to Collection" is under `cmd+k` on any file or folder, and the list stays open for the next one. In Finder it takes what is selected. `collection ` shows what you collected, from as many folders as you like.
+
+- Pick "All 3 Items" and then an action, such as Copy, Compress, Move to…, Send by Email or Make Smaller. It runs on all of them, as on a selection of several files in Finder. An action that is for one file, such as Open in Terminal, takes the first. Compress takes files of one folder only.
+- "Remove from Collection" takes one out, and "Clear Collection" all. The files stay where they are.
+- A file that was moved or deleted leaves the collection. So after Move to… it is empty.
+- The collection is in memory only. It is gone when Hammerspoon reloads or your settings change.
+
 ## Pictures
 
 "Resize Image…", "Convert Image…" and "Rotate Image…" change the pictures selected in Finder. They are also under `cmd+k` on a picture. The result is a new file beside the original, such as `photo 1280px.jpg`. No file is ever replaced.
