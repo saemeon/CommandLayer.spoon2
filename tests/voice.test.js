@@ -103,7 +103,7 @@ function speakWorld(plugins, { settings = {}, services = {}, answer = () => null
     ] })
     const apps = (cl) => {
         const real = plugin("apps")(cl)
-        return { ...real, commands: real.commands.map((each) => each.id === "apps.open" ? { ...each, run: ({ app }) => { ran.push(["apps.open", app.label]) } } : each) }
+        return { ...real, commands: real.commands.map((each) => each.id === "apps.open" ? { ...each, run: ({ app: [app] }) => { ran.push(["apps.open", app.label]) } } : each) }
     }
     const made = setup([plugin("workbench"), others, apps, ...plugins.map((name) => plugin(name)), ...extra], { settings: JSON.stringify({ ...(plugins.includes("fm") ? { "fm.enabled": true } : {}), ...settings }), services: {
         after: (seconds, fn) => { timers.push([made.host.time + seconds * 1000, fn]) }, hasProgram: () => true,

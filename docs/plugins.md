@@ -42,7 +42,7 @@ module.exports = (cl) => {
 - With `mode: "list"` the source is asked once when the list opens, and the launcher filters its rows. With `"search"` it is asked again for each letter typed.
 - `command` is what runs when the row is picked. `files.open` comes from the plugin Files.
 - The rows have the kind `file`, so `cmd+k` offers the file actions on them, such as Copy Path and Reveal in Finder.
-- A command of yours becomes an action of a row when one of its arguments accepts the row's kind: `args: { note: { kind: "file" } }, run: ({ note }) => { /* … */ }`. `note` is the row. Give the source `kinds: ["file"]` too, so that the command can ask for a row when it has none.
+- A command of yours becomes an action of a row when one of its arguments accepts the row's kind: `args: { note: { kind: "file" } }, run: ({ note }) => { /* … */ }`. `note` is the row. Give the source `kinds: ["file"]` too, so that the command can ask for a row when it has none. With `canPickMany: true` beside `kind`, the command also takes several rows selected with `tab`, and `note` is then always a list.
 - `"journal.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 

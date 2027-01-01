@@ -426,7 +426,7 @@ function plugin(cl) {
         return url ? tabRow(browser, { url, title: title.join(" ") }) : undefined
     }
 
-    const page = { kind: ["tab", "url"], pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, placeholder: "Which page" }
+    const page = { kind: ["tab", "url"], pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, canPickMany: true, placeholder: "Which page" }
 
     return {
         name: "browser", displayName: "Browser",
@@ -448,17 +448,19 @@ function plugin(cl) {
             },
             {
                 id: "browser.closeTab", title: "Close Tab", category: "Browser", icon: { symbol: "xmark.square" },
-                args: { tab: { kind: "tab", pick: "browser.tabs", current: "activeTab", preferCurrent: true } },
-                run: async ({ tab }) => {
-                    if (!await onTab(tab, CLOSE)) { cl.alert("That tab is gone"); return }
-                    readTabs(WITH_TABS.find((browser) => browser.id === tab.browser))
+                args: { tab: { kind: "tab", pick: "browser.tabs", current: "activeTab", preferCurrent: true, canPickMany: true } },
+                run: async ({ tab: tabs }) => {
+                    for (const tab of tabs) {
+                        if (!await onTab(tab, CLOSE)) { cl.alert("That tab is gone"); continue }
+                        readTabs(WITH_TABS.find((browser) => browser.id === tab.browser))
+                    }
                 },
             },
-            { id: "browser.open", title: "Open in Browser", category: "Browser", icon: { symbol: "globe" }, args: { page: { ...page, current: undefined, preferCurrent: false } }, run: openPage },
-            { id: "browser.copyUrl", title: "Copy URL", category: "Browser", icon: { symbol: "link" }, args: { page }, run: ({ page: item }) => cl.host.clipboard.write(item.url) },
+            { id: "browser.open", title: "Open in Browser", category: "Browser", icon: { symbol: "globe" }, args: { page: { ...page, current: undefined, preferCurrent: false } }, run: async ({ page: pages, ...more }) => { for (const page of pages) await openPage({ ...more, page }) } },
+            { id: "browser.copyUrl", title: "Copy URL", category: "Browser", icon: { symbol: "link" }, args: { page }, run: ({ page: pages }) => cl.host.clipboard.write(pages.map(({ url }) => url).join("\n")) },
             {
                 id: "browser.copyMarkdownLink", title: "Copy as Markdown Link", category: "Browser", icon: { symbol: "link" }, args: { page },
-                run: ({ page: item }) => cl.host.clipboard.write(`[${item.label.replace(/[[\]]/g, "\\$&")}](${item.url})`),
+                run: ({ page: pages }) => cl.host.clipboard.write(pages.map(({ label, url }) => `[${label.replace(/[[\]]/g, "\\$&")}](${url})`).join("\n")),
             },
             {
                 id: "browser.searchWeb", title: "Search the Web for ${query}", category: "Browser", icon: { symbol: "magnifyingglass" }, args: { query: { text: true, placeholder: "Search the web" } },

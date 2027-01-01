@@ -526,6 +526,7 @@ command alone. `plugins/brew.js` is the model.
 | `text: true` | Takes typed text. `validate(text, values)` returns a reason to refuse it. |
 | `current`, `preferCurrent` | `current` names a context key holding an item or a value. It answers when the command runs by id (a key, a call); with `preferCurrent` also when picked from a list. It marks no row: to mark the option in use, give that row a `description`. |
 | `optional` | Not asked when nothing gives it. |
+| `canPickMany` | Takes several items or answers, as in VS Code's quick pick. `run`, `confirm` and the questions after it always get a list, also for one; an `optional` one that is left out stays `undefined`. Without it, the command is not offered for several. An item with `paths`, such as a selection in Finder, is one item of the list: `lib/paths.js` gives all paths. |
 | `title`, `placeholder`, `empty` | The question's prompt, and the text when it has no rows. |
 
 ### Source
@@ -567,8 +568,14 @@ invalidated or a context key it read resolved meanwhile.
 A picked row runs its `command` or opens its `picker`. A row with neither opens its actions,
 when a command takes its kind; otherwise the pick does nothing.
 
+Rows that were selected with `quickOpen.toggleSelection` belong to the level and go with it. They stay while the text changes, and
+they stand in the place of the highlighted row for `quickOpen.showActions`, for a key and for a pick, which then opens the
+actions. An action has to take each of them, by its `when` too. A source with the mode `actions` is for one item and is not asked.
+A row can be selected when a command takes several of it, or when the question does. In a command with `current`, several items that
+it cannot take are refused as one is.
+
 The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
-`quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.sendText`, `quickOpen.selectNext`,
+`quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.sendText`, `quickOpen.toggleSelection`, `quickOpen.selectNext`,
 `quickOpen.selectPrevious`, `quickOpen.accept`, `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.showPreviousInput` and
 `quickOpen.clearInputHistory`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
@@ -594,8 +601,8 @@ without `global` wins over a `global` entry of the same key.
 
 `view` is `{ placeholder, query, selected, rows, theme }`. `theme` is that of `cl.theme()`. A row has `label`, `description`, `icon`
 and `enabled`, and, when the row has them, `kind`, `id`, `section` (its heading, drawn where
-it changes) and `positions` (the places in `label` of the letters the query matched). The
-chooser ignores `kind`, `id` and `positions`. `keybinding` is the signs of its key, such as `["⇧", "⌘", "P"]`, for a presenter
+it changes) and `positions` (the places in `label` of the letters the query matched). `picked` is true for a selected row, which has a ✓ in
+its description too. The chooser ignores `kind`, `id`, `picked` and `positions`. `keybinding` is the signs of its key, such as `["⇧", "⌘", "P"]`, for a presenter
 with `drawsKeys`; for another one the key is in the description. `mnemonic` (the letter that picks the row) and `repeat` (a held
 key picks it again) are for a presenter with keys. `next` says what a pick does when it does not
 close the launcher: `"level"` leads to more rows, `"stay"` keeps these. A view with `delay` is

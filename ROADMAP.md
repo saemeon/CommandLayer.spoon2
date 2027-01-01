@@ -17,7 +17,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
   - Small: add the selected text to what is copied.
   - Small to medium: Jira, with a token.
 - **Changes to the core or to the way of working.** No plugins: each changes how every list, command or key behaves. So each needs a design that the owner agrees to, and is built alone.
-  - The plan for the first five is [devdocs/core-extensions.md](devdocs/core-extensions.md); a command's result for the next one, sending the typed text and a modifier as a key are built.
+  - The plan for the first five is [devdocs/core-extensions.md](devdocs/core-extensions.md); a command's result for the next one, sending the typed text, a modifier as a key and selecting several rows are built.
   - Small to medium: send the typed text to another command although rows match: first the text, then the command (the owner likes it, 2027-01-01). The text becomes an item of kind `text`, whose actions are listed.
   - Medium: collect rows of any kind, not only files, then act on all: an argument that says it takes several items, and `cmd+k` with only the actions that fit all of them; a new contract version.
   - Medium: widgets with live content, such as the next event: a Spoon that answers on this Mac only, for a widget app and for scripts.
@@ -142,6 +142,7 @@ From outside (`docs/events.md`):
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
 
 Files, projects and git:
+- [ ] `files `, then `tab` on three rows: each gets a ✓ and the next row is highlighted, `cmd+k` and Copy copies all three, and `tab` does not leave the field, in RichChooser and in the built-in list
 - [ ] `berlin` and `shift+cmd+k`: the panel lies over the list, its field is empty, and a pick of Translate and of a quicklink gets `berlin`; escape shows `berlin` again
 - [ ] `shift shift` as a global key for `quickOpen` opens and closes the launcher; `shift+a`, shift with a click and fast typing of capitals do not
 - [ ] `rightcmd` as a global key runs on one tap of that side only, and typing is not slower while it is set

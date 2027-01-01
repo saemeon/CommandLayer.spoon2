@@ -2327,6 +2327,155 @@ describe("runCommands", () => {
     })
 })
 
+describe("selecting several rows", () => {
+    async function world({ settings = {}, keybindings = [] } = {}) {
+        const ran = []
+        const take = (name) => (args) => { ran.push([name, Object.fromEntries(Object.entries(args).map(([key, value]) => [key, Array.isArray(value) ? value.map((each) => each.id ?? each) : value?.id ?? value]))]) }
+        const many = { kind: ["file", "folder"], canPickMany: true }
+        const made = setup([plugin("workbench"), () => ({
+            name: "s", commands: [
+                { id: "s.open", title: "Open", args: { target: { kind: ["file", "folder"] } }, run: take("open") },
+                { id: "s.copy", title: "Copy", args: { target: many }, run: take("copy") },
+                { id: "s.print", title: "Print", args: { target: { ...many, kind: "file" } }, run: take("print") },
+                { id: "s.whole", title: "Whole", when: "!broken", args: { target: many }, run: take("whole") },
+                { id: "s.move", title: "Move", args: { target: many, to: { options: ["x", "y"] } }, confirm: ({ target }) => `Move ${target.length}?`, run: take("move") },
+                { id: "s.tag", title: "Tag", args: { target: { ...many, current: "here" }, tags: { options: ["red", "blue", "green"], canPickMany: true } }, run: take("tag") },
+                { id: "s.maybe", title: "Maybe", args: { target: { ...many, optional: true } }, run: take("maybe") },
+            ],
+            sources: { "s.rows": { mode: "list", pickers: ["root"], kinds: ["file", "folder"], rows: () => [
+                { kind: "file", id: "a", label: "Alpha", command: "s.open" }, { kind: "file", id: "b", label: "Beta", command: "s.open", description: "old" },
+                { kind: "folder", id: "c", label: "Gamma", command: "s.open" }, { kind: "file", id: "d", label: "Delta", command: "s.open", broken: true },
+                { kind: "site", id: "e", label: "Epsilon" },
+            ] } },
+            context: { broken: { item: true, get: (ctx, item) => Boolean(item?.broken) }, here: () => ({ kind: "file", id: "here", label: "Here" }) },
+        })], { settings: JSON.stringify(settings), keybindings: JSON.stringify(keybindings) })
+        assert.deepEqual(made.problems, [])
+        made.kernel.enter()
+        await tick()
+        const mark = async (...labels) => { for (const label of labels) { made.host.highlight(label); made.kernel.press("tab"); await tick() } }
+        const press = async (key) => { made.kernel.press(key); await tick() }
+        const marked = () => made.host.view.rows.filter((row) => row.picked).map((row) => row.label)
+        return { ...made, ran, mark, press, marked }
+    }
+
+    it("marks the row, goes on to the next, and takes the mark off again", async () => {
+        const { host, mark, press, marked } = await world()
+        const alpha = () => host.view.rows.find((row) => row.label === "Alpha")
+        host.highlight("Alpha")
+        const next = host.labels()[host.selected + 1]
+        await press("tab")
+        assert.deepEqual([marked(), host.labels()[host.selected]], [["Alpha"], next])
+        assert.equal(alpha().description, "✓")
+        await mark("Alpha")
+        assert.deepEqual(marked(), [])
+        assert.equal(alpha().description, undefined)
+    })
+
+    it("stays on the last row, and keeps the description beside the mark", async () => {
+        const { host, mark } = await world()
+        const last = host.labels().at(-1)
+        await mark(last)
+        assert.equal(host.labels()[host.selected], last)
+        await mark("Beta")
+        assert.equal(host.view.rows.find((row) => row.label === "Beta").description, "✓  old")
+    })
+
+    it("offers only what takes each of them, and gives them as a list in the order they were selected", async () => {
+        const { host, ran, mark, press, kernel } = await world()
+        await mark("Gamma", "Alpha")
+        await press("cmd+k")
+        assert.equal(host.view.placeholder, "Actions for 2 items")
+        assert.deepEqual(host.labels().sort(), ["Copy", "Maybe", "Move", "Tag", "Whole"])
+        await host.pick("Copy")
+        assert.deepEqual(ran, [["copy", { target: ["c", "a"] }]])
+        assert.equal(kernel.isOpen(), false)
+    })
+
+    it("looks at the condition of a command for each of them", async () => {
+        const { host, mark, press } = await world()
+        await mark("Alpha", "Delta")
+        await press("cmd+k")
+        assert.deepEqual(host.labels().sort(), ["Copy", "Maybe", "Move", "Print", "Tag"])
+    })
+
+    it("keeps them while one types, and return opens the actions and runs nothing", async () => {
+        const { host, ran, mark, marked } = await world()
+        await mark("Alpha")
+        await host.type("bet")
+        await mark("Beta")
+        await host.type("")
+        assert.deepEqual(marked().sort(), ["Alpha", "Beta"])
+        await host.pick("Gamma")
+        assert.deepEqual([host.view.placeholder, ran], ["Actions for 2 items", []])
+        await host.escape()
+        assert.deepEqual(marked().sort(), ["Alpha", "Beta"])
+    })
+
+    it("offers every action of a single one", async () => {
+        const { host, mark, press } = await world()
+        await mark("Alpha")
+        host.highlight("Gamma")
+        await press("cmd+k")
+        assert.equal(host.view.placeholder, "Actions for Alpha")
+        assert.ok(host.labels().includes("Open") && host.labels().includes("Print"))
+    })
+
+    it("takes no row that nothing takes several of, and says so", async () => {
+        const { host, mark, marked } = await world()
+        await mark("Epsilon")
+        assert.deepEqual([marked(), host.alerts], [[], ["No action takes several of these: Epsilon"]])
+    })
+
+    it("gives a list for one item too, however the command is run, and nothing for what is left out", async () => {
+        const { host, ran, kernel } = await world()
+        host.highlight("Alpha")
+        kernel.press("cmd+k"); await tick()
+        await host.pick("Copy")
+        await kernel.executeCommand("s.copy", { target: { kind: "file", id: "z" } })
+        await kernel.executeCommand("s.copy", { target: [{ kind: "file", id: "y" }] })
+        await kernel.executeCommand("s.tag", { tags: "red" })
+        await kernel.executeCommand("s.maybe")
+        assert.deepEqual(ran, [["copy", { target: ["a"] }], ["copy", { target: ["z"] }], ["copy", { target: ["y"] }], ["tag", { target: ["here"], tags: ["red"] }], ["maybe", {}]])
+    })
+
+    it("asks for what is missing with all of them, and a question takes several answers", async () => {
+        const { host, ran, mark, press, kernel } = await world()
+        await mark("Alpha", "Beta")
+        await press("cmd+k")
+        await host.pick("Move")
+        // This question takes one answer, so tab does nothing in it.
+        await mark("x")
+        await host.pick("y")
+        assert.equal(host.view.placeholder, "Move 2?")
+        await host.pick("Yes")
+        assert.deepEqual(ran, [["move", { target: ["a", "b"], to: "y" }]])
+        kernel.executeCommand("s.tag")
+        await tick()
+        await mark("green", "red")
+        await host.pick("blue")
+        assert.deepEqual(ran[1], ["tag", { target: ["here"], tags: ["green", "red"] }])
+    })
+
+    it("runs the command of a key on all of them, and on none when it takes one only", async () => {
+        const { host, ran, mark, press, kernel } = await world({ keybindings: [{ key: "ctrl+c", command: "s.copy" }, { key: "ctrl+o", command: "s.open" }] })
+        await mark("Alpha", "Beta")
+        await press("ctrl+o")
+        assert.deepEqual([ran, host.alerts, kernel.isOpen()], [[], ["Open does not work on all of these now"], true])
+        await press("ctrl+c")
+        assert.deepEqual(ran, [["copy", { target: ["a", "b"] }]])
+    })
+
+    it("has a key that a person can change", async () => {
+        const { host, press, marked } = await world({ keybindings: [{ key: "tab", command: "-quickOpen.toggleSelection" }, { key: "ctrl+space", command: "quickOpen.toggleSelection" }] })
+        host.highlight("Alpha")
+        await press("tab")
+        assert.deepEqual(marked(), [])
+        host.highlight("Alpha")
+        await press("ctrl+space")
+        assert.deepEqual(marked(), ["Alpha"])
+    })
+})
+
 describe("sending the typed text", () => {
     const TEXT = { text: true }
     async function world(settings = {}, more = {}) {

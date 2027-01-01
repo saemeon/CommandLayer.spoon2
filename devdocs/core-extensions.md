@@ -9,7 +9,7 @@ The model stays: items with a kind, commands whose arguments accept a kind, list
 | 2. Send the text | the typed text goes to a command, also when rows match | one command, `quickOpen.sendText` | built, 0.143.0 |
 | 3. A modifier as a key | `shift shift` or `rightcmd` opens the launcher | two more spellings of a key | built, 0.142.0 |
 | 4. A grid | icons or screenshots in columns | nothing for a plugin; a presenter named `grid` | to build, drawn by RichChooser |
-| 5. Several items | mark rows, then act on all | `many: true` on an argument | to build |
+| 5. Several items | mark rows, then act on all | `canPickMany: true` on an argument | built, 0.144.0 |
 
 ## 1. Pass a result on
 
@@ -74,14 +74,14 @@ write much of RichChooser again.
 
 `tab` marks the highlighted row, and the list stays. It is an entry of the keybindings, so a person can change it. With marks, `cmd+k` shows only the actions that take all of them.
 
-- `many: true` on an argument: `run` then gets a list, also for one item, so a command has one case to write.
-- A command without `many` is not offered for several. Nothing is run once for each item in secret.
+- `canPickMany: true` on an argument, the name in VS Code's quick pick: `run` then gets a list, also for one item, so a command has one case to write.
+- A command without it is not offered for several. Nothing is run once for each item in secret.
 - Marks stay while you type, and go with the level. They are not saved.
-- The view has `marked` on a row. A presenter that cannot draw it gets a sign in the description.
+- The view has `picked` on a row, and its description a ✓.
 - An item with `paths`, such as a Finder selection, stays as it is. The file commands take both.
-- Requires a new contract tag.
+- A new contract tag is for the owner to set.
 
-May break: nothing for a plugin without `many`. It is the largest change, as it touches the session, `accepts`, the argument loop and
+May break: nothing for a plugin without it. It is the largest change, as it touches the session, `accepts`, the argument loop and
 each presenter.
 
 Return with marks opens the actions, so nothing runs by surprise.

@@ -47,10 +47,10 @@ function plugin(cl) {
     }
 
     // A folder that another command got. zoxide.open counts its own, also when a key runs it.
-    function picked({ command, args }) {
-        if (command === "zoxide.open") return undefined
-        const folder = Object.values(args).find((value) => FOLDER_KINDS.includes(value?.kind) && typeof value.path === "string")
-        return folder && count(folder.path)
+    async function picked({ command, args }) {
+        if (command === "zoxide.open") return
+        const given = Object.values(args).find((value) => [value].flat().some((each) => FOLDER_KINDS.includes(each?.kind) && typeof each.path === "string"))
+        for (const { kind, path } of [given ?? []].flat()) if (FOLDER_KINDS.includes(kind) && typeof path === "string") await count(path)
     }
 
     return {

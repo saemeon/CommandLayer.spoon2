@@ -3,6 +3,8 @@
 
 "use strict"
 
+const { pathsOf } = require("../lib/paths.js")
+
 const PDF = /\.pdf$/i
 // Below this share of what qpdf makes, the pictures are worth drawing anew in a lower resolution.
 const WORTH_IT = 0.9
@@ -42,12 +44,11 @@ function plugin(cl) {
         : /damaged|trailer|not a PDF|Syntax Error/i.test(stderr) ? "it is damaged or no PDF" : stderr.trim().split("\n")[0] || "it could not be read"
     const failure = (result) => { throw new Error(reasonOf(result)) }
 
-    const pathsOf = (item) => (item?.paths?.length ? item.paths : [item?.path ?? item]).filter((path) => typeof path === "string")
-        .map((path) => cl.host.expand(path)).filter((path) => PDF.test(path))
+    const ownPaths = (items) => pathsOf(items).map((path) => cl.host.expand(path)).filter((path) => PDF.test(path))
 
     // One after the other. `work` says what it made, or throws the reason why it made nothing.
     const onEach = (work) => async ({ pdf }) => {
-        const paths = pathsOf(pdf)
+        const paths = ownPaths(pdf)
         if (!paths.length) { cl.alert("No PDF selected"); return }
         const said = []
         for (const path of paths) {
@@ -111,7 +112,7 @@ function plugin(cl) {
         }
     }
 
-    const pdf = { kind: "file", when: "isPdf", current: "finderSelection", preferCurrent: true, placeholder: "Which PDF" }
+    const pdf = { kind: "file", when: "isPdf", current: "finderSelection", preferCurrent: true, canPickMany: true, placeholder: "Which PDF" }
     const command = (id, title, symbol, needed, keywords, work) => ({ id: `pdf.${id}`, title, category: "PDF", keywords, icon: { symbol }, requires: [needed], args: { pdf }, run: onEach(work) })
 
     return {

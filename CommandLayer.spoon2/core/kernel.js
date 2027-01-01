@@ -119,7 +119,7 @@ const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 const FIELDS = {
     plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "needed", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "run", "released"],
-    argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "title", "placeholder", "empty"],
+    argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "canPickMany", "title", "placeholder", "empty"],
     panel: ["title", "description", "prefix", "placeholder", "root", "icon", "value", "refresh", "every", "presenter", "items"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
     picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
@@ -1082,10 +1082,15 @@ function create(host, options = {}) {
         return when.evaluate(spec.when, lookup(ctx, item))
     }
 
-    // The commands that take an item: what cmd+k offers on a row. `ofKind` leaves out those that take any item.
+    // Several items go only to an argument that says it takes them, and only when it takes each.
+    const takes = (spec, item, ctx) => Array.isArray(item) ? Boolean(spec.canPickMany) && item.every((each) => accepts(spec, each, ctx)) : accepts(spec, item, ctx)
+    // What `run` gets: a list for an argument that takes several, also when it is one.
+    const filled = (spec, value) => spec.canPickMany && value !== undefined && value !== null ? list(value) : value
+
+    // The commands that take an item, or several: what cmd+k offers on a row. `ofKind` leaves out those that take any item.
     function actionRows(item, ctx, ofKind = false) {
         const rows = []
-        // Actions made for this item come first: a person's own are among them.
+        // Actions made for this item come first: a person's own are among them. They are for one item.
         for (const source of sources.values()) {
             if (source.mode !== "actions" || typeof item?.kind !== "string" || (source.kinds && !source.kinds.includes(item.kind))) continue
             try {
@@ -1098,11 +1103,11 @@ function create(host, options = {}) {
         const forAny = []
         for (const command of commands.values()) {
             if (!command.title) continue
-            const name = Object.keys(command.args ?? {}).find((n) => accepts(command.args[n], item, ctx))
-            if (!name || !when.evaluate(command.when, lookup(ctx, item))) continue
+            const name = Object.keys(command.args ?? {}).find((n) => takes(command.args[n], item, ctx))
+            if (!name || !list(item).every((each) => when.evaluate(command.when, lookup(ctx, each)))) continue
             const { kind, when: condition } = command.args[name]
             ;(kind || when.viewItems(condition) ? rows : forAny).push({
-                kind: "command", id: command.id, key: `action:${item.kind}:${command.id}`, label: command.title.replace("${query}", "…"),
+                kind: "command", id: command.id, key: `action:${list(item)[0].kind}:${command.id}`, label: command.title.replace("${query}", "…"),
                 keywords: list(command.category), command: command.id, args: { [name]: item }, icon: command.icon,
             })
         }
@@ -1190,7 +1195,7 @@ function create(host, options = {}) {
     function newLevel(spec, extra = {}) {
         return {
             spec, switches: false, answering: false, query: "", item: null,
-            lists: new Map(), searches: new Map(), shown: [], drawnQuery: null, ...extra,
+            lists: new Map(), searches: new Map(), picked: new Map(), shown: [], drawnQuery: null, ...extra,
         }
     }
 
@@ -1430,10 +1435,11 @@ function create(host, options = {}) {
             ...(level.over ? { over: level.over } : {}),
             rows: rows.map((row) => {
                 const isText = row.keybinding && !active.drawsKeys
-                const shown = { label: row.label, description: isText ? [row.description, symbols(row.keybinding)].filter(Boolean).join("  ") : row.description, icon: themed(row.icon), enabled: row.enabled !== false }
+                const picked = level.picked.has(rowKey(row)) || undefined
+                const shown = { label: row.label, description: isText || picked ? [picked && "✓", row.description, isText && symbols(row.keybinding)].filter(Boolean).join("  ") : row.description, icon: themed(row.icon), enabled: row.enabled !== false }
                 // Ordered by what is typed, the rows of a section are no longer together.
                 // What only a richer presenter draws is there when the row has it.
-                const more = { kind: row.kind, id: row.id, section: level.headings.get(row) ?? (level.positions.has(row) ? undefined : row.section), keybinding: row.keybinding && !isText ? signs(row.keybinding) : undefined, mnemonic: row.mnemonic, repeat: row.repeat, next: nextOf(row), positions: level.positions.get(row) }
+                const more = { kind: row.kind, id: row.id, picked, section: level.headings.get(row) ?? (level.positions.has(row) ? undefined : row.section), keybinding: row.keybinding && !isText ? signs(row.keybinding) : undefined, mnemonic: row.mnemonic, repeat: row.repeat, next: nextOf(row), positions: level.positions.get(row) }
                 for (const [key, value] of Object.entries(more)) if (value !== undefined) shown[key] = value
                 return shown
             }),
@@ -1644,6 +1650,7 @@ function create(host, options = {}) {
     // `after` is what happens to the launcher in place of what the row or its command says.
     // `quiet` keeps nothing of the pick: no use for the ranking, no text, and no plugin is told.
     async function activate(current, level, row, text, after = undefined, quiet = false) {
+        if (level.picked.size) return showActions(current, row)
         if (row.command === WITHOUT_HISTORY) return activate(current, level, row.args.row, row.args.text, after, true)
         const typed = (text ?? "").trim()
         if (!quiet) remember(level, row, typed)
@@ -1690,16 +1697,32 @@ function create(host, options = {}) {
         })
     }
 
-    async function showActions(current, row) {
+    // What an action is for: the selected rows, or the highlighted one.
+    function chosen(level, row) {
+        const picked = [...level?.picked.values() ?? []]
+        return picked.length > 1 ? picked : picked[0] ?? row
+    }
+
+    // Selects the highlighted row, or takes it out again, and goes on to the next. False when nothing takes several of it.
+    function togglePicked(level, row) {
+        const key = rowKey(row)
+        if (level.picked.delete(key)) return true
+        if (level.answering ? !level.canPickMany : level.actions || !actionRows([row], session.ctx).length) return false
+        level.picked.set(key, row)
+        return true
+    }
+
+    async function showActions(current, highlighted) {
+        const row = chosen(current.level, highlighted)
         const rows = actionRows(row, current.ctx)
         // A row that only opens a list or the launcher's own controls leaves nothing behind but its use.
         if (rows.length && row.command && !row.command.startsWith("quickOpen") && !current.level?.answering) {
             rows.push({ key: `action:${WITHOUT_HISTORY}`, label: commands.get(WITHOUT_HISTORY).title, icon: { symbol: "eye.slash" }, command: WITHOUT_HISTORY, args: { row, text: current.level?.text ?? "" } })
         }
-        const spec = { placeholder: `Actions for ${row.label}`, rows, empty: "No actions for this row", presenter: current.level?.spec.presenter, order: "given" }
+        const spec = { placeholder: `Actions for ${Array.isArray(row) ? `${row.length} items` : row.label}`, rows, empty: Array.isArray(row) ? "No action takes all of these" : "No actions for this row", presenter: current.level?.spec.presenter, order: "given" }
         // The actions of an action are a level like the rest: a panel over a panel would be too much.
         const behind = current.level?.actions ? undefined : current.level?.view
-        if (behind) behind.selected = Math.max(0, current.level.shown.indexOf(row))
+        if (behind) behind.selected = Math.max(0, current.level.shown.indexOf(highlighted))
         const result = await navigate(current, newLevel(spec, { item: row, actions: true, over: behind }))
         return result === BACK ? STAY : result
     }
@@ -1736,16 +1759,17 @@ function create(host, options = {}) {
         if (entry.command === "quickOpen.back") return POP
         if (entry.command === "quickOpen.hide") return CLOSE
         if (entry.command === "quickOpen.showActions") {
-            if (!row || row.enabled === false) return STAY
+            const item = chosen(level, row)
+            if (!item || item.enabled === false) return STAY
             // An item in a question has its actions too; an answer such as Yes has none.
-            if (level.answering && !actionRows(row, current.ctx).length) return STAY
+            if (level.answering && !actionRows(item, current.ctx).length) return STAY
             return showActions(current, row)
         }
         if (level.answering) return STAY
         if (entry.command === "quickOpen.sendText") return sendText(current, level)
         if (entry.command === WITHOUT_HISTORY) return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, undefined, true)
         if (entry.command === "quickOpen.acceptInBackground") return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, STAY)
-        return runCommand(current, entry.command, entry.args, { item: row, via: "id" })
+        return runCommand(current, entry.command, entry.args, { item: chosen(level, row), via: "id" })
     }
 
     // Asks for one argument. Returns `{ value }`, "back", "close" or `{ replace }`.
@@ -1781,7 +1805,7 @@ function create(host, options = {}) {
             empty: spec.empty,
             // A few answers fit where the question was asked; a search or typed text needs a field.
             presenter: names.length || spec.text ? undefined : current.level?.spec.presenter,
-        }, { answering: true, given: { ...values }, waiting: isThenable(options) })
+        }, { answering: true, canPickMany: spec.canPickMany, given: { ...values }, waiting: isThenable(options) })
         if (isThenable(options)) {
             Promise.resolve(options).catch((error) => { log("error", `${command.id} ${name}: ${error.message}`); host.alert(`Could not run ${command.title ?? command.id}: ${error.message}`) }).then((late) => {
                 level.spec.rows = optionRows(late)
@@ -1807,7 +1831,8 @@ function create(host, options = {}) {
                 if (reason) { host.alert(reason); continue }
             }
             abortLevel(level)
-            return { value: "value" in row ? row.value : row }
+            const answers = (level.picked.size ? [...level.picked.values()] : [row]).map((each) => "value" in each ? each.value : each)
+            return { value: spec.canPickMany ? answers : answers[0] }
         }
     }
 
@@ -1816,7 +1841,7 @@ function create(host, options = {}) {
      * @param {any} current The open session, or null
      * @param {string | any} asked A command's id, or a command of the moment
      * @param {Record<string, any>} [given] Arguments that were given
-     * @param {{ item?: Row, row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, ended?: { done: boolean, result: any, reason?: string }, changing?: Set<string> }} [how]
+     * @param {{ item?: Row | Row[], row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, ended?: { done: boolean, result: any, reason?: string }, changing?: Set<string> }} [how]
      * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
      */
     async function runCommand(current, asked, given, how = {}) {
@@ -1881,13 +1906,14 @@ function create(host, options = {}) {
                 const spec = command.args[name]
                 if (name in values) {
                     if (values[name] === item) item = null
+                    values[name] = filled(spec, values[name])
                     continue
                 }
-                if (item && accepts(spec, item, ctx)) { values[name] = item; item = null; continue }
+                if (item && takes(spec, item, ctx)) { values[name] = filled(spec, item); item = null; continue }
                 // A key means the highlighted row, and a step of `runCommands` what the one before made: when it
                 // cannot be used, nothing else is taken in its place.
-                if (item && how.via !== "pick" && kindsOf(spec)?.includes(item.kind)) {
-                    refuse(`${command.title ?? id} does not work on ${item.label ?? "this row"} now`)
+                if (item && how.via !== "pick" && list(item).some((each) => kindsOf(spec)?.includes(each.kind))) {
+                    refuse(`${command.title ?? id} does not work on ${Array.isArray(item) ? "all of these" : item.label ?? "this row"} now`)
                     return leave(STAY)
                 }
                 if (text && spec.text && !spec.validate?.(text, values)) { values[name] = text; text = null; continue }
@@ -1895,7 +1921,7 @@ function create(host, options = {}) {
                     const value = await contextValue(ctx, spec.current)
                     const itemArgument = Boolean(spec.kind || spec.when)
                     if (value !== undefined && value !== null && (!itemArgument || accepts(spec, value, ctx))) {
-                        values[name] = value
+                        values[name] = filled(spec, value)
                         continue
                     }
                 }
@@ -2058,6 +2084,7 @@ function create(host, options = {}) {
         control("quickOpen.hide", "Close the launcher")
         control("quickOpen.showActions", "Show the actions for the highlighted row")
         control("quickOpen.sendText", "Send the typed text to a command")
+        control("quickOpen.toggleSelection", "Select the highlighted row, to act on several")
         control("quickOpen.selectNext", "Highlight the next row")
         control("quickOpen.selectPrevious", "Highlight the row before")
         control("quickOpen.accept", "Pick the highlighted row")
@@ -2187,10 +2214,16 @@ function create(host, options = {}) {
         if (session) {
             const level = session.level
             const step = { "quickOpen.selectNext": 1, "quickOpen.selectPrevious": -1 }[entry.command]
+            const highlight = (index) => { level.view = { ...level.view, selected: index }; active.update(level.view) }
             if (step && level?.view && session.resolve) {
                 const count = level.view.rows.length
-                level.view = { ...level.view, selected: count ? (active.highlighted() + step + count) % count : 0 }
-                active.update(level.view)
+                highlight(count ? (active.highlighted() + step + count) % count : 0)
+            } else if (entry.command === "quickOpen.toggleSelection") {
+                if (!session.resolve || !row || row.enabled === false) return true
+                const index = active.highlighted()
+                if (!togglePicked(level, row)) { if (!level.actions) host.alert(`No action takes several of these: ${row.label}`); return true }
+                draw(level, false)
+                highlight(Math.min(index + 1, level.shown.length - 1))
             } else if (entry.command === "quickOpen.showPreviousInput") {
                 const text = session.resolve ? previousInput(level) : null
                 if (text !== null) {

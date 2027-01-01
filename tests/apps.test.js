@@ -181,6 +181,15 @@ describe("apps", () => {
         assert.deepEqual(calls, [["quit", "com.brave.Browser"]])
     })
 
+    it("quits several apps after one question", async () => {
+        const { kernel, host, calls } = launcher()
+        kernel.executeCommand("apps.quit", { app: [{ kind: "app", id: "a.a", label: "Alpha" }, { kind: "app", id: "b.b", label: "Beta" }] })
+        await tick()
+        assert.equal(host.view.placeholder, "Quit Alpha, Beta?")
+        await host.pick("Yes")
+        assert.deepEqual(calls, [["quit", "a.a"], ["quit", "b.b"]])
+    })
+
     it("does not ask before quitting with apps.confirmQuit off", async () => {
         const { kernel, calls } = launcher({ settings: '{ "apps.confirmQuit": false }' })
         await kernel.executeCommand("apps.quit")

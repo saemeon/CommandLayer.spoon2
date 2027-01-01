@@ -2,23 +2,25 @@
 
 "use strict"
 
+const { pathsOf } = require("../lib/paths.js")
+
 const isLink = (text) => /^https?:\/\/\S+$/.test(text)
 
 module.exports = (cl) => {
-    // What is sent for an item. A text is a link only when it is nothing else.
-    function contentOf(item) {
-        if (item?.path) return { paths: item.paths?.length ? item.paths : [item.path] }
-        const text = String(item?.url ?? item?.text ?? (typeof item === "string" ? item : "")).trim()
+    // What is sent for the items: files, or their texts, each on a line. A text is a link only when it is nothing else.
+    function contentOf(items) {
+        if (items.every((item) => item?.path)) return { paths: pathsOf(items) }
+        const text = items.map((item) => String(item?.url ?? item?.text ?? item?.path ?? (typeof item === "string" ? item : "")).trim()).filter(Boolean).join("\n")
         return text ? isLink(text) ? { url: text } : { text } : null
     }
 
-    const send = (service, title) => async ({ item: given, to = "", subject = "" }, ctx) => {
-        let item = given
+    const send = (service, title) => async ({ item: items, to = "", subject = "" }, ctx) => {
+        let item = items
         for (const key of ["finderSelection", "wholeSelectedText"]) item ??= await cl.contextValue(ctx, key)
         // Never the page in its place: that would send something else than what is selected.
         if (!item && await cl.contextValue(ctx, "selectionTooLong")) { cl.alert("The selected text is too long to send"); return }
         item ??= await cl.contextValue(ctx, "activeTab")
-        const content = contentOf(item)
+        const content = item ? contentOf([item].flat()) : null
         if (!content) { cl.alert("Nothing is selected and no page is in front"); return }
         try {
             await cl.host.sharing.send(service, content, { recipients: to.split(",").map((each) => each.trim()).filter(Boolean), subject })
@@ -32,7 +34,7 @@ module.exports = (cl) => {
         kind: "mail", id: title, label: title, description: to, icon: { symbol: "envelope" }, command: "share.email", args: { to, subject },
     }))
 
-    const args = { item: { kind: ["file", "folder", "project", "text", "url", "tab", "quicklink"], optional: true } }
+    const args = { item: { kind: ["file", "folder", "project", "text", "url", "tab", "quicklink"], canPickMany: true, optional: true } }
     return {
         name: "share", displayName: "Share",
         description: "Sends the files selected in Finder, a link or the selected text, with AirDrop or as a new email. macOS's own window opens, and you check it there and send it.",

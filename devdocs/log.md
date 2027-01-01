@@ -1897,3 +1897,12 @@ Owner: sending the text by `shift+cmd+k`; marking by "tab but make configurable"
 - It lists the commands for an item of kind `text`, but not those for any item, and every row of the first list whose command still needs a text. `quickOpen.fallbacks` does not limit it, `quickOpen.without` does.
 - A command that takes a text both ways is listed once, with the item.
 - The check of a command sees the text before the panel lists it. A check that fails because an earlier answer is missing lists the command, and is made again when it runs.
+
+## [2027-01-01] done | Several rows, then one action (0.144.0)
+`tab` runs `quickOpen.toggleSelection`, an entry of the shipped keybindings. The field of an argument is `canPickMany`, VS Code's word in its quick pick; the plan had `many`.
+- `run` gets a list also for one item, so a command has one case to write. A call with one item still works, as the kernel makes the list.
+- Return with a selection opens the actions (owner). A single selected row has all its actions, two or more only those for several.
+- The commands that take several: the files (not Rename and Open in Terminal), Collection, Images, PDF, Video, Share, the apps, processes and tabs. Others can follow when they are missed.
+- A person's own action, from `actions`, is for one item and is not offered for several.
+- The five copies of the code that reads the paths of an item are now `lib/paths.js`.
+- The contract has a new field, so it waits for a tag.

@@ -257,6 +257,10 @@ describe("browser", () => {
         await made.kernel.executeCommand("browser.copyUrl")
         await made.kernel.executeCommand("browser.copyMarkdownLink")
         assert.deepEqual(made.calls, [["copy", "https://example.org/a"], ["copy", "[A \\[draft\\] page](https://example.org/a)"]])
+        const pages = [{ kind: "tab", label: "One", url: "https://one.example/" }, { kind: "url", label: "Two", url: "https://two.example/" }]
+        await made.kernel.executeCommand("browser.copyUrl", { page: pages })
+        await made.kernel.executeCommand("browser.copyMarkdownLink", { page: pages })
+        assert.deepEqual(made.calls.slice(2), [["copy", "https://one.example/\nhttps://two.example/"], ["copy", "[One](https://one.example/)\n[Two](https://two.example/)"]])
     })
 
     it("asks which page when no browser is in front", async () => {

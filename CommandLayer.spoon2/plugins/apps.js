@@ -147,6 +147,7 @@ function plugin(cl) {
     // No question when there is nothing to quit.
     const quitQuestion = (what, app) => quittable(app).length > 0 ? `Quit ${what} (${quittable(app).length})? Finder and Hammerspoon stay.` : null
 
+    const several = (apps) => apps.map(({ label }) => label).join(", ")
     const current = { kind: "app", when: "viewItem == 'app' && appRunning", current: "frontmostApp", preferCurrent: true }
 
     return {
@@ -164,15 +165,15 @@ function plugin(cl) {
             confirmQuit: { type: "boolean", default: true, description: "Ask before quitting or restarting an app. Force Quit and the commands that quit several apps always ask." },
         },
         commands: [
-            { id: "apps.open", title: "Launch or Focus", category: "App", icon: { symbol: "app" }, palette: false, args: { app: { kind: "app" } }, run: open },
+            { id: "apps.open", title: "Launch or Focus", category: "App", icon: { symbol: "app" }, palette: false, args: { app: { kind: "app", canPickMany: true } }, run: async ({ app: apps }) => { for (const app of apps) await open({ app }) } },
             {
-                id: "apps.quit", title: "Quit", category: "App", icon: { symbol: "power" }, args: { app: current },
-                confirm: ({ app }) => cl.setting("confirmQuit") ? `Quit ${app.label}?` : null,
-                run: ({ app }) => { if (!cl.host.applications.quit(app.id)) cl.alert(`${app.label} is not running`) },
+                id: "apps.quit", title: "Quit", category: "App", icon: { symbol: "power" }, args: { app: { ...current, canPickMany: true } },
+                confirm: ({ app: apps }) => cl.setting("confirmQuit") ? `Quit ${several(apps)}?` : null,
+                run: ({ app: apps }) => { for (const app of apps) if (!cl.host.applications.quit(app.id)) cl.alert(`${app.label} is not running`) },
             },
             {
-                id: "apps.hide", title: "Hide", category: "App", icon: { symbol: "eye.slash" }, args: { app: current },
-                run: ({ app }) => cl.host.applications.hide(app.id),
+                id: "apps.hide", title: "Hide", category: "App", icon: { symbol: "eye.slash" }, args: { app: { ...current, canPickMany: true } },
+                run: ({ app: apps }) => { for (const app of apps) cl.host.applications.hide(app.id) },
             },
             {
                 id: "apps.toggle", title: "Toggle", category: "App", icon: { symbol: "app" }, palette: false, args: { app: { kind: "app" } },
@@ -189,9 +190,9 @@ function plugin(cl) {
                 run: restart,
             },
             {
-                id: "apps.forceQuit", title: "Force Quit", category: "App", icon: { symbol: "xmark.octagon" }, args: { app: current },
-                confirm: ({ app }) => `Force quit ${app.label}? Anything unsaved in it is lost.`,
-                run: ({ app }) => { if (!cl.host.applications.forceQuit(app.id)) cl.alert(`Could not force ${app.label} to quit`) },
+                id: "apps.forceQuit", title: "Force Quit", category: "App", icon: { symbol: "xmark.octagon" }, args: { app: { ...current, canPickMany: true } },
+                confirm: ({ app: apps }) => `Force quit ${several(apps)}? Anything unsaved in ${apps.length > 1 ? "them" : "it"} is lost.`,
+                run: ({ app: apps }) => { for (const app of apps) if (!cl.host.applications.forceQuit(app.id)) cl.alert(`Could not force ${app.label} to quit`) },
             },
             {
                 id: "apps.hideOthers", title: "Hide Others", category: "App", icon: { symbol: "eye.slash" }, args: { app: current },

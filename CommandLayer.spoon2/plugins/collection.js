@@ -2,6 +2,8 @@
 
 "use strict"
 
+const { pathsOf } = require("../lib/paths.js")
+
 const withoutSlash = (path) => path.length > 1 ? path.replace(/\/$/, "") : path
 const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 
@@ -11,8 +13,8 @@ module.exports = (cl) => {
 
     // One that was moved or deleted since is gone from the collection too.
     const paths = () => collected = collected.filter((path) => cl.host.fs.exists(path))
-    const pathsOf = (item) => (item?.paths?.length ? item.paths : [item?.path ?? item]).filter((path) => typeof path === "string" && path).map((path) => withoutSlash(cl.host.expand(path)))
-    const isIn = (item) => { const own = pathsOf(item); return own.length > 0 && own.every((path) => collected.includes(path)) }
+    const ownPaths = (items) => pathsOf(items).map((path) => withoutSlash(cl.host.expand(path)))
+    const isIn = (item) => { const own = ownPaths(item); return own.length > 0 && own.every((path) => collected.includes(path)) }
     const short = (path) => path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
     const count = (number) => `${number} ${number === 1 ? "item" : "items"}`
 
@@ -22,7 +24,7 @@ module.exports = (cl) => {
     }
 
     function add({ target }) {
-        change([...new Set([...paths(), ...pathsOf(target)])])
+        change([...new Set([...paths(), ...ownPaths(target)])])
         cl.alert(`The collection has ${count(paths().length)}`)
     }
 
@@ -49,12 +51,12 @@ module.exports = (cl) => {
             {
                 // Back to the list, to take the next one.
                 id: "collection.add", title: "Add to Collection", category: "Collection", keywords: ["collect", "gather", "basket"], icon: { symbol: "plus.circle" }, after: "back",
-                args: { target: { kind: ["file", "folder", "project"], when: "!inCollection", pick: "files", current: "finderSelection", preferCurrent: true, placeholder: "Which file" } }, run: add,
+                args: { target: { kind: ["file", "folder", "project"], canPickMany: true, when: "!inCollection", pick: "files", current: "finderSelection", preferCurrent: true, placeholder: "Which file" } }, run: add,
             },
             {
                 id: "collection.remove", title: "Remove from Collection", category: "Collection", icon: { symbol: "minus.circle" }, palette: false, after: "back",
-                args: { target: { kind: ["file", "folder", "project"], when: "inCollection" } },
-                run: ({ target }) => { const own = pathsOf(target); change(paths().filter((path) => !own.includes(path))) },
+                args: { target: { kind: ["file", "folder", "project"], canPickMany: true, when: "inCollection" } },
+                run: ({ target }) => { const own = ownPaths(target); change(paths().filter((path) => !own.includes(path))) },
             },
             {
                 id: "collection.show", title: "Show Collection", category: "Collection", keywords: ["collected", "act on all"], icon: { symbol: "square.stack.3d.up" },

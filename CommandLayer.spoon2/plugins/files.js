@@ -4,6 +4,7 @@
 "use strict"
 
 const { fillWhole } = require("../lib/fill.js")
+const { pathsOf } = require("../lib/paths.js")
 
 // One path a line: every item selected in Finder, or the front window's folder when nothing is.
 // Each item is made an alias by itself, as Finder often refuses to make an `alias list` of them.
@@ -196,9 +197,9 @@ function plugin(cl) {
         return cl.executeCommand("system.open", { target: [path] })
     }
 
-    async function moveTo({ target: item, folder }) {
+    async function moveTo({ target: items, folder }) {
         const into = withoutSlash(folder.path)
-        for (const path of pathsOf(item).map(withoutSlash)) {
+        for (const path of pathsOf(items).map(withoutSlash)) {
             const to = `${into}/${nameOf(path)}`
             if (cl.host.fs.exists(to)) { cl.alert(`${nameOf(into)} has ${nameOf(path)} already`); return }
             const { code, stderr } = await cl.exec("/bin/mv", ["-n", path, `${into}/`])
@@ -210,10 +211,10 @@ function plugin(cl) {
     /** @type {AbortController | null} The panel of Quick Look on the screen */
     let quickLook = null
     // macOS's own panel. The program ends when the person closes it, so nothing waits for it.
-    function showQuickLook(item) {
+    function showQuickLook(items) {
         quickLook?.abort()
         const mine = quickLook = new AbortController()
-        cl.exec("/usr/bin/qlmanage", ["-p", ...pathsOf(item)], { signal: mine.signal }).then(() => { if (quickLook === mine) quickLook = null })
+        cl.exec("/usr/bin/qlmanage", ["-p", ...pathsOf(items)], { signal: mine.signal }).then(() => { if (quickLook === mine) quickLook = null })
     }
 
     /** What is wrong with a name in this folder; nothing when it can be used. */
@@ -237,8 +238,8 @@ function plugin(cl) {
     }
 
     // A file "a.txt" gives "a.txt.zip", and several give "Archive.zip", as in Finder.
-    async function compress(item) {
-        const paths = pathsOf(item).map(withoutSlash)
+    async function compress(items) {
+        const paths = pathsOf(items).map(withoutSlash)
         const folder = parentOf(paths[0])
         if (paths.some((path) => parentOf(path) !== folder)) { cl.alert("Compress takes files of one folder"); return { code: 1 } }
         const start = `${folder}/${paths.length > 1 ? "Archive" : nameOf(paths[0])}`
@@ -405,16 +406,14 @@ function plugin(cl) {
         return text ? { text } : { icon }
     }
 
-    // Every path an item stands for: Finder's whole selection, or its one path.
-    const pathsOf = (item) => item.paths?.length ? item.paths : [item.path]
-
     const target = {
         kind: ["file", "folder", "project"], pick: "files", current: "finderSelection", preferCurrent: true,
         placeholder: "Search files by name",
     }
+    const targets = { ...target, canPickMany: true }
     const inFolder = { kind: "folder", pick: "files", current: "finderFolder", preferCurrent: true, placeholder: "In which folder" }
     const SYMBOLS = { open: "doc", openInEditor: "chevron.left.forwardslash.chevron.right", openInTerminal: "terminal", revealInFinder: "folder", copyPath: "doc.on.doc", copy: "doc.on.clipboard", quickLook: "eye", rename: "pencil", compress: "doc.zipper" }
-    const command = (id, title, run) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target }, run: ({ target: item }) => run(item) })
+    const command = (id, title, run) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: targets }, run: ({ target: items }) => run(items) })
 
     return {
         name: "files", displayName: "Files",
@@ -431,15 +430,17 @@ function plugin(cl) {
             afterNew: { type: "string", default: "open", enum: ["open", "edit", "reveal"], enumDescriptions: ["Open it in its default app.", "Open it in your code editor.", "Show it in Finder."], description: "What happens with a new file." },
         },
         commands: [
-            command("open", "Open", (item) => cl.executeCommand("system.open", { target: pathsOf(item) })),
-            command("openInEditor", "Open in Editor", async (item) => {
-                for (const path of pathsOf(item)) await cl.executeCommand("editor.open", item.line ? { target: path, line: item.line } : { target: path })
+            command("open", "Open", (items) => cl.executeCommand("system.open", { target: pathsOf(items) })),
+            command("openInEditor", "Open in Editor", async (items) => {
+                for (const item of items) for (const path of pathsOf(item)) await cl.executeCommand("editor.open", item.line ? { target: path, line: item.line } : { target: path })
             }),
             // A terminal opens in one folder: the first, or the folder a file is in.
-            command("openInTerminal", "Open in Terminal", (item) =>
-                cl.executeCommand("terminal.open", { target: item.kind === "file" ? parentOf(item.path) : item.path })),
-            command("revealInFinder", "Reveal in Finder", (item) => cl.executeCommand("system.reveal", { target: pathsOf(item) })),
-            command("copy", "Copy", (item) => { if (!cl.host.clipboard.writeFiles(pathsOf(item))) cl.alert(`Could not copy ${item.label ?? nameOf(item.path)}`) }),
+            {
+                ...command("openInTerminal", "Open in Terminal", undefined), args: { target },
+                run: ({ target: item }) => cl.executeCommand("terminal.open", { target: item.kind === "file" ? parentOf(item.path) : item.path }),
+            },
+            command("revealInFinder", "Reveal in Finder", (items) => cl.executeCommand("system.reveal", { target: pathsOf(items) })),
+            command("copy", "Copy", (items) => { if (!cl.host.clipboard.writeFiles(pathsOf(items))) cl.alert(`Could not copy ${pathsOf(items).map(nameOf).join(", ")}`) }),
             { ...command("quickLook", "Quick Look", showQuickLook), keywords: ["preview", "show"] },
             {
                 ...command("rename", "Rename…", undefined), run: rename,
@@ -470,10 +471,10 @@ function plugin(cl) {
                 run: newFromTemplate,
             },
             { id: "files.openTemplates", title: "Open Templates Folder", category: "File", keywords: ["new"], icon: { symbol: "folder" }, run: openTemplates },
-            command("copyPath", "Copy Path", (item) => cl.executeCommand("system.copy", { text: pathsOf(item).join("\n") })),
+            command("copyPath", "Copy Path", (items) => cl.executeCommand("system.copy", { text: pathsOf(items).join("\n") })),
             {
                 id: "files.moveTo", title: "Move to…", category: "File", icon: { symbol: "folder.badge.plus" },
-                args: { target, folder: { kind: "folder", pick: "files", placeholder: "Type the name or path of a folder" } }, run: moveTo,
+                args: { target: targets, folder: { kind: "folder", pick: "files", placeholder: "Type the name or path of a folder" } }, run: moveTo,
             },
             { id: "files.openLatestDownload", title: "Open Latest Download", category: "File", icon: { symbol: "arrow.down.circle" }, run: openLatestDownload },
             {

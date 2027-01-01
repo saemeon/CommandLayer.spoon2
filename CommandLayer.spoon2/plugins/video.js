@@ -3,6 +3,8 @@
 
 "use strict"
 
+const { pathsOf } = require("../lib/paths.js")
+
 // Not ".ts", which is TypeScript more often than a video.
 const VIDEO = /\.(mp4|m4v|mov|mkv|webm|avi|mpe?g|m2ts|mts|wmv|flv|3gp|ogv)$/i
 /** @type {Record<string, number>} The most pixels that the shorter side keeps */
@@ -105,12 +107,11 @@ function plugin(cl) {
         try { return await work(path, folder) } finally { await cl.exec("/bin/rm", ["-r", folder]) }
     }
 
-    const pathsOf = (item) => (item?.paths?.length ? item.paths : [item?.path ?? item]).filter((path) => typeof path === "string")
-        .map((path) => cl.host.expand(path)).filter((path) => VIDEO.test(path))
+    const ownPaths = (items) => pathsOf(items).map((path) => cl.host.expand(path)).filter((path) => VIDEO.test(path))
 
     // One after the other, as ffmpeg takes the whole processor for one.
     async function onEach(video, started, work) {
-        const paths = pathsOf(video)
+        const paths = ownPaths(video)
         if (!paths.length) { cl.alert("No video selected"); return }
         cl.alert(started(paths.length > 1 ? `${paths.length} videos` : nameOf(paths[0])))
         const said = []
@@ -131,7 +132,7 @@ function plugin(cl) {
         return onEach(video, (what) => `Making ${what} smaller…`, makeSmaller(SIZES[name]))
     }
 
-    const video = { kind: "file", when: "isVideo", current: "finderSelection", preferCurrent: true, placeholder: "Which video" }
+    const video = { kind: "file", when: "isVideo", current: "finderSelection", preferCurrent: true, canPickMany: true, placeholder: "Which video" }
 
     return {
         name: "video", displayName: "Video",

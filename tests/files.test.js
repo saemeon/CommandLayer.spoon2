@@ -391,7 +391,10 @@ describe("files", () => {
         const move = (...paths) => kernel.executeCommand("files.moveTo", { target: { kind: "file", path: paths[0], paths }, folder: { kind: "folder", path: "/t/" } })
         await move("/s/a.txt", "/s/c.txt")
         await move("/s/b.txt")
-        assert.deepEqual(moves, [["-n", "/s/a.txt", "/t/"], ["-n", "/s/c.txt", "/t/"]])
+        assert.deepEqual(moves.splice(0), [["-n", "/s/a.txt", "/t/"], ["-n", "/s/c.txt", "/t/"]])
+        await kernel.executeCommand("files.moveTo", { target: [{ kind: "file", path: "/s/d.txt" }, { kind: "folder", path: "/s/e/" }], folder: { kind: "folder", path: "/t/" } })
+        assert.deepEqual(moves, [["-n", "/s/d.txt", "/t/"], ["-n", "/s/e", "/t/"]])
+        host.alerts.pop()
         assert.deepEqual(host.alerts, ["Moved to /t", "t has b.txt already"])
     })
 
@@ -401,6 +404,8 @@ describe("files", () => {
             home: "/me", expand: (path) => path, clipboard: { writeFiles: (paths) => { copied.push(paths); return true } }, applications: { running: () => [], frontmost: () => ({ id: "x", name: "X" }) },
         } })
         await kernel.executeCommand("files.copy", { target: { kind: "file", path: "/a", paths: ["/a", "/b"] } })
-        assert.deepEqual(copied, [["/a", "/b"]])
+        // Rows that were selected in the launcher, one of them a selection in Finder.
+        await kernel.executeCommand("files.copy", { target: [{ kind: "file", path: "/c" }, { kind: "file", path: "/a", paths: ["/a", "/b"] }] })
+        assert.deepEqual(copied, [["/a", "/b"], ["/c", "/a", "/b"]])
     })
 })

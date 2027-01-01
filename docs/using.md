@@ -34,6 +34,7 @@ These work while the launcher is open:
 | `cmd+r` | Recent projects, tabs, windows and apps |
 | `cmd+.` | Context: actions for the page, selection and window in front |
 | `cmd+k` | Actions for the selected row |
+| `tab` | Selects the row, to act on several |
 | `shift+cmd+k` | Sends the text you typed to a command |
 | `shift+return` | Runs the row and keeps the launcher open, to run it again |
 
@@ -45,7 +46,9 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 
 `cmd+k` shows what can be done with the selected row: a file can be opened with another app, copied or shown in Finder; an app can be quit. "Set Keybinding…" gives a row its own key. With RichChooser 0.23 or newer they open as a small panel beside the row, with a search field of its own at the bottom, and escape goes back to the list. Otherwise they take the place of the list. What fits the kind of row comes first, and what fits any row last.
 
-`cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud, or ask Claude, ChatGPT, Gemini or Perplexity about it.
+`tab` selects the row and goes on to the next, and `tab` on it again takes it out. A selected row has a ✓. You can type something else in between: what you selected stays until the launcher closes. Then `cmd+k` or return shows the actions that take all of them, such as Copy, Move to… and Compress for files, Quit for apps, or Close Tab for tabs. Nothing runs before you pick one. A question that takes several answers, such as which apps to quit, works the same way, and return gives it all you selected. For files from different lists and for later, there is the [collection](#collect-files-then-act-on-all).
+
+`cmd+.` does the same as `cmd+k` for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud, or ask Claude, ChatGPT, Gemini or Perplexity about it.
 
 `shift+cmd+k` starts with the text and finds the command after it. Type `berlin`, press the key, and a small panel opens: `Send “berlin” to…`. Search in it for what gets the text, such as Translate, a quicklink or Install Package, and press return. A command that needs something else too asks for it. One that cannot use the text, such as a volume of `berlin`, is not listed. Escape goes back to your text.
 

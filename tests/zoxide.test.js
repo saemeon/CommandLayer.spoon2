@@ -79,6 +79,17 @@ describe("zoxide", () => {
         assert.deepEqual(asked("add"), [["add", "/Users/me/work/notes"]])
     })
 
+    it("counts each folder that a command for several gets", async () => {
+        const { host, kernel, open, asked } = launcher()
+        await open()
+        for (const label of ["notes", "app"]) { host.highlight(label); kernel.press("tab") }
+        kernel.press("cmd+k")
+        await tick()
+        await host.pick("Copy Path")
+        for (let i = 0; i < 6; i++) await tick()
+        assert.deepEqual(asked("add"), [["add", "/Users/me/work/notes"], ["add", "/srv/app"]])
+    })
+
     it("counts nothing with zoxide.learn off", async () => {
         const { host, open, calls, asked } = launcher({ settings: '{ "zoxide.learn": false }' })
         await open()

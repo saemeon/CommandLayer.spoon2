@@ -3,6 +3,8 @@
 
 "use strict"
 
+const { pathsOf } = require("../lib/paths.js")
+
 const PICTURE = /\.(png|jpe?g|heic|heif|webp|avif|tiff?|gif|bmp|jp2|psd)$/i
 /** @type {Record<string, { format: string, extension: string, same: RegExp }>} */
 const FORMATS = {
@@ -33,8 +35,7 @@ function plugin(cl) {
         return free
     }
 
-    const pathsOf = (item) => (item?.paths?.length ? item.paths : [item?.path ?? item]).filter((path) => typeof path === "string")
-        .map((path) => cl.host.expand(path)).filter((path) => PICTURE.test(path))
+    const ownPaths = (items) => pathsOf(items).map((path) => cl.host.expand(path)).filter((path) => PICTURE.test(path))
 
     // One after the other, so that two pictures do not get the same name.
     async function write(paths, options, addition, extension) {
@@ -59,13 +60,13 @@ function plugin(cl) {
     function resize({ picture, size }) {
         const pixels = typeof size === "string" ? sizeOf(size) : size
         if (!isSize(pixels)) { cl.alert(`"${size}" is no size in pixels`); return FAILED }
-        return write(pathsOf(picture), ["--resampleHeightWidthMax", String(pixels)], ` ${pixels}px`)
+        return write(ownPaths(picture), ["--resampleHeightWidthMax", String(pixels)], ` ${pixels}px`)
     }
 
     function convert({ picture, format }) {
         const to = Object.hasOwn(FORMATS, format) ? FORMATS[format] : undefined
         if (!to) { cl.alert(`There is no format "${format}"`); return FAILED }
-        const paths = pathsOf(picture)
+        const paths = ownPaths(picture)
         const others = paths.filter((path) => !to.same.test(path))
         if (paths.length && !others.length) { cl.alert(`${paths.length > 1 ? "The pictures are" : `${nameOf(paths[0])} is`} ${format} already`); return FAILED }
         return write(others, ["--setProperty", "format", to.format], "", to.extension)
@@ -73,10 +74,10 @@ function plugin(cl) {
 
     function rotate({ picture, degrees }) {
         if (!Object.values(TURNS).includes(degrees)) { cl.alert("A picture is rotated by 90, 180 or 270 degrees"); return FAILED }
-        return write(pathsOf(picture), ["--rotate", String(degrees)], " rotated")
+        return write(ownPaths(picture), ["--rotate", String(degrees)], " rotated")
     }
 
-    const picture = { kind: "file", when: "isPicture", current: "finderSelection", preferCurrent: true, placeholder: "Which picture" }
+    const picture = { kind: "file", when: "isPicture", current: "finderSelection", preferCurrent: true, canPickMany: true, placeholder: "Which picture" }
 
     return {
         name: "sips", displayName: "Images",

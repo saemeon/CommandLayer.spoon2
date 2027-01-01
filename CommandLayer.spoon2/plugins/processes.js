@@ -148,7 +148,9 @@ function plugin(cl) {
         if (result.code !== 0) cl.alert(`Could not quit ${process.label ?? process.pid}: ${result.stderr.split("\n")[0]}`)
     }
 
-    const args = { process: { kind: "process", placeholder: "Which process" } }
+    const sendAll = async (signal, processes) => { for (const process of processes) await send(signal, process) }
+
+    const args = { process: { kind: "process", canPickMany: true, placeholder: "Which process" } }
 
     return {
         name: "processes", displayName: "Processes",
@@ -160,12 +162,12 @@ function plugin(cl) {
         commands: [
             {
                 id: "processes.quit", title: "Quit", category: "Process", icon: { symbol: "xmark" }, args,
-                run: ({ process }) => send("-TERM", process),
+                run: ({ process: processes }) => sendAll("-TERM", processes),
             },
             {
                 id: "processes.forceQuit", title: "Force Quit", category: "Process", icon: { symbol: "xmark.octagon" }, args,
-                confirm: ({ process }) => `Force quit ${process?.label ?? "this process"}? Anything unsaved in it is lost.`,
-                run: ({ process }) => send("-9", process),
+                confirm: ({ process: processes }) => `Force quit ${processes.map(({ label }) => label ?? "this process").join(", ")}? Anything unsaved in ${processes.length > 1 ? "them" : "it"} is lost.`,
+                run: ({ process: processes }) => sendAll("-9", processes),
             },
             {
                 id: "processes.openPort", title: "Open in the Browser", category: "Process", icon: { symbol: "globe" }, palette: false,
