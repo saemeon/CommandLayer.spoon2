@@ -48,6 +48,10 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 
 "Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again.
 
+"Configure Command" opens the settings window at a command, where it has its alias, its keys and its switch. "Configure Plugin", on a command or a list, opens the page of the plugin that brings it.
+
+"Copy Link", on a command, copies an address that runs it, with its arguments when the row has some. A Stream Deck, Karabiner, a shortcut or a note can open it. It is there while the plugin URL Handler is [on](#plugins-that-are-off). Links run only the commands in `urlhandler.commands`. For another command the launcher asks first, and adds it to that list when you say Yes. Any web page can then open such an address with arguments of its own, so allow no command that runs what its arguments say, such as `shell.run`.
+
 You can add [actions of your own](configuration.md#your-own-actions).
 
 ## Order of the rows

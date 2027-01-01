@@ -693,6 +693,75 @@ describe("settings window", () => {
         assert.deepEqual(made.kernel.getProblems(), [])
     })
 
+    describe("opened for a command or its plugin", () => {
+        const tool = () => ({
+            name: "tool", displayName: "Tool", commands: [{ id: "tool.go", title: "Go", run() {} }],
+            pickers: [{ name: "tool.list", title: "Tool List", prefix: "tool ", sources: ["tool.rows"] }],
+            sources: { "tool.rows": { mode: "list", pickers: ["root"], rows: () => [
+                { kind: "command", id: "tool.go", key: "with", label: "Go Far", command: "tool.go", args: { n: 1 } },
+                { kind: "picker", id: "tool.list", label: "Tool List", picker: "tool.list" },
+                { kind: "picker", id: "mine", label: "My List", picker: "mine" },
+                { kind: "folder", id: "/a", label: "Folder A", path: "/a", command: "tool.go", args: { n: 2 } },
+                { kind: "thing", id: "t", label: "Thing", picker: "tool.list" },
+            ] } },
+        })
+        async function opened(label, query = "") {
+            const made = launcher({ "settings.json": '{ "pickers": { "mine": { "title": "My List", "sources": ["demo.one"] } } }' }, [tool])
+            made.kernel.enter({ query })
+            await tick()
+            assert.ok(made.host.labels().includes(label), label)
+            made.host.highlight(label)
+            made.kernel.press("cmd+k")
+            await tick()
+            const offered = made.host.labels().filter((each) => each.startsWith("Configure"))
+            const pick = async (action) => { await made.host.pick(action); const { open, page } = made.state(); return { open, page } }
+            return { ...made, offered, pick }
+        }
+
+        it("shows the command on the page of its plugin, once", async () => {
+            const { offered, pick, state } = await opened("Go", ">")
+            assert.deepEqual(offered, ["Configure Command", "Configure Plugin"])
+            assert.deepEqual(await pick("Configure Command"), { open: { command: "tool.go" }, page: "set:tool" })
+            // The page finds the row by this text, among those of the plugin.
+            assert.ok(state().keybindings.some((row) => row.plugin === "tool" && JSON.stringify(row.what) === '{"command":"tool.go"}'))
+            assert.deepEqual([state().open, state().page], [undefined, undefined])
+        })
+
+        it("shows the command itself for a row that gives it arguments", async () => {
+            const { pick } = await opened("Go Far")
+            assert.deepEqual(await pick("Configure Command"), { open: { command: "tool.go" }, page: "set:tool" })
+        })
+
+        it("shows the page of the plugin of a command and of a list", async () => {
+            assert.deepEqual(await (await opened("Go", ">")).pick("Configure Plugin"), { open: undefined, page: "set:tool" })
+            const list = await opened("Tool List")
+            assert.deepEqual(list.offered, ["Configure Plugin"])
+            assert.deepEqual(await list.pick("Configure Plugin"), { open: undefined, page: "set:tool" })
+        })
+
+        it("shows a command whose plugin has no page among the keys", async () => {
+            const { offered, pick } = await opened("Preferences: Open Settings", ">")
+            assert.deepEqual(offered, ["Configure Command"])
+            assert.deepEqual(await pick("Configure Command"), { open: { command: "settingswindow.open" }, page: undefined })
+        })
+
+        it("is offered for nothing else", async () => {
+            assert.deepEqual((await opened("My List")).offered, [])
+            assert.deepEqual((await opened("Folder A")).offered, [])
+            assert.deepEqual((await opened("Thing")).offered, [])
+        })
+
+        it("is where the page goes", () => {
+            const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+            const source = /function openAsked\([\s\S]*?\n}\n/.exec(html)?.[0]
+            const goes = (state) => new Function("state", `let editing = "before", at = "before"; const show = (name) => { at = name }; ${source}; openAsked(); return [at, editing]`)(state)
+            assert.deepEqual(goes({ open: { command: "tool.go" }, page: "set:tool" }), ["set:tool", '{"command":"tool.go"}'])
+            assert.deepEqual(goes({ open: { name: "demo" } }), ["keys", '{"name":"demo"}'])
+            assert.deepEqual(goes({ page: "set:tool" }), ["set:tool", null])
+            assert.deepEqual(goes({}), ["before", "before"])
+        })
+    })
+
     it("changes where a key of the person's own works", () => {
         const { send, keys } = launcher()
         send({ do: "addKey", name: "demo", key: "cmd+j" })
