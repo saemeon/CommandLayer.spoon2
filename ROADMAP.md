@@ -342,6 +342,11 @@ done when: seen on screen (owner)
 - [ ] a pasted DOI: its row is there at once, and the row from Zotero joins without moving the highlight
 - [ ] `doi `: finds the selected text, the page in front and the copied text; `cmd+.` on a selected reference offers the paper actions
 - [ ] Copy Reference: the alert with a long reference is readable; Find in Zotero selects the item; without Wi-Fi, Copy BibTeX says that doi.org could not be reached
+- [ ] `cmd+.` with a PDF in Preview: the file is a row with its actions; then VS Code, Word, Skim, Zotero and a PDF in the browser; no such row for a new document, a web page, a terminal or Finder
+- [ ] Copy Path on a key of its own, in Preview and in Finder
+- [ ] Append to Clipboard on a key: two quotes from Preview, the browser and Word, then pasted; refused after copying a file, a screenshot or a password, with the clipboard unchanged
+- [ ] `zellij `: the states are right, a pick goes to the WezTerm pane with the session, a detached one attaches, an exited one comes back with its tabs; New Session from `new `; Kill and Delete ask first
+- [ ] `vpn `: Proton VPN is there and Tailscale is not; a pick connects it or says what to do; after disconnecting it stays off
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database

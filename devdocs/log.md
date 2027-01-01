@@ -1895,3 +1895,9 @@ New plugin `papers` with the prefix `doi `, and `lib/papers.js`, which reads the
 
 ## [2027-01-01] decision | One public list of features, sorted by who does the work
 Owner: "it could also be one huge list, and plugin we have is just features already buildt", and "this list should also hold what we havnt. build or decided against, since i may change my mind regarding them". `devdocs/features.md` has them by topic. What no tool does, such as notes of our own, is not built here: it becomes a Spoon first, and a plugin passes on to it. Eight plugins have some logic of their own and are marked as exceptions.
+
+## [2027-01-01] done | The open document, Append to Clipboard, Zellij and VPN (0.144.0)
+- The file in the window in front is an item, read through Accessibility (`AXDocument`) with at most 0.1 s for each of two requests. Commands that leave a file as it is take it by themselves; Rename, Move to and Compress do not. Changed: from the palette those commands use the open document at once, where they asked before.
+- Append to Clipboard gives plain text, and changes nothing when the copy is private, a file or a picture.
+- Zellij: a pick goes to the WezTerm pane that shows the session. Which one it is comes from Zellij's cache folder, which is not documented; without it the pick attaches in a new tab. `zellij options --attach-to-session` puts an empty session in the place of an exited one, so `zellij attach` is used.
+- VPN: `scutil --nc` lists and starts connections; reports of 2017 and 2018 say that it lacks IKEv2 connections made in System Settings. Without a name that it knows it waits for ever, so the connection is looked up first. Proton VPN is listed; no documented way to control it from outside was found, and no VPN was switched in a test.

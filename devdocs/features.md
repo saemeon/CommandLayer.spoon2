@@ -16,7 +16,7 @@ As a rule, Command Layer does none of the work itself: it opens, asks or runs a 
 - **Also in:** other launchers or tools where we saw it, and not a full list. "-" means that we saw it in none or did not look. The products are changing; this is as of 2027-01-01.
 - **Status:** built means tested with a fake Hammerspoon; what is still to be seen on screen is in `ROADMAP.md`. Behind what is not built is the effort: S up to about 100 lines, M a new plugin or Spoon, L work for ever.
 
-On 2027-01-01: 172 features, 128 built or done by a Spoon, 10 being built or planned, 13 open, 21 not built on purpose.
+On 2027-01-01: 172 features, 132 built or done by a Spoon, 6 being built or planned, 13 open, 21 not built on purpose.
 
 [The launcher itself](#the-launcher-itself) · [Voice](#voice) · [Apps, windows and displays](#apps-windows-and-displays) · [Files, folders and media files](#files-folders-and-media-files) · [Text and clipboard](#text-and-clipboard) · [Sums, dates and colours](#sums-dates-and-colours) · [Calendar, tasks and notes](#calendar-tasks-and-notes) · [Research](#research) · [Web and questions](#web-and-questions) · [Messages, people and sharing](#messages-people-and-sharing) · [Development](#development) · [System, sound and network](#system-sound-and-network) · [Scripts, automation and Hammerspoon](#scripts-automation-and-hammerspoon)
 
@@ -100,7 +100,7 @@ On 2027-01-01: 172 features, 128 built or done by a Spoon, 10 being built or pla
 | 47 | Video: to GIF, or smaller | Raycast | `ffmpeg` | `video` | bridge | built |
 |  | Download the video of a page | Raycast, Flow Launcher | `yt-dlp` | `ytdlp` | bridge | built |
 |  | What is in a CSV, Parquet or JSON file | - | DuckDB | `duckdb` | bridge | built |
-| 71 | The document that is open in the app in front, as a file | Spoon CopyPath | macOS | - | bridge | being built |
+| 71 | The document that is open in the app in front, as a file | Spoon CopyPath | macOS | `files` | bridge | built |
 | 41 | Search screenshots by the text in them | Raycast | nothing yet | - | Spoon first | open: it needs an index · M |
 | 61 | A file index of our own | Raycast | Spotlight | - | not wanted | no: Spotlight has one |
 
@@ -121,7 +121,7 @@ On 2027-01-01: 172 features, 128 built or done by a Spoon, 10 being built or pla
 |  | QR code of a text or a link | Raycast | macOS | `qrcode` | bridge | built |
 |  | Text from an area of the screen | Raycast, PowerToys | Spoon TextCapture | `textcapture` | bridge | built |
 |  | Emoji and symbols | Raycast, Wox | macOS's panel | `system` | bridge | built |
-| 73 | Add the selected text to what is copied | Alfred, LaunchBar | macOS | - | bridge | being built |
+| 73 | Add the selected text to what is copied | Alfred, LaunchBar | macOS | `selection` | bridge | built |
 | 38 | Paste several copies in order | Raycast | nothing yet | - | Spoon first | open: it has to follow every copy · S–M |
 | 53 | A clipboard history of our own | Raycast, Alfred | Maccy | - | not wanted | no: Maccy does it |
 |  | A tool for regular expressions, lorem ipsum | Raycast | nothing | - | not wanted | no |
@@ -210,7 +210,7 @@ On 2027-01-01: 172 features, 128 built or done by a Spoon, 10 being built or pla
 |  | Tasks of a project | - | VS Code's `tasks.json` | `tasks` | bridge | built |
 |  | Examples for a command line tool | - | tealdeer | `tldr` | bridge | built |
 |  | Panes of WezTerm | - | `wezterm` | `wezterm` | bridge | built |
-| 70 | Zellij sessions | - | `zellij` | - | bridge | being built |
+| 70 | Zellij sessions | - | `zellij` | `zellij` | bridge | built |
 |  | A terminal inside the launcher | Wox | your terminal app | - | not wanted | no: the terminal opens |
 
 ## System, sound and network
@@ -232,7 +232,7 @@ On 2027-01-01: 172 features, 128 built or done by a Spoon, 10 being built or pla
 |  | Keyboard layouts | - | macOS | `layouts` | bridge | built |
 |  | Lock the keyboard to clean it | Raycast | Spoon KeyboardLock | `spoons` | bridge | built |
 |  | Tailscale | Raycast | `tailscale` | `tailscale` | bridge | built |
-| 72 | VPN connections | Raycast | macOS | - | bridge | being built |
+| 72 | VPN connections | Raycast | `scutil` | `vpn` | bridge | built |
 | 51 | Home Assistant | Raycast | Home Assistant | - | bridge | open, if it is used · M |
 |  | Wi-Fi networks | rofi, Vicinae | macOS's menu | - | not wanted | no: macOS's menu does it |
 |  | Speed test | Raycast | a website | - | not wanted | no |
