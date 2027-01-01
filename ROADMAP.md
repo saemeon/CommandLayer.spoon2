@@ -138,6 +138,7 @@ done when: seen on screen: each line below is ticked, or its fault is an item of
 
 From outside (`docs/events.md`):
 - [ ] the script with "Which branch" shows the list and prints the choice
+- [ ] "Create Apple Shortcut" on a command opens Shortcuts, and after Add the shortcut runs the command
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
 
 Files, projects and git:

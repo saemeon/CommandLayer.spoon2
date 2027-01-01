@@ -50,7 +50,7 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 
 "Configure Command" opens the settings window at a command, where it has its alias, its keys and its switch. "Configure Plugin", on a command or a list, opens the page of the plugin that brings it.
 
-"Copy Link", on a command, copies an address that runs it, with its arguments when the row has some. A Stream Deck, Karabiner, a shortcut or a note can open it. It is there while the plugin URL Handler is [on](#plugins-that-are-off). Links run only the commands in `urlhandler.commands`. For another command the launcher asks first, and adds it to that list when you say Yes. Any web page can then open such an address with arguments of its own, so allow no command that runs what its arguments say, such as `shell.run`.
+"Copy Link", on a command, copies an address that runs it, with its arguments when the row has some. A Stream Deck, Karabiner, a shortcut or a note can open it. It is there while the plugin URL Handler is [on](#plugins-that-are-off). Links run only the commands in `urlhandler.commands`. For another command the launcher asks first, and adds it to that list when you say Yes. Any web page can then open such an address with arguments of its own, so allow no command that runs what its arguments say, such as `shell.run`. "Create Apple Shortcut" makes a shortcut of Apple's Shortcuts with the same address.
 
 A command can also run [on an event](events.md#commands-on-an-event), for example when a display is connected.
 

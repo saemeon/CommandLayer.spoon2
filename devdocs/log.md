@@ -1877,3 +1877,7 @@ The owner made one shortcut with two automations, an app that opens and a time o
 ## [2027-01-01] done | What Maccy keeps, as rows (0.141.0)
 `clipboard ` reads Maccy's database, read only: Maccy has no AppleScript or URL scheme, and its actions for Shortcuts give one copy at a time. macOS should ask for access to data from other apps; not seen yet. The table layout comes from Maccy's published source, and the owner's history was not opened.
 - A pick goes through `quickOpen.acceptWithoutHistory`, and the recent commands, favorites and keys leave such a row out, so nothing of a copy is kept.
+
+## [2027-01-01] done | A command becomes an Apple shortcut
+Owner: "could we offer a action to setup a apple shortcut ?". "Create Apple Shortcut" on a command writes a file with the actions URL and Open URLs, signs it with `shortcuts sign` and opens it, and the person clicks Add. A first file made by hand was signed and accepted by Shortcuts on macOS 27.2. Shortcuts documents no link that fills in a new shortcut, and no way to set its automation from outside, so the person adds that.
+- The manual of `shortcuts` (2021) says that the mode people-who-know-me signs on the Mac; Apple's guide says that Apple gets a copy. The question before it says so.

@@ -38,6 +38,39 @@ function readArgs(text) {
  */
 const linkTo = ({ command, args }) => `hammerspoon2://${EVENT}?command=${encodeURIComponent(command)}${args ? `&args=${encodeURIComponent(JSON.stringify(args))}` : ""}`
 
+// Shortcuts opens only a signed file, and the file's name becomes the shortcut's name.
+const MAKE = `dir=$(mktemp -d) && /usr/bin/plutil -convert binary1 -o "$dir/unsigned.shortcut" - \
+&& /usr/bin/shortcuts sign --mode people-who-know-me --input "$dir/unsigned.shortcut" --output "$dir/$1.shortcut" \
+&& /usr/bin/open "$dir/$1.shortcut"`
+
+/**
+ * A shortcut of Apple's Shortcuts that opens a URL, as an unsigned file.
+ * @param {string} url
+ * @returns {string} A property list
+ */
+function shortcutFile(url) {
+    const id = "5B1D7C0E-0C1B-4B52-9A57-2D6C0E6F7A10"
+    const text = url.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>WFWorkflowClientVersion</key><string>2605.0.5</string>
+<key>WFWorkflowMinimumClientVersion</key><integer>900</integer>
+<key>WFWorkflowMinimumClientVersionString</key><string>900</string>
+<key>WFWorkflowIcon</key><dict><key>WFWorkflowIconStartColor</key><integer>463140863</integer><key>WFWorkflowIconGlyphNumber</key><integer>59511</integer></dict>
+<key>WFWorkflowImportQuestions</key><array/>
+<key>WFWorkflowTypes</key><array/>
+<key>WFWorkflowHasShortcutInputVariables</key><false/>
+<key>WFWorkflowInputContentItemClasses</key><array><string>WFStringContentItem</string></array>
+<key>WFWorkflowActions</key><array>
+<dict><key>WFWorkflowActionIdentifier</key><string>is.workflow.actions.url</string>
+<key>WFWorkflowActionParameters</key><dict><key>UUID</key><string>${id}</string><key>WFURLActionURL</key><string>${text}</string></dict></dict>
+<dict><key>WFWorkflowActionIdentifier</key><string>is.workflow.actions.openurl</string>
+<key>WFWorkflowActionParameters</key><dict><key>WFInput</key><dict><key>Value</key><dict><key>OutputUUID</key><string>${id}</string><key>Type</key><string>ActionOutput</string><key>OutputName</key><string>URL</string></dict><key>WFSerializationType</key><string>WFTextTokenAttachment</string></dict></dict></dict>
+</array></dict></plist>
+`
+}
+
 function plugin(cl) {
     let bound = false
     let disposed = false
@@ -72,14 +105,37 @@ function plugin(cl) {
         return what && (what.command === "quickOpen" || cl.getCommands().some((each) => each.id === what.command)) ? what : null
     }
 
-    // By now the person has said yes to a command that is not listed.
-    async function copyLink({ row }) {
-        const what = linked(row)
-        if (!what) { cl.alert("This row has no link"); return }
+    /** @returns {string | null} The question before a link to a command that links may not run yet */
+    function allowing(item) {
+        const what = linked(item)
+        return what && !isAllowed(what.command) ? `Links may not run "${shown(what.command)}" yet. Allow it? Any web page can then run it, with any arguments.` : null
+    }
+
+    /**
+     * The link of a row, which links may run from now on. By now the person has said yes to a command that is not listed.
+     * @returns {Promise<string | null>}
+     */
+    async function allowedLink(item) {
+        const what = linked(item)
+        if (!what) { cl.alert("This row has no link"); return null }
         // Nothing comes back when the file could not be written, and the reason is shown.
-        if (!isAllowed(what.command) && !await cl.executeCommand("settingswindow.set", { key: "urlhandler.commands", value: [...cl.setting("commands"), what.command] })) return
-        cl.host.clipboard.write(linkTo(what))
+        if (!isAllowed(what.command) && !await cl.executeCommand("settingswindow.set", { key: "urlhandler.commands", value: [...cl.setting("commands"), what.command] })) return null
+        return linkTo(what)
+    }
+
+    async function copyLink({ row }) {
+        const link = await allowedLink(row)
+        if (!link) return
+        cl.host.clipboard.write(link)
         cl.alert(`Copied the link to ${row.label}`)
+    }
+
+    async function createShortcut({ row }) {
+        const link = await allowedLink(row)
+        if (!link) return
+        const name = String(row.label).replace(/[/:\p{C}\s]+/gu, " ").replace(/^[.\s]+/, "").trim().slice(0, 100) || "Command"
+        const result = await cl.exec("/bin/sh", ["-c", MAKE, "sh", name], { input: shortcutFile(link) })
+        if (result.code !== 0) cl.alert(`The shortcut could not be made: ${result.stderr.trim() || "no reason given"}`)
     }
 
     // The settings are known only after every plugin has loaded. A host without a timer gets no handler.
@@ -105,11 +161,13 @@ function plugin(cl) {
         commands: [{
             id: "urlhandler.copyLink", title: "Copy Link", category: "URL Handler", icon: { symbol: "link" }, palette: false,
             args: { row: { when: "canHaveLink" } },
-            confirm: ({ row }) => {
-                const what = linked(row)
-                return what && !isAllowed(what.command) ? `Links may not run "${shown(what.command)}" yet. Allow it? Any web page can then run it, with any arguments.` : null
-            },
+            confirm: ({ row }) => allowing(row),
             run: copyLink,
+        }, {
+            id: "urlhandler.createShortcut", title: "Create Apple Shortcut", category: "URL Handler", icon: { symbol: "square.2.layers.3d" }, palette: false,
+            args: { row: { when: "canHaveLink" } },
+            confirm: ({ row }) => [allowing(row), "The shortcut is signed with your contact details, and Apple gets a copy. Create it?"].filter(Boolean).join(" "),
+            run: createShortcut,
         }],
         context: { canHaveLink: { item: true, get: (ctx, item) => linked(item) !== null } },
         dispose() {
@@ -120,4 +178,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { readArgs, linkTo })
+module.exports = Object.assign(plugin, { readArgs, linkTo, shortcutFile })

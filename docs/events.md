@@ -34,7 +34,15 @@ Which events there are:
 
 ### With Shortcuts
 
-Give a shortcut an automation, and let it open the address of the command with the action Open URLs. "Copy Link" under `cmd+k` on a command copies that address. It needs the plugin URL Handler, which is [off at first](using.md#plugins-that-are-off). This one puts back the arrangement `Desk`. Its arguments are `{"arrangement":"Desk"}`, encoded as an address needs it:
+1. Press `cmd+k` on a command and choose "Create Apple Shortcut". The Shortcuts app opens with a shortcut that runs the command.
+2. Click Add.
+3. Open the shortcut and add an automation, such as a display that is connected.
+
+macOS signs such a shortcut with your contact details before Shortcuts accepts it, and Apple gets a copy. Apple describes it under ["Run shortcuts from the command line"](https://support.apple.com/guide/shortcuts-mac/run-shortcuts-from-the-command-line-apd455c82f02/mac). If you do not want that, make a shortcut yourself with the action Open URLs and the address of the command, which "Copy Link" copies.
+
+Use one shortcut for each event: a shortcut cannot always tell which of its automations started it.
+
+Both actions need the plugin URL Handler, which is [off at first](using.md#plugins-that-are-off). This address puts back the arrangement `Desk`. Its arguments are `{"arrangement":"Desk"}`, encoded as an address needs it:
 
 ```text
 hammerspoon2://commandlayer?command=windows.restoreArrangement&args=%7B%22arrangement%22%3A%22Desk%22%7D
@@ -75,7 +83,7 @@ The events are in [Hammerspoon's documentation](https://www.hammerspoon.org/2/ma
 
 ## A button on the desktop
 
-A widget of Apple's Shortcuts can run a command with a click. Make a shortcut that [opens the address of the command](#with-shortcuts), then [add the widget of Shortcuts](https://support.apple.com/guide/shortcuts-mac/run-shortcuts-from-a-widget-apd029b36d05/mac) to your desktop or to Notification Center, and choose the shortcut in it. A large widget shows a folder of shortcuts.
+A widget of Apple's Shortcuts can run a command with a click. [Make a shortcut for the command](#with-shortcuts), then [add the widget of Shortcuts](https://support.apple.com/guide/shortcuts-mac/run-shortcuts-from-a-widget-apd029b36d05/mac) to your desktop or to Notification Center, and choose the shortcut in it. A large widget shows a folder of shortcuts.
 
 ## From the command line and with an agent
 
