@@ -183,7 +183,7 @@ function plugin(cl) {
                 },
                 run: openWith,
             },
-            { id: "system.copy", run: ({ text }) => cl.host.clipboard.write(String(text ?? "")) },
+            { id: "system.copy", run: ({ text, isPrivate }) => isPrivate ? cl.host.clipboard.writePrivate(String(text ?? "")) : cl.host.clipboard.write(String(text ?? "")) },
             {
                 // Through the clipboard: typed keys drop characters on long text. The text stays there.
                 id: "system.paste",

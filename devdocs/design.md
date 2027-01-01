@@ -407,7 +407,8 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.fs.read(path)`, `.exists`, `.isDirectory`, `.list`, `.modified` | Files, synchronous. `read` gives `null` for a missing file. A symbolic link is followed. |
 | `host.userDir()`, `host.readUserFile(name)`, `host.writeUserFile(name, text)` | The person's folder. |
 | `host.open(target, { bundle, application, reveal, text })` | `/usr/bin/open`; `target` is a path, a URL or a list. Resolves with `{ code, stdout, stderr }`. |
-| `host.clipboard.read()`, `.write(text)`, `.writeFiles(paths)`, `.readHTML()` | The clipboard as text, and files as Finder copies them. `readHTML` gives the formatted form or `null`; ask the context key `clipboard` first, which is unset for a private copy. |
+| `host.clipboard.read()`, `.write(text)`, `.writePrivate(text)`, `.writeFiles(paths)`, `.readHTML()` | The clipboard as text, and files as Finder copies them. `writePrivate` sets the marker of nspasteboard.org, and the context key `clipboard` is unset for it. `readHTML` gives the formatted form or `null`; ask the context key `clipboard` first, which is unset for a private copy. |
+| `host.network.localAddress()` | The IP address on the interface that leads to the internet, or `null`. |
 | `host.ejectable()` | `{ path, name, isLocal, size }` of each volume that can be ejected. |
 | `host.largeType.show(text)`, `.hide()` | A text in large letters over the screen, until a click or escape. |
 | `host.applications.running()`, `.frontmost()` | `{ id, name, pid, path, hidden }`; `id` is the bundle id. |
@@ -619,7 +620,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
 | `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window |
-| `system` | `disk` (with `path`) | `isDark`, `showsHiddenFiles`, `stageManager` | `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy`, `system.paste` with `{ text }`, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager` |
+| `system` | `disk` (with `path`) | `isDark`, `showsHiddenFiles`, `stageManager` | `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy` with `{ text, isPrivate }`, where `isPrivate` keeps it out of clipboard histories, `system.paste` with `{ text }`, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager` |
 | `snippets` | `snippet` (without its text) | `hasSnippets`, `snippetsInstalled` | `snippets.insert` with `{ snippet }`, one of `snippets.snippets` by its title, or of the Spoon Snippets by its trigger; `snippets.open` |
 | `systemsettings` | `systemSettingsPane` (with `url`) | | `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }` |
 | `media` | | | `media.playPause`, `media.nextTrack`, `media.previousTrack`, `media.volumeUp`, `media.volumeDown`, `media.mute` (through `host.systemKeyStroke(key)`), `media.showControls`: the view `media.controls` in the key panel |
@@ -676,7 +677,8 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `obsidian` | `file` (a note, with `path`) | item key `obsidianNote` | `obsidian.open` with `{ note }`, `obsidian.newNote` and `obsidian.appendToDailyNote` with `{ query }`, `obsidian.openDailyNote` |
 | `zotero` | `zoteroItem` (with `itemType`, `citationKey`, `doi`, `link`, `pdf`) | | `zotero.showItem`, `zotero.openPdf`, `zotero.copyCitationKey`, `zotero.copyReference`, `zotero.copyDoi`, `zotero.copyLink` with `{ item }`; on a row only |
 | `perplexity`, `gemini` | | | `perplexity.ask` and `gemini.ask`, `perplexity.askAboutText` and `gemini.askAboutText`, as `chatgpt`; `askInBrowser` in `lib/ask.js` opens the page |
-| `text` | | `jqInstalled`, `pandocInstalled` | `text.formatJson`, `text.minifyJson` with `{ item }`, `text.changeCase`, `text.encode`, `text.copyHash` with `{ item, form }`, `text.pastePlain`, `text.pasteMarkdown`, `text.pasteUuid` |
+| `text` | | `jqInstalled`, `pandocInstalled` | `text.formatJson`, `text.minifyJson` with `{ item }`, `text.changeCase`, `text.encode`, `text.copyHash` with `{ item, form }`, `text.pastePlain`, `text.pasteMarkdown`, `text.pasteUuid`, `text.count` with `{ item }`, `text.generatePassword` |
+| `myip` | | | `myip.copyLocal`, `myip.copyPublic`, which asks `myip.service` |
 | `rewrite` | `rewritePrompt` | `rewriteModel` | `rewrite.text` with `{ item, prompt }`, an entry of `rewrite.prompts` by its title; pastes over the selection if it is still the same, else copies |
 | `largetype` | | | `largetype.show` with `{ item }`, `largetype.showTyped` with `{ query }` |
 | `sips` | | `isPicture` of a row | `sips.resize` with `{ picture, size }`, `sips.convert` with `{ picture, format }`, `sips.rotate` with `{ picture, degrees }` |

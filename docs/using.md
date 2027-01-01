@@ -196,6 +196,8 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 - "Fix Spelling and Grammar", "Improve Writing" and "Make Shorter" [rewrite the selected text](#rewriting-a-text) in its place.
 - "Encode or Decode…" does the same for Base64 and for text in a web address. It shows each result before you pick.
 - "Copy Hash…" copies the SHA-256, SHA-512, SHA-1 or MD5 of the selected text, or of the file selected in Finder. "Paste UUID" pastes a new one.
+- "Count Words" shows the words, characters and lines of the selected text, or of the text that you copied.
+- "Generate Password" copies a new password of 20 characters. It is not shown. It is marked as private, as password managers do it, so a clipboard history such as Maccy leaves it out. `text.passwordLength` and `text.passwordSigns` change what it is made of.
 - "Paste as Plain Text" pastes what you copied without its formatting. "Paste as Markdown" keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After both, the clipboard holds the pasted form.
 - "Insert Snippet…" pastes a text of your own, with today's date, the clipboard or your answer filled in. You write them in [the settings](configuration.md#snippets), and each is also a row in the launcher. To have a text appear while you type, such as your name for `;sig`, load the Spoon [Snippets](https://github.com/treyg/hs2-spoons). Its snippets are then in the launcher too.
 - `claude `, `chatgpt `, `gemini ` and `perplexity ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts`. ChatGPT and Perplexity open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. Gemini takes no question in its address: the question is copied, and you paste it into the page.
@@ -315,6 +317,8 @@ Toggle Hidden Files shows or hides the files in Finder whose names start with a 
 Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
 
 `ports ` lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
+
+"Copy Local IP Address" copies the address of this Mac in your own network. "Copy Public IP Address" copies the one that websites see. For that it asks [ipify](https://www.ipify.org), and only when you pick it. `myip.service` names another website.
 
 ## Displays and keyboard layouts
 

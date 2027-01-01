@@ -96,7 +96,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 <summary>Text</summary>
 
 - [Selected Text](docs/reference.md#selected-text): look it up, search for it, copy it
-- [Text](docs/reference.md#text): JSON, upper and lower case, Base64, hashes; paste without formatting
+- [Text](docs/reference.md#text): JSON, upper and lower case, Base64, hashes, word count, passwords; paste without formatting
 - [Rewrite](docs/reference.md#rewrite): correct, improve or shorten the selected text, on this Mac
 - [Translate](docs/reference.md#translate): the selected text, or `good morning in german` as you type, on this Mac
 - [TextCapture](docs/reference.md#textcapture): copy the text in an area of the screen
@@ -173,6 +173,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Keep Awake](docs/reference.md#keep-awake): for some minutes, or until you say so
 - [Keyboard Layouts](docs/reference.md#keyboard-layouts): switch the layout
 - [Tailscale](docs/reference.md#tailscale): connect and disconnect
+- [My IP](docs/reference.md#my-ip): copy the local or the public address
 
 </details>
 

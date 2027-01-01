@@ -38,6 +38,8 @@ module.exports = (host) => ({
     clipboard: {
         read: () => hs.pasteboard.readString(),
         write: (text) => hs.pasteboard.writeString(text),
+        // With the marker of nspasteboard.org that password managers set, so that clipboard histories leave it out.
+        writePrivate: (text) => hs.pasteboard.writeObjects({ "public.utf8-plain-text": text, "org.nspasteboard.ConcealedType": "" }),
         // The formatted form of a copy, or null. A caller looks first whether the copy is private.
         readHTML: () => hs.pasteboard.readHTML(),
         // The files themselves, as Finder copies them.

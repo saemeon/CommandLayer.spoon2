@@ -837,6 +837,72 @@ describe("zotero", () => {
     })
 })
 
+describe("counting words", () => {
+    const { countsOf } = plugin("text")
+    const said = async (selected, copied) => {
+        const made = launcher("text", () => undefined, { context: { wholeSelectedText: () => selected && { kind: "text", id: "selectedText", label: "Selected text", text: selected }, clipboard: () => copied } })
+        await made.kernel.executeCommand("text.count")
+        assert.deepEqual(made.calls, [])
+        return made.alerts
+    }
+
+    it("counts as a word processor does", () => {
+        assert.deepEqual(countsOf("Don't stop – it's well-known.\r\n\r\nÜber 3.5 👍"), { words: 6, characters: 39, withoutSpaces: 33, lines: 2 })
+        assert.deepEqual(countsOf(""), { words: 0, characters: 0, withoutSpaces: 0, lines: 0 })
+    })
+
+    it("says which text it was, and takes the copied one without a selection", async () => {
+        assert.deepEqual(await said("one", "two words"), ["1 word\n3 characters, 3 without spaces\n1 line with text"])
+        assert.deepEqual(await said(undefined, "two words"), ["Copied text: 2 words\n9 characters, 8 without spaces\n1 line with text"])
+        assert.deepEqual(await said(undefined, undefined), ["No text selected or copied"])
+    })
+})
+
+describe("passwords", () => {
+    const { passwordFrom } = plugin("text")
+    const generate = async (settings, answer) => {
+        const made = launcher("text", (args) => answer ?? ({ stdout: require("node:crypto").randomBytes(Number(args[2])).toString("hex") + "\n" }), { settings })
+        await made.kernel.executeCommand("text.generatePassword")
+        return made
+    }
+
+    it("takes each character from a byte, leaves out bytes that are not fair, and a password without each set", () => {
+        // Five characters: 255 is above the last whole multiple of 5, and "aba" has no digit.
+        assert.equal(passwordFrom([255, 0, 1, 0, 2, 5, 4], 3, ["ab", "123"]), "1a3")
+        assert.equal(passwordFrom([0, 1, 0], 3, ["ab", "123"]), null)
+        assert.equal(passwordFrom([], 3, ["ab"]), null)
+    })
+
+    it("copies it as private and never shows it", async () => {
+        const made = await generate({})
+        const [[id, { text, isPrivate }]] = made.calls
+        assert.deepEqual([made.calls.length, id, isPrivate, text.length], [1, "system.copy", true, 20])
+        for (const set of [/[a-z]/, /[A-Z]/, /[2-9]/, /[-_.!?@#%+=*:]/]) assert.match(text, set)
+        assert.deepEqual(made.alerts, ["Copied a password of 20 characters"])
+        assert.ok(!JSON.stringify([made.host.logs, made.host.saved]).includes(text))
+        const [{ command, args }] = made.host.execs
+        assert.deepEqual([command, args], ["/usr/bin/openssl", ["rand", "-hex", "320"]])
+    })
+
+    it("has the length and the characters of the settings", async () => {
+        const made = await generate({ "text.passwordLength": 64, "text.passwordSigns": false })
+        assert.match(made.calls[0][1].text, /^[A-Za-z2-9]{64}$/)
+    })
+
+    it("copies nothing when there are no random numbers", async () => {
+        for (const answer of [{ code: 1, stdout: require("node:crypto").randomBytes(320).toString("hex") }, { stdout: "" }]) {
+            const made = await generate({}, answer)
+            assert.deepEqual([made.calls, made.alerts], [[], ["No password could be made"]])
+        }
+    })
+
+    it("is made with macOS's openssl", { skip: process.platform !== "darwin" && "needs macOS" }, async () => {
+        const passwords = []
+        for (let i = 0; i < 2; i++) passwords.push((await generate({}, { stdout: execFileSync("/usr/bin/openssl", ["rand", "-hex", "320"], { encoding: "utf8" }) })).calls[0][1].text)
+        assert.notEqual(passwords[0], passwords[1])
+    })
+})
+
 describe("text in other codes, hashes and pasting", () => {
     // The real programs of macOS, as they are on every Mac.
     const real = (args, command, input) => {
