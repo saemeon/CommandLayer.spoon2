@@ -351,6 +351,16 @@ New Tab, New Window and New Private Window work from any app. They use the brows
 - Many sites change often. When a download stops working, run `brew upgrade yt-dlp`.
 - Download only what you may.
 
+### Change a video
+
+"Make GIF…" and "Make Smaller…" work on the videos selected in Finder, and with `cmd+k` on a video. They need [ffmpeg](https://ffmpeg.org): `brew install ffmpeg`. The result is a new file beside the original. No file is ever replaced.
+
+- "Make GIF…" makes `clip.gif`. The size is that of the longer side in pixels. Pick one, or type a number. A smaller video is not made larger. A GIF has no sound and is large for its length, so it suits clips of some seconds.
+- "Make Smaller…" makes `clip small.mp4` and says both sizes. It plays in every browser and on phones and televisions. 1080p, 720p and 480p limit the shorter side, and Same Size keeps the picture as large as it is. When the file does not get smaller, it says so and makes none.
+- A long video takes minutes. An alert says that the work started, and another that it is done or failed. You can use the launcher meanwhile. To stop it, end `ffmpeg` in the list `processes `.
+
+[Settings](reference.md#video) change the sizes and the frame rate of a GIF.
+
 ## Sending files, links and text
 
 - "Send with AirDrop" sends the files selected in Finder, the selected text, or the page in front. A selection of more than 50,000 characters is too long: you read so, and nothing is sent. It is also under `cmd+k` on a file, a tab or a link. macOS's window opens and you pick the device there. Text arrives as a small file.

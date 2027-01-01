@@ -697,6 +697,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `rewrite` | `rewritePrompt` | `rewriteModel` | `rewrite.text` with `{ item, prompt }`, an entry of `rewrite.prompts` by its title; pastes over the selection if it is still the same, else copies |
 | `largetype` | | | `largetype.show` with `{ item }`, `largetype.showTyped` with `{ query }` |
 | `sips` | | `isPicture` of a row | `sips.resize` with `{ picture, size }`, `sips.convert` with `{ picture, format }`, `sips.rotate` with `{ picture, degrees }` |
+| `video` | | `isVideo` of a row, `ffmpegInstalled` | `video.makeGif` with `{ video, size }` (pixels), `video.makeSmaller` with `{ video, size }` (`Same Size`, `1080p`, `720p` or `480p`) |
 | `qrcode` | | | `qrcode.show` with `{ item }` |
 | `say` | | `speaking` | `say.text` with `{ item }`, `say.stop` |
 | `fortune` | | | `fortune.show` |
