@@ -17,6 +17,7 @@ const { spoonPage, stylesheet } = require("./generate-docs")
 const NAME = "Command Layer"
 const PAGES = [
     { file: "README.md", to: "index.html", title: "Overview" },
+    { file: "docs/how-it-works.md", to: "how-it-works.html", title: "How it works" },
     { file: "docs/using.md", to: "using.html", title: "Using the launcher" },
     { file: "docs/configuration.md", to: "configuration.html", title: "Configuration" },
     { file: "docs/plugins.md", to: "plugins.html", title: "Writing a plugin" },
@@ -32,6 +33,7 @@ const AGENT = {
     parts: {
         "To write a plugin": {
             "docs/plugins.md": "start here: an example, then lists, commands, settings, forms, previews and themes",
+            "docs/how-it-works.md": "the model: the parts, the way of a command, `when` and `requires`",
             "devdocs/design.md": "the full contract: every field of a plugin and every member of `cl`. Search it for the one you need",
         },
         "To configure it": {
@@ -66,6 +68,7 @@ function html(file, text, repository) {
             link({ href, tokens }) { return `<a href="${escape(linkFrom(file, href, repository))}">${this.parser.parseInline(tokens)}</a>` },
             image({ href, text: alt }) { return `<img src="${escape(linkFrom(file, href, repository))}" alt="${escape(alt)}">` },
             code({ text: code, lang }) {
+                if (lang === "mermaid") return `<pre class="mermaid">${escape(code)}</pre>\n`
                 const language = hljs.getLanguage(lang ?? "") ? /** @type {string} */ (lang) : "plaintext"
                 return `<pre><code class="hljs language-${language}">${hljs.highlight(code, { language }).value}</code></pre>\n`
             },
@@ -74,7 +77,14 @@ function html(file, text, repository) {
     return markdown.parse(text)
 }
 
-// The chart is drawn by GitHub only, so what is about the inside is a link here.
+// What draws the charts, as GitHub does by itself. Only a page that has one loads it.
+const CHARTS = `<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.esm.min.mjs"
+mermaid.initialize({ theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "neutral" })
+</script>
+`
+
+// What is about the inside has a page of its own here.
 const overview = (text) => {
     const from = text.indexOf("\n## Under the hood")
     const to = text.indexOf("\n## ", from + 1)
@@ -114,7 +124,7 @@ ${[
 ${body}
 </main>
 </div>
-</body>
+${body.includes('<pre class="mermaid">') ? CHARTS : ""}</body>
 </html>
 `
 }

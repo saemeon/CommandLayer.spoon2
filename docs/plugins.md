@@ -2,7 +2,7 @@
 
 A plugin is a bridge: it connects a tool that can already do the job, such as an app, a command line program, a website or Hammerspoon itself, to the launcher. What no tool does yet is better as a [Spoon](#from-a-plugin-to-a-spoon).
 
-A plugin can have three things:
+[How it works](how-it-works.md) explains the parts and how they fit together. A plugin can have three things:
 
 - A **command** for one thing to do. It is found by name and can have a key.
 - A **source** with a list for things to choose from, such as files. Commands act on them.

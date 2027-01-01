@@ -10,26 +10,31 @@ The launcher finds commands and runs them. Plugins provide these commands, and m
 
 ## How it works
 
-**Everything is a command**: opening an app, going to a window, opening a file or doing a sum. Plugins and Spoons provide the commands. Together they are the **command catalog**.
+**Everything is a command**: opening an app, going to a window, opening a file or doing a sum. Most commands act on an **item**, such as an app, a window, a file or a browser tab. Plugins and Spoons provide the commands and the items. Together they are the **command catalog**.
 
 ```text
-         plugins and Spoons
-                 │
-                 ▼
-          command catalog
-                 │
-                 ▼
- input ─▶ match and rank ─▶ pick ─▶ run ─▶ the tool does it
+              plugins and Spoons
+                      │
+                      ▼
+               command catalog
+                      │
+                      ▼
+ type or speak ─▶ match and rank ─▶ pick ─┐
+                                          ├─▶ ask and check ─▶ run ─▶ the tool does it
+ press a command's own key ───────────────┘
 ```
 
-1. **Input.** You type or speak.
+1. **Input.** You type or speak. A command can also have a key of its own, which goes straight to step 4.
 2. **Match and rank.** Your input is matched with the catalog. The matches are shown as rows in a list, the best one first.
-3. **Pick.** You choose one. `cmd+k` shows what else you can do with it. If you speak and clearly name one thing, this step is skipped.
-4. **Run.** If the command needs something more, such as a repository, it asks first. Then it is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
+3. **Pick.** You choose one. If it is an item, `return` opens it, and `cmd+k` shows what else you can do with it. If you speak and clearly name one thing, this step is skipped.
+4. **Ask and check.** If something is missing, such as a repository, the launcher asks. If something has to be true first, such as a VPN that is on, it makes it true or says what is needed.
+5. **Run.** The command is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
 
 For example, you type `pull`. The list shows "Git: Pull" first. You pick it and choose a repository, and `git pull` runs in your terminal.
 
 A new tool needs only a small plugin: more than half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
+
+[How it works in detail](docs/how-it-works.md)
 
 ## What it does
 
@@ -303,6 +308,7 @@ Keys while the launcher is open, most of them as in VS Code:
 
 ## Documentation
 
+- [How it works](docs/how-it-works.md): the parts, and the way from a key to a finished command
 - [Using the launcher](docs/using.md): keys, lists, actions and permissions
 - [Configuration](docs/configuration.md): the settings window, the files, and examples
 - [Writing a plugin](docs/plugins.md): an example, its settings, and working with a coding agent
@@ -352,7 +358,7 @@ flowchart LR
 - The **presenter** draws the rows and reports the pick. It is a plugin and can be replaced.
 - **Settings** are declared by the plugins and kept in your files, which the core reads and checks. The settings window is a plugin too: it draws what is declared and writes your files.
 
-[`devdocs/design.md`](devdocs/design.md) describes this in full.
+[How it works](docs/how-it-works.md) has the rules, and [`devdocs/design.md`](devdocs/design.md) every field.
 
 </details>
 

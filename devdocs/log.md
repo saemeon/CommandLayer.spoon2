@@ -1792,3 +1792,8 @@ Four agents each described the core from another side, to find the clearest expl
 - Voice ran commands that `quickOpen.without` switches off.
 - A selection of more than 1,000 characters was not shared: the page in front was sent in its place. The same for a QR code.
 - Still open, for the owner: who wins when a name is used twice (the first for plugins and context keys, the last for lists, presenters and rankers), a misspelt name in `when` and a source that fails show no problem, and a plugin of its own for the theme.
+
+## [2027-01-01] decision | One page says how the core works
+Owner: "we really need to nail the documentation of the core and the model". `docs/how-it-works.md` is made from the four descriptions, and the README has the short version. It starts from one example, the row for Mail, since definitions first were "a bit too abstract" (owner).
+- Commands act on **items**. That is the word of the code and of VS Code's `viewItem`; "thing" only explains it, and "object" is a word of JavaScript.
+- "Source" may still change (owner). CommandProvider would be wrong, since a source gives rows; RowProvider would be right, but would rename `sources` in the plugins and in the settings of people.
