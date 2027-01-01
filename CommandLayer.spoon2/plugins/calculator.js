@@ -8,6 +8,8 @@ const FUNCTION = /(?:sqrt|s|c|a|l|e)\s*\(/g
 
 // No %: under -l bc takes a remainder at scale 20, so 17 % 5 is 0. A percentage is written out before.
 const ARITHMETIC = /^[\d\s+\-*/^().]+$/
+// 2027-03-01 - 2027-01-01 is a question about dates, and a number has one point.
+const DATE = /\d{4}-\d{2}-\d{2}|\d\.\d+\./
 const PERCENT_OF = /^(\d*\.?\d+)\s*%\s*of\s+(.+)$/
 const PERCENT_LAST = /^(.*[\d)%])\s*([+\-*/])\s*(\d*\.?\d+)\s*%$/
 
@@ -39,7 +41,7 @@ const typed = (query) => query.replace(/\s*=\s*$/, "").trim()
 function parseExpression(query) {
     const expression = withoutPercent(typed(query).toLowerCase())
     const bare = expression.replace(FUNCTION, "(")
-    return ARITHMETIC.test(bare) && /\d/.test(bare) && /[+\-*/^(]/.test(bare) ? expression : null
+    return ARITHMETIC.test(bare) && !DATE.test(bare) && /\d/.test(bare) && /[+\-*/^(]/.test(bare) ? expression : null
 }
 
 /**

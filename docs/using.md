@@ -194,6 +194,19 @@ Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applica
 
 Type a sum in the first list, and the result is a row. Pick it to copy it. Percentages work as on a pocket calculator: `20% of 80` is 16, `80 + 20%` is 96 and `80 - 20%` is 64. After plus and minus, the percentage is of all that stands before it, so `50 + 30 + 20%` is 96. It has to be at the end of the sum.
 
+Questions about dates are answered in the same way. Type the whole phrase; capitals do not matter.
+
+| Type | Answer |
+| --- | --- |
+| `today + 30 days`, `1 march 2027 - 2 weeks`, `now + 90 min` | The date, or the date and time. Days, weeks, months and years, also several: `today + 1 month - 3 days` |
+| `days until 24 december`, `days since 2026-05-01`, `weeks until friday`, `2027-03-01 - 2027-01-01` | How many days or weeks |
+| `time in tokyo`, `15:30 in new york`, `9am new york in zurich` | The time there now, your time there, and the time of one city in another |
+| `week number`, `week of 1 march`, `cw 12`, `kw 12 2028` | The calendar week (ISO 8601), or the days of a week |
+| `unix`, `unix 2027-01-01 12:00`, `unix 1700000000` | The Unix time of now or of a date, and the date of a Unix time in seconds or milliseconds |
+
+- A date is `today`, `tomorrow`, `yesterday`, a weekday (the next one), `2027-03-01`, `1.3.2027`, `1 march` or `march 1 2027`. `3/1/2027` is a sum, as it is read differently in each country.
+- A place is a large city, or a zone as in `europe/zurich`. Short names with one meaning work too, such as `utc`, `cet` and `est`. `est` and `pst` are the time in New York and Los Angeles, also in summer.
+
 ## Calendar and reminders
 
 - `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
