@@ -342,6 +342,9 @@ done when: seen on screen (owner)
 - [ ] `folders git`; `~/Downloads/` with `files.folderOrder` on `date`; Show Newest in Folder from Finder and with `cmd+k`
 - [ ] Make GIF… and Make Smaller… on one video and on several selected in Finder, also an HDR video from an iPhone; the launcher works during a long one
 - [ ] The first example of `docs/events.md` for the command line adds the reminder with its `&`; a command that is not in `urlhandler.commands` is refused with a message
+- [ ] Start Focus…: without a shortcut it says what to make; with `Focus Work`, made by the steps in the docs, a Focus of 2 minutes starts and ends; one that ends after midnight
+- [ ] Dismiss Notifications on a banner, on an alert with buttons such as Reply, on a stack, and with nothing there
+- [ ] Move Favorite Up and Down several steps, close the launcher: the order is in `settings.json`, with its comments
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database

@@ -117,7 +117,7 @@ function plugin(cl) {
         }],
         sources: {
             "shortcuts.focuses": { mode: "list", rows: focusRows },
-             shortcuts: { mode: "list", kinds: ["shortcut"], pickers: ["root", "shortcuts"], rows },
+            shortcuts: { mode: "list", kinds: ["shortcut"], pickers: ["root", "shortcuts"], rows },
         },
         pickers: [{ name: "shortcuts", description: "The shortcuts of Apple's Shortcuts app.", title: "Shortcuts", prefix: "shortcuts ", placeholder: "Run a shortcut", empty: "No shortcuts" }],
     }

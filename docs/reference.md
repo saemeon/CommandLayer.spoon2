@@ -299,7 +299,7 @@ Opens files and folders in your code editor, such as VS Code, Cursor, Zed or Sub
 
 ### Favorites
 
-Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites.
+Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites. Move Favorite Up and Move Favorite Down change their order.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -698,7 +698,7 @@ Runs command lines. Each one that you name in the settings is a row in the launc
 
 ### Shortcuts
 
-Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Uses Apple's command line tool shortcuts.
+Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Starts a Focus of macOS for a time, through a shortcut that you make. Uses Apple's command line tool shortcuts.
 
 Prefix: `shortcuts `
 
@@ -746,7 +746,7 @@ Prefix: `states `
 
 ### System
 
-Locks, restarts and shuts down the Mac, empties the trash, ejects disks, shows hidden files, switches Stage Manager, starts dictation and takes screenshots. Opens an item with an app you choose. Other plugins open and copy through it. Uses macOS's own keys and commands.
+Locks, restarts and shuts down the Mac, empties the trash, ejects disks, closes notifications, shows hidden files, switches Stage Manager, starts dictation and takes screenshots. Opens an item with an app you choose. Other plugins open and copy through it. Uses macOS itself.
 
 ### System Settings
 

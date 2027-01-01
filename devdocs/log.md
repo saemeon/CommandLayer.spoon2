@@ -1868,3 +1868,8 @@ Owner: a script that uses the launcher as its picker is "just also like the reac
 
 ## [2027-01-01] finding | One shortcut for all events does not work
 The owner made one shortcut with two automations, an app that opens and a time of day, and an alert with its Automation Input. The app's alert named the app; the alert at the time was empty. So a shortcut cannot always tell what started it, and a bridge for all events would have to guess. One shortcut per event, which opens the link of its command, stays the way (`docs/events.md`), and no Spoon is built for it. Other triggers were not tried.
+
+## [2027-01-01] done | Focus, notifications and the order of favorites (0.140.0)
+- macOS has no call for a Focus, so Start Focus runs a shortcut of the person's and gives it the time at which it ends. Not tried: whether the Time field of Set Focus takes that text.
+- Notifications are closed through `hs.ax`, as ShutUpMac does. Only an action whose whole name is Close or Clear All is run, never a button of the app. Not tried on macOS 27.2.
+- A new order of favorites is written once the launcher has closed, as writing the settings closes it.
