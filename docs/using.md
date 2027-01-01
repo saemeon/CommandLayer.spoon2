@@ -190,7 +190,19 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 - "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
 - "Compress" makes a zip file beside the files. Several files become `Archive.zip`.
 
-"New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
+### New files and folders
+
+`new ` lists all that makes something new: a file, a folder, a note, a task, a reminder, a browser tab, and what your other plugins have. Type on to find one, such as `new folder`.
+
+- "New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
+- "New File…" makes an empty file there and opens it. The ending that you type decides its kind: `notes.txt`, `page.html`. A file without an ending opens as text. An empty file is no Word or Pages document: use a template for those.
+- "New File from Template…" copies a file that you prepared, such as a letter. Each template is also a row of `new `, so `new letter` finds it. If you type no ending, the file gets that of the template.
+
+None of them replaces a file that is there.
+
+For your first template, run "Open Templates Folder" and put a file into the folder that opens. Any kind of file works. In a text, [placeholders](configuration.md#placeholders) such as `${date}` and `${input:Name of the client}` are filled in. A Word document is copied as it is.
+
+The settings `files.templatesFolder` and `files.afterNew` change [where the templates are and what happens with a new file](configuration.md#new-files).
 
 ### Collect files, then act on all
 

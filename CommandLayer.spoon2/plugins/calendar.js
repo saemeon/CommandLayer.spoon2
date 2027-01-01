@@ -177,7 +177,7 @@ function plugin(cl) {
                 }),
             },
             { id: "calendar.joinNext", title: "Join Next Meeting", category: "Calendar", keywords: ["video", "call"], icon: { symbol: "video.fill" }, run: joinNext },
-            { id: "calendar.addReminder", title: "Add Reminder ${query}", category: "Calendar", icon: { symbol: "checklist" }, prefix: "remind ", args: { text: { text: true, placeholder: "Call Anna at 15:30" } }, run: remind },
+            { id: "calendar.addReminder", title: "Add Reminder ${query}", category: "Calendar", keywords: ["new"], icon: { symbol: "checklist" }, prefix: "remind ", args: { text: { text: true, placeholder: "Call Anna at 15:30" } }, run: remind },
             { id: "calendar.completeReminder", title: "Complete Reminder", category: "Calendar", icon: { symbol: "checkmark.circle" }, palette: false, after: "back", args: { reminder: { kind: "reminder", pick: "calendar.reminders" } }, run: complete },
             { id: "calendar.allowReminders", run: () => cl.host.permissions.request("reminders") },
             { id: "calendar.allowAccess", run: () => cl.host.permissions.request("calendars") },

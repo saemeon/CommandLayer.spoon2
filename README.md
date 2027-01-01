@@ -68,7 +68,8 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 <details>
 <summary>Files, folders and projects</summary>
 
-- [Files](docs/reference.md#files): find, open, preview, move, rename and compress; recent files and downloads
+- [Files](docs/reference.md#files): find, open, preview, move, rename and compress; recent files and downloads; new files, also from templates
+- [New](docs/reference.md#new): one list of all that makes something new, from a file to a task
 - [Text Search](docs/reference.md#text-search): search the text of all files in a folder
 - [Projects](docs/reference.md#projects): open a recent project or a git repository
 - [zoxide](docs/reference.md#zoxide): the folders you visit most

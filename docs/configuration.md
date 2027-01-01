@@ -8,6 +8,7 @@
 - [Links](#links)
 - [Placeholders](#placeholders)
 - [Snippets](#snippets)
+- [New files](#new-files)
 - [Rewriting a text](#rewriting-a-text)
 - [Shell commands](#shell-commands)
 - [Your own lists](#your-own-lists)
@@ -93,6 +94,7 @@ hs.spoons.use("CommandLayer", {
 - `keybindings.json`: a list of keys.
 - `tasks.json`: your own tasks, in VS Code's format. "Open User Tasks" makes and opens it. Each task is a row.
 - `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL. `js` works in Chromium browsers only: switch on View, Developer, Allow JavaScript from Apple Events there first.
+- `templates/`: files to [start a new file from](#new-files).
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](plugins.md#in-your-initjs).
 
 The launcher reloads the files when they are saved and shows mistakes in one alert. A wrong value is left out, and the rest counts. A file that cannot be read, for example because of a missing comma, does not count at all until you correct it: all settings are the defaults, or all your keys are gone. "Show Problems" lists every mistake. A change to a plugin needs a reload of Hammerspoon.
@@ -105,7 +107,7 @@ The [files](#files) can lie in a repository of your dotfiles, so that every Mac 
 |---|---|
 | `settings.json`, with your links, snippets, favorites and aliases | `state.json`: the rows you used and the texts you typed |
 | `keybindings.json` | `arrangements.json`: saved [window arrangements](using.md#all-windows-at-once), which name the displays of this Mac and the titles of its windows |
-| `tasks.json`, `sites/` and `plugins/` | `settings.schema.json`: the launcher writes it anew when it loads |
+| `tasks.json`, `sites/`, `templates/` and `plugins/` | `settings.schema.json`: the launcher writes it anew when it loads |
 | | [Keys and tokens](#keys-and-tokens), in the Keychain. Set them on each Mac |
 | | The [permissions](using.md#permissions) of macOS, the right-click menu, and the folders whose tasks you allowed |
 
@@ -214,7 +216,7 @@ Two more fields say how a link opens:
 
 ## Placeholders
 
-They work in links, in snippets, in shell commands and in AppleScripts (`applescript.scripts`). In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
+They work in links, in snippets, in [templates for new files](#new-files), in shell commands and in AppleScripts (`applescript.scripts`). In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
 
 | Placeholder | What it becomes |
 |---|---|
@@ -267,6 +269,19 @@ Texts that you write often. Pick one in the launcher and it is pasted into the a
 - "Insert Snippet…" shows only the snippets. A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Signature" }`.
 - A snippet does not appear by itself while you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows the snippets that you gave it beside your own. It pastes them as they are, without placeholders. The Spoon's own `!date`, `!time` and `!ts` are not shown.
 - If [Raycast](https://www.raycast.com) keeps your snippets, "Search Snippets" opens its search.
+
+## New files
+
+"New File from Template…" copies a file from `templates/` in [the launcher's folder](#files). Each file there is a template, and so is a document that macOS keeps as a folder.
+
+```json
+"files.templatesFolder": "~/Documents/Templates",
+"files.afterNew": "edit"
+```
+
+- `files.afterNew` says what happens with a new file, also an empty one: `open` (default) opens it in its default app, `edit` in your code editor, and `reveal` shows it in Finder.
+- In a text, the [placeholders](#placeholders) are filled in. One that the launcher does not know stays, such as `${HOME}` in a script. One that it knows is always filled in, such as `${url}`. If it has no value, such as `${selectedText}` with nothing selected, you read so and no file is made.
+- A key can make a file from one template: `"command": "files.newFileFromTemplate", "args": { "template": "Letter.docx" }`. It asks for the rest.
 
 ## Rewriting a text
 
