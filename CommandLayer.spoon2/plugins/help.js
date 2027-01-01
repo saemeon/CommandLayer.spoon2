@@ -1,6 +1,6 @@
-// `?`: every prefix there is and what it opens, as VS Code's Quick Open has it. Built from
-// what is registered, so a picker of settings.json is listed too. The entry picker shows the
-// pickers as well once something is typed, so that "wind" finds the windows without `?`.
+// `?`: every list there is, with its prefix when it has one, as VS Code's Quick Open has it. Built
+// from what is registered, so a picker of settings.json is listed too. The entry picker shows the
+// pickers as well once something is typed, so that "wind" finds the windows.
 
 "use strict"
 
@@ -13,13 +13,18 @@ module.exports = (cl) => {
         command: "quickOpen", args: { query: prefix },
     })
 
-    // Most pickers have no title; the text of their field says what they are for.
-    const pickerRow = (picker) => row(picker.name, picker.prefix, picker.title || picker.placeholder || picker.name, { symbol: "magnifyingglass" })
+    // Without a title, the text of the field says what a picker is for.
+    const pickerRow = (picker) => {
+        const label = picker.title || picker.placeholder || picker.name
+        const icon = { symbol: "magnifyingglass" }
+        const shown = picker.prefix ? row(picker.name, picker.prefix, label, icon) : { kind: "picker", id: picker.name, label, icon, description: picker.description, picker: picker.name }
+        return { ...shown, keywords: [...(shown.keywords ?? []), ...(picker.keywords ?? [])] }
+    }
 
     // The lists of a plugin whose program is missing come last and say so.
     function pickerRows() {
         const missing = new Map(cl.getPlugins().flatMap((each) => each.requires.filter(({ met, optional }) => !met && !optional).slice(0, 1).map(({ title }) => [each.name, title])))
-        const lists = cl.getPickers().filter((picker) => picker.prefix && picker.name !== "help")
+        const lists = cl.getPickers().filter((picker) => (picker.prefix || picker.palette !== false) && !["help", cl.setting("quickOpen.defaultPicker")].includes(picker.name))
         return [
             ...lists.filter((picker) => !missing.has(picker.plugin)).map(pickerRow),
             ...lists.filter((picker) => missing.has(picker.plugin)).map((picker) => ({ ...pickerRow(picker), description: `Needs ${missing.get(picker.plugin)}` })),
@@ -33,7 +38,7 @@ module.exports = (cl) => {
 
     return {
         name: "help", displayName: "Help",
-        description: "Lists every prefix and the list it opens. Type ? in the launcher to see them.",
+        description: "Lists all lists, with the prefix of those that have one. Type ? in the launcher to see them.",
         sources: {
             help: {
                 mode: "list",
@@ -48,6 +53,6 @@ module.exports = (cl) => {
                 rows: () => pickerRows().map((item) => ({ ...item, when: "hasQuery" })),
             },
         },
-        pickers: [{ name: "help", description: "The prefixes of all lists and what each opens.", title: "Help", prefix: "?", placeholder: "Choose a way to search", sources: ["help"], empty: "No matching prefix" }],
+        pickers: [{ name: "help", description: "All lists, with the prefix of those that have one.", title: "Help", prefix: "?", placeholder: "Choose a list", sources: ["help"], empty: "No matching list" }],
     }
 }

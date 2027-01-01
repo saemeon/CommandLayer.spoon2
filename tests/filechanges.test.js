@@ -8,7 +8,8 @@ const fs = require("node:fs")
 const os = require("node:os")
 const path = require("node:path")
 const { execFile, execFileSync } = require("node:child_process")
-const { setup, plugin, tick } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 let root = ""
 before(() => { root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "commandlayer-files-"))) })

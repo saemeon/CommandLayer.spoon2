@@ -36,7 +36,7 @@ Both rows are items. Mail is an app, and "Send by Email" is a command. These par
 | **Command** | Open, and with `cmd+k` also Quit and Hide | What runs. Most are shown as an item too, so `cmd+k` works on them, for example to give one a key. |
 | **Argument** | which app to quit | What a command needs to know, often an item. |
 | **Source** | `apps`, which finds the apps on your Mac | Where items come from. |
-| **List** | what you look at: the first list, Root | It shows the items of some sources, or a fixed set of commands, often with a prefix. It can be drawn in its own way, such as a grid. The settings call it a picker, as VS Code does. |
+| **List** | what you look at: the first list, Root | It shows the items of some sources, or a fixed set of commands, some with a prefix. It can be drawn in its own way, such as a grid. The settings call it a picker, as VS Code does. |
 | **Context** | Mail is running | What is true now, about your Mac or about an item. It is made of **context keys**: facts with a name. `tailscaleOn` is about your Mac, `appRunning` about an item. |
 | **Condition** | Quit is offered only while the app runs | A test of the context, written in `when`. |
 | **Requirement** | none here; for "Connect" the VPN's program is one | A condition that must be true before a command runs, written in `requires`. Another command can make some of them true. |
@@ -129,7 +129,7 @@ All of this happens again when you save one of your JSON files. A changed plugin
 ```
 
 - The launcher opens with the first list, which is `quickOpen.defaultPicker`.
-- In the first list, a text that starts with a prefix shows the list of that prefix. If several lists fit, the longest prefix wins. A command can have a prefix too, such as `remind `. It counts only if no list fits.
+- In the first list, a text that starts with a prefix shows the list of that prefix. If several lists fit, the longest prefix wins. A command can have a prefix too. It counts only if no list fits.
 - A list that an item opens, the actions of an item and a question are each one level. Escape goes back one level. A click on another app closes everything.
 - If you close the first list without a pick, your text is there again for 90 seconds (`quickOpen.preserveInput`).
 - While the launcher is open, it keeps what it knows about your Mac: such a context key is read when it is first needed, and again only when a command changes or requires it. A fact about an item is read for each item.

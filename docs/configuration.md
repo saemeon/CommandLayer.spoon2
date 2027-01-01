@@ -5,7 +5,7 @@
 - [Several Macs](#several-macs)
 - [Plugins and the apps they use](#plugins-and-the-apps-they-use)
 - [Keys](#keys): [a modifier as a key](#a-modifier-as-a-key), [several commands with one key](#several-commands-with-one-key), [a key for the open document](#a-key-for-the-open-document), [key sequences](#key-sequences)
-- [Lists and their order](#lists-and-their-order): [lists of commands](#lists-of-commands), [a grid](#a-grid), [home](#home)
+- [Lists and their order](#lists-and-their-order): [a prefix of your own](#a-prefix-of-your-own), [lists of commands](#lists-of-commands), [a grid](#a-grid), [home](#home)
 - [Search and ranking](#search-and-ranking)
 - [Aliases, favorites and fallbacks](#aliases-favorites-and-fallbacks)
 - [Look](#look): [opening](#opening), [a list drawn by RichChooser](#a-list-drawn-by-richchooser), [your own colours](#your-own-colours), [tiles](#tiles), [the simple list](#the-simple-list), [preview](#preview), [menu bar](#menu-bar)
@@ -226,7 +226,7 @@ An arrow marks a tile that opens another list, and a pin marks one that keeps th
 
 ## Lists and their order
 
-A list has a name and, usually, a prefix. In the settings a list is called a picker: `pickers` in `settings.json` changes a list or adds one:
+A list has a name, and can have a prefix. In the settings a list is called a picker: `pickers` in `settings.json` changes a list or adds one:
 
 ```json
 "pickers": {
@@ -247,7 +247,7 @@ A list has a name and, usually, a prefix. In the settings a list is called a pic
 }
 ```
 
-- `root` is the list without a prefix, the first list. `sections`: what comes first while nothing is typed; the rest follows. Yours replace the shipped ones, which are Next Event and Favorites, so keep those that you want. A source has to be part of the list, and shows 3 rows unless `limit` says more.
+- `root` is the first list. `sections`: what comes first while nothing is typed; the rest follows. Yours replace the shipped ones, which are Next Event and Favorites, so keep those that you want. A source has to be part of the list, and shows 3 rows unless `limit` says more.
 - `"without": ["appmenus", "git.init"]` leaves a source, a command or another list out of a list. In the settings window these are switches.
 - `"enabled": false` switches a list off.
 - `work` is a new list with the rows of two sources. With `"order": "given"` they stay in the order of `sources` while nothing is typed; without it, the rows you used come first.
@@ -260,6 +260,23 @@ A list has a name and, usually, a prefix. In the settings a list is called a pic
 ```
 
 Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. New kinds of rows come from a [plugin](plugins.md). An editor completes the other names, if `settings.json` starts with [`"$schema"`](#files).
+
+### A prefix of your own
+
+Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix at first. Give one to the lists that you open most, in the settings window or here. The names are in the [reference](reference.md#lists):
+
+```json
+"pickers": {
+    "windows": { "prefix": "w " },
+    "files": { "prefix": "f " },
+    "tabs": { "prefix": "t " }
+}
+```
+
+- Type the prefix and the list opens at once. A word needs the space after it, else it takes every text that starts with its letters.
+- A prefix takes the texts that start with it out of the first list. With **Colours** for Colours, `color pick` no longer finds a command of that name. Short ones get in the way less.
+- `"prefix": ""` takes a prefix away, also a shipped one.
+- A [link](#links) can have a prefix too. A command cannot get one; give it [a key](#keys) or an alias.
 
 ### Lists of commands
 
@@ -297,7 +314,7 @@ Two such lists are included: Media: Show Controls, drawn as tiles, and Window: S
 
 ### A grid
 
-`"presenter": "grid"` shows a list as a grid, with the search field above it. This is for rows that you find by their picture, and needs the Spoon [RichChooser](#a-list-drawn-by-richchooser) 0.24 or newer; without it you get the plain list. `emoji `, `icons ` and `screenshots ` are grids. The arrow keys move in the grid, so left and right do not move in the text. `""` makes a grid a list again:
+`"presenter": "grid"` shows a list as a grid, with the search field above it. This is for rows that you find by their picture, and needs the Spoon [RichChooser](#a-list-drawn-by-richchooser) 0.24 or newer; without it you get the plain list. **Emoji**, **Icons** and **Screenshots** are grids. The arrow keys move in the grid, so left and right do not move in the text. `""` makes a grid a list again:
 
 ```json
 "pickers": { "files.downloads": { "presenter": "grid" }, "icons": { "presenter": "" } }
@@ -486,14 +503,14 @@ Steps are in `y`, `M`, `w`, `d`, `h` and `m`: years, months, weeks, days, hours 
 
 These web searches are there at first:
 
-| Link | Prefix |
-|---|---|
-| Search Google Scholar | `scholar ` |
-| Search GitHub | `github ` |
-| Search GitHub Repositories | |
-| Search npm | `npm ` |
-| Search MDN | `mdn ` |
-| Search Stack Overflow | `stackoverflow ` |
+- Search Google Scholar
+- Search GitHub
+- Search GitHub Repositories
+- Search npm
+- Search MDN
+- Search Stack Overflow
+
+They have no prefix. Pick one and type the text, or type the text first: when it finds nothing, they are offered for it.
 
 A list of your own in `settings.json` takes their place, so copy those that you want to keep. In the settings window they are rows: change one, take it out, or add your own beside them. `[]` leaves no link.
 
@@ -730,7 +747,7 @@ hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spo
 
 ### Find a Spoon
 
-`find spoons ` lists the Spoons on GitHub that carry the topic [hammerspoon2-spoon](https://github.com/topics/hammerspoon2-spoon), with what each does, and marks those you have loaded. The project [awesome-hs2](https://github.com/hugoh/awesome-hs2) collects them twice a month, and the launcher reads its data. It goes by the name, so another Spoon of the same name is marked too. A pick opens the page of the Spoon. "Copy Line for init.js", under `cmd+k`, copies the line that installs and loads it, such as `hs.spoons.use("ColorPicker", { source: "treyg/hs2-spoons" })`.
+**Find Spoons** lists the Spoons on GitHub that carry the topic [hammerspoon2-spoon](https://github.com/topics/hammerspoon2-spoon), with what each does, and marks those you have loaded. The project [awesome-hs2](https://github.com/hugoh/awesome-hs2) collects them twice a month, and the launcher reads its data. It goes by the name, so another Spoon of the same name is marked too. A pick opens the page of the Spoon. "Copy Line for init.js", under `cmd+k`, copies the line that installs and loads it, such as `hs.spoons.use("ColorPicker", { source: "treyg/hs2-spoons" })`.
 
 - **Read the code of a Spoon before you load it.** A Spoon can do all that Hammerspoon can: read your screen, press keys, run programs. Nobody has reviewed these Spoons.
 - The rows are everything that was found, also examples and Spoons that awesome-hs2 has not accepted for its own page. Archived ones and those that cannot be installed are left out.
@@ -740,7 +757,7 @@ hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spo
 
 ### The actions of a Spoon
 
-The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and `spoons ` lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](plugins.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
+The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and **Spoons** lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](plugins.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
 
 ```json
 "spoons.methods": [

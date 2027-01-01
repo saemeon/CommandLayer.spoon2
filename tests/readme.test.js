@@ -193,7 +193,7 @@ describe("the documentation", () => {
     it("names every shipped plugin and setting in the reference, as they are now", () => {
         const { reference } = require("../tools/generate-reference.js")
         assert.equal(read("docs/reference.md"), reference(), "run npm run reference")
-        assert.ok(reference().includes("| `windows ` | Open Windows | [Windows](#windows) |"))
+        assert.ok(reference().includes("| `context ` | Context | [Context](#context) |"))
     })
 
     it("makes a website whose links lead to its own pages, headings and pictures", () => {

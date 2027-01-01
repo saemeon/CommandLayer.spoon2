@@ -117,7 +117,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Large Type](docs/reference.md#large-type): a text in large letters across the screen
 - [QR Code](docs/reference.md#qr-code): a text or a link to scan with a phone
 - [Maccy](docs/reference.md#maccy): find and paste what you copied before, from the app Maccy
-- [Emoji](docs/reference.md#emoji): all emoji as a grid; type `emoji `
+- [Emoji](docs/reference.md#emoji): all emoji as a grid, found by what you mean
 - [Snippets](docs/reference.md#snippets): paste texts of your own, or open Raycast's search for snippets
 
 </details>
@@ -221,7 +221,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Voice](docs/reference.md#voice): say a command, or dictate a text (an experiment)
 - [Settings Window](docs/reference.md#settings-window): every setting, list and key
 - [Menu Bar](docs/reference.md#menu-bar): a menu of commands
-- [Help](docs/reference.md#help): all prefixes; type `?`
+- [Help](docs/reference.md#help): all lists; type `?`
 - [Welcome](docs/reference.md#welcome): permissions and missing programs, at the first start
 - [RichChooser](docs/reference.md#richchooser): the list with headings and themes
 - [Hammerspoon Chooser](docs/reference.md#hammerspoon-chooser): the plain list
@@ -319,7 +319,7 @@ Keys while the launcher is open, most of them as in VS Code:
 - `cmd+r`: what is recent
 - `cmd+k`: what you can do with the selected row
 - `tab`: select several rows
-- `?`: all prefixes. A prefix opens one list, such as `windows ` with the space.
+- `?`: all lists. Type the name of a list and press return to open it, such as `tabs`.
 
 [More](docs/using.md)
 

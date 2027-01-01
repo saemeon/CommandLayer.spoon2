@@ -269,7 +269,7 @@ function plugin(cl) {
             "maccy.actions": { mode: "actions", kinds: ["maccyCopy", "text", "url", "file", "folder"], rows: (query, ctx, signal, { item }) => item.maccyCopy ? item.actions : [] },
         },
         pickers: [{
-            name: "maccy.history", title: "Clipboard", description: "What you copied before, from the app Maccy, the latest first.", prefix: "clipboard ",
+            name: "maccy.history", title: "Clipboard", description: "What you copied before, from the app Maccy, the latest first.",
             placeholder: "Paste what you copied before", empty: "No such copy in Maccy's history", sources: ["maccy.history"], order: "given",
         }],
         context: { maccyInstalled: { title: "Maccy", instant: true, get: installed, hint: INSTALL } },

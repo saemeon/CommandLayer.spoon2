@@ -53,7 +53,7 @@ module.exports = (cl) => {
         links: { Linear: "https://linear.app" },
         configurationDefaults: { "linear.enabled": false },
         configuration: { token: { type: "string", secret: true, description: "Your personal API key, with the permission Read. Make one at linear.app/settings/account/security." } },
-        pickers: [{ name: "linear", title: "Linear", prefix: "linear ", placeholder: "Search issues", description: "Your open issues in Linear, and a search of all issues.", empty: "No issues", order: "given" }],
+        pickers: [{ name: "linear", title: "Linear", placeholder: "Search issues", description: "Your open issues in Linear, and a search of all issues.", empty: "No issues", order: "given" }],
         // Linear allows thirty searches in a minute.
         sources: { "linear.issues": { mode: "search", delay: 0.6, kinds: ["linearIssue"], pickers: ["linear"], rows } },
         commands: [

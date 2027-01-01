@@ -9,7 +9,7 @@ const plugin = (cl) => ({
     links: { IMDb: "https://www.imdb.com" },
     configurationDefaults: { "imdb.enabled": false },
     commands: [{
-        id: "imdb.search", title: "Search for ${query}", category: "IMDb", keywords: ["film", "movie"], icon: { symbol: "magnifyingglass" }, prefix: "imdb ",
+        id: "imdb.search", title: "Search for ${query}", category: "IMDb", keywords: ["film", "movie"], icon: { symbol: "magnifyingglass" },
         args: { query: { text: true, placeholder: "Search IMDb" } },
         run: ({ query }) => cl.executeCommand("browser.open", { page: { url: `https://www.imdb.com/find/?q=${encodeURIComponent(query)}` } }),
     }],

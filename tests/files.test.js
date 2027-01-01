@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 const RECENT = [
     "/Users/me/old.txt   kMDItemLastUsedDate = 2026-12-20 10:00:00 +0000",
@@ -80,7 +81,7 @@ describe("files", () => {
         await tick()
         kernel.press("cmd+p")
         await tick()
-        assert.equal(host.view.query, "files ")
+        assert.equal(host.view.placeholder, "Search files by name")
         kernel.press("cmd+o")
         await tick()
         assert.equal(host.view.query, ">")

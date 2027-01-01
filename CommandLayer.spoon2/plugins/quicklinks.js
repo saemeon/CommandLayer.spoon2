@@ -8,12 +8,12 @@ const HOLE = "${query}"
 
 // Shipped as the default of the setting, so a list of the person's own takes their place.
 const SEARCHES = [
-    { title: "Search Google Scholar", url: "https://scholar.google.com/scholar?q=${query}", prefix: "scholar " },
-    { title: "Search GitHub", url: "https://github.com/search?q=${query}", prefix: "github " },
+    { title: "Search Google Scholar", url: "https://scholar.google.com/scholar?q=${query}" },
+    { title: "Search GitHub", url: "https://github.com/search?q=${query}" },
     { title: "Search GitHub Repositories", url: "https://github.com/search?type=repositories&q=${query}" },
-    { title: "Search npm", url: "https://www.npmjs.com/search?q=${query}", prefix: "npm " },
-    { title: "Search MDN", url: "https://developer.mozilla.org/en-US/search?q=${query}", prefix: "mdn " },
-    { title: "Search Stack Overflow", url: "https://stackoverflow.com/search?q=${query}", prefix: "stackoverflow " },
+    { title: "Search npm", url: "https://www.npmjs.com/search?q=${query}" },
+    { title: "Search MDN", url: "https://developer.mozilla.org/en-US/search?q=${query}" },
+    { title: "Search Stack Overflow", url: "https://stackoverflow.com/search?q=${query}" },
 ]
 
 // The replacement is a function: in a text, `$&` and `$'` would mean something.

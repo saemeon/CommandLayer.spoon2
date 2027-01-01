@@ -4,7 +4,8 @@ const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const path = require("node:path")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 describe("codicons", () => {
     it("gives the codicon of an SF Symbol, and nothing for another icon", () => {

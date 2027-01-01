@@ -6,7 +6,8 @@ const fs = require("node:fs")
 const os = require("node:os")
 const path = require("node:path")
 const { execFile, execFileSync } = require("node:child_process")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 const BRAVE = "com.brave.Browser"
 const TABS = [

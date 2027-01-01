@@ -13,6 +13,12 @@ const match = {
 const labels = (found) => found.map((entry) => entry.row.label)
 
 describe("match", () => {
+    it("looks at the first 400 characters of the keywords", () => {
+        const row = (length) => ({ label: "tears", keywords: ["x".repeat(length), "congrats"] })
+        assert.equal(labels(match.find([row(300)], "congrats")).length, 1)
+        assert.equal(labels(match.find([row(400)], "congrats")).length, 0)
+    })
+
     const rows = [
         { label: "Safari" }, { label: "System Settings" }, { label: "Visual Studio Code", keywords: ["vscode"] },
         { label: "Mail" }, { label: "Maps" },

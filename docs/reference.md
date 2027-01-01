@@ -3,82 +3,80 @@
 # Reference
 
 - [Prefixes](#prefixes)
+- [Lists](#lists)
 - [Settings of the launcher](#settings-of-the-launcher)
 - [Plugins](#plugins)
 
 ## Prefixes
 
-A prefix of a word ends with a space.
+A prefix of a word ends with a space. The other lists have none: type the name and press Return, or [give one a prefix](configuration.md#lists-and-their-order).
 
 | Prefix | Opens | Plugin |
 | --- | --- | --- |
 | `?` | Help | [Help](#help) |
 | `>` | Commands | [Launcher](#launcher) |
-| `awake ` | Keep Awake | [Keep Awake](#keep-awake) |
-| `bluetooth ` | Bluetooth | [Bluetooth](#bluetooth) |
-| `bookmarks ` | Bookmarks | [Browser](#browser) |
-| `brew info ` | Brew: Info on… | [Homebrew](#homebrew) |
-| `brew install ` | Brew: Install… | [Homebrew](#homebrew) |
-| `brew search ` | Brew: Search for… | [Homebrew](#homebrew) |
-| `calendar ` | Calendar | [Calendar](#calendar) |
-| `chatgpt ` | ChatGPT: Ask… | [ChatGPT](#chatgpt) |
-| `claude ` | Claude: Ask… | [Claude](#claude) |
-| `clipboard ` | Clipboard | [Maccy](#maccy) |
-| `collection ` | Collection | [Collection](#collection) |
-| `color ` | Colours | [Colours](#colours) |
 | `context ` | Context | [Context](#context) |
-| `daily ` | Obsidian: Append to Daily Note… | [Obsidian](#obsidian) |
-| `displays ` | Displays | [Displays](#displays) |
-| `do ` | Apple's Language Model: Do What I Say | [Apple's Language Model](#apples-language-model) |
-| `docker ` | Docker Containers | [Docker](#docker) |
-| `doi ` | Papers | [Papers](#papers) |
-| `downloads ` | Downloads | [Files](#files) |
-| `emoji ` | Emoji | [Emoji](#emoji) |
-| `event ` | Event | [Calendar](#calendar) |
-| `files ` | Files | [Files](#files) |
-| `find spoons ` | Find Spoons | [Find Spoons](#find-spoons) |
-| `folders ` | Folders | [Files](#files) |
-| `gemini ` | Gemini: Ask… | [Gemini](#gemini) |
-| `history ` | History | [Browser](#browser) |
-| `icons ` | Icons | [Codicons](#codicons) |
-| `imdb ` | IMDb: Search for… | [IMDb](#imdb) |
-| `issues ` | Your Issues | [GitHub](#github) |
-| `large ` | Large Type: Show… in Large Type | [Large Type](#large-type) |
-| `linear ` | Linear | [Linear](#linear) |
-| `menus ` | App Menus | [App Menus](#app-menus) |
-| `new ` | New | [New](#new) |
-| `note ` | Notes: New Note… | [Notes](#notes) |
-| `notes ` | Notes | [Notes](#notes) |
-| `notion ` | Notion | [Notion](#notion) |
-| `obsidian ` | Obsidian Notes | [Obsidian](#obsidian) |
-| `perplexity ` | Perplexity: Ask… | [Perplexity](#perplexity) |
-| `ports ` | Ports | [Processes](#processes) |
-| `processes ` | Processes | [Processes](#processes) |
-| `projects ` | Projects | [Projects](#projects) |
-| `prs ` | Your Pull Requests | [GitHub](#github) |
 | `recent ` | Recent | [Launcher](#launcher) |
-| `remind ` | Calendar: Add Reminder… | [Calendar](#calendar) |
-| `reminders ` | Reminders | [Calendar](#calendar) |
-| `repos ` | Your Repositories | [GitHub](#github) |
-| `screenshots ` | Screenshots | [Files](#files) |
-| `sessions ` | Claude Sessions | [Claude](#claude) |
-| `shortcuts ` | Shortcuts | [Shortcuts](#shortcuts) |
-| `slack ` | Slack | [Slack](#slack) |
-| `slack search ` | Slack Messages | [Slack](#slack) |
-| `spaces ` | Spaces | [Spaces](#spaces) |
-| `spoons ` | Spoons | [Other Spoons](#other-spoons) |
-| `states ` | States | [States](#states) |
-| `systemsettings ` | System Settings | [System Settings](#system-settings) |
-| `tabs ` | Tabs | [Browser](#browser) |
-| `tldr ` | tldr | [tldr](#tldr) |
-| `todoist ` | Todoist | [Todoist](#todoist) |
-| `uv ` | uv | [uv](#uv) |
-| `uv install ` | uv: Install Tool… | [uv](#uv) |
-| `vpn ` | VPN Connections | [VPN](#vpn) |
-| `windows ` | Open Windows | [Windows](#windows) |
-| `zellij ` | Zellij Sessions | [Zellij](#zellij) |
-| `zotero ` | Zotero Library | [Zotero](#zotero) |
-| `zoxide ` | zoxide | [zoxide](#zoxide) |
+
+## Lists
+
+The name is for `pickers` in `settings.json`.
+
+| List | Name | What it shows | Plugin |
+| --- | --- | --- | --- |
+| App Menus | `menus` | The menu items of the app in front, to find and pick one without the mouse. | [App Menus](#app-menus) |
+| Bluetooth | `bluetooth` | The Bluetooth devices that are paired with this Mac, connected ones first. | [Bluetooth](#bluetooth) |
+| Bookmarks | `bookmarks` | The bookmarks of your browsers. Hammerspoon needs Full Disk Access for them. | [Browser](#browser) |
+| Calendar | `calendar` | Your next events. A pick joins the video call, or shows the event in Calendar. | [Calendar](#calendar) |
+| Claude Sessions | `claude.sessions` | The running sessions of Claude Code: those that wait for you first, then those that are ready, then those that work. | [Claude](#claude) |
+| Clipboard | `maccy.history` | What you copied before, from the app Maccy, the latest first. | [Maccy](#maccy) |
+| Collection | `collection` | The files you collected, and an entry to run one action on all of them. | [Collection](#collection) |
+| Colours | `colors` | The other ways to write a colour that you type. With nothing typed, those of the colour you copied. | [Colours](#colours) |
+| Commands | `commands` | Every command of the launcher and its plugins. | [Launcher](#launcher) |
+| Context | `context` | What you are working on now: the Finder selection, the web page, the selected text, the open document and the window, with the actions for each. | [Context](#context) |
+| Displays | `displays` | The connected displays: resolution, brightness and the main display. | [Displays](#displays) |
+| Docker Containers | `docker` | Docker's containers, the running ones first, to start, stop or look into. | [Docker](#docker) |
+| Downloads | `files.downloads` | What came into your Downloads folder, the latest first. | [Files](#files) |
+| Emoji | `emoji` | All emoji. Return pastes one into the app in front. | [Emoji](#emoji) |
+| Event | `newEvent` | Makes an event from a title, a day and a time. The row shows what was understood, and a pick hands it to your calendar app. | [Calendar](#calendar) |
+| Files | `files` | Files you used lately, and any file by its name once you type. | [Files](#files) |
+| Find Spoons | `findspoons` | The Spoons on GitHub with the topic hammerspoon2-spoon, as awesome-hs2 found them. A pick opens the page of one. | [Find Spoons](#find-spoons) |
+| Folders | `files.folders` | Any folder by its name, and no files. | [Files](#files) |
+| Help | `help` | All lists, with the prefix of those that have one. | [Help](#help) |
+| History | `history` | The pages you visited, latest first. Hammerspoon needs Full Disk Access for them. | [Browser](#browser) |
+| Icons | `icons` | The icons a plugin or a list can use. Return copies the name. | [Codicons](#codicons) |
+| Keep Awake | `keepawake` | Whether the Mac is kept awake, for how long and by what, and the switch for it. | [Keep Awake](#keep-awake) |
+| Linear | `linear` | Your open issues in Linear, and a search of all issues. | [Linear](#linear) |
+| New | `new` | Every command that makes something new, and your templates for files. | [New](#new) |
+| Notes | `notes` | The notes of Apple's Notes app by their title, the one changed last first. | [Notes](#notes) |
+| Notion | `notion` | The pages and databases of your Notion, by title. | [Notion](#notion) |
+| Obsidian Notes | `obsidian` | The notes of your Obsidian vaults, the one changed last first. | [Obsidian](#obsidian) |
+| Open Windows | `windows` | The open windows of all apps. Return goes to the window. | [Windows](#windows) |
+| Papers | `papers` | The paper behind a DOI or an arXiv number. With nothing typed, the one that is selected, in the page in front or copied. | [Papers](#papers) |
+| Ports | `processes.ports` | The ports that your programs listen on, to see which program holds one and to end it. Those of other users are missing. | [Processes](#processes) |
+| Processes | `processes` | The running processes, busiest first, to look at or to end. | [Processes](#processes) |
+| Projects | `projects` | The folders you work in, from VS Code's recent list and zoxide. | [Projects](#projects) |
+| Recent | `recent` | What you used last: projects, tabs, windows and apps. | [Launcher](#launcher) |
+| Reminders | `reminders` | Your reminders that are not completed. A pick offers to complete one. | [Calendar](#calendar) |
+| Screenshots | `files.screenshots` | The screenshots in the folder where macOS saves them, the latest first. | [Files](#files) |
+| Shortcuts | `shortcuts` | The shortcuts of Apple's Shortcuts app. | [Shortcuts](#shortcuts) |
+| Slack | `slack` | Your channels and the people of your Slack workspace. | [Slack](#slack) |
+| Slack Messages | `slackMessages` | Searches the messages in Slack, the latest first. | [Slack](#slack) |
+| Spaces | `spaces` | The desktops and fullscreen apps of every screen, to go to one. | [Spaces](#spaces) |
+| Spoons | `spoons` | What the other Spoons you have loaded can do. | [Other Spoons](#other-spoons) |
+| States | `states` | What can be switched on or set before a command runs, and how it is now, then the programs and other things that commands need. | [States](#states) |
+| System Settings | `systemsettings` | The pages of macOS System Settings. | [System Settings](#system-settings) |
+| Tabs | `tabs` | The open tabs of your browsers. Return goes to the tab. | [Browser](#browser) |
+| tldr | `tldr` | Command line tools, each with short examples to copy. | [tldr](#tldr) |
+| Todoist | `todoist` | Your tasks of today and those that are overdue. | [Todoist](#todoist) |
+| uv | `uv` | The Python tools and Python versions that uv has installed. | [uv](#uv) |
+| VPN Connections | `vpn` | The VPN connections that macOS lets other programs control, connected ones first. | [VPN](#vpn) |
+| Your Issues | `issues` | The open issues assigned to you. | [GitHub](#github) |
+| Your Pull Requests | `pullRequests` | The open pull requests you made. | [GitHub](#github) |
+| Your Repositories | `repositories` | Your repositories on GitHub. | [GitHub](#github) |
+| Zellij Sessions | `zellij` | The sessions of Zellij, the running ones first. | [Zellij](#zellij) |
+| Zotero Library | `zotero` | The items of your Zotero library, the latest first, found by title, author, year or citation key. | [Zotero](#zotero) |
+| zoxide | `zoxide` | The folders you visit, the most visited first. | [zoxide](#zoxide) |
 
 ## Settings of the launcher
 
@@ -132,8 +130,6 @@ Lets commands and keys depend on the clipboard, on this Mac's name and on whethe
 
 Finds any menu item of the app in front by name, and picks it. Opens a recent document of any app that runs. Copies the path of a menu item too. Reads the menus through macOS's accessibility interface.
 
-Prefix: `menus `
-
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `appmenus.apps` |  | Apps whose menu items are always in the first list, not only while the app is in front. |
@@ -149,8 +145,6 @@ Runs the command that you describe in your own words. Apple's language model on 
 Off as shipped.
 
 Needs fm: It comes with macOS 27. Accept its terms once with sudo fm license.
-
-Prefix: `do `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -182,13 +176,9 @@ Chooses the device that plays sound and the one that records it. Sets the volume
 
 Lists the Bluetooth devices that are paired with this Mac, such as headphones. Pick one to connect it, or to disconnect it when it is connected. Pair new devices in System Settings.
 
-Prefix: `bluetooth `
-
 ### Browser
 
 Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Reads the tabs of Safari and Chromium browsers; bookmarks and history of Chromium browsers only. AppleScript gives the tabs; the rest is read from the browser's files.
-
-Prefix: `tabs `, `bookmarks `, `history `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -205,8 +195,6 @@ Works out a sum as you type it in the launcher, also with percentages (80 + 20%,
 
 Lists your next events, joins the video call of one, and shows the one about to start on top of the first list. Makes an event from one line. Copies when you are free. Lists, completes and adds reminders. Reads macOS's Calendar and Reminders, after you allow it.
 
-Prefix: `calendar `, `reminders `, `event `, `remind `
-
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `calendar.days` | `2` | How many days are listed, today included. |
@@ -221,8 +209,6 @@ Prefix: `calendar `, `reminders `, `event `, `remind `
 
 Asks ChatGPT about the selected text, or what you type. The question opens in the browser, where you are signed in or not. It is part of the page's address, so the browser's history keeps it.
 
-Prefix: `chatgpt `
-
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `chatgpt.prompts` | a list | The questions that are offered for a selected text. |
@@ -232,8 +218,6 @@ Prefix: `chatgpt `
 Lists the running sessions of Claude Code and goes to one. Asks Claude about the selected text, or what you type: the question opens in Claude's app, or in a terminal with Claude Code.
 
 Needs Claude Code or Claude's app: see claude.com/claude-code.
-
-Prefix: `sessions `, `claude `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -246,19 +230,13 @@ Draws the rows with VS Code's icons in place of Apple's SF Symbols, and lists al
 
 Can use the Codicon font: brew install --cask font-codicon.
 
-Prefix: `icons `
-
 ### Collection
 
 Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is kept until you clear it or Hammerspoon reloads.
 
-Prefix: `collection `
-
 ### Colours
 
 Writes a colour that you type, such as #ff8800 or rgb(255, 136, 0), as HEX, RGB, HSL and OKLCH, and copies the one you pick. Also takes the colour you copied, and gives the contrast of two colours.
-
-Prefix: `color `
 
 ### Context
 
@@ -278,15 +256,11 @@ Helps to find a fault in the launcher: shows its log, the current value of every
 
 Changes the resolution and brightness of a display, and which one is the main display. The brightness of most external displays needs BetterDisplay.
 
-Prefix: `displays `
-
 ### Docker
 
 Lists the containers, the running ones first. Starts, stops and removes one, shows its logs, opens a shell in it or its page in the browser. All of it comes from Docker's command line tool, so any app that runs Docker will do.
 
 Needs docker: brew install --cask orbstack, or Docker Desktop.
-
-Prefix: `docker `
 
 ### DuckDB
 
@@ -306,8 +280,6 @@ Opens files and folders in your code editor, such as VS Code, Cursor, Zed or Sub
 
 Shows all emoji as a grid and pastes the one you pick. Finds them by name and by other words, such as lol or congrats. macOS brings the names and the words, in English.
 
-Prefix: `emoji `
-
 ### Favorites
 
 Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites. Move Favorite Up and Move Favorite Down change their order.
@@ -319,8 +291,6 @@ Keeps the rows you choose at the top of the first list. Press cmd+k on a row, su
 ### Files
 
 Lists recent files, downloads and screenshots. Finds files and folders by name with Spotlight. Opens them, also in Quick Look, editor or terminal, and copies, moves, renames or compresses them. Makes new folders and files, also from templates. Pastes the latest screenshot.
-
-Prefix: `files `, `folders `, `downloads `, `screenshots `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -337,8 +307,6 @@ Prefix: `files `, `folders `, `downloads `, `screenshots `
 
 Lists every Spoon that awesome-hs2 finds by the GitHub topic hammerspoon2-spoon, also those not accepted there, and marks the ones you have loaded. Opens the page of one or copies the line that loads it. Installs nothing. Fetched from GitHub when you open it.
 
-Prefix: `find spoons `
-
 ### Forms
 
 Asks for several values in one window. A command, link, script or task of your own uses it when it has more than one `${input:…}` or `${pick:…}`. When this is off, the launcher asks one after the other.
@@ -354,8 +322,6 @@ Needs fortune: brew install fortune.
 ### Gemini
 
 Asks Gemini about the selected text, or what you type. Gemini takes no question from another app, so the question is copied and Gemini's page opens in the browser. Paste it there.
-
-Prefix: `gemini `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -377,8 +343,6 @@ Runs git on a repository you pick: clone, pull, push, sync, and work with branch
 Lists your repositories, pull requests and issues, and those of a repository you choose. Opens them in the browser and clones repositories. Sign in once with gh auth login. All of it comes from gh.
 
 Needs gh: brew install gh.
-
-Prefix: `repos `, `prs `, `issues `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -404,7 +368,7 @@ Draws a list with a search field. The launcher uses it unless a list or a settin
 
 ### Help
 
-Lists every prefix and the list it opens. Type ? in the launcher to see them.
+Lists all lists, with the prefix of those that have one. Type ? in the launcher to see them.
 
 Prefix: `?`
 
@@ -413,8 +377,6 @@ Prefix: `?`
 Installs, searches for and shows information on a package you type. Also updates, upgrades and cleans up. All of it is done by brew, in the terminal.
 
 Needs Homebrew: see brew.sh.
-
-Prefix: `brew install `, `brew search `, `brew info `
 
 ### Images
 
@@ -430,13 +392,9 @@ Searches IMDb in the browser for the film, series or person you type.
 
 Off as shipped.
 
-Prefix: `imdb `
-
 ### Keep Awake
 
 Keeps the Mac awake, for a number of minutes or until you allow sleep again. Shows which other programs keep it awake. Uses macOS's own sleep prevention, and pmset to see the others.
-
-Prefix: `awake `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -454,8 +412,6 @@ Switches the keyboard layout or the input method. Lists those that are switched 
 ### Large Type
 
 Shows the selected text, or what you type, in large letters across the screen, such as a phone number or a code. A click or escape takes it away.
-
-Prefix: `large `
 
 ### Launcher
 
@@ -475,8 +431,6 @@ Lists the open issues that are assigned to you in Linear, and finds any issue by
 
 Off as shipped.
 
-Prefix: `linear `
-
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `linear.token` |  | Your personal API key, with the permission Read. Make one at linear.app/settings/account/security. It is kept in the macOS Keychain; enter it with the command "Set Token…". |
@@ -486,8 +440,6 @@ Prefix: `linear `
 Lists what the app Maccy keeps of your clipboard, and pastes a copy again. Maccy does the keeping; its history is only read, and the launcher remembers nothing of it. Opens Maccy's own window too.
 
 Needs Maccy: brew install --cask maccy.
-
-Prefix: `clipboard `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -518,21 +470,15 @@ Copies the IP address of this Mac: the one in your own network, or the public on
 
 One list of all that makes something new: a file, a folder, a note, a task, a browser tab. The commands come from the other plugins.
 
-Prefix: `new `
-
 ### Notes
 
 Finds the notes of Apple's Notes app by their title and opens one. Makes a new note from what you type or from the selected text. It asks Notes for the titles only, never for the text of a note.
-
-Prefix: `notes `, `note `
 
 ### Notion
 
 Finds the pages and databases of your Notion by title, and opens them in the browser or in Notion's app. Without a text it lists what was edited last. It only reads, with a token that you make in Notion, and sees only the pages that you give to it there.
 
 Off as shipped.
-
-Prefix: `notion `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -544,8 +490,6 @@ Prefix: `notion `
 Finds the notes of your Obsidian vaults by name and opens them, the one changed last first. Makes a new note, opens the daily note and adds a text to it. Obsidian does this through its own links, and its core plugin Daily notes has to be on for the daily note.
 
 Needs Obsidian: brew install --cask obsidian.
-
-Prefix: `obsidian `, `daily `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -561,8 +505,6 @@ Off as shipped.
 
 Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings, and set its properties.
 
-Prefix: `spoons `
-
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `spoons.methods` |  | Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args. |
@@ -571,8 +513,6 @@ Prefix: `spoons `
 ### Papers
 
 Opens the page or the arXiv PDF of a paper by its DOI or arXiv number, which you type, select or copy. Copies its BibTeX or its reference: only then it sends the DOI to doi.org, which asks the service where it is registered, such as Crossref or DataCite.
-
-Prefix: `doi `
 
 ### PDF
 
@@ -586,8 +526,6 @@ Can use pdftotext: brew install poppler.
 
 Asks Perplexity about the selected text, or what you type. The question opens in the browser, where you are signed in or not. It is part of the page's address, so the browser's history keeps it.
 
-Prefix: `perplexity `
-
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `perplexity.prompts` | a list | The questions that are offered for a selected text. |
@@ -595,8 +533,6 @@ Prefix: `perplexity `
 ### Processes
 
 Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list has the ports that your programs listen on. The lists come from ps and lsof, and kill ends a process.
-
-Prefix: `processes `, `ports `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -606,8 +542,6 @@ Prefix: `processes `, `ports `
 ### Projects
 
 Lists the folders you work in: VS Code's recent folders first, from the file it saves, then the folders zoxide counts, then the git repositories in folders you name. Opens one in the editor or with another command.
-
-Prefix: `projects `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -728,8 +662,6 @@ Runs command lines. Each one that you name in the settings is a row in the launc
 
 Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Starts a Focus of macOS for a time, through a shortcut that you make. Uses Apple's command line tool shortcuts.
 
-Prefix: `shortcuts `
-
 ### Site Commands
 
 Adds commands for single web pages, such as a page's own keys or a script to run in it. You describe them in files in the folder sites.
@@ -739,8 +671,6 @@ Adds commands for single web pages, such as a page's own keys or a script to run
 Lists the channels and people of your Slack workspace, and opens one in Slack's app. A second list searches messages. It only reads, with the token of a small app of your own.
 
 Off as shipped.
-
-Prefix: `slack `, `slack search `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -760,8 +690,6 @@ Can use Raycast: brew install --cask raycast.
 
 Lists the desktops and fullscreen apps of each screen and goes to the one you pick. Adds and removes desktops. macOS allows this only through Mission Control, which opens for a moment.
 
-Prefix: `spaces `
-
 ### SSH Hosts
 
 Lists the hosts in ~/.ssh/config. Connects to one with ssh in the terminal, or opens it as a remote window in the editor.
@@ -770,8 +698,6 @@ Lists the hosts in ~/.ssh/config. Connects to one with ssh in the terminal, or o
 
 Lists what can be switched on or set before a command runs, such as a VPN or a speaker's source, and changes it. Shows which programs are there.
 
-Prefix: `states `
-
 ### System
 
 Locks, restarts and shuts down the Mac, empties the trash, ejects disks, closes notifications, shows hidden files, switches Stage Manager, starts dictation and takes screenshots. Opens an item with an app you choose. Other plugins open and copy through it. Uses macOS itself.
@@ -779,8 +705,6 @@ Locks, restarts and shuts down the Mac, empties the trash, ejects disks, closes 
 ### System Settings
 
 Lists the pages of macOS System Settings, opens one or copies its link. Reads the pages from macOS itself, so they fit your version.
-
-Prefix: `systemsettings `
 
 ### Tailscale
 
@@ -840,15 +764,11 @@ Shows short examples for a command line tool, such as tar or git commit, and cop
 
 Needs tealdeer: brew install tealdeer.
 
-Prefix: `tldr `
-
 ### Todoist
 
 Lists your tasks of today and those that are overdue, and completes or opens them. Adds a task from a text with its date, project and priority, such as “Pay the rent tomorrow #Home p1”. It uses your Todoist account, with a token that you make there.
 
 Off as shipped.
-
-Prefix: `todoist `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -883,8 +803,6 @@ Lists the Python tools and Python versions that uv has installed, to upgrade or 
 
 Needs uv: brew install uv.
 
-Prefix: `uv `, `uv install `
-
 ### Video
 
 Makes a GIF of a video, and makes a video smaller: those selected in Finder, or one from the list. The result is a new file beside the original, which stays as it is. ffmpeg does the work.
@@ -917,8 +835,6 @@ Needs The Spoon VoiceInput: Load it in your init.js: hs.spoons.use("VoiceInput",
 ### VPN
 
 Lists the VPN connections of this Mac that macOS lets other programs control, those of apps too. Pick one to connect it, or to disconnect it. Uses macOS's own tool scutil, which does not know IKEv2 connections made in System Settings.
-
-Prefix: `vpn `
 
 ### VS Code
 
@@ -954,8 +870,6 @@ Needs WezTerm: brew install --cask wezterm.
 ### Windows
 
 Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, fourths, sixths, full screen, next screen or your own layouts, and puts it back. Saves where all windows are. Hammerspoon moves them, or the window manager you choose in the settings.
-
-Prefix: `windows `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -996,15 +910,11 @@ Lists the sessions of Zellij, which splits a terminal into panes and keeps them 
 
 Needs Zellij: brew install zellij.
 
-Prefix: `zellij `
-
 ### Zotero
 
 Finds items in your Zotero library by title, author, year or citation key. Shows one in Zotero, opens its PDF, and copies its citation key, DOI or reference. Zotero does the search, so it has to run. The library is only read.
 
 Needs Zotero: brew install --cask zotero.
-
-Prefix: `zotero `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -1016,8 +926,6 @@ Prefix: `zotero `
 Lists the folders you visit most, as the command line tool zoxide counts them, and opens one. Folders you pick here count too.
 
 Needs zoxide: brew install zoxide.
-
-Prefix: `zoxide `
 
 | Setting | Default | What it does |
 | --- | --- | --- |

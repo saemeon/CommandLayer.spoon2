@@ -179,7 +179,7 @@ function plugin(cl) {
             "spoons.actions": { mode: "list", kinds: ["spoonAction"], pickers: ["root", "spoons"], rows },
             "spoons.methods": { mode: "list", kinds: ["spoonMethod", "spoonTextMethod", "spoonList"], pickers: ["root", "spoons"], rows: methodRows },
         },
-        pickers: [{ name: "spoons", description: "What the other Spoons you have loaded can do.", title: "Spoons", prefix: "spoons ", placeholder: "Run an action of a Spoon", empty: "No other Spoon exports actions" }],
+        pickers: [{ name: "spoons", description: "What the other Spoons you have loaded can do.", title: "Spoons", placeholder: "Run an action of a Spoon", empty: "No other Spoon exports actions" }],
     }
 }
 

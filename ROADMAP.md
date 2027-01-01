@@ -133,44 +133,45 @@ done when: seen on screen: each line below is ticked, or its fault is an item of
 
 From outside (`docs/events.md`):
 - [ ] the script with "Which branch" shows the list and prints the choice
+- [ ] lists without a prefix: `tabs`, `files` and `projects` and return open the list from the first list; `?` shows all lists; `cmd+p` opens Files with an empty field; `color pick` finds ColorPicker's action
 - [ ] "Create Apple Shortcut" on a command opens Shortcuts, and after Add the shortcut runs the command
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
 
 Files, projects and git:
-- [ ] `icons ` and `screenshots ` with RichChooser 0.24: the list turns into a grid while you type the prefix and no letter is lost, deleting the prefix brings the list back, the screenshots have their small pictures, and `cmd+k` opens a list over the grid
+- [ ] **Icons** and **Screenshots** with RichChooser 0.24: the list turns into a grid while you type the prefix and no letter is lost, deleting the prefix brings the list back, the screenshots have their small pictures, and `cmd+k` opens a list over the grid
 - [ ] a list of apps with `presenter: "grid"`: the icons of the apps are sharp; the tiles of KeyPanel have their icons as before
-- [ ] `files `, then `tab` on three rows: each gets a ✓ and the next row is highlighted, `cmd+k` and Copy copies all three, and `tab` does not leave the field, in RichChooser and in the built-in list
+- [ ] **Files**, then `tab` on three rows: each gets a ✓ and the next row is highlighted, `cmd+k` and Copy copies all three, and `tab` does not leave the field, in RichChooser and in the built-in list
 - [ ] `berlin` and `shift+cmd+k`: the panel lies over the list, its field is empty, and a pick of Translate and of a quicklink gets `berlin`; escape shows `berlin` again
 - [ ] `shift shift` as a global key for `quickOpen` opens and closes the launcher; `shift+a`, shift with a click and fast typing of capitals do not
 - [ ] `rightcmd` as a global key runs on one tap of that side only, and typing is not slower while it is set
 - [ ] the key of `docs/configuration.md` with `sips.resize` and `share.airdrop`: AirDrop opens with the smaller picture
 - [ ] an entry of `share.mails` opens an email with the files selected in Finder, its address and its subject
-- [ ] `states ` lists Tailscale and the Plex server with On or Off, and `watch ` starts Tailscale when it is off
+- [ ] **States** lists Tailscale and the Plex server with On or Off, and `watch ` starts Tailscale when it is off
 - [ ] The start page and the page of a plugin in the settings window say what a missing program is and how to install it
 - [ ] Speak a Command with a word that fits several rows: the search opens, and "two" runs the second row; with your own voice
 - [ ] Speak a Command shows its display in the theme of the list, light and dark (VoiceInput 0.2)
 - [ ] "command layer project" shows the projects with that name, and a number opens one; "Reddit tab" goes to the tab
 - [ ] a list of your own in `shell.lists`: its rows, its prefix, and a pick
-- [ ] `states `: a pick on WiiM Source changes the source of the speaker
+- [ ] **States**: a pick on WiiM Source changes the source of the speaker
 - [ ] `watch ` and a series opens its next episode in Plex in the browser, with the real server and token
 - [ ] Open With… for a URL (once with Safari)
 - [ ] `cmd+k` on a repository clones it; the same with `cmd+.` and a repository's page in front of the browser
 
 Windows and other apps:
-- [ ] `spaces `: Add Desktop, go to it and back, Remove Desktop; Mission Control opens for a moment each time and closes again
-- [ ] `windows `: the window used before is first, a minimised one says so and comes out of the Dock when picked, one on another Space is reached
+- [ ] **Spaces**: Add Desktop, go to it and back, Remove Desktop; Mission Control opens for a moment each time and closes again
+- [ ] **Open Windows**: the window used before is first, a minimised one says so and comes out of the Dock when picked, one on another Space is reached
 - [ ] with `"windows.provider": "raycast"`: Left Half through `cmd+k` on another window, Move to Next Screen. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
 - [ ] a shortcut of the Shortcuts app runs (you have none yet)
 - [ ] a task in `tasks.json` (Open User Tasks makes the file) runs in the terminal
 - [ ] with `"vscodebridge.enabled": true`: Find in Files and Go to File open in VS Code, which asks once
-- [ ] Run Last Command Again and Run Recent Command…; a folder opened with `cmd+k` moves up in `zoxide `
+- [ ] Run Last Command Again and Run Recent Command…; a folder opened with `cmd+k` moves up in **zoxide**
 - [ ] Developer: Inspect Context Keys, Show Performance, Set Log Level…
 - [ ] an SSH host connects in the terminal and in the editor
 
 Browser and web:
-- [ ] `bookmarks ` and `history ` list rows and a pick opens one, once Hammerspoon 2 has Full Disk Access; left off for now (owner, 2026-12-28)
-- [ ] with Safari in front `tabs ` lists its tabs and a pick goes to one
+- [ ] **Bookmarks** and **History** list rows and a pick opens one, once Hammerspoon 2 has Full Disk Access; left off for now (owner, 2026-12-28)
+- [ ] with Safari in front **Tabs** lists its tabs and a pick goes to one
 - [ ] with a file in `sites/`: a key command reaches the page in Brave and a `js` command runs; with "Allow JavaScript from Apple Events" off, the alert says where to turn it on
 
 Text, sound and calculation:
@@ -198,13 +199,13 @@ Search and ranking (2026-12-30):
 - [ ] `appmenus.apps`: the items of the named apps are in the first list from another app, and a pick runs them
 - [ ] Send by Email: two files selected in Finder become the attachments of one new message
 - [ ] Send with AirDrop: a file, a page and a selected text reach the phone; the window opens in front, and closing it says nothing
-- [ ] `displays `: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back
+- [ ] **Displays**: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back
 - [ ] `settigns`, `theme` and `reboot` find System Settings, Toggle Dark Mode and Restart
 
 Everyday commands (2026-12-29):
 - [ ] Sleep, Start Screen Saver, Toggle Dark Mode; Empty Trash asks first; Restart, Shut Down and Log Out ask first
 - [ ] Start Dictation with the cursor in a text field
-- [ ] `emoji `: the grid opens fast, `lol` finds 😂, and a pick lands in the text field; typing stays quick
+- [ ] **Emoji**: the grid opens fast, `lol` finds 😂, and a pick lands in the text field; typing stays quick
 - [ ] Emoji & Symbols opens in the browser, VS Code and Notes, and a pick lands in the text field
 - [ ] the settings window, a plugin's page: icons, an alias typed there, a command switched off and on
 - [ ] close the launcher with a text and open it again: the text is there and selected; arrow up in the empty field brings back earlier texts, and moves in the list as before elsewhere
@@ -213,18 +214,18 @@ Everyday commands (2026-12-29):
 - [ ] `quickOpen.compact`: the empty launcher is only the field, arrow down shows the list, typing does too
 - [ ] `quickOpen.screen` as `mouse`, with two screens
 - [ ] an alias; Add to Favorites with `cmd+k` on an app, then it is first in the first list
-- [ ] `calendar ` asks for access once and lists events, Show in Calendar goes to the day; Join Next Meeting; `remind tea in 20 min`
+- [ ] **Calendar** asks for access once and lists events, Show in Calendar goes to the day; Join Next Meeting; `remind tea in 20 min`
 
 The command line tools (2026-12-29), each once its program is installed:
-- [ ] `tldr `: a command, its examples, one copied; Describe Data… on a CSV file; `5 miles to km` and `20 usd to chf`; Fortune
+- [ ] **tldr**: a command, its examples, one copied; Describe Data… on a CSV file; `5 miles to km` and `20 usd to chf`; Fortune
 - [x] Claude: `claude ` and a question opens in Claude's app
 - [ ] Claude: Ask about Selected Text…; with `claude.openIn` as `terminal`, in Claude Code
-- [ ] `uv `: the tools, with newer versions after a moment; Show Python Packages… on a project
-- [ ] `bluetooth `: the headphones connected and disconnected; Translate on selected text, once English and German are downloaded in System Settings
+- [ ] **uv**: the tools, with newer versions after a moment; Show Python Packages… on a project
+- [ ] **Bluetooth**: the headphones connected and disconnected; Translate on selected text, once English and German are downloaded in System Settings
 - [x] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app
 - [ ] New Claude Session… opens one in a project
 - [ ] Welcome: the permissions are right, a button opens System Settings, a switch turns a plugin on and the page stays
-- [ ] with `"quickOpen.preview": true`: `files ` shows a text, a picture and a folder beside the list; it goes with the list; the arrow keys stay quick
+- [ ] with `"quickOpen.preview": true`: **Files** shows a text, a picture and a folder beside the list; it goes with the list; the arrow keys stay quick
 - [ ] a shell command with two questions shows a form; tab, return and escape work, and the app in front has the focus back
 - [ ] a command whose program is missing (`>describe data`, DuckDB) is last and says what to install
 - [ ] qBittorrent: switched on and with the address set, `qbittorrent ` shows the downloads and their speed changes; a pick pauses one and resumes it; Set API Key… when it asks for a sign-in
@@ -247,7 +248,7 @@ Apps, windows, dates and links (2027-01-01):
 - [ ] Save Arrangement…, move the windows, put them back: with two displays, with one unplugged, with a minimised window, and with one on another desktop
 - [ ] with Raycast as provider: a fourth, a sixth, Maximise Width and Restore
 - [ ] `80 + 20%`, `today + 30 days` and `time in tokyo` give one row each, and a pick copies it
-- [ ] `reminders ` asks for access by a pick only, then lists; Complete Reminder on a test reminder, and on one that repeats
+- [ ] **Reminders** asks for access by a pick only, then lists; Complete Reminder on a test reminder, and on one that repeats
 - [ ] an event in the next 15 minutes is on top of the empty launcher, which opens as fast as before; return joins the call
 - [ ] a snippet of your own pastes into the app in front, also after a question; `${selectedText}` in it reads that app
 - [ ] `revealIfOpen` goes to the open tab in Brave and in Safari; a link with `application` opens in that app
@@ -256,7 +257,7 @@ Apps, windows, dates and links (2027-01-01):
 Files, PDFs and links to commands (2027-01-01):
 - [ ] Paste Latest Screenshot in Mail, Slack, a browser and a text editor; a new screenshot is found soon after its thumbnail is gone
 - [ ] Split into Pages, Extract Text and Make Smaller, on PDFs selected in Finder and with `cmd+k`, also on the Desktop
-- [ ] Add to Collection goes back to the list; "All N Items" in `collection ` opens the actions, and one runs on all
+- [ ] Add to Collection goes back to the list; "All N Items" in **Collection** opens the actions, and one runs on all
 - [ ] with `"filedialog.enabled": true`: Go to Folder in Dialog in an Open and a Save dialog, as a window and as a sheet, also in TextEdit
 - [ ] with URL Handler on: Copy Link on a command, its question is readable in full, and the copied link runs the command with its arguments
 - [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Plugin on a command and on a list
@@ -281,11 +282,11 @@ One item per plugin that is not built yet. The rules are in `CONTRIBUTING.md` an
 
 #### The first round from the Raycast list, on screen
 done when: seen on screen (owner)
-- [ ] `chatgpt ` and a question opens ChatGPT with the question filled in or sent; "Ask about Selected Text…" too
+- [ ] "ChatGPT: Ask" and a question opens ChatGPT with the question filled in or sent; "Ask about Selected Text…" too
 - [ ] a key on `voice.dictate`: the words are in the app in front, held and tapped
 - [ ] Dictate with `voice.words`, `voice.replace`, `voice.cleanUp` and `voice.mute`, with your own voice: the word is written right, the filler words are gone, the sound is off while it listens and comes back after
-- [ ] `downloads ` lists the latest first; Copy and then `cmd+v` in Finder gives the file; Move to… moves it
-- [ ] `ports ` lists a local server; Quit ends it
+- [ ] **Downloads** lists the latest first; Copy and then `cmd+v` in Finder gives the file; Move to… moves it
+- [ ] **Ports** lists a local server; Quit ends it
 - [ ] Change Case… and Format JSON replace the selected text in an editor and in a browser
 
 #### Accounts with a token, on screen
@@ -293,8 +294,8 @@ done when: seen on screen (owner)
 - [ ] Set Token… of a plugin: the dialog is in front and hides what is typed; Cancel changes nothing
 - [ ] the plugin's page in the settings window: Not set, Set…, Replace… and Remove, and the state changes without a reload; also while the plugin is off
 - [ ] a made-up value for the token in `settings.json`: an alert that does not show it, and a mark in the editor
-- [ ] Todoist, with an account: `todoist ` lists the same tasks as Todoist's Today; Complete, also on a task that repeats; Open in the browser and in the app; Add Task… with a date, a project and a priority; a wrong token asks for another
-- [ ] Notion, with an account: `notion ` lists what was edited last, and finds a page and a database by title; a pick opens each in the browser, and with `notion.openIn` as `app` in Notion's app
+- [ ] Todoist, with an account: **Todoist** lists the same tasks as Todoist's Today; Complete, also on a task that repeats; Open in the browser and in the app; Add Task… with a date, a project and a priority; a wrong token asks for another
+- [ ] Notion, with an account: **Notion** lists what was edited last, and finds a page and a database by title; a pick opens each in the browser, and with `notion.openIn` as `app` in Notion's app
 
 #### The list drawn by RichChooser, on screen
 done when: used for some days, and the owner says whether it becomes the default (owner)
@@ -312,55 +313,55 @@ done when: seen on screen (owner)
 - [ ] "Paste as Plain Text" and, with pandoc, "Paste as Markdown" of a part of a web page
 - [ ] "Encode or Decode…" replaces the selected text; "Paste UUID" and "Copy Hash…"
 - [ ] "Eject…" lists a stick or a disk image and ejects it, and says why when a file on it is open
-- [ ] "Show in Large Type" and `large `: a short and a long text fill the screen, and a click or escape takes them away
+- [ ] "Show in Large Type" and "Show … in Large Type": a short and a long text fill the screen, and a click or escape takes them away
 
 #### Video, Linear and Slack, on screen
 done when: seen on screen (owner)
 - [ ] "Download Video" and "Download Audio of Video" on a page with a video: the terminal shows the progress, and QuickTime plays the file
-- [ ] Linear, with an account: `linear ` lists your open issues, and a text finds others; a pick opens the issue; New Issue has the title
-- [ ] Slack, with an account: the page for the new app has the name and the permissions filled in; `slack ` lists channels and people, and a pick opens each in Slack's app; `slack search ` finds messages
+- [ ] Linear, with an account: **Linear** lists your open issues, and a text finds others; a pick opens the issue; New Issue has the title
+- [ ] Slack, with an account: the page for the new app has the name and the permissions filled in; **Slack** lists channels and people, and a pick opens each in Slack's app; **Slack Messages** finds messages
 
 #### Docker, Obsidian and Zotero, on screen
 done when: seen on screen (owner)
-- [ ] `docker ` lists the containers while OrbStack runs, with state and ports; without it the list says that Docker is not running
+- [ ] **Docker Containers** lists the containers while OrbStack runs, with state and ports; without it the list says that Docker is not running
 - [ ] Show Logs and Open a Shell open in the terminal; Open in the Browser shows the page of a published port
 - [ ] Stop, Start and Restart work, and Remove asks first
-- [ ] `obsidian ` lists the notes, and return opens one in Obsidian; with `cmd+k`, Reveal in Finder shows it
-- [ ] New Note makes a note of that name; Open Daily Note opens today's; `daily ` and a text adds it at the end
-- [ ] `zotero ` finds an item by title, author, year and citation key as fast as you type; return shows it in Zotero
+- [ ] **Obsidian Notes** lists the notes, and return opens one in Obsidian; with `cmd+k`, Reveal in Finder shows it
+- [ ] New Note makes a note of that name; Open Daily Note opens today's; "Append to Daily Note" and a text adds it at the end
+- [ ] **Zotero Library** finds an item by title, author, year and citation key as fast as you type; return shows it in Zotero
 - [ ] Open PDF opens the PDF in Zotero; Copy Reference gives the reference in the style you want
-- [ ] with Zotero closed, `zotero ` says that it is not running
+- [ ] with Zotero closed, **Zotero Library** says that it is not running
 
 #### Images, Apple Notes, Gemini and Perplexity, on screen
 done when: seen on screen (owner)
 - [ ] Resize Image…, Convert Image… and Rotate Image… on two pictures selected in Finder: the new files are beside them and look right, also for a photo of a phone held upright
-- [ ] `notes `: macOS asks once, the titles come, the note changed last is first, and a pick opens the note; how long the first list takes; whether notes in Recently Deleted are in it
-- [ ] `perplexity ` and a question opens Perplexity with its answer; `gemini ` opens Gemini, an alert says that the question is copied, and `cmd+v` puts it there
-- [ ] `note ` and a text, and New Note from Selected Text with several lines: the note opens with its first line as the title
-- [ ] `new ` lists the commands and your templates; `new folder` and `new tab` find theirs
+- [ ] **Notes**: macOS asks once, the titles come, the note changed last is first, and a pick opens the note; how long the first list takes; whether notes in Recently Deleted are in it
+- [ ] "Perplexity: Ask" and a question opens Perplexity with its answer; "Gemini: Ask" opens Gemini, an alert says that the question is copied, and `cmd+v` puts it there
+- [ ] "New Note" and a text, and New Note from Selected Text with several lines: the note opens with its first line as the title
+- [ ] **New** lists the commands and your templates; `new folder` and `new tab` find theirs
 - [ ] New File… with Finder in front: `notes.txt` and `Makefile` both open; Open Templates Folder makes the folder the first time
 - [ ] New File from Template…: a `.docx` opens in its app; a text with `${date}` and `${input:Name}` asks and is filled in
 - [ ] Open Recent… with `cmd+k` on Preview, TextEdit and VS Code while another app is in front: the documents come, without the entry that clears the list
 - [ ] `event Lunch with Anna tomorrow 12:30`: the row shows the right day and time, and a pick opens the event in Calendar, which asks for the calendar; the same for a whole day
 - [ ] Copy When I Am Free, pasted into an email: the language, the format and the times agree with the calendar; a whole day shown as busy is missing, a holiday is not
-- [ ] `#ff8800` in the first list: four rows with the colour as their icon; `color ` after a pick with the Spoon ColorPicker
-- [ ] `find spoons ` lists the Spoons and marks the loaded ones; the copied line loads one
+- [ ] `#ff8800` in the first list: four rows with the colour as their icon; **Colours** after a pick with the Spoon ColorPicker
+- [ ] **Find Spoons** lists the Spoons and marks the loaded ones; the copied line loads one
 - [ ] `folders git`; `~/Downloads/` with `files.folderOrder` on `date`; Show Newest in Folder from Finder and with `cmd+k`
 - [ ] Make GIF… and Make Smaller… on one video and on several selected in Finder, also an HDR video from an iPhone; the launcher works during a long one
 - [ ] The first example of `docs/events.md` for the command line adds the reminder with its `&`; a command that is not in `urlhandler.commands` is refused with a message
 - [ ] Start Focus…: without a shortcut it says what to make; with `Focus Work`, made by the steps in the docs, a Focus of 2 minutes starts and ends; one that ends after midnight
 - [ ] Dismiss Notifications on a banner, on an alert with buttons such as Reply, on a stack, and with nothing there
 - [ ] Move Favorite Up and Down several steps, close the launcher: the order is in `settings.json`, with its comments
-- [ ] `clipboard ` for the first time: macOS asks for access to data from other apps, and the list is there after Allow; after Don't Allow a message says what to do; whether macOS asks again after Hammerspoon 2 was quit
-- [ ] `clipboard `: paste a formatted text, a link, two files from Finder and a picture; a file shows its name; a password copied from the password manager is not there
+- [ ] **Clipboard** for the first time: macOS asks for access to data from other apps, and the list is there after Allow; after Don't Allow a message says what to do; whether macOS asks again after Hammerspoon 2 was quit
+- [ ] **Clipboard**: paste a formatted text, a link, two files from Finder and a picture; a file shows its name; a password copied from the password manager is not there
 - [ ] a pasted DOI: its row is there at once, and the row from Zotero joins without moving the highlight
-- [ ] `doi `: finds the selected text, the page in front and the copied text; `cmd+.` on a selected reference offers the paper actions
+- [ ] **Papers**: finds the selected text, the page in front and the copied text; `cmd+.` on a selected reference offers the paper actions
 - [ ] Copy Reference: the alert with a long reference is readable; Find in Zotero selects the item; without Wi-Fi, Copy BibTeX says that doi.org could not be reached
 - [ ] `cmd+.` with a PDF in Preview: the file is a row with its actions; then VS Code, Word, Skim, Zotero and a PDF in the browser; no such row for a new document, a web page, a terminal or Finder
 - [ ] Copy Path on a key of its own, in Preview and in Finder
 - [ ] Append to Clipboard on a key: two quotes from Preview, the browser and Word, then pasted; refused after copying a file, a screenshot or a password, with the clipboard unchanged
-- [ ] `zellij `: the states are right, a pick goes to the WezTerm pane with the session, a detached one attaches, an exited one comes back with its tabs; New Session from `new `; Kill and Delete ask first
-- [ ] `vpn `: Proton VPN is there and Tailscale is not; a pick connects it or says what to do; after disconnecting it stays off
+- [ ] **Zellij Sessions**: the states are right, a pick goes to the WezTerm pane with the session, a detached one attaches, an exited one comes back with its tabs; New Session from **New**; Kill and Delete ask first
+- [ ] **VPN Connections**: Proton VPN is there and Tailscale is not; a pick connects it or says what to do; after disconnecting it stays off
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database

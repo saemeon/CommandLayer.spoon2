@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, plugin, tick } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 const KEY = "made-up-key"
 const issue = (number, title, type, more = {}) => ({ id: `id-${number}`, identifier: `ENG-${number}`, title, url: `https://linear.app/acme/issue/ENG-${number}`, branchName: `kim/eng-${number}`, state: { name: type === "started" ? "In Progress" : "Done", type }, team: { name: "Engine" }, project: null, ...more })

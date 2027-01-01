@@ -13,7 +13,7 @@ module.exports = (cl) => {
 
     // What is typed is one word to brew: `terminal.run` quotes each element of the list.
     const textVerb = (id, name, title, symbol, placeholder) => ({
-        id: `brew.${id}`, title, category: "Brew", icon: { symbol }, prefix: `brew ${id} `,
+        id: `brew.${id}`, title, category: "Brew", icon: { symbol },
         args: { query: { text: true, placeholder } },
         run: ({ query }) => inTerminal(name, ["brew", id, query]),
     })

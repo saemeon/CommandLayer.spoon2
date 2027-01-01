@@ -528,13 +528,13 @@ function plugin(cl) {
         },
         previews: { file: preview, folder: preview, project: preview },
         pickers: [
-            { name: "files", description: "Files you used lately, and any file by its name once you type.", title: "Files", prefix: "files ", placeholder: "Search files by name", empty: "No files" },
-            { name: "files.folders", description: "Any folder by its name, and no files.", title: "Folders", prefix: "folders ", placeholder: "Search folders by name", empty: "No folders" },
-            { name: "files.newest", description: "What is in a folder, the one changed last first. Show Newest in Folder opens it.", title: "Newest in Folder", placeholder: "Path of a folder", empty: "Nothing in this folder" },
-            { name: "files.downloads", description: "What came into your Downloads folder, the latest first.", title: "Downloads", prefix: "downloads ", placeholder: "The latest downloads", empty: "No downloads", order: "given" },
-            { name: "files.screenshots", description: "The screenshots in the folder where macOS saves them, the latest first.", title: "Screenshots", prefix: "screenshots ", presenter: "grid", placeholder: "The latest screenshots", empty: "No screenshots", order: "given" },
+            { name: "files", description: "Files you used lately, and any file by its name once you type.", title: "Files", placeholder: "Search files by name", empty: "No files" },
+            { name: "files.folders", description: "Any folder by its name, and no files.", title: "Folders", placeholder: "Search folders by name", empty: "No folders" },
+            { name: "files.newest", palette: false, description: "What is in a folder, the one changed last first. Show Newest in Folder opens it.", title: "Newest in Folder", placeholder: "Path of a folder", empty: "Nothing in this folder" },
+            { name: "files.downloads", description: "What came into your Downloads folder, the latest first.", title: "Downloads", placeholder: "The latest downloads", empty: "No downloads", order: "given" },
+            { name: "files.screenshots", description: "The screenshots in the folder where macOS saves them, the latest first.", title: "Screenshots", presenter: "grid", placeholder: "The latest screenshots", empty: "No screenshots", order: "given" },
         ],
-        keybindings: [{ key: "cmd+p", command: "quickOpen", args: { query: "files " } }],
+        keybindings: [{ key: "cmd+p", command: "quickOpen", args: { picker: "files", query: "" } }],
         context: {
             // What is selected in Finder, or its front folder; only while Finder is in front.
             finderSelection: { when: "frontmostAppID == 'com.apple.finder'", get: finderSelection },

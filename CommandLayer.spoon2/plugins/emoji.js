@@ -80,7 +80,7 @@ function plugin(cl) {
             { id: "emoji.copy", title: "Copy Emoji", category: "Emoji", icon: { symbol: "doc.on.doc" }, palette: false, args, run: ({ emoji }) => cl.executeCommand("system.copy", { text: textOf(emoji) }) },
         ],
         sources: { "emoji.list": { mode: "list", kinds: ["emoji"], pickers: ["emoji"], rows } },
-        pickers: [{ name: "emoji", title: "Emoji", description: "All emoji. Return pastes one into the app in front.", prefix: "emoji ", presenter: "grid", placeholder: "Find an emoji, such as party or lol", empty: "No such emoji" }],
+        pickers: [{ name: "emoji", title: "Emoji", description: "All emoji. Return pastes one into the app in front.", keywords: ["smiley", "emoticon"], presenter: "grid", placeholder: "Find an emoji, such as party or lol", empty: "No such emoji" }],
     }
 }
 

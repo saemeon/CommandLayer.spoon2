@@ -232,13 +232,13 @@ function panel(cl, spec) {
         }
         if (item.type === "sub") {
             const name = `${spec.name}.${item.id}`
-            picker(name, item.label, item.items, scope)
+            picker(name, item.label, item.items, scope, { palette: false })
             return guarded((entry) => [row(scope, entry, { key: item.id, value: item.value?.(entry), row: { picker: name } })])
         }
         if (item.type === "each") {
             if (scope) throw new Error(`panel: "${item.id}" is an each inside an each`)
             const name = `${spec.name}.${item.id}`
-            if (item.items) picker(name, spec.title, item.items, item)
+            if (item.items) picker(name, spec.title, item.items, item, { palette: false })
             const id = item.items ? null : command(item, item, (values, entry) => item.run(entry), { title: spec.title })
             return guarded(() => item.entries().map((entry) => row(item, entry, {
                 key: item.id, label: item.label(entry), value: item.value?.(entry), row: item.command?.(entry) ?? (id ? { command: id } : { picker: name }),

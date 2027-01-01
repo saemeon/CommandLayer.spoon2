@@ -18,7 +18,7 @@ module.exports = (cl) => {
     const list = () => cl.getStates().filter((each, i, all) => each.command || all.findIndex(({ title }) => title === each.title) === i).map((each) => ({ ...each, isRead }))
 
     const panel = {
-        title: "States", prefix: "states ", placeholder: "Pick one to change it", every: SECONDS,
+        title: "States", placeholder: "Pick one to change it", every: SECONDS,
         description: "What can be switched on or set before a command runs, and how it is now, then the programs and other things that commands need.",
         refresh: async () => { await cl.readStates(); isRead = true },
         items: [

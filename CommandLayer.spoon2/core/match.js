@@ -7,6 +7,8 @@
 const { Fzf, extendedMatch } = require("../lib/fzf.umd.js")
 
 const KEYWORDS_LENGTH = 400
+// How much more a match counts that is the whole label, so that the name of a list opens it.
+const WHOLE_WEIGHT = 1.1
 const KEYWORDS_WEIGHT = 0.6
 // One typing mistake for so many letters: more in a short word would find too much.
 const LETTERS_PER_TYPO = 4
@@ -213,7 +215,7 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
                 const inLabel = matchWords(row.label, label, typed)
                 if (inLabel && positions) positions.set(row, inLabel.at)
                 const score = inLabel ? inLabel.score : isInKeywords(all, folded, typed) ? 0.4 : 0
-                return score ? [{ row, index, score }] : []
+                return score ? [{ row, index, score: label === typed ? score * WHOLE_WEIGHT : score }] : []
             })
             return best(matched)
         }
@@ -233,7 +235,7 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
             if (isHidden && !hasSigns && !isInKeywords(textOf(row), fold(textOf(row), keepCase), typed)) return []
             if (!isHidden && !hasSigns && type === "fuzzy" && strictness !== "low" && isScattered(row.label, fold(row.label, keepCase), typed, places)) return []
             positions?.set(row, inLabel)
-            return [{ row, index, score: entry.score * (isHidden ? KEYWORDS_WEIGHT : 1) }]
+            return [{ row, index, score: entry.score * (isHidden ? KEYWORDS_WEIGHT : fold(row.label, keepCase) === typed ? WHOLE_WEIGHT : 1) }]
         }))
     }
 

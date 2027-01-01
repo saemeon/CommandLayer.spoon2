@@ -79,7 +79,7 @@ function plugin(cl) {
             onTool("uninstallTool", "Uninstall Tool…", "trash", { confirm: "Uninstall ${tool.label}?", run: ({ tool }) => inTerminal("Uninstall", ["uv", "tool", "uninstall", nameOf(tool)]) }),
             { id: "uv.upgradeAllTools", title: "Upgrade All Tools", category: "uv", icon: { symbol: "arrow.up.circle" }, run: () => inTerminal("Upgrade All", ["uv", "tool", "upgrade", "--all"]) },
             {
-                id: "uv.installTool", title: "Install Tool ${query}", category: "uv", icon: { symbol: "shippingbox" }, prefix: "uv install ",
+                id: "uv.installTool", title: "Install Tool ${query}", category: "uv", icon: { symbol: "shippingbox" },
                 args: { query: { text: true, placeholder: "Tool to install" } },
                 run: ({ query }) => inTerminal("Install", ["uv", "tool", "install", "--", query]),
             },
@@ -101,7 +101,7 @@ function plugin(cl) {
             "uv.tools": { mode: "list", kinds: ["uvTool"], pickers: ["uv"], rows: toolRows },
             "uv.pythons": { mode: "list", kinds: ["uvPython"], pickers: ["uv"], rows: pythonRows },
         },
-        pickers: [{ name: "uv", title: "uv", prefix: "uv ", placeholder: "Tools and Pythons", description: "The Python tools and Python versions that uv has installed." }],
+        pickers: [{ name: "uv", title: "uv", placeholder: "Tools and Pythons", description: "The Python tools and Python versions that uv has installed." }],
     }
 }
 

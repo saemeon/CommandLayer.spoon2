@@ -99,7 +99,7 @@ function plugin(cl) {
             ...askCommands(cl, { name: "claude", displayName: "Claude", ask }),
         ],
         sources: { "claude.sessions": { mode: "list", kinds: ["claudeSession"], pickers: ["claude.sessions"], rows: sessionRows } },
-        pickers: [{ name: "claude.sessions", title: "Claude Sessions", prefix: "sessions ", placeholder: "Go to a session", empty: "No session is running", order: "given", description: "The running sessions of Claude Code: those that wait for you first, then those that are ready, then those that work." }],
+        pickers: [{ name: "claude.sessions", title: "Claude Sessions", placeholder: "Go to a session", empty: "No session is running", order: "given", description: "The running sessions of Claude Code: those that wait for you first, then those that are ready, then those that work." }],
         context: {
             claudeInstalled: { title: "Claude Code or Claude's app", instant: true, get: () => hasApp() || cl.host.hasProgram("claude"), hint: "see claude.com/claude-code" },
             claudeDesktop: hasApp,

@@ -180,8 +180,8 @@ function plugin(cl) {
             "processes.ports": { mode: "list", kinds: ["process"], pickers: ["processes.ports"], rows: portRows },
         },
         pickers: [
-            { name: "processes", description: "The running processes, busiest first, to look at or to end.", title: "Processes", prefix: "processes ", placeholder: "Processes, busiest first", empty: "No processes", order: "given" },
-            { name: "processes.ports", description: "The ports that your programs listen on, to see which program holds one and to end it. Those of other users are missing.", title: "Ports", prefix: "ports ", placeholder: "Which program uses a port", empty: "No program listens on a port", order: "given" },
+            { name: "processes", description: "The running processes, busiest first, to look at or to end.", title: "Processes", placeholder: "Processes, busiest first", empty: "No processes", order: "given" },
+            { name: "processes.ports", description: "The ports that your programs listen on, to see which program holds one and to end it. Those of other users are missing.", title: "Ports", placeholder: "Which program uses a port", empty: "No program listens on a port", order: "given" },
         ],
     }
 }

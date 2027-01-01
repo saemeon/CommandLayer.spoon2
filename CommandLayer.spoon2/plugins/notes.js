@@ -73,7 +73,7 @@ function plugin(cl) {
         commands: [
             { id: "notes.open", title: "Open Note", category: "Notes", icon: { symbol: "note.text" }, palette: false, args: { note: { kind: "note" } }, run: open },
             {
-                id: "notes.newNote", title: "New Note ${query}", category: "Notes", icon: { symbol: "square.and.pencil" }, prefix: "note ",
+                id: "notes.newNote", title: "New Note ${query}", category: "Notes", icon: { symbol: "square.and.pencil" },
                 args: { query: { text: true, placeholder: "What to write down" } }, run: ({ query }) => newNote(query),
             },
             {
@@ -83,7 +83,7 @@ function plugin(cl) {
             },
         ],
         sources: { notes: { mode: "list", kinds: ["note"], pickers: ["notes"], rows } },
-        pickers: [{ name: "notes", title: "Notes", description: "The notes of Apple's Notes app by their title, the one changed last first.", prefix: "notes ", placeholder: "Find a note by its title", empty: "No notes", order: "given" }],
+        pickers: [{ name: "notes", title: "Notes", description: "The notes of Apple's Notes app by their title, the one changed last first.", placeholder: "Find a note by its title", empty: "No notes", order: "given" }],
     }
 }
 

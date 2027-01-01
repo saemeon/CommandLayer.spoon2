@@ -151,7 +151,7 @@ function plugin(cl) {
             "colors.list": { mode: "search", pickers: ["colors"], rows: listRows },
         },
         pickers: [{
-            name: "colors", title: "Colours", description: "The other ways to write a colour that you type. With nothing typed, those of the colour you copied.", prefix: "color ",
+            name: "colors", title: "Colours", description: "The other ways to write a colour that you type. With nothing typed, those of the colour you copied.",
             placeholder: "#ff8800, or #ffffff on #0a84ff", empty: "Type a colour, or copy one",
         }],
     }

@@ -61,7 +61,7 @@ function plugin(cl) {
             },
         ],
         sources: { "tldr.pages": { mode: "list", kinds: ["tldrPage"], pickers: ["tldr"], rows } },
-        pickers: [{ name: "tldr", title: "tldr", prefix: "tldr ", placeholder: "A command line tool", empty: "No pages; is tealdeer installed?", description: "Command line tools, each with short examples to copy." }],
+        pickers: [{ name: "tldr", title: "tldr", placeholder: "A command line tool", empty: "No pages; is tealdeer installed?", description: "Command line tools, each with short examples to copy." }],
     }
 }
 

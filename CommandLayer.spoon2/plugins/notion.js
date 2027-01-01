@@ -55,7 +55,7 @@ function plugin(cl) {
             token: { type: "string", secret: true, description: "The API token of a connection of yours. Make one at app.notion.com/developers/connections, and choose its pages there under Content access." },
             openIn: { type: "string", default: "browser", enum: ["browser", "app"], enumItemLabels: ["The browser", "Notion's app"], description: "Where a page opens." },
         },
-        pickers: [{ name: "notion", title: "Notion", prefix: "notion ", placeholder: "Find a page or database by its title", description: "The pages and databases of your Notion, by title.", empty: "Nothing found. A new page takes a while to be found, and your connection needs access to it" }],
+        pickers: [{ name: "notion", title: "Notion", placeholder: "Find a page or database by its title", description: "The pages and databases of your Notion, by title.", empty: "Nothing found. A new page takes a while to be found, and your connection needs access to it" }],
         // Notion allows three requests in a second.
         sources: { "notion.pages": { mode: "search", delay: 0.4, kinds: ["notionPage"], pickers: ["notion"], rows } },
         commands: [{

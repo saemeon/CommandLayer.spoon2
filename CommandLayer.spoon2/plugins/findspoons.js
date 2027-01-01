@@ -106,7 +106,7 @@ function plugin(cl) {
         ],
         sources: { "findspoons.list": { mode: "list", pickers: ["findspoons"], rows } },
         pickers: [{
-            name: "findspoons", title: "Find Spoons", description: "The Spoons on GitHub with the topic hammerspoon2-spoon, as awesome-hs2 found them. A pick opens the page of one.", prefix: "find spoons ",
+            name: "findspoons", title: "Find Spoons", description: "The Spoons on GitHub with the topic hammerspoon2-spoon, as awesome-hs2 found them. A pick opens the page of one.",
             placeholder: "Search the Spoons of the community", order: "given", empty: "No such Spoon",
         }],
     }

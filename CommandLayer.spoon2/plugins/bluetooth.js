@@ -46,6 +46,6 @@ module.exports = (cl) => {
             command("disconnect", "Disconnect…", "xmark.circle", (device) => change(device, false), { when: "connected" }),
         ],
         sources: { "bluetooth.devices": { mode: "list", kinds: ["bluetoothDevice"], pickers: ["bluetooth"], rows } },
-        pickers: [{ name: "bluetooth", title: "Bluetooth", prefix: "bluetooth ", placeholder: "Connect or disconnect", empty: "No paired devices", order: "given", description: "The Bluetooth devices that are paired with this Mac, connected ones first." }],
+        pickers: [{ name: "bluetooth", title: "Bluetooth", placeholder: "Connect or disconnect", empty: "No paired devices", order: "given", description: "The Bluetooth devices that are paired with this Mac, connected ones first." }],
     }
 }

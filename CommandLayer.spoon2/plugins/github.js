@@ -179,9 +179,9 @@ function plugin(cl) {
             },
         },
         pickers: [
-            { name: "repositories", description: "Your repositories on GitHub.", title: "Your Repositories", prefix: "repos ", placeholder: "Open one of your repositories on GitHub", empty: "No repositories" },
-            { name: "pullRequests", description: "The open pull requests you made.", title: "Your Pull Requests", prefix: "prs ", placeholder: "Open one of your open pull requests", empty: "No open pull requests of yours" },
-            { name: "issues", description: "The open issues assigned to you.", title: "Your Issues", prefix: "issues ", placeholder: "Open an issue assigned to you", empty: "No open issues assigned to you" },
+            { name: "repositories", description: "Your repositories on GitHub.", title: "Your Repositories", placeholder: "Open one of your repositories on GitHub", empty: "No repositories" },
+            { name: "pullRequests", keywords: ["prs"], description: "The open pull requests you made.", title: "Your Pull Requests", placeholder: "Open one of your open pull requests", empty: "No open pull requests of yours" },
+            { name: "issues", description: "The open issues assigned to you.", title: "Your Issues", placeholder: "Open an issue assigned to you", empty: "No open issues assigned to you" },
         ],
         context: {
             ghInstalled: { title: "gh", instant: true, get: () => cl.host.hasProgram("gh"), hint: "brew install gh" },

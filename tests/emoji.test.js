@@ -4,7 +4,8 @@ const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const { execFile } = require("node:child_process")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 const wait = async () => { for (let i = 0; i < 8; i++) await tick() }
 
@@ -74,5 +75,15 @@ describe("the emoji", () => {
         assert.equal(rows[0].id, "😀")
         const wordsOf = (emoji) => rows.find(({ id }) => id === emoji).keywords
         assert.deepEqual([["😂", "lol"], ["🎉", "congrats"], ["🇨🇭", "switzerland"], ["🐝", "honey"]].filter(([emoji, word]) => !wordsOf(emoji).includes(word)), [])
+    })
+})
+
+describe("the list of the emoji", () => {
+    it("opens by its name from the first list, before macOS's own window", async () => {
+        const made = setup([require("../CommandLayer.spoon2/plugins/emoji.js"), require("../CommandLayer.spoon2/plugins/system.js"), plugin("workbench"), plugin("help")])
+        made.kernel.enter()
+        await made.host.type("emoji")
+        await wait()
+        assert.deepEqual(made.host.view.rows.slice(0, 2).map(({ label }) => label.replace(/^.*: /, "")), ["Emoji", "Emoji & Symbols"])
     })
 })

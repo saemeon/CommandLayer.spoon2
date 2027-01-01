@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 // A screen beside the main one, below its menu bar: 1440 by 875 usable points.
 const SCREEN = { x: 1512, y: 25, w: 1440, h: 875 }
