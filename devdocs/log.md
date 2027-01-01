@@ -1946,3 +1946,6 @@ macOS gives the icon of an app or a file at 32 points. RichChooser 0.24.1 makes 
 when it draws one larger, but only of an icon that it loads itself. The launcher gave it a
 finished image, so app icons were blurred in a grid. `iconOf` now passes `{ app }` and
 `{ file }` on, also to KeyPanel; fonts, file types and pictures stay images.
+
+## [2027-01-01] decision | Show Icon Table is gone
+Owner: "should we remove show icons table now that we have icons grid view". `icons ` shows the same icons as a grid, searches the same names and copies the same name, so the command `codicons.showTable` and its page in the browser are removed. A key on that command does nothing any more.

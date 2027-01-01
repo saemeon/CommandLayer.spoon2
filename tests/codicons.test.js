@@ -88,40 +88,7 @@ describe("codicons", () => {
     })
 })
 
-describe("the icon table", () => {
-    it("is one page with a tile for every icon: the glyph, the SF Symbol name and the codicon name", () => {
-        const { tablePage, CODICONS } = plugin("codicons")
-        const page = tablePage("/Users/me/Library/Fonts/codicon.ttf")
-        assert.match(page, /^<!DOCTYPE html>/)
-        assert.equal(page.split('<button class="tile"').length - 1, Object.keys(CODICONS).length)
-        assert.match(page, /src: local\("codicon"\), url\("file:\/\/\/Users\/me\/Library\/Fonts\/codicon.ttf"\)/)
-        assert.ok(page.includes('<button class="tile" data-name="arrow.triangle.branch" data-find="arrow.triangle.branch git-branch"><i>&#xea68;</i><b>arrow.triangle.branch</b><span>git-branch</span></button>'))
-        // A backslash in the page's script is lost in the template, so it splits on a space.
-        assert.ok(page.includes('.split(" ").filter(Boolean)'))
-        assert.match(tablePage("/Users/me/My Fonts/a&b.ttf"), /url\("file:\/\/\/Users\/me\/My%20Fonts\/a&amp;b.ttf"\)/)
-    })
-
-    it("writes the page and opens it, and says so when it cannot be written", async () => {
-        const written = []
-        const opened = []
-        const system = () => ({ name: "system", commands: [{ id: "system.open", run: (args) => { opened.push(args) } }] })
-        const services = (works) => ({
-            expand: (file) => file.replace(/^~/, "/Users/me"),
-            pages: { write: (name, text) => { written.push([name, text.length > 1000, text.includes("/Users/me/Library/Fonts/codicon.ttf")]); return works ? `/tmp/cl/${name}` : null } },
-        })
-        const made = setup([plugin("codicons"), system], { services: services(true) })
-        assert.deepEqual(made.problems, [])
-        const command = made.kernel.getCommands().find((each) => each.id === "codicons.showTable")
-        assert.deepEqual([command.title, command.category, command.icon], ["Show Icon Table", "Icons", { symbol: "square.grid.2x2" }])
-        await made.kernel.executeCommand("codicons.showTable")
-        assert.deepEqual(written, [["icons.html", true, true]])
-        assert.deepEqual(opened, [{ target: "/tmp/cl/icons.html", title: "the icon table" }])
-        const broken = setup([plugin("codicons"), system], { services: services(false) })
-        await broken.kernel.executeCommand("codicons.showTable")
-        assert.deepEqual(broken.host.alerts, ["Could not write the icon table"])
-        assert.equal(opened.length, 1)
-    })
-
+describe("the pages that plugins write", () => {
     it("keeps a page's file name inside the folder", () => {
         const { fileName } = require("../CommandLayer.spoon2/host/services/pages.js")
         assert.equal(fileName("icons.html"), "icons.html")
