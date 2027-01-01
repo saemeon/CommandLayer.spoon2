@@ -2,6 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
+const fs = require("node:fs")
+const path = require("node:path")
 const { setup, tick, plugin } = require("./fakehost.js")
 
 const WIKI = { title: "Team Wiki", url: "https://wiki.example.org/home" }
@@ -146,7 +148,7 @@ describe("quicklinks", () => {
     })
 
     it("gives no rows and no problem without links", async () => {
-        const made = launcher()
+        const made = launcher([])
         await open(made)
         assert.deepEqual(made.quicklinks(), [])
         await made.host.type("sc x")
@@ -247,5 +249,47 @@ describe("how a quicklink opens", () => {
         assert.deepEqual(await opened("Ways"), [{ page: { url: PAGE }, application: "org.mozilla.firefox", revealIfOpen: true }])
         assert.deepEqual(await opened("Dated"), [{ page: { url: `${PAGE}x` }, revealIfOpen: true }])
         assert.deepEqual(await opened("Find for “a b”", "find a b"), [{ page: { url: `${PAGE}?q=a%20b` }, application: "the.app" }])
+    })
+})
+
+describe("the web searches that ship", () => {
+    const shipped = () => {
+        let links = []
+        setup([plugin("quicklinks"), (cl) => ({ name: "reader", commands: [{ id: "reader.read", run: () => { links = cl.setting("quicklinks.links") } }] })]).kernel.executeCommand("reader.read")
+        return links
+    }
+
+    it("each take a text, and have a title and a prefix of their own", () => {
+        const links = shipped()
+        assert.ok(links.some((link) => link.title === "Search Google Scholar"))
+        for (const link of links) assert.match(link.url, /^https:\/\/[^$]+\$\{query\}$/)
+        const own = (field) => links.map((link) => link[field]).filter(Boolean)
+        for (const field of ["title", "prefix"]) assert.equal(new Set(own(field)).size, own(field).length)
+    })
+
+    it("have no prefix that a shipped list or command has", () => {
+        const prefixes = shipped().map((link) => link.prefix).filter(Boolean)
+        const folder = path.join(__dirname, "..", "CommandLayer.spoon2", "plugins")
+        const taken = fs.readdirSync(folder).flatMap((file) => file === "quicklinks.js" ? [] : [...fs.readFileSync(path.join(folder, file), "utf8").matchAll(/\bprefix: "([^"]+)"/g)].map(([, prefix]) => prefix))
+        assert.ok(taken.includes("files "))
+        assert.deepEqual(prefixes.filter((prefix) => taken.some((other) => other.startsWith(prefix) || prefix.startsWith(other))), [])
+    })
+
+    it("search at once from a prefix", async () => {
+        const made = launcher()
+        await open(made)
+        await made.host.type("scholar measurement error & networks")
+        await made.host.pick(0)
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(made.calls, [["open", "https://scholar.google.com/scholar?q=measurement%20error%20%26%20networks"]])
+    })
+
+    it("give way to the person's own links, and can be taken out one by one", async () => {
+        const own = launcher([WIKI])
+        await open(own)
+        assert.deepEqual(own.quicklinks(), ["Team Wiki"])
+        const fewer = launcher(shipped().filter((link) => link.title !== "Search npm"))
+        await open(fewer)
+        assert.deepEqual([fewer.quicklinks().length, fewer.quicklinks().includes("Search npm")], [5, false])
     })
 })

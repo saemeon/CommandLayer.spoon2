@@ -6,6 +6,16 @@ const { fillWhole, keysOf, hasHoles } = require("../lib/fill.js")
 
 const HOLE = "${query}"
 
+// Shipped as the default of the setting, so a list of the person's own takes their place.
+const SEARCHES = [
+    { title: "Search Google Scholar", url: "https://scholar.google.com/scholar?q=${query}", prefix: "scholar " },
+    { title: "Search GitHub", url: "https://github.com/search?q=${query}", prefix: "github " },
+    { title: "Search GitHub Repositories", url: "https://github.com/search?type=repositories&q=${query}" },
+    { title: "Search npm", url: "https://www.npmjs.com/search?q=${query}", prefix: "npm " },
+    { title: "Search MDN", url: "https://developer.mozilla.org/en-US/search?q=${query}", prefix: "mdn " },
+    { title: "Search Stack Overflow", url: "https://stackoverflow.com/search?q=${query}", prefix: "stackoverflow " },
+]
+
 // The replacement is a function: in a text, `$&` and `$'` would mean something.
 const fillHole = (text, value) => text.replaceAll(HOLE, () => value)
 
@@ -61,14 +71,14 @@ function plugin(cl) {
 
     return {
         name: "quicklinks", displayName: "Quicklinks",
-        description: "Opens links that you name in the settings. A link can take text you type, for example to search one website.",
+        description: "Searches websites such as Google Scholar and GitHub for the text you type, and opens links that you name in the settings.",
         configuration: {
             links: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: {
                 title: { type: "string", description: "The name of the row." }, url: { type: "string", description: "Its address; ${query} is the text you type, ${selectedText} the text that is selected, ${clipboard} the text that is copied, ${date} today." },
                 prefix: { type: "string", description: "Typed first, it fills the text at once. A word ends with a space." },
                 application: { type: "string", description: "The bundle id of the app that opens it, such as org.mozilla.firefox; empty for your browser." },
                 revealIfOpen: { type: "boolean", default: false, description: "Go to the tab that shows the page, when it is open in Safari or a Chromium browser." },
-            } }, default: [], description: "Your own links. A ${query} in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as ${selectedText} or ${clipboard}, is filled from what is in front, and ${date} with the date. ${query:/downcase} and the like change a value." },
+            } }, default: SEARCHES, description: "Your own links, in place of the web searches that are here at first. A ${query} in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as ${selectedText} or ${clipboard}, is filled from what is in front, and ${date} with the date. ${query:/downcase} and the like change a value." },
         },
         commands: [
             { id: "quicklinks.open", run: open },

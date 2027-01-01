@@ -84,7 +84,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 <summary>Web</summary>
 
 - [Browser](docs/reference.md#browser): tabs, bookmarks, history, addresses and web search
-- [Quicklinks](docs/reference.md#quicklinks): your own links, also with a text you type
+- [Quicklinks](docs/reference.md#quicklinks): search Google Scholar, GitHub and other websites, and open your own links
 - [Site Commands](docs/reference.md#site-commands): commands of your own for single web pages
 - [Web View](docs/reference.md#web-view): a page or a file in a small window
 - [IMDb](docs/reference.md#imdb): search for a film, a series or a person

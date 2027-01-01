@@ -145,7 +145,20 @@ The launcher takes a key with `"global": true` in every app. Where its condition
 ]
 ```
 
-`${query}` is what you type. `gh hammerspoon` searches at once. The other [placeholders](#placeholders) work too. A link does not open when one of them has no value.
+These web searches are there at first:
+
+| Link | Prefix |
+|---|---|
+| Search Google Scholar | `scholar ` |
+| Search GitHub | `github ` |
+| Search GitHub Repositories | |
+| Search npm | `npm ` |
+| Search MDN | `mdn ` |
+| Search Stack Overflow | `stackoverflow ` |
+
+A list of your own in `settings.json` takes their place, so copy those that you want to keep. In the settings window they are rows: change one, take it out, or add your own beside them. `[]` leaves no link.
+
+`${query}` is what you type. With the example above, `gh hammerspoon` searches at once. The other [placeholders](#placeholders) work too. A link does not open when one of them has no value.
 
 Two more fields say how a link opens:
 

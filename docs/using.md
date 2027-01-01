@@ -201,7 +201,7 @@ Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applica
 
 New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers.
 
-[Links of your own](configuration.md#links) are rows in the launcher. A link can go to its tab when the page is open already, or open in an app that you choose.
+`scholar networks` searches Google Scholar. GitHub, npm, MDN and Stack Overflow have a search too, and you can [change these links or add your own](configuration.md#links). A link can go to its tab when the page is open already, or open in an app that you choose.
 
 ## Videos
 
