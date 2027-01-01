@@ -145,7 +145,7 @@ describe("context", () => {
     it("gives an action the text as it was selected", async () => {
         const { host, state } = await open({ text: "two\nlines " })
         await host.pick("Selected text")
-        assert.deepEqual(host.labels().sort(), ["Copy", "Look Up", "Search the Web"])
+        assert.deepEqual(host.labels().sort(), ["Append to Clipboard", "Copy", "Look Up", "Search the Web"])
         await host.pick("Copy")
         await settled()
         assert.deepEqual(state.copied, ["two\nlines "])

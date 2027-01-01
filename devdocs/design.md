@@ -442,7 +442,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.selection.read()` | The text selected in the app in front, through macOS's accessibility interface; `null` for none, a password field or while Secure Input is on. |
 | `host.openDocument()` | The path of the file in the window in front, which its app gives as `AXDocument`; `null` for none, a folder, a web address, or an app that does not answer within 0.1 seconds. |
 | `host.fileDialog.isOpen()`, `.pathField()`, `.type(text)` | Whether an Open or Save dialog of macOS is in front; the text in its field Go to the Folder, `null` while that field has no focus; types a text where the focus is. |
-| `host.ambient.clipboardText(privateTypes)`, `.online()`, `.stopWatching()` | The clipboard as text, `null` for a private copy, whose text is never read; whether there is a route to the internet, a promise until macOS has reported once. |
+| `host.ambient.clipboardText(privateTypes)`, `.clipboardContent(privateTypes)`, `.online()`, `.stopWatching()` | The clipboard as text, `null` for a private copy, whose text is never read; the same as `{ kind, text }`, where `kind` is `text`, `private`, `files`, `other`, `empty` or `changing` (another copy came in between); whether there is a route to the internet, a promise until macOS has reported once. |
 | `host.secureInput()` | `{ app }` while Secure Input is on, else `null`. Ask it at the moment of a key press: the context key keeps its first value for the whole open. |
 | `host.webview.open(page)`, `.close()` | One window with a web page, which gets no way to call Hammerspoon; `false` before macOS 26. |
 | `host.urlEvents.bind(name, fn)`, `.unbind(name)` | `hammerspoon2://<name>?…` URLs; `fn` gets the decoded fields. |
@@ -650,7 +650,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `raycast` | `raycastCommand` | `raycastInstalled` | `raycast.open` with `{ target, title, fallbackText }`; rows from `raycast.commands` and `raycast.scriptDirectories` |
 | `ssh` | `sshHost` (with `host`) | | `ssh.connect` (also takes a `remoteProject`), `ssh.connectInEditor` |
 | `grep` | `textMatch` (with `path`, `line`) | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
-| `selection` | `text` (with `text`) | `selectedText` (up to 1,000 characters), `wholeSelectedText` (up to 50,000), `selectionTooLong` (more than that) | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
+| `selection` | `text` (with `text`) | `selectedText` (up to 1,000 characters), `wholeSelectedText` (up to 50,000), `selectionTooLong` (more than that) | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }`; `selection.appendToClipboard`, which takes only the selection (`id == 'selectedText'`) |
 | `vscode` | | `vscodeInstalled` | ten commands while VS Code is in front and four from any app, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }` |
 | `urlhandler` | | `canHaveLink` | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; `urlhandler.copyLink` with `{ row }` copies the URL of a command's row, and asks before it adds the command to that list; off as shipped |
 | `context` | | | the `context ` picker (`cmd+.`): the items of `finderSelection`, `activeTab`, `selectedText`, `openDocument` and `focusedWindow`; a pick opens the actions |

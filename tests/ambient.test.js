@@ -146,7 +146,7 @@ describe("the ambient service", () => {
     afterEach(() => { delete globalThis.hs })
 
     // `during` runs while the text is read, as another app that copies at that moment.
-    function clipboard({ types = ["public.utf8-plain-text"], text = "word", more, during = () => {} } = {}) {
+    function clipboard({ types = ["public.utf8-plain-text"], text = "word", more, how = "clipboardText", during = () => {} } = {}) {
         let reads = 0
         const pasteboard = {
             changeCount: 5,
@@ -154,7 +154,8 @@ describe("the ambient service", () => {
             readString: () => { reads++; during(pasteboard); return text },
         }
         globalThis.hs = /** @type {any} */ ({ pasteboard })
-        return { value: service().ambient.clipboardText(more), reads }
+        const ask = () => service().ambient[how](more)
+        return { value: ask(), reads }
     }
 
     it("gives the clipboard's text, and null for one without text", () => {
@@ -179,6 +180,17 @@ describe("the ambient service", () => {
 
     it("gives nothing when another copy came in while it read", () => {
         assert.equal(clipboard({ during: (pasteboard) => { pasteboard.changeCount++ } }).value, null)
+    })
+
+    it("says what is on the clipboard, and reads no text of a private copy or of files", () => {
+        const content = (world) => { const { value, reads } = clipboard({ how: "clipboardContent", ...world }); return [value, reads] }
+        assert.deepEqual(content(), [{ kind: "text", text: "word" }, 1])
+        assert.deepEqual(content({ types: ["public.utf8-plain-text", "org.nspasteboard.ConcealedType"] }), [{ kind: "private" }, 0])
+        assert.deepEqual(content({ types: ["public.utf8-plain-text", "com.example.secret"], more: ["com.example.secret"] }), [{ kind: "private" }, 0])
+        assert.deepEqual(content({ types: ["public.file-url", "public.utf8-plain-text"], text: "a.pdf" }), [{ kind: "files" }, 0])
+        assert.deepEqual(content({ types: ["public.png"], text: null }), [{ kind: "other" }, 1])
+        assert.deepEqual(content({ types: [], text: null }), [{ kind: "empty" }, 1])
+        assert.deepEqual(content({ during: (pasteboard) => { pasteboard.changeCount++ } }), [{ kind: "changing" }, 1])
     })
 
     // Bits as in SCNetworkReachabilityFlags: reachable is 2, connectionRequired 4, isDirect 131072.
