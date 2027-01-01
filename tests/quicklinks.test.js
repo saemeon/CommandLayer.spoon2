@@ -219,3 +219,33 @@ describe("a quicklink with context", () => {
         assert.deepEqual(made.calls[1], ["browser.open", "https://s.example/a%20b"])
     })
 })
+
+describe("how a quicklink opens", () => {
+    const calls = []
+    const stub = (name, command) => () => ({ name, commands: [{ id: command, run: (args) => { calls.push(args) } }] })
+    const PAGE = "https://app.example/"
+    const LINKS = [
+        { title: "Plain", url: PAGE },
+        { title: "Ways", url: PAGE, application: "org.mozilla.firefox", revealIfOpen: true },
+        { title: "Dated", url: `${PAGE}\${date:[x]}`, revealIfOpen: true },
+        { title: "Find", url: `${PAGE}?q=\${query}`, prefix: "find ", application: "the.app" },
+    ]
+
+    async function opened(label, typed) {
+        calls.length = 0
+        const made = setup([plugin("workbench"), stub("browser", "browser.open"), plugin("quicklinks")], { settings: JSON.stringify({ "quicklinks.links": LINKS }) })
+        assert.deepEqual(made.problems, [])
+        await open(made)
+        if (typed) await made.host.type(typed)
+        await made.host.pick(label)
+        for (let i = 0; i < 4; i++) await tick()
+        return calls
+    }
+
+    it("is told to the browser plugin, for a link of each sort", async () => {
+        assert.deepEqual(await opened("Plain"), [{ page: { url: PAGE } }])
+        assert.deepEqual(await opened("Ways"), [{ page: { url: PAGE }, application: "org.mozilla.firefox", revealIfOpen: true }])
+        assert.deepEqual(await opened("Dated"), [{ page: { url: `${PAGE}x` }, revealIfOpen: true }])
+        assert.deepEqual(await opened("Find for “a b”", "find a b"), [{ page: { url: `${PAGE}?q=a%20b` }, application: "the.app" }])
+    })
+})

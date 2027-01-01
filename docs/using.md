@@ -201,6 +201,8 @@ Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applica
 
 New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers.
 
+[Links of your own](configuration.md#links) are rows in the launcher. A link can go to its tab when the page is open already, or open in an app that you choose.
+
 ## Videos
 
 "Download Video" saves the video of the page in front, and "Download Audio of Video" only its sound. They are also under `cmd+k` on a tab or an address. [yt-dlp](https://github.com/yt-dlp/yt-dlp) does it in your [terminal](reference.md#terminal), where you see its progress, and `ctrl+c` stops it. It needs ffmpeg too: `brew install yt-dlp ffmpeg`.

@@ -19,8 +19,14 @@ function labelOf(link, text) {
 function plugin(cl) {
     const takesText = (link) => keysOf(link.url).includes("query")
 
+    /**
+     * How a link opens, as `browser.open` takes it.
+     * @param {{ application?: string, revealIfOpen?: boolean }} link
+     */
+    const wayOf = ({ application, revealIfOpen }) => ({ ...(application ? { application } : {}), ...(revealIfOpen ? { revealIfOpen } : {}) })
+
     // The row is the item: `quicklinks.openWithText` takes it as its link and then asks for the text.
-    const itemOf = (link) => ({ kind: "quicklink", id: link.title, url: link.url, takesText: true, label: link.title })
+    const itemOf = (link) => ({ kind: "quicklink", id: link.title, url: link.url, takesText: true, label: link.title, ...wayOf(link) })
     const textRow = (link, text) => ({
         ...itemOf(link), label: labelOf(link, text), args: { link: itemOf(link) },
         description: "Quicklink that takes text", icon: { symbol: "magnifyingglass" }, command: "quicklinks.openWithText",
@@ -28,17 +34,17 @@ function plugin(cl) {
 
     const rows = () => cl.setting("links").map((link) => takesText(link) ? textRow(link, "") : {
         kind: "quicklink", id: link.title, url: link.url, label: link.title, description: contextOf(link.url).length ? `Quicklink with ${contextOf(link.url).join(" and ")}` : "Quicklink",
-        icon: { symbol: "link" }, ...(hasHoles(link.url) ? { command: "quicklinks.open", args: { url: link.url } } : { command: "browser.open", args: { page: { url: link.url } } }),
+        icon: { symbol: "link" }, ...(hasHoles(link.url) ? { command: "quicklinks.open", args: { url: link.url, ...wayOf(link) } } : { command: "browser.open", args: { page: { url: link.url }, ...wayOf(link) } }),
     })
 
     // What the link takes from what is in front, beside typed text.
     const contextOf = (url) => keysOf(url).filter((key) => key !== "query")
 
     // Nothing is opened half filled: a search for an empty text would look like an answer.
-    async function open({ url, query }, ctx) {
+    async function open({ url, query, ...way }, ctx) {
         const filled = await fillWhole(cl, ctx, url, { what: "link", title: "Open Link", escape: encodeURIComponent, values: { query } })
         if (filled === undefined) return undefined
-        return cl.executeCommand("browser.open", { page: { url: filled } })
+        return cl.executeCommand("browser.open", { page: { url: filled }, ...wayOf(way) })
     }
 
     // A link's own prefix with text after it: one pick opens the filled URL.
@@ -60,6 +66,8 @@ function plugin(cl) {
             links: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: {
                 title: { type: "string", description: "The name of the row." }, url: { type: "string", description: "Its address; ${query} is the text you type, ${selectedText} the text that is selected, ${clipboard} the text that is copied, ${date} today." },
                 prefix: { type: "string", description: "Typed first, it fills the text at once. A word ends with a space." },
+                application: { type: "string", description: "The bundle id of the app that opens it, such as org.mozilla.firefox; empty for your browser." },
+                revealIfOpen: { type: "boolean", default: false, description: "Go to the tab that shows the page, when it is open in Safari or a Chromium browser." },
             } }, default: [], description: "Your own links. A ${query} in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as ${selectedText} or ${clipboard}, is filled from what is in front, and ${date} with the date. ${query:/downcase} and the like change a value." },
         },
         commands: [
@@ -73,7 +81,7 @@ function plugin(cl) {
                 },
                 run: ({ link, query }, ctx) => {
                     if (!isText(link?.url)) { cl.alert("Quicklinks: there is no link to open"); return undefined }
-                    return open({ url: link.url, query }, ctx)
+                    return open({ url: link.url, query, ...wayOf(link) }, ctx)
                 },
             },
             {

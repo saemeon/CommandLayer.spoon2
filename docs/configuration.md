@@ -147,6 +147,18 @@ The launcher takes a key with `"global": true` in every app. Where its condition
 
 `${query}` is what you type. `gh hammerspoon` searches at once. The other [placeholders](#placeholders) work too. A link does not open when one of them has no value.
 
+Two more fields say how a link opens:
+
+```json
+"quicklinks.links": [
+    { "title": "Mail", "url": "https://mail.example.com", "revealIfOpen": true },
+    { "title": "Shared Calendar", "url": "https://calendar.example.com", "application": "org.mozilla.firefox" }
+]
+```
+
+- `revealIfOpen` goes to the tab that shows the page, when there is one. It looks in Safari and in the Chromium browsers that run. The address has to be the same, but for a `/` at its end and a part after `#`. A page that sends you on to another address is not found.
+- `application` is the bundle id of the app that opens the link, in place of your browser. `osascript -e 'id of app "Firefox"'` prints the one of Firefox. With both fields, only the tabs of that app are looked at.
+
 ## Placeholders
 
 They work in links, in snippets, in shell commands and in AppleScripts (`applescript.scripts`). In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
