@@ -2,6 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
+const fs = require("node:fs")
+const path = require("node:path")
 const { setup, tick, plugin } = require("./fakehost.js")
 
 const WIKI = { title: "Team Wiki", url: "https://wiki.example.org/home" }
@@ -146,7 +148,7 @@ describe("quicklinks", () => {
     })
 
     it("gives no rows and no problem without links", async () => {
-        const made = launcher()
+        const made = launcher([])
         await open(made)
         assert.deepEqual(made.quicklinks(), [])
         await made.host.type("sc x")
@@ -183,5 +185,111 @@ describe("a quicklink with context", () => {
         for (let i = 0; i < 4; i++) await tick()
         assert.equal(made.calls.length, 1)
         assert.match(alerts[0], /There is no selectedText now/)
+    })
+
+    it("takes the clipboard, the date and modifiers, each encoded, and says when nothing is copied", async () => {
+        const url = "https://s.example/${date:YYYY}?q=${clipboard:/trim:/upcase}&x=${query:/downcase}"
+        const made = launcher([{ title: "Mixed", url }])
+        let clipboard = " a&b=${date}#'c "
+        made.kernel.use(() => ({ name: "ambient", context: { clipboard: () => clipboard } }))
+        made.kernel.start({ settings: JSON.stringify({ "quicklinks.links": [{ title: "Mixed", url }], "browser.application": "the.browser" }) })
+        await open(made)
+        // The modifier does not hide that the link takes text.
+        await made.host.pick("Mixed")
+        await made.host.type("Ä/B")
+        await made.host.pick("Ä/B")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(made.calls, [["browser.open", `https://s.example/${new Date().getFullYear()}?q=A%26B%3D%24%7BDATE%7D%23'C&x=%C3%A4%2Fb`]])
+        clipboard = ""
+        await made.kernel.executeCommand("quicklinks.open", { url, query: "x" })
+        assert.deepEqual([made.calls.length, made.host.alerts], [1, ["There is no clipboard now, which the link needs"]])
+    })
+
+    it("is filled from its row too when it has only a date or a question", async () => {
+        const made = launcher([{ title: "Today", url: "https://s.example/${date:YYYY}" }, { title: "Ask", url: "https://s.example/${input:Name}" }])
+        await open(made)
+        await made.host.pick("Today")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(made.calls, [["browser.open", `https://s.example/${new Date().getFullYear()}`]])
+        await open(made)
+        await made.host.pick("Ask")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.equal(made.host.view.placeholder, "Name")
+        await made.host.type("a b")
+        await made.host.pick("a b")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(made.calls[1], ["browser.open", "https://s.example/a%20b"])
+    })
+})
+
+describe("how a quicklink opens", () => {
+    const calls = []
+    const stub = (name, command) => () => ({ name, commands: [{ id: command, run: (args) => { calls.push(args) } }] })
+    const PAGE = "https://app.example/"
+    const LINKS = [
+        { title: "Plain", url: PAGE },
+        { title: "Ways", url: PAGE, application: "org.mozilla.firefox", revealIfOpen: true },
+        { title: "Dated", url: `${PAGE}\${date:[x]}`, revealIfOpen: true },
+        { title: "Find", url: `${PAGE}?q=\${query}`, prefix: "find ", application: "the.app" },
+    ]
+
+    async function opened(label, typed) {
+        calls.length = 0
+        const made = setup([plugin("workbench"), stub("browser", "browser.open"), plugin("quicklinks")], { settings: JSON.stringify({ "quicklinks.links": LINKS }) })
+        assert.deepEqual(made.problems, [])
+        await open(made)
+        if (typed) await made.host.type(typed)
+        await made.host.pick(label)
+        for (let i = 0; i < 4; i++) await tick()
+        return calls
+    }
+
+    it("is told to the browser plugin, for a link of each sort", async () => {
+        assert.deepEqual(await opened("Plain"), [{ page: { url: PAGE } }])
+        assert.deepEqual(await opened("Ways"), [{ page: { url: PAGE }, application: "org.mozilla.firefox", revealIfOpen: true }])
+        assert.deepEqual(await opened("Dated"), [{ page: { url: `${PAGE}x` }, revealIfOpen: true }])
+        assert.deepEqual(await opened("Find for “a b”", "find a b"), [{ page: { url: `${PAGE}?q=a%20b` }, application: "the.app" }])
+    })
+})
+
+describe("the web searches that ship", () => {
+    const shipped = () => {
+        let links = []
+        setup([plugin("quicklinks"), (cl) => ({ name: "reader", commands: [{ id: "reader.read", run: () => { links = cl.setting("quicklinks.links") } }] })]).kernel.executeCommand("reader.read")
+        return links
+    }
+
+    it("each take a text, and have a title and a prefix of their own", () => {
+        const links = shipped()
+        assert.ok(links.some((link) => link.title === "Search Google Scholar"))
+        for (const link of links) assert.match(link.url, /^https:\/\/[^$]+\$\{query\}$/)
+        const own = (field) => links.map((link) => link[field]).filter(Boolean)
+        for (const field of ["title", "prefix"]) assert.equal(new Set(own(field)).size, own(field).length)
+    })
+
+    it("have no prefix that a shipped list or command has", () => {
+        const prefixes = shipped().map((link) => link.prefix).filter(Boolean)
+        const folder = path.join(__dirname, "..", "CommandLayer.spoon2", "plugins")
+        const taken = fs.readdirSync(folder).flatMap((file) => file === "quicklinks.js" ? [] : [...fs.readFileSync(path.join(folder, file), "utf8").matchAll(/\bprefix: "([^"]+)"/g)].map(([, prefix]) => prefix))
+        assert.ok(taken.includes("files "))
+        assert.deepEqual(prefixes.filter((prefix) => taken.some((other) => other.startsWith(prefix) || prefix.startsWith(other))), [])
+    })
+
+    it("search at once from a prefix", async () => {
+        const made = launcher()
+        await open(made)
+        await made.host.type("scholar measurement error & networks")
+        await made.host.pick(0)
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(made.calls, [["open", "https://scholar.google.com/scholar?q=measurement%20error%20%26%20networks"]])
+    })
+
+    it("give way to the person's own links, and can be taken out one by one", async () => {
+        const own = launcher([WIKI])
+        await open(own)
+        assert.deepEqual(own.quicklinks(), ["Team Wiki"])
+        const fewer = launcher(shipped().filter((link) => link.title !== "Search npm"))
+        await open(fewer)
+        assert.deepEqual([fewer.quicklinks().length, fewer.quicklinks().includes("Search npm")], [5, false])
     })
 })

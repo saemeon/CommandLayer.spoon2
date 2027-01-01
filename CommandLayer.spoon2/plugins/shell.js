@@ -2,8 +2,11 @@
 
 "use strict"
 
-const { fill, fillArgs, asker, keysOf, questionsOf, Left, shellQuote } = require("../lib/fill.js")
+const { fill, fillArgs, fillShell, asker, keysOf, questionsOf, Left } = require("../lib/fill.js")
 const { page, escapeHtml } = require("../lib/html.js")
+
+// The element after `zsh -c` is a command line too, so a value in it is one quoted word.
+const isLine = (cmd, index) => index > 1 && /(^|\/)(ba|da|k|z)?sh$/.test(String(cmd[0])) && /^-[a-z]*c$/.test(String(cmd[index - 1]))
 
 const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 
@@ -20,7 +23,7 @@ function plugin(cl) {
      * @param {{ cmd: string | string[], title?: string, cwd?: string, output?: "alert" | "window", values?: Record<string, any> }} args
      *   A list runs as it is, with no shell; a text runs through `zsh -lc`. `${key}` is one of
      *   `values` or a context key, and `${input:…}` an answer: one element of a list as it is,
-     *   one quoted word of a text.
+     *   one quoted word of a text and of the line after `zsh -c`.
      */
     async function run(args, ctx) {
         try {
@@ -45,12 +48,12 @@ function plugin(cl) {
             const questions = questionsOf(all)
             const answers = questions.length ? await ask(questions) : {}
             const filled = []
-            for (const element of cmd) filled.push(await fill(String(element), read, String, async () => answers))
+            for (const [index, element] of cmd.entries()) filled.push(isLine(cmd, index) ? await fillShell(String(element), read, async () => answers) : await fill(String(element), read, String, async () => answers))
             program = filled[0]
             argv = filled.slice(1)
         } else if (typeof cmd === "string" && cmd.trim() !== "") {
             program = "/bin/zsh"
-            argv = ["-lc", await fill(cmd, read, shellQuote, ask)]
+            argv = ["-lc", await fillShell(cmd, read, ask)]
         }
         const name = title ?? (Array.isArray(cmd) ? cmd[0] : String(cmd ?? "").trim().split(/\s+/)[0]) ?? ""
         if (!program) {
@@ -86,7 +89,7 @@ function plugin(cl) {
     const said = new Map()
 
     async function linesOf({ title, cmd, cwd }, ctx, signal) {
-        const line = await fill(cmd, (key) => cl.contextValue(ctx, key), shellQuote, () => { throw new Error("the command line of a list cannot ask a question") })
+        const line = await fillShell(cmd, (key) => cl.contextValue(ctx, key), () => { throw new Error("the command line of a list cannot ask a question") })
         const { code, stdout, stderr } = await cl.exec("/bin/zsh", ["-lc", line], { signal, ...(cwd ? { cwd: cl.host.expand(cwd) } : {}) })
         if (signal?.aborted) return []
         const lines = [...new Set(stdout.replace(COLOUR, "").split("\n").map((each) => each.trim()).filter(Boolean))].slice(0, MOST_LINES)
@@ -141,7 +144,7 @@ function plugin(cl) {
         configuration: {
             commands: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "cmd"], properties: { title: { type: "string", description: "The name of the row." }, cmd: { description: "A text for zsh, or a list that is run as it is.", type: ["string", "array"], minItems: 1, items: { type: "string" }, editPresentation: "multilineText" }, cwd: { type: "string", description: "The folder it runs in." },
                 output: { type: "string", enum: ["alert", "window"], default: "alert", enumDescriptions: ["Its last line, for a moment.", "All of it, in a window."], description: "How what it says is shown." },
-            } }, default: [], description: "Your own commands. ${key} in cmd is a context key, such as ${selectedText}; ${input:Which branch} asks you for a text and ${pick:one,two} for a choice." },
+            } }, default: [], description: "Your own commands. ${key} in cmd is a context key, such as ${selectedText} or ${clipboard}, and is one quoted word, so put no quotes around it; ${date} is today; ${input:Which branch} asks you for a text and ${pick:one,two} for a choice." },
             lists: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "cmd"], properties: {
                 title: { type: "string", description: "The name of the list." }, cmd: { type: "string", description: "A text for zsh. Each line that it prints is a row.", editPresentation: "multilineText" }, cwd: { type: "string", description: "The folder it runs in." },
                 prefix: { type: "string", description: "Typed first, it shows the rows of the list. A word ends with a space." },

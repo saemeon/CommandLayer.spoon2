@@ -197,12 +197,25 @@ function parseHistory(stdout) {
     }
 }
 
+/**
+ * Says whether a tab shows an address. A slash at the end does not count, and the part after `#`
+ * only when the address has one.
+ * @param {string} tab The URL of the tab
+ * @param {string} url
+ * @returns {boolean}
+ */
+function isSamePage(tab, url) {
+    const plain = (text) => text.replace(/\/(?=$|#)/, "")
+    return plain(url.includes("#") ? tab : tab.replace(/#.*$/s, "")) === plain(url)
+}
+
 const hostOf = (url) => /^[a-z][\w+.-]*:\/\/([^/?#]+)/i.exec(url)?.[1].replace(/^www\./, "") ?? url
 
 function plugin(cl) {
     /** @type {Map<string, { window: number, index: number, active: boolean, url: string, title: string }[]>} By bundle id */
     const tabs = new Map()
-    const reading = new Set()
+    /** @type {Map<string, Promise<void>>} The read of a browser's tabs that is running, by bundle id */
+    const reading = new Map()
     /** @type {Map<string, { modified: number, rows: any[] }>} Bookmark rows by file */
     const bookmarks = new Map()
     /** @type {Map<string, { modified: number, pages: any[] }>} The pages last read, newest first, by bundle id */
@@ -227,11 +240,13 @@ function plugin(cl) {
     }
 
     // The tabs of the last read are shown at once; a read lands late and redraws.
-    async function readTabs(browser) {
-        if (reading.has(browser.id)) return
-        reading.add(browser.id)
+    function readTabs(browser) {
+        if (!reading.has(browser.id)) reading.set(browser.id, askTabs(browser).finally(() => reading.delete(browser.id)))
+        return reading.get(browser.id)
+    }
+
+    async function askTabs(browser) {
         const result = await cl.exec("/usr/bin/osascript", ["-e", browser === SAFARI ? SAFARI_TABS : tabsScript(browser.id)])
-        reading.delete(browser.id)
         if (result.code !== 0) { refused(result); return }
         const before = JSON.stringify(tabs.get(browser.id) ?? [])
         const now = parseTabs(result.stdout)
@@ -346,6 +361,30 @@ function plugin(cl) {
 
     const open = (url) => cl.host.open(url, cl.setting("application") ? { bundle: cl.setting("application") } : {})
 
+    /**
+     * Opens a page.
+     * @param {{ page: { url: string }, application?: string, revealIfOpen?: boolean }} what `application` is a
+     *   bundle id, in place of the browser; `revealIfOpen` goes to the tab that shows the page, when there is one
+     */
+    async function openPage({ page: { url }, application, revealIfOpen }) {
+        if (revealIfOpen && await goToPage(url, application)) return
+        if (application) await cl.executeCommand("system.open", { target: url, bundle: application })
+        else await open(url)
+    }
+
+    // Looks in the browser that the page would open in first, and only there when the page has one of its own.
+    async function goToPage(url, application) {
+        const first = (application || cl.setting("application") || cl.host.defaultBrowser() || "").toLowerCase()
+        const isFirst = (browser) => browser.id.toLowerCase() === first
+        const browsers = runningBrowsers().filter((browser) => !application || isFirst(browser)).sort((a, b) => Number(isFirst(b)) - Number(isFirst(a)))
+        for (const browser of browsers) {
+            await readTabs(browser)
+            const tab = (tabs.get(browser.id) ?? []).find((each) => isSamePage(each.url, url))
+            if (tab && await goTo({ url: tab.url, browser: browser.id })) return true
+        }
+        return false
+    }
+
     // From any app: in the browser in front, else in the one that URLs open in.
     async function openNew(what, ctx) {
         const known = (id) => WITH_TABS.find((each) => each.id.toLowerCase() === id?.toLowerCase())
@@ -368,6 +407,8 @@ function plugin(cl) {
         if (refused(result)) return false
         return result.code === 0 && result.stdout.trim() === "ok"
     }
+
+    const goTo = (tab) => onTab(tab, tab.browser === SAFARI.id ? GO_TO_SAFARI : GO_TO)
 
     /** @type {WeakMap<object, Promise<any>>} The page in front, asked once per open */
     const pages = new WeakMap()
@@ -403,7 +444,7 @@ function plugin(cl) {
             {
                 id: "browser.goToTab", title: "Go to Tab", category: "Browser", icon: { symbol: "safari" }, args: { tab: { kind: "tab", pick: "browser.tabs" } },
                 // A tab closed since, or a browser that may not be controlled, opens the URL instead.
-                run: async ({ tab }) => { if (!await onTab(tab, tab.browser === SAFARI.id ? GO_TO_SAFARI : GO_TO)) await open(tab.url) },
+                run: async ({ tab }) => { if (!await goTo(tab)) await open(tab.url) },
             },
             {
                 id: "browser.closeTab", title: "Close Tab", category: "Browser", icon: { symbol: "xmark.square" },
@@ -413,7 +454,7 @@ function plugin(cl) {
                     readTabs(WITH_TABS.find((browser) => browser.id === tab.browser))
                 },
             },
-            { id: "browser.open", title: "Open in Browser", category: "Browser", icon: { symbol: "globe" }, args: { page: { ...page, current: undefined, preferCurrent: false } }, run: ({ page: item }) => open(item.url) },
+            { id: "browser.open", title: "Open in Browser", category: "Browser", icon: { symbol: "globe" }, args: { page: { ...page, current: undefined, preferCurrent: false } }, run: openPage },
             { id: "browser.copyUrl", title: "Copy URL", category: "Browser", icon: { symbol: "link" }, args: { page }, run: ({ page: item }) => cl.host.clipboard.write(item.url) },
             {
                 id: "browser.copyMarkdownLink", title: "Copy as Markdown Link", category: "Browser", icon: { symbol: "link" }, args: { page },
@@ -445,4 +486,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { parseTabs, parseUrl, parseBookmarks, appleScriptString })
+module.exports = Object.assign(plugin, { parseTabs, parseUrl, isSamePage, parseBookmarks, appleScriptString })

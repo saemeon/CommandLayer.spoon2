@@ -193,6 +193,56 @@ describe("browser", () => {
         assert.deepEqual(made.calls, [["open", "https://example.org/a", {}]])
     })
 
+    it("knows a page by its address, without a slash at the end and a place that was not asked for", () => {
+        const { isSamePage } = plugin("browser")
+        const same = [["https://a.example/", "https://a.example"], ["https://a.example/x#top", "https://a.example/x/"], ["https://a.example/#/one", "https://a.example/#/one"]]
+        const other = [["https://a.example/#/one", "https://a.example/#/two"], ["https://a.example/x", "https://a.example/"], ["https://a.example/?q=1", "https://a.example/"]]
+        for (const [tab, url] of same) assert.equal(isSamePage(tab, url), true, `${tab} ${url}`)
+        for (const [tab, url] of other) assert.equal(isSamePage(tab, url), false, `${tab} ${url}`)
+    })
+
+    it("goes to the tab of a page that is open when asked to, and opens the page otherwise", async () => {
+        const reveal = async (url, options = {}, args = {}) => {
+            const made = launcher({ frontmost: "com.apple.finder", ...options })
+            await made.kernel.executeCommand("browser.open", { page: { url }, revealIfOpen: true, ...args })
+            return { calls: made.calls, went: made.scripts().filter((script) => script.includes("set index of theWindow")), asked: made.scripts().length }
+        }
+        const there = await reveal("https://news.example.net")
+        assert.deepEqual([there.calls, there.went.length], [[], 1])
+        // By the address the tab has, as that is what it is found by.
+        assert.match(there.went[0], /is "https:\/\/news\.example\.net\/" then/)
+        assert.deepEqual((await reveal("https://other.example/")).calls, [["open", "https://other.example/", {}]])
+        assert.deepEqual((await reveal("https://news.example.net", { answer: { onTab: { stdout: "gone\n" } } })).calls, [["open", "https://news.example.net", {}]])
+        const closed = await reveal("https://news.example.net", { running: [] })
+        assert.deepEqual([closed.asked, closed.calls.length], [0, 1])
+        const plain = await reveal("https://news.example.net", {}, { revealIfOpen: false })
+        assert.deepEqual([plain.asked, plain.calls.length], [0, 1])
+    })
+
+    it("looks in the browser that pages open in first, and in no other for a page with an app of its own", async () => {
+        const CHROME = "com.google.Chrome"
+        const made = launcher({ running: [BRAVE, CHROME, "com.apple.Safari"], frontmost: "com.apple.finder", defaultBrowser: "com.google.chrome" })
+        const opened = []
+        made.kernel.use(() => ({ name: "system", commands: [{ id: "system.open", run: (args) => { opened.push(args) } }] }))
+        made.kernel.start({})
+        const ask = (args) => made.kernel.executeCommand("browser.open", { page: { url: "https://news.example.net/" }, revealIfOpen: true, ...args })
+        await ask({})
+        assert.deepEqual(made.scripts().map((script) => /application id "([^"]+)"/.exec(script)[1]), [CHROME, CHROME])
+        made.host.execs.length = 0
+        await ask({ application: BRAVE })
+        assert.deepEqual(made.scripts().map((script) => /application id "([^"]+)"/.exec(script)[1]), [BRAVE, BRAVE])
+        made.host.execs.length = 0
+        await ask({ application: "org.mozilla.firefox" })
+        assert.deepEqual([made.scripts(), opened], [[], [{ target: "https://news.example.net/", bundle: "org.mozilla.firefox" }]])
+    })
+
+    it("waits for a read of the tabs that runs already", async () => {
+        const made = launcher({ frontmost: "com.apple.finder" })
+        made.kernel.enter({ query: "tabs " })
+        await made.kernel.executeCommand("browser.open", { page: { url: "https://news.example.net/" }, revealIfOpen: true })
+        assert.deepEqual([made.scripts().length, made.calls], [2, []])
+    })
+
     it("closes the tab in front without asking, and says when it is gone", async () => {
         const made = launcher()
         await made.kernel.executeCommand("browser.closeTab")

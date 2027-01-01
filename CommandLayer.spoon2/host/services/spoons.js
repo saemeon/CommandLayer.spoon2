@@ -85,6 +85,9 @@ function ownValue(spoon, name) {
     return values[name]
 }
 
+// The texts a Spoon holds by name in one property, each a text or a function that gives one.
+const textsOf = (spoon, property) => Object.entries(loaded()[spoon]?.[property] ?? {}).filter(([, text]) => ["string", "function"].includes(typeof text))
+
 // `value` is what the function returned, which may be a promise that fails later.
 const service = () => ({
     spoons: {
@@ -97,6 +100,13 @@ const service = () => ({
         withPlugin: () => Object.keys(loaded()).sort().filter((name) => loaded()[name]?.commandLayer !== undefined)
             .flatMap((name) => pluginsOf(name, loaded()[name]).map((plugin) => ({ name, plugin }))),
         run: (name, action) => attempt(handlerOf(loaded()[name]?.bindings?.[action]), loaded()[name], []),
+        /** The texts in a property of a Spoon. One that a function gives has no `text` here, as the function is not called. */
+        texts: (spoon, property) => textsOf(spoon, property).map(([name, text]) => ({ name, ...(typeof text === "string" ? { text } : {}) })),
+        /** One of these texts. Its function is called now. */
+        text(spoon, property, name) {
+            const [, text] = textsOf(spoon, property).find(([each]) => each === name) ?? []
+            return typeof text === "string" ? { found: true, value: text } : attempt(text, undefined, [])
+        },
         call: (name, method, args) => attempt(loaded()[name]?.[method], loaded()[name], args),
     },
 })

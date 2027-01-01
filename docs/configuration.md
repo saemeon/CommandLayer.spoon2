@@ -5,6 +5,8 @@
 - [Files](#files)
 - [Keys](#keys)
 - [Links](#links)
+- [Placeholders](#placeholders)
+- [Snippets](#snippets)
 - [Shell commands](#shell-commands)
 - [Your own lists](#your-own-lists)
 - [Emails you send often](#emails-you-send-often)
@@ -144,7 +146,88 @@ The launcher takes a key with `"global": true` in every app. Where its condition
 ]
 ```
 
-`${query}` is what you type. `gh hammerspoon` searches at once.
+These web searches are there at first:
+
+| Link | Prefix |
+|---|---|
+| Search Google Scholar | `scholar ` |
+| Search GitHub | `github ` |
+| Search GitHub Repositories | |
+| Search npm | `npm ` |
+| Search MDN | `mdn ` |
+| Search Stack Overflow | `stackoverflow ` |
+
+A list of your own in `settings.json` takes their place, so copy those that you want to keep. In the settings window they are rows: change one, take it out, or add your own beside them. `[]` leaves no link.
+
+`${query}` is what you type. With the example above, `gh hammerspoon` searches at once. The other [placeholders](#placeholders) work too. A link does not open when one of them has no value.
+
+Two more fields say how a link opens:
+
+```json
+"quicklinks.links": [
+    { "title": "Mail", "url": "https://mail.example.com", "revealIfOpen": true },
+    { "title": "Shared Calendar", "url": "https://calendar.example.com", "application": "org.mozilla.firefox" }
+]
+```
+
+- `revealIfOpen` goes to the tab that shows the page, when there is one. It looks in Safari and in the Chromium browsers that run. The address has to be the same, but for a `/` at its end and a part after `#`. A page that sends you on to another address is not found.
+- `application` is the bundle id of the app that opens the link, in place of your browser. `osascript -e 'id of app "Firefox"'` prints the one of Firefox. With both fields, only the tabs of that app are looked at.
+
+## Placeholders
+
+They work in links, in snippets, in shell commands and in AppleScripts (`applescript.scripts`). In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
+
+| Placeholder | What it becomes |
+|---|---|
+| `${query}` | The text you type. Only in links |
+| `${selectedText}` | The selected text |
+| `${clipboard}` | The text you copied. A copy from a password manager is left out |
+| `${url}`, `${pageTitle}` | The page in front, in a browser |
+| `${date}` | Today, as `2027-01-31` |
+| `${date:D MMMM YYYY}` | Today in another form |
+| `${date+7d}`, `${date-1M:MMMM}` | Another day: here in a week, and the month before |
+| `${input:Which host}` | A text that you are asked for |
+| `${pick:one,two}` | A choice that you are asked for |
+
+Every other context key works as well.
+
+**The form of a date**
+
+| Letters | Meaning |
+|---|---|
+| `YYYY`, `YY` | Year |
+| `MMMM`, `MMM`, `MM`, `M` | Month: name, short name, two digits, number |
+| `DD`, `D` | Day |
+| `dddd`, `ddd` | Day of the week: name, short name |
+| `HH`, `H`, `hh`, `h`, `A` | Hour to 23, hour to 12, AM or PM |
+| `mm`, `ss` | Minutes, seconds |
+| `[at]` | A text that stays as it is |
+
+Steps are in `y`, `M`, `w`, `d`, `h` and `m`: years, months, weeks, days, hours and minutes. Several work too: `${date+1M-1d}`.
+
+**Modifiers** change a value. They have the names of VS Code's snippets, and `trim` is added:
+
+- `${selectedText:/upcase}`, `/downcase`, and `/capitalize` for the first letter.
+- `${clipboard:/trim}` without the space around it.
+- Several, one after the other: `${clipboard:/trim:/downcase}`.
+
+## Snippets
+
+Texts that you write often. Pick one in the launcher and it is pasted into the app in front.
+
+```json
+"snippets.snippets": [
+    { "title": "Signature", "body": ["Kind regards", "Ada"] },
+    { "title": "Meeting Notes", "body": "# ${input:Topic}\n${date:D MMMM YYYY}\n\n" },
+    { "title": "Quote", "body": "> ${clipboard:/trim}" }
+]
+```
+
+- `body` is a text, or a list of its lines. Its [placeholders](#placeholders) are filled in first. When one has no value, or you leave a question, nothing is pasted.
+- The text goes through the clipboard and stays there.
+- "Insert Snippet…" shows only the snippets. A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Signature" }`.
+- A snippet does not appear by itself while you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows the snippets that you gave it beside your own. It pastes them as they are, without placeholders. The Spoon's own `!date`, `!time` and `!ts` are not shown.
+- If [Raycast](https://www.raycast.com) keeps your snippets, "Search Snippets" opens its search.
 
 ## Shell commands
 
@@ -157,13 +240,10 @@ The launcher takes a key with `"global": true` in every app. Where its condition
 ]
 ```
 
-- `${selectedText}` is a context key, filled from what is in front. It is written as one quoted word, so do not put quotes around it.
-- `${input:Which host}` asks for a text, `${pick:one,two}` for a choice.
+- A [placeholder](#placeholders) is written as one quoted word, so that no text can run as a command. Do not put quotes around it: inside quotes, backticks, a comment, `$((…))` or a here-document the command does not run, and the launcher says so.
 - `output`: `"alert"` shows the last line for a moment, `"window"` all of it.
 
 A command with more than one question asks them together, in a small window. Return runs it, escape leaves it. `"form.enabled": false` asks one after the other in the launcher.
-
-The same questions work in links and in AppleScripts (`applescript.scripts`).
 
 ## Your own lists
 

@@ -2,9 +2,19 @@
 
 "use strict"
 
-const { fill, keysOf, asker, Left } = require("../lib/fill.js")
+const { fillWhole, keysOf, hasHoles } = require("../lib/fill.js")
 
 const HOLE = "${query}"
+
+// Shipped as the default of the setting, so a list of the person's own takes their place.
+const SEARCHES = [
+    { title: "Search Google Scholar", url: "https://scholar.google.com/scholar?q=${query}", prefix: "scholar " },
+    { title: "Search GitHub", url: "https://github.com/search?q=${query}", prefix: "github " },
+    { title: "Search GitHub Repositories", url: "https://github.com/search?type=repositories&q=${query}" },
+    { title: "Search npm", url: "https://www.npmjs.com/search?q=${query}", prefix: "npm " },
+    { title: "Search MDN", url: "https://developer.mozilla.org/en-US/search?q=${query}", prefix: "mdn " },
+    { title: "Search Stack Overflow", url: "https://stackoverflow.com/search?q=${query}", prefix: "stackoverflow " },
+]
 
 // The replacement is a function: in a text, `$&` and `$'` would mean something.
 const fillHole = (text, value) => text.replaceAll(HOLE, () => value)
@@ -17,10 +27,16 @@ function labelOf(link, text) {
 }
 
 function plugin(cl) {
-    const takesText = (link) => link.url.includes(HOLE)
+    const takesText = (link) => keysOf(link.url).includes("query")
+
+    /**
+     * How a link opens, as `browser.open` takes it.
+     * @param {{ application?: string, revealIfOpen?: boolean }} link
+     */
+    const wayOf = ({ application, revealIfOpen }) => ({ ...(application ? { application } : {}), ...(revealIfOpen ? { revealIfOpen } : {}) })
 
     // The row is the item: `quicklinks.openWithText` takes it as its link and then asks for the text.
-    const itemOf = (link) => ({ kind: "quicklink", id: link.title, url: link.url, takesText: true, label: link.title })
+    const itemOf = (link) => ({ kind: "quicklink", id: link.title, url: link.url, takesText: true, label: link.title, ...wayOf(link) })
     const textRow = (link, text) => ({
         ...itemOf(link), label: labelOf(link, text), args: { link: itemOf(link) },
         description: "Quicklink that takes text", icon: { symbol: "magnifyingglass" }, command: "quicklinks.openWithText",
@@ -28,32 +44,17 @@ function plugin(cl) {
 
     const rows = () => cl.setting("links").map((link) => takesText(link) ? textRow(link, "") : {
         kind: "quicklink", id: link.title, url: link.url, label: link.title, description: contextOf(link.url).length ? `Quicklink with ${contextOf(link.url).join(" and ")}` : "Quicklink",
-        icon: { symbol: "link" }, ...(contextOf(link.url).length ? { command: "quicklinks.open", args: { url: link.url } } : { command: "browser.open", args: { page: { url: link.url } } }),
+        icon: { symbol: "link" }, ...(hasHoles(link.url) ? { command: "quicklinks.open", args: { url: link.url, ...wayOf(link) } } : { command: "browser.open", args: { page: { url: link.url }, ...wayOf(link) } }),
     })
 
     // What the link takes from what is in front, beside typed text.
     const contextOf = (url) => keysOf(url).filter((key) => key !== "query")
 
     // Nothing is opened half filled: a search for an empty text would look like an answer.
-    async function open({ url, query }, ctx) {
-        const read = async (key) => {
-            const value = key === "query" ? query : await cl.contextValue(ctx, key)
-            // An item in the context, such as the selected text, stands for its text or address.
-            return typeof value === "object" && value !== null && !url.includes(`\${${key}.`) ? value.text ?? value.url ?? value.path : value
-        }
-        for (const key of keysOf(url)) {
-            const value = await read(key)
-            if (value === undefined || value === null || value === "") { cl.alert(`There is no ${key} now, which the link needs`); return undefined }
-        }
-        let filled
-        try {
-            filled = await fill(url, read, encodeURIComponent, asker(cl, "Open Link"))
-        } catch (error) {
-            // A question that was left opens nothing.
-            if (error instanceof Left) return undefined
-            throw error
-        }
-        return cl.executeCommand("browser.open", { page: { url: filled } })
+    async function open({ url, query, ...way }, ctx) {
+        const filled = await fillWhole(cl, ctx, url, { what: "link", title: "Open Link", escape: encodeURIComponent, values: { query } })
+        if (filled === undefined) return undefined
+        return cl.executeCommand("browser.open", { page: { url: filled }, ...wayOf(way) })
     }
 
     // A link's own prefix with text after it: one pick opens the filled URL.
@@ -70,12 +71,14 @@ function plugin(cl) {
 
     return {
         name: "quicklinks", displayName: "Quicklinks",
-        description: "Opens links that you name in the settings. A link can take text you type, for example to search one website.",
+        description: "Searches websites such as Google Scholar and GitHub for the text you type, and opens links that you name in the settings.",
         configuration: {
             links: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: {
-                title: { type: "string", description: "The name of the row." }, url: { type: "string", description: "Its address; ${query} is the text you type, ${selectedText} the text that is selected." },
+                title: { type: "string", description: "The name of the row." }, url: { type: "string", description: "Its address; ${query} is the text you type, ${selectedText} the text that is selected, ${clipboard} the text that is copied, ${date} today." },
                 prefix: { type: "string", description: "Typed first, it fills the text at once. A word ends with a space." },
-            } }, default: [], description: "Your own links. A ${query} in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as ${selectedText}, is filled from what is in front." },
+                application: { type: "string", description: "The bundle id of the app that opens it, such as org.mozilla.firefox; empty for your browser." },
+                revealIfOpen: { type: "boolean", default: false, description: "Go to the tab that shows the page, when it is open in Safari or a Chromium browser." },
+            } }, default: SEARCHES, description: "Your own links, in place of the web searches that are here at first. A ${query} in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as ${selectedText} or ${clipboard}, is filled from what is in front, and ${date} with the date. ${query:/downcase} and the like change a value." },
         },
         commands: [
             { id: "quicklinks.open", run: open },
@@ -88,7 +91,7 @@ function plugin(cl) {
                 },
                 run: ({ link, query }, ctx) => {
                     if (!isText(link?.url)) { cl.alert("Quicklinks: there is no link to open"); return undefined }
-                    return open({ url: link.url, query }, ctx)
+                    return open({ url: link.url, query, ...wayOf(link) }, ctx)
                 },
             },
             {
