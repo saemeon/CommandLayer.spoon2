@@ -23,6 +23,7 @@
 - [Preview](#preview)
 - [Style](#style)
 - [Menu bar](#menu-bar)
+- [When you are free](#when-you-are-free)
 - [Other Spoons](#other-spoons)
 
 Every setting, with its default, is in the [reference](reference.md).
@@ -577,6 +578,24 @@ Without RichChooser, the plugin Hammerspoon Chooser draws the list. It has setti
 ## Menu bar
 
 An item in the menu bar opens the launcher, its settings and your files, shows problems and reloads. Its sign changes when one of your files has a mistake. `"menubar.enabled": false` removes it; `menubar.commands` sets its entries: a command's id, `{ "command", "title", "args" }`, or `"-"` for a line.
+
+## When you are free
+
+"Copy When I Am Free" names the free times within these hours and days:
+
+```json
+"calendar.freeFrom": "08:30",
+"calendar.freeUntil": "18:00",
+"calendar.freeWeekdays": ["monday", "tuesday", "thursday"],
+"calendar.freeDays": 14,
+"calendar.freeShortest": 60
+```
+
+`freeDays` counts today, and `freeShortest` is in minutes. A key can ask for another number of days:
+
+```json
+{ "key": "ctrl+alt+f", "command": "calendar.copyFreeTimes", "args": { "days": 3 }, "global": true }
+```
 
 ## Other Spoons
 

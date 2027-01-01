@@ -2,7 +2,9 @@
 
 "use strict"
 
+const { WEEKDAYS } = require("../lib/days.js")
 const { readEvent, icsOf } = require("../lib/event.js")
+const { freeTimes } = require("../lib/freetimes.js")
 
 const MEETING = /https:\/\/(?:[\w-]+\.)*(?:zoom\.us|teams\.microsoft\.com|teams\.live\.com|meet\.google\.com|webex\.com|whereby\.com|meet\.jit\.si|facetime\.apple\.com)\/[^\s<>"')\]]+/i
 const DAY = 24 * 60 * 60 * 1000
@@ -19,6 +21,9 @@ const meetingOf = ({ url, location, notes }) => MEETING.exec([url, location, not
 /** The events that run or start soon. The one whose start is nearest comes first, so one that begins goes before one that has run for long. */
 const nearest = (events, now) => events.filter((event) => !event.allDay && event.end > now && event.start <= now + SOON)
     .sort((a, b) => Math.abs(a.start - now) - Math.abs(b.start - now) || Number(Boolean(meetingOf(b))) - Number(Boolean(meetingOf(a))))
+
+const MOST_DAYS = 31
+const CLOCK = { type: "string", pattern: "^([01]\\d|2[0-3]):[0-5]\\d$", patternErrorMessage: "is a time such as 09:00" }
 
 const startOfDay = (time, days = 0) => { const date = new Date(time); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() + days); return date.getTime() }
 
@@ -154,6 +159,24 @@ function plugin(cl) {
         return cl.executeCommand("system.open", { target: path, title: "the new event" })
     }
 
+    // Names times only: nothing of an event leaves the calendar.
+    async function copyFreeTimes({ days = cl.setting("freeDays") }) {
+        if (!Number.isInteger(days) || days < 1 || days > MOST_DAYS) { cl.alert(`The number of days is from 1 to ${MOST_DAYS}`); return }
+        const [from, until] = [cl.setting("freeFrom"), cl.setting("freeUntil")]
+        if (from >= until) { cl.alert("Your working hours end before they start: see calendar.freeFrom and calendar.freeUntil"); return }
+        if (!cl.host.permissions.granted("calendars")) {
+            await cl.host.permissions.request("calendars")
+            if (!cl.host.permissions.granted("calendars")) { cl.alert("Not copied: Hammerspoon has no access to Calendars"); return }
+        }
+        const now = cl.host.now()
+        const free = freeTimes(cl.host.calendar.events(startOfDay(now), startOfDay(now, days)), { now, days, weekdays: cl.setting("freeWeekdays"), from, until, shortest: cl.setting("freeShortest") })
+        const counted = days === 1 ? "today" : `in the next ${days} days`
+        if (!free.length) { cl.alert(`Nothing copied: no free time ${counted}`); return }
+        const day = (at) => new Date(at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "long" })
+        await cl.executeCommand("system.copy", { text: free.map((times) => `${day(times[0].start)}: ${times.map(({ start, end }) => `${time(start)}–${time(end)}`).join(", ")}`).join("\n") })
+        cl.alert(`Copied: when you are free ${counted}`)
+    }
+
     async function reminderRows() {
         if (!cl.host.permissions.granted("reminders")) {
             return [{ key: "calendar:allowReminders", label: "Allow Access to Reminders…", description: "macOS asks once", icon: { symbol: "lock" }, command: "calendar.allowReminders" }]
@@ -188,10 +211,15 @@ function plugin(cl) {
 
     return {
         name: "calendar", displayName: "Calendar",
-        description: "Lists your next events, joins the video call of one, and shows the one about to start on top of the first list. Makes an event from one line, which your calendar app saves. Lists, completes and adds reminders. Reads macOS's Calendar and Reminders, after you allow it.",
+        description: "Lists your next events, joins the video call of one, and shows the one about to start on top of the first list. Makes an event from one line. Copies when you are free. Lists, completes and adds reminders. Reads macOS's Calendar and Reminders, after you allow it.",
         configuration: {
-            days: { type: "integer", default: 2, minimum: 1, maximum: 31, description: "How many days are listed, today included." },
+            days: { type: "integer", default: 2, minimum: 1, maximum: MOST_DAYS, description: "How many days are listed, today included." },
             showNext: { type: "boolean", default: true, description: "Shows an event that runs or starts in the next 15 minutes on top of the first list, while nothing is typed." },
+            freeFrom: { ...CLOCK, default: "09:00", description: "When your working day starts, for \"Copy When I Am Free\"." },
+            freeUntil: { ...CLOCK, default: "17:00", description: "When your working day ends." },
+            freeWeekdays: { type: "array", items: { type: "string", enum: [...WEEKDAYS.slice(1), WEEKDAYS[0]] }, uniqueItems: true, default: WEEKDAYS.slice(1, 6), description: "The days on which you can be free." },
+            freeDays: { type: "integer", default: 7, minimum: 1, maximum: MOST_DAYS, description: "How many days ahead free times are looked for, today included." },
+            freeShortest: { type: "integer", default: 30, minimum: 5, description: "The shortest free time that is named, in minutes." },
         },
         commands: [
             { id: "calendar.join", title: "Join Meeting", category: "Calendar", icon: { symbol: "video" }, palette: false, args: { event: { when: "viewItem == 'event' && hasMeeting" } }, run: ({ event }) => join(event.meeting) },
@@ -204,7 +232,10 @@ function plugin(cl) {
             },
             { id: "calendar.joinNext", title: "Join Next Meeting", category: "Calendar", keywords: ["video", "call"], icon: { symbol: "video.fill" }, run: joinNext },
             { id: "calendar.addReminder", title: "Add Reminder ${query}", category: "Calendar", icon: { symbol: "checklist" }, prefix: "remind ", args: { text: { text: true, placeholder: "Call Anna at 15:30" } }, run: remind },
+            // The list shows what was understood, which a question for a text cannot.
+            { id: "calendar.newEvent", title: "New Event…", category: "Calendar", keywords: ["new"], icon: { symbol: "plus.circle" }, run: () => cl.executeCommand("quickOpen", { query: "event " }) },
             { id: "calendar.addEvent", run: addEvent },
+            { id: "calendar.copyFreeTimes", title: "Copy When I Am Free", category: "Calendar", keywords: ["availability", "free times", "slots"], icon: { symbol: "calendar.badge.clock" }, run: copyFreeTimes },
             { id: "calendar.completeReminder", title: "Complete Reminder", category: "Calendar", icon: { symbol: "checkmark.circle" }, palette: false, after: "back", args: { reminder: { kind: "reminder", pick: "calendar.reminders" } }, run: complete },
             { id: "calendar.allowReminders", run: () => cl.host.permissions.request("reminders") },
             { id: "calendar.allowAccess", run: () => cl.host.permissions.request("calendars") },
@@ -219,7 +250,7 @@ function plugin(cl) {
         pickers: [{ name: "calendar", title: "Calendar", description: "Your next events. A pick joins the video call, or shows the event in Calendar.", prefix: "calendar ", placeholder: "Search your next events", order: "given", empty: "Nothing more" }, {
             name: "reminders", title: "Reminders", description: "Your reminders that are not completed. A pick offers to complete one.", prefix: "reminders ", placeholder: "Search your reminders", order: "given", empty: "No reminders",
         }, {
-            name: "newEvent", title: "New Event", description: "Makes an event from a title, a day and a time. The row shows what was understood, and a pick hands it to your calendar app.",
+            name: "newEvent", title: "Event", description: "Makes an event from a title, a day and a time. The row shows what was understood, and a pick hands it to your calendar app.",
             prefix: "event ", placeholder: "Lunch with Anna tomorrow 12:30", empty: "Type a title, a day and a time",
         }],
     }
