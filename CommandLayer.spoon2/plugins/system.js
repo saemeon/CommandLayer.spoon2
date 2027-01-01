@@ -3,8 +3,9 @@
 
 "use strict"
 
-// The item macOS adds to the Edit menu, in the languages with their own word for it.
+// The items macOS adds to the Edit menu, in the languages with their own word for them.
 const DICTATION = /dictat|diktat|dictée|dictado|ditado|dettatura/i
+const EMOJI = /^emoji.*s[iíy]mb/i
 
 // By bundle id: the app has lived in more than one folder.
 const SCREENSHOT_BUNDLE = "com.apple.screenshot.launcher"
@@ -137,20 +138,33 @@ function plugin(cl) {
     }
     const action = (id, title, symbol, run, confirm = undefined) => ({ id: `system.${id}`, title, category: "System", ...(KEYWORDS[id] ? { keywords: KEYWORDS[id] } : {}), icon: { symbol }, ...(confirm ? { confirm } : {}), run })
 
-    // No call and no key starts dictation for certain, but each app has it in its Edit menu.
-    function startDictation(args, ctx) {
-        const app = ctx.frontmostAppID
+    // Where an item is in the menus of an app, or null.
+    function pathInMenus(app, title) {
         const find = (items, path) => {
             for (const item of items) {
-                if (DICTATION.test(item.title) && !item.items) return [...path, item.title]
+                if (title.test(item.title) && !item.items) return [...path, item.title]
                 const inside = item.items && find(item.items, [...path, item.title])
                 if (inside) return inside
             }
             return null
         }
-        const path = app ? find(cl.host.menus.items(app), []) : null
+        return app ? find(cl.host.menus?.items(app) ?? [], []) : null
+    }
+
+    // No call and no key starts dictation for certain, but each app has it in its Edit menu.
+    function startDictation(args, ctx) {
+        const app = ctx.frontmostAppID
+        const path = pathInMenus(app, DICTATION)
         if (!path) { cl.alert(`${ctx.frontmostAppName ?? "This app"} has no dictation in its Edit menu`); return undefined }
         return cl.executeCommand("appmenus.select", { app, path })
+    }
+
+    // The menus have the globe key for it, and ctrl+cmd+space opens it no more in every app. The key
+    // is for an app without the item.
+    function showEmoji(args, ctx) {
+        const app = ctx.frontmostAppID
+        const path = pathInMenus(app, EMOJI)
+        return path ? cl.executeCommand("appmenus.select", { app, path }) : press(["ctrl", "cmd"], "space", "Emoji & Symbols did not open", ctx)
     }
 
     function dismissNotifications() {
@@ -240,7 +254,7 @@ function plugin(cl) {
             action("startDictation", "Start Dictation", "mic", startDictation),
             {
                 id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", keywords: ["smiley", "characters"], icon: { symbol: "face.smiling" },
-                run: (args, ctx) => press(["ctrl", "cmd"], "space", "Emoji & Symbols did not open", ctx),
+                run: showEmoji,
             },
             {
                 id: "system.screenshotToolbar", title: "Show Toolbar", category: "Screenshot", keywords: ["recording", "capture"], icon: { symbol: "camera.viewfinder" },
