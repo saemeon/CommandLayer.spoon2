@@ -2,21 +2,34 @@
 
 "use strict"
 
-// A layout is a title and a unit: x, y, width and height in fractions of the screen.
+// A layout is a title and a unit: x, y, width and height in fractions of the screen. Null keeps
+// what the window has. A person's own can have `x`, `y`, `width` and `height` in points as well.
 const LAYOUTS = [
     { id: "maximise", title: "Maximise", symbol: "rectangle.inset.filled", unit: [0, 0, 1, 1] },
     { id: "leftHalf", title: "Left Half", symbol: "rectangle.lefthalf.filled", unit: [0, 0, 0.5, 1] },
     { id: "rightHalf", title: "Right Half", symbol: "rectangle.righthalf.filled", unit: [0.5, 0, 0.5, 1] },
     { id: "topHalf", title: "Top Half", symbol: "rectangle.tophalf.filled", unit: [0, 0, 1, 0.5] },
     { id: "bottomHalf", title: "Bottom Half", symbol: "rectangle.bottomhalf.filled", unit: [0, 0.5, 1, 0.5] },
+    { id: "maximiseHeight", title: "Maximise Height", symbol: "arrow.up.and.down", unit: [null, 0, null, 1] },
+    { id: "maximiseWidth", title: "Maximise Width", symbol: "arrow.left.and.right", unit: [0, null, 1, null] },
     { id: "leftThird", title: "Left Third", symbol: "rectangle.leftthird.inset.filled", unit: [0, 0, 1 / 3, 1] },
     { id: "middleThird", title: "Middle Third", symbol: "rectangle.center.inset.filled", unit: [1 / 3, 0, 1 / 3, 1] },
     { id: "rightThird", title: "Right Third", symbol: "rectangle.rightthird.inset.filled", unit: [2 / 3, 0, 1 / 3, 1] },
     { id: "leftTwoThirds", title: "Left Two Thirds", symbol: "rectangle.leadinghalf.filled", unit: [0, 0, 2 / 3, 1] },
+    { id: "firstFourth", title: "First Fourth", symbol: "rectangle.split.2x1", unit: [0, 0, 0.25, 1] },
+    { id: "secondFourth", title: "Second Fourth", symbol: "rectangle.split.2x1", unit: [0.25, 0, 0.25, 1] },
+    { id: "thirdFourth", title: "Third Fourth", symbol: "rectangle.split.2x1", unit: [0.5, 0, 0.25, 1] },
+    { id: "lastFourth", title: "Last Fourth", symbol: "rectangle.split.2x1", unit: [0.75, 0, 0.25, 1] },
     { id: "topLeft", title: "Top Left", symbol: "rectangle.inset.topleft.filled", unit: [0, 0, 0.5, 0.5] },
     { id: "topRight", title: "Top Right", symbol: "rectangle.inset.topright.filled", unit: [0.5, 0, 0.5, 0.5] },
     { id: "bottomLeft", title: "Bottom Left", symbol: "rectangle.inset.bottomleft.filled", unit: [0, 0.5, 0.5, 0.5] },
     { id: "bottomRight", title: "Bottom Right", symbol: "rectangle.inset.bottomright.filled", unit: [0.5, 0.5, 0.5, 0.5] },
+    { id: "topLeftSixth", title: "Top Left Sixth", symbol: "rectangle.grid.3x2", unit: [0, 0, 1 / 3, 0.5] },
+    { id: "topMiddleSixth", title: "Top Middle Sixth", symbol: "rectangle.grid.3x2", unit: [1 / 3, 0, 1 / 3, 0.5] },
+    { id: "topRightSixth", title: "Top Right Sixth", symbol: "rectangle.grid.3x2", unit: [2 / 3, 0, 1 / 3, 0.5] },
+    { id: "bottomLeftSixth", title: "Bottom Left Sixth", symbol: "rectangle.grid.3x2", unit: [0, 0.5, 1 / 3, 0.5] },
+    { id: "bottomMiddleSixth", title: "Bottom Middle Sixth", symbol: "rectangle.grid.3x2", unit: [1 / 3, 0.5, 1 / 3, 0.5] },
+    { id: "bottomRightSixth", title: "Bottom Right Sixth", symbol: "rectangle.grid.3x2", unit: [2 / 3, 0.5, 1 / 3, 0.5] },
     { id: "centre", title: "Centre", symbol: "rectangle.center.inset.filled", unit: [0.15, 0.1, 0.7, 0.8] },
 ]
 
@@ -24,7 +37,10 @@ const LAYOUTS = [
 const SHARED = {
     maximise: "maximize", leftHalf: "left-half", rightHalf: "right-half", topHalf: "top-half", bottomHalf: "bottom-half",
     leftThird: "first-third", middleThird: "center-third", rightThird: "last-third", leftTwoThirds: "first-two-thirds",
-    moveToNextScreen: "next-display",
+    firstFourth: "first-fourth", secondFourth: "second-fourth", thirdFourth: "third-fourth", lastFourth: "last-fourth",
+    topLeftSixth: "top-left-sixth", topMiddleSixth: "top-center-sixth", topRightSixth: "top-right-sixth",
+    bottomLeftSixth: "bottom-left-sixth", bottomMiddleSixth: "bottom-center-sixth", bottomRightSixth: "bottom-right-sixth",
+    maximiseHeight: "maximize-height", moveToNextScreen: "next-display",
 }
 
 // -g: the app that is opened stays behind, so the window to move keeps the focus.
@@ -38,18 +54,21 @@ const grid = (cells) => ["--grid", cells]
 // and its arguments. `focusedOnly`: the tool moves the window that has focus and takes no id.
 const PROVIDERS = {
     rectangle: {
-        title: "Rectangle", lacks: "Has no Centre, no full screen and not your own layouts.", focusedOnly: true,
+        title: "Rectangle", lacks: "Has no Centre, no Maximise Width, no full screen and not your own layouts.", focusedOnly: true,
         paths: ["/Applications/Rectangle.app", "~/Applications/Rectangle.app"],
         actions: { ...SHARED, topLeft: "top-left", topRight: "top-right", bottomLeft: "bottom-left", bottomRight: "bottom-right" },
         call: (path, action) => openUrl(`rectangle://execute-action?name=${action}`),
     },
     yabai: {
-        title: "yabai", lacks: "Has not your own layouts.", paths: ["/opt/homebrew/bin/yabai", "/usr/local/bin/yabai"],
+        title: "yabai", lacks: "Has no Maximise Height, no Maximise Width and not your own layouts.", paths: ["/opt/homebrew/bin/yabai", "/usr/local/bin/yabai"],
         actions: {
             maximise: grid("1:1:0:0:1:1"), leftHalf: grid("1:2:0:0:1:1"), rightHalf: grid("1:2:1:0:1:1"),
             topHalf: grid("2:1:0:0:1:1"), bottomHalf: grid("2:1:0:1:1:1"),
             leftThird: grid("1:3:0:0:1:1"), middleThird: grid("1:3:1:0:1:1"), rightThird: grid("1:3:2:0:1:1"),
             leftTwoThirds: grid("1:3:0:0:2:1"),
+            firstFourth: grid("1:4:0:0:1:1"), secondFourth: grid("1:4:1:0:1:1"), thirdFourth: grid("1:4:2:0:1:1"), lastFourth: grid("1:4:3:0:1:1"),
+            topLeftSixth: grid("2:3:0:0:1:1"), topMiddleSixth: grid("2:3:1:0:1:1"), topRightSixth: grid("2:3:2:0:1:1"),
+            bottomLeftSixth: grid("2:3:0:1:1:1"), bottomMiddleSixth: grid("2:3:1:1:1:1"), bottomRightSixth: grid("2:3:2:1:1:1"),
             topLeft: grid("2:2:0:0:1:1"), topRight: grid("2:2:1:0:1:1"), bottomLeft: grid("2:2:0:1:1:1"), bottomRight: grid("2:2:1:1:1:1"),
             centre: grid("10:20:3:1:14:8"),
             moveToNextScreen: ["--display", "next"], toggleFullScreen: ["--toggle", "native-fullscreen"],
@@ -66,7 +85,7 @@ const PROVIDERS = {
         title: "Raycast", lacks: "Has no Centre and not your own layouts.", focusedOnly: true, paths: ["/Applications/Raycast.app"],
         actions: {
             ...SHARED, topLeft: "top-left-quarter", topRight: "top-right-quarter", bottomLeft: "bottom-left-quarter",
-            bottomRight: "bottom-right-quarter", toggleFullScreen: "toggle-fullscreen",
+            bottomRight: "bottom-right-quarter", maximiseWidth: "maximize-width", toggleFullScreen: "toggle-fullscreen",
         },
         call: (path, action) => openUrl(`raycast://extensions/raycast/window-management/${action}`),
     },
@@ -78,25 +97,42 @@ const KEYS = {
     maximise: "m", centre: "c", moveToNextScreen: "n", toggleFullScreen: "t",
 }
 
+// Other words for a layout that is no part of a grid, and for a fourth.
+const KEYWORDS = {
+    maximise: ["maximize", "zoom"], maximiseHeight: ["maximize", "vertical"], maximiseWidth: ["maximize", "horizontal"],
+    ...Object.fromEntries(["firstFourth", "secondFourth", "thirdFourth", "lastFourth"].map((id) => [id, ["snap", "tile", "quarter", "column"]])),
+}
+
 const FOCUS_SECONDS = 0.05
 const FOCUS_TRIES = 20
 
 /**
- * The frame a unit is on a screen, in whole points.
+ * The frame a layout gives a window, in whole points. What the layout does not say stays as it is.
  * @param {{ x: number, y: number, w: number, h: number }} screen The usable area of the screen
- * @param {number[]} unit x, y, width and height in fractions of the screen
+ * @param {{ unit?: (number | null)[], x?: number, y?: number, width?: number, height?: number }} layout
+ *   `unit` in fractions of the screen; the others in points, x and y from its top left corner, each in place of its part of `unit`
+ * @param {{ x: number, y: number, w: number, h: number }} now The frame the window has
  * @returns {{ x: number, y: number, w: number, h: number }}
  */
-function unitFrame(screen, unit) {
-    const frame = {
-        x: Math.round(screen.x + unit[0] * screen.w), y: Math.round(screen.y + unit[1] * screen.h),
-        w: Math.round(unit[2] * screen.w), h: Math.round(unit[3] * screen.h),
+function layoutFrame(screen, { unit = [null, null, null, null], x, y, width, height }, now) {
+    const along = (start, length, offset, size, [from, share], [at, extent]) => {
+        const long = size ?? (share === null ? extent : share * length)
+        if (offset !== undefined) return [start + offset, long]
+        const place = from === null ? at : start + from * length
+        // A size in points may not fit where the window begins, so it moves back onto the screen.
+        return [size === undefined ? place : Math.max(start, Math.min(place, start + length - size)), long]
     }
+    const [left, w] = along(screen.x, screen.w, x, width, [unit[0], unit[2]], [now.x, now.w])
+    const [top, h] = along(screen.y, screen.h, y, height, [unit[1], unit[3]], [now.y, now.h])
+    const frame = { x: Math.round(left), y: Math.round(top), w: Math.round(w), h: Math.round(h) }
     return frame
 }
 
-const validLayout = (layout) => typeof layout?.title === "string" && Array.isArray(layout.unit)
-    && layout.unit.length === 4 && layout.unit.every((part) => typeof part === "number")
+const POINTS = ["x", "y", "width", "height"]
+const isUnit = (unit) => Array.isArray(unit) && unit.length === 4 && unit.every((part) => part === null || typeof part === "number")
+const saysWhere = (layout) => layout.unit !== undefined || POINTS.some((name) => layout[name] !== undefined)
+const validLayout = (layout) => typeof layout?.title === "string" && saysWhere(layout)
+    && (layout.unit === undefined || isUnit(layout.unit)) && POINTS.every((name) => ["undefined", "number"].includes(typeof layout[name]))
 
 function plugin(cl) {
     let disposed = false
@@ -155,13 +191,19 @@ function plugin(cl) {
         const provider = PROVIDERS[cl.setting("provider")]
         if (disposed || cl.setting("enabled") !== true) return
         if (cl.setting("source") === "recent") cl.host.windows.observe()
+        for (const layout of cl.setting("layouts")) {
+            if (!saysWhere(layout)) cl.problem(`windows.layouts: "${layout.title}" needs a unit, or one of x, y, width and height`)
+        }
         if (!provider || installedAt(provider)) return
         cl.problem(`windows.provider is "${cl.setting("provider")}", but ${provider.title} is not installed, so the layout commands do nothing`)
     })
 
     const move = (win, layout) => dispatch(win, layout, () => {
-        if (!win.screen) { cl.alert(`${win.label} is on no screen`); return }
-        if (!cl.host.windows.setFrame(win.window, unitFrame(win.screen, layout.unit), cl.setting("animationDuration"))) {
+        // The row is as old as the list, and the window may have moved since.
+        const now = cl.host.windows.get(win.window)
+        if (!now) { cl.alert(`${win.label} is gone`); return }
+        if (!now.screen) { cl.alert(`${win.label} is on no screen`); return }
+        if (!now.frame || !cl.host.windows.setFrame(win.window, layoutFrame(now.screen, layout, now.frame), cl.setting("animationDuration"))) {
             cl.alert(`Could not move ${win.label}`)
         }
     })
@@ -175,7 +217,7 @@ function plugin(cl) {
 
     return {
         name: "windows", displayName: "Windows",
-        description: "Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, corners, full screen, next screen or your own layouts. Hammerspoon moves the window, or the window manager you choose in the settings.",
+        description: "Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, fourths, sixths, corners, full height or width, full screen, next screen or your own layouts. Hammerspoon moves the window, or the window manager you choose in the settings.",
         configuration: {
             source: {
                 type: "string", default: "recent", enum: ["recent", "ordered", "visible", "all"],
@@ -191,8 +233,11 @@ function plugin(cl) {
             },
             animationDuration: { type: "number", minimum: 0, default: 0, description: "Seconds a window takes to move with Hammerspoon; 0 moves it at once." },
             layouts: {
-                type: "array", items: { type: "object", additionalProperties: false, required: ["title", "unit"], properties: { title: { type: "string", description: "The name of the layout." }, unit: { type: "array", description: "x, y, width and height, as fractions of the screen: [0, 0, 0.5, 1] is the left half.", items: { type: "number" }, minItems: 4, maxItems: 4 } } }, default: [],
-                description: "Your own layouts for Move to Layout….",
+                type: "array", items: { type: "object", additionalProperties: false, required: ["title"], properties: { title: { type: "string", description: "The name of the layout." }, unit: { type: "array", description: "x, y, width and height, as fractions of the screen: [0, 0, 0.5, 1] is the left half.", items: { type: "number" }, minItems: 4, maxItems: 4 },
+                    x: { type: "number", description: "The left edge in points, from the left of the screen." }, y: { type: "number", description: "The top edge in points, from below the menu bar." },
+                    width: { type: "number", exclusiveMinimum: 0, description: "The width in points." }, height: { type: "number", exclusiveMinimum: 0, description: "The height in points." },
+                } }, default: [],
+                description: "Your own layouts for Move to Layout…. Each has a unit, or values in points, or both: a value in points goes before its part of the unit. What is left out stays as the window has it.",
             },
         },
         commands: [
@@ -210,7 +255,7 @@ function plugin(cl) {
                 () => cl.host.windows.toggleFullScreen(win.window)), { symbol: "arrow.up.left.and.arrow.down.right", toggled: "isFullScreen" }),
             command("moveToNextScreen", "Move to Next Screen", (win) => dispatch(win, { id: "moveToNextScreen", title: "Move to Next Screen" },
                 () => cl.host.windows.moveToNextScreen(win.window, cl.setting("animationDuration"))), { symbol: "display.2" }),
-            ...LAYOUTS.map((layout) => command(layout.id, layout.title, (win) => move(win, layout), { symbol: layout.symbol, keywords: layout.id === "maximise" ? ["maximize", "zoom"] : ["snap", "tile"] })),
+            ...LAYOUTS.map((layout) => command(layout.id, layout.title, (win) => move(win, layout), { symbol: layout.symbol, keywords: KEYWORDS[layout.id] ?? ["snap", "tile"] })),
             command("move", "Move to Layout…", (win, { layout }) => {
                 const found = typeof layout === "string"
                     ? [...cl.setting("layouts"), ...LAYOUTS].find((each) => each.title.toLowerCase() === layout.toLowerCase()) : layout
@@ -244,4 +289,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { unitFrame, LAYOUTS })
+module.exports = Object.assign(plugin, { layoutFrame, LAYOUTS })

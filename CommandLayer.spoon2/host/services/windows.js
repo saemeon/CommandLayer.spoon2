@@ -48,6 +48,8 @@ module.exports = (host) => {
                 const win = hs.window.focusedWindow()
                 return win?.isStandard ? describeWindow(win) : null
             },
+            /** A window as it is now, or null when it is gone. */
+            get: (id) => describeWindow(hs.window.forID(id)),
             focus(id) {
                 const win = hs.window.forID(id)
                 if (!win) return false

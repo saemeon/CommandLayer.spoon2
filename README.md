@@ -52,7 +52,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 <summary>Apps, windows and desktops</summary>
 
 - [Applications](docs/reference.md#applications): open, switch to, hide or quit an app
-- [Windows](docs/reference.md#windows): go to a window; halves, thirds, corners, next screen, your own layouts
+- [Windows](docs/reference.md#windows): go to a window; halves, thirds, fourths, sixths, corners, next screen, your own layouts
 - [Spaces](docs/reference.md#spaces): go to a desktop, add or remove one
 - [App Menus](docs/reference.md#app-menus): run any menu item of the app in front
 - [Displays](docs/reference.md#displays): resolution, brightness and the main display

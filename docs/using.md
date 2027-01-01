@@ -117,11 +117,21 @@ It waits twice as long for you to go on, and stops after five minutes. The text 
 
 ## Windows
 
-`windows ` lists the open windows, and a pick goes to one. "Window: Left Half" and its like move the window in front: halves, thirds, corners, full screen and the next screen. "Window: Move to Layout…" also has layouts of your own, each with its left edge, top edge, width and height as shares of the screen:
+`windows ` lists the open windows, and a pick goes to one. "Window: Left Half" and its like move the window in front: halves, thirds, fourths (columns), sixths, corners, full height or width, full screen and the next screen. "Window: Move to Layout…" also has layouts of your own, each with its left edge, top edge, width and height as shares of the screen:
 
 ```json
-"windows.layouts": [{ "title": "Reading", "unit": [0.2, 0, 0.6, 1] }]
+"windows.layouts": [
+    { "title": "Reading", "unit": [0.2, 0, 0.6, 1] },
+    { "title": "Recording", "x": 100, "y": 50, "width": 1280, "height": 720 },
+    { "title": "Side Column", "unit": [1, 0, 0, 1], "width": 420 }
+]
 ```
+
+- `x`, `y`, `width` and `height` are in points. `x` and `y` are counted from the top left corner of the screen, without the menu bar and the Dock.
+- Each goes before its part of `unit`. Side Column is 420 points wide at the right edge: a window with a width or height in points moves back onto the screen when it does not fit.
+- What is left out stays as the window has it: `{ "title": "Laptop Size", "width": 1280, "height": 800 }` changes the size only.
+
+`windows.provider` lets Rectangle, yabai, AeroSpace or Raycast move the windows. A move that the tool does not have says so; none of them has your own layouts.
 
 ## Menu items of an app
 

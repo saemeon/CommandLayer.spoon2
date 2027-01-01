@@ -20,7 +20,7 @@ function launcher({ settings, focused = WINDOWS[0], ok = true, windows = WINDOWS
             windows: {
                 list: (source) => { calls.push(["list", source]); return windows },
                 observe: () => calls.push(["observe"]), unobserve: () => calls.push(["unobserve"]),
-                focused: () => focused,
+                focused: () => focused, get: (id) => windows.find((each) => each.id === id) ?? null,
                 focus: record("focus"), close: record("close"), minimize: record("minimize"),
                 toggleFullScreen: record("toggleFullScreen"), setFrame: record("setFrame"), moveToNextScreen: record("moveToNextScreen"),
             },
@@ -34,12 +34,33 @@ describe("windows", () => {
         assert.deepEqual(launcher().problems, [])
     })
 
-    it("works out a unit's frame on a screen that is not at the origin", () => {
-        const { unitFrame } = plugin("windows")
-        assert.deepEqual(unitFrame(SCREEN, [0.5, 0, 0.5, 1]), { x: 2232, y: 25, w: 720, h: 875 })
-        assert.deepEqual(unitFrame(SCREEN, [1 / 3, 0, 1 / 3, 1]), { x: 1992, y: 25, w: 480, h: 875 })
-        assert.deepEqual(unitFrame(SCREEN, [0.5, 0.5, 0.5, 0.5]), { x: 2232, y: 463, w: 720, h: 438 })
-        assert.deepEqual(unitFrame(SCREEN, [0.15, 0.1, 0.7, 0.8]), { x: 1728, y: 113, w: 1008, h: 700 })
+    it("works out a layout's frame on a screen that is not at the origin", () => {
+        const { layoutFrame, LAYOUTS } = plugin("windows")
+        const now = { x: 2500, y: 300, w: 600, h: 400 }
+        const builtin = (id) => layoutFrame(SCREEN, LAYOUTS.find((layout) => layout.id === id), now)
+        const expected = {
+            rightHalf: [2232, 25, 720, 875], middleThird: [1992, 25, 480, 875], bottomRight: [2232, 463, 720, 438],
+            maximiseHeight: [2500, 25, 600, 875], maximiseWidth: [1512, 300, 1440, 400],
+            firstFourth: [1512, 25, 360, 875], secondFourth: [1872, 25, 360, 875], thirdFourth: [2232, 25, 360, 875], lastFourth: [2592, 25, 360, 875],
+            topLeftSixth: [1512, 25, 480, 438], topMiddleSixth: [1992, 25, 480, 438], topRightSixth: [2472, 25, 480, 438],
+            bottomLeftSixth: [1512, 463, 480, 438], bottomMiddleSixth: [1992, 463, 480, 438], bottomRightSixth: [2472, 463, 480, 438],
+        }
+        for (const [id, [x, y, w, h]] of Object.entries(expected)) assert.deepEqual(builtin(id), { x, y, w, h }, id)
+    })
+
+    it("takes sizes and offsets in points before shares, and keeps what a layout leaves out", () => {
+        const { layoutFrame } = plugin("windows")
+        const now = { x: 2500, y: 300, w: 600, h: 400 }
+        for (const [layout, [x, y, w, h]] of /** @type {[any, number[]][]} */ ([
+            [{ x: 100, y: 50, width: 1280, height: 720 }, [1612, 75, 1280, 720]],
+            [{ width: 400 }, [2500, 300, 400, 400]],
+            // 2500 + 800 is past the right edge at 2952, and 300 + 700 past the bottom at 900.
+            [{ width: 800, height: 700 }, [2152, 200, 800, 700]],
+            [{ width: 2000 }, [1512, 300, 2000, 400]],
+            [{ unit: [1, 0, 0, 1], width: 420 }, [2532, 25, 420, 875]],
+            [{ unit: [0, 0, 0.5, 1], x: 0, y: 30 }, [1512, 55, 720, 875]],
+            [{ x: 1000, width: 800 }, [2512, 300, 800, 400]],
+        ])) assert.deepEqual(layoutFrame(SCREEN, layout, now), { x, y, w, h }, JSON.stringify(layout))
     })
 
     it("lists windows in the order it gets them with the one you were in last", async () => {
@@ -160,6 +181,28 @@ describe("windows", () => {
         assert.match(kernel.getProblems().map((problem) => problem.message).join("\n"), /windows.layouts, entry 2, unit: needs 4 values/)
     })
 
+    it("moves to a layout in points from where the window is now, and reports one that says nothing", async () => {
+        const moved = [win(11, "Inbox", "Mail", { frame: { x: 1600, y: 100, w: 500, h: 300 } })]
+        const settings = '{ "windows.layouts": [{ "title": "Wide", "width": 900 }, { "title": "Empty" }, { "title": "Flat", "height": 0 }] }'
+        const { kernel, host, timers, actions } = launcher({ settings, windows: moved })
+        for (const fn of timers.splice(0)) fn()
+        await kernel.executeCommand("windows.move", { layout: "wide" })
+        await kernel.executeCommand("windows.maximiseHeight")
+        assert.deepEqual(actions().filter(([name]) => name === "setFrame"),
+            [["setFrame", 11, { x: 1600, y: 100, w: 900, h: 300 }, 0], ["setFrame", 11, { x: 1600, y: 25, w: 500, h: 875 }, 0]])
+        await kernel.executeCommand("windows.move", { layout: "empty" })
+        assert.deepEqual(host.alerts, ['There is no layout "empty"'])
+        const messages = kernel.getProblems().map((problem) => problem.message)
+        assert.equal(messages.length, 2, messages.join("\n"))
+        assert.match(messages.join("\n"), /entry 3, height[\s\S]*"Empty" needs a unit, or one of x, y, width and height/)
+    })
+
+    it("says so when the window to move is gone", async () => {
+        const { kernel, host, actions } = launcher({ windows: [] })
+        await kernel.executeCommand("windows.leftHalf")
+        assert.deepEqual([host.alerts, actions()], [["Inbox is gone"], []])
+    })
+
     it("says so when a layout has no such name or the window did not move", async () => {
         const { kernel, host } = launcher({ ok: false })
         await kernel.executeCommand("windows.move", { layout: "nowhere" })
@@ -236,6 +279,22 @@ describe("windows.provider", () => {
             [YABAI, "-m", "window", "14", "--display", "next", "focus on 12"],
             [YABAI, "-m", "window", "14", "--toggle", "native-fullscreen", "focus on 12"],
         ])
+    })
+
+    it("sends fourths and sixths to each tool that has them, and says who lacks full height or width", async () => {
+        const ids = ["firstFourth", "secondFourth", "thirdFourth", "lastFourth", "topLeftSixth", "topMiddleSixth", "topRightSixth", "bottomLeftSixth", "bottomMiddleSixth", "bottomRightSixth", "maximiseHeight", "maximiseWidth"]
+        const names = ["first-fourth", "second-fourth", "third-fourth", "last-fourth", "top-left-sixth", "top-center-sixth", "top-right-sixth", "bottom-left-sixth", "bottom-center-sixth", "bottom-right-sixth", "maximize-height", "maximize-width"]
+        const all = async (made) => { for (const id of ids) await made.kernel.executeCommand(`windows.${id}`); return made }
+        const raycast = await all(provided("raycast", { installed: [RAYCAST] }))
+        assert.deepEqual([raycast.log.map((call) => call[2].split("/").pop()), raycast.host.alerts], [names, []])
+        const rectangle = await all(provided("rectangle", { installed: [RECTANGLE] }))
+        assert.deepEqual([rectangle.log.map((call) => call[2].split("=").pop()), rectangle.host.alerts], [names.slice(0, -1), ['Rectangle has no "Maximise Width"']])
+        const yabai = await all(provided("yabai", { installed: [YABAI] }))
+        assert.deepEqual(yabai.log.map((call) => call[5]), [
+            "1:4:0:0:1:1", "1:4:1:0:1:1", "1:4:2:0:1:1", "1:4:3:0:1:1",
+            "2:3:0:0:1:1", "2:3:1:0:1:1", "2:3:2:0:1:1", "2:3:0:1:1:1", "2:3:1:1:1:1", "2:3:2:1:1:1",
+        ])
+        assert.deepEqual(yabai.host.alerts, ['yabai has no "Maximise Height"', 'yabai has no "Maximise Width"'])
     })
 
     it("sends the next screen and full screen to AeroSpace, and says it has no layouts", async () => {
@@ -342,6 +401,7 @@ describe("the windows service", () => {
 
     it("brings a window out of the Dock, gives it focus and raises it", () => {
         const { windows, log } = service({ windows: WINDOWS_OF })
+        assert.deepEqual([windows.get(2).minimized, windows.get(99)], [true, null])
         assert.deepEqual([windows.focus(1), windows.focus(2), windows.focus(99)], [true, true, false])
         assert.deepEqual(log, [["focus", 1], ["raise", 1], ["unminimize", 2], ["focus", 2], ["raise", 2]])
     })
