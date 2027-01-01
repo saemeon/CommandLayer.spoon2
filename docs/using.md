@@ -7,7 +7,7 @@ This page explains what needs a word. Every plugin, prefix and setting is in the
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
 
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
-- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
+- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
 - When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [Permissions](#permissions)
 
@@ -176,6 +176,11 @@ The app has to run once after each reload before its items are there. A pick sta
 
 `downloads ` lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
 
+`screenshots ` lists your screenshots, the latest first, with the same actions. "Paste Latest Screenshot" pastes the newest one into the app in front, as a file that you copied in Finder. It then stays on the clipboard.
+- The folder is the one that macOS saves screenshots in: press `shift+cmd+5`, then Options. Only screenshots that are still in that folder count.
+- While the small preview is in the corner of the screen, macOS has not saved the file yet, and the screenshot before it is pasted. To avoid the wait, switch "Show Floating Thumbnail" off in the same Options.
+- An app that takes no files pastes the name of the file, or nothing.
+
 These work on the files selected in Finder, and with `cmd+k` on any file:
 - "Quick Look" shows a file without opening it.
 - "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
@@ -183,12 +188,43 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 
 "New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
 
+### Collect files, then act on all
+
+"Add to Collection" is under `cmd+k` on any file or folder, and the list stays open for the next one. In Finder it takes what is selected. `collection ` shows what you collected, from as many folders as you like.
+
+- Pick "All 3 Items" and then an action, such as Copy, Compress, Move to…, Send by Email or Make Smaller. It runs on all of them, as on a selection of several files in Finder. An action that is for one file, such as Open in Terminal, takes the first. Compress takes files of one folder only.
+- "Remove from Collection" takes one out, and "Clear Collection" all. The files stay where they are.
+- A file that was moved or deleted leaves the collection. So after Move to… it is empty.
+- The collection is in memory only. It is gone when Hammerspoon reloads or your settings change.
+
+### Go to a folder in an Open or Save dialog
+
+Experimental, off at first, and not yet proved on screen: switch on the plugin Open and Save Dialogs, or set `"filedialog.enabled": true`.
+
+With such a dialog in front, open the launcher, find a folder, press `cmd+k` and pick "Go to Folder in Dialog…". The launcher opens macOS's own field for a folder (`shift+cmd+G`), types the path and presses return. It presses return only when that field holds your folder. Otherwise it stops and says so, and nothing is opened or saved. An app with a dialog of its own, not that of macOS, does not work.
+
 ## Pictures
 
 "Resize Image…", "Convert Image…" and "Rotate Image…" change the pictures selected in Finder. They are also under `cmd+k` on a picture. The result is a new file beside the original, such as `photo 1280px.jpg`. No file is ever replaced.
 
 - The size is that of the longer side in pixels. Pick one, or type a number. A smaller picture is made larger.
 - A picture becomes PNG, JPEG, HEIC or TIFF. macOS can read WebP but not write it, so convert such a picture before you resize or rotate it.
+
+## PDFs
+
+These work on the PDFs selected in Finder, and with `cmd+k` on a PDF. The result is new and beside the original, which stays as it is. No file is ever replaced.
+
+- "Split into Pages" makes a folder, such as `report pages`, with a PDF for each page.
+- "Extract Text" makes a text file, `report.txt`. A scan is only a picture and has no text, and then no file is made.
+- "Make Smaller" makes `report small.pdf` and says both sizes.
+
+What to expect of Make Smaller:
+- It helps most with scans and photos in a high resolution. In tests, an A4-size scan page with 300 dots per inch became a quarter of its size, and one with 600 a twentieth. macOS's filter Reduce File Size draws the pictures anew with 144 dots per inch. That is good on a screen and soft on paper, so keep the original for printing.
+- A PDF of text gets a little smaller, about a tenth, and looks the same. Only qpdf packs it anew.
+- Pictures with a low resolution do not get smaller. When nothing helps, it says so and makes no file.
+- A protected PDF keeps its protection, so its pictures stay as they are. One that needs a password to open cannot be read.
+
+Split and Make Smaller need [qpdf](https://qpdf.readthedocs.io): `brew install qpdf`. Extract Text needs pdftotext: `brew install poppler`.
 
 ## Text and questions
 

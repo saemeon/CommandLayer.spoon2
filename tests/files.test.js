@@ -263,6 +263,52 @@ describe("files", () => {
         })
     })
 
+    describe("screenshots", () => {
+        const line = (path, time) => `${path}   kMDItemFSCreationDate = 2026-12-31 ${time} +0000`
+        const made = ({ location, found = "", code = 0, written = true }) => {
+            const [copied, keys, asked] = [[], [], []]
+            const world = setup([plugin("workbench"), plugin("apps"), plugin("files"), plugin("system")], { services: {
+                home: "/me", expand: (path) => path.replace(/^~/, "/me"), fs: { isDirectory: () => false, list: () => [] }, applications: { running: () => [], frontmost: () => ({ id: "x", name: "X" }) },
+                clipboard: { writeFiles: (paths) => { copied.push(paths); return written } }, after: (seconds, fn) => fn(), keyStroke: (modifiers, key) => keys.push([...modifiers, key]),
+            } })
+            world.host.answers = (command, args) => {
+                if (command === "/usr/bin/defaults") return location === undefined ? { code: 1, stderr: "does not exist" } : { stdout: `${location}\n` }
+                if (args.includes("kMDItemFSCreationDate")) { asked.push(args); return { code, stdout: found } }
+                return null
+            }
+            return Object.assign(world, { copied, keys, asked })
+        }
+        const found = [line("/me/Shots/Bildschirmfoto 1.png", "08:00:00"), line("/me/Shots/b.png", "10:00:00"), line("/me/Shots/old/c.png", "11:00:00")].join("\n")
+
+        it("pastes the newest one of the folder in macOS's setting, as a file", async () => {
+            const { kernel, host, copied, keys, asked } = made({ location: "~/Shots/", found })
+            await kernel.executeCommand("files.pasteLatestScreenshot")
+            assert.deepEqual(asked.map((args) => args.slice(0, 2)), [["-onlyin", "/me/Shots"]])
+            assert.match(asked[0].at(-1), /kMDItemIsScreenCapture == 1 && .* != "public\.movie"/)
+            assert.deepEqual([copied, keys, host.alerts], [[["/me/Shots/b.png"]], [["cmd", "v"]], []])
+        })
+
+        it("looks on the desktop without that setting, and presses no key when there is none", async () => {
+            const { kernel, host, copied, keys, asked } = made({})
+            await kernel.executeCommand("files.pasteLatestScreenshot")
+            assert.equal(asked[0][1], "/me/Desktop")
+            assert.deepEqual([copied, keys, host.alerts], [[], [], ["No screenshot found in ~/Desktop"]])
+        })
+
+        it("presses no key when the file could not be copied", async () => {
+            const { kernel, host, keys } = made({ location: "/me/Shots", found, written: false })
+            await kernel.executeCommand("files.pasteLatestScreenshot")
+            assert.deepEqual([keys, host.alerts], [[], ["Could not copy the file"]])
+        })
+
+        it("lists them as files, the latest first", async () => {
+            const { kernel, host } = made({ location: "/me/Shots", found })
+            kernel.enter({ query: "screenshots " })
+            for (let i = 0; i < 5; i++) await tick()
+            assert.deepEqual(host.view.rows.map(({ label, kind }) => [label, kind]), [["b.png", "file"], ["Bildschirmfoto 1.png", "file"]])
+        })
+    })
+
     it("moves the files into a folder, and never over one that is there", async () => {
         const there = new Set(["/t/b.txt"])
         const moves = []

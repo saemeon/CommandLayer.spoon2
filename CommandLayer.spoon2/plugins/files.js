@@ -71,6 +71,9 @@ function parseLine(text) {
 const UNFINISHED = /\.(crdownload|download|part|partial)$/i
 const DOWNLOADED_DAYS = 365
 
+// macOS marks each screenshot for Spotlight, so its name can be in any language. A recording has the mark too.
+const SCREENSHOT = 'kMDItemIsScreenCapture == 1 && kMDItemContentTypeTree != "public.movie"'
+
 const withoutSlash = (path) => path.length > 1 ? path.replace(/\/$/, "") : path
 const nameOf = (path) => withoutSlash(path).slice(withoutSlash(path).lastIndexOf("/") + 1)
 const parentOf = (path) => withoutSlash(path).slice(0, withoutSlash(path).lastIndexOf("/")) || "/"
@@ -131,6 +134,27 @@ function plugin(cl) {
         if (code !== 0) { cl.log("error", `mdfind: ${stderr}`); return [] }
         return parseRecent(stdout, "kMDItemDateAdded").filter((path) => parentOf(path) === folder && !UNFINISHED.test(path)).slice(0, cl.setting("recentLimit"))
     }
+
+    // Where macOS saves them: its setting `location`, or the desktop while there is none.
+    async function screenshotFolder() {
+        const { code, stdout } = await cl.exec("/usr/bin/defaults", ["read", "com.apple.screencapture", "location"])
+        return withoutSlash(cl.host.expand(code === 0 && stdout.trim() || "~/Desktop"))
+    }
+
+    async function screenshots(signal) {
+        const folder = await screenshotFolder()
+        const { code, stdout, stderr } = await cl.exec("/usr/bin/mdfind", ["-onlyin", folder, "-attr", "kMDItemFSCreationDate", SCREENSHOT], { signal })
+        if (signal?.aborted) return []
+        if (code !== 0) { cl.log("error", `mdfind: ${stderr}`); return [] }
+        return parseRecent(stdout, "kMDItemFSCreationDate").filter((path) => parentOf(path) === folder).slice(0, cl.setting("recentLimit"))
+    }
+
+    async function pasteLatestScreenshot() {
+        const [path] = await screenshots()
+        if (!path) { cl.alert(`No screenshot found in ${short(await screenshotFolder())}`); return undefined }
+        return cl.executeCommand("system.paste", { paths: [path] })
+    }
+
     const kindOf = (path) => cl.host.fs.isDirectory(path) ? "folder" : "file"
 
     async function openLatestDownload() {
@@ -272,11 +296,11 @@ function plugin(cl) {
 
     return {
         name: "files", displayName: "Files",
-        description: "Lists recent files and finds files by name, with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. A second list has your downloads, the latest first.",
+        description: "Lists recent files and finds files by name, with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. Two more lists have your downloads and your screenshots, the latest first. Pastes the latest screenshot.",
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             recentDays: { type: "integer", minimum: 1, default: 7, description: "How many days back a file counts as recently used." },
-            recentLimit: { type: "integer", minimum: 1, default: 25, description: "At most this many recent files before anything is typed, and downloads." },
+            recentLimit: { type: "integer", minimum: 1, default: 25, description: "At most this many recent files before anything is typed, downloads and screenshots." },
             searchLimit: { type: "integer", minimum: 1, default: 200, description: "At most this many files found by typing." },
             searchRoot: { type: "string", default: "~", description: "The folder file search looks in." },
             downloadsFolder: { type: "string", default: "~/Downloads", description: "The folder of your downloads. Spotlight must know it." },
@@ -308,10 +332,15 @@ function plugin(cl) {
                 args: { target, folder: { kind: "folder", pick: "files", placeholder: "Type the name or path of a folder" } }, run: moveTo,
             },
             { id: "files.openLatestDownload", title: "Open Latest Download", category: "File", icon: { symbol: "arrow.down.circle" }, run: openLatestDownload },
+            {
+                id: "files.pasteLatestScreenshot", title: "Paste Latest Screenshot", category: "Screenshot", keywords: ["insert", "picture", "capture"], icon: { symbol: "photo" },
+                run: pasteLatestScreenshot,
+            },
         ],
         sources: {
             "files.recent": { mode: "list", kinds: ["file"], pickers: ["files"], rows: recentRows },
             "files.downloads": { mode: "list", kinds: ["file", "folder"], pickers: ["files.downloads"], rows: async (query, ctx, signal) => (await downloads(signal)).map((path) => row(path, kindOf(path))) },
+            "files.screenshots": { mode: "list", kinds: ["file"], pickers: ["files.screenshots"], rows: async (query, ctx, signal) => (await screenshots(signal)).map((path) => row(path, "file")) },
             "files.path": { mode: "search", kinds: ["file", "folder"], pickers: ["files", "root"], rows: pathRows },
             "files.search": { mode: "search", kinds: ["file", "folder"], pickers: ["files"], rows: searchRows },
         },
@@ -319,6 +348,7 @@ function plugin(cl) {
         pickers: [
             { name: "files", description: "Files you used lately, and any file by its name once you type.", title: "Files", prefix: "files ", placeholder: "Search files by name", empty: "No files" },
             { name: "files.downloads", description: "What came into your Downloads folder, the latest first.", title: "Downloads", prefix: "downloads ", placeholder: "The latest downloads", empty: "No downloads", order: "given" },
+            { name: "files.screenshots", description: "The screenshots in the folder where macOS saves them, the latest first.", title: "Screenshots", prefix: "screenshots ", placeholder: "The latest screenshots", empty: "No screenshots", order: "given" },
         ],
         keybindings: [{ key: "cmd+p", command: "quickOpen", args: { query: "files " } }],
         context: {
