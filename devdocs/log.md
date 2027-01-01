@@ -1839,3 +1839,11 @@ Owner: "maybe also we should just clearly in the documentation describe how this
 
 ## [2027-01-01] finding | RuleEngine brings rules, not events
 [RuleEngine](https://github.com/0x3444ac53/hs2-RuleEngine) (MIT, 1.1.0) was read, not run. It has sources, a filter and rules with an action, all written as functions in `init.js`. It brings no source for a display, an app or a time: one wraps a watcher of Hammerspoon with `fromSubscription`, which needs something with `start` and `stop`, such as a path watcher. An action can call `executeCommand`. So it helps with many rules on one event, such as sorting Downloads, and replaces neither Shortcuts nor MacWatcher.
+
+## [2027-01-01] decision | Full integrations belong in Spoons or apps
+Owner: "its not our goal to provide full ai integration. if someone builds a spoont that, in the HS chooser lets you interact with AI, we dispatch to it. but not integate it ourself", and "generally, such full fledged integatiosn like ai belong to spoons". Written down in `docs/how-it-works.md`, with a line in the README.
+- Snippets stays a small plugin: it is a list that pastes. The expansion while typing is the Spoon Snippets by treyg, whose snippets the launcher lists already.
+- Widgets are open again (owner): a way to run a command from outside. Apple's Shortcuts widget runs a shortcut, and a shortcut can open the address of a command. Not tried.
+
+## [2027-01-01] done | New files, templates and recent documents (0.138.0)
+The list `new ` gathers by title or the keyword `new`, and names no plugin. Recent documents come from the app's own File menu, so only while it runs: Spotlight does not know which app opened a file, and macOS's own lists could not be read ("Operation not permitted").

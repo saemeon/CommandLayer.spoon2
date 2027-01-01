@@ -80,6 +80,26 @@ Much of what the launcher does is no part of the core, but made of these parts. 
 
 The **core** connects these parts and keeps the order of the steps. It knows no app and no tool, and it never calls Hammerspoon: the **host** does that for it. Ranker and presenter come from plugins and can be replaced. If one of them fails, the core goes on without it.
 
+## Where the limits are
+
+The launcher finds a command, asks for what is missing and passes it on. What needs more than that is a program of its own and belongs in a Spoon or an app. The launcher can then open it and run its actions.
+
+| Not built in | What the launcher does |
+| --- | --- |
+| A chat with an AI | Opens your question in Claude, ChatGPT, Gemini or Perplexity |
+| A history of the clipboard | Opens [Maccy](reference.md#maccy) |
+| Text that appears while you type | Lists the snippets of the Spoon [Snippets](https://github.com/treyg/hs2-spoons), which does it |
+| Notes | Finds and makes them in Apple Notes and Obsidian |
+| Weather, flights or shares | Opens the page or app you choose, with a link of your own |
+
+Ask three questions about an idea:
+
+- **Does it watch or remember something all the time**, such as every key you type or every copy? Then it is a Spoon or an app.
+- **Does it need a window of its own** to work in, such as a chat? Then it is a Spoon or an app.
+- **Is it one action or one list** of something that exists already? Then it is a small plugin.
+
+A Spoon needs no plugin to be in the launcher: the actions that it declares are found once it is loaded. If someone writes a Spoon for a chat with an AI, the launcher opens it that way.
+
 ## Loading
 
 Plugins load in this order:
