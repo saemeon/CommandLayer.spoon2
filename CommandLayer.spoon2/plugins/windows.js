@@ -103,6 +103,10 @@ const KEYWORDS = {
     ...Object.fromEntries(["firstFourth", "secondFourth", "thirdFourth", "lastFourth"].map((id) => [id, ["snap", "tile", "quarter", "column"]])),
 }
 
+// The saved arrangements, in the person's folder. `version` is for a later form of the file.
+const FILE = "arrangements.json"
+const VERSION = 1
+
 const FOCUS_SECONDS = 0.05
 const FOCUS_TRIES = 20
 
@@ -144,6 +148,27 @@ function placedFrame({ display, screen: was, frame }, displays) {
     if (!is) return null
     const unit = [(frame.x - was.x) / was.w, (frame.y - was.y) / was.h, frame.w / was.w, frame.h / was.h]
     return layoutFrame(is, { unit }, frame)
+}
+
+/**
+ * Finds the open window for each saved one: the same window while it lives, then one of the same app with the same title, then the app's others in order.
+ * @param {{ id: number, app: string, appId: string | null, title: string }[]} saved
+ * @param {{ id: number, app: string, appId: string | null, title: string }[]} open The ones to take first come first
+ * @returns {any[]} For each saved window the open one, or undefined
+ */
+function matchWindows(saved, open) {
+    const free = new Set(open)
+    const found = new Map()
+    const sameApp = (one, other) => (one.appId ?? one.app) === (other.appId ?? other.app)
+    for (const fits of [(one, other) => one.id === other.id, (one, other) => one.title === other.title, () => true]) {
+        for (const entry of saved.filter((each) => !found.has(each))) {
+            const win = [...free].find((each) => sameApp(entry, each) && fits(entry, each))
+            if (!win) continue
+            found.set(entry, win)
+            free.delete(win)
+        }
+    }
+    return saved.map((entry) => found.get(entry))
 }
 
 const POINTS = ["x", "y", "width", "height"]
@@ -260,6 +285,89 @@ function plugin(cl) {
         }
     })
 
+    // ----- arrangements: where all windows are, under a name -----
+
+    /** @type {{ text: string | null, arrangements: any[], isBroken: boolean }} */
+    let last = { text: null, arrangements: [], isBroken: false }
+
+    // Looked at again only when the text is another one, so a mistake is one problem.
+    function readArrangements() {
+        const text = cl.host.readUserFile?.(FILE) ?? null
+        if (text === last.text) return last
+        last = { text, arrangements: [], isBroken: false }
+        if (text === null) return last
+        const broken = (reason) => { last.isBroken = true; cl.problem(`${FILE} ${reason}`); return last }
+        let value
+        try { value = JSON.parse(text) } catch (error) { return broken(`does not parse: ${error.message}`) }
+        if (value?.version > VERSION) return broken("was written by a newer version of the launcher")
+        const fits = Array.isArray(value?.arrangements) && value.arrangements.every((each) => typeof each?.name === "string" && Array.isArray(each.windows))
+        if (!fits) return broken("has no list of arrangements")
+        last.arrangements = value.arrangements
+        return last
+    }
+
+    function writeArrangements(arrangements) {
+        if (cl.host.writeUserFile(FILE, JSON.stringify({ version: VERSION, arrangements }, null, 2)) === false) { cl.alert(`${FILE} could not be written`); return false }
+        cl.invalidate("windows.arrangements")
+        return true
+    }
+
+    const sameName = (name) => (each) => each.name.toLowerCase() === name.trim().toLowerCase()
+    const nameOf = (arrangement) => typeof arrangement === "string" ? arrangement : String(arrangement?.id ?? "")
+    const findArrangement = (name) => readArrangements().arrangements.find(sameName(name))
+
+    function saveArrangement(name) {
+        const { arrangements, isBroken } = readArrangements()
+        if (isBroken) { cl.alert(`${FILE} has a mistake, so nothing was saved`); return }
+        // A window in full screen has a desktop of its own and takes no frame.
+        const windows = cl.host.windows.list("ordered").filter((win) => win.frame && win.display && !cl.host.windows.isFullScreen(win.id))
+            .map((win) => ({ id: win.id, app: win.app, appId: win.appId, title: win.title, ...placeOf(win) }))
+        if (!windows.length) { cl.alert("There are no windows to save"); return }
+        const made = { name: name.trim(), windows }
+        const isNew = !arrangements.some(sameName(name))
+        if (writeArrangements(isNew ? [...arrangements, made] : arrangements.map((each) => sameName(name)(each) ? made : each))) {
+            cl.alert(`Saved ${windows.length === 1 ? "1 window" : `${windows.length} windows`} as ${made.name}`)
+        }
+    }
+
+    function restoreArrangement(name) {
+        const provider = PROVIDERS[cl.setting("provider")]
+        if (provider) { cl.alert(`${provider.title} has no "Restore Arrangement"`); return }
+        const found = findArrangement(name)
+        if (!found) { cl.alert(`There is no arrangement "${name}"`); return }
+        const { windows } = cl.host
+        // Those on this desktop first, for an app that has windows on several.
+        const here = windows.list("ordered")
+        const open = [...here, ...windows.list("all").filter((win) => !here.some((each) => each.id === win.id))]
+        const displays = windows.displays()
+        const left = { "No window of": new Set(), "Display not connected": new Set(), "Could not move": new Set() }
+        for (const [index, win] of matchWindows(found.windows, open).entries()) {
+            const saved = found.windows[index]
+            const frame = placedFrame(saved, displays)
+            if (!win) { left["No window of"].add(saved.app); continue }
+            if (!frame) { left["Display not connected"].add(saved.display.name); continue }
+            if (win.minimized) windows.unminimize(win.id)
+            if (!win.frame || !win.display || windows.isFullScreen(win.id) || !put(win, frame)) left["Could not move"].add(win.title || win.app)
+        }
+        const lines = Object.entries(left).filter(([, names]) => names.size).map(([reason, names]) => `${reason}: ${[...names].join(", ")}`)
+        if (lines.length) cl.alert([found.name, ...lines].join("\n"))
+    }
+
+    function deleteArrangement(name) {
+        if (!findArrangement(name)) { cl.alert(`There is no arrangement "${name}"`); return }
+        writeArrangements(readArrangements().arrangements.filter((each) => !sameName(name)(each)))
+    }
+
+    const arrangementRows = () => readArrangements().arrangements.map(({ name, windows }) => {
+        const arrangement = { kind: "windowArrangement", id: name, label: name }
+        return {
+            ...arrangement, description: `Window arrangement · ${[...new Set(windows.map((win) => win.app))].join(", ")}`, keywords: ["arrangement", "windows"],
+            icon: { symbol: "rectangle.3.group" }, command: "windows.restoreArrangement", args: { arrangement },
+        }
+    })
+
+    const whichArrangement = { kind: "windowArrangement", pick: "windows.arrangements", placeholder: "Which arrangement", empty: "No arrangements. Save Arrangement makes one" }
+
     const asked = { kind: "window", pick: "windows", placeholder: "Which window" }
     const current = { ...asked, current: "focusedWindow", preferCurrent: true }
     const command = (id, title, run, more = {}) => ({
@@ -269,7 +377,7 @@ function plugin(cl) {
 
     return {
         name: "windows", displayName: "Windows",
-        description: "Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, fourths, sixths, full screen, next screen or your own layouts, and puts it back. Hammerspoon moves the window, or the window manager you choose in the settings.",
+        description: "Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, fourths, sixths, full screen, next screen or your own layouts, and puts it back. Saves where all windows are. Hammerspoon moves them, or the window manager you choose in the settings.",
         configuration: {
             source: {
                 type: "string", default: "recent", enum: ["recent", "ordered", "visible", "all"],
@@ -307,6 +415,21 @@ function plugin(cl) {
                 () => cl.host.windows.toggleFullScreen(win.window)), { symbol: "arrow.up.left.and.arrow.down.right", toggled: "isFullScreen" }),
             command("moveToNextScreen", "Move to Next Screen", moveToNextScreen, { symbol: "display.2" }),
             command("restore", "Restore", restore, { symbol: "arrow.uturn.backward", keywords: ["undo", "previous", "size"] }),
+            {
+                id: "windows.saveArrangement", title: "Save Arrangement ${query}", category: "Window", keywords: ["layout", "all windows"], icon: { symbol: "square.and.arrow.down" },
+                args: { name: { text: true, placeholder: "Name for the windows as they are now", validate: (text) => text.trim() ? undefined : "Type a name" } },
+                confirm: ({ name }) => findArrangement(name) ? `Replace the arrangement ${findArrangement(name).name}?` : null,
+                run: ({ name }) => saveArrangement(name),
+            },
+            {
+                id: "windows.restoreArrangement", title: "Restore Arrangement…", category: "Window", keywords: ["layout", "all windows"], icon: { symbol: "rectangle.3.group" },
+                args: { arrangement: whichArrangement }, run: ({ arrangement }) => restoreArrangement(nameOf(arrangement)),
+            },
+            {
+                id: "windows.deleteArrangement", title: "Delete Arrangement…", category: "Window", icon: { symbol: "trash" },
+                args: { arrangement: whichArrangement }, confirm: ({ arrangement }) => `Delete the arrangement ${nameOf(arrangement)}?`,
+                run: ({ arrangement }) => deleteArrangement(nameOf(arrangement)),
+            },
             ...LAYOUTS.map((layout) => command(layout.id, layout.title, (win) => move(win, layout), { symbol: layout.symbol, keywords: KEYWORDS[layout.id] ?? ["snap", "tile"] })),
             command("move", "Move to Layout…", (win, { layout }) => {
                 const found = typeof layout === "string"
@@ -317,6 +440,7 @@ function plugin(cl) {
         ],
         sources: {
             windows: { mode: "list", kinds: ["window"], pickers: ["root", "windows", "recent"], rows },
+            "windows.arrangements": { mode: "list", kinds: ["windowArrangement"], pickers: ["root"], rows: arrangementRows },
         },
         pickers: [
             { name: "windows", description: "The open windows of all apps. Return goes to the window.", title: "Open Windows", prefix: "windows ", placeholder: "Focus a window", empty: "No windows" },
@@ -341,4 +465,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { layoutFrame, placedFrame, LAYOUTS })
+module.exports = Object.assign(plugin, { layoutFrame, placedFrame, matchWindows, LAYOUTS })

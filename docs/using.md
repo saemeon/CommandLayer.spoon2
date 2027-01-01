@@ -133,7 +133,26 @@ It waits twice as long for you to go on, and stops after five minutes. The text 
 
 "Window: Restore" puts a window back where it was before the launcher last moved it. A second Restore undoes the first. The launcher remembers this until Hammerspoon 2 quits or reloads. It knows nothing of a move that you made with the mouse or another tool. When the display is no longer connected, the window stays and the launcher says so.
 
-`windows.provider` lets Rectangle, yabai, AeroSpace or Raycast move the windows. A move that the tool does not have says so; none of them has your own layouts. Restore is then the one of Rectangle or Raycast; yabai and AeroSpace have none.
+### All windows at once
+
+"Window: Save Arrangement" asks for a name and saves where the windows on your screens are now. The arrangement is then in the first list under its name, and a pick puts the windows back. "Delete Arrangement…" is among its actions (`cmd+k`). A key can name one:
+
+```json
+{ "key": "ctrl+alt+1", "global": true, "command": "windows.restoreArrangement", "args": { "arrangement": "Desk" } }
+```
+
+- Saved are the windows you can see on the desktops in front. Minimised windows, those on other desktops and those in full screen are not.
+- An app that is not open stays closed, and no window is opened. The launcher names the app, and puts the other windows back.
+- A window of a display that is not connected stays where it is, and the launcher names the display. On a display with another resolution, place and size are scaled.
+- Of several windows of one app, each gets its own place while it stays open. After that, the title decides, and then the order, front to back. Windows that are left over stay where they are.
+- A window that is minimised now comes out of the Dock. A window on another desktop gets its place there, as Hammerspoon 2 cannot move it to this one. Which window lies on top does not change.
+- "Window: Restore" puts a single window back where it was before.
+
+The arrangements are in `arrangements.json` in your folder, with the titles of the windows.
+
+### Another tool moves the windows
+
+`windows.provider` lets Rectangle, yabai, AeroSpace or Raycast move the windows. A move that the tool does not have says so; none of them has your own layouts or puts an arrangement back. Restore is then the one of Rectangle or Raycast; yabai and AeroSpace have none.
 
 ## Menu items of an app
 

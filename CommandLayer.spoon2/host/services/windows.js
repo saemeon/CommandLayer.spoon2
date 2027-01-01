@@ -69,6 +69,7 @@ module.exports = (host) => {
             },
             close: (id) => hs.window.forID(id)?.close() ?? false,
             minimize: (id) => hs.window.forID(id)?.minimize() ?? false,
+            unminimize: (id) => hs.window.forID(id)?.unminimize() ?? false,
             isFullScreen: (id) => hs.window.forID(id)?.isFullscreen ?? false,
             toggleFullScreen: (id) => hs.window.forID(id)?.toggleFullscreen() ?? false,
             setFrame: (id, frame, duration = 0) =>

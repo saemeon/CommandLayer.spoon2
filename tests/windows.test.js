@@ -230,7 +230,7 @@ function desk({ windows, displays = [MAIN, BESIDE], settings, file = null, round
             windows: {
                 // As the host does, a description that stays as it was.
                 observe() {}, unobserve() {}, get: (id) => at(id) && { ...at(id) }, focused: () => at(world.focused), displays: () => world.displays,
-                list: (source) => source === "ordered" ? world.windows.filter((each) => !each.minimized && !each.elsewhere) : world.windows,
+                list: (source) => world.windows.filter((each) => source !== "ordered" || (!each.minimized && !each.elsewhere)).map((each) => ({ ...each })),
                 isFullScreen: (id) => Boolean(at(id)?.full),
                 unminimize: (id) => { world.log.push(["unminimize", id]); at(id).minimized = false; return true },
                 setFrame(id, frame) {
@@ -318,6 +318,121 @@ describe("windows.restore", () => {
         world.windows[0].stuck = true
         await run("restore")
         assert.deepEqual(host.alerts, ["The launcher has not moved Notes", "Notes was on DELL, which is not connected", "Could not move Notes"])
+    })
+})
+
+describe("window arrangements", () => {
+    const three = () => [
+        onMain(1, "Inbox", "Mail", [0, 25, 750, 900]), onMain(2, "a.js", "Code", [750, 25, 750, 900]),
+        win(3, "b.js", "Code", { frame: { x: 1512, y: 25, w: 720, h: 875 } }),
+    ]
+    const ELSEWHERE = { x: 300, y: 300, w: 200, h: 200 }
+    const scatter = (world) => { for (const each of world.windows) Object.assign(each, { frame: ELSEWHERE, screen: MAIN.screen, display: { id: "A", name: "Built-in" } }) }
+    const saved = async (options = {}) => {
+        const made = desk({ windows: three(), ...options })
+        await made.run("saveArrangement", { name: "Desk" })
+        made.host.alerts.length = 0
+        return made
+    }
+
+    it("saves the windows in sight and puts each back, on its display", async () => {
+        const made = desk({ windows: [...three(), onMain(4, "Film", "TV", [0, 0, 1500, 925], { full: true }), onMain(5, "Old", "Notes", [1, 30, 9, 9], { minimized: true }), onMain(6, "Far", "Maps", [2, 30, 9, 9], { elsewhere: true })] })
+        await made.run("saveArrangement", { name: " Desk " })
+        assert.deepEqual(made.host.alerts, ["Saved 3 windows as Desk"])
+        const file = JSON.parse(made.world.file)
+        assert.deepEqual([file.version, file.arrangements.map((each) => [each.name, each.windows.map(({ id }) => id)])], [1, [["Desk", [1, 2, 3]]]])
+        assert.deepEqual(file.arrangements[0].windows[2], {
+            id: 3, app: "Code", appId: "com.example.code", title: "b.js", display: DISPLAY, screen: SCREEN, frame: { x: 1512, y: 25, w: 720, h: 875 },
+        })
+        scatter(made.world)
+        await made.run("restoreArrangement", { arrangement: "desk" })
+        assert.deepEqual([1, 2, 3, 4, 5, 6].map(made.frame), [
+            [0, 25, 750, 900], [750, 25, 750, 900], [1512, 25, 720, 875], [300, 300, 200, 200], [300, 300, 200, 200], [300, 300, 200, 200],
+        ])
+        assert.deepEqual(made.host.alerts, ["Saved 3 windows as Desk"])
+        // Each window can go back on its own.
+        await made.run("restore")
+        assert.deepEqual(made.frame(1), [300, 300, 200, 200])
+    })
+
+    it("names what is not open and a display that is missing, and puts the others back", async () => {
+        const made = await saved()
+        scatter(made.world)
+        made.world.windows = made.world.windows.filter(({ id }) => id !== 1)
+        made.world.displays = [MAIN]
+        await made.run("restoreArrangement", { arrangement: "Desk" })
+        assert.deepEqual([made.frame(2), made.frame(3)], [[750, 25, 750, 900], [300, 300, 200, 200]])
+        assert.deepEqual(made.host.alerts, ["Desk\nNo window of: Mail\nDisplay not connected: DELL"])
+    })
+
+    it("takes a window out of the Dock, and says which did not move", async () => {
+        const made = await saved()
+        scatter(made.world)
+        Object.assign(made.world.windows[0], { minimized: true })
+        Object.assign(made.world.windows[1], { full: true })
+        Object.assign(made.world.windows[2], { stuck: true })
+        await made.run("restoreArrangement", { arrangement: "Desk" })
+        assert.deepEqual([made.world.log, made.frame(1)], [[["unminimize", 1]], [0, 25, 750, 900]])
+        assert.deepEqual(made.host.alerts, ["Desk\nCould not move: a.js, b.js"])
+    })
+
+    it("finds a window by itself, then by its title, then by its order, and never one of another app", () => {
+        const { matchWindows } = plugin("windows")
+        const of = (id, title, app = "Code") => ({ id, title, app, appId: app })
+        const ids = (saved, open) => matchWindows(saved, open).map((each) => each?.id)
+        // The title moved from one window to the other.
+        assert.deepEqual(ids([of(1, "a"), of(2, "b")], [of(2, "a"), of(1, "b")]), [1, 2])
+        // Both were closed and opened again.
+        assert.deepEqual(ids([of(1, "a"), of(2, "b")], [of(8, "b"), of(9, "a")]), [9, 8])
+        // The first has a new title; the second keeps its own, so the first gets what is left.
+        assert.deepEqual(ids([of(1, "a"), of(2, "b"), of(3, "c")], [of(7, "b"), of(8, "x"), of(9, "y")]), [8, 7, 9])
+        assert.deepEqual(ids([of(1, "a"), of(2, "b")], [of(5, "z"), of(1, "a", "Mail")]), [5, undefined])
+    })
+
+    it("lists an arrangement under its name, asks before it replaces or deletes one", async () => {
+        const made = await saved()
+        const { kernel, host, world } = made
+        kernel.enter()
+        await tick()
+        await host.type("desk")
+        assert.equal(host.view.rows[0].description, "Window arrangement · Mail, Code")
+        scatter(world)
+        await host.pick("Desk")
+        assert.deepEqual(made.frame(2), [750, 25, 750, 900])
+        world.windows = world.windows.slice(0, 1)
+        kernel.executeCommand("windows.saveArrangement", { name: "DESK" })
+        await tick()
+        assert.equal(host.view.placeholder, "Replace the arrangement Desk?")
+        await host.pick("Yes")
+        assert.deepEqual(JSON.parse(world.file).arrangements.map((each) => [each.name, each.windows.length]), [["DESK", 1]])
+        kernel.executeCommand("windows.deleteArrangement", { arrangement: "desk" })
+        await tick()
+        assert.equal(host.view.placeholder, "Delete the arrangement desk?")
+        await host.pick("Yes")
+        assert.deepEqual(JSON.parse(world.file).arrangements, [])
+    })
+
+    it("does not touch a file that it cannot read, and reports it once", async () => {
+        for (const [file, message] of [["{ broken", /does not parse/], ['{ "version": 2, "arrangements": [] }', /newer version/], ['{ "version": 1 }', /no list of arrangements/]]) {
+            const { run, host, world, kernel } = desk({ windows: three(), file })
+            await run("saveArrangement", { name: "Desk" })
+            await run("restoreArrangement", { arrangement: "Desk" })
+            assert.equal(world.file, file)
+            assert.deepEqual(host.alerts.slice(-2), ["arrangements.json has a mistake, so nothing was saved", 'There is no arrangement "Desk"'])
+            const messages = kernel.getProblems().map((problem) => problem.message)
+            assert.equal(messages.length, 1)
+            assert.match(messages[0], message)
+        }
+    })
+
+    it("saves nothing without windows, and leaves the moving to the tool that is chosen", async () => {
+        const none = desk({ windows: [] })
+        await none.run("saveArrangement", { name: "Empty" })
+        assert.deepEqual([none.world.file, none.host.alerts], [null, ["There are no windows to save"]])
+        const made = await saved({ settings: '{ "windows.provider": "yabai" }' })
+        scatter(made.world)
+        await made.run("restoreArrangement", { arrangement: "Desk" })
+        assert.deepEqual([made.frame(1), made.host.alerts], [[300, 300, 200, 200], ['yabai has no "Restore Arrangement"']])
     })
 })
 

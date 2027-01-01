@@ -108,7 +108,7 @@ describe("the host's copy of the person's files", () => {
                 write(name, "[]")
                 assert.equal(changed(), false, `${name} is saved unchanged`)
             }
-            for (const name of ["state.json", "settings.schema.json", "notes.txt", ".git/x.json"]) {
+            for (const name of ["state.json", "settings.schema.json", "arrangements.json", "notes.txt", ".git/x.json"]) {
                 write(name, "{}")
                 assert.equal(changed(), false, name)
             }
