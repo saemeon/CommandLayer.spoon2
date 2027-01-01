@@ -207,9 +207,10 @@ function plugin(cl) {
             { id: "system.copy", run: ({ text, isPrivate }) => isPrivate ? cl.host.clipboard.writePrivate(String(text ?? "")) : cl.host.clipboard.write(String(text ?? "")) },
             {
                 // Through the clipboard: typed keys drop characters on long text. What was pasted stays there.
-                // `paths` pastes files themselves, as copied in Finder.
+                // `paths` pastes files themselves, as copied in Finder; `copied` what is on the clipboard already.
                 id: "system.paste",
-                run: ({ text, paths }, ctx) => {
+                run: ({ text, paths, copied }, ctx) => {
+                    if (copied) { press(["cmd"], "v", "Copied, not pasted", ctx); return }
                     if (paths?.length) {
                         if (!cl.host.clipboard.writeFiles(paths)) { cl.alert("Could not copy the file"); return }
                     } else {

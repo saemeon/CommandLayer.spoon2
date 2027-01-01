@@ -44,5 +44,9 @@ module.exports = (host) => ({
         readHTML: () => hs.pasteboard.readHTML(),
         // The files themselves, as Finder copies them.
         writeFiles: (paths) => hs.pasteboard.writeURLs(paths.map((path) => hs.fs.urlFromPath(path))),
+        // One copy in several forms, such as a text and its HTML, each under its type.
+        writeForms: (forms) => hs.pasteboard.writeObjects(forms),
+        // Bytes as Base64, such as a picture.
+        writeData: (base64, type) => hs.pasteboard.writeData(base64, type),
     },
 })

@@ -10,6 +10,8 @@
  *   a row that is not there tomorrow, such as a window
  */
 function whatRuns(cl, item) {
+    // A row that leaves nothing behind is not written into a file either.
+    if (item.command === "quickOpen.acceptWithoutHistory") return null
     if (item.keys) return { command: "quickOpen", args: { keys: item.keys } }
     if (item.kind === "picker" || item.picker) {
         const name = item.picker ?? item.id
