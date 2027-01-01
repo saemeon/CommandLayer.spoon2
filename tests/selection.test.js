@@ -106,7 +106,7 @@ describe("selection", () => {
         assert.deepEqual(values, [undefined, undefined, undefined, undefined])
     })
 
-    it("gives an item of kind text, and offers its three commands on it", async () => {
+    it("gives an item of kind text, and offers its commands on it", async () => {
         const items = []
         const reader = () => ({
             name: "reader",
@@ -121,7 +121,7 @@ describe("selection", () => {
         host.highlight("Selected text")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(host.labels().sort(), ["Copy", "Look Up", "Search the Web"])
+        assert.deepEqual(host.labels().sort(), ["Append to Clipboard", "Copy", "Look Up", "Search the Web"])
         await host.pick("Copy")
         assert.deepEqual(state.copied, ["from the app"])
     })
@@ -148,6 +148,68 @@ describe("selection", () => {
         for (const each of [host, picked.host]) {
             assert.ok(!JSON.stringify([each.logs, each.alerts, each.saved]).includes("s3cret"))
         }
+    })
+})
+
+describe("Append to Clipboard", () => {
+    /** Presses a key of its own, with the launcher closed unless `open`, and gives what it did. */
+    async function append({ text = "second", clipboard = { kind: "text", text: "first" }, settings = {}, times = 1 } = {}) {
+        const state = { clipboard, copied: [], asked: [] }
+        const made = setup(["workbench", "system", "ambient", "selection"].map(plugin), {
+            settings: JSON.stringify(settings),
+            keybindings: '[{ "key": "ctrl+alt+c", "command": "selection.appendToClipboard", "global": true }]',
+            services: {
+                selection: { read: () => text },
+                ambient: { clipboardContent: (types) => { state.asked.push(types); return state.clipboard }, stopWatching() {} },
+                clipboard: { write: (value) => { state.copied.push(value); state.clipboard = { kind: "text", text: value } } },
+            },
+        })
+        assert.deepEqual(made.problems, [])
+        for (let i = 0; i < times; i++) {
+            assert.equal(made.kernel.press("ctrl+alt+c"), true)
+            for (let j = 0; j < 4; j++) await tick()
+        }
+        assert.equal(made.host.visible, false)
+        return { copied: state.copied, alerts: made.host.alerts, asked: state.asked, kept: JSON.stringify([made.host.logs, made.host.alerts, made.host.saved]) }
+    }
+
+    it("adds one text after the other, with a blank line between, by a key and without the launcher", async () => {
+        const { copied, alerts, kept } = await append({ times: 2 })
+        assert.deepEqual(copied, ["first\n\nsecond", "first\n\nsecond\n\nsecond"])
+        assert.deepEqual(alerts, ["Added to the clipboard", "Added to the clipboard"])
+        assert.ok(!/first|second/.test(kept))
+    })
+
+    it("puts what the person set between them, also nothing", async () => {
+        assert.deepEqual((await append({ settings: { "selection.appendSeparator": "\n- " } })).copied, ["first\n- second"])
+        assert.deepEqual((await append({ settings: { "selection.appendSeparator": "" } })).copied, ["firstsecond"])
+    })
+
+    it("copies the text when the clipboard is empty", async () => {
+        const { copied, alerts } = await append({ clipboard: { kind: "empty" } })
+        assert.deepEqual([copied, alerts], [["second"], ["Copied"]])
+    })
+
+    it("changes nothing and says why for a private copy, files, a picture and a clipboard that changes", async () => {
+        for (const [kind, alert] of [["private", /private/], ["files", /files/], ["other", /not text/], ["changing", /Try again/]]) {
+            const { copied, alerts } = await append({ clipboard: { kind } })
+            assert.deepEqual([copied, alerts.length], [[], 1], kind)
+            assert.match(alerts[0], alert)
+        }
+    })
+
+    it("changes nothing without a selection, or with one that is too long", async () => {
+        for (const text of [null, "", " \n"]) {
+            const { copied, alerts, asked } = await append({ text })
+            assert.deepEqual([copied, alerts, asked], [[], [ALERT], []])
+        }
+        assert.equal((await append({ text: "x".repeat(50000) })).copied[0].length, 50007)
+        const long = await append({ text: "x".repeat(50001) })
+        assert.deepEqual([long.copied, long.alerts], [[], ["The selected text is too long to add"]])
+    })
+
+    it("counts the person's own private types", async () => {
+        assert.deepEqual((await append({ settings: { "ambient.privateTypes": ["com.example.secret"] } })).asked, [["com.example.secret"]])
     })
 })
 

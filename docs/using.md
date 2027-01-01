@@ -32,7 +32,7 @@ These work while the launcher is open:
 | `cmd+shift+p`, `cmd+o` | Commands |
 | `cmd+p` | Files |
 | `cmd+r` | Recent projects, tabs, windows and apps |
-| `cmd+.` | Context: actions for the page, selection and window in front |
+| `cmd+.` | Context: actions for the page, selection, open document and window in front |
 | `cmd+k` | Actions for the selected row |
 | `shift+return` | Runs the row and keeps the launcher open, to run it again |
 
@@ -205,6 +205,14 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 - "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
 - "Compress" makes a zip file beside the files. Several files become `Archive.zip`.
 
+### The open document
+
+`cmd+.` also lists the file that is open in the window in front, such as a PDF in Preview. All actions of a file work on it, without a way through Finder: copy its path, show it in Finder, send it, or open it with another app.
+
+"Copy Path", "Copy", "Reveal in Finder", "Quick Look", "Open in Editor", "Open in Terminal" and "Open With…" take it by themselves, also on [a key of their own](configuration.md#keys). In Finder they take what is selected there. To take another file, find it with `cmd+p` and press `cmd+k`. "Rename…", "Move to…" and "Compress" take the open document only from `cmd+.`.
+
+The app has to tell macOS which file it shows, and not every app does. Nothing is listed for such an app, for a new document that is not saved, for a web page, and for the folder of a terminal.
+
 ### New files and folders
 
 `new ` lists all that makes something new: a file, a folder, a note, a task, a reminder, a browser tab, and what your other plugins have. Type on to find one, such as `new folder`.
@@ -268,6 +276,16 @@ Split and Make Smaller need [qpdf](https://qpdf.readthedocs.io): `brew install q
 - "Paste as Plain Text" pastes what you copied without its formatting. "Paste as Markdown" keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After both, the clipboard holds the pasted form.
 - "Insert Snippet…" pastes a text of your own, with today's date, the clipboard or your answer filled in. You write them in [the settings](configuration.md#snippets), and each is also a row in the launcher. To have a text appear while you type, such as your name for `;sig`, load the Spoon [Snippets](https://github.com/treyg/hs2-spoons). Its snippets are then in the launcher too.
 - `claude `, `chatgpt `, `gemini ` and `perplexity ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts`. ChatGPT and Perplexity open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. Gemini takes no question in its address: the question is copied, and you paste it into the page.
+
+### Collecting quotes
+
+"Append to Clipboard" adds the selected text to the text that you copied, so several quotes from a paper can be pasted at once. Copy the first one with `cmd+c`, then select the next and append it, and so on. To start afresh, copy with `cmd+c` again. Give it [a key](configuration.md#append-to-the-clipboard), and it works without the launcher.
+
+- A blank line stands between two texts. `selection.appendSeparator` changes that.
+- The result is plain text: the formatting of the first copy is gone.
+- It changes nothing, and says why, when nothing is selected, when you copied files or a picture, and when the copy is a private one of a password manager. A selection can have 50,000 characters.
+- Some apps do not tell macOS what is selected. There it says "No text selected".
+- A clipboard history such as Maccy keeps every step: the first quote, the first two, and so on.
 
 ### Translating
 

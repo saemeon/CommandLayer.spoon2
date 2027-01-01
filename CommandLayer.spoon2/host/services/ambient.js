@@ -13,6 +13,8 @@ const PRIVATE_TYPES = [
     "com.typeit4me.clipping",
     "Pasteboard generator type",
 ]
+// Finder's copy of a file has the name of the file as its text.
+const FILE_TYPES = ["public.file-url", "NSFilenamesPboardType"]
 
 module.exports = () => {
     /** @type {HSNetworkReachability | null} */
@@ -34,6 +36,22 @@ module.exports = () => {
                 const text = hs.pasteboard.readString()
                 // Another copy came in between, and its types were not looked at.
                 return hs.pasteboard.changeCount === count ? text : null
+            },
+
+            /**
+             * Reads the clipboard for a command that says why it cannot use it. Private text is never read.
+             * @param {string[]} [privateTypes] More types that mark a copy as private
+             * @returns {{ kind: "text", text: string } | { kind: "private" | "files" | "empty" | "other" | "changing" }}
+             */
+            clipboardContent(privateTypes = []) {
+                const count = hs.pasteboard.changeCount
+                const types = hs.pasteboard.types()
+                if ([...PRIVATE_TYPES, ...privateTypes].some((type) => types.includes(type))) return { kind: "private" }
+                if (FILE_TYPES.some((type) => types.includes(type))) return { kind: "files" }
+                const text = hs.pasteboard.readString()
+                if (hs.pasteboard.changeCount !== count) return { kind: "changing" }
+                if (text) return { kind: "text", text }
+                return { kind: types.length ? "other" : "empty" }
             },
 
             /**
