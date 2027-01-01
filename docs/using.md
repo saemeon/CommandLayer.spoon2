@@ -7,7 +7,7 @@ This page explains what needs a word. Every plugin, prefix and setting is in the
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
 
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
-- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
+- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
 - When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [Permissions](#permissions)
 
@@ -194,6 +194,22 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 
 - The size is that of the longer side in pixels. Pick one, or type a number. A smaller picture is made larger.
 - A picture becomes PNG, JPEG, HEIC or TIFF. macOS can read WebP but not write it, so convert such a picture before you resize or rotate it.
+
+## PDFs
+
+These work on the PDFs selected in Finder, and with `cmd+k` on a PDF. The result is new and beside the original, which stays as it is. No file is ever replaced.
+
+- "Split into Pages" makes a folder, such as `report pages`, with a PDF for each page.
+- "Extract Text" makes a text file, `report.txt`. A scan is only a picture and has no text, and then no file is made.
+- "Make Smaller" makes `report small.pdf` and says both sizes.
+
+What to expect of Make Smaller:
+- It helps most with scans and photos in a high resolution. In tests, an A4-size scan page with 300 dots per inch became a quarter of its size, and one with 600 a twentieth. macOS's filter Reduce File Size draws the pictures anew with 144 dots per inch. That is good on a screen and soft on paper, so keep the original for printing.
+- A PDF of text gets a little smaller, about a tenth, and looks the same. Only qpdf packs it anew.
+- Pictures with a low resolution do not get smaller. When nothing helps, it says so and makes no file.
+- A protected PDF keeps its protection, so its pictures stay as they are. One that needs a password to open cannot be read.
+
+Split and Make Smaller need [qpdf](https://qpdf.readthedocs.io): `brew install qpdf`. Extract Text needs pdftotext: `brew install poppler`.
 
 ## Text and questions
 
