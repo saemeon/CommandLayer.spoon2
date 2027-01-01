@@ -148,6 +148,107 @@ describe("urlhandler", () => {
     })
 })
 
+describe("Copy Link", () => {
+    /** A launcher whose settings are a text here; `reload` reads it again, as after a save. */
+    function world(settings, { writes = true } = {}) {
+        const ran = []
+        const copied = []
+        const handlers = new Map()
+        const timers = []
+        const texts = { "settings.json": settings }
+        const demo = () => ({
+            name: "demo",
+            commands: [{ id: "demo.run", title: "Run", run: (args) => { ran.push(args) } }, { id: "demo.other", title: "Other", run() {} }],
+            sources: { "demo.rows": { mode: "list", pickers: ["root"], rows: () => [
+                { kind: "command", id: "demo.run", key: "with", label: "With Arguments", command: "demo.run", args: { name: "a & b=c?#+%", list: [1, "ü"] } },
+                { kind: "command", id: "demo:own", label: "No Command", command: "demo.run" },
+                { kind: "folder", id: "/a", path: "/a", label: "Folder", command: "demo.run", args: { n: 1 } },
+            ] } },
+        })
+        const made = setup(["workbench", "settingswindow", "urlhandler"].map(plugin).concat(demo), {
+            settings,
+            services: {
+                after: (seconds, fn) => { timers.push(fn) },
+                urlEvents: { bind: (name, fn) => { handlers.set(name, fn) }, unbind: (name) => { handlers.delete(name) } },
+                clipboard: { write: (text) => { copied.push(text) } },
+                readUserFile: (name) => texts[name] ?? null, writeUserFile: (name, text) => { if (writes) texts[name] = text; return writes },
+                settingsWindow: { connect() {}, disconnect() {}, open: () => true },
+            },
+        })
+        const settle = () => { for (const fn of timers.splice(0)) fn() }
+        settle()
+        const actions = async (label, query = "") => {
+            made.kernel.hide()
+            made.kernel.enter({ query })
+            await tick()
+            made.host.highlight(label)
+            made.kernel.press("cmd+k")
+            await tick()
+            return made.host.labels()
+        }
+        const open = async (url) => {
+            const { host, searchParams } = new URL(url)
+            handlers.get(host)(Object.fromEntries(searchParams))
+            await tick()
+        }
+        return { ...made, ran, copied, texts, actions, open, reload: () => { made.kernel.start({ settings: texts["settings.json"] }); settle() } }
+    }
+
+    it("copies a URL that runs the command with the arguments of its row", async () => {
+        const { host, actions, copied, open, ran } = world(ON)
+        assert.ok((await actions("With Arguments")).includes("Copy Link"))
+        await host.pick("Copy Link")
+        assert.deepEqual(copied, ["hammerspoon2://commandlayer?command=demo.run&args=%7B%22name%22%3A%22a%20%26%20b%3Dc%3F%23%2B%25%22%2C%22list%22%3A%5B1%2C%22%C3%BC%22%5D%7D"])
+        await open(copied[0])
+        assert.deepEqual(ran, [{ name: "a & b=c?#+%", list: [1, "ü"] }])
+    })
+
+    it("leaves the arguments out when the row has none", async () => {
+        const { host, actions, copied } = world(ON)
+        await actions("Run", ">")
+        await host.pick("Copy Link")
+        assert.deepEqual(copied, ["hammerspoon2://commandlayer?command=demo.run"])
+    })
+
+    it("is offered for a command only, and not while the plugin is off", async () => {
+        const { actions } = world(ON)
+        assert.ok(!(await actions("No Command")).includes("Copy Link"))
+        assert.ok(!(await actions("Folder")).includes("Copy Link"))
+        assert.ok(!(await world(null).actions("With Arguments")).includes("Copy Link"))
+    })
+
+    it("asks before it allows a command, and changes nothing on No", async () => {
+        const { host, actions, copied, texts } = world(ON)
+        await actions("Other", ">")
+        await host.pick("Copy Link")
+        assert.equal(host.view.placeholder, 'Links may not run "demo.other" yet. Allow it? Any web page can then run it, with any arguments.')
+        await host.pick("No")
+        assert.deepEqual(copied, [])
+        assert.equal(texts["settings.json"], ON)
+    })
+
+    it("allows the command on Yes, and the link then works", async () => {
+        const { host, actions, copied, texts, reload, open, ran } = world('{ "urlhandler.enabled": true }')
+        await actions("With Arguments")
+        await host.pick("Copy Link")
+        await host.pick("Yes")
+        assert.deepEqual(JSON.parse(texts["settings.json"]), { "urlhandler.enabled": true, "urlhandler.commands": ["demo.run"] })
+        assert.equal(copied.length, 1)
+        reload()
+        await open(copied[0])
+        assert.equal(ran.length, 1)
+    })
+
+    it("copies nothing when the command could not be allowed", async () => {
+        const { host, actions, copied } = world('{ "urlhandler.enabled": true }', { writes: false })
+        await actions("With Arguments")
+        await host.pick("Copy Link")
+        await host.pick("Yes")
+        assert.deepEqual(copied, [])
+        assert.match(host.alerts.at(-1), /settings\.json could not be written/)
+    })
+})
+
 describe("the urlEvents service", () => {
     afterEach(() => { delete globalThis.hs })
 

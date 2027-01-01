@@ -420,8 +420,8 @@ function plugin(cl) {
                 open()
             },
         }, {
-            // For a plugin with a switch of its own, so that this one stays the only writer.
-            id: "settingswindow.set", run: ({ key, value }) => { changes.set({ key, property: undefined, value }) },
+            // For a plugin with a switch of its own, so that this one stays the only writer. True once it is written.
+            id: "settingswindow.set", run: ({ key, value }) => { changes.set({ key, property: undefined, value }); return true },
         }],
         context: { canHaveKeybinding: { item: true, get: (ctx, item) => whatRuns(cl, item) !== null } },
         dispose() {

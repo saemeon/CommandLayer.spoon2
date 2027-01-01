@@ -630,7 +630,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `grep` | `textMatch` (with `path`, `line`) | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
 | `selection` | `text` (with `text`) | `selectedText` (up to 1,000 characters), `wholeSelectedText` (up to 50,000) | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
 | `vscode` | | `vscodeInstalled` | ten commands while VS Code is in front and four from any app, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }` |
-| `urlhandler` | | | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; off as shipped |
+| `urlhandler` | | `canHaveLink` | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; `urlhandler.copyLink` with `{ row }` copies the URL of a command's row, and asks before it adds the command to that list; off as shipped |
 | `context` | | | the `context ` picker (`cmd+.`): the items of `finderSelection`, `activeTab`, `selectedText` and `focusedWindow`; a pick opens the actions |
 | `ambient` | | `clipboard` (unset for a private copy), `hostName`, `online` | |
 | `secureinput` | | `secureInput`, `secureInputApp` | while Secure Input is on, `system` warns in place of a key press that macOS would drop; `media` presses its key and warns |
@@ -640,7 +640,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `developer` | | | `developer.showLogs` (through `hammerspoon.openConsole`), `developer.setLogLevel` with `{ level }`, `developer.inspectContextKeys` with `{ key }`, `developer.showPerformance` with `{ name }`, `developer.resetPerformance` |
 | `vscodebridge` | | `vscodeBridge` | `vscodebridge.run` with `{ command, args }` (any VS Code command by id), `vscodebridge.findInFiles` and `vscodebridge.quickOpen` with `{ query }`, `vscodebridge.runTask`, `vscodebridge.runCommand`; off as shipped, needs the Command Layer extension in VS Code |
 | `menubar` | | | the item in the menu bar; the setting `menubar.commands` names its commands |
-| `settingswindow` | | `canHaveKeybinding` | `settingswindow.open`, `settingswindow.setKeybinding` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own; it alone writes the person's files, through `lib/jsoncedit.js` |
+| `settingswindow` | | `canHaveKeybinding` | `settingswindow.open`, `settingswindow.setKeybinding` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own, which gives `true` once it is written; it alone writes the person's files, through `lib/jsoncedit.js` |
 | `welcome` | | | `welcome.open`: the start page. It lists what the plugins declare (`requires`, off as shipped) and `host.permissions` |
 | `form` | | | `form.open` with `{ title, fields: [{ name, placeholder, options }] }` gives the answers by name, or nothing when it was left; `lib/fill.js` uses it for more than one question |
 | `aliases` | | | the setting `aliases.commands`, `[{ alias, command, args }]` |
