@@ -411,7 +411,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.ejectable()` | `{ path, name, isLocal, size }` of each volume that can be ejected. |
 | `host.largeType.show(text)`, `.hide()` | A text in large letters over the screen, until a click or escape. |
 | `host.applications.running()`, `.frontmost()` | `{ id, name, pid, path, hidden }`; `id` is the bundle id. |
-| `host.applications.launchOrFocus(id)`, `.hide(id)`, `.quit(id)` | By bundle id. |
+| `host.applications.launchOrFocus(id)`, `.hide(id)`, `.quit(id)`, `.forceQuit(id)`, `.isRunning(id)` | By bundle id. |
 | `host.env(name)`, `host.keyStroke(modifiers, key)`, `host.lockScreen()` | An environment variable of the app; a key pressed in the app that has focus; the lock. |
 | `host.windows.list(source)`, `.focused()` | `{ id, title, app, appId, minimized, frame, screen }`; `screen` is the usable area of the window's screen. The source `recent` (default) has minimised windows and other Spaces, last used first. `focused` is null for Finder's desktop. |
 | `host.windows.observe()`, `.unobserve()` | Lets `recent` know who gets focus. |
@@ -602,7 +602,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 
 | Plugin | Item kinds | Context keys | Commands run by id |
 |---|---|---|---|
-| `apps` | `app` | `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning` | `apps.open`, `apps.toggle` |
+| `apps` | `app` | `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning` | `apps.open`, `apps.toggle`, `apps.quit`, `apps.restart`, `apps.forceQuit` with `{ app }` |
 | `files` | `file`, `folder` (with `path`; `paths` when several) | `finderSelection`, `finderFolder` (Finder's front window) | `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` with `{ folder, name }`, `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload` |
 | `projects` | `project`, `remoteProject` | | `projects.open` |
 | `git` | `branch`, `stash` | item key `gitRepository` | sources `git.repositories` (`owner/name`), `git.branches`, `git.stashes` for a question after `repository` |

@@ -216,6 +216,16 @@ New Tab, New Window and New Private Window work from any app. They use the brows
 - "Show QR Code" shows a text or a link to scan with the camera. Its plugin, QR Code, is off at first.
 - "Show in Large Type" shows the selected text in letters as large as the screen allows, and `large ` shows what you type. A click or escape takes it away.
 
+## Apps
+
+These commands take the app in front. `cmd+k` on an app that runs has them too.
+
+- "Quit" and "Restart" let the app ask to save. Restart opens it again once it has quit. After 30 seconds without that it leaves the app as it is.
+- "Force Quit" does not ask the app, so anything unsaved is lost.
+- "Hide" hides its windows.
+
+Quit and Restart ask first, unless you switch `apps.confirmQuit` off. Force Quit always asks.
+
 ## System commands
 
 Lock Screen, Sleep, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.

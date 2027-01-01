@@ -24,7 +24,10 @@ function launcher(extra = {}) {
             launchOrFocus: async (id) => { calls.push(["launchOrFocus", id]); return id !== "com.broken" },
             hide: (id) => calls.push(["hide", id]),
             quit: (id) => { calls.push(["quit", id]); return true },
+            forceQuit: (id) => { calls.push(["forceQuit", id]); return true },
+            isRunning: () => false,
         },
+        hammerspoon: { info: () => ({ id: "org.hammerspoon.two" }) },
         ...extra,
     }
     const made = setup([plugin("workbench"), plugin("apps")], { services, settings: extra.settings })
@@ -184,6 +187,63 @@ describe("apps", () => {
         assert.deepEqual(calls, [["quit", "com.brave.Browser"]])
     })
 
+    // An app that is gone after so many looks. Each wait ends at once and is counted.
+    function restarter(looks, settings = '{ "apps.confirmQuit": false }') {
+        const waits = []
+        const made = launcher({ settings, after: (seconds, fn) => { waits.push(seconds); fn() } })
+        made.host.applications.isRunning = () => waits.length < looks
+        return Object.assign(made, { waits })
+    }
+
+    it("restarts an app: quits it, waits until it is gone, and opens it", async () => {
+        const { kernel, calls, waits, host } = restarter(3)
+        await kernel.executeCommand("apps.restart")
+        assert.deepEqual(calls, [["quit", "com.brave.Browser"], ["launchOrFocus", "com.brave.Browser"]])
+        assert.deepEqual(waits, [0.25, 0.25, 0.25])
+        assert.deepEqual(host.alerts, [])
+    })
+
+    it("does not open an app again that has not quit after 30 seconds", async () => {
+        const { kernel, calls, waits, host } = restarter(Infinity)
+        await kernel.executeCommand("apps.restart")
+        assert.deepEqual(calls, [["quit", "com.brave.Browser"]])
+        assert.equal(waits.length, 120)
+        assert.deepEqual(host.alerts, ["Brave Browser did not quit, so it was not restarted"])
+    })
+
+    it("restarts neither an app that is not running nor Hammerspoon itself", async () => {
+        const made = restarter(0)
+        made.host.applications.quit = () => false
+        await made.kernel.executeCommand("apps.restart", { app: { kind: "app", id: "com.old", label: "Old" } })
+        await made.kernel.executeCommand("apps.restart", { app: { kind: "app", id: "org.hammerspoon.two", label: "Hammerspoon 2" } })
+        assert.deepEqual(made.calls, [])
+        assert.deepEqual(made.host.alerts, ["Old is not running", "Hammerspoon 2 cannot restart itself from here"])
+    })
+
+    it("asks before a restart", async () => {
+        const { kernel, host, calls } = restarter(0, null)
+        kernel.enter({ query: ">app: restart" })
+        await tick()
+        await host.pick("App: Restart")
+        assert.equal(host.view.placeholder, "Restart Brave Browser?")
+        await host.pick("No")
+        assert.deepEqual(calls, [])
+    })
+
+    it("asks before a force quit, also with apps.confirmQuit off, and says when it failed", async () => {
+        const { kernel, host, calls } = launcher({ settings: '{ "apps.confirmQuit": false }' })
+        const run = async () => { kernel.enter({ query: ">force quit" }); await tick(); await host.pick("App: Force Quit") }
+        await run()
+        assert.equal(host.view.placeholder, "Force quit Brave Browser? Anything unsaved in it is lost.")
+        assert.deepEqual(calls, [])
+        await host.pick("Yes")
+        assert.deepEqual(calls, [["forceQuit", "com.brave.Browser"]])
+        host.applications.forceQuit = () => false
+        await run()
+        await host.pick("Yes")
+        assert.deepEqual(host.alerts, ["Could not force Brave Browser to quit"])
+    })
+
     it("offers Quit and Hide on cmd+k only for a running app", async () => {
         const { kernel, host } = launcher()
         kernel.enter()
@@ -198,7 +258,7 @@ describe("apps", () => {
         host.highlight("Mail")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(host.labels(), ["Launch or Focus", "Quit", "Hide", "Toggle", "Reveal in Finder", "Run without History"])
+        assert.deepEqual(host.labels(), ["Launch or Focus", "Quit", "Hide", "Toggle", "Restart", "Force Quit", "Reveal in Finder", "Run without History"])
         await host.pick("Reveal in Finder")
     })
 
@@ -222,5 +282,22 @@ describe("apps", () => {
         kernel.enter()
         await tick()
         assert.ok(host.labels().includes("in brave"))
+    })
+})
+
+describe("the host's applications", () => {
+    it("quits, forces to quit and looks for an app by its bundle id", () => {
+        const before = globalThis.hs
+        const calls = []
+        const app = { kill: () => { calls.push("kill"); return true }, kill9: () => { calls.push("kill9"); return true } }
+        globalThis.hs = /** @type {any} */ ({ application: { matchingBundleID: (id) => id === "com.a" ? app : null } })
+        try {
+            const { applications } = require("../CommandLayer.spoon2/host/services/applications.js")()
+            assert.deepEqual([applications.isRunning("com.a"), applications.isRunning("com.b")], [true, false])
+            assert.deepEqual([applications.forceQuit("com.a"), applications.quit("com.a"), applications.forceQuit("com.b")], [true, true, false])
+            assert.deepEqual(calls, ["kill9", "kill"])
+        } finally {
+            globalThis.hs = before
+        }
     })
 })
