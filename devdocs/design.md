@@ -38,13 +38,13 @@ a list of declarations or `(cl) => declaration` that `init.js` gives. They load 
 |---|---|
 | Catalog | All items that the sources give. A word for the pages; the code has no object for it. |
 | Item | A thing with a `kind`: app, folder, window, number, command. Every row is an item. |
-| Condition | A `when` clause: a question to the context that decides if something is offered. |
+| Condition | A `when` clause: a test of the context that decides if something is offered. |
 | Requirement | A clause in `requires`: it must hold before a command runs, and some can be made true. |
 | Kind | What sort of item it is: a word that the plugin chooses, and that an argument accepts. |
 | Command | Something the launcher can do, run by id, with declared arguments. |
 | Action | A command offered for an item, because an argument accepts it. Not a type of its own. What Hammerspoon calls an action, an entry of a Spoon's `bindings`, is a row here that runs `spoons.run`. |
 | Method | A function that code calls: on `cl`, on a Spoon, on `hs`. |
-| Source | One function that returns rows. The pages for users call it an ItemProvider. |
+| Source | One function that returns rows. |
 | Picker | A list you open, called a list in the pages for users: a title, a prefix, the sources that feed it, sections. Pure data. |
 | Context | What is in front when the launcher opens, as keys. |
 | Plugin | One file that declares the above. |
