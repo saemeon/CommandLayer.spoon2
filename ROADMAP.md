@@ -16,9 +16,10 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - **Plugins that could come next.** The owner picks. What is built is in `docs/reference.md`. Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
   - Small: a new file from a folder of templates. Add the selected text to what is copied.
   - Small to medium: the recent documents of one app, if Spotlight can answer it. Jira, with a token.
-- **The launcher itself.**
-  - Small: send the typed text to a web search or another command although rows match.
-  - Medium: collect rows of any kind, not only files, then act on all: an argument that says it takes several items, and `cmd+k` with only the actions that fit all of them; `core/` and a new contract version. Pick from the lines that a script gives. Pass the result of a command to the next one.
+- **Changes to the core or to the way of working.** No plugins: each changes how every list, command or key behaves. So each needs a design that the owner agrees to, and is built alone.
+  - Small to medium: send the typed text to another command although rows match: first the text, then the command (the owner likes it, 2027-01-01). The text becomes an item of kind `text`, whose actions are listed.
+  - Medium: collect rows of any kind, not only files, then act on all: an argument that says it takes several items, and `cmd+k` with only the actions that fit all of them; a new contract version.
+  - Medium: pick from the lines that a script gives. Pass the result of a command to the next one. Run a command on an event, such as a display that connects.
 - **Decided against** (`devdocs/log.md`): Dia, a chat window, a speed test, a tool for regular expressions, widgets, suggested keybindings.
 - Voice, what is left to try (`devdocs/voice.md`): a list of what was heard and what was picked, to work from real mistakes; Whisper in place of Apple's recogniser; Siri, "maybe for later" (owner): a shortcut that passes a sentence on, by a way without `hs2`, or Siri AI once it is out of its preview.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.

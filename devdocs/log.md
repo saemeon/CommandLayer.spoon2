@@ -1827,3 +1827,6 @@ The owner went through the words with me. The pages use them first; models revie
 - **Condition** (`when`) and **requirement** (`requires`) are parts of their own. A prefix belongs to a list more than to a command.
 - **List** stays: ItemList adds nothing, and Collection is a plugin. **Catalog** is enough, as there is one.
 - Favorites and aliases are plugins made of these parts, so they are no words of the core.
+
+## [2027-01-01] decision | Changes to the core are listed apart from plugins
+Owner: "clearly mark them in the sense that those are kind of extensions or changes to the core or the workflow model, which is okay, but we just need to be more careful with those because they're not just kind of like plugins we build". They have their own group in the ideas of `ROADMAP.md`, need an agreed design first, and are built one at a time.
