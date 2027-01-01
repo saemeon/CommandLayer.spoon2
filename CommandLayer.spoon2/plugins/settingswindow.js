@@ -110,7 +110,9 @@ function plugin(cl) {
     // The row whose key the person wants to set, shown until another one is.
     /** @type {{ what: any, label: string } | null} */
     let target = null
-    let opening = false
+    // Where the window opens, told to the page once: the row of a command or list, and its page when that is not the keys.
+    /** @type {{ what?: any, page?: string } | null} */
+    let opening = null
 
     const titleOf = (command) => [command.category, command.title.replace("${query}", "…")].filter(Boolean).join(": ")
 
@@ -201,10 +203,10 @@ function plugin(cl) {
         const isThere = ({ name }) => { const plugin = declaredBy(name)?.name; return !plugin || cl.setting(`${plugin}.enabled`) !== false }
         const all = [...lists, ...off].filter(isThere)
         const parentOf = (entry) => entry.panel ? undefined : all.filter((each) => entry.name.startsWith(`${each.name}.`)).sort((a, b) => a.name.length - b.name.length)[0]?.name
-        const open = opening ? target?.what : undefined
-        opening = false
+        const asked = opening
+        opening = null
         return {
-            open, version: cl.host.version ?? "", contextKeys: cl.getContextKeys(),
+            open: asked?.what, page: asked?.page, version: cl.host.version ?? "", contextKeys: cl.getContextKeys(),
             lists: all.map((entry) => ({ ...entry, written: changes[entry.name] ?? {}, parent: parentOf(entry), plugin: declaredBy(entry.name)?.name })),
             sources: sources.map((source) => ({ name: source.name, label: labelOf(source), list: source.mode === "list" })).sort((a, b) => a.label.localeCompare(b.label)),
             fields: Object.fromEntries(fields.map((field) => [field, listSchema()[field]])),
@@ -388,6 +390,23 @@ function plugin(cl) {
         }
     }
 
+    // The command that a command's row stands for. One without a title has no row in the window.
+    function commandOf(row) {
+        if (row?.kind !== "command") return undefined
+        const what = /** @type {any} */ (whatRuns(cl, row))
+        return cl.getCommands().find((each) => each.id === what?.command && each.title)
+    }
+
+    // A plugin has a page when it has a setting, which its switch is too.
+    const pageOf = (name) => name && cl.getConfiguration().some((setting) => setting.key.startsWith(`${name}.`)) && cl.getPlugins().some((each) => each.name === name) ? `set:${name}` : undefined
+
+    // The page of the plugin that brings the command or the list of a row.
+    function pluginPageOf(row) {
+        if (!["command", "picker"].includes(row?.kind)) return undefined
+        const what = /** @type {any} */ (whatRuns(cl, row))
+        return pageOf(what?.name ? cl.getPickers().find((each) => each.name === what.name)?.plugin : commandOf(row)?.plugin)
+    }
+
     function open() {
         if (!cl.host.settingsWindow.open()) cl.alert("The settings window needs macOS 26 or later")
     }
@@ -416,14 +435,36 @@ function plugin(cl) {
             args: { row: { when: "canHaveKeybinding" } },
             run: ({ row }) => {
                 target = { what: whatRuns(cl, row), label: row.label }
-                opening = true
+                opening = { what: target.what }
+                open()
+            },
+        }, {
+            id: "settingswindow.configureCommand", title: "Configure Command", category: "Preferences", icon: { symbol: "gearshape" }, palette: false,
+            args: { row: { when: "canConfigureCommand" } },
+            run: ({ row }) => {
+                const command = commandOf(row)
+                if (!command) { cl.alert("This row is no command"); return }
+                opening = { what: { command: command.id }, page: pageOf(command.plugin) }
+                open()
+            },
+        }, {
+            id: "settingswindow.configurePlugin", title: "Configure Plugin", category: "Preferences", icon: { symbol: "puzzlepiece.extension" }, palette: false,
+            args: { row: { when: "canConfigurePlugin" } },
+            run: ({ row }) => {
+                const page = pluginPageOf(row)
+                if (!page) { cl.alert("This row has no plugin with a page"); return }
+                opening = { page }
                 open()
             },
         }, {
             // For a plugin with a switch of its own, so that this one stays the only writer. True once it is written.
             id: "settingswindow.set", run: ({ key, value }) => { changes.set({ key, property: undefined, value }); return true },
         }],
-        context: { canHaveKeybinding: { item: true, get: (ctx, item) => whatRuns(cl, item) !== null } },
+        context: {
+            canHaveKeybinding: { item: true, get: (ctx, item) => whatRuns(cl, item) !== null },
+            canConfigureCommand: { item: true, get: (ctx, item) => commandOf(item) !== undefined },
+            canConfigurePlugin: { item: true, get: (ctx, item) => pluginPageOf(item) !== undefined },
+        },
         dispose() {
             disposed = true
             cl.host.settingsWindow?.disconnect(handle)

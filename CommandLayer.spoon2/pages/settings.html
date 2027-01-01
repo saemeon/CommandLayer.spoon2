@@ -249,6 +249,13 @@ async function submit(name, message) {
 
 const unreadable = () => state.unreadable.length ? `${state.unreadable.join(" and ")} has a mistake; nothing can be changed until it is solved` : ""
 
+// Opened for one command or list: its row, with the field for the key. Opened for a plugin: its page.
+function openAsked() {
+    if (!state.open && !state.page) return
+    show(state.page ?? "keys")
+    editing = state.open ? JSON.stringify(state.open) : null
+}
+
 window.refresh = async function refresh() {
     const answer = await ask({ do: "state" })
     saved()
@@ -258,11 +265,7 @@ window.refresh = async function refresh() {
     read = new Set()
     drawnPictures = new Set()
     say(unreadable())
-    if (state.open) {
-        // Opened for one command or list: its row, with the field for the key.
-        show("keys")
-        editing = JSON.stringify(state.open)
-    }
+    openAsked()
     draw()
     if (state.open) {
         const place = main.querySelector('[aria-label="New key"]')

@@ -44,7 +44,7 @@ The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock
 | About | The version, and links to the changelog, the code and the documentation |
 
 - The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
-- "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row.
+- "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row. "Configure Command" and "Configure Plugin" open it at a command and at its plugin.
 - An entry of a list, such as a link or a shell command, is one row. Click it to edit it.
 - A mistake in your files is counted at the top and shown at its setting. One in `<command>.requires` is only in the list of problems, as these settings have no field in the window yet.
 
