@@ -13,11 +13,11 @@ The start page opens by itself once, on the very first start. It shows the permi
 
 ## Lists and prefixes
 
-Without a prefix, the launcher searches apps, commands and other sources together. A prefix, such as `windows `, opens one list. `?` shows [all prefixes](reference.md#prefixes). A list is also found by its name.
+Without a prefix, the launcher searches apps, commands and more together. This is the first list. A prefix, such as `windows `, opens one list. `?` shows [all prefixes](reference.md#prefixes). A list is also found by its name.
 
 Escape goes back one step, and closes the launcher from the first list. In a list of tiles, backspace does the same.
 
-Close the launcher without a pick and open it again within 90 seconds, and your text is still there. It is selected, so typing replaces it.
+Close the launcher without a pick and open it again within 90 seconds, and your text is still there. It is selected, so typing replaces it. If you close it from the actions of a row, it opens empty.
 
 Arrow up in the empty field brings back the texts you picked something with, the latest first. "Clear Search History" forgets them.
 
@@ -54,7 +54,7 @@ You can add [actions of your own](configuration.md#your-own-actions).
 
 With nothing typed, what you used last is on top. So Zoom In is there again when you want to zoom once more. The rows you did not use follow under "Other".
 
-Typed text orders the rows by match. Among similar matches, what you used last comes first. What you picked for the same letters before counts most: if you pick Terminal for `t`, it comes first for `t`.
+Typed text orders the rows by match. Among similar matches, what you used last comes first. What you picked for the same letters before counts most: if you pick Terminal for `t`, it comes first for `t`. What a search finds, such as files by name, comes after the other rows and keeps the order of that search. Your picks do not change it.
 
 You can [choose another order](configuration.md#search-and-ranking). `cmd+k` and Reset Ranking forgets the use of one row, and the command "Reset Ranking of Everything" that of all.
 
@@ -82,7 +82,7 @@ Tap the key and speak: it sends when you stop. Or hold it, speak and let go. Esc
 
 When several rows of that list fit, they are shown. `voice.lists` has these words, each with its list, so you can add one: `"bookmark": "browser.bookmarks"`. It replaces the shipped words, so keep those you use.
 
-A word that is heard wrongly again and again becomes a search word of the right row: `cmd+k`, "Add Search Words…". When nothing fits, the search opens with what you said, without words such as "could you please".
+A word that is heard wrongly again and again becomes a search word of the right command or app: `cmd+k`, "Add Search Words…". For a row of a list, such as a project, it helps only when you type. When nothing fits, the search opens with what you said, without words such as "could you please".
 
 While a list is open after you spoke, it listens for your pick for some seconds:
 
@@ -91,7 +91,8 @@ While a list is open after you spoke, it listens for your pick for some seconds:
 | "two", "number two", "the second one" | The second row runs. |
 | "yes" | The highlighted row runs. |
 | "continue" | The highlighted row runs, and it listens for the next command. |
-| "stop" | The list closes. |
+| "stop", "cancel", "wrong" | The list closes. |
+| "no" | Nothing, because "go" is often heard as "no". It listens again. |
 | anything else | It is taken as the next command. |
 
 What you mean is found by matchers, one after the other: a name, a row of a list, a prefix with a text, then Apple's language model. `voice.matchers` has their order. A [plugin](plugins.md#a-matcher-for-what-you-say) can add one.

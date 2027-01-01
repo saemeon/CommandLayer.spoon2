@@ -1,6 +1,6 @@
 # Design
 
-The contract between the kernel and its plugins. Reasons and
+The contract between the kernel (`core/`, which the README calls the core) and its plugins. Reasons and
 rejected options are in [log.md](log.md). Where this page
 and `core/kernel.js` differ, the code wins and this page is corrected. The field lists are in
 [Reference](#reference) at the end.
@@ -41,7 +41,7 @@ a list of declarations or `(cl) => declaration` that `init.js` gives. They load 
 | Action | A command offered for an item, because an argument accepts it. Not a type of its own. What Hammerspoon calls an action, an entry of a Spoon's `bindings`, is a command here. |
 | Method | A function that code calls: on `cl`, on a Spoon, on `hs`. |
 | Source | One function that returns rows. |
-| Picker | A list you open: a title, a prefix, the sources that feed it, sections. Pure data. |
+| Picker | A list you open, called a list in the pages for users: a title, a prefix, the sources that feed it, sections. Pure data. |
 | Context | What is in front when the launcher opens, as keys. |
 | Plugin | One file that declares the above. |
 
@@ -85,8 +85,9 @@ For each missing argument the kernel tries, in order:
 
 1. A value that was given: a keybinding's `args`, or the row `cmd+k` was pressed on.
 2. The typed text, if the argument takes it.
-3. The current item from context, if the argument prefers it.
-4. A picker that asks.
+3. The current item from context (`current`), when the command runs by id. Picked from a list, only with `preferCurrent`.
+4. Nothing, if the argument is `optional`.
+5. A picker that asks.
 
 Escape steps back one argument and leaves from the first. A command may ask for
 confirmation as a last step. In code this is one `async` loop.
@@ -115,8 +116,8 @@ one. Rows join a picker by naming it.
 ## Context
 
 A plugin declares keys, each with a getter that returns a value or a promise, and an optional
-`when`. The kernel takes one snapshot per open, before the chooser shows. A key is computed
-only if a `when` or a source of the open picker uses it. A key that resolves late invalidates
+`when`. Each open has its own context. A key is computed when a `when` or a source
+first reads it, which can be after the chooser shows, and is then kept for that open. A key that resolves late invalidates
 the sources that use it.
 
 ## `when`
@@ -462,7 +463,7 @@ Every row is an item. `label` is required.
 
 | Field | Meaning |
 |---|---|
-| `id`, `title`, `category` | The palette row reads `Category: Title`. A command without a title is in no list. `${query}` in the title is the typed text of a text command. |
+| `id`, `title`, `category` | The palette row reads `Category: Title`. A command without a title is not in the palette or among the actions; a picker that names it shows its id. `${query}` in the title is the typed text of a text command. |
 | `icon` | An icon descriptor, drawn on the command's row in the palette, in the actions and as a text command. |
 | `keywords` | Other words that find it, such as `["speech", "voice"]` for Start Dictation. The id always does, and so do the words in `core/synonyms.js`. |
 | `toggled` | A `when` clause that holds while what the command switches is on, as VS Code's `toggled`. The row then reads On or Off beside its key. A context key that answers with a promise fills in later, and the list does not wait. After the command ran, the keys are read anew. |
@@ -523,7 +524,7 @@ The fields a person can set are declared once, in `core/pickers.js`: the schema 
 | `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
 
 The shipped pickers are `root` (the default), `commands` (`>`), `recent` (`recent `) and `home`
-(a panel whose tiles are other pickers, opened by `workbench.showHome`), in
+(a list whose rows lead to other pickers, opened by `workbench.showHome`), in
 `plugins/workbench.js`. A source of things the person used names `recent` in its `pickers`.
 
 A level that is shown again (after a command that stays, after its actions, after a picker

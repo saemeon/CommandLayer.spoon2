@@ -32,6 +32,9 @@ module.exports = (cl) => {
 }
 ```
 
+- `pickers` declares a list and its prefix. A source gives the rows, and names the lists that show them.
+- With `mode: "list"` the source is asked once when the list opens, and the launcher filters its rows. With `"search"` it is asked again for each letter typed.
+- `command` is what runs when the row is picked. `files.open` comes from the plugin Files.
 - The rows have the kind `file`, so `cmd+k` offers the file actions on them, such as Copy Path and Reveal in Finder.
 - A command of yours becomes an action of a row when one of its arguments accepts the row's kind. There is nothing else to declare.
 - `"journal.folder"` in `settings.json` sets another folder.

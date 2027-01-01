@@ -23,9 +23,9 @@ The launcher finds commands and runs them. Plugins provide these commands, and m
 ```
 
 1. **Input.** You type or speak.
-2. **Match and rank.** Your input is matched with the catalog. The best matches are shown, the best one first.
+2. **Match and rank.** Your input is matched with the catalog. The matches are shown as rows in a list, the best one first.
 3. **Pick.** You choose one. `cmd+k` shows what else you can do with it. If you speak and clearly name one thing, this step is skipped.
-4. **Run.** The command is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
+4. **Run.** If the command needs something more, such as a repository, it asks first. Then it is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
 
 For example, you type `pull`. The list shows "Git: Pull" first. You pick it and choose a repository, and `git pull` runs in your terminal.
 
@@ -289,7 +289,7 @@ This is an early version.
 
 Keys while the launcher is open, most of them as in VS Code:
 
-- `cmd+shift+p`: all commands
+- `cmd+shift+p`: commands by name, such as Lock Screen
 - `cmd+p`: files
 - `cmd+r`: what is recent
 - `cmd+k`: what you can do with the selected row
@@ -316,7 +316,7 @@ The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon
 
 - **Typed text** has the search, which also puts the rows in order. It always shows the list.
 - **A spoken sentence** is matched by name first, then by the rows of a list and by a prefix, and by Apple's language model if you switch it on. When several rows fit, the list opens, and you pick with return, or by saying "yes" or "two".
-- **Every row is a command with an id**, which a key or a script can run too.
+- **Picking a row** usually runs a command with an id. A key or a script can run that command too. Some rows open another list.
 - **Some plugins add to the catalog while you type**, such as files and sums.
 
 </details>

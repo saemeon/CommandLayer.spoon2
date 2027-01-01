@@ -1757,3 +1757,8 @@ Owner: "I want to make Amber the default theme. Like Amber large". Amber was the
 Owner: "should we have an auto-key?" and "lets voice-control be a main setting option in the settings". Speak a Command has `ctrl+alt+v` in every app, the key that the documentation showed. It is declared only while VoiceInput is loaded, so nobody else loses the key. Dictate has none: one global key is enough.
 - The window makes the page from the `category` of the settings: one that is none of the launcher's own is a page beside them. It shows the page of the plugin, so there is one place to change. It is there only with VoiceInput loaded (owner); the plugin's page says how to load it. The kernel names nothing.
 - General lists the keys a person starts with (owner): that of the default picker, whichever list it is, and those in every app of a plugin with such a page.
+
+## [2027-01-01] finding | Two reviews of the documentation on the core
+One compared it with the code, one read it as a newcomer and as a plugin author. Corrected: that picks move found files, what "no" does to an open list, smart case, the argument loop and the context in `devdocs/design.md`. Added: what a file that does not parse costs, that a `global` key with a `when` is taken in every app, which of two entries with one key wins, and how the parts of the first plugin example connect.
+- Left as it is: the text is not kept when the launcher is closed from the actions of a row. The documentation says so now.
+- `kernel` stays the word in the code and here; the README says core.

@@ -90,11 +90,13 @@ hs.spoons.use("CommandLayer", {
 - `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL.
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](plugins.md#in-your-initjs).
 
-The launcher reloads the files when they are saved and shows mistakes in one alert. A change to a plugin needs a reload of Hammerspoon.
+The launcher reloads the files when they are saved and shows mistakes in one alert. A wrong value is left out, and the rest counts. A file that cannot be read, for example because of a missing comma, does not count at all until you correct it: all settings are the defaults, or all your keys are gone. "Show Problems" lists every mistake. A change to a plugin needs a reload of Hammerspoon.
 
 ## Keys
 
-An entry of `keybindings.json` is `{ "key", "command", "args", "when" }`. An entry whose command starts with `-` removes a default key; with a `when`, only a key with that same condition. With `"global": true` the key works everywhere, without it only while the launcher is open.
+An entry of `keybindings.json` is `{ "key", "command", "args", "when" }`. An entry whose command starts with `-` removes a default key; with a `when`, only a key with that same condition. With `"global": true` the key works everywhere, without it only while the launcher is open. When several entries have the same key, the last one whose condition holds runs. The settings window shows the id of each command under Keybindings.
+
+`when` is a condition over context keys, written as in VS Code: `==`, `!=`, `=~ /pattern/`, `<`, `>`, `in`, `!`, `&&`, `||` and parentheses. Common keys are `frontmostAppName`, `frontmostAppID`, `viewItem` (the kind of the row) and `hasQuery`.
 
 Another key for the launcher:
 
@@ -122,6 +124,8 @@ A key that opens one list, and a key that works in one app only:
 { "key": "ctrl+alt+w", "command": "quickOpen", "args": { "query": "windows " }, "global": true },
 { "key": "ctrl+alt+t", "command": "quickOpen", "args": { "query": "tabs " }, "global": true, "when": "frontmostAppName == 'Safari'" }
 ```
+
+The launcher takes a key with `"global": true` in every app. Where its condition is false, the key does nothing, so choose one that no other app needs.
 
 `runCommands` runs several commands, one after the other, until one fails:
 
@@ -249,7 +253,7 @@ An action is offered for a text, a file or a link: with `cmd+k` on a row, and wi
 
 - `quickOpen.without` switches commands off: no list shows them. Their keys still run them. The switch of a command in the settings window writes it.
 - An alias puts its command first when it is typed as it is.
-- Favorites come first in the first list while nothing is typed. `cmd+k` adds and removes them. A list or submenu is `quickOpen` with its name as `picker`, or with the `keys` that lead to a group of keybindings; `icon` changes its icon. If you set `sections` for `root` yourself, add `{ "source": "favorites", "title": "Favorites" }`.
+- Favorites come first in the first list while nothing is typed. `cmd+k` adds and removes them. A list is `quickOpen` with its name as `picker`, or with the `keys` that lead to a group of keybindings; `icon` changes its icon. If you set `sections` for `root` yourself, add `{ "source": "favorites", "title": "Favorites" }`.
 - Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
 
 ## Search and ranking
@@ -259,7 +263,7 @@ These settings are on the page Search of the settings window.
 | Setting | Values |
 |---|---|
 | `quickOpen.matchType`: how a text finds a row | `fuzzy` (default): other letters may stand between the typed ones, so `stdio` finds Visual Studio Code. `words`: the letters stand together, or each part starts a word, so `vsc` finds it. `contiguous`: the letters stand together, so `stud` finds it |
-| `quickOpen.smartCase` | `false` (default): capitals make no difference. `true`: a capital you type finds only a capital. Accents never count: `zurich` finds Zürich |
+| `quickOpen.smartCase` | `false` (default): capitals make no difference. `true`: once you type a capital, capitals and small letters must all be as in the title. Accents never count: `zurich` finds Zürich |
 | `quickOpen.matchStrictness`: how loose a fuzzy match can be | `medium` (default): most letters stand together or start words. `low`: they can be anywhere in the title, in their order |
 | `quickOpen.typoTolerance` | From `0` to `4` (default `2`): when nothing is found, so many mistakes in a word are allowed, one for every four letters. `settigns` finds System Settings |
 | `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. The launcher has many already, such as `restart, reboot` and `settings, preferences` ([the list](../CommandLayer.spoon2/core/synonyms.js)) |
@@ -298,10 +302,10 @@ A list has a name and, usually, a prefix. `pickers` in `settings.json` changes a
 }
 ```
 
-- `root` is the list without a prefix. `sections`: what comes first while nothing is typed; the rest follows. The source has to be part of the list.
+- `root` is the list without a prefix, the first list. `sections`: what comes first while nothing is typed; the rest follows. The source has to be part of the list.
 - `"without": ["appmenus", "git.init"]` leaves a source, a command or another list out of a list. In the settings window these are switches.
 - `work` is a new list with the rows of two sources. With `"order": "given"` they stay in the order of `sources` while nothing is typed; without it, the rows you used come first.
-- Typed text always orders the rows by match.
+- Once you type, `order` has no effect. [Search and ranking](#search-and-ranking) decides.
 
 `projects` has the recent folders of VS Code and the ones zoxide counts. Name the folders where you keep your git repositories, and those are always in it, last:
 
@@ -361,7 +365,7 @@ The Home list (View: Show Home) leads to other lists. Its rows are yours to set:
 
 ## Key sequences
 
-A key in `keybindings.json` can be followed by letters or digits. After the first key, tiles show the keys that can follow. This needs the Spoon [KeyPanel](#tiles):
+A key in `keybindings.json` can be followed by letters or digits. It needs `"global": true`. After the first key, tiles show the keys that can follow. This needs the Spoon [KeyPanel](#tiles):
 
 ```json
 { "key": "ctrl+alt+k h", "command": "workbench.showHome", "global": true },
