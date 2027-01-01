@@ -38,13 +38,13 @@ a list of declarations or `(cl) => declaration` that `init.js` gives. They load 
 |---|---|
 | Catalog | All items that the sources give. A word for the pages; the code has no object for it. |
 | Item | A thing with a `kind`: app, folder, window, number, command. Every row is an item. |
-| Condition | A `when` clause: a question to the context that decides if something is offered. |
+| Condition | A `when` clause: a test of the context that decides if something is offered. |
 | Requirement | A clause in `requires`: it must hold before a command runs, and some can be made true. |
 | Kind | What sort of item it is: a word that the plugin chooses, and that an argument accepts. |
 | Command | Something the launcher can do, run by id, with declared arguments. |
 | Action | A command offered for an item, because an argument accepts it. Not a type of its own. What Hammerspoon calls an action, an entry of a Spoon's `bindings`, is a row here that runs `spoons.run`. |
 | Method | A function that code calls: on `cl`, on a Spoon, on `hs`. |
-| Source | One function that returns rows. The pages for users call it an ItemProvider. |
+| Source | One function that returns rows. |
 | Picker | A list you open, called a list in the pages for users: a title, a prefix, the sources that feed it, sections. Pure data. |
 | Context | What is in front when the launcher opens, as keys. |
 | Plugin | One file that declares the above. |
@@ -424,6 +424,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.clipboard.read()`, `.write(text)`, `.writePrivate(text)`, `.writeFiles(paths)`, `.readHTML()` | The clipboard as text, and files as Finder copies them. `writePrivate` sets the marker of nspasteboard.org, and the context key `clipboard` is unset for it. `readHTML` gives the formatted form or `null`; ask the context key `clipboard` first, which is unset for a private copy. |
 | `host.network.localAddress()` | The IP address on the interface that leads to the internet, or `null`. |
 | `host.ejectable()` | `{ path, name, isLocal, size }` of each volume that can be ejected. |
+| `host.notifications.close()` | Closes the notifications on screen through accessibility, by their action Close or Clear All only, and answers `{ closed, left }`. |
 | `host.largeType.show(text)`, `.hide()` | A text in large letters over the screen, until a click or escape. |
 | `host.applications.running()`, `.frontmost()` | `{ id, name, pid, path, hidden }`; `id` is the bundle id. |
 | `host.applications.launchOrFocus(id)`, `.hide(id)`, `.quit(id)`, `.forceQuit(id)`, `.isRunning(id)` | By bundle id. |
@@ -635,7 +636,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | Plugin | Item kinds | Context keys | Commands run by id |
 |---|---|---|---|
 | `apps` | `app` | `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning` | `apps.open`, `apps.toggle`, `apps.quit`, `apps.restart`, `apps.forceQuit`, `apps.hideOthers`, `apps.quitAllButThis` with `{ app }`, `apps.quitAll` |
-| `files` | `file`, `folder` (with `path`; `paths` when several), `template` | `finderSelection`, `finderFolder` (Finder's front window) | `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` and `files.newFile` with `{ folder, name }`, `files.newFileFromTemplate` with `{ template, folder, name }` (an item or the name of a file in the folder of templates), `files.openTemplates`, `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload`, `files.pasteLatestScreenshot` |
+| `files` | `file`, `folder` (with `path`; `paths` when several), `template` | `finderSelection`, `finderFolder` (Finder's front window) | `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` and `files.newFile` with `{ folder, name }`, `files.newFileFromTemplate` with `{ template, folder, name }` (an item or the name of a file in the folder of templates), `files.openTemplates`, `files.showNewest` with `{ folder }` (opens the list `files.newest`), `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload`, `files.pasteLatestScreenshot` |
 | `new` | | | The list `new `. A command joins it by a title that starts with "New", or by the keyword `new`; rows join by naming the picker |
 | `collection` | | item key `inCollection` | `collection.add` and `collection.remove` with `{ target }` (an item or a path), `collection.show`, `collection.clear`; the first row of its list is a `file` or `folder` item with every path in `paths`, as `finderSelection` has for several |
 | `filedialog` | | `hasFileDialog` | `filedialog.goTo` with `{ folder }` (an item or a path); off as shipped and not proved on screen |
@@ -648,11 +649,11 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `spaces` | `desktop`, `fullscreenSpace` | | `spaces.goTo` with `{ space }` (an item or a desktop's number), `spaces.next`, `spaces.previous`, `spaces.add`, `spaces.remove`, `spaces.missionControl`, `spaces.appExpose`, `spaces.showDesktop` |
 | `appmenus` | `menu` | | `appmenus.select` with `{ app, path }`, `appmenus.openRecent` with `{ app }` (an item or a bundle id) |
 | `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open` with `{ page, application, revealIfOpen }` (a bundle id in place of the browser; go to the tab that shows the page), `browser.searchWeb`; the `history ` picker is behind its prefix only and its rows save no URL |
-| `calendar` | `event` (with `start`, `meeting`), `reminder` (with `due`) | item key `hasMeeting` | `calendar.join`, `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.addReminder` with `{ text }`, `calendar.completeReminder` with `{ reminder }`; the source `calendar.next`, at most one event, is the first section of `root` and is drawn with what was read last |
+| `calendar` | `event` (with `start`, `meeting`), `reminder` (with `due`) | item key `hasMeeting` | `calendar.join`, `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.newEvent`, `calendar.copyFreeTimes` with `{ days }` (optional), `calendar.addEvent` with `{ title, start, end, allDay }` (milliseconds; the end of a whole day is the start of the next one), which opens an iCalendar file in the calendar app, `calendar.addReminder` with `{ text }`, `calendar.completeReminder` with `{ reminder }`; the source `calendar.next`, at most one event, is the first section of `root` and is drawn with what was read last |
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
 | `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window |
-| `system` | `disk` (with `path`) | `isDark`, `showsHiddenFiles`, `stageManager` | `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy` with `{ text, isPrivate }`, where `isPrivate` keeps it out of clipboard histories, `system.paste` with `{ text }` or, for files, `{ paths }`, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager` |
+| `system` | `disk` (with `path`) | `isDark`, `showsHiddenFiles`, `stageManager` | `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy` with `{ text, isPrivate }`, where `isPrivate` keeps it out of clipboard histories, `system.paste` with `{ text }` or, for files, `{ paths }`, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager`, `system.dismissNotifications` |
 | `snippets` | `snippet` (without its text) | `hasSnippets`, `snippetsInstalled` | `snippets.insert` with `{ snippet }`, one of `snippets.snippets` by its title, or of the Spoon Snippets by its trigger; `snippets.open` |
 | `systemsettings` | `systemSettingsPane` (with `url`) | | `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }` |
 | `media` | | | `media.playPause`, `media.nextTrack`, `media.previousTrack`, `media.volumeUp`, `media.volumeDown`, `media.mute` (through `host.systemKeyStroke(key)`), `media.showControls`: the view `media.controls` in the key panel |
@@ -677,7 +678,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `welcome` | | | `welcome.open`: the start page. It lists what the plugins declare (`requires`, off as shipped) and `host.permissions` |
 | `form` | | | `form.open` with `{ title, fields: [{ name, placeholder, options }] }` gives the answers by name, or nothing when it was left; `lib/fill.js` uses it for more than one question |
 | `aliases` | | | the setting `aliases.commands`, `[{ alias, command, args }]` |
-| `favorites` | | `isFavorite`, `canBeFavorite` | `favorites.add` and `favorites.remove` with `{ row }`, through `settingswindow.set`; what a row runs is worked out in `lib/whatruns.js`. A row can be a favorite, and have a keybinding, when it has a `path` or names its item in `args`, as `args: { pane: { kind, id, url, label } }`; a row that is gone tomorrow, such as a window, does neither |
+| `favorites` | | `isFavorite`, `canBeFavorite` | `favorites.add`, `favorites.remove`, `favorites.moveUp` and `favorites.moveDown` with `{ row }`, through `settingswindow.set`. A write loads the settings again and closes the launcher, so a move is written once the launcher has closed, or when the plugin is unloaded; what a row runs is worked out in `lib/whatruns.js`. A row can be a favorite, and have a keybinding, when it has a `path` or names its item in `args`, as `args: { pane: { kind, id, url, label } }`; a row that is gone tomorrow, such as a window, does neither |
 | `notes` | `note` | | `notes.open` with `{ note }` (an item or its id), `notes.newNote` with `{ query }`, `notes.newNoteFromText` with `{ item }`; titles only, through JavaScript for Automation |
 | `calendar` | `event` | `hasMeeting` | `calendar.join` and `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.addReminder` with `{ text }`, `calendar.allowAccess`; `host.calendar` and `host.permissions` |
 | `webview` | | | `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape |
@@ -689,9 +690,10 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `brew` | | | `brew.install`, `brew.search`, `brew.info` with `{ query }` |
 | `audio` | | | `audio.setOutputDevice`, `audio.setInputDevice` with `{ device }` (a UID), `audio.setVolume` with `{ percent }` (0 to 100), `audio.toggleMicrophoneMute` with `{ muted }` |
 | `calculator` | `number` | | `calculator.copy` with `{ number }` |
+| `colors` | `color` | | `colors.copy` with `{ color }` (an item or a text); the source `colors.answer` in the root, and the `color ` picker, which reads the context key `clipboard` while nothing is typed. The icon of a row is an SVG written with `host.pages.write` |
 | `processes` | `process` (with `pid`, and `port` in the list of ports) | | `processes.quit`, `processes.forceQuit` with `{ process }` |
 | `quicklinks` | `quicklink` (with `url`) | `hasTextQuicklinks` | `quicklinks.open` with `{ url, query, application, revealIfOpen }`, `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl` |
-| `shortcuts` | `shortcut` | | `shortcuts.run` with `{ shortcut }` (a name or a row) |
+| `shortcuts` | `shortcut` | | `shortcuts.run` with `{ shortcut }` (a name or a row), `shortcuts.startFocus` with `{ focus, length }` (a shortcut named `Focus …`, which gets the end as text on its input, such as `2027-01-31 09:05`), the source `shortcuts.focuses` |
 | `shell` | `shellCommand`, `shellList`, `shellLine` (with `text`) | | `shell.pickFromList` with `{ list, line }`, a list of `shell.lists` by its title; `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it |
 | `actions` | | | `actions.run`, `actions.addToRightClickMenu`; the actions of `actions.own`, through the source `actions.own` |
 | `uv` | `uvTool`, `uvPython`, `pythonPackage` | | `uv.upgradeTool`, `uv.uninstallTool` with `{ tool }`, `uv.upgradeAllTools`, `uv.installTool`, `uv.uninstallPython`, `uv.showPackages` with `{ place }` (a project, a folder or a Python) |
@@ -714,6 +716,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `rewrite` | `rewritePrompt` | `rewriteModel` | `rewrite.text` with `{ item, prompt }`, an entry of `rewrite.prompts` by its title; pastes over the selection if it is still the same, else copies |
 | `largetype` | | | `largetype.show` with `{ item }`, `largetype.showTyped` with `{ query }` |
 | `sips` | | `isPicture` of a row | `sips.resize` with `{ picture, size }`, `sips.convert` with `{ picture, format }`, `sips.rotate` with `{ picture, degrees }` |
+| `video` | | `isVideo` of a row, `ffmpegInstalled` | `video.makeGif` with `{ video, size }` (pixels), `video.makeSmaller` with `{ video, size }` (`Same Size`, `1080p`, `720p` or `480p`) |
 | `qrcode` | | | `qrcode.show` with `{ item }` |
 | `say` | | `speaking` | `say.text` with `{ item }`, `say.stop` |
 | `fortune` | | | `fortune.show` |
@@ -727,6 +730,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `imdb` | | | `imdb.search` with `{ query }` |
 | `translate` | | | `translate.text` with `{ item }`, `translate.into` with `{ item, language }`; the source `translate.answer` in the root, a `text` with the id `translation`. It waits for a pause in the typing itself, as a `delay` would hold up every other text |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |
+| `findspoons` | `communitySpoon` (with `url`, and `line` where the folder has the Spoon's name) | | `findspoons.openPage`, `findspoons.copyLine` with `{ spoon }` (an item); the source `findspoons.list`, read from `data/catalog.json` of awesome-hs2 when its picker opens. It installs nothing |
 | `spoons` | `spoonAction`, `spoonMethod`, `spoonTextMethod`, `spoonList` | | `spoons.run` with `{ spoon, action }`, `spoons.call` with `{ spoon, method, args, fallback }`; `spoons.callWithText` and `spoons.pickFrom` take a row of `spoons.methods` |
 
 Commands as data: the settings `shell.commands` and `applescript.scripts` hold a person's own

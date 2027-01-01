@@ -20,7 +20,7 @@ const PAGES = [
     { file: "docs/how-it-works.md", to: "how-it-works.html", title: "How it works" },
     { file: "docs/using.md", to: "using.html", title: "Using the launcher" },
     { file: "docs/configuration.md", to: "configuration.html", title: "Configuration" },
-    { file: "docs/events.md", to: "events.html", title: "Commands on an event" },
+    { file: "docs/events.md", to: "events.html", title: "From outside" },
     { file: "docs/plugins.md", to: "plugins.html", title: "Writing a plugin" },
     { file: "docs/reference.md", to: "reference.html", title: "Reference" },
 ]
@@ -39,8 +39,10 @@ const AGENT = {
         },
         "To configure it": {
             "docs/configuration.md": "the settings and key files, with examples",
-            "docs/events.md": "how a command runs when something happens, through Shortcuts, a Spoon or init.js",
             "docs/reference.md": "every plugin with its commands, prefixes and settings",
+        },
+        "To run its commands from outside": {
+            "docs/events.md": "start here to run a command from the command line or as an agent, and for events, widgets and scripts",
         },
         "To use it": {
             "README.md": "what it does, and how to install it",

@@ -7,9 +7,9 @@ This page explains what needs a word. Every plugin, prefix and setting is in the
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
 
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
-- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
+- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Colours](#colours), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
-- When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [Permissions](#permissions)
+- When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [More Spoons](#more-spoons), [Permissions](#permissions)
 
 ## Lists and prefixes
 
@@ -46,13 +46,13 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 
 `cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud, or ask Claude, ChatGPT, Gemini or Perplexity about it.
 
-"Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again.
+"Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again. "Move Favorite Up" and "Move Favorite Down" change the order: the list stays open on the same row, and the new order is saved when you close the launcher.
 
 "Configure Command" opens the settings window at a command, where it has its alias, its keys and its switch. "Configure Plugin", on a command or a list, opens the page of the plugin that brings it.
 
 "Copy Link", on a command, copies an address that runs it, with its arguments when the row has some. A Stream Deck, Karabiner, a shortcut or a note can open it. It is there while the plugin URL Handler is [on](#plugins-that-are-off). Links run only the commands in `urlhandler.commands`. For another command the launcher asks first, and adds it to that list when you say Yes. Any web page can then open such an address with arguments of its own, so allow no command that runs what its arguments say, such as `shell.run`.
 
-A command can also run [on an event](events.md), for example when a display is connected.
+A command can also run [on an event](events.md#commands-on-an-event), for example when a display is connected.
 
 You can add [actions of your own](configuration.md#your-own-actions).
 
@@ -188,6 +188,10 @@ The list is the one of the app's own File menu, "Open Recent". It is not there f
 ## Files
 
 `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
+
+`folders ` finds folders only, by name or by a path. The folder with that very name comes first, and one near your home folder before one deep down.
+
+"Show Newest in Folder" lists what is in a folder by date: what was changed last comes first. It takes the folder in front in Finder, and it is under `cmd+k` on any folder. To see every typed path in this order, set `"files.folderOrder": "date"`.
 
 `downloads ` lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
 
@@ -325,13 +329,41 @@ Questions about dates are answered in the same way. Type the whole phrase; capit
 - A date is `today`, `tomorrow`, `yesterday`, a weekday (the next one), `2027-03-01`, `1.3.2027`, `1 march` or `march 1 2027`. `3/1/2027` is a sum, as it is read differently in each country.
 - A place is a large city, or a zone as in `europe/zurich`. Short names with one meaning work too, such as `utc`, `cet` and `est`. `est` and `pst` are the time in New York and Los Angeles, also in summer.
 
+## Colours
+
+Type a colour in the first list, and its other formats are rows: HEX, RGB, HSL and OKLCH. Each row shows the colour. Pick one to copy it.
+
+- A colour is written as in CSS: `#ff8800`, `#f80`, `rgb(255, 136, 0)` or `hsl(32, 100%, 50%)`, also with transparency, as `#ff880080` or `rgb(255 136 0 / 50%)`. `ff8800` and `#123` are no colours, as they can be a word and the number of an issue.
+- `#777777 on #ffffff` gives the contrast of the two by WCAG, and the level it reaches for text: AA or AAA.
+- `color ` with nothing after it takes the colour that you copied, for example with the Spoon [ColorPicker](https://github.com/treyg/hs2-spoons), which picks one from the screen.
+
 ## Calendar and reminders
 
 - `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
 - An event that runs or starts in the next 15 minutes is the first row of the empty launcher. Return joins its video call, or shows it in Calendar. `"calendar.showNext": false` leaves it out. An event that was just added can come a moment after the list. With `quickOpen.compact` it is there once you press arrow down.
 - "Join Next Meeting" opens the call whose start is nearest, up to 15 minutes ahead. It knows Zoom, Teams, Google Meet, Webex, Whereby, Jitsi and FaceTime links.
+- `event ` makes an event from one line: `event Lunch with Anna tomorrow 12:30`, `event Meeting 14 March 10:00-11:30`, or `event Move 28 March` for a whole day. See [below](#a-new-event).
+- "Copy When I Am Free" copies your free times of the next days as text for an email. See [below](#when-you-are-free).
 - `reminders ` lists the reminders that are not completed: what is overdue first, then today, later and those without a date. A pick, or `cmd+k`, shows "Complete Reminder", so that return alone completes nothing. To undo it, use the Reminders app.
 - `remind ` adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
+
+### A new event
+
+"New Event…", or the prefix `event `, opens the field. Type a title, and the day and the time at the end. The row shows the title, the day and the time as the launcher understood them. Look at it before you pick it: a pick opens the event in your calendar app, which asks for the calendar and saves it. The launcher itself adds nothing, and needs no permission for this.
+
+- A day is written as in [dates](#sums-and-dates). Without a year it is the next one, and a weekday is the next one after today.
+- A time is `12:30`, `3pm`, `at 9`, `10:00-11:30`, `from 9 to 11` or `1-3pm`. Without an end, the event takes one hour. An end before the start is on the next day.
+- A time without a day is today. When it is over, the launcher asks for the day.
+- What is not clear, such as `next friday`, `every monday` or `fri`, makes no event. The row says which word it is.
+
+### When you are free
+
+"Copy When I Am Free" looks at the next seven days and copies the free times within your working hours, as in `Mon 4 January: 09:00–10:30, 13:00–17:00`. The days and times are written as your Mac writes them, in its time zone. The text has times only, and nothing about your events. Today starts at the next quarter of an hour. A day without a free time is left out.
+
+- The [settings](configuration.md#when-you-are-free) have your working hours, your working days, how many days are looked at, and the shortest time worth naming.
+- Every event takes its time, also a tentative one, unless its calendar shows it as free. Events of all your calendars count, also those shared with you.
+- An event of a whole day takes the day only when its calendar shows it as busy or away. Birthdays and holidays mostly do not.
+- Canceled events are left out. Hammerspoon does not tell what you answered to an invitation: one that you declined, and that is still in your calendar, takes its time unless it is shown as free.
 
 ## Browser
 
@@ -347,6 +379,16 @@ New Tab, New Window and New Private Window work from any app. They use the brows
 - Of a playlist, it takes only the video on the page.
 - Many sites change often. When a download stops working, run `brew upgrade yt-dlp`.
 - Download only what you may.
+
+### Change a video
+
+"Make GIF…" and "Make Smaller…" work on the videos selected in Finder, and with `cmd+k` on a video. They need [ffmpeg](https://ffmpeg.org): `brew install ffmpeg`. The result is a new file beside the original. No file is ever replaced.
+
+- "Make GIF…" makes `clip.gif`. The size is that of the longer side in pixels. Pick one, or type a number. A smaller video is not made larger. A GIF has no sound and is large for its length, so it suits clips of some seconds.
+- "Make Smaller…" makes `clip small.mp4` and says both sizes. It plays in every browser and on phones and televisions. 1080p, 720p and 480p limit the shorter side, and Same Size keeps the picture as large as it is. When the file does not get smaller, it says so and makes none.
+- A long video takes minutes. An alert says that the work started, and another that it is done or failed. You can use the launcher meanwhile. To stop it, end `ffmpeg` in the list `processes `.
+
+[Settings](reference.md#video) change the sizes and the frame rate of a GIF.
 
 ## Sending files, links and text
 
@@ -376,6 +418,8 @@ Toggle Hidden Files shows or hides the files in Finder whose names start with a 
 
 "Set Volume to…" asks for a number from 0 to 100. macOS cannot change the volume of some devices, such as many external displays. A key can name the number: `{ "key": "ctrl+alt+0", "global": true, "command": "audio.setVolume", "args": { "percent": 30 } }`.
 
+"Dismiss Notifications" closes the notifications on screen. Of a stack it clears all, and if Notification Centre is open, those in it too. It presses only their Close or Clear All, never another button such as Reply. It needs the permission to control other apps.
+
 "Eject…" lists the disks, sticks, disk images and network shares, and ejects the one you pick. When a disk cannot go, the alert says what macOS answers.
 
 Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
@@ -383,6 +427,25 @@ Start Dictation picks the item of that name in the Edit menu of the app in front
 `ports ` lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
 
 "Copy Local IP Address" copies the address of this Mac in your own network. "Copy Public IP Address" copies the one that websites see. For that it asks [ipify](https://www.ipify.org), and only when you pick it. `myip.service` names another website.
+
+### Focus
+
+macOS lets no other program switch a Focus, but a shortcut of yours in Apple's **Shortcuts** can. "Start Focus…" runs it, and tells it when the Focus ends. Make one shortcut for each Focus:
+
+1. Open Shortcuts and press `+`. Name the shortcut `Focus` and a word of yours, such as `Focus Work`.
+2. Add the action **Set Focus**. Choose the Focus, and change it from Off to **On**.
+3. Change "until Turned Off" to until **Time**. Control-click the time, and choose Insert Variable, then **Shortcut Input**.
+4. Run it once with "Start Focus…", and allow what macOS asks.
+
+"Start Focus…" lists the shortcuts whose names start with `Focus`, and asks for how long: `45` is minutes, and `2h`, `1h 30m` and `1:30` work too. A key can name both:
+
+```json
+{ "key": "ctrl+alt+w", "global": true, "command": "shortcuts.startFocus", "args": { "focus": "Work", "length": 60 } }
+```
+
+To end a Focus early, make a shortcut "End Focus Work" with the action Set Focus and **Off**. It needs no input, and neither does one that leaves the Focus on until you turn it off. Every shortcut is in the first list under its name. For a key, take `cmd+k`, "Set Keybinding…".
+
+By voice, say "start focus", then pick. To say the name of a shortcut, such as "shortcut end focus work", add `"shortcut": "shortcuts"` to `voice.lists`, beside [the words that are there](#voice).
 
 ## Displays and keyboard layouts
 
@@ -496,11 +559,15 @@ A command can require a state: "Watch" can need Tailscale on and the speaker on 
 
 A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, Todoist, Notion, Linear, Slack, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
+## More Spoons
+
+`find spoons ` lists the Spoons that others have made. A pick opens the page of one. [Read its code before you load it](configuration.md#find-a-spoon).
+
 ## Permissions
 
 macOS asks for most of these when a feature first needs them. It never asks for Full Disk Access: switch that on in System Settings, Privacy & Security.
 
-- The control of other apps: their windows and menu items, and keys sent to an app. Its name depends on your macOS:
+- The control of other apps: their windows and menu items, the notifications on screen, and keys sent to an app. Its name depends on your macOS:
     - **System & App Protection Override** from macOS 27.3 on. There, "Accessibility" is a setting of its own for assistive technology, and the launcher does not need it. You can allow single apps only; the launcher then controls those and no others. What you allowed before 27.3 stays allowed.
     - **Device Control and Data Access** in macOS 27.0 to 27.2.
     - **Accessibility** in older versions.

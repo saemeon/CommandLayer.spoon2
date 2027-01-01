@@ -24,6 +24,7 @@
 - [Preview](#preview)
 - [Style](#style)
 - [Menu bar](#menu-bar)
+- [When you are free](#when-you-are-free)
 - [Other Spoons](#other-spoons)
 
 Every setting, with its default, is in the [reference](reference.md).
@@ -423,7 +424,7 @@ An action is offered for a text, a file or a link: with `cmd+k` on a row, and wi
 
 - `quickOpen.without` switches commands off: no list shows them and [Voice](using.md#voice) does not find them. Their keys still run them. The switch of a command in the settings window writes it.
 - An alias puts its command first when it is typed as it is.
-- Favorites come first in the first list while nothing is typed. `cmd+k` adds and removes them. A list is `quickOpen` with its name as `picker`, or with the `keys` that lead to a group of keybindings; `icon` changes its icon. If you set `sections` for `root` yourself, add `{ "source": "favorites", "title": "Favorites" }`, and `{ "source": "calendar.next", "title": "Next Event" }` for the next event.
+- Favorites come first in the first list while nothing is typed. `cmd+k` adds, moves and removes them. A list is `quickOpen` with its name as `picker`, or with the `keys` that lead to a group of keybindings; `icon` changes its icon. If you set `sections` for `root` yourself, add `{ "source": "favorites", "title": "Favorites" }`, and `{ "source": "calendar.next", "title": "Next Event" }` for the next event.
 - Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
 
 ## Search and ranking
@@ -613,6 +614,24 @@ Without RichChooser, the plugin Hammerspoon Chooser draws the list. It has setti
 
 An item in the menu bar opens the launcher, its settings and your files, shows problems and reloads. Its sign changes when one of your files has a mistake. `"menubar.enabled": false` removes it; `menubar.commands` sets its entries: a command's id, `{ "command", "title", "args" }`, or `"-"` for a line.
 
+## When you are free
+
+"Copy When I Am Free" names the free times within these hours and days:
+
+```json
+"calendar.freeFrom": "08:30",
+"calendar.freeUntil": "18:00",
+"calendar.freeWeekdays": ["monday", "tuesday", "thursday"],
+"calendar.freeDays": 14,
+"calendar.freeShortest": 60
+```
+
+`freeDays` counts today, and `freeShortest` is in minutes. A key can ask for another number of days:
+
+```json
+{ "key": "ctrl+alt+f", "command": "calendar.copyFreeTimes", "args": { "days": 3 }, "global": true }
+```
+
 ## Other Spoons
 
 The launcher uses other Spoons that you load in your `init.js`. These are from [Spoons2](https://github.com/saemeon/Spoons2), my collection. Each works without the launcher too. Load only those you want:
@@ -636,6 +655,18 @@ RichChooser draws [the list](#a-list-drawn-by-richchooser). KeyPanel draws the [
 ```js
 hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spoon2/releases/latest/download/TextCapture.spoon2.zip" })
 ```
+
+### Find a Spoon
+
+`find spoons ` lists the Spoons on GitHub that carry the topic [hammerspoon2-spoon](https://github.com/topics/hammerspoon2-spoon), with what each does, and marks those you have loaded. The project [awesome-hs2](https://github.com/hugoh/awesome-hs2) collects them twice a month, and the launcher reads its data. It goes by the name, so another Spoon of the same name is marked too. A pick opens the page of the Spoon. "Copy Line for init.js", under `cmd+k`, copies the line that installs and loads it, such as `hs.spoons.use("ColorPicker", { source: "treyg/hs2-spoons" })`.
+
+- **Read the code of a Spoon before you load it.** A Spoon can do all that Hammerspoon can: read your screen, press keys, run programs. Nobody has reviewed these Spoons.
+- The rows are everything that was found, also examples and Spoons that awesome-hs2 has not accepted for its own page. Archived ones and those that cannot be installed are left out.
+- The launcher installs nothing and does not change your `init.js`. You paste the line there yourself. The page of the Spoon says whether it also needs hotkeys, settings or `start: true`.
+- A Spoon has no such line when its name and its folder on GitHub do not match. Its page says how to install it.
+- The list is fetched from GitHub when you open it, and kept for a day or until Hammerspoon reloads.
+
+### The actions of a Spoon
 
 The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and `spoons ` lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](plugins.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
 

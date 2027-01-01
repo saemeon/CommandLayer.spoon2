@@ -4,7 +4,9 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const fs = require("node:fs")
+const os = require("node:os")
 const path = require("node:path")
+const { execFileSync, spawnSync } = require("node:child_process")
 const { setup, plugin, tick } = require("./fakehost.js")
 
 const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8")
@@ -210,6 +212,48 @@ describe("the documentation", () => {
         assert.deepEqual(linked.sort(), ["README.md", ...fs.readdirSync(path.join(__dirname, "../docs")).filter((file) => file.endsWith(".md")).map((file) => `docs/${file}`), "devdocs/design.md"].sort())
         assert.ok(files["llms.txt"].split(/\s+/).length < 300)
         assert.ok(!files["index.html"].includes("flowchart"))
+    })
+})
+
+describe("the command line in the documentation", () => {
+    const section = /^## From the command line and with an agent$([\s\S]*?)^## /m.exec(read("docs/events.md"))?.[1] ?? ""
+    const [address, script] = [...section.matchAll(/```bash\n([\s\S]*?)```/g)].map(([, code]) => code)
+    const added = [["calendar.addReminder", { text: "Call Anna & Ben tomorrow at 9" }], ["calendar.addReminder", { text: "Call Anna tomorrow at 9" }]]
+    // Both commands take the arguments that the shipped one declares.
+    const declared = () => { const { kernel } = setup([plugin("calendar")]); return Object.keys(kernel.getCommands().find((each) => each.id === "calendar.addReminder").args) }
+
+    it("has an address that a shell encodes and the launcher reads", async (test) => {
+        const folder = fs.mkdtempSync(path.join(os.tmpdir(), "address-"))
+        try {
+            // In place of macOS's `open`, one that says what it was given.
+            fs.writeFileSync(path.join(folder, "open"), "#!/bin/sh\nprintf %s \"$1\"\n", { mode: 0o755 })
+            const env = { ...process.env, PATH: `${folder}:${process.env.PATH}` }
+            if (spawnSync("jq", ["--version"], { env }).error) { test.skip("jq is not installed"); return }
+            const { protocol, host: event, searchParams } = new URL(execFileSync("/bin/sh", ["-c", address], { env, encoding: "utf8" }))
+            const ran = []
+            const timers = []
+            let handle
+            const calendar = () => ({ name: "calendar", commands: [{ id: "calendar.addReminder", args: { text: { text: true } }, run: (args) => { ran.push(["calendar.addReminder", args]) } }] })
+            setup([plugin("urlhandler"), calendar], {
+                settings: '{ "urlhandler.enabled": true, "urlhandler.commands": ["calendar.addReminder"] }',
+                services: { after: (seconds, fn) => { timers.push(fn) }, urlEvents: { bind: (name, fn) => { if (name === event) handle = fn }, unbind() {} } },
+            })
+            for (const fn of timers) fn()
+            assert.equal(protocol, "hammerspoon2:")
+            handle(Object.fromEntries(searchParams))
+            await settle()
+            assert.deepEqual(ran, [added[0]])
+            assert.deepEqual(Object.keys(ran[0][1]), declared())
+        } finally { fs.rmSync(folder, { recursive: true }) }
+    })
+
+    it("has a line for hs2 that runs the command", () => {
+        const ran = []
+        const line = execFileSync("/bin/sh", ["-c", script.replace("| hs2 --no-prompt", "")], { encoding: "utf8" })
+        assert.equal(line.trim().split("\n").length, 1, "hs2 reads one statement for each line")
+        new Function("hs", line)({ spoons: { CommandLayer: { executeCommand: (...call) => { ran.push(call) } } } })
+        assert.deepEqual(ran, [added[1]])
+        assert.deepEqual(Object.keys(ran[0][1]), declared())
     })
 })
 

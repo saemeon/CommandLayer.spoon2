@@ -76,6 +76,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Projects](docs/reference.md#projects): open a recent project or a git repository
 - [zoxide](docs/reference.md#zoxide): the folders you visit most
 - [Images](docs/reference.md#images): resize, convert and rotate pictures
+- [Video](docs/reference.md#video): make a GIF, make a video smaller
 - [Collection](docs/reference.md#collection): collect files from several folders, then act on all
 - [Open and Save Dialogs](docs/reference.md#open-and-save-dialogs) (experimental): go to a folder in the dialog in front
 - [PDF](docs/reference.md#pdf): split into pages, take out the text, make smaller
@@ -125,7 +126,8 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Calculator](docs/reference.md#calculator): sums as you type, also `80 + 20%`
 - [Units and Currencies](docs/reference.md#units-and-currencies): `5 miles to km`, `20 usd to chf`
 - [Dates and Times](docs/reference.md#dates-and-times): `today + 30 days`, `time in tokyo`, `week number`
-- [Calendar](docs/reference.md#calendar): next events, the next one on top of the empty launcher, join a video call, list, complete and add reminders
+- [Colours](docs/reference.md#colours): `#ff8800` as RGB, HSL and OKLCH, the contrast of two colours
+- [Calendar](docs/reference.md#calendar): next events, the next one on top of the empty launcher, join a video call, make an event from one line, copy when you are free, list, complete and add reminders
 - [Todoist](docs/reference.md#todoist): today's tasks, complete one, add one
 
 </details>
@@ -222,6 +224,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Key Panel](docs/reference.md#key-panel): the media controls as tiles with keys
 - [Codicons](docs/reference.md#codicons): VS Code's icons
 - [Other Spoons](docs/reference.md#other-spoons): the actions of every Spoon you have loaded
+- [Find Spoons](docs/reference.md#find-spoons): the Spoons that others have made
 - [Ambient Context](docs/reference.md#ambient-context): keys that depend on the clipboard or the network
 - [States](docs/reference.md#states): what a command needs before it runs
 - [Secure Input](docs/reference.md#secure-input): a warning when macOS blocks the launcher's key presses
@@ -312,14 +315,14 @@ Keys while the launcher is open, most of them as in VS Code:
 [More](docs/using.md)
 
 > [!WARNING]
-> Hammerspoon needs the permission to control other apps, which macOS calls [System & App Protection Override](docs/using.md#permissions) (before 27.3, Device Control and Data Access). With it, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
+> Hammerspoon needs the permission to control other apps, which macOS calls [System & App Protection Override](docs/using.md#permissions) (before 27.3, Device Control and Data Access). With it, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents. There is [a limited way](docs/events.md#from-the-command-line-and-with-an-agent) for them to run the commands you choose.
 
 ## Documentation
 
 - [How it works](docs/how-it-works.md): the parts, and the way from a key to a finished command
 - [Using the launcher](docs/using.md): keys, lists, actions and permissions
 - [Configuration](docs/configuration.md): the settings window, the files, and examples
-- [Commands on an event](docs/events.md): run a command when a display is connected, an app opens or at a time
+- [From outside](docs/events.md): commands on an event, a button on the desktop, [the command line and agents](docs/events.md#from-the-command-line-and-with-an-agent), and questions from a script
 - [Writing a plugin](docs/plugins.md): an example, its settings, and working with a coding agent
 - [Reference](docs/reference.md): every plugin, prefix and setting
 

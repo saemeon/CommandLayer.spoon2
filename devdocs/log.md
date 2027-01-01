@@ -1848,16 +1848,42 @@ Owner: "its not our goal to provide full ai integration. if someone builds a spo
 ## [2027-01-01] done | New files, templates and recent documents (0.138.0)
 The list `new ` gathers by title or the keyword `new`, and names no plugin. Recent documents come from the app's own File menu, so only while it runs: Spotlight does not know which app opened a file, and macOS's own lists could not be read ("Operation not permitted").
 
+## [2027-01-01] decision | A source stays a source
+Owner: "yes correct the text". Four reviewers (Opus, Sonnet, Haiku, Fable) read the model against the code. All say that it holds; three of four are against ItemProvider, as it changes 51 plugins and people's settings and clears up nothing. So the pages say source again, and a list stays a list there and a picker in the settings.
+- Corrected on `docs/how-it-works.md`: a command is what runs and is only shown as an item; a highlighted item of another kind is ignored; a list's prefix comes before a command's; some context keys are about an item; an item without a kind has no actions. Added: `kinds` of a source, lists of fixed commands, prefixes of commands.
+- Left open: a misspelt kind gives no problem; the mode `list` of a source and a list are two things; `preferCurrent` is set wherever `current` is.
+
+## [2027-01-01] finding | hs2 gives no answer that comes later
+`hs2` prints `{}` for a promise and knows no `await` at the top level, and `executeCommand` always returns a promise. A script gets an answer only if the command's `then` writes it somewhere.
+
+## [2027-01-01] done | The launcher from outside is one page
+Owner: a script that uses the launcher as its picker is "just also like the react to events that we need to describe how to access some functionallity of the launcher from extern". `docs/events.md` has events, a button on the desktop through the widget of Shortcuts, and a question from a script. The core needed nothing: `quickOpen.input` gives the answer, and undefined when it is closed. The way through a file was run with a stand-in for the question; the question from a real script and the widget were not seen on screen.
+
+## [2027-01-01] done | Calendar events, free times, colours, Spoons, folders, video and the command line (0.139.0)
+- An event goes to the calendar app as an `.ics` file, since `hs.eventkit` makes none and AppleScript needs a permission of its own. What is not clear in the line makes no event.
+- Free times: Hammerspoon does not tell what was answered to an invitation, so a declined one can count as busy.
+- The list of Spoons reads `data/catalog.json` of awesome-hs2, which is built from the topic `hammerspoon2-spoon` (owner: "We should not come up with our own new logic").
+- ffmpeg makes the smaller video too: on three test clips its files were 1.3 to 11 times smaller than those of `avconvert` at equal or better measured quality.
+- No MCP server (owner: "I don't think an MCP would be necessary"). `docs/events.md` says how an agent runs a command: by the address, limited by `urlhandler.commands`, or by `hs2` with full control.
+
+## [2027-01-01] finding | One shortcut for all events does not work
+The owner made one shortcut with two automations, an app that opens and a time of day, and an alert with its Automation Input. The app's alert named the app; the alert at the time was empty. So a shortcut cannot always tell what started it, and a bridge for all events would have to guess. One shortcut per event, which opens the link of its command, stays the way (`docs/events.md`), and no Spoon is built for it. Other triggers were not tried.
+
+## [2027-01-01] done | Focus, notifications and the order of favorites (0.140.0)
+- macOS has no call for a Focus, so Start Focus runs a shortcut of the person's and gives it the time at which it ends. Not tried: whether the Time field of Set Focus takes that text.
+- Notifications are closed through `hs.ax`, as ShutUpMac does. Only an action whose whole name is Close or Clear All is run, never a button of the app. Not tried on macOS 27.2.
+- A new order of favorites is written once the launcher has closed, as writing the settings closes it.
+
 ## [2027-01-01] decision | Five extensions of the core
 Owner: "yes i like all extensions. we can also still later change aspects of them. but lets build them", and "i think i also want the pass result on now". This replaces the earlier "not yet". The plan, with what is open, is `devdocs/core-extensions.md`.
 
-## [2027-01-01] done | The item that a command returns goes to the next (0.139.0)
+## [2027-01-01] done | The item that a command returns goes to the next (0.141.0)
 In `runCommands`, by kind, as if it had been picked. No new word or field; what `run` may return is now written down in `devdocs/design.md`.
 - An item that the next command refuses by its `when` stops the sequence, as for a key on a row. Otherwise the command would act on the Finder selection in its place.
 - For the same reason a command that gives an item has to return a `code` when it fails. The image commands returned nothing or a list of paths; they now give a `file`, and `{ code: 1 }` when a picture failed, also when others were made.
 - `files.compress` gives its archive. Other commands that make a file can follow when a sequence needs them.
 
-## [2027-01-01] done | A modifier as a key (0.140.0)
+## [2027-01-01] done | A modifier as a key (0.142.0)
 `shift shift` is VS Code's spelling (release notes of 1.54). One tap, `cmd` or `rightcmd`, is ours, as VS Code has none. A tap and the pause between two are at most 0.3 seconds, a guess to be tried on screen.
 - The Spoon ModifiersBinding was not taken: the key would then be set in `init.js` and not in `keybindings.json`.
 - One watcher hears the modifiers, the other keys and the clicks. A second watcher that runs only while a modifier is down would hear less, but macOS keeps no order between two, and `cmd+c` could then count as a tap. It only listens, so no key is held up.

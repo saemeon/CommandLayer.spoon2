@@ -24,13 +24,17 @@ A prefix of a word ends with a space.
 | `chatgpt ` | ChatGPT: Ask… | [ChatGPT](#chatgpt) |
 | `claude ` | Claude: Ask… | [Claude](#claude) |
 | `collection ` | Collection | [Collection](#collection) |
+| `color ` | Colours | [Colours](#colours) |
 | `context ` | Context | [Context](#context) |
 | `daily ` | Obsidian: Append to Daily Note… | [Obsidian](#obsidian) |
 | `displays ` | Displays | [Displays](#displays) |
 | `do ` | Apple's Language Model: Do What I Say | [Apple's Language Model](#apples-language-model) |
 | `docker ` | Docker Containers | [Docker](#docker) |
 | `downloads ` | Downloads | [Files](#files) |
+| `event ` | Event | [Calendar](#calendar) |
 | `files ` | Files | [Files](#files) |
+| `find spoons ` | Find Spoons | [Find Spoons](#find-spoons) |
+| `folders ` | Folders | [Files](#files) |
 | `gemini ` | Gemini: Ask… | [Gemini](#gemini) |
 | `history ` | History | [Browser](#browser) |
 | `icons ` | Icons | [Codicons](#codicons) |
@@ -194,13 +198,18 @@ Works out a sum as you type it in the launcher, also with percentages (80 + 20%,
 
 ### Calendar
 
-Lists your next events and joins the video call of one. Shows the event that is about to start on top of the first list. Lists, completes and adds reminders, with a time such as "in 20 min" or "tomorrow at 9". Reads macOS's Calendar and Reminders, after you allow it.
+Lists your next events, joins the video call of one, and shows the one about to start on top of the first list. Makes an event from one line. Copies when you are free. Lists, completes and adds reminders. Reads macOS's Calendar and Reminders, after you allow it.
 
-Prefix: `calendar `, `reminders `, `remind `
+Prefix: `calendar `, `reminders `, `event `, `remind `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `calendar.days` | `2` | How many days are listed, today included. |
+| `calendar.freeDays` | `7` | How many days ahead free times are looked for, today included. |
+| `calendar.freeFrom` | `"09:00"` | When your working day starts, for "Copy When I Am Free". |
+| `calendar.freeShortest` | `30` | The shortest free time that is named, in minutes. |
+| `calendar.freeUntil` | `"17:00"` | When your working day ends. |
+| `calendar.freeWeekdays` | `["monday","tuesday","wednesday","thursday","friday"]` | The days on which you can be free. |
 | `calendar.showNext` | `true` | Shows an event that runs or starts in the next 15 minutes on top of the first list, while nothing is typed. |
 
 ### ChatGPT
@@ -239,6 +248,12 @@ Prefix: `icons `
 Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is kept until you clear it or Hammerspoon reloads.
 
 Prefix: `collection `
+
+### Colours
+
+Writes a colour that you type, such as #ff8800 or rgb(255, 136, 0), as HEX, RGB, HSL and OKLCH, and copies the one you pick. Also takes the colour you copied, and gives the contrast of two colours.
+
+Prefix: `color `
 
 ### Context
 
@@ -284,7 +299,7 @@ Opens files and folders in your code editor, such as VS Code, Cursor, Zed or Sub
 
 ### Favorites
 
-Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites.
+Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites. Move Favorite Up and Move Favorite Down change their order.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -292,19 +307,26 @@ Keeps the rows you choose at the top of the first list. Press cmd+k on a row, su
 
 ### Files
 
-Lists recent files, downloads and screenshots, and finds files by name with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. Makes new folders and files, also from templates. Pastes the latest screenshot.
+Lists recent files, downloads and screenshots. Finds files and folders by name with Spotlight. Opens them, also in Quick Look, editor or terminal, and copies, moves, renames or compresses them. Makes new folders and files, also from templates. Pastes the latest screenshot.
 
-Prefix: `files `, `downloads `, `screenshots `
+Prefix: `files `, `folders `, `downloads `, `screenshots `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `files.afterNew` | `"open"` | What happens with a new file. |
 | `files.downloadsFolder` | `"~/Downloads"` | The folder of your downloads. Spotlight must know it. |
+| `files.folderOrder` | `"name"` | The order of what is in a folder, when you type its path. |
 | `files.recentDays` | `7` | How many days back a file counts as recently used. |
 | `files.recentLimit` | `25` | At most this many recent files before anything is typed, downloads and screenshots. |
 | `files.searchLimit` | `200` | At most this many files found by typing. |
 | `files.searchRoot` | `"~"` | The folder file search looks in. |
 | `files.templatesFolder` |  | The folder of your templates for new files. Empty for templates in the launcher's own folder. |
+
+### Find Spoons
+
+Lists every Spoon that awesome-hs2 finds by the GitHub topic hammerspoon2-spoon, also those not accepted there, and marks the ones you have loaded. Opens the page of one or copies the line that loads it. Installs nothing. Fetched from GitHub when you open it.
+
+Prefix: `find spoons `
 
 ### Forms
 
@@ -676,7 +698,7 @@ Runs command lines. Each one that you name in the settings is a row in the launc
 
 ### Shortcuts
 
-Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Uses Apple's command line tool shortcuts.
+Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Starts a Focus of macOS for a time, through a shortcut that you make. Uses Apple's command line tool shortcuts.
 
 Prefix: `shortcuts `
 
@@ -724,7 +746,7 @@ Prefix: `states `
 
 ### System
 
-Locks, restarts and shuts down the Mac, empties the trash, ejects disks, shows hidden files, switches Stage Manager, starts dictation and takes screenshots. Opens an item with an app you choose. Other plugins open and copy through it. Uses macOS's own keys and commands.
+Locks, restarts and shuts down the Mac, empties the trash, ejects disks, closes notifications, shows hidden files, switches Stage Manager, starts dictation and takes screenshots. Opens an item with an app you choose. Other plugins open and copy through it. Uses macOS itself.
 
 ### System Settings
 
@@ -834,6 +856,17 @@ Lists the Python tools and Python versions that uv has installed, to upgrade or 
 Needs uv: brew install uv.
 
 Prefix: `uv `, `uv install `
+
+### Video
+
+Makes a GIF of a video, and makes a video smaller: those selected in Finder, or one from the list. The result is a new file beside the original, which stays as it is. ffmpeg does the work.
+
+Needs ffmpeg: brew install ffmpeg.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `video.gifFrameRate` | `12` | How many pictures a second a GIF has. More is smoother and makes a larger file. |
+| `video.gifSizes` | `[480,320,640,800]` | The sizes that Make GIF offers, in pixels of the longer side. You can type any other. |
 
 ### Voice
 

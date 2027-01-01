@@ -5,9 +5,9 @@ The model stays: items with a kind, commands whose arguments accept a kind, list
 
 | | What a person sees | New in the contract | State |
 |---|---|---|---|
-| 1. Pass a result on | `runCommands` can resize a picture and send the new one | a rule for what `run` returns | built, 0.139.0 |
+| 1. Pass a result on | `runCommands` can resize a picture and send the new one | a rule for what `run` returns | built, 0.141.0 |
 | 2. Send the text | the typed text goes to a command, also when rows match | one command, `quickOpen.sendText` | open: the way in |
-| 3. A modifier as a key | `shift shift` or `rightcmd` opens the launcher | two more spellings of a key | built, 0.140.0 |
+| 3. A modifier as a key | `shift shift` or `rightcmd` opens the launcher | two more spellings of a key | built, 0.142.0 |
 | 4. A grid | icons or screenshots in columns | nothing for a plugin; a presenter named `grid` | open: who draws it |
 | 5. Several items | mark rows, then act on all | `many: true` on an argument | open: the key, what return does |
 

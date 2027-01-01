@@ -32,6 +32,8 @@ function withCommands(options) {
     made.host.answers = (command, args) => {
         if (command === "/usr/bin/osascript") return { stdout: options?.selection ?? "" }
         if (args.includes("-attr") && args.includes("kMDItemLastUsedDate")) return { stdout: RECENT }
+        if (command === "/bin/ls") return options?.listing?.[args.at(-1)] ?? { code: 1 }
+        if (args.at(-1).includes("public.folder\" && kMDItemFSName")) return { stdout: options?.foldersFound ?? "" }
         if (args.includes("-name")) return { stdout: "/Users/me/Git/wiki\n/Users/me/wiki.md\n/tmp/wiki.txt\n" }
         return null
     }
@@ -127,6 +129,76 @@ describe("files", () => {
         assert.deepEqual(calls, [["editor.open", { target: "/Users/me/wiki.md", line: 12 }]])
     })
 
+    // What `ls -1AtpL` prints: newest first, a slash after a folder; it ends with 1 for a link that leads nowhere.
+    const LISTING = { "/Users/me/Downloads/": { code: 1, stdout: "new.zip\nPapers/\n.DS_Store\na report.pdf\nold/\n" } }
+
+    it("lists a typed folder newest first with files.folderOrder", async () => {
+        const { kernel, host, problems, calls } = withCommands({ settings: '{ "files.folderOrder": "date" }', listing: LISTING })
+        assert.deepEqual(problems, [])
+        kernel.enter({ query: "files ~/Downloads/" })
+        await tick()
+        await tick()
+        assert.deepEqual(host.labels(), ["new.zip", "Papers", "a report.pdf", "old"])
+        assert.deepEqual(host.view.rows.map((row) => row.kind), ["file", "folder", "file", "folder"])
+        await host.type("files ~/Downloads/a")
+        await tick()
+        assert.deepEqual(host.labels(), ["a report.pdf"])
+        await host.pick("a report.pdf")
+        assert.deepEqual(calls, [["system.open", { target: ["/Users/me/Downloads/a report.pdf"] }]])
+    })
+
+    it("shows the newest of one folder, whatever the setting says", async () => {
+        const { kernel, host } = withCommands({ listing: LISTING, selection: "/Users/me/Downloads/\n" })
+        kernel.executeCommand("files.showNewest")
+        for (let i = 0; i < 8; i++) await tick()
+        assert.equal(host.view.query, "~/Downloads/")
+        assert.deepEqual(host.labels(), ["new.zip", "Papers", "a report.pdf", "old"])
+        await host.type("~/Downloads/ol")
+        await tick()
+        assert.deepEqual(host.labels(), ["old"])
+    })
+
+    it("finds folders only, the nearest of that name first", async () => {
+        const { kernel, host } = withCommands({
+            listing: LISTING, settings: '{ "files.searchLimit": 3 }',
+            foldersFound: "/Users/me/Library/x/git\n/Users/me/a/legit\n/Users/me/Git\n/Users/me/a/b/github\n",
+        })
+        kernel.enter({ query: "folders " })
+        await tick()
+        assert.deepEqual(host.labels(), ["No folders"])
+        await host.type("folders git")
+        await tick()
+        assert.deepEqual(host.execs.at(-1).args, ["-onlyin", "/Users/me", 'kMDItemContentType == "public.folder" && kMDItemFSName == "*git*"cd'])
+        assert.deepEqual(host.view.rows.map((row) => row.description), ["~/Git", "~/Library/x/git", "~/a/b/github"])
+        await host.type("folders ~/Downloads/")
+        await tick()
+        assert.deepEqual(host.labels(), ["old", "Papers"])
+    })
+
+    it("lists a real folder with thousands of files by date", { skip: require("node:fs").existsSync("/bin/ls") ? false : "there is no /bin/ls" }, async () => {
+        const fs = require("node:fs")
+        const folder = `${fs.mkdtempSync(require("node:path").join(require("node:os").tmpdir(), "commandlayer-files-"))}/`
+        try {
+            for (let i = 0; i < 3000; i++) fs.writeFileSync(`${folder}file ${i}`, "")
+            fs.mkdirSync(`${folder}-a "folder"`)
+            fs.symlinkSync("nowhere", `${folder}broken`)
+            fs.symlinkSync('-a "folder"', `${folder}link`)
+            fs.utimesSync(`${folder}file 7`, 4e9, 4e9)
+            fs.utimesSync(`${folder}-a "folder"`, 3.9e9, 3.9e9)
+            const { kernel, host } = setup([plugin("workbench"), plugin("files")], { settings: '{ "files.folderOrder": "date", "files.searchLimit": 5 }', services: {
+                home: "/me", expand: (path) => path, fs: { isDirectory: (path) => fs.statSync(path).isDirectory() },
+                exec: (command, args) => new Promise((resolve) => { require("node:child_process").execFile(command, args, { maxBuffer: 1e8 }, (error, stdout, stderr) => resolve({ code: error ? 1 : 0, stdout, stderr })) }),
+            } })
+            kernel.enter({ query: `files ${folder}` })
+            for (let i = 0; i < 400 && host.labels()[0] === "Searching…"; i++) await new Promise((resolve) => { setTimeout(resolve, 5) })
+            assert.equal(host.labels()[0], "file 7")
+            assert.deepEqual(host.view.rows.filter((row) => row.kind === "folder").map((row) => row.label).sort(), ['-a "folder"', "link"])
+            assert.equal(host.labels().length, 5)
+        } finally {
+            fs.rmSync(folder, { recursive: true })
+        }
+    })
+
     it("finds a typed path in the root and in Files, without a search by name", async () => {
         const { kernel, host, calls } = withCommands({ folders: { "/Users/me/": ["Git", "gin.txt", ".git", "Music"], "/Users/me/Git/": ["b.md", "a.md"] } })
         const found = async (text) => { await host.type(text); await tick(); return host.view.rows.filter((row) => row.description?.startsWith("~/")).map((row) => row.label) }
@@ -161,7 +233,7 @@ describe("files", () => {
         host.highlight("wiki")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History"])
+        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History", "Show Newest in Folder"])
         await host.pick("Open in Terminal")
         assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/Git/wiki" }]])
     })

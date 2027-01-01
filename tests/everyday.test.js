@@ -154,6 +154,127 @@ describe("favorites", () => {
     })
 })
 
+describe("moving a favorite", () => {
+    const FILE = `{
+    // Mine, from top to bottom.
+    "favorites.commands": [
+        "demo.left", // the first place
+        "gone.command",
+        { "command": "demo.open", "args": { "app": { "kind": "app", "id": "x.mail", "label": "Mail", "path": "/A/Mail.app" } } },
+        "demo.more"
+    ],
+    "quickOpen.compact": false
+}
+`
+    const more = () => ({ name: "demo.more", commands: [{ id: "demo.more", title: "More", run: () => {} }] })
+    // The person's file is a text here, and the real settings window writes it.
+    function start() {
+        const timers = []
+        const files = { "settings.json": FILE }
+        const made = setup([plugin("workbench"), plugin("favorites"), plugin("settingswindow"), demo([]), more], {
+            settings: FILE, keybindings: '[{ "key": "cmd+k", "command": "quickOpen.showActions" }, { "key": "alt+up", "command": "favorites.moveUp" }]',
+            services: {
+                after: (seconds, fn) => { timers.push(fn) }, userDir: () => "/u", readUserFile: (name) => files[name] ?? null, writeUserFile: (name, text) => { files[name] = text; return true },
+                settingsWindow: { connect: () => {}, disconnect: () => {}, open: () => true },
+            },
+        })
+        const act = async (label, action) => {
+            made.host.highlight(label)
+            made.kernel.press("cmd+k")
+            await tick()
+            await made.host.pick(action)
+            await tick()
+        }
+        return {
+            ...made, files, act, open: async () => { made.kernel.enter({ query: "" }); await tick() },
+            pass: async () => { for (const fn of timers.splice(0)) fn(); await tick() },
+            favorites: () => made.host.view.rows.filter((row) => row.section === "Favorites").map((row) => row.label),
+            highlighted: () => made.host.view.rows[made.host.view.selected].label,
+            order: () => JSON.parse(files["settings.json"].replace(/\/\/.*/g, ""))["favorites.commands"].map((each) => each.command ?? each),
+        }
+    }
+    it("keeps the list open on the same row, and writes the file once it has closed", async () => {
+        const made = start()
+        await made.open()
+        assert.deepEqual(made.favorites(), ["Window: Left Half", "Mail", "More"])
+        await made.act("More", "Move Favorite Up")
+        assert.deepEqual([made.favorites(), made.highlighted(), made.kernel.isOpen()], [["Window: Left Half", "More", "Mail"], "More", true])
+        await made.act("More", "Move Favorite Up")
+        assert.deepEqual([made.favorites(), made.highlighted()], [["More", "Window: Left Half", "Mail"], "More"])
+        await made.pass()
+        assert.equal(made.files["settings.json"], FILE)
+        await made.host.escape()
+        await made.pass()
+        assert.deepEqual(made.order(), ["demo.more", "demo.left", "gone.command", "demo.open"])
+        for (const kept of ["// Mine, from top to bottom.", "// the first place", '"quickOpen.compact": false']) assert.ok(made.files["settings.json"].includes(kept), kept)
+    })
+
+    it("moves down, and past one that has no row", async () => {
+        const made = start()
+        await made.open()
+        await made.act("Window: Left Half", "Move Favorite Down")
+        assert.deepEqual([made.favorites(), made.highlighted()], [["Mail", "Window: Left Half", "More"], "Window: Left Half"])
+        await made.host.escape()
+        await made.pass()
+        assert.deepEqual(made.order(), ["gone.command", "demo.open", "demo.left", "demo.more"])
+    })
+
+    it("does nothing at the ends", async () => {
+        const made = start()
+        await made.open()
+        await made.act("Window: Left Half", "Move Favorite Up")
+        await made.act("More", "Move Favorite Down")
+        assert.deepEqual([made.favorites(), made.highlighted(), made.kernel.isOpen()], [["Window: Left Half", "Mail", "More"], "More", true])
+        await made.host.escape()
+        await made.pass()
+        assert.equal(made.files["settings.json"], FILE)
+    })
+
+    it("is offered on a favorite only", async () => {
+        const made = start()
+        await made.open()
+        const moves = async (label) => {
+            made.host.highlight(label)
+            made.kernel.press("cmd+k")
+            await tick()
+            const found = made.host.labels().filter((each) => each.startsWith("Move Favorite"))
+            await made.host.escape()
+            return found
+        }
+        assert.deepEqual(await moves("Mail"), ["Move Favorite Up", "Move Favorite Down"])
+        const other = made.host.labels().find((label) => !made.favorites().includes(label))
+        assert.deepEqual(await moves(other), [])
+    })
+
+    it("keeps the new order when a favorite is removed next", async () => {
+        const made = start()
+        await made.open()
+        await made.act("More", "Move Favorite Up")
+        await made.act("Mail", "Remove from Favorites")
+        await made.pass()
+        assert.deepEqual(made.order(), ["demo.left", "gone.command", "demo.more"])
+    })
+
+    it("writes the order when the launcher loads again before it has closed", async () => {
+        const made = start()
+        await made.open()
+        await made.act("More", "Move Favorite Up")
+        made.kernel.stop()
+        await tick()
+        assert.deepEqual(made.order(), ["demo.left", "gone.command", "demo.more", "demo.open"])
+    })
+
+    it("moves one step by a key, which closes the launcher", async () => {
+        const made = start()
+        await made.open()
+        made.host.highlight("More")
+        made.kernel.press("alt+up")
+        await tick()
+        await made.pass()
+        assert.deepEqual([made.kernel.isOpen(), made.order()], [false, ["demo.left", "gone.command", "demo.more", "demo.open"]])
+    })
+})
+
 describe("submenus as favorites", () => {
     const submenus = () => ({
         name: "sub", commands: [{ id: "sub.go", title: "Go", run() {} }, { id: "sub.ask", title: "Ask", prefix: "ask ", args: { text: { text: true } }, run() {} }],

@@ -56,6 +56,8 @@ Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin t
 
 Your own plugins need no clone. To change Command Layer itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone. It finds the rules in `CLAUDE.md` and `AGENTS.md`, and the tests run without Hammerspoon. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
+An agent can also run the commands of the launcher: see [From the command line and with an agent](events.md#from-the-command-line-and-with-an-agent).
+
 ## In your `init.js`
 
 A small plugin can stand beside your other Hammerspoon code, without a file of its own:

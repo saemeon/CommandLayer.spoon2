@@ -137,3 +137,76 @@ describe("shortcuts", () => {
         assert.equal(made.host.labels().length, 3)
     })
 })
+
+describe("shortcuts.startFocus", () => {
+    const { parseLength, endText } = plugin("shortcuts")
+
+    it("reads minutes and hours, and nothing else", () => {
+        const read = { 45: 45, "1h": 60, "2 hours": 120, "1.5h": 90, "1,5 h": 90, "1h 30m": 90, "1h30": 90, "1:30": 90, "20 min": 20, "24h": 1440 }
+        assert.deepEqual(Object.fromEntries(Object.keys(read).map((text) => [text, parseLength(text)])), read)
+        assert.deepEqual(["", " ", "0", "-5", "25h", "1:75", "work", "1h work", "1d"].map(parseLength), Array(9).fill(null))
+    })
+
+    it("writes the end with its day, and never too early", () => {
+        assert.equal(endText(new Date(2027, 0, 31, 9, 4, 30).getTime()), "2027-01-31 09:05")
+        assert.equal(endText(new Date(2027, 0, 31, 23, 30).getTime() + 3_600_000), "2027-02-01 00:30")
+    })
+
+    function focusLauncher() {
+        const made = launcher()
+        made.list = { stdout: `${LIST}Focus Work\nfocus Sleep\nFocus\nFocused Reading\n` }
+        made.host.time = new Date(2027, 0, 31, 9, 0).getTime()
+        made.inputs = () => made.host.execs.filter((call) => call.args[0] === "run").map((call) => [call.args[1], call.options?.input])
+        return made
+    }
+
+    it("asks for the Focus and the length, and gives the shortcut the time of the end", async () => {
+        const { kernel, host, inputs } = focusLauncher()
+        kernel.enter({ query: ">start focus" })
+        await tick()
+        await host.pick("Shortcuts: Start Focus…")
+        await tick()
+        await tick()
+        assert.deepEqual(host.labels().sort(), ["Sleep", "Work"])
+        await host.pick("Work")
+        await host.type("soon")
+        assert.match(host.view.rows[0].description, /^Type minutes or hours/)
+        await host.type("1h 30m")
+        await host.pick(0)
+        await tick()
+        assert.deepEqual(inputs(), [["Focus Work", "2027-01-31 10:30"]])
+        assert.deepEqual(host.alerts, [])
+    })
+
+    it("takes both from a key, the name also without Focus", async () => {
+        const { kernel, inputs } = focusLauncher()
+        await kernel.executeCommand("shortcuts.startFocus", { focus: "Work", length: 60 })
+        assert.deepEqual(inputs(), [["Focus Work", "2027-01-31 10:00"]])
+    })
+
+    it("runs nothing for a length it cannot read", async () => {
+        const { kernel, host, inputs } = focusLauncher()
+        await kernel.executeCommand("shortcuts.startFocus", { focus: "Work", length: "long" })
+        assert.deepEqual(inputs(), [])
+        assert.match(host.alerts[0], /^Type minutes or hours/)
+    })
+
+    it("says what to make while there is no shortcut for it", async () => {
+        const made = launcher()
+        made.kernel.executeCommand("shortcuts.startFocus")
+        await tick()
+        await tick()
+        assert.deepEqual(made.host.view.rows.map(({ label, enabled }) => [label, enabled]), [["Make a shortcut named “Focus Work” first, with the action Set Focus", false]])
+        await made.host.escape()
+        made.run = { code: 1, stderr: "not found" }
+        await made.kernel.executeCommand("shortcuts.startFocus", { focus: "Work", length: 60 })
+        assert.deepEqual(made.host.alerts, ['There is no shortcut "Focus Work". Make it in Apple\'s Shortcuts with the action Set Focus'])
+    })
+
+    it("says that a shortcut failed when it is there", async () => {
+        const made = focusLauncher()
+        made.run = { code: 1, stderr: "boom" }
+        await made.kernel.executeCommand("shortcuts.startFocus", { focus: "Work", length: 60 })
+        assert.deepEqual(made.host.alerts, ["Shortcut failed: Focus Work"])
+    })
+})
