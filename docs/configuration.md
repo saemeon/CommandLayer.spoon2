@@ -35,7 +35,7 @@ The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock
 |---|---|
 | Changed | Everything you have changed |
 | General, Search, Appearance | The settings of the launcher itself. Search also has the aliases, the favorites and whether the first list offers fallbacks. General lists the keys you start with |
-| Voice | Everything on [voice](using.md#voice): its switch, settings and keys. The plugin Voice has the same page |
+| Voice | Everything on [voice](using.md#voice): its switch, settings and keys. The plugin Voice has the same page. Here only while VoiceInput is loaded |
 | Keybindings | Every key, with what it runs and when it works. Click a row to add or remove its keys. The settings for key sequences are folded on top |
 | Lists | For each list: its keys, sources, prefix, order and what comes first. New lists are made here. The lists of a plugin that is off are not shown |
 | Plugins | For each plugin: its switch, its settings, its lists and its commands. A command has an alias, its keybindings and a switch, and so has each app on the page Applications |

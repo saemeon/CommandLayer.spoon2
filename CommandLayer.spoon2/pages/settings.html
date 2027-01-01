@@ -839,8 +839,9 @@ function settingGroups() {
     return [...groups.values()].sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title))
 }
 
-// A category that is none of the launcher's own is a page beside them: that of the plugin whose settings name it.
-const mainPages = (groups) => groups.filter((group) => group.plugin).flatMap((group) => {
+// A category that is none of the launcher's own is a page beside them: that of the plugin whose settings name it,
+// once what the plugin requires is there.
+const mainPages = (groups) => groups.filter((group) => group.plugin && (state.plugins.find(({ name }) => name === group.id)?.requires ?? []).every(({ met, optional }) => met || optional)).flatMap((group) => {
     const named = state.settings.find((setting) => groupOf(setting) === group.id && setting.category && !CATEGORIES.includes(setting.category))
     return named ? [{ page: `set:${named.category}`, title: named.category, group }] : []
 })

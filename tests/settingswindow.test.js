@@ -287,15 +287,17 @@ describe("settings window", () => {
         assert.deepEqual(shown("Appearance"), own)
     })
 
-    it("has a page beside the launcher's own for a plugin whose settings name one, also while it is off", () => {
+    it("has a page beside the launcher's own for a plugin whose settings name one, also while it is off, once it has what it requires", () => {
         const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
-        const source = ["const CATEGORIES = .*\n", "const mainPages = [\\s\\S]*?\n}\\)\n"].map((each) => new RegExp(each).exec(html)?.[0]).join("")
-        for (const settings of ["{}", '{ "voice.enabled": false }']) {
-            const { state } = launcher({ "settings.json": settings }, [plugin("aliases"), plugin("voice")])
-            const pages = new Function("state", "groupOf", `${source}; return mainPages`)(state(), (setting) => setting.key.split(".")[0])
+        const source = ["const CATEGORIES = .*\\n", "const mainPages = [\\s\\S]*?\\n}\\)\\n"].map((each) => new RegExp(each).exec(html)?.[0]).join("")
+        const pages = (settings, isMet) => {
+            const now = launcher({ "settings.json": settings }, [plugin("aliases"), plugin("voice")]).state()
+            for (const need of now.plugins.find(({ name }) => name === "voice").requires) need.met = isMet
             const groups = [{ id: "Search" }, { id: "aliases", plugin: true }, { id: "voice", plugin: true }]
-            assert.deepEqual(pages(groups), [{ page: "set:Voice", title: "Voice", group: groups[2] }])
+            return new Function("state", "groupOf", `${source}; return mainPages`)(now, (setting) => setting.key.split(".")[0])(groups)
         }
+        const page = [{ page: "set:Voice", title: "Voice", group: { id: "voice", plugin: true } }]
+        assert.deepEqual([pages("{}", true), pages('{ "voice.enabled": false }', true), pages("{}", false)], [page, page, []])
     })
 
     it("lists the keys that a person starts with on the page General", () => {

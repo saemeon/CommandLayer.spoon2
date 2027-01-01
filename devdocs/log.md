@@ -1755,5 +1755,5 @@ Owner: "I want to make Amber the default theme. Like Amber large". Amber was the
 
 ## [2027-01-01] decision | Voice has a key by default, and a page of its own in the settings
 Owner: "should we have an auto-key?" and "lets voice-control be a main setting option in the settings". Speak a Command has `ctrl+alt+v` in every app, the key that the documentation showed. It is declared only while VoiceInput is loaded, so nobody else loses the key. Dictate has none: one global key is enough.
-- The window makes the page from the `category` of the settings: one that is none of the launcher's own is a page beside them. It shows the page of the plugin, so there is one place to change. The kernel names nothing.
+- The window makes the page from the `category` of the settings: one that is none of the launcher's own is a page beside them. It shows the page of the plugin, so there is one place to change. It is there only with VoiceInput loaded (owner); the plugin's page says how to load it. The kernel names nothing.
 - General lists the keys a person starts with (owner): that of the default picker, whichever list it is, and those in every app of a plugin with such a page.
