@@ -612,6 +612,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `spaces` | `desktop`, `fullscreenSpace` | | `spaces.goTo` with `{ space }` (an item or a desktop's number), `spaces.next`, `spaces.previous`, `spaces.add`, `spaces.remove`, `spaces.missionControl`, `spaces.appExpose`, `spaces.showDesktop` |
 | `appmenus` | `menu` | | `appmenus.select` with `{ app, path }` |
 | `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open`, `browser.searchWeb`; the `history ` picker is behind its prefix only and its rows save no URL |
+| `calendar` | `event` (with `start`, `meeting`), `reminder` (with `due`) | item key `hasMeeting` | `calendar.join`, `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.addReminder` with `{ text }`, `calendar.completeReminder` with `{ reminder }`; the source `calendar.next`, at most one event, is the first section of `root` and is drawn with what was read last |
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
 | `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window |

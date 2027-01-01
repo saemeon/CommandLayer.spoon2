@@ -7,9 +7,16 @@ const DAY = 24 * 60 * 60 * 1000
 const MINUTE = 60 * 1000
 // A meeting that starts this soon is the next one to join.
 const SOON = 15 * MINUTE
+// The events for the first list are read again once they are this old, and so long after it was drawn.
+const KEPT = 30 * 1000
+const AFTER_DRAWN = 0.1
 
 /** The address of the video call that an event names somewhere. */
 const meetingOf = ({ url, location, notes }) => MEETING.exec([url, location, notes].filter(Boolean).join("\n"))?.[0]
+
+/** The events that run or start soon. The one whose start is nearest comes first, so one that begins goes before one that has run for long. */
+const nearest = (events, now) => events.filter((event) => !event.allDay && event.end > now && event.start <= now + SOON)
+    .sort((a, b) => Math.abs(a.start - now) - Math.abs(b.start - now) || Number(Boolean(meetingOf(b))) - Number(Boolean(meetingOf(a))))
 
 const startOfDay = (time, days = 0) => { const date = new Date(time); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() + days); return date.getTime() }
 
@@ -58,27 +65,57 @@ function plugin(cl) {
             return [{ key: "calendar:allow", label: "Allow Access to Calendars…", description: "macOS asks once", icon: { symbol: "lock" }, command: "calendar.allowAccess" }]
         }
         const now = cl.host.now()
-        return events().map((event) => {
-            const meeting = meetingOf(event)
-            const when = event.allDay ? "All day" : `${time(event.start)}–${time(event.end)}`
-            return {
-                kind: "event", id: `${event.id}:${event.start}`, label: event.title || "No title", start: event.start, meeting,
-                description: [event.start <= now && !event.allDay ? "Now" : dayOf(Math.max(event.start, now)), when, event.calendar, meeting && "Join"].filter(Boolean).join(" · "),
-                icon: { symbol: meeting ? "video" : "calendar" }, command: meeting ? "calendar.join" : "calendar.show",
-            }
-        })
+        return events().map((event) => rowOf(event, event.start <= now && !event.allDay ? "Now" : dayOf(Math.max(event.start, now))))
+    }
+
+    function rowOf(event, day) {
+        const meeting = meetingOf(event)
+        const when = event.allDay ? "All day" : `${time(event.start)}–${time(event.end)}`
+        return {
+            kind: "event", id: `${event.id}:${event.start}`, label: event.title || "No title", start: event.start, meeting,
+            description: [day, when, event.calendar, meeting && "Join"].filter(Boolean).join(" · "),
+            icon: { symbol: meeting ? "video" : "calendar" }, command: meeting ? "calendar.join" : "calendar.show",
+        }
+    }
+
+    // What was read last, for today and tomorrow. The first list is drawn with it and waits for no calendar.
+    let kept = { at: -Infinity, events: /** @type {any[]} */ ([]) }
+    let isReading = false
+
+    function nextRows() {
+        const now = cl.host.now()
+        // Only while nothing is typed: what is typed looks for something else.
+        return nearest(kept.events, now).slice(0, 1).map((event) => ({ ...rowOf(event, event.start <= now ? "Now" : `In ${Math.ceil((event.start - now) / MINUTE)} min`), when: "!hasQuery" }))
+    }
+
+    function readNext() {
+        isReading = false
+        const before = JSON.stringify(nextRows())
+        const now = cl.host.now()
+        let read = []
+        try {
+            if (cl.host.permissions.granted("calendars")) read = cl.host.calendar.events(startOfDay(now), startOfDay(now, 2))
+        } catch (error) { cl.log("error", `the next event: ${error.message}`) }
+        kept = { at: now, events: read }
+        if (JSON.stringify(nextRows()) !== before) cl.invalidate("calendar.next")
+    }
+
+    function next() {
+        if (!cl.setting("showNext")) return []
+        if (!isReading && cl.host.now() - kept.at > KEPT) {
+            isReading = true
+            cl.host.after(AFTER_DRAWN, readNext)
+        }
+        return nextRows()
     }
 
     const join = (url) => cl.executeCommand("system.open", { target: url, title: "the meeting" })
 
     function joinNext() {
         if (!cl.host.permissions.granted("calendars")) return cl.host.permissions.request("calendars")
-        const now = cl.host.now()
-        // The one whose start is nearest, so one that begins goes before one that has run for long.
-        const [next] = events().filter((event) => !event.allDay && meetingOf(event) && event.start <= now + SOON)
-            .sort((a, b) => Math.abs(a.start - now) - Math.abs(b.start - now))
-        if (!next) { cl.alert("No meeting to join now or in the next 15 minutes"); return undefined }
-        return join(meetingOf(next))
+        const [found] = nearest(events().filter(meetingOf), cl.host.now())
+        if (!found) { cl.alert("No meeting to join now or in the next 15 minutes"); return undefined }
+        return join(meetingOf(found))
     }
 
     async function remind({ text }) {
@@ -125,8 +162,11 @@ function plugin(cl) {
 
     return {
         name: "calendar", displayName: "Calendar",
-        description: "Lists your next events, joins the video call of one, and lists and completes your reminders. Adds a reminder, with a time such as \"in 20 min\", \"at 15:30\" or \"tomorrow at 9\". Reads macOS's Calendar and Reminders, after you allow it.",
-        configuration: { days: { type: "integer", default: 2, minimum: 1, maximum: 31, description: "How many days are listed, today included." } },
+        description: "Lists your next events and joins the video call of one. Shows the event that is about to start on top of the first list. Lists, completes and adds reminders, with a time such as \"in 20 min\" or \"tomorrow at 9\". Reads macOS's Calendar and Reminders, after you allow it.",
+        configuration: {
+            days: { type: "integer", default: 2, minimum: 1, maximum: 31, description: "How many days are listed, today included." },
+            showNext: { type: "boolean", default: true, description: "Shows an event that runs or starts in the next 15 minutes on top of the first list, while nothing is typed." },
+        },
         commands: [
             { id: "calendar.join", title: "Join Meeting", category: "Calendar", icon: { symbol: "video" }, palette: false, args: { event: { when: "viewItem == 'event' && hasMeeting" } }, run: ({ event }) => join(event.meeting) },
             {
@@ -145,6 +185,7 @@ function plugin(cl) {
         context: { hasMeeting: { item: true, get: (ctx, item) => typeof item.meeting === "string" } },
         sources: {
             calendar: { mode: "list", kinds: ["event"], pickers: ["calendar"], rows },
+            "calendar.next": { mode: "list", pickers: ["root"], rows: next },
             "calendar.reminders": { mode: "list", kinds: ["reminder"], pickers: ["reminders"], rows: reminderRows },
         },
         pickers: [{ name: "calendar", title: "Calendar", description: "Your next events. A pick joins the video call, or shows the event in Calendar.", prefix: "calendar ", placeholder: "Search your next events", order: "given", empty: "Nothing more" }, {

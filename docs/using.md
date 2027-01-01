@@ -52,7 +52,7 @@ You can add [actions of your own](configuration.md#your-own-actions).
 
 ## Order of the rows
 
-With nothing typed, what you used last is on top. So Zoom In is there again when you want to zoom once more. The rows you did not use follow under "Other".
+With nothing typed, what you used last is on top, after [the next event](#calendar-and-reminders) and your favorites. So Zoom In is there again when you want to zoom once more. The rows you did not use follow under "Other".
 
 Typed text orders the rows by match. Among similar matches, what you used last comes first. What you picked for the same letters before counts most: if you pick Terminal for `t`, it comes first for `t`. What a search finds, such as files by name, comes after the other rows and keeps the order of that search. Your picks do not change it.
 
@@ -210,6 +210,7 @@ Questions about dates are answered in the same way. Type the whole phrase; capit
 ## Calendar and reminders
 
 - `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
+- An event that runs or starts in the next 15 minutes is the first row of the empty launcher. Return joins its video call, or shows it in Calendar. `"calendar.showNext": false` leaves it out. An event that was just added can come a moment after the list. With `quickOpen.compact` it is there once you press arrow down.
 - "Join Next Meeting" opens the call whose start is nearest, up to 15 minutes ahead. It knows Zoom, Teams, Google Meet, Webex, Whereby, Jitsi and FaceTime links.
 - `reminders ` lists the reminders that are not completed: what is overdue first, then today, later and those without a date. A pick, or `cmd+k`, shows "Complete Reminder", so that return alone completes nothing. To undo it, use the Reminders app.
 - `remind ` adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
