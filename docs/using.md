@@ -222,9 +222,12 @@ These commands take the app in front. `cmd+k` on an app that runs has them too.
 
 - "Quit" and "Restart" let the app ask to save. Restart opens it again once it has quit. After 30 seconds without that it leaves the app as it is.
 - "Force Quit" does not ask the app, so anything unsaved is lost.
-- "Hide" hides its windows.
+- "Hide" hides its windows, and "Hide Others" those of all other apps.
+- "Quit All but This…" quits the other apps.
 
 Quit and Restart ask first, unless you switch `apps.confirmQuit` off. Force Quit always asks.
+
+"Quit All Apps…" quits every app that has an icon in the Dock. It and "Quit All but This…" always ask first. They leave Finder and Hammerspoon running, and each app can still ask to save.
 
 ## System commands
 

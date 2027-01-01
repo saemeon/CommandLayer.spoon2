@@ -30,9 +30,11 @@ function parseApplications(stdout) {
     return apps
 }
 
+const FINDER = "com.apple.finder"
+
 // Apps outside every folder of apps.searchPaths. Their folder is not searched: it holds the
 // system's own helpers.
-const ALWAYS = [{ path: "/System/Library/CoreServices/Finder.app", id: "com.apple.finder", name: "Finder", lastUsed: null }]
+const ALWAYS = [{ path: "/System/Library/CoreServices/Finder.app", id: FINDER, name: "Finder", lastUsed: null }]
 
 // How long a restart waits for the app to quit. One that asks to save something waits for the person.
 const QUIT_SECONDS = 30
@@ -128,6 +130,23 @@ function plugin(cl) {
         await open({ app })
     }
 
+    // The apps with an icon in the Dock, without this one: the launcher runs in it.
+    const others = (app) => cl.host.applications.running().filter(({ id }) => id !== cl.host.hammerspoon.info().id && id !== app?.id)
+
+    // macOS keeps Finder running too.
+    const quittable = (app) => others(app).filter(({ id }) => id !== FINDER)
+
+    // Each app is asked to quit, so one can still ask to save.
+    function quitAll(app) {
+        const all = quittable(app)
+        if (all.length === 0) { cl.alert("No app to quit"); return }
+        const left = all.filter(({ id }) => !cl.host.applications.quit(id))
+        if (left.length > 0) cl.alert(`Could not quit ${left.map(({ name }) => name).join(", ")}`)
+    }
+
+    // No question when there is nothing to quit.
+    const quitQuestion = (what, app) => quittable(app).length > 0 ? `Quit ${what} (${quittable(app).length})? Finder and Hammerspoon stay.` : null
+
     const current = { kind: "app", when: "viewItem == 'app' && appRunning", current: "frontmostApp", preferCurrent: true }
 
     return {
@@ -142,7 +161,7 @@ function plugin(cl) {
                 description: "The folders apps are listed from.",
             },
             ignore: { type: "array", items: { type: "string" }, default: [], description: "Names of apps that are never listed." },
-            confirmQuit: { type: "boolean", default: true, description: "Ask before quitting or restarting an app. Force Quit always asks." },
+            confirmQuit: { type: "boolean", default: true, description: "Ask before quitting or restarting an app. Force Quit and the commands that quit several apps always ask." },
         },
         commands: [
             { id: "apps.open", title: "Launch or Focus", category: "App", icon: { symbol: "app" }, palette: false, args: { app: { kind: "app" } }, run: open },
@@ -173,6 +192,20 @@ function plugin(cl) {
                 id: "apps.forceQuit", title: "Force Quit", category: "App", icon: { symbol: "xmark.octagon" }, args: { app: current },
                 confirm: ({ app }) => `Force quit ${app.label}? Anything unsaved in it is lost.`,
                 run: ({ app }) => { if (!cl.host.applications.forceQuit(app.id)) cl.alert(`Could not force ${app.label} to quit`) },
+            },
+            {
+                id: "apps.hideOthers", title: "Hide Others", category: "App", icon: { symbol: "eye.slash" }, args: { app: current },
+                run: ({ app }) => { for (const { id } of others(app)) cl.host.applications.hide(id) },
+            },
+            {
+                id: "apps.quitAllButThis", title: "Quit All but This…", category: "App", icon: { symbol: "power" }, args: { app: current },
+                confirm: ({ app }) => quitQuestion(`all apps but ${app.label}`, app),
+                run: ({ app }) => quitAll(app),
+            },
+            {
+                id: "apps.quitAll", title: "Quit All Apps…", category: "App", icon: { symbol: "power" },
+                confirm: () => quitQuestion("all apps"),
+                run: () => quitAll(),
             },
             {
                 id: "apps.revealInFinder", title: "Reveal in Finder", category: "App", icon: { symbol: "folder" },

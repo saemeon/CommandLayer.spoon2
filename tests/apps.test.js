@@ -237,11 +237,60 @@ describe("apps", () => {
         assert.equal(host.view.placeholder, "Force quit Brave Browser? Anything unsaved in it is lost.")
         assert.deepEqual(calls, [])
         await host.pick("Yes")
-        assert.deepEqual(calls, [["forceQuit", "com.brave.Browser"]])
+        assert.deepEqual([calls, host.alerts], [[["forceQuit", "com.brave.Browser"]], []])
         host.applications.forceQuit = () => false
         await run()
         await host.pick("Yes")
         assert.deepEqual(host.alerts, ["Could not force Brave Browser to quit"])
+    })
+
+    const RUNNING = [["com.apple.finder", "Finder"], ["org.hammerspoon.two", "Hammerspoon 2"], ["com.apple.mail", "Mail"], ["com.brave.Browser", "Brave Browser"], ["com.notes", "Notes"]]
+        .map(([id, name]) => ({ id, name }))
+
+    function many(running = RUNNING) {
+        const made = launcher({ settings: '{ "apps.confirmQuit": false }' })
+        made.host.applications.running = () => running
+        const pick = async (title) => { made.kernel.enter({ query: `>${title}` }); await tick(); await made.host.pick(`App: ${title}`) }
+        return Object.assign(made, { pick })
+    }
+
+    it("quits all apps but Finder and Hammerspoon, after asking", async () => {
+        const { host, calls, pick } = many()
+        await pick("Quit All Apps…")
+        assert.equal(host.view.placeholder, "Quit all apps (3)? Finder and Hammerspoon stay.")
+        await host.pick("No")
+        assert.deepEqual(calls, [])
+        await host.away()
+        await pick("Quit All Apps…")
+        await host.pick("Yes")
+        assert.deepEqual(calls, [["quit", "com.apple.mail"], ["quit", "com.brave.Browser"], ["quit", "com.notes"]])
+        assert.deepEqual(host.alerts, [])
+    })
+
+    it("quits all apps but the one in front, after asking", async () => {
+        const { host, calls, pick } = many()
+        await pick("Quit All but This…")
+        assert.equal(host.view.placeholder, "Quit all apps but Brave Browser (2)? Finder and Hammerspoon stay.")
+        assert.deepEqual(calls, [])
+        await host.pick("Yes")
+        assert.deepEqual(calls, [["quit", "com.apple.mail"], ["quit", "com.notes"]])
+    })
+
+    it("says which apps could not be quit, and does not ask when there is none", async () => {
+        const some = many()
+        some.host.applications.quit = (id) => id !== "com.notes"
+        await some.pick("Quit All Apps…")
+        await some.host.pick("Yes")
+        assert.deepEqual(some.host.alerts, ["Could not quit Notes"])
+        const none = many(RUNNING.slice(0, 2))
+        await none.pick("Quit All Apps…")
+        assert.deepEqual([none.host.visible, none.host.alerts, none.calls], [false, ["No app to quit"], []])
+    })
+
+    it("hides all apps but the one in front, Finder too", async () => {
+        const { kernel, calls } = many()
+        await kernel.executeCommand("apps.hideOthers")
+        assert.deepEqual(calls, [["hide", "com.apple.finder"], ["hide", "com.apple.mail"], ["hide", "com.notes"]])
     })
 
     it("offers Quit and Hide on cmd+k only for a running app", async () => {
@@ -258,7 +307,7 @@ describe("apps", () => {
         host.highlight("Mail")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(host.labels(), ["Launch or Focus", "Quit", "Hide", "Toggle", "Restart", "Force Quit", "Reveal in Finder", "Run without History"])
+        assert.deepEqual(host.labels(), ["Launch or Focus", "Quit", "Hide", "Toggle", "Restart", "Force Quit", "Hide Others", "Quit All but This…", "Reveal in Finder", "Run without History"])
         await host.pick("Reveal in Finder")
     })
 
