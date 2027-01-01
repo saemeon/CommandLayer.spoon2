@@ -46,7 +46,7 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 
 `cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud, or ask Claude, ChatGPT, Gemini or Perplexity about it.
 
-"Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again.
+"Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again. "Move Favorite Up" and "Move Favorite Down" change the order: the list stays open on the same row, and the new order is saved when you close the launcher.
 
 "Configure Command" opens the settings window at a command, where it has its alias, its keys and its switch. "Configure Plugin", on a command or a list, opens the page of the plugin that brings it.
 
@@ -417,6 +417,8 @@ Toggle Hidden Files shows or hides the files in Finder whose names start with a 
 
 "Set Volume to…" asks for a number from 0 to 100. macOS cannot change the volume of some devices, such as many external displays. A key can name the number: `{ "key": "ctrl+alt+0", "global": true, "command": "audio.setVolume", "args": { "percent": 30 } }`.
 
+"Dismiss Notifications" closes the notifications on screen. Of a stack it clears all, and if Notification Centre is open, those in it too. It presses only their Close or Clear All, never another button such as Reply. It needs the permission to control other apps.
+
 "Eject…" lists the disks, sticks, disk images and network shares, and ejects the one you pick. When a disk cannot go, the alert says what macOS answers.
 
 Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
@@ -424,6 +426,25 @@ Start Dictation picks the item of that name in the Edit menu of the app in front
 `ports ` lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
 
 "Copy Local IP Address" copies the address of this Mac in your own network. "Copy Public IP Address" copies the one that websites see. For that it asks [ipify](https://www.ipify.org), and only when you pick it. `myip.service` names another website.
+
+### Focus
+
+macOS lets no other program switch a Focus, but a shortcut of yours in Apple's **Shortcuts** can. "Start Focus…" runs it, and tells it when the Focus ends. Make one shortcut for each Focus:
+
+1. Open Shortcuts and press `+`. Name the shortcut `Focus` and a word of yours, such as `Focus Work`.
+2. Add the action **Set Focus**. Choose the Focus, and change it from Off to **On**.
+3. Change "until Turned Off" to until **Time**. Control-click the time, and choose Insert Variable, then **Shortcut Input**.
+4. Run it once with "Start Focus…", and allow what macOS asks.
+
+"Start Focus…" lists the shortcuts whose names start with `Focus`, and asks for how long: `45` is minutes, and `2h`, `1h 30m` and `1:30` work too. A key can name both:
+
+```json
+{ "key": "ctrl+alt+w", "global": true, "command": "shortcuts.startFocus", "args": { "focus": "Work", "length": 60 } }
+```
+
+To end a Focus early, make a shortcut "End Focus Work" with the action Set Focus and **Off**. It needs no input, and neither does one that leaves the Focus on until you turn it off. Every shortcut is in the first list under its name. For a key, take `cmd+k`, "Set Keybinding…".
+
+By voice, say "start focus", then pick. To say the name of a shortcut, such as "shortcut end focus work", add `"shortcut": "shortcuts"` to `voice.lists`, beside [the words that are there](#voice).
 
 ## Displays and keyboard layouts
 
@@ -545,7 +566,7 @@ A few plugins that not many people need are switched off at first: IMDb, QR Code
 
 macOS asks for most of these when a feature first needs them. It never asks for Full Disk Access: switch that on in System Settings, Privacy & Security.
 
-- The control of other apps: their windows and menu items, and keys sent to an app. Its name depends on your macOS:
+- The control of other apps: their windows and menu items, the notifications on screen, and keys sent to an app. Its name depends on your macOS:
     - **System & App Protection Override** from macOS 27.3 on. There, "Accessibility" is a setting of its own for assistive technology, and the launcher does not need it. You can allow single apps only; the launcher then controls those and no others. What you allowed before 27.3 stays allowed.
     - **Device Control and Data Access** in macOS 27.0 to 27.2.
     - **Accessibility** in older versions.

@@ -33,7 +33,7 @@ function focusedField() {
     return identifierOf(field) === FIELD ? field : null
 }
 
-module.exports = () => ({
+module.exports = Object.assign(() => ({
     fileDialog: {
         /** Whether the window in front is an Open or Save dialog, or has one as a sheet. */
         isOpen: () => quickly(() => {
@@ -46,4 +46,4 @@ module.exports = () => ({
         // Typed and not set, since macOS looks for the folder as one types.
         type: (text) => hs.eventtap.keyStrokesAsync(text),
     },
-})
+}), { quickly })

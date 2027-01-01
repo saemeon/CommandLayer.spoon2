@@ -1,5 +1,5 @@
 // macOS itself: opening and revealing things, the clipboard, sleep, restart and the lock, the trash,
-// Emoji & Symbols, dictation, the screenshots, hidden files and Stage Manager.
+// Emoji & Symbols, dictation, notifications, the screenshots, hidden files and Stage Manager.
 
 "use strict"
 
@@ -47,6 +47,10 @@ end repeat
 if application "Finder" is running then error "Finder did not quit"
 do shell script "/usr/bin/defaults write com.apple.finder AppleShowAllFiles -bool ${shown}"
 launch application "Finder"`
+
+// Those of a stack, or behind others, are there only after the first have gone.
+const NOTIFICATIONS_SECONDS = 0.4
+const NOTIFICATIONS_ROUNDS = 10
 
 // The default first, then by name.
 const byDefaultThenName = (a, b) => Number(b.isDefault) - Number(a.isDefault) || a.name.localeCompare(b.name)
@@ -129,6 +133,7 @@ function plugin(cl) {
     const KEYWORDS = {
         emptyTrash: ["delete"], toggleDarkMode: ["light"], startDictation: ["speech", "voice"],
         sleepDisplays: ["screen", "monitor", "turn off"], toggleHiddenFiles: ["dotfiles", "invisible", "show", "finder"], toggleStageManager: ["windows"],
+        dismissNotifications: ["close", "clear", "alerts", "banners"],
     }
     const action = (id, title, symbol, run, confirm = undefined) => ({ id: `system.${id}`, title, category: "System", ...(KEYWORDS[id] ? { keywords: KEYWORDS[id] } : {}), icon: { symbol }, ...(confirm ? { confirm } : {}), run })
 
@@ -146,6 +151,22 @@ function plugin(cl) {
         const path = app ? find(cl.host.menus.items(app), []) : null
         if (!path) { cl.alert(`${ctx.frontmostAppName ?? "This app"} has no dictation in its Edit menu`); return undefined }
         return cl.executeCommand("appmenus.select", { app, path })
+    }
+
+    function dismissNotifications() {
+        if (!cl.host.permissions.granted("accessibility")) {
+            cl.alert("Hammerspoon may not control other apps yet, so it cannot close notifications")
+            return cl.host.permissions.request("accessibility")
+        }
+        const close = (round) => {
+            const { closed, left } = cl.host.notifications.close()
+            if (closed && round < NOTIFICATIONS_ROUNDS) cl.host.after(NOTIFICATIONS_SECONDS, () => close(round + 1))
+            else if (closed) cl.alert("There are still notifications on screen")
+            else if (left) cl.alert(`${left === 1 ? "One notification" : `${left} notifications`} could not be closed`)
+            else if (round === 1) cl.alert("Found no notifications on screen")
+        }
+        close(1)
+        return undefined
     }
 
     const diskRows = () => cl.host.ejectable().map(({ path, name, isLocal, size }) => ({
@@ -167,7 +188,7 @@ function plugin(cl) {
 
     return {
         name: "system", displayName: "System",
-        description: "Locks, restarts and shuts down the Mac, empties the trash, ejects disks, shows hidden files, switches Stage Manager, starts dictation and takes screenshots. Opens an item with an app you choose. Other plugins open and copy through it. Uses macOS's own keys and commands.",
+        description: "Locks, restarts and shuts down the Mac, empties the trash, ejects disks, closes notifications, shows hidden files, switches Stage Manager, starts dictation and takes screenshots. Opens an item with an app you choose. Other plugins open and copy through it. Uses macOS itself.",
         commands: [
             { id: "system.open", run: (args) => open(args, "open", false) },
             { id: "system.reveal", run: (args) => open(args, "reveal", true) },
@@ -214,6 +235,7 @@ function plugin(cl) {
             { ...action("toggleDarkMode", "Toggle Dark Mode", "circle.lefthalf.filled", () => script("Toggle Dark Mode", 'tell application "System Events" to tell appearance preferences to set dark mode to not dark mode')), toggled: "isDark" },
             { ...action("toggleHiddenFiles", "Toggle Hidden Files", "eye", async () => script("Toggle Hidden Files", hiddenFilesScript(!await showsHiddenFiles()))), toggled: "showsHiddenFiles" },
             { ...action("toggleStageManager", "Toggle Stage Manager", "rectangle.3.group", toggleStageManager), toggled: "stageManager" },
+            action("dismissNotifications", "Dismiss Notifications", "bell.slash", dismissNotifications),
             action("startDictation", "Start Dictation", "mic", startDictation),
             {
                 id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", keywords: ["smiley", "characters"], icon: { symbol: "face.smiling" },
