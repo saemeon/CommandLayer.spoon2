@@ -59,7 +59,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Applications](docs/reference.md#applications): open, switch to, hide or quit an app
 - [Windows](docs/reference.md#windows): go to a window; halves, thirds, fourths, sixths, corners, next screen, your own layouts; save all windows and put them back
 - [Spaces](docs/reference.md#spaces): go to a desktop, add or remove one
-- [App Menus](docs/reference.md#app-menus): run any menu item of the app in front
+- [App Menus](docs/reference.md#app-menus): run any menu item of the app in front; the recent documents of an app
 - [Displays](docs/reference.md#displays): resolution, brightness and the main display
 - [yabai](docs/reference.md#yabai): the spaces of this window manager
 
@@ -68,7 +68,8 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 <details>
 <summary>Files, folders and projects</summary>
 
-- [Files](docs/reference.md#files): find, open, preview, move, rename and compress; recent files and downloads
+- [Files](docs/reference.md#files): find, open, preview, move, rename and compress; recent files and downloads; new files, also from templates
+- [New](docs/reference.md#new): one list of all that makes something new, from a file to a task
 - [Text Search](docs/reference.md#text-search): search the text of all files in a folder
 - [Projects](docs/reference.md#projects): open a recent project or a git repository
 - [zoxide](docs/reference.md#zoxide): the folders you visit most
