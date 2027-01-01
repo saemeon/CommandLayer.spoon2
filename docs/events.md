@@ -1,4 +1,13 @@
-# Commands on an event
+# From outside
+
+Your shortcuts, scripts and other Spoons can use the launcher too:
+
+- [Commands on an event](#commands-on-an-event)
+- [A button on the desktop](#a-button-on-the-desktop)
+- [A question from a script](#a-question-from-a-script)
+- [Good to know](#good-to-know)
+
+## Commands on an event
 
 A command can run by itself: when a display is connected, when an app opens, or every day at nine. The launcher watches nothing itself. Something else notices the event and runs the command by its id, as a key does.
 
@@ -22,7 +31,7 @@ Which events there are:
 | USB, the camera | no | `hs.usb`, `hs.camera` |
 | A Focus, an email or message, an alarm, a place | yes | no |
 
-## With Shortcuts
+### With Shortcuts
 
 Give a shortcut an automation, and let it open the address of the command with the action Open URLs. "Copy Link" under `cmd+k` on a command copies that address. It needs the plugin URL Handler, which is [off at first](using.md#plugins-that-are-off). This one puts back the arrangement `Desk`. Its arguments are `{"arrangement":"Desk"}`, encoded as an address needs it:
 
@@ -32,7 +41,7 @@ hammerspoon2://commandlayer?command=windows.restoreArrangement&args=%7B%22arrang
 
 The command must be in `urlhandler.commands`. Any web page can then open the address too, so allow only what may do no harm.
 
-## With MacWatcher
+### With MacWatcher
 
 [MacWatcher](https://github.com/hugoh/MacWatcher.spoon2) calls a function of yours. This opens your reminders five seconds after the Mac wakes:
 
@@ -44,7 +53,7 @@ hs.spoons.use("MacWatcher", {
 })
 ```
 
-## In init.js
+### In init.js
 
 This puts the windows back when a display is added, and opens your calendar every day at nine:
 
@@ -62,6 +71,32 @@ hs.timer.doAt(9 * 60 * 60, 24 * 60 * 60, () => run("quickOpen", { query: "calend
 ```
 
 The events are in [Hammerspoon's documentation](https://www.hammerspoon.org/2/main/js/): look for `on` in `hs.screen`, `hs.application`, `hs.wifi`, `hs.power`, `hs.usb` and others.
+
+## A button on the desktop
+
+A widget of Apple's Shortcuts can run a command with a click. Make a shortcut that [opens the address of the command](#with-shortcuts), then [add the widget of Shortcuts](https://support.apple.com/guide/shortcuts-mac/run-shortcuts-from-a-widget-apd029b36d05/mac) to your desktop or to Notification Center, and choose the shortcut in it. A large widget shows a folder of shortcuts.
+
+## A question from a script
+
+A shell script can ask you something in the launcher, with a list or a field, and go on with your answer. It uses `hs2`, the command line tool of Hammerspoon 2:
+
+```bash
+answer=$(mktemp)
+echo "hs.spoons.CommandLayer.executeCommand('quickOpen.input', { placeholder: 'Which branch', options: ['main', 'test'] }).then((a) => hs.fs.write('$answer', JSON.stringify(a ?? null)))" | hs2 --no-prompt > /dev/null
+until [ -s "$answer" ]; do sleep 0.1; done
+cat "$answer"
+```
+
+- It prints your choice, such as `"test"`, or `null` if you close the launcher.
+- Without `options` you type a text.
+- `hs2` does not wait for an answer, so the answer goes through a file.
+- `hs2` needs `hs.ipc.start()` in your `init.js`. Any program on your Mac can then control Hammerspoon with it, so add it only if you want that.
+
+In `init.js` or in a Spoon it is shorter:
+
+```js
+const branch = await hs.spoons.CommandLayer.executeCommand("quickOpen.input", { placeholder: "Which branch", options: ["main", "test"] })
+```
 
 ## Good to know
 

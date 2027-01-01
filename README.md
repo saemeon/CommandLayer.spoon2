@@ -319,7 +319,7 @@ Keys while the launcher is open, most of them as in VS Code:
 - [How it works](docs/how-it-works.md): the parts, and the way from a key to a finished command
 - [Using the launcher](docs/using.md): keys, lists, actions and permissions
 - [Configuration](docs/configuration.md): the settings window, the files, and examples
-- [Commands on an event](docs/events.md): run a command when a display is connected, an app opens or at a time
+- [From outside](docs/events.md): commands on an event, a button on the desktop, and questions from a script
 - [Writing a plugin](docs/plugins.md): an example, its settings, and working with a coding agent
 - [Reference](docs/reference.md): every plugin, prefix and setting
 
