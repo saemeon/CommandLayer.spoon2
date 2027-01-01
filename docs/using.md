@@ -32,7 +32,7 @@ These work while the launcher is open:
 | `cmd+shift+p`, `cmd+o` | Commands |
 | `cmd+p` | Files |
 | `cmd+r` | Recent projects, tabs, windows and apps |
-| `cmd+.` | Context: actions for the page, selection and window in front |
+| `cmd+.` | Context: actions for the page, selection, open document and window in front |
 | `cmd+k` | Actions for the selected row |
 | `shift+return` | Runs the row and keeps the launcher open, to run it again |
 
@@ -204,6 +204,14 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 - "Quick Look" shows a file without opening it.
 - "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
 - "Compress" makes a zip file beside the files. Several files become `Archive.zip`.
+
+### The open document
+
+`cmd+.` also lists the file that is open in the window in front, such as a PDF in Preview. All actions of a file work on it, without a way through Finder: copy its path, show it in Finder, send it, or open it with another app.
+
+"Copy Path", "Copy", "Reveal in Finder", "Quick Look", "Open in Editor", "Open in Terminal" and "Open With…" take it by themselves, also on [a key of their own](configuration.md#keys). In Finder they take what is selected there. To take another file, find it with `cmd+p` and press `cmd+k`. "Rename…", "Move to…" and "Compress" take the open document only from `cmd+.`.
+
+The app has to tell macOS which file it shows, and not every app does. Nothing is listed for such an app, for a new document that is not saved, for a web page, and for the folder of a terminal.
 
 ### New files and folders
 

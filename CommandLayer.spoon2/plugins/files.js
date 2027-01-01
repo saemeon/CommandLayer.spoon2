@@ -387,6 +387,14 @@ function plugin(cl) {
         return paths.length > 1 ? { ...item, paths: paths.map(withoutSlash) } : item
     }
 
+    function openDocument() {
+        const path = cl.host.openDocument()
+        return path ? { kind: "file", id: path, path, label: nameOf(path), description: short(path) } : undefined
+    }
+
+    // In Finder only what is selected there, as its windows are no documents.
+    const currentFile = async (ctx) => await cl.contextValue(ctx, "finderSelection") ?? cl.contextValue(ctx, "openDocument")
+
     // What is in a file or a folder, to be shown beside the list.
     async function preview({ path }) {
         const icon = { file: path }
@@ -411,9 +419,11 @@ function plugin(cl) {
         kind: ["file", "folder", "project"], pick: "files", current: "finderSelection", preferCurrent: true,
         placeholder: "Search files by name",
     }
+    // For what leaves the file as it is. A command that moves or changes one never takes the open document unasked.
+    const readTarget = { ...target, current: "currentFile" }
     const inFolder = { kind: "folder", pick: "files", current: "finderFolder", preferCurrent: true, placeholder: "In which folder" }
     const SYMBOLS = { open: "doc", openInEditor: "chevron.left.forwardslash.chevron.right", openInTerminal: "terminal", revealInFinder: "folder", copyPath: "doc.on.doc", copy: "doc.on.clipboard", quickLook: "eye", rename: "pencil", compress: "doc.zipper" }
-    const command = (id, title, run) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target }, run: ({ target: item }) => run(item) })
+    const command = (id, title, run, takes = target) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: item }) => run(item) })
 
     return {
         name: "files", displayName: "Files",
@@ -433,13 +443,13 @@ function plugin(cl) {
             command("open", "Open", (item) => cl.executeCommand("system.open", { target: pathsOf(item) })),
             command("openInEditor", "Open in Editor", async (item) => {
                 for (const path of pathsOf(item)) await cl.executeCommand("editor.open", item.line ? { target: path, line: item.line } : { target: path })
-            }),
+            }, readTarget),
             // A terminal opens in one folder: the first, or the folder a file is in.
             command("openInTerminal", "Open in Terminal", (item) =>
-                cl.executeCommand("terminal.open", { target: item.kind === "file" ? parentOf(item.path) : item.path })),
-            command("revealInFinder", "Reveal in Finder", (item) => cl.executeCommand("system.reveal", { target: pathsOf(item) })),
-            command("copy", "Copy", (item) => { if (!cl.host.clipboard.writeFiles(pathsOf(item))) cl.alert(`Could not copy ${item.label ?? nameOf(item.path)}`) }),
-            { ...command("quickLook", "Quick Look", showQuickLook), keywords: ["preview", "show"] },
+                cl.executeCommand("terminal.open", { target: item.kind === "file" ? parentOf(item.path) : item.path }), readTarget),
+            command("revealInFinder", "Reveal in Finder", (item) => cl.executeCommand("system.reveal", { target: pathsOf(item) }), readTarget),
+            command("copy", "Copy", (item) => { if (!cl.host.clipboard.writeFiles(pathsOf(item))) cl.alert(`Could not copy ${item.label ?? nameOf(item.path)}`) }, readTarget),
+            { ...command("quickLook", "Quick Look", showQuickLook, readTarget), keywords: ["preview", "show"] },
             {
                 ...command("rename", "Rename…", undefined), run: rename,
                 args: { target, name: { text: true, placeholder: "New name. Without an ending it keeps its own" } },
@@ -469,7 +479,7 @@ function plugin(cl) {
                 run: newFromTemplate,
             },
             { id: "files.openTemplates", title: "Open Templates Folder", category: "File", keywords: ["new"], icon: { symbol: "folder" }, run: openTemplates },
-            command("copyPath", "Copy Path", (item) => cl.executeCommand("system.copy", { text: pathsOf(item).join("\n") })),
+            command("copyPath", "Copy Path", (item) => cl.executeCommand("system.copy", { text: pathsOf(item).join("\n") }), readTarget),
             {
                 id: "files.moveTo", title: "Move to…", category: "File", icon: { symbol: "folder.badge.plus" },
                 args: { target, folder: { kind: "folder", pick: "files", placeholder: "Type the name or path of a folder" } }, run: moveTo,
@@ -502,6 +512,9 @@ function plugin(cl) {
         context: {
             // What is selected in Finder, or its front folder; only while Finder is in front.
             finderSelection: { when: "frontmostAppID == 'com.apple.finder'", get: finderSelection },
+            // The file in the window in front. Finder's windows give their folder.
+            openDocument: { when: "frontmostAppID != 'com.apple.finder'", get: openDocument },
+            currentFile,
             finderFolder: { when: "frontmostAppID == 'com.apple.finder'", get: finderFolder },
         },
     }

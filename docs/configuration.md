@@ -178,6 +178,14 @@ In the open launcher, such a key gives its command the highlighted row. If the r
 { "key": "ctrl+alt+l", "command": "runCommands", "args": { "commands": ["media.playPause", "system.lockScreen"] }, "global": true }
 ```
 
+**A key for the open document.** This key copies the path of the file in the window in front, and in Finder the paths of what is selected:
+
+```json
+{ "key": "ctrl+alt+p", "command": "files.copyPath", "global": true }
+```
+
+`files.revealInFinder`, `files.quickLook`, `files.copy`, `files.openInEditor`, `files.openInTerminal` and `system.openWith` work the same way. Without [an open document](using.md#the-open-document) they ask for a file.
+
 ## Links
 
 ```json
