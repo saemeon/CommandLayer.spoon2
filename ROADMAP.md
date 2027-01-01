@@ -6,7 +6,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [Questions in own actions and lists](#questions-in-own-actions-and-lists)
-- [ ] [Long output of a program arrives whole](#long-output-of-a-program-arrives-whole)
+- [ ] [Report lost output to Hammerspoon 2](#report-lost-output-to-hammerspoon-2) (owner)
 - [ ] [WiiM through its Spoon](#wiim-through-its-spoon)
 - [ ] [The media stack through its Spoon](#the-media-stack-through-its-spoon)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
@@ -61,10 +61,9 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 
 ### Core
 
-#### Long output of a program arrives whole
-done when: a program that prints more than 16 KB with characters such as ü arrives whole in every plugin, tried inside Hammerspoon.
-- [ ] `exec` in `host/index.js`: Hammerspoon drops a piece of output that is cut inside a character (`devdocs/log.md`, 2027-01-01)
-- [ ] report it to Hammerspoon 2 (owner)
+#### Report lost output to Hammerspoon 2
+done when: the owner has reported it, or decided not to.
+- [ ] `hs.task` skips a piece of output that is cut inside a character (`HSTask.swift:598` and `625`); the launcher works around it (`devdocs/log.md`, 2027-01-01)
 The contract is `devdocs/design.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`.
 
 #### Settings window

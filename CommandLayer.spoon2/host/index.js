@@ -8,6 +8,7 @@ const presenterModule = require("./presenter.js")
 const keypanelModule = require("./keypanel.js")
 const richchooserModule = require("./richchooser.js")
 const taps = require("./taps.js")
+const { encoded, textOf } = require("./output.js")
 
 // Where command line tools are looked for, since Hammerspoon has no login shell's PATH.
 const PATH = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
@@ -29,7 +30,7 @@ function exec(command, args = [], options = {}) {
             resolve({ code: -1, stdout: "", stderr: "aborted" })
             return
         }
-        const direct = command.includes("/")
+        const program = command.includes("/") ? encoded(command, args) : encoded("/usr/bin/env", [command, ...args])
         const environment = {
             ...hs.appinfo.environment,
             PATH: [...PATH, hs.appinfo.environment.PATH ?? ""].join(":"),
@@ -38,9 +39,9 @@ function exec(command, args = [], options = {}) {
         let stdout = ""
         let stderr = ""
         const task = hs.task.create(
-            direct ? command : "/usr/bin/env",
-            direct ? args : [command, ...args],
-            (code, reason, error) => resolve({ code, stdout, stderr: stderr || error || "" }),
+            program.command,
+            program.args,
+            (code, reason, error) => resolve({ code, stdout: textOf(stdout, (text) => hs.hashing.base64Decode(text)), stderr: stderr || error || "" }),
             environment,
             (stream, data) => { if (stream === "stdout") stdout += data; else stderr += data },
         )

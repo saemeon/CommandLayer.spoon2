@@ -37,20 +37,17 @@ function plugin(cl) {
     /** @type {Promise<any[]> | null} */
     let read = null
 
-    // Hammerspoon hands over output in pieces of 16 KB and drops one that is cut inside a character.
-    // So the output is ASCII, with each other character as \uXXXX.
-    async function output(command, path) {
-        const { code, stdout, stderr } = await cl.exec("/bin/sh", ["-c", `${command} | iconv -c -f UTF-8 -t JAVA`, "sh", path])
-        if (code !== 0 || !stdout) throw new Error(stderr.trim() || `${path} could not be read`)
+    async function output(command, args) {
+        const { code, stdout, stderr } = await cl.exec(command, args)
+        if (code !== 0) throw new Error(stderr.trim() || `${command} failed`)
         return stdout
     }
 
-    const json = async (path) => JSON.parse(await output('plutil -convert json -o - "$1"', path))
+    const json = async (path) => JSON.parse(await output("/usr/bin/plutil", ["-convert", "json", "-o", "-", path]))
 
     // The file is not text, but the emoji in it are, each with a zero byte after it.
     async function numbered() {
-        const lines = (await output("LC_ALL=C tr '\\000' '\\n' < \"$1\"", NUMBERED))
-            .replace(/\\u([0-9a-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16))).split("\n")
+        const lines = (await output("/bin/sh", ["-c", "LC_ALL=C tr '\\000' '\\n' < \"$1\"", "sh", NUMBERED])).split("\n")
         return lines.slice(lines.indexOf(FIRST))
     }
 

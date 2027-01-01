@@ -4,7 +4,6 @@ const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const { execFile } = require("node:child_process")
-const { isUtf8 } = require("node:buffer")
 const { setup, tick } = require("./fakehost.js")
 const { prefixed: plugin } = require("./prefixed.js")
 
@@ -70,10 +69,7 @@ describe("the emoji", () => {
     // The files are macOS's own and not documented, so an update can change them.
     it("come from the files of this Mac", async (test) => {
         if (!fs.existsSync("/System/Library/PrivateFrameworks/CoreEmoji.framework")) { test.skip("no CoreEmoji on this system"); return }
-        // As Hammerspoon does it: output comes in pieces, and a piece that is cut inside a character is lost.
-        const delivered = (/** @type {Buffer} */ bytes) => Array.from({ length: Math.ceil(bytes.length / 16384) }, (_, index) => bytes.subarray(index * 16384, (index + 1) * 16384))
-            .filter((piece) => isUtf8(piece)).join("")
-        const exec = (command, args) => new Promise((resolve) => execFile(command, args, { maxBuffer: 1e8, encoding: "buffer" }, (error, stdout, stderr) => resolve({ code: error ? 1 : 0, stdout: delivered(stdout), stderr: String(stderr) })))
+        const exec = (command, args) => new Promise((resolve) => execFile(command, args, { maxBuffer: 1e8 }, (error, stdout, stderr) => resolve({ code: error ? 1 : 0, stdout, stderr })))
         const rows = await plugin("emoji")({ exec, log: assert.fail }).sources["emoji.list"].rows()
         assert.ok(rows.length > 1800, `${rows.length} emoji`)
         assert.equal(rows[0].id, "😀")
