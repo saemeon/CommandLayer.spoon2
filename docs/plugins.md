@@ -267,6 +267,15 @@ module.exports = (cl) => ({
 - Do not put it into the arguments of a program, where other programs see it. Give it to `curl` as input, with `--config -`, as here.
 - **Every Spoon and every plugin that you load can read what Hammerspoon keeps in the Keychain.** Load only those that you trust. Other apps cannot read it.
 
+## Commands for an MCP client
+
+The plugin MCP Server lets Claude Code run the commands that a person lists in `mcp.commands`. Your command needs nothing for it, but it works better, and is safer, when its arguments are declared:
+
+- A client can give only what is in `args`. An argument with `text: true` or the kind `text` takes its text, and `validate` checks it. One with `options`, or with a kind that a `"list"` provider has, takes one of those rows.
+- `options` gets an empty context there. If it needs a context key, the client has no choices.
+- What `run` returns goes to the client, as a text or as JSON. Return nothing that is private.
+- If the command runs the text it is given as code, leave the argument out of `args` and let it be given by id only, as `shell.run` does. Then no client can give it.
+
 ## If you write a Spoon
 
 A Spoon whose actions are enough needs no plugin: the launcher lists what it exports in `bindings`. Three fields of an action are used here. Hammerspoon knows `message` and ignores the other two.

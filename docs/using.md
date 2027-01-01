@@ -9,6 +9,7 @@ The start page opens by itself once, on the very first start. It shows the permi
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
 - What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
+- From outside: [Claude Code and other MCP clients](#claude-code-and-other-mcp-clients)
 - When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [Permissions](#permissions)
 
 ## Lists and prefixes
@@ -458,6 +459,46 @@ Confetti, fireworks, weather and more come from the Spoon [ScreenEffects](https:
 ] } }
 ```
 
+## Claude Code and other MCP clients
+
+Claude Code can run commands of the launcher, for example "put this window on the left half" or "add this to my daily note". So can any other program on this Mac that speaks the [Model Context Protocol](https://modelcontextprotocol.io) (MCP). The plugin MCP Server does it. It is off at first, and nothing listens while it is off.
+
+### Switch it on
+
+1. Switch on MCP Server in the settings window, under Plugins.
+2. On the same page, add the commands that a client may run. The list is empty at first, so nothing can run.
+3. Run "Copy Line for Claude Code" and paste the line into a terminal. Do not run it yet.
+4. Run "Copy Token". Then run the line. It asks for the token twice, and shows nothing while you paste it.
+5. Start Claude Code again. `/mcp` shows `commandlayer`.
+
+The line has no token in it, so none stays in the history of your shell. It puts the token into your login keychain, as "Command Layer MCP", and tells Claude Code to read it from there each time it connects. For another client, use the address `http://127.0.0.1:47823/mcp` and the header `Authorization: Bearer <token>`.
+
+### What a client can do
+
+- It sees and runs the commands in `mcp.commands`, and no others. There is no sign for "all".
+- It gives only the arguments that a command asks for in the launcher: a text where you would type one, or one of the choices you would see. A choice is taken from the launcher's own lists, such as the open windows. What it cannot give, such as a file you would search for, the launcher asks you.
+- A command without such arguments, such as `system.open`, gets nothing from a client. Give it your own instead: `{ "command": "system.open", "title": "Open the Board", "args": { "target": "https://example.com/board" } }`. The client can run that entry and cannot change it.
+- A command that asks for a Yes still asks you, on the screen. The client cannot answer. After 50 seconds (`mcp.timeout`) the question closes and nothing runs.
+- It cannot run anything while you have the launcher open, and it runs one command at a time.
+- Each run shows a short message. "Show What Clients Ran" lists them with their arguments, and what was refused, since Hammerspoon started.
+
+These never run for a client, also when you list them: the commands of Shell Commands, AppleScript, Terminal, Sites, Spoons, Your Actions, VS Code Bridge, Voice, Apple's Language Model, Run Again, URL Handler, the settings window and MCP Server itself, the controls of the launcher, `brew.install` and `uv.installTool`. They run code, install a program by its name, or change or repeat what may run.
+
+### The risk
+
+Hammerspoon controls much of your Mac, and a command does its work with Hammerspoon's rights, not with those of Claude Code. An agent can also be misled by a page or a file that it reads. So list few commands, and only those you would let it run without asking:
+
+- **A file can be a program.** `files.open` opens what is in the launcher's lists of files. An agent that can write files could put a program there first.
+- **A tool can run what is yours.** `shortcuts.run` runs every shortcut, `tasks.runTask` every task, `appmenus.select` every menu item of the app in front.
+- **A list tells what is in it.** With `windows.focus` a client reads the titles of your windows, with `browser.goToTab` your open tabs and their addresses.
+- **A command can use what you have selected or copied** when that is its work, such as `text.pastePlain`. The client does not get to see it unless the command gives it back.
+- **A plugin of your own, or one that a Spoon brings, is not checked.** Do not list a command that runs the text it is given.
+- **Who has the token can connect.** Your login keychain gives it to every program that runs as you and asks with the `security` command. Another user of this Mac cannot read it there.
+
+"New Token" makes another token, and the old one stops at once. Then do steps 3 and 4 again. Claude Code then says that `commandlayer` already exists; the new token is saved all the same. If you changed `mcp.port`, run `claude mcp remove --scope user commandlayer` first.
+
+To take it all away, switch the plugin off, run that line, and delete "Command Layer MCP" in the app Keychain Access.
+
 ## Programs
 
 Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and say what they need. Pick one to see how to install it.
@@ -470,7 +511,7 @@ A command can require a state: "Watch" can need Tailscale on and the speaker on 
 
 ## Plugins that are off
 
-A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, Todoist, Notion, Linear, Slack, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, Todoist, Notion, Linear, Slack, VS Code Bridge, URL Handler and [MCP Server](#claude-code-and-other-mcp-clients). Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## Permissions
 
