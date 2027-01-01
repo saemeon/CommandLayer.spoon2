@@ -1892,3 +1892,6 @@ The entry is in https://github.com/hugoh/awesome-hs2, seen in its README today. 
 New plugin `papers` with the prefix `doi `, and `lib/papers.js`, which reads the identifiers. Not `paper `, as that would catch a search such as "paper draft". The BibTeX and the reference come from doi.org, which is asked only when the person picks one of the two commands. 8 real requests: 6 gave the text, 2 the right message. 4 of 4 DOIs were found in the owner's library, read only.
 - Adding a paper to Zotero is not built: the address that takes BibTeX without an account is not in Zotero's documentation and does not look for duplicates, and the local API takes finished items, not a DOI. The browser connector does it.
 - DataCite uses APA for a style that it does not know, and does not say so.
+
+## [2027-01-01] decision | One public list of features, sorted by who does the work
+Owner: "it could also be one huge list, and plugin we have is just features already buildt", and "this list should also hold what we havnt. build or decided against, since i may change my mind regarding them". `devdocs/features.md` has them by topic. What no tool does, such as notes of our own, is not built here: it becomes a Spoon first, and a plugin passes on to it. Eight plugins have some logic of their own and are marked as exceptions.
