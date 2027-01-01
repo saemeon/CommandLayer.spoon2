@@ -1796,4 +1796,5 @@ Four agents each described the core from another side, to find the clearest expl
 ## [2027-01-01] decision | One page says how the core works
 Owner: "we really need to nail the documentation of the core and the model". `docs/how-it-works.md` is made from the four descriptions, and the README has the short version. It starts from one example, the row for Mail, since definitions first were "a bit too abstract" (owner).
 - Commands act on **items**. That is the word of the code and of VS Code's `viewItem`; "thing" only explains it, and "object" is a word of JavaScript.
-- "Source" may still change (owner). CommandProvider would be wrong, since a source gives rows; RowProvider would be right, but would rename `sources` in the plugins and in the settings of people.
+- The **catalog** holds items. Each has a kind, and `command` is one of them, as in the code. "Command catalog" was too narrow.
+- "Source" may become ItemProvider (owner). CommandProvider would say half of it. It would rename `sources` in the plugins and in the settings of people, so it is planned first.

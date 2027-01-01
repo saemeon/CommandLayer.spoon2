@@ -10,13 +10,13 @@ The launcher finds commands and runs them. Plugins provide these commands, and m
 
 ## How it works
 
-**Everything is a command**: opening an app, going to a window, opening a file or doing a sum. Most commands act on an **item**, such as an app, a window, a file or a browser tab. Plugins and Spoons provide the commands and the items. Together they are the **command catalog**.
+**Everything you do is a command**: opening an app, going to a window, opening a file or doing a sum. Most commands act on an **item**, such as an app, a window, a file or a browser tab. Plugins and Spoons provide both. Together they are the **catalog**.
 
 ```text
               plugins and Spoons
                       │
                       ▼
-               command catalog
+                   catalog
                       │
                       ▼
  type or speak ─▶ match and rank ─▶ pick ─┐
@@ -26,7 +26,7 @@ The launcher finds commands and runs them. Plugins provide these commands, and m
 
 1. **Input.** You type or speak. A command can also have a key of its own, which goes straight to step 4.
 2. **Match and rank.** Your input is matched with the catalog. The matches are shown as rows in a list, the best one first.
-3. **Pick.** You choose one. If it is an item, `return` opens it, and `cmd+k` shows what else you can do with it. If you speak and clearly name one thing, this step is skipped.
+3. **Pick.** You choose one. `return` opens an app or a file, and runs a command. `cmd+k` shows what else you can do with it. If you speak and clearly name one thing, this step is skipped.
 4. **Ask and check.** If something is missing, such as a repository, the launcher asks. If something has to be true first, such as a VPN that is on, it makes it true or says what is needed.
 5. **Run.** The command is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
 

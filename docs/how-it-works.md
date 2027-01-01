@@ -2,7 +2,7 @@
 
 **Commands act on items.** An item is a thing such as an app, a window, a file or a browser tab. A command opens it, moves it or sends it. Some commands need no item, such as Lock Screen.
 
-In the launcher, each row is an item or a command. Whatever you type, say or press ends in one command, or in nothing.
+Everything that the launcher can find is an item in its **catalog**. Each item has a **kind**, such as `app`, `file` or `command`: a command is the kind that can run. Whatever you type, say or press ends in one command, or in nothing.
 
 ```text
  you type ──▶ match and rank ──▶ you pick a row ─┐
@@ -24,19 +24,19 @@ You open the launcher, type `mail` and see this:
 ```text
  mail
  ───────────────────────────────
- Mail                   Running     ◀── an item
- Share: Send by Email               ◀── a command
+ Mail                   Running     ◀── kind: app
+ Share: Send by Email               ◀── kind: command
 ```
 
-The first row is an item, the second is a command. These parts are behind it:
+Both rows are items. Mail is an app, and "Send by Email" is a command. These parts are behind it:
 
 | Part | Here | In general |
 | --- | --- | --- |
 | **List** | what you look at: the first list, Root | It shows the rows of its sources. The settings call it a picker. |
 | **Source** | `apps`, which finds the apps on your Mac | Where rows come from: a function that provides them. |
-| **Item** | Mail | What commands act on. It has a kind, here `app`. |
-| **Command** | Open, and with `cmd+k` also Quit and Hide | Something to do, with a function that does it. |
-| **Row** | the line with Mail | It shows an item or a command, and says what return does. |
+| **Item** | Mail | One thing in the catalog. It has a kind, here `app`. A plugin chooses the words for its kinds. |
+| **Command** | Open, and with `cmd+k` also Quit and Hide | Something to do, with a function that does it. In a list it is an item too, so `cmd+k` works on it, for example to give it a key. |
+| **Row** | the line with Mail | It shows an item, and says what return does. |
 | **Context key** | "this app is running" | A fact with a name. Because of this one, Quit is offered for Mail only while Mail runs. |
 
 ```mermaid

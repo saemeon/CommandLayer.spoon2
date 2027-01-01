@@ -101,7 +101,7 @@ done when: the README and the documentation describe the launcher as it is now, 
 - [x] the changes since the last release, read from `devdocs/log.md` and the commits: among them Spaces, your own actions with the right-click entry, questions in commands and links, project tasks, the learning order, `runCommands`, `when` in lists, Set Keybinding…
 - [x] the examples in the README's Configuration still fit the settings
 - [ ] the owner has read the short README and the pages in `docs/` (owner)
-- Q: What shall a "source" be called? It gives the rows of a list. Keep it, or rename it in the code, the settings and the texts together: RowProvider, ItemProvider?
+- Q: What shall a "source" be called? It gives the rows of a list. Keep it, or rename it to ItemProvider in the code, the settings and the texts together?
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
