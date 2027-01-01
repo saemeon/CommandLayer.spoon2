@@ -98,7 +98,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Selected Text](docs/reference.md#selected-text): look it up, search for it, copy it
 - [Text](docs/reference.md#text): JSON, upper and lower case, Base64, hashes; paste without formatting
 - [Rewrite](docs/reference.md#rewrite): correct, improve or shorten the selected text, on this Mac
-- [Translate](docs/reference.md#translate): on this Mac
+- [Translate](docs/reference.md#translate): the selected text, or `good morning in german` as you type, on this Mac
 - [TextCapture](docs/reference.md#textcapture): copy the text in an area of the screen
 - [Say](docs/reference.md#say): read a text aloud
 - [Large Type](docs/reference.md#large-type): a text in large letters across the screen

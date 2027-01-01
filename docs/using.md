@@ -200,6 +200,13 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 - "Insert Snippet…" pastes a text of your own, with today's date, the clipboard or your answer filled in. You write them in [the settings](configuration.md#snippets), and each is also a row in the launcher. To have a text appear while you type, such as your name for `;sig`, load the Spoon [Snippets](https://github.com/treyg/hs2-spoons). Its snippets are then in the launcher too.
 - `claude `, `chatgpt `, `gemini ` and `perplexity ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts`. ChatGPT and Perplexity open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. Gemini takes no question in its address: the question is copied, and you paste it into the page.
 
+### Translating
+
+- Type a text and its language, such as `good morning in german` or `guten Morgen auf Englisch`. When you stop typing, the translation is a row. Pick it to copy it. The name of the language has to be the last word. A text that starts with a number is left to [units and dates](#sums-and-dates).
+- "Translate" translates the selected text into the first of your languages, `translate.languages`, and a text in that language into the next. "Translate Into…" asks for the language.
+
+macOS translates on this Mac. Download the languages first: System Settings, General, Language & Region, Translation Languages.
+
 ### Rewriting a text
 
 Select a text in any app and pick "Fix Spelling and Grammar", "Improve Writing" or "Make Shorter". The answer replaces the selection after one to six seconds. Apple's language model on this Mac writes it, and no text leaves the Mac. The language of the text stays. You can add [your own](configuration.md#rewriting-a-text).

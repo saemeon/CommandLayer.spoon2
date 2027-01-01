@@ -369,6 +369,86 @@ describe("translate", () => {
         for (const text of ["The cat sat on the mat", "Où est la bibliothèque ?"]) await made.kernel.executeCommand("translate.text", { item: text })
         assert.deepEqual(made.asked, [["en", "de"], ["fr", "en"]])
     })
+
+    describe("as you type", () => {
+        const { parsePhrase } = plugin("translate")
+        // `pause()` lets the time pass that the typing has to pause for.
+        const typing = async ({ guesses = { en: 0.9 }, status = "installed", languages = ["en", "de"] } = {}) => {
+            const made = { asked: [], translated: [], timers: [] }
+            const services = {
+                translation: { status: async (from, to) => { made.asked.push([from, to]); return status }, translate: async (text) => { made.translated.push(text); return `<${text}>` } },
+                after: (seconds, run) => { made.timers.push({ seconds, run }) },
+            }
+            Object.assign(made, launcher("translate", () => ({ stdout: JSON.stringify(guesses) }), { services, settings: { "translate.languages": languages } }))
+            const pause = async () => { for (const { run } of made.timers.splice(0)) run(); for (let i = 0; i < 12; i++) await tick() }
+            made.kernel.enter()
+            await tick()
+            await pause()
+            return Object.assign(made, { pause, rows: () => made.host.view.rows.filter((row) => row.id === "translation") })
+        }
+
+        it("reads a text with a language behind it, by any of the language's names", () => {
+            const own = ["en", "de-CH"]
+            assert.deepEqual(parsePhrase("good morning in german", own), { text: "good morning", to: "de-CH" })
+            assert.deepEqual(parsePhrase(" Good morning into  French ", own), { text: "Good morning", to: "fr" })
+            assert.deepEqual(parsePhrase("Guten Morgen auf Englisch", own), { text: "Guten Morgen", to: "en" })
+            assert.deepEqual(parsePhrase("see you in an hour in español", own), { text: "see you in an hour", to: "es" })
+        })
+
+        it("leaves times, dates, units and every other text alone", async () => {
+            const taken = { dates: ["time in tokyo", "9am new york in zurich", "15:30 in new york"], units: ["20 km in miles", "20 usd in chf", "$20 in eur"] }
+            for (const text of taken.dates) assert.ok(plugin("dates").readQuestion(text, Date.UTC(2027, 0, 1)), text)
+            for (const text of taken.units) assert.ok(plugin("units").parseConversion(text), text)
+            const made = await typing()
+            for (const text of [...taken.dates, ...taken.units, "20 km in german", "in german", "german", "good morning in germany", "good morning in german class", "a in german", "built in", "?! in german"]) {
+                assert.equal(parsePhrase(text, ["en", "de"]), null, text)
+                await made.host.type(text)
+            }
+            assert.deepEqual([made.timers, made.asked], [[], []])
+        })
+
+        it("asks once the typing pauses, and only for the last text", async () => {
+            const made = await typing()
+            for (const text of ["good morning in german", "good mornings in german"]) await made.host.type(text)
+            assert.deepEqual([made.timers.map(({ seconds }) => seconds), made.asked], [[0.6, 0.6], []])
+            await made.pause()
+            assert.deepEqual([made.asked, made.translated], [[["en", "de"]], ["good mornings"]])
+            assert.equal(made.host.execs.filter(({ command }) => command === "/usr/bin/osascript").length, 1)
+            assert.deepEqual(made.rows().map(({ label, description }) => [label, description]), [["<good mornings>", "good mornings · English to German"]])
+        })
+
+        it("copies the translation that is picked, and keeps it out of the history", async () => {
+            const made = await typing()
+            await made.host.type("good morning in german")
+            await made.pause()
+            await made.host.pick("<good morning>")
+            await made.pause()
+            assert.deepEqual(made.calls, [["system.copy", { text: "<good morning>" }]])
+            assert.ok(made.host.saved)
+            assert.ok(!JSON.stringify(made.host.saved).includes("<good morning>"))
+        })
+
+        it("never takes the text for one in the language that was asked for", async () => {
+            const made = await typing({ guesses: { de: 0.9, fr: 0.01 } })
+            await made.host.type("menu in german")
+            await made.pause()
+            const none = await typing({ guesses: {} })
+            await none.host.type("xy in english")
+            await none.pause()
+            assert.deepEqual([made.asked, none.asked], [[["fr", "de"]], [["de", "en"]]])
+        })
+
+        it("says what to download, and nothing about a pair that macOS does not have", async () => {
+            const made = await typing({ status: "supported" })
+            await made.host.type("good morning in german")
+            await made.pause()
+            assert.deepEqual(made.rows().map(({ label, enabled }) => [label, enabled]), [["Download English and German to translate this", false]])
+            const none = await typing({ status: "unsupported" })
+            await none.host.type("good morning in german")
+            await none.pause()
+            assert.deepEqual([none.rows(), none.translated], [[], []])
+        })
+    })
 })
 
 describe("the sessions of Claude Code", () => {
