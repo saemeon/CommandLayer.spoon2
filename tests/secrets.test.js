@@ -145,14 +145,6 @@ describe("the Keychain service", () => {
         return { secrets, kept, calls, done: () => { globalThis.hs = before } }
     }
 
-    it("keeps what a plugin made itself in the same place", async () => {
-        const { secrets, kept, calls, done } = service()
-        try {
-            secrets.set("demo.token", "Demo: Token", SECRET)
-            assert.deepEqual([[...kept], calls], [[["CommandLayer/demo.token", SECRET]], []])
-        } finally { done() }
-    })
-
     it("keeps what was typed under the launcher, the plugin and the setting", async () => {
         const { secrets, kept, calls, done } = service()
         try {

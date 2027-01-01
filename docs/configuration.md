@@ -23,7 +23,6 @@
 - [Preview](#preview)
 - [Style](#style)
 - [Menu bar](#menu-bar)
-- [Commands for Claude Code](#commands-for-claude-code)
 - [Other Spoons](#other-spoons)
 
 Every setting, with its default, is in the [reference](reference.md).
@@ -578,20 +577,6 @@ Without RichChooser, the plugin Hammerspoon Chooser draws the list. It has setti
 ## Menu bar
 
 An item in the menu bar opens the launcher, its settings and your files, shows problems and reloads. Its sign changes when one of your files has a mistake. `"menubar.enabled": false` removes it; `menubar.commands` sets its entries: a command's id, `{ "command", "title", "args" }`, or `"-"` for a line.
-
-## Commands for Claude Code
-
-`mcp.commands` lists what Claude Code and other MCP clients may run, while the plugin MCP Server is on. Read [what they can do and what the risk is](using.md#claude-code-and-other-mcp-clients) first.
-
-```jsonc
-"mcp.enabled": true,
-"mcp.commands": [
-  "windows.leftHalf",
-  "obsidian.appendToDailyNote",
-  // With arguments of your own, which the client cannot change.
-  { "command": "system.open", "title": "Open the Board", "args": { "target": "https://example.com/board" } }
-]
-```
 
 ## Other Spoons
 

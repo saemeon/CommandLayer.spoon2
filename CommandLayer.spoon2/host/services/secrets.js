@@ -15,13 +15,6 @@ const DIALOG = [
 // AppleScript's number for Cancel.
 const CANCELLED = "-128"
 
-/**
- * @param {string} key The setting, as `<plugin>.<key>`
- * @param {string} title
- * @param {string} secret
- */
-const keep = (key, title, secret) => hs.keychain.set(SERVICE, key, secret, { label: `Command Layer ${title}` })
-
 module.exports = (host) => ({
     secrets: {
         /**
@@ -54,12 +47,9 @@ module.exports = (host) => ({
             if (code !== 0 && !stderr.includes(CANCELLED)) throw new Error("macOS did not show the dialog")
             const secret = stdout.trim()
             if (code !== 0 || !secret) return false
-            keep(key, title, secret)
+            hs.keychain.set(SERVICE, key, secret, { label: `Command Layer ${title}` })
             return true
         },
-
-        /** Keeps a secret that a plugin made itself, in place of the one before. */
-        set: keep,
 
         /** @returns {boolean} Whether there was one */
         delete: (key) => hs.keychain.remove(SERVICE, key),
