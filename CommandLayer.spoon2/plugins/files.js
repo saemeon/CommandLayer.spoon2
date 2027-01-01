@@ -43,6 +43,21 @@ function searchArgs(query, root) {
 }
 
 /**
+ * Orders folders found by a name: the very name first, then those that start with it, and the nearer one before
+ * one deep down, where apps keep theirs.
+ * @param {string[]} paths
+ * @param {string} name
+ * @returns {string[]}
+ */
+function nearestFirst(paths, name) {
+    const wanted = name.toLowerCase()
+    return paths.map((path) => {
+        const own = path.slice(path.lastIndexOf("/") + 1).toLowerCase()
+        return { path, fit: own === wanted ? 0 : own.startsWith(wanted) ? 1 : 2, depth: path.split("/").length }
+    }).sort((a, b) => a.fit - b.fit || a.depth - b.depth).map(({ path }) => path)
+}
+
+/**
  * Reads what `mdfind -attr` prints for a date, newest first.
  * @param {string} stdout
  * @param {string} [date] The attribute
@@ -320,18 +335,46 @@ function plugin(cl) {
             .map((path) => rowAt(path, line))
     }
 
+    async function folderRows(query, ctx, signal) {
+        const name = query.trim()
+        if (isPath(name)) return pathRows(name, { order: cl.setting("folderOrder"), onlyFolders: true, signal })
+        if (name.length < 2) return []
+        const predicate = `kMDItemContentType == "public.folder" && ${namePredicate(name.split(/\s+/))}`
+        const result = await cl.exec("/usr/bin/mdfind", ["-onlyin", cl.host.expand(cl.setting("searchRoot")), predicate], { signal })
+        if (signal?.aborted || result.code !== 0) return []
+        return nearestFirst(result.stdout.split("\n").filter(Boolean), name).slice(0, cl.setting("searchLimit")).map((path) => row(path, "folder"))
+    }
+
+    // What is in a folder, the one changed last first. One call of ls is quick with thousands of files, where
+    // asking for the date of each is not. It marks a folder with a slash, also behind a link.
+    async function listed(folder, signal) {
+        // It ends with 1 for a link that leads nowhere, and still lists the others.
+        const { stdout } = await cl.exec("/bin/ls", ["-1AtpL", folder], { signal })
+        return signal?.aborted ? [] : stdout.split("\n").filter(Boolean).map((name) => ({ name: withoutSlash(name), kind: name.endsWith("/") ? "folder" : "file" }))
+    }
+
     // A path typed as `/…` or `~/…`: what it names, then what is in its folder and starts the same.
     const isPath = (text) => /^(~?\/|~$)/.test(text)
-    function pathRows(query) {
+    function pathRows(query, { order, onlyFolders = false, signal }) {
         if (!isPath(query.trim())) return []
         const { name, line } = parseLine(query)
         const typed = cl.host.expand(name === "~" ? "~/" : name)
         const folder = typed.slice(0, typed.lastIndexOf("/") + 1)
         const start = typed.slice(folder.length)
-        const names = cl.host.fs.list(folder)
-            .filter((each) => each.toLowerCase().startsWith(start.toLowerCase()) && (start.startsWith(".") || !each.startsWith(".")))
-            .sort((a, b) => Number(b === start) - Number(a === start) || a.localeCompare(b))
-        return names.slice(0, cl.setting("searchLimit")).map((each) => rowAt(folder + each, line))
+        const fits = (each) => each.toLowerCase().startsWith(start.toLowerCase()) && (start.startsWith(".") || !each.startsWith("."))
+        const exactFirst = (a, b) => Number(b === start) - Number(a === start)
+        const limit = cl.setting("searchLimit")
+        if (order === "name" && !onlyFolders) {
+            return cl.host.fs.list(folder).filter(fits).sort((a, b) => exactFirst(a, b) || a.localeCompare(b)).slice(0, limit).map((each) => rowAt(folder + each, line))
+        }
+        return listed(folder, signal).then((entries) => entries.filter((each) => fits(each.name) && (!onlyFolders || each.kind === "folder"))
+            .sort((a, b) => exactFirst(a.name, b.name) || (order === "name" ? a.name.localeCompare(b.name) : 0))
+            .slice(0, limit).map((each) => each.kind === "folder" ? row(folder + each.name, "folder") : rowAt(folder + each.name, line)))
+    }
+
+    function showNewest({ folder }) {
+        const path = withoutSlash(folder.path ?? cl.host.expand(folder))
+        return cl.executeCommand("quickOpen", { picker: "files.newest", query: path === "/" ? path : `${short(path)}/` })
     }
 
     async function finderSelection() {
@@ -374,13 +417,14 @@ function plugin(cl) {
 
     return {
         name: "files", displayName: "Files",
-        description: "Lists recent files, downloads and screenshots, and finds files by name with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. Makes new folders and files, also from templates. Pastes the latest screenshot.",
+        description: "Lists recent files, downloads and screenshots. Finds files and folders by name with Spotlight. Opens them, also in Quick Look, editor or terminal, and copies, moves, renames or compresses them. Makes new folders and files, also from templates. Pastes the latest screenshot.",
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             recentDays: { type: "integer", minimum: 1, default: 7, description: "How many days back a file counts as recently used." },
             recentLimit: { type: "integer", minimum: 1, default: 25, description: "At most this many recent files before anything is typed, downloads and screenshots." },
             searchLimit: { type: "integer", minimum: 1, default: 200, description: "At most this many files found by typing." },
             searchRoot: { type: "string", default: "~", description: "The folder file search looks in." },
+            folderOrder: { type: "string", default: "name", enum: ["name", "date"], enumDescriptions: ["By name.", "What was changed last comes first."], description: "The order of what is in a folder, when you type its path." },
             downloadsFolder: { type: "string", default: "~/Downloads", description: "The folder of your downloads. Spotlight must know it." },
             templatesFolder: { type: "string", default: "", description: "The folder of your templates for new files. Empty for templates in the launcher's own folder." },
             afterNew: { type: "string", default: "open", enum: ["open", "edit", "reveal"], enumDescriptions: ["Open it in its default app.", "Open it in your code editor.", "Show it in Finder."], description: "What happens with a new file." },
@@ -401,6 +445,11 @@ function plugin(cl) {
                 args: { target, name: { text: true, placeholder: "New name. Without an ending it keeps its own" } },
             },
             { ...command("compress", "Compress", compress), keywords: ["zip", "archive"] },
+            {
+                id: "files.showNewest", title: "Show Newest in Folder", category: "File", keywords: ["latest", "recent", "date", "sort"], icon: { symbol: "clock" },
+                args: { folder: { ...inFolder, kind: ["folder", "project"], pick: "files.folders", placeholder: "Which folder" } },
+                run: showNewest,
+            },
             {
                 id: "files.newFolder", title: "New Folder…", category: "File", keywords: ["directory", "make"], icon: { symbol: "folder.badge.plus" },
                 args: { folder: inFolder, name: { text: true, placeholder: "Name of the folder" } },
@@ -436,12 +485,16 @@ function plugin(cl) {
             "files.downloads": { mode: "list", kinds: ["file", "folder"], pickers: ["files.downloads"], rows: async (query, ctx, signal) => (await downloads(signal)).map((path) => row(path, kindOf(path))) },
             "files.screenshots": { mode: "list", kinds: ["file"], pickers: ["files.screenshots"], rows: async (query, ctx, signal) => (await screenshots(signal)).map((path) => row(path, "file")) },
             "files.templates": { mode: "list", kinds: ["template"], pickers: ["new"], rows: templateRows },
-            "files.path": { mode: "search", kinds: ["file", "folder"], pickers: ["files", "root"], rows: pathRows },
+            "files.path": { mode: "search", kinds: ["file", "folder"], pickers: ["files", "root"], rows: (query, ctx, signal) => pathRows(query, { order: cl.setting("folderOrder"), signal }) },
+            "files.newest": { mode: "search", kinds: ["file", "folder"], pickers: ["files.newest"], rows: (query, ctx, signal) => pathRows(query, { order: "date", signal }) },
+            "files.folders": { mode: "search", kinds: ["folder"], pickers: ["files.folders"], rows: folderRows },
             "files.search": { mode: "search", kinds: ["file", "folder"], pickers: ["files"], rows: searchRows },
         },
         previews: { file: preview, folder: preview, project: preview },
         pickers: [
             { name: "files", description: "Files you used lately, and any file by its name once you type.", title: "Files", prefix: "files ", placeholder: "Search files by name", empty: "No files" },
+            { name: "files.folders", description: "Any folder by its name, and no files.", title: "Folders", prefix: "folders ", placeholder: "Search folders by name", empty: "No folders" },
+            { name: "files.newest", description: "What is in a folder, the one changed last first. Show Newest in Folder opens it.", title: "Newest in Folder", placeholder: "Path of a folder", empty: "Nothing in this folder" },
             { name: "files.downloads", description: "What came into your Downloads folder, the latest first.", title: "Downloads", prefix: "downloads ", placeholder: "The latest downloads", empty: "No downloads", order: "given" },
             { name: "files.screenshots", description: "The screenshots in the folder where macOS saves them, the latest first.", title: "Screenshots", prefix: "screenshots ", placeholder: "The latest screenshots", empty: "No screenshots", order: "given" },
         ],
@@ -454,4 +507,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { namePredicate, searchArgs, parseRecent, parseLine, withoutForeign })
+module.exports = Object.assign(plugin, { namePredicate, searchArgs, nearestFirst, parseRecent, parseLine, withoutForeign })
