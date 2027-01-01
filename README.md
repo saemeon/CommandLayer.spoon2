@@ -8,6 +8,26 @@ I wanted a launcher that is easy to configure and extend, for me and for others.
 
 The launcher finds commands and runs them. Plugins provide these commands, and macOS, your apps, command line tools and Spoons do the work. You can connect whatever tool you like. [Contributions are very welcome](CONTRIBUTING.md).
 
+## How it works
+
+**Everything is a command.** Opening an app, going to a window, finding a file and doing a sum all work the same way:
+
+```text
+ you type ──┐
+            ├─▶ find ─▶ pick ─▶ run ─▶ the tool does it
+ you speak ─┘
+```
+
+1. **Find.** Plugins say what there is: commands, apps, files, tabs. The launcher searches all of it and puts the best match first.
+2. **Pick.** You choose a row. If you speak and clearly name one thing, it runs at once.
+3. **Run.** The plugin passes it on to the tool that can do it: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
+
+So the launcher does little itself. It connects you to tools that already exist, and a new tool needs only a small plugin: more than half have fewer than 100 lines.
+
+Because everything is a command, a key, a list, your voice and your own scripts can all run the same things.
+
+## What it does
+
 <details>
 <summary><b>Search</b> by keyboard or voice.</summary>
 
@@ -287,34 +307,16 @@ The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon
 ## Under the hood
 
 <details>
-<summary><b>How it dispatches</b></summary>
+<summary><b>How a text finds its command</b></summary>
 
-- Git goes to `git`, a text search to ripgrep, a sum to `bc`.
-- A plugin says what there is and which tool to call. More than half have fewer than 100 lines.
-- Where no tool does the job, the plugin has its own code. Window halves are an example.
+- **Typed text** has the search, which also puts the rows in order. It always shows the list.
+- **A spoken sentence** is matched by name first, then by the rows of a list and by a prefix, and by Apple's language model if you switch it on. When several rows fit, the list opens, and you pick with return, or by saying "yes" or "two".
+- **Every row is a command with an id**, which a key or a script can run too.
 
 </details>
 
 <details>
-<summary><b>How a text becomes a command, and the parts</b></summary>
-
-### From a text to a command
-
-```text
- keyboard ─┐             ┌─ clear: it runs
-           ├─▶ text ─▶ rows
-    voice ─┘             └─ else: the list ─▶ your pick runs
-                                              (keyboard or voice)
-```
-
-1. **You give a text**, typed or spoken.
-2. **Matchers find rows for it**: commands, apps, files and what else the plugins list. Typed text has the search, which also puts them in order. A spoken sentence is matched by name first, and by Apple's language model if you switch it on.
-3. **It runs, or you pick.** Typing always shows the list. A sentence that clearly names one thing runs at once.
-4. **You pick** with return, or by saying "yes" or "two".
-
-Every row is a command with an id. So a key, a list, a sentence and your own scripts all run the same things.
-
-### The parts
+<summary><b>The parts</b></summary>
 
 ```mermaid
 %%{init: {"flowchart": {"rankSpacing": 30, "nodeSpacing": 18, "padding": 10}}}%%
@@ -338,7 +340,7 @@ flowchart LR
 ```
 
 - The **kernel** matches the typed text, asks the plugins for rows and runs commands by id.
-- A **plugin** is one JavaScript file that declares commands, sources, lists and keys.
+- A **plugin** is one JavaScript file that declares commands, sources, lists and keys. Where no tool does the job, it has its own code. Window halves are an example.
 - The **presenter** draws the rows and reports the pick. It is a plugin and can be replaced.
 - **Settings** are declared by the plugins and kept in your files, which the kernel reads and checks. The settings window is a plugin too: it draws what is declared and writes your files.
 
