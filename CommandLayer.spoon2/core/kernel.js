@@ -62,6 +62,7 @@ const panel = require("../lib/panel.js")
  * @typedef {object} Presenter What draws the picker. One is active for the whole launcher.
  * @property {string} [displayName] Its name for a person
  * @property {boolean} [keysOnly] It draws keys and takes no text
+ * @property {boolean} [listsOnly] It draws the lists that name it, and no question
  * @property {boolean} [drawsKeys] It draws the key of a row itself. Otherwise the key is in the description
  * @property {() => boolean} [isAvailable] Whether it can draw now. The launcher's own draws in its place when not
  * @property {() => Record<string, any>} [style] Its own settings, put over the style all presenters share
@@ -344,8 +345,8 @@ function create(host, options = {}) {
             "quickOpen.defaultPicker": [...pickers.keys()],
             "quickOpen.iconTheme": ["", ...iconThemes.keys()],
             "quickOpen.ranker": ["", ...rankers.keys()],
-            "quickOpen.guidePresenter": [...presenters.keys()],
-            "quickOpen.presenter": [...presenters].filter(([, presenter]) => !presenter.keysOnly).map(([name]) => name),
+            "quickOpen.guidePresenter": [...presenters].filter(([, presenter]) => !presenter.listsOnly).map(([name]) => name),
+            "quickOpen.presenter": [...presenters].filter(([, presenter]) => !presenter.keysOnly && !presenter.listsOnly).map(([name]) => name),
         }
         const labels = {
             "quickOpen.defaultPicker": (name) => pickers.get(name)?.title ?? name,
@@ -1410,6 +1411,16 @@ function create(host, options = {}) {
         // Shown again after another level, a level takes up the row it was left on.
         const before = first ? level.left : level.shown[active.highlighted()]
         const { spec, text, rows: composed } = compose(level)
+        // A list that is reached by its prefix is drawn by its own presenter too, if one can type in it.
+        const own = presenterOf(spec.presenter)
+        const isOwn = Boolean(own && (spec === level.spec || !own.keysOnly))
+        const presenter = isOwn ? own : defaultPresenter()
+        level.presenter = isOwn ? spec.presenter : undefined
+        const opens = first || presenter !== active
+        if (presenter !== active) {
+            active.hide()
+            attach(presenter)
+        }
         level.compact = settings["quickOpen.compact"] && Boolean(level.switches) && !level.expanded && level.query === "" && !spec.presenter && spec.name === settings["quickOpen.defaultPicker"]
         const rows = level.compact ? [] : withMissingLast(composed, spec, level.positions)
         let selected = 0
@@ -1449,7 +1460,7 @@ function create(host, options = {}) {
         // A panel has the arrows for its tiles, so the launcher lets go of them first.
         if (active.keysOnly) host.onListKeys?.([])
         try {
-            if (first) active.show(view)
+            if (opens) active.show(view)
             else active.update(view)
         } catch (error) {
             if (active === host.presenter) throw error
@@ -1488,11 +1499,6 @@ function create(host, options = {}) {
     function show(current, level) {
         if (current.closed) return Promise.resolve({ type: CLOSE })
         current.level = level
-        const presenter = presenterOf(level.spec.presenter) ?? defaultPresenter()
-        if (presenter !== active) {
-            active.hide()
-            attach(presenter)
-        }
         return new Promise((resolve) => {
             current.resolve = resolve
             draw(level, true)
@@ -1697,6 +1703,9 @@ function create(host, options = {}) {
         })
     }
 
+    // What draws the actions and questions of a level: the same, or the launcher's own where a list has one for its rows only.
+    const presenterFor = (level) => presenters.get(level?.presenter)?.listsOnly ? undefined : level?.presenter
+
     // What an action is for: the selected rows, or the highlighted one.
     function chosen(level, row) {
         const picked = [...level?.picked.values() ?? []]
@@ -1719,7 +1728,7 @@ function create(host, options = {}) {
         if (rows.length && row.command && !row.command.startsWith("quickOpen") && !current.level?.answering) {
             rows.push({ key: `action:${WITHOUT_HISTORY}`, label: commands.get(WITHOUT_HISTORY).title, icon: { symbol: "eye.slash" }, command: WITHOUT_HISTORY, args: { row, text: current.level?.text ?? "" } })
         }
-        const spec = { placeholder: `Actions for ${Array.isArray(row) ? `${row.length} items` : row.label}`, rows, empty: Array.isArray(row) ? "No action takes all of these" : "No actions for this row", presenter: current.level?.spec.presenter, order: "given" }
+        const spec = { placeholder: `Actions for ${Array.isArray(row) ? `${row.length} items` : row.label}`, rows, empty: Array.isArray(row) ? "No action takes all of these" : "No actions for this row", presenter: current.level?.actions ? presenterFor(current.level) : current.level?.presenter, order: "given" }
         // The actions of an action are a level like the rest: a panel over a panel would be too much.
         const behind = current.level?.actions ? undefined : current.level?.view
         if (behind) behind.selected = Math.max(0, current.level.shown.indexOf(highlighted))
@@ -1738,7 +1747,7 @@ function create(host, options = {}) {
         const behind = level.view
         if (behind) behind.selected = active.highlighted()
         const spec = {
-            placeholder: `Send “${sent}” to…`, rows, empty: "Nothing takes this text", presenter: level.spec.presenter,
+            placeholder: `Send “${sent}” to…`, rows, empty: "Nothing takes this text", presenter: level.presenter,
             sources: sourcesOf(first).filter((name) => sources.get(name).mode === "list"), without: first.without,
             change: (row) => takesText(row, sent) && !(row.kind === "command" && rows.some(({ command }) => command === row.command)) ? [{ ...row, sent }] : [],
         }
@@ -1804,7 +1813,7 @@ function create(host, options = {}) {
             } : null,
             empty: spec.empty,
             // A few answers fit where the question was asked; a search or typed text needs a field.
-            presenter: names.length || spec.text ? undefined : current.level?.spec.presenter,
+            presenter: names.length || spec.text ? undefined : presenterFor(current.level),
         }, { answering: true, canPickMany: spec.canPickMany, given: { ...values }, waiting: isThenable(options) })
         if (isThenable(options)) {
             Promise.resolve(options).catch((error) => { log("error", `${command.id} ${name}: ${error.message}`); host.alert(`Could not run ${command.title ?? command.id}: ${error.message}`) }).then((late) => {
@@ -1943,7 +1952,7 @@ function create(host, options = {}) {
                 : typeof command.confirm === "string" ? template(command.confirm, values) : null
             if (!question) break
             ensureSession()
-            const level = newLevel({ placeholder: question, presenter: current.level?.spec.presenter, rows: [{ label: "Yes", value: true, key: "yes" }, { label: "No", value: false, key: "no" }] }, { answering: true })
+            const level = newLevel({ placeholder: question, presenter: presenterFor(current.level), rows: [{ label: "Yes", value: true, key: "yes" }, { label: "No", value: false, key: "no" }] }, { answering: true })
             let outcome = await show(current, level)
             // A key is no answer: it leaves the question, or does nothing and the question stays.
             while (outcome.type === "key") {

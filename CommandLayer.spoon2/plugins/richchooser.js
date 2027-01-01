@@ -14,7 +14,7 @@ const THEMES = { Amber: "Orange and gold.", Violet: "A strong violet highlight."
 const TYPES = { dark: "Dark.", light: "Light.", both: "Light and dark." }
 
 module.exports = (cl) => {
-    const presenter = cl.host.presenters.richChooser
+    const { richChooser: presenter, grid } = cl.host.presenters
     const layouts = presenter?.layouts?.() ?? []
     const themes = presenter?.themes?.() ?? []
     const aboutTheme = ({ name, type }) => [THEMES[name], TYPES[type]].filter(Boolean).join(" ")
@@ -53,6 +53,8 @@ module.exports = (cl) => {
             richChooser: Object.assign(presenter, {
                 style: () => Object.fromEntries(["layout", "width", "textSize"].map((name) => [name, cl.setting(name)]).filter(([, value]) => value !== undefined)),
             }),
+            // For a list whose rows are looked at, such as pictures. Its tiles have a layout of their own.
+            ...(grid && { grid: Object.assign(grid, { style: () => Object.fromEntries(["width"].map((name) => [name, cl.setting(name)]).filter(([, value]) => value !== undefined)) }) }),
         },
     }
 }

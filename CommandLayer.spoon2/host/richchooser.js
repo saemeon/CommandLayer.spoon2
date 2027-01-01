@@ -59,8 +59,9 @@ function iconOf(imageOf, icon) {
 /**
  * Creates the presenter.
  * @param {{ imageOf: (icon: any) => HSImage | null, createPane: () => { show: (content: any, list: any, screen?: any, back?: string) => void } }} chooser The parts it shares with the launcher's own
+ * @param {string} [fixed] A layout of the Spoon in place of the person's. A Spoon without it cannot draw
  */
-function create({ imageOf, createPane }) {
+function create({ imageOf, createPane }, fixed = undefined) {
     /** @type {any} */
     let list = null
     /** @type {any[]} */
@@ -85,7 +86,7 @@ function create({ imageOf, createPane }) {
         /** @type {((index: number) => void) | null} */
         onHighlight: null,
         drawsKeys: true,
-        isAvailable: () => Boolean(loaded()),
+        isAvailable: () => Boolean(fixed ? loaded()?.layouts[fixed] : loaded()),
         /** The names of the layouts, also those that a person added; none while the Spoon is not loaded. */
         layouts: () => Object.keys(loaded()?.layouts ?? {}),
         /** Its themes and those of VS Code on this Mac: `{ name, type }`. The type is dark, light or both. */
@@ -95,7 +96,7 @@ function create({ imageOf, createPane }) {
 
     const rowsOf = (view) => view.rows.map((row, index) => ({
         index, id: `${row.kind ?? ""} ${row.id ?? row.label}`, label: row.label, description: row.description, section: row.section,
-        positions: row.positions, keys: row.keybinding, enabled: row.enabled, icon: iconOf(imageOf, row.icon),
+        positions: row.positions, keys: row.keybinding, enabled: row.enabled, picked: row.picked, icon: iconOf(imageOf, row.icon),
     }))
 
     // The Spoon asks for rows at each letter. The kernel answers with `update()` before this returns,
@@ -139,9 +140,12 @@ function create({ imageOf, createPane }) {
         }
     }
 
+    // The actions over a grid are a list.
+    const styleFor = (style, over = undefined) => fixed && !over ? { ...style, layout: fixed } : style
+
     function open(view, more) {
         const options = {
-            layout: layoutOf(view.style), theme: view.theme, ...more, placeholder: view.placeholder, rows: rowsFor, screen: () => screen,
+            layout: layoutOf(styleFor(view.style, more.over)), theme: view.theme, ...more, placeholder: view.placeholder, rows: rowsFor, screen: () => screen,
             // The kernel has a row that says so. Without rows there is only the field.
             empty: "",
             onPick: (row, modifiers) => { if (row && list === mine) presenter.onPick?.(row.index, modifiers) },
@@ -188,7 +192,7 @@ function create({ imageOf, createPane }) {
 
     // It opens nothing.
     function picture(style, appearance, theme) {
-        const image = loaded()?.picture({ ...PICTURE, layout: layoutOf(style), theme, appearance })
+        const image = loaded()?.picture({ ...PICTURE, layout: layoutOf(styleFor(style)), theme, appearance })
         if (!image) return null
         image.size = new HSSize(image.size.w * PICTURE_SCALE, image.size.h * PICTURE_SCALE)
         return image.toDataURL("png")

@@ -1558,7 +1558,7 @@ describe("presenters", () => {
     // The built-in list, and tiles that one picker asks for.
     const both = (seen, more = {}, broken = false) => {
         const tiles = () => ({
-            name: "t",
+            name: "t", keybindings: [{ key: "cmd+k", command: "quickOpen.showActions" }],
             configurationDefaults: { "quickOpen.defaultPicker": "home" },
             commands: [
                 { id: "t.how", title: "How", args: { way: { options: ["fast", "slow"] } }, run: () => {} },
@@ -1599,11 +1599,54 @@ describe("presenters", () => {
     it("goes on with the list when the picker's prefix is typed, and gives a row's key along", async () => {
         const seen = {}
         const { kernel, host } = both(seen)
+        seen.presenter.keysOnly = true
         kernel.enter()
         await tick()
         await host.type("t ")
         assert.deepEqual([host.visible, seen.visible, host.labels()], [true, undefined, ["How", "Sure", "Find", "Name"]])
         assert.deepEqual(host.view.rows.map((row) => [row.mnemonic, row.repeat]).slice(0, 2), [["h", true], [undefined, undefined]])
+    })
+
+    it("changes to the presenter of a list whose prefix is typed when it takes text, and back", async () => {
+        const seen = {}
+        const { kernel, host } = both(seen)
+        kernel.enter()
+        await tick()
+        await host.type("t ")
+        assert.deepEqual([host.visible, seen.visible, seen.view.query, host.presenter.onQuery], [false, true, "t ", null])
+        seen.presenter.onQuery("t na")
+        assert.deepEqual([seen.view.query, seen.view.rows.map((row) => row.label)], ["t na", ["Name"]])
+        seen.presenter.onQuery("t")
+        assert.deepEqual([host.visible, seen.visible, host.view.query, seen.presenter.onQuery], [true, false, "t", null])
+        kernel.escape()
+        await tick()
+        kernel.enter({ query: "t " })
+        await tick()
+        assert.deepEqual([host.visible, seen.visible], [false, true])
+    })
+
+    it("asks no question with a presenter for lists only, draws actions over it, and is no choice for the launcher", async () => {
+        const seen = {}
+        const { kernel, host } = both(seen)
+        seen.presenter.listsOnly = true
+        assert.ok(!kernel.settingsSchema().properties["quickOpen.presenter"].enum.includes("tiles"))
+        for (const row of ["How", "Sure"]) {
+            kernel.enter({ query: "t " })
+            await tick()
+            seen.presenter.onPick(seen.view.rows.findIndex((each) => each.label === row), [])
+            await tick()
+            assert.deepEqual([host.visible, seen.visible], [true, false], row)
+            kernel.escape()
+            await tick()
+            assert.deepEqual([host.visible, seen.visible], [false, true], row)
+            kernel.hide()
+        }
+        kernel.enter({ query: "t " })
+        await tick()
+        const list = seen.view
+        kernel.press("cmd+k")
+        await tick()
+        assert.deepEqual([seen.visible, seen.view.over === list], [true, true])
     })
 
     it("draws a picker with the list when its presenter breaks, and says which is missing", async () => {

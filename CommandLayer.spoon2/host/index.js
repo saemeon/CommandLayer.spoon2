@@ -74,6 +74,7 @@ function create(spoon) {
         presenter,
         presenters: {
             richChooser: Object.assign(richchooserModule.create(presenterModule), { displayName: "RichChooser" }),
+            grid: Object.assign(richchooserModule.create(presenterModule, "grid"), { displayName: "Grid", listsOnly: true }),
             keyPanel: Object.assign(keypanelModule.create(presenterModule.imageOf), { displayName: "Key Panel", keysOnly: true }),
         },
         home,

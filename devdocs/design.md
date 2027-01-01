@@ -594,6 +594,7 @@ without `global` wins over a `global` entry of the same key.
 | `preview(content)` | Optional: shows this beside the rows, without taking the focus; `null` takes it away. `hide()` does too. |
 | `escape()` | Optional: closes as escape does, for a host whose escape key is a hotkey. |
 | `displayName`, `keysOnly` | Optional: its name for a person, and whether it draws keys only, so it cannot be the launcher's own. |
+| `listsOnly` | Optional: it draws only the lists that name it. Their questions go to the launcher's own presenter, and it is no choice for `quickOpen.presenter`. |
 | `drawsKeys` | Optional: `true` when it draws the key of a row itself, from `keybinding`. |
 | `picture(style, appearance, theme)` | Optional: how it looks with this style and theme in `"light"` or `"dark"`, as the address of an image. It opens nothing. The settings window shows it on Appearance and on the page of its plugin. |
 | `isAvailable()` | Optional: whether it can draw now, asked before each list. While it says no, the launcher's own presenter draws. |
@@ -617,9 +618,9 @@ The hierarchy is in the pickers, not in the presenter: a pick can lead to more r
 goes up. A list and a panel are two ways to show the same levels, so no presenter keeps a
 hierarchy of its own.
 
-A picker can name its presenter. Actions, a question with a few fixed answers and Yes or No are
+A picker can name its presenter. It draws the picker also when its prefix is typed, unless it is for keys only: then the list goes on. Actions, a question with a few fixed answers and Yes or No are
 then drawn by it too; a question that searches or takes text goes to the list. The host brings
-one for a searchable list, `richChooser`, drawn by the Spoon RichChooser (`host/richchooser.js`), and one, `keyPanel`: tiles with an icon, a name, a state and a key. The Spoon KeyPanel draws them when
+one for a searchable list, `richChooser`, drawn by the Spoon RichChooser (`host/richchooser.js`), one, `grid`, for the same with the rows as tiles in columns (the layout `grid` of that Spoon; its actions lie over it as a list), and one, `keyPanel`: tiles with an icon, a name, a state and a key. The Spoon KeyPanel draws them when
 the person has loaded it; `host/keypanel.js` puts the view into its words. A row
 without a `mnemonic` gets a free letter. It has the theme of the list. Backspace in a panel goes up a level, as escape does. Rows that cannot be picked are lines above the tiles.
 While it is shown it takes every letter and digit, so a key without a tile does nothing.

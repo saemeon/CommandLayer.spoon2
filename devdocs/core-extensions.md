@@ -8,7 +8,7 @@ The model stays: items with a kind, commands whose arguments accept a kind, list
 | 1. Pass a result on | `runCommands` can resize a picture and send the new one | a rule for what `run` returns | built, 0.141.0 |
 | 2. Send the text | the typed text goes to a command, also when rows match | one command, `quickOpen.sendText` | built, 0.143.0 |
 | 3. A modifier as a key | `shift shift` or `rightcmd` opens the launcher | two more spellings of a key | built, 0.142.0 |
-| 4. A grid | icons or screenshots in columns | nothing for a plugin; a presenter named `grid` | to build, drawn by RichChooser |
+| 4. A grid | icons or screenshots in columns | nothing for a plugin; a presenter named `grid` | built here, 0.145.0; its tiles are in RichChooser |
 | 5. Several items | mark rows, then act on all | `canPickMany: true` on an argument | built, 0.144.0 |
 
 ## 1. Pass a result on

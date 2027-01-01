@@ -142,6 +142,7 @@ From outside (`docs/events.md`):
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
 
 Files, projects and git:
+- [ ] `icons ` and `screenshots ` with RichChooser 0.24: the list turns into a grid while you type the prefix and no letter is lost, deleting the prefix brings the list back, the screenshots have their small pictures, and `cmd+k` opens a list over the grid
 - [ ] `files `, then `tab` on three rows: each gets a ✓ and the next row is highlighted, `cmd+k` and Copy copies all three, and `tab` does not leave the field, in RichChooser and in the built-in list
 - [ ] `berlin` and `shift+cmd+k`: the panel lies over the list, its field is empty, and a pick of Translate and of a quicklink gets `berlin`; escape shows `berlin` again
 - [ ] `shift shift` as a global key for `quickOpen` opens and closes the launcher; `shift+a`, shift with a click and fast typing of capitals do not

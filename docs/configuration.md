@@ -520,6 +520,12 @@ Two such lists are included: Media: Show Controls, drawn as tiles, and Window: S
 "pickers": { "windows.controls": { "presenter": "keyPanel" } }
 ```
 
+`"presenter": "grid"` shows a list as a grid, with the search field above it. This is for rows that you find by their picture, and needs the Spoon [RichChooser](#a-list-drawn-by-richchooser) 0.24 or newer; without it you get the plain list. `icons ` and `screenshots ` are grids. The arrow keys move in the grid, so left and right do not move in the text. `""` makes a grid a list again:
+
+```json
+"pickers": { "files.downloads": { "presenter": "grid" }, "icons": { "presenter": "" } }
+```
+
 The Home list (View: Show Home) leads to other lists. Its rows are yours to set:
 
 ```json

@@ -1906,3 +1906,9 @@ Owner: sending the text by `shift+cmd+k`; marking by "tab but make configurable"
 - A person's own action, from `actions`, is for one item and is not offered for several.
 - The five copies of the code that reads the paths of an item are now `lib/paths.js`.
 - The contract has a new field, so it waits for a tag.
+
+## [2027-01-01] done | A list as a grid, the launcher's part (0.145.0)
+A list names the presenter `grid`, as it could name `keyPanel`; a plugin has no new field. RichChooser draws it with its layout `grid`, and without that layout the list stays a list.
+- A list reached by its prefix is now drawn by its own presenter when that one takes typing. Before, only `quickOpen` with `picker` did that.
+- `listsOnly` keeps questions out of the tiles: Yes and No as two large tiles would help nobody.
+- Screenshots had the same icon for every file. `qlmanage`, which macOS brings, makes small pictures of them in a temporary folder, once for each file. The pictures themselves would take much memory.

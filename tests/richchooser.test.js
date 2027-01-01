@@ -71,6 +71,21 @@ describe("the list drawn by RichChooser", () => {
     })
     afterEach(() => { delete /** @type {any} */ (globalThis).hs })
 
+    it("draws a grid with the layout of that name, and a list over it", () => {
+        const grid = create({ imageOf: () => null, createPane: () => ({ show() {} }) }, "grid")
+        assert.equal(grid.isAvailable(), false, "a Spoon without the layout")
+        spoons.RichChooser.layouts.grid = {}
+        assert.equal(grid.isAvailable(), true)
+        const tiles = view([row("Alpha", { picked: true }), row("Beta")], { style: { layout: "compact", width: 700 } })
+        grid.show(tiles)
+        assert.deepEqual(made[0].options.layout, { extends: "grid", width: 700 })
+        assert.deepEqual(made[0].rows.map(({ picked }) => picked), [true, undefined])
+        grid.show(view([row("Copy")], { over: tiles, style: { layout: "compact", width: 700 } }))
+        assert.deepEqual([made.length, made[1].options.over === undefined, made[1].options.layout], [2, false, { extends: "compact", width: 700 }])
+        grid.show(tiles)
+        assert.equal(made.at(-1).options.layout.extends, "grid")
+    })
+
     it("is there only with the Spoon", () => {
         assert.deepEqual([presenter.isAvailable(), presenter.layouts()], [true, ["standard", "compact"]])
         delete spoons.RichChooser.layouts

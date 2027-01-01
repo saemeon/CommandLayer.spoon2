@@ -99,6 +99,8 @@ const parentOf = (path) => withoutSlash(path).slice(0, withoutSlash(path).lastIn
 // What macOS draws as a picture; a PDF as its first page.
 const PICTURE = /\.(png|jpe?g|gif|heic|webp|tiff?|bmp|icns|svg|pdf)$/i
 const PREVIEW_BYTES = 8000
+// The longer side of the small picture of a screenshot, in pixels: twice the size of a tile.
+const SMALL = 256
 const PREVIEW_LINES = 60
 
 // The shell writes its input to `$1` and replaces no file. Of a template, `$2`, it takes over that it can be run.
@@ -181,6 +183,27 @@ function plugin(cl) {
         if (signal?.aborted) return []
         if (code !== 0) { cl.log("error", `mdfind: ${stderr}`); return [] }
         return parseRecent(stdout, "kMDItemFSCreationDate").filter((path) => parentOf(path) === folder).slice(0, cl.setting("recentLimit"))
+    }
+
+    // The small pictures of screenshots, by path. They are in a temporary folder that macOS empties.
+    const small = new Map()
+    let smallFolder = ""
+
+    // macOS's own program draws them, as the pictures themselves are too large to keep 25 of them.
+    async function drawSmall(paths) {
+        smallFolder ||= (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-screenshots"])).stdout.trim()
+        if (!smallFolder) return
+        for (const path of paths) small.set(path, null)
+        await cl.exec("/usr/bin/qlmanage", ["-t", "-s", String(SMALL), "-o", smallFolder, ...paths])
+        for (const path of paths) small.set(path, `${smallFolder}/${nameOf(path)}.png`)
+        cl.invalidate("files.screenshots")
+    }
+
+    async function screenshotRows(query, ctx, signal) {
+        const paths = await screenshots(signal)
+        const missing = paths.filter((path) => !small.has(path))
+        if (missing.length) drawSmall(missing)
+        return paths.map((path) => ({ ...row(path, "file"), ...(small.get(path) ? { icon: { path: small.get(path), fallback: { file: path } } } : {}) }))
     }
 
     async function pasteLatestScreenshot() {
@@ -485,7 +508,7 @@ function plugin(cl) {
         sources: {
             "files.recent": { mode: "list", kinds: ["file"], pickers: ["files"], rows: recentRows },
             "files.downloads": { mode: "list", kinds: ["file", "folder"], pickers: ["files.downloads"], rows: async (query, ctx, signal) => (await downloads(signal)).map((path) => row(path, kindOf(path))) },
-            "files.screenshots": { mode: "list", kinds: ["file"], pickers: ["files.screenshots"], rows: async (query, ctx, signal) => (await screenshots(signal)).map((path) => row(path, "file")) },
+            "files.screenshots": { mode: "list", kinds: ["file"], pickers: ["files.screenshots"], rows: screenshotRows },
             "files.templates": { mode: "list", kinds: ["template"], pickers: ["new"], rows: templateRows },
             "files.path": { mode: "search", kinds: ["file", "folder"], pickers: ["files", "root"], rows: (query, ctx, signal) => pathRows(query, { order: cl.setting("folderOrder"), signal }) },
             "files.newest": { mode: "search", kinds: ["file", "folder"], pickers: ["files.newest"], rows: (query, ctx, signal) => pathRows(query, { order: "date", signal }) },
@@ -498,7 +521,7 @@ function plugin(cl) {
             { name: "files.folders", description: "Any folder by its name, and no files.", title: "Folders", prefix: "folders ", placeholder: "Search folders by name", empty: "No folders" },
             { name: "files.newest", description: "What is in a folder, the one changed last first. Show Newest in Folder opens it.", title: "Newest in Folder", placeholder: "Path of a folder", empty: "Nothing in this folder" },
             { name: "files.downloads", description: "What came into your Downloads folder, the latest first.", title: "Downloads", prefix: "downloads ", placeholder: "The latest downloads", empty: "No downloads", order: "given" },
-            { name: "files.screenshots", description: "The screenshots in the folder where macOS saves them, the latest first.", title: "Screenshots", prefix: "screenshots ", placeholder: "The latest screenshots", empty: "No screenshots", order: "given" },
+            { name: "files.screenshots", description: "The screenshots in the folder where macOS saves them, the latest first.", title: "Screenshots", prefix: "screenshots ", presenter: "grid", placeholder: "The latest screenshots", empty: "No screenshots", order: "given" },
         ],
         keybindings: [{ key: "cmd+p", command: "quickOpen", args: { query: "files " } }],
         context: {
