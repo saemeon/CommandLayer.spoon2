@@ -1833,4 +1833,6 @@ Owner: "clearly mark them in the sense that those are kind of extensions or chan
 
 ## [2027-01-01] decision | Events come from outside
 Owner: "maybe also we should just clearly in the documentation describe how this can be done". A command on an event needs nothing in the core, since `executeCommand` and the links are there. Shortcuts has triggers on the Mac for a display, an app, a time and more (its own texts on macOS 27.2, and Apple's guide), MacWatcher has sleep, wake and the theme, and `init.js` the rest. So no Spoon for events is built. Not tried with a real event.
+- It has a page of its own, `docs/events.md` (owner).
+- Idea of the owner: one shared shortcut with all triggers that hands the events to Hammerspoon. On macOS 27 a shortcut can have several. Not known: whether it can tell which one started it. It would add what Hammerspoon does not notice: a Focus, an email or message, an alarm, a place.
 - Left open: a command that would have to ask, or asks if the person is sure, opens the launcher though nobody is there.

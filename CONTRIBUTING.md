@@ -35,6 +35,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 - The documentation changes in the same commit as the code:
   - what a user sees or types: `docs/using.md`
   - settings and files: `docs/configuration.md`
+  - commands on an event: `docs/events.md`
   - how the core works, its parts and rules: `docs/how-it-works.md`
   - how a plugin is written: `docs/plugins.md`, and the contract in `devdocs/design.md`
   - a plugin's description, prefixes and settings: its declaration, then `npm run reference`
