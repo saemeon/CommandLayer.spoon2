@@ -59,6 +59,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Topics
 
 ### Core
+The contract is `devdocs/design.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`.
 
 #### Settings window
 done when: a list's prefix, sources, first rows and order are changed in the window, `settings.json` keeps its comments, and the owner has seen it on screen (owner)
