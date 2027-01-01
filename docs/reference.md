@@ -463,6 +463,14 @@ Puts the launcher in the menu bar, with a menu of commands you can choose. Its s
 | --- | --- | --- |
 | `menubar.commands` | a list | The entries of the menu, from top to bottom. In the file, each is a command's id, { command, title, args }, or "-" for a line. |
 
+### My IP
+
+Copies the IP address of this Mac: the one in your own network, or the public one. For the public one it asks the website ipify, and only when you pick that command.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `myip.service` | `"https://api.ipify.org"` | The address that is asked for the public IP address. It has to answer with the IP address and nothing else. |
+
 ### Notes
 
 Finds the notes of Apple's Notes app by their title and opens one. Makes a new note from what you type or from the selected text. It asks Notes for the titles only, never for the text of a note.
@@ -591,6 +599,16 @@ Needs Raycast: brew install --cask raycast.
 | --- | --- | --- |
 | `raycast.commands` | a list | Raycast's deeplinks. Raycast gives a command's url with cmd+k, Copy Deeplink. |
 | `raycast.scriptDirectories` |  | The folders of script commands added in Raycast's own settings. Each script is a row that Raycast runs. |
+
+### Rewrite
+
+Corrects, improves or shortens the selected text in its place. Apple's language model on this Mac does it, and no text leaves the Mac. Undo in the app brings the old text back.
+
+Needs Apple's language model: It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `rewrite.prompts` | a list | What can be done with the selected text. Each is a row in the launcher. |
 
 ### RichChooser
 
@@ -726,7 +744,7 @@ Opens folders and runs commands in the terminal app that you choose in the setti
 
 ### Text
 
-Changes the selected or copied text: formats JSON with jq, changes upper and lower case, and encodes Base64 and web addresses. Pastes a copy without its formatting, or as Markdown with pandoc. Makes hashes and UUIDs.
+Changes the selected or copied text: formats JSON with jq, changes upper and lower case, and encodes Base64 and web addresses. Pastes a copy without its formatting, or as Markdown with pandoc. Counts words, and makes hashes, UUIDs and passwords.
 
 Can use jq: brew install jq.
 
@@ -735,6 +753,8 @@ Can use pandoc: brew install pandoc.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `text.indent` | `2` | How many spaces each level of formatted JSON is indented. |
+| `text.passwordLength` | `20` | How many characters a generated password has. |
+| `text.passwordSigns` | `true` | Whether a generated password has signs (-_.!?@#%+=\*:) beside letters and digits. |
 
 ### Text Search
 
@@ -778,7 +798,7 @@ Prefix: `todoist `
 
 ### Translate
 
-Translates the selected text and copies the result. macOS translates it on this Mac, once you have downloaded the languages in System Settings. No text leaves the Mac.
+Translates the selected text, or what you type with a language behind it, such as good morning in german, and copies the result. macOS translates it on this Mac, once you have downloaded the languages in System Settings. No text leaves the Mac.
 
 | Setting | Default | What it does |
 | --- | --- | --- |

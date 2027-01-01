@@ -1809,3 +1809,11 @@ Chosen by the owner, built in two sessions, merged in 0.136.0. Tested against th
 
 ## [2027-01-01] finding | A key for one Mac does nothing on its first press
 A `global` key with a `hostName` condition does nothing on the first press after a reload, as the name is read only then. Documented, not changed.
+
+## [2027-01-01] done | Text is rewritten in place, and translated while typed
+Chosen by the owner, merged in 0.137.0. `rewrite.prompts` are rows that change the selected text with Apple's model (`fm`), one command and one answer, so no chat. `good morning in german` gives its translation after a pause. Copy Local and Public IP Address, Count Words and Generate Password came with it; the public address asks ipify, on a pick only. With this, every feature that the owner chose in this round is built.
+
+## [2027-01-01] finding | What Apple's model does to a text
+Tried with invented texts, 0.3 to 6 seconds each. Correcting works in English and mostly in German: `Ich habe … gegangen` was left in one answer. Improve Writing and Make Shorter can change the meaning, so their result has to be read.
+- From a long text it leaves out sentences and says nothing: 8 of 45 at 2,900 characters, none of 31 at 2,000. So 2,000 is the limit, and a correction with other lines or another length is refused. One short sentence can still get lost.
+- An instruction inside the text is edited and not followed, but a forged closing tag misled Improve Writing and Make Shorter. What they can do is change that text, nothing else.

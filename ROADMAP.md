@@ -252,6 +252,13 @@ Files, PDFs and links to commands (2027-01-01):
 - [ ] with URL Handler on: Copy Link on a command, its question is readable in full, and the copied link runs the command with its arguments
 - [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Plugin on a command and on a list
 
+Rewriting, translating and small text tools (2027-01-01):
+- [ ] Fix Spelling and Grammar in TextEdit, Mail and a browser field: it replaces the selection, and `cmd+z` brings the old text back
+- [ ] something else selected while it works: the answer is only copied. In a password field nothing changes, and a message says so
+- [ ] `good morning in german`: one row after a pause, and a pick copies it; `time in tokyo` and `20 km in miles` give no translation
+- [ ] Generate Password pastes, and is not in Maccy's history
+- [ ] Count Words, Copy Local IP Address and Copy Public IP Address
+
 Your own files:
 - [ ] a row from `spoons.methods` runs with a real Spoon
 - [ ] a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager
