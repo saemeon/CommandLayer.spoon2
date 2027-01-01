@@ -38,13 +38,13 @@ a list of declarations or `(cl) => declaration` that `init.js` gives. They load 
 |---|---|
 | Catalog | All items that the sources give. A word for the pages; the code has no object for it. |
 | Item | A thing with a `kind`: app, folder, window, number, command. Every row is an item. |
-| Condition | A `when` clause: a question to the context that decides if something is offered. |
+| Condition | A `when` clause: a test of the context that decides if something is offered. |
 | Requirement | A clause in `requires`: it must hold before a command runs, and some can be made true. |
 | Kind | What sort of item it is: a word that the plugin chooses, and that an argument accepts. |
 | Command | Something the launcher can do, run by id, with declared arguments. |
 | Action | A command offered for an item, because an argument accepts it. Not a type of its own. What Hammerspoon calls an action, an entry of a Spoon's `bindings`, is a row here that runs `spoons.run`. |
 | Method | A function that code calls: on `cl`, on a Spoon, on `hs`. |
-| Source | One function that returns rows. The pages for users call it an ItemProvider. |
+| Source | One function that returns rows. |
 | Picker | A list you open, called a list in the pages for users: a title, a prefix, the sources that feed it, sections. Pure data. |
 | Context | What is in front when the launcher opens, as keys. |
 | Plugin | One file that declares the above. |
@@ -618,7 +618,8 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | Plugin | Item kinds | Context keys | Commands run by id |
 |---|---|---|---|
 | `apps` | `app` | `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning` | `apps.open`, `apps.toggle`, `apps.quit`, `apps.restart`, `apps.forceQuit`, `apps.hideOthers`, `apps.quitAllButThis` with `{ app }`, `apps.quitAll` |
-| `files` | `file`, `folder` (with `path`; `paths` when several) | `finderSelection`, `finderFolder` (Finder's front window) | `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` with `{ folder, name }`, `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload`, `files.pasteLatestScreenshot` |
+| `files` | `file`, `folder` (with `path`; `paths` when several), `template` | `finderSelection`, `finderFolder` (Finder's front window) | `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` and `files.newFile` with `{ folder, name }`, `files.newFileFromTemplate` with `{ template, folder, name }` (an item or the name of a file in the folder of templates), `files.openTemplates`, `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload`, `files.pasteLatestScreenshot` |
+| `new` | | | The list `new `. A command joins it by a title that starts with "New", or by the keyword `new`; rows join by naming the picker |
 | `collection` | | item key `inCollection` | `collection.add` and `collection.remove` with `{ target }` (an item or a path), `collection.show`, `collection.clear`; the first row of its list is a `file` or `folder` item with every path in `paths`, as `finderSelection` has for several |
 | `filedialog` | | `hasFileDialog` | `filedialog.goTo` with `{ folder }` (an item or a path); off as shipped and not proved on screen |
 | `pdf` | | item key `isPdf`, `qpdfInstalled`, `pdftotextInstalled` | `pdf.splitPages`, `pdf.extractText`, `pdf.makeSmaller` with `{ pdf }` (an item or a path) |
@@ -628,7 +629,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `zoxide` | `folder` | | `zoxide.open` with `{ folder }` (an item or a path), which counts the visit; both this and `projects` read through `lib/zoxide.js` |
 | `windows` | `window`, `windowArrangement` | `focusedWindow` | `windows.move` with `{ layout }`; `windows.restore`; `windows.saveArrangement` with `{ name }`, `windows.restoreArrangement` and `windows.deleteArrangement` with `{ arrangement }` (an item or its name), kept in `arrangements.json` of the person's folder; `windows.showControls`: the view `windows.controls`; the setting `windows.provider` sends the moves to Rectangle, yabai, AeroSpace or Raycast |
 | `spaces` | `desktop`, `fullscreenSpace` | | `spaces.goTo` with `{ space }` (an item or a desktop's number), `spaces.next`, `spaces.previous`, `spaces.add`, `spaces.remove`, `spaces.missionControl`, `spaces.appExpose`, `spaces.showDesktop` |
-| `appmenus` | `menu` | | `appmenus.select` with `{ app, path }` |
+| `appmenus` | `menu` | | `appmenus.select` with `{ app, path }`, `appmenus.openRecent` with `{ app }` (an item or a bundle id) |
 | `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open` with `{ page, application, revealIfOpen }` (a bundle id in place of the browser; go to the tab that shows the page), `browser.searchWeb`; the `history ` picker is behind its prefix only and its rows save no URL |
 | `calendar` | `event` (with `start`, `meeting`), `reminder` (with `due`) | item key `hasMeeting` | `calendar.join`, `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.addReminder` with `{ text }`, `calendar.completeReminder` with `{ reminder }`; the source `calendar.next`, at most one event, is the first section of `root` and is drawn with what was read last |
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |

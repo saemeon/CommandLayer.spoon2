@@ -2,7 +2,7 @@
 
 **Commands act on items.** An item is a thing such as an app, a window, a file or a browser tab. A command opens it, moves it or sends it. Some commands need no item, such as Lock Screen.
 
-Everything that the launcher can find is an item in its **catalog**. Each item has a **kind**, such as `app`, `file` or `command`: a command is the kind that can run. Whatever you type, say or press ends in one command, or in nothing.
+Everything that the launcher can find is an item in its **catalog**. An item has a **kind**, such as `app` or `file`. Most commands are in the catalog too, as items of the kind `command`, so you can find them in the same way. Whatever you type, say or press ends in one command, or in nothing.
 
 ```text
  you type ──▶ filter and rank ──▶ you pick an item ─┐
@@ -10,7 +10,7 @@ Everything that the launcher can find is an item in its **catalog**. Each item h
  you press a command's own key ─────────────────────┘
 ```
 
-There are three ways to a command, and one way from there on. Each rule below has its place on this way.
+There are several ways to a command, and one way from there on. A script or an [event](events.md#commands-on-an-event) can run one too. Each rule below has its place on this way.
 
 - [The parts](#the-parts) and [who decides what](#who-decides-what)
 - [Loading](#loading), [opening](#opening), [finding](#finding), [picking](#picking), [running](#running-a-command)
@@ -32,27 +32,27 @@ Both rows are items. Mail is an app, and "Send by Email" is a command. These par
 
 | Part | Here | In general |
 | --- | --- | --- |
-| **Item** | Mail | One thing in the catalog. It has a kind, here `app`. A plugin chooses the words for its kinds. |
-| **Command** | Open, and with `cmd+k` also Quit and Hide | The kind of item that can run. Since it is an item too, `cmd+k` works on it, for example to give it a key. |
+| **Item** | Mail | One thing in the catalog. It has a kind, here `app`. A plugin chooses the words for its kinds. Nothing can be done with an item that has no kind, except what its pick does. |
+| **Command** | Open, and with `cmd+k` also Quit and Hide | What runs. Most are shown as an item too, so `cmd+k` works on them, for example to give one a key. |
 | **Argument** | which app to quit | What a command needs to know, often an item. |
-| **ItemProvider** | `apps`, which finds the apps on your Mac | Where items come from. In the code and the settings it is still called a source. |
-| **List** | what you look at: the first list, Root | It shows the items of some providers, often with a prefix. In the code and the settings it is a picker. |
-| **Context** | Mail is running | The state of your Mac now. It is made of **context keys**: facts with a name, such as `appRunning`. |
-| **Condition** | Quit is offered only while the app runs | A question to the context, written in `when`. |
-| **Requirement** | none here; for "Connect" the VPN's program is one | A condition that must be true before a command runs, written in `requires`. Some can be made true. |
+| **Source** | `apps`, which finds the apps on your Mac | Where items come from. |
+| **List** | what you look at: the first list, Root | It shows the items of some sources, or a fixed set of commands, often with a prefix. The settings call it a picker, as VS Code does. |
+| **Context** | Mail is running | What is true now, about your Mac or about an item. It is made of **context keys**: facts with a name. `tailscaleOn` is about your Mac, `appRunning` about an item. |
+| **Condition** | Quit is offered only while the app runs | A test of the context, written in `when`. |
+| **Requirement** | none here; for "Connect" the VPN's program is one | A condition that must be true before a command runs, written in `requires`. Another command can make some of them true. |
 
 ```mermaid
 flowchart LR
-    list["<b>List</b><br>Root"] -- shows the items of --> source["<b>ItemProvider</b><br>apps"]
-    source -- provides --> row["<b>Item</b><br>Mail"]
+    list["<b>List</b><br>Root"] -- shows the items of --> source["<b>Source</b><br>apps"]
+    source -- gives --> row["<b>Item</b><br>Mail"]
     row -- "return" --> open["<b>Command</b><br>Open"]
     row -- "cmd+k" --> quit["<b>Command</b><br>Quit"]
     fact["<b>Context</b><br>is Mail running?"] -- "decides if it is offered" --> quit
 ```
 
-A **plugin** brings such parts along. The plugin Apps brings all of the ones above but the list: it adds its items to Root, as many plugins do.
+A **plugin** brings such parts along. The plugin Apps brings the item, the commands, the source and the context key above. It has no list of its own: it adds its items to Root, as many plugins do.
 
-**Plugins fit together without knowing each other.** Mail says "I am an `app`", and Quit says "I take an `app`". That is enough for `cmd+k` to offer it. In the same way "Send with AirDrop" is offered on every file, whichever plugin found the file. If you write a command that takes an `app`, it is under `cmd+k` on Mail too.
+**Plugins fit together without knowing each other.** Mail says "I am an `app`", and Quit says "I take an `app`". That is enough for `cmd+k` to offer it. In the same way "Send with AirDrop" is offered on every file, whichever plugin found the file. If you write a command that takes an `app`, it is under `cmd+k` on Mail too. A source also says which kinds it gives (`kinds`). Only then is it asked when a command needs such an item.
 
 The other words you meet build on these parts:
 
@@ -63,15 +63,15 @@ The other words you meet build on these parts:
 | Question | a list or a field for what a command still needs | the repository, for "Git: Pull" |
 | Fallback | a command that takes your text when nothing matches | "Search the Web for …" |
 
-Much of what the launcher does is no part of the core, but made of these parts. Favorites are an example: "Add to Favorites" is a command that takes any item, a provider gives your favorites, and Root shows them first.
+Much of what the launcher does is no part of the core, but made of these parts. Favorites are an example: "Add to Favorites" is a command that takes almost any item, a source gives your favorites, and Root shows them first.
 
 ## Who decides what
 
 | Decision | Who decides |
 | --- | --- |
-| Which items there are | the provider |
-| Which of them stay when you type | the core |
-| In which order they come | the ranker |
+| Which items there are | the source |
+| Which of them stay when you type | the core, or the source if it does the search |
+| In which order they come | the ranker, within the [order of the groups](#finding) |
 | How they look | the presenter |
 | What a pick does | the item |
 | What has to be known and true first | the command |
@@ -79,6 +79,26 @@ Much of what the launcher does is no part of the core, but made of these parts. 
 | Names, keys, and what is switched off | you |
 
 The **core** connects these parts and keeps the order of the steps. It knows no app and no tool, and it never calls Hammerspoon: the **host** does that for it. Ranker and presenter come from plugins and can be replaced. If one of them fails, the core goes on without it.
+
+## Where the limits are
+
+The launcher finds a command, asks for what is missing and passes it on. What needs more than that is a program of its own and belongs in a Spoon or an app. The launcher can then open it and run its actions.
+
+| Not built in | What the launcher does |
+| --- | --- |
+| A chat with an AI | Opens your question in Claude, ChatGPT, Gemini or Perplexity |
+| A history of the clipboard | Opens [Maccy](reference.md#maccy) |
+| Text that appears while you type | Lists the snippets of the Spoon [Snippets](https://github.com/treyg/hs2-spoons), which does it |
+| Notes | Finds and makes them in Apple Notes and Obsidian |
+| Weather, flights or shares | Opens the page or app you choose, with a link of your own |
+
+Ask three questions about an idea:
+
+- **Does it watch or remember something all the time**, such as every key you type or every copy? Then it is a Spoon or an app.
+- **Does it need a window of its own** to work in, such as a chat? Then it is a Spoon or an app.
+- **Is it one action or one list** of something that exists already? Then it is a small plugin.
+
+A Spoon needs no plugin to be in the launcher: the actions that it declares are found once it is loaded. If someone writes a Spoon for a chat with an AI, the launcher opens it that way.
 
 ## Loading
 
@@ -91,7 +111,7 @@ Plugins load in this order:
 
 Then your settings are checked, and your keys come after those of the plugins.
 
-- The ids of commands and the names of providers start with the name of their plugin, so they cannot clash.
+- The ids of commands and the names of sources start with the name of their plugin, so two plugins do not clash.
 - If two plugins have the same name, the first counts and you see a problem. The same holds for context keys and the theme.
 - If two lists, rankers or presenters have the same name, the last one replaces the other, without a message.
 - Of a plugin that is switched off, only its settings are known.
@@ -109,35 +129,35 @@ All of this happens again when you save one of your JSON files. A changed plugin
 ```
 
 - The launcher opens with the first list, which is `quickOpen.defaultPicker`.
-- In the first list, a text that starts with a prefix shows the list of that prefix. The longest prefix wins.
+- In the first list, a text that starts with a prefix shows the list of that prefix. If several lists fit, the longest prefix wins. A command can have a prefix too, such as `remind `. It counts only if no list fits.
 - A list that an item opens, the actions of an item and a question are each one level. Escape goes back one level. A click on another app closes everything.
 - If you close the first list without a pick, your text is there again for 90 seconds (`quickOpen.preserveInput`).
-- While the launcher is open, it keeps what it knows: a context key is read when it is first needed, and not again.
+- While the launcher is open, it keeps what it knows about your Mac: such a context key is read when it is first needed, and again only when a command changes or requires it. A fact about an item is read for each item.
 
 ## Finding
 
-A provider has one of three modes:
+A source has one of three modes:
 
 | Mode | When it is asked | Who filters |
 | --- | --- | --- |
 | `list` | once for each level | the core |
-| `search` | for each text | the provider |
-| `actions` | for one item, at `cmd+k` | the provider |
+| `search` | for each text | the source |
+| `actions` | for one item, at `cmd+k` | the source |
 
-The launcher does not wait for a slow provider: its items join when they are there. A plugin can say that its items have changed (`cl.invalidate`), and the provider is asked again.
+The launcher does not wait for a slow source: its items join when they are there. A plugin can say that its items have changed (`cl.invalidate`), and the source is asked again.
 
 **Filter** decides what stays. The core compares your text with the title, the search words and the synonyms of the title. **Rank** decides the order.
 
 | | With no text | With a text |
 | --- | --- | --- |
-| 1 | the `sections` of the list, such as Favorites | aliases |
+| 1 | the `sections` of the list, such as Favorites | items that ask to be first, such as an alias |
 | 2 | what you used last, then the rest | what fits your text, the best first; your use counts too |
-| 3 | items of `search` providers | items of `search` providers |
+| 3 | items of `search` sources | items of `search` sources |
 | If there are none | | what fits with a typing mistake, then the fallbacks |
 
 - An item whose requirement is missing comes last, and says what it needs.
-- A list with `"order": "given"` keeps the order of its providers until you type.
-- Items of a `search` provider keep the order of that search. Your use does not change it.
+- A list with `"order": "given"` keeps the order of its sources until you type.
+- Items of a `search` source keep the order of that search. Your use does not change it.
 
 The settings are under [Search and ranking](configuration.md#search-and-ranking).
 
@@ -176,7 +196,7 @@ Escape and "no" go back to the question before. If there was none, nothing runs.
 **An argument** gets the first of these that there is:
 
 1. a value that the key, the item or the call gives
-2. the item that you picked, or the highlighted one if you pressed a key. If the highlighted item cannot be used, you read so and nothing runs
+2. the item that you picked, or the highlighted one if you pressed a key. If the highlighted item has the right kind but cannot be used, you read so and nothing runs. An item of another kind is ignored: with Mail highlighted, a key for "Close Window" closes the window in front
 3. the text you typed, if the command was offered for that text
 4. what is in front of you (`current`), such as the window. After a pick, only if the command prefers it
 5. nothing, if the argument is optional
@@ -210,9 +230,9 @@ What happens with a requirement depends on its context key:
 | neither | nothing to see | checked after the questions |
 
 - To make a condition true, the core runs the command that the context key names. It looks each second for up to 30 seconds. If that command fails or the time is over, you read why.
-- Several conditions are met one after the other. `a && b` is two conditions.
+- Several requirements are met one after the other. `a && b` is two requirements.
 - Only `key` and `key == 'value'` can be made true. Anything else is only checked.
-- `"<command>.requires"` in your settings replaces the conditions of the command, not those of its plugin.
+- `"<command>.requires"` in your settings replaces the requirements of the command, not those of its plugin.
 
 ### How to write them
 
@@ -261,7 +281,7 @@ Plugins declare the settings, the core checks them, and you or the settings wind
 | a file that cannot be read | the defaults, or no keys of yours | the same |
 | a ranker or presenter that fails | the best fit alone, or the simple list | "Show Problems" |
 | a command that fails or cannot run | | an alert |
-| a provider that fails | no items | Hammerspoon's console |
+| a source that fails | no items | Hammerspoon's console |
 
 What you use and your last 100 texts are in `state.json`. Passwords are in the Keychain.
 

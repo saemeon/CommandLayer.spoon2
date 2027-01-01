@@ -52,6 +52,8 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 
 "Copy Link", on a command, copies an address that runs it, with its arguments when the row has some. A Stream Deck, Karabiner, a shortcut or a note can open it. It is there while the plugin URL Handler is [on](#plugins-that-are-off). Links run only the commands in `urlhandler.commands`. For another command the launcher asks first, and adds it to that list when you say Yes. Any web page can then open such an address with arguments of its own, so allow no command that runs what its arguments say, such as `shell.run`.
 
+A command can also run [on an event](events.md#commands-on-an-event), for example when a display is connected.
+
 You can add [actions of your own](configuration.md#your-own-actions).
 
 ## Order of the rows
@@ -174,6 +176,15 @@ For several items of an app, name the app in `settings.json`. Its File menu is t
 
 The app has to run once after each reload before its items are there. A pick starts it again if it was closed.
 
+### Recent documents of an app
+
+"Open Recent…" lists the documents that an app opened last. It is under `cmd+k` on an app that runs, also when it is not in front. On its own it takes the app in front.
+
+The list is the one of the app's own File menu, "Open Recent". It is not there for:
+- an app that does not run. macOS keeps such a list for many apps, but it lets no other app read it without Full Disk Access. Spotlight knows when a file was opened, but not with which app.
+- an app without that submenu in its File menu, such as Finder, which has Recent Folders under Go.
+- an app in a language other than English, German, French, Spanish, Italian, Portuguese or Dutch, as the submenu is found by its name.
+
 ## Files
 
 `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
@@ -190,7 +201,19 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 - "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
 - "Compress" makes a zip file beside the files. Several files become `Archive.zip`.
 
-"New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
+### New files and folders
+
+`new ` lists all that makes something new: a file, a folder, a note, a task, a reminder, a browser tab, and what your other plugins have. Type on to find one, such as `new folder`.
+
+- "New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
+- "New File…" makes an empty file there and opens it. The ending that you type decides its kind: `notes.txt`, `page.html`. A file without an ending opens as text. An empty file is no Word or Pages document: use a template for those.
+- "New File from Template…" copies a file that you prepared, such as a letter. Each template is also a row of `new `, so `new letter` finds it. If you type no ending, the file gets that of the template.
+
+None of them replaces a file that is there.
+
+For your first template, run "Open Templates Folder" and put a file into the folder that opens. Any kind of file works. In a text, [placeholders](configuration.md#placeholders) such as `${date}` and `${input:Name of the client}` are filled in. A Word document is copied as it is.
+
+The settings `files.templatesFolder` and `files.afterNew` change [where the templates are and what happens with a new file](configuration.md#new-files).
 
 ### Collect files, then act on all
 

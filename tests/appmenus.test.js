@@ -265,6 +265,41 @@ describe("appmenus", () => {
         assert.deepEqual((await start([])).menuRows(), [])
     })
 
+    it("lists the recent documents of an app that is not in front, and opens the one picked", async () => {
+        const recent = { title: "Benutzte Dokumente", items: [leaf("b.txt"), leaf("a.txt"), { ...leaf("Gone", false) }, { ...leaf("Einträge löschen"), section: 1 }] }
+        const menus = [{ title: "Apple", items: [{ title: "Recent Items", items: [leaf("Wrong")] }] }, { title: "TextEdit", items: [] }, { title: "Ablage", items: [leaf("Neu"), recent] }]
+        const asked = []
+        const timers = []
+        const { kernel, host, problems } = setup([plugin("workbench"), plugin("apps"), plugin("appmenus")], { services: {
+            expand: (file) => file, after: (seconds, fn) => timers.push(fn), fs: { exists: () => false },
+            applications: { running: () => [{ id: "edit", name: "TextEdit" }], frontmost: () => ({ id: "x", name: "X" }) },
+            menus: { items: (app, wanted) => app === "edit" ? menus.filter(({ title }, place) => wanted(title, place)) : [], activate: () => true, select: (app, at) => { asked.push([app, at]); return true } },
+        } })
+        const app = "kMDItemCFBundleIdentifier = "
+        host.answers = () => ({ stdout: `/A/TextEdit.app   ${app}edit   kMDItemDisplayName = TextEdit\n/A/Other.app   ${app}other   kMDItemDisplayName = Other\n` })
+        assert.deepEqual(problems, [])
+        const actions = async (label) => { kernel.enter(); for (let i = 0; i < 4; i++) await tick(); host.highlight(label); kernel.press("cmd+k"); await tick() }
+        await actions("Other")
+        assert.ok(host.labels().includes("Launch or Focus") && !host.labels().includes("Open Recent…"), "an app that does not run has no menus")
+        await host.away()
+        await actions("TextEdit")
+        await host.pick("Open Recent…")
+        assert.deepEqual(host.labels(), ["b.txt", "a.txt"])
+        timers.length = 0
+        await host.pick("a.txt")
+        for (const fn of timers.splice(0)) fn()
+        assert.deepEqual(asked, [["edit", ["Ablage", "Benutzte Dokumente", "a.txt"]]])
+    })
+
+    it("finds no recent documents where the File menu has none, and keeps the last one that stands alone", () => {
+        const { recentDocuments } = plugin("appmenus")
+        const titles = (items) => recentDocuments([{ title: "File", items }]).map(({ title }) => title)
+        assert.deepEqual(titles([leaf("Open Recent"), { title: "Share", items: [leaf("Mail")] }]), [])
+        assert.deepEqual(titles([{ title: "Open Recent", items: [] }]), [])
+        assert.deepEqual(titles([{ title: "Open Recent", items: [leaf("only.txt")] }]), ["only.txt"])
+        assert.deepEqual(titles([{ title: "Ouvrir l’élément récent", items: [leaf("a"), { ...leaf("b"), section: 1 }, { ...leaf("c"), section: 1 }] }]), ["a", "b", "c"])
+    })
+
     it("copies a menu item's path from its actions", async () => {
         const { kernel, host, calls, elapse } = launcher()
         kernel.enter({ query: "menus " })

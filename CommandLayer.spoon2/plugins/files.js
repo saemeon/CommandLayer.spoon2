@@ -3,6 +3,8 @@
 
 "use strict"
 
+const { fillWhole } = require("../lib/fill.js")
+
 // One path a line: every item selected in Finder, or the front window's folder when nothing is.
 // Each item is made an alias by itself, as Finder often refuses to make an `alias list` of them.
 const SELECTION_SCRIPT = `tell application "Finder"
@@ -82,6 +84,22 @@ const parentOf = (path) => withoutSlash(path).slice(0, withoutSlash(path).lastIn
 const PICTURE = /\.(png|jpe?g|gif|heic|webp|tiff?|bmp|icns|svg|pdf)$/i
 const PREVIEW_BYTES = 8000
 const PREVIEW_LINES = 60
+
+// The shell writes its input to `$1` and replaces no file. Of a template, `$2`, it takes over that it can be run.
+const WRITE_NEW = 'set -C; cat > "$1" || exit; [ ! -x "${2:-}" ] || chmod +x "$1"'
+// `Letter 01.01.2027` has no ending.
+const hasEnding = (name) => /[^.]\.[a-z][^./\s]*$/i.test(name)
+
+// Stands for the start of a placeholder that is none of the launcher's, while the others are filled in.
+const NOT_OURS = "\ue000"
+
+/**
+ * Marks the placeholders of a text that name no context key: `${HOME}` in a script is the script's own.
+ * @param {string} text
+ * @param {string[]} known The context keys
+ * @returns {string}
+ */
+const withoutForeign = (text, known) => text.replace(/\$\{(?=(\w+)[\w.]*(?::\/[A-Za-z]+)*\})/g, (start, key) => key === "date" || known.includes(key) ? start : NOT_OURS)
 
 function plugin(cl) {
     /** @type {string[] | null} */
@@ -226,6 +244,65 @@ function plugin(cl) {
         return cl.executeCommand("system.reveal", { target: `${parent}/${name}` })
     }
 
+    async function showNew(path) {
+        const how = cl.setting("afterNew")
+        if (how === "reveal") return cl.executeCommand("system.reveal", { target: path })
+        if (how === "edit") return cl.executeCommand("editor.open", { target: path })
+        if (hasEnding(nameOf(path)) || cl.host.fs.isDirectory(path)) return cl.executeCommand("system.open", { target: path })
+        // No app is the default for a file without an ending.
+        const { code } = await cl.host.open(path, { text: true })
+        if (code !== 0) cl.alert(`Could not open ${nameOf(path)}`)
+        return undefined
+    }
+
+    /** Makes a file with `make`, which gets its path, unless the name cannot be used. */
+    async function makeNew(folder, name, make) {
+        const parent = withoutSlash(folder.path ?? folder)
+        const mistake = mistakeInName(name, parent)
+        if (mistake) { cl.alert(mistake); return undefined }
+        const path = `${parent}/${name}`
+        const result = await make(path)
+        if (!result) return undefined
+        if (result.code !== 0) { failed(`make ${name}`, result); return undefined }
+        return showNew(path)
+    }
+
+    const write = (path, text, template = "") => cl.exec("/bin/sh", ["-c", WRITE_NEW, "sh", path, template], { input: text })
+    const newFile = ({ folder, name }) => makeNew(folder, name.trim(), (path) => write(path, ""))
+
+    const templatesFolder = () => withoutSlash(cl.host.expand(cl.setting("templatesFolder") || `${cl.host.userDir()}/templates`))
+    const templateRows = () => cl.host.fs.list(templatesFolder()).filter((name) => !name.startsWith(".")).sort((a, b) => a.localeCompare(b)).map((name) => {
+        const path = `${templatesFolder()}/${name}`
+        return { kind: "template", id: path, path, label: name, description: "Template", icon: { file: path }, command: "files.newFileFromTemplate" }
+    })
+
+    async function openTemplates() {
+        const result = await cl.exec("/bin/mkdir", ["-p", templatesFolder()])
+        if (result.code !== 0) { failed(`make ${short(templatesFolder())}`, result); return undefined }
+        return cl.executeCommand("system.open", { target: templatesFolder() })
+    }
+
+    // The text of a template that has something to fill in. grep takes a file with a zero byte for no text.
+    async function fillable(path) {
+        const { code } = await cl.exec("/usr/bin/grep", ["-qIF", "${", path])
+        const text = code === 0 ? cl.host.fs.read(path) : null
+        return text && !/[\0\ufffd]/.test(text) ? text : null
+    }
+
+    async function newFromTemplate({ template, folder, name: typed }, ctx) {
+        const from = template.path ?? `${templatesFolder()}/${template}`
+        if (!cl.host.fs.exists(from)) { cl.alert(`There is no template ${nameOf(from)} in ${short(parentOf(from))}`); return undefined }
+        const given = typed.trim()
+        const ending = /[^.](\.[^./\s]+)$/.exec(nameOf(from))?.[1] ?? ""
+        return makeNew(folder, given && !hasEnding(given) ? given + ending : given, async (path) => {
+            const text = cl.host.fs.isDirectory(from) ? null : await fillable(from)
+            // A template that is a link is copied as what it leads to.
+            if (text === null) return cl.exec("/bin/cp", ["-RLn", from, path])
+            const filled = await fillWhole(cl, ctx, withoutForeign(text, cl.getContextKeys()), { what: "template", title: nameOf(from) })
+            return filled === undefined ? undefined : write(path, filled.replaceAll(NOT_OURS, "${"), from)
+        })
+    }
+
     // The folder of Finder's front window, or the desktop.
     async function finderFolder() {
         const { code, stdout } = await cl.exec("/usr/bin/osascript", ["-e", 'tell application "Finder" to get POSIX path of (insertion location as alias)'])
@@ -291,12 +368,13 @@ function plugin(cl) {
         kind: ["file", "folder", "project"], pick: "files", current: "finderSelection", preferCurrent: true,
         placeholder: "Search files by name",
     }
+    const inFolder = { kind: "folder", pick: "files", current: "finderFolder", preferCurrent: true, placeholder: "In which folder" }
     const SYMBOLS = { open: "doc", openInEditor: "chevron.left.forwardslash.chevron.right", openInTerminal: "terminal", revealInFinder: "folder", copyPath: "doc.on.doc", copy: "doc.on.clipboard", quickLook: "eye", rename: "pencil", compress: "doc.zipper" }
     const command = (id, title, run) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target }, run: ({ target: item }) => run(item) })
 
     return {
         name: "files", displayName: "Files",
-        description: "Lists recent files and finds files by name, with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. Two more lists have your downloads and your screenshots, the latest first. Pastes the latest screenshot.",
+        description: "Lists recent files, downloads and screenshots, and finds files by name with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. Makes new folders and files, also from templates. Pastes the latest screenshot.",
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             recentDays: { type: "integer", minimum: 1, default: 7, description: "How many days back a file counts as recently used." },
@@ -304,6 +382,8 @@ function plugin(cl) {
             searchLimit: { type: "integer", minimum: 1, default: 200, description: "At most this many files found by typing." },
             searchRoot: { type: "string", default: "~", description: "The folder file search looks in." },
             downloadsFolder: { type: "string", default: "~/Downloads", description: "The folder of your downloads. Spotlight must know it." },
+            templatesFolder: { type: "string", default: "", description: "The folder of your templates for new files. Empty for templates in the launcher's own folder." },
+            afterNew: { type: "string", default: "open", enum: ["open", "edit", "reveal"], enumDescriptions: ["Open it in its default app.", "Open it in your code editor.", "Show it in Finder."], description: "What happens with a new file." },
         },
         commands: [
             command("open", "Open", (item) => cl.executeCommand("system.open", { target: pathsOf(item) })),
@@ -323,9 +403,23 @@ function plugin(cl) {
             { ...command("compress", "Compress", compress), keywords: ["zip", "archive"] },
             {
                 id: "files.newFolder", title: "New Folder…", category: "File", keywords: ["directory", "make"], icon: { symbol: "folder.badge.plus" },
-                args: { folder: { kind: "folder", pick: "files", current: "finderFolder", preferCurrent: true, placeholder: "In which folder" }, name: { text: true, placeholder: "Name of the folder" } },
+                args: { folder: inFolder, name: { text: true, placeholder: "Name of the folder" } },
                 run: newFolder,
             },
+            {
+                id: "files.newFile", title: "New File…", category: "File", keywords: ["create", "make", "empty"], icon: { symbol: "doc.badge.plus" },
+                args: { folder: inFolder, name: { text: true, placeholder: "Name with its ending, such as notes.txt" } },
+                run: newFile,
+            },
+            {
+                id: "files.newFileFromTemplate", title: "New File from Template…", category: "File", keywords: ["create", "make"], icon: { symbol: "doc.badge.plus" },
+                args: {
+                    template: { kind: "template", pick: "files.templates", placeholder: "Which template", empty: "No templates. \"Open Templates Folder\" shows where to put a file" },
+                    folder: inFolder, name: { text: true, placeholder: "Name. Without an ending it gets that of the template" },
+                },
+                run: newFromTemplate,
+            },
+            { id: "files.openTemplates", title: "Open Templates Folder", category: "File", keywords: ["new"], icon: { symbol: "folder" }, run: openTemplates },
             command("copyPath", "Copy Path", (item) => cl.executeCommand("system.copy", { text: pathsOf(item).join("\n") })),
             {
                 id: "files.moveTo", title: "Move to…", category: "File", icon: { symbol: "folder.badge.plus" },
@@ -341,6 +435,7 @@ function plugin(cl) {
             "files.recent": { mode: "list", kinds: ["file"], pickers: ["files"], rows: recentRows },
             "files.downloads": { mode: "list", kinds: ["file", "folder"], pickers: ["files.downloads"], rows: async (query, ctx, signal) => (await downloads(signal)).map((path) => row(path, kindOf(path))) },
             "files.screenshots": { mode: "list", kinds: ["file"], pickers: ["files.screenshots"], rows: async (query, ctx, signal) => (await screenshots(signal)).map((path) => row(path, "file")) },
+            "files.templates": { mode: "list", kinds: ["template"], pickers: ["new"], rows: templateRows },
             "files.path": { mode: "search", kinds: ["file", "folder"], pickers: ["files", "root"], rows: pathRows },
             "files.search": { mode: "search", kinds: ["file", "folder"], pickers: ["files"], rows: searchRows },
         },
@@ -359,4 +454,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { namePredicate, searchArgs, parseRecent, parseLine })
+module.exports = Object.assign(plugin, { namePredicate, searchArgs, parseRecent, parseLine, withoutForeign })

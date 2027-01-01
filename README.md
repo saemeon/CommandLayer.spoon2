@@ -34,6 +34,8 @@ For example, you type `pull`. The list shows "Git: Pull" first. You pick it and 
 
 A new tool needs only a small plugin: more than half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
 
+The launcher stays a launcher. It has no AI chat, clipboard history or notes of its own: a Spoon or an app does that, and a command opens it. [Where the limits are](docs/how-it-works.md#where-the-limits-are)
+
 [How it works in detail](docs/how-it-works.md)
 
 ## What it does
@@ -59,7 +61,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Applications](docs/reference.md#applications): open, switch to, hide or quit an app
 - [Windows](docs/reference.md#windows): go to a window; halves, thirds, fourths, sixths, corners, next screen, your own layouts; save all windows and put them back
 - [Spaces](docs/reference.md#spaces): go to a desktop, add or remove one
-- [App Menus](docs/reference.md#app-menus): run any menu item of the app in front
+- [App Menus](docs/reference.md#app-menus): run any menu item of the app in front; the recent documents of an app
 - [Displays](docs/reference.md#displays): resolution, brightness and the main display
 - [yabai](docs/reference.md#yabai): the spaces of this window manager
 
@@ -68,7 +70,8 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 <details>
 <summary>Files, folders and projects</summary>
 
-- [Files](docs/reference.md#files): find, open, preview, move, rename and compress; recent files and downloads
+- [Files](docs/reference.md#files): find, open, preview, move, rename and compress; recent files and downloads; new files, also from templates
+- [New](docs/reference.md#new): one list of all that makes something new, from a file to a task
 - [Text Search](docs/reference.md#text-search): search the text of all files in a folder
 - [Projects](docs/reference.md#projects): open a recent project or a git repository
 - [zoxide](docs/reference.md#zoxide): the folders you visit most
@@ -316,6 +319,7 @@ Keys while the launcher is open, most of them as in VS Code:
 - [How it works](docs/how-it-works.md): the parts, and the way from a key to a finished command
 - [Using the launcher](docs/using.md): keys, lists, actions and permissions
 - [Configuration](docs/configuration.md): the settings window, the files, and examples
+- [From outside](docs/events.md): commands on an event, a button on the desktop, and questions from a script
 - [Writing a plugin](docs/plugins.md): an example, its settings, and working with a coding agent
 - [Reference](docs/reference.md): every plugin, prefix and setting
 

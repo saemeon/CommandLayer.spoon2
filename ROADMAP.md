@@ -14,13 +14,13 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
 - **Plugins that could come next.** The owner picks. What is built is in `docs/reference.md`. Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
-  - Small: a new file from a folder of templates. Add the selected text to what is copied.
-  - Small to medium: the recent documents of one app, if Spotlight can answer it. Jira, with a token.
+  - Small: add the selected text to what is copied.
+  - Small to medium: Jira, with a token.
 - **Changes to the core or to the way of working.** No plugins: each changes how every list, command or key behaves. So each needs a design that the owner agrees to, and is built alone.
   - Small to medium: send the typed text to another command although rows match: first the text, then the command (the owner likes it, 2027-01-01). The text becomes an item of kind `text`, whose actions are listed.
   - Medium: collect rows of any kind, not only files, then act on all: an argument that says it takes several items, and `cmd+k` with only the actions that fit all of them; a new contract version.
-  - Medium: pick from the lines that a script gives. Pass the result of a command to the next one. Run a command on an event, such as a display that connects.
-- **Decided against** (`devdocs/log.md`): Dia, a chat window, a speed test, a tool for regular expressions, widgets, suggested keybindings.
+  - Medium: pass the result of a command to the next one. Widgets with live content, such as the next event: a Spoon that answers on this Mac only, for a widget app and for scripts.
+- **Decided against** (`devdocs/log.md`): Dia, a chat window, a speed test, a tool for regular expressions, suggested keybindings.
 - Voice, what is left to try (`devdocs/voice.md`): a list of what was heard and what was picked, to work from real mistakes; Whisper in place of Apple's recogniser; Siri, "maybe for later" (owner): a shortcut that passes a sentence on, by a way without `hs2`, or Siri AI once it is out of its preview.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - Beside a row: tags. Instead of a list: a grid. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
@@ -102,7 +102,6 @@ done when: the README and the documentation describe the launcher as it is now, 
 - [x] the changes since the last release, read from `devdocs/log.md` and the commits: among them Spaces, your own actions with the right-click entry, questions in commands and links, project tasks, the learning order, `runCommands`, `when` in lists, Set Keybinding…
 - [x] the examples in the README's Configuration still fit the settings
 - [ ] the owner has read the short README and the pages in `docs/` (owner)
-- Q: What shall a "source" be called? It gives the rows of a list. Keep it, or rename it to ItemProvider in the code, the settings and the texts together?
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
@@ -136,6 +135,10 @@ apps must not hold the same keys, so the ported parts go off before Hammerspoon 
 
 #### See it on screen
 done when: seen on screen: each line below is ticked, or its fault is an item of its own (owner)
+
+From outside (`docs/events.md`):
+- [ ] the script with "Which branch" shows the list and prints the choice
+- [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
 
 Files, projects and git:
 - [ ] an entry of `share.mails` opens an email with the files selected in Finder, its address and its subject
@@ -328,6 +331,10 @@ done when: seen on screen (owner)
 - [ ] `notes `: macOS asks once, the titles come, the note changed last is first, and a pick opens the note; how long the first list takes; whether notes in Recently Deleted are in it
 - [ ] `perplexity ` and a question opens Perplexity with its answer; `gemini ` opens Gemini, an alert says that the question is copied, and `cmd+v` puts it there
 - [ ] `note ` and a text, and New Note from Selected Text with several lines: the note opens with its first line as the title
+- [ ] `new ` lists the commands and your templates; `new folder` and `new tab` find theirs
+- [ ] New File… with Finder in front: `notes.txt` and `Makefile` both open; Open Templates Folder makes the folder the first time
+- [ ] New File from Template…: a `.docx` opens in its app; a text with `${date}` and `${input:Name}` asks and is filled in
+- [ ] Open Recent… with `cmd+k` on Preview, TextEdit and VS Code while another app is in front: the documents come, without the entry that clears the list
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database

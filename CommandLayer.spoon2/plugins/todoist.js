@@ -88,7 +88,7 @@ function plugin(cl) {
                 }),
             },
             {
-                id: "todoist.addTask", title: "Add Task ${query}", category: "Todoist", icon: { symbol: "plus.circle" },
+                id: "todoist.addTask", title: "Add Task ${query}", category: "Todoist", keywords: ["new"], icon: { symbol: "plus.circle" },
                 args: { query: { text: true, placeholder: "A task, such as: Pay the rent tomorrow #Home p1" } },
                 run: orAlert(async ({ query }) => {
                     const added = await request(`${API}/tasks/quick`, { data: { text: query } })

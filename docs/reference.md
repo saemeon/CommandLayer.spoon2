@@ -39,6 +39,7 @@ A prefix of a word ends with a space.
 | `large ` | Large Type: Show… in Large Type | [Large Type](#large-type) |
 | `linear ` | Linear | [Linear](#linear) |
 | `menus ` | App Menus | [App Menus](#app-menus) |
+| `new ` | New | [New](#new) |
 | `note ` | Notes: New Note… | [Notes](#notes) |
 | `notes ` | Notes | [Notes](#notes) |
 | `notion ` | Notion | [Notion](#notion) |
@@ -120,7 +121,7 @@ Lets commands and keys depend on the clipboard, on this Mac's name and on whethe
 
 ### App Menus
 
-Finds any menu item of the app in front by name, and picks it. Copies the path of a menu item too. Reads the menus through macOS's accessibility interface.
+Finds any menu item of the app in front by name, and picks it. Opens a recent document of any app that runs. Copies the path of a menu item too. Reads the menus through macOS's accessibility interface.
 
 Prefix: `menus `
 
@@ -291,17 +292,19 @@ Keeps the rows you choose at the top of the first list. Press cmd+k on a row, su
 
 ### Files
 
-Lists recent files and finds files by name, with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. Two more lists have your downloads and your screenshots, the latest first. Pastes the latest screenshot.
+Lists recent files, downloads and screenshots, and finds files by name with Spotlight. Opens them, also in Quick Look, the editor or the terminal, and copies, moves, renames or compresses them. Makes new folders and files, also from templates. Pastes the latest screenshot.
 
 Prefix: `files `, `downloads `, `screenshots `
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| `files.afterNew` | `"open"` | What happens with a new file. |
 | `files.downloadsFolder` | `"~/Downloads"` | The folder of your downloads. Spotlight must know it. |
 | `files.recentDays` | `7` | How many days back a file counts as recently used. |
 | `files.recentLimit` | `25` | At most this many recent files before anything is typed, downloads and screenshots. |
 | `files.searchLimit` | `200` | At most this many files found by typing. |
 | `files.searchRoot` | `"~"` | The folder file search looks in. |
+| `files.templatesFolder` |  | The folder of your templates for new files. Empty for templates in the launcher's own folder. |
 
 ### Forms
 
@@ -470,6 +473,12 @@ Copies the IP address of this Mac: the one in your own network, or the public on
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `myip.service` | `"https://api.ipify.org"` | The address that is asked for the public IP address. It has to answer with the IP address and nothing else. |
+
+### New
+
+One list of all that makes something new: a file, a folder, a note, a task, a browser tab. The commands come from the other plugins.
+
+Prefix: `new `
 
 ### Notes
 

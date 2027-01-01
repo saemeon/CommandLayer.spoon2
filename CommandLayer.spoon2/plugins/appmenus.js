@@ -7,6 +7,8 @@ const SELECT_TRIES = 12
 const FILE_MENU = 2
 // An app that starts first has its menus only after some seconds.
 const START_TRIES = 125
+// The submenu of the documents opened last, in English, the Romance languages, Dutch and German.
+const RECENT = /recent|récent|recien|zuletzt|benutzte/i
 
 /**
  * Lists the items of a menu tree that can be chosen, each with the path of titles to it.
@@ -30,6 +32,24 @@ function flattenMenus(menus, limits) {
     }
     walk(menus, [], 1)
     return found
+}
+
+/**
+ * Finds the documents that the File menu of an app lists as opened last.
+ * @param {{ title: string, items?: any[] }[]} menus The File menu alone
+ * @returns {{ title: string, path: string[] }[]}
+ */
+function recentDocuments(menus) {
+    for (const menu of menus) {
+        const recent = menu.items?.find((item) => item.items && RECENT.test(item.title))
+        if (!recent) continue
+        // The last item, below a line, empties the list.
+        const last = recent.items.at(-1)
+        const isClear = last && recent.items.at(-2)?.section !== last.section
+        return (isClear ? recent.items.slice(0, -1) : recent.items).filter((item) => !item.items && item.enabled !== false)
+            .map(({ title }) => ({ title, path: [menu.title, recent.title, title] }))
+    }
+    return []
 }
 
 function plugin(cl) {
@@ -100,6 +120,12 @@ function plugin(cl) {
         return apps.filter(({ app }) => app !== ctx.frontmostAppID).flatMap(({ app }) => chosen.get(app) ?? [])
     }
 
+    // Read from the app's own menu: Spotlight knows when a file was opened, and not with which app.
+    function recentRows({ app }) {
+        const id = app?.id ?? app
+        return recentDocuments(cl.host.menus.items(id, (title, place) => place === FILE_MENU)).map((item) => rowOf(app?.label ?? "", id, item))
+    }
+
     // The app has to be in front before one of its menu items can be chosen, and how long that
     // takes varies: the item is tried again for up to a second.
     async function select({ menu, app = menu?.app, path = menu?.path }) {
@@ -116,7 +142,7 @@ function plugin(cl) {
 
     return {
         name: "appmenus", displayName: "App Menus",
-        description: "Finds any menu item of the app in front by name, and picks it. Copies the path of a menu item too. Reads the menus through macOS's accessibility interface.",
+        description: "Finds any menu item of the app in front by name, and picks it. Opens a recent document of any app that runs. Copies the path of a menu item too. Reads the menus through macOS's accessibility interface.",
         configuration: {
             maxDepth: { type: "number", default: 3, description: "How deep submenus are followed." },
             skipMenus: { type: "array", items: { type: "string" }, default: ["Apple", "Services"], description: "Menus that are not listed, by title." },
@@ -139,6 +165,14 @@ function plugin(cl) {
             // By id with `app` and `path`, for a key; or with a menu row.
             { id: "appmenus.select", title: "Select Menu Item", category: "App Menus", icon: { symbol: "filemenu.and.selection" }, args: { menu: { kind: "menu", pick: "appmenus", optional: true } }, run: select },
             {
+                id: "appmenus.openRecent", title: "Open Recent…", category: "App Menus", keywords: ["documents", "files", "last"], icon: { symbol: "clock.arrow.circlepath" },
+                args: {
+                    app: { kind: "app", when: "viewItem == 'app' && appRunning", current: "frontmostApp", preferCurrent: true },
+                    document: { options: recentRows, placeholder: "Which document", empty: "No recent documents in the File menu of this app" },
+                },
+                run: ({ document }) => select({ menu: document }),
+            },
+            {
                 id: "appmenus.copyMenuPath", title: "Copy Menu Path", category: "App Menus", icon: { symbol: "doc.on.doc" }, palette: false, args: { menu: { kind: "menu" } },
                 run: ({ menu }) => cl.host.clipboard.write(menu.path.join(" > ")),
             },
@@ -151,4 +185,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { flattenMenus })
+module.exports = Object.assign(plugin, { flattenMenus, recentDocuments })

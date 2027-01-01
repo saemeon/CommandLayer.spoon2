@@ -1830,3 +1830,31 @@ The owner went through the words with me. The pages use them first; models revie
 
 ## [2027-01-01] decision | Changes to the core are listed apart from plugins
 Owner: "clearly mark them in the sense that those are kind of extensions or changes to the core or the workflow model, which is okay, but we just need to be more careful with those because they're not just kind of like plugins we build". They have their own group in the ideas of `ROADMAP.md`, need an agreed design first, and are built one at a time.
+
+## [2027-01-01] decision | Events come from outside
+Owner: "maybe also we should just clearly in the documentation describe how this can be done". A command on an event needs nothing in the core, since `executeCommand` and the links are there. Shortcuts has triggers on the Mac for a display, an app, a time and more (its own texts on macOS 27.2, and Apple's guide), MacWatcher has sleep, wake and the theme, and `init.js` the rest. So no Spoon for events is built. Not tried with a real event.
+- It has a page of its own, `docs/events.md` (owner).
+- Idea of the owner: one shared shortcut with all triggers that hands the events to Hammerspoon. On macOS 27 a shortcut can have several. Not known: whether it can tell which one started it. It would add what Hammerspoon does not notice: a Focus, an email or message, an alarm, a place.
+- Left open: a command that would have to ask, or asks if the person is sure, opens the launcher though nobody is there.
+
+## [2027-01-01] finding | RuleEngine brings rules, not events
+[RuleEngine](https://github.com/0x3444ac53/hs2-RuleEngine) (MIT, 1.1.0) was read, not run. It has sources, a filter and rules with an action, all written as functions in `init.js`. It brings no source for a display, an app or a time: one wraps a watcher of Hammerspoon with `fromSubscription`, which needs something with `start` and `stop`, such as a path watcher. An action can call `executeCommand`. So it helps with many rules on one event, such as sorting Downloads, and replaces neither Shortcuts nor MacWatcher.
+
+## [2027-01-01] decision | Full integrations belong in Spoons or apps
+Owner: "its not our goal to provide full ai integration. if someone builds a spoont that, in the HS chooser lets you interact with AI, we dispatch to it. but not integate it ourself", and "generally, such full fledged integatiosn like ai belong to spoons". Written down in `docs/how-it-works.md`, with a line in the README.
+- Snippets stays a small plugin: it is a list that pastes. The expansion while typing is the Spoon Snippets by treyg, whose snippets the launcher lists already.
+- Widgets are open again (owner): a way to run a command from outside. Apple's Shortcuts widget runs a shortcut, and a shortcut can open the address of a command. Not tried.
+
+## [2027-01-01] done | New files, templates and recent documents (0.138.0)
+The list `new ` gathers by title or the keyword `new`, and names no plugin. Recent documents come from the app's own File menu, so only while it runs: Spotlight does not know which app opened a file, and macOS's own lists could not be read ("Operation not permitted").
+
+## [2027-01-01] decision | A source stays a source
+Owner: "yes correct the text". Four reviewers (Opus, Sonnet, Haiku, Fable) read the model against the code. All say that it holds; three of four are against ItemProvider, as it changes 51 plugins and people's settings and clears up nothing. So the pages say source again, and a list stays a list there and a picker in the settings.
+- Corrected on `docs/how-it-works.md`: a command is what runs and is only shown as an item; a highlighted item of another kind is ignored; a list's prefix comes before a command's; some context keys are about an item; an item without a kind has no actions. Added: `kinds` of a source, lists of fixed commands, prefixes of commands.
+- Left open: a misspelt kind gives no problem; the mode `list` of a source and a list are two things; `preferCurrent` is set wherever `current` is.
+
+## [2027-01-01] finding | hs2 gives no answer that comes later
+`hs2` prints `{}` for a promise and knows no `await` at the top level, and `executeCommand` always returns a promise. A script gets an answer only if the command's `then` writes it somewhere.
+
+## [2027-01-01] done | The launcher from outside is one page
+Owner: a script that uses the launcher as its picker is "just also like the react to events that we need to describe how to access some functionallity of the launcher from extern". `docs/events.md` has events, a button on the desktop through the widget of Shortcuts, and a question from a script. The core needed nothing: `quickOpen.input` gives the answer, and undefined when it is closed. The way through a file was run with a stand-in for the question; the question from a real script and the widget were not seen on screen.

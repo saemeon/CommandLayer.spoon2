@@ -20,6 +20,7 @@ const PAGES = [
     { file: "docs/how-it-works.md", to: "how-it-works.html", title: "How it works" },
     { file: "docs/using.md", to: "using.html", title: "Using the launcher" },
     { file: "docs/configuration.md", to: "configuration.html", title: "Configuration" },
+    { file: "docs/events.md", to: "events.html", title: "From outside" },
     { file: "docs/plugins.md", to: "plugins.html", title: "Writing a plugin" },
     { file: "docs/reference.md", to: "reference.html", title: "Reference" },
 ]
@@ -38,6 +39,7 @@ const AGENT = {
         },
         "To configure it": {
             "docs/configuration.md": "the settings and key files, with examples",
+            "docs/events.md": "commands on an event, a button on the desktop, and questions from a script",
             "docs/reference.md": "every plugin with its commands, prefixes and settings",
         },
         "To use it": {
