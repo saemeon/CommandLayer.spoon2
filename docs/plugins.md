@@ -8,6 +8,8 @@ A plugin is a bridge: it connects a tool that can already do the job, such as an
 - A **source** with a list for things to choose from, such as files. Commands act on them.
 - A [panel](#a-panel-show-a-state-and-change-it) to show a state and change it, such as a volume. What it does is not found by name, so add a command for that.
 
+In the code, an item of a list is called a row, and a list a picker.
+
 A plugin is one JavaScript file in the `plugins/` folder of your configuration. This one lists the Markdown files of a folder under the prefix `journal ` and opens the one you pick. Save it as `~/.config/Hammerspoon2/commandlayer/plugins/journal.js` and reload Hammerspoon.
 
 ```js
@@ -42,47 +44,31 @@ module.exports = (cl) => {
 - With `mode: "list"` the source is asked once when the list opens, and the launcher filters its rows. With `"search"` it is asked again for each letter typed.
 - `command` is what runs when the row is picked. `files.open` comes from the plugin Files.
 - The rows have the kind `file`, so `cmd+k` offers the file actions on them, such as Copy Path and Reveal in Finder.
-- A command of yours becomes an action of a row when one of its arguments accepts the row's kind: `args: { note: { kind: "file" } }, run: ({ note }) => { /* … */ }`. `note` is the row. Give the source `kinds: ["file"]` too, so that the command can ask for a row when it has none. With `canPickMany: true` beside `kind`, the command also takes several rows selected with `tab`, and `note` is then always a list.
+- `presenter: "grid"` in the entry of `pickers` draws the list as a grid, if the Spoon RichChooser is loaded.
 - `"journal.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 
-## With a coding agent
+## Actions on items
 
-There is a short overview for a coding agent, which says what each page is for: <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. The agent then reads only the page that it needs. Start Claude Code in the folder of your configuration and ask, for example:
-
-```text
-Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin that lists my notes.
-```
-
-Your own plugins need no clone. To change Command Layer itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone. It finds the rules in `CLAUDE.md` and `AGENTS.md`, and the tests run without Hammerspoon. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-
-An agent can also run the commands of the launcher: see [From the command line and with an agent](events.md#from-the-command-line-and-with-an-agent).
-
-## In your `init.js`
-
-A small plugin can stand beside your other Hammerspoon code, without a file of its own:
+A command becomes an action of an item when one of its arguments accepts the kind of the item. This one is under `cmd+k` on every file, whichever plugin found the file:
 
 ```js
-const mine = {
-    name: "mine",
-    commands: [
-        { id: "mine.center", title: "Center Window", run: () => { hs.window.focusedWindow()?.centerOnScreen() } },
-    ],
-}
-
-hs.spoons.use("CommandLayer", {
-    source: "saemeon/CommandLayer.spoon2",
-    config: { plugins: [mine] },
-    start: true,
+module.exports = (cl) => ({
+    name: "count",
+    commands: [{
+        id: "count.lines", title: "Count Lines", category: "Files",
+        args: { file: { kind: "file", placeholder: "Which file" } },
+        run: async ({ file }) => {
+            const { code, stdout } = await cl.exec("/usr/bin/wc", ["-l", file.path])
+            cl.alert(code === 0 ? `${Number.parseInt(stdout, 10)} lines` : "Could not read the file")
+        },
+    }],
 })
 ```
 
-- The command is found like any other, and can have a key, an alias and a place in the favorites.
-- `run` can use everything that your `init.js` has loaded, such as another Spoon.
-- The ids start with the plugin's name.
-- A command whose title starts with "New", or with `"new"` in its `keywords`, is also in the list `new `.
-- A plugin that needs `cl` is a function, as in a file: `const mine = (cl) => ({ name: "mine", … })`.
-- `plugins: [require("./journal.js")]` takes one from a file of your own choice.
+- `file` is the row, with the fields that its source gave it.
+- Without a file, the launcher asks for one. It lists the rows of the sources that say `kinds: ["file"]`. Give your own source `kinds` too if commands should find its rows.
+- With `canPickMany: true` beside `kind`, the command also takes several rows selected with `tab`. `file` is then always a list.
 
 ## What `cl` offers
 
@@ -158,10 +144,56 @@ All plugins share the names of context keys, so start yours with the name of the
 
 - `requires` of the plugin holds for all its commands, and `requires` of a command for that one.
 - `command` names the command that makes it true. The launcher runs it, waits, and then runs yours. Without one, the person reads the `hint`.
-- `instant: true` is for a `get` that answers at once, without a promise. A command that lacks such a thing is marked and comes last in the list.
+- `instant: true` is for a `get` that answers at once, without a promise. If it is missing, the command says what it needs and comes last in the list.
 - For a value, write `"speakerSource == 'HDMI'"`. The key's command gets `HDMI` as its argument `value`.
 
 More is in [`devdocs/design.md`](../devdocs/design.md#what-a-command-requires).
+
+## What `run` gives back
+
+Most commands give back nothing. These three things mean something to the launcher:
+
+- **An error that it throws** is shown in an alert.
+- **`{ code }` with a number other than 0** says that it failed, as `cl.exec` does. `runCommands` stops there. Nothing is shown, so call `cl.alert` yourself.
+- **An object with a `kind`**, such as the file that it made, goes to the next command of `runCommands`.
+
+## In your `init.js`
+
+A small plugin can stand beside your other Hammerspoon code, without a file of its own:
+
+```js
+const mine = {
+    name: "mine",
+    commands: [
+        { id: "mine.center", title: "Center Window", run: () => { hs.window.focusedWindow()?.centerOnScreen() } },
+    ],
+}
+
+hs.spoons.use("CommandLayer", {
+    source: "saemeon/CommandLayer.spoon2",
+    config: { plugins: [mine] },
+    start: true,
+})
+```
+
+- The command is found like any other, and can have a key, an alias and a place in the favorites.
+- `run` can use everything that your `init.js` has loaded, such as another Spoon.
+- The ids start with the plugin's name.
+- A command whose title starts with "New", or with `"new"` in its `keywords`, is also in the list `new `.
+- A plugin that needs `cl` is a function, as in a file: `const mine = (cl) => ({ name: "mine", … })`.
+- `plugins: [require("./journal.js")]` takes one from a file of your own choice.
+
+## With a coding agent
+
+There is a short overview for a coding agent, which says what each page is for: <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. The agent then reads only the page that it needs. Start Claude Code in the folder of your configuration and ask, for example:
+
+```text
+Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin that lists my notes.
+```
+
+Your own plugins need no clone. To change Command Layer itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone. It finds the rules in `CLAUDE.md` and `AGENTS.md`, and the tests run without Hammerspoon. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+
+An agent can also run the commands of the launcher: see [From the command line and with an agent](events.md#from-the-command-line-and-with-an-agent).
 
 ## A panel: show a state and change it
 
@@ -272,7 +304,7 @@ module.exports = (cl) => ({
 
 ## If you write a Spoon
 
-A Spoon whose actions are enough needs no plugin: the launcher lists what it exports in `bindings`. Three fields of an action are used here. Hammerspoon knows `message` and ignores the other two.
+A Spoon whose actions are enough needs no plugin: the launcher lists what it exports in `bindings`. Beside `pressed`, the launcher reads three fields. Hammerspoon knows `message` and ignores the other two.
 
 ```js
 bindings: {
@@ -308,9 +340,9 @@ module.exports = {
 - Keep what the Spoon does apart from how it looks in the launcher. `commandLayer` calls the Spoon; the rest of the Spoon does not know the launcher, and works without it.
 - The plugin has its settings, its switch and its page in the settings window, like any other.
 - A Spoon for several services can bring a plugin for each: `commandLayer: [(cl) => plex(cl), (cl) => radarr(cl)]`.
-- The actions in `bindings` stay in the list too, and the Spoon's simple properties are [settings](configuration.md#other-spoons) without it.
+- The actions in `bindings` stay in the list too, and the texts, numbers and switches of the Spoon are [settings](configuration.md#other-spoons) also without a plugin.
 - It does not matter whether the Spoon is loaded before or after the launcher.
-- A name is used once. The launcher's own plugins come first, then the files in `plugins/`, then those in `init.js`, then those of Spoons. The first one with a name keeps it, and a second one is shown as a problem.
+- A name is used once. The first plugin with a name keeps it, in [the order of loading](how-it-works.md#loading), and a second one is shown as a problem.
 
 ## From a plugin to a Spoon
 

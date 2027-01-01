@@ -20,7 +20,7 @@ const PAGES = [
     { file: "docs/how-it-works.md", to: "how-it-works.html", title: "How it works" },
     { file: "docs/using.md", to: "using.html", title: "Using the launcher" },
     { file: "docs/configuration.md", to: "configuration.html", title: "Configuration" },
-    { file: "docs/events.md", to: "events.html", title: "From outside" },
+    { file: "docs/events.md", to: "events.html", title: "Using the launcher from outside" },
     { file: "docs/plugins.md", to: "plugins.html", title: "Writing a plugin" },
     { file: "docs/reference.md", to: "reference.html", title: "Reference" },
 ]

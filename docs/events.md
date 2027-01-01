@@ -1,16 +1,41 @@
-# From outside
+# Using the launcher from outside
 
 Your shortcuts, scripts and other Spoons can use the launcher too:
 
+- [Before you start](#before-you-start)
+- [The address of a command](#the-address-of-a-command)
 - [Commands on an event](#commands-on-an-event)
 - [A button on the desktop](#a-button-on-the-desktop)
 - [From the command line and with an agent](#from-the-command-line-and-with-an-agent)
 - [A question from a script](#a-question-from-a-script)
-- [Good to know](#good-to-know)
+
+## Before you start
+
+A command from outside runs by its id, as with a key.
+
+- **Give every argument.** For a missing one the command takes what is in front, such as the window, or the launcher opens and asks. A command that asks if you are sure does so here too.
+- What a command [requires](configuration.md#what-a-command-requires) is checked as always, and made true if it can be.
+- The `when` of a command is not looked at. Put your own condition around the call.
+- You find the id with "Copy Link" under `cmd+k`: it is in the address after `command=`. This needs the plugin of the next section.
+
+## The address of a command
+
+Each command can have an address. Whatever opens it runs the command: a shortcut, a script, or an app for keys and buttons. This one puts back the arrangement `Desk`:
+
+```text
+hammerspoon2://commandlayer?command=windows.restoreArrangement&args=%7B%22arrangement%22%3A%22Desk%22%7D
+```
+
+The arguments are `{"arrangement":"Desk"}`, encoded as an address needs it.
+
+1. Switch on the plugin URL Handler, which is [off at first](using.md#plugins-that-are-off).
+2. Press `cmd+k` on a command and choose "Copy Link". If the command is not allowed yet, the launcher asks, and adds it to the list `urlhandler.commands`.
+
+Only the commands in this list run. Any web page can open such an address too, so allow only what may do no harm.
 
 ## Commands on an event
 
-A command can run by itself: when a display is connected, when an app opens, or every day at nine. The launcher watches nothing itself. Something else notices the event and runs the command by its id, as a key does.
+A command can run by itself: when a display is connected, when an app opens, or every day at nine. The launcher watches nothing itself. Something else notices the event and runs the command.
 
 | What notices it | Good for |
 | --- | --- |
@@ -34,25 +59,18 @@ Which events there are:
 
 ### With Shortcuts
 
-1. Press `cmd+k` on a command and choose "Create Apple Shortcut". The Shortcuts app opens with a shortcut that runs the command.
-2. Click Add.
-3. Open the shortcut and add an automation, such as a display that is connected.
+1. Switch on the plugin URL Handler, which is [off at first](using.md#plugins-that-are-off).
+2. Press `cmd+k` on a command and choose "Create Apple Shortcut". The launcher asks, allows [the address of the command](#the-address-of-a-command), and opens the Shortcuts app with a shortcut that runs it.
+3. Click Add.
+4. Open the shortcut and add an automation, such as a display that is connected.
 
-macOS signs such a shortcut with your contact details before Shortcuts accepts it, and Apple gets a copy. Apple describes it under ["Run shortcuts from the command line"](https://support.apple.com/guide/shortcuts-mac/run-shortcuts-from-the-command-line-apd455c82f02/mac). If you do not want that, make a shortcut yourself with the action Open URLs and the address of the command, which "Copy Link" copies.
+macOS signs such a shortcut with your contact details before Shortcuts accepts it, and Apple gets a copy. Apple describes it under ["Run shortcuts from the command line"](https://support.apple.com/guide/shortcuts-mac/run-shortcuts-from-the-command-line-apd455c82f02/mac). If you do not want that, make a shortcut yourself with the action Open URLs and the address of the command.
 
 Use one shortcut for each event: a shortcut cannot always tell which of its automations started it.
 
-Both actions need the plugin URL Handler, which is [off at first](using.md#plugins-that-are-off). This address puts back the arrangement `Desk`. Its arguments are `{"arrangement":"Desk"}`, encoded as an address needs it:
-
-```text
-hammerspoon2://commandlayer?command=windows.restoreArrangement&args=%7B%22arrangement%22%3A%22Desk%22%7D
-```
-
-The command must be in `urlhandler.commands`. Any web page can then open the address too, so allow only what may do no harm.
-
 ### With MacWatcher
 
-[MacWatcher](https://github.com/hugoh/MacWatcher.spoon2) calls a function of yours. This opens your reminders five seconds after the Mac wakes:
+[MacWatcher](https://github.com/hugoh/MacWatcher.spoon2) calls a function of yours. This opens your reminders five seconds after the Mac wakes or is unlocked:
 
 ```js
 hs.spoons.use("MacWatcher", {
@@ -99,7 +117,7 @@ Use the address, above all for an agent. The list limits an agent only while `hs
 
 ### The limited way
 
-`open` opens the same address as [a shortcut does](#with-shortcuts), with the same plugin, list and warning about web pages. This adds a reminder, once `calendar.addReminder` is in the list. `jq` encodes the arguments:
+`open` opens [the address of a command](#the-address-of-a-command). This adds a reminder, once `calendar.addReminder` is in the list. `jq` encodes the arguments:
 
 ```bash
 args='{"text":"Call Anna & Ben tomorrow at 9"}'
@@ -107,8 +125,8 @@ open "hammerspoon2://commandlayer?command=calendar.addReminder&args=$(printf %s 
 ```
 
 - `args` is a JSON object. Leave `&args=…` out for a command that needs none.
-- To find the id and the arguments of a command, use "Copy Link" under `cmd+k`. The address has the arguments only when the row has some. Otherwise look in the table [What the shipped plugins give to others](../devdocs/design.md#what-the-shipped-plugins-give-to-others), or at `args` in the code of the plugin.
-- Nothing comes back. The caller cannot read a list, and does not learn if the command worked. You see a message on the screen when an address is refused or a command fails.
+- The address that "Copy Link" copies has arguments only when the item has some. Otherwise look in the table [What the shipped plugins give to others](../devdocs/design.md#what-the-shipped-plugins-give-to-others), or at `args` in the code of the plugin.
+- Nothing comes back. The caller cannot read a list, and does not learn if the command worked. You see a message on the screen when an address is refused, and for most failures of a command.
 
 ### The full way
 
@@ -156,17 +174,10 @@ cat "$answer"
 - It prints your choice, such as `"test"`, or `null` if you close the launcher.
 - Without `options` you type a text.
 - `hs2` does not wait for an answer, so the answer goes through a file.
-- `hs2` needs `hs.ipc.start()` in your `init.js`. Any program on your Mac can then control Hammerspoon with it, so add it only if you want that.
+- `hs2` has to be switched on, and it gives programs much control: see [the full way](#the-full-way).
 
 In `init.js` or in a Spoon it is shorter:
 
 ```js
 const branch = await hs.spoons.CommandLayer.executeCommand("quickOpen.input", { placeholder: "Which branch", options: ["main", "test"] })
 ```
-
-## Good to know
-
-- Give every argument. For one that is missing the launcher opens and asks, in the middle of what you do. A command that asks if you are sure does so here too.
-- What a command [requires](configuration.md#what-a-command-requires) is checked as always, and made true if it can be.
-- The id of a command is in the address that "Copy Link" copies, after `command=`.
-- The `when` of a command is not looked at. Put your own condition around the call.

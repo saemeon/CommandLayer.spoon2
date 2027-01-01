@@ -36,7 +36,7 @@ Both rows are items. Mail is an app, and "Send by Email" is a command. These par
 | **Command** | Open, and with `cmd+k` also Quit and Hide | What runs. Most are shown as an item too, so `cmd+k` works on them, for example to give one a key. |
 | **Argument** | which app to quit | What a command needs to know, often an item. |
 | **Source** | `apps`, which finds the apps on your Mac | Where items come from. |
-| **List** | what you look at: the first list, Root | It shows the items of some sources, or a fixed set of commands, often with a prefix. The settings call it a picker, as VS Code does. |
+| **List** | what you look at: the first list, Root | It shows the items of some sources, or a fixed set of commands, often with a prefix. It can be drawn in its own way, such as a grid. The settings call it a picker, as VS Code does. |
 | **Context** | Mail is running | What is true now, about your Mac or about an item. It is made of **context keys**: facts with a name. `tailscaleOn` is about your Mac, `appRunning` about an item. |
 | **Condition** | Quit is offered only while the app runs | A test of the context, written in `when`. |
 | **Requirement** | none here; for "Connect" the VPN's program is one | A condition that must be true before a command runs, written in `requires`. Another command can make some of them true. |
@@ -155,7 +155,7 @@ The launcher does not wait for a slow source: its items join when they are there
 | 3 | items of `search` sources | items of `search` sources |
 | If there are none | | what fits with a typing mistake, then the fallbacks |
 
-- An item whose requirement is missing comes last, and says what it needs.
+- An item that lacks something known at once, such as a program, says what it needs and comes last. A list of fixed commands keeps its order.
 - A list with `"order": "given"` keeps the order of its sources until you type.
 - Items of a `search` source keep the order of that search. Your use does not change it.
 
@@ -171,6 +171,8 @@ The settings are under [Search and ranking](configuration.md#search-and-ranking)
 
 - `shift+return` does the same and keeps the launcher open.
 - `cmd+k` shows the actions: those for this kind of item first, then those for any item.
+- `tab` selects several items. Return then shows the actions that take several.
+- `shift+cmd+k` shows the commands that take the text you typed.
 - The pick is remembered for the order at once, also if you then leave the question. "Run without History" remembers nothing.
 
 ## Running a command
@@ -202,11 +204,11 @@ Escape and "no" go back to the question before. If there was none, nothing runs.
 5. nothing, if the argument is optional
 6. your answer to a question
 
-**After the run** the launcher is closed. A command or an item can keep it open with `after`: `stay`, or `back` for one level up.
+**The launcher closes before the command runs.** A command or an item can keep it open with `after`: `stay`, or `back` for one level up.
 
 **If something fails**, while it asks or while it runs, you read why in an alert. Closing the launcher does not stop a command that runs or waits.
 
-A command can run others. `runCommands` runs several, one after the other, and stops at the first that fails. An item that one gives back, such as a new file, goes to the next.
+A command can run others. `runCommands` runs several, one after the other, and stops at the first that fails. An item that one gives back, such as a new file, goes to the next one if that takes such an item. If the next one cannot use it, the sequence stops.
 
 ## Conditions and requirements
 
@@ -256,9 +258,9 @@ A name stands for the first of these that exists: a fact about the open list (`h
 - If several entries have the same key, the last one whose `when` is true counts. Yours come after those of the plugins.
 - `"command": "-<id>"` takes a key away.
 - In the open launcher, a key gives its command the highlighted item.
-- While a question is open, the keys of other commands do nothing.
+- While a question is open, only the launcher's own keys work, such as `cmd+k`.
 - A sequence such as `ctrl+alt+k m` needs `global`. After the first key, tiles show what can follow.
-- A global key is taken from every app, also where its `when` is false.
+- A global key is taken from every app, also where its `when` is false. A modifier by itself, such as `shift shift`, is taken from none.
 
 ## Voice
 
@@ -280,7 +282,7 @@ Plugins declare the settings, the core checks them, and you or the settings wind
 | an entry of a list, or a key | the other entries | the same |
 | a file that cannot be read | the defaults, or no keys of yours | the same |
 | a ranker or presenter that fails | the best fit alone, or the simple list | "Show Problems" |
-| a command that fails or cannot run | | an alert |
+| a command that fails or cannot run | | an alert, if the command says so |
 | a source that fails | no items | Hammerspoon's console |
 
 What you use and your last 100 texts are in `state.json`. Passwords are in the Keychain.

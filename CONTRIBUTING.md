@@ -27,7 +27,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 ## Rules
 
 - `core/` never uses `hs`. Everything that does is in `host/`.
-- The kernel names no plugin, picker or kind of row.
+- The kernel names no plugin, picker or kind of item.
 - A plugin contributes through its declaration only, and every action is a command run by id.
 - If a tool already does the job, the plugin calls it.
 - A mistake in a person's file is shown to them, not only logged.

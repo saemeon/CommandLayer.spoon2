@@ -32,7 +32,7 @@ The launcher finds commands and runs them. Plugins provide these commands, and m
 
 For example, you type `pull`. The list shows "Git: Pull" first. You pick it and choose a repository, and `git pull` runs in your terminal.
 
-A new tool needs only a small plugin: more than half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
+A new tool needs only a small plugin: about half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
 
 The launcher stays a launcher. It has no AI chat, clipboard history or notes of its own: a Spoon or an app does that, and the launcher opens it or lists what it keeps. [Where the limits are](docs/how-it-works.md#where-the-limits-are)
 
@@ -280,7 +280,7 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 
 ![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
 
-A list can also be [a grid](docs/configuration.md#lists-of-commands), for what you find by its picture:
+A list can also be [a grid](docs/configuration.md#lists-of-commands), for what you find by its picture. It needs the Spoon RichChooser:
 
 <img src="assets/grid.png" alt="The list of icons as a grid: tiles with an icon and its name, six in a row, below the search field" width="560">
 
@@ -317,6 +317,7 @@ Keys while the launcher is open, most of them as in VS Code:
 - `cmd+p`: files
 - `cmd+r`: what is recent
 - `cmd+k`: what you can do with the selected row
+- `tab`: select several rows
 - `?`: all prefixes. A prefix opens one list, such as `windows ` with the space.
 
 [More](docs/using.md)
@@ -329,7 +330,7 @@ Keys while the launcher is open, most of them as in VS Code:
 - [How it works](docs/how-it-works.md): the parts, and the way from a key to a finished command
 - [Using the launcher](docs/using.md): keys, lists, actions and permissions
 - [Configuration](docs/configuration.md): the settings window, the files, and examples
-- [From outside](docs/events.md): commands on an event, a button on the desktop, [the command line and agents](docs/events.md#from-the-command-line-and-with-an-agent), and questions from a script
+- [Using the launcher from outside](docs/events.md): commands on an event, a button on the desktop, [the command line and agents](docs/events.md#from-the-command-line-and-with-an-agent), and questions from a script
 - [Writing a plugin](docs/plugins.md): an example, its settings, and working with a coding agent
 - [Reference](docs/reference.md): every plugin, prefix and setting
 
