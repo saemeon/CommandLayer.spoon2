@@ -417,7 +417,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.fs.read(path)`, `.exists`, `.isDirectory`, `.list`, `.modified` | Files, synchronous. `read` gives `null` for a missing file. A symbolic link is followed. |
 | `host.userDir()`, `host.readUserFile(name)`, `host.writeUserFile(name, text)` | The person's folder. |
 | `host.open(target, { bundle, application, reveal, text })` | `/usr/bin/open`; `target` is a path, a URL or a list. Resolves with `{ code, stdout, stderr }`. |
-| `host.clipboard.read()`, `.write(text)`, `.writePrivate(text)`, `.writeFiles(paths)`, `.readHTML()` | The clipboard as text, and files as Finder copies them. `writePrivate` sets the marker of nspasteboard.org, and the context key `clipboard` is unset for it. `readHTML` gives the formatted form or `null`; ask the context key `clipboard` first, which is unset for a private copy. |
+| `host.clipboard.read()`, `.write(text)`, `.writePrivate(text)`, `.writeFiles(paths)`, `.writeForms(forms)`, `.writeData(base64, type)`, `.readHTML()` | The clipboard as text, and files as Finder copies them. `writePrivate` sets the marker of nspasteboard.org, and the context key `clipboard` is unset for it. `writeForms` writes one copy in several forms, `{ type: text }`, and `writeData` bytes such as a picture. `readHTML` gives the formatted form or `null`; ask the context key `clipboard` first, which is unset for a private copy. |
 | `host.network.localAddress()` | The IP address on the interface that leads to the internet, or `null`. |
 | `host.ejectable()` | `{ path, name, isLocal, size }` of each volume that can be ejected. |
 | `host.largeType.show(text)`, `.hide()` | A text in large letters over the screen, until a click or escape. |
@@ -473,6 +473,10 @@ Every row is an item. `label` is required.
 | `section` | A heading for this row and those after it with the same one. The sections keep the order the source gives them, and the ranker orders the rows inside one. Ordered by what is typed, the rows have none. A picker's `sections` set it too. The chooser draws no headings and names the section on its first row; another presenter can draw them. |
 | `value` | In a question: the answer, in place of the row. |
 | any other field | Stays on the item: `path`, `url`, `pid`. A `when` clause reads it by name. |
+
+A row whose own pick must leave nothing behind has the command `quickOpen.acceptWithoutHistory` with
+`{ row, text: "" }`, where `row` has the command that does the work and no private text. The ranker, the texts typed before and
+`picked` are not told. Such a row cannot be a favorite or have a key, and `rerun` leaves out an action on it. `plugins/maccy.js` is the model.
 
 ### Command
 
@@ -635,12 +639,12 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
 | `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window |
-| `system` | `disk` (with `path`) | `isDark`, `showsHiddenFiles`, `stageManager` | `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy` with `{ text, isPrivate }`, where `isPrivate` keeps it out of clipboard histories, `system.paste` with `{ text }` or, for files, `{ paths }`, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager` |
+| `system` | `disk` (with `path`) | `isDark`, `showsHiddenFiles`, `stageManager` | `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy` with `{ text, isPrivate }`, where `isPrivate` keeps it out of clipboard histories, `system.paste` with `{ text }`, for files `{ paths }`, or `{ copied: true }` for what is on the clipboard already, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager` |
 | `snippets` | `snippet` (without its text) | `hasSnippets`, `snippetsInstalled` | `snippets.insert` with `{ snippet }`, one of `snippets.snippets` by its title, or of the Spoon Snippets by its trigger; `snippets.open` |
 | `systemsettings` | `systemSettingsPane` (with `url`) | | `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }` |
 | `media` | | | `media.playPause`, `media.nextTrack`, `media.previousTrack`, `media.volumeUp`, `media.volumeDown`, `media.mute` (through `host.systemKeyStroke(key)`), `media.showControls`: the view `media.controls` in the key panel |
 | `hammerspoon` | | | `hammerspoon.reload`, `hammerspoon.openConsole`, `hammerspoon.openSettings` (its own menu item, as there is no call), `hammerspoon.openConfigFolder` |
-| `maccy` | | `maccyInstalled` | `maccy.open` |
+| `maccy` | `maccyCopy`; its `text`, `url`, `file` and `folder` rows have the copy's number in `maccyCopy` | `maccyInstalled` | `maccy.open`; the `clipboard ` picker, read from Maccy's database. Its sources are searches, so `cl.getRows` and questions do not reach them, and its rows leave nothing behind (see Row) |
 | `raycast` | `raycastCommand` | `raycastInstalled` | `raycast.open` with `{ target, title, fallbackText }`; rows from `raycast.commands` and `raycast.scriptDirectories` |
 | `ssh` | `sshHost` (with `host`) | | `ssh.connect` (also takes a `remoteProject`), `ssh.connectInEditor` |
 | `grep` | `textMatch` (with `path`, `line`) | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
