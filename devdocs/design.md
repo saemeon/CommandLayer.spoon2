@@ -693,7 +693,11 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 Commands as data: the settings `shell.commands` and `applescript.scripts` hold a person's own
 commands, and a keybinding can name `shell.run` or `applescript.run` with its `args`. `${key}`
 in them is a context key, filled by `lib/fill.js`: one quoted word in a shell text, a string
-with its quotes in a script. `${input:Question}` and `${pick:one,two}` ask in the launcher, once
+with its quotes in a script. An item stands for its `text`, `url` or `path`. `${date}`,
+`${date+7d:DD.MM.YYYY}` and the modifiers `${key:/trim:/upcase}` are filled there too; a modifier
+runs before the value is quoted or encoded. In a shell text a hole inside quotes, backticks, a
+comment, a sum or a here-document is refused (`misplacedHole`), as the quoted word would end there
+and the value could run. `fillWhole` is for a text that is of no use half filled: it says which key has no value. `${input:Question}` and `${pick:one,two}` ask in the launcher, once
 each; a question that is left runs nothing. A plugin asks in the middle of its work the same way:
 `cl.executeCommand("quickOpen.input", { placeholder, options })` resolves with the answer, or
 with undefined. `runCommands` with `{ commands: [id or { command, args }] }` runs several, one

@@ -5,6 +5,7 @@
 - [Files](#files)
 - [Keys](#keys)
 - [Links](#links)
+- [Placeholders](#placeholders)
 - [Shell commands](#shell-commands)
 - [Your own lists](#your-own-lists)
 - [Emails you send often](#emails-you-send-often)
@@ -143,7 +144,45 @@ The launcher takes a key with `"global": true` in every app. Where its condition
 ]
 ```
 
-`${query}` is what you type. `gh hammerspoon` searches at once.
+`${query}` is what you type. `gh hammerspoon` searches at once. The other [placeholders](#placeholders) work too. A link does not open when one of them has no value.
+
+## Placeholders
+
+They work in links, in shell commands and in AppleScripts (`applescript.scripts`). In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
+
+| Placeholder | What it becomes |
+|---|---|
+| `${query}` | The text you type. Only in links |
+| `${selectedText}` | The selected text |
+| `${clipboard}` | The text you copied. A copy from a password manager is left out |
+| `${url}`, `${pageTitle}` | The page in front, in a browser |
+| `${date}` | Today, as `2027-01-31` |
+| `${date:D MMMM YYYY}` | Today in another form |
+| `${date+7d}`, `${date-1M:MMMM}` | Another day: here in a week, and the month before |
+| `${input:Which host}` | A text that you are asked for |
+| `${pick:one,two}` | A choice that you are asked for |
+
+Every other context key works as well.
+
+**The form of a date**
+
+| Letters | Meaning |
+|---|---|
+| `YYYY`, `YY` | Year |
+| `MMMM`, `MMM`, `MM`, `M` | Month: name, short name, two digits, number |
+| `DD`, `D` | Day |
+| `dddd`, `ddd` | Day of the week: name, short name |
+| `HH`, `H`, `hh`, `h`, `A` | Hour to 23, hour to 12, AM or PM |
+| `mm`, `ss` | Minutes, seconds |
+| `[at]` | A text that stays as it is |
+
+Steps are in `y`, `M`, `w`, `d`, `h` and `m`: years, months, weeks, days, hours and minutes. Several work too: `${date+1M-1d}`.
+
+**Modifiers** change a value. They have the names of VS Code's snippets, and `trim` is added:
+
+- `${selectedText:/upcase}`, `/downcase`, and `/capitalize` for the first letter.
+- `${clipboard:/trim}` without the space around it.
+- Several, one after the other: `${clipboard:/trim:/downcase}`.
 
 ## Shell commands
 
@@ -156,13 +195,10 @@ The launcher takes a key with `"global": true` in every app. Where its condition
 ]
 ```
 
-- `${selectedText}` is a context key, filled from what is in front. It is written as one quoted word, so do not put quotes around it.
-- `${input:Which host}` asks for a text, `${pick:one,two}` for a choice.
+- A [placeholder](#placeholders) is written as one quoted word, so that no text can run as a command. Do not put quotes around it: inside quotes, backticks, a comment, `$((…))` or a here-document the command does not run, and the launcher says so.
 - `output`: `"alert"` shows the last line for a moment, `"window"` all of it.
 
 A command with more than one question asks them together, in a small window. Return runs it, escape leaves it. `"form.enabled": false` asks one after the other in the launcher.
-
-The same questions work in links and in AppleScripts (`applescript.scripts`).
 
 ## Your own lists
 

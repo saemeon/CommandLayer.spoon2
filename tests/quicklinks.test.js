@@ -184,4 +184,38 @@ describe("a quicklink with context", () => {
         assert.equal(made.calls.length, 1)
         assert.match(alerts[0], /There is no selectedText now/)
     })
+
+    it("takes the clipboard, the date and modifiers, each encoded, and says when nothing is copied", async () => {
+        const url = "https://s.example/${date:YYYY}?q=${clipboard:/trim:/upcase}&x=${query:/downcase}"
+        const made = launcher([{ title: "Mixed", url }])
+        let clipboard = " a&b=${date}#'c "
+        made.kernel.use(() => ({ name: "ambient", context: { clipboard: () => clipboard } }))
+        made.kernel.start({ settings: JSON.stringify({ "quicklinks.links": [{ title: "Mixed", url }], "browser.application": "the.browser" }) })
+        await open(made)
+        // The modifier does not hide that the link takes text.
+        await made.host.pick("Mixed")
+        await made.host.type("Ä/B")
+        await made.host.pick("Ä/B")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(made.calls, [["browser.open", `https://s.example/${new Date().getFullYear()}?q=A%26B%3D%24%7BDATE%7D%23'C&x=%C3%A4%2Fb`]])
+        clipboard = ""
+        await made.kernel.executeCommand("quicklinks.open", { url, query: "x" })
+        assert.deepEqual([made.calls.length, made.host.alerts], [1, ["There is no clipboard now, which the link needs"]])
+    })
+
+    it("is filled from its row too when it has only a date or a question", async () => {
+        const made = launcher([{ title: "Today", url: "https://s.example/${date:YYYY}" }, { title: "Ask", url: "https://s.example/${input:Name}" }])
+        await open(made)
+        await made.host.pick("Today")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(made.calls, [["browser.open", `https://s.example/${new Date().getFullYear()}`]])
+        await open(made)
+        await made.host.pick("Ask")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.equal(made.host.view.placeholder, "Name")
+        await made.host.type("a b")
+        await made.host.pick("a b")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(made.calls[1], ["browser.open", "https://s.example/a%20b"])
+    })
 })

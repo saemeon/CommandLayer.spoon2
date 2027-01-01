@@ -2,7 +2,7 @@
 
 "use strict"
 
-const { fill, keysOf, asker, Left } = require("../lib/fill.js")
+const { fillWhole, keysOf, hasHoles } = require("../lib/fill.js")
 
 const HOLE = "${query}"
 
@@ -17,7 +17,7 @@ function labelOf(link, text) {
 }
 
 function plugin(cl) {
-    const takesText = (link) => link.url.includes(HOLE)
+    const takesText = (link) => keysOf(link.url).includes("query")
 
     // The row is the item: `quicklinks.openWithText` takes it as its link and then asks for the text.
     const itemOf = (link) => ({ kind: "quicklink", id: link.title, url: link.url, takesText: true, label: link.title })
@@ -28,7 +28,7 @@ function plugin(cl) {
 
     const rows = () => cl.setting("links").map((link) => takesText(link) ? textRow(link, "") : {
         kind: "quicklink", id: link.title, url: link.url, label: link.title, description: contextOf(link.url).length ? `Quicklink with ${contextOf(link.url).join(" and ")}` : "Quicklink",
-        icon: { symbol: "link" }, ...(contextOf(link.url).length ? { command: "quicklinks.open", args: { url: link.url } } : { command: "browser.open", args: { page: { url: link.url } } }),
+        icon: { symbol: "link" }, ...(hasHoles(link.url) ? { command: "quicklinks.open", args: { url: link.url } } : { command: "browser.open", args: { page: { url: link.url } } }),
     })
 
     // What the link takes from what is in front, beside typed text.
@@ -36,23 +36,8 @@ function plugin(cl) {
 
     // Nothing is opened half filled: a search for an empty text would look like an answer.
     async function open({ url, query }, ctx) {
-        const read = async (key) => {
-            const value = key === "query" ? query : await cl.contextValue(ctx, key)
-            // An item in the context, such as the selected text, stands for its text or address.
-            return typeof value === "object" && value !== null && !url.includes(`\${${key}.`) ? value.text ?? value.url ?? value.path : value
-        }
-        for (const key of keysOf(url)) {
-            const value = await read(key)
-            if (value === undefined || value === null || value === "") { cl.alert(`There is no ${key} now, which the link needs`); return undefined }
-        }
-        let filled
-        try {
-            filled = await fill(url, read, encodeURIComponent, asker(cl, "Open Link"))
-        } catch (error) {
-            // A question that was left opens nothing.
-            if (error instanceof Left) return undefined
-            throw error
-        }
+        const filled = await fillWhole(cl, ctx, url, { what: "link", title: "Open Link", escape: encodeURIComponent, values: { query } })
+        if (filled === undefined) return undefined
         return cl.executeCommand("browser.open", { page: { url: filled } })
     }
 
@@ -73,9 +58,9 @@ function plugin(cl) {
         description: "Opens links that you name in the settings. A link can take text you type, for example to search one website.",
         configuration: {
             links: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: {
-                title: { type: "string", description: "The name of the row." }, url: { type: "string", description: "Its address; ${query} is the text you type, ${selectedText} the text that is selected." },
+                title: { type: "string", description: "The name of the row." }, url: { type: "string", description: "Its address; ${query} is the text you type, ${selectedText} the text that is selected, ${clipboard} the text that is copied, ${date} today." },
                 prefix: { type: "string", description: "Typed first, it fills the text at once. A word ends with a space." },
-            } }, default: [], description: "Your own links. A ${query} in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as ${selectedText}, is filled from what is in front." },
+            } }, default: [], description: "Your own links. A ${query} in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as ${selectedText} or ${clipboard}, is filled from what is in front, and ${date} with the date. ${query:/downcase} and the like change a value." },
         },
         commands: [
             { id: "quicklinks.open", run: open },
