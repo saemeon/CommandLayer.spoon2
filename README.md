@@ -10,21 +10,24 @@ The launcher finds commands and runs them. Plugins provide these commands, and m
 
 ## How it works
 
-**Everything is a command.** Opening an app, going to a window, finding a file and doing a sum all work the same way:
+**Everything is a command**: opening an app, going to a window, opening a file or doing a sum. Plugins and Spoons provide the commands. Together they are the **command catalog**.
 
 ```text
- you type ──┐
-            ├─▶ find ─▶ pick ─▶ run ─▶ the tool does it
+             plugins and Spoons
+                     │
+                     ▼
+              command catalog
+                     │
+ you type ──┐        ▼
+            ├─────▶ match ─▶ pick ─▶ run ─▶ the tool does it
  you speak ─┘
 ```
 
-1. **Find.** Plugins say what there is: commands, apps, files, tabs. The launcher searches all of it and puts the best match first.
-2. **Pick.** You choose a row. If you speak and clearly name one thing, it runs at once.
-3. **Run.** The plugin passes it on to the tool that can do it: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
+1. **Match.** What you type or say is matched with the catalog. You see the best matches, the best one first.
+2. **Pick.** You choose one. If you speak and clearly name one thing, this step is skipped.
+3. **Run.** The command is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
 
-So the launcher does little itself. It connects you to tools that already exist, and a new tool needs only a small plugin: more than half have fewer than 100 lines.
-
-Because everything is a command, a key, a list, your voice and your own scripts can all run the same things.
+A new tool needs only a small plugin: more than half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
 
 ## What it does
 
@@ -312,6 +315,7 @@ The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon
 - **Typed text** has the search, which also puts the rows in order. It always shows the list.
 - **A spoken sentence** is matched by name first, then by the rows of a list and by a prefix, and by Apple's language model if you switch it on. When several rows fit, the list opens, and you pick with return, or by saying "yes" or "two".
 - **Every row is a command with an id**, which a key or a script can run too.
+- **Some plugins add to the catalog while you type**, such as files and sums.
 
 </details>
 
