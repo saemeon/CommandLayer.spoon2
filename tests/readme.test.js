@@ -94,7 +94,7 @@ describe("the lists in the documentation", () => {
     const settings = `{ ${code} }`
 
     it("name sources that exist", () => {
-        const { kernel, problems } = setup(["workbench", "apps", "browser", "files", "projects", "ssh", "windows", "zoxide"].map(plugin), { settings })
+        const { kernel, problems } = setup(["workbench", "calendar", "favorites", "apps", "browser", "files", "projects", "ssh", "windows", "zoxide"].map(plugin), { settings })
         assert.deepEqual(problems, [])
         const known = kernel.getSources().map((source) => source.name)
         const named = /Sources for this include ([^\n]*?)\. New/.exec(CONFIGURATION)?.[1].match(/`[^`]+`/g).map((name) => name.slice(1, -1)) ?? []
@@ -108,7 +108,7 @@ describe("the lists in the documentation", () => {
             sources: { [name]: { mode: "list", pickers: ["root"], rows: () => labels.map((label) => ({ kind: "test", id: label, label })) } },
         })
         const { kernel, host, problems } = setup([
-            source("apps", ["App"]), source("browser.tabs", ["T1", "T2", "T3", "T4"]), source("projects", ["P1", "P2", "P3", "P4"]), plugin("workbench"),
+            source("apps", ["App"]), source("browser.tabs", ["T1", "T2", "T3", "T4"]), source("projects", ["P1", "P2", "P3", "P4"]), source("calendar.next", []), source("favorites", []), plugin("workbench"),
         ], { settings })
         assert.deepEqual(problems, [])
         kernel.enter()
@@ -177,7 +177,8 @@ describe("the documentation", () => {
         for (const file of ["docs/using.md", "docs/configuration.md"]) {
             const text = read(file).replace(/^```.*?^```/gms, "")
             const [head] = text.split(/^## /m)
-            assert.deepEqual([...head.matchAll(/\[([^\]]+)\]\(#/g)].map(([, name]) => name), [...text.matchAll(/^## (.+)$/gm)].map(([, name]) => name), file)
+            const named = [...head.matchAll(/\[([^\]]+)\]\(#/g)].map(([, name]) => name.toLowerCase())
+            assert.deepEqual(named, [...text.matchAll(/^###? (.+)$/gm)].map(([, name]) => name.toLowerCase()), file)
         }
     })
 

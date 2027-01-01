@@ -1949,3 +1949,6 @@ finished image, so app icons were blurred in a grid. `iconOf` now passes `{ app 
 
 ## [2027-01-01] decision | Show Icon Table is gone
 Owner: "should we remove show icons table now that we have icons grid view". `icons ` shows the same icons as a grid, searches the same names and copies the same name, so the command `codicons.showTable` and its page in the browser are removed. A key on that command does nothing any more.
+
+## [2027-01-01] done | The whole documentation reviewed
+Three agents read the README and the pages of `docs/` against the code and ran the examples; their findings were checked before a text changed. Found wrong: an example for `root` that took Favorites and Next Event away without a word, a key used twice, two lists of what is off or what asks, and when an alert comes. Missing and added: the apps that the launcher uses, questions for an AI app, units and currencies, tabs, bookmarks and history, what `run` gives back, a table of the commands that need no explanation. Order: `using.md` has nine groups, permissions first; `configuration.md` keeps keys, lists and looks each in one place; `events.md` starts with the address of a command. The anchors stay, but for "Your own lists", now "Lists from a command line", and "Style", now "Look". The contents of a page name its sections of the second and third level, and a test checks that.

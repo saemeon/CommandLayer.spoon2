@@ -261,7 +261,7 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 <summary><b>Write</b> your own plugin or Spoon to extend it.</summary>
 
 - **Write a plugin**: a JavaScript file that lists rows and commands, and calls the tool that does the work. [The guide](docs/plugins.md) starts with a complete example. A coding agent can write one from a sentence such as "write a plugin that lists my notes".
-- **Add your own entries in the settings**, without a plugin: [links](docs/configuration.md#links) such as a web search, [shell commands](docs/configuration.md#shell-commands) and scripts, and [lists](docs/configuration.md#your-own-lists) made from what a command line prints.
+- **Add your own entries in the settings**, without a plugin: [links](docs/configuration.md#links) such as a web search, [shell commands](docs/configuration.md#shell-commands) and scripts, and [lists](docs/configuration.md#lists-from-a-command-line) made from what a command line prints.
 - **Load a Spoon**: its actions become commands here by themselves. A Spoon can also [bring its own lists and settings](docs/plugins.md#if-you-write-a-spoon).
 
 </details>
@@ -280,7 +280,7 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 
 ![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
 
-A list can also be [a grid](docs/configuration.md#lists-of-commands), for what you find by its picture. It needs the Spoon RichChooser:
+A list can also be [a grid](docs/configuration.md#a-grid), for what you find by its picture. It needs the Spoon RichChooser:
 
 <img src="assets/grid.png" alt="The list of icons as a grid: tiles with an icon and its name, six in a row, below the search field" width="560">
 
@@ -328,7 +328,7 @@ Keys while the launcher is open, most of them as in VS Code:
 ## Documentation
 
 - [How it works](docs/how-it-works.md): the parts, and the way from a key to a finished command
-- [Using the launcher](docs/using.md): keys, lists, actions and permissions
+- [Using the launcher](docs/using.md): permissions, keys, actions, and what each part can do
 - [Configuration](docs/configuration.md): the settings window, the files, and examples
 - [Using the launcher from outside](docs/events.md): commands on an event, a button on the desktop, [the command line and agents](docs/events.md#from-the-command-line-and-with-an-agent), and questions from a script
 - [Writing a plugin](docs/plugins.md): an example, its settings, and working with a coding agent

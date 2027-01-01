@@ -5,6 +5,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - [ ] [Settings window](#settings-window)
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
+- [ ] [Questions in own actions and lists](#questions-in-own-actions-and-lists)
 - [ ] [WiiM through its Spoon](#wiim-through-its-spoon)
 - [ ] [The media stack through its Spoon](#the-media-stack-through-its-spoon)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
@@ -99,8 +100,12 @@ done when: the README and the documentation describe the launcher as it is now, 
 - [x] the settings window: what it changes, how it is opened, a picture; how a plugin declares its settings
 - [x] the changes since the last release, read from `devdocs/log.md` and the commits: among them Spaces, your own actions with the right-click entry, questions in commands and links, project tasks, the learning order, `runCommands`, `when` in lists, Set Keybinding…
 - [x] the examples in the README's Configuration still fit the settings
-- [ ] once the five extensions of the core are in `main`: review the README and every page in `docs/` again, for correctness against the code, clarity and structure (owner, 2027-01-01)
+- [x] once the five extensions of the core are in `main`: review the README and every page in `docs/` again, for correctness against the code, clarity and structure (owner, 2027-01-01)
 - [ ] the owner has read the short README and the pages in `docs/` (owner)
+
+#### Questions in own actions and lists
+done when: `${input:…}` and `${pick:…}` ask in `actions.own` and in `shell.lists`, or a problem says that they cannot, each with a test
+- now an own action says "Could not run actions.run: no answer", and a list says "The command printed nothing"; the documentation says that questions do not work there
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)

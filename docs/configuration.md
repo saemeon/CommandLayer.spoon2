@@ -1,32 +1,18 @@
 # Configuration
 
-- [Settings window](#settings-window)
-- [Opening](#opening)
+- [Settings window](#settings-window): [keys and tokens](#keys-and-tokens)
 - [Files](#files)
 - [Several Macs](#several-macs)
-- [Keys](#keys)
-- [Links](#links)
-- [Placeholders](#placeholders)
-- [Snippets](#snippets)
-- [Append to the clipboard](#append-to-the-clipboard)
-- [New files](#new-files)
-- [Rewriting a text](#rewriting-a-text)
-- [Shell commands](#shell-commands)
-- [Your own lists](#your-own-lists)
-- [Emails you send often](#emails-you-send-often)
-- [What a command requires](#what-a-command-requires)
-- [Your own actions](#your-own-actions)
-- [Tasks of a project](#tasks-of-a-project)
-- [Aliases, favorites and fallbacks](#aliases-favorites-and-fallbacks)
+- [Plugins and the apps they use](#plugins-and-the-apps-they-use)
+- [Keys](#keys): [a modifier as a key](#a-modifier-as-a-key), [several commands with one key](#several-commands-with-one-key), [a key for the open document](#a-key-for-the-open-document), [key sequences](#key-sequences)
+- [Lists and their order](#lists-and-their-order): [lists of commands](#lists-of-commands), [a grid](#a-grid), [home](#home)
 - [Search and ranking](#search-and-ranking)
-- [Lists and their order](#lists-and-their-order)
-- [Lists of commands](#lists-of-commands)
-- [Key sequences](#key-sequences)
-- [Preview](#preview)
-- [Style](#style)
-- [Menu bar](#menu-bar)
-- [When you are free](#when-you-are-free)
-- [Other Spoons](#other-spoons)
+- [Aliases, favorites and fallbacks](#aliases-favorites-and-fallbacks)
+- [Look](#look): [opening](#opening), [a list drawn by RichChooser](#a-list-drawn-by-richchooser), [your own colours](#your-own-colours), [tiles](#tiles), [the simple list](#the-simple-list), [preview](#preview), [menu bar](#menu-bar)
+- [Your own entries](#your-own-entries): [placeholders](#placeholders), [links](#links), [snippets](#snippets), [shell commands](#shell-commands), [lists from a command line](#lists-from-a-command-line), [AppleScripts](#applescripts), [your own actions](#your-own-actions), [emails you send often](#emails-you-send-often), [new files](#new-files), [rewriting a text](#rewriting-a-text), [questions for an AI app](#questions-for-an-ai-app), [tasks of a project](#tasks-of-a-project)
+- [Smaller settings](#smaller-settings): [append to the clipboard](#append-to-the-clipboard), [when you are free](#when-you-are-free)
+- [What a command requires](#what-a-command-requires)
+- [Other Spoons](#other-spoons): [find a Spoon](#find-a-spoon), [the actions of a Spoon](#the-actions-of-a-spoon)
 
 Every setting, with its default, is in the [reference](reference.md).
 
@@ -63,22 +49,9 @@ Your own plugins get a page too. See [Settings of a plugin](plugins.md#settings-
 
 ### Keys and tokens
 
-Some plugins need a token or a key of an account, such as [Todoist, Notion, Linear and Slack](using.md#online-accounts). "Set Token…", in the launcher or on the plugin's page in the window, asks for it in a dialog that hides it, and "Remove Token" takes it away. The window shows only whether there is one.
+Some plugins need a token or a key of an account, such as [Todoist, Notion, Linear and Slack](using.md#online-accounts). "Set Token…" asks for it in a dialog that hides it, and "Remove Token" takes it away. In the window these are the buttons Set… and Remove on the page of the plugin. The window shows only whether there is one.
 
 It is kept in macOS's Keychain and never in `settings.json`; one that you write there is shown as a mistake. Every Spoon and every plugin that you load can read what Hammerspoon keeps in the Keychain, so load only those that you trust. Other apps cannot read it.
-
-## Opening
-
-```json
-"quickOpen.screen": "mouse",
-"quickOpen.preserveInput": 90
-```
-
-- `quickOpen.screen`: the screen the launcher opens on: `focusedWindow` (the default), `mouse` or `primary`.
-- `quickOpen.preserveInput`: for how many seconds after closing the text comes back. `0` always opens the launcher empty.
-- `quickOpen.showToggled`: On or Off beside a command that switches something, such as Toggle Dark Mode. `false` leaves it out.
-- `quickOpen.showKeybindings`: `false` leaves out the key beside a command. RichChooser draws it as keys at the right.
-- `quickOpen.compact`: `true` shows only the search field until you type. Arrow down shows the list.
 
 ## Files
 
@@ -99,7 +72,7 @@ hs.spoons.use("CommandLayer", {
 - `templates/`: files to [start a new file from](#new-files).
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](plugins.md#in-your-initjs).
 
-The launcher reloads the files when they are saved and shows mistakes in one alert. A wrong value is left out, and the rest counts. A file that cannot be read, for example because of a missing comma, does not count at all until you correct it: all settings are the defaults, or all your keys are gone. "Show Problems" lists every mistake. A change to a plugin needs a reload of Hammerspoon.
+The launcher reloads the files when they are saved and shows mistakes in one alert. A wrong value is left out, and the rest counts. A file that cannot be read, for example because of a missing comma, does not count at all until you correct it: all settings are the defaults, or your own keys are gone and the default ones are back. "Show Problems" lists every mistake. A change to a plugin needs a reload of Hammerspoon.
 
 ## Several Macs
 
@@ -136,6 +109,25 @@ A value in `settings.json` wins over this default, so leave the setting out ther
 
 **A key that differs by Mac.** The context key `hostName` is the name of the Mac in its Sharing settings, and works in every [`when`](#keys), such as `"when": "hostName == 'Work Mac'"`. The name is read when it is first needed, so a key with `"global": true` does nothing the first time you press it after a reload.
 
+## Plugins and the apps they use
+
+A plugin is switched on or off in the settings window, or in `settings.json` with its name:
+
+```json
+"slack.enabled": true,
+"editor.application": "cursor",
+"terminal.application": "wezterm",
+"browser.application": "org.mozilla.firefox",
+"browser.searchUrl": "https://www.google.com/search?q=%s"
+```
+
+- `editor.application`: the editor that opens files and folders: `code`, `cursor`, `zed` or `subl`. `auto` (default) takes the first one installed.
+- `terminal.application`: the terminal that runs commands: `terminal` (default), `wezterm`, `kitty` or `alacritty`.
+- `browser.application`: the bundle id of the browser that opens addresses. Empty, it is your default browser.
+- `browser.searchUrl`: where "Search the Web" goes. `%s` is your text.
+
+The names of the plugins are in the [reference](reference.md#plugins).
+
 ## Keys
 
 An entry of `keybindings.json` is `{ "key", "command", "args", "when" }`. An entry whose command starts with `-` removes a default key; with a `when`, only a key with that same condition. With `"global": true` the key works everywhere, without it only while the launcher is open. When several entries have the same key, the last one whose condition holds runs. The settings window shows the id of each command under Keybindings.
@@ -160,7 +152,9 @@ Another key for the launcher:
 
 A row that opens an app still closes the launcher, since the app comes to the front.
 
-**A modifier as a key.** `shift shift` is shift tapped twice, as in VS Code, and `rightcmd` is one tap of the right command key. The names are `shift`, `ctrl`, `alt` and `cmd`, with `left` or `right` before them for one side:
+### A modifier as a key
+
+`shift shift` is shift tapped twice, as in VS Code, and `rightcmd` is one tap of the right command key. The names are `shift`, `ctrl`, `alt` and `cmd`, with `left` or `right` before them for one side:
 
 ```json
 { "key": "shift shift", "command": "quickOpen", "global": true },
@@ -180,7 +174,9 @@ A key that opens one list, and a key that works in one app only:
 
 The launcher takes a key with `"global": true` in every app. Where its condition is false, the key does nothing, so choose one that no other app needs.
 
-In the open launcher, such a key gives its command the highlighted row. If the row is of the right kind but cannot be used, such as Hide on an app that does not run, you read so and nothing happens.
+While the launcher is open, a key gives its command the highlighted row. If the row is of the right kind but cannot be used, such as Hide on an app that does not run, you read so and nothing happens.
+
+### Several commands with one key
 
 `runCommands` runs several commands, one after the other, until one fails:
 
@@ -191,15 +187,17 @@ In the open launcher, such a key gives its command the highlighted row. If the r
 What one command makes, the next one gets. This key makes the picture selected in Finder smaller and sends the new one with AirDrop:
 
 ```json
-{ "key": "ctrl+alt+s", "global": true, "when": "frontmostAppID == 'com.apple.finder'", "command": "runCommands", "args": { "commands": [
+{ "key": "ctrl+alt+r", "global": true, "when": "frontmostAppID == 'com.apple.finder'", "command": "runCommands", "args": { "commands": [
     { "command": "sips.resize", "args": { "size": 1280 } },
     "share.airdrop"
 ] } }
 ```
 
-Resize, Convert and Rotate Image and Compress give their new file. After any other command, the next one takes what is in front, as it does alone. If a picture could not be changed, nothing is sent.
+Resize, Convert and Rotate Image and Compress give their new file. Other commands hand nothing on; the next one then takes what is in front. If a picture could not be changed, nothing is sent.
 
-**A key for the open document.** This key copies the path of the file in the window in front, and in Finder the paths of what is selected:
+### A key for the open document
+
+This key copies the path of the file in the window in front, and in Finder the paths of what is selected:
 
 ```json
 { "key": "ctrl+alt+p", "command": "files.copyPath", "global": true }
@@ -207,282 +205,35 @@ Resize, Convert and Rotate Image and Compress give their new file. After any oth
 
 `files.revealInFinder`, `files.quickLook`, `files.copy`, `files.openInEditor`, `files.openInTerminal` and `system.openWith` work the same way. Without [an open document](using.md#the-open-document) they ask for a file.
 
-## Links
+### Key sequences
+
+A key in `keybindings.json` can be followed by letters or digits. It needs `"global": true`. After the first key, tiles show the keys that can follow. They need the Spoon [KeyPanel](#tiles):
 
 ```json
-"quicklinks.links": [
-    { "title": "Hammerspoon Documentation", "url": "https://www.hammerspoon.org/docs/" },
-    { "title": "Search GitHub", "url": "https://github.com/search?q=${query}", "prefix": "gh " },
-    { "title": "Look Up in Scholar", "url": "https://scholar.google.com/scholar?q=${selectedText}" }
-]
+{ "key": "ctrl+alt+k h", "command": "workbench.showHome", "global": true },
+{ "key": "ctrl+alt+k m p", "command": "media.playPause", "global": true },
+{ "key": "ctrl+alt+k m n", "command": "media.nextTrack", "global": true },
+{ "key": "ctrl+alt+k r", "command": "quickOpen", "args": { "query": "recent " }, "global": true }
 ```
 
-These web searches are there at first:
-
-| Link | Prefix |
-|---|---|
-| Search Google Scholar | `scholar ` |
-| Search GitHub | `github ` |
-| Search GitHub Repositories | |
-| Search npm | `npm ` |
-| Search MDN | `mdn ` |
-| Search Stack Overflow | `stackoverflow ` |
-
-A list of your own in `settings.json` takes their place, so copy those that you want to keep. In the settings window they are rows: change one, take it out, or add your own beside them. `[]` leaves no link.
-
-`${query}` is what you type. With the example above, `gh hammerspoon` searches at once. The other [placeholders](#placeholders) work too. A link does not open when one of them has no value.
-
-Two more fields say how a link opens:
+The tiles appear after 0.2 seconds (`quickOpen.guideDelay`); the keys work before that. A group of keys gets a name in `settings.json`:
 
 ```json
-"quicklinks.links": [
-    { "title": "Mail", "url": "https://mail.example.com", "revealIfOpen": true },
-    { "title": "Shared Calendar", "url": "https://calendar.example.com", "application": "org.mozilla.firefox" }
-]
+"quickOpen.keyGroups": { "ctrl+alt+k m": { "title": "Media", "icon": { "symbol": "play" } } }
 ```
 
-- `revealIfOpen` goes to the tab that shows the page, when there is one. It looks in Safari and in the Chromium browsers that run. The address has to be the same, but for a `/` at its end and a part after `#`. A page that sends you on to another address is not found.
-- `application` is the bundle id of the app that opens the link, in place of your browser. `osascript -e 'id of app "Firefox"'` prints the one of Firefox. With both fields, only the tabs of that app are looked at.
-
-## Placeholders
-
-They work in links, in snippets, in [templates for new files](#new-files), in shell commands and in AppleScripts (`applescript.scripts`). In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
-
-| Placeholder | What it becomes |
-|---|---|
-| `${query}` | The text you type. Only in links |
-| `${selectedText}` | The selected text |
-| `${clipboard}` | The text you copied. A copy from a password manager is left out |
-| `${url}`, `${pageTitle}` | The page in front, in a browser |
-| `${date}` | Today, as `2027-01-31` |
-| `${date:D MMMM YYYY}` | Today in another form |
-| `${date+7d}`, `${date-1M:MMMM}` | Another day: here in a week, and the month before |
-| `${input:Which host}` | A text that you are asked for |
-| `${pick:one,two}` | A choice that you are asked for |
-
-Every other context key works as well.
-
-**The form of a date**
-
-| Letters | Meaning |
-|---|---|
-| `YYYY`, `YY` | Year |
-| `MMMM`, `MMM`, `MM`, `M` | Month: name, short name, two digits, number |
-| `DD`, `D` | Day |
-| `dddd`, `ddd` | Day of the week: name, short name |
-| `HH`, `H`, `hh`, `h`, `A` | Hour to 23, hour to 12, AM or PM |
-| `mm`, `ss` | Minutes, seconds |
-| `[at]` | A text that stays as it is |
-
-Steps are in `y`, `M`, `w`, `d`, `h` and `m`: years, months, weeks, days, hours and minutes. Several work too: `${date+1M-1d}`.
-
-**Modifiers** change a value. They have the names of VS Code's snippets, and `trim` is added:
-
-- `${selectedText:/upcase}`, `/downcase`, and `/capitalize` for the first letter.
-- `${clipboard:/trim}` without the space around it.
-- Several, one after the other: `${clipboard:/trim:/downcase}`.
-
-## Snippets
-
-Texts that you write often. Pick one in the launcher and it is pasted into the app in front.
-
-```json
-"snippets.snippets": [
-    { "title": "Signature", "body": ["Kind regards", "Ada"] },
-    { "title": "Meeting Notes", "body": "# ${input:Topic}\n${date:D MMMM YYYY}\n\n" },
-    { "title": "Quote", "body": "> ${clipboard:/trim}" }
-]
-```
-
-- `body` is a text, or a list of its lines. Its [placeholders](#placeholders) are filled in first. When one has no value, or you leave a question, nothing is pasted.
-- The text goes through the clipboard and stays there.
-- "Insert Snippet…" shows only the snippets. A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Signature" }`.
-- A snippet does not appear by itself while you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows the snippets that you gave it beside your own. It pastes them as they are, without placeholders. The Spoon's own `!date`, `!time` and `!ts` are not shown.
-- If [Raycast](https://www.raycast.com) keeps your snippets, "Search Snippets" opens its search.
-
-## Append to the clipboard
-
-[Append to Clipboard](using.md#collecting-quotes) has no key at first. This one, in `keybindings.json`, works in every app:
-
-```json
-{ "key": "ctrl+alt+c", "command": "selection.appendToClipboard", "global": true }
-```
-
-What stands between two texts is a setting, a blank line at first. `\n` is a new line:
-
-```json
-"selection.appendSeparator": "\n\n---\n\n"
-```
-
-## New files
-
-"New File from Template…" copies a file from `templates/` in [the launcher's folder](#files). Each file there is a template, and so is a document that macOS keeps as a folder.
-
-```json
-"files.templatesFolder": "~/Documents/Templates",
-"files.afterNew": "edit"
-```
-
-- `files.afterNew` says what happens with a new file, also an empty one: `open` (default) opens it in its default app, `edit` in your code editor, and `reveal` shows it in Finder.
-- In a text, the [placeholders](#placeholders) are filled in. One that the launcher does not know stays, such as `${HOME}` in a script. One that it knows is always filled in, such as `${url}`. If it has no value, such as `${selectedText}` with nothing selected, you read so and no file is made.
-- A key can make a file from one template: `"command": "files.newFileFromTemplate", "args": { "template": "Letter.docx" }`. It asks for the rest.
-
-## Rewriting a text
-
-What [Apple's language model](using.md#rewriting-a-text) can do with the selected text is a list. Yours replaces the shipped one, so keep the entries that you use:
-
-```json
-"rewrite.prompts": [
-    { "title": "Fix Spelling and Grammar", "prompt": "Correct every mistake in spelling, grammar, verb forms, agreement, word order and punctuation. Change nothing that is correct.", "keepsLength": true },
-    { "title": "More Polite", "prompt": "Make the text more polite. Keep the meaning and every fact." }
-]
-```
-
-- `prompt` says what to do. That the language stays and that only the text comes back is added to it. Short prompts work best.
-- `keepsLength` changes nothing when the answer has other lines than the text or is much shorter or longer.
-- Each entry is a row in the launcher. A key can name one: `"command": "rewrite.text", "args": { "prompt": "More Polite" }`.
-
-## Shell commands
-
-```json
-"shell.commands": [
-    { "title": "Flush DNS", "cmd": "dscacheutil -flushcache" },
-    { "title": "Count Words", "cmd": "echo ${selectedText} | wc -w" },
-    { "title": "Disk Usage", "cmd": "du -sh ~/${pick:Desktop,Documents,Downloads}/*", "output": "window" },
-    { "title": "Look Up a Host", "cmd": "dig +short ${input:Which host}", "output": "window" }
-]
-```
-
-- A [placeholder](#placeholders) is written as one quoted word, so that no text can run as a command. Do not put quotes around it: inside quotes, backticks, a comment, `$((…))` or a here-document the command does not run, and the launcher says so.
-- `output`: `"alert"` shows the last line for a moment, `"window"` all of it.
-
-A command with more than one question asks them together, in a small window. Return runs it, escape leaves it. `"form.enabled": false` asks one after the other in the launcher.
-
-## Your own lists
-
-A list from a command line: each line that it prints is a row.
-
-```json
-"shell.lists": [
-    { "title": "Papers", "cmd": "ls -d ~/Papers/*.pdf", "prefix": "papers " },
-    { "title": "Branches", "cmd": "git branch --format='%(refname:short)'", "cwd": "~/Code/site",
-      "command": "shell.run", "args": { "cmd": "git -C ~/Code/site switch ${line}" } }
-]
-```
-
-- Pick Papers in the launcher and its rows appear, or type `papers ` and a part of a name.
-- A row that is a file or a folder has the actions of one with `cmd+k`. Return opens a file, a folder or a web address, and copies any other text.
-- `command` and `args` run something else with the row. `${line}` is the row's line. In a `cmd` it is one quoted word, so do not put quotes around it.
-- A key opens a list with `"command": "shell.pickFromList", "args": { "list": "Papers" }`.
-- A list has 1000 rows at most.
-
-## Emails you send often
-
-```json
-"share.mails": [
-    { "title": "Send Mail to Work", "to": "me@example.com", "subject": "For work" }
-]
-```
-
-Select files in Finder and pick Send Mail to Work: a new email opens with the files, the address and the subject. You check it and send it. Without files it takes the selected text, or the address of the page in front.
-
-## What a command requires
-
-Conditions that have to be true before a command runs. Every command has the setting `<command>.requires` for them. It takes the place of what the plugin says, and `[]` requires nothing. The program that a whole plugin needs stays required. This is still an experiment, so the settings may change.
-
-```json
-"plex.watch.requires": ["tailscaleOn", "filmServerOn", "wiimSource == 'HDMI'"],
-"contextKeys": {
-    "filmServerOn": {
-        "title": "Film Server",
-        "check": "curl -sf -m 4 http://films.example:32400/identity",
-        "hint": "start Plex on the server"
-    }
-}
-```
-
-A condition is a [when clause](#keys) over context keys. `when` only offers a command while the condition is true; `requires` makes it true first. The conditions are met one after the other, however the command is run. `"a && b"` is the same as two conditions.
-
-- `tailscaleOn` and `wiimSource == 'HDMI'` can be changed: the context key names the command for it. `plex.watch` and `wiimSource` come with the [Spoons MediaStack and WiiM](#other-spoons). The launcher runs that command, looks every second whether the condition is true, and gives up after 30 seconds. That command can require something itself: with `"wiim.source.requires": ["tailscaleOn"]`, everything that needs the source gets Tailscale too.
-- The key of a program, such as `ripgrepInstalled`, is only checked, and at once: without the program the command is marked and comes last, except in a list whose commands you named yourself.
-- Any other condition, such as `!tailscaleOn`, is only checked.
-- A context key that gives no value counts as not true, also with `!`.
-
-`contextKeys` adds context keys of your own, which work in `when` clauses too. A global key cannot wait for a check, so its `when` cannot use them. `check` is a command line that succeeds while the key is true; it has five seconds. With `command` and `args` the launcher can make it true. For a command line that is `shell.run`:
-
-```json
-"contextKeys": {
-    "dockerOn": { "title": "Docker", "check": "docker info", "command": "shell.run", "args": { "cmd": "open -a OrbStack" } }
-}
-```
-
-## Your own actions
-
-An action is offered for a text, a file or a link: with `cmd+k` on a row, and with `cmd+.` for what is in front.
-
-```json
-"actions.own": [
-    { "title": "Open Ticket", "for": "text", "match": "[A-Z]+-[0-9]+", "open": "https://example.com/browse/${0}" },
-    { "title": "Count Lines", "for": "file", "cmd": "wc -l ${path}" },
-    { "title": "Save in the Web Archive", "for": "link", "open": "https://web.archive.org/save/${url}" }
-]
-```
-
-- `${text}`, `${path}` and `${url}` are what the action is for. `${0}` is what `match` found, `${1}` its first group.
-- Each action has one of `open` (an address or a file), `cmd` (a command line) and `command` (a command of the launcher).
-- "Add to the Right-Click Menu" adds an entry to the menus of other apps, which opens these actions.
-
-## Tasks of a project
-
-"Run Task…", in the actions of a project, lists the tasks in its `.vscode/tasks.json`. The first time, it asks whether you trust the file, and again when the file has changed.
-
-## Aliases, favorites and fallbacks
-
-```json
-"aliases.commands": [{ "alias": "lh", "command": "windows.leftHalf" }],
-"favorites.commands": ["system.lockScreen", { "command": "quickOpen", "args": { "picker": "files" }, "title": "Files" }],
-"quickOpen.fallbacks": ["browser.searchWeb", "claude.ask"],
-"quickOpen.without": ["system.shutDown"]
-```
-
-- `quickOpen.without` switches commands off: no list shows them and [Voice](using.md#voice) does not find them. Their keys still run them. The switch of a command in the settings window writes it.
-- An alias puts its command first when it is typed as it is.
-- Favorites come first in the first list while nothing is typed. `cmd+k` adds, moves and removes them. A list is `quickOpen` with its name as `picker`, or with the `keys` that lead to a group of keybindings; `icon` changes its icon. If you set `sections` for `root` yourself, add `{ "source": "favorites", "title": "Favorites" }`, and `{ "source": "calendar.next", "title": "Next Event" }` for the next event.
-- Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
-
-## Search and ranking
-
-These settings are on the page Search of the settings window.
-
-| Setting | Values |
-|---|---|
-| `quickOpen.matchType`: how a text finds a row | `fuzzy` (default): other letters may stand between the typed ones, so `stdio` finds Visual Studio Code. `words`: the letters stand together, or each part starts a word, so `vsc` finds it. `contiguous`: the letters stand together, so `stud` finds it |
-| `quickOpen.smartCase` | `false` (default): capitals make no difference. `true`: once you type a capital, capitals and small letters must all be as in the title. Accents never count: `zurich` finds Zürich |
-| `quickOpen.matchStrictness`: how loose a fuzzy match can be | `medium` (default): most letters stand together or start words. `low`: they can be anywhere in the title, in their order |
-| `quickOpen.typoTolerance` | From `0` to `4` (default `2`): when nothing is found, so many mistakes in a word are allowed, one for every four letters. `settigns` finds System Settings |
-| `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. The launcher has many already, such as `restart, reboot` and `settings, preferences` ([the list](../CommandLayer.spoon2/core/synonyms.js)) |
-| `ranking.usage`: which of the rows you used come first | `recency` (default): used last. `frequency`: used most. `frecency`: used often, where older use counts less |
-| `ranking.history` | How many of the rows you used come first (`50`), with nothing typed or where your use decides first |
-| `ranking.unused`: the order of the rows you did not use | `given` (default): as the list gives them, commands and apps by name. `alphabetical`: all by name |
-| `ranking.sections` | `true` (default) says where the rows you used begin, and where the others do. While you type it does so with `"ranking.whenTyped": "first"`, as in VS Code; otherwise the used rows are among the others |
-| `ranking.whenTyped`: what your use does once you type | `ignore`: nothing. `tiebreak`: decides between equal matches. `bonus` (default): counts beside the match. `first`: used rows come before all others that match |
-| `ranking.learn`: puts first what you picked for the same text before | `true` (default), `false` |
-| `quickOpen.ranker`: what orders the rows | `ranking` (default), a ranker of a [plugin](plugins.md), or empty for the match alone |
-
-With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has these letters together, `^map` starts with them, `git !push` is without push, and `maps | mail` is either.
-
-The table "Like Other Tools" on that page has settings that come close to VS Code, Albert, zoxide, rofi, Raycast, Flow Launcher, PowerToys Run, fzf and dmenu. Use sets a whole row. It is not exact: a tool can have scores of its own, and Spotlight, Alfred and LaunchBar do not say how they order.
-
-The actions of `cmd+k` keep their place. What you used is kept in `state.json`.
+An arrow marks a tile that opens another list, and a pin marks one that keeps the tiles open.
 
 ## Lists and their order
 
-A list has a name and, usually, a prefix. `pickers` in `settings.json` changes a list or adds one:
+A list has a name and, usually, a prefix. In the settings a list is called a picker: `pickers` in `settings.json` changes a list or adds one:
 
 ```json
 "pickers": {
     "root": {
         "sections": [
+            { "source": "calendar.next", "limit": 1, "title": "Next Event" },
+            { "source": "favorites", "limit": 50, "title": "Favorites" },
             { "source": "projects", "limit": 3, "title": "Projects" },
             { "source": "browser.tabs", "limit": 3, "title": "Tabs" }
         ]
@@ -496,8 +247,9 @@ A list has a name and, usually, a prefix. `pickers` in `settings.json` changes a
 }
 ```
 
-- `root` is the list without a prefix, the first list. `sections`: what comes first while nothing is typed; the rest follows. The source has to be part of the list.
+- `root` is the list without a prefix, the first list. `sections`: what comes first while nothing is typed; the rest follows. Yours replace the shipped ones, which are Next Event and Favorites, so keep those that you want. A source has to be part of the list, and shows 3 rows unless `limit` says more.
 - `"without": ["appmenus", "git.init"]` leaves a source, a command or another list out of a list. In the settings window these are switches.
+- `"enabled": false` switches a list off.
 - `work` is a new list with the rows of two sources. With `"order": "given"` they stay in the order of `sources` while nothing is typed; without it, the rows you used come first.
 - Once you type, `order` has no effect. [Search and ranking](#search-and-ranking) decides.
 
@@ -507,11 +259,11 @@ A list has a name and, usually, a prefix. `pickers` in `settings.json` changes a
 "projects.folders": ["~/Git", "~/dotfiles"]
 ```
 
-Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. New kinds of rows come from a [plugin](plugins.md).
+Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. New kinds of rows come from a [plugin](plugins.md). An editor completes the other names, if `settings.json` starts with [`"$schema"`](#files).
 
-## Lists of commands
+### Lists of commands
 
-`commands` gives a list a fixed set of commands. With `"presenter": "keyPanel"` they are drawn as tiles, and one key runs a command. This needs the Spoon [KeyPanel](#tiles). The tiles do not take the focus from the app in front. In `settings.json`:
+`commands` gives a list a fixed set of commands. With `"presenter": "keyPanel"` they are drawn as tiles, and one key runs a command. This needs the Spoon [KeyPanel](#tiles); without it you get a list with a search field. The tiles do not take the focus from the app in front. In `settings.json`:
 
 ```json
 "pickers": {
@@ -543,13 +295,17 @@ Two such lists are included: Media: Show Controls, drawn as tiles, and Window: S
 "pickers": { "windows.controls": { "presenter": "keyPanel" } }
 ```
 
+### A grid
+
 `"presenter": "grid"` shows a list as a grid, with the search field above it. This is for rows that you find by their picture, and needs the Spoon [RichChooser](#a-list-drawn-by-richchooser) 0.24 or newer; without it you get the plain list. `icons ` and `screenshots ` are grids. The arrow keys move in the grid, so left and right do not move in the text. `""` makes a grid a list again:
 
 ```json
 "pickers": { "files.downloads": { "presenter": "grid" }, "icons": { "presenter": "" } }
 ```
 
-The Home list (View: Show Home) leads to other lists. Its rows are yours to set:
+### Home
+
+The Home list (View: Show Home) leads to other lists. Its rows are yours to set. `sound` is the list made [above](#lists-of-commands):
 
 ```json
 "pickers": {
@@ -563,36 +319,59 @@ The Home list (View: Show Home) leads to other lists. Its rows are yours to set:
 }
 ```
 
-## Key sequences
+## Search and ranking
 
-A key in `keybindings.json` can be followed by letters or digits. It needs `"global": true`. After the first key, tiles show the keys that can follow. This needs the Spoon [KeyPanel](#tiles):
+These settings are on the page Search of the settings window.
+
+| Setting | Values |
+|---|---|
+| `quickOpen.matchType`: how a text finds a row | `fuzzy` (default): other letters may stand between the typed ones, so `stdio` finds Visual Studio Code. `words`: the letters stand together, or each part starts a word, so `vsc` finds it. `contiguous`: the letters stand together, so `stud` finds it |
+| `quickOpen.smartCase` | `false` (default): capitals make no difference. `true`: once you type a capital, capitals and small letters must all be as in the title. Accents never count: `zurich` finds Zürich |
+| `quickOpen.matchStrictness`: how loose a fuzzy match can be | `medium` (default): most letters stand together or start words. `low`: they can be anywhere in the title, in their order |
+| `quickOpen.typoTolerance` | From `0` to `4` (default `2`): when nothing is found, so many mistakes in a word are allowed, one for every four letters. `settigns` finds System Settings |
+| `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. The launcher has many already, such as `restart, reboot` and `settings, preferences` ([the list](../CommandLayer.spoon2/core/synonyms.js)) |
+| `ranking.usage`: which of the rows you used come first | `recency` (default): used last. `frequency`: used most. `frecency`: used often, where older use counts less |
+| `ranking.history` | How many of the rows you used come first (`50`), with nothing typed or where your use decides first |
+| `ranking.unused`: the order of the rows you did not use | `given` (default): as the list gives them, commands and apps by name. `alphabetical`: all by name |
+| `ranking.sections` | `true` (default) says where the rows you used begin, and where the others do. While you type it does so with `"ranking.whenTyped": "first"`, as in VS Code; otherwise the used rows are among the others |
+| `ranking.whenTyped`: what your use does once you type | `ignore`: nothing. `tiebreak`: decides between equal matches. `bonus` (default): counts beside the match. `first`: used rows come before all others that match |
+| `ranking.learn`: puts first what you picked for the same text before | `true` (default), `false` |
+| `quickOpen.ranker`: what orders the rows | `ranking` (default), a ranker of a [plugin](plugins.md), or empty for the match alone |
+
+With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has these letters together, `^map` starts with them, `git !push` is without push, and `maps | mail` is either.
+
+The table "Like Other Tools" on that page has settings that come close to VS Code, Albert, zoxide, rofi, Raycast, Flow Launcher, PowerToys Run, fzf and dmenu. Use sets a whole row. It is not exact: a tool can have scores of its own, and Spotlight, Alfred and LaunchBar do not say how they order.
+
+The actions of `cmd+k` keep their place. What you used is kept in `state.json`.
+
+## Aliases, favorites and fallbacks
 
 ```json
-{ "key": "ctrl+alt+k h", "command": "workbench.showHome", "global": true },
-{ "key": "ctrl+alt+k m p", "command": "media.playPause", "global": true },
-{ "key": "ctrl+alt+k m n", "command": "media.nextTrack", "global": true },
-{ "key": "ctrl+alt+k r", "command": "quickOpen", "args": { "query": "recent " }, "global": true }
+"aliases.commands": [{ "alias": "lh", "command": "windows.leftHalf" }],
+"favorites.commands": ["system.lockScreen", { "command": "quickOpen", "args": { "picker": "files" }, "title": "Files" }],
+"quickOpen.fallbacks": ["browser.searchWeb", "claude.ask"],
+"quickOpen.without": ["system.shutDown"]
 ```
 
-The tiles appear after 0.2 seconds (`quickOpen.guideDelay`); the keys work before that. A group of keys gets a name in `settings.json`:
+- An alias puts its command first when it is typed as it is.
+- Favorites come first in the first list while nothing is typed. `cmd+k` adds, moves and removes them. A list is `quickOpen` with its name as `picker`, or with the `keys` that lead to a group of keybindings; `icon` changes its icon.
+- Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
+- `quickOpen.without` switches commands off: no list shows them and [Voice](using.md#voice) does not find them. Their keys still run them. The switch of a command in the settings window writes it.
+
+## Look
+
+### Opening
 
 ```json
-"quickOpen.keyGroups": { "ctrl+alt+k m": { "title": "Media", "icon": { "symbol": "play" } } }
+"quickOpen.screen": "mouse",
+"quickOpen.preserveInput": 90
 ```
 
-An arrow marks a tile that opens another list, and a pin marks one that keeps the tiles open.
-
-## Preview
-
-This is experimental and off at first:
-
-```json
-"quickOpen.preview": true
-```
-
-A pane to the right of the list then shows what is in the highlighted row: the start of a text file, a picture, the first page of a PDF, the names in a folder, or the lines around a line found with "Search In…". It needs room beside the list, so a wide list leaves it out. A file that is only in the cloud is not downloaded for it.
-
-## Style
+- `quickOpen.screen`: the screen the launcher opens on: `focusedWindow` (the default), `mouse` or `primary`.
+- `quickOpen.preserveInput`: for how many seconds your text comes back after you close the launcher without a pick. `0` always opens the launcher empty.
+- `quickOpen.showToggled`: On or Off beside a command that switches something, such as Toggle Dark Mode. `false` leaves it out.
+- `quickOpen.showKeybindings`: `false` leaves out the key beside a command. RichChooser draws it as keys at the right.
+- `quickOpen.compact`: `true` shows only the search field until you type. Arrow down shows the list.
 
 ### A list drawn by RichChooser
 
@@ -624,7 +403,7 @@ The Spoon [RichChooser](https://github.com/saemeon/Spoons2#richchooser) draws th
 
 ### Tiles
 
-- Tiles need the Spoon KeyPanel, version 0.5 or newer, [loaded in your `init.js`](#other-spoons). Without it, their lists are drawn with a search field.
+- Tiles need the Spoon KeyPanel, version 0.5 or newer, [loaded in your `init.js`](#other-spoons).
 - They have the theme of [the list](#a-list-drawn-by-richchooser): `richchooser.theme` and `richchooser.lightTheme`. The display of [Voice](using.md#voice) has it too, with VoiceInput 0.2 or newer.
 
 ### The simple list
@@ -639,11 +418,245 @@ Without RichChooser, the plugin Hammerspoon Chooser draws the list. It has setti
 
 - `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
 
-## Menu bar
+### Preview
+
+This is experimental and off at first:
+
+```json
+"quickOpen.preview": true
+```
+
+A pane to the right of the list then shows what is in the highlighted row: the start of a text file, a picture, the first page of a PDF, the names in a folder, or the lines around a line found with "Search In…". It needs room beside the list, so a wide list leaves it out. A file that is only in the cloud is not downloaded for it.
+
+### Menu bar
 
 An item in the menu bar opens the launcher, its settings and your files, shows problems and reloads. Its sign changes when one of your files has a mistake. `"menubar.enabled": false` removes it; `menubar.commands` sets its entries: a command's id, `{ "command", "title", "args" }`, or `"-"` for a line.
 
-## When you are free
+## Your own entries
+
+### Placeholders
+
+They work in links, snippets, [templates for new files](#new-files), shell commands, [lists from a command line](#lists-from-a-command-line), [your own actions](#your-own-actions) and AppleScripts. In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
+
+Without a value, such as `${selectedText}` with nothing selected, nothing is opened, pasted or made. Only a shell command runs all the same, with an empty text in that place.
+
+| Placeholder | What it becomes |
+|---|---|
+| `${query}` | The text you type. Only in links and in [`spoons.methods`](#the-actions-of-a-spoon) |
+| `${selectedText}` | The selected text |
+| `${clipboard}` | The text you copied. A copy from a password manager is left out |
+| `${url}`, `${pageTitle}` | The page in front, in a browser |
+| `${date}` | Today, as `2027-01-31` |
+| `${date:D MMMM YYYY}` | Today in another form |
+| `${date+7d}`, `${date-1M:MMMM}` | Another day: here in a week, and the month before |
+| `${input:Which host}` | A text that you are asked for. Not in your own actions and lists |
+| `${pick:one,two}` | A choice that you are asked for. Not in your own actions and lists |
+
+Every other context key works as well. "Inspect Context Keys" lists them all with their value now.
+
+**The form of a date**
+
+| Letters | Meaning |
+|---|---|
+| `YYYY`, `YY` | Year |
+| `MMMM`, `MMM`, `MM`, `M` | Month: name, short name, two digits, number |
+| `DD`, `D` | Day |
+| `dddd`, `ddd` | Day of the week: name, short name |
+| `HH`, `H`, `hh`, `h`, `A` | Hour to 23, hour to 12, AM or PM |
+| `mm`, `ss` | Minutes, seconds |
+| `[at]` | A text that stays as it is |
+
+Steps are in `y`, `M`, `w`, `d`, `h` and `m`: years, months, weeks, days, hours and minutes. Several work too: `${date+1M-1d}`.
+
+**Modifiers** change a value. They have the names of VS Code's snippets, and `trim` is added:
+
+- `${selectedText:/upcase}`, `/downcase`, and `/capitalize` for the first letter.
+- `${clipboard:/trim}` without the space around it.
+- Several, one after the other: `${clipboard:/trim:/downcase}`.
+
+### Links
+
+```json
+"quicklinks.links": [
+    { "title": "Hammerspoon Documentation", "url": "https://www.hammerspoon.org/docs/" },
+    { "title": "Search GitHub", "url": "https://github.com/search?q=${query}", "prefix": "gh " },
+    { "title": "Look Up in Scholar", "url": "https://scholar.google.com/scholar?q=${selectedText}" }
+]
+```
+
+These web searches are there at first:
+
+| Link | Prefix |
+|---|---|
+| Search Google Scholar | `scholar ` |
+| Search GitHub | `github ` |
+| Search GitHub Repositories | |
+| Search npm | `npm ` |
+| Search MDN | `mdn ` |
+| Search Stack Overflow | `stackoverflow ` |
+
+A list of your own in `settings.json` takes their place, so copy those that you want to keep. In the settings window they are rows: change one, take it out, or add your own beside them. `[]` leaves no link.
+
+`${query}` is what you type. With the example above, `gh hammerspoon` searches at once. The other [placeholders](#placeholders) work too.
+
+Two more fields say how a link opens:
+
+```json
+"quicklinks.links": [
+    { "title": "Mail", "url": "https://mail.example.com", "revealIfOpen": true },
+    { "title": "Shared Calendar", "url": "https://calendar.example.com", "application": "org.mozilla.firefox" }
+]
+```
+
+- `revealIfOpen` goes to the tab that shows the page, when there is one. It looks in Safari and in the Chromium browsers that run. The address has to be the same. A `/` at the end does not count, and a part after `#` counts only when your link has one. A page that sends you on to another address is not found.
+- `application` is the bundle id of the app that opens the link, in place of your browser. `osascript -e 'id of app "Firefox"'` prints the one of Firefox. With both fields, only the tabs of that app are looked at.
+
+### Snippets
+
+Texts that you write often. Pick one in the launcher and it is pasted into the app in front.
+
+```json
+"snippets.snippets": [
+    { "title": "Signature", "body": ["Kind regards", "Ada"] },
+    { "title": "Meeting Notes", "body": "# ${input:Topic}\n${date:D MMMM YYYY}\n\n" },
+    { "title": "Quote", "body": "> ${clipboard:/trim}" }
+]
+```
+
+- `body` is a text, or a list of its lines. Its [placeholders](#placeholders) are filled in first. When one has no value, or you leave a question, nothing is pasted.
+- The text goes through the clipboard and stays there.
+- "Insert Snippet…" shows only the snippets. A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Signature" }`.
+- A snippet does not appear by itself while you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows the snippets that you gave it beside your own. It pastes them as they are, without placeholders. The Spoon's own `!date`, `!time` and `!ts` are not shown.
+- If [Raycast](https://www.raycast.com) keeps your snippets, "Search Snippets" opens its search.
+
+### Shell commands
+
+```json
+"shell.commands": [
+    { "title": "Flush DNS", "cmd": "dscacheutil -flushcache" },
+    { "title": "Count Words", "cmd": "echo ${selectedText} | wc -w" },
+    { "title": "Disk Usage", "cmd": "du -sh ~/${pick:Desktop,Documents,Downloads}/*", "output": "window" },
+    { "title": "Look Up a Host", "cmd": "dig +short ${input:Which host}", "output": "window" }
+]
+```
+
+- A [placeholder](#placeholders) is written as one quoted word, so that no text can run as a command. Do not put quotes around it: inside quotes, backticks, a comment, `$((…))` or a here-document the command does not run, and the launcher says so.
+- `output`: `"alert"` shows the last line for a moment, `"window"` all of it.
+
+A command with more than one question asks them together, in a small window. Return runs it, escape leaves it. `"form.enabled": false` asks one after the other in the launcher.
+
+### Lists from a command line
+
+A list from a command line: each line that it prints is a row.
+
+```json
+"shell.lists": [
+    { "title": "Papers", "cmd": "ls -d ~/Papers/*.pdf", "prefix": "papers " },
+    { "title": "Branches", "cmd": "git branch --format='%(refname:short)'", "cwd": "~/Code/site",
+      "command": "shell.run", "args": { "cmd": "git -C ~/Code/site switch ${line}" } }
+]
+```
+
+- Pick Papers in the launcher and its rows appear, or type `papers ` and a part of a name.
+- A row that is a file or a folder has the actions of one with `cmd+k`. Return opens a file, a folder or a web address, and copies any other text.
+- `command` and `args` run something else with the row. `${line}` is the row's line. In a `cmd` it is one quoted word.
+- A key opens a list with `"command": "shell.pickFromList", "args": { "list": "Papers" }`.
+- A list has 1000 rows at most.
+
+### AppleScripts
+
+Each script is a row in the launcher:
+
+```json
+"applescript.scripts": [
+    { "title": "Say What I Copied", "script": "say ${clipboard}" }
+]
+```
+
+### Your own actions
+
+An action is offered for a text, a file or a link: with `cmd+k` on a row, and with `cmd+.` for what is in front.
+
+```json
+"actions.own": [
+    { "title": "Open Ticket", "for": "text", "match": "[A-Z]+-[0-9]+", "open": "https://example.com/browse/${0}" },
+    { "title": "Count Lines", "for": "file", "cmd": "wc -l ${path}" },
+    { "title": "Save in the Web Archive", "for": "link", "open": "https://web.archive.org/save/${url}" }
+]
+```
+
+- `${text}`, `${path}` and `${url}` are what the action is for. `${0}` is what `match` found, `${1}` its first group.
+- Each action has one of `open` (an address or a file), `cmd` (a command line) and `command` (a command of the launcher, with its `args`).
+- Without `for` it is offered for all three. `when` is a further [condition](#keys). `"output": "window"` shows all that `cmd` prints.
+- "Add to the Right-Click Menu" adds an entry to the menus of other apps, which opens the list Context, with these actions first.
+
+### Emails you send often
+
+```json
+"share.mails": [
+    { "title": "Send Mail to Work", "to": "me@example.com", "subject": "For work" }
+]
+```
+
+Select files in Finder and pick Send Mail to Work: a new email opens with the files, the address and the subject. You check it and send it. Without files it takes the selected text, or the address of the page in front.
+
+### New files
+
+"New File from Template…" copies a file from `templates/` in [the launcher's folder](#files). Each file there is a template, and so is a document that macOS keeps as a folder.
+
+```json
+"files.templatesFolder": "~/Documents/Templates",
+"files.afterNew": "edit"
+```
+
+- `files.afterNew` says what happens with a new file, also an empty one: `open` (default) opens it in its default app, `edit` in your code editor, and `reveal` shows it in Finder.
+- In a text, the [placeholders](#placeholders) are filled in. One that the launcher does not know stays, such as `${HOME}` in a script. One that it knows is always filled in, such as `${url}`. If it has no value, such as `${selectedText}` with nothing selected, you read so and no file is made.
+- A key can make a file from one template: `"command": "files.newFileFromTemplate", "args": { "template": "Letter.docx" }`. It asks for the rest.
+
+### Rewriting a text
+
+What [Apple's language model](using.md#rewriting-a-text) can do with the selected text is a list. Yours replaces the shipped one, so keep the entries that you use:
+
+```json
+"rewrite.prompts": [
+    { "title": "Fix Spelling and Grammar", "prompt": "Correct every mistake in spelling, grammar, verb forms, agreement, word order and punctuation. Change nothing that is correct.", "keepsLength": true },
+    { "title": "More Polite", "prompt": "Make the text more polite. Keep the meaning and every fact." }
+]
+```
+
+- `prompt` says what to do. That the language stays and that only the text comes back is added to it. Short prompts work best.
+- `keepsLength` changes nothing when the answer has other lines than the text or is much shorter or longer.
+- Each entry is a row in the launcher. A key can name one: `"command": "rewrite.text", "args": { "prompt": "More Polite" }`.
+
+### Questions for an AI app
+
+"Ask about Selected Text…" offers a list of questions. `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts` are those of each app. Yours replace the shipped ones:
+
+```json
+"claude.prompts": ["Explain this", "Find the weak point of this argument"]
+```
+
+### Tasks of a project
+
+"Run Task…", in the actions of a project, lists the tasks in its `.vscode/tasks.json`. The first time, it asks whether you trust the file, and again when the file has changed.
+
+## Smaller settings
+
+### Append to the clipboard
+
+[Append to Clipboard](using.md#collecting-quotes) has no key at first. This one, in `keybindings.json`, works in every app:
+
+```json
+{ "key": "ctrl+alt+c", "command": "selection.appendToClipboard", "global": true }
+```
+
+What stands between two texts is a setting, a blank line at first. `\n` is a new line:
+
+```json
+"selection.appendSeparator": "\n\n---\n\n"
+```
+
+### When you are free
 
 "Copy When I Am Free" names the free times within these hours and days:
 
@@ -659,6 +672,36 @@ An item in the menu bar opens the launcher, its settings and your files, shows p
 
 ```json
 { "key": "ctrl+alt+f", "command": "calendar.copyFreeTimes", "args": { "days": 3 }, "global": true }
+```
+
+## What a command requires
+
+Conditions that have to be true before a command runs. Every command has the setting `<command>.requires` for them. It takes the place of what the plugin says, and `[]` requires nothing. The program that a whole plugin needs stays required. This is still an experiment, so the settings may change.
+
+```json
+"plex.watch.requires": ["tailscaleOn", "filmServerOn", "wiimSource == 'HDMI'"],
+"contextKeys": {
+    "filmServerOn": {
+        "title": "Film Server",
+        "check": "curl -sf -m 4 http://films.example:32400/identity",
+        "hint": "start Plex on the server"
+    }
+}
+```
+
+A condition is a [when clause](#keys) over context keys. `when` only offers a command while the condition is true; `requires` makes it true first. The conditions are met one after the other, however the command is run. `"a && b"` is the same as two conditions.
+
+- `tailscaleOn` and `wiimSource == 'HDMI'` can be changed: the context key names the command for it. `plex.watch` and `wiimSource` come with the [Spoons MediaStack and WiiM](#other-spoons). The launcher runs that command, looks every second whether the condition is true, and gives up after 30 seconds. That command can require something itself: with `"wiim.source.requires": ["tailscaleOn"]`, everything that needs the source gets Tailscale too.
+- A key such as `ripgrepInstalled` says whether a program is there. It is only checked. Without the program, the command says what it needs and comes last. In a list whose commands you named, it keeps its place.
+- Any other condition, such as `!tailscaleOn`, is only checked.
+- A context key that gives no value counts as not true, also with `!`.
+
+`contextKeys` adds context keys of your own, which work in `when` clauses too. A global key cannot wait for a check, so its `when` cannot use them. `check` is a command line that succeeds while the key is true; it has five seconds. With `command` and `args` the launcher can make it true. For a command line that is `shell.run`:
+
+```json
+"contextKeys": {
+    "dockerOn": { "title": "Docker", "check": "docker info", "command": "shell.run", "args": { "cmd": "open -a OrbStack" } }
+}
 ```
 
 ## Other Spoons
