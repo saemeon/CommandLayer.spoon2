@@ -345,6 +345,8 @@ done when: seen on screen (owner)
 - [ ] Start Focus…: without a shortcut it says what to make; with `Focus Work`, made by the steps in the docs, a Focus of 2 minutes starts and ends; one that ends after midnight
 - [ ] Dismiss Notifications on a banner, on an alert with buttons such as Reply, on a stack, and with nothing there
 - [ ] Move Favorite Up and Down several steps, close the launcher: the order is in `settings.json`, with its comments
+- [ ] `clipboard ` for the first time: macOS asks for access to data from other apps, and the list is there after Allow; after Don't Allow a message says what to do; whether macOS asks again after Hammerspoon 2 was quit
+- [ ] `clipboard `: paste a formatted text, a link, two files from Finder and a picture; a file shows its name; a password copied from the password manager is not there
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database

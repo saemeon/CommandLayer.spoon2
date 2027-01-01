@@ -1873,3 +1873,7 @@ The owner made one shortcut with two automations, an app that opens and a time o
 - macOS has no call for a Focus, so Start Focus runs a shortcut of the person's and gives it the time at which it ends. Not tried: whether the Time field of Set Focus takes that text.
 - Notifications are closed through `hs.ax`, as ShutUpMac does. Only an action whose whole name is Close or Clear All is run, never a button of the app. Not tried on macOS 27.2.
 - A new order of favorites is written once the launcher has closed, as writing the settings closes it.
+
+## [2027-01-01] done | What Maccy keeps, as rows (0.141.0)
+`clipboard ` reads Maccy's database, read only: Maccy has no AppleScript or URL scheme, and its actions for Shortcuts give one copy at a time. macOS should ask for access to data from other apps; not seen yet. The table layout comes from Maccy's published source, and the owner's history was not opened.
+- A pick goes through `quickOpen.acceptWithoutHistory`, and the recent commands, favorites and keys leave such a row out, so nothing of a copy is kept.

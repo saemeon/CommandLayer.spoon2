@@ -23,6 +23,7 @@ A prefix of a word ends with a space.
 | `calendar ` | Calendar | [Calendar](#calendar) |
 | `chatgpt ` | ChatGPT: Ask… | [ChatGPT](#chatgpt) |
 | `claude ` | Claude: Ask… | [Claude](#claude) |
+| `clipboard ` | Clipboard | [Maccy](#maccy) |
 | `collection ` | Collection | [Collection](#collection) |
 | `color ` | Colours | [Colours](#colours) |
 | `context ` | Context | [Context](#context) |
@@ -472,9 +473,16 @@ Prefix: `linear `
 
 ### Maccy
 
-Opens the clipboard history of the app Maccy, which keeps, searches and pastes what you copied.
+Lists what the app Maccy keeps of your clipboard, and pastes a copy again. Maccy does the keeping; its history is only read, and the launcher remembers nothing of it. Opens Maccy's own window too.
 
 Needs Maccy: brew install --cask maccy.
+
+Prefix: `clipboard `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `maccy.limit` | `200` | How many of the latest copies are listed. Pinned ones are always there. |
+| `maccy.showInFirstList` | `false` | Whether copies that match are in the first list too, once you typed 3 letters. An old password can then appear while you look for something else. |
 
 ### Media
 

@@ -34,7 +34,7 @@ For example, you type `pull`. The list shows "Git: Pull" first. You pick it and 
 
 A new tool needs only a small plugin: more than half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
 
-The launcher stays a launcher. It has no AI chat, clipboard history or notes of its own: a Spoon or an app does that, and a command opens it. [Where the limits are](docs/how-it-works.md#where-the-limits-are)
+The launcher stays a launcher. It has no AI chat, clipboard history or notes of its own: a Spoon or an app does that, and the launcher opens it or lists what it keeps. [Where the limits are](docs/how-it-works.md#where-the-limits-are)
 
 [How it works in detail](docs/how-it-works.md)
 
