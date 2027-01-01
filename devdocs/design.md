@@ -415,7 +415,8 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.fs.read(path)`, `.exists`, `.isDirectory`, `.list`, `.modified` | Files, synchronous. `read` gives `null` for a missing file. A symbolic link is followed. |
 | `host.userDir()`, `host.readUserFile(name)`, `host.writeUserFile(name, text)` | The person's folder. |
 | `host.open(target, { bundle, application, reveal, text })` | `/usr/bin/open`; `target` is a path, a URL or a list. Resolves with `{ code, stdout, stderr }`. |
-| `host.clipboard.read()`, `.write(text)`, `.writeFiles(paths)`, `.readHTML()` | The clipboard as text, and files as Finder copies them. `readHTML` gives the formatted form or `null`; ask the context key `clipboard` first, which is unset for a private copy. |
+| `host.clipboard.read()`, `.write(text)`, `.writePrivate(text)`, `.writeFiles(paths)`, `.readHTML()` | The clipboard as text, and files as Finder copies them. `writePrivate` sets the marker of nspasteboard.org, and the context key `clipboard` is unset for it. `readHTML` gives the formatted form or `null`; ask the context key `clipboard` first, which is unset for a private copy. |
+| `host.network.localAddress()` | The IP address on the interface that leads to the internet, or `null`. |
 | `host.ejectable()` | `{ path, name, isLocal, size }` of each volume that can be ejected. |
 | `host.largeType.show(text)`, `.hide()` | A text in large letters over the screen, until a click or escape. |
 | `host.applications.running()`, `.frontmost()` | `{ id, name, pid, path, hidden }`; `id` is the bundle id. |
@@ -436,6 +437,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.secrets.get(key)`, `.keys()`, `.ask(key, title, description)`, `.delete(key)` | Secret settings by `<plugin>.<key>`. `get` is a promise, `keys` names those that are set, `ask` shows the dialog and resolves with whether one was saved. A plugin uses `cl.secrets`; this is for the kernel and the settings window. |
 | `host.openers(target)` | The apps that open a path or URL as `{ path, name, isDefault }`. |
 | `host.selection.read()` | The text selected in the app in front, through macOS's accessibility interface; `null` for none, a password field or while Secure Input is on. |
+| `host.fileDialog.isOpen()`, `.pathField()`, `.type(text)` | Whether an Open or Save dialog of macOS is in front; the text in its field Go to the Folder, `null` while that field has no focus; types a text where the focus is. |
 | `host.ambient.clipboardText(privateTypes)`, `.online()`, `.stopWatching()` | The clipboard as text, `null` for a private copy, whose text is never read; whether there is a route to the internet, a promise until macOS has reported once. |
 | `host.secureInput()` | `{ app }` while Secure Input is on, else `null`. Ask it at the moment of a key press: the context key keeps its first value for the whole open. |
 | `host.webview.open(page)`, `.close()` | One window with a web page, which gets no way to call Hammerspoon; `false` before macOS 26. |
@@ -614,7 +616,10 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | Plugin | Item kinds | Context keys | Commands run by id |
 |---|---|---|---|
 | `apps` | `app` | `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning` | `apps.open`, `apps.toggle`, `apps.quit`, `apps.restart`, `apps.forceQuit`, `apps.hideOthers`, `apps.quitAllButThis` with `{ app }`, `apps.quitAll` |
-| `files` | `file`, `folder` (with `path`; `paths` when several) | `finderSelection`, `finderFolder` (Finder's front window) | `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` with `{ folder, name }`, `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload` |
+| `files` | `file`, `folder` (with `path`; `paths` when several) | `finderSelection`, `finderFolder` (Finder's front window) | `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` with `{ folder, name }`, `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload`, `files.pasteLatestScreenshot` |
+| `collection` | | item key `inCollection` | `collection.add` and `collection.remove` with `{ target }` (an item or a path), `collection.show`, `collection.clear`; the first row of its list is a `file` or `folder` item with every path in `paths`, as `finderSelection` has for several |
+| `filedialog` | | `hasFileDialog` | `filedialog.goTo` with `{ folder }` (an item or a path); off as shipped and not proved on screen |
+| `pdf` | | item key `isPdf`, `qpdfInstalled`, `pdftotextInstalled` | `pdf.splitPages`, `pdf.extractText`, `pdf.makeSmaller` with `{ pdf }` (an item or a path) |
 | `projects` | `project`, `remoteProject` | | `projects.open` |
 | `git` | `branch`, `stash` | item key `gitRepository` | sources `git.repositories` (`owner/name`), `git.branches`, `git.stashes` for a question after `repository` |
 | `github` | `url` | item key `githubRepository` | `github.openIssue`, `github.openPullRequest` with `{ repository }`, `github.cloneRepository` with a `url` or `tab` item; sources `github.myRepositories`, `github.myPullRequests`, `github.myIssues` |
@@ -627,7 +632,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
 | `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window |
-| `system` | `disk` (with `path`) | `isDark`, `showsHiddenFiles`, `stageManager` | `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy`, `system.paste` with `{ text }`, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager` |
+| `system` | `disk` (with `path`) | `isDark`, `showsHiddenFiles`, `stageManager` | `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy` with `{ text, isPrivate }`, where `isPrivate` keeps it out of clipboard histories, `system.paste` with `{ text }` or, for files, `{ paths }`, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager` |
 | `snippets` | `snippet` (without its text) | `hasSnippets`, `snippetsInstalled` | `snippets.insert` with `{ snippet }`, one of `snippets.snippets` by its title, or of the Spoon Snippets by its trigger; `snippets.open` |
 | `systemsettings` | `systemSettingsPane` (with `url`) | | `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }` |
 | `media` | | | `media.playPause`, `media.nextTrack`, `media.previousTrack`, `media.volumeUp`, `media.volumeDown`, `media.mute` (through `host.systemKeyStroke(key)`), `media.showControls`: the view `media.controls` in the key panel |
@@ -638,7 +643,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `grep` | `textMatch` (with `path`, `line`) | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
 | `selection` | `text` (with `text`) | `selectedText` (up to 1,000 characters), `wholeSelectedText` (up to 50,000), `selectionTooLong` (more than that) | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
 | `vscode` | | `vscodeInstalled` | ten commands while VS Code is in front and four from any app, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }` |
-| `urlhandler` | | | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; off as shipped |
+| `urlhandler` | | `canHaveLink` | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; `urlhandler.copyLink` with `{ row }` copies the URL of a command's row, and asks before it adds the command to that list; off as shipped |
 | `context` | | | the `context ` picker (`cmd+.`): the items of `finderSelection`, `activeTab`, `selectedText` and `focusedWindow`; a pick opens the actions |
 | `ambient` | | `clipboard` (unset for a private copy), `hostName`, `online` | |
 | `secureinput` | | `secureInput`, `secureInputApp` | while Secure Input is on, `system` warns in place of a key press that macOS would drop; `media` presses its key and warns |
@@ -648,7 +653,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `developer` | | | `developer.showLogs` (through `hammerspoon.openConsole`), `developer.setLogLevel` with `{ level }`, `developer.inspectContextKeys` with `{ key }`, `developer.showPerformance` with `{ name }`, `developer.resetPerformance` |
 | `vscodebridge` | | `vscodeBridge` | `vscodebridge.run` with `{ command, args }` (any VS Code command by id), `vscodebridge.findInFiles` and `vscodebridge.quickOpen` with `{ query }`, `vscodebridge.runTask`, `vscodebridge.runCommand`; off as shipped, needs the Command Layer extension in VS Code |
 | `menubar` | | | the item in the menu bar; the setting `menubar.commands` names its commands |
-| `settingswindow` | | `canHaveKeybinding` | `settingswindow.open`, `settingswindow.setKeybinding` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own; it alone writes the person's files, through `lib/jsoncedit.js` |
+| `settingswindow` | | `canHaveKeybinding`, `canConfigureCommand`, `canConfigurePlugin` | `settingswindow.open`, `settingswindow.setKeybinding`, `settingswindow.configureCommand` and `settingswindow.configurePlugin` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own, which gives `true` once it is written; it alone writes the person's files, through `lib/jsoncedit.js` |
 | `welcome` | | | `welcome.open`: the start page. It lists what the plugins declare (`requires`, off as shipped) and `host.permissions` |
 | `form` | | | `form.open` with `{ title, fields: [{ name, placeholder, options }] }` gives the answers by name, or nothing when it was left; `lib/fill.js` uses it for more than one question |
 | `aliases` | | | the setting `aliases.commands`, `[{ alias, command, args }]` |
@@ -684,7 +689,9 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `obsidian` | `file` (a note, with `path`) | item key `obsidianNote` | `obsidian.open` with `{ note }`, `obsidian.newNote` and `obsidian.appendToDailyNote` with `{ query }`, `obsidian.openDailyNote` |
 | `zotero` | `zoteroItem` (with `itemType`, `citationKey`, `doi`, `link`, `pdf`) | | `zotero.showItem`, `zotero.openPdf`, `zotero.copyCitationKey`, `zotero.copyReference`, `zotero.copyDoi`, `zotero.copyLink` with `{ item }`; on a row only |
 | `perplexity`, `gemini` | | | `perplexity.ask` and `gemini.ask`, `perplexity.askAboutText` and `gemini.askAboutText`, as `chatgpt`; `askInBrowser` in `lib/ask.js` opens the page |
-| `text` | | `jqInstalled`, `pandocInstalled` | `text.formatJson`, `text.minifyJson` with `{ item }`, `text.changeCase`, `text.encode`, `text.copyHash` with `{ item, form }`, `text.pastePlain`, `text.pasteMarkdown`, `text.pasteUuid` |
+| `text` | | `jqInstalled`, `pandocInstalled` | `text.formatJson`, `text.minifyJson` with `{ item }`, `text.changeCase`, `text.encode`, `text.copyHash` with `{ item, form }`, `text.pastePlain`, `text.pasteMarkdown`, `text.pasteUuid`, `text.count` with `{ item }`, `text.generatePassword` |
+| `myip` | | | `myip.copyLocal`, `myip.copyPublic`, which asks `myip.service` |
+| `rewrite` | `rewritePrompt` | `rewriteModel` | `rewrite.text` with `{ item, prompt }`, an entry of `rewrite.prompts` by its title; pastes over the selection if it is still the same, else copies |
 | `largetype` | | | `largetype.show` with `{ item }`, `largetype.showTyped` with `{ query }` |
 | `sips` | | `isPicture` of a row | `sips.resize` with `{ picture, size }`, `sips.convert` with `{ picture, format }`, `sips.rotate` with `{ picture, degrees }` |
 | `qrcode` | | | `qrcode.show` with `{ item }` |
@@ -698,7 +705,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `fm` | | | `fm.run` with `{ text }`, a sentence in any words; the matcher `fm.match` with `{ text }` |
 | `tailscale` | | `tailscaleOn` | `tailscale.up`, `tailscale.down` |
 | `imdb` | | | `imdb.search` with `{ query }` |
-| `translate` | | | `translate.text` with `{ item }`, `translate.into` with `{ item, language }` |
+| `translate` | | | `translate.text` with `{ item }`, `translate.into` with `{ item, language }`; the source `translate.answer` in the root, a `text` with the id `translation`. It waits for a pause in the typing itself, as a `delay` would hold up every other text |
 | `applescript` | `appleScript` | | `applescript.run` with `{ script, title }`; resolves with what the script returned |
 | `spoons` | `spoonAction`, `spoonMethod`, `spoonTextMethod`, `spoonList` | | `spoons.run` with `{ spoon, action }`, `spoons.call` with `{ spoon, method, args, fallback }`; `spoons.callWithText` and `spoons.pickFrom` take a row of `spoons.methods` |
 

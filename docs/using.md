@@ -7,7 +7,7 @@ This page explains what needs a word. Every plugin, prefix and setting is in the
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
 
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
-- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
+- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
 - When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [Permissions](#permissions)
 
@@ -47,6 +47,10 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 `cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud, or ask Claude, ChatGPT, Gemini or Perplexity about it.
 
 "Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again.
+
+"Configure Command" opens the settings window at a command, where it has its alias, its keys and its switch. "Configure Plugin", on a command or a list, opens the page of the plugin that brings it.
+
+"Copy Link", on a command, copies an address that runs it, with its arguments when the row has some. A Stream Deck, Karabiner, a shortcut or a note can open it. It is there while the plugin URL Handler is [on](#plugins-that-are-off). Links run only the commands in `urlhandler.commands`. For another command the launcher asks first, and adds it to that list when you say Yes. Any web page can then open such an address with arguments of its own, so allow no command that runs what its arguments say, such as `shell.run`.
 
 You can add [actions of your own](configuration.md#your-own-actions).
 
@@ -176,12 +180,32 @@ The app has to run once after each reload before its items are there. A pick sta
 
 `downloads ` lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
 
+`screenshots ` lists your screenshots, the latest first, with the same actions. "Paste Latest Screenshot" pastes the newest one into the app in front, as a file that you copied in Finder. It then stays on the clipboard.
+- The folder is the one that macOS saves screenshots in: press `shift+cmd+5`, then Options. Only screenshots that are still in that folder count.
+- While the small preview is in the corner of the screen, macOS has not saved the file yet, and the screenshot before it is pasted. To avoid the wait, switch "Show Floating Thumbnail" off in the same Options.
+- An app that takes no files pastes the name of the file, or nothing.
+
 These work on the files selected in Finder, and with `cmd+k` on any file:
 - "Quick Look" shows a file without opening it.
 - "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
 - "Compress" makes a zip file beside the files. Several files become `Archive.zip`.
 
 "New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
+
+### Collect files, then act on all
+
+"Add to Collection" is under `cmd+k` on any file or folder, and the list stays open for the next one. In Finder it takes what is selected. `collection ` shows what you collected, from as many folders as you like.
+
+- Pick "All 3 Items" and then an action, such as Copy, Compress, Move to…, Send by Email or Make Smaller. It runs on all of them, as on a selection of several files in Finder. An action that is for one file, such as Open in Terminal, takes the first. Compress takes files of one folder only.
+- "Remove from Collection" takes one out, and "Clear Collection" all. The files stay where they are.
+- A file that was moved or deleted leaves the collection. So after Move to… it is empty.
+- The collection is in memory only. It is gone when Hammerspoon reloads or your settings change.
+
+### Go to a folder in an Open or Save dialog
+
+Experimental, off at first, and not yet proved on screen: switch on the plugin Open and Save Dialogs, or set `"filedialog.enabled": true`.
+
+With such a dialog in front, open the launcher, find a folder, press `cmd+k` and pick "Go to Folder in Dialog…". The launcher opens macOS's own field for a folder (`shift+cmd+G`), types the path and presses return. It presses return only when that field holds your folder. Otherwise it stops and says so, and nothing is opened or saved. An app with a dialog of its own, not that of macOS, does not work.
 
 ## Pictures
 
@@ -190,14 +214,52 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 - The size is that of the longer side in pixels. Pick one, or type a number. A smaller picture is made larger.
 - A picture becomes PNG, JPEG, HEIC or TIFF. macOS can read WebP but not write it, so convert such a picture before you resize or rotate it.
 
+## PDFs
+
+These work on the PDFs selected in Finder, and with `cmd+k` on a PDF. The result is new and beside the original, which stays as it is. No file is ever replaced.
+
+- "Split into Pages" makes a folder, such as `report pages`, with a PDF for each page.
+- "Extract Text" makes a text file, `report.txt`. A scan is only a picture and has no text, and then no file is made.
+- "Make Smaller" makes `report small.pdf` and says both sizes.
+
+What to expect of Make Smaller:
+- It helps most with scans and photos in a high resolution. In tests, an A4-size scan page with 300 dots per inch became a quarter of its size, and one with 600 a twentieth. macOS's filter Reduce File Size draws the pictures anew with 144 dots per inch. That is good on a screen and soft on paper, so keep the original for printing.
+- A PDF of text gets a little smaller, about a tenth, and looks the same. Only qpdf packs it anew.
+- Pictures with a low resolution do not get smaller. When nothing helps, it says so and makes no file.
+- A protected PDF keeps its protection, so its pictures stay as they are. One that needs a password to open cannot be read.
+
+Split and Make Smaller need [qpdf](https://qpdf.readthedocs.io): `brew install qpdf`. Extract Text needs pdftotext: `brew install poppler`.
+
 ## Text and questions
 
 - "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result.
+- "Fix Spelling and Grammar", "Improve Writing" and "Make Shorter" [rewrite the selected text](#rewriting-a-text) in its place.
 - "Encode or Decode…" does the same for Base64 and for text in a web address. It shows each result before you pick.
 - "Copy Hash…" copies the SHA-256, SHA-512, SHA-1 or MD5 of the selected text, or of the file selected in Finder. "Paste UUID" pastes a new one.
+- "Count Words" shows the words, characters and lines of the selected text, or of the text that you copied.
+- "Generate Password" copies a new password of 20 characters. It is not shown. It is marked as private, as password managers do it, so a clipboard history such as Maccy leaves it out. `text.passwordLength` and `text.passwordSigns` change what it is made of.
 - "Paste as Plain Text" pastes what you copied without its formatting. "Paste as Markdown" keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After both, the clipboard holds the pasted form.
 - "Insert Snippet…" pastes a text of your own, with today's date, the clipboard or your answer filled in. You write them in [the settings](configuration.md#snippets), and each is also a row in the launcher. To have a text appear while you type, such as your name for `;sig`, load the Spoon [Snippets](https://github.com/treyg/hs2-spoons). Its snippets are then in the launcher too.
 - `claude `, `chatgpt `, `gemini ` and `perplexity ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts`. ChatGPT and Perplexity open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. Gemini takes no question in its address: the question is copied, and you paste it into the page.
+
+### Translating
+
+- Type a text and its language, such as `good morning in german` or `guten Morgen auf Englisch`. When you stop typing, the translation is a row. Pick it to copy it. The name of the language has to be the last word. A text that starts with a number is left to [units and dates](#sums-and-dates).
+- "Translate" translates the selected text into the first of your languages, `translate.languages`, and a text in that language into the next. "Translate Into…" asks for the language.
+
+macOS translates on this Mac. Download the languages first: System Settings, General, Language & Region, Translation Languages.
+
+### Rewriting a text
+
+Select a text in any app and pick "Fix Spelling and Grammar", "Improve Writing" or "Make Shorter". The answer replaces the selection after one to six seconds. Apple's language model on this Mac writes it, and no text leaves the Mac. The language of the text stays. You can add [your own](configuration.md#rewriting-a-text).
+
+- Undo in the app (`cmd+z`) brings the old text back. The new one stays on the clipboard.
+- Read the result. The model overlooks mistakes, above all in German, and "Improve Writing" and "Make Shorter" can change the meaning. A text that gives orders, such as "answer only with…", can mislead it.
+- A text can have 2,000 characters, as the model loses sentences of a longer one.
+- Nothing changes, and the launcher says so, when the answer is empty, when a correction has lost or gained a part, and when nothing is selected. A password field counts as nothing selected.
+- When you select something else before the answer is there, the answer is copied and not pasted.
+
+It needs macOS 27 with Apple Intelligence. Accept the model's terms once with `sudo fm license`. On a Mac without it, "Rewrite Selected Text…" says what is missing, and the others are not shown.
 
 ## Notes
 
@@ -295,6 +357,8 @@ Toggle Hidden Files shows or hides the files in Finder whose names start with a 
 Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
 
 `ports ` lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
+
+"Copy Local IP Address" copies the address of this Mac in your own network. "Copy Public IP Address" copies the one that websites see. For that it asks [ipify](https://www.ipify.org), and only when you pick it. `myip.service` names another website.
 
 ## Displays and keyboard layouts
 

@@ -3,10 +3,12 @@
 - [Settings window](#settings-window)
 - [Opening](#opening)
 - [Files](#files)
+- [Several Macs](#several-macs)
 - [Keys](#keys)
 - [Links](#links)
 - [Placeholders](#placeholders)
 - [Snippets](#snippets)
+- [Rewriting a text](#rewriting-a-text)
 - [Shell commands](#shell-commands)
 - [Your own lists](#your-own-lists)
 - [Emails you send often](#emails-you-send-often)
@@ -44,7 +46,7 @@ The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock
 | About | The version, and links to the changelog, the code and the documentation |
 
 - The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
-- "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row.
+- "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row. "Configure Command" and "Configure Plugin" open it at a command and at its plugin.
 - An entry of a list, such as a link or a shell command, is one row. Click it to edit it.
 - A mistake in your files is counted at the top and shown at its setting. One in `<command>.requires` is only in the list of problems, as these settings have no field in the window yet.
 
@@ -94,6 +96,41 @@ hs.spoons.use("CommandLayer", {
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](plugins.md#in-your-initjs).
 
 The launcher reloads the files when they are saved and shows mistakes in one alert. A wrong value is left out, and the rest counts. A file that cannot be read, for example because of a missing comma, does not count at all until you correct it: all settings are the defaults, or all your keys are gone. "Show Problems" lists every mistake. A change to a plugin needs a reload of Hammerspoon.
+
+## Several Macs
+
+The [files](#files) can lie in a repository of your dotfiles, so that every Mac has the same launcher. Set `userDir` to the folder there, or make the usual folder a link to it. With a link for each single file the launcher does not notice when `git pull` changes one: run "Command Layer: Reload" then.
+
+| Goes with the files | Stays on each Mac |
+|---|---|
+| `settings.json`, with your links, snippets, favorites and aliases | `state.json`: the rows you used and the texts you typed |
+| `keybindings.json` | `arrangements.json`: saved [window arrangements](using.md#all-windows-at-once), which name the displays of this Mac and the titles of its windows |
+| `tasks.json`, `sites/` and `plugins/` | `settings.schema.json`: the launcher writes it anew when it loads |
+| | [Keys and tokens](#keys-and-tokens), in the Keychain. Set them on each Mac |
+| | The [permissions](using.md#permissions) of macOS, the right-click menu, and the folders whose tasks you allowed |
+
+The launcher writes the three files at the right into the same folder, so name them in `.gitignore`:
+
+```
+state.json
+arrangements.json
+settings.schema.json
+```
+
+The programs that plugins call, and other Spoons, have to be on each Mac too. A favorite or a key for a file or a folder holds its full path, so it works only where that path exists.
+
+**A setting that differs by Mac.** `settings.json` has no way to say this: each value in it counts on every Mac. A small plugin in `plugins/` can give another default. This one, saved as `plugins/mac.js`, does so on a Mac with the file `~/.work-mac`, which you make there and keep out of the repository:
+
+```js
+module.exports = (cl) => ({
+    name: "mac",
+    configurationDefaults: cl.host.fs.exists("~/.work-mac") ? { "quickOpen.screen": "mouse" } : {},
+})
+```
+
+A value in `settings.json` wins over this default, so leave the setting out there.
+
+**A key that differs by Mac.** The context key `hostName` is the name of the Mac in its Sharing settings, and works in every [`when`](#keys), such as `"when": "hostName == 'Work Mac'"`. The name is read when it is first needed, so a key with `"global": true` does nothing the first time you press it after a reload.
 
 ## Keys
 
@@ -230,6 +267,21 @@ Texts that you write often. Pick one in the launcher and it is pasted into the a
 - "Insert Snippet…" shows only the snippets. A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Signature" }`.
 - A snippet does not appear by itself while you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows the snippets that you gave it beside your own. It pastes them as they are, without placeholders. The Spoon's own `!date`, `!time` and `!ts` are not shown.
 - If [Raycast](https://www.raycast.com) keeps your snippets, "Search Snippets" opens its search.
+
+## Rewriting a text
+
+What [Apple's language model](using.md#rewriting-a-text) can do with the selected text is a list. Yours replaces the shipped one, so keep the entries that you use:
+
+```json
+"rewrite.prompts": [
+    { "title": "Fix Spelling and Grammar", "prompt": "Correct every mistake in spelling, grammar, verb forms, agreement, word order and punctuation. Change nothing that is correct.", "keepsLength": true },
+    { "title": "More Polite", "prompt": "Make the text more polite. Keep the meaning and every fact." }
+]
+```
+
+- `prompt` says what to do. That the language stays and that only the text comes back is added to it. Short prompts work best.
+- `keepsLength` changes nothing when the answer has other lines than the text or is much shorter or longer.
+- Each entry is a row in the launcher. A key can name one: `"command": "rewrite.text", "args": { "prompt": "More Polite" }`.
 
 ## Shell commands
 

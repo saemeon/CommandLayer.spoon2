@@ -1,0 +1,47 @@
+// Takes an Open or Save dialog to a folder, through macOS's own "Go to the folder" field (cmd+shift+g).
+// Not yet proved on screen, so it is off as shipped. Each step is checked before the next, and
+// return is pressed only when the field holds the folder: in the dialog it would open or save.
+
+"use strict"
+
+const STEP_SECONDS = 0.1
+const TRIES = 20
+
+const withoutSlash = (path) => path.length > 1 ? path.replace(/\/$/, "") : path
+
+module.exports = (cl) => {
+    const wait = () => new Promise((resolve) => { cl.host.after(STEP_SECONDS, () => resolve(undefined)) })
+
+    /** Looks again until `isSo` or two seconds are over. The first look is after a wait: the launcher closes first. */
+    async function until(isSo) {
+        for (let tries = 0; tries < TRIES; tries++) {
+            await wait()
+            if (isSo()) return true
+        }
+        return false
+    }
+
+    async function goTo({ folder }) {
+        const dialog = cl.host.fileDialog
+        const path = withoutSlash(cl.host.expand(folder?.path ?? folder))
+        if (!await until(() => !cl.host.heldModifiers().length && dialog.isOpen())) { cl.alert("No Open or Save dialog is in front"); return }
+        cl.host.keyStroke(["cmd", "shift"], "g")
+        if (!await until(() => dialog.pathField() !== null)) { cl.alert("The dialog did not show its field for a folder"); return }
+        await dialog.type(path)
+        // macOS can complete what is typed to a longer name, and return would take that one.
+        if (!await until(() => withoutSlash(dialog.pathField() ?? "") === path)) { cl.alert("The folder is not in the field as it should be. Check it and press return"); return }
+        cl.host.keyStroke([], "return")
+    }
+
+    return {
+        name: "filedialog", displayName: "Open and Save Dialogs",
+        description: "Experimental. Takes the Open or Save dialog in front to a folder that you pick in the launcher. It uses macOS's own Go to the Folder field.",
+        configurationDefaults: { "filedialog.enabled": false },
+        commands: [{
+            id: "filedialog.goTo", title: "Go to Folder in Dialog…", category: "File", keywords: ["open", "save", "panel", "choose"], icon: { symbol: "folder" },
+            when: "hasFileDialog",
+            args: { folder: { kind: ["folder", "project"], placeholder: "Which folder" } }, run: goTo,
+        }],
+        context: { hasFileDialog: () => cl.host.fileDialog.isOpen() },
+    }
+}

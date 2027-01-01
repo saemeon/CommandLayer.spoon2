@@ -36,6 +36,19 @@ describe("system", () => {
         assert.equal((await run(Infinity)).length, 41)
     })
 
+    it("marks a private copy so that the launcher's own clipboard key and clipboard histories leave it out", async () => {
+        const { kernel, host, calls } = launcher()
+        let item = {}
+        globalThis.hs = /** @type {any} */ ({ pasteboard: { writeObjects: (given) => { item = given }, changeCount: 1, types: () => Object.keys(item), readString: () => item["public.utf8-plain-text"] } })
+        host.clipboard.writePrivate = require("../CommandLayer.spoon2/host/services/system.js")({}).clipboard.writePrivate
+        await kernel.executeCommand("system.copy", { text: "s3cret", isPrivate: true })
+        assert.deepEqual([calls, item["public.utf8-plain-text"]], [[], "s3cret"])
+        assert.equal(require("../CommandLayer.spoon2/host/services/ambient.js")().ambient.clipboardText(), null)
+        delete globalThis.hs
+        await kernel.executeCommand("system.copy", { text: "word" })
+        assert.deepEqual(calls, [["copy", "word"]])
+    })
+
     it("opens several targets in one app by bundle id", async () => {
         const { kernel, calls } = launcher()
         await kernel.executeCommand("system.open", { target: ["/a", "/b"], bundle: "com.apple.Preview", application: "Preview" })

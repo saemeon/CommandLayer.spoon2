@@ -1798,3 +1798,23 @@ Owner: "we really need to nail the documentation of the core and the model". `do
 - Commands act on **items**. That is the word of the code and of VS Code's `viewItem`; "thing" only explains it, and "object" is a word of JavaScript.
 - The **catalog** holds items. Each has a kind, and `command` is one of them, as in the code. "Command catalog" was too narrow.
 - "Source" may become ItemProvider (owner). CommandProvider would say half of it. It would rename `sources` in the plugins and in the settings of people, so it is planned first.
+
+## [2027-01-01] done | Screenshots, PDFs, a collection of files, and links to commands
+Chosen by the owner, built in two sessions, merged in 0.136.0. Tested against the fake host, the PDF tools also with the real programs; what has to be seen is in "See it on screen".
+- Paste Latest Screenshot and `screenshots `; Split into Pages, Extract Text and Make Smaller; the collection, whose "All N Items" is one item with many paths, so the file actions take it as they are.
+- Copy Link asks before it adds a command to `urlhandler.commands`, since any web page can then run it. Configure Command and Configure Plugin open the settings window at that place.
+- Go to Folder in Dialog is off as shipped: it types into macOS's own path field and is not proved on screen.
+
+## [2027-01-01] finding | What makes a PDF smaller
+`qpdf` saves next to nothing on a scan. macOS's filter "Reduce File Size" took a scan of 600 dpi from 4.47 to 0.20 MB, but made one of 150 dpi twelve times larger. So both are tried, and the filter counts only when it saves 10% more. It lowers pictures to 144 dpi.
+
+## [2027-01-01] finding | A key for one Mac does nothing on its first press
+A `global` key with a `hostName` condition does nothing on the first press after a reload, as the name is read only then. Documented, not changed.
+
+## [2027-01-01] done | Text is rewritten in place, and translated while typed
+Chosen by the owner, merged in 0.137.0. `rewrite.prompts` are rows that change the selected text with Apple's model (`fm`), one command and one answer, so no chat. `good morning in german` gives its translation after a pause. Copy Local and Public IP Address, Count Words and Generate Password came with it; the public address asks ipify, on a pick only. With this, every feature that the owner chose in this round is built.
+
+## [2027-01-01] finding | What Apple's model does to a text
+Tried with invented texts, 0.3 to 6 seconds each. Correcting works in English and mostly in German: `Ich habe … gegangen` was left in one answer. Improve Writing and Make Shorter can change the meaning, so their result has to be read.
+- From a long text it leaves out sentences and says nothing: 8 of 45 at 2,900 characters, none of 31 at 2,000. So 2,000 is the limit, and a correction with other lines or another length is refused. One short sentence can still get lost.
+- An instruction inside the text is edited and not followed, but a forged closing tag misled Improve Writing and Make Shorter. What they can do is change that text, nothing else.

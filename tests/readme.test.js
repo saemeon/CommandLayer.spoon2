@@ -64,6 +64,29 @@ describe("the plugin in the documentation", () => {
     })
 })
 
+describe("several Macs in the documentation", () => {
+    const mac = (isWork) => {
+        const code = /## Several Macs[\s\S]*?```js\n([\s\S]*?)```/.exec(CONFIGURATION)?.[1]
+        const module = { exports: null }
+        new Function("module", code ?? "")(module)
+        return (settings = null) => setup([plugin("workbench"), module.exports], { settings, services: { fs: { exists: (file) => isWork && file === "~/.work-mac" } } })
+    }
+
+    it("gives one Mac another default, which settings.json still wins over", () => {
+        for (const [isWork, settings, screen] of [[true, null, "mouse"], [false, null, "focusedWindow"], [true, '{ "quickOpen.screen": "primary" }', "primary"]]) {
+            const { kernel, problems } = mac(isWork)(settings)
+            assert.deepEqual(problems, [])
+            assert.equal(kernel.setting("quickOpen.screen"), screen)
+        }
+    })
+
+    it("names every file that the launcher writes itself", () => {
+        const written = /const WRITTEN = (\[.*\])/.exec(read("CommandLayer.spoon2/host/index.js"))?.[1]
+        const ignored = /## Several Macs[\s\S]*?```\n([\s\S]*?)```/.exec(CONFIGURATION)?.[1].trim().split("\n")
+        assert.deepEqual(ignored?.sort(), JSON.parse(written ?? "null").sort())
+    })
+})
+
 describe("the lists in the documentation", () => {
     const code = /## Lists and their order[\s\S]*?```json\n([\s\S]*?)```/.exec(CONFIGURATION)?.[1]
     const settings = `{ ${code} }`
