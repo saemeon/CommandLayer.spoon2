@@ -189,6 +189,10 @@ The list is the one of the app's own File menu, "Open Recent". It is not there f
 
 `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
 
+`folders ` finds folders only, by name or by a path. The folder with that very name comes first, and one near your home folder before one deep down.
+
+"Show Newest in Folder" lists what is in a folder by date: what was changed last comes first. It takes the folder in front in Finder, and it is under `cmd+k` on any folder. To see every typed path in this order, set `"files.folderOrder": "date"`.
+
 `downloads ` lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
 
 `screenshots ` lists your screenshots, the latest first, with the same actions. "Paste Latest Screenshot" pastes the newest one into the app in front, as a file that you copied in Finder. It then stays on the clipboard.
@@ -346,6 +350,16 @@ New Tab, New Window and New Private Window work from any app. They use the brows
 - Of a playlist, it takes only the video on the page.
 - Many sites change often. When a download stops working, run `brew upgrade yt-dlp`.
 - Download only what you may.
+
+### Change a video
+
+"Make GIF…" and "Make Smaller…" work on the videos selected in Finder, and with `cmd+k` on a video. They need [ffmpeg](https://ffmpeg.org): `brew install ffmpeg`. The result is a new file beside the original. No file is ever replaced.
+
+- "Make GIF…" makes `clip.gif`. The size is that of the longer side in pixels. Pick one, or type a number. A smaller video is not made larger. A GIF has no sound and is large for its length, so it suits clips of some seconds.
+- "Make Smaller…" makes `clip small.mp4` and says both sizes. It plays in every browser and on phones and televisions. 1080p, 720p and 480p limit the shorter side, and Same Size keeps the picture as large as it is. When the file does not get smaller, it says so and makes none.
+- A long video takes minutes. An alert says that the work started, and another that it is done or failed. You can use the launcher meanwhile. To stop it, end `ffmpeg` in the list `processes `.
+
+[Settings](reference.md#video) change the sizes and the frame rate of a GIF.
 
 ## Sending files, links and text
 
