@@ -1881,3 +1881,6 @@ The owner made one shortcut with two automations, an app that opens and a time o
 ## [2027-01-01] done | A command becomes an Apple shortcut
 Owner: "could we offer a action to setup a apple shortcut ?". "Create Apple Shortcut" on a command writes a file with the actions URL and Open URLs, signs it with `shortcuts sign` and opens it, and the person clicks Add. A first file made by hand was signed and accepted by Shortcuts on macOS 27.2. Shortcuts documents no link that fills in a new shortcut, and no way to set its automation from outside, so the person adds that.
 - The manual of `shortcuts` (2021) says that the mode people-who-know-me signs on the Mac; Apple's guide says that Apple gets a copy. The question before it says so.
+
+## [2027-01-01] decision | One overview of plugins, Spoons and extensions
+Owner: "we kind of have one big feature plugin spoon extension overview to work on". `devdocs/plugin-inventory.md` went into it, brought up to date: 105 plugins, of which 26 are parts of the launcher, 8 have some core of their own and 71 pass on. The overview is kept on the owner's Mac and is not published, as it also holds the notes on other launchers.
