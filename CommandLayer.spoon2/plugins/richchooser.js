@@ -15,7 +15,8 @@ const TYPES = { dark: "Dark.", light: "Light.", both: "Light and dark." }
 
 module.exports = (cl) => {
     const { richChooser: presenter, grid } = cl.host.presenters
-    const layouts = presenter?.layouts?.() ?? []
+    // The grid is for single lists, which name it themselves.
+    const layouts = (presenter?.layouts?.() ?? []).filter((name) => name !== "grid")
     const themes = presenter?.themes?.() ?? []
     const aboutTheme = ({ name, type }) => [THEMES[name], TYPES[type]].filter(Boolean).join(" ")
     const lightThemes = themes.filter(({ type }) => type !== "dark")

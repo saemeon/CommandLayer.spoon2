@@ -224,7 +224,7 @@ describe("the list drawn by RichChooser", () => {
 })
 
 describe("the setting for what draws the list", () => {
-    const presenterFor = (isLoaded) => ({ displayName: "RichChooser", shows: 0, isAvailable: () => isLoaded, layouts: () => isLoaded ? ["large", "compact"] : [], themes: () => isLoaded ? [{ name: "Amber", type: "both" }, { name: "Dark Modern", type: "dark" }, { name: "Quiet Light", type: "light" }] : [], show(given) { this.shows++; this.view = given }, update() {}, hide() {}, highlighted: () => 0 })
+    const presenterFor = (isLoaded) => ({ displayName: "RichChooser", shows: 0, isAvailable: () => isLoaded, layouts: () => isLoaded ? ["large", "compact", "grid"] : [], themes: () => isLoaded ? [{ name: "Amber", type: "both" }, { name: "Dark Modern", type: "dark" }, { name: "Quiet Light", type: "light" }] : [], show(given) { this.shows++; this.view = given }, update() {}, hide() {}, highlighted: () => 0 })
     async function open(isLoaded, settings = {}) {
         const richChooser = presenterFor(isLoaded)
         // @ts-ignore
