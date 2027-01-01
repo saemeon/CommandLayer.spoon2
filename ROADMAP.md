@@ -335,6 +335,13 @@ done when: seen on screen (owner)
 - [ ] New File… with Finder in front: `notes.txt` and `Makefile` both open; Open Templates Folder makes the folder the first time
 - [ ] New File from Template…: a `.docx` opens in its app; a text with `${date}` and `${input:Name}` asks and is filled in
 - [ ] Open Recent… with `cmd+k` on Preview, TextEdit and VS Code while another app is in front: the documents come, without the entry that clears the list
+- [ ] `event Lunch with Anna tomorrow 12:30`: the row shows the right day and time, and a pick opens the event in Calendar, which asks for the calendar; the same for a whole day
+- [ ] Copy When I Am Free, pasted into an email: the language, the format and the times agree with the calendar; a whole day shown as busy is missing, a holiday is not
+- [ ] `#ff8800` in the first list: four rows with the colour as their icon; `color ` after a pick with the Spoon ColorPicker
+- [ ] `find spoons ` lists the Spoons and marks the loaded ones; the copied line loads one
+- [ ] `folders git`; `~/Downloads/` with `files.folderOrder` on `date`; Show Newest in Folder from Finder and with `cmd+k`
+- [ ] Make GIF… and Make Smaller… on one video and on several selected in Finder, also an HDR video from an iPhone; the launcher works during a long one
+- [ ] The first example of `docs/events.md` for the command line adds the reminder with its `&`; a command that is not in `urlhandler.commands` is refused with a message
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database

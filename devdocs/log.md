@@ -1858,3 +1858,10 @@ Owner: "yes correct the text". Four reviewers (Opus, Sonnet, Haiku, Fable) read 
 
 ## [2027-01-01] done | The launcher from outside is one page
 Owner: a script that uses the launcher as its picker is "just also like the react to events that we need to describe how to access some functionallity of the launcher from extern". `docs/events.md` has events, a button on the desktop through the widget of Shortcuts, and a question from a script. The core needed nothing: `quickOpen.input` gives the answer, and undefined when it is closed. The way through a file was run with a stand-in for the question; the question from a real script and the widget were not seen on screen.
+
+## [2027-01-01] done | Calendar events, free times, colours, Spoons, folders, video and the command line (0.139.0)
+- An event goes to the calendar app as an `.ics` file, since `hs.eventkit` makes none and AppleScript needs a permission of its own. What is not clear in the line makes no event.
+- Free times: Hammerspoon does not tell what was answered to an invitation, so a declined one can count as busy.
+- The list of Spoons reads `data/catalog.json` of awesome-hs2, which is built from the topic `hammerspoon2-spoon` (owner: "We should not come up with our own new logic").
+- ffmpeg makes the smaller video too: on three test clips its files were 1.3 to 11 times smaller than those of `avconvert` at equal or better measured quality.
+- No MCP server (owner: "I don't think an MCP would be necessary"). `docs/events.md` says how an agent runs a command: by the address, limited by `urlhandler.commands`, or by `hs2` with full control.
