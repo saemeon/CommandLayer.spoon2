@@ -10,8 +10,8 @@ const PERMISSIONS = {
         granted: () => hs.permissions.checkAccessibility() && hs.permissions.checkEventPosting(),
         request: () => hs.permissions.checkAccessibility() ? hs.permissions.requestEventPosting() : hs.permissions.requestAccessibility(),
     },
-    automation: { title: "Automation", description: "The browser's tabs, Finder and Terminal. macOS asks for each app when it is first used.", pane: "Privacy_Automation" },
-    fullDiskAccess: { title: "Full Disk Access", description: "Only for the browser's bookmarks and history.", pane: "Privacy_AllFiles" },
+    automation: { title: "Automation", description: "The browser's tabs, Finder, Terminal, Notes, Calendar and System Events. macOS asks for each app when it is first used.", pane: "Privacy_Automation" },
+    fullDiskAccess: { title: "Full Disk Access", description: "Only for the browser's bookmarks and history. macOS does not ask for it.", pane: "Privacy_AllFiles" },
     calendars: {
         title: "Calendars", description: "Only for the list of your events.", pane: "Privacy_Calendars",
         granted: () => hs.permissions.checkCalendars(), request: () => hs.permissions.requestCalendars(),

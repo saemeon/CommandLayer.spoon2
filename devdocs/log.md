@@ -1760,5 +1760,6 @@ Owner: "should we have an auto-key?" and "lets voice-control be a main setting o
 
 ## [2027-01-01] finding | Two reviews of the documentation on the core
 One compared it with the code, one read it as a newcomer and as a plugin author. Corrected: that picks move found files, what "no" does to an open list, smart case, the argument loop and the context in `devdocs/design.md`. Added: what a file that does not parse costs, that a `global` key with a `when` is taken in every app, which of two entries with one key wins, and how the parts of the first plugin example connect.
+- A second round took the plugin guide, by running its examples, and the text on each plugin. It found three bugs as well: `${selectedText}` in a shell command gives an object, a long selection is shared as the page in front, and a link whose only hole is a question opens without asking.
 - Left as it is: the text is not kept when the launcher is closed from the actions of a row. The documentation says so now.
 - `kernel` stays the word in the code and here; the README says core.

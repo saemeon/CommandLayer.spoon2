@@ -276,7 +276,7 @@ function plugin(cl) {
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             recentDays: { type: "integer", minimum: 1, default: 7, description: "How many days back a file counts as recently used." },
-            recentLimit: { type: "integer", minimum: 1, default: 25, description: "At most this many recent files, before anything is typed." },
+            recentLimit: { type: "integer", minimum: 1, default: 25, description: "At most this many recent files before anything is typed, and downloads." },
             searchLimit: { type: "integer", minimum: 1, default: 200, description: "At most this many files found by typing." },
             searchRoot: { type: "string", default: "~", description: "The folder file search looks in." },
             downloadsFolder: { type: "string", default: "~/Downloads", description: "The folder of your downloads. Spotlight must know it." },

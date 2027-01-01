@@ -87,7 +87,8 @@ hs.spoons.use("CommandLayer", {
 
 - `settings.json`: settings as in VS Code, for example `"quickOpen.iconTheme": "codicons"`. `"$schema": "./settings.schema.json"` turns on completion in an editor.
 - `keybindings.json`: a list of keys.
-- `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL.
+- `tasks.json`: your own tasks, in VS Code's format. "Open User Tasks" makes and opens it. Each task is a row.
+- `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL. `js` works in Chromium browsers only: switch on View, Developer, Allow JavaScript from Apple Events there first.
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](plugins.md#in-your-initjs).
 
 The launcher reloads the files when they are saved and shows mistakes in one alert. A wrong value is left out, and the rest counts. A file that cannot be read, for example because of a missing comma, does not count at all until you correct it: all settings are the defaults, or all your keys are gone. "Show Problems" lists every mistake. A change to a plugin needs a reload of Hammerspoon.

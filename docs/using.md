@@ -66,7 +66,7 @@ When nothing matches, the launcher offers commands that take your text, such as 
 
 ## Voice
 
-Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](configuration.md#other-spoons) in your `init.js` first. It needs Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. The key is `ctrl+alt+v`, in every app. Change it, and everything else about voice, in the settings window under **Voice**, which is there once the Spoon is loaded.
+Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](configuration.md#other-spoons) in your `init.js` first. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. The key is `ctrl+alt+v`, in every app. Change it, and everything else about voice, in the settings window under **Voice**, which is there once the Spoon is loaded.
 
 Tap the key and speak: it sends when you stop. Or hold it, speak and let go. Escape stops it. The first time it builds a small program, which takes some seconds, and macOS asks for the microphone.
 
@@ -127,7 +127,7 @@ It waits twice as long for you to go on, and stops after five minutes. The text 
 
 The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick "Add to Favorites". It then works from any app, and starts its own app if that is not running. "Set Keybinding…" gives it a key.
 
-For several items of an app, name the app in `settings.json`. Its File menu is then listed up to the first line in it, but for what cannot be chosen from another app. `sections` takes more of the menu, `menus` names other menus, and `items` names single items:
+For several items of an app, name the app in `settings.json`. Its File menu is then listed up to the first line in it, but for what cannot be chosen from another app. `sections` takes more of the menu, `menus` names other menus, and `items` names single items of the File menu, or of the menus in `menus`. Items in a submenu are not found:
 
 ```json
 "appmenus.apps": [
@@ -137,13 +137,13 @@ For several items of an app, name the app in `settings.json`. Its File menu is t
 ]
 ```
 
-The app has to run once before its items are there. A pick starts it again if it was closed.
+The app has to run once after each reload before its items are there. A pick starts it again if it was closed.
 
 ## Files
 
 `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
 
-`downloads ` lists what came into your Downloads folder, the latest first. "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
+`downloads ` lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
 
 These work on the files selected in Finder, and with `cmd+k` on any file:
 - "Quick Look" shows a file without opening it.
@@ -198,7 +198,7 @@ Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applica
 
 ## Browser
 
-New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers.
+New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers. In Safari, New Private Window is found by its English name in the menu.
 
 ## Videos
 
@@ -309,7 +309,7 @@ These come with the Spoon [MediaStack](https://github.com/saemeon/Spoons2#medias
 | `watch ` and a title | Its page in Plex, for a series that of the next episode |
 | `plex ` | What is playing on your server |
 | `qbittorrent ` | The downloads with their speed. Pick one to pause or resume it |
-| `radarr `, `sonarr ` | What is downloading, what comes next and what is missing. Type a title to see whether you have it |
+| `radarr `, `sonarr ` | What is downloading, what comes next and what is missing. Type a title to see whether you have it, or to add it |
 
 On an IMDb page, `cmd+.` finds the title in Radarr or Sonarr.
 
@@ -340,10 +340,10 @@ A few plugins that not many people need are switched off at first: IMDb, QR Code
 
 ## Permissions
 
-macOS asks for these when a feature first needs them.
+macOS asks for most of these when a feature first needs them. It never asks for Full Disk Access: switch that on in System Settings, Privacy & Security.
 
 - **Accessibility**: windows and menu items of other apps, and keys sent to an app.
-- **Automation**, per app: the browser (tabs), Finder, Terminal and Notes.
+- **Automation**, per app: the browser (tabs), Finder, Terminal, Notes, Calendar, and System Events (restart, shut down, log out, dark mode).
 - **Full Disk Access**: only for the browser's bookmarks and history.
 - **Calendars** and **Reminders**: only for the list of events and for adding a reminder.
-- For a Spoon: the **Microphone** (VoiceInput), **Screen Recording** (TextCapture) and the **Local Network** (WiiM).
+- For a Spoon: the **Microphone** (VoiceInput), **Screen Recording** (TextCapture) the **Local Network** (WiiM), and **Notifications** (Timers), which you give in Hammerspoon's settings. Without it a timer only plays its sound.

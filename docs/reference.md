@@ -285,7 +285,7 @@ Prefix: `files `, `downloads `
 | --- | --- | --- |
 | `files.downloadsFolder` | `"~/Downloads"` | The folder of your downloads. Spotlight must know it. |
 | `files.recentDays` | `7` | How many days back a file counts as recently used. |
-| `files.recentLimit` | `25` | At most this many recent files, before anything is typed. |
+| `files.recentLimit` | `25` | At most this many recent files before anything is typed, and downloads. |
 | `files.searchLimit` | `200` | At most this many files found by typing. |
 | `files.searchRoot` | `"~"` | The folder file search looks in. |
 

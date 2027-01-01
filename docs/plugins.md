@@ -2,6 +2,12 @@
 
 A plugin is a bridge: it connects a tool that can already do the job, such as an app, a command line program, a website or Hammerspoon itself, to the launcher. What no tool does yet is better as a [Spoon](#from-a-plugin-to-a-spoon).
 
+A plugin can have three things:
+
+- A **command** for one thing to do. It is found by name and can have a key.
+- A **source** with a list for things to choose from, such as files. Commands act on them.
+- A [panel](#a-panel-show-a-state-and-change-it) to show a state and change it, such as a volume. What it does is not found by name, so add a command for that.
+
 A plugin is one JavaScript file in the `plugins/` folder of your configuration. This one lists the Markdown files of a folder under the prefix `journal ` and opens the one you pick. Save it as `~/.config/Hammerspoon2/commandlayer/plugins/journal.js` and reload Hammerspoon.
 
 ```js
@@ -36,7 +42,7 @@ module.exports = (cl) => {
 - With `mode: "list"` the source is asked once when the list opens, and the launcher filters its rows. With `"search"` it is asked again for each letter typed.
 - `command` is what runs when the row is picked. `files.open` comes from the plugin Files.
 - The rows have the kind `file`, so `cmd+k` offers the file actions on them, such as Copy Path and Reveal in Finder.
-- A command of yours becomes an action of a row when one of its arguments accepts the row's kind. There is nothing else to declare.
+- A command of yours becomes an action of a row when one of its arguments accepts the row's kind: `args: { note: { kind: "file" } }, run: ({ note }) => { /* … */ }`. `note` is the row. Give the source `kinds: ["file"]` too, so that the command can ask for a row when it has none.
 - `"journal.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 
@@ -91,18 +97,18 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 | --- | --- |
 | `cl.setting(key)` | Gives a setting of the plugin. Call it when you need the value, not while the plugin loads. |
 | `cl.secrets.get(key)` | Gives a promise of a [secret setting](#keys-and-passwords), or of nothing while it is not set. |
-| `cl.exec(command, args)` | Runs a program. Gives a promise of `{ code, stdout, stderr }`. |
+| `cl.exec(command, args, options)` | Runs a program. Gives a promise of `{ code, stdout, stderr }`. It does not throw when the program fails, so check `code`. `options` can have `cwd`, `input`, `env` and `signal`. |
 | `cl.executeCommand(id, args)` | Runs a command, of any plugin. Gives a promise of its result. |
 | `cl.alert(text)` | Shows a text on the screen for a moment. |
 | `cl.log(level, text)` | Writes a line to Hammerspoon's console. `level` is `"info"` or `"error"`. |
 | `cl.invalidate(source)` | Says that the rows of a source have changed, so that an open list asks again. Without a source, all of the plugin. |
-| `cl.contextValue(ctx, key)` | Gives a promise of a context key's value. |
+| `cl.contextValue(ctx, key)` | Gives a promise of the value of a [context key](#what-a-command-needs), a named fact such as the selected text. `ctx` is the second argument of `run` and of `rows`. |
 | `cl.theme()` | Gives the [theme of the launcher](#follow-the-theme), for something that you draw. |
-| `cl.problem(message)` | Shows a mistake in the person's settings. |
+| `cl.problem(message)` | Adds a mistake in the person's settings to the list of problems. Found while the plugins load, it is in an alert; later, only "Show Problems" shows it. |
 
 In your own plugin, call Hammerspoon as you do in `init.js`, such as `hs.application.frontmost()`. `cl` is for the launcher. The shipped plugins use `cl.host` in place of `hs`, only so that they can be tested without Hammerspoon.
 
-All of them, and every part of `cl.host`, are in [`devdocs/design.md`](../devdocs/design.md#cl).
+All of them, and most of `cl.host`, are in [`devdocs/design.md`](../devdocs/design.md#cl).
 
 ## Settings of a plugin
 
@@ -135,15 +141,17 @@ This gives a text field, a switch, a number field, a menu, and a list of entries
 
 ```js
 context: {
-    pandocInstalled: { title: "pandoc", instant: true, get: () => cl.host.hasProgram("pandoc"), hint: "brew install pandoc" },
-    vpnOn: { title: "VPN", get: async () => (await cl.exec("vpn", ["status"])).code === 0, command: "journal.connect", hint: "open the VPN's app" },
+    journalPandocInstalled: { title: "pandoc", instant: true, get: () => cl.host.hasProgram("pandoc"), hint: "brew install pandoc" },
+    journalVpnOn: { title: "VPN", get: async () => (await cl.exec("vpn", ["status"])).code === 0, command: "journal.connect", hint: "open the VPN's app" },
 },
-requires: ["pandocInstalled"],
+requires: ["journalPandocInstalled"],
 commands: [
     { id: "journal.connect", title: "Connect", category: "Journal", run: () => cl.exec("vpn", ["up"]) },
-    { id: "journal.publish", title: "Publish", category: "Journal", requires: ["vpnOn"], run: () => { /* … */ } },
+    { id: "journal.publish", title: "Publish", category: "Journal", requires: ["journalVpnOn"], run: () => { /* … */ } },
 ],
 ```
+
+All plugins share the names of context keys, so start yours with the name of the plugin.
 
 - `requires` of the plugin holds for all its commands, and `requires` of a command for that one.
 - `command` names the command that makes it true. The launcher runs it, waits, and then runs yours. Without one, the person reads the `hint`.
@@ -190,10 +198,10 @@ const answers = await cl.executeCommand("form.open", {
 
 ## Preview
 
-`previews` gives what is shown beside the list for a kind of row: `{ text }`, `{ image: path }` or `{ icon }`. The person switches it on with `quickOpen.preview`.
+`previews` gives what is shown beside the list for a kind of row: `{ text }`, `{ image: path }` or `{ icon }`. The person switches it on with `quickOpen.preview`. All plugins share the names of kinds, and the last preview for a kind counts, so give your rows a kind of their own.
 
 ```js
-previews: { note: ({ path }) => ({ text: cl.host.fs.read(path) }) },
+previews: { journalNote: ({ path }) => ({ text: cl.host.fs.read(path) }) },
 ```
 
 ## Follow the theme
@@ -206,9 +214,9 @@ run: () => { hs.spoons.KeyPanel.create({ title: "Tea", rows, theme: cl.theme() }
 
 - Ask for it each time you open something, so a change in the settings shows at once.
 - It is `{ extends, colors }`. `extends` is the name of a theme, a theme itself, or `{ dark, light }`. `colors` has only the colours that the person set.
-- The Spoon finds the theme by its name, and picks dark or light. A name that it does not know makes it throw: tell the person with `cl.problem`, and go on without `theme`.
+- The Spoon finds the theme by its name, and picks dark or light. A name that it does not know makes it throw: catch that, tell the person with `cl.alert`, and go on without `theme`.
 - A [presenter](../devdocs/design.md#presenter) gets the same as `view.theme`.
-- It is there without RichChooser too.
+- It is there without RichChooser, the Spoon that draws the list, too.
 
 ## A matcher for what you say
 
@@ -221,10 +229,13 @@ commands: [{
         const name = /^note (.+)/i.exec(text)?.[1]
         return name && { rows: [{ label: `New note: ${name}`, command: "journal.create", args: { name } }], certain: true }
     },
+}, {
+    id: "journal.create", title: "New Note", category: "Journal", args: { name: { text: true } },
+    run: ({ name }) => { /* … */ },
 }],
 ```
 
-Add it to the order: `"voice.matchers": ["voice.matchName", "voice.matchList", "journal.match", "voice.matchPrefix", "fm.match"]`.
+Add it to the order: `"voice.matchers": ["voice.matchName", "voice.matchList", "journal.match", "voice.matchPrefix"]`. Put `"fm.match"` last if the plugin Apple's Language Model is on.
 
 ## Keys and passwords
 
@@ -275,7 +286,7 @@ bindings: {
 - `icon`: `{ symbol }`, `{ app }`, `{ file }` or `{ path }`, as in a row of a plugin.
 - `keywords`: other words that find it.
 
-For a list, a [panel](#a-panel-show-a-state-and-change-it), a prefix, a ranker or a question of its own, let the Spoon bring a plugin in the field `commandLayer`. It is the same declaration as in a file, and the launcher loads it when the Spoon is loaded:
+For a list, a [panel](#a-panel-show-a-state-and-change-it), a prefix, a ranker (what orders the rows) or a question of its own, let the Spoon bring a plugin in the field `commandLayer`. It is the same declaration as in a file, and the launcher loads it when the Spoon is loaded:
 
 ```js
 module.exports = {

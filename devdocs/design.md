@@ -257,8 +257,8 @@ What `core/kernel.js` accepts. `plugins/apps.js` with `tests/apps.test.js` is th
 `plugins/<name>.js` exports `(cl) => declaration`. A field the kernel does not know, in the
 declaration or in a command, an argument, a source or a picker, is a problem shown: put the
 parts of a helper's result in by name, not with `...`. A helper the tests need is added with
-`module.exports = Object.assign(plugin, { helper })`. The file never touches `hs`; it reaches
-the world through `cl`.
+`module.exports = Object.assign(plugin, { helper })`. A shipped plugin never touches `hs`; it
+reaches the world through `cl`. A person's own may call `hs`.
 
 | Field | Meaning |
 |---|---|
