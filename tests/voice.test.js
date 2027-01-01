@@ -205,6 +205,33 @@ describe("voice", () => {
         assert.deepEqual([pasted.length, silent.host.alerts], [1, ["Nothing heard"]])
     })
 
+    it("gives Dictate the words, the replacements, the clean-up and the muting that are set, and Speak a Command none", async () => {
+        async function use(id, settings, error = "") {
+            const given = []
+            const pasted = []
+            const call = (name, method, [options] = []) => {
+                if (method === "isBuilt") return { found: true, value: true }
+                given.push(Object.fromEntries(["words", "replace", "cleanUp", "mute"].filter((each) => each in options).map((each) => [each, options[each]])))
+                return error ? { found: true, error } : { found: true, value: { finish: () => options.onResult({ text: "Quarto", heard: "um cordo", guesses: [], problem: "the model is not there" }), cancel() {} } }
+            }
+            const system = () => ({ name: "system", commands: [{ id: "system.paste", run: ({ text }) => { pasted.push(text) } }] })
+            const { kernel, host, problems } = setup([plugin("voice"), system], { settings: JSON.stringify(settings), services: { spoons: { list: () => [{ name: "VoiceInput", actions: [] }], properties: () => [], call } } })
+            assert.deepEqual(problems, [])
+            await kernel.executeCommand(id)
+            if (!error && id === "voice.dictate") await kernel.executeCommand(id)
+            await wait()
+            return { given, pasted, alerts: host.alerts, problems: kernel.getProblems() }
+        }
+        const all = { "voice.words": ["Zotero"], "voice.replace": { cordo: "Quarto" }, "voice.cleanUp": true, "voice.mute": true }
+        // The text is there also when the clean-up failed, and why is said.
+        assert.deepEqual(await use("voice.dictate", all), { given: [{ words: ["Zotero"], replace: { cordo: "Quarto" }, cleanUp: true, mute: true }], pasted: ["Quarto"], alerts: ["Not cleaned up: the model is not there"], problems: [] })
+        assert.deepEqual((await use("voice.dictate", {})).given, [{}])
+        assert.deepEqual((await use("voice.search", all)).given, [{}])
+        // An older Spoon names all its options, `theme` too. That is no fault of the theme.
+        const old = 'VoiceInput: there is no option "words". There are: languages, theme'
+        assert.deepEqual(await use("voice.dictate", all, old), { given: [{ words: ["Zotero"], replace: { cordo: "Quarto" }, cleanUp: true, mute: true }], pasted: [], alerts: [`Voice: ${old.slice(12)}`], problems: [] })
+    })
+
     it("knows the other names of apps, and the person's own words for all", async () => {
         const settings = { "quickOpen.synonyms": ["Safari, internet", "Toggle Dark Mode, night"] }
         assert.deepEqual((await speak({ heard: { text: "open VS Code" }, settings })).ran, [["apps.open", "Visual Studio Code"]])

@@ -21,7 +21,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
   - Medium: widgets with live content, such as the next event: a Spoon that answers on this Mac only, for a widget app and for scripts.
 - **Decided against** (`devdocs/log.md`): Dia, a chat window, a speed test, a tool for regular expressions, suggested keybindings.
 - Voice, what is left to try (`devdocs/voice.md`): a list of what was heard and what was picked, to work from real mistakes; Whisper in place of Apple's recogniser; Siri, "maybe for later" (owner): a shortcut that passes a sentence on, by a way without `hs2`, or Siri AI once it is out of its preview.
-- Dictate with what VoiceInput 0.3.0 can do: own words (`words`, `replace`), the text cleaned up (`cleanUp`, with the model on this Mac), and the sound off while it listens (`mute`). Each is a setting, off as shipped. Open: a history of dictations, as text only, with a limit and a way to clear it.
+- A history of dictations, as text only, with a limit and a way to clear it.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - Beside a row: tags. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
 - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
@@ -281,6 +281,7 @@ One item per plugin that is not built yet. The rules are in `CONTRIBUTING.md` an
 done when: seen on screen (owner)
 - [ ] `chatgpt ` and a question opens ChatGPT with the question filled in or sent; "Ask about Selected Text…" too
 - [ ] a key on `voice.dictate`: the words are in the app in front, held and tapped
+- [ ] Dictate with `voice.words`, `voice.replace`, `voice.cleanUp` and `voice.mute`, with your own voice: the word is written right, the filler words are gone, the sound is off while it listens and comes back after
 - [ ] `downloads ` lists the latest first; Copy and then `cmd+v` in Finder gives the file; Move to… moves it
 - [ ] `ports ` lists a local server; Quit ends it
 - [ ] Change Case… and Format JSON replace the selected text in an editor and in a browser

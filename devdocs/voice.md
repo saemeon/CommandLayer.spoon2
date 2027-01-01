@@ -27,7 +27,7 @@ When a list opens after a spoken sentence, the listener starts by itself for up 
 
 ## Left
 1. Keep what was heard and what was picked in a file, to work from real mistakes.
-2. Whisper or Parakeet in place of Apple's recogniser. Whisper takes a list of words before it listens; Parakeet is faster and takes none (blogs, not checked).
+2. Whisper or Parakeet in place of Apple's recogniser. Whisper takes a list of words before it listens; Parakeet is faster; FluidAudio, which runs it, has own words for it (not checked here).
 3. Training as above, from a signed app with a bundle.
 4. One shortcut per favourite command, for the normal Siri.
 5. Siri AI: a small app with `@AppIntent(.tool)`. Needs macOS 27.3, Xcode and a development signature; a tool can take a value from a list that the app gives, such as our commands (https://developer.apple.com/documentation/appintents/toolintent). Not stated: whether a free Apple ID is enough. English works, German does not.

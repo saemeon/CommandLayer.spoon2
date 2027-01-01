@@ -897,11 +897,15 @@ Needs The Spoon VoiceInput: Load it in your init.js: hs.spoons.use("VoiceInput",
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| `voice.cleanUp` | `false` | Takes filler words out of what you dictate, and corrects spelling and punctuation with Apple's language model on this Mac. The text comes about a second later. Needs macOS 27 with Apple Intelligence. |
 | `voice.languages` | `["en_US"]` | The languages you speak, such as en_US and de_CH. All are listened for at once. Each must be a language of Dictation in System Settings, Keyboard. |
 | `voice.lists` | a list | The lists whose rows you can say, each with the word that stands for it, such as in project wiki. It can come first or last. |
 | `voice.matchers` | a list | The commands that find what you meant, asked in this order until one finds something: a name, a row of a list such as a project, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens. |
+| `voice.mute` | `false` | Turns the sound of the Mac off while Dictate listens. |
 | `voice.prefixes` | `["watch"]` | The prefixes that you can say before a text, such as watch in “watch House”. |
+| `voice.replace` |  | What Dictate hears and what it writes for it, such as Quarto for cordo. Whole words; capitals do not matter. |
 | `voice.silence` | `1.2` | For how many seconds you are quiet until what you said is sent, and twice as long for Dictate. 0 waits for the key. |
+| `voice.words` |  | Names and terms that Dictate should know, such as Zotero. Short ones work best. |
 
 ### VPN
 

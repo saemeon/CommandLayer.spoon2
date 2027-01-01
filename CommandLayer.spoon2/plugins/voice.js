@@ -37,7 +37,8 @@ module.exports = (cl) => {
         try {
             return ask("listen", { ...options, theme: cl.theme() })
         } catch (error) {
-            if (!/\btheme\b/.test(error.message)) throw error
+            // A message on another option ends with the names of all options.
+            if (!/\btheme\b/.test(error.message.replace(/There are:.*$/s, ""))) throw error
             isThemeWrong = true
             cl.problem(`Voice listens in its own colours. ${error.message}`)
             return ask("listen", options)
@@ -76,10 +77,10 @@ module.exports = (cl) => {
 
     /**
      * Listens once.
-     * @param {(heard: { text?: string, guesses?: string[], error?: string } | null) => void} done
-     * @param {{ held: boolean, quiet: number, longest: number, forList?: boolean }} how In seconds. `forList`: only while the launcher is open, which takes escape itself
+     * @param {(heard: { text?: string, guesses?: string[], problem?: string, error?: string } | null) => void} done
+     * @param {{ held: boolean, quiet: number, longest: number, forList?: boolean, extra?: Record<string, any> }} how In seconds. `extra`: more options of the Spoon. `forList`: only while the launcher is open, which takes escape itself
      */
-    function start(done, { held, quiet, longest, forList = false }) {
+    function start(done, { held, quiet, longest, forList = false, extra = {} }) {
         /** @type {any} */
         const mine = { since: cl.host.now(), held }
         speaking = mine
@@ -89,7 +90,7 @@ module.exports = (cl) => {
         }
         try {
             mine.ear = openEar({
-                languages: cl.setting("languages"), longest, escape: !forList,
+                ...extra, languages: cl.setting("languages"), longest, escape: !forList,
                 // With the key still down a pause may be twice as long.
                 silence: () => (mine.held ? 2 : 1) * quiet,
                 onResult: end, onError: (error) => end({ error }), onCancel: () => end(null),
@@ -122,10 +123,18 @@ module.exports = (cl) => {
         return text || null
     }
 
+    // Only what is set: a VoiceInput before 0.3 refuses these options.
+    function dictationOptions() {
+        const { words, replace, cleanUp, mute } = Object.fromEntries(["words", "replace", "cleanUp", "mute"].map((name) => [name, cl.setting(name)]))
+        return { ...(words.length && { words }), ...(Object.keys(replace).length && { replace }), ...(cleanUp && { cleanUp }), ...(mute && { mute }) }
+    }
+
     const dictate = (held) => start((heard) => {
         const text = textOf(heard)
-        if (text) cl.executeCommand("system.paste", { text })
-    }, { held, quiet: DICTATION_QUIET * cl.setting("silence"), longest: DICTATION_LONGEST })
+        if (!text) return
+        cl.executeCommand("system.paste", { text })
+        if (heard.problem) cl.alert(`Not cleaned up: ${heard.problem}`)
+    }, { extra: dictationOptions(), held, quiet: DICTATION_QUIET * cl.setting("silence"), longest: DICTATION_LONGEST })
 
     // Listens for a command. Without a held key it ends when nothing more is said.
     function listen(held) {
@@ -166,6 +175,10 @@ module.exports = (cl) => {
             languages: { category: "Voice", type: "array", items: { type: "string" }, default: ["en_US"], description: "The languages you speak, such as en_US and de_CH. All are listened for at once. Each must be a language of Dictation in System Settings, Keyboard." },
             prefixes: { category: "Voice", type: "array", items: { type: "string" }, default: ["watch"], description: "The prefixes that you can say before a text, such as watch in “watch House”." },
             lists: { category: "Voice", type: "object", additionalProperties: { type: "string" }, default: { project: "projects", repository: "projects", link: "quicklinks.links", folder: "zoxide", tab: "browser.tabs", app: "apps", list: "shell.lists" }, description: "The lists whose rows you can say, each with the word that stands for it, such as in project wiki. It can come first or last." },
+            words: { category: "Voice", type: "array", items: { type: "string", minLength: 1 }, maxItems: 100, default: [], description: "Names and terms that Dictate should know, such as Zotero. Short ones work best." },
+            replace: { category: "Voice", type: "object", additionalProperties: { type: "string" }, default: {}, description: "What Dictate hears and what it writes for it, such as Quarto for cordo. Whole words; capitals do not matter." },
+            cleanUp: { category: "Voice", type: "boolean", default: false, description: "Takes filler words out of what you dictate, and corrects spelling and punctuation with Apple's language model on this Mac. The text comes about a second later. Needs macOS 27 with Apple Intelligence." },
+            mute: { category: "Voice", type: "boolean", default: false, description: "Turns the sound of the Mac off while Dictate listens." },
             matchers: { category: "Voice", type: "array", items: { type: "string", format: "command" }, default: ["voice.matchName", "voice.matchList", "voice.matchPrefix", "fm.match"], description: "The commands that find what you meant, asked in this order until one finds something: a name, a row of a list such as a project, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens." },
         },
         commands: [{

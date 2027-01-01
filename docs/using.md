@@ -671,7 +671,25 @@ You see what was picked before it runs. Press return, or say it as above. `"fm.a
 { "key": "ctrl+alt+d", "global": true, "command": "voice.dictate" }
 ```
 
-It waits twice as long for you to go on, and stops after five minutes. The text is pasted at the end, so it stays on the clipboard. macOS has a dictation of its own, "Start Dictation", which shows the words while you speak.
+It waits twice as long for you to go on, and stops after five minutes. The text is pasted at the end, so it stays on the clipboard.
+
+These are off at first, and need VoiceInput 0.3 or newer. They are in the settings window under Voice, or in `settings.json`:
+
+```json
+"voice.words": ["Zotero", "Typst"],
+"voice.replace": { "cordo": "Quarto" },
+"voice.cleanUp": true,
+"voice.mute": true
+```
+
+- `voice.words`: names and terms that it should know, 100 at most. Short ones work best.
+- `voice.replace`: what it hears and what it writes for it. It looks for whole words, and capitals do not matter.
+- `voice.cleanUp`: filler words go, and Apple's language model on this Mac corrects spelling and punctuation. The text comes about a second later. It needs macOS 27 with Apple Intelligence, and its terms accepted once with `sudo fm license`. If the model fails, only the filler words go, and you read why. Read the result: a model can make mistakes.
+- `voice.mute`: the sound of the Mac is off while it listens.
+
+After an update of VoiceInput, the first press of the key builds its small program again.
+
+macOS has a dictation of its own, "Start Dictation", which shows the words while you speak.
 
 ### Timers, text from the screen and more
 
