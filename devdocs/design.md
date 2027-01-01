@@ -674,7 +674,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `calculator` | `number` | | `calculator.copy` with `{ number }` |
 | `processes` | `process` (with `pid`, and `port` in the list of ports) | | `processes.quit`, `processes.forceQuit` with `{ process }` |
 | `quicklinks` | `quicklink` (with `url`) | `hasTextQuicklinks` | `quicklinks.open` with `{ url, query, application, revealIfOpen }`, `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl` |
-| `shortcuts` | `shortcut` | | `shortcuts.run` with `{ shortcut }` (a name or a row) |
+| `shortcuts` | `shortcut` | | `shortcuts.run` with `{ shortcut }` (a name or a row), `shortcuts.startFocus` with `{ focus, length }` (a shortcut named `Focus …`, which gets the end as text on its input, such as `2027-01-31 09:05`), the source `shortcuts.focuses` |
 | `shell` | `shellCommand`, `shellList`, `shellLine` (with `text`) | | `shell.pickFromList` with `{ list, line }`, a list of `shell.lists` by its title; `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it |
 | `actions` | | | `actions.run`, `actions.addToRightClickMenu`; the actions of `actions.own`, through the source `actions.own` |
 | `uv` | `uvTool`, `uvPython`, `pythonPackage` | | `uv.upgradeTool`, `uv.uninstallTool` with `{ tool }`, `uv.upgradeAllTools`, `uv.installTool`, `uv.uninstallPython`, `uv.showPackages` with `{ place }` (a project, a folder or a Python) |
