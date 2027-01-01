@@ -1865,3 +1865,6 @@ Owner: a script that uses the launcher as its picker is "just also like the reac
 - The list of Spoons reads `data/catalog.json` of awesome-hs2, which is built from the topic `hammerspoon2-spoon` (owner: "We should not come up with our own new logic").
 - ffmpeg makes the smaller video too: on three test clips its files were 1.3 to 11 times smaller than those of `avconvert` at equal or better measured quality.
 - No MCP server (owner: "I don't think an MCP would be necessary"). `docs/events.md` says how an agent runs a command: by the address, limited by `urlhandler.commands`, or by `hs2` with full control.
+
+## [2027-01-01] finding | One shortcut for all events does not work
+The owner made one shortcut with two automations, an app that opens and a time of day, and an alert with its Automation Input. The app's alert named the app; the alert at the time was empty. So a shortcut cannot always tell what started it, and a bridge for all events would have to guess. One shortcut per event, which opens the link of its command, stays the way (`docs/events.md`), and no Spoon is built for it. Other triggers were not tried.
