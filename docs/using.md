@@ -211,6 +211,7 @@ Questions about dates are answered in the same way. Type the whole phrase; capit
 
 - `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
 - "Join Next Meeting" opens the call whose start is nearest, up to 15 minutes ahead. It knows Zoom, Teams, Google Meet, Webex, Whereby, Jitsi and FaceTime links.
+- `reminders ` lists the reminders that are not completed: what is overdue first, then today, later and those without a date. A pick, or `cmd+k`, shows "Complete Reminder", so that return alone completes nothing. To undo it, use the Reminders app.
 - `remind ` adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
 
 ## Browser
@@ -362,5 +363,5 @@ macOS asks for these when a feature first needs them.
 - **Accessibility**: windows and menu items of other apps, and keys sent to an app.
 - **Automation**, per app: the browser (tabs), Finder, Terminal and Notes.
 - **Full Disk Access**: only for the browser's bookmarks and history.
-- **Calendars** and **Reminders**: only for the list of events and for adding a reminder.
+- **Calendars** and **Reminders**: only for your events, and to list, add and complete reminders.
 - For a Spoon: the **Microphone** (VoiceInput), **Screen Recording** (TextCapture) and the **Local Network** (WiiM).

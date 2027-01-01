@@ -384,6 +384,87 @@ describe("the calendar", () => {
     })
 })
 
+describe("the reminders", () => {
+    const noon = new Date(2026, 11, 29, 12, 0).getTime()
+    const at = (day, hour = 0) => new Date(2026, 11, day, hour).getTime()
+
+    async function start({ granted = true, complete = undefined } = {}) {
+        const asked = []
+        const completed = []
+        let open = [
+            { id: "someday", title: "Someday", list: "Home", allDay: false, repeats: false },
+            { id: "later", title: "Later", list: "Home", due: at(31, 9), allDay: false, repeats: true },
+            { id: "allday", title: "All day", list: "Work", due: at(29), allDay: true, repeats: false },
+            { id: "evening", title: "Evening", list: "Work", due: at(29, 18), allDay: false, repeats: false },
+            { id: "morning", title: "Morning", list: "Work", due: at(29, 8), allDay: false, repeats: false },
+            { id: "old", title: "Old", list: "Work", due: at(20), allDay: true, repeats: false },
+        ]
+        const made = setup([plugin("workbench"), plugin("calendar")], { services: {
+            calendar: {
+                reminders: async () => { if (!granted) throw new Error("no access"); return open },
+                complete: complete ?? ((id) => { completed.push(id); open = open.filter((each) => each.id !== id); return true }),
+            },
+            permissions: { granted: () => granted, request: async (id) => { asked.push(id) } },
+        } })
+        made.host.time = noon
+        made.kernel.enter({ query: "reminders " })
+        await tick()
+        return { ...made, asked, completed }
+    }
+
+    it("are listed with their date, what is overdue first and what has no date last", async () => {
+        const { host, problems } = await start()
+        assert.deepEqual(problems, [])
+        assert.deepEqual(host.view.rows.map((row) => [row.section, row.label]), [
+            ["Overdue", "Old"], ["Overdue", "Morning"], ["Today", "All day"], ["Today", "Evening"], ["Later", "Later"], ["No Date", "Someday"],
+        ])
+        const said = Object.fromEntries(host.view.rows.map((row) => [row.label, row.description]))
+        assert.deepEqual([said["All day"], said.Someday], ["Today · Work", "Home"])
+        assert.match(said.Later, /31.*09:00.* · Repeats · Home/)
+        assert.match(said.Old, /20.*2026 · Work/)
+    })
+
+    it("are completed by their action only, and the list goes on without it", async () => {
+        const { host, completed } = await start()
+        await host.pick("Morning")
+        assert.deepEqual([completed, host.labels()[0]], [[], "Complete Reminder"])
+        await host.pick("Complete Reminder")
+        await tick()
+        assert.deepEqual([completed, host.alerts], [["morning"], ["Completed: Morning"]])
+        assert.deepEqual(host.labels(), ["Old", "All day", "Evening", "Later", "Someday"])
+    })
+
+    it("say when one could not be completed", async () => {
+        for (const complete of [() => false, () => { throw new Error("read only") }]) {
+            const { host } = await start({ complete })
+            await host.pick("Evening")
+            await host.pick("Complete Reminder")
+            assert.deepEqual(host.alerts, ["Not completed: Evening"])
+        }
+    })
+
+    it("ask for access by a pick only", async () => {
+        const { host, asked } = await start({ granted: false })
+        assert.deepEqual([host.labels(), asked], [["Allow Access to Reminders…"], []])
+        await host.pick(0)
+        assert.deepEqual(asked, ["reminders"])
+    })
+
+    it("are read and completed through hs.eventkit", async () => {
+        const before = globalThis.hs
+        const changes = []
+        const reminder = { id: "a", title: "Tea", listTitle: "Home", dueDate: new Date(noon), isAllDay: false, isRecurring: false, notes: "x", update(change) { changes.push(change); return this } }
+        globalThis.hs = /** @type {any} */ ({ eventkit: { incompleteReminders: async () => [reminder, { ...reminder, id: "b", dueDate: null }], reminder: (id) => id === "a" ? reminder : null } })
+        try {
+            const { calendar } = require("../CommandLayer.spoon2/host/services/calendar.js")()
+            assert.deepEqual(await calendar.reminders(), [
+                { id: "a", title: "Tea", list: "Home", due: noon, allDay: false, repeats: false }, { id: "b", title: "Tea", list: "Home", due: undefined, allDay: false, repeats: false },
+            ])
+            assert.deepEqual([calendar.complete("gone"), calendar.complete("a"), changes], [false, true, [{ isCompleted: true }]])
+        } finally { globalThis.hs = before }
+    })
+})
+
 describe("the system actions", () => {
     function start(menus = []) {
         const ran = []

@@ -1,4 +1,4 @@
-// Today's and the next days' events, the meeting behind one, and new reminders.
+// Today's and the next days' events, the meeting behind one, and reminders.
 
 "use strict"
 
@@ -91,9 +91,41 @@ function plugin(cl) {
         cl.alert(saved ? `Reminder added: ${title}${due ? ` (${dayOf(due)}, ${time(due)})` : ""}` : "The reminder could not be saved")
     }
 
+    async function reminderRows() {
+        if (!cl.host.permissions.granted("reminders")) {
+            return [{ key: "calendar:allowReminders", label: "Allow Access to Reminders…", description: "macOS asks once", icon: { symbol: "lock" }, command: "calendar.allowReminders" }]
+        }
+        const now = cl.host.now()
+        const sectionOf = ({ due, allDay }) => {
+            if (due === undefined) return "No Date"
+            if (due < (allDay ? startOfDay(now) : now)) return "Overdue"
+            return due < startOfDay(now, 1) ? "Today" : "Later"
+        }
+        const whenOf = ({ due, allDay }) => {
+            if (due === undefined) return undefined
+            const day = due < startOfDay(now) ? new Date(due).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : dayOf(due)
+            return allDay ? day : `${day}, ${time(due)}`
+        }
+        const order = ["Overdue", "Today", "Later", "No Date"]
+        return (await cl.host.calendar.reminders())
+            .map((reminder) => ({
+                // Without a command: a pick shows the actions, so that return alone completes nothing.
+                kind: "reminder", id: reminder.id, label: reminder.title || "No title", section: sectionOf(reminder), due: reminder.due,
+                description: [whenOf(reminder), reminder.repeats && "Repeats", reminder.list].filter(Boolean).join(" · "), icon: { symbol: "circle" },
+            }))
+            .sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section) || (a.due ?? 0) - (b.due ?? 0))
+    }
+
+    function complete({ reminder: { id, label } }) {
+        let isDone = false
+        try { isDone = cl.host.calendar.complete(id) } catch (error) { cl.log("error", `complete a reminder: ${error.message}`) }
+        cl.alert(isDone ? `Completed: ${label}` : `Not completed: ${label}`)
+        cl.invalidate("calendar.reminders")
+    }
+
     return {
         name: "calendar", displayName: "Calendar",
-        description: "Lists your next events, joins the video call of one and adds a reminder, with a time such as \"in 20 min\", \"at 15:30\" or \"tomorrow at 9\". Reads macOS's Calendar and Reminders, after you allow it.",
+        description: "Lists your next events, joins the video call of one, and lists and completes your reminders. Adds a reminder, with a time such as \"in 20 min\", \"at 15:30\" or \"tomorrow at 9\". Reads macOS's Calendar and Reminders, after you allow it.",
         configuration: { days: { type: "integer", default: 2, minimum: 1, maximum: 31, description: "How many days are listed, today included." } },
         commands: [
             { id: "calendar.join", title: "Join Meeting", category: "Calendar", icon: { symbol: "video" }, palette: false, args: { event: { when: "viewItem == 'event' && hasMeeting" } }, run: ({ event }) => join(event.meeting) },
@@ -106,11 +138,18 @@ function plugin(cl) {
             },
             { id: "calendar.joinNext", title: "Join Next Meeting", category: "Calendar", keywords: ["video", "call"], icon: { symbol: "video.fill" }, run: joinNext },
             { id: "calendar.addReminder", title: "Add Reminder ${query}", category: "Calendar", icon: { symbol: "checklist" }, prefix: "remind ", args: { text: { text: true, placeholder: "Call Anna at 15:30" } }, run: remind },
+            { id: "calendar.completeReminder", title: "Complete Reminder", category: "Calendar", icon: { symbol: "checkmark.circle" }, palette: false, after: "back", args: { reminder: { kind: "reminder", pick: "calendar.reminders" } }, run: complete },
+            { id: "calendar.allowReminders", run: () => cl.host.permissions.request("reminders") },
             { id: "calendar.allowAccess", run: () => cl.host.permissions.request("calendars") },
         ],
         context: { hasMeeting: { item: true, get: (ctx, item) => typeof item.meeting === "string" } },
-        sources: { calendar: { mode: "list", kinds: ["event"], pickers: ["calendar"], rows } },
-        pickers: [{ name: "calendar", title: "Calendar", description: "Your next events. A pick joins the video call, or shows the event in Calendar.", prefix: "calendar ", placeholder: "Search your next events", order: "given", empty: "Nothing more" }],
+        sources: {
+            calendar: { mode: "list", kinds: ["event"], pickers: ["calendar"], rows },
+            "calendar.reminders": { mode: "list", kinds: ["reminder"], pickers: ["reminders"], rows: reminderRows },
+        },
+        pickers: [{ name: "calendar", title: "Calendar", description: "Your next events. A pick joins the video call, or shows the event in Calendar.", prefix: "calendar ", placeholder: "Search your next events", order: "given", empty: "Nothing more" }, {
+            name: "reminders", title: "Reminders", description: "Your reminders that are not completed. A pick offers to complete one.", prefix: "reminders ", placeholder: "Search your reminders", order: "given", empty: "No reminders",
+        }],
     }
 }
 
