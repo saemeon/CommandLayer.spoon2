@@ -37,7 +37,7 @@ module.exports = (cl) => {
         const first = each.find(({ kind }) => kind === "file") ?? each[0]
         const all = {
             kind: first.kind, id: "collection:all", key: "collection:all", path: first.path, paths: [first.path, ...own.filter((path) => path !== first.path)],
-            label: `All ${own.length} Items`, description: "Pick an action for all of them", icon: { symbol: "square.stack" },
+            label: `All ${own.length} Items`, description: "Pick an action for all of them", icon: { symbol: "square.stack.3d.up" },
         }
         return [...(own.length > 1 ? [all] : []), ...each, { kind: "command", id: "collection.clear", key: "collection:clear", label: "Clear Collection", description: "The files stay where they are", icon: { symbol: "xmark.circle" }, command: "collection.clear" }]
     }
@@ -48,16 +48,16 @@ module.exports = (cl) => {
         commands: [
             {
                 // Back to the list, to take the next one.
-                id: "collection.add", title: "Add to Collection", category: "Collection", keywords: ["collect", "gather", "basket"], icon: { symbol: "plus.square.on.square" }, after: "back",
+                id: "collection.add", title: "Add to Collection", category: "Collection", keywords: ["collect", "gather", "basket"], icon: { symbol: "plus.circle" }, after: "back",
                 args: { target: { kind: ["file", "folder", "project"], when: "!inCollection", pick: "files", current: "finderSelection", preferCurrent: true, placeholder: "Which file" } }, run: add,
             },
             {
-                id: "collection.remove", title: "Remove from Collection", category: "Collection", icon: { symbol: "minus.square" }, palette: false, after: "back",
+                id: "collection.remove", title: "Remove from Collection", category: "Collection", icon: { symbol: "minus.circle" }, palette: false, after: "back",
                 args: { target: { kind: ["file", "folder", "project"], when: "inCollection" } },
                 run: ({ target }) => { const own = pathsOf(target); change(paths().filter((path) => !own.includes(path))) },
             },
             {
-                id: "collection.show", title: "Show Collection", category: "Collection", keywords: ["collected", "act on all"], icon: { symbol: "square.stack" },
+                id: "collection.show", title: "Show Collection", category: "Collection", keywords: ["collected", "act on all"], icon: { symbol: "square.stack.3d.up" },
                 run: () => cl.executeCommand("quickOpen", { query: "collection " }),
             },
             { id: "collection.clear", title: "Clear Collection", category: "Collection", icon: { symbol: "xmark.circle" }, run: () => { change([]); cl.alert("The collection is empty") } },

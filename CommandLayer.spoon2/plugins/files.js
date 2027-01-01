@@ -333,7 +333,7 @@ function plugin(cl) {
             },
             { id: "files.openLatestDownload", title: "Open Latest Download", category: "File", icon: { symbol: "arrow.down.circle" }, run: openLatestDownload },
             {
-                id: "files.pasteLatestScreenshot", title: "Paste Latest Screenshot", category: "Screenshot", keywords: ["insert", "picture", "capture"], icon: { symbol: "photo.on.rectangle" },
+                id: "files.pasteLatestScreenshot", title: "Paste Latest Screenshot", category: "Screenshot", keywords: ["insert", "picture", "capture"], icon: { symbol: "photo" },
                 run: pasteLatestScreenshot,
             },
         ],

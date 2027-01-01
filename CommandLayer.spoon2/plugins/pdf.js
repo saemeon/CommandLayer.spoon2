@@ -119,7 +119,7 @@ function plugin(cl) {
         description: "Splits a PDF into its pages, takes its text out and makes it smaller: the PDFs selected in Finder, or one from the list. The result is new and beside the original, which stays as it is. qpdf, pdftotext and macOS do the work.",
         links: { qpdf: "https://qpdf.readthedocs.io", pdftotext: "https://poppler.freedesktop.org" },
         commands: [
-            command("splitPages", "Split into Pages", "square.split.2x1", "qpdfInstalled", ["separate", "extract"], split),
+            command("splitPages", "Split into Pages", "rectangle.split.2x1", "qpdfInstalled", ["separate", "extract"], split),
             command("extractText", "Extract Text", "doc.plaintext", "pdftotextInstalled", ["txt", "convert"], extractText),
             command("makeSmaller", "Make Smaller", "arrow.down.right.and.arrow.up.left", "qpdfInstalled", ["compress", "reduce", "size"], makeSmaller),
         ],
