@@ -1856,3 +1856,9 @@ In `runCommands`, by kind, as if it had been picked. No new word or field; what 
 - An item that the next command refuses by its `when` stops the sequence, as for a key on a row. Otherwise the command would act on the Finder selection in its place.
 - For the same reason a command that gives an item has to return a `code` when it fails. The image commands returned nothing or a list of paths; they now give a `file`, and `{ code: 1 }` when a picture failed, also when others were made.
 - `files.compress` gives its archive. Other commands that make a file can follow when a sequence needs them.
+
+## [2027-01-01] done | A modifier as a key (0.140.0)
+`shift shift` is VS Code's spelling (release notes of 1.54). One tap, `cmd` or `rightcmd`, is ours, as VS Code has none. A tap and the pause between two are at most 0.3 seconds, a guess to be tried on screen.
+- The Spoon ModifiersBinding was not taken: the key would then be set in `init.js` and not in `keybindings.json`.
+- One watcher hears the modifiers, the other keys and the clicks. A second watcher that runs only while a modifier is down would hear less, but macOS keeps no order between two, and `cmd+c` could then count as a tap. It only listens, so no key is held up.
+- Not proved on screen: what `hs.eventtap` reports with real keys was read in its source, not run.

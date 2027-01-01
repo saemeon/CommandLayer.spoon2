@@ -18,7 +18,7 @@ function started(config, spoons = {}) {
     const [init, kernel, host] = FILES
     const stub = (file, exports) => { require.cache[file] = /** @type {any} */ ({ id: file, filename: file, loaded: true, exports }) }
     delete require.cache[init]
-    stub(kernel, { create: () => ({ use: (factory) => given.push(factory), start: ({ plugins }) => { given.loads.push(plugins); return given.loads.length === 1 ? config.mistakes ?? [] : [] }, isOpen: () => false, enter: () => {}, stop: () => {}, chords: () => ({ global: [], open: [] }), settingsSchema: () => ({}) }) })
+    stub(kernel, { create: () => ({ use: (factory) => given.push(factory), start: ({ plugins }) => { given.loads.push(plugins); return given.loads.length === 1 ? config.mistakes ?? [] : [] }, isOpen: () => false, enter: () => {}, stop: () => {}, chords: () => ({ global: [], open: [], taps: [] }), settingsSchema: () => ({}) }) })
     stub(host, { create: () => ({ ...spoonsService(), fs: { list: () => [] }, userDir: () => "/user", userFiles: () => "", readUserFile: () => null, writeUserFile: () => {}, alert: (text) => given.alerts.push(text), log: () => {} }) })
     const quiet = { enable: () => true, disable() {}, destroy() {}, start() {}, stop() {}, setCallback() {} }
     globalThis.hs = /** @type {any} */ ({ spoons, timer: { doAfter: (seconds, run) => { timers.push(run); return quiet } }, fs: { isDirectory: () => true, createPathWatcher: () => quiet }, hotkey: { create: () => quiet } })

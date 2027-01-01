@@ -5,9 +5,9 @@ The model stays: items with a kind, commands whose arguments accept a kind, list
 
 | | What a person sees | New in the contract | State |
 |---|---|---|---|
-| 1. Pass a result on | `runCommands` can resize a picture and send the new one | a rule for what `run` returns | settled |
+| 1. Pass a result on | `runCommands` can resize a picture and send the new one | a rule for what `run` returns | built, 0.139.0 |
 | 2. Send the text | the typed text goes to a command, also when rows match | one command, `quickOpen.sendText` | open: the way in |
-| 3. A modifier as a key | `shift shift` or `rightcmd` opens the launcher | two more spellings of a key | settled |
+| 3. A modifier as a key | `shift shift` or `rightcmd` opens the launcher | two more spellings of a key | built, 0.140.0 |
 | 4. A grid | icons or screenshots in columns | nothing for a plugin; a presenter named `grid` | open: who draws it |
 | 5. Several items | mark rows, then act on all | `many: true` on an argument | open: the key, what return does |
 
@@ -51,9 +51,9 @@ single tap.
   is the pause between two.
 - `leftcmd`, `rightalt` and the like name one side. This makes a single tap useful, as `cmd` alone is touched by accident.
 - It is for `keybindings.json`, with or without `global`, and with `when`.
-- macOS gives such keys to no hotkey, so Hammerspoon watches the modifiers. It does so only when such a key is set, and it looks at
-  other keys only from the press of a modifier until the tap is over. It needs the permission that macOS calls Accessibility or, in
-  newer versions, by another name. While Secure Input is on, a tap does nothing.
+- macOS gives such keys to no hotkey, so Hammerspoon listens to the keyboard, only when such a key is set. It is told of every key
+  press and click, since that is how it knows that the modifier was used for another key, and it looks only at the modifiers. It needs
+  the permission that macOS calls Accessibility or, in newer versions, by another name. While Secure Input is on, a tap does nothing.
 
 May break: nothing. `shift shift` was "does not read" before.
 

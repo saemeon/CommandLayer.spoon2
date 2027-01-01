@@ -593,6 +593,13 @@ describe("settings window", () => {
         assert.ok(send({ do: "list", name: "demo", field: "constructor", value: 1 }).error)
     })
 
+    it("adds a double tap for the open launcher, which no sequence of keys can be", () => {
+        const { send, keys } = launcher({})
+        send({ do: "addKey", name: "demo", key: "Shift Shift", global: false })
+        assert.deepEqual(keys(), [{ key: "shift shift", command: "quickOpen", args: { picker: "demo" } }])
+        for (const global of [true, false]) assert.ok(send({ do: "scopeKey", name: "demo", key: "shift shift", global }).done)
+    })
+
     it("adds a key for a list and removes it again", () => {
         const { send, list, keys } = launcher({ "keybindings.json": '[\n    // first\n    { "key": "cmd+j", "command": "workbench.reload" }\n]\n' })
         send({ do: "addKey", name: "demo", key: "Shift+Cmd+L", global: true })

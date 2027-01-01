@@ -10,7 +10,10 @@ const SIGNS = {
 /** The signs of one chord, one for each key: `shift+cmd+p` gives `⇧`, `⌘` and `P`. */
 function signsOf(chord) {
     const parts = chord === "+" ? ["+"] : chord.endsWith("++") ? [...chord.slice(0, -2).split("+"), "+"] : chord.split("+")
-    return parts.map((part) => SIGNS[part] ?? part.toUpperCase())
+    return parts.map((part) => {
+        const [, side, name] = /^(left|right)(.+)$/.exec(part) ?? []
+        return side ? `${side === "left" ? "Left" : "Right"} ${SIGNS[name]}` : SIGNS[part] ?? part.toUpperCase()
+    })
 }
 
 /**

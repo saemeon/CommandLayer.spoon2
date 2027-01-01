@@ -194,7 +194,7 @@ describe("plugins", () => {
         assert.deepEqual(kernel.getSources().map((s) => s.name), ["commands"])
         assert.deepEqual(kernel.getPickers(), [])
         assert.deepEqual(kernel.getKeybindings(), [])
-        assert.deepEqual(kernel.chords(), { global: [], open: [] })
+        assert.deepEqual(kernel.chords(), { global: [], open: [], taps: [] })
         assert.deepEqual(problems, [])
     })
 
@@ -287,7 +287,7 @@ describe("settings", () => {
 describe("keybindings", () => {
     it("reads entries in one spelling and lists the chords to bind", () => {
         const { kernel } = setup([demo()])
-        assert.deepEqual(kernel.chords(), { global: ["alt+space"], open: ["shift+cmd+p", "cmd+k", "cmd+q"] })
+        assert.deepEqual(kernel.chords(), { global: ["alt+space"], open: ["shift+cmd+p", "cmd+k", "cmd+q"], taps: [] })
     })
 
     it("appends a person's entries, and a - entry removes earlier ones", () => {
@@ -1917,7 +1917,7 @@ describe("a key made of several keys", () => {
     it("binds the first key, and shows what can follow it, by name", async () => {
         const { kernel, host, labels, panel, problems } = guide()
         assert.deepEqual(problems, [])
-        assert.deepEqual(kernel.chords(), { global: ["ctrl+alt+k"], open: [] })
+        assert.deepEqual(kernel.chords(), { global: ["ctrl+alt+k"], open: [], taps: [] })
         assert.equal(kernel.press("ctrl+alt+k"), true)
         await tick()
         assert.equal(host.visible, false)

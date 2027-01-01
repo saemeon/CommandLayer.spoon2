@@ -2108,6 +2108,8 @@ function create(host, options = {}) {
         return null
     }
 
+    const chordOf = (key) => settingsFile.normalizeTap(key) ?? settingsFile.normalizeChord(key)
+
     // The commands that a key held down has run, by the chord.
     const held = new Map()
 
@@ -2116,7 +2118,7 @@ function create(host, options = {}) {
      * @param {string} key The chord, in any spelling
      */
     function release(key) {
-        const chord = settingsFile.normalizeChord(key)
+        const chord = chordOf(key)
         const command = commands.get(held.get(chord))
         held.delete(chord)
         if (!command?.released) return
@@ -2133,12 +2135,12 @@ function create(host, options = {}) {
      * @returns {boolean} Whether an entry took the key
      */
     function press(key) {
-        const chord = settingsFile.normalizeChord(key)
+        const chord = chordOf(key)
         if (!chord) return false
         const row = session?.level ? session.level.shown[active.highlighted()] ?? null : null
         const entry = resolveKey(chord, row)
         if (!entry) {
-            if (!keybindings.some((each) => each.chord.startsWith(`${chord} `))) return false
+            if (!keybindings.some((each) => settingsFile.isSequence(each.chord) && each.chord.startsWith(`${chord} `))) return false
             enter({ keys: chord })
             return true
         }
@@ -2180,14 +2182,18 @@ function create(host, options = {}) {
 
     /**
      * Lists the chords to bind.
-     * @returns {{ global: string[], open: string[] }} Chords that work everywhere, and chords
-     *   that work while the launcher is open
+     * @returns {{ global: string[], open: string[], taps: string[] }} Chords that work everywhere, chords
+     *   that work while the launcher is open, and modifiers that are a key by themselves, of both sorts
      */
     function chords() {
         const global = new Set()
         const open = new Set()
-        for (const entry of keybindings) (entry.global ? global : open).add(entry.chord.split(" ")[0])
-        return { global: [...global], open: [...open].filter((chord) => !chord.endsWith("+enter")) }
+        const taps = new Set()
+        for (const { chord, global: everywhere } of keybindings) {
+            if (settingsFile.normalizeTap(chord)) taps.add(chord)
+            else (everywhere ? global : open).add(chord.split(" ")[0])
+        }
+        return { taps: [...taps], global: [...global], open: [...open].filter((chord) => !chord.endsWith("+enter")) }
     }
 
     /**

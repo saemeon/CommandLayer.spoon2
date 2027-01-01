@@ -7,6 +7,7 @@
 const presenterModule = require("./presenter.js")
 const keypanelModule = require("./keypanel.js")
 const richchooserModule = require("./richchooser.js")
+const taps = require("./taps.js")
 
 // Where command line tools are looked for, since Hammerspoon has no login shell's PATH.
 const PATH = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
@@ -125,6 +126,7 @@ function create(spoon) {
         },
 
         after: (seconds, fn) => hs.timer.doAfter(seconds, fn),
+        watchTaps: taps.watch,
     }
     // Each file in services/ adds what one kind of plugin needs: `(host) => ({ name: service })`.
     for (const name of (hs.fs.list(`${__dirname}/services`) ?? []).filter((file) => file.endsWith(".js")).sort()) {

@@ -6,6 +6,7 @@
 const jsonc = require("../lib/jsonc.js")
 const schema = require("./schema.js")
 const when = require("./when.js")
+const { MODIFIERS } = require("./taps.js")
 
 /** @typedef {{ source: string, message: string }} Problem */
 /** @typedef {import('./schema.js').Declaration} SettingDeclaration */
@@ -20,7 +21,6 @@ const when = require("./when.js")
  * @property {string} source Where the entry was written
  */
 
-const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]
 const ALIASES = { control: "ctrl", option: "alt", opt: "alt", command: "cmd", meta: "cmd", return: "enter", esc: "escape" }
 // Keys the search field needs to edit text. A hotkey takes a key before the field sees it.
 const EDITING = new Set(["space", "backspace", "delete", "left", "right", "home", "end",
@@ -50,18 +50,38 @@ function normalizeChord(key) {
 }
 
 /**
- * Writes a key of keybindings.json in one spelling. It is a chord, or a chord and the letters
- * or digits pressed after it, with a space between them: `ctrl+alt+k m p`.
+ * Writes a modifier that is a key by itself in one spelling: `rightcmd`, or `shift shift` for a double tap.
+ * @param {string} key
+ * @returns {string | null} The tap, or null when it is another key
+ */
+function normalizeTap(key) {
+    if (typeof key !== "string") return null
+    const steps = key.trim().toLowerCase().split(/\s+/).map((step) => {
+        const [, side, name] = /^(left|right)?(.*)$/.exec(step) ?? []
+        return `${side ?? ""}${ALIASES[name] ?? name}`
+    })
+    const isTap = steps.length <= 2 && steps.every((step) => step === steps[0] && MODIFIERS.includes(step.replace(/^(left|right)/, "")))
+    return isTap ? steps.join(" ") : null
+}
+
+/**
+ * Writes a key of keybindings.json in one spelling. It is a chord, a chord and the letters or digits
+ * pressed after it, with a space between them: `ctrl+alt+k m p`, or a modifier by itself: `shift shift`.
  * @param {string} key
  * @returns {string | null} The key, or null when it does not read
  */
 function normalizeKey(key) {
     if (typeof key !== "string") return null
+    const tap = normalizeTap(key)
+    if (tap) return tap
     const [first, ...then] = key.trim().replace(/\s*\+\s*/g, "+").split(/\s+/)
     const chord = normalizeChord(first)
     if (chord === null || !then.every((step) => /^[a-z0-9]$/i.test(step))) return null
     return [chord, ...then.map((step) => step.toLowerCase())].join(" ")
 }
+
+/** Whether a key is several keys in a row. A double tap is one. */
+const isSequence = (key) => key?.includes(" ") && !normalizeTap(key)
 
 /**
  * Says whether a chord is one the search field needs.
@@ -156,8 +176,8 @@ function readKeybindings(input, source) {
             problems.push({ source, message: `${where} (${entry.command}): the key ${JSON.stringify(entry.key)} does not read` })
             return
         }
-        const [first, ...then] = chord?.split(" ") ?? []
-        if (!removal && then.length && entry.global !== true) {
+        const [first] = chord?.split(" ") ?? []
+        if (!removal && isSequence(chord) && entry.global !== true) {
             problems.push({ source, message: `${where} (${entry.command}): several keys in a row need "global": true` })
             return
         }
@@ -249,6 +269,6 @@ function settingsSchema(declared) {
 }
 
 module.exports = {
-    normalizeChord, normalizeKey, editsText, readSettings, resolveSettings, readKeybindings,
+    normalizeChord, normalizeKey, normalizeTap, isSequence, editsText, readSettings, resolveSettings, readKeybindings,
     effectiveKeybindings, settingsSchema, REQUIRES, REQUIRES_SUFFIX,
 }

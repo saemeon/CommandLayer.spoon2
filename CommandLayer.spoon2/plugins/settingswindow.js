@@ -7,7 +7,7 @@ const jsoncedit = require("../lib/jsoncedit.js")
 const jsonc = require("../lib/jsonc.js")
 const { clean, words } = require("../core/schema.js")
 const { whatRuns } = require("../lib/whatruns.js")
-const { normalizeKey, editsText } = require("../core/settings.js")
+const { normalizeKey, isSequence, editsText } = require("../core/settings.js")
 
 const FILES = { settings: "settings.json", keybindings: "keybindings.json" }
 // Changed by the switches (`show`) or in the file.
@@ -305,7 +305,7 @@ function plugin(cl) {
             if (editsText(chord.split(" ")[0])) throw new Error(`${chord} is a key the search field needs`)
             const taken = cl.getKeybindings().find((entry) => entry.chord === chord && !entry.when)
             if (taken) throw new Error(`${chord} already runs ${keyTable().find((row) => row.key === chord && !row.when && !row.removed)?.label ?? taken.command}`)
-            write("keybindings", [-1], { key: chord, ...entry, ...(global || chord.includes(" ") ? { global: true } : {}) })
+            write("keybindings", [-1], { key: chord, ...entry, ...(global || isSequence(chord) ? { global: true } : {}) })
         },
         /** Takes the person's own entry out, or switches a shipped one off, as VS Code does. */
         removeKey({ key, when, ...what }) {
@@ -325,7 +325,7 @@ function plugin(cl) {
             const { is } = targetOf(what)
             const index = list(readFile("keybindings").value).findLastIndex((entry) => entry && is(entry) && normalizeKey(entry.key) === key && entry.when === when)
             if (index < 0) throw new Error(`${key} is not set in keybindings.json`)
-            if (!global && key.includes(" ")) throw new Error("Several keys in a row work everywhere only")
+            if (!global && isSequence(key)) throw new Error("Several keys in a row work everywhere only")
             write("keybindings", [index, "global"], global ? true : undefined)
         },
         /** Takes out what switches a shipped key off. */

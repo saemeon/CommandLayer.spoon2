@@ -138,6 +138,8 @@ apps must not hold the same keys, so the ported parts go off before Hammerspoon 
 done when: seen on screen: each line below is ticked, or its fault is an item of its own (owner)
 
 Files, projects and git:
+- [ ] `shift shift` as a global key for `quickOpen` opens and closes the launcher; `shift+a`, shift with a click and fast typing of capitals do not
+- [ ] `rightcmd` as a global key runs on one tap of that side only, and typing is not slower while it is set
 - [ ] the key of `docs/configuration.md` with `sips.resize` and `share.airdrop`: AirDrop opens with the smaller picture
 - [ ] an entry of `share.mails` opens an email with the files selected in Finder, its address and its subject
 - [ ] `states ` lists Tailscale and the Plex server with On or Off, and `watch ` starts Tailscale when it is off

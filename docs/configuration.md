@@ -158,6 +158,15 @@ Another key for the launcher:
 
 A row that opens an app still closes the launcher, since the app comes to the front.
 
+**A modifier as a key.** `shift shift` is shift tapped twice, as in VS Code, and `rightcmd` is one tap of the right command key. The names are `shift`, `ctrl`, `alt` and `cmd`, with `left` or `right` before them for one side:
+
+```json
+{ "key": "shift shift", "command": "quickOpen", "global": true },
+{ "key": "rightcmd", "command": "quickOpen", "args": { "query": "windows " }, "global": true }
+```
+
+It runs when you let go, and only if you pressed nothing else meanwhile, so `cmd+c` still copies. A tap is shorter than 0.3 seconds, and so is the time between two. macOS has no hotkey for this. So while `keybindings.json` has such a key, Hammerspoon is told of every key press and click, and has to be allowed to control other apps. The launcher looks only at the modifiers, changes nothing and keeps nothing. A tap does nothing while Secure Input is on, as in a password field.
+
 A key given as `hotkeys: { enter: [["cmd"], "space"] }` in `init.js` works too and replaces the default.
 
 A key that opens one list, and a key that works in one app only:

@@ -25,6 +25,8 @@ let globalKeys = []
 let openKeys = []
 /** @type {Map<string, HSHotkey>} Arrow keys, by chord */
 const listKeys = new Map()
+/** @type {{ stop: () => void } | null} What watches for a modifier that is a key by itself */
+let taps = null
 /** @type {HSPathWatcher | null} */
 let watcher = null
 /** @type {HSTimer | null} */
@@ -248,6 +250,8 @@ function unbind() {
     globalKeys = []
     openKeys = []
     listKeys.clear()
+    taps?.stop()
+    taps = null
 }
 
 // A chord in the kernel's spelling, as hs.hotkey takes it.
@@ -277,6 +281,13 @@ function bind() {
         else if (key) openKeys.push(key)
         else host.log("error", `the key ${chord} could not be bound`)
     }
+    if (!chords.taps.length) return
+    // It is known once the modifier is let go, so its command hears that at once.
+    taps = host.watchTaps(chords.taps, (tap) => {
+        kernel.press(tap)
+        kernel.release(tap)
+    })
+    if (!taps) host.alert(`Command Layer: ${chords.taps.join(", ")} cannot work. macOS has to let Hammerspoon control other apps first: pick "Welcome" in the launcher`)
 }
 
 // Loads again when a JSON file of the person says something new.

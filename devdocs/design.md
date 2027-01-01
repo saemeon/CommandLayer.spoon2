@@ -149,6 +149,10 @@ key, `in`, `not in`, and numeric comparison. `=~` takes a JavaScript regular exp
   more keys behind it leads to those, and back comes to the keys before. No letter is a hotkey
   until the guide is open. `quickOpen.keyGroups` names a key that more keys follow, and
   `quickOpen.guideDelay` is the wait before the guide is drawn. A chord that runs a command itself cannot start a sequence.
+- A key can be a modifier by itself: `shift shift` for a double tap, as VS Code writes it, and `cmd` or `rightcmd` for one
+  tap, which VS Code does not have. `core/taps.js` finds it in the modifiers that are held, and `host/taps.js` listens for them, only
+  while such a key is set. `kernel.chords()` gives these as `taps`, with and without `global`. It is known once the
+  modifier is let go, so a command with `released` hears that at once.
 - The key of the launcher is a keybinding, `quickOpen` with `global`; `alt+space` ships. The Spoon also exports one action, `enter`; a hotkey for it in `init.js` replaces the shipped key.
 
 ## Matching and ranking
