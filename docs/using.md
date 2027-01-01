@@ -264,7 +264,7 @@ New Tab, New Window and New Private Window work from any app. They use the brows
 
 ## Sending files, links and text
 
-- "Send with AirDrop" sends the files selected in Finder, the selected text, or the page in front. It is also under `cmd+k` on a file, a tab or a link. macOS's window opens and you pick the device there. Text arrives as a small file.
+- "Send with AirDrop" sends the files selected in Finder, the selected text, or the page in front. A selection of more than 50,000 characters is too long: you read so, and nothing is sent. It is also under `cmd+k` on a file, a tab or a link. macOS's window opens and you pick the device there. Text arrives as a small file.
 - "Send by Email" opens a new message with the same: the selected files as attachments, the text or the address.
 - "Show QR Code" shows a text or a link to scan with the camera. Its plugin, QR Code, is off at first.
 - "Show in Large Type" shows the selected text in letters as large as the screen allows, and `large ` shows what you type. A click or escape takes it away.

@@ -96,7 +96,7 @@ describe("a sentence about a window", () => {
 function speakWorld(plugins, { settings = {}, services = {}, answer = () => null, extra = [] } = {}) {
     const [timers, ran] = [[], []]
     const command = (id, title, more = {}) => ({ id, title, category: "System", run: (args) => { ran.push([id, args]) }, ...more })
-    const others = () => ({ name: "others", context: { selectedText: async () => ({ kind: "text", text: "hello" }) }, commands: [
+    const others = () => ({ name: "others", context: { wholeSelectedText: async () => ({ kind: "text", text: "hello" }) }, commands: [
         command("others.dark", "Toggle Dark Mode"), command("others.lock", "Lock Screen"), command("others.saver", "Start Screen Saver"),
         command("others.restart", "Restart", { confirm: "Restart now?" }), command("others.brave", "New Window", { category: "Brave Browser" }),
         command("others.take", "Take", { palette: false }), command("others.watch", "Watch ${title}", { prefix: "watch ", args: { title: { text: true } } }),
@@ -286,6 +286,17 @@ describe("voice", () => {
         assert.deepEqual((await speak({ heard: { text: "What's house?", guesses: ["What's house?", "Watch house."] } })).ran, [["others.watch", { title: "house" }]])
         // Only the prefixes in the setting, and only with a text.
         for (const settings of [{ "voice.prefixes": [] }]) assert.deepEqual((await speak({ settings, heard: { text: "watch house" } })).ran, [])
+    })
+
+    it("finds no command that the person switched off", async () => {
+        const { rowsToSay, matchPrefix } = require("../CommandLayer.spoon2/lib/spoken.js")
+        const rows = [{ kind: "command", command: "a.off", label: "Off" }, { kind: "command", command: "a.on", label: "On" }]
+        const cl = {
+            setting: (name) => name === "quickOpen.without" ? ["a.off"] : [], getSources: () => [], getRows: async (name) => name === "commands" ? rows : [],
+            getCommands: () => [{ id: "a.off", prefix: "watch ", args: { text: { text: true } } }],
+        }
+        assert.deepEqual((await rowsToSay(cl)).map((row) => row.command), ["a.on"])
+        assert.equal(matchPrefix(cl, { text: "watch house" }, ["watch"]), null)
     })
 
     it("knows the emails that the person named", async () => {

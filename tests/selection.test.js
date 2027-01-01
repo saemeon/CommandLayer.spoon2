@@ -57,6 +57,15 @@ describe("selection", () => {
         assert.deepEqual(await run("x".repeat(1001), "selection.copy"), did({ alerts: [ALERT] }))
     })
 
+    it("knows a text of up to 50,000 characters as a whole, and says when it is longer", async () => {
+        for (const [length, whole, tooLong] of [[50000, 50000, false], [50001, undefined, true]]) {
+            let got
+            const reader = (cl) => ({ name: "reader", commands: [{ id: "reader.go", run: async (_, ctx) => { got = [(await cl.contextValue(ctx, "wholeSelectedText"))?.text.length, await cl.contextValue(ctx, "selectionTooLong")] } }] })
+            await launcher("x".repeat(length), [reader]).kernel.executeCommand("reader.go")
+            assert.deepEqual(got, [whole, tooLong])
+        }
+    })
+
     it("reads the selection only when a command or a clause asks, and once per open", async () => {
         const { kernel, host, state } = launcher("word")
         kernel.enter()

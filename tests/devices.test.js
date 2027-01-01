@@ -153,7 +153,7 @@ describe("share", () => {
 
     async function send({ command = "share.airdrop", item, context = {}, fail, settings = {}, pick } = {}) {
         const [sent, services, extras] = [[], [], []]
-        const others = () => ({ name: "others", context: Object.fromEntries(["finderSelection", "selectedText", "activeTab"].map((key) => [key, async () => context[key]])) })
+        const others = () => ({ name: "others", context: Object.fromEntries(["finderSelection", "wholeSelectedText", "selectionTooLong", "activeTab"].map((key) => [key, async () => context[key]])) })
         const made = setup([plugin("workbench"), others, plugin("share")], { services: { sharing: { send: async (service, what, more) => { sent.push(what); services.push(service); extras.push(more); if (fail) throw new Error(fail) } } }, settings: JSON.stringify(settings) })
         assert.deepEqual(made.problems, [])
         if (pick) {
@@ -176,8 +176,10 @@ describe("share", () => {
     })
 
     it("takes the selection first, then the page in front", async () => {
-        assert.deepEqual((await send({ context: { selectedText: TEXT, activeTab: PAGE } })).sent, [{ text: "hello" }])
+        assert.deepEqual((await send({ context: { wholeSelectedText: TEXT, activeTab: PAGE } })).sent, [{ text: "hello" }])
         assert.deepEqual((await send({ context: { activeTab: PAGE } })).sent, [{ url: "https://example.com/a" }])
+        const long = await send({ context: { selectionTooLong: true, activeTab: PAGE } })
+        assert.deepEqual([long.sent, long.alerts], [[], ["The selected text is too long to send"]])
         const nothing = await send()
         assert.deepEqual([nothing.sent, nothing.alerts], [[], ["Nothing is selected and no page is in front"]])
     })

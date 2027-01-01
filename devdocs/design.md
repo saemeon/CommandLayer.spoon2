@@ -83,14 +83,20 @@ Any plugin can add commands for another plugin's kinds, and add kinds.
 
 For each missing argument the kernel tries, in order:
 
-1. A value that was given: a keybinding's `args`, or the row `cmd+k` was pressed on.
+1. A value that was given: a keybinding's `args`, or the row `cmd+k` was pressed on. A key in the
+   open launcher gives the highlighted row. When the argument takes its kind but not this row, the
+   command is refused: the current item is never taken in its place.
 2. The typed text, if the argument takes it.
 3. The current item from context (`current`), when the command runs by id. Picked from a list, only with `preferCurrent`.
 4. Nothing, if the argument is `optional`.
 5. A picker that asks.
 
 Escape steps back one argument and leaves from the first. A command may ask for
-confirmation as a last step. In code this is one `async` loop.
+confirmation as a last step. In code this is one `async` loop. The picked row and the typed text
+fill one argument each, also when a question is asked again after No.
+
+An error in `options` or `confirm` is an alert, as one in `run` is, and nothing runs. An error in
+`validate` is the reason that stands under the field.
 
 ## Sources
 
@@ -628,7 +634,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `raycast` | `raycastCommand` | `raycastInstalled` | `raycast.open` with `{ target, title, fallbackText }`; rows from `raycast.commands` and `raycast.scriptDirectories` |
 | `ssh` | `sshHost` (with `host`) | | `ssh.connect` (also takes a `remoteProject`), `ssh.connectInEditor` |
 | `grep` | `textMatch` (with `path`, `line`) | | `grep.searchIn` with `{ place, match }`; folders from `grep.roots` |
-| `selection` | `text` (with `text`) | `selectedText` (up to 1,000 characters), `wholeSelectedText` (up to 50,000) | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
+| `selection` | `text` (with `text`) | `selectedText` (up to 1,000 characters), `wholeSelectedText` (up to 50,000), `selectionTooLong` (more than that) | `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }` |
 | `vscode` | | `vscodeInstalled` | ten commands while VS Code is in front and four from any app, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }` |
 | `urlhandler` | | | a `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; off as shipped |
 | `context` | | | the `context ` picker (`cmd+.`): the items of `finderSelection`, `activeTab`, `selectedText` and `focusedWindow`; a pick opens the actions |
@@ -685,7 +691,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `bluetooth` | `bluetoothDevice` (with `connected`) | | `bluetooth.toggle`, `bluetooth.connect`, `bluetooth.disconnect` with `{ device }` (an item or its address) |
 | `displays` | | `onlyDisplay` | `displays.resolution`, `displays.brightness.increase`, `displays.brightness.decrease`, `displays.makeMain` with `{ entry }` (a display's id) |
 | `layouts` | | | `layouts.select` with `{ layout }` (its name), `layouts.next` |
-| `share` | | | `share.airdrop`, `share.email` with `{ item }`, the email also with `{ to, subject }` (a file, link or text; without one `finderSelection`, `selectedText`, then `activeTab`) |
+| `share` | | | `share.airdrop`, `share.email` with `{ item }`, the email also with `{ to, subject }` (a file, link or text; without one `finderSelection`, `wholeSelectedText`, then `activeTab`) |
 | `voice` | | | `voice.search`, `voice.dictate`; the matchers `voice.matchName`, `voice.matchList`, `voice.matchPrefix` with `{ text, guesses }` |
 | `fm` | | | `fm.run` with `{ text }`, a sentence in any words; the matcher `fm.match` with `{ text }` |
 | `tailscale` | | `tailscaleOn` | `tailscale.up`, `tailscale.down` |
@@ -704,7 +710,8 @@ comment, a sum or a here-document is refused (`misplacedHole`), as the quoted wo
 and the value could run. `fillWhole` is for a text that is of no use half filled: it says which key has no value. `${input:Question}` and `${pick:one,two}` ask in the launcher, once
 each; a question that is left runs nothing. A plugin asks in the middle of its work the same way:
 `cl.executeCommand("quickOpen.input", { placeholder, options })` resolves with the answer, or
-with undefined. `runCommands` with `{ commands: [id or { command, args }] }` runs several, one
+with undefined. Asked while a list stays open (`after: "stay"`, `shift+return`), it stands over the
+list, and the list comes back. `runCommands` with `{ commands: [id or { command, args }] }` runs several, one
 after the other, and stops at one that fails, is left at a question, or returns a `code` other than 0. A plugin whose rows come from a setting or a file follows
 `plugins/shell.js`: one command, and each row carries its `args`.
 

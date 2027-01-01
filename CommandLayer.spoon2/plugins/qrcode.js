@@ -18,6 +18,7 @@ function run([text]) {
 
 module.exports = (cl) => {
     async function show({ item: given }, ctx) {
+        if (!given && await cl.contextValue(ctx, "selectionTooLong")) { cl.alert("The text is too long for a QR code"); return undefined }
         // Without a selection it is the page in front.
         const item = given ?? await cl.contextValue(ctx, "activeTab")
         const text = String(item?.url ?? item?.text ?? (typeof item === "string" ? item : "")).trim()
@@ -39,7 +40,7 @@ module.exports = (cl) => {
         configurationDefaults: { "qrcode.enabled": false },
         commands: [{
             id: "qrcode.show", title: "Show QR Code", category: "QR Code", icon: { symbol: "qrcode" },
-            args: { item: { kind: ["text", "url", "tab", "quicklink"], current: "selectedText", preferCurrent: true, optional: true } }, run: show,
+            args: { item: { kind: ["text", "url", "tab", "quicklink"], current: "wholeSelectedText", preferCurrent: true, optional: true } }, run: show,
         }],
     }
 }

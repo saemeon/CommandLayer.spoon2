@@ -35,6 +35,11 @@ describe("fill", () => {
         assert.equal(await fill("echo ${name} ${none}", read, shellQuote), "echo 'n' ''")
     })
 
+    it("writes an item as its text, its address or its path", async () => {
+        const items = { text: { kind: "text", text: "two words" }, page: { url: "u", title: "t" }, files: [{ path: "/a" }, { path: "/b" }] }
+        assert.equal(await fill("echo ${text} ${page} ${files}", (key) => items[key], shellQuote), "echo 'two words' 'u' '/a' '/b'")
+    })
+
     it("writes a value as one shell word and as an AppleScript string", () => {
         assert.equal(shellQuote("it's; rm -rf ~"), "'it'\\''s; rm -rf ~'")
         assert.equal(appleScriptString('say "hi" \\ there'), '"say \\"hi\\" \\\\ there"')

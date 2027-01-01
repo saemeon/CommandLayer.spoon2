@@ -14,7 +14,10 @@ module.exports = (cl) => {
 
     const send = (service, title) => async ({ item: given, to = "", subject = "" }, ctx) => {
         let item = given
-        for (const key of ["finderSelection", "selectedText", "activeTab"]) item ??= await cl.contextValue(ctx, key)
+        for (const key of ["finderSelection", "wholeSelectedText"]) item ??= await cl.contextValue(ctx, key)
+        // Never the page in its place: that would send something else than what is selected.
+        if (!item && await cl.contextValue(ctx, "selectionTooLong")) { cl.alert("The selected text is too long to send"); return }
+        item ??= await cl.contextValue(ctx, "activeTab")
         const content = contentOf(item)
         if (!content) { cl.alert("Nothing is selected and no page is in front"); return }
         try {

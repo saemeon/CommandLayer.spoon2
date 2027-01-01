@@ -292,4 +292,18 @@ describe("the web searches that ship", () => {
         await open(fewer)
         assert.deepEqual([fewer.quicklinks().length, fewer.quicklinks().includes("Search npm")], [5, false])
     })
+
+    it("asks for the text of a link whose only hole is a question", async () => {
+        for (const [url, asked, opened] of [["https://a.example/${input:Which word}", "Which word", "https://a.example/one"], ["https://a.example/${pick:one,two}", "Which one", "https://a.example/one"]]) {
+            const made = launcher([{ title: "Ask", url }])
+            await open(made)
+            await made.host.pick("Ask")
+            for (let i = 0; i < 5; i++) await tick()
+            assert.equal(made.host.view.placeholder, asked)
+            if (asked === "Which word") await made.host.type("one")
+            await made.host.pick("one")
+            for (let i = 0; i < 5; i++) await tick()
+            assert.deepEqual(made.calls, [["browser.open", opened]])
+        }
+    })
 })

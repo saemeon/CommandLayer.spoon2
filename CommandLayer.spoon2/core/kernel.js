@@ -321,7 +321,7 @@ function create(host, options = {}) {
         "quickOpen.typoTolerance": { category: "Search", order: 1.2, type: "integer", default: 2, minimum: 0, maximum: 4, description: "When nothing is found, how many wrong, missing, extra or swapped letters a word can have: settigns finds System Settings. A word needs four letters for each, so 3 needs 12 letters. The first letter has to be right. 0 allows none." },
         "quickOpen.ranker": { category: "Search", order: 2, type: "string", default: "ranking", description: "What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use." },
         "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
-        "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them. Their keys still run them." },
+        "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them and Voice does not find them. Their keys still run them." },
         "contextKeys": { category: "General", type: "object", default: {}, additionalProperties: { type: "object", required: ["check"], additionalProperties: false, properties: {
             check: { type: "string", minLength: 1, description: "A command line. The key is true when it succeeds, and false when it does not." },
             title: { type: "string", description: "What to call it." },
@@ -1065,6 +1065,9 @@ function create(host, options = {}) {
             .map((command) => textCommandRow(command, text))
     }
 
+    /** @returns {string[] | null} The kinds an argument takes, or null for any */
+    const kindsOf = (spec) => spec.kind ? list(spec.kind) : when.viewItems(spec.when)
+
     /**
      * Says whether an argument takes an item.
      * @param {any} spec The argument's declaration
@@ -1490,7 +1493,7 @@ function create(host, options = {}) {
 
     function openSession(ctx) {
         instants.clear()
-        session = { ctx: ctx ?? makeContext(), level: null, resolve: null, closed: false, invalidated: new Map(), resolved: [] }
+        session = { ctx: ctx ?? makeContext(), level: null, resolve: null, closed: false, invalidated: new Map(), resolved: [], running: 0, asking: null }
         attach(defaultPresenter())
         host.onOpenChange?.(true)
         return session
@@ -1603,6 +1606,7 @@ function create(host, options = {}) {
     // Shows a level until it is left. Returns "back", "close" or `{ replace }`.
     async function navigate(current, level) {
         for (;;) {
+            while (current.asking) await current.asking
             const outcome = await show(current, level)
             if (level.switches) abandoned = [BACK, CLOSE].includes(outcome.type) && level.query.trim() ? { picker: level.spec.name, query: level.query, at: host.now() } : null
             if (outcome.type === BACK) { abortLevel(level); return BACK }
@@ -1722,7 +1726,7 @@ function create(host, options = {}) {
                 else if (pickers.has(pick)) names.push(...sourcesOf(pickers.get(pick)))
             }
         } else if (itemArgument) {
-            const kinds = spec.kind ? list(spec.kind) : when.viewItems(spec.when)
+            const kinds = kindsOf(spec)
             names = [...sources.values()]
                 .filter((source) => source.kinds && (!kinds || source.kinds.some((kind) => kinds.includes(kind))))
                 .map((source) => source.name)
@@ -1735,13 +1739,19 @@ function create(host, options = {}) {
             rows: isThenable(options) ? [] : optionRows(options),
             accept: itemArgument ? (row) => accepts(spec, row, current.ctx) : null,
             text: Boolean(spec.text),
-            validate: spec.validate ? (text) => spec.validate(text, values) : null,
+            // Asked at every letter, so a mistake in it is a reason under the field and no alert.
+            validate: spec.validate ? (text) => {
+                try { return spec.validate(text, values) } catch (error) {
+                    log("error", `${command.id} ${name}: ${error.message}`)
+                    return `Could not check this: ${error.message}`
+                }
+            } : null,
             empty: spec.empty,
             // A few answers fit where the question was asked; a search or typed text needs a field.
             presenter: names.length || spec.text ? undefined : current.level?.spec.presenter,
         }, { answering: true, given: { ...values }, waiting: isThenable(options) })
         if (isThenable(options)) {
-            Promise.resolve(options).catch((error) => { log("error", `${command.id} ${name}: ${error.message}`) }).then((late) => {
+            Promise.resolve(options).catch((error) => { log("error", `${command.id} ${name}: ${error.message}`); host.alert(`Could not run ${command.title ?? command.id}: ${error.message}`) }).then((late) => {
                 level.spec.rows = optionRows(late)
                 level.waiting = false
                 level.combined = null
@@ -1798,14 +1808,28 @@ function create(host, options = {}) {
         const values = { ...(given ?? {}) }
         const questions = []
         let own = false
+        // While a command asks over an open list, the list waits behind the question.
+        let answered = () => {}
+        const askOver = () => {
+            if (how.via !== "call" || current.asking) return
+            current.asking = new Promise((resolve) => {
+                answered = () => { answered = () => {}; current.asking = null; resolve(undefined) }
+            })
+            settle({ type: "redraw" })
+        }
+        const failed = (error) => {
+            log("error", `${id}: ${error.stack ?? error.message}`)
+            refuse(error.message, `Could not run ${command.title ?? id}: ${error.message}`)
+        }
         // A session this run opened for its questions closes with it.
         const leave = (result) => {
+            answered()
             if (!own) return result
             closeSession(current)
             return CLOSE
         }
         const ensureSession = () => {
-            if (current) return
+            if (current) { askOver(); return }
             hide()
             current = openSession(ctx)
             own = true
@@ -1816,9 +1840,10 @@ function create(host, options = {}) {
             return true
         }
 
-        for (;;) {
-            let item = how.item
-            let text = how.text
+        // Each fills one argument, also when a question is asked again.
+        let item = how.item
+        let text = how.text
+        try { for (;;) {
             let stepped = false
             for (const name of names) {
                 const spec = command.args[name]
@@ -1827,6 +1852,11 @@ function create(host, options = {}) {
                     continue
                 }
                 if (item && accepts(spec, item, ctx)) { values[name] = item; item = null; continue }
+                // A key means the highlighted row: when the row cannot be used, nothing else is taken in its place.
+                if (item && how.via === "id" && kindsOf(spec)?.includes(item.kind)) {
+                    refuse(`${command.title ?? id} does not work on ${item.label ?? "this row"} now`)
+                    return leave(STAY)
+                }
                 if (text && spec.text && !spec.validate?.(text, values)) { values[name] = text; text = null; continue }
                 if (spec.current && (spec.preferCurrent || how.via !== "pick")) {
                     const value = await contextValue(ctx, spec.current)
@@ -1867,7 +1897,11 @@ function create(host, options = {}) {
             if (outcome.type === "pick" && outcome.row.value === true) break
             // No, and escape, step back one argument and leave from the first.
             if (!stepBack()) return leave(STAY)
+        } } catch (error) {
+            failed(error)
+            return leave(STAY)
         }
+        answered()
 
         const after = how.after ?? how.row?.after ?? command.after ?? CLOSE
         if (current && after === CLOSE) closeSession(current)
@@ -1893,17 +1927,16 @@ function create(host, options = {}) {
             forgetKeys(ctx, required.flatMap((clause) => when.keys(clause)))
             return start()
         }
-        const failed = (error) => {
-            log("error", `${id}: ${error.stack ?? error.message}`)
-            refuse(error.message, `Could not run ${command.title ?? id}: ${error.message}`)
-        }
         let result
         let done = true
         try {
             result = required.length ? startWhenMet() : start()
             // Picked in a launcher that stays open, a slow command is not waited for: the
             // launcher takes the next key, and the command says when its rows changed.
-            if (current && !own && after !== CLOSE && how.via !== "call" && isThenable(result)) result.catch(failed).then(() => forgetToggled(command, ctx))
+            if (current && !own && after !== CLOSE && how.via !== "call" && isThenable(result)) {
+                current.running++
+                result.catch(failed).then(() => { current.running--; forgetToggled(command, ctx) })
+            }
             else {
                 result = await result
                 forgetToggled(command, ctx)
@@ -1948,14 +1981,16 @@ function create(host, options = {}) {
     async function call(command, args) {
         const ended = { done: false, result: undefined }
         // Run from inside an open launcher, the command asks in it.
-        await runCommand(session && !session.resolve ? session : null, command, args, { via: "call", ended })
+        // One that runs while the list is open again asks over the list, and the list comes back.
+        const over = session?.resolve && session.running > 0 && !session.level?.answering && command?.id === "quickOpen.input"
+        await runCommand(session && (!session.resolve || over) ? session : null, command, args, { via: "call", ended })
         return ended
     }
 
     // One question for a command that finds out while it runs: some text, or one of some options.
     // Its result is the answer, or nothing when the question was left.
     function question({ placeholder = "", options = undefined }) {
-        return { id: "quickOpen.input", args: { answer: options ? { options, placeholder } : { text: true, placeholder } }, run: ({ answer }) => answer }
+        return { id: "quickOpen.input", after: STAY, args: { answer: options ? { options, placeholder } : { text: true, placeholder } }, run: ({ answer }) => answer }
     }
 
     // VS Code's `runCommands`: one after the other, until one fails. A program that ends with

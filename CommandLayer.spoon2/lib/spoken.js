@@ -119,7 +119,8 @@ const MOST = 9
 async function rowsToSay(cl) {
     const own = cl.setting("quickOpen.synonyms")
     const rows = await Promise.all(["commands", "apps", ...OWN.filter((id) => cl.getSources().some((source) => source.name === id))].map((source) => cl.getRows(source)))
-    return rows.flat().filter((row) => row.command && !WITHOUT.some((start) => row.command.startsWith(start)))
+    const off = cl.setting("quickOpen.without")
+    return rows.flat().filter((row) => row.command && !(row.kind === "command" && off.includes(row.command)) && !WITHOUT.some((start) => row.command.startsWith(start)))
         .map((row) => ({ ...row, names: otherNames(row.label, row.kind === "app" ? [...synonyms, ...own] : [...SAID, ...own]) }))
 }
 
@@ -276,7 +277,7 @@ function matchPrefix(cl, { text, guesses = [text] }, prefixes) {
         const [, first, rest] = /^\W*(\w+)[\s,:]+(.*?)(?:[\s,]+please)?[\s.,!?]*$/iu.exec(guess) ?? []
         const word = first?.toLowerCase()
         if (!rest || !prefixes.includes(word)) continue
-        const command = cl.getCommands().find(({ prefix }) => prefix === `${word} `)
+        const command = cl.getCommands().find(({ id, prefix }) => prefix === `${word} ` && !cl.setting("quickOpen.without").includes(id))
         const name = Object.entries(command?.args ?? {}).find(([, spec]) => spec.text)?.[0]
         if (name) return { rows: [{ label: `${first} ${rest}`, command: command.id, args: { [name]: rest }, icon: command.icon }], certain: true }
     }

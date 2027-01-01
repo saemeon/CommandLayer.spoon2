@@ -1782,3 +1782,13 @@ This answers the question on the six searches of the Lua launcher: yes, with Goo
 
 ## [2027-01-01] decision | The ColorPicker of treyg is used, none is built
 It shows macOS's own magnifier and copies `#RRGGBB`. Its action is a row once the Spoon is loaded. For expansion while typing, the Spoon Snippets of the same author is named in the documentation. Both were read, not run.
+
+## [2027-01-01] done | Faults that four descriptions of the core found
+Four agents each described the core from another side, to find the clearest explanation. What was hard to explain was often a fault. Corrected, each with a test that failed before:
+- After No at a confirmation, the second text argument took the first typed text again, and Yes ran with it.
+- A key on a row that the command cannot use acted on the app in front. It is refused now.
+- A question of a command that leaves the list open was covered by the list, or closed it. It stands over the list now.
+- An error in `options` or `confirm` closed the launcher without a word.
+- Voice ran commands that `quickOpen.without` switches off.
+- A selection of more than 1,000 characters was not shared: the page in front was sent in its place. The same for a QR code.
+- Still open, for the owner: who wins when a name is used twice (the first for plugins and context keys, the last for lists, presenters and rankers), a misspelt name in `when` and a source that fails show no problem, and a plugin of its own for the theme.

@@ -37,6 +37,6 @@ module.exports = (cl) => {
                 cl.executeCommand("browser.searchWeb", { query: text.trim() })),
             command("copy", "Copy", "doc.on.doc", (text) => cl.executeCommand("system.copy", { text })),
         ],
-        context: { selectedText: () => selected(MAX_LENGTH), wholeSelectedText: () => selected(MAX_WHOLE) },
+        context: { selectedText: () => selected(MAX_LENGTH), wholeSelectedText: () => selected(MAX_WHOLE), selectionTooLong: () => (cl.host.selection.read()?.length ?? 0) > MAX_WHOLE },
     }
 }

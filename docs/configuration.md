@@ -130,6 +130,8 @@ A key that opens one list, and a key that works in one app only:
 
 The launcher takes a key with `"global": true` in every app. Where its condition is false, the key does nothing, so choose one that no other app needs.
 
+In the open launcher, such a key gives its command the highlighted row. If the row is of the right kind but cannot be used, such as Hide on an app that does not run, you read so and nothing happens.
+
 `runCommands` runs several commands, one after the other, until one fails:
 
 ```json
@@ -332,7 +334,7 @@ An action is offered for a text, a file or a link: with `cmd+k` on a row, and wi
 "quickOpen.without": ["system.shutDown"]
 ```
 
-- `quickOpen.without` switches commands off: no list shows them. Their keys still run them. The switch of a command in the settings window writes it.
+- `quickOpen.without` switches commands off: no list shows them and [Voice](using.md#voice) does not find them. Their keys still run them. The switch of a command in the settings window writes it.
 - An alias puts its command first when it is typed as it is.
 - Favorites come first in the first list while nothing is typed. `cmd+k` adds and removes them. A list is `quickOpen` with its name as `picker`, or with the `keys` that lead to a group of keybindings; `icon` changes its icon. If you set `sections` for `root` yourself, add `{ "source": "favorites", "title": "Favorites" }`, and `{ "source": "calendar.next", "title": "Next Event" }` for the next event.
 - Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
