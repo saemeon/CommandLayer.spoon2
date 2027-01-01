@@ -12,7 +12,7 @@ const richchooserModule = require("./richchooser.js")
 const PATH = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
 
 // What the launcher writes in the person's folder.
-const WRITTEN = ["state.json", "settings.schema.json"]
+const WRITTEN = ["state.json", "settings.schema.json", "arrangements.json"]
 
 /**
  * Runs a program and resolves with its exit code and output. It never rejects.
