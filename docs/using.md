@@ -176,6 +176,11 @@ The app has to run once after each reload before its items are there. A pick sta
 
 `downloads ` lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
 
+`screenshots ` lists your screenshots, the latest first, with the same actions. "Paste Latest Screenshot" pastes the newest one into the app in front, as a file that you copied in Finder. It then stays on the clipboard.
+- The folder is the one that macOS saves screenshots in: press `shift+cmd+5`, then Options. Only screenshots that are still in that folder count.
+- While the small preview is in the corner of the screen, macOS has not saved the file yet, and the screenshot before it is pasted. To avoid the wait, switch "Show Floating Thumbnail" off in the same Options.
+- An app that takes no files pastes the name of the file, or nothing.
+
 These work on the files selected in Finder, and with `cmd+k` on any file:
 - "Quick Look" shows a file without opening it.
 - "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
