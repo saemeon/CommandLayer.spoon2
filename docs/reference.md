@@ -31,6 +31,7 @@ A prefix of a word ends with a space.
 | `displays ` | Displays | [Displays](#displays) |
 | `do ` | Apple's Language Model: Do What I Say | [Apple's Language Model](#apples-language-model) |
 | `docker ` | Docker Containers | [Docker](#docker) |
+| `doi ` | Papers | [Papers](#papers) |
 | `downloads ` | Downloads | [Files](#files) |
 | `event ` | Event | [Calendar](#calendar) |
 | `files ` | Files | [Files](#files) |
@@ -558,6 +559,12 @@ Prefix: `spoons `
 | `spoons.methods` |  | Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args. |
 | `spoons.skip` | `["CommandLayer","TextCapture"]` | Spoons whose actions are not offered, such as one that has a plugin of its own. |
 
+### Papers
+
+Opens the page or the arXiv PDF of a paper by its DOI or arXiv number, which you type, select or copy. Copies its BibTeX or its reference: only then it sends the DOI to doi.org, which asks the service where it is registered, such as Crossref or DataCite.
+
+Prefix: `doi `
+
 ### PDF
 
 Splits a PDF into its pages, takes its text out and makes it smaller: the PDFs selected in Finder, or one from the list. The result is new and beside the original, which stays as it is. qpdf, pdftotext and macOS do the work.
@@ -971,7 +978,7 @@ Prefix: `zotero `
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `zotero.limit` | `50` | At most this many items in the list. |
-| `zotero.style` | `"apa"` | The style of a copied reference, by its id in Zotero's style repository, such as apa or chicago-author-date. Zotero must have it. |
+| `zotero.style` | `"apa"` | The style of a copied reference, by its id in Zotero's style repository, such as apa or chicago-author-date. Zotero must have it. Papers uses it too. |
 
 ### zoxide
 

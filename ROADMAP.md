@@ -339,6 +339,9 @@ done when: seen on screen (owner)
 - [ ] Move Favorite Up and Down several steps, close the launcher: the order is in `settings.json`, with its comments
 - [ ] `clipboard ` for the first time: macOS asks for access to data from other apps, and the list is there after Allow; after Don't Allow a message says what to do; whether macOS asks again after Hammerspoon 2 was quit
 - [ ] `clipboard `: paste a formatted text, a link, two files from Finder and a picture; a file shows its name; a password copied from the password manager is not there
+- [ ] a pasted DOI: its row is there at once, and the row from Zotero joins without moving the highlight
+- [ ] `doi `: finds the selected text, the page in front and the copied text; `cmd+.` on a selected reference offers the paper actions
+- [ ] Copy Reference: the alert with a long reference is readable; Find in Zotero selects the item; without Wi-Fi, Copy BibTeX says that doi.org could not be reached
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database
