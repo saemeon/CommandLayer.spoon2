@@ -164,6 +164,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Editor](docs/reference.md#editor): open files and folders in the editor you use
 - [Terminal](docs/reference.md#terminal): open folders and run commands in the terminal you use
 - [WezTerm](docs/reference.md#wezterm): go to a pane
+- [Zellij](docs/reference.md#zellij): go to a session, make, kill and delete one
 - [Tasks](docs/reference.md#tasks): your tasks, and those of a project, in VS Code's format
 - [SSH Hosts](docs/reference.md#ssh-hosts): connect in the terminal or the editor
 - [Docker](docs/reference.md#docker): start, stop and remove containers, logs, a shell

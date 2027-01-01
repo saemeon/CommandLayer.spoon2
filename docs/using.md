@@ -7,7 +7,7 @@ This page explains what needs a word. Every plugin, prefix and setting is in the
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
 
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
-- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [What you copied before](#what-you-copied-before), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Colours](#colours), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
+- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [What you copied before](#what-you-copied-before), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Colours](#colours), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Zellij](#zellij), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
 - When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [More Spoons](#more-spoons), [Permissions](#permissions)
 
@@ -473,6 +473,16 @@ By voice, say "start focus", then pick. To say the name of a shortcut, such as "
 `docker ` lists your containers, the running ones first. Pick one to start, stop or restart it, to read its logs or to open a shell in it. The logs and the shell open in your [terminal](reference.md#terminal). A container with a published port opens in the browser. Remove asks first, and is there only for a stopped container.
 
 It works with OrbStack, Docker Desktop and any other app that brings the `docker` command. That app has to run.
+
+## Zellij
+
+`zellij ` lists your sessions of [Zellij](https://zellij.dev), with the running ones first and the newest of them on top. The second line says whether a terminal shows the session (Attached) or not (Detached). An exited session has ended, but Zellij can bring it back.
+
+- Pick a session to go to it. If a pane of WezTerm shows it, the launcher goes to that pane. Otherwise it attaches in your [terminal](reference.md#terminal).
+- "New Session…" asks for a name. It is in the list `new ` too.
+- `cmd+k` has Kill Session for a running one and Delete Session for an exited one. Both ask first. What runs in a session ends when you kill it, and a deleted session cannot be brought back.
+
+Zellij itself cannot bring back an exited session whose name starts with a dash.
 
 ## Online accounts
 
