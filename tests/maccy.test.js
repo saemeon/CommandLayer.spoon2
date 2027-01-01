@@ -45,7 +45,8 @@ describe("maccy", () => {
         await made.host.pick(LABEL)
         assert.equal(made.host.visible, false)
         assert.deepEqual(made.timers.map((timer) => timer.seconds), [0.1])
-        assert.deepEqual(made.host.execs, [])
+        // The palette reads which switches of macOS are on.
+        assert.deepEqual(made.host.execs.filter(({ command, args }) => command !== "/usr/bin/defaults" || args[0] !== "read"), [])
     })
 
     it("is found from the root by typing", async () => {

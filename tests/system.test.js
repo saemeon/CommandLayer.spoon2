@@ -73,8 +73,8 @@ describe("system", () => {
         assert.deepEqual(host.labels().filter((label) => /System|Screenshot/.test(label)).sort(), [
             "Screenshot: Capture Entire Screen", "Screenshot: Capture Selected Portion", "Screenshot: Copy Entire Screen",
             "Screenshot: Copy Selected Portion", "Screenshot: Show Toolbar", "System: Eject…", "System: Emoji & Symbols", "System: Empty Trash…",
-            "System: Lock Screen", "System: Log Out…", "System: Restart…", "System: Shut Down…", "System: Sleep", "System: Start Dictation",
-            "System: Start Screen Saver", "System: Toggle Dark Mode",
+            "System: Lock Screen", "System: Log Out…", "System: Restart…", "System: Shut Down…", "System: Sleep", "System: Sleep Displays", "System: Start Dictation",
+            "System: Start Screen Saver", "System: Toggle Dark Mode", "System: Toggle Hidden Files", "System: Toggle Stage Manager",
         ])
         await host.pick("Screenshot: Copy Selected Portion")
         assert.equal(host.visible, false)
@@ -86,6 +86,71 @@ describe("system", () => {
         const { kernel, calls } = launcher()
         await kernel.executeCommand("system.lockScreen")
         assert.deepEqual(calls, [["lock"]])
+    })
+})
+
+describe("the switches of macOS", () => {
+    const script = (ran) => () => ({ name: "applescript", commands: [{ id: "applescript.run", run: (args) => { ran.push(args) } }] })
+    // `values` is what `defaults` has, and a write changes it.
+    function start(values = {}, fails = "") {
+        const [ran, timers] = [[], []]
+        const made = setup([plugin("workbench"), plugin("system"), script(ran)], { services: { after: (seconds, fn) => timers.push([seconds, fn]), isDark: () => false } })
+        made.host.answers = (command, [verb, , key, , value]) => {
+            if (verb === fails) return { code: 1 }
+            if (verb === "write") values[key] = value === "true" ? "1" : "0"
+            return verb === "read" ? (key in values ? { stdout: `${values[key]}\n` } : { code: 1, stderr: "does not exist" }) : null
+        }
+        const beside = async (title) => {
+            made.kernel.hide(); made.kernel.enter({ query: `>${title}` })
+            for (let turn = 0; turn < 4; turn++) await tick()
+            return made.host.view.rows.find((row) => row.label === `System: ${title}`).description
+        }
+        return Object.assign(made, { ran, timers, values, beside })
+    }
+    const written = (host) => host.execs.filter(({ args }) => args[0] === "write").map(({ command, args }) => [command, ...args].join(" "))
+
+    it("puts the displays to sleep a second later, once the key is let go", async () => {
+        const { kernel, host, timers } = start()
+        await kernel.executeCommand("system.sleepDisplays")
+        assert.deepEqual([host.execs, timers.map(([seconds]) => seconds)], [[], [1]])
+        await timers[0][1]()
+        assert.deepEqual(host.execs.map(({ command, args }) => [command, args]), [["/usr/bin/pmset", ["displaysleepnow"]]])
+        assert.deepEqual(host.alerts, [])
+    })
+
+    it("says when the displays cannot sleep or Stage Manager cannot be switched", async () => {
+        const displays = start({}, "displaysleepnow")
+        await displays.kernel.executeCommand("system.sleepDisplays")
+        await displays.timers[0][1]()
+        assert.deepEqual(displays.host.alerts, ["Could not put the displays to sleep"])
+        const stage = start({}, "write")
+        await stage.kernel.executeCommand("system.toggleStageManager")
+        assert.deepEqual(stage.host.alerts, ["Could not switch Stage Manager"])
+    })
+
+    it("switches Stage Manager on and off, and says which beside it", async () => {
+        const { kernel, host, beside } = start()
+        assert.equal(await beside("Toggle Stage Manager"), "Off")
+        await kernel.executeCommand("system.toggleStageManager")
+        assert.equal(await beside("Toggle Stage Manager"), "On")
+        await kernel.executeCommand("system.toggleStageManager")
+        assert.equal(await beside("Toggle Stage Manager"), "Off")
+        assert.deepEqual(written(host), ["true", "false"].map((value) => `/usr/bin/defaults write com.apple.WindowManager GloballyEnabled -bool ${value}`))
+    })
+
+    it("reads whether hidden files are shown, and asks Finder for the other", async () => {
+        for (const [value, state, next] of [["1", "On", false], ["YES", "On", false], ["TRUE", "On", false], ["0", "Off", true], [undefined, "Off", true]]) {
+            const { kernel, ran, beside } = start(value === undefined ? {} : { AppleShowAllFiles: value })
+            assert.equal(await beside("Toggle Hidden Files"), state)
+            await kernel.executeCommand("system.toggleHiddenFiles")
+            assert.deepEqual(ran, [{ title: "Toggle Hidden Files", script: plugin("system").hiddenFilesScript(next) }])
+        }
+    })
+
+    it("changes the setting only after Finder has quit, and starts it again", () => {
+        const text = plugin("system").hiddenFilesScript(true)
+        const order = ['"Finder" to quit', 'error "Finder did not quit"', "AppleShowAllFiles -bool true", 'launch application "Finder"'].map((part) => text.indexOf(part))
+        assert.ok(order.every((at, index) => at > (order[index - 1] ?? -1)), String(order))
     })
 })
 

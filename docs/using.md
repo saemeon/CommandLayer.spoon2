@@ -7,7 +7,7 @@ This page explains what needs a word. Every plugin, prefix and setting is in the
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
 
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
-- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
+- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
 - When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [Permissions](#permissions)
 
@@ -216,9 +216,26 @@ New Tab, New Window and New Private Window work from any app. They use the brows
 - "Show QR Code" shows a text or a link to scan with the camera. Its plugin, QR Code, is off at first.
 - "Show in Large Type" shows the selected text in letters as large as the screen allows, and `large ` shows what you type. A click or escape takes it away.
 
+## Apps
+
+These commands take the app in front. `cmd+k` on an app that runs has them too.
+
+- "Quit" and "Restart" let the app ask to save. Restart opens it again once it has quit. After 30 seconds without that it leaves the app as it is.
+- "Force Quit" does not ask the app, so anything unsaved is lost.
+- "Hide" hides its windows, and "Hide Others" those of all other apps.
+- "Quit All but This…" quits the other apps.
+
+Quit and Restart ask first, unless you switch `apps.confirmQuit` off. Force Quit always asks.
+
+"Quit All Apps…" quits every app that has an icon in the Dock. It and "Quit All but This…" always ask first. They leave Finder and Hammerspoon running, and each app can still ask to save.
+
 ## System commands
 
-Lock Screen, Sleep, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.
+Lock Screen, Sleep, Sleep Displays, Start Screen Saver, Restart, Shut Down, Log Out, Empty Trash, Toggle Dark Mode, Toggle Hidden Files, Toggle Stage Manager and Start Dictation are commands. Restart, Shut Down, Log Out and Empty Trash ask first.
+
+Toggle Hidden Files shows or hides the files in Finder whose names start with a dot. Finder has to start again for it, so its windows close. While Finder is busy, such as with a copy, it does not quit and nothing changes.
+
+"Set Volume to…" asks for a number from 0 to 100. macOS cannot change the volume of some devices, such as many external displays. A key can name the number: `{ "key": "ctrl+alt+0", "global": true, "command": "audio.setVolume", "args": { "percent": 30 } }`.
 
 "Eject…" lists the disks, sticks, disk images and network shares, and ejects the one you pick. When a disk cannot go, the alert says what macOS answers.
 
@@ -342,7 +359,10 @@ A few plugins that not many people need are switched off at first: IMDb, QR Code
 
 macOS asks for most of these when a feature first needs them. It never asks for Full Disk Access: switch that on in System Settings, Privacy & Security.
 
-- **Accessibility**: windows and menu items of other apps, and keys sent to an app.
+- The control of other apps: their windows and menu items, and keys sent to an app. Its name depends on your macOS:
+    - **System & App Protection Override** from macOS 27.3 on. There, "Accessibility" is a setting of its own for assistive technology, and the launcher does not need it. You can allow single apps only; the launcher then controls those and no others. What you allowed before 27.3 stays allowed.
+    - **Device Control and Data Access** in macOS 27.0 to 27.2.
+    - **Accessibility** in older versions.
 - **Automation**, per app: the browser (tabs), Finder, Terminal, Notes, Calendar, and System Events (restart, shut down, log out, dark mode).
 - **Full Disk Access**: only for the browser's bookmarks and history.
 - **Calendars** and **Reminders**: only for the list of events and for adding a reminder.

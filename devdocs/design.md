@@ -411,7 +411,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.ejectable()` | `{ path, name, isLocal, size }` of each volume that can be ejected. |
 | `host.largeType.show(text)`, `.hide()` | A text in large letters over the screen, until a click or escape. |
 | `host.applications.running()`, `.frontmost()` | `{ id, name, pid, path, hidden }`; `id` is the bundle id. |
-| `host.applications.launchOrFocus(id)`, `.hide(id)`, `.quit(id)` | By bundle id. |
+| `host.applications.launchOrFocus(id)`, `.hide(id)`, `.quit(id)`, `.forceQuit(id)`, `.isRunning(id)` | By bundle id. |
 | `host.env(name)`, `host.keyStroke(modifiers, key)`, `host.lockScreen()` | An environment variable of the app; a key pressed in the app that has focus; the lock. |
 | `host.windows.list(source)`, `.focused()` | `{ id, title, app, appId, minimized, frame, screen }`; `screen` is the usable area of the window's screen. The source `recent` (default) has minimised windows and other Spaces, last used first. `focused` is null for Finder's desktop. |
 | `host.windows.observe()`, `.unobserve()` | Lets `recent` know who gets focus. |
@@ -420,11 +420,11 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.windows.focus(id)`, `.close`, `.minimize`, `.toggleFullScreen`, `.setFrame(id, frame, seconds)`, `.moveToNextScreen` | By window id. |
 | `host.menus.items(id)`, `.activate(id)`, `.select(id, path)` | An app's menu tree as `{ title, enabled, shortcut, items }`, without separators; `items` blocks while the app answers. |
 | `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. |
-| `host.permissions.list()`, `.request(id)` | What macOS lets Hammerspoon do, as `{ id, title, description, granted }`; no `granted` where macOS does not tell. |
+| `host.permissions.list()`, `.request(id)` | What macOS lets Hammerspoon do, as `{ id, title, description, granted }`; no `granted` where macOS does not tell. The title of `accessibility` is the name that this version of macOS gives it. |
 | `host.settingsWindow`, `host.welcomeWindow`, `host.formWindow` | A window with a page of `pages/`: `connect(handler)`, `disconnect(handler)`, `open(closed)`, `close()`. The page sends JSON to the handler. |
 | `host.secrets.get(key)`, `.keys()`, `.ask(key, title, description)`, `.delete(key)` | Secret settings by `<plugin>.<key>`. `get` is a promise, `keys` names those that are set, `ask` shows the dialog and resolves with whether one was saved. A plugin uses `cl.secrets`; this is for the kernel and the settings window. |
 | `host.openers(target)` | The apps that open a path or URL as `{ path, name, isDefault }`. |
-| `host.selection.read()` | The text selected in the app in front, through Accessibility; `null` for none, a password field or while Secure Input is on. |
+| `host.selection.read()` | The text selected in the app in front, through macOS's accessibility interface; `null` for none, a password field or while Secure Input is on. |
 | `host.ambient.clipboardText(privateTypes)`, `.online()`, `.stopWatching()` | The clipboard as text, `null` for a private copy, whose text is never read; whether there is a route to the internet, a promise until macOS has reported once. |
 | `host.secureInput()` | `{ app }` while Secure Input is on, else `null`. Ask it at the moment of a key press: the context key keeps its first value for the whole open. |
 | `host.webview.open(page)`, `.close()` | One window with a web page, which gets no way to call Hammerspoon; `false` before macOS 26. |
@@ -602,7 +602,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 
 | Plugin | Item kinds | Context keys | Commands run by id |
 |---|---|---|---|
-| `apps` | `app` | `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning` | `apps.open`, `apps.toggle` |
+| `apps` | `app` | `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning` | `apps.open`, `apps.toggle`, `apps.quit`, `apps.restart`, `apps.forceQuit`, `apps.hideOthers`, `apps.quitAllButThis` with `{ app }`, `apps.quitAll` |
 | `files` | `file`, `folder` (with `path`; `paths` when several) | `finderSelection`, `finderFolder` (Finder's front window) | `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` with `{ folder, name }`, `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload` |
 | `projects` | `project`, `remoteProject` | | `projects.open` |
 | `git` | `branch`, `stash` | item key `gitRepository` | sources `git.repositories` (`owner/name`), `git.branches`, `git.stashes` for a question after `repository` |
@@ -615,7 +615,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
 | `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window |
-| `system` | `disk` (with `path`) | | `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy`, `system.paste` with `{ text }` |
+| `system` | `disk` (with `path`) | `isDark`, `showsHiddenFiles`, `stageManager` | `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy`, `system.paste` with `{ text }`, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager` |
 | `snippets` | | `snippetsInstalled` | `snippets.open` |
 | `systemsettings` | `systemSettingsPane` (with `url`) | | `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }` |
 | `media` | | | `media.playPause`, `media.nextTrack`, `media.previousTrack`, `media.volumeUp`, `media.volumeDown`, `media.mute` (through `host.systemKeyStroke(key)`), `media.showControls`: the view `media.controls` in the key panel |
@@ -650,7 +650,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `codicons` | `icon` | | the icon theme `codicons`, the `icons ` picker, `codicons.copyName`, `codicons.showTable` (writes one HTML page of every icon through `host.pages.write(name, text)` and opens it) |
 | `lazygit` | | | `lazygit.open` with `{ folder }` (an item with `path`) |
 | `brew` | | | `brew.install`, `brew.search`, `brew.info` with `{ query }` |
-| `audio` | | | `audio.setOutputDevice`, `audio.setInputDevice` with `{ device }` (a UID), `audio.toggleMicrophoneMute` with `{ muted }` |
+| `audio` | | | `audio.setOutputDevice`, `audio.setInputDevice` with `{ device }` (a UID), `audio.setVolume` with `{ percent }` (0 to 100), `audio.toggleMicrophoneMute` with `{ muted }` |
 | `calculator` | `number` | | `calculator.copy` with `{ number }` |
 | `processes` | `process` (with `pid`, and `port` in the list of ports) | | `processes.quit`, `processes.forceQuit` with `{ process }` |
 | `quicklinks` | `quicklink` (with `url`) | `hasTextQuicklinks` | `quicklinks.open` with `{ url, query }`, `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl` |

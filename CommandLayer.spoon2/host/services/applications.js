@@ -19,6 +19,9 @@ module.exports = (host) => ({
         frontmost: () => describeApplication(hs.application.frontmost()),
         launchOrFocus: (id) => hs.application.launchOrFocus(id),
         hide: (id) => { hs.application.matchingBundleID(id)?.hide() },
+        isRunning: (id) => hs.application.matchingBundleID(id) !== null,
         quit: (id) => hs.application.matchingBundleID(id)?.kill() ?? false,
+        // The app is not asked, so nothing in it is saved.
+        forceQuit: (id) => hs.application.matchingBundleID(id)?.kill9() ?? false,
     },
 })
