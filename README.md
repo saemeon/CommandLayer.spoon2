@@ -13,19 +13,19 @@ The launcher finds commands and runs them. Plugins provide these commands, and m
 **Everything is a command**: opening an app, going to a window, opening a file or doing a sum. Plugins and Spoons provide the commands. Together they are the **command catalog**.
 
 ```text
-             plugins and Spoons
-                     │
-                     ▼
-              command catalog
-                     │
- you type ──┐        ▼
-            ├─────▶ match ─▶ pick ─▶ run ─▶ the tool does it
- you speak ─┘
+         plugins and Spoons
+                 │
+                 ▼
+          command catalog
+                 │
+                 ▼
+ input ─▶ match and rank ─▶ pick ─▶ run ─▶ the tool does it
 ```
 
-1. **Match.** What you type or say is matched with the catalog. You see the best matches, the best one first.
-2. **Pick.** You choose one. If you speak and clearly name one thing, this step is skipped.
-3. **Run.** The command is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
+1. **Input.** You type or speak.
+2. **Match and rank.** Your input is matched with the catalog. The best matches are shown, the best one first.
+3. **Pick.** You choose one. If you speak and clearly name one thing, this step is skipped.
+4. **Run.** The command is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
 
 A new tool needs only a small plugin: more than half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
 
