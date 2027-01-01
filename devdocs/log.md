@@ -1940,3 +1940,9 @@ A list names the presenter `grid`, as it could name `keyPanel`; a plugin has no 
 - A list reached by its prefix is now drawn by its own presenter when that one takes typing. Before, only `quickOpen` with `picker` did that.
 - `listsOnly` keeps questions out of the tiles: Yes and No as two large tiles would help nobody.
 - Screenshots had the same icon for every file. `qlmanage`, which macOS brings, makes small pictures of them in a temporary folder, once for each file. The pictures themselves would take much memory.
+
+## [2027-01-01] finding | An app icon must reach RichChooser by its name, not as an image
+macOS gives the icon of an app or a file at 32 points. RichChooser 0.24.1 makes a large copy
+when it draws one larger, but only of an icon that it loads itself. The launcher gave it a
+finished image, so app icons were blurred in a grid. `iconOf` now passes `{ app }` and
+`{ file }` on, also to KeyPanel; fonts, file types and pictures stay images.

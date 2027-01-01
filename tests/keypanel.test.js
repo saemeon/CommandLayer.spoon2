@@ -37,7 +37,7 @@ function keyPanelSpoon(made) {
     }
 }
 
-const imageOf = (icon) => icon.symbol === "unknown" || !(icon.symbol ?? icon.app) ? null : `image of ${icon.symbol ?? icon.app}`
+const imageOf = (icon) => icon.symbol === "unknown" || !(icon.symbol ?? icon.app ?? icon.glyph) ? null : `image of ${icon.symbol ?? icon.app ?? icon.glyph}`
 const ROWS = [row("Speaker", { enabled: false, description: "35" }), row("Pause", { icon: { symbol: "pause" } }), row("Louder", { mnemonic: "k", repeat: true, next: "stay", description: "35", icon: { app: "x" } })]
 
 function opened(rows = ROWS, more = {}) {
@@ -73,10 +73,10 @@ describe("the key panel", () => {
         assert.deepEqual(options.screen(), { frame: SCREEN })
     })
 
-    it("leaves a symbol to the Spoon, gives any other icon as an image, and takes the fallback", () => {
-        const icons = [{ symbol: "pause" }, { app: "x" }, { symbol: "unknown", fallback: { app: "y" } }, { font: "f" }, undefined]
+    it("leaves a symbol and an app to the Spoon, gives any other icon as an image, and takes the fallback", () => {
+        const icons = [{ symbol: "pause" }, { app: "x" }, { symbol: "unknown", fallback: { app: "y" } }, { font: "f" }, { font: "f", glyph: "g" }, undefined]
         const { made: [{ options }] } = opened(icons.map((icon, index) => row(String(index), { icon })))
-        assert.deepEqual(options.rows.map(({ icon }) => icon), [{ symbol: "pause" }, "image of x", "image of y", undefined, undefined])
+        assert.deepEqual(options.rows.map(({ icon }) => icon), [{ symbol: "pause" }, { app: "x" }, { app: "y" }, undefined, "image of g", undefined])
     })
 
     it("reports a pick by its place among all rows", () => {

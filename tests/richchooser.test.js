@@ -152,11 +152,11 @@ describe("the list drawn by RichChooser", () => {
     })
 
     it("leaves a symbol to the Spoon, which knows the colour of the text", () => {
-        const icons = [{ symbol: "folder" }, { app: "x" }, { app: "gone", fallback: { symbol: "globe" } }, undefined]
+        const icons = [{ symbol: "folder" }, { app: "x" }, { file: "/a.txt", fallback: { symbol: "doc" } }, { path: "/a.png" }, { app: "gone", fallback: { symbol: "globe" } }, undefined]
         const image = { image: "x" }
         const own = create({ imageOf: (icon) => icon.app === "gone" ? null : image, createPane: () => ({ show() {} }) })
         own.show(view(icons.map((icon) => row("Tea", { icon }))))
-        assert.deepEqual(made.at(-1).rows.map(({ icon }) => icon), [{ symbol: "folder" }, image, { symbol: "globe" }, undefined])
+        assert.deepEqual(made.at(-1).rows.map(({ icon }) => icon), [{ symbol: "folder" }, { app: "x" }, { file: "/a.txt" }, image, { symbol: "globe" }, undefined])
     })
 
     it("takes rows that come late", () => {

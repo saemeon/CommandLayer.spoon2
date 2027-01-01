@@ -46,14 +46,17 @@ function resolved(theme, seen = []) {
 
 /**
  * A row's icon for a Spoon: a symbol by its name, so the Spoon colours it like the text of its
- * theme, and any other icon as an image.
+ * theme, an app or a file by its name, so the Spoon draws it sharp at any size, and any other
+ * icon as an image.
  * @param {(icon: any) => HSImage | null} imageOf
  * @param {any} icon
  */
 function iconOf(imageOf, icon) {
     if (!icon) return undefined
     if (!imageOf({ ...icon, fallback: undefined })) return iconOf(imageOf, icon.fallback)
-    return icon.symbol ? { symbol: icon.symbol } : imageOf(icon)
+    if (icon.symbol) return { symbol: icon.symbol }
+    if (icon.app) return { app: icon.app }
+    return icon.file ? { file: icon.file } : imageOf(icon)
 }
 
 /**
