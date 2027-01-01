@@ -4,8 +4,6 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 ![Command shift P lists the commands, command R what is recent and command P the files; command K opens the actions of a file in a small panel; then a sum, and a command that throws confetti](assets/launcher.gif)
 
-Confetti comes with the Spoon [ScreenEffects](https://github.com/saemeon/Spoons2#screeneffects).
-
 I wanted a launcher that is easy to configure and extend, for me and for others. It should do what other launchers do, and more.
 
 The launcher finds commands and runs them. Plugins provide these commands, and macOS, your apps, command line tools and Spoons do the work. You can connect whatever tool you like. [Contributions are very welcome](CONTRIBUTING.md).
@@ -243,24 +241,36 @@ By others: [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh,
 
 This is an early version.
 
-1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), version 2.0.1 or later (tested on 2.0.1 only). It needs macOS 27.
+1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2)
 2. Put this into `~/.config/Hammerspoon2/init.js`, and reload Hammerspoon:
+    - Minimal setup
+        ```js
+        hs.spoons.use("CommandLayer", {
+            source: "saemeon/CommandLayer.spoon2",
+            start: true,
+        })
+        ```
+    - Recommended setup
+        ```js
+        hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }) // nicer looking chooser
+        hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }) // control the launcher by voice: ctrl+alt+v (experimental)
+        hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" }) // screen effects like confetti and fireworks
+        hs.spoons.use("CommandLayer", {
+            source: "saemeon/CommandLayer.spoon2",
+            start: true,
+        })
+        ```
+3. Press `alt+space`, type a few letters, and press return.
 
-   ```js
-   hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" })
-   hs.spoons.use("CommandLayer", {
-       source: "saemeon/CommandLayer.spoon2",
-       start: true,
-   })
-   ```
-3. A start page opens. It shows the permissions, what is missing, and what you can switch on.
-4. Press `alt+space`, type a few letters, and press return.
+Keys while the launcher is open, most of them as in VS Code:
 
-While the launcher is open, its keys are those of VS Code: `cmd+shift+p` lists the commands, `cmd+p` the files. `cmd+k` shows what you can do with the selected row. A prefix opens one list, such as `windows ` with the space; type `?` to see them all. [More](docs/using.md)
+- `cmd+shift+p`: all commands
+- `cmd+p`: files
+- `cmd+r`: what is recent
+- `cmd+k`: what you can do with the selected row
+- `?`: all prefixes. A prefix opens one list, such as `windows ` with the space.
 
-[RichChooser](https://github.com/saemeon/Spoons2#richchooser) is another Spoon of mine that draws the list. The launcher works without it, but looks much better with it.
-
-macOS asks for each permission, such as Accessibility for windows, when a feature first needs it.
+[More](docs/using.md)
 
 > [!WARNING]
 > With Accessibility allowed, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
