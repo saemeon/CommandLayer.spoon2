@@ -677,6 +677,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `zotero` | `zoteroItem` (with `itemType`, `citationKey`, `doi`, `link`, `pdf`) | | `zotero.showItem`, `zotero.openPdf`, `zotero.copyCitationKey`, `zotero.copyReference`, `zotero.copyDoi`, `zotero.copyLink` with `{ item }`; on a row only |
 | `perplexity`, `gemini` | | | `perplexity.ask` and `gemini.ask`, `perplexity.askAboutText` and `gemini.askAboutText`, as `chatgpt`; `askInBrowser` in `lib/ask.js` opens the page |
 | `text` | | `jqInstalled`, `pandocInstalled` | `text.formatJson`, `text.minifyJson` with `{ item }`, `text.changeCase`, `text.encode`, `text.copyHash` with `{ item, form }`, `text.pastePlain`, `text.pasteMarkdown`, `text.pasteUuid` |
+| `rewrite` | `rewritePrompt` | `rewriteModel` | `rewrite.text` with `{ item, prompt }`, an entry of `rewrite.prompts` by its title; pastes over the selection if it is still the same, else copies |
 | `largetype` | | | `largetype.show` with `{ item }`, `largetype.showTyped` with `{ query }` |
 | `sips` | | `isPicture` of a row | `sips.resize` with `{ picture, size }`, `sips.convert` with `{ picture, format }`, `sips.rotate` with `{ picture, degrees }` |
 | `qrcode` | | | `qrcode.show` with `{ item }` |

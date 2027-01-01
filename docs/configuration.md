@@ -7,6 +7,7 @@
 - [Links](#links)
 - [Placeholders](#placeholders)
 - [Snippets](#snippets)
+- [Rewriting a text](#rewriting-a-text)
 - [Shell commands](#shell-commands)
 - [Your own lists](#your-own-lists)
 - [Emails you send often](#emails-you-send-often)
@@ -228,6 +229,21 @@ Texts that you write often. Pick one in the launcher and it is pasted into the a
 - "Insert Snippet…" shows only the snippets. A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Signature" }`.
 - A snippet does not appear by itself while you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows the snippets that you gave it beside your own. It pastes them as they are, without placeholders. The Spoon's own `!date`, `!time` and `!ts` are not shown.
 - If [Raycast](https://www.raycast.com) keeps your snippets, "Search Snippets" opens its search.
+
+## Rewriting a text
+
+What [Apple's language model](using.md#rewriting-a-text) can do with the selected text is a list. Yours replaces the shipped one, so keep the entries that you use:
+
+```json
+"rewrite.prompts": [
+    { "title": "Fix Spelling and Grammar", "prompt": "Correct every mistake in spelling, grammar, verb forms, agreement, word order and punctuation. Change nothing that is correct.", "keepsLength": true },
+    { "title": "More Polite", "prompt": "Make the text more polite. Keep the meaning and every fact." }
+]
+```
+
+- `prompt` says what to do. That the language stays and that only the text comes back is added to it. Short prompts work best.
+- `keepsLength` changes nothing when the answer has other lines than the text or is much shorter or longer.
+- Each entry is a row in the launcher. A key can name one: `"command": "rewrite.text", "args": { "prompt": "More Polite" }`.
 
 ## Shell commands
 
