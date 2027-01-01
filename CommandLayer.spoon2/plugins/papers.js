@@ -139,7 +139,7 @@ function plugin(cl) {
 
     return {
         name: "papers", displayName: "Papers",
-        description: "Opens the page or the arXiv PDF of a paper by its DOI or arXiv number, which you type, select or copy. Copies its BibTeX or its reference: only then it sends the DOI to doi.org, which asks the service where it is registered, such as Crossref or DataCite.",
+        description: "Opens the page or the arXiv PDF of a paper by its DOI or arXiv number, which you type, select or copy. Copies its BibTeX or its reference, which doi.org gets from the service that has the paper, such as Crossref or DataCite.",
         links: { "doi.org": "https://www.doi.org", arXiv: "https://arxiv.org", Crossref: "https://www.crossref.org", DataCite: "https://datacite.org" },
         commands: [
             command("openPage", "Open Page", "doc.text.magnifyingglass", ["publisher"], ({ url }) => cl.executeCommand("system.open", { target: url, title: "the page" })),

@@ -54,10 +54,10 @@ module.exports = Object.assign((cl) => {
 
     return {
         name: "fm", displayName: "Apple's Language Model",
-        description: "Runs the command that you describe in your own words. Apple's language model on this Mac picks it.",
+        description: "Runs the command that you describe in your own words, such as make it darker. Pick Do What I Say and type it. You see the command before it runs. Nothing leaves this Mac.",
         links: { "Apple's language model": "https://developer.apple.com/documentation/foundationmodels" },
         requires: ["fmInstalled"],
-        context: { fmInstalled: { title: "fm", instant: true, get: () => cl.host.hasProgram("fm"), hint: "It comes with macOS 27. Accept its terms once with sudo fm license." } },
+        context: { fmInstalled: { title: "Apple's language model", instant: true, get: () => cl.host.hasProgram("fm"), hint: "It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license." } },
         configurationDefaults: { "fm.enabled": false },
         configuration: {
             askFirst: { type: "boolean", default: true, description: "Show what the model picked and wait for return. A name you say exactly runs at once." },

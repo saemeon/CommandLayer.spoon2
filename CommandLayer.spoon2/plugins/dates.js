@@ -253,12 +253,12 @@ function plugin(cl) {
         const answer = readQuestion(query, cl.host.now())
         if (!answer) return []
         const [label, description] = written(answer)
-        return [{ kind: "number", id: label, label, description, icon: { symbol: "zone" in answer ? "clock" : "calendar" }, command: "calculator.copy" }]
+        return [{ kind: "number", id: label, label, description, icon: { symbol: "zone" in answer ? "clock" : "calendar" }, command: "system.copy", args: { text: label } }]
     }
 
     return {
         name: "dates", displayName: "Dates and Times",
-        description: "Answers questions about dates as you type them in the launcher, such as today + 30 days, days until 24 December, time in Tokyo, week number and unix 1700000000. Pick the row to copy the answer. No other program is needed.",
+        description: "Answers a question about dates as you type it, such as today + 30 days, days until 24 December, time in Tokyo, week number or unix 1700000000. Pick the row to copy the answer.",
         sources: { "dates.answer": { mode: "search", kinds: ["number"], pickers: ["root"], rows } },
     }
 }

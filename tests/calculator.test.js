@@ -65,7 +65,7 @@ describe("calculator", () => {
         const cases = {
             " 2 + 3 = ": "2 + 3", "-5": "-5", "2^10": "2^10", "(1.5-.5)/2": "(1.5-.5)/2",
             "SQRT(2)": "sqrt(2)", "s(1)*c (2)": "s(1)*c (2)", "a(1)+l(2)-e(3)": "a(1)+l(2)-e(3)",
-            "xs(1)": null, "sin(1)": null, "2+x": null, "+-": null, "": null,
+            "sin(1) + cos(2)": "s(1) + c(2)", "ln(10)": "l(10)", "Exp(1)*atan(1)": "e(1)*a(1)", "xs(1)": null, "sin": null, "asin(1)": null, "log(10)": null, "2+x": null, "+-": null, "": null,
         }
         for (const [text, expected] of Object.entries(cases)) assert.equal(parseExpression(text), expected, text)
     })

@@ -244,7 +244,7 @@ function plugin(cl) {
 
     return {
         name: "maccy", displayName: "Maccy",
-        description: "Lists what the app Maccy keeps of your clipboard, and pastes a copy again. Maccy does the keeping; its history is only read, and the launcher remembers nothing of it. Opens Maccy's own window too.",
+        description: "Lists what you copied before, and pastes it again. The app Maccy keeps the copies, and the launcher only reads them: macOS asks whether Hammerspoon may read Maccy's data. Opens Maccy's own window too.",
         links: { Maccy: "https://maccy.app" },
         requires: ["maccyInstalled"],
         configuration: {

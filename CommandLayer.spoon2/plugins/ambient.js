@@ -14,11 +14,11 @@ module.exports = (cl) => {
 
     return {
         name: "ambient", displayName: "Ambient Context",
-        description: "Lets commands and keys depend on the clipboard, on this Mac's name and on whether it is online. Shows nothing itself.",
+        description: "Lets your keys and commands depend on what you copied, on this Mac's name and on whether it is online. You use these in the condition of a key. It adds no rows of its own.",
         configuration: {
             privateTypes: {
                 type: "array", items: { type: "string" }, default: [],
-                description: "More pasteboard types that keep a copy out of the context key clipboard. The markers of nspasteboard.org, which password managers set, always do.",
+                description: "More pasteboard types that mark a copy as private, so that the launcher does not read it. The markers that password managers set always count.",
             },
         },
         context: {

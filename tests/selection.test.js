@@ -52,9 +52,10 @@ describe("selection", () => {
         }
     })
 
-    it("leaves out a text longer than 1000 characters, and does not cut it", async () => {
-        assert.deepEqual(await run("x".repeat(1000), "selection.copy"), did({ copied: ["x".repeat(1000)] }))
-        assert.deepEqual(await run("x".repeat(1001), "selection.copy"), did({ alerts: [ALERT] }))
+    it("copies a long text whole, and says when one is too long to search for or to copy", async () => {
+        assert.deepEqual(await run("x".repeat(1001), "selection.copy"), did({ copied: ["x".repeat(1001)] }))
+        assert.deepEqual(await run("x".repeat(1001), "selection.searchWeb"), did({ alerts: ["The selected text is too long"] }))
+        assert.deepEqual(await run("x".repeat(50001), "selection.copy"), did({ alerts: ["The selected text is too long"] }))
     })
 
     it("knows a text of up to 50,000 characters as a whole, and says when it is longer", async () => {

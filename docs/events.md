@@ -75,7 +75,7 @@ Use one shortcut for each event: a shortcut cannot always tell which of its auto
 ```js
 hs.spoons.use("MacWatcher", {
     source: "https://github.com/hugoh/MacWatcher.spoon2/releases/latest/download/MacWatcher.spoon2.zip",
-    fn: (watcher) => watcher.whenResume(() => hs.spoons.CommandLayer.executeCommand("quickOpen", { query: "reminders " }), 5),
+    fn: (watcher) => watcher.whenResume(() => hs.spoons.CommandLayer.executeCommand("quickOpen", { picker: "reminders" }), 5),
     start: true,
 })
 ```
@@ -94,7 +94,7 @@ hs.screen.on("change", () => {
     displays = now
 })
 
-hs.timer.doAt(9 * 60 * 60, 24 * 60 * 60, () => run("quickOpen", { query: "calendar " }))
+hs.timer.doAt(9 * 60 * 60, 24 * 60 * 60, () => run("quickOpen", { picker: "calendar" }))
 ```
 
 The events are in [Hammerspoon's documentation](https://www.hammerspoon.org/2/main/js/): look for `on` in `hs.screen`, `hs.application`, `hs.wifi`, `hs.power`, `hs.usb` and others.

@@ -74,7 +74,7 @@ function plugin(cl) {
 
     return {
         name: "emoji", displayName: "Emoji",
-        description: "Shows all emoji as a grid and pastes the one you pick. Finds them by name and by other words, such as lol or congrats. macOS brings the names and the words, in English.",
+        description: "Finds an emoji by its name or by another word, such as lol or congrats, and pastes it. The words are English. With the Spoon RichChooser, 0.24 or newer, the emoji are a grid.",
         commands: [
             { id: "emoji.insert", title: "Insert Emoji", category: "Emoji", icon: { symbol: "face.smiling" }, palette: false, args, run: ({ emoji }) => cl.executeCommand("system.paste", { text: textOf(emoji) }) },
             { id: "emoji.copy", title: "Copy Emoji", category: "Emoji", icon: { symbol: "doc.on.doc" }, palette: false, args, run: ({ emoji }) => cl.executeCommand("system.copy", { text: textOf(emoji) }) },

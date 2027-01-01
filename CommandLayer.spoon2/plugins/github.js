@@ -146,7 +146,7 @@ function plugin(cl) {
 
     return {
         name: "github", displayName: "GitHub",
-        description: "Lists your repositories, pull requests and issues, and those of a repository you choose. Opens them in the browser and clones repositories. Sign in once with gh auth login. All of it comes from gh.",
+        description: "Lists your GitHub repositories, pull requests and issues, and those of a repository you choose. Opens them in the browser and clones repositories. Sign in once with gh auth login.",
         links: { gh: "https://cli.github.com" },
         requires: ["ghInstalled"],
         configuration: {

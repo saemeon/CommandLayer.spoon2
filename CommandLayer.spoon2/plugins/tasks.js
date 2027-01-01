@@ -168,7 +168,7 @@ function plugin(cl) {
 
     return {
         name: "tasks", displayName: "Tasks",
-        description: "Runs tasks in the terminal: those of the file tasks.json in your folder, and those of a project, from its .vscode/tasks.json. The files have the same form as in VS Code. It asks before it runs a file that is new or has changed.",
+        description: "Runs tasks in the terminal: your own, from the file tasks.json beside settings.json, and those of a project, from its .vscode/tasks.json. The files have the same form as in VS Code. It asks before it runs a project's file that is new or has changed.",
         links: { "VS Code": "https://code.visualstudio.com/docs/debugtest/tasks" },
         commands: [
             {

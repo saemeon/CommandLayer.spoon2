@@ -451,11 +451,11 @@ function plugin(cl) {
 
     return {
         name: "files", displayName: "Files",
-        description: "Lists recent files, downloads and screenshots. Finds files and folders by name with Spotlight. Opens them, also in Quick Look, editor or terminal, and copies, moves, renames or compresses them. Makes new folders and files, also from templates. Pastes the latest screenshot.",
+        description: "Finds files and folders by name with Spotlight, and lists recent files, downloads and screenshots. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates. Pastes the latest screenshot.",
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             recentDays: { type: "integer", minimum: 1, default: 7, description: "How many days back a file counts as recently used." },
-            recentLimit: { type: "integer", minimum: 1, default: 25, description: "At most this many recent files before anything is typed, downloads and screenshots." },
+            recentLimit: { type: "integer", minimum: 1, default: 25, description: "How many recent files, downloads and screenshots are listed before you type." },
             searchLimit: { type: "integer", minimum: 1, default: 200, description: "At most this many files found by typing." },
             searchRoot: { type: "string", default: "~", description: "The folder file search looks in." },
             folderOrder: { type: "string", default: "name", enum: ["name", "date"], enumDescriptions: ["By name.", "What was changed last comes first."], description: "The order of what is in a folder, when you type its path." },

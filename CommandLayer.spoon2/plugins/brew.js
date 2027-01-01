@@ -20,7 +20,7 @@ module.exports = (cl) => {
 
     return {
         name: "brew", displayName: "Homebrew",
-        description: "Installs, searches for and shows information on a package you type. Also updates, upgrades and cleans up. All of it is done by brew, in the terminal.",
+        description: "Installs a package with Homebrew, searches for one or shows what it is. Also updates, upgrades and cleans up. It runs in the terminal, where you see it.",
         links: { Homebrew: "https://brew.sh" },
         requires: ["brewInstalled"],
         context: { brewInstalled: { title: "Homebrew", instant: true, get: () => cl.host.hasProgram("brew"), hint: "see brew.sh" } },

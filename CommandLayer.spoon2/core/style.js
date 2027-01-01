@@ -26,7 +26,9 @@ const CHOOSER = {
     queryColor: color("The text you type. By default it is black or white, after light and dark mode."),
     querySize: points(20, "The size of the text you type, in points.", TEXT),
     placeholderColor: color("The hint in the empty search field. By default it is grey."),
-}// They were properties of `quickOpen.style` once.
+}
+
+// Their names under `quickOpen.style`, so that a file with an old one is told the new name.
 const MOVED = Object.fromEntries(Object.keys(CHOOSER).map((name) => [name, { deprecationMessage: `is now the setting "chooser.${name}"` }]))
 
 /**

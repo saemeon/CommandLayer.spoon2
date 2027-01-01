@@ -101,6 +101,14 @@ describe("when", () => {
     })
 })
 
+describe("a word after == or !=", () => {
+    const of = (text) => when.evaluate(text, (key) => ({ app: "Safari", Safari: "other" })[key])
+    it("is a text, as in VS Code, with or without quotes", () => {
+        assert.deepEqual(["app == Safari", "app != Safari", "app == 'Safari'", "app == Mail", "app != Mail"].map(of), [true, false, true, false, true])
+        assert.deepEqual(when.keys("app == Safari"), ["app"])
+    })
+})
+
 describe("jsonc", () => {
     it("takes a text of only comments as an empty one", () => {
         for (const text of ["// nothing yet\n", "/* a\n b */", "  \n// a\n/* b */\n"]) {

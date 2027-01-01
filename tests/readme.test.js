@@ -66,6 +66,34 @@ describe("the plugin in the documentation", () => {
     })
 })
 
+describe("the second plugin in the documentation", () => {
+    it("loads, asks for a text and a choice, and finds rows for what is typed", async () => {
+        const code = /## Questions, keys and a search[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/plugins.md"))?.[1]
+        const made = { exports: /** @type {any} */ ({}) }
+        new Function("module", code)(made)
+        const { kernel, host, problems } = setup([made.exports])
+        host.answers = () => ({ stdout: "ls(1) - list files\n" })
+        assert.deepEqual(problems, [])
+        kernel.executeCommand("pad.add", { text: "milk", pad: "Work" })
+        await tick()
+        assert.equal(host.view.placeholder, "Write this to the pad of your work?")
+        await host.pick("Yes")
+        await tick()
+        assert.deepEqual(host.alerts, ["Work: milk"])
+        kernel.enter({ picker: "manuals" })
+        await host.type("list")
+        for (let i = 0; i < 6; i++) await tick()
+        assert.deepEqual(host.labels(), ["ls(1) - list files"])
+    })
+})
+
+describe("the prefixes in the documentation", () => {
+    it("opens no list by a prefix that is not shipped", () => {
+        const shipped = setup(fs.readdirSync(path.join(__dirname, "../CommandLayer.spoon2/plugins")).map((file) => plugin(file.replace(/\.js$/, "")))).kernel.getPickers().map(({ prefix }) => prefix)
+        for (const page of PAGES) for (const [, query] of read(page).matchAll(/"?query"?: "([^"]* )"/g)) assert.ok(shipped.includes(query), `${page}: ${query}`)
+    })
+})
+
 describe("several Macs in the documentation", () => {
     const mac = (isWork) => {
         const code = /## Several Macs[\s\S]*?```js\n([\s\S]*?)```/.exec(CONFIGURATION)?.[1]

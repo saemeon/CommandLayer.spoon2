@@ -202,7 +202,7 @@ function plugin(cl) {
 
     return {
         name: "system", displayName: "System",
-        description: "Locks, restarts and shuts down the Mac, empties the trash, ejects disks, closes notifications, shows hidden files, switches Stage Manager, starts dictation and takes screenshots. Opens an item with an app you choose. Other plugins open and copy through it. Uses macOS itself.",
+        description: "Locks, sleeps, restarts and shuts down the Mac, and logs out. Switches dark mode, hidden files and Stage Manager. Empties the trash, ejects disks, closes notifications, starts dictation and takes screenshots. Opens an item with an app you choose.",
         commands: [
             { id: "system.open", run: (args) => open(args, "open", false) },
             { id: "system.reveal", run: (args) => open(args, "reveal", true) },

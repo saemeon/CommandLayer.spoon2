@@ -111,7 +111,7 @@ function plugin(cl) {
 
     return {
         name: "translate", displayName: "Translate",
-        description: "Translates the selected text, or what you type with a language behind it, such as good morning in german, and copies the result. macOS translates it on this Mac, once you have downloaded the languages in System Settings. No text leaves the Mac.",
+        description: "Translates the selected text, or what you type with a language after it, such as “good morning in german”, and copies the result. Download the languages in System Settings first. No text leaves this Mac.",
         configuration: {
             languages: {
                 type: "array", items: { type: "string", pattern: "^[a-z]{2,3}(-[A-Z]{2})?$", patternErrorMessage: "a language code such as en or de-CH" }, default: ["en", "de"], uniqueItems: true,

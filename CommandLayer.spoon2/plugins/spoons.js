@@ -144,7 +144,7 @@ function plugin(cl) {
 
     return {
         name: "spoons", displayName: "Other Spoons",
-        description: "Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings, and set its properties.",
+        description: "Runs the actions of the other Hammerspoon Spoons you have loaded. In the settings you can add more of what a Spoon can do, and change how it is set up.",
         configuration: {
             skip: { type: "array", items: { type: "string" }, default: ["CommandLayer", "TextCapture"], description: "Spoons whose actions are not offered, such as one that has a plugin of its own." },
             methods: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "spoon"], properties: {

@@ -164,6 +164,15 @@ describe("match", () => {
     })
 })
 
+describe("match by words", () => {
+    it("gives up on a long text in no time", () => {
+        const words = create({ type: "words" })
+        const start = Date.now()
+        assert.deepEqual(words.find([{ label: "ab ".repeat(40) }], `${"ab ".repeat(7)}z`), [])
+        assert.ok(Date.now() - start < 500)
+    })
+})
+
 describe("chords", () => {
     it("writes a chord in one spelling", () => {
         assert.equal(settings.normalizeChord("Cmd+Shift+P"), "shift+cmd+p")

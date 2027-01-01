@@ -93,7 +93,7 @@ function plugin(cl) {
 
     return {
         name: "vscode", displayName: "VS Code",
-        description: "Runs commands of VS Code from any app, such as Command Palette, Go to File and New Terminal, and opens files at a line. Uses its menus and command line tool.",
+        description: "Opens files, folders and settings in VS Code from any app. While VS Code is in front, it also runs its commands, such as Command Palette, Go to File and New Terminal.",
         links: { "VS Code": "https://code.visualstudio.com" },
         requires: ["vscodeInstalled"],
         commands: [

@@ -6,7 +6,7 @@
 
 module.exports = (cl) => ({
     name: "secureinput", displayName: "Secure Input",
-    description: "Warns when macOS blocks the key presses that the launcher sends, because a password field is active. Names the app that causes it.",
+    description: "Warns when a password field keeps the launcher from pressing keys for you, and names the app that causes it.",
     context: {
         // As first read in this open. A password field lets go of Secure Input while the launcher
         // has the focus, so a command that presses keys asks `cl.host.secureInput()` as it presses.

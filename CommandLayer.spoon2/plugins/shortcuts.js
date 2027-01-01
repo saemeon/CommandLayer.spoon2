@@ -102,7 +102,7 @@ function plugin(cl) {
 
     return {
         name: "shortcuts", displayName: "Shortcuts",
-        description: "Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Starts a Focus of macOS for a time, through a shortcut that you make. Uses Apple's command line tool shortcuts.",
+        description: "Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Starts a Focus of macOS for a time, through a shortcut that you make and whose name starts with Focus, such as Focus Work.",
         links: { Shortcuts: "https://support.apple.com/guide/shortcuts-mac/welcome/mac" },
         commands: [{
             id: "shortcuts.run", title: "Run", category: "Shortcuts", icon: { symbol: "play" },

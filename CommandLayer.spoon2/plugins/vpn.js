@@ -112,7 +112,7 @@ function plugin(cl) {
 
     return {
         name: "vpn", displayName: TITLE,
-        description: "Lists the VPN connections of this Mac that macOS lets other programs control, those of apps too. Pick one to connect it, or to disconnect it. Uses macOS's own tool scutil, which does not know IKEv2 connections made in System Settings.",
+        description: "Connects and disconnects the VPNs of this Mac, those of apps too. IKEv2 connections made in System Settings are missing, as macOS does not let other programs control them.",
         commands: [
             command("toggle", "Connect or Disconnect…", "network", (connection) => change(connection)),
             command("connect", "Connect…", "network", (connection) => change(connection, true), { when: "!connected" }),

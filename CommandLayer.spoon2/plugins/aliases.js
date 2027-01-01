@@ -31,7 +31,7 @@ module.exports = (cl) => {
 
     return {
         name: "aliases", displayName: "Aliases",
-        description: "Gives a command or an app a short text of your own. Typed as it is, the text puts it first. Adds words of your own that a row is found by.",
+        description: "Gives an app or a command a short name of yours, such as ff for Firefox. Type it, and that row comes first. You can also add more words that a row is found by.",
         configuration: {
             commands: {
                 category: "Search", type: "array", default: [], description: "Your aliases, such as lh for Left Half.",

@@ -31,6 +31,8 @@ const panel = require("../lib/panel.js")
  * @property {boolean} [first] A search's row that goes above the matching rows
  * @property {boolean} [enabled] False for a row that cannot be picked
  * @property {string} [when] The row is shown only while this clause holds
+ * @property {string} [section] The heading it stands under while nothing is typed
+ * @property {string} [keys] The first keys of a sequence: picking the row shows what follows them
  * @property {any} [icon] Whatever the host draws as the row's image
  * @property {any} [value] In a question: the answer, in place of the row itself
  * @property {string} [key] What the row's history is kept under; `kind:id` when absent
@@ -50,6 +52,7 @@ const panel = require("../lib/panel.js")
  *   all of it and in this order. `positions` are the places in `label` of the letters the query
  *   matched, `keybinding` the signs of its keys for a presenter that `drawsKeys`.
  * @property {number} selected The row to highlight
+ * @property {number} [delay] Seconds to wait before it is drawn, for the guide to keys
  * @property {boolean} [selectQuery] The query is from last time: typing replaces it
  * @property {string} [screen] The setting `quickOpen.screen`, when it is not the default
  * @property {Record<string, string | number>} [style] The setting `quickOpen.style` and the presenter's own, when they say something
@@ -735,7 +738,7 @@ function create(host, options = {}) {
         plugin.requires = wrongForm ? [] : (declaration.requires ?? []).flatMap(when.parts)
         const requiredTitles = plugin.requires.flatMap((clause) => when.keys(clause)).map((key) => declaration.context?.[key]?.title ?? key)
         if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: shipsOn, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${requiredTitles.length ? ` Requires ${requiredTitles.join(", ")}.` : ""}` }
-        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => typeof entry !== "function")), presets: declaration.presets ?? [], pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
+        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => isObject(entry))), presets: declaration.presets ?? [], pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) {
             const wrong = schema.secretMistake(value)
             if (wrong) problem(where, `${name}.${key}: ${wrong}`)
@@ -762,6 +765,9 @@ function create(host, options = {}) {
             if (wrong) { problem(where, `${command.id}: when: ${wrong}`); continue }
             const unclear = command.toggled ? when.check(command.toggled) : null
             if (unclear) problem(where, `${command.id}: toggled: ${unclear}`)
+            // Without its conditions it could run when it must not.
+            if (command.requires !== undefined && !(Array.isArray(command.requires) && command.requires.every((clause) => typeof clause === "string"))) { problem(where, `${command.id}: requires: must be a list of conditions, such as ["online"]`); continue }
+            if (commands.has(command.id)) problem(where, `the command "${command.id}" is there twice`)
             known("command", command, `${command.id}: `)
             for (const [argument, spec] of Object.entries(command.args ?? {})) known("argument", spec, `${command.id}, argument ${argument}: `)
             commands.set(command.id, { ...command, plugin: name })
@@ -943,6 +949,13 @@ function create(host, options = {}) {
                 problem("settings.json", `quickOpen.keyGroups: no key goes on from "${keys}"`)
             }
         }
+        const prefixes = new Map()
+        for (const { name, id, prefix, title } of [...pickers.values(), ...commands.values()]) {
+            if (!prefix) continue
+            if (prefixes.has(prefix)) problem(name ? `picker ${name}` : `command ${id}`, `the prefix "${prefix}" already opens ${prefixes.get(prefix)}`)
+            else prefixes.set(prefix, title ?? name ?? id)
+        }
+        for (const { chord, source } of user.entries) if (chord === "escape") problem(source, "escape: this is the launcher's own key, which goes back a step")
         for (const picker of pickers.values()) {
             for (const name of list(picker.sources)) {
                 if (!sources.has(name)) problem(`picker ${picker.name}`, `there is no source "${name}"`)
@@ -1019,12 +1032,11 @@ function create(host, options = {}) {
 
     // After its command ran, a state is read anew by the lists that show it.
     function forgetToggled(command, ctx) {
-        const state = contextState.get(ctx)
-        if (!command.toggled || !state) return
-        for (const key of when.keys(command.toggled)) {
-            state.values.delete(key)
-            contextResolved(ctx, key)
-        }
+        if (!command.toggled || !contextState.get(ctx)) return
+        const keys = when.keys(command.toggled)
+        // Also a read that is still going on: its answer is from before the command.
+        forgetKeys(ctx, keys)
+        for (const key of keys) contextResolved(ctx, key)
     }
 
     // The palette: every command with a title, unless it says `palette: false`.
@@ -1053,7 +1065,7 @@ function create(host, options = {}) {
     function textCommandRow(command, text) {
         return {
             kind: "command", id: command.id, key: `text:${command.id}`, command: command.id, textCommand: true, icon: command.icon,
-            label: titleOf(command).includes("${query}") ? titleOf(command).replace("${query}", text || "…")
+            label: titleOf(command).includes("${query}") ? titleOf(command).replace("${query}", () => text || "…")
                 : `${titleOf(command)} ${text}`.trim(),
         }
     }
@@ -1095,7 +1107,9 @@ function create(host, options = {}) {
         for (const source of sources.values()) {
             if (source.mode !== "actions" || typeof item?.kind !== "string" || (source.kinds && !source.kinds.includes(item.kind))) continue
             try {
-                rows.push(...list(source.rows("", ctx, undefined, { item })).filter((row) => when.evaluate(row.when, lookup(ctx, item))))
+                const given = source.rows("", ctx, undefined, { item })
+                if (isThenable(given)) { given.then(undefined, () => {}); throw new Error("the rows of an actions source cannot be a promise") }
+                rows.push(...drawable(list(given), source.name).filter((row) => when.evaluate(row.when, lookup(ctx, item))))
             } catch (error) {
                 log("error", `source ${source.name}: ${error.message}`)
             }
@@ -1195,7 +1209,7 @@ function create(host, options = {}) {
     /** @returns {any} */
     function newLevel(spec, extra = {}) {
         return {
-            spec, switches: false, answering: false, query: "", item: null,
+            spec, switches: false, answering: false, query: "",
             lists: new Map(), searches: new Map(), picked: new Map(), shown: [], drawnQuery: null, ...extra,
         }
     }
@@ -1219,6 +1233,14 @@ function create(host, options = {}) {
         return { spec: level.spec, text: level.query }
     }
 
+    // The rows that can be drawn and found. Another one would stop a list that it shares with others.
+    function drawable(rows, name) {
+        const given = Array.isArray(rows) ? rows : []
+        const good = given.filter((row) => typeof row?.label === "string")
+        if (good.length < given.length) log("error", `source ${name}: ${given.length - good.length} of ${given.length} rows have no label`)
+        return good
+    }
+
     function ask(level, name, text, ctx) {
         const source = sources.get(name)
         const search = source.mode === "search"
@@ -1235,7 +1257,7 @@ function create(host, options = {}) {
         states.set(name, state)
         const land = (rows) => {
             if (state.controller.signal.aborted || states.get(name) !== state) return false
-            state.rows = Array.isArray(rows) ? rows : []
+            state.rows = drawable(rows, name)
             state.pending = false
             level.combined = null
             performance.add(`source ${name}`, host.now() - started)
@@ -1464,10 +1486,7 @@ function create(host, options = {}) {
             else active.update(view)
         } catch (error) {
             if (active === host.presenter) throw error
-            // A presenter that fails is a problem shown, and the built-in one takes over.
-            const name = [...presenters].find(([, presenter]) => presenter === active)?.[0]
-            problem("presenter", `the presenter "${name}" failed: ${error.message}`)
-            presenters.delete(name)
+            dropPresenter(active, error)
             try { active.hide() } catch { /* it is broken already */ }
             attach(host.presenter)
             active.show(view)
@@ -1526,9 +1545,29 @@ function create(host, options = {}) {
     // One that needs what is not loaded cannot draw now.
     function presenterOf(name) {
         const presenter = presenters.get(name)
-        return presenter && presenter.isAvailable?.() !== false ? presenter : undefined
+        try {
+            return presenter && presenter.isAvailable?.() !== false ? presenter : undefined
+        } catch (error) {
+            dropPresenter(presenter, error)
+            return undefined
+        }
     }
-    const styleOf = (presenter) => ({ ...style, ...presenter.style?.() })
+    // A presenter that fails is a problem shown, and the built-in one takes over.
+    function dropPresenter(presenter, error) {
+        const name = [...presenters].find(([, each]) => each === presenter)?.[0]
+        problem("presenter", `the presenter "${name}" failed: ${error.message}`)
+        presenters.delete(name)
+    }
+    function styleOf(presenter) {
+        try {
+            return { ...style, ...presenter.style?.() }
+        } catch (error) {
+            // It can still draw, without settings of its own.
+            problem("presenter", `the style of a presenter failed: ${error.message}`)
+            presenter.style = undefined
+            return { ...style }
+        }
+    }
     function theme() {
         try {
             return themeOf(themeFrom?.get(), style)
@@ -1660,11 +1699,10 @@ function create(host, options = {}) {
         if (row.command === WITHOUT_HISTORY) return activate(current, level, row.args.row, row.args.text, after, true)
         const typed = (text ?? "").trim()
         if (!quiet) remember(level, row, typed)
-        // The text only for rows that it was matched with: a web search is not a pick for its text.
         if (row.picker) {
             const spec = pickers.get(row.picker)
             if (!spec) { host.alert(`There is no picker "${row.picker}".`); return STAY }
-            const result = await navigate(current, newLevel(spec, { item: row, given: { item: row } }))
+            const result = await navigate(current, newLevel(spec, { given: { item: row } }))
             return result === BACK ? STAY : result
         }
         if (row.keys) return navigate(current, guideLevel(current, row.keys))
@@ -1732,7 +1770,7 @@ function create(host, options = {}) {
         // The actions of an action are a level like the rest: a panel over a panel would be too much.
         const behind = current.level?.actions ? undefined : current.level?.view
         if (behind) behind.selected = Math.max(0, current.level.shown.indexOf(highlighted))
-        const result = await navigate(current, newLevel(spec, { item: row, actions: true, over: behind }))
+        const result = await navigate(current, newLevel(spec, { actions: true, over: behind }))
         return result === BACK ? STAY : result
     }
 

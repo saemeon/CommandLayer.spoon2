@@ -60,7 +60,7 @@ function plugin(cl) {
         requires: ["zoxideInstalled"],
         context: { zoxideInstalled: { title: "zoxide", instant: true, get: () => cl.host.hasProgram("zoxide"), hint: "brew install zoxide" } },
         configuration: {
-            learn: { type: "boolean", default: true, description: "Count a folder or project that a picked command gets as a visit, with zoxide add." },
+            learn: { type: "boolean", default: true, description: "Tell zoxide when you pick a folder or a project here, so that it counts as a visit." },
         },
         // Without a title: on a folder's actions it would stand beside "Open" of the files plugin.
         commands: [{ id: "zoxide.open", args: { folder: { kind: "folder", pick: "zoxide" } }, run: open }],

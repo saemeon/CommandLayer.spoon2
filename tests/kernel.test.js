@@ -2640,3 +2640,88 @@ describe("when on a section and an entry of a list", () => {
         assert.match((await open({ list: { sections: [{ source: "p.rows", when: "place ==" }] } }, "list")).problems[0].message, /when: must be a condition/)
     })
 })
+
+describe("a mistake costs one part", () => {
+    const rootOf = (rows, more = {}) => () => ({
+        name: "x", configurationDefaults: { "quickOpen.defaultPicker": "p" }, pickers: [{ name: "p" }],
+        sources: { "x.rows": { mode: "list", pickers: ["p"], rows } }, ...more,
+    })
+    const messages = (made) => made.problems.map(({ message }) => message)
+
+    it("leaves out a command whose requires is no list, and loads the rest", () => {
+        for (const requires of [true, {}, 7, "online", [5]]) {
+            const made = setup([rootOf(() => [], { commands: [{ id: "x.a", title: "A", requires, run() {} }, { id: "x.b", title: "B", run() {} }] })])
+            assert.deepEqual(messages(made), ['x.a: requires: must be a list of conditions, such as ["online"]'])
+            assert.deepEqual(made.kernel.getCommands().map(({ id }) => id).filter((id) => id.startsWith("x.")), ["x.b"])
+        }
+    })
+
+    it("says that a command is there twice, or a prefix", () => {
+        const twice = setup([rootOf(() => [], { commands: [{ id: "x.a", run() {} }, { id: "x.a", run() {} }] })])
+        assert.deepEqual(messages(twice), ['the command "x.a" is there twice'])
+        const made = setup([rootOf(() => [])], { settings: '{ "pickers": { "a": { "title": "A", "prefix": "z " }, "b": { "prefix": "z " } } }' })
+        assert.deepEqual(made.problems, [{ source: "picker b", message: 'the prefix "z " already opens A' }])
+    })
+
+    it("lists the plugins when a context key is nothing", () => {
+        let cl
+        const made = setup([rootOf(() => [], { context: { k: null } }), (given) => { cl = given; return { name: "y" } }])
+        assert.deepEqual(messages(made), ['the context key "k": it has no function get'])
+        assert.ok(cl.getPlugins().some(({ name }) => name === "x"))
+    })
+
+    it("draws the good rows of a source beside bad ones", async () => {
+        const { kernel, host } = setup([rootOf(() => [null, { label: "good" }, { kind: "thing" }, "text"])])
+        kernel.enter()
+        await tick()
+        assert.deepEqual(host.labels(), ["good"])
+        await host.type("go")
+        assert.deepEqual(host.labels(), ["good"])
+    })
+
+    it("draws with its own presenter when the chosen one throws before it draws", async () => {
+        const broken = (part) => ({ isAvailable: () => true, style: () => ({}), show() {}, update() {}, hide() {}, highlighted: () => 0, [part]() { throw new Error("boom") } })
+        for (const part of ["isAvailable", "style"]) {
+            const { kernel, host } = setup([rootOf(() => [{ label: "good" }], { presenters: { mine: broken(part) } })], { settings: '{ "quickOpen.presenter": "mine" }' })
+            let failed
+            kernel.enter().catch((error) => { failed = error })
+            await tick()
+            assert.equal(failed, undefined)
+            if (part === "isAvailable") assert.deepEqual(host.labels(), ["good"])
+            assert.ok(kernel.getProblems().some(({ message }) => message.includes("boom")), part)
+        }
+    })
+
+    it("reads a switch again that was still being read when its command ran", async () => {
+        let isOn = false
+        const answers = []
+        const { kernel, host } = setup([plugin("workbench"), () => ({
+            name: "x", context: { on: () => new Promise((resolve) => { const value = isOn; answers.push(() => resolve(value)) }) },
+            commands: [{ id: "x.switch", title: "Switch", toggled: "on", after: "stay", run: () => { isOn = true } }],
+        })])
+        kernel.enter({ query: ">switch" })
+        await tick()
+        await host.pick("Switch")
+        await tick()
+        for (let i = 0; i < 4; i++) { for (const answer of answers.splice(0)) answer(); await tick() }
+        assert.equal(host.view.rows.find(({ label }) => label === "Switch").description, "On")
+    })
+
+    it("shows a typed text with dollar signs as it is", async () => {
+        const { kernel, host } = setup([plugin("workbench"), () => ({ name: "x", commands: [{ id: "x.find", title: "Find ${query}", args: { text: { text: true } }, run() {} }] })])
+        kernel.enter({ query: "cost $$5 $& x" })
+        await tick()
+        assert.ok(host.labels().includes("Find cost $$5 $& x"), host.labels().join())
+    })
+
+    it("says that escape is its own key", () => {
+        const made = setup([rootOf(() => [])], { keybindings: '[{ "key": "escape", "command": "quickOpen.hide" }]' })
+        assert.deepEqual(made.problems, [{ source: "keybindings.json", message: "escape: this is the launcher's own key, which goes back a step" }])
+    })
+
+    it("does not repeat what stands in keybindings.json when that does not parse", () => {
+        const made = setup([rootOf(() => [])], { keybindings: '[{ "args": { "password": hunter2 } }]' })
+        assert.ok(made.problems[0].message.startsWith("does not parse"))
+        assert.ok(!/hunter2|assword/.test(made.problems[0].message))
+    })
+})

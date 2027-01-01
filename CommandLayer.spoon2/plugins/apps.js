@@ -152,7 +152,7 @@ function plugin(cl) {
 
     return {
         name: "apps", displayName: "Applications",
-        description: "Lists your installed applications. Opens one or switches to it, and hides it, quits it, restarts it or shows it in Finder. The list comes from Spotlight.",
+        description: "Finds your installed applications with Spotlight, and opens one or switches to it. Press cmd+k to hide, quit, force quit or restart one, or to show it in Finder.",
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             searchPaths: {

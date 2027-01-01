@@ -29,7 +29,11 @@ function reference() {
     const names = fs.readdirSync(path.join(ROOT, "CommandLayer.spoon2", "plugins")).map((file) => file.replace(/\.js$/, ""))
     /** @type {any} */
     let cl
-    const { kernel } = setup([...names.map(plugin), (given) => { cl = given; return { name: "reference" } }], { settings: JSON.stringify(Object.fromEntries(names.map((name) => [`${name}.enabled`, true]))) })
+    const { kernel } = setup([...names.map(plugin), (given) => { cl = given; return { name: "reference" } }], {
+        settings: JSON.stringify(Object.fromEntries(names.map((name) => [`${name}.enabled`, true]))),
+        // As on a Mac: a plugin sets a default only for a presenter that is there.
+        services: { presenters: Object.fromEntries(["richChooser", "grid", "keyPanel"].map((name) => [name, { isAvailable: () => true, show() {}, update() {}, hide() {}, highlighted: () => 0 }])) },
+    })
     const settings = Object.entries(kernel.settingsSchema().properties)
     const commands = kernel.getCommands()
     const off = new Set(settings.filter(([key, declared]) => key.endsWith(".enabled") && declared.default === false).map(([key]) => key.replace(/\.enabled$/, "")))
@@ -50,7 +54,7 @@ function reference() {
     const section = (each) => [
         `### ${each.displayName}`,
         prose(each.description),
-        off.has(each.name) && !each.description.includes("Off as shipped") && "Off as shipped.",
+        off.has(each.name) && "Off as shipped.",
         ...each.requires.map(({ title, hint, optional }) => `${optional ? "Can use" : "Needs"} ${prose(title)}${hint ? `: ${prose(hint)}` : ""}.`.replace(/\.\.$/, ".")),
         each.prefixes.length && `Prefix: ${each.prefixes.map(({ prefix }) => code(prefix)).join(", ")}`,
         each.settings.length && settingsTable(each.settings),

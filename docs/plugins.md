@@ -70,6 +70,54 @@ module.exports = (cl) => ({
 - Without a file, the launcher asks for one. It lists the rows of the sources that say `kinds: ["file"]`. Give your own source `kinds` too if commands should find its rows.
 - With `canPickMany: true` beside `kind`, the command also takes several rows selected with `tab`. `file` is then always a list.
 
+## Questions, keys and a search
+
+This plugin asks for a text and for a choice, has a key, and lists what a program finds for each letter that you type:
+
+```js
+module.exports = (cl) => ({
+    name: "pad",
+    keybindings: [{ key: "ctrl+alt+n", command: "pad.add", global: true }],
+    commands: [{
+        id: "pad.add", title: "Add to a Pad", category: "Pad",
+        args: {
+            text: { text: true, placeholder: "What to write" },
+            pad: { placeholder: "Which pad", options: ["Work", "Home"] },
+        },
+        confirm: ({ pad }) => pad === "Work" ? "Write this to the pad of your work?" : null,
+        after: "stay",
+        run: ({ text, pad }) => { cl.alert(`${pad}: ${text}`) },
+    }],
+    pickers: [{ name: "manuals", title: "Manuals", placeholder: "Find a manual" }],
+    sources: {
+        "pad.manuals": {
+            mode: "search",
+            pickers: ["manuals"],
+            rows: async (query, ctx, signal) => {
+                if (query.trim().length < 3) return []
+                const { code, stdout } = await cl.exec("/usr/bin/man", ["-k", query.trim()], { signal })
+                return code === 0 ? stdout.split("\n").filter(Boolean).slice(0, 50).map((line) => ({ label: line })) : []
+            },
+        },
+    },
+})
+```
+
+- `args` are asked in their order. `text: true` takes what the person types, and `options` is a list, or a function that gives one. An argument that a key or another command gives is not asked for.
+- `confirm` gives a question to answer with yes or no before the command runs, or `null` for none.
+- `after: "stay"` keeps the launcher open. Without it, the launcher closes before the command runs.
+- `keybindings` are the keys that the plugin ships. With `global: true` a key works in every app; without it, only while the launcher is open. A person can change it in `keybindings.json`.
+- The ids of commands and sources start with the name of the plugin.
+- With `mode: "search"`, `signal` ends the program when the person types on. Give it to `cl.exec`.
+
+## Try it
+
+1. Save the file and run "Reload".
+2. A mistake in the declaration is in an alert, and later under "Show Problems".
+3. Errors while it runs are in Hammerspoon's console. The commands of the plugin [Developer Tools](reference.md#developer-tools) show the log, the value of each context key, and which source is slow.
+
+To test a plugin without Hammerspoon, work in a clone of the repository: `tests/fakehost.js` stands in for the Mac, and each file in `tests/` is an example.
+
 ## What `cl` offers
 
 A plugin is a function that gets `cl`, its way to the launcher. These are the parts that most plugins need.

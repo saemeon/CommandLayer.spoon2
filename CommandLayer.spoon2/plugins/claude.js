@@ -75,7 +75,7 @@ function plugin(cl) {
 
     return {
         name: "claude", displayName: "Claude",
-        description: "Lists the running sessions of Claude Code and goes to one. Asks Claude about the selected text, or what you type: the question opens in Claude's app, or in a terminal with Claude Code.",
+        description: "Asks Claude about the selected text, or what you type: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.",
         links: { "Claude Code": "https://code.claude.com/docs" },
         requires: ["claudeInstalled"],
         configuration: {
@@ -92,7 +92,7 @@ function plugin(cl) {
                 args: { session: { kind: "claudeSession", placeholder: "Which session" } }, run: goToSession,
             },
             {
-                id: "claude.newSession", title: "New Claude Session…", category: "Claude", icon: { symbol: "plus" }, when: "claudeDesktop",
+                id: "claude.newSession", title: "New Session…", category: "Claude", icon: { symbol: "plus" }, when: "claudeDesktop",
                 args: { place: { kind: ["project", "folder"], pick: "projects", placeholder: "In which project" } },
                 run: ({ place }) => cl.executeCommand("system.open", { target: `claude://code/new?folder=${encodeURIComponent(cl.host.expand(place.path ?? place))}`, title: "New Claude Session" }),
             },

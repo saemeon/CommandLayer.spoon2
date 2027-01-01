@@ -78,7 +78,7 @@ function plugin(cl) {
 
     return {
         name: "form", displayName: "Forms",
-        description: "Asks for several values in one window. A command, link, script or task of your own uses it when it has more than one ${input:…} or ${pick:…}. When this is off, the launcher asks one after the other.",
+        description: "Asks for several values in one window, when a command, link, script or task of yours needs more than one. When this is off, the launcher asks one after the other.",
         commands: [{ id: "form.open", run: open }],
         dispose() {
             shown?.finish()

@@ -124,7 +124,7 @@ function plugin(cl) {
 
     return {
         name: "zotero", displayName: TITLE,
-        description: "Finds items in your Zotero library by title, author, year or citation key. Shows one in Zotero, opens its PDF, and copies its citation key, DOI or reference. Zotero does the search, so it has to run. The library is only read.",
+        description: "Finds items in your Zotero library by title, author, year or citation key. Shows one in Zotero, opens its PDF, and copies its citation key, DOI or reference. Zotero has to run and to allow other programs: Settings > Advanced.",
         links: { Zotero: "https://www.zotero.org" },
         requires: ["zoteroInstalled"],
         configuration: {

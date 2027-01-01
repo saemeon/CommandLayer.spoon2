@@ -2,10 +2,9 @@
 
 "use strict"
 
-// Look Up and a search take a word or a phrase. A longer selection is left out, not cut:
-// Copy would copy less than was selected.
+// Look Up and a search take a word or a phrase. A longer selection is left out, not cut.
 const MAX_LENGTH = 1000
-// For what reads a whole page: a question to Claude, reading aloud.
+// For what takes a whole page: Copy, a question to Claude, reading aloud.
 const MAX_WHOLE = 50000
 
 // Why the selected text cannot be added to what is on the clipboard.
@@ -25,11 +24,15 @@ module.exports = (cl) => {
     }
 
     // Without a selection there is nothing to choose from, so the command says so and does not ask.
-    const command = (id, title, symbol, run) => ({
+    const command = (id, title, symbol, run, current = "selectedText") => ({
         id: `selection.${id}`, title, category: "Selection", icon: { symbol },
-        args: { item: { kind: "text", current: "selectedText", preferCurrent: true, optional: true } },
-        run: ({ item }) => {
-            if (typeof item?.text !== "string" || item.text.trim() === "") { cl.alert("No text selected"); return undefined }
+        args: { item: { kind: "text", current, preferCurrent: true, optional: true } },
+        run: async ({ item }, ctx) => {
+            if (typeof item?.text !== "string" || item.text.trim() === "") {
+                const isLong = await cl.contextValue(ctx, "wholeSelectedText") || await cl.contextValue(ctx, "selectionTooLong")
+                cl.alert(isLong ? "The selected text is too long" : "No text selected")
+                return undefined
+            }
             return run(item.text)
         },
     })
@@ -60,7 +63,7 @@ module.exports = (cl) => {
                 cl.executeCommand("system.open", { target: `dict://${encodeURIComponent(text.trim())}`, title: "Look Up" })),
             command("searchWeb", "Search the Web", "magnifyingglass", (text) =>
                 cl.executeCommand("browser.searchWeb", { query: text.trim() })),
-            command("copy", "Copy", "doc.on.doc", (text) => cl.executeCommand("system.copy", { text })),
+            command("copy", "Copy", "doc.on.doc", (text) => cl.executeCommand("system.copy", { text }), "wholeSelectedText"),
             {
                 id: "selection.appendToClipboard", title: "Append to Clipboard", category: "Selection", keywords: ["add", "collect", "quote", "copy"], icon: { symbol: "doc.on.clipboard" },
                 // Only the selection: the text of another row can be a part of what it stands for.

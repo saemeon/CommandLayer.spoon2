@@ -84,11 +84,11 @@ function plugin(cl) {
 
     return {
         name: "docker", displayName: TITLE,
-        description: "Lists the containers, the running ones first. Starts, stops and removes one, shows its logs, opens a shell in it or its page in the browser. All of it comes from Docker's command line tool, so any app that runs Docker will do.",
+        description: "Lists your Docker containers, the running ones first. Starts, stops and removes one, shows its logs, opens a shell in it or its page in the browser.",
         links: { Docker: "https://docs.docker.com" },
         requires: ["dockerInstalled"],
         commands: [
-            command("openInBrowser", "Open in the Browser", "globe", "isPublished", openInBrowser),
+            command("openInBrowser", "Open in Browser", "globe", "isPublished", openInBrowser),
             command("start", "Start", "play", DOWN, (values) => change(values, ["start"], "is started")),
             command("showLogs", "Show Logs", "doc.text", "", ({ container }) => inTerminal(`Logs of ${container.label}`, ["logs", "--follow", "--tail", LOG_LINES, container.id])),
             command("openShell", "Open a Shell", "terminal", "state == 'running'", ({ container }) => inTerminal(`Shell in ${container.label}`, ["exec", "-it", container.id, ...SHELL])),

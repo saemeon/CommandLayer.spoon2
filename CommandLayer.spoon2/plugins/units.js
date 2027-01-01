@@ -30,7 +30,7 @@ function plugin(cl) {
         const result = stdout.trim()
         // What it does not know it repeats, or complains about.
         if (signal?.aborted || code !== 0 || stderr.trim() || result.includes("\n") || !/^(?:≈|approx\.)?\s*[-−€$£¥]?\s*[\d.,]/.test(result)) return []
-        return [{ kind: "number", id: result, label: result, description: `${conversion} =`, icon: { symbol: "ruler" }, command: "calculator.copy" }]
+        return [{ kind: "number", id: result, label: result, description: `${conversion} =`, icon: { symbol: "ruler" }, command: "system.copy", args: { text: result } }]
     }
 
     return {

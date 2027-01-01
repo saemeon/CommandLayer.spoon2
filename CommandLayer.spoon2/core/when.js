@@ -113,7 +113,10 @@ function parseTokens(tokens) {
         if (!next) return left
         if (["==", "!=", "<", "<=", ">", ">="].includes(next.type)) {
             take()
-            return { type: "compare", op: next.type, left, right: operand() }
+            const right = operand()
+            // As in VS Code, a word after these is a text, with or without quotes.
+            const isText = right.type === "key" && ["==", "!="].includes(next.type)
+            return { type: "compare", op: next.type, left, right: isText ? { type: "literal", value: right.name } : right }
         }
         if (next.type === "=~") {
             take()

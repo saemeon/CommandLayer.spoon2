@@ -6,6 +6,10 @@
 // exponential. No other letters are sent: bc is a language, and `while (1) {}` is valid in it.
 const FUNCTION = /(?:sqrt|s|c|a|l|e)\s*\(/g
 
+// The names that people type, and bc's own. Its logarithm is the natural one, and its angles are in radians.
+const NAMES = { sin: "s", cos: "c", arctan: "a", atan: "a", ln: "l", exp: "e" }
+const NAMED = /\b(sin|cos|arctan|atan|ln|exp)(?=\s*\()/g
+
 // No %: under -l bc takes a remainder at scale 20, so 17 % 5 is 0. A percentage is written out before.
 const ARITHMETIC = /^[\d\s+\-*/^().]+$/
 // 2027-03-01 - 2027-01-01 is a question about dates, and a number has one point.
@@ -39,7 +43,7 @@ const typed = (query) => query.replace(/\s*=\s*$/, "").trim()
  * @returns {string | null} null for a plain number and for anything that is not arithmetic
  */
 function parseExpression(query) {
-    const expression = withoutPercent(typed(query).toLowerCase())
+    const expression = withoutPercent(typed(query).toLowerCase().replace(NAMED, (name) => NAMES[name]))
     const bare = expression.replace(FUNCTION, "(")
     return ARITHMETIC.test(bare) && !DATE.test(bare) && /\d/.test(bare) && /[+\-*/^(]/.test(bare) ? expression : null
 }
@@ -70,7 +74,7 @@ function plugin(cl) {
 
     return {
         name: "calculator", displayName: "Calculator",
-        description: "Works out a sum as you type it in the launcher, also with percentages (80 + 20%, 20% of 80), roots, logarithms and sines. Pick the row to copy the result. The command line tool bc does the sum.",
+        description: "Works out a sum as you type it, such as 12*7, 80 + 20%, 20% of 80, sqrt(2), ln(10) or sin(1), with angles in radians. The sum is done by bc. Pick the row to copy the result.",
         links: { bc: "https://github.com/gavinhoward/bc" },
         commands: [{
             id: "calculator.copy", title: "Copy", category: "Calculator", icon: { symbol: "doc.on.doc" }, palette: false,

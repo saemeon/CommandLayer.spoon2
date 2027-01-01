@@ -38,14 +38,13 @@ function parseRepositories(stdout) {
         .map((each) => ({ label: each.full, description: each.description, value: each.full, key: `repository:${each.full}` }))
 }
 
-// The last line a program printed that is not blank.
 const BRANCH_FORMAT = "%(refname)%09%(HEAD)%09%(committerdate:relative)%09%(subject)"
 
 /**
  * Reads `git branch --all` in BRANCH_FORMAT.
  * @param {string} stdout
- * @returns {{ name: string, remote: boolean, current: boolean, description: string }[]} A remote
- *   branch is left out when a local branch has its name; `name` is what `git switch` takes
+ * @returns {{ name: string, full: string, remote: boolean, current: boolean, description: string }[]} A remote
+ *   branch is left out when a local branch has its name; `name` is what `git switch` takes, and `full` has the remote before it
  */
 function parseBranches(stdout) {
     const branches = []
@@ -56,7 +55,7 @@ function parseBranches(stdout) {
         if (!local && (!remote || remote[2] === "HEAD")) continue
         const current = head === "*"
         const about = [current ? "current" : remote ? remote[1] : "", date, subject].filter(Boolean).join(" · ")
-        branches.push({ name: local ? local[1] : remote[2], remote: !local, current, description: about })
+        branches.push({ name: local ? local[1] : remote[2], full: local ? local[1] : `${remote[1]}/${remote[2]}`, remote: !local, current, description: about })
     }
     const locals = new Set(branches.filter((branch) => !branch.remote).map((branch) => branch.name))
     const kept = branches.filter((branch) => !branch.remote || !locals.has(branch.name))
@@ -74,6 +73,7 @@ function parseStashes(stdout) {
     return stashes
 }
 
+// The last line a program printed that is not blank.
 const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 
 function plugin(cl) {
@@ -100,13 +100,13 @@ function plugin(cl) {
     }
 
     // The rows of a question after the repository's: `given` holds the repository picked before.
-    const branchRows = (localOnly) => async (query, ctx, signal, given) => {
+    const branchRows = (localOnly, full = false) => async (query, ctx, signal, given) => {
         const path = given.repository?.path
         if (!path) return []
         const result = await cl.exec("git", ["-C", path, "branch", "--all", "--sort=-committerdate", `--format=${BRANCH_FORMAT}`], { signal })
         const branches = result.code === 0 ? parseBranches(result.stdout) : []
         return branches.filter((branch) => !localOnly || !branch.remote).filter((branch) => !localOnly || !branch.current)
-            .map((branch) => ({ kind: "branch", id: `${path}:${branch.name}`, label: branch.name, description: branch.description, value: branch.name }))
+            .map((branch) => ({ kind: "branch", id: `${path}:${branch.name}`, label: branch.name, description: branch.description, value: full ? branch.full : branch.name }))
     }
     async function stashRows(query, ctx, signal, given) {
         const path = given.repository?.path
@@ -152,8 +152,12 @@ function plugin(cl) {
     }
 
     const branch = { pick: "git.branches", placeholder: "Which branch", empty: "No branches" }
+    // Merge and Rebase need the name of the remote before a branch that is only there. Switch finds it itself.
+    const anyBranch = { ...branch, pick: "git.allBranches" }
     const stash = { pick: "git.stashes", placeholder: "Which stash", empty: "No stashes" }
     const destructive = (question) => (values) => cl.setting("confirmDestructive") ? question(values) : null
+
+    const pushing = (what) => ({ repository: repo }) => cl.setting("confirmPush") ? `${what} ${nameOf(repo.path)}?` : null
 
     const SYMBOLS = {
         pull: "arrow.down", pullRebase: "arrow.down", push: "arrow.up", publish: "arrow.up", sync: "arrow.triangle.2.circlepath",
@@ -183,12 +187,12 @@ function plugin(cl) {
 
     return {
         name: "git", displayName: "Git",
-        description: "Runs git on a repository you pick: clone, pull, push, sync, and work with branches and stashes. Can ask before it pushes or deletes. GitHub's gh finds the repositories to clone.",
+        description: "Runs git on a repository you pick: clone, pull, push and sync, and the work with branches and stashes. Asks before it pushes or deletes.",
         links: { git: "https://git-scm.com", gh: "https://cli.github.com" },
         configuration: {
             cloneRoots: { type: "array", items: { type: "string" }, default: [], description: "Folders offered to clone into; ~ is your home folder." },
             searchLimit: { type: "number", default: 25, description: "The most repositories gh finds for a clone." },
-            confirmPush: { type: "boolean", default: true, description: "Ask before pushing." },
+            confirmPush: { type: "boolean", default: true, description: "Ask before Push, Sync and Publish Branch." },
             confirmDestructive: { type: "boolean", default: true, description: "Ask before deleting a branch or dropping a stash." },
         },
         commands: [
@@ -210,14 +214,13 @@ function plugin(cl) {
                 run: init,
             },
             inTerminal("pull", "Pull", ["git", "pull"]),
-            inTerminal("push", "Push", ["git", "push"],
-                ({ repository: repo }) => cl.setting("confirmPush") ? `Push ${nameOf(repo.path)}?` : null),
+            inTerminal("push", "Push", ["git", "push"], pushing("Push")),
             inTask("fetch", "Fetch", ["fetch"]),
             inTask("stash", "Stash", ["stash"]),
             inTask("stashPopLatest", "Pop Latest Stash", ["stash", "pop"]),
             inTerminal("pullRebase", "Pull (Rebase)", ["git", "pull", "--rebase"]),
-            inTerminal("sync", "Sync", "git pull --rebase && git push"),
-            inTerminal("publish", "Publish Branch", ["git", "push", "--set-upstream", "origin", "HEAD"]),
+            inTerminal("sync", "Sync", "git pull --rebase && git push", pushing("Pull and push")),
+            inTerminal("publish", "Publish Branch", ["git", "push", "--set-upstream", "origin", "HEAD"], pushing("Publish the branch of")),
             inTask("fetchPrune", "Fetch (Prune)", ["fetch", "--prune"]),
             inTask("fetchAll", "Fetch From All Remotes", ["fetch", "--all"]),
             inTask("stashIncludeUntracked", "Stash (Include Untracked)", ["stash", "--include-untracked"]),
@@ -225,8 +228,8 @@ function plugin(cl) {
             inTask("renameBranch", "Rename Branch…", ({ name }) => ["branch", "--move", name], { args: { name: branchName } }),
             inTask("undoCommit", "Undo Last Commit", ["reset", "--soft", "HEAD~1"]),
             inTask("checkout", "Checkout to…", (values) => ["switch", values.branch], { args: { branch } }),
-            inTask("merge", "Merge Branch…", (values) => ["merge", values.branch], { args: { branch } }),
-            inTask("rebase", "Rebase Branch…", (values) => ["rebase", values.branch], { args: { branch } }),
+            inTask("merge", "Merge Branch…", (values) => ["merge", values.branch], { args: { branch: anyBranch } }),
+            inTask("rebase", "Rebase Branch…", (values) => ["rebase", values.branch], { args: { branch: anyBranch } }),
             inTask("deleteBranch", "Delete Branch…", (values) => ["branch", "--delete", values.branch], {
                 args: { branch: { ...branch, pick: "git.localBranches" } },
                 confirm: destructive((values) => `Delete the branch ${values.branch}?`),
@@ -240,10 +243,12 @@ function plugin(cl) {
         sources: {
             "git.repositories": { mode: "search", rows: searchRepositories },
             "git.branches": { mode: "list", rows: branchRows(false) },
+            "git.allBranches": { mode: "list", rows: branchRows(false, true) },
             "git.localBranches": { mode: "list", rows: branchRows(true) },
             "git.stashes": { mode: "list", rows: stashRows },
         },
         context: {
+            gitFindsRepositories: { title: "gh", instant: true, get: () => cl.host.hasProgram("gh"), hint: "brew install gh, to find repositories to clone by name" },
             gitRepository: { item: true, get: (ctx, item) => typeof item?.path === "string" && cl.host.fs.exists(`${item.path}/.git`) },
         },
     }

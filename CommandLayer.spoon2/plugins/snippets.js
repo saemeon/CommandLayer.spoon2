@@ -53,7 +53,7 @@ module.exports = (cl) => {
 
     return {
         name: "snippets", displayName: "Snippets",
-        description: "Pastes texts that you keep in the settings, with the date, the clipboard or your answers filled in, and those of the Spoon Snippets. Opens Raycast's search for snippets.",
+        description: "Pastes texts that you keep in the settings, with the date, the copied text or your answers filled in, and the texts of the Spoon Snippets. Can open Raycast's search for snippets.",
         links: { "search for snippets": "https://manual.raycast.com/snippets", Raycast: "https://www.raycast.com", "Spoon Snippets": "https://github.com/treyg/hs2-spoons" },
         configuration: {
             snippets: {

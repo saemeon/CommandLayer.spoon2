@@ -147,7 +147,7 @@ function plugin(cl) {
 
     return {
         name: "urlhandler", displayName: "URL Handler",
-        description: "Lets a link run a command, so that a Stream Deck, Karabiner or a shortcut can use the launcher. Runs only commands you list. Off as shipped.",
+        description: "Lets a link run a command, so that a Stream Deck, Karabiner or a shortcut can use the launcher. A web page can open such a link too, so only the commands that you list run.",
         links: { Karabiner: "https://karabiner-elements.pqrs.org" },
         configurationDefaults: { "urlhandler.enabled": false },
         configuration: {
@@ -155,7 +155,7 @@ function plugin(cl) {
                 type: "array", items: { type: "string", format: "command" }, default: [],
                 description: "The ids of the commands a hammerspoon2://commandlayer?command=<id>&args=<JSON object> URL may run. "
                     + "Any web page can open such a URL and choose the args, so list no command that runs what its args say, such as shell.run. "
-                    + "Needs urlhandler.enabled, which is off as shipped.",
+                    + "The plugin has to be on.",
             },
         },
         commands: [{

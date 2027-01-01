@@ -38,7 +38,7 @@ module.exports = (cl) => {
 
     return {
         name: "help", displayName: "Help",
-        description: "Lists all lists, with the prefix of those that have one. Type ? in the launcher to see them.",
+        description: "Shows every list of the launcher, with its prefix if it has one. Type ? to open it.",
         sources: {
             help: {
                 mode: "list",

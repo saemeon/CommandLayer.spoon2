@@ -394,7 +394,7 @@ describe("voice", () => {
         const without = speakWorld(["voice"])
         without.kernel.executeCommand("voice.search")
         await wait()
-        assert.match(without.host.alerts.join(), /The Spoon VoiceInput.*init\.js/)
+        assert.match(without.host.alerts.join(), /Spoon VoiceInput.*init\.js/)
     })
 
     it("takes the first guess that names something, and no loose word from further down", async () => {

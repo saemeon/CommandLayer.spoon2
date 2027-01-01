@@ -153,7 +153,7 @@ function plugin(cl) {
 
     return {
         name: "zellij", displayName: TITLE,
-        description: "Lists the sessions of Zellij, which splits a terminal into panes and keeps them when you leave. Goes to a session, makes a new one, and kills or deletes one. Uses Zellij's command line tool, in the terminal that you chose.",
+        description: "Lists the sessions of Zellij, which splits a terminal into panes and keeps them when you leave. Goes to a session or makes a new one, ends a running one (Kill) or removes one that has ended (Delete).",
         links: { Zellij: "https://zellij.dev" },
         requires: ["zellijInstalled"],
         context: { zellijInstalled: { title: "Zellij", instant: true, get: () => cl.host.hasProgram("zellij"), hint: "brew install zellij" } },

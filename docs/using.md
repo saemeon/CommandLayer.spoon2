@@ -505,7 +505,7 @@ Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applica
 
 New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers. In Safari, New Private Window is found by its English name in the menu.
 
-`scholar networks` searches Google Scholar. GitHub, npm, MDN and Stack Overflow have a search too, and you can [change these links or add your own](configuration.md#links). A link can go to its tab when the page is open already, or open in an app that you choose.
+"Search Google Scholar" asks for a text and searches for it. GitHub, npm, MDN and Stack Overflow have a search too, and you can [change these links or add your own](configuration.md#links). A link can go to its tab when the page is open already, or open in an app that you choose.
 
 ### Online accounts
 
@@ -668,7 +668,7 @@ What you mean is found by matchers, one after the other: a name, a row of a list
 
 #### Whole sentences
 
-**Do What I Say** takes a sentence that names no command, such as "make it darker". Words that several names have, such as "screen", open the search. Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also type `do ` and the sentence.
+**Do What I Say** takes a sentence that names no command, such as "make it darker". Words that several names have, such as "screen", open the search. Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also pick "Do What I Say" and type the sentence.
 
 You see what was picked before it runs. Press return, or say it as above. `"fm.askFirst": false` runs it at once.
 

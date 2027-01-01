@@ -33,7 +33,7 @@ module.exports = (cl) => {
 
     return {
         name: "states", displayName: "States",
-        description: "Lists what can be switched on or set before a command runs, such as a VPN or a speaker's source, and changes it. Shows which programs are there.",
+        description: "Shows what is on or off on this Mac as far as commands need it, such as a VPN or the source of a speaker, and switches it. Also shows which programs are there.",
         panel,
     }
 }

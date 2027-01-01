@@ -68,7 +68,7 @@ function plugin(cl) {
 
     return {
         name: "notes", displayName: "Notes",
-        description: "Finds the notes of Apple's Notes app by their title and opens one. Makes a new note from what you type or from the selected text. It asks Notes for the titles only, never for the text of a note.",
+        description: "Finds the notes of Apple's Notes app by their title and opens one. Makes a new note from what you type or from the selected text. It never reads the text of a note. macOS asks you to allow it.",
         links: { Notes: "https://support.apple.com/guide/notes/welcome/mac" },
         commands: [
             { id: "notes.open", title: "Open Note", category: "Notes", icon: { symbol: "note.text" }, palette: false, args: { note: { kind: "note" } }, run: open },

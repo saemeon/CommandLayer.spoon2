@@ -158,7 +158,7 @@ A row that opens an app still closes the launcher, since the app comes to the fr
 
 ```json
 { "key": "shift shift", "command": "quickOpen", "global": true },
-{ "key": "rightcmd", "command": "quickOpen", "args": { "query": "windows " }, "global": true }
+{ "key": "rightcmd", "command": "quickOpen", "args": { "picker": "windows" }, "global": true }
 ```
 
 It runs when you let go, and only if you pressed nothing else meanwhile, so `cmd+c` still copies. A tap is shorter than 0.3 seconds, and so is the time between two. macOS has no hotkey for this. So while `keybindings.json` has such a key, Hammerspoon is told of every key press and click, and has to be allowed to control other apps. The launcher looks only at the modifiers, changes nothing and keeps nothing. A tap does nothing while Secure Input is on, as in a password field.
@@ -168,8 +168,8 @@ A key given as `hotkeys: { enter: [["cmd"], "space"] }` in `init.js` works too a
 A key that opens one list, and a key that works in one app only:
 
 ```json
-{ "key": "ctrl+alt+w", "command": "quickOpen", "args": { "query": "windows " }, "global": true },
-{ "key": "ctrl+alt+t", "command": "quickOpen", "args": { "query": "tabs " }, "global": true, "when": "frontmostAppName == 'Safari'" }
+{ "key": "ctrl+alt+w", "command": "quickOpen", "args": { "picker": "windows" }, "global": true },
+{ "key": "ctrl+alt+t", "command": "quickOpen", "args": { "picker": "tabs" }, "global": true, "when": "frontmostAppName == 'Safari'" }
 ```
 
 The launcher takes a key with `"global": true` in every app. Where its condition is false, the key does nothing, so choose one that no other app needs.

@@ -41,7 +41,7 @@ function plugin(cl) {
 
     return {
         name: "duckdb", displayName: "DuckDB",
-        description: "Shows what is in a CSV, Parquet or JSON file: each column with its type, smallest and largest value and empty cells, and the first rows. DuckDB reads the file on this Mac.",
+        description: "Shows what is in a CSV, TSV, Parquet or JSON file: each column with its type, smallest and largest value and empty cells, and the first rows. DuckDB reads the file on this Mac.",
         links: { DuckDB: "https://duckdb.org" },
         requires: ["duckdbInstalled"],
         commands: [{

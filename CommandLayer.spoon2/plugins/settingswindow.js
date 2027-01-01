@@ -420,7 +420,7 @@ function plugin(cl) {
 
     return {
         name: "settingswindow", displayName: "Settings Window",
-        description: "This window. Shows every setting, list and key, and writes your changes to settings.json and keybindings.json. The page About leads to the Changelog, to GitHub and to the Documentation.",
+        description: "A window with every setting, list and key. It writes your changes to settings.json and keybindings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
         needed: true,
         links: {
             Changelog: "https://github.com/saemeon/CommandLayer.spoon2/releases",

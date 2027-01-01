@@ -54,8 +54,12 @@ function matchWords(label, text, query) {
     if (together > 0 && startsWord(label, together)) return { score: 0.8, at: run(together, query.length) }
     const letters = query.replace(/\s+/g, "")
     // From a letter of the query and a place in the text on; the longest part of a word first.
+    // A place that led nowhere leads nowhere the next time too; without this a long text takes seconds.
+    const dead = new Set()
     const walk = (done, from) => {
         if (done === letters.length) return []
+        const place = done * (text.length + 1) + from
+        if (dead.has(place)) return null
         for (let start = from; start < text.length; start++) {
             if (text[start] !== letters[done] || !startsWord(label, start)) continue
             let length = 1
@@ -65,6 +69,7 @@ function matchWords(label, text, query) {
                 if (rest) return [...run(start, length), ...rest]
             }
         }
+        dead.add(place)
         return null
     }
     const inOrder = walk(0, 0)

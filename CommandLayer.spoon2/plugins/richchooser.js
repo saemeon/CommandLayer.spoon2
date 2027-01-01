@@ -32,12 +32,12 @@ module.exports = (cl) => {
     }
     return {
         name: "richchooser", displayName: "RichChooser",
-        description: "Draws the list with headings, the letters that match, and the colours of a theme. The Spoon RichChooser draws it; without it the launcher uses the Hammerspoon Chooser. The setting quickOpen.presenter chooses between them.",
+        description: "Draws the list with headings, the letters that match, and the colours of a theme. Needs the Spoon RichChooser; without it the list is plain. Here you also choose the sizes and what a row shows.",
         links: { RichChooser: "https://github.com/saemeon/Spoons2#richchooser" },
         requires: ["richChooserLoaded"],
         context: {
             richChooserLoaded: {
-                title: "The Spoon RichChooser", instant: true, get: () => Boolean(presenter?.isAvailable()),
+                title: "Spoon RichChooser", instant: true, get: () => Boolean(presenter?.isAvailable()),
                 hint: 'Load it in your init.js: hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }). It has to be 0.22 or newer: hs.spoons.update("RichChooser").',
             },
         },

@@ -97,6 +97,9 @@ function editsText(chord) {
     return main.length === 1 && mods.every((m) => m === "shift")
 }
 
+// JavaScript quotes the text it stopped at, which could be a password written without quotes.
+const unread = (error) => `does not parse: ${error.replace(/["'].*["']/s, "…")}`
+
 /**
  * Reads the text of settings.json.
  * @param {string | null} text The file's text; null for no file
@@ -106,8 +109,7 @@ function editsText(chord) {
 function readSettings(text, source = "settings.json") {
     if (text === null || text === undefined) return { values: {}, problems: [] }
     const { value, error } = jsonc.parse(text)
-    // JavaScript quotes the text it stopped at, which could be a password written without quotes.
-    if (error) return { values: {}, problems: [{ source, message: `does not parse: ${error.replace(/["'].*["']/s, "…")}` }] }
+    if (error) return { values: {}, problems: [{ source, message: unread(error) }] }
     if (value === undefined) return { values: {}, problems: [] }
     if (typeof value !== "object" || value === null || Array.isArray(value)) {
         return { values: {}, problems: [{ source, message: "must hold one object" }] }
@@ -154,7 +156,7 @@ function readKeybindings(input, source) {
     let list = input
     if (typeof input === "string") {
         const { value, error } = jsonc.parse(input)
-        if (error) return { entries: [], problems: [{ source, message: `does not parse: ${error}` }] }
+        if (error) return { entries: [], problems: [{ source, message: unread(error) }] }
         list = value ?? []
     }
     if (!Array.isArray(list)) return { entries: [], problems: [{ source, message: "must hold one list" }] }

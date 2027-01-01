@@ -154,7 +154,7 @@ function plugin(cl) {
 
     return {
         name: "processes", displayName: "Processes",
-        description: "Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list has the ports that your programs listen on. The lists come from ps and lsof, and kill ends a process.",
+        description: "Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list shows which program listens on which port.",
         configuration: {
             refreshSeconds: { type: "number", minimum: 1, default: 2, description: "Seconds between two reads while the processes are shown." },
             limit: { type: "integer", minimum: 1, default: 50, description: "At most this many processes, the busiest." },
@@ -170,7 +170,7 @@ function plugin(cl) {
                 run: ({ process: processes }) => sendAll("-9", processes),
             },
             {
-                id: "processes.openPort", title: "Open in the Browser", category: "Process", icon: { symbol: "globe" }, palette: false,
+                id: "processes.openPort", title: "Open in Browser", category: "Process", icon: { symbol: "globe" }, palette: false,
                 args: { process: { kind: "process", when: "port" } },
                 run: ({ process }) => { const url = `http://localhost:${process.port}`; return cl.executeCommand("browser.open", { page: { kind: "url", id: url, url, label: url } }) },
             },

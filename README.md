@@ -72,10 +72,10 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 
 - [Files](docs/reference.md#files): find, open, preview, move, rename and compress; recent files and downloads; new files, also from templates
 - [New](docs/reference.md#new): one list of all that makes something new, from a file to a task
-- [Text Search](docs/reference.md#text-search): search the text of all files in a folder
+- [Text Search](docs/reference.md#text-search): search the text of the files in a folder
 - [Projects](docs/reference.md#projects): open a recent project or a git repository
 - [zoxide](docs/reference.md#zoxide): the folders you visit most
-- [Images](docs/reference.md#images): resize, convert and rotate pictures
+- [Images](docs/reference.md#images): resize, convert and rotate images
 - [Video](docs/reference.md#video): make a GIF, make a video smaller
 - [Collection](docs/reference.md#collection): collect files from several folders, then act on all
 - [Open and Save Dialogs](docs/reference.md#open-and-save-dialogs) (experimental): go to a folder in the dialog in front
@@ -117,7 +117,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Large Type](docs/reference.md#large-type): a text in large letters across the screen
 - [QR Code](docs/reference.md#qr-code): a text or a link to scan with a phone
 - [Maccy](docs/reference.md#maccy): find and paste what you copied before, from the app Maccy
-- [Emoji](docs/reference.md#emoji): all emoji as a grid, found by what you mean
+- [Emoji](docs/reference.md#emoji): find one by its name or by what you mean
 - [Snippets](docs/reference.md#snippets): paste texts of your own, or open Raycast's search for snippets
 
 </details>
@@ -161,7 +161,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Git](docs/reference.md#git): clone, pull, push, branches and stashes
 - [GitHub](docs/reference.md#github): repositories, pull requests and issues
 - [lazygit](docs/reference.md#lazygit): open a folder in it
-- [VS Code](docs/reference.md#vs-code): run its commands from any app
+- [VS Code](docs/reference.md#vs-code): open files and folders in it, and run its commands while it is in front
 - [VS Code Bridge](docs/reference.md#vs-code-bridge): run any of its commands by id
 - [Editor](docs/reference.md#editor): open files and folders in the editor you use
 - [Terminal](docs/reference.md#terminal): open folders and run commands in the terminal you use
@@ -184,7 +184,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [System](docs/reference.md#system): lock, restart, empty the trash, eject disks, screenshots
 - [System Settings](docs/reference.md#system-settings): open any page
 - [Media](docs/reference.md#media): play, pause, skip and volume
-- [Audio Devices](docs/reference.md#audio-devices): choose speaker and microphone, mute
+- [Audio Devices](docs/reference.md#audio-devices): choose speaker and microphone, mute all microphones
 - [Bluetooth](docs/reference.md#bluetooth): connect and disconnect devices
 - [Keep Awake](docs/reference.md#keep-awake): for some minutes, or until you say so
 - [Keyboard Layouts](docs/reference.md#keyboard-layouts): switch the layout
@@ -201,7 +201,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [AppleScript](docs/reference.md#applescript): a row for a script
 - [Shortcuts](docs/reference.md#shortcuts): run a shortcut of Apple's app
 - [Raycast](docs/reference.md#raycast): run Raycast's commands and your script commands
-- [Your Actions](docs/reference.md#your-actions): your own entries for a text, a file or a link
+- [Your Actions](docs/reference.md#your-actions): your own actions for a text, a file or a link
 - [Hammerspoon](docs/reference.md#hammerspoon): reload it, open its console
 - [URL Handler](docs/reference.md#url-handler): a link runs a command, for a Stream Deck or a shortcut
 - [Fortune](docs/reference.md#fortune): a random saying
@@ -214,7 +214,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Launcher](docs/reference.md#launcher): its lists and its key
 - [Context](docs/reference.md#context): what you can do with what is in front of you
 - [Favorites](docs/reference.md#favorites): rows that stay at the top
-- [Aliases](docs/reference.md#aliases): short texts of your own for a row
+- [Aliases](docs/reference.md#aliases): short names of your own, such as ff for Firefox
 - [Ranking](docs/reference.md#ranking): the order of the rows, by match and use
 - [Run Again](docs/reference.md#run-again): the last commands with the same choices
 - [Forms](docs/reference.md#forms): several questions in one window
@@ -230,7 +230,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Other Spoons](docs/reference.md#other-spoons): the actions of every Spoon you have loaded
 - [Find Spoons](docs/reference.md#find-spoons): the Spoons that others have made
 - [Ambient Context](docs/reference.md#ambient-context): keys that depend on the clipboard or the network
-- [States](docs/reference.md#states): what a command needs before it runs
+- [States](docs/reference.md#states): what is on or off, such as a VPN, and a switch for it
 - [Secure Input](docs/reference.md#secure-input): a warning when macOS blocks the launcher's key presses
 - [Developer Tools](docs/reference.md#developer-tools): find what is slow or wrong in the launcher
 

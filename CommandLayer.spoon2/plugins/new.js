@@ -1,4 +1,4 @@
-// `new `: what makes something new, from every plugin, in one list. A command is in it when its title
+// What makes something new, from every plugin, in one list. A command is in it when its title
 // starts with "New" or "new" is one of its keywords, so a plugin says so itself and is not named here.
 
 "use strict"

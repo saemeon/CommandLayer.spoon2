@@ -282,7 +282,7 @@ Plugins declare the settings, the core checks them, and you or the settings wind
 | an entry of a list, or a key | the other entries | the same |
 | a file that cannot be read | the defaults, or no keys of yours | the same |
 | a ranker or presenter that fails | the best fit alone, or the simple list | "Show Problems" |
-| a command that fails or cannot run | | an alert, if the command says so |
+| a command that fails or cannot run | | an alert. A program that ends with an error is silent, unless the command says so |
 | a source that fails | no items | Hammerspoon's console |
 
 What you use and your last 100 texts are in `state.json`. Passwords are in the Keychain.

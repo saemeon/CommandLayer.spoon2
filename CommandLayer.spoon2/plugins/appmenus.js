@@ -142,7 +142,7 @@ function plugin(cl) {
 
     return {
         name: "appmenus", displayName: "App Menus",
-        description: "Finds any menu item of the app in front by name, and picks it. Opens a recent document of any app that runs. Copies the path of a menu item too. Reads the menus through macOS's accessibility interface.",
+        description: "Finds a menu item of the app in front by its name and picks it, or copies its path. Opens a recent document of an app that has such a menu. Needs the permission to control other apps.",
         configuration: {
             maxDepth: { type: "number", default: 3, description: "How deep submenus are followed." },
             skipMenus: { type: "array", items: { type: "string" }, default: ["Apple", "Services"], description: "Menus that are not listed, by title." },

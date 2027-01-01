@@ -400,11 +400,12 @@ function plugin(cl) {
         if (result.code !== 0 && !refused(result)) cl.alert(`${browser.name} did not open a new ${what}`)
     }
 
-    // Does something to a tab found by its URL. Returns false when the tab or the way to it is gone.
+    // Does something to a tab found by its URL. Returns false when the tab is gone, and nothing when macOS
+    // refused, which was said.
     async function onTab(tab, action) {
         if (!tab.browser) return false
         const result = await cl.exec("/usr/bin/osascript", ["-e", onTabScript(tab.browser, tab.url, action)])
-        if (refused(result)) return false
+        if (refused(result)) return undefined
         return result.code === 0 && result.stdout.trim() === "ok"
     }
 
@@ -430,7 +431,7 @@ function plugin(cl) {
 
     return {
         name: "browser", displayName: "Browser",
-        description: "Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Reads the tabs of Safari and Chromium browsers; bookmarks and history of Chromium browsers only. AppleScript gives the tabs; the rest is read from the browser's files.",
+        description: "Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Tabs: Safari and Chromium browsers, such as Chrome, Edge and Arc. Bookmarks and history: Chromium browsers only, and Hammerspoon needs Full Disk Access.",
         configuration: {
             application: { type: "string", default: "", description: "The bundle id of the browser a URL opens in; empty for the default browser." },
             profile: { type: "string", default: "Default", description: "The browser profile bookmarks and history are read from." },
@@ -451,7 +452,9 @@ function plugin(cl) {
                 args: { tab: { kind: "tab", pick: "browser.tabs", current: "activeTab", preferCurrent: true, canPickMany: true } },
                 run: async ({ tab: tabs }) => {
                     for (const tab of tabs) {
-                        if (!await onTab(tab, CLOSE)) { cl.alert("That tab is gone"); continue }
+                        const closed = await onTab(tab, CLOSE)
+                        if (closed === false) cl.alert("That tab is gone")
+                        if (!closed) continue
                         readTabs(WITH_TABS.find((browser) => browser.id === tab.browser))
                     }
                 },

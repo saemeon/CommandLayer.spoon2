@@ -102,7 +102,7 @@ function plugin(cl) {
 
     return {
         name: "rewrite", displayName: "Rewrite",
-        description: "Corrects, improves or shortens the selected text in its place. Apple's language model on this Mac does it, and no text leaves the Mac. Undo in the app brings the old text back.",
+        description: "Corrects, improves or shortens the selected text in its place, up to 2,000 characters. Undo in the app brings the old text back. No text leaves this Mac.",
         links: { "Apple's language model": "https://developer.apple.com/documentation/foundationmodels" },
         requires: ["rewriteModel"],
         context: { rewriteModel: { title: "Apple's language model", instant: true, get: () => cl.host.hasProgram("fm"), hint: "It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license." } },

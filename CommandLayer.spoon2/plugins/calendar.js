@@ -211,7 +211,7 @@ function plugin(cl) {
 
     return {
         name: "calendar", displayName: "Calendar",
-        description: "Lists your next events, joins the video call of one, and shows the one about to start on top of the first list. Makes an event from one line. Copies when you are free. Lists, completes and adds reminders. Reads macOS's Calendar and Reminders, after you allow it.",
+        description: "Lists your next events and joins the video call of one. The event about to start is on top of the first list. Makes an event or a reminder from one line, lists and completes reminders, and copies when you are free. macOS asks you to allow it.",
         configuration: {
             days: { type: "integer", default: 2, minimum: 1, maximum: MOST_DAYS, description: "How many days are listed, today included." },
             showNext: { type: "boolean", default: true, description: "Shows an event that runs or starts in the next 15 minutes on top of the first list, while nothing is typed." },
@@ -250,7 +250,7 @@ function plugin(cl) {
         pickers: [{ name: "calendar", title: "Calendar", description: "Your next events. A pick joins the video call, or shows the event in Calendar.", placeholder: "Search your next events", order: "given", empty: "Nothing more" }, {
             name: "reminders", title: "Reminders", description: "Your reminders that are not completed. A pick offers to complete one.", placeholder: "Search your reminders", order: "given", empty: "No reminders",
         }, {
-            name: "newEvent", title: "Event", description: "Makes an event from a title, a day and a time. The row shows what was understood, and a pick hands it to your calendar app.",
+            name: "newEvent", title: "New Event", description: "Makes an event from a title, a day and a time. The row shows what was understood, and a pick hands it to your calendar app.",
             placeholder: "Lunch with Anna tomorrow 12:30", empty: "Type a title, a day and a time",
         }],
     }

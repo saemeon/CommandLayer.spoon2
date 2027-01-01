@@ -112,9 +112,30 @@ describe("git", () => {
     })
 
     it("syncs with one command line", async () => {
-        const { kernel, calls, repo } = launcher()
+        const { kernel, calls, repo } = launcher({ settings: '{ "git.confirmPush": false }' })
         await kernel.executeCommand("git.sync", { repository: repo })
         assert.equal(calls[0][1].cmd, "git pull --rebase && git push")
+    })
+
+    it("asks before each command that pushes", async () => {
+        for (const id of ["git.push", "git.sync", "git.publish"]) {
+            const { kernel, host, calls, repo } = launcher()
+            kernel.executeCommand(id, { repository: repo })
+            await tick()
+            assert.deepEqual([host.visible, calls], [true, []], id)
+            await host.pick("Yes")
+            await tick()
+            assert.equal(calls.length, 1, id)
+        }
+    })
+
+    it("merges a branch that is only on the remote by its name there", async () => {
+        const { kernel, host, repo, ran } = launcher()
+        kernel.executeCommand("git.merge", { repository: repo })
+        await tick()
+        await host.pick("review")
+        await tick()
+        assert.deepEqual(ran().at(-1), ["git", "-C", "/r/repo", "merge", "origin/review"])
     })
 
     it("runs a task in the repository and says git's last line", async () => {
@@ -208,9 +229,9 @@ describe("git", () => {
     it("reads branches, a remote one only when no local branch has its name", () => {
         const { parseBranches, parseStashes } = plugin("git")
         assert.deepEqual(parseBranches(BRANCHES), [
-            { name: "main", remote: false, current: true, description: "current · 2 days ago · Fix the parser" },
-            { name: "feature", remote: false, current: false, description: "3 weeks ago · Start" },
-            { name: "review", remote: true, current: false, description: "origin · 5 days ago · Ask" },
+            { name: "main", full: "main", remote: false, current: true, description: "current · 2 days ago · Fix the parser" },
+            { name: "feature", full: "feature", remote: false, current: false, description: "3 weeks ago · Start" },
+            { name: "review", full: "origin/review", remote: true, current: false, description: "origin · 5 days ago · Ask" },
         ])
         assert.deepEqual(parseStashes("stash@{0}\tWIP on main\nnoise\n"), [{ ref: "stash@{0}", description: "WIP on main" }])
     })

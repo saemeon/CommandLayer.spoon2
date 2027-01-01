@@ -51,7 +51,7 @@ function plugin(cl) {
 
     return {
         name: "spaces", displayName: "Spaces",
-        description: "Lists the desktops and fullscreen apps of each screen and goes to the one you pick. Adds and removes desktops. macOS allows this only through Mission Control, which opens for a moment.",
+        description: "Lists the desktops and fullscreen apps of each screen, which macOS calls Spaces, and goes to the one you pick. Adds and removes desktops. Mission Control opens for a moment, as macOS has no other way.",
         commands: [
             { id: "spaces.goTo", title: "Go to Desktop…", category: "Spaces", icon: { symbol: "rectangle.3.group" }, args: space(["desktop", "fullscreenSpace"]), run: goTo },
             { id: "spaces.next", title: "Next Desktop", category: "Spaces", icon: { symbol: "chevron.right" }, run: () => step(1) },

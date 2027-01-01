@@ -25,7 +25,7 @@ CommandLayer.spoon2/        the Spoon; only this folder is installed
   pages/                    the pages of the settings window and the start page
   plugins/                  one file per plugin
 tests/                      Node tests of core/ and of plugins against a fake host
-devdocs/                    this page and log.md
+devdocs/                    this page, log.md, the list of features, and plans
 ```
 
 A person's files are in `~/.config/Hammerspoon2/commandlayer/`: `settings.json`,
@@ -105,10 +105,10 @@ An error in `options` or `confirm` is an alert, as one in `run` is, and nothing 
 ## Sources
 
 ```js
-rows(query, ctx, signal)  // returns an array, or a promise of one
+rows(query, ctx, signal, given)  // returns an array, or a promise of one
 ```
 
-- `mode: "list"`: asked once per open; the kernel filters the rows as you type.
+- `mode: "list"`: asked once for each level; the kernel filters the rows as you type.
 - `mode: "search"`: asked on each keystroke; the earlier call is cancelled through `signal`.
 - `mode: "actions"`: asked, without a wait, for the actions of one item (`given.item`); they come
   before the commands that take it. `plugins/actions.js` is the one that uses it.
@@ -133,7 +133,7 @@ the sources that use it.
 ## `when`
 
 VS Code's syntax over context keys: `==`, `!=`, `=~`, `!`, `&&`, `||`, parentheses, a bare
-key, `in`, `not in`, and numeric comparison. `=~` takes a JavaScript regular expression.
+key, `in`, `not in`, and numeric comparison. A word after `==` or `!=` is a text, with or without quotes. `=~` takes a JavaScript regular expression.
 
 ## Settings and keybindings
 
@@ -258,11 +258,9 @@ Profiles, and matchers for typed text that a plugin brings.
 
 ## Reference
 
-Contract 3, frozen at the git tag `contract-3` (contract 1 with a command's `icon` and icon themes). A plugin is written against this section. A
-worker that needs something it does not give stops and asks the owner; it changes no
-file that exists in `core/`, `host/` or `lib/`. A plugin that needs Hammerspoon adds its own
-`host/services/<name>.js`. A later change to this section is a `decision` entry in
-`devdocs/log.md` and a new tag.
+A plugin is written against this section. Where it differs from `core/kernel.js`, the code is right and this page has a
+mistake. A plugin that needs Hammerspoon adds its own `host/services/<name>.js`. A change to this section is a `decision`
+entry in `devdocs/log.md`.
 
 What `core/kernel.js` accepts. `plugins/apps.js` with `tests/apps.test.js` is the model plugin.
 
@@ -457,6 +455,11 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.sharing.send(service, { paths, url, text })` | Opens the window of `airdrop` or `mail` (a new message) for one of the three; AirDrop gets a text as a file. Rejects with the reason. |
 | `host.translation.status(from, to)`, `.translate(text, from, to)` | macOS's own translation; `"installed"`, `"supported"` (not downloaded) or `"unsupported"`. |
 | `host.quickActions.add(event)` | Writes the two Quick Actions of the right-click menu, which open `hammerspoon2://<event>`; answers what went wrong, or null. |
+| `host.audio.outputs()`, `.inputs()`, `.setOutput(uid)`, `.setInput(uid)`, `.setVolume(share)`, `.inputMuted(uid)`, `.setInputMuted(uid, muted)` | The sound devices as `{ uid, name, current }`, and what can be done to one. |
+| `host.spaces.list()`, `.goTo(id)`, `.add(…)`, `.remove(id)`, `.missionControl()`, `.appExpose()`, `.showDesktop()` | The desktops and fullscreen apps of each screen. Going to, adding and removing one opens Mission Control for a moment, and rejects with the reason when macOS did not do it. |
+| `host.menubar.show({ symbol, tooltip, entries })`, `.hide()` | One item in the menu bar, with a menu that is made each time it opens. |
+| `host.hammerspoon.info()`, `.reload()`, `.openConsole()`, `.onRelaunch(fn)` | Hammerspoon itself: `{ id, name, configDir }`, its reload and its console. |
+| `host.sleep()`, `.startScreenSaver()`, `.isDark()`, `.defaultBrowser()`, `.iconUrl(icon)` | The Mac sleeps or shows its screen saver; whether dark mode is on; the bundle id of the default browser; the image of an icon as an address, for a page. |
 | `host.after(seconds, fn)` | A timer. |
 | `host.restart()` | Reads the files and loads every plugin again. |
 
@@ -470,7 +473,7 @@ Every row is an item. `label` is required.
 | `kind`, `id` | What the item is and which one. History is kept under `kind:id`; `key` replaces that. |
 | `command`, `args` | What picking the row runs. The row itself is given to the first argument of the command that takes its kind. |
 | `picker` | A picker that picking the row opens, with the row as its item. |
-| `keywords` | Texts matched beside the label (at most 160 characters in all). The description is never matched. |
+| `keywords` | Texts matched beside the label (the first 400 characters in all). The description is never matched. |
 | `icon` | `{ app: bundleId }`, `{ file: path }`, `{ fileType: uti }`, `{ symbol: sfSymbolName }`, `{ path: imageFile }` or `{ font: name, glyph: text }`. |
 | `alwaysShow` | Kept whatever is typed, after the matching rows. |
 | `first` | On a row of a `search` source: above the matching rows, for a row the person asked for by its prefix. |
@@ -538,7 +541,7 @@ command alone. `plugins/brew.js` is the model.
 
 | Field | Meaning |
 |---|---|
-| `mode` | `"list"`: asked once per open with `""`, filtered by the kernel. `"search"`: asked on each keystroke with the text; its rows are shown as given, after the list rows. `"actions"`: asked for the actions of `given.item`, only of the `kinds` it names if it names any; it returns an array, joins no list, and a row may have a `when`. |
+| `mode` | `"list"`: asked once for each level with `""`, filtered by the kernel. `"search"`: asked on each keystroke with the text; its rows are shown as given, after the list rows. `"actions"`: asked for the actions of `given.item`, only of the `kinds` it names if it names any; it returns an array, joins no list, and a row may have a `when`. |
 | `rows(query, ctx, signal, given)` | `given` is what is known where the rows are asked for: in a question, the answers before it by name (`given.repository`); in a picker a row opened, that row as `given.item`; else `{}`. Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
 | `kinds` | The item kinds its rows carry, so a question for that kind asks this source. |
 | `pickers` | The pickers it joins, by name. |
@@ -564,9 +567,8 @@ The fields a person can set are declared once, in `core/pickers.js`: the schema 
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
 | `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
 
-The shipped pickers are `root` (the default), `commands` (`>`), `recent` (`recent `) and `home`
-(a list whose rows lead to other pickers, opened by `workbench.showHome`), in
-`plugins/workbench.js`. A source of things the person used names `recent` in its `pickers`.
+`plugins/workbench.js` ships `root` (the default), `commands` (`>`), `recent` (`recent `) and `home`
+(a list whose rows lead to other pickers, opened by `workbench.showHome`). A source of things the person used names `recent` in its `pickers`.
 
 A level that is shown again (after a command that stays, after its actions, after a picker
 it opened) takes up the row it was left on, and asks a source again when the source was
@@ -584,7 +586,7 @@ it cannot take are refused as one is.
 The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
 `quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.sendText`, `quickOpen.toggleSelection`, `quickOpen.selectNext`,
 `quickOpen.selectPrevious`, `quickOpen.accept`, `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.showPreviousInput` and
-`quickOpen.clearInputHistory`. An arrow key bound to one of them is taken from the list only while its `when`
+`quickOpen.clearInputHistory`, `quickOpen.resetRanking`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
 without `global` wins over a `global` entry of the same key.
 
@@ -607,7 +609,7 @@ without `global` wins over a `global` entry of the same key.
 | `isAvailable()` | Optional: whether it can draw now, asked before each list. While it says no, the launcher's own presenter draws. |
 | `style()` | Optional: its own settings, put over `quickOpen.style` in the view. |
 
-`view` is `{ placeholder, query, selected, rows, theme }`. `theme` is that of `cl.theme()`. A row has `label`, `description`, `icon`
+`view` is `{ placeholder, query, selected, rows, theme }`. `selectQuery` says that the text is from last time: select it, so that typing replaces it. `screen` is the setting `quickOpen.screen`, when it is not the default. `theme` is that of `cl.theme()`. A row has `label`, `description`, `icon`
 and `enabled`, and, when the row has them, `kind`, `id`, `section` (its heading, drawn where
 it changes) and `positions` (the places in `label` of the letters the query matched). `picked` is true for a selected row, which has a ✓ in
 its description too. The chooser ignores `kind`, `id`, `picked` and `positions`. `keybinding` is the signs of its key, such as `["⇧", "⌘", "P"]`, for a presenter
@@ -663,8 +665,8 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `windows` | `window`, `windowArrangement` | `focusedWindow` | `windows.move` with `{ layout }`; `windows.restore`; `windows.saveArrangement` with `{ name }`, `windows.restoreArrangement` and `windows.deleteArrangement` with `{ arrangement }` (an item or its name), kept in `arrangements.json` of the person's folder; `windows.showControls`: the view `windows.controls`; the setting `windows.provider` sends the moves to Rectangle, yabai, AeroSpace or Raycast |
 | `spaces` | `desktop`, `fullscreenSpace` | | `spaces.goTo` with `{ space }` (an item or a desktop's number), `spaces.next`, `spaces.previous`, `spaces.add`, `spaces.remove`, `spaces.missionControl`, `spaces.appExpose`, `spaces.showDesktop` |
 | `appmenus` | `menu` | | `appmenus.select` with `{ app, path }`, `appmenus.openRecent` with `{ app }` (an item or a bundle id) |
-| `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open` with `{ page, application, revealIfOpen }` (a bundle id in place of the browser; go to the tab that shows the page), `browser.searchWeb`; the **History** picker is behind its prefix only and its rows save no URL |
-| `calendar` | `event` (with `start`, `meeting`), `reminder` (with `due`) | item key `hasMeeting` | `calendar.join`, `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.newEvent`, `calendar.copyFreeTimes` with `{ days }` (optional), `calendar.addEvent` with `{ title, start, end, allDay }` (milliseconds; the end of a whole day is the start of the next one), which opens an iCalendar file in the calendar app, `calendar.addReminder` with `{ text }`, `calendar.completeReminder` with `{ reminder }`; the source `calendar.next`, at most one event, is the first section of `root` and is drawn with what was read last |
+| `browser` | `tab`, `url` (with `url`) | `activeTab`, `url`, `pageTitle` | `browser.open` with `{ page, application, revealIfOpen }` (a bundle id in place of the browser; go to the tab that shows the page), `browser.searchWeb`; the **History** picker is not in the entry picker, and its rows save no URL |
+| `calendar` | `event` (with `start`, `meeting`), `reminder` (with `due`) | item key `hasMeeting` | `calendar.join`, `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.newEvent`, `calendar.copyFreeTimes` with `{ days }` (optional), `calendar.addEvent` with `{ title, start, end, allDay }` (milliseconds; the end of a whole day is the start of the next one), which opens an iCalendar file in the calendar app, `calendar.addReminder` with `{ text }`, `calendar.completeReminder` with `{ reminder }`, `calendar.allowAccess`; `host.calendar` and `host.permissions`; the source `calendar.next`, at most one event, is the first section of `root` and is drawn with what was read last |
 | `keepawake` | | `keepAwake` | `keepawake.for` with `{ value }` |
 | `editor` | | | `editor.open` with `{ target, line, remote }` |
 | `terminal` | | | `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window |
@@ -695,9 +697,15 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `aliases` | | | the setting `aliases.commands`, `[{ alias, command, args }]` |
 | `favorites` | | `isFavorite`, `canBeFavorite` | `favorites.add`, `favorites.remove`, `favorites.moveUp` and `favorites.moveDown` with `{ row }`, through `settingswindow.set`. A write loads the settings again and closes the launcher, so a move is written once the launcher has closed, or when the plugin is unloaded; what a row runs is worked out in `lib/whatruns.js`. A row can be a favorite, and have a keybinding, when it has a `path` or names its item in `args`, as `args: { pane: { kind, id, url, label } }`; a row that is gone tomorrow, such as a window, does neither |
 | `notes` | `note` | | `notes.open` with `{ note }` (an item or its id), `notes.newNote` with `{ query }`, `notes.newNoteFromText` with `{ item }`; titles only, through JavaScript for Automation |
-| `calendar` | `event` | `hasMeeting` | `calendar.join` and `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.addReminder` with `{ text }`, `calendar.allowAccess`; `host.calendar` and `host.permissions` |
 | `webview` | | | `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape |
 | `wezterm` | `weztermPane` | | `wezterm.focusPane` with `{ pane }` (an item or its number), `wezterm.focusTerminal` with `{ terminals }` (device paths such as `/dev/ttys003`), which answers whether a pane has one; no rows and no process while WezTerm is not running |
+| `workbench` | | | the lists `root`, `commands`, `recent` and `home`, and `workbench.showHome`, `workbench.openSettings`, `workbench.openKeybindings`, `workbench.reload`, `workbench.showProblems`, `workbench.clearSearchHistory` |
+| `ranking` | | | the ranker, and `ranking.reset` for one row and `ranking.resetAll` |
+| `states` | | | a panel over `cl.getStates()` |
+| `chooser`, `richchooser`, `keypanel` | | | the presenters `chooser`; `richChooser` and `grid`; `keyPanel`. Each of the last two plugins needs its Spoon |
+| `emoji` | `emoji` | | `emoji.insert` and `emoji.copy` with `{ emoji }`; the list **Emoji**, drawn by `grid` |
+| `dates` | `number` | | the answer as a row while you type |
+| `textcapture` | | | `textcapture.capture` |
 | `zellij` | `zellijSession` (with `exited`) | | `zellij.openSession`, `zellij.killSession`, `zellij.deleteSession` with `{ session }` (an item or its name), `zellij.newSession` with `{ query }` |
 | `yabai` | `yabaiSpace` | | `yabai.focusSpace` with `{ space }` (an item, a number or a label); no rows without its socket |
 | `help` | `picker` | | the `?` picker; its rows run `quickOpen` with `{ query }`; the entry picker shows the pickers among them once something is typed |

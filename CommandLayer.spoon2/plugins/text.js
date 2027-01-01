@@ -68,7 +68,12 @@ const short = (text) => { const line = text.trim().replace(/\s+/g, " "); return 
 function plugin(cl) {
     const selection = { kind: "text", current: "wholeSelectedText", preferCurrent: true, optional: true }
     // Without a selection it is the text that was copied, but for a private copy such as a password.
-    const textOf = async (item, ctx) => item?.text ?? (typeof item === "string" ? item : await cl.contextValue(ctx, "clipboard") ?? "")
+    // One that is too long to read is not no selection: the copied text would stand for it unasked.
+    async function textOf(item, ctx) {
+        if (item) return item.text ?? (typeof item === "string" ? item : "")
+        if (await cl.contextValue(ctx, "selectionTooLong")) return ""
+        return await cl.contextValue(ctx, "clipboard") ?? ""
+    }
 
     // Pasted over the selection. A text from elsewhere is only copied, as nothing says where it belongs.
     async function give(item, text) {
@@ -83,7 +88,7 @@ function plugin(cl) {
         id: `text.${id}`, title, category: "Text", icon: { symbol: "curlybraces" }, requires: ["jqInstalled"], args: { item: selection },
         run: async ({ item }, ctx) => {
             const text = await textOf(item, ctx)
-            if (!text.trim()) { cl.alert("No text selected or copied"); return undefined }
+            if (!text.trim()) { cl.alert(await nothing(ctx)); return undefined }
             const { code, stdout, stderr } = await cl.exec("jq", [...options(), "."], { input: text })
             if (code !== 0) { cl.alert(`This is not JSON: ${stderr.trim().split("\n")[0].replace(/^jq: (parse )?error[^:]*: /, "")}`); return undefined }
             return give(item, stdout.replace(/\n$/, ""))
@@ -91,6 +96,7 @@ function plugin(cl) {
     })
 
     const NOTHING = "No text selected or copied"
+    const nothing = async (ctx) => await cl.contextValue(ctx, "selectionTooLong") ? "The selected text is too long" : NOTHING
     const HANDED = { item: selection }
 
     /** The text in another code; undefined when it is not in the one that it is read from. */
@@ -117,7 +123,7 @@ function plugin(cl) {
         const item = given ?? await cl.contextValue(ctx, "finderSelection")
         if (!Object.hasOwn(HASHES, form)) { cl.alert(`There is no hash "${form}"`); return undefined }
         const text = item?.path ? undefined : await textOf(item, ctx)
-        if (text === "") { cl.alert(NOTHING); return undefined }
+        if (text === "") { cl.alert(await nothing(ctx)); return undefined }
         const [program, options] = HASHES[form] ? ["/usr/bin/shasum", ["-a", HASHES[form]]] : ["/sbin/md5", ["-q"]]
         const { code, stdout } = await cl.exec(program, item?.path ? [...options, item.path] : options, text === undefined ? {} : { input: text })
         const [sum] = /[0-9a-f]{32,}/.exec(stdout) ?? []
@@ -129,7 +135,7 @@ function plugin(cl) {
 
     async function count({ item }, ctx) {
         const text = await textOf(item, ctx)
-        if (!text.trim()) { cl.alert(NOTHING); return undefined }
+        if (!text.trim()) { cl.alert(await nothing(ctx)); return undefined }
         const counts = countsOf(text)
         const said = (number, unit) => `${number.toLocaleString()} ${unit}${number === 1 ? "" : "s"}`
         cl.alert(`${item ? "" : "Copied text: "}${said(counts.words, "word")}\n${said(counts.characters, "character")}, ${counts.withoutSpaces.toLocaleString()} without spaces\n${said(counts.lines, "line")} with text`)
@@ -160,7 +166,7 @@ function plugin(cl) {
 
     return {
         name: "text", displayName: "Text",
-        description: "Changes the selected or copied text: formats JSON with jq, changes upper and lower case, and encodes Base64 and web addresses. Pastes a copy without its formatting, or as Markdown with pandoc. Counts words, and makes hashes, UUIDs and passwords.",
+        description: "Changes the selected or copied text: upper and lower case, JSON (with jq), Base64 and web addresses. Pastes a copy without its formatting, or as Markdown (with pandoc). Counts words, and makes hashes, UUIDs and passwords.",
         links: { jq: "https://jqlang.org", pandoc: "https://pandoc.org" },
         configuration: {
             indent: { type: "integer", minimum: 1, maximum: 7, default: 2, description: "How many spaces each level of formatted JSON is indented." },
@@ -179,7 +185,7 @@ function plugin(cl) {
                 },
                 run: async ({ item, form }, ctx) => {
                     const text = await textOf(item, ctx)
-                    if (!text.trim()) { cl.alert("No text selected or copied"); return undefined }
+                    if (!text.trim()) { cl.alert(await nothing(ctx)); return undefined }
                     if (!CASES[form]) { cl.alert(`There is no form "${form}"`); return undefined }
                     return give(item, CASES[form](text))
                 },
@@ -191,7 +197,7 @@ function plugin(cl) {
                     if (!Object.hasOwn(codes, form)) { cl.alert(`There is no form "${form}"`); return undefined }
                     const text = await textOf(item, ctx)
                     const result = text && await codes[form](text)
-                    if (!result) { cl.alert(text ? "The text is not in that form" : NOTHING); return undefined }
+                    if (!result) { cl.alert(text ? "The text is not in that form" : await nothing(ctx)); return undefined }
                     return give(item, result)
                 },
             },

@@ -160,7 +160,7 @@ describe("units", () => {
         await made.host.type("5 miles to km")
         await wait()
         await made.pick("8.04672 km")
-        assert.equal(made.calls[0][0], "calculator.copy")
+        assert.deepEqual(made.calls[0], ["system.copy", { text: "8.04672 km" }])
         await made.open()
         await made.host.type("5 foo to bar")
         await wait()
@@ -593,6 +593,9 @@ describe("text", () => {
         await given.kernel.executeCommand("text.changeCase", { item: { kind: "text", id: "x", text: "a" }, form: "UPPER CASE" })
         await given.kernel.executeCommand("text.changeCase", { form: "UPPER CASE" })
         assert.deepEqual([given.calls, given.alerts], [[["system.copy", { text: "A" }]], ["Copied", "No text selected or copied"]])
+        const long = launcher("text", () => undefined, { context: { wholeSelectedText: () => undefined, selectionTooLong: () => true, clipboard: () => "copied" } })
+        await long.kernel.executeCommand("text.changeCase", { form: "UPPER CASE" })
+        assert.deepEqual([long.calls, long.alerts], [[], ["The selected text is too long"]])
         const empty = world(undefined, undefined)
         await empty.kernel.executeCommand("text.changeCase", { form: "UPPER CASE" })
         assert.deepEqual([empty.calls, empty.alerts], [[], ["No text selected or copied"]])
@@ -651,14 +654,14 @@ describe("docker", () => {
 
     it("offers what fits the state of the container", async () => {
         const made = world()
-        assert.deepEqual(await onRow(made, "web"), ["Open in the Browser", "Show Logs", "Open a Shell", "Restart", "Stop", "Copy ID"])
+        assert.deepEqual(await onRow(made, "web"), ["Open in Browser", "Show Logs", "Open a Shell", "Restart", "Stop", "Copy ID"])
         assert.deepEqual(await onRow(made, "db"), ["Show Logs", "Restart", "Stop", "Copy ID"])
         assert.deepEqual(await onRow(made, "old"), ["Start", "Show Logs", "Copy ID", "Remove…"])
     })
 
     it("opens the page, the logs and a shell of the one picked, and copies its id", async () => {
         const made = world()
-        for (const action of ["Open in the Browser", "Show Logs", "Open a Shell", "Copy ID"]) { await onRow(made, "web"); await made.pick(action) }
+        for (const action of ["Open in Browser", "Show Logs", "Open a Shell", "Copy ID"]) { await onRow(made, "web"); await made.pick(action) }
         assert.deepEqual(made.calls.map(([id, args]) => [id, args.page?.url ?? args.cmd ?? args.text]), [
             ["browser.open", "http://localhost:8080"],
             ["terminal.run", ["docker", "logs", "--follow", "--tail", "1000", "b2"]],

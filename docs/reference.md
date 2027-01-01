@@ -38,7 +38,6 @@ The name is for `pickers` in `settings.json`.
 | Docker Containers | `docker` | Docker's containers, the running ones first, to start, stop or look into. | [Docker](#docker) |
 | Downloads | `files.downloads` | What came into your Downloads folder, the latest first. | [Files](#files) |
 | Emoji | `emoji` | All emoji. Return pastes one into the app in front. | [Emoji](#emoji) |
-| Event | `newEvent` | Makes an event from a title, a day and a time. The row shows what was understood, and a pick hands it to your calendar app. | [Calendar](#calendar) |
 | Files | `files` | Files you used lately, and any file by its name once you type. | [Files](#files) |
 | Find Spoons | `findspoons` | The Spoons on GitHub with the topic hammerspoon2-spoon, as awesome-hs2 found them. A pick opens the page of one. | [Find Spoons](#find-spoons) |
 | Folders | `files.folders` | Any folder by its name, and no files. | [Files](#files) |
@@ -48,6 +47,7 @@ The name is for `pickers` in `settings.json`.
 | Keep Awake | `keepawake` | Whether the Mac is kept awake, for how long and by what, and the switch for it. | [Keep Awake](#keep-awake) |
 | Linear | `linear` | Your open issues in Linear, and a search of all issues. | [Linear](#linear) |
 | New | `new` | Every command that makes something new, and your templates for files. | [New](#new) |
+| New Event | `newEvent` | Makes an event from a title, a day and a time. The row shows what was understood, and a pick hands it to your calendar app. | [Calendar](#calendar) |
 | Notes | `notes` | The notes of Apple's Notes app by their title, the one changed last first. | [Notes](#notes) |
 | Notion | `notion` | The pages and databases of your Notion, by title. | [Notion](#notion) |
 | Obsidian Notes | `obsidian` | The notes of your Obsidian vaults, the one changed last first. | [Obsidian](#obsidian) |
@@ -93,7 +93,7 @@ The name is for `pickers` in `settings.json`.
 | `quickOpen.keyGroups` |  | Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m. |
 | `quickOpen.matchStrictness` | `"medium"` | How loose a fuzzy match can be. Words and Contiguous are stricter than both. |
 | `quickOpen.matchType` | `"fuzzy"` | How a text finds a row. Words finds less than fuzzy, as VS Code's command palette does, and contiguous finds the least. |
-| `quickOpen.presenter` | `"chooser"` | What draws the launcher. A plugin can add another. |
+| `quickOpen.presenter` | `"richChooser"` | What draws the launcher. A plugin can add another. |
 | `quickOpen.preserveInput` | `90` | For how many seconds after closing the launcher without a pick it opens again with the same text. The text is selected, so typing replaces it. 0 always opens it empty. |
 | `quickOpen.preview` | `false` | Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list. |
 | `quickOpen.ranker` | `"ranking"` | What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use. |
@@ -112,7 +112,7 @@ Each plugin has a switch in the settings window, or `"<name>.enabled"` in the fi
 
 ### Aliases
 
-Gives a command or an app a short text of your own. Typed as it is, the text puts it first. Adds words of your own that a row is found by.
+Gives an app or a command a short name of yours, such as ff for Firefox. Type it, and that row comes first. You can also add more words that a row is found by.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -120,15 +120,15 @@ Gives a command or an app a short text of your own. Typed as it is, the text put
 
 ### Ambient Context
 
-Lets commands and keys depend on the clipboard, on this Mac's name and on whether it is online. Shows nothing itself.
+Lets your keys and commands depend on what you copied, on this Mac's name and on whether it is online. You use these in the condition of a key. It adds no rows of its own.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `ambient.privateTypes` |  | More pasteboard types that keep a copy out of the context key clipboard. The markers of nspasteboard.org, which password managers set, always do. |
+| `ambient.privateTypes` |  | More pasteboard types that mark a copy as private, so that the launcher does not read it. The markers that password managers set always count. |
 
 ### App Menus
 
-Finds any menu item of the app in front by name, and picks it. Opens a recent document of any app that runs. Copies the path of a menu item too. Reads the menus through macOS's accessibility interface.
+Finds a menu item of the app in front by its name and picks it, or copies its path. Opens a recent document of an app that has such a menu. Needs the permission to control other apps.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -140,11 +140,11 @@ Finds any menu item of the app in front by name, and picks it. Opens a recent do
 
 ### Apple's Language Model
 
-Runs the command that you describe in your own words. Apple's language model on this Mac picks it.
+Runs the command that you describe in your own words, such as make it darker. Pick Do What I Say and type it. You see the command before it runs. Nothing leaves this Mac.
 
 Off as shipped.
 
-Needs fm: It comes with macOS 27. Accept its terms once with sudo fm license.
+Needs Apple's language model: It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -160,7 +160,7 @@ Runs AppleScripts. Each script that you name in the settings is a row in the lau
 
 ### Applications
 
-Lists your installed applications. Opens one or switches to it, and hides it, quits it, restarts it or shows it in Finder. The list comes from Spotlight.
+Finds your installed applications with Spotlight, and opens one or switches to it. Press cmd+k to hide, quit, force quit or restart one, or to show it in Finder.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -170,7 +170,7 @@ Lists your installed applications. Opens one or switches to it, and hides it, qu
 
 ### Audio Devices
 
-Chooses the device that plays sound and the one that records it. Sets the volume to a number. Mutes and unmutes the microphone. Changes the same devices as the Sound page of System Settings.
+Chooses the device that plays sound and the one that records it. Sets the volume to a number. Mutes and unmutes all microphones.
 
 ### Bluetooth
 
@@ -178,7 +178,7 @@ Lists the Bluetooth devices that are paired with this Mac, such as headphones. P
 
 ### Browser
 
-Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Reads the tabs of Safari and Chromium browsers; bookmarks and history of Chromium browsers only. AppleScript gives the tabs; the rest is read from the browser's files.
+Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Tabs: Safari and Chromium browsers, such as Chrome, Edge and Arc. Bookmarks and history: Chromium browsers only, and Hammerspoon needs Full Disk Access.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -189,11 +189,11 @@ Finds open tabs, bookmarks and history, opens web addresses you type and searche
 
 ### Calculator
 
-Works out a sum as you type it in the launcher, also with percentages (80 + 20%, 20% of 80), roots, logarithms and sines. Pick the row to copy the result. The command line tool bc does the sum.
+Works out a sum as you type it, such as 12\*7, 80 + 20%, 20% of 80, sqrt(2), ln(10) or sin(1), with angles in radians. The sum is done by bc. Pick the row to copy the result.
 
 ### Calendar
 
-Lists your next events, joins the video call of one, and shows the one about to start on top of the first list. Makes an event from one line. Copies when you are free. Lists, completes and adds reminders. Reads macOS's Calendar and Reminders, after you allow it.
+Lists your next events and joins the video call of one. The event about to start is on top of the first list. Makes an event or a reminder from one line, lists and completes reminders, and copies when you are free. macOS asks you to allow it.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -207,7 +207,7 @@ Lists your next events, joins the video call of one, and shows the one about to 
 
 ### ChatGPT
 
-Asks ChatGPT about the selected text, or what you type. The question opens in the browser, where you are signed in or not. It is part of the page's address, so the browser's history keeps it.
+Asks ChatGPT about the selected text, or what you type. The question opens in the browser, and stays in the browser's history.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -215,7 +215,7 @@ Asks ChatGPT about the selected text, or what you type. The question opens in th
 
 ### Claude
 
-Lists the running sessions of Claude Code and goes to one. Asks Claude about the selected text, or what you type: the question opens in Claude's app, or in a terminal with Claude Code.
+Asks Claude about the selected text, or what you type: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.
 
 Needs Claude Code or Claude's app: see claude.com/claude-code.
 
@@ -226,13 +226,13 @@ Needs Claude Code or Claude's app: see claude.com/claude-code.
 
 ### Codicons
 
-Draws the rows with VS Code's icons in place of Apple's SF Symbols, and lists all icons to copy a name.
+Gives the rows VS Code's icons in place of Apple's SF Symbols, once you choose codicons in the setting quickOpen.iconTheme. Lists all icons, to copy a name.
 
 Can use the Codicon font: brew install --cask font-codicon.
 
 ### Collection
 
-Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is kept until you clear it or Hammerspoon reloads.
+Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads or a setting changes.
 
 ### Colours
 
@@ -240,37 +240,37 @@ Writes a colour that you type, such as #ff8800 or rgb(255, 136, 0), as HEX, RGB,
 
 ### Context
 
-Lists what you can do with what is in front of you: the Finder selection, the web page, the selected text, the open document and the window. The actions come from the other plugins.
+Lists what you can do with what is in front of you: the files selected in Finder, the web page, the selected text, the open document and the window. Press cmd+. in the launcher to open it.
 
 Prefix: `context `
 
 ### Dates and Times
 
-Answers questions about dates as you type them in the launcher, such as today + 30 days, days until 24 December, time in Tokyo, week number and unix 1700000000. Pick the row to copy the answer. No other program is needed.
+Answers a question about dates as you type it, such as today + 30 days, days until 24 December, time in Tokyo, week number or unix 1700000000. Pick the row to copy the answer.
 
 ### Developer Tools
 
-Helps to find a fault in the launcher: shows its log, the current value of every context key, and how long each part takes.
+Helps to find out why something in the launcher does not work: shows its log, the value of every context key and how long each part takes, and sets how much the log holds.
 
 ### Displays
 
-Changes the resolution and brightness of a display, and which one is the main display. The brightness of most external displays needs BetterDisplay.
+Changes the resolution and brightness of a display, and which one is the main display. A new resolution goes back after 15 seconds unless you keep it. The brightness of most external displays needs BetterDisplay.
 
 ### Docker
 
-Lists the containers, the running ones first. Starts, stops and removes one, shows its logs, opens a shell in it or its page in the browser. All of it comes from Docker's command line tool, so any app that runs Docker will do.
+Lists your Docker containers, the running ones first. Starts, stops and removes one, shows its logs, opens a shell in it or its page in the browser.
 
 Needs docker: brew install --cask orbstack, or Docker Desktop.
 
 ### DuckDB
 
-Shows what is in a CSV, Parquet or JSON file: each column with its type, smallest and largest value and empty cells, and the first rows. DuckDB reads the file on this Mac.
+Shows what is in a CSV, TSV, Parquet or JSON file: each column with its type, smallest and largest value and empty cells, and the first rows. DuckDB reads the file on this Mac.
 
 Needs DuckDB: brew install duckdb.
 
 ### Editor
 
-Opens files and folders in your code editor, such as VS Code, Cursor, Zed or Sublime Text. Other plugins use it.
+Opens files and folders in the code editor that you choose, such as VS Code, Cursor, Zed or Sublime Text.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -278,7 +278,7 @@ Opens files and folders in your code editor, such as VS Code, Cursor, Zed or Sub
 
 ### Emoji
 
-Shows all emoji as a grid and pastes the one you pick. Finds them by name and by other words, such as lol or congrats. macOS brings the names and the words, in English.
+Finds an emoji by its name or by another word, such as lol or congrats, and pastes it. The words are English. With the Spoon RichChooser, 0.24 or newer, the emoji are a grid.
 
 ### Favorites
 
@@ -290,7 +290,7 @@ Keeps the rows you choose at the top of the first list. Press cmd+k on a row, su
 
 ### Files
 
-Lists recent files, downloads and screenshots. Finds files and folders by name with Spotlight. Opens them, also in Quick Look, editor or terminal, and copies, moves, renames or compresses them. Makes new folders and files, also from templates. Pastes the latest screenshot.
+Finds files and folders by name with Spotlight, and lists recent files, downloads and screenshots. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates. Pastes the latest screenshot.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -298,18 +298,18 @@ Lists recent files, downloads and screenshots. Finds files and folders by name w
 | `files.downloadsFolder` | `"~/Downloads"` | The folder of your downloads. Spotlight must know it. |
 | `files.folderOrder` | `"name"` | The order of what is in a folder, when you type its path. |
 | `files.recentDays` | `7` | How many days back a file counts as recently used. |
-| `files.recentLimit` | `25` | At most this many recent files before anything is typed, downloads and screenshots. |
+| `files.recentLimit` | `25` | How many recent files, downloads and screenshots are listed before you type. |
 | `files.searchLimit` | `200` | At most this many files found by typing. |
 | `files.searchRoot` | `"~"` | The folder file search looks in. |
 | `files.templatesFolder` |  | The folder of your templates for new files. Empty for templates in the launcher's own folder. |
 
 ### Find Spoons
 
-Lists every Spoon that awesome-hs2 finds by the GitHub topic hammerspoon2-spoon, also those not accepted there, and marks the ones you have loaded. Opens the page of one or copies the line that loads it. Installs nothing. Fetched from GitHub when you open it.
+Lists the Spoons for Hammerspoon 2 that are on GitHub, and marks the ones you have loaded. Opens the page of one, or copies the line that loads it. Installs nothing. The list is that of awesome-hs2, by the topic hammerspoon2-spoon.
 
 ### Forms
 
-Asks for several values in one window. A command, link, script or task of your own uses it when it has more than one `${input:…}` or `${pick:…}`. When this is off, the launcher asks one after the other.
+Asks for several values in one window, when a command, link, script or task of yours needs more than one. When this is off, the launcher asks one after the other.
 
 ### Fortune
 
@@ -329,18 +329,20 @@ Asks Gemini about the selected text, or what you type. Gemini takes no question 
 
 ### Git
 
-Runs git on a repository you pick: clone, pull, push, sync, and work with branches and stashes. Can ask before it pushes or deletes. GitHub's gh finds the repositories to clone.
+Runs git on a repository you pick: clone, pull, push and sync, and the work with branches and stashes. Asks before it pushes or deletes.
+
+Can use gh: brew install gh, to find repositories to clone by name.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `git.cloneRoots` |  | Folders offered to clone into; ~ is your home folder. |
 | `git.confirmDestructive` | `true` | Ask before deleting a branch or dropping a stash. |
-| `git.confirmPush` | `true` | Ask before pushing. |
+| `git.confirmPush` | `true` | Ask before Push, Sync and Publish Branch. |
 | `git.searchLimit` | `25` | The most repositories gh finds for a clone. |
 
 ### GitHub
 
-Lists your repositories, pull requests and issues, and those of a repository you choose. Opens them in the browser and clones repositories. Sign in once with gh auth login. All of it comes from gh.
+Lists your GitHub repositories, pull requests and issues, and those of a repository you choose. Opens them in the browser and clones repositories. Sign in once with gh auth login.
 
 Needs gh: brew install gh.
 
@@ -354,7 +356,7 @@ Reloads Hammerspoon, and opens its console, its settings and the folder with its
 
 ### Hammerspoon Chooser
 
-Draws a list with a search field. The launcher uses it unless a list or a setting names another presenter.
+The plain list with a search field. The launcher uses it when you choose it, and while the Spoon RichChooser is not loaded.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -368,19 +370,19 @@ Draws a list with a search field. The launcher uses it unless a list or a settin
 
 ### Help
 
-Lists all lists, with the prefix of those that have one. Type ? in the launcher to see them.
+Shows every list of the launcher, with its prefix if it has one. Type ? to open it.
 
 Prefix: `?`
 
 ### Homebrew
 
-Installs, searches for and shows information on a package you type. Also updates, upgrades and cleans up. All of it is done by brew, in the terminal.
+Installs a package with Homebrew, searches for one or shows what it is. Also updates, upgrades and cleans up. It runs in the terminal, where you see it.
 
 Needs Homebrew: see brew.sh.
 
 ### Images
 
-Resizes, converts and rotates pictures: those selected in Finder, or one from the list. The result is a new file beside the original, which stays as it is. sips, which macOS brings, does the work.
+Resizes, converts and rotates images with macOS's sips. Select them in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -394,7 +396,7 @@ Off as shipped.
 
 ### Keep Awake
 
-Keeps the Mac awake, for a number of minutes or until you allow sleep again. Shows which other programs keep it awake. Uses macOS's own sleep prevention, and pmset to see the others.
+Keeps the Mac awake, for a number of minutes or until you allow sleep again. Shows which other programs keep it awake.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -403,7 +405,9 @@ Keeps the Mac awake, for a number of minutes or until you allow sleep again. Sho
 
 ### Key Panel
 
-Draws a list as tiles, each with a key that runs it. The media controls use it, and keys that you press one after the other. It has the theme of the list. Needs the Spoon KeyPanel, 0.5 or newer; without it the media controls are a list with a search field.
+Shows a list as tiles, each with a key that runs it, such as the media controls and the next keys of a key sequence. Without the Spoon KeyPanel, the media controls are an ordinary list.
+
+Can use Spoon KeyPanel: Load it in your init.js: hs.spoons.use("KeyPanel", { source: "saemeon/Spoons2" }). It has to be 0.5 or newer.
 
 ### Keyboard Layouts
 
@@ -415,19 +419,19 @@ Shows the selected text, or what you type, in large letters across the screen, s
 
 ### Launcher
 
-The base of the launcher: the lists Root, Commands, Home and Recent, its key, and commands to open your files, reload and show problems.
+The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.
 
 Prefix: `>`, `recent `
 
 ### lazygit
 
-Opens a folder or project in lazygit, a git program for the terminal.
+Opens a folder or project in lazygit, a git program for the terminal. Pick Open in lazygit, or press cmd+k on a folder.
 
 Needs lazygit: brew install lazygit.
 
 ### Linear
 
-Lists the open issues that are assigned to you in Linear, and finds any issue by its text. Opens one, or copies its ID, link or branch name. A new issue starts on Linear's own page with your title. It only reads, with an API key that you make there.
+Lists the open issues that are assigned to you in Linear, and finds any issue by its text. Opens one, or copies its ID, link or branch name. Needs an API key that you make in Linear, and changes nothing there.
 
 Off as shipped.
 
@@ -437,7 +441,7 @@ Off as shipped.
 
 ### Maccy
 
-Lists what the app Maccy keeps of your clipboard, and pastes a copy again. Maccy does the keeping; its history is only read, and the launcher remembers nothing of it. Opens Maccy's own window too.
+Lists what you copied before, and pastes it again. The app Maccy keeps the copies, and the launcher only reads them: macOS asks whether Hammerspoon may read Maccy's data. Opens Maccy's own window too.
 
 Needs Maccy: brew install --cask maccy.
 
@@ -448,11 +452,11 @@ Needs Maccy: brew install --cask maccy.
 
 ### Media
 
-Plays, pauses and skips in the app that is playing, and changes or mutes the volume. Show Controls puts these on one panel. Presses the media keys of the keyboard, so macOS picks the app.
+Plays, pauses and skips in the app that is playing, and changes or mutes the volume. Show Controls puts these on one panel.
 
 ### Menu Bar
 
-Puts the launcher in the menu bar, with a menu of commands you can choose. Its sign changes when one of your files has a mistake.
+Puts the launcher in the menu bar, with a menu of commands you choose. Its icon changes when one of your files has a mistake.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -472,11 +476,11 @@ One list of all that makes something new: a file, a folder, a note, a task, a br
 
 ### Notes
 
-Finds the notes of Apple's Notes app by their title and opens one. Makes a new note from what you type or from the selected text. It asks Notes for the titles only, never for the text of a note.
+Finds the notes of Apple's Notes app by their title and opens one. Makes a new note from what you type or from the selected text. It never reads the text of a note. macOS asks you to allow it.
 
 ### Notion
 
-Finds the pages and databases of your Notion by title, and opens them in the browser or in Notion's app. Without a text it lists what was edited last. It only reads, with a token that you make in Notion, and sees only the pages that you give to it there.
+Finds the pages and databases of your Notion by title and opens them. Without a text it lists what was edited last. Needs a token that you make in Notion, sees only the pages that you share with it there, and changes nothing.
 
 Off as shipped.
 
@@ -487,7 +491,7 @@ Off as shipped.
 
 ### Obsidian
 
-Finds the notes of your Obsidian vaults by name and opens them, the one changed last first. Makes a new note, opens the daily note and adds a text to it. Obsidian does this through its own links, and its core plugin Daily notes has to be on for the daily note.
+Finds the notes of your Obsidian vaults by name and opens one, the one changed last first. Makes a new note, opens the daily note and adds a text to it. For the daily note, Obsidian's core plugin Daily notes has to be on.
 
 Needs Obsidian: brew install --cask obsidian.
 
@@ -497,13 +501,13 @@ Needs Obsidian: brew install --cask obsidian.
 
 ### Open and Save Dialogs
 
-Experimental. Takes the Open or Save dialog in front to a folder that you pick in the launcher. It uses macOS's own Go to the Folder field.
+Experimental. With an Open or Save dialog in front, pick a folder in the launcher, and the dialog goes there. Needs the permission to control other apps.
 
 Off as shipped.
 
 ### Other Spoons
 
-Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them. You can add a Spoon's methods in the settings, and set its properties.
+Runs the actions of the other Hammerspoon Spoons you have loaded. In the settings you can add more of what a Spoon can do, and change how it is set up.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -512,11 +516,11 @@ Lists the actions of the other Hammerspoon Spoons you have loaded, and runs them
 
 ### Papers
 
-Opens the page or the arXiv PDF of a paper by its DOI or arXiv number, which you type, select or copy. Copies its BibTeX or its reference: only then it sends the DOI to doi.org, which asks the service where it is registered, such as Crossref or DataCite.
+Opens the page or the arXiv PDF of a paper by its DOI or arXiv number, which you type, select or copy. Copies its BibTeX or its reference, which doi.org gets from the service that has the paper, such as Crossref or DataCite.
 
 ### PDF
 
-Splits a PDF into its pages, takes its text out and makes it smaller: the PDFs selected in Finder, or one from the list. The result is new and beside the original, which stays as it is. qpdf, pdftotext and macOS do the work.
+Splits a PDF into its pages, takes its text out or makes it smaller. Select PDFs in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.
 
 Can use qpdf: brew install qpdf.
 
@@ -524,7 +528,7 @@ Can use pdftotext: brew install poppler.
 
 ### Perplexity
 
-Asks Perplexity about the selected text, or what you type. The question opens in the browser, where you are signed in or not. It is part of the page's address, so the browser's history keeps it.
+Asks Perplexity about the selected text, or what you type. The question opens in the browser, and stays in the browser's history.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -532,7 +536,7 @@ Asks Perplexity about the selected text, or what you type. The question opens in
 
 ### Processes
 
-Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list has the ports that your programs listen on. The lists come from ps and lsof, and kill ends a process.
+Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list shows which program listens on which port.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -541,7 +545,7 @@ Lists the running processes, the busiest first, and keeps the list up to date. Q
 
 ### Projects
 
-Lists the folders you work in: VS Code's recent folders first, from the file it saves, then the folders zoxide counts, then the git repositories in folders you name. Opens one in the editor or with another command.
+Lists the folders you work in, and opens one in the editor or with another command. They are the recent folders of VS Code, the folders that zoxide counts, and the git repositories in folders you name.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -580,7 +584,7 @@ Orders the rows by how well they match and by what you used. Press cmd+k on a ro
 
 ### Raycast
 
-Runs Raycast commands that you list in the settings, and the script commands in your folders. Passes each one to Raycast as a link.
+Runs the Raycast commands that you list in the settings, and the script commands in your folders.
 
 Needs Raycast: brew install --cask raycast.
 
@@ -591,7 +595,7 @@ Needs Raycast: brew install --cask raycast.
 
 ### Rewrite
 
-Corrects, improves or shortens the selected text in its place. Apple's language model on this Mac does it, and no text leaves the Mac. Undo in the app brings the old text back.
+Corrects, improves or shortens the selected text in its place, up to 2,000 characters. Undo in the app brings the old text back. No text leaves this Mac.
 
 Needs Apple's language model: It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license.
 
@@ -601,9 +605,9 @@ Needs Apple's language model: It comes with macOS 27 and needs Apple Intelligenc
 
 ### RichChooser
 
-Draws the list with headings, the letters that match, and the colours of a theme. The Spoon RichChooser draws it; without it the launcher uses the Hammerspoon Chooser. The setting quickOpen.presenter chooses between them.
+Draws the list with headings, the letters that match, and the colours of a theme. Needs the Spoon RichChooser; without it the list is plain. Here you also choose the sizes and what a row shows.
 
-Needs The Spoon RichChooser: Load it in your init.js: hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }). It has to be 0.22 or newer: hs.spoons.update("RichChooser").
+Needs Spoon RichChooser: Load it in your init.js: hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }). It has to be 0.22 or newer: hs.spoons.update("RichChooser").
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -627,7 +631,7 @@ Reads the selected text aloud with a voice of macOS.
 
 ### Secure Input
 
-Warns when macOS blocks the key presses that the launcher sends, because a password field is active. Names the app that causes it.
+Warns when a password field keeps the launcher from pressing keys for you, and names the app that causes it.
 
 ### Selected Text
 
@@ -639,7 +643,7 @@ Uses the text that is selected in any app: looks it up, searches the web for it,
 
 ### Settings Window
 
-This window. Shows every setting, list and key, and writes your changes to settings.json and keybindings.json. The page About leads to the Changelog, to GitHub and to the Documentation.
+A window with every setting, list and key. It writes your changes to settings.json and keybindings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.
 
 ### Share
 
@@ -651,7 +655,7 @@ Sends the files selected in Finder, a link or the selected text, with AirDrop or
 
 ### Shell Commands
 
-Runs command lines. Each one that you name in the settings is a row in the launcher, or a list whose rows are the lines it prints. Keys and other plugins can run one too. They run in the background, without a terminal window.
+Puts your own command lines into the launcher. Each one that you name in the settings is a row that runs, or a list of the lines it prints. They run in the background, without a terminal window.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -660,11 +664,11 @@ Runs command lines. Each one that you name in the settings is a row in the launc
 
 ### Shortcuts
 
-Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Starts a Focus of macOS for a time, through a shortcut that you make. Uses Apple's command line tool shortcuts.
+Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Starts a Focus of macOS for a time, through a shortcut that you make and whose name starts with Focus, such as Focus Work.
 
 ### Site Commands
 
-Adds commands for single web pages, such as a page's own keys or a script to run in it. You describe them in files in the folder sites.
+Adds commands for one web page: a key of the page, or a script to run in it, for which the browser has to be a Chromium one. You write them in files in the folder sites, beside settings.json.
 
 ### Slack
 
@@ -678,7 +682,7 @@ Off as shipped.
 
 ### Snippets
 
-Pastes texts that you keep in the settings, with the date, the clipboard or your answers filled in, and those of the Spoon Snippets. Opens Raycast's search for snippets.
+Pastes texts that you keep in the settings, with the date, the copied text or your answers filled in, and the texts of the Spoon Snippets. Can open Raycast's search for snippets.
 
 Can use Raycast: brew install --cask raycast.
 
@@ -688,7 +692,7 @@ Can use Raycast: brew install --cask raycast.
 
 ### Spaces
 
-Lists the desktops and fullscreen apps of each screen and goes to the one you pick. Adds and removes desktops. macOS allows this only through Mission Control, which opens for a moment.
+Lists the desktops and fullscreen apps of each screen, which macOS calls Spaces, and goes to the one you pick. Adds and removes desktops. Mission Control opens for a moment, as macOS has no other way.
 
 ### SSH Hosts
 
@@ -696,15 +700,15 @@ Lists the hosts in ~/.ssh/config. Connects to one with ssh in the terminal, or o
 
 ### States
 
-Lists what can be switched on or set before a command runs, such as a VPN or a speaker's source, and changes it. Shows which programs are there.
+Shows what is on or off on this Mac as far as commands need it, such as a VPN or the source of a speaker, and switches it. Also shows which programs are there.
 
 ### System
 
-Locks, restarts and shuts down the Mac, empties the trash, ejects disks, closes notifications, shows hidden files, switches Stage Manager, starts dictation and takes screenshots. Opens an item with an app you choose. Other plugins open and copy through it. Uses macOS itself.
+Locks, sleeps, restarts and shuts down the Mac, and logs out. Switches dark mode, hidden files and Stage Manager. Empties the trash, ejects disks, closes notifications, starts dictation and takes screenshots. Opens an item with an app you choose.
 
 ### System Settings
 
-Lists the pages of macOS System Settings, opens one or copies its link. Reads the pages from macOS itself, so they fit your version.
+Opens a page of macOS System Settings, or copies its link.
 
 ### Tailscale
 
@@ -714,11 +718,11 @@ Needs Tailscale's command line tool: see tailscale.com/download.
 
 ### Tasks
 
-Runs tasks in the terminal: those of the file tasks.json in your folder, and those of a project, from its .vscode/tasks.json. The files have the same form as in VS Code. It asks before it runs a file that is new or has changed.
+Runs tasks in the terminal: your own, from the file tasks.json beside settings.json, and those of a project, from its .vscode/tasks.json. The files have the same form as in VS Code. It asks before it runs a project's file that is new or has changed.
 
 ### Terminal
 
-Opens folders and runs commands in the terminal app that you choose in the settings. Other plugins use it. Uses the app's command line tool, or AppleScript for Apple's Terminal.
+Opens folders and runs commands in the terminal app that you choose here: Terminal, WezTerm, kitty or Alacritty.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -727,7 +731,7 @@ Opens folders and runs commands in the terminal app that you choose in the setti
 
 ### Text
 
-Changes the selected or copied text: formats JSON with jq, changes upper and lower case, and encodes Base64 and web addresses. Pastes a copy without its formatting, or as Markdown with pandoc. Counts words, and makes hashes, UUIDs and passwords.
+Changes the selected or copied text: upper and lower case, JSON (with jq), Base64 and web addresses. Pastes a copy without its formatting, or as Markdown (with pandoc). Counts words, and makes hashes, UUIDs and passwords.
 
 Can use jq: brew install jq.
 
@@ -741,7 +745,7 @@ Can use pandoc: brew install pandoc.
 
 ### Text Search
 
-Searches the text of all files in a folder as you type. A line you pick opens in the editor. The results come from ripgrep's rg.
+Pick Search In… and a folder, and search the text of its files as you type, from three letters on. A line you pick opens in the editor. Hidden files and those that .gitignore names are left out.
 
 Needs ripgrep: brew install ripgrep.
 
@@ -754,9 +758,9 @@ Needs ripgrep: brew install ripgrep.
 
 ### TextCapture
 
-Copies the text in an area of the screen that you select, also from a picture or a video. The Spoon TextCapture reads it, on this Mac.
+Copies the text in an area of the screen that you select, also from a picture or a video. It is read on this Mac. Needs the Spoon TextCapture and the permission Screen Recording.
 
-Needs The Spoon TextCapture: Load it in your init.js: hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spoon2/releases/latest/download/TextCapture.spoon2.zip" }).
+Needs Spoon TextCapture: Load it in your init.js: hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spoon2/releases/latest/download/TextCapture.spoon2.zip" }).
 
 ### tldr
 
@@ -777,7 +781,7 @@ Off as shipped.
 
 ### Translate
 
-Translates the selected text, or what you type with a language behind it, such as good morning in german, and copies the result. macOS translates it on this Mac, once you have downloaded the languages in System Settings. No text leaves the Mac.
+Translates the selected text, or what you type with a language after it, such as “good morning in german”, and copies the result. Download the languages in System Settings first. No text leaves this Mac.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -791,11 +795,13 @@ Needs Qalculate: brew install libqalculate.
 
 ### URL Handler
 
-Lets a link run a command, so that a Stream Deck, Karabiner or a shortcut can use the launcher. Runs only commands you list. Off as shipped.
+Lets a link run a command, so that a Stream Deck, Karabiner or a shortcut can use the launcher. A web page can open such a link too, so only the commands that you list run.
+
+Off as shipped.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `urlhandler.commands` |  | The ids of the commands a hammerspoon2://commandlayer?command=&lt;id>&amp;args=&lt;JSON object> URL may run. Any web page can open such a URL and choose the args, so list no command that runs what its args say, such as shell.run. Needs urlhandler.enabled, which is off as shipped. |
+| `urlhandler.commands` |  | The ids of the commands a hammerspoon2://commandlayer?command=&lt;id>&amp;args=&lt;JSON object> URL may run. Any web page can open such a URL and choose the args, so list no command that runs what its args say, such as shell.run. The plugin has to be on. |
 
 ### uv
 
@@ -805,7 +811,7 @@ Needs uv: brew install uv.
 
 ### Video
 
-Makes a GIF of a video, and makes a video smaller: those selected in Finder, or one from the list. The result is a new file beside the original, which stays as it is. ffmpeg does the work.
+Makes a GIF of a video, or makes a video smaller. Select videos in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.
 
 Needs ffmpeg: brew install ffmpeg.
 
@@ -816,9 +822,9 @@ Needs ffmpeg: brew install ffmpeg.
 
 ### Voice
 
-Say a command instead of typing it, or dictate a text into the app in front. Speak a Command has the key ctrl+alt+v, and you can give Dictate one: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.
+Runs a command that you say, or writes what you dictate into the app in front. Hold ctrl+alt+v, speak and let go; escape stops it. Give Dictate a key of its own. Needs the Spoon VoiceInput and the microphone. Your voice stays on this Mac.
 
-Needs The Spoon VoiceInput: Load it in your init.js: hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }). It needs macOS 26.
+Needs Spoon VoiceInput: Load it in your init.js: hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }). It needs macOS 26.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -827,30 +833,32 @@ Needs The Spoon VoiceInput: Load it in your init.js: hs.spoons.use("VoiceInput",
 | `voice.lists` | a list | The lists whose rows you can say, each with the word that stands for it, such as in project wiki. It can come first or last. |
 | `voice.matchers` | a list | The commands that find what you meant, asked in this order until one finds something: a name, a row of a list such as a project, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens. |
 | `voice.mute` | `false` | Turns the sound of the Mac off while Dictate listens. |
-| `voice.prefixes` | `["watch"]` | The prefixes that you can say before a text, such as watch in “watch House”. |
+| `voice.prefixes` | `["watch"]` | The prefixes of commands that you can say before a text, such as watch of the Spoon MediaStack in “watch House”. |
 | `voice.replace` |  | What Dictate hears and what it writes for it, such as Quarto for cordo. Whole words; capitals do not matter. |
 | `voice.silence` | `1.2` | For how many seconds you are quiet until what you said is sent, and twice as long for Dictate. 0 waits for the key. |
 | `voice.words` |  | Names and terms that Dictate should know, such as Zotero. Short ones work best. |
 
 ### VPN
 
-Lists the VPN connections of this Mac that macOS lets other programs control, those of apps too. Pick one to connect it, or to disconnect it. Uses macOS's own tool scutil, which does not know IKEv2 connections made in System Settings.
+Connects and disconnects the VPNs of this Mac, those of apps too. IKEv2 connections made in System Settings are missing, as macOS does not let other programs control them.
 
 ### VS Code
 
-Runs commands of VS Code from any app, such as Command Palette, Go to File and New Terminal, and opens files at a line. Uses its menus and command line tool.
+Opens files, folders and settings in VS Code from any app. While VS Code is in front, it also runs its commands, such as Command Palette, Go to File and New Terminal.
 
 Needs VS Code: brew install --cask visual-studio-code.
 
 ### VS Code Bridge
 
-Runs any VS Code command by its id, also with text you type. Off as shipped. Sends the command to the extension with a link.
+Runs any VS Code command by its id, also with text you type. Needs the Command Layer extension in VS Code.
+
+Off as shipped.
 
 Needs the Command Layer extension in VS Code: Developer: Install Extension from Location…, in VS Code.
 
 ### Web View
 
-Shows a web page or file in a small window. You set its size here. Other plugins use it.
+The small window in which the launcher shows a web page, a file or a result. Its size is a setting.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -869,7 +877,7 @@ Needs WezTerm: brew install --cask wezterm.
 
 ### Windows
 
-Lists the open windows and goes to one. Moves and resizes the window in front: halves, thirds, fourths, sixths, full screen, next screen or your own layouts, and puts it back. Saves where all windows are. Hammerspoon moves them, or the window manager you choose in the settings.
+Goes to an open window. Moves and resizes the window in front: halves, thirds, fourths, sixths, full screen, next screen or your own layouts, and puts it back. Saves where all windows are, and restores it. Needs the permission to control other apps.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -887,7 +895,7 @@ Needs yabai: see github.com/asmvik/yabai.
 
 ### Your Actions
 
-Actions of your own for a text, a file or a link. Each opens an address, runs a command line or runs a command. They come first when you press cmd+k on a row, and in the list Context. A command adds that list to the right-click menu of other apps, as a macOS Quick Action.
+Adds actions of your own for a text, a file or a link: open an address, run a command line or run a command. They come first when you press cmd+k on a row. One command puts them in the right-click menu of other apps, as a macOS Quick Action.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -897,7 +905,7 @@ Actions of your own for a text, a file or a link. Each opens an address, runs a 
 
 Downloads the video of the page in front, or only its sound. yt-dlp does it in the terminal and knows thousands of sites. Your own yt-dlp settings apply too.
 
-Needs yt-dlp: brew install yt-dlp ffmpeg.
+Needs yt-dlp and ffmpeg: brew install yt-dlp ffmpeg.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -906,13 +914,13 @@ Needs yt-dlp: brew install yt-dlp ffmpeg.
 
 ### Zellij
 
-Lists the sessions of Zellij, which splits a terminal into panes and keeps them when you leave. Goes to a session, makes a new one, and kills or deletes one. Uses Zellij's command line tool, in the terminal that you chose.
+Lists the sessions of Zellij, which splits a terminal into panes and keeps them when you leave. Goes to a session or makes a new one, ends a running one (Kill) or removes one that has ended (Delete).
 
 Needs Zellij: brew install zellij.
 
 ### Zotero
 
-Finds items in your Zotero library by title, author, year or citation key. Shows one in Zotero, opens its PDF, and copies its citation key, DOI or reference. Zotero does the search, so it has to run. The library is only read.
+Finds items in your Zotero library by title, author, year or citation key. Shows one in Zotero, opens its PDF, and copies its citation key, DOI or reference. Zotero has to run and to allow other programs: Settings > Advanced.
 
 Needs Zotero: brew install --cask zotero.
 
@@ -929,4 +937,4 @@ Needs zoxide: brew install zoxide.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `zoxide.learn` | `true` | Count a folder or project that a picked command gets as a visit, with zoxide add. |
+| `zoxide.learn` | `true` | Tell zoxide when you pick a folder or a project here, so that it counts as a visit. |

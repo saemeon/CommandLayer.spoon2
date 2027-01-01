@@ -31,7 +31,7 @@ module.exports = (cl) => {
 
     return {
         name: "context", displayName: "Context",
-        description: "Lists what you can do with what is in front of you: the Finder selection, the web page, the selected text, the open document and the window. The actions come from the other plugins.",
+        description: "Lists what you can do with what is in front of you: the files selected in Finder, the web page, the selected text, the open document and the window. Press cmd+. in the launcher to open it.",
         sources: { context: { mode: "list", pickers: ["context"], rows } },
         pickers: [{ name: "context", description: "What you are working on now: the Finder selection, the web page, the selected text, the open document and the window, with the actions for each.", title: "Context", prefix: "context ", placeholder: "Actions for what is in front", empty: "Nothing in front", order: "given" }],
         keybindings: [{ key: "cmd+.", command: "quickOpen", args: { query: "context " } }],

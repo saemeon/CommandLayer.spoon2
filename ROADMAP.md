@@ -137,6 +137,12 @@ From outside (`docs/events.md`):
 - [ ] "Create Apple Shortcut" on a command opens Shortcuts, and after Add the shortcut runs the command
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
 
+After the review of all plugins:
+- [ ] `sin(1)` and `ln(10)` give a result, and a picked date or unit is copied
+- [ ] Sync and Publish Branch ask first; Merge with a branch that is only on GitHub works
+- [ ] Copy with more than 1,000 selected characters copies all of it
+- [ ] the page of a plugin in the settings window reads well with its new text
+
 Files, projects and git:
 - [ ] **Icons** and **Screenshots** with RichChooser 0.24: the list turns into a grid while you type the prefix and no letter is lost, deleting the prefix brings the list back, the screenshots have their small pictures, and `cmd+k` opens a list over the grid
 - [ ] a list of apps with `presenter: "grid"`: the icons of the apps are sharp; the tiles of KeyPanel have their icons as before
@@ -223,7 +229,7 @@ The command line tools (2026-12-29), each once its program is installed:
 - [ ] **uv**: the tools, with newer versions after a moment; Show Python Packages… on a project
 - [ ] **Bluetooth**: the headphones connected and disconnected; Translate on selected text, once English and German are downloaded in System Settings
 - [x] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app
-- [ ] New Claude Session… opens one in a project
+- [ ] New Session… (Claude) opens one in a project
 - [ ] Welcome: the permissions are right, a button opens System Settings, a switch turns a plugin on and the page stays
 - [ ] with `"quickOpen.preview": true`: **Files** shows a text, a picture and a folder beside the list; it goes with the list; the arrow keys stay quick
 - [ ] a shell command with two questions shows a form; tab, return and escape work, and the app in front has the focus back
@@ -324,7 +330,7 @@ done when: seen on screen (owner)
 #### Docker, Obsidian and Zotero, on screen
 done when: seen on screen (owner)
 - [ ] **Docker Containers** lists the containers while OrbStack runs, with state and ports; without it the list says that Docker is not running
-- [ ] Show Logs and Open a Shell open in the terminal; Open in the Browser shows the page of a published port
+- [ ] Show Logs and Open a Shell open in the terminal; Open in Browser shows the page of a published port
 - [ ] Stop, Start and Restart work, and Remove asks first
 - [ ] **Obsidian Notes** lists the notes, and return opens one in Obsidian; with `cmd+k`, Reveal in Finder shows it
 - [ ] New Note makes a note of that name; Open Daily Note opens today's; "Append to Daily Note" and a text adds it at the end

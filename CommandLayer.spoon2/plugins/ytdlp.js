@@ -36,6 +36,6 @@ module.exports = (cl) => {
                 run: download("Download Audio", () => ["--format", "ba/b", "--extract-audio", "--audio-format", cl.setting("audioFormat")]),
             },
         ],
-        context: { ytdlpInstalled: { title: "yt-dlp", instant: true, get: () => cl.host.hasProgram("yt-dlp") && cl.host.hasProgram("ffmpeg"), hint: "brew install yt-dlp ffmpeg" } },
+        context: { ytdlpInstalled: { title: "yt-dlp and ffmpeg", instant: true, get: () => cl.host.hasProgram("yt-dlp") && cl.host.hasProgram("ffmpeg"), hint: "brew install yt-dlp ffmpeg" } },
     }
 }

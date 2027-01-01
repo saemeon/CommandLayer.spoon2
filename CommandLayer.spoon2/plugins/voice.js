@@ -163,17 +163,17 @@ module.exports = (cl) => {
 
     return {
         name: "voice", displayName: "Voice",
-        description: "Say a command instead of typing it, or dictate a text into the app in front. Speak a Command has the key ctrl+alt+v, and you can give Dictate one: hold it, speak and let it go, or tap it and speak. Escape stops it. The Spoon VoiceInput listens, and your voice stays on this Mac.",
+        description: "Runs a command that you say, or writes what you dictate into the app in front. Hold ctrl+alt+v, speak and let go; escape stops it. Give Dictate a key of its own. Needs the Spoon VoiceInput and the microphone. Your voice stays on this Mac.",
         links: { VoiceInput: "https://github.com/saemeon/Spoons2#voiceinput" },
         requires: ["voiceInputLoaded"],
         context: { voiceInputLoaded: {
-            title: "The Spoon VoiceInput", instant: true, get: isLoaded,
+            title: "Spoon VoiceInput", instant: true, get: isLoaded,
             hint: 'Load it in your init.js: hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }). It needs macOS 26.',
         } },
         configuration: {
             silence: { category: "Voice", type: "number", default: 1.2, minimum: 0, description: "For how many seconds you are quiet until what you said is sent, and twice as long for Dictate. 0 waits for the key." },
             languages: { category: "Voice", type: "array", items: { type: "string" }, default: ["en_US"], description: "The languages you speak, such as en_US and de_CH. All are listened for at once. Each must be a language of Dictation in System Settings, Keyboard." },
-            prefixes: { category: "Voice", type: "array", items: { type: "string" }, default: ["watch"], description: "The prefixes that you can say before a text, such as watch in “watch House”." },
+            prefixes: { category: "Voice", type: "array", items: { type: "string" }, default: ["watch"], description: "The prefixes of commands that you can say before a text, such as watch of the Spoon MediaStack in “watch House”." },
             lists: { category: "Voice", type: "object", additionalProperties: { type: "string" }, default: { project: "projects", repository: "projects", link: "quicklinks.links", folder: "zoxide", tab: "browser.tabs", app: "apps", list: "shell.lists" }, description: "The lists whose rows you can say, each with the word that stands for it, such as in project wiki. It can come first or last." },
             words: { category: "Voice", type: "array", items: { type: "string", minLength: 1 }, maxItems: 100, default: [], description: "Names and terms that Dictate should know, such as Zotero. Short ones work best." },
             replace: { category: "Voice", type: "object", additionalProperties: { type: "string" }, default: {}, description: "What Dictate hears and what it writes for it, such as Quarto for cordo. Whole words; capitals do not matter." },

@@ -59,7 +59,7 @@ On 2027-01-01: 172 features, 137 built or done by a Spoon, 1 being built or plan
 |  | Describe a command in your own words | - | `fm`, Apple's model on the Mac | `fm` | bridge | built |
 |  | Dictate into the app in front | Raycast | Spoon VoiceInput | `voice` | bridge | built |
 |  | Read a text aloud | - | macOS | `say` | bridge | built |
-| 27 | Dictation with words of your own, clean-up and a history | Raycast | Spoon VoiceInput 0.3.0, without a history | `voice` | Spoon first | being built: the Spoon has words and clean-up, Dictate does not pass them on yet; a history is open |
+| 27 | Dictation with words of your own, clean-up and a history | Raycast | Spoon VoiceInput 0.3.0, without a history | `voice` | Spoon first | built, without a history: Dictate passes your words and the clean-up to the Spoon |
 
 ## Apps, windows and displays
 

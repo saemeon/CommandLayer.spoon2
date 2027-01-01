@@ -191,7 +191,7 @@ function plugin(cl) {
 
     return {
         name: "sites", displayName: "Site Commands",
-        description: "Adds commands for single web pages, such as a page's own keys or a script to run in it. You describe them in files in the folder sites.",
+        description: "Adds commands for one web page: a key of the page, or a script to run in it, for which the browser has to be a Chromium one. You write them in files in the folder sites, beside settings.json.",
         commands: readCommands(),
     }
 }

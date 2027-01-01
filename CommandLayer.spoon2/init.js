@@ -273,7 +273,7 @@ function bind() {
     }
     // Escape is the launcher's own while it is open, so a dismissal the chooser reports
     // after it is known to be a click on another app.
-    for (const chord of [...chords.open, "escape"]) {
+    for (const chord of new Set([...chords.open, "escape"])) {
         if (chords.global.includes(chord)) continue
         const key = hotkeyOf(chord, chord === "escape" ? () => kernel.escape() : () => { kernel.press(chord) })
         // An arrow key is the list's own, but when the kernel says that it takes it.

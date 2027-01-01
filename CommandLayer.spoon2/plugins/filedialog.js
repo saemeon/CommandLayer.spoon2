@@ -35,7 +35,7 @@ module.exports = (cl) => {
 
     return {
         name: "filedialog", displayName: "Open and Save Dialogs",
-        description: "Experimental. Takes the Open or Save dialog in front to a folder that you pick in the launcher. It uses macOS's own Go to the Folder field.",
+        description: "Experimental. With an Open or Save dialog in front, pick a folder in the launcher, and the dialog goes there. Needs the permission to control other apps.",
         configurationDefaults: { "filedialog.enabled": false },
         commands: [{
             id: "filedialog.goTo", title: "Go to Folder in Dialog…", category: "File", keywords: ["open", "save", "panel", "choose"], icon: { symbol: "folder" },

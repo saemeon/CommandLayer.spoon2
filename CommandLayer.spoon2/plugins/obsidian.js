@@ -52,7 +52,7 @@ function plugin(cl) {
 
     return {
         name: "obsidian", displayName: TITLE,
-        description: "Finds the notes of your Obsidian vaults by name and opens them, the one changed last first. Makes a new note, opens the daily note and adds a text to it. Obsidian does this through its own links, and its core plugin Daily notes has to be on for the daily note.",
+        description: "Finds the notes of your Obsidian vaults by name and opens one, the one changed last first. Makes a new note, opens the daily note and adds a text to it. For the daily note, Obsidian's core plugin Daily notes has to be on.",
         links: { Obsidian: "https://obsidian.md" },
         requires: ["obsidianInstalled"],
         configuration: { vault: { type: "string", default: "", description: "The name of the vault for new notes and the daily note. Empty takes the one that you opened last." } },
