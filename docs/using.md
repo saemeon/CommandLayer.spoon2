@@ -46,7 +46,7 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 
 `cmd+.` does the same for what is in front, without a search first. With text selected in any app, it offers to translate it, search for it, read it aloud, or ask Claude, ChatGPT, Gemini or Perplexity about it.
 
-"Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again.
+"Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again. "Move Favorite Up" and "Move Favorite Down" change the order: the list stays open on the same row, and the new order is saved when you close the launcher.
 
 "Configure Command" opens the settings window at a command, where it has its alias, its keys and its switch. "Configure Plugin", on a command or a list, opens the page of the plugin that brings it.
 

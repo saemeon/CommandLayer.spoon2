@@ -4,6 +4,8 @@
 
 const { whatRuns, rowFor } = require("../lib/whatruns.js")
 
+const CLOSED_SECONDS = 0.3
+
 module.exports = (cl) => {
     // As it is kept: a list is opened by its name.
     function entryOf(row) {
@@ -12,10 +14,47 @@ module.exports = (cl) => {
         return what.name ? { command: "quickOpen", args: { picker: what.name } } : what
     }
     const idOf = ({ command, args }) => JSON.stringify([command, args ?? null])
-    const entries = () => cl.setting("commands").map((entry) => typeof entry === "string" ? { command: entry } : entry)
+
+    // Writing the settings loads them again, which closes the launcher. So a new order is kept here
+    // while the launcher is open, and written once it has closed.
+    /** @type {any[] | null} */
+    let moved = null
+    let isWaiting = false
+    const kept = () => moved ?? cl.setting("commands")
+
+    const entries = () => kept().map((entry) => typeof entry === "string" ? { command: entry } : entry)
     const isKept = (row) => { const entry = entryOf(row); return entry !== null && entries().some((each) => idOf(each) === idOf(entry)) }
 
-    const write = (value) => cl.executeCommand("settingswindow.set", { key: "favorites.commands", value: value.length ? value : null })
+    function write(value) {
+        moved = null
+        return cl.executeCommand("settingswindow.set", { key: "favorites.commands", value: value.length ? value : null })
+    }
+
+    function writeOnceClosed() {
+        isWaiting = false
+        if (!moved) return undefined
+        if (!cl.isOpen()) return write(moved)
+        isWaiting = true
+        cl.host.after(CLOSED_SECONDS, writeOnceClosed)
+        return undefined
+    }
+
+    const shown = (entry) => rowFor(cl, entry, `favorite:${idOf(entry)}`)
+
+    /** @param {number} step -1 for up, 1 for down. At the ends nothing happens. */
+    function move(row, step) {
+        const all = entries()
+        const from = all.findIndex((each) => idOf(each) === idOf(entryOf(row)))
+        // One that has no row, as its plugin is off, would look like a step that did nothing.
+        let to = from + step
+        while (all[to] && !shown(all[to])) to += step
+        if (from < 0 || !all[to]) return undefined
+        const next = [...kept()]
+        next.splice(to, 0, ...next.splice(from, 1))
+        moved = next
+        cl.invalidate("favorites")
+        return isWaiting ? undefined : writeOnceClosed()
+    }
 
     async function add({ row }) {
         const entry = entryOf(row)
@@ -30,7 +69,7 @@ module.exports = (cl) => {
 
     return {
         name: "favorites", displayName: "Favorites",
-        description: "Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites.",
+        description: "Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites. Move Favorite Up and Move Favorite Down change their order.",
         configuration: {
             commands: {
                 category: "Search", type: "array", default: [], description: "Your favorites, from top to bottom.",
@@ -39,6 +78,8 @@ module.exports = (cl) => {
         },
         commands: [
             { id: "favorites.add", title: "Add to Favorites", category: "Favorites", icon: { symbol: "star" }, palette: false, args: { row: { when: "canBeFavorite" } }, run: add },
+            { id: "favorites.moveUp", title: "Move Favorite Up", category: "Favorites", icon: { symbol: "arrow.up" }, palette: false, after: "back", args: { row: { when: "isFavorite" } }, run: ({ row }) => move(row, -1) },
+            { id: "favorites.moveDown", title: "Move Favorite Down", category: "Favorites", icon: { symbol: "arrow.down" }, palette: false, after: "back", args: { row: { when: "isFavorite" } }, run: ({ row }) => move(row, 1) },
             {
                 id: "favorites.remove", title: "Remove from Favorites", category: "Favorites", icon: { symbol: "star.fill" }, palette: false, args: { row: { when: "isFavorite" } },
                 run: ({ row }) => write(entries().filter((each) => idOf(each) !== idOf(entryOf(row))).map((each) => Object.keys(each).length === 1 ? each.command : each)),
@@ -48,6 +89,8 @@ module.exports = (cl) => {
             isFavorite: { item: true, get: (ctx, item) => isKept(item) },
             canBeFavorite: { item: true, get: (ctx, item) => entryOf(item) !== null && !isKept(item) },
         },
-        sources: { favorites: { mode: "list", pickers: ["root"], rows: () => entries().flatMap((entry) => rowFor(cl, entry, `favorite:${idOf(entry)}`) ?? []) } },
+        sources: { favorites: { mode: "list", pickers: ["root"], rows: () => entries().flatMap((entry) => shown(entry) ?? []) } },
+        // Another reason to load the settings again: the order is not lost.
+        dispose() { if (moved) write(moved) },
     }
 }
