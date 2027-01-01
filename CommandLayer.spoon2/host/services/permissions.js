@@ -30,7 +30,7 @@ const PERMISSIONS = {
         granted: () => hs.permissions.checkCalendars(), request: () => hs.permissions.requestCalendars(),
     },
     reminders: {
-        title: "Reminders", description: "Only to add a reminder.", pane: "Privacy_Reminders",
+        title: "Reminders", description: "Only to list, add and complete reminders.", pane: "Privacy_Reminders",
         granted: () => hs.permissions.checkReminders(), request: () => hs.permissions.requestReminders(),
     },
 }

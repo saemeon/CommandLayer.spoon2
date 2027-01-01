@@ -79,3 +79,87 @@ describe("Home", () => {
         assert.deepEqual(own.panel.view.rows.map((row) => row.label), ["Lately", "Mute"])
     })
 })
+
+describe("the next event in the empty launcher", () => {
+    const noon = new Date(2026, 11, 29, 12, 0).getTime()
+    const minutes = (count) => noon + count * 60_000
+    const event = (id, start, more = {}) => ({ id, title: id, start: minutes(start), end: minutes(start + 60), allDay: false, calendar: "Work", ...more })
+    const call = { url: "https://zoom.us/j/1" }
+
+    function start(events, { granted = true, settings = "{}" } = {}) {
+        const opened = []
+        const scripts = []
+        const waiting = []
+        const made = setup([
+            plugin("workbench"), plugin("calendar"), plugin("favorites"),
+            () => ({ name: "system", commands: [{ id: "system.open", title: "Open", run: ({ target }) => { opened.push(target) } }] }),
+            () => ({ name: "applescript", commands: [{ id: "applescript.run", run: ({ title }) => { scripts.push(title) } }] }),
+        ], { settings, services: {
+            calendar: { reads: 0, events() { this.reads++; if (!granted) throw new Error("no access"); return events } },
+            permissions: { granted: () => granted, request: () => { throw new Error("not to be asked for") } },
+            after: (seconds, fn) => { waiting.push(fn) },
+        } })
+        made.host.time = noon
+        const open = async () => { made.kernel.enter({ query: "" }); await tick() }
+        const read = async () => { for (const fn of waiting.splice(0)) fn(); await tick() }
+        const first = () => { const [row] = made.host.view.rows; return row.section === "Next Event" ? [row.label, row.description.split(" · ")[0]] : null }
+        return { ...made, opened, scripts, waiting, open, read, first }
+    }
+
+    it("is drawn without waiting for the calendar, and at once from the second time", async () => {
+        const { host, kernel, problems, open, read, first, waiting } = start([event("Standup", 5, call)])
+        assert.deepEqual(problems, [])
+        await open()
+        assert.deepEqual([first(), host.calendar.reads, host.visible], [null, 0, true])
+        await read()
+        assert.deepEqual([first(), host.calendar.reads], [["Standup", "In 5 min"], 1])
+        kernel.hide()
+        host.time = minutes(6)
+        await open()
+        assert.deepEqual([first(), host.calendar.reads, waiting.length], [["Standup", "Now"], 1, 1])
+        // What is read and the same asks for nothing more.
+        await read()
+        assert.deepEqual([first(), host.calendar.reads, waiting.length], [["Standup", "Now"], 2, 0])
+    })
+
+    it("leads the favorites, joins the call, and shows an event without one in the calendar", async () => {
+        const made = start([event("Standup", 5, call)], { settings: '{ "favorites.commands": ["system.open"] }' })
+        await made.open()
+        await made.read()
+        assert.deepEqual(made.host.view.rows.slice(0, 2).map((row) => row.section), ["Next Event", "Favorites"])
+        await made.host.pick("Standup")
+        assert.deepEqual([made.opened, made.scripts], [["https://zoom.us/j/1"], []])
+        const lunch = start([event("Lunch", -10)])
+        await lunch.open()
+        await lunch.read()
+        await lunch.host.pick("Lunch")
+        assert.deepEqual([lunch.opened, lunch.scripts], [[], ["Show in Calendar"]])
+    })
+
+    it("is the one whose start is nearest, and no other", async () => {
+        const shown = async (...events) => { const made = start(events); await made.open(); await made.read(); return made.first()?.[0] ?? null }
+        assert.equal(await shown(event("Long", -50), event("Soon", 5), event("Later", 14)), "Soon")
+        assert.equal(await shown(event("Room", 5), event("Call", 5, call)), "Call")
+        assert.equal(await shown(event("Over", -60), event("Far", 16), event("Holiday", -720, { allDay: true, end: minutes(720) })), null)
+    })
+
+    it("goes when something is typed", async () => {
+        const { host, open, read } = start([event("Standup", 5, call)])
+        await open()
+        await read()
+        await host.type("stand")
+        assert.equal(host.labels().includes("Standup"), false)
+        await host.type("")
+        assert.equal(host.labels()[0], "Standup")
+    })
+
+    it("says nothing without the permission, and reads nothing when it is off", async () => {
+        const denied = start([event("Standup", 5)], { granted: false })
+        await denied.open()
+        await denied.read()
+        assert.deepEqual([denied.first(), denied.host.calendar.reads, denied.host.alerts, denied.host.labels().some((label) => label.includes("Allow"))], [null, 0, [], false])
+        const off = start([event("Standup", 5)], { settings: '{ "calendar.showNext": false }' })
+        await off.open()
+        assert.deepEqual([off.first(), off.waiting.length], [null, 0])
+    })
+})

@@ -56,7 +56,7 @@ module.exports = (cl) => {
             },
         ],
         pickers: [
-            { name: "root", title: "Root", description: "What the launcher shows without a prefix: commands, apps and the sources of the plugins together.", placeholder: "Search apps, commands and more", sources: ["commands"], textCommands: "fallback", sections: [{ source: "favorites", title: "Favorites", limit: 50 }] },
+            { name: "root", title: "Root", description: "What the launcher shows without a prefix: commands, apps and the sources of the plugins together.", placeholder: "Search apps, commands and more", sources: ["commands"], textCommands: "fallback", sections: [{ source: "calendar.next", title: "Next Event", limit: 1 }, { source: "favorites", title: "Favorites", limit: 50 }] },
             { name: "commands", description: "Every command of the launcher and its plugins.", title: "Commands", prefix: ">", placeholder: "Run a command", sources: ["commands"], empty: "No matching commands" },
             // The way down to the other views; a person lists their own in settings.json. The letters are for a presenter with keys.
             {

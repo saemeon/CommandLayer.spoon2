@@ -6,19 +6,42 @@
 // exponential. No other letters are sent: bc is a language, and `while (1) {}` is valid in it.
 const FUNCTION = /(?:sqrt|s|c|a|l|e)\s*\(/g
 
-// No %: under -l bc takes a remainder at scale 20, so 17 % 5 is 0.
+// No %: under -l bc takes a remainder at scale 20, so 17 % 5 is 0. A percentage is written out before.
 const ARITHMETIC = /^[\d\s+\-*/^().]+$/
+// 2027-03-01 - 2027-01-01 is a question about dates, and a number has one point.
+const DATE = /\d{4}-\d{2}-\d{2}|\d\.\d+\./
+const PERCENT_OF = /^(\d*\.?\d+)\s*%\s*of\s+(.+)$/
+const PERCENT_LAST = /^(.*[\d)%])\s*([+\-*/])\s*(\d*\.?\d+)\s*%$/
 
 /**
- * The expression worth asking bc about: digits with an operator or a function call.
+ * Writes a percentage as bc can work it out. After + and - it is a share of all that stands before.
+ * @param {string} expression
+ * @returns {string} The same text when it has no percentage in a place that is known
+ */
+function withoutPercent(expression) {
+    if (!expression.includes("%")) return expression
+    const last = PERCENT_LAST.exec(expression)
+    if (!last) {
+        const of = PERCENT_OF.exec(expression)
+        return of ? `${of[1]}/100*${withoutPercent(of[2])}` : expression
+    }
+    const [, before, operator, percent] = last
+    const rest = withoutPercent(before)
+    return /[+-]/.test(operator) ? `(${rest})*(1${operator}${percent}/100)` : `${rest}${operator}(${percent}/100)`
+}
+
+// A trailing "=" is how people finish typing a sum.
+const typed = (query) => query.replace(/\s*=\s*$/, "").trim()
+
+/**
+ * The expression worth asking bc about: digits with an operator, a percentage or a function call.
  * @param {string} query
  * @returns {string | null} null for a plain number and for anything that is not arithmetic
  */
 function parseExpression(query) {
-    // A trailing "=" is how people finish typing a sum.
-    const expression = query.toLowerCase().replace(/\s*=\s*$/, "").trim()
+    const expression = withoutPercent(typed(query).toLowerCase())
     const bare = expression.replace(FUNCTION, "(")
-    return ARITHMETIC.test(bare) && /\d/.test(bare) && /[+\-*/^(]/.test(bare) ? expression : null
+    return ARITHMETIC.test(bare) && !DATE.test(bare) && /\d/.test(bare) && /[+\-*/^(]/.test(bare) ? expression : null
 }
 
 /**
@@ -36,18 +59,18 @@ function parseAnswer(stdout) {
 }
 
 function plugin(cl) {
-    async function answerRows(expression, signal) {
+    async function answerRows(expression, sum, signal) {
         const result = await cl.exec("/usr/bin/bc", ["-l"], { input: `${expression}\n`, signal })
         if (signal?.aborted || result.code !== 0 || result.stderr) return []
         const answer = parseAnswer(result.stdout)
         if (answer === null) return []
-        // The expression is shown because the kernel keeps this row until the next sum is answered.
-        return [{ kind: "number", id: answer, label: answer, description: `${expression} =`, icon: { symbol: "equal" }, command: "calculator.copy" }]
+        // The sum is shown because the kernel keeps this row until the next sum is answered.
+        return [{ kind: "number", id: answer, label: answer, description: `${sum} =`, icon: { symbol: "equal" }, command: "calculator.copy" }]
     }
 
     return {
         name: "calculator", displayName: "Calculator",
-        description: "Works out a sum as you type it in the launcher, also with roots, logarithms and sines. Pick the row to copy the result. The command line tool bc does the sum.",
+        description: "Works out a sum as you type it in the launcher, also with percentages (80 + 20%, 20% of 80), roots, logarithms and sines. Pick the row to copy the result. The command line tool bc does the sum.",
         links: { bc: "https://github.com/gavinhoward/bc" },
         commands: [{
             id: "calculator.copy", title: "Copy", category: "Calculator", icon: { symbol: "doc.on.doc" }, palette: false,
@@ -60,7 +83,7 @@ function plugin(cl) {
                 // Plain words are answered at once: a promise would show "Searching…".
                 rows: (query, ctx, signal) => {
                     const expression = parseExpression(query)
-                    return expression ? answerRows(expression, signal) : []
+                    return expression ? answerRows(expression, typed(query), signal) : []
                 },
             },
         },
