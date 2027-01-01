@@ -24,8 +24,10 @@ The launcher finds commands and runs them. Plugins provide these commands, and m
 
 1. **Input.** You type or speak.
 2. **Match and rank.** Your input is matched with the catalog. The best matches are shown, the best one first.
-3. **Pick.** You choose one. If you speak and clearly name one thing, this step is skipped.
+3. **Pick.** You choose one. `cmd+k` shows what else you can do with it. If you speak and clearly name one thing, this step is skipped.
 4. **Run.** The command is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
+
+For example, you type `pull`. The list shows "Git: Pull" first. You pick it and choose a repository, and `git pull` runs in your terminal.
 
 A new tool needs only a small plugin: more than half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
 
