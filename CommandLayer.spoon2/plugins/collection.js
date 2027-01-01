@@ -60,12 +60,12 @@ module.exports = (cl) => {
             },
             {
                 id: "collection.show", title: "Show Collection", category: "Collection", keywords: ["collected", "act on all"], icon: { symbol: "square.stack.3d.up" },
-                run: () => cl.executeCommand("quickOpen", { query: "collection " }),
+                run: () => cl.executeCommand("quickOpen", { picker: "collection" }),
             },
             { id: "collection.clear", title: "Clear Collection", category: "Collection", icon: { symbol: "xmark.circle" }, run: () => { change([]); cl.alert("The collection is empty") } },
         ],
         sources: { collection: { mode: "list", pickers: ["collection"], rows } },
-        pickers: [{ name: "collection", description: "The files you collected, and an entry to run one action on all of them.", title: "Collection", prefix: "collection ", placeholder: "What you collected", empty: "Nothing collected. Press cmd+k on a file and pick Add to Collection", order: "given" }],
+        pickers: [{ name: "collection", description: "The files you collected, and an entry to run one action on all of them.", title: "Collection", placeholder: "What you collected", empty: "Nothing collected. Press cmd+k on a file and pick Add to Collection", order: "given" }],
         context: { inCollection: { item: true, get: (ctx, item) => isIn(item) } },
     }
 }

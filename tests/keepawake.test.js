@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 const ASSERTIONS = `Assertion status system-wide:
    PreventUserIdleSystemSleep     1

@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 const { readColor, contrastOf, hexOf, rgbOf, hslOf, oklchOf } = plugin("colors")
 const read = (text) => { const color = readColor(text); assert.ok(color, text); return color }

@@ -101,7 +101,7 @@ function plugin(cl) {
             }),
         ],
         sources: { docker: { mode: "list", kinds: ["container"], pickers: ["docker"], rows } },
-        pickers: [{ name: "docker", title: "Docker Containers", description: "Docker's containers, the running ones first, to start, stop or look into.", prefix: "docker ", placeholder: "Search your containers", empty: "No containers", order: "given" }],
+        pickers: [{ name: "docker", title: "Docker Containers", description: "Docker's containers, the running ones first, to start, stop or look into.", placeholder: "Search your containers", empty: "No containers", order: "given" }],
         context: {
             dockerInstalled: { title: "docker", instant: true, get: () => cl.host.hasProgram("docker"), hint: "brew install --cask orbstack, or Docker Desktop" },
         },

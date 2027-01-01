@@ -137,7 +137,7 @@ function plugin(cl) {
         sources: {
             projects: { mode: "list", kinds: ["project", "remoteProject"], pickers: ["root", "projects", "recent"], rows },
         },
-        pickers: [{ name: "projects", description: "The folders you work in, from VS Code's recent list and zoxide.", title: "Projects", prefix: "projects ", placeholder: "Open a project", empty: "No projects" }],
+        pickers: [{ name: "projects", description: "The folders you work in, from VS Code's recent list and zoxide.", title: "Projects", placeholder: "Open a project", empty: "No projects" }],
     }
 }
 

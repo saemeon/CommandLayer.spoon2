@@ -123,7 +123,7 @@ function plugin(cl) {
             },
         ],
         sources: { "vpn.connections": { mode: "list", kinds: ["vpnConnection"], pickers: ["vpn"], rows } },
-        pickers: [{ name: "vpn", title: "VPN Connections", description: "The VPN connections that macOS lets other programs control, connected ones first.", prefix: "vpn ", placeholder: "Connect or disconnect", empty: "No VPN connections", order: "given" }],
+        pickers: [{ name: "vpn", title: "VPN Connections", description: "The VPN connections that macOS lets other programs control, connected ones first.", placeholder: "Connect or disconnect", empty: "No VPN connections", order: "given" }],
     }
 }
 

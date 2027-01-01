@@ -32,7 +32,7 @@ function askCommands(cl, { name, displayName, ask }) {
             run: askAboutText,
         },
         {
-            id: `${name}.ask`, title: "Ask ${query}", category: displayName, icon: { symbol: "sparkles" }, prefix: `${name} `,
+            id: `${name}.ask`, title: "Ask ${query}", category: displayName, icon: { symbol: "sparkles" },
             args: { query: { text: true, placeholder: `Ask ${displayName}` } }, run: ({ query }) => ask(query),
         },
     ]

@@ -443,10 +443,10 @@ function plugin(cl) {
             "windows.arrangements": { mode: "list", kinds: ["windowArrangement"], pickers: ["root"], rows: arrangementRows },
         },
         pickers: [
-            { name: "windows", description: "The open windows of all apps. Return goes to the window.", title: "Open Windows", prefix: "windows ", placeholder: "Focus a window", empty: "No windows" },
+            { name: "windows", description: "The open windows of all apps. Return goes to the window.", title: "Open Windows", placeholder: "Focus a window", empty: "No windows" },
             // A pick moves the window you are in. The letters are for a presenter with keys.
             {
-                name: "windows.controls", description: "Moves and resizes the window in front.", title: "Window",
+                name: "windows.controls", palette: false, description: "Moves and resizes the window in front.", title: "Window",
                 commands: Object.entries(KEYS).map(([id, mnemonic]) => ({ command: `windows.${id}`, mnemonic })),
             },
         ],

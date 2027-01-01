@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, plugin, tick } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 const TOKEN = "made-up-token"
 const text = (...parts) => parts.map((part) => ({ type: "text", plain_text: part }))

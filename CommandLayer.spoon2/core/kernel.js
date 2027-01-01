@@ -123,7 +123,7 @@ const FIELDS = {
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "canPickMany", "title", "placeholder", "empty"],
     panel: ["title", "description", "prefix", "placeholder", "root", "icon", "value", "refresh", "every", "presenter", "items"],
     source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
-    picker: ["name", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
+    picker: ["name", "keywords", "palette", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
     contextKey: ["get", "when", "item", "title", "command", "args", "hint", "instant"],
     preset: ["title", "settings"],
     entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat", "when"],

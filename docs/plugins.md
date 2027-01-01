@@ -179,7 +179,7 @@ hs.spoons.use("CommandLayer", {
 - The command is found like any other, and can have a key, an alias and a place in the favorites.
 - `run` can use everything that your `init.js` has loaded, such as another Spoon.
 - The ids start with the plugin's name.
-- A command whose title starts with "New", or with `"new"` in its `keywords`, is also in the list `new `.
+- A command whose title starts with "New", or with `"new"` in its `keywords`, is also in the list **New**.
 - A plugin that needs `cl` is a function, as in a file: `const mine = (cl) => ({ name: "mine", … })`.
 - `plugins: [require("./journal.js")]` takes one from a file of your own choice.
 

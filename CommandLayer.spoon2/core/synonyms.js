@@ -35,6 +35,7 @@ module.exports = [
     "screenshot, screen capture, screen shot, capture, snip, screen recording, print screen",
     "dark mode, appearance, theme, night mode, light mode",
     "wallpaper, background, desktop picture",
+    "color, colour",
     "display, monitor, screen, resolution",
     "brightness, night shift",
     "desktop, space, workspace, virtual desktop",

@@ -22,6 +22,6 @@ module.exports = (cl) => {
         name: "new", displayName: "New",
         description: "One list of all that makes something new: a file, a folder, a note, a task, a browser tab. The commands come from the other plugins.",
         sources: { "new.commands": { mode: "list", kinds: ["command"], rows } },
-        pickers: [{ name: "new", description: "Every command that makes something new, and your templates for files.", title: "New", prefix: "new ", placeholder: "What to make", sources: ["new.commands"], empty: "Nothing new of that name" }],
+        pickers: [{ name: "new", description: "Every command that makes something new, and your templates for files.", title: "New", placeholder: "What to make", sources: ["new.commands"], empty: "Nothing new of that name" }],
     }
 }

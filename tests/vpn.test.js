@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 const OFFICE = "11111111-AAAA-4AAA-8AAA-111111111111"
 const APP = "22222222-BBBB-4BBB-8BBB-222222222222"

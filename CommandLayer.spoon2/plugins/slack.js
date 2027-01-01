@@ -119,8 +119,8 @@ function plugin(cl) {
         configurationDefaults: { "slack.enabled": false },
         configuration: { token: { type: "string", secret: true, description: "The User OAuth Token of your own Slack app. It begins with xoxp-." } },
         pickers: [
-            { name: "slack", title: "Slack", prefix: "slack ", placeholder: "Go to a channel or a person", description: "Your channels and the people of your Slack workspace.", empty: "No channel or person" },
-            { name: "slackMessages", title: "Slack Messages", prefix: "slack search ", placeholder: "Search messages", description: "Searches the messages in Slack, the latest first.", empty: "Type at least two letters", order: "given" },
+            { name: "slack", title: "Slack", placeholder: "Go to a channel or a person", description: "Your channels and the people of your Slack workspace.", empty: "No channel or person" },
+            { name: "slackMessages", keywords: ["search"], title: "Slack Messages", placeholder: "Search messages", description: "Searches the messages in Slack, the latest first.", empty: "Type at least two letters", order: "given" },
         ],
         sources: {
             "slack.chats": { mode: "list", kinds: ["slackChat"], pickers: ["slack"], rows: chats },

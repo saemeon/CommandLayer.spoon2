@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, plugin, tick } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 const { plain } = require("../CommandLayer.spoon2/plugins/slack.js")
 
 const TOKEN = "made-up-token"

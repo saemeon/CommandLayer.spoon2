@@ -65,12 +65,12 @@ function plugin(cl) {
             { id: "obsidian.newNote", title: "New Note ${query}", category: TITLE, icon: { symbol: "square.and.pencil" }, args: { query: { text: true, placeholder: "Name of the note" } }, run: ({ query }) => inVault("new", { name: query }) },
             { id: "obsidian.openDailyNote", title: "Open Daily Note", category: TITLE, icon: { symbol: "calendar" }, keywords: ["today"], run: () => inVault("daily") },
             {
-                id: "obsidian.appendToDailyNote", title: "Append to Daily Note ${query}", category: TITLE, icon: { symbol: "calendar" }, prefix: "daily ",
+                id: "obsidian.appendToDailyNote", title: "Append to Daily Note ${query}", category: TITLE, icon: { symbol: "calendar" },
                 args: { query: { text: true, placeholder: "Text for the end of the daily note" } }, run: ({ query }) => inVault("daily", { append: true, content: query }),
             },
         ],
         sources: { obsidian: { mode: "list", pickers: ["obsidian"], rows } },
-        pickers: [{ name: "obsidian", title: "Obsidian Notes", description: "The notes of your Obsidian vaults, the one changed last first.", prefix: "obsidian ", placeholder: "Search your notes by name", empty: "No notes", order: "given" }],
+        pickers: [{ name: "obsidian", title: "Obsidian Notes", description: "The notes of your Obsidian vaults, the one changed last first.", placeholder: "Search your notes by name", empty: "No notes", order: "given" }],
         context: {
             obsidianInstalled: { title: TITLE, instant: true, get: () => cl.host.fs.exists(APP), hint: "brew install --cask obsidian" },
             // For a file from any list.

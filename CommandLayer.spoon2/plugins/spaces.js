@@ -65,7 +65,7 @@ function plugin(cl) {
         sources: {
             spaces: { mode: "list", kinds: ["desktop", "fullscreenSpace"], pickers: ["spaces"], rows },
         },
-        pickers: [{ name: "spaces", description: "The desktops and fullscreen apps of every screen, to go to one.", title: "Spaces", prefix: "spaces ", placeholder: "Desktops", empty: "No desktops", order: "given" }],
+        pickers: [{ name: "spaces", description: "The desktops and fullscreen apps of every screen, to go to one.", title: "Spaces", placeholder: "Desktops", empty: "No desktops", order: "given" }],
     }
 }
 

@@ -86,7 +86,7 @@ function plugin(cl) {
     }
 
     const panel = {
-        title: "Displays", prefix: "displays ", placeholder: "Choose a display", refresh,
+        title: "Displays", placeholder: "Choose a display", refresh,
         description: "The connected displays: resolution, brightness and the main display.",
         items: [
             {

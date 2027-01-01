@@ -5,7 +5,8 @@ process.env.TZ = "Europe/Zurich"
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 const { readEvent, icsOf } = require("../CommandLayer.spoon2/lib/event.js")
 
 // A Friday.

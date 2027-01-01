@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, plugin, tick } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 const { curlConfig } = require("../CommandLayer.spoon2/lib/account.js")
 
 const TOKEN = "made-up-token"

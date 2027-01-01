@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 const leaf = (title, enabled = true) => ({ title, enabled, separator: false })
 // The shape Hammerspoon 2 gave for Finder: a separator is an item with no title.

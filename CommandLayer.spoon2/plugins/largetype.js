@@ -21,7 +21,7 @@ module.exports = (cl) => {
                 args: { item: { kind: "text", current: "wholeSelectedText", preferCurrent: true, optional: true } }, run: ({ item }) => show(item?.text ?? (typeof item === "string" ? item : "")),
             },
             {
-                id: "largetype.showTyped", title: "Show ${query} in Large Type", category: "Large Type", icon: { symbol: "textformat.size" }, prefix: "large ",
+                id: "largetype.showTyped", title: "Show ${query} in Large Type", category: "Large Type", icon: { symbol: "textformat.size" },
                 args: { query: { text: true, placeholder: "Text to show in large letters" } }, run: ({ query }) => show(query),
             },
         ],

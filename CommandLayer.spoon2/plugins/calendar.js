@@ -231,9 +231,9 @@ function plugin(cl) {
                 }),
             },
             { id: "calendar.joinNext", title: "Join Next Meeting", category: "Calendar", keywords: ["video", "call"], icon: { symbol: "video.fill" }, run: joinNext },
-            { id: "calendar.addReminder", title: "Add Reminder ${query}", category: "Calendar", keywords: ["new"], icon: { symbol: "checklist" }, prefix: "remind ", args: { text: { text: true, placeholder: "Call Anna at 15:30" } }, run: remind },
+            { id: "calendar.addReminder", title: "Add Reminder ${query}", category: "Calendar", keywords: ["new"], icon: { symbol: "checklist" }, args: { text: { text: true, placeholder: "Call Anna at 15:30" } }, run: remind },
             // The list shows what was understood, which a question for a text cannot.
-            { id: "calendar.newEvent", title: "New Event…", category: "Calendar", keywords: ["new"], icon: { symbol: "plus.circle" }, run: () => cl.executeCommand("quickOpen", { query: "event " }) },
+            { id: "calendar.newEvent", title: "New Event…", category: "Calendar", keywords: ["new"], icon: { symbol: "plus.circle" }, run: () => cl.executeCommand("quickOpen", { picker: "newEvent" }) },
             { id: "calendar.addEvent", run: addEvent },
             { id: "calendar.copyFreeTimes", title: "Copy When I Am Free", category: "Calendar", keywords: ["availability", "free times", "slots"], icon: { symbol: "calendar.badge.clock" }, run: copyFreeTimes },
             { id: "calendar.completeReminder", title: "Complete Reminder", category: "Calendar", icon: { symbol: "checkmark.circle" }, palette: false, after: "back", args: { reminder: { kind: "reminder", pick: "calendar.reminders" } }, run: complete },
@@ -247,11 +247,11 @@ function plugin(cl) {
             "calendar.newEvent": { mode: "search", pickers: ["newEvent"], rows: newEventRows },
             "calendar.reminders": { mode: "list", kinds: ["reminder"], pickers: ["reminders"], rows: reminderRows },
         },
-        pickers: [{ name: "calendar", title: "Calendar", description: "Your next events. A pick joins the video call, or shows the event in Calendar.", prefix: "calendar ", placeholder: "Search your next events", order: "given", empty: "Nothing more" }, {
-            name: "reminders", title: "Reminders", description: "Your reminders that are not completed. A pick offers to complete one.", prefix: "reminders ", placeholder: "Search your reminders", order: "given", empty: "No reminders",
+        pickers: [{ name: "calendar", title: "Calendar", description: "Your next events. A pick joins the video call, or shows the event in Calendar.", placeholder: "Search your next events", order: "given", empty: "Nothing more" }, {
+            name: "reminders", title: "Reminders", description: "Your reminders that are not completed. A pick offers to complete one.", placeholder: "Search your reminders", order: "given", empty: "No reminders",
         }, {
             name: "newEvent", title: "Event", description: "Makes an event from a title, a day and a time. The row shows what was understood, and a pick hands it to your calendar app.",
-            prefix: "event ", placeholder: "Lunch with Anna tomorrow 12:30", empty: "Type a title, a day and a time",
+            placeholder: "Lunch with Anna tomorrow 12:30", empty: "Type a title, a day and a time",
         }],
     }
 }

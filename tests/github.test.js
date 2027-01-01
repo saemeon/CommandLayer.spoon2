@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 const ISSUES = JSON.stringify([
     { number: 12, title: "Rows jump", url: "https://github.com/me/wiki/issues/12", author: { login: "ann" }, updatedAt: "2026-12-01T10:00:00Z" },

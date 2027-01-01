@@ -220,7 +220,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Voice](docs/reference.md#voice): say a command, or dictate a text (an experiment)
 - [Settings Window](docs/reference.md#settings-window): every setting, list and key
 - [Menu Bar](docs/reference.md#menu-bar): a menu of commands
-- [Help](docs/reference.md#help): all prefixes; type `?`
+- [Help](docs/reference.md#help): all lists; type `?`
 - [Welcome](docs/reference.md#welcome): permissions and missing programs, at the first start
 - [RichChooser](docs/reference.md#richchooser): the list with headings and themes
 - [Hammerspoon Chooser](docs/reference.md#hammerspoon-chooser): the plain list
@@ -318,7 +318,7 @@ Keys while the launcher is open, most of them as in VS Code:
 - `cmd+r`: what is recent
 - `cmd+k`: what you can do with the selected row
 - `tab`: select several rows
-- `?`: all prefixes. A prefix opens one list, such as `windows ` with the space.
+- `?`: all lists. Type the name of a list and press return to open it, such as `tabs`.
 
 [More](docs/using.md)
 

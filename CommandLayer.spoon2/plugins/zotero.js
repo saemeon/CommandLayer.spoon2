@@ -152,7 +152,7 @@ function plugin(cl) {
             },
             "zotero.paper": { mode: "search", pickers: ["papers"], rows: listedPaper },
         },
-        pickers: [{ name: "zotero", title: "Zotero Library", description: "The items of your Zotero library, the latest first, found by title, author, year or citation key.", prefix: "zotero ", placeholder: "Title, author, year or citation key", empty: "No items" }],
+        pickers: [{ name: "zotero", title: "Zotero Library", description: "The items of your Zotero library, the latest first, found by title, author, year or citation key.", placeholder: "Title, author, year or citation key", empty: "No items" }],
         context: {
             zoteroInstalled: { title: TITLE, instant: true, get: () => cl.host.fs.exists(APP), hint: "brew install --cask zotero" },
         },

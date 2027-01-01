@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 const { freeTimes } = require("../CommandLayer.spoon2/lib/freetimes.js")
 
 // Monday 4 January 2027, before work.
@@ -121,6 +122,6 @@ describe("New Event", () => {
         await tick()
         await host.pick("Calendar: New Event…")
         await tick()
-        assert.deepEqual([host.visible, host.view.query, host.labels()], [true, "event ", ["Type a title, a day and a time"]])
+        assert.deepEqual([host.visible, host.view.query, host.labels()], [true, "", ["Type a title, a day and a time"]])
     })
 })

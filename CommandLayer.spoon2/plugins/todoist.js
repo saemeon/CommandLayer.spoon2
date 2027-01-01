@@ -72,7 +72,7 @@ function plugin(cl) {
             token: { type: "string", secret: true, description: "Your API token. It is in Todoist's settings, under Integrations: app.todoist.com/app/settings/integrations." },
             openIn: { type: "string", default: "browser", enum: ["browser", "app"], enumItemLabels: ["The browser", "Todoist's app"], description: "Where a task opens." },
         },
-        pickers: [{ name: "todoist", title: "Todoist", prefix: "todoist ", placeholder: "Your tasks of today", description: "Your tasks of today and those that are overdue.", empty: "Nothing is due today", order: "given" }],
+        pickers: [{ name: "todoist", title: "Todoist", placeholder: "Your tasks of today", description: "Your tasks of today and those that are overdue.", empty: "Nothing is due today", order: "given" }],
         sources: { "todoist.tasks": { mode: "list", kinds: ["todoistTask"], pickers: ["todoist"], rows } },
         commands: [
             {

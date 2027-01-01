@@ -6,7 +6,8 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { execFileSync } = require("node:child_process")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 const { table, page } = require("../CommandLayer.spoon2/lib/html.js")
 
 const wait = async (times = 8) => { for (let i = 0; i < times; i++) await tick() }

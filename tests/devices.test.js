@@ -4,7 +4,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 const wait = async (turns = 25) => { for (let turn = 0; turn < turns; turn++) await tick() }
 

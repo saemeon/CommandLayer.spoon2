@@ -153,7 +153,7 @@ function plugin(cl) {
             "papers.list": { mode: "search", pickers: ["papers"], rows: listRows },
         },
         pickers: [{
-            name: "papers", title: "Papers", description: "The paper behind a DOI or an arXiv number. With nothing typed, the one that is selected, in the page in front or copied.", prefix: "doi ",
+            name: "papers", title: "Papers", keywords: ["doi", "arxiv"], description: "The paper behind a DOI or an arXiv number. With nothing typed, the one that is selected, in the page in front or copied.",
             placeholder: "A DOI, an arXiv number or the address of a paper", empty: "No DOI and no arXiv number",
         }],
         context: {

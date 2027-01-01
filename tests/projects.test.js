@@ -2,7 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, tick, plugin } = require("./fakehost.js")
+const { setup, tick } = require("./fakehost.js")
+const { prefixed: plugin } = require("./prefixed.js")
 
 // The shape VS Code 1.10x writes, cut down: File > Open Recent holds folders, then files.
 const folder = (path, more = {}) => ({ id: "openRecentFolder", uri: { $mid: 1, path, scheme: "file", ...more }, enabled: true, label: path })

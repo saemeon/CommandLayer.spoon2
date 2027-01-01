@@ -176,7 +176,7 @@ function plugin(cl) {
             },
         ],
         sources: { "zellij.sessions": { mode: "list", kinds: ["zellijSession"], pickers: ["zellij"], rows } },
-        pickers: [{ name: "zellij", title: "Zellij Sessions", description: "The sessions of Zellij, the running ones first.", prefix: "zellij ", placeholder: "Go to a session", empty: "No sessions", order: "given" }],
+        pickers: [{ name: "zellij", title: "Zellij Sessions", description: "The sessions of Zellij, the running ones first.", placeholder: "Go to a session", empty: "No sessions", order: "given" }],
     }
 }
 

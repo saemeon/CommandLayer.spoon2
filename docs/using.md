@@ -44,7 +44,9 @@ A few plugins that not many people need are switched off at first: IMDb, QR Code
 
 ### Lists and prefixes
 
-Without a prefix, the launcher searches apps, commands and more together. This is the first list. A prefix, such as `windows `, opens one list. `?` shows [all prefixes](reference.md#prefixes). A list is also found by its name.
+Without a prefix, the launcher searches apps, commands and more together. This is the first list. To open one list, type its name or a part of it and press return: `tabs` opens **Tabs**. On this page the names of lists are in bold. `?` shows [all lists](reference.md#lists).
+
+Four prefixes open a list as you type: `>` the commands, `?` the help, `recent ` what you used last, and `context ` what is in front. The last two count with the space. The other lists have none, so that a search such as `color pick` stays a search. You can [give a list a prefix](configuration.md#a-prefix-of-your-own).
 
 Escape goes back one step, and closes the launcher from the first list. In a panel of tiles without a search field, such as the media controls, backspace does the same.
 
@@ -113,7 +115,7 @@ When nothing matches, the launcher offers commands that take your text, such as 
 
 ### States
 
-`states ` lists what can be switched on or set, such as Tailscale or the source of a WiiM speaker, and how it is now. A pick changes it, or asks for the value. The same list has the programs that the plugins need, and whether each is there.
+**States** lists what can be switched on or set, such as Tailscale or the source of a WiiM speaker, and how it is now. A pick changes it, or asks for the value. The same list has the programs that the plugins need, and whether each is there.
 
 A command can require a state: "Watch" can need Tailscale on and the speaker on HDMI. The launcher then sees to that first. When it does not work, the command does not run and you are told why. You say which command requires what in the [settings](configuration.md#what-a-command-requires).
 
@@ -158,7 +160,7 @@ The list is the one of the app's own File menu, "Open Recent". It is not there f
 
 ### Windows
 
-`windows ` lists the open windows, and a pick goes to one. "Window: Left Half" and its like move the window in front: halves, thirds, fourths (columns), sixths, corners, full height or width, full screen and the next screen. "Window: Move to Layout…" also has layouts of your own, each with its left edge, top edge, width and height as shares of the screen:
+**Open Windows** lists the open windows, and a pick goes to one. "Window: Left Half" and its like move the window in front: halves, thirds, fourths (columns), sixths, corners, full height or width, full screen and the next screen. "Window: Move to Layout…" also has layouts of your own, each with its left edge, top edge, width and height as shares of the screen:
 
 ```json
 "windows.layouts": [
@@ -196,7 +198,7 @@ The arrangements are in `arrangements.json` in your folder, with the titles of t
 
 ### Displays and keyboard layouts
 
-`displays ` lists the connected displays. Pick one to change its resolution or brightness, or to make it the main display. A new resolution goes back after 15 seconds unless you pick "Keep". macOS cannot change the brightness of most external displays; with [BetterDisplay](https://betterdisplay.pro) and its command line tool the launcher can.
+**Displays** lists the connected displays. Pick one to change its resolution or brightness, or to make it the main display. A new resolution goes back after 15 seconds unless you pick "Keep". macOS cannot change the brightness of most external displays; with [BetterDisplay](https://betterdisplay.pro) and its command line tool the launcher can.
 
 "Change Keyboard Layout…" and "Next Keyboard Layout" switch between the layouts that are switched on in System Settings, Keyboard.
 
@@ -206,7 +208,7 @@ The arrangements are in `arrangements.json` in your folder, with the titles of t
 
 `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
 
-`folders ` finds folders only, by name or by a path. The folder with that very name comes first, and one near your home folder before one deep down.
+**Folders** finds folders only, by name or by a path. The folder with that very name comes first, and one near your home folder before one deep down.
 
 "Show Newest in Folder" lists what is in a folder by date: what was changed last comes first. It takes the folder in front in Finder, and it is under `cmd+k` on any folder. To see every typed path in this order, set `"files.folderOrder": "date"`.
 
@@ -225,11 +227,11 @@ The app has to tell macOS which file it shows, and not every app does. Nothing i
 
 ### New files and folders
 
-`new ` lists all that makes something new: a file, a folder, a note, a task, a reminder, a browser tab, and what your other plugins have. Type on to find one, such as `new folder`.
+**New** lists all that makes something new: a file, a folder, a note, a task, a reminder, a browser tab, and what your other plugins have. `new folder` finds one from the first list too.
 
 - "New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
 - "New File…" makes an empty file there and opens it. The ending that you type decides its kind: `notes.txt`, `page.html`. A file without an ending opens as text. An empty file is no Word or Pages document: use a template for those.
-- "New File from Template…" copies a file that you prepared, such as a letter. Each template is also a row of `new `, so `new letter` finds it. If you type no ending, the file gets that of the template.
+- "New File from Template…" copies a file that you prepared, such as a letter. Each template is also a row of **New**. If you type no ending, the file gets that of the template.
 
 None of them replaces a file that is there.
 
@@ -239,16 +241,16 @@ The settings `files.templatesFolder` and `files.afterNew` change [where the temp
 
 ### Downloads and screenshots
 
-`downloads ` lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
+**Downloads** lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
 
-`screenshots ` lists your screenshots, the latest first, with the same actions. With RichChooser 0.24 or newer it is a grid of pictures. "Paste Latest Screenshot" pastes the newest one into the app in front, as a file that you copied in Finder. It then stays on the clipboard.
+**Screenshots** lists your screenshots, the latest first, with the same actions. With RichChooser 0.24 or newer it is a grid of pictures. "Paste Latest Screenshot" pastes the newest one into the app in front, as a file that you copied in Finder. It then stays on the clipboard.
 - The folder is the one that macOS saves screenshots in: press `shift+cmd+5`, then Options. Only screenshots that are still in that folder count.
 - While the small preview is in the corner of the screen, macOS has not saved the file yet, and the screenshot before it is pasted. To avoid the wait, switch "Show Floating Thumbnail" off in the same Options.
 - An app that takes no files pastes the name of the file, or nothing.
 
 ### Collect files, then act on all
 
-"Add to Collection" is under `cmd+k` on any file or folder, and the list stays open for the next one. In Finder it takes what is selected. `collection ` shows what you collected, from as many folders as you like.
+"Add to Collection" is under `cmd+k` on any file or folder, and the list stays open for the next one. In Finder it takes what is selected. **Collection** shows what you collected, from as many folders as you like.
 
 - Pick "All 3 Items" and then an action, such as Copy, Compress, Move to…, Send by Email or Make Smaller. It runs on all of them, as on a selection of several files in Finder. An action that is for one file, such as Open in Terminal, takes the first. Compress takes files of one folder only.
 - "Remove from Collection" takes one out, and "Clear Collection" all. The files stay where they are.
@@ -294,7 +296,7 @@ Split and Make Smaller need [qpdf](https://qpdf.readthedocs.io): `brew install q
 
 - "Make GIF…" makes `clip.gif`. The size is that of the longer side in pixels. Pick one, or type a number. A smaller video is not made larger. A GIF has no sound and is large for its length, so it suits clips of some seconds.
 - "Make Smaller…" makes `clip small.mp4` and says both sizes. It plays in every browser and on phones and televisions. 1080p, 720p and 480p limit the shorter side, and Same Size keeps the picture as large as it is. When the file does not get smaller, it says so and makes none.
-- A long video takes minutes. An alert says that the work started, and another that it is done or failed. You can use the launcher meanwhile. To stop it, end `ffmpeg` in the list `processes `.
+- A long video takes minutes. An alert says that the work started, and another that it is done or failed. You can use the launcher meanwhile. To stop it, end `ffmpeg` in the list **Processes**.
 
 [Settings](reference.md#video) change the sizes and the frame rate of a GIF.
 
@@ -339,15 +341,15 @@ It needs macOS 27 with Apple Intelligence. Accept the model's terms once with `s
 
 ### Asking an AI
 
-`claude `, `chatgpt `, `gemini ` and `perplexity ` ask what you type. "Ask about Selected Text…" asks about the selected text. Its questions are a list that [you can change](configuration.md#questions-for-an-ai-app).
+"Claude: Ask", "ChatGPT: Ask", "Gemini: Ask" and "Perplexity: Ask" ask for a question and pass it on. Typed text that finds nothing can go to one of them too. "Ask about Selected Text…" asks about the selected text. Its questions are a list that [you can change](configuration.md#questions-for-an-ai-app).
 
-- **Claude** opens in its app with the question filled in, and you send it. Without the app, or with `"claude.openIn": "terminal"`, Claude Code answers in your terminal. `sessions ` lists the sessions of Claude Code that run.
+- **Claude** opens in its app with the question filled in, and you send it. Without the app, or with `"claude.openIn": "terminal"`, Claude Code answers in your terminal. **Claude Sessions** lists the sessions of Claude Code that run.
 - **ChatGPT** and **Perplexity** open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. A question too long for an address is copied, and you paste it.
 - **Gemini** takes no question in its address: the question is copied, and you paste it into the page.
 
 ### What you copied before
 
-`clipboard ` lists what the app [Maccy](https://maccy.app) keeps of your clipboard: texts, links, files and pictures, the latest first. Pinned copies say so. Type words of a text to find it. The words of a picture are found too, if Maccy recognised them.
+**Clipboard** lists what the app [Maccy](https://maccy.app) keeps of your clipboard: texts, links, files and pictures, the latest first. Pinned copies say so. Type words of a text to find it. The words of a picture are found too, if Maccy recognised them.
 
 - Return pastes the copy into the app in front, a text with its formatting. The copy is then on the clipboard.
 - `cmd+k` has Copy, and what fits a link, a file or a text, such as Open in Browser or Translate. A text of more than 10,000 characters has only Paste and Copy.
@@ -376,7 +378,7 @@ The copies are not in the first list. `maccy.showInFirstList` puts the ones that
 - "Send with AirDrop" sends the files selected in Finder, the selected text, or the page in front. A selection of more than 50,000 characters is too long: you read so, and nothing is sent. It is also under `cmd+k` on a file, a tab or a link. macOS's window opens and you pick the device there. Text arrives as a small file.
 - "Send by Email" opens a new message with the same: the selected files as attachments, the text or the address.
 - "Show QR Code" shows a text or a link to scan with the camera. Its plugin, QR Code, is off at first.
-- "Show in Large Type" shows the selected text in letters as large as the screen allows, and `large ` shows what you type. A click or escape takes it away.
+- "Show in Large Type" shows the selected text in letters as large as the screen allows, and "Show … in Large Type" asks for a text. A click or escape takes it away.
 
 ## Answers as you type
 
@@ -407,7 +409,7 @@ Type a colour in the first list, and its other formats are rows: HEX, RGB, HSL a
 
 - A colour is written as in CSS: `#ff8800`, `#f80`, `rgb(255, 136, 0)` or `hsl(32, 100%, 50%)`, also with transparency, as `#ff880080` or `rgb(255 136 0 / 50%)`. `ff8800` and `#123` are no colours, as they can be a word and the number of an issue.
 - `#777777 on #ffffff` gives the contrast of the two by WCAG, and the level it reaches for text: AA or AAA.
-- `color ` with nothing after it takes the colour that you copied, for example with the Spoon [ColorPicker](https://github.com/treyg/hs2-spoons), which picks one from the screen.
+- **Colours** with nothing typed takes the colour that you copied, for example with the Spoon [ColorPicker](https://github.com/treyg/hs2-spoons), which picks one from the screen.
 
 ### Papers by DOI
 
@@ -418,16 +420,16 @@ Type or paste a DOI or an arXiv number in the first list, and the paper is a row
 - "Open PDF on arXiv", for a paper of arXiv.
 - "Find in Zotero" shows it in your library. A paper that is there already also has its own row, with its title.
 
-`doi ` with nothing typed lists the paper that you selected, else the one of the page in front, else the one you copied. So do the commands, such as "Paper: Copy BibTeX", so you can give one a key. They are also under `cmd+k` on a tab, a link and a text that names one paper, for example the selected text in `context `. In a longer text a DOI is found too, such as at the end of a reference. `doi ` also says when the paper is not in your Zotero library.
+**Papers** with nothing typed lists the paper that you selected, else the one of the page in front, else the one you copied. So do the commands, such as "Paper: Copy BibTeX", so you can give one a key. They are also under `cmd+k` on a tab, a link and a text that names one paper, for example the selected text in `context `. In a longer text a DOI is found too, such as at the end of a reference. **Papers** also says when the paper is not in your Zotero library.
 
 | What is read | Example |
 | --- | --- |
 | A DOI | `10.1257/aer.20181169`, `doi:10.1257/aer.20181169`, `https://doi.org/10.1257/aer.20181169` |
 | An arXiv number | `2301.01234`, `arXiv:2301.01234v2`, `math/0301234`, `https://arxiv.org/abs/2301.01234` |
-| The address of a publisher with the DOI in it, in `doi ` and under `cmd+k` | `https://www.aeaweb.org/articles?id=10.1257/aer.20181169` |
+| The address of a publisher with the DOI in it, in **Papers** and under `cmd+k` | `https://www.aeaweb.org/articles?id=10.1257/aer.20181169` |
 
 - Many publishers have no DOI in their addresses, such as ScienceDirect, JSTOR and Nature. Select or copy the DOI on the page.
-- The first list takes only what is clearly a paper. `10.5000/2` is a sum there, and a number such as `1012.5000` is a number. With `doi ` or `arxiv:` before it, each is read as a paper.
+- The first list takes only what is clearly a paper. `10.5000/2` is a sum there, and a number such as `1012.5000` is a number. In **Papers**, or with `doi:` or `arxiv:` before it, each is read as a paper.
 - To add a paper to Zotero, open its page and save it with the Zotero Connector of your browser.
 
 **What is sent.** Nothing while you type, except the question to Zotero on this Mac. "Copy BibTeX" and "Copy Reference" send the DOI to doi.org, which passes the request on to the service where the DOI is registered: Crossref for most journals, DataCite for arXiv. As with every website, they see your IP address. The request has no name, no email address and no account. Opening a page or a PDF is a visit in your browser.
@@ -438,17 +440,17 @@ Type or paste a DOI or an arXiv number in the first list, and the paper is a row
 
 ### Calendar and reminders
 
-- `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
+- **Calendar** lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
 - An event that runs or starts in the next 15 minutes is the first row of the empty launcher. Return joins its video call, or shows it in Calendar. `"calendar.showNext": false` leaves it out. An event that was just added can come a moment after the list. With `quickOpen.compact` it is there once you press arrow down.
 - "Join Next Meeting" opens the call whose start is nearest, up to 15 minutes ahead. It knows Zoom, Teams, Google Meet, Webex, Whereby, Jitsi and FaceTime links.
-- `event ` makes an event from one line: `event Lunch with Anna tomorrow 12:30`, `event Meeting 14 March 10:00-11:30`, or `event Move 28 March` for a whole day. See [A new event](#a-new-event).
+- "New Event…" makes an event from one line: `Lunch with Anna tomorrow 12:30`, `Meeting 14 March 10:00-11:30`, or `Move 28 March` for a whole day. See [A new event](#a-new-event).
 - "Copy When I Am Free" copies your free times of the next days as text for an email. See [When you are free](#when-you-are-free).
-- `reminders ` lists the reminders that are not completed: what is overdue first, then today, later and those without a date. A pick, or `cmd+k`, shows "Complete Reminder", so that return alone completes nothing. To undo it, use the Reminders app.
-- `remind ` adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
+- **Reminders** lists the reminders that are not completed: what is overdue first, then today, later and those without a date. A pick, or `cmd+k`, shows "Complete Reminder", so that return alone completes nothing. To undo it, use the Reminders app.
+- "Add Reminder" asks for a text and adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
 
 #### A new event
 
-"New Event…", or the prefix `event `, opens the field. Type a title, and the day and the time at the end. The row shows the title, the day and the time as the launcher understood them. Look at it before you pick it: a pick opens the event in your calendar app, which asks for the calendar and saves it. The launcher itself adds nothing, and needs no permission for this.
+"New Event…" opens the field. It is the list **Event**. Type a title, and the day and the time at the end. The row shows the title, the day and the time as the launcher understood them. Look at it before you pick it: a pick opens the event in your calendar app, which asks for the calendar and saves it. The launcher itself adds nothing, and needs no permission for this.
 
 - A day is written as in [dates](#sums-and-dates). Without a year it is the next one, and a weekday is the next one after today.
 - A time is `12:30`, `3pm`, `at 9`, `10:00-11:30`, `from 9 to 11` or `1-3pm`. Without an end, the event takes one hour. An end before the start is on the next day.
@@ -466,31 +468,31 @@ Type or paste a DOI or an arXiv number in the first list, and the paper is a row
 
 ### Notes
 
-- `notes ` finds a note of Apple's Notes app by its title, the one changed last first. A pick opens it. The launcher asks Notes for the titles only, never for the text of a note. A locked note stays locked, and Notes asks for its password.
-- `note ` and a text makes a new note and shows it. "New Note from Selected Text" does the same with the selected text. The first line is the title.
+- **Notes** finds a note of Apple's Notes app by its title, the one changed last first. A pick opens it. The launcher asks Notes for the titles only, never for the text of a note. A locked note stays locked, and Notes asks for its password.
+- "New Note" asks for a text, makes a new note and shows it. "New Note from Selected Text" does the same with the selected text. The first line is the title.
 
 Notes has to run for this, so macOS starts it when you open the list. macOS asks once whether Hammerspoon 2 may control it.
 
 ### Obsidian
 
-`obsidian ` finds the notes of all your vaults by name, the one changed last first. Return opens the note in Obsidian. `cmd+k` has the actions of a file too, such as Reveal in Finder. A note that you find in another list has "Open in Obsidian" there.
+**Obsidian Notes** finds the notes of all your vaults by name, the one changed last first. Return opens the note in Obsidian. `cmd+k` has the actions of a file too, such as Reveal in Finder. A note that you find in another list has "Open in Obsidian" there.
 
 - "New Note" and a name makes a note in the folder that Obsidian has for new notes.
 - "Open Daily Note" opens the note of today, or makes it.
-- `daily ` and a text adds the text to the end of the daily note, and shows the note.
+- "Append to Daily Note" asks for a text, adds it to the end of the daily note, and shows the note.
 
 These three use the vault that you opened last. `obsidian.vault` names another one. For the daily note, Obsidian's core plugin Daily notes has to be on.
 
 ### Zotero
 
-`zotero ` shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. Return shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
+**Zotero Library** shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. Return shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
 
 Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applications on this computer to communicate with Zotero". The launcher only reads your library. Group libraries are not searched.
 
 ### Browser
 
-- `tabs ` lists the open tabs of Safari and the Chromium browsers, and a pick goes to one.
-- `bookmarks ` and `history ` find the pages of Chromium browsers. Hammerspoon needs [Full Disk Access](#permissions) for them.
+- **Tabs** lists the open tabs of Safari and the Chromium browsers, and a pick goes to one.
+- **Bookmarks** and **History** find the pages of Chromium browsers. Hammerspoon needs [Full Disk Access](#permissions) for them.
 - A web address that you type in the first list is a row, and so is a web search for your text.
 - "Copy URL" and "Copy as Markdown Link" take the page in front, or a tab under `cmd+k`.
 
@@ -506,7 +508,7 @@ These plugins are off at first. Switch one on in the settings window, make a tok
 
 The token is in Todoist's settings, under [Integrations](https://app.todoist.com/app/settings/integrations).
 
-- `todoist ` lists what is overdue and what is due today, with its project. Pick a task to open it, or press `cmd+k` and pick Complete. A task that repeats goes to its next date.
+- **Todoist** lists what is overdue and what is due today, with its project. Pick a task to open it, or press `cmd+k` and pick Complete. A task that repeats goes to its next date.
 - "Todoist: Add Task…" takes a text as Todoist's own quick add does: `Pay the rent tomorrow #Home p1`.
 - `"todoist.openIn": "app"` opens tasks in Todoist's app.
 
@@ -514,7 +516,7 @@ The token is in Todoist's settings, under [Integrations](https://app.todoist.com
 
 Make a connection at [app.notion.com/developers/connections](https://app.notion.com/developers/connections), with "API token" as its authentication method. Its token is on the tab Configuration. Then choose under "Content access" which pages it may see: it finds no others. Only an owner of the workspace can make a connection.
 
-- `notion ` and a text finds pages and databases by title. Without a text it lists what was edited last. Pick one to open it.
+- **Notion** with a text finds pages and databases by title. Without a text it lists what was edited last. Pick one to open it.
 - A new page takes a while until Notion's search finds it.
 - `"notion.openIn": "app"` opens pages in Notion's app. Notion does not document the addresses for this, so it could stop working.
 - The launcher changes nothing in Notion.
@@ -523,7 +525,7 @@ Make a connection at [app.notion.com/developers/connections](https://app.notion.
 
 Make a personal API key in Linear's settings, under [Security & Access](https://linear.app/settings/account/security). The permission "Read" is enough. If you cannot make one, an admin of the workspace has to allow keys of members.
 
-- `linear ` lists the open issues that are assigned to you. A text searches all issues. Pick one to open it. `cmd+k` copies its ID, its link or its branch name.
+- **Linear** lists the open issues that are assigned to you. A text searches all issues. Pick one to open it. `cmd+k` copies its ID, its link or its branch name.
 - "Linear: New Issue…" opens Linear's own page with your title.
 - The launcher changes nothing in Linear.
 
@@ -535,8 +537,8 @@ Slack gives a token only to an app, so you make a small one for yourself:
 2. Pick "Install to Workspace" and allow it. Some workspaces ask an admin first.
 3. Copy the "User OAuth Token" under "OAuth & Permissions". It begins with `xoxp-`.
 
-- `slack ` lists your channels and the people of the workspace. A pick opens it in Slack's app. The list is read again after an hour.
-- `slack search ` finds messages, the latest first. It takes Slack's own words too, such as `from:@kim` and `in:#general`. Slack calls this way of searching old, so it could stop working.
+- **Slack** lists your channels and the people of the workspace. A pick opens it in Slack's app. The list is read again after an hour.
+- **Slack Messages** finds messages, the latest first. It takes Slack's own words too, such as `from:@kim` and `in:#general`. Slack calls this way of searching old, so it could stop working.
 - The launcher only reads, and sends no message.
 
 ## The Mac and its tools
@@ -555,7 +557,7 @@ Toggle Hidden Files shows or hides the files in Finder whose names start with a 
 
 Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
 
-`ports ` lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
+**Ports** lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
 
 "Copy Local IP Address" copies the address of this Mac in your own network. "Copy Public IP Address" copies the one that websites see. For that it asks [ipify](https://www.ipify.org), and only when you pick it. `myip.service` names another website.
 
@@ -580,7 +582,7 @@ By voice, say "start focus", then pick. To say the name of a shortcut, such as "
 
 ### VPN
 
-`vpn ` lists the VPN connections of this Mac, with the connected ones first. Pick one to connect it, or to disconnect it when it is connected. The launcher then waits and tells you what came of it.
+**VPN Connections** lists the VPN connections of this Mac, with the connected ones first. Pick one to connect it, or to disconnect it when it is connected. The launcher then waits and tells you what came of it.
 
 | Connection | In the list |
 | --- | --- |
@@ -593,16 +595,16 @@ If a connection of an app does not connect, connect it in the app: `cmd+k` has O
 
 ### Docker
 
-`docker ` lists your containers, the running ones first. Pick one to start, stop or restart it, to read its logs or to open a shell in it. The logs and the shell open in your [terminal](reference.md#terminal). One with a published port can also be opened in the browser. Remove asks first, and is there only for a stopped container.
+**Docker Containers** lists your containers, the running ones first. Pick one to start, stop or restart it, to read its logs or to open a shell in it. The logs and the shell open in your [terminal](reference.md#terminal). One with a published port can also be opened in the browser. Remove asks first, and is there only for a stopped container.
 
 It works with OrbStack, Docker Desktop and any other app that brings the `docker` command. That app has to run.
 
 ### Zellij
 
-`zellij ` lists your sessions of [Zellij](https://zellij.dev), with the running ones first and the newest of them on top. The second line says whether a terminal shows the session (Attached) or not (Detached). An exited session has ended, but Zellij can bring it back.
+**Zellij Sessions** lists your sessions of [Zellij](https://zellij.dev), with the running ones first and the newest of them on top. The second line says whether a terminal shows the session (Attached) or not (Detached). An exited session has ended, but Zellij can bring it back.
 
 - Pick a session to go to it. If a pane of WezTerm shows it, the launcher goes to that pane. Otherwise it attaches in your [terminal](reference.md#terminal).
-- "New Session…" asks for a name. It is in the list `new ` too.
+- "New Session…" asks for a name. It is in the list **New** too.
 - `cmd+k` has Kill Session for a running one and Delete Session for an exited one. Both ask first. What runs in a session ends when you kill it, and a deleted session cannot be brought back.
 
 Zellij itself cannot bring back an exited session whose name starts with a dash.
@@ -613,10 +615,10 @@ These need no explanation. The [reference](reference.md) has all of them.
 
 | For | What there is |
 | --- | --- |
-| The Mac | `awake ` keeps it awake, `bluetooth ` connects devices, `spaces ` goes to a desktop, `systemsettings ` opens a page of System Settings. "Set Output Device…", "Set Input Device…" and "Toggle Microphone Mute" for sound, "Media: Show Controls" for music, "Emoji & Symbols", and the commands of Screenshot |
-| Lists | `menus ` for the menu items of the app in front, `shortcuts ` for Apple's Shortcuts, `projects ` and `zoxide ` for folders, `icons ` for the icons of the launcher |
-| Git | Pull, Push, Stash, Checkout to… and more, and lazygit. `repos `, `prs ` and `issues ` for GitHub |
-| Programs | Homebrew (`brew install `), uv (`uv `), SSH, tldr (`tldr `), DuckDB, and the commands and tasks of VS Code |
+| The Mac | **Keep Awake** keeps it awake, **Bluetooth** connects devices, **Spaces** goes to a desktop, **System Settings** opens a page of System Settings. "Set Output Device…", "Set Input Device…" and "Toggle Microphone Mute" for sound, "Media: Show Controls" for music, "Emoji & Symbols", and the commands of Screenshot |
+| Lists | **App Menus** for the menu items of the app in front, **Shortcuts** for Apple's Shortcuts, **Projects** and **zoxide** for folders, **Icons** for the icons of the launcher |
+| Git | Pull, Push, Stash, Checkout to… and more, and lazygit. **Your Repositories**, **Your Pull Requests** and **Your Issues** for GitHub |
+| Programs | Homebrew ("Brew: Install"), uv (**uv**), SSH, tldr (**tldr**), DuckDB, and the commands and tasks of VS Code |
 | Text in files | "Search In…" searches the files of a folder with ripgrep |
 | Again | "Run Last Command Again" and "Run Recent Command…" |
 
@@ -738,4 +740,4 @@ Confetti, fireworks, weather and more come from the Spoon [ScreenEffects](https:
 
 ### More Spoons
 
-`find spoons ` lists the Spoons that others have made. A pick opens the page of one. [Read its code before you load it](configuration.md#find-a-spoon).
+**Find Spoons** lists the Spoons that others have made. A pick opens the page of one. [Read its code before you load it](configuration.md#find-a-spoon).
