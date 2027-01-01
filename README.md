@@ -69,6 +69,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [zoxide](docs/reference.md#zoxide): the folders you visit most
 - [Images](docs/reference.md#images): resize, convert and rotate pictures
 - [Collection](docs/reference.md#collection): collect files from several folders, then act on all
+- [Open and Save Dialogs](docs/reference.md#open-and-save-dialogs) (experimental): go to a folder in the dialog in front
 - [PDF](docs/reference.md#pdf): split into pages, take out the text, make smaller
 
 </details>

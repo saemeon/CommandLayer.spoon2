@@ -197,6 +197,12 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 - A file that was moved or deleted leaves the collection. So after Move to… it is empty.
 - The collection is in memory only. It is gone when Hammerspoon reloads or your settings change.
 
+### Go to a folder in an Open or Save dialog
+
+Experimental, off at first, and not yet proved on screen: switch on the plugin Open and Save Dialogs, or set `"filedialog.enabled": true`.
+
+With such a dialog in front, open the launcher, find a folder, press `cmd+k` and pick "Go to Folder in Dialog…". The launcher opens macOS's own field for a folder (`shift+cmd+G`), types the path and presses return. It presses return only when that field holds your folder. Otherwise it stops and says so, and nothing is opened or saved. An app with a dialog of its own, not that of macOS, does not work.
+
 ## Pictures
 
 "Resize Image…", "Convert Image…" and "Rotate Image…" change the pictures selected in Finder. They are also under `cmd+k` on a picture. The result is a new file beside the original, such as `photo 1280px.jpg`. No file is ever replaced.
