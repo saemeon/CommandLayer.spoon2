@@ -592,7 +592,9 @@ describe("the system actions", () => {
         const scripts = () => ({ name: "applescript", commands: [{ id: "applescript.run", run: ({ title }) => { ran.push(title) } }] })
         const menusOf = () => ({ name: "appmenus", commands: [{ id: "appmenus.select", run: ({ path }) => { ran.push(path) } }] })
         const context = () => ({ name: "front", context: { frontmostAppID: () => "x.app", frontmostAppName: () => "X" } })
-        return { ran, ...setup([plugin("workbench"), plugin("system"), scripts, menusOf, context], { services: { menus: { items: () => menus } } }) }
+        const keys = []
+        const services = { menus: { items: () => menus }, after: (seconds, fn) => { fn() }, heldModifiers: () => [], keyStroke: (modifiers, key) => { keys.push([...modifiers, key]) } }
+        return { ran, keys, ...setup([plugin("workbench"), plugin("system"), scripts, menusOf, context], { services }) }
     }
 
     for (const [id, title] of [["restart", "Restart"], ["shutDown", "Shut Down"], ["logOut", "Log Out"], ["emptyTrash", "Empty Trash"]]) {
@@ -608,6 +610,18 @@ describe("the system actions", () => {
             }
         })
     }
+
+    it("opens Emoji & Symbols from the menu of the app in front, and with the key where there is no such item", async () => {
+        const menu = (...titles) => [{ title: "Edit", items: titles.map((title) => ({ title })) }]
+        for (const title of ["Emoji & Symbols", "Emoji und Symbole", "Emoji y símbolos"]) {
+            const { kernel, ran, keys } = start(menu("Copy", "Insert Emoji…", title))
+            await kernel.executeCommand("system.emojiAndSymbols")
+            assert.deepEqual([ran, keys], [[["Edit", title]], []])
+        }
+        const none = start(menu("Copy"))
+        await none.kernel.executeCommand("system.emojiAndSymbols")
+        assert.deepEqual([none.ran, none.keys], [[], [["ctrl", "cmd", "space"]]])
+    })
 
     it("starts dictation from the menu of the app in front, and says when there is none", async () => {
         const { kernel, ran } = start([{ title: "Edit", items: [{ title: "Copy" }, { title: "Start Dictation…" }] }])

@@ -1955,3 +1955,6 @@ Three agents read the README and the pages of `docs/` against the code and ran t
 
 ## [2027-01-01] done | Dictate takes own words, replacements, clean-up and muting
 Settings `voice.words`, `voice.replace`, `voice.cleanUp` and `voice.mute`, all off at first, go to VoiceInput 0.3 as they are (owner: "Connect them"). Dictate only: a cleaned-up command would be another command, and whether words help Speak a Command is not measured. Only what is set is passed on, so an older VoiceInput works as before. A failed clean-up still pastes the text and says why.
+
+## [2027-01-01] finding | Emoji & Symbols has the globe key now
+Owner: "the emoji picker does not seem to open anymore". On macOS 27.2.1 the menu item has the globe key in all nine apps looked at, and macOS's log shows no request for the picker from the app in front after the launcher pressed `ctrl+cmd+space`. The command now picks the item in the menu of the app in front, as Start Dictation does; the key is left for an app without the item.
