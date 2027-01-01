@@ -187,6 +187,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Keep Awake](docs/reference.md#keep-awake): for some minutes, or until you say so
 - [Keyboard Layouts](docs/reference.md#keyboard-layouts): switch the layout
 - [Tailscale](docs/reference.md#tailscale): connect and disconnect
+- [VPN](docs/reference.md#vpn): connect and disconnect the other VPN connections
 - [My IP](docs/reference.md#my-ip): copy the local or the public address
 
 </details>
