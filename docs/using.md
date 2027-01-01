@@ -7,9 +7,9 @@ This page explains what needs a word. Every plugin, prefix and setting is in the
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
 
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
-- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
+- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Colours](#colours), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
-- When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [Permissions](#permissions)
+- When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [More Spoons](#more-spoons), [Permissions](#permissions)
 
 ## Lists and prefixes
 
@@ -328,13 +328,41 @@ Questions about dates are answered in the same way. Type the whole phrase; capit
 - A date is `today`, `tomorrow`, `yesterday`, a weekday (the next one), `2027-03-01`, `1.3.2027`, `1 march` or `march 1 2027`. `3/1/2027` is a sum, as it is read differently in each country.
 - A place is a large city, or a zone as in `europe/zurich`. Short names with one meaning work too, such as `utc`, `cet` and `est`. `est` and `pst` are the time in New York and Los Angeles, also in summer.
 
+## Colours
+
+Type a colour in the first list, and its other formats are rows: HEX, RGB, HSL and OKLCH. Each row shows the colour. Pick one to copy it.
+
+- A colour is written as in CSS: `#ff8800`, `#f80`, `rgb(255, 136, 0)` or `hsl(32, 100%, 50%)`, also with transparency, as `#ff880080` or `rgb(255 136 0 / 50%)`. `ff8800` and `#123` are no colours, as they can be a word and the number of an issue.
+- `#777777 on #ffffff` gives the contrast of the two by WCAG, and the level it reaches for text: AA or AAA.
+- `color ` with nothing after it takes the colour that you copied, for example with the Spoon [ColorPicker](https://github.com/treyg/hs2-spoons), which picks one from the screen.
+
 ## Calendar and reminders
 
 - `calendar ` lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
 - An event that runs or starts in the next 15 minutes is the first row of the empty launcher. Return joins its video call, or shows it in Calendar. `"calendar.showNext": false` leaves it out. An event that was just added can come a moment after the list. With `quickOpen.compact` it is there once you press arrow down.
 - "Join Next Meeting" opens the call whose start is nearest, up to 15 minutes ahead. It knows Zoom, Teams, Google Meet, Webex, Whereby, Jitsi and FaceTime links.
+- `event ` makes an event from one line: `event Lunch with Anna tomorrow 12:30`, `event Meeting 14 March 10:00-11:30`, or `event Move 28 March` for a whole day. See [below](#a-new-event).
+- "Copy When I Am Free" copies your free times of the next days as text for an email. See [below](#when-you-are-free).
 - `reminders ` lists the reminders that are not completed: what is overdue first, then today, later and those without a date. A pick, or `cmd+k`, shows "Complete Reminder", so that return alone completes nothing. To undo it, use the Reminders app.
 - `remind ` adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
+
+### A new event
+
+"New Event…", or the prefix `event `, opens the field. Type a title, and the day and the time at the end. The row shows the title, the day and the time as the launcher understood them. Look at it before you pick it: a pick opens the event in your calendar app, which asks for the calendar and saves it. The launcher itself adds nothing, and needs no permission for this.
+
+- A day is written as in [dates](#sums-and-dates). Without a year it is the next one, and a weekday is the next one after today.
+- A time is `12:30`, `3pm`, `at 9`, `10:00-11:30`, `from 9 to 11` or `1-3pm`. Without an end, the event takes one hour. An end before the start is on the next day.
+- A time without a day is today. When it is over, the launcher asks for the day.
+- What is not clear, such as `next friday`, `every monday` or `fri`, makes no event. The row says which word it is.
+
+### When you are free
+
+"Copy When I Am Free" looks at the next seven days and copies the free times within your working hours, as in `Mon 4 January: 09:00–10:30, 13:00–17:00`. The days and times are written as your Mac writes them, in its time zone. The text has times only, and nothing about your events. Today starts at the next quarter of an hour. A day without a free time is left out.
+
+- The [settings](configuration.md#when-you-are-free) have your working hours, your working days, how many days are looked at, and the shortest time worth naming.
+- Every event takes its time, also a tentative one, unless its calendar shows it as free. Events of all your calendars count, also those shared with you.
+- An event of a whole day takes the day only when its calendar shows it as busy or away. Birthdays and holidays mostly do not.
+- Canceled events are left out. Hammerspoon does not tell what you answered to an invitation: one that you declined, and that is still in your calendar, takes its time unless it is shown as free.
 
 ## Browser
 
@@ -508,6 +536,10 @@ A command can require a state: "Watch" can need Tailscale on and the speaker on 
 ## Plugins that are off
 
 A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, Todoist, Notion, Linear, Slack, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+
+## More Spoons
+
+`find spoons ` lists the Spoons that others have made. A pick opens the page of one. [Read its code before you load it](configuration.md#find-a-spoon).
 
 ## Permissions
 

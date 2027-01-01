@@ -126,7 +126,8 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Calculator](docs/reference.md#calculator): sums as you type, also `80 + 20%`
 - [Units and Currencies](docs/reference.md#units-and-currencies): `5 miles to km`, `20 usd to chf`
 - [Dates and Times](docs/reference.md#dates-and-times): `today + 30 days`, `time in tokyo`, `week number`
-- [Calendar](docs/reference.md#calendar): next events, the next one on top of the empty launcher, join a video call, list, complete and add reminders
+- [Colours](docs/reference.md#colours): `#ff8800` as RGB, HSL and OKLCH, the contrast of two colours
+- [Calendar](docs/reference.md#calendar): next events, the next one on top of the empty launcher, join a video call, make an event from one line, copy when you are free, list, complete and add reminders
 - [Todoist](docs/reference.md#todoist): today's tasks, complete one, add one
 
 </details>
@@ -223,6 +224,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Key Panel](docs/reference.md#key-panel): the media controls as tiles with keys
 - [Codicons](docs/reference.md#codicons): VS Code's icons
 - [Other Spoons](docs/reference.md#other-spoons): the actions of every Spoon you have loaded
+- [Find Spoons](docs/reference.md#find-spoons): the Spoons that others have made
 - [Ambient Context](docs/reference.md#ambient-context): keys that depend on the clipboard or the network
 - [States](docs/reference.md#states): what a command needs before it runs
 - [Secure Input](docs/reference.md#secure-input): a warning when macOS blocks the launcher's key presses
