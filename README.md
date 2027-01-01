@@ -59,7 +59,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Applications](docs/reference.md#applications): open, switch to, hide or quit an app
 - [Windows](docs/reference.md#windows): go to a window; halves, thirds, fourths, sixths, corners, next screen, your own layouts; save all windows and put them back
 - [Spaces](docs/reference.md#spaces): go to a desktop, add or remove one
-- [App Menus](docs/reference.md#app-menus): run any menu item of the app in front
+- [App Menus](docs/reference.md#app-menus): run any menu item of the app in front; the recent documents of an app
 - [Displays](docs/reference.md#displays): resolution, brightness and the main display
 - [yabai](docs/reference.md#yabai): the spaces of this window manager
 

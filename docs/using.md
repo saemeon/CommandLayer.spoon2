@@ -174,6 +174,15 @@ For several items of an app, name the app in `settings.json`. Its File menu is t
 
 The app has to run once after each reload before its items are there. A pick starts it again if it was closed.
 
+### Recent documents of an app
+
+"Open Recent…" lists the documents that an app opened last. It is under `cmd+k` on an app that runs, also when it is not in front. On its own it takes the app in front.
+
+The list is the one of the app's own File menu, "Open Recent". It is not there for:
+- an app that does not run. macOS keeps such a list for many apps, but it lets no other app read it without Full Disk Access. Spotlight knows when a file was opened, but not with which app.
+- an app without that submenu in its File menu, such as Finder, which has Recent Folders under Go.
+- an app in a language other than English, German, French, Spanish, Italian, Portuguese or Dutch, as the submenu is found by its name.
+
 ## Files
 
 `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
