@@ -1836,3 +1836,6 @@ Owner: "maybe also we should just clearly in the documentation describe how this
 - It has a page of its own, `docs/events.md` (owner).
 - Idea of the owner: one shared shortcut with all triggers that hands the events to Hammerspoon. On macOS 27 a shortcut can have several. Not known: whether it can tell which one started it. It would add what Hammerspoon does not notice: a Focus, an email or message, an alarm, a place.
 - Left open: a command that would have to ask, or asks if the person is sure, opens the launcher though nobody is there.
+
+## [2027-01-01] finding | RuleEngine brings rules, not events
+[RuleEngine](https://github.com/0x3444ac53/hs2-RuleEngine) (MIT, 1.1.0) was read, not run. It has sources, a filter and rules with an action, all written as functions in `init.js`. It brings no source for a display, an app or a time: one wraps a watcher of Hammerspoon with `fromSubscription`, which needs something with `start` and `stop`, such as a path watcher. An action can call `executeCommand`. So it helps with many rules on one event, such as sorting Downloads, and replaces neither Shortcuts nor MacWatcher.
