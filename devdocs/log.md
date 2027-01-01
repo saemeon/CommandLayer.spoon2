@@ -1964,4 +1964,7 @@ Owner: "i think i want to keep our vscode ones but drop the rest", "also recent"
 
 ## [2027-01-01] done | All emoji as a grid
 Owner: "can we also build emoji as chooser grid". The plugin Emoji reads macOS's own files in the private framework CoreEmoji: 1,900 names, and about 25 search words for each, by a number that is the place in `emojimeta.dat`. Nothing is shipped or downloaded; the order is the collation "emoji" of `Intl`. These files are not documented, so a test reads the real ones, and without the words the names still work. Search words of a row now count up to 400 characters (160 before), as macOS has more for an emoji. RichChooser gets an icon only when it draws the row: 49 of 1,900 in the grid, where all of them would take some seconds. Left out: skin tones, other languages.
-Open: fuzzy matching puts `locomotive` before ❤️ for `love`. With `contiguous` the order is good, but a list cannot have a way of matching of its own yet.
+Fuzzy matching puts `locomotive` before ❤️ for `love`; with `contiguous` the order is good, but that needs a way of matching for a single list. Owner: "leave it".
+
+## [2027-01-01] finding | Hammerspoon loses output of a program that is cut inside a character
+Owner: "when i try to open it it says the emoji of macos could not be read". `hs.task` 2.0.1 hands over output in pieces of 16 KB, and a piece whose cut falls inside a character that is not ASCII never arrives, without an error: 15,676 of 44,250 characters of the emoji names came. Node's `execFile` does not do this, so the tests passed. The plugin Emoji now asks for ASCII (`iconv -t JAVA`), and its test drops such pieces. `exec` in `host/index.js` has the same fault for every other plugin whose output is longer than 16 KB and not ASCII.
