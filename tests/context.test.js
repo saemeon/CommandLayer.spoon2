@@ -10,14 +10,15 @@ const WINDOW = { id: 7, title: "Notes", app: "Editor", appId: "com.example.edito
 const ALL = ["workbench", "apps", "system", "files", "browser", "selection", "windows", "context"]
 
 /** A launcher with every plugin the four keys come from, and a world for them to read. */
-function launcher({ front = "com.example.editor", finder = "", page = "", text = null, focused = WINDOW, plugins = ALL, ...options } = {}) {
-    const state = { copied: [], focused: [], closed: [] }
+function launcher({ front = "com.example.editor", finder = "", page = "", text = null, document = null, focused = WINDOW, plugins = ALL, ...options } = {}) {
+    const state = { copied: [], focused: [], closed: [], reads: 0 }
     const services = {
         home: "/Users/me",
         expand: (path) => path,
         fs: { isDirectory: (path) => path.endsWith("Folder"), modified: () => 0, read: () => null, exists: () => false, list: () => [] },
         applications: { running: () => [], frontmost: () => ({ id: front, name: "Front", path: "/Applications/Front.app" }) },
         selection: { read: () => text },
+        openDocument: () => { state.reads++; return document },
         clipboard: { read: () => "", write: (value) => state.copied.push(value) },
         windows: { list: () => [], focused: () => focused, focus: (id) => state.focused.push(id), close: (id) => state.closed.push(id) },
     }
@@ -70,6 +71,31 @@ describe("context", () => {
         assert.deepEqual(host.view.rows[0].icon, { file: "/Users/me/a.pdf" })
     })
 
+    it("lists the open document before its window, and gives an action its file", async () => {
+        const { host, state } = await open({ document: "/Users/me/My Paper.pdf", text: "word" })
+        assert.deepEqual(shown(host), [
+            ["Selected text", "word"],
+            ["My Paper.pdf", "Open document · ~/My Paper.pdf"],
+            ["Notes", "In front · Window · Editor"],
+        ])
+        assert.deepEqual(host.view.rows[1].icon, { file: "/Users/me/My Paper.pdf" })
+        await host.pick("My Paper.pdf")
+        assert.ok(["Copy Path", "Reveal in Finder", "Quick Look", "Open With…", "Rename…"].every((label) => host.labels().includes(label)), host.labels().join())
+        await host.pick("Copy Path")
+        await settled()
+        assert.deepEqual(state.copied, ["/Users/me/My Paper.pdf"])
+    })
+
+    it("does not ask for the open document when the launcher opens, nor in Finder", async () => {
+        const made = launcher({ document: "/Users/me/a.pdf" })
+        made.kernel.enter()
+        await settled()
+        await made.host.type("copy")
+        assert.equal(made.state.reads, 0)
+        const finder = await open({ front: FINDER, finder: "/Users/me/b.pdf\n", document: "/Users/me/Folder" })
+        assert.deepEqual([finder.host.labels(), finder.state.reads], [["b.pdf", "Notes"], 0])
+    })
+
     it("keeps the order after a row was used", async () => {
         const made = launcher({ text: "word" })
         for (let i = 0; i < 2; i++) {
@@ -119,7 +145,7 @@ describe("context", () => {
     it("gives an action the text as it was selected", async () => {
         const { host, state } = await open({ text: "two\nlines " })
         await host.pick("Selected text")
-        assert.deepEqual(host.labels().sort(), ["Copy", "Look Up", "Search the Web"])
+        assert.deepEqual(host.labels().sort(), ["Append to Clipboard", "Copy", "Look Up", "Search the Web"])
         await host.pick("Copy")
         await settled()
         assert.deepEqual(state.copied, ["two\nlines "])

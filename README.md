@@ -34,7 +34,7 @@ For example, you type `pull`. The list shows "Git: Pull" first. You pick it and 
 
 A new tool needs only a small plugin: more than half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
 
-The launcher stays a launcher. It has no AI chat, clipboard history or notes of its own: a Spoon or an app does that, and a command opens it. [Where the limits are](docs/how-it-works.md#where-the-limits-are)
+The launcher stays a launcher. It has no AI chat, clipboard history or notes of its own: a Spoon or an app does that, and the launcher opens it or lists what it keeps. [Where the limits are](docs/how-it-works.md#where-the-limits-are)
 
 [How it works in detail](docs/how-it-works.md)
 
@@ -89,6 +89,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Notes](docs/reference.md#notes): find a note of Apple's Notes, or make one
 - [Obsidian](docs/reference.md#obsidian): find notes, make one, add to the daily note
 - [Zotero](docs/reference.md#zotero): find a paper, open its PDF, copy its citation
+- [Papers](docs/reference.md#papers): open a paper by its DOI or arXiv number, copy its BibTeX or reference
 
 </details>
 
@@ -115,7 +116,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Say](docs/reference.md#say): read a text aloud
 - [Large Type](docs/reference.md#large-type): a text in large letters across the screen
 - [QR Code](docs/reference.md#qr-code): a text or a link to scan with a phone
-- [Maccy](docs/reference.md#maccy): open the clipboard history of the app Maccy
+- [Maccy](docs/reference.md#maccy): find and paste what you copied before, from the app Maccy
 - [Snippets](docs/reference.md#snippets): paste texts of your own, or open Raycast's search for snippets
 
 </details>
@@ -164,6 +165,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Editor](docs/reference.md#editor): open files and folders in the editor you use
 - [Terminal](docs/reference.md#terminal): open folders and run commands in the terminal you use
 - [WezTerm](docs/reference.md#wezterm): go to a pane
+- [Zellij](docs/reference.md#zellij): go to a session, make, kill and delete one
 - [Tasks](docs/reference.md#tasks): your tasks, and those of a project, in VS Code's format
 - [SSH Hosts](docs/reference.md#ssh-hosts): connect in the terminal or the editor
 - [Docker](docs/reference.md#docker): start, stop and remove containers, logs, a shell
@@ -186,6 +188,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Keep Awake](docs/reference.md#keep-awake): for some minutes, or until you say so
 - [Keyboard Layouts](docs/reference.md#keyboard-layouts): switch the layout
 - [Tailscale](docs/reference.md#tailscale): connect and disconnect
+- [VPN](docs/reference.md#vpn): connect and disconnect the other VPN connections
 - [My IP](docs/reference.md#my-ip): copy the local or the public address
 
 </details>

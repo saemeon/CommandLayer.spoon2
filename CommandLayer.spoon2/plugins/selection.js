@@ -1,4 +1,4 @@
-// The text selected in the app in front: Look Up, Search the Web, Copy.
+// The text selected in the app in front: Look Up, Search the Web, Copy, Append to Clipboard.
 
 "use strict"
 
@@ -7,6 +7,14 @@
 const MAX_LENGTH = 1000
 // For what reads a whole page: a question to Claude, reading aloud.
 const MAX_WHOLE = 50000
+
+// Why the selected text cannot be added to what is on the clipboard.
+const REFUSALS = {
+    private: "Not added: what you copied is private",
+    files: "Not added: you copied files, not text",
+    other: "Not added: what you copied is not text",
+    changing: "Not added: the clipboard is changing. Try again",
+}
 
 module.exports = (cl) => {
     function selected(most) {
@@ -26,16 +34,39 @@ module.exports = (cl) => {
         },
     })
 
+    async function append({ item }, ctx) {
+        if (typeof item?.text !== "string" || item.text.trim() === "") {
+            cl.alert(await cl.contextValue(ctx, "selectionTooLong") ? "The selected text is too long to add" : "No text selected")
+            return undefined
+        }
+        // Read now and not from the context key `clipboard`, which keeps its value while the launcher is open.
+        const copied = cl.host.ambient.clipboardContent(cl.setting("ambient.privateTypes"))
+        if (REFUSALS[copied.kind]) { cl.alert(REFUSALS[copied.kind]); return undefined }
+        const text = copied.kind === "text" ? copied.text + cl.setting("appendSeparator") + item.text : item.text
+        await cl.executeCommand("system.copy", { text })
+        cl.alert(copied.kind === "text" ? "Added to the clipboard" : "Copied")
+        return undefined
+    }
+
     return {
         name: "selection", displayName: "Selected Text",
-        description: "Uses the text that is selected in any app: looks it up, searches the web for it or copies it. Look Up opens the Dictionary app.",
+        description: "Uses the text that is selected in any app: looks it up, searches the web for it, copies it or adds it to what you copied. Look Up opens the Dictionary app.",
         links: { Dictionary: "https://support.apple.com/guide/dictionary/welcome/mac" },
+        configuration: {
+            appendSeparator: { type: "string", default: "\n\n", editPresentation: "multilineText", description: "What Append to Clipboard puts between two texts. A blank line at first." },
+        },
         commands: [
             command("lookUp", "Look Up", "book", (text) =>
                 cl.executeCommand("system.open", { target: `dict://${encodeURIComponent(text.trim())}`, title: "Look Up" })),
             command("searchWeb", "Search the Web", "magnifyingglass", (text) =>
                 cl.executeCommand("browser.searchWeb", { query: text.trim() })),
             command("copy", "Copy", "doc.on.doc", (text) => cl.executeCommand("system.copy", { text })),
+            {
+                id: "selection.appendToClipboard", title: "Append to Clipboard", category: "Selection", keywords: ["add", "collect", "quote", "copy"], icon: { symbol: "doc.on.clipboard" },
+                // Only the selection: the text of another row can be a part of what it stands for.
+                args: { item: { kind: "text", when: "id == 'selectedText'", current: "wholeSelectedText", preferCurrent: true, optional: true } },
+                run: append,
+            },
         ],
         context: { selectedText: () => selected(MAX_LENGTH), wholeSelectedText: () => selected(MAX_WHOLE), selectionTooLong: () => (cl.host.selection.read()?.length ?? 0) > MAX_WHOLE },
     }

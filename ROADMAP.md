@@ -9,7 +9,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - [ ] [The media stack through its Spoon](#the-media-stack-through-its-spoon)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
 - [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
-- [ ] [Entry in the awesome-hs2 list](#entry-in-the-awesome-hs2-list) (owner)
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
@@ -17,15 +16,12 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
   - Small: add the selected text to what is copied.
   - Small to medium: Jira, with a token.
 - **Changes to the core or to the way of working.** No plugins: each changes how every list, command or key behaves. So each needs a design that the owner agrees to, and is built alone.
-  - The plan for the first five is [devdocs/core-extensions.md](devdocs/core-extensions.md); a command's result for the next one, sending the typed text, a modifier as a key and selecting several rows are built.
-  - Small to medium: send the typed text to another command although rows match: first the text, then the command (the owner likes it, 2027-01-01). The text becomes an item of kind `text`, whose actions are listed.
-  - Medium: collect rows of any kind, not only files, then act on all: an argument that says it takes several items, and `cmd+k` with only the actions that fit all of them; a new contract version.
+  - The first five are built ([devdocs/core-extensions.md](devdocs/core-extensions.md)): a command's result for the next one, sending the typed text, a modifier as a key, selecting several rows, and a grid.
   - Medium: widgets with live content, such as the next event: a Spoon that answers on this Mac only, for a widget app and for scripts.
 - **Decided against** (`devdocs/log.md`): Dia, a chat window, a speed test, a tool for regular expressions, suggested keybindings.
 - Voice, what is left to try (`devdocs/voice.md`): a list of what was heard and what was picked, to work from real mistakes; Whisper in place of Apple's recogniser; Siri, "maybe for later" (owner): a shortcut that passes a sentence on, by a way without `hs2`, or Siri AI once it is out of its preview.
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
-- Beside a row: tags. Instead of a list: a grid. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
-- The icons as a grid inside the launcher: a presenter drawn with `hs.canvas` or `hs.ui`, chosen for one picker. The table exists as an HTML page (Show Icon Table).
+- Beside a row: tags. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
 - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
 - More under `cmd+k` for a command, as Raycast has (owner, 2026-12-29, by voice): Reset Ranking. The others are built.
 - From Raycast's settings pages (screenshots of the owner, 2026-12-29, "for completeness", to be discussed): suggested keybindings.
@@ -102,6 +98,7 @@ done when: the README and the documentation describe the launcher as it is now, 
 - [x] the settings window: what it changes, how it is opened, a picture; how a plugin declares its settings
 - [x] the changes since the last release, read from `devdocs/log.md` and the commits: among them Spaces, your own actions with the right-click entry, questions in commands and links, project tasks, the learning order, `runCommands`, `when` in lists, Set Keybinding…
 - [x] the examples in the README's Configuration still fit the settings
+- [ ] once the five extensions of the core are in `main`: review the README and every page in `docs/` again, for correctness against the code, clarity and structure (owner, 2027-01-01)
 - [ ] the owner has read the short README and the pages in `docs/` (owner)
 
 #### New Terminal in VS Code does nothing
@@ -109,15 +106,6 @@ done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
 - the menu item is enabled and the click answers true, but no shell starts. The wait added in 0.15.0 is not the cause (`devdocs/log.md`)
 - [ ] look at it together with the owner, in a VS Code window without work in it
 - [ ] then Go to File…, Toggle Terminal and Toggle Sidebar
-
-#### Entry in the awesome-hs2 list
-done when: the entry is in https://github.com/hugoh/awesome-hs2, or the owner drops it (owner)
-Goes in `data/spoons.yaml` there, category `launchers`. What the list asks for is there: public, MIT, a release, and an install with `hs.spoons.use()` tested on a clean start.
-A job of theirs looks for the topic `hammerspoon2-spoon` twice a month, so it may be found without us.
-- Q: Shall the entry be proposed there as a pull request?
-  - why: it is a public step under your name
-  - options: now | after some days of use | wait until their job finds it
-  - proposed: after some days of use
 
 #### Switch over from Hammerspoon 1
 done when: Hammerspoon 1 is off for some days and nothing is missed (owner)
@@ -139,6 +127,7 @@ done when: seen on screen: each line below is ticked, or its fault is an item of
 
 From outside (`docs/events.md`):
 - [ ] the script with "Which branch" shows the list and prints the choice
+- [ ] "Create Apple Shortcut" on a command opens Shortcuts, and after Add the shortcut runs the command
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
 
 Files, projects and git:
@@ -352,6 +341,16 @@ done when: seen on screen (owner)
 - [ ] Start Focus…: without a shortcut it says what to make; with `Focus Work`, made by the steps in the docs, a Focus of 2 minutes starts and ends; one that ends after midnight
 - [ ] Dismiss Notifications on a banner, on an alert with buttons such as Reply, on a stack, and with nothing there
 - [ ] Move Favorite Up and Down several steps, close the launcher: the order is in `settings.json`, with its comments
+- [ ] `clipboard ` for the first time: macOS asks for access to data from other apps, and the list is there after Allow; after Don't Allow a message says what to do; whether macOS asks again after Hammerspoon 2 was quit
+- [ ] `clipboard `: paste a formatted text, a link, two files from Finder and a picture; a file shows its name; a password copied from the password manager is not there
+- [ ] a pasted DOI: its row is there at once, and the row from Zotero joins without moving the highlight
+- [ ] `doi `: finds the selected text, the page in front and the copied text; `cmd+.` on a selected reference offers the paper actions
+- [ ] Copy Reference: the alert with a long reference is readable; Find in Zotero selects the item; without Wi-Fi, Copy BibTeX says that doi.org could not be reached
+- [ ] `cmd+.` with a PDF in Preview: the file is a row with its actions; then VS Code, Word, Skim, Zotero and a PDF in the browser; no such row for a new document, a web page, a terminal or Finder
+- [ ] Copy Path on a key of its own, in Preview and in Finder
+- [ ] Append to Clipboard on a key: two quotes from Preview, the browser and Word, then pasted; refused after copying a file, a screenshot or a password, with the clipboard unchanged
+- [ ] `zellij `: the states are right, a pick goes to the WezTerm pane with the session, a detached one attaches, an exited one comes back with its tabs; New Session from `new `; Kill and Delete ask first
+- [ ] `vpn `: Proton VPN is there and Tailscale is not; a pick connects it or says what to do; after disconnecting it stays off
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database

@@ -265,3 +265,33 @@ describe("the urlEvents service", () => {
         assert.deepEqual(calls[1], ["commandlayer", null])
     })
 })
+
+describe("Create Apple Shortcut", () => {
+    const row = { kind: "command", id: "demo.run", label: "Demo: Run / now", command: "demo.run" }
+
+    it("signs and opens a shortcut with the link, under the command's name", async () => {
+        const { kernel, host } = launcher(ON)
+        const done = kernel.executeCommand("urlhandler.createShortcut", { row: { ...row, args: { name: "a & b" } } })
+        await tick(); await tick()
+        assert.match(JSON.stringify(host.labels()), /Yes/)
+        assert.equal(host.execs.length, 0)
+        await host.pick("Yes")
+        await done
+        assert.equal(host.execs.length, 1)
+        const [{ command, args, options }] = host.execs
+        assert.equal(command, "/bin/sh")
+        assert.equal(args.at(-1), "Demo Run now")
+        assert.match(args[1], /shortcuts sign .*&& \/usr\/bin\/open/s)
+        assert.ok(options.input.includes("<string>hammerspoon2://commandlayer?command=demo.run&amp;args=%7B%22name%22%3A%22a%20%26%20b%22%7D</string>"))
+    })
+
+    it("says why when it cannot be signed", async () => {
+        const { kernel, host } = launcher(ON)
+        host.exec = async () => ({ code: 1, stdout: "", stderr: "no account\n" })
+        const done = kernel.executeCommand("urlhandler.createShortcut", { row })
+        await tick(); await tick()
+        await host.pick("Yes")
+        await done
+        assert.deepEqual(host.alerts, ["The shortcut could not be made: no account"])
+    })
+})

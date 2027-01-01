@@ -1874,16 +1874,44 @@ The owner made one shortcut with two automations, an app that opens and a time o
 - Notifications are closed through `hs.ax`, as ShutUpMac does. Only an action whose whole name is Close or Clear All is run, never a button of the app. Not tried on macOS 27.2.
 - A new order of favorites is written once the launcher has closed, as writing the settings closes it.
 
+## [2027-01-01] done | What Maccy keeps, as rows (0.141.0)
+`clipboard ` reads Maccy's database, read only: Maccy has no AppleScript or URL scheme, and its actions for Shortcuts give one copy at a time. macOS should ask for access to data from other apps; not seen yet. The table layout comes from Maccy's published source, and the owner's history was not opened.
+- A pick goes through `quickOpen.acceptWithoutHistory`, and the recent commands, favorites and keys leave such a row out, so nothing of a copy is kept.
+
+## [2027-01-01] done | A command becomes an Apple shortcut
+Owner: "could we offer a action to setup a apple shortcut ?". "Create Apple Shortcut" on a command writes a file with the actions URL and Open URLs, signs it with `shortcuts sign` and opens it, and the person clicks Add. A first file made by hand was signed and accepted by Shortcuts on macOS 27.2. Shortcuts documents no link that fills in a new shortcut, and no way to set its automation from outside, so the person adds that.
+- The manual of `shortcuts` (2021) says that the mode people-who-know-me signs on the Mac; Apple's guide says that Apple gets a copy. The question before it says so.
+
+## [2027-01-01] decision | One overview of plugins, Spoons and extensions
+Owner: "we kind of have one big feature plugin spoon extension overview to work on". `devdocs/plugin-inventory.md` went into it, brought up to date: 105 plugins, of which 26 are parts of the launcher, 8 have some core of their own and 71 pass on. The overview is kept on the owner's Mac and is not published, as it also holds the notes on other launchers.
+
+## [2027-01-01] done | The launcher is in the awesome-hs2 list
+The entry is in https://github.com/hugoh/awesome-hs2, seen in its README today. The topic is closed.
+
+## [2027-01-01] done | Papers by DOI or arXiv number (0.143.0)
+New plugin `papers` with the prefix `doi `, and `lib/papers.js`, which reads the identifiers. Not `paper `, as that would catch a search such as "paper draft". The BibTeX and the reference come from doi.org, which is asked only when the person picks one of the two commands. 8 real requests: 6 gave the text, 2 the right message. 4 of 4 DOIs were found in the owner's library, read only.
+- Adding a paper to Zotero is not built: the address that takes BibTeX without an account is not in Zotero's documentation and does not look for duplicates, and the local API takes finished items, not a DOI. The browser connector does it.
+- DataCite uses APA for a style that it does not know, and does not say so.
+
+## [2027-01-01] decision | One public list of features, sorted by who does the work
+Owner: "it could also be one huge list, and plugin we have is just features already buildt", and "this list should also hold what we havnt. build or decided against, since i may change my mind regarding them". `devdocs/features.md` has them by topic. What no tool does, such as notes of our own, is not built here: it becomes a Spoon first, and a plugin passes on to it. Eight plugins have some logic of their own and are marked as exceptions.
+
+## [2027-01-01] done | The open document, Append to Clipboard, Zellij and VPN (0.144.0)
+- The file in the window in front is an item, read through Accessibility (`AXDocument`) with at most 0.1 s for each of two requests. Commands that leave a file as it is take it by themselves; Rename, Move to and Compress do not. Changed: from the palette those commands use the open document at once, where they asked before.
+- Append to Clipboard gives plain text, and changes nothing when the copy is private, a file or a picture.
+- Zellij: a pick goes to the WezTerm pane that shows the session. Which one it is comes from Zellij's cache folder, which is not documented; without it the pick attaches in a new tab. `zellij options --attach-to-session` puts an empty session in the place of an exited one, so `zellij attach` is used.
+- VPN: `scutil --nc` lists and starts connections; reports of 2017 and 2018 say that it lacks IKEv2 connections made in System Settings. Without a name that it knows it waits for ever, so the connection is looked up first. Proton VPN is listed; no documented way to control it from outside was found, and no VPN was switched in a test.
+
 ## [2027-01-01] decision | Five extensions of the core
 Owner: "yes i like all extensions. we can also still later change aspects of them. but lets build them", and "i think i also want the pass result on now". This replaces the earlier "not yet". The plan, with what is open, is `devdocs/core-extensions.md`.
 
-## [2027-01-01] done | The item that a command returns goes to the next (0.141.0)
+## [2027-01-01] done | The item that a command returns goes to the next (0.145.0)
 In `runCommands`, by kind, as if it had been picked. No new word or field; what `run` may return is now written down in `devdocs/design.md`.
 - An item that the next command refuses by its `when` stops the sequence, as for a key on a row. Otherwise the command would act on the Finder selection in its place.
 - For the same reason a command that gives an item has to return a `code` when it fails. The image commands returned nothing or a list of paths; they now give a `file`, and `{ code: 1 }` when a picture failed, also when others were made.
 - `files.compress` gives its archive. Other commands that make a file can follow when a sequence needs them.
 
-## [2027-01-01] done | A modifier as a key (0.142.0)
+## [2027-01-01] done | A modifier as a key (0.146.0)
 `shift shift` is VS Code's spelling (release notes of 1.54). One tap, `cmd` or `rightcmd`, is ours, as VS Code has none. A tap and the pause between two are at most 0.3 seconds, a guess to be tried on screen.
 - The Spoon ModifiersBinding was not taken: the key would then be set in `init.js` and not in `keybindings.json`.
 - One watcher hears the modifiers, the other keys and the clicks. A second watcher that runs only while a modifier is down would hear less, but macOS keeps no order between two, and `cmd+c` could then count as a tap. It only listens, so no key is held up.
@@ -1892,13 +1920,13 @@ In `runCommands`, by kind, as if it had been picked. No new word or field; what 
 ## [2027-01-01] decision | The way into the other three extensions
 Owner: sending the text by `shift+cmd+k`; marking by "tab but make configurable"; return with marks shows the actions; the grid "anyway. we can later change it", drawn by RichChooser.
 
-## [2027-01-01] done | The typed text goes to a command (0.143.0)
+## [2027-01-01] done | The typed text goes to a command (0.147.0)
 `quickOpen.sendText` opens a panel over the list, drawn as the actions of a row are.
 - It lists the commands for an item of kind `text`, but not those for any item, and every row of the first list whose command still needs a text. `quickOpen.fallbacks` does not limit it, `quickOpen.without` does.
 - A command that takes a text both ways is listed once, with the item.
 - The check of a command sees the text before the panel lists it. A check that fails because an earlier answer is missing lists the command, and is made again when it runs.
 
-## [2027-01-01] done | Several rows, then one action (0.144.0)
+## [2027-01-01] done | Several rows, then one action (0.148.0)
 `tab` runs `quickOpen.toggleSelection`, an entry of the shipped keybindings. The field of an argument is `canPickMany`, VS Code's word in its quick pick; the plan had `many`.
 - `run` gets a list also for one item, so a command has one case to write. A call with one item still works, as the kernel makes the list.
 - Return with a selection opens the actions (owner). A single selected row has all its actions, two or more only those for several.
@@ -1907,7 +1935,7 @@ Owner: sending the text by `shift+cmd+k`; marking by "tab but make configurable"
 - The five copies of the code that reads the paths of an item are now `lib/paths.js`.
 - The contract has a new field, so it waits for a tag.
 
-## [2027-01-01] done | A list as a grid, the launcher's part (0.145.0)
+## [2027-01-01] done | A list as a grid, the launcher's part (0.149.0)
 A list names the presenter `grid`, as it could name `keyPanel`; a plugin has no new field. RichChooser draws it with its layout `grid`, and without that layout the list stays a list.
 - A list reached by its prefix is now drawn by its own presenter when that one takes typing. Before, only `quickOpen` with `picker` did that.
 - `listsOnly` keeps questions out of the tiles: Yes and No as two large tiles would help nobody.

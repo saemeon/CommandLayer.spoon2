@@ -7,7 +7,7 @@ This page explains what needs a word. Every plugin, prefix and setting is in the
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
 
 - The launcher: [Lists and prefixes](#lists-and-prefixes), [Keys](#keys), [Actions](#actions), [Order of the rows](#order-of-the-rows), [Voice](#voice)
-- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Sums and dates](#sums-and-dates), [Colours](#colours), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Online accounts](#online-accounts)
+- What it reaches: [Windows](#windows), [Menu items of an app](#menu-items-of-an-app), [Files](#files), [Pictures](#pictures), [PDFs](#pdfs), [Text and questions](#text-and-questions), [What you copied before](#what-you-copied-before), [Notes](#notes), [Obsidian](#obsidian), [Zotero](#zotero), [Papers by DOI](#papers-by-doi), [Sums and dates](#sums-and-dates), [Colours](#colours), [Calendar and reminders](#calendar-and-reminders), [Browser](#browser), [Videos](#videos), [Sending files, links and text](#sending-files-links-and-text), [Apps](#apps), [System commands](#system-commands), [Displays and keyboard layouts](#displays-and-keyboard-layouts), [Docker](#docker), [Zellij](#zellij), [VPN](#vpn), [Online accounts](#online-accounts)
 - With other Spoons: [Timers, text from the screen and more](#timers-text-from-the-screen-and-more), [WiiM speakers](#wiim-speakers), [Films and series](#films-and-series), [Effects](#effects)
 - When something is missing: [Programs](#programs), [States](#states), [Plugins that are off](#plugins-that-are-off), [More Spoons](#more-spoons), [Permissions](#permissions)
 
@@ -32,7 +32,7 @@ These work while the launcher is open:
 | `cmd+shift+p`, `cmd+o` | Commands |
 | `cmd+p` | Files |
 | `cmd+r` | Recent projects, tabs, windows and apps |
-| `cmd+.` | Context: actions for the page, selection and window in front |
+| `cmd+.` | Context: actions for the page, selection, open document and window in front |
 | `cmd+k` | Actions for the selected row |
 | `tab` | Selects the row, to act on several |
 | `shift+cmd+k` | Sends the text you typed to a command |
@@ -56,7 +56,7 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 
 "Configure Command" opens the settings window at a command, where it has its alias, its keys and its switch. "Configure Plugin", on a command or a list, opens the page of the plugin that brings it.
 
-"Copy Link", on a command, copies an address that runs it, with its arguments when the row has some. A Stream Deck, Karabiner, a shortcut or a note can open it. It is there while the plugin URL Handler is [on](#plugins-that-are-off). Links run only the commands in `urlhandler.commands`. For another command the launcher asks first, and adds it to that list when you say Yes. Any web page can then open such an address with arguments of its own, so allow no command that runs what its arguments say, such as `shell.run`.
+"Copy Link", on a command, copies an address that runs it, with its arguments when the row has some. A Stream Deck, Karabiner, a shortcut or a note can open it. It is there while the plugin URL Handler is [on](#plugins-that-are-off). Links run only the commands in `urlhandler.commands`. For another command the launcher asks first, and adds it to that list when you say Yes. Any web page can then open such an address with arguments of its own, so allow no command that runs what its arguments say, such as `shell.run`. "Create Apple Shortcut" makes a shortcut of Apple's Shortcuts with the same address.
 
 A command can also run [on an event](events.md#commands-on-an-event), for example when a display is connected.
 
@@ -211,6 +211,14 @@ These work on the files selected in Finder, and with `cmd+k` on any file:
 - "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
 - "Compress" makes a zip file beside the files. Several files become `Archive.zip`.
 
+### The open document
+
+`cmd+.` also lists the file that is open in the window in front, such as a PDF in Preview. All actions of a file work on it, without a way through Finder: copy its path, show it in Finder, send it, or open it with another app.
+
+"Copy Path", "Copy", "Reveal in Finder", "Quick Look", "Open in Editor", "Open in Terminal" and "Open With…" take it by themselves, also on [a key of their own](configuration.md#keys). In Finder they take what is selected there. To take another file, find it with `cmd+p` and press `cmd+k`. "Rename…", "Move to…" and "Compress" take the open document only from `cmd+.`.
+
+The app has to tell macOS which file it shows, and not every app does. Nothing is listed for such an app, for a new document that is not saved, for a web page, and for the folder of a terminal.
+
 ### New files and folders
 
 `new ` lists all that makes something new: a file, a folder, a note, a task, a reminder, a browser tab, and what your other plugins have. Type on to find one, such as `new folder`.
@@ -276,6 +284,16 @@ Split and Make Smaller need [qpdf](https://qpdf.readthedocs.io): `brew install q
 - "Insert Snippet…" pastes a text of your own, with today's date, the clipboard or your answer filled in. You write them in [the settings](configuration.md#snippets), and each is also a row in the launcher. To have a text appear while you type, such as your name for `;sig`, load the Spoon [Snippets](https://github.com/treyg/hs2-spoons). Its snippets are then in the launcher too.
 - `claude `, `chatgpt `, `gemini ` and `perplexity ` ask what you type. "Ask about Selected Text…" asks about the selected text, with [your own questions](configuration.md#files) in `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts`. ChatGPT and Perplexity open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. Gemini takes no question in its address: the question is copied, and you paste it into the page.
 
+### Collecting quotes
+
+"Append to Clipboard" adds the selected text to the text that you copied, so several quotes from a paper can be pasted at once. Copy the first one with `cmd+c`, then select the next and append it, and so on. To start afresh, copy with `cmd+c` again. Give it [a key](configuration.md#append-to-the-clipboard), and it works without the launcher.
+
+- A blank line stands between two texts. `selection.appendSeparator` changes that.
+- The result is plain text: the formatting of the first copy is gone.
+- It changes nothing, and says why, when nothing is selected, when you copied files or a picture, and when the copy is a private one of a password manager. A selection can have 50,000 characters.
+- Some apps do not tell macOS what is selected. There it says "No text selected".
+- A clipboard history such as Maccy keeps every step: the first quote, the first two, and so on.
+
 ### Translating
 
 - Type a text and its language, such as `good morning in german` or `guten Morgen auf Englisch`. When you stop typing, the translation is a row. Pick it to copy it. The name of the language has to be the last word. A text that starts with a number is left to [units and dates](#sums-and-dates).
@@ -294,6 +312,22 @@ Select a text in any app and pick "Fix Spelling and Grammar", "Improve Writing" 
 - When you select something else before the answer is there, the answer is copied and not pasted.
 
 It needs macOS 27 with Apple Intelligence. Accept the model's terms once with `sudo fm license`. On a Mac without it, "Rewrite Selected Text…" says what is missing, and the others are not shown.
+
+## What you copied before
+
+`clipboard ` lists what the app [Maccy](https://maccy.app) keeps of your clipboard: texts, links, files and pictures, the latest first. Pinned copies say so. Type words of a text to find it. The words of a picture are found too, if Maccy recognised them.
+
+- Return pastes the copy into the app in front, a text with its formatting. The copy is then on the clipboard.
+- `cmd+k` has Copy, and what fits a link, a file or a text, such as Open in Browser or Translate. A text of more than 10,000 characters has only Paste and Copy.
+- "Clipboard History" opens Maccy's own window, where you pin and delete copies.
+
+It lists the 200 latest copies and all pinned ones. `maccy.limit` changes the number. The first 2,000 characters of a text are searched.
+
+**What is private.** Maccy does the keeping, and the launcher only reads. It writes nothing to Maccy's history and remembers nothing of it: not what you picked, not what you typed to find it. Only if you close it without a pick, your text is there again for 90 seconds, as in every list. What Maccy is told to ignore is not in its history, so it is not in this list either. Maccy leaves out what password managers mark as private. A password that you copied from elsewhere is in both, until you delete it in Maccy.
+
+The copies are not in the first list. `maccy.showInFirstList` puts the ones that match there, once you typed three letters. An old password can then appear while you look for something else.
+
+**The permission.** Maccy's history is in a folder that macOS protects. When you open the list for the first time, macOS asks whether Hammerspoon 2 may access data from other apps. Without your yes the list says that it may not read the history. macOS can ask again after Hammerspoon 2 was quit. Full Disk Access also allows it, but gives Hammerspoon far more than this list needs.
 
 ## Notes
 
@@ -317,6 +351,31 @@ These three use the vault that you opened last. `obsidian.vault` names another o
 `zotero ` shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. Return shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
 
 Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applications on this computer to communicate with Zotero". The launcher only reads your library. Group libraries are not searched.
+
+## Papers by DOI
+
+Type or paste a DOI or an arXiv number in the first list, and the paper is a row. Return opens its page. `cmd+k` has the rest:
+
+- "Copy BibTeX" copies its entry for LaTeX.
+- "Copy Reference" copies it as a formatted reference, in the style of `zotero.style`.
+- "Open PDF on arXiv", for a paper of arXiv.
+- "Find in Zotero" shows it in your library. A paper that is there already also has its own row, with its title.
+
+`doi ` with nothing typed lists the paper that you selected, else the one of the page in front, else the one you copied. So do the commands, such as "Paper: Copy BibTeX", so you can give one a key. They are also under `cmd+k` on a tab, a link and a text that names one paper, for example the selected text in `context `. In a longer text a DOI is found too, such as at the end of a reference. `doi ` also says when the paper is not in your Zotero library.
+
+| What is read | Example |
+| --- | --- |
+| A DOI | `10.1257/aer.20181169`, `doi:10.1257/aer.20181169`, `https://doi.org/10.1257/aer.20181169` |
+| An arXiv number | `2301.01234`, `arXiv:2301.01234v2`, `math/0301234`, `https://arxiv.org/abs/2301.01234` |
+| The address of a publisher with the DOI in it, in `doi ` and under `cmd+k` | `https://www.aeaweb.org/articles?id=10.1257/aer.20181169` |
+
+- Many publishers have no DOI in their addresses, such as ScienceDirect, JSTOR and Nature. Select or copy the DOI on the page.
+- The first list takes only what is clearly a paper. `10.5000/2` is a sum there, and a number such as `1012.5000` is a number. With `doi ` or `arxiv:` before it, each is read as a paper.
+- To add a paper to Zotero, open its page and save it with the Zotero Connector of your browser.
+
+**What is sent.** Nothing while you type, except the question to Zotero on this Mac. "Copy BibTeX" and "Copy Reference" send the DOI to doi.org, which passes the request on to the service where the DOI is registered: Crossref for most journals, DataCite for arXiv. As with every website, they see your IP address. The request has no name, no email address and no account. Opening a page or a PDF is a visit in your browser.
+
+**What comes back.** The entry and the reference are as the publisher registered them, so check names, capitals and the key. The entry is always that of the newest version of an arXiv paper. DataCite uses APA for a style that it does not know, and does not say so. You are told when a DOI is not known, when there is no BibTeX for it and when there is no connection.
 
 ## Sums and dates
 
@@ -465,6 +524,29 @@ By voice, say "start focus", then pick. To say the name of a shortcut, such as "
 
 It works with OrbStack, Docker Desktop and any other app that brings the `docker` command. That app has to run.
 
+## Zellij
+
+`zellij ` lists your sessions of [Zellij](https://zellij.dev), with the running ones first and the newest of them on top. The second line says whether a terminal shows the session (Attached) or not (Detached). An exited session has ended, but Zellij can bring it back.
+
+- Pick a session to go to it. If a pane of WezTerm shows it, the launcher goes to that pane. Otherwise it attaches in your [terminal](reference.md#terminal).
+- "New Session…" asks for a name. It is in the list `new ` too.
+- `cmd+k` has Kill Session for a running one and Delete Session for an exited one. Both ask first. What runs in a session ends when you kill it, and a deleted session cannot be brought back.
+
+Zellij itself cannot bring back an exited session whose name starts with a dash.
+
+## VPN
+
+`vpn ` lists the VPN connections of this Mac, with the connected ones first. Pick one to connect it, or to disconnect it when it is connected. The launcher then waits and tells you what came of it.
+
+| Connection | In the list |
+| --- | --- |
+| L2TP and Cisco IPSec, made in System Settings | yes |
+| Of an app, such as Proton VPN | yes, but the app decides whether another program can connect it |
+| IKEv2, made in System Settings | no: macOS's tool `scutil` does not know it. Use System Settings > VPN |
+| Tailscale | no: it has [a plugin of its own](reference.md#tailscale). It is here only when that plugin is off or the command `tailscale` is missing |
+
+If a connection of an app does not connect, connect it in the app: `cmd+k` has Open Its App. Proton VPN describes no way for other programs to connect it. An app can also connect again by itself after you disconnect. Turn that off in the app.
+
 ## Online accounts
 
 These plugins are off at first. Switch one on in the settings window, make a token on the service's own page, and enter it with "Set Token…". It is kept in the [Keychain](configuration.md#keys-and-tokens).
@@ -579,5 +661,6 @@ macOS asks for most of these when a feature first needs them. It never asks for 
     - **Accessibility** in older versions.
 - **Automation**, per app: the browser (tabs), Finder, Terminal, Notes, Calendar, and System Events (restart, shut down, log out, dark mode).
 - **Full Disk Access**: only for the browser's bookmarks and history.
+- **Data from other apps**: only for [what you copied before](#what-you-copied-before), which Maccy keeps.
 - **Calendars** and **Reminders**: only for your events, and to list, add and complete reminders.
 - For a Spoon: the **Microphone** (VoiceInput), **Screen Recording** (TextCapture) the **Local Network** (WiiM), and **Notifications** (Timers), which you give in Hammerspoon's settings. Without it a timer only plays its sound.

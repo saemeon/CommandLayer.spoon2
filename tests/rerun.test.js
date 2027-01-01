@@ -164,6 +164,16 @@ describe("rerun", () => {
         assert.deepEqual(made.host.labels(), ["Plain"])
     })
 
+    it("leaves out an action on a row that leaves nothing behind, also among several", async () => {
+        const made = launcher()
+        await made.pick("Plain")
+        const secret = { kind: "text", text: "secret", command: "quickOpen.acceptWithoutHistory" }
+        made.got.declaration.picked({ command: "demo.find", args: { query: secret } })
+        made.got.declaration.picked({ command: "demo.find", args: { query: [{ kind: "text", text: "open" }, secret] } })
+        await made.recent()
+        assert.deepEqual(made.host.labels(), ["Plain"])
+    })
+
     it("says that nothing has been run yet: an alert, and a row that cannot be picked", async () => {
         const made = launcher()
         await made.last()

@@ -6,6 +6,8 @@
 const LIMIT = 20
 const NOTHING = "Nothing has been run yet"
 
+const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
+
 const isItem = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
 
 /**
@@ -46,7 +48,8 @@ function plugin(cl) {
     let recent = []
 
     function picked({ command, args }) {
-        if (!replayable(command)) return
+        // An action on a row that leaves nothing behind has that row, with its text, as an argument.
+        if (!replayable(command) || Object.values(args).flat().some((value) => value?.command === WITHOUT_HISTORY)) return
         const key = `${command} ${identity(args)}`
         recent = [{ key, command, args: { ...args } }, ...recent.filter((entry) => entry.key !== key)].slice(0, LIMIT)
     }

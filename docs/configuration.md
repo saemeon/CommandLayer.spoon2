@@ -8,6 +8,7 @@
 - [Links](#links)
 - [Placeholders](#placeholders)
 - [Snippets](#snippets)
+- [Append to the clipboard](#append-to-the-clipboard)
 - [New files](#new-files)
 - [Rewriting a text](#rewriting-a-text)
 - [Shell commands](#shell-commands)
@@ -198,6 +199,14 @@ What one command makes, the next one gets. This key makes the picture selected i
 
 Resize, Convert and Rotate Image and Compress give their new file. After any other command, the next one takes what is in front, as it does alone. If a picture could not be changed, nothing is sent.
 
+**A key for the open document.** This key copies the path of the file in the window in front, and in Finder the paths of what is selected:
+
+```json
+{ "key": "ctrl+alt+p", "command": "files.copyPath", "global": true }
+```
+
+`files.revealInFinder`, `files.quickLook`, `files.copy`, `files.openInEditor`, `files.openInTerminal` and `system.openWith` work the same way. Without [an open document](using.md#the-open-document) they ask for a file.
+
 ## Links
 
 ```json
@@ -290,6 +299,20 @@ Texts that you write often. Pick one in the launcher and it is pasted into the a
 - "Insert Snippet…" shows only the snippets. A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Signature" }`.
 - A snippet does not appear by itself while you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows the snippets that you gave it beside your own. It pastes them as they are, without placeholders. The Spoon's own `!date`, `!time` and `!ts` are not shown.
 - If [Raycast](https://www.raycast.com) keeps your snippets, "Search Snippets" opens its search.
+
+## Append to the clipboard
+
+[Append to Clipboard](using.md#collecting-quotes) has no key at first. This one, in `keybindings.json`, works in every app:
+
+```json
+{ "key": "ctrl+alt+c", "command": "selection.appendToClipboard", "global": true }
+```
+
+What stands between two texts is a setting, a blank line at first. `\n` is a new line:
+
+```json
+"selection.appendSeparator": "\n\n---\n\n"
+```
 
 ## New files
 

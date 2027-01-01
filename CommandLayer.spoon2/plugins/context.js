@@ -1,5 +1,5 @@
 // What the world points at now, as rows: what is selected in Finder, the page in front, the
-// selected text and the window in front. The commands on each come from the other plugins.
+// selected text, the open document and the window in front. The commands on each come from the other plugins.
 
 "use strict"
 
@@ -11,6 +11,7 @@ const SUBJECTS = [
     { key: "finderSelection", describe: (item) => joined("In Finder", item.paths?.length > 1 ? `${item.paths.length} selected` : item.description) },
     { key: "activeTab", describe: (item) => joined("Page in front", item.description) },
     { key: "selectedText", describe: (item) => item.text?.trim().replace(/\s+/g, " ") },
+    { key: "openDocument", describe: (item) => joined("Open document", item.description) },
     { key: "focusedWindow", describe: (item) => joined("In front", item.description) },
 ]
 
@@ -30,9 +31,9 @@ module.exports = (cl) => {
 
     return {
         name: "context", displayName: "Context",
-        description: "Lists what you can do with what is in front of you: the Finder selection, the web page, the selected text and the window. The actions come from the other plugins.",
+        description: "Lists what you can do with what is in front of you: the Finder selection, the web page, the selected text, the open document and the window. The actions come from the other plugins.",
         sources: { context: { mode: "list", pickers: ["context"], rows } },
-        pickers: [{ name: "context", description: "What you are working on now: the Finder selection, the web page, the selected text and the window, with the actions for each.", title: "Context", prefix: "context ", placeholder: "Actions for what is in front", empty: "Nothing in front", order: "given" }],
+        pickers: [{ name: "context", description: "What you are working on now: the Finder selection, the web page, the selected text, the open document and the window, with the actions for each.", title: "Context", prefix: "context ", placeholder: "Actions for what is in front", empty: "Nothing in front", order: "given" }],
         keybindings: [{ key: "cmd+.", command: "quickOpen", args: { query: "context " } }],
     }
 }

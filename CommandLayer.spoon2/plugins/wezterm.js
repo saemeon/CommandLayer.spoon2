@@ -22,7 +22,7 @@ function folderOf(cwd) {
 /**
  * Reads what `wezterm cli list --format json` prints.
  * @param {string} stdout
- * @returns {{ pane: number, title: string, folder: string }[] | null} Null when it is not a list
+ * @returns {{ pane: number, title: string, folder: string, terminal?: string }[] | null} Null when it is not a list
  */
 function parsePanes(stdout) {
     let list
@@ -33,11 +33,11 @@ function parsePanes(stdout) {
     }
     if (!Array.isArray(list)) return null
     return list.filter((entry) => Number.isInteger(entry?.pane_id))
-        .map((entry) => ({ pane: entry.pane_id, title: entry.title || "WezTerm", folder: folderOf(entry.cwd) }))
+        .map((entry) => ({ pane: entry.pane_id, title: entry.title || "WezTerm", folder: folderOf(entry.cwd), terminal: entry.tty_name }))
 }
 
 function plugin(cl) {
-    /** @type {{ pane: number, title: string, folder: string }[]} */
+    /** @type {{ pane: number, title: string, folder: string, terminal?: string }[]} */
     let panes = []
     let readAt = -Infinity
     let reading = false
@@ -88,6 +88,18 @@ function plugin(cl) {
         await cl.host.applications.launchOrFocus(BUNDLE)
     }
 
+    // For another plugin that knows in which terminal its program runs: `terminals` are device
+    // paths such as /dev/ttys003. Answers whether a pane has one, and is quiet when none does.
+    async function focusTerminal({ terminals }) {
+        const bin = isRunning() && program()
+        if (!bin) return false
+        const result = await cl.exec(bin, [...CLI, "list", "--format", "json"])
+        const pane = (result.code === 0 && parsePanes(result.stdout) || []).find(({ terminal }) => terminals.includes(terminal))
+        if (!pane) return false
+        await focusPane({ pane })
+        return true
+    }
+
     return {
         name: "wezterm", displayName: "WezTerm",
         description: "Lists the open panes of the terminal app WezTerm and goes to the one you pick. Asks WezTerm's command line tool.",
@@ -98,7 +110,7 @@ function plugin(cl) {
             id: "wezterm.focusPane", title: "Focus Pane", category: "WezTerm", icon: { symbol: "terminal" }, palette: false,
             args: { pane: { kind: "weztermPane", pick: "wezterm.panes", placeholder: "Which pane", empty: "No panes" } },
             run: focusPane,
-        }],
+        }, { id: "wezterm.focusTerminal", run: focusTerminal }],
         sources: {
             "wezterm.panes": { mode: "list", kinds: ["weztermPane"], pickers: ["root", "recent"], rows },
         },

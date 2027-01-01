@@ -23,6 +23,7 @@ A prefix of a word ends with a space.
 | `calendar ` | Calendar | [Calendar](#calendar) |
 | `chatgpt ` | ChatGPT: Ask… | [ChatGPT](#chatgpt) |
 | `claude ` | Claude: Ask… | [Claude](#claude) |
+| `clipboard ` | Clipboard | [Maccy](#maccy) |
 | `collection ` | Collection | [Collection](#collection) |
 | `color ` | Colours | [Colours](#colours) |
 | `context ` | Context | [Context](#context) |
@@ -30,6 +31,7 @@ A prefix of a word ends with a space.
 | `displays ` | Displays | [Displays](#displays) |
 | `do ` | Apple's Language Model: Do What I Say | [Apple's Language Model](#apples-language-model) |
 | `docker ` | Docker Containers | [Docker](#docker) |
+| `doi ` | Papers | [Papers](#papers) |
 | `downloads ` | Downloads | [Files](#files) |
 | `event ` | Event | [Calendar](#calendar) |
 | `files ` | Files | [Files](#files) |
@@ -71,7 +73,9 @@ A prefix of a word ends with a space.
 | `todoist ` | Todoist | [Todoist](#todoist) |
 | `uv ` | uv | [uv](#uv) |
 | `uv install ` | uv: Install Tool… | [uv](#uv) |
+| `vpn ` | VPN Connections | [VPN](#vpn) |
 | `windows ` | Open Windows | [Windows](#windows) |
+| `zellij ` | Zellij Sessions | [Zellij](#zellij) |
 | `zotero ` | Zotero Library | [Zotero](#zotero) |
 | `zoxide ` | zoxide | [zoxide](#zoxide) |
 
@@ -257,7 +261,7 @@ Prefix: `color `
 
 ### Context
 
-Lists what you can do with what is in front of you: the Finder selection, the web page, the selected text and the window. The actions come from the other plugins.
+Lists what you can do with what is in front of you: the Finder selection, the web page, the selected text, the open document and the window. The actions come from the other plugins.
 
 Prefix: `context `
 
@@ -472,9 +476,16 @@ Prefix: `linear `
 
 ### Maccy
 
-Opens the clipboard history of the app Maccy, which keeps, searches and pastes what you copied.
+Lists what the app Maccy keeps of your clipboard, and pastes a copy again. Maccy does the keeping; its history is only read, and the launcher remembers nothing of it. Opens Maccy's own window too.
 
 Needs Maccy: brew install --cask maccy.
+
+Prefix: `clipboard `
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `maccy.limit` | `200` | How many of the latest copies are listed. Pinned ones are always there. |
+| `maccy.showInFirstList` | `false` | Whether copies that match are in the first list too, once you typed 3 letters. An old password can then appear while you look for something else. |
 
 ### Media
 
@@ -549,6 +560,12 @@ Prefix: `spoons `
 | --- | --- | --- |
 | `spoons.methods` |  | Rows for methods of Spoons. A row calls a method, or shows what list returns and calls pick with the value you choose, then args. |
 | `spoons.skip` | `["CommandLayer","TextCapture"]` | Spoons whose actions are not offered, such as one that has a plugin of its own. |
+
+### Papers
+
+Opens the page or the arXiv PDF of a paper by its DOI or arXiv number, which you type, select or copy. Copies its BibTeX or its reference: only then it sends the DOI to doi.org, which asks the service where it is registered, such as Crossref or DataCite.
+
+Prefix: `doi `
 
 ### PDF
 
@@ -673,7 +690,11 @@ Warns when macOS blocks the key presses that the launcher sends, because a passw
 
 ### Selected Text
 
-Uses the text that is selected in any app: looks it up, searches the web for it or copies it. Look Up opens the Dictionary app.
+Uses the text that is selected in any app: looks it up, searches the web for it, copies it or adds it to what you copied. Look Up opens the Dictionary app.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `selection.appendSeparator` | `"\n\n"` | What Append to Clipboard puts between two texts. A blank line at first. |
 
 ### Settings Window
 
@@ -882,6 +903,12 @@ Needs The Spoon VoiceInput: Load it in your init.js: hs.spoons.use("VoiceInput",
 | `voice.prefixes` | `["watch"]` | The prefixes that you can say before a text, such as watch in “watch House”. |
 | `voice.silence` | `1.2` | For how many seconds you are quiet until what you said is sent, and twice as long for Dictate. 0 waits for the key. |
 
+### VPN
+
+Lists the VPN connections of this Mac that macOS lets other programs control, those of apps too. Pick one to connect it, or to disconnect it. Uses macOS's own tool scutil, which does not know IKEv2 connections made in System Settings.
+
+Prefix: `vpn `
+
 ### VS Code
 
 Runs commands of VS Code from any app, such as Command Palette, Go to File and New Terminal, and opens files at a line. Uses its menus and command line tool.
@@ -952,6 +979,14 @@ Needs yt-dlp: brew install yt-dlp ffmpeg.
 | `ytdlp.audioFormat` | `"m4a"` | The format of a sound. |
 | `ytdlp.folder` | `"~/Downloads"` | The folder for videos and sounds. |
 
+### Zellij
+
+Lists the sessions of Zellij, which splits a terminal into panes and keeps them when you leave. Goes to a session, makes a new one, and kills or deletes one. Uses Zellij's command line tool, in the terminal that you chose.
+
+Needs Zellij: brew install zellij.
+
+Prefix: `zellij `
+
 ### Zotero
 
 Finds items in your Zotero library by title, author, year or citation key. Shows one in Zotero, opens its PDF, and copies its citation key, DOI or reference. Zotero does the search, so it has to run. The library is only read.
@@ -963,7 +998,7 @@ Prefix: `zotero `
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `zotero.limit` | `50` | At most this many items in the list. |
-| `zotero.style` | `"apa"` | The style of a copied reference, by its id in Zotero's style repository, such as apa or chicago-author-date. Zotero must have it. |
+| `zotero.style` | `"apa"` | The style of a copied reference, by its id in Zotero's style repository, such as apa or chicago-author-date. Zotero must have it. Papers uses it too. |
 
 ### zoxide
 
