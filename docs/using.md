@@ -359,7 +359,10 @@ A few plugins that not many people need are switched off at first: IMDb, QR Code
 
 macOS asks for these when a feature first needs them.
 
-- **Accessibility**: windows and menu items of other apps, and keys sent to an app.
+- The control of other apps: their windows and menu items, and keys sent to an app. Its name depends on your macOS:
+    - **System & App Protection Override** from macOS 27.3 on. There, "Accessibility" is a setting of its own for assistive technology, and the launcher does not need it. You can allow single apps only; the launcher then controls those and no others. What you allowed before 27.3 stays allowed.
+    - **Device Control and Data Access** in macOS 27.0 to 27.2.
+    - **Accessibility** in older versions.
 - **Automation**, per app: the browser (tabs), Finder, Terminal and Notes.
 - **Full Disk Access**: only for the browser's bookmarks and history.
 - **Calendars** and **Reminders**: only for the list of events and for adding a reminder.

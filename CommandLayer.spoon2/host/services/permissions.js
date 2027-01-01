@@ -4,9 +4,22 @@
 
 const PANE = "x-apple.systempreferences:com.apple.preference.security?"
 
+/**
+ * What System Settings calls the permission to control other apps.
+ * @param {Record<string, number>} version macOS's, as `major` and `minor`
+ * @returns {string}
+ */
+function controlTitle({ major, minor }) {
+    // From 27.3 on, "Accessibility" is a setting of its own, for assistive technology only.
+    if (major > 27 || (major === 27 && minor >= 3)) return "System & App Protection Override"
+    return major === 27 ? "Device Control and Data Access" : "Accessibility"
+}
+
 const PERMISSIONS = {
     accessibility: {
-        title: "Accessibility", description: "Windows and menu items of other apps, and keys sent to an app.", pane: "Privacy_Accessibility",
+        get title() { return controlTitle(hs.appinfo.osVersionParts) }, description: "Windows and menu items of other apps, and keys sent to an app.",
+        // The address from before 27.3. Apple does not say whether 27.3 has another one.
+        pane: "Privacy_Accessibility",
         granted: () => hs.permissions.checkAccessibility() && hs.permissions.checkEventPosting(),
         request: () => hs.permissions.checkAccessibility() ? hs.permissions.requestEventPosting() : hs.permissions.requestAccessibility(),
     },

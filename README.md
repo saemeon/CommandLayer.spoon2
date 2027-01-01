@@ -298,7 +298,7 @@ Keys while the launcher is open, most of them as in VS Code:
 [More](docs/using.md)
 
 > [!WARNING]
-> With Accessibility allowed, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
+> Hammerspoon needs the permission to control other apps, which macOS calls [System & App Protection Override](docs/using.md#permissions) (before 27.3, Device Control and Data Access). With it, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents.
 
 ## Documentation
 
