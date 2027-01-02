@@ -13,7 +13,7 @@
 - [What a command requires](#what-a-command-requires)
 - [Other Spoons](#other-spoons)
 
-This page is about the launcher as a whole. The settings of a plugin, with examples, are on [its own page](plugins/README.md), and those of the launcher are in [Settings of the launcher](reference.md).
+This page is about the launcher as a whole. The settings of a plugin, with examples, are on [its own page](https://saemeon.github.io/CommandLayer.spoon2/plugins.html), and those of the launcher are in [Settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html).
 
 ## Settings window
 
@@ -27,7 +27,7 @@ The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock
 |---|---|
 | Changed | Everything you have changed |
 | General, Search, Appearance | The settings of the launcher itself. Search also has the aliases, the favorites and whether the first list offers fallbacks. General lists the keys you start with |
-| Voice | Everything on [voice](plugins/voice.md): its switch, settings and keys. The plugin Voice has the same page. Here only while VoiceInput is loaded |
+| Voice | Everything on [voice](https://saemeon.github.io/CommandLayer.spoon2/plugin-voice.html): its switch, settings and keys. The plugin Voice has the same page. Here only while VoiceInput is loaded |
 | Keybindings | Every key, with what it runs and when it works. Click a row to add or remove its keys. The settings for key sequences are folded on top |
 | Lists | For each list: its keys, sources, prefix, order and what comes first. New lists are made here. The lists of a plugin that is off are not shown |
 | Plugins | For each plugin, under its topic: what it needs and which permissions, its switch, its settings, its lists and its commands. A command has an alias, its keybindings and a switch, and so has each app on the page Applications |
@@ -36,7 +36,7 @@ The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock
 - The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
 - "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row. "Configure Command" and "Configure Plugin" open it at a command and at its plugin.
 - An entry of a list, such as a link or a shell command, is one row. Click it to edit it.
-- The pages of the plugins [Tasks](plugins/tasks.md) and [Snippets](plugins/snippets.md) show your entries as rows too, and write into their files.
+- The pages of the plugins [Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) and [Snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) show your entries as rows too, and write into their files.
 - A mistake in your files is counted at the top and shown at its setting. One in `<command>.requires` is only in the list of problems, as these settings have no field in the window yet.
 
 The window has no settings of its own. It reads what the launcher and the plugins declare, shows what your files say, and writes your change into them:
@@ -49,7 +49,7 @@ Your own plugins get a page too. See [Settings of a plugin](writing-plugins.md#s
 
 ### Keys and tokens
 
-Some plugins need a token or a key of an account, such as [Todoist, Notion, Linear and Slack](plugins/README.md#work-with-others). "Set Token…" asks for it in a dialog that hides it, and "Remove Token" takes it away. In the window these are the buttons Set… and Remove on the page of the plugin. The window shows only whether there is one.
+Some plugins need a token or a key of an account, such as [Todoist, Notion, Linear and Slack](https://saemeon.github.io/CommandLayer.spoon2/plugins.html#work-with-others). "Set Token…" asks for it in a dialog that hides it, and "Remove Token" takes it away. In the window these are the buttons Set… and Remove on the page of the plugin. The window shows only whether there is one.
 
 It is kept in macOS's Keychain and never in `settings.json`; one that you write there is shown as a mistake. Every Spoon and every plugin that you load can read what Hammerspoon keeps in the Keychain, so load only those that you trust. Other apps cannot read it.
 
@@ -67,10 +67,10 @@ hs.spoons.use("CommandLayer", {
 
 - `settings.json`: settings as in VS Code, for example `"quickOpen.iconTheme": "codicons"`. `"$schema": "./settings.schema.json"` turns on completion in an editor.
 - `keybindings.json`: a list of keys.
-- `tasks.json`: [your own tasks](plugins/tasks.md), in VS Code's format. "Open User Tasks" makes and opens it. Each task is a command.
-- `snippets/`: [your snippets](plugins/snippets.md), in VS Code's format.
+- `tasks.json`: [your own tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html), in VS Code's format. "Open User Tasks" makes and opens it. Each task is a command.
+- `snippets/`: [your snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html), in VS Code's format.
 - `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL. `js` works in Chromium browsers only: switch on View, Developer, Allow JavaScript from Apple Events there first.
-- `templates/`: files to [start a new file from](plugins/files.md#settings-for-new-files).
+- `templates/`: files to [start a new file from](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#settings-for-new-files).
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](writing-plugins.md#in-your-initjs).
 
 The launcher reloads the files when they are saved and shows mistakes in one alert. A wrong value is left out, and the rest counts. A file that cannot be read, for example because of a missing comma, does not count at all until you correct it: all settings are the defaults, or your own keys are gone and the default ones are back. "Show Problems" lists every mistake. A change to a plugin needs a reload of Hammerspoon.
@@ -82,7 +82,7 @@ The [files](#files) can lie in a repository of your dotfiles, so that every Mac 
 | Goes with the files | Stays on each Mac |
 |---|---|
 | `settings.json`, with your links, favorites and aliases | `state.json`: the rows you used and the texts you typed |
-| `keybindings.json` | `arrangements.json`: saved [window arrangements](plugins/windows.md#all-windows-at-once), which name the displays of this Mac and the titles of its windows |
+| `keybindings.json` | `arrangements.json`: saved [window arrangements](https://saemeon.github.io/CommandLayer.spoon2/plugin-windows.html#all-windows-at-once), which name the displays of this Mac and the titles of its windows |
 | `tasks.json`, `snippets/`, `sites/`, `templates/` and `plugins/` | `settings.schema.json` and `tasks.schema.json`: the launcher writes them anew when it loads |
 | | [Keys and tokens](#keys-and-tokens), in the Keychain. Set them on each Mac |
 | | The [permissions](using.md#permissions) of macOS, the right-click menu, and the folders whose tasks you allowed |
@@ -128,7 +128,7 @@ A plugin is switched on or off in the settings window, or in `settings.json` wit
 - `browser.application`: the bundle id of the browser that opens addresses. Empty, it is your default browser.
 - `browser.searchUrl`: where "Search the Web" goes. `%s` is your text.
 
-The names of the plugins are on the page [Plugins](plugins/README.md).
+The names of the plugins are on the page [Plugins](https://saemeon.github.io/CommandLayer.spoon2/plugins.html).
 
 ## Keys
 
@@ -207,11 +207,11 @@ This key copies the path of the file in the window in front, and in Finder the p
 { "key": "ctrl+alt+p", "command": "files.copyPath", "global": true }
 ```
 
-`files.revealInFinder`, `files.quickLook`, `files.copy`, `files.openInEditor`, `files.openInTerminal` and `system.openWith` work the same way. Without [an open document](plugins/context.md#the-open-document) they ask for a file.
+`files.revealInFinder`, `files.quickLook`, `files.copy`, `files.openInEditor`, `files.openInTerminal` and `system.openWith` work the same way. Without [an open document](https://saemeon.github.io/CommandLayer.spoon2/plugin-context.html#the-open-document) they ask for a file.
 
 ### Key sequences
 
-A key in `keybindings.json` can be followed by letters or digits. It needs `"global": true`. After the first key, tiles show the keys that can follow. They need the Spoon [KeyPanel](plugins/keypanel.md):
+A key in `keybindings.json` can be followed by letters or digits. It needs `"global": true`. After the first key, tiles show the keys that can follow. They need the Spoon [KeyPanel](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html):
 
 ```json
 { "key": "ctrl+alt+k h", "command": "workbench.showHome", "global": true },
@@ -267,7 +267,7 @@ Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmar
 
 ### A prefix of your own
 
-Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix at first. Give one to the lists that you open most, in the settings window or here. The names are in the last column of [Lists and prefixes](lists.md):
+Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix at first. Give one to the lists that you open most, in the settings window or here. The names are in the last column of [Lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html):
 
 ```json
 "pickers": {
@@ -280,11 +280,11 @@ Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix 
 - Type the prefix and the list opens at once. A word needs the space after it, else it takes every text that starts with its letters.
 - A prefix takes the texts that start with it out of the first list. With the prefix `color ` for **Colors**, `color pick` no longer finds a command of that name. Short ones get in the way less.
 - `"prefix": ""` takes a prefix away, also a shipped one.
-- A [link](plugins/quicklinks.md#your-own-links) can have a prefix too. A command cannot get one; give it [a key](#keys) or an alias.
+- A [link](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html#your-own-links) can have a prefix too. A command cannot get one; give it [a key](#keys) or an alias.
 
 ### Lists of commands
 
-`commands` gives a list a fixed set of commands. With `"presenter": "keyPanel"` they are drawn as tiles, and one key runs a command. This needs the Spoon [KeyPanel](plugins/keypanel.md); without it you get a list with a search field. The tiles do not take the focus from the app in front. In `settings.json`:
+`commands` gives a list a fixed set of commands. With `"presenter": "keyPanel"` they are drawn as tiles, and one key runs a command. This needs the Spoon [KeyPanel](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html); without it you get a list with a search field. The tiles do not take the focus from the app in front. In `settings.json`:
 
 ```json
 "pickers": {
@@ -318,7 +318,7 @@ Two such lists are included: Media: Show Controls, drawn as tiles, and Window: S
 
 ### A grid
 
-`"presenter": "grid"` shows a list as a grid, with the search field above it. This is for rows that you find by their picture, and needs the Spoon [RichChooser](plugins/richchooser.md) 0.24 or newer; without it you get the plain list. **Emoji**, **Icons** and **Screenshots** are grids. The arrow keys move in the grid, so left and right do not move in the text. `""` makes a grid a list again:
+`"presenter": "grid"` shows a list as a grid, with the search field above it. This is for rows that you find by their picture, and needs the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.24 or newer; without it you get the plain list. **Emoji**, **Icons** and **Screenshots** are grids. The arrow keys move in the grid, so left and right do not move in the text. `""` makes a grid a list again:
 
 ```json
 "pickers": { "files.downloads": { "presenter": "grid" }, "icons": { "presenter": "" } }
@@ -350,7 +350,7 @@ These settings are on the page Search of the settings window.
 | `quickOpen.smartCase` | `false` (default): capitals make no difference. `true`: once you type a capital, capitals and small letters must all be as in the title. Accents never count: `zurich` finds Zürich |
 | `quickOpen.matchStrictness`: how loose a fuzzy match can be | `medium` (default): most letters stand together or start words. `low`: they can be anywhere in the title, in their order |
 | `quickOpen.typoTolerance` | From `0` to `4` (default `2`): when nothing is found, so many mistakes in a word are allowed, one for every four letters. `settigns` finds System Settings |
-| `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. The launcher has many already, such as `restart, reboot`, `settings, preferences` and `and, &` ([the list](../CommandLayer.spoon2/core/synonyms.js)) |
+| `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. The launcher has many already, such as `restart, reboot`, `settings, preferences`, `and, &` and `plus, +` ([the list](../CommandLayer.spoon2/core/synonyms.js)) |
 | `ranking.usage`: which of the rows you used come first | `recency` (default): used last. `frequency`: used most. `frecency`: used often, where older use counts less |
 | `ranking.history` | How many of the rows you used come first (`50`), with nothing typed or where your use decides first |
 | `ranking.unused`: the order of the rows you did not use | `given` (default): as the list gives them, commands and apps by name. `alphabetical`: all by name |
@@ -377,11 +377,11 @@ The actions of `cmd+k` keep their place. What you used is kept in `state.json`.
 - An alias puts its command first when it is typed as it is.
 - Favorites come first in the first list while nothing is typed. `cmd+k` adds, moves and removes them. A list is `quickOpen` with its name as `picker`, or with the `keys` that lead to a group of keybindings; `icon` changes its icon.
 - Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
-- `quickOpen.without` switches commands off: no list shows them and [Voice](plugins/voice.md) does not find them. Their keys still run them. The switch of a command in the settings window writes it.
+- `quickOpen.without` switches commands off: no list shows them and [Voice](https://saemeon.github.io/CommandLayer.spoon2/plugin-voice.html) does not find them. Their keys still run them. The switch of a command in the settings window writes it.
 
 ## Look
 
-The Spoon RichChooser draws the list with headings and a theme: see [RichChooser](plugins/richchooser.md). Without it you get [the plain list](plugins/chooser.md). [Key Panel](plugins/keypanel.md) draws tiles.
+The Spoon RichChooser draws the list with headings and a theme: see [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html). Without it you get [the plain list](https://saemeon.github.io/CommandLayer.spoon2/plugin-chooser.html). [Key Panel](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html) draws tiles.
 
 ### Opening
 
@@ -423,32 +423,32 @@ Each of these plugins has entries of your own, in a setting or a file:
 
 | You want | Plugin |
 |---|---|
-| A link, or a search of a website | [Quicklinks](plugins/quicklinks.md) |
-| A text to paste | [Snippets](plugins/snippets.md) |
-| A command line, or a list made from what it prints | [Shell Commands](plugins/shell.md) |
-| A script | [AppleScript](plugins/applescript.md), [Shortcuts](plugins/shortcuts.md), [Raycast](plugins/raycast.md) |
-| A command for a text, a file, a folder or a link, in VS Code's format | [Tasks](plugins/tasks.md) |
-| A command for one web page | [Site Commands](plugins/sites.md) |
-| An email that you send often | [Share](plugins/share.md#emails-you-send-often) |
-| A file to start from | [Files](plugins/files.md#new-files-and-folders) |
-| A question for an AI, or a way to rewrite a text | [AI](plugins/ai.md), [Rewrite](plugins/rewrite.md) |
+| A link, or a search of a website | [Quicklinks](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html) |
+| A text to paste | [Snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) |
+| A command line, or a list made from what it prints | [Shell Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) |
+| A script | [AppleScript](https://saemeon.github.io/CommandLayer.spoon2/plugin-applescript.html), [Shortcuts](https://saemeon.github.io/CommandLayer.spoon2/plugin-shortcuts.html), [Raycast](https://saemeon.github.io/CommandLayer.spoon2/plugin-raycast.html) |
+| A command for a text, a file, a folder or a link, in VS Code's format | [Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) |
+| A command for one web page | [Site Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-sites.html) |
+| An email that you send often | [Share](https://saemeon.github.io/CommandLayer.spoon2/plugin-share.html#emails-you-send-often) |
+| A file to start from | [Files](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#new-files-and-folders) |
+| A question for an AI, or a way to rewrite a text | [AI](https://saemeon.github.io/CommandLayer.spoon2/plugin-ai.html), [Rewrite](https://saemeon.github.io/CommandLayer.spoon2/plugin-rewrite.html) |
 
 ### Placeholders
 
-They work in links, [templates for new files](plugins/files.md#settings-for-new-files), shell commands, [lists from a command line](plugins/shell.md#lists-from-a-command-line) and AppleScripts. [Your own tasks](plugins/tasks.md) and [snippets](plugins/snippets.md) have those of VS Code. In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
+They work in links, [templates for new files](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#settings-for-new-files), shell commands, [lists from a command line](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) and AppleScripts. [Your own tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) and [snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) have those of VS Code. In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
 
 Without a value, such as `${selectedText}` with nothing selected, nothing is opened, pasted or made. Only a shell command runs all the same, with an empty text in that place.
 
 | Placeholder | What it becomes |
 |---|---|
-| `${query}` | The text you type. Only in links and in [`spoons.methods`](plugins/spoons.md) |
+| `${query}` | The text you type. Only in links and in [`spoons.methods`](https://saemeon.github.io/CommandLayer.spoon2/plugin-spoons.html) |
 | `${selectedText}` | The selected text |
 | `${clipboard}` | The text you copied. A copy from a password manager is left out |
 | `${url}`, `${pageTitle}` | The page in front, in a browser |
 | `${date}` | Today, as `2027-01-31` |
 | `${date:D MMMM YYYY}` | Today in another form |
 | `${date+7d}`, `${date-1M:MMMM}` | Another day: here in a week, and the month before |
-| `${input:Which host}` | A text that you are asked for. In a list only in `args`; in tasks see [inputs](plugins/tasks.md) |
+| `${input:Which host}` | A text that you are asked for. In a list only in `args`; in tasks see [inputs](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) |
 | `${pick:one,two}` | A choice that you are asked for. In a list only in `args`, and not in tasks |
 
 Every other context key works as well. "Inspect Context Keys" lists them all with their value now.
@@ -519,7 +519,7 @@ hs.spoons.use("Timers", { source: "saemeon/Spoons2", start: true })
 hs.spoons.use("AutoQuit", { source: "saemeon/Spoons2", config: { apps: { "com.apple.Preview": 30 } }, start: true })
 ```
 
-RichChooser draws [the list](plugins/richchooser.md). KeyPanel draws the [tiles](plugins/keypanel.md) of the media controls and of key sequences. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](spoons/WiiM.md). VoiceInput listens for [Voice](plugins/voice.md). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](spoons/MediaStack.md). KeyboardLock, Timers and AutoQuit are small helpers; AutoQuit quits only the apps you name there, each after its minutes. All of them have [a page](plugins/README.md#spoons). Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
+RichChooser draws [the list](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html). KeyPanel draws the [tiles](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html) of the media controls and of key sequences. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](https://saemeon.github.io/CommandLayer.spoon2/spoon-WiiM.html). VoiceInput listens for [Voice](https://saemeon.github.io/CommandLayer.spoon2/plugin-voice.html). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](https://saemeon.github.io/CommandLayer.spoon2/spoon-MediaStack.html). KeyboardLock, Timers and AutoQuit are small helpers; AutoQuit quits only the apps you name there, each after its minutes. All of them have [a page](https://saemeon.github.io/CommandLayer.spoon2/spoons.html). Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
 
 [TextCapture](https://github.com/hugoh/TextCapture.spoon2) is by hugoh. It copies the text in an area of the screen:
 
@@ -527,4 +527,4 @@ RichChooser draws [the list](plugins/richchooser.md). KeyPanel draws the [tiles]
 hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spoon2/releases/latest/download/TextCapture.spoon2.zip" })
 ```
 
-To look for more, open [Find Spoons](plugins/findspoons.md). What a Spoon can do beside its own actions is a setting of [Other Spoons](plugins/spoons.md).
+[All Spoons that people have shared](https://saemeon.github.io/CommandLayer.spoon2/spoons.html), with what each brings to the launcher, are on the website. To look for more from the launcher, open [Find Spoons](https://saemeon.github.io/CommandLayer.spoon2/plugin-findspoons.html). What a Spoon can do beside its own actions is a setting of [Other Spoons](https://saemeon.github.io/CommandLayer.spoon2/plugin-spoons.html).

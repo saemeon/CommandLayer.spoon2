@@ -2113,6 +2113,20 @@ out of what it finds for Hammerspoon; their files are found.
 The owner typed "privacy and security" and did not find Privacy & Security. The two are a group in `core/synonyms.js`, for every
 list and both ways, and `&` counts as a word in a title. So nobody needs an alias for it.
 
+## [2027-01-02] decision | Generated pages are made for the website and not stored
+Asked by the owner: as in mkdocs, and nothing about a Spoon is kept by hand here.
+- The pages of the plugins and Spoons, the lists and the settings of the launcher are made in memory (`tools/generate-pages.js`) when the website is built. `docs/` has only what is written by hand. Written pages link to the address on the website, which the local build turns into its own pages.
+- The website has each page as Markdown too, for `llms.txt`, as GitHub has no longer all of them.
+- `npm run reference` is gone. `npm run versions` keeps `tools/plugin-versions.json` and refuses changed code without a new version.
+- The text of a Spoon is in the Spoon: at the top of `lib/commandlayer.js` what it does in the launcher, else the start of its overview. Version, actions and the line that loads it are read from Spoons2 too. Which Spoons have a page follows from what they bring, so the list and `tools/spoons.json` are gone, and with them the topics of our Spoons.
+- The page Spoons lists the accepted ones of awesome-hs2 (CC0), with version and author from each `spoon.json`. What one brings to the launcher is read from its `init.js`, which is never run. Without a network the build says so and lists ours only.
+- The website is also built each Monday, for new versions of the Spoons.
+
+## [2027-01-02] done | Which other signs people type as words
+551 titles on the owner's Mac were counted: after `…` the `&` is the most common sign, in 12. Added: `+` as "plus", for names such as
+Disney+, and plain quotes, dashes and spaces for the curly and fixed ones that Apple writes, as in Wi‑Fi and Don’t Allow. The
+last are folded like accents. Left out, as no title has them: `%`, `@`, `#` and `/` as words.
+
 ## [2027-01-02] done | 1Password and Bitwarden in Secrets (0.162.0)
 Owner: "install 1password and bitwarden, then add them". Installed with Homebrew: `op` 2.44.0 and `bw` 2026.11.2, without their apps and without an account. 1Password's app asks the person itself. Bitwarden's vault is opened by a session key: the launcher holds it in memory for 15 minutes without use, and gives it to `bw` as a variable. The master password is typed in macOS's dialog (`host.secrets.askOnce`) and goes to `bw` through its input. NordPass waits until someone wants it. Apple Passwords is left out: only the unofficial `apw` reads it, with a browser in the background.
 

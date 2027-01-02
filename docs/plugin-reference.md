@@ -29,7 +29,7 @@ reaches the world through `cl`. A person's own may call `hs`.
 | `categories` | A list of texts, such as `["Text"]`, the main one first. The settings window and the pages group the plugins by it. The shipped ones are in `tools/generate-pages.js`. |
 | `permissions` | `{ "<permission of macOS>": "what it is for" }`. |
 | `privacy` | What leaves the Mac, and where it goes. Left out when nothing does. |
-| `version` | Its own, such as `"0.1.0"`. The settings window shows it. A shipped plugin has to have one, and a change to its code raises it (`npm run reference` checks that). |
+| `version` | Its own, such as `"0.1.0"`. The settings window shows it. A shipped plugin has to have one, and a change to its code raises it (`npm run versions` checks that). |
 | `author` | Who wrote it, when it is not the launcher's author. |
 | `pickers` | A list of pickers. |
 | `panel` | A state that is shown and changed. See [Panel](#panel). |
@@ -405,7 +405,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 
 ## How a plugin gives to others
 
-Item kinds, context keys and the arguments of the commands are on [the page of each plugin](plugins/README.md), under "For keys and plugins of your own".
+Item kinds, context keys and the arguments of the commands are on [the page of each plugin](https://saemeon.github.io/CommandLayer.spoon2/plugins.html), under "For keys and plugins of your own".
 
 Commands as data: the settings `shell.commands` and `applescript.scripts` hold a person's own
 commands, and a keybinding can name `shell.run` or `applescript.run` with its `args`. `${key}`

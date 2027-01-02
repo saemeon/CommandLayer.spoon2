@@ -106,7 +106,9 @@ type 84 * 1.19 + 12
 
 This is for the plugins that come with the launcher, as their pages are made from this repository.
 
-For a plugin that comes with the launcher, `npm run reference` makes [its page](plugins/README.md) from the comment. Links are those of a page in `docs/plugins/`, and a line of the changelog has the form above.
+For a plugin that comes with the launcher, [its page](https://saemeon.github.io/CommandLayer.spoon2/plugins.html) is made from the comment when the website is built. Links are those of a page in `docs/plugins/`, such as `windows.md` or `../configuration.md`, and a line of the changelog has the form above. `npm run versions` refuses changed code without a new version.
+
+A Spoon that [brings a plugin](#from-a-plugin-to-a-spoon) has its text in the same form at the top of its `lib/commandlayer.js`.
 
 ## Actions on items
 
@@ -174,7 +176,7 @@ module.exports = (cl) => ({
 
 1. Save the file and run "Reload".
 2. A mistake in the declaration is in an alert, and later under "Show Problems".
-3. Errors while it runs are in Hammerspoon's console. The commands of the plugin [Developer Tools](plugins/developer.md) show the log, the value of each context key, and which source is slow.
+3. Errors while it runs are in Hammerspoon's console. The commands of the plugin [Developer Tools](https://saemeon.github.io/CommandLayer.spoon2/plugin-developer.html) show the log, the value of each context key, and which source is slow.
 
 To test a plugin without Hammerspoon, work in a clone of the repository: `tests/fakehost.js` stands in for the Mac, and each file in `tests/` is an example.
 
