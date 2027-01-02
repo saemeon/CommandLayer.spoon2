@@ -146,9 +146,9 @@ done when: the README and the documentation describe the launcher as it is now, 
 
 #### Checks by script in place of by eye
 done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
-The helpers and 62 checks are built (`npm run test:app`, `docs/write/reference.md`, "Tests"), and the open checks are sorted. What a
+The helpers and the checks are built (`npm run test:app`, `docs/write/reference.md`, "Tests"), and the open checks are sorted. What a
 script or a Node test shows is out of the lists below. The rest needs a person: a device, an account, a voice, a question of
-macOS, or an eye. `npm run test:keys` has 28 checks with real keys in TextEdit, all seen passing on 2027-01-02.
+macOS, or an eye. `npm run test:keys` has 32 checks with real keys and windows, all seen passing on 2027-01-02.
 - [x] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
 #### New Terminal in VS Code does nothing
@@ -217,7 +217,7 @@ Files, projects and git:
 
 Windows and other apps:
 - [ ] **Desktops**: Add Desktop, go to it and back, Remove Desktop; Mission Control opens for a moment each time and closes again
-- [ ] **Open Windows**: the window used before is first, a minimised one says so and comes out of the Dock when picked, one on another Space is reached
+- [ ] **Open Windows**: one on another Space is reached
 - [ ] with `"windows.provider": "raycast"`: Left Half through `cmd+k` on another window, Move to Next Screen. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
 - [ ] a shortcut of the Shortcuts app runs (you have none yet)
@@ -291,7 +291,7 @@ Search after the review (2027-01-02, 0.179.0):
 - [ ] **Search Text in Files** and Notion: while you type, the old rows do not flicker, and they go when an answer takes long
 
 Everyday commands (2026-12-29):
-- [ ] Sleep, Start Screen Saver, Toggle Dark Mode; Empty Trash asks first; Restart, Shut Down and Log Out ask first
+- [ ] Sleep, Start Screen Saver, Toggle Dark Mode
 - [ ] Start Dictation with the cursor in a text field
 - [x] **Emoji**: the grid opens fast, `lol` finds 😂, and a pick lands in the text field; typing stays quick
 - [ ] Emoji & Symbols opens in the browser, VS Code and Notes, and a pick lands in the text field
@@ -299,7 +299,7 @@ Everyday commands (2026-12-29):
 - [ ] cmd+k on Displays and on a list, Add to Favorites: both have their icon on top of the empty launcher
 - [ ] the page Applications in the settings window: an alias, a keybinding and the switch of an app
 - [ ] `quickOpen.screen` as `mouse`, with two screens
-- [ ] **Calendar** asks for access once and lists events, Show in Calendar goes to the day; Join Next Meeting; `remind tea in 20 min`
+- [ ] **Calendar**: Show in Calendar goes to the day; Join Next Meeting; `remind tea in 20 min`
 
 The command line tools (2026-12-29), each once its program is installed:
 - [ ] **tldr**: a command, its examples, one copied; Fortune
@@ -319,8 +319,8 @@ The key panels:
 - [ ] app icons on tiles look right (a picture made of the panel was grey with one)
 
 Apps, windows, dates and links (2027-01-01):
-- [ ] Restart on an app, also one with unsaved work; Force Quit asks first
-- [ ] Quit All Apps and Quit All but This leave Finder and Hammerspoon running, and an app can still ask to save; Hide Others
+- [ ] Restart on an app with unsaved work: the app asks first
+- [ ] Quit All but This: an app with unsaved work can still ask to save; Hide Others
 - [ ] Sleep Displays: they stay asleep. Toggle Hidden Files: Finder comes back with the change. Toggle Stage Manager works at once
 - [ ] Set Volume to…, also on a display whose volume macOS cannot change
 - [ ] after the update to macOS 27.3: the page that "Allow…" on the start page opens

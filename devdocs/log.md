@@ -2533,3 +2533,9 @@ From the review of 2 January (E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2).
 ## [2027-01-02] revisit | The prefix of Recent is `<` (owner, 0.181.0)
 
 It was `recent `. `<` looks like an arrow back and is the counterpart of `>`. No other list used it. As with `>`, no space is needed after it.
+
+## [2027-01-02] done | More of what was to see on screen is checked by script
+
+- Without the screen: the question of Quit All but This and which apps it asks, the number of events, a reminder added and completed (and removed again), the newest screenshot, the notes. The last two were skipped on this Mac: no screenshot in the folder, and Hammerspoon may not control Notes.
+- With real windows, after the dialog: Restart and Force Quit on Calculator, `cmd+.` with a PDF in Preview, a minimised window picked in Open Windows, an arrangement on one display, a screenshot pasted as a file.
+- Once, Calculator was not in front 10 s after Restart. It did not happen again in seven tries, so nothing was changed.

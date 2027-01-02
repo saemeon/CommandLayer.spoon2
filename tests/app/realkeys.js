@@ -196,6 +196,7 @@ module.exports = {
             await kernel.executeCommand("apps.restart", { app })
             await until("another Calculator", () => pid() && pid() !== before, 10)
             await until("it in front", () => hs.application.frontmost()?.bundleID === app.id, 10)
+                .catch((error) => fail(`${error.message}; in front is ${hs.application.frontmost()?.name}, and it has ${hs.application.matchingBundleID(app.id)?.allWindows.length} windows`))
             await editor.open()
             const again = pid()
             kernel.executeCommand("apps.forceQuit", { app: [app] })
@@ -212,7 +213,7 @@ module.exports = {
     "real windows: cmd+. has the PDF in Preview, and Open Windows brings it out of the Dock": async ({ launch, until, needs, mac, files }) => {
         const PREVIEW = "com.apple.Preview"
         needs("Preview, closed", !mac.applications.isRunning(PREVIEW))
-        const { host, kernel, editor } = launch(["workbench", "context", "files", "windows"], { runs: ["windows.focus"] })
+        const { host, kernel, editor, open, type, press } = launch(["workbench", "context", "files", "windows"], { runs: ["windows.focus"] })
         const focused = () => hs.window.focusedWindow()
         const text = focused()?.id
         try {
@@ -229,11 +230,10 @@ module.exports = {
             hs.window.forID(id)?.minimize()
             await until("the window in the Dock", () => hs.window.forID(id)?.isMinimized)
             await editor.open()
-            kernel.enter({ picker: "windows" })
-            const row = await until("its row", () => host.view.rows.find((each) => each.id === String(id)))
-            equal(row.description.endsWith("minimised"), true)
-            kernel.hide()
-            await kernel.executeCommand("windows.focus", { window: row })
+            await open({ picker: "windows" })
+            await type("two pages")
+            await until("its row on top", () => host.view.rows[0]?.id === String(id) && host.view.rows[0].description.endsWith("minimised"))
+            await press("return")
             await until("the window in front", () => focused()?.id === id && !focused()?.isMinimized)
         } finally {
             hs.application.matchingBundleID(PREVIEW)?.kill()
