@@ -22,48 +22,66 @@ const NAME = "Command Layer"
 const SLUG = repositorySlug() ?? "saemeon/CommandLayer.spoon2"
 const SITE = docsURL("saemeon/CommandLayer.spoon2") ?? ""
 const EXTENSIONS = "extensions.html"
-// The pages that became this one. A link to them leads on, also one to a topic.
-const MOVED = ["plugins.html", "spoons.html"]
-const PAGES = [
-    { file: "README.md", to: "index.html", title: "Overview" },
-    { file: "docs/how-it-works.md", to: "how-it-works.html", title: "How it works" },
-    { file: "docs/using.md", to: "using.html", title: "Using the launcher" },
-    { file: "docs/lists.md", to: "lists.html", title: "Lists and prefixes" },
-    { file: INDEX, to: EXTENSIONS, title: "Extensions" },
-    { file: "docs/configuration.md", to: "configuration.html", title: "Configuration" },
-    { file: "docs/events.md", to: "events.html", title: "Using the launcher from outside" },
-    { file: "docs/writing-plugins.md", to: "writing-plugins.html", title: "Writing a plugin" },
-    { file: "docs/plugin-reference.md", to: "plugin-reference.html", title: "Plugin reference" },
-    { file: "docs/reference.md", to: "reference.html", title: "Settings of the launcher" },
-]
-// The options of hs.spoons.use, from the comments in init.js. The name is the one the page always had.
-const OPTIONS = { to: "CommandLayer.html", title: "Options in init.js" }
+/**
+ * The pages by their group in the sidebar, in the order in which someone reads them: first who uses the launcher, then
+ * who writes for it. `about` tells a coding agent what is on the page, in llms.txt.
+ * @type {Record<string, { file?: string, to: string, title: string, about?: string }[]>}
+ */
+const GROUPS = {
+    "Get started": [
+        { file: "README.md", to: "index.html", title: "Overview", about: "what it does, and how to install it" },
+        { file: "docs/start/install.md", to: "start-install.html", title: "Install and permissions", about: "what macOS asks for, and missing programs" },
+    ],
+    "Use": [
+        { file: "docs/use/search.md", to: "use-search.html", title: "Search and lists", about: "keys, lists, prefixes and the order of the rows" },
+        { file: "docs/use/actions.md", to: "use-actions.html", title: "Actions", about: "what can be done with a row, with several, or with a text" },
+        { file: "docs/lists.md", to: "lists.html", title: "All lists and prefixes", about: "every list, with its prefix and its name in `pickers`" },
+    ],
+    "Extensions": [
+        { file: INDEX, to: EXTENSIONS, title: "All extensions", about: "every plugin, by topic. Each has a page with what it needs, its commands and its settings" },
+        { file: "docs/extensions/spoons.md", to: "extensions-spoons.html", title: "Switch on and load", about: "plugins that are off, the apps that plugins use, and other Spoons" },
+    ],
+    "Configure": [
+        { file: "docs/configure/settings.md", to: "configure-settings.html", title: "Settings window and files", about: "the window, the files, tokens and several Macs" },
+        { file: "docs/configure/keys.md", to: "configure-keys.html", title: "Keys", about: "`keybindings.json`, `when`, sequences" },
+        { file: "docs/configure/lists.md", to: "configure-lists.html", title: "Lists", about: "the setting `pickers`: order, prefixes, lists of your own, grids" },
+        { file: "docs/configure/search.md", to: "configure-search.html", title: "Search and ranking", about: "matching, order, aliases, favorites and fallbacks" },
+        { file: "docs/configure/look.md", to: "configure-look.html", title: "Look", about: "place, colours and preview" },
+        { file: "docs/configure/entries.md", to: "configure-entries.html", title: "Your own entries", about: "links, texts, scripts, placeholders, and what a command requires" },
+    ],
+    "Automate": [
+        { file: "docs/automate/events.md", to: "automate-events.html", title: "Events and scripts", about: "addresses of commands, events and widgets" },
+        { file: "docs/automate/command-line.md", to: "automate-command-line.html", title: "Command line and agents", about: "start here to run a command from a terminal or as an agent" },
+    ],
+    "Write your own": [
+        { file: "docs/write/plugin.md", to: "write-plugin.html", title: "Write a plugin", about: "start here: an example, then lists, commands, settings and forms" },
+        { file: "docs/write/spoon.md", to: "write-spoon.html", title: "Write a Spoon", about: "a Spoon that brings its own lists" },
+        { file: "docs/write/how-it-works.md", to: "write-how-it-works.html", title: "How it works", about: "the model: the parts, the way of a command, `when` and `requires`" },
+        { file: "docs/write/reference.md", to: "write-reference.html", title: "Plugin reference", about: "the full contract. Search it for the field or the member of `cl` you need" },
+        { file: "docs/write/contributing.md", to: "write-contributing.html", title: "Contributing", about: "to change the launcher itself: commands, rules, and what belongs on which page" },
+    ],
+    "Reference": [
+        { file: "docs/reference.md", to: "reference.html", title: "Settings of the launcher", about: "each setting with its default" },
+        // From the comments in init.js. The name is the one the page always had.
+        { to: "CommandLayer.html", title: "Options in init.js" },
+    ],
+}
+const ALL = Object.values(GROUPS).flat()
+const PAGES = /** @type {{ file: string, to: string, title: string, about: string }[]} */ (ALL.filter(({ file }) => file))
+const OPTIONS = ALL[ALL.length - 1]
+// Each page that was there before, and those that have its chapters now. A link to a chapter leads to the one that has it.
+const MOVED = {
+    "plugins.html": [EXTENSIONS], "spoons.html": [EXTENSIONS],
+    "using.html": ["use-search.html", "use-actions.html", "start-install.html", "extensions-spoons.html"],
+    "configuration.html": ["configure-settings.html", "configure-keys.html", "configure-lists.html", "configure-search.html", "configure-look.html", "configure-entries.html", "extensions-spoons.html"],
+    "events.html": ["automate-events.html", "automate-command-line.html"],
+    "writing-plugins.html": ["write-plugin.html", "write-spoon.html"],
+    "how-it-works.html": ["write-how-it-works.html"], "plugin-reference.html": ["write-reference.html"],
+}
 
 // An overview for a coding agent, in the form of https://llmstxt.org. The site has each page as Markdown too,
 // under the name it has in the repository or would have there, so their links to each other work.
-const AGENT = {
-    to: "llms.txt",
-    parts: {
-        "To write a plugin": {
-            "docs/writing-plugins.md": "start here: an example, then lists, commands, settings, forms, previews and themes",
-            "docs/how-it-works.md": "the model: the parts, the way of a command, `when` and `requires`",
-            "docs/plugin-reference.md": "the full contract: every field of a plugin and every member of `cl`. Search it for the one you need",
-        },
-        "To configure it": {
-            "docs/configuration.md": "the settings and key files, with examples",
-            "docs/plugins/README.md": "every plugin, by topic. Each has a page with what it needs, its commands and its settings",
-            "docs/lists.md": "every list, with its prefix and its name in `pickers`",
-            "docs/reference.md": "the settings of the launcher itself",
-        },
-        "To run its commands from outside": {
-            "docs/events.md": "start here to run a command from the command line or as an agent, and for events, widgets and scripts",
-        },
-        "To use it": {
-            "README.md": "what it does, and how to install it",
-            "docs/using.md": "keys, lists, actions, voice and permissions",
-        },
-    },
-}
+const AGENT = "llms.txt"
 
 const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 // As GitHub names a heading, so the links of the Markdown files work here too.
@@ -159,6 +177,23 @@ const CARD_STYLE = `
 .card em { margin-left: auto; order: 1; font-style: normal; font-weight: 400; font-size: .8em; opacity: .7; }
 .card .adds { opacity: .9; }
 .card[target] strong::after { content: "↗"; opacity: .5; font-weight: 400; }
+.layout { max-width: 1400px; }
+.sidebar a { color: inherit; }
+.sidebar a[aria-current=page] { color: var(--accent); }
+.chapters { flex: 0 0 210px; align-self: flex-start; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; box-sizing: border-box; padding: 32px 16px 32px 0; font-size: .86em; }
+.chapters h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 8px; }
+.chapters ul { list-style: none; padding: 0; margin: 0; }
+.chapters li { margin: 5px 0; line-height: 1.35; }
+.chapters a { color: inherit; opacity: .75; }
+.chapters .level3 { padding-left: 12px; }
+.neighbours { display: flex; justify-content: space-between; gap: 14px; margin-top: 48px; }
+.neighbours a { padding: 10px 16px; border: 1px solid var(--border); border-radius: 10px; text-decoration: none; }
+.neighbours a:last-child { text-align: right; }
+.neighbours small { display: block; color: var(--muted); }
+.sidebar .topics { margin: 0; padding-left: 12px; font-size: .88em; opacity: .85; }
+.to-pages { display: none; margin-left: auto; }
+@media (max-width: 1100px) { .chapters { display: none; } }
+@media (max-width: 760px) { .to-pages { display: inline; } .sidebar { order: 1; border-bottom: none; border-top: 1px solid var(--border); } }
 .example { margin: 24px 0; }
 main img[src^="example-"] { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
 .example figcaption { margin-top: 6px; font-size: .88em; opacity: .7; }
@@ -231,14 +266,14 @@ function cards({ topics, groups, rest }) {
 ${["All", ...names].map((name, index) => `<button type="button"${index ? ` id="${escape(anchor(name))}"` : ""} aria-pressed="${index === 0}">${escape(name)}</button>`).join("\n")}
 </div>`
     return `<h1>Extensions</h1>
-<p>Everything in the launcher comes from an extension. A <strong>plugin</strong> is built in, and you switch it on or off. A <strong>Spoon</strong> is a program of its own for Hammerspoon: <a href="configuration.html#other-spoons">load it in your <code>init.js</code></a>, and the launcher shows what it adds.</p>
+<p>Everything in the launcher comes from an extension. A <strong>plugin</strong> is built in, and you switch it on or off. A <strong>Spoon</strong> is a program of its own for Hammerspoon: <a href="extensions-spoons.html#other-spoons">load it in your <code>init.js</code></a>, and the launcher shows what it adds.</p>
 <p>The Spoons by others come from the list <a href="https://github.com/hugoh/awesome-hs2">awesome-hs2</a>${rest ? `, which has ${rest} more that add nothing to the launcher by themselves` : ""}. Nobody here has reviewed them, and a Spoon can do all that Hammerspoon can. So read its code first.</p>
 <div class="find" hidden>
 <input type="search" placeholder="Search extensions and their commands… (press /)" aria-label="Search extensions">
 ${buttons("Kind", KINDS)}
 ${buttons("Topic", topics)}
 </div>
-<p class="none" hidden>No extension matches. <a href="writing-plugins.html">Write one</a>.</p>
+<p class="none" hidden>No extension matches. <a href="write-plugin.html">Write one</a>.</p>
 ${Object.entries(groups).filter(([, all]) => all.length).map(([title, all]) => `<section>
 <h2>${title}</h2>
 <div class="cards">
@@ -274,8 +309,30 @@ open()
 </script>`
 }
 
-function layout({ title, current, body, repository }) {
+// The chapters of a page. One with a few needs no list of them.
+function chapters(body) {
+    const found = [...body.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)]
+    return found.length < 3 ? "" : `<aside class="chapters" aria-label="On this page">
+  <h2>On this page</h2>
+  <ul>
+${found.map(([, level, id, text]) => `    <li class="level${level}"><a href="#${id}">${text.replace(/<[^>]+>/g, "")}</a></li>`).join("\n")}
+  </ul>
+</aside>`
+}
+
+// The page before and the page after, in the order of the sidebar.
+function neighbours(current) {
+    const at = ALL.findIndex(({ to }) => to === current)
+    const link = (page, label) => page ? `<a href="${page.to}"><small>${label}</small>${escape(page.title)}</a>` : "<span></span>"
+    return `<nav class="neighbours" aria-label="Previous and next page">${link(ALL[at - 1], "Previous")}${link(ALL[at + 1], "Next")}</nav>`
+}
+
+/** `current` is the page that the sidebar marks: for a page of a plugin, the one that lists them all. */
+function layout({ title, current, body, repository, isPart = false }) {
     const item = (href, label) => `    <li><a href="${href}"${href === current ? ' aria-current="page"' : ""}>${escape(label)}</a></li>`
+    // The topics of the extensions, only where someone looks at extensions: the sidebar is long enough.
+    const topics = current === EXTENSIONS ? `\n    <li><ul class="topics">\n${Object.keys(CATEGORIES).map((name) => item(`${EXTENSIONS}#${anchor(name)}`, name)).join("\n")}\n    </ul></li>` : ""
+    const aside = current === EXTENSIONS && !isPart ? "" : chapters(body)
     return `<!doctype html>
 <html lang="en">
 <head>
@@ -288,35 +345,44 @@ function layout({ title, current, body, repository }) {
 <header class="site-header">
   <a class="site-title" href="index.html">${NAME}</a>
   <span class="site-subtitle">A keyboard launcher for macOS, built on Hammerspoon 2</span>
+  <a class="to-pages" href="#pages">All pages</a>
 </header>
 <div class="layout">
-<nav class="sidebar" aria-label="Pages">
-  <h2>Documentation</h2>
-  <ul>
-${[...PAGES, OPTIONS].map((page) => item(page.to, page.title)).join("\n")}
-  </ul>
-  <h2>Learn more</h2>
+<nav class="sidebar" id="pages" aria-label="Pages">
+${Object.entries(GROUPS).map(([group, all]) => `  <h2>${group}</h2>\n  <ul>\n${all.map((page) => item(page.to, page.title) + (page.to === EXTENSIONS ? topics : "")).join("\n")}\n  </ul>`).join("\n")}
+  <h2>Take part</h2>
   <ul>
 ${[
-        [repository, "Source on GitHub"], [`${repository}/releases`, "Releases"], [`${repository}#under-the-hood`, "How it works inside"],
-        ["https://www.hammerspoon.org/2/main/js/spoons-guide.html", "Hammerspoon's Spoons guide"], ["https://www.hammerspoon.org/2/main/js/", "Hammerspoon 2 API"],
+        [repository, "Source on GitHub"], [`${repository}/releases`, "Releases"],
+        ["https://www.hammerspoon.org/2/main/js/", "Hammerspoon 2 API"],
     ].map(([href, label]) => item(href, label)).join("\n")}
   </ul>
 </nav>
 <main>
 ${body}
+${isPart ? "" : neighbours(current)}
 </main>
+${aside}
 </div>
 ${body.includes('<pre class="mermaid">') ? CHARTS : ""}</body>
 </html>
 `
 }
 
+// A page that is no longer there leads to the one that has its chapter, and without one to the first.
+function movedPage(files, [first, ...others]) {
+    const places = Object.fromEntries([...others].reverse().flatMap((to) => [...files[to].matchAll(/<h[1-3] id="([^"]+)"/g)].map(([, id]) => [id, to])))
+    for (const [, id] of files[first].matchAll(/<h[1-3] id="([^"]+)"/g)) delete places[id]
+    return `<!doctype html>\n<meta charset="utf-8">\n<title>${NAME}</title>\n<meta http-equiv="refresh" content="1; url=${first}">\n<script>const places = ${JSON.stringify(places)}\nlocation.replace((places[location.hash.slice(1)] ?? "${first}") + location.hash)</script>\n<p>This page is now <a href="${first}">here</a>.</p>\n`
+}
+
 /** @param {Record<string, string>} texts The Markdown of the pages by file */
 function agentText(texts) {
     const words = (file) => Math.round(texts[file].split(/\s+/).length / 100) * 100
-    const line = ([file, about]) => `- [${file}](${SITE}${file}): ${about} (${words(file)} words)`
-    const parts = Object.entries(AGENT.parts).map(([title, pages]) => `## ${title}\n\n${Object.entries(pages).map(line).join("\n")}\n`)
+    const line = ({ file, about }) => `- [${file}](${SITE}${file}): ${about} (${words(file)} words)`
+    // Who writes a plugin is the one who asks an agent most often.
+    const groups = Object.entries(GROUPS).sort(([a], [b]) => Number(b === "Write your own") - Number(a === "Write your own"))
+    const parts = groups.map(([title, all]) => `## ${title}\n\n${all.filter(({ file }) => file).map(line).join("\n")}\n`)
     return `# ${NAME}\n\n> A keyboard launcher for macOS, built on Hammerspoon 2. A plugin is a JavaScript file that lists rows and commands.\n\nRead only the page that you need.\n\n${parts.join("\n")}`
 }
 
@@ -344,17 +410,17 @@ function site(drawn = {}, community = []) {
         const mine = file.startsWith("docs/plugins/") ? drawn[path.basename(file, ".md")] ?? [] : []
         mine.forEach(({ svg }, index) => { files[pictureOf(path.basename(file, ".md"), index)] = svg })
         files[to] = layout({
-            title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: EXTENSIONS, repository,
+            title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: EXTENSIONS, isPart: true, repository,
             body: html(file, text, repository, mine),
         })
     }
     for (const each of community.filter(({ hasPlugin, url }) => hasPlugin && !url.startsWith("https://github.com/saemeon/"))) {
         const file = communityFile(each)
-        files[/** @type {string} */ (pageOf(file))] = layout({ title: each.name, current: EXTENSIONS, repository, body: html(file, communityPage(each), repository, [], each) })
+        files[/** @type {string} */ (pageOf(file))] = layout({ title: each.name, current: EXTENSIONS, isPart: true, repository, body: html(file, communityPage(each), repository, [], each) })
     }
-    for (const old of MOVED) files[old] = `<!doctype html>\n<meta charset="utf-8">\n<title>Extensions · ${NAME}</title>\n<meta http-equiv="refresh" content="1; url=${EXTENSIONS}">\n<script>location.replace("${EXTENSIONS}" + location.hash)</script>\n<p>This page is now <a href="${EXTENSIONS}">Extensions</a>.</p>\n`
+    for (const [old, now] of Object.entries(MOVED)) files[old] = movedPage(files, now)
     Object.assign(files, texts)
-    files[AGENT.to] = agentText(texts)
+    files[AGENT] = agentText(texts)
     const spoons = findSpoons().map(readSpoon)
     const spoon = spoons[0]
     const page = spoonPage({ spoon, analysis: analyseSource(spoon.source), spoons, repoName: NAME, slug })

@@ -49,7 +49,7 @@ const page = (parts) => `${parts.filter(Boolean).join("\n\n")}\n`
 const categoriesOf = (categories) => categories.map((name) => `[${name}](${INDEX_FROM}#${anchor(name)})`).join(", ")
 const INDEX_FROM = "../plugins/README.md"
 const permissionsOf = (permissions) => Object.entries(permissions).sort(([a], [b]) => PERMISSIONS.indexOf(a) - PERMISSIONS.indexOf(b))
-    .map(([name, what]) => `- Allow [${name}](../using.md#permissions) ${prose(what)}.`)
+    .map(([name, what]) => `- Allow [${name}](../start/install.md#permissions) ${prose(what)}.`)
 
 const commandsTable = (commands) => {
     const columns = [
@@ -79,7 +79,7 @@ const spoonIn = (title) => /^Spoon (\w+)$/.exec(title)?.[1]
 function pluginPage(each, all, spoons) {
     const file = `${PLUGINS}/${each.name}.md`
     const before = [
-        each.isOff && "- This plugin is off at first. [Switch it on](../using.md#plugins-that-are-off).",
+        each.isOff && "- This plugin is off at first. [Switch it on](../extensions/spoons.md#plugins-that-are-off).",
         ...each.requires.filter(({ title }) => !spoonIn(title)).map(({ title, hint, optional }) => `- ${optional ? "It can use" : "It needs"} ${prose(title)}${hint ? `: ${/^(brew|npm|sudo) /.test(hint) ? code(hint) : prose(hint)}` : ""}.`.replace(/\.\.$/, ".")),
         ...each.requires.flatMap(({ title, hint }) => {
             const name = spoonIn(title)
@@ -113,7 +113,7 @@ function spoonPage(name, facts, plugins) {
         [`Version ${facts.version}`, byOther(facts.author), `[Source and documentation](${COLLECTION}#${name.toLowerCase()})`].filter(Boolean).join(" · "),
         "## Before you start",
         uses && `The plugin [${uses.displayName}](../plugins/${uses.name}.md) uses this Spoon, and its page says how.`,
-        !facts.setup.includes("hs.spoons.use(") && `- This is a [Spoon of its own](../configuration.md#other-spoons). Load it in your \`init.js\`, and reload Hammerspoon:\n\n${["```js", ...facts.load.split("\n"), "```"].map((line) => line && `    ${line}`).join("\n")}`,
+        !facts.setup.includes("hs.spoons.use(") && `- This is a [Spoon of its own](../extensions/spoons.md#other-spoons). Load it in your \`init.js\`, and reload Hammerspoon:\n\n${["```js", ...facts.load.split("\n"), "```"].map((line) => line && `    ${line}`).join("\n")}`,
         facts.setup,
         facts.use && !facts.use.startsWith("## ") && "## How to use it", facts.use,
         facts.actions.length && "## Actions",
@@ -163,13 +163,13 @@ Everything in the launcher comes from a plugin. Each has a page with what it nee
 
 ${names.map((name) => `- [${name}](#${anchor(name)}): ${CATEGORIES[name]}`).join("\n")}
 
-The [Spoons](#spoons) at the end are programs of their own. All lists in one place are in [Lists and prefixes](../lists.md).
+The [Spoons](#spoons) at the end are programs of their own. All lists in one place are in [All lists and prefixes](../lists.md).
 
 ${names.map((name) => `## ${name}\n\n${table(["Plugin", "What it does"], entries.filter((each) => each.categories.includes(name)).map((each) => [`[${each.title}](${path.posix.relative(PLUGINS, each.file)})`, `${prose(summary(each.text))}${each.isOff ? " Off at first." : ""}`]))}`).join("\n\n")}
 
 ## Spoons
 
-A Spoon is a program of its own for Hammerspoon, which also works without the launcher. [How to load one](../configuration.md#other-spoons).
+A Spoon is a program of its own for Hammerspoon, which also works without the launcher. [How to load one](../extensions/spoons.md#other-spoons).
 
 ${table(["Spoon", "What it does", "Version"], Object.entries(spoons).map(([name, facts]) => [`[${name}](../spoons/${name}.md)`, `${prose(facts.description)}${byOther(facts.author) ? ` It is ${byOther(facts.author)}.` : ""}`, facts.version ?? ""]))}
 `

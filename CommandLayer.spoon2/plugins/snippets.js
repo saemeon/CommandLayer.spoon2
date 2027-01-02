@@ -22,13 +22,13 @@
  * |---|---|
  * | Insert Snippet… | Pastes it into the app in front. Each snippet is also in the first list |
  * | Copy Snippet… | Copies it |
- * | Expand Prefix | For a [key](../configuration.md#keys) of your own. Type `reply`, press the key, and the snippet is in its place. Or select a text that is a prefix |
+ * | Expand Prefix | For a [key](../configure/keys.md) of your own. Type `reply`, press the key, and the snippet is in its place. Or select a text that is a prefix |
  * | Insert Snippet for File…, Copy Snippet for File… | On a file's row: a snippet with the name or path of a file in it |
  * | Insert Project Snippet…, Copy Project Snippet… | On a project's row: a snippet of that project |
  *
  * - **Gaps.** The launcher asks for `$1`, `${2:name}` and `${3|a,b|}` first, all in one window, and then pastes. In VS Code you go from gap to gap with tab; that is not possible in another app. `$0` is where the cursor goes, up to 500 signs back.
  * - **Variables.** Those of VS Code, such as `${CLIPBOARD}`, `${TM_SELECTED_TEXT}`, `${CURRENT_YEAR}` and `${UUID}`. An empty one takes its default: `${CLIPBOARD:nothing}`. Changes such as `${1/(.*)/${1:/upcase}/}` work as in VS Code.
- * - **Added here:** every context key, such as `${pageTitle}`, and [dates](../configuration.md#placeholders) such as `${date+7d:D MMMM}`.
+ * - **Added here:** every context key, such as `${pageTitle}`, and [dates](../configure/entries.md#placeholders) such as `${date+7d:D MMMM}`.
  * - `include` and `exclude` say for which files a snippet with a file's name is, for example `["*.md"]`.
  * - **What differs.** `TM_LINE_NUMBER`, `WORKSPACE_NAME` and others that only an editor knows need a default, or the snippet is left out. `scope` does not limit a snippet; its row names the language. `isFileTemplate` has no effect: see [new files](files.md#new-files-and-folders). "Show Problems" names these.
  * - Your own snippets in VS Code are there too. They are only read. `"snippets.includeVSCode": false` leaves them out.

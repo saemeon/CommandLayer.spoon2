@@ -1,5 +1,5 @@
 /**
- * The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and **Spoons** lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](../writing-plugins.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
+ * The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and **Spoons** lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](../write/spoon.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
  *
  * ```launcher
  * # The actions of the Spoons that are loaded

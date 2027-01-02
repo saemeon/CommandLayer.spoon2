@@ -14,7 +14,7 @@
  * 2. Pick "Install to Workspace" and allow it. Some workspaces ask an admin first.
  * 3. Copy the "User OAuth Token" under "OAuth & Permissions". It begins with `xoxp-`.
  *
- * Enter it with "Set Token…". It is kept in the [Keychain](../configuration.md#keys-and-tokens).
+ * Enter it with "Set Token…". It is kept in the [Keychain](../configure/settings.md#keys-and-tokens).
  *
  * ## Use it
  *

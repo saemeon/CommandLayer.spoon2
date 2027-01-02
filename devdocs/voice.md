@@ -15,7 +15,7 @@ All numbers are from sound files made with `say`, one run each; no real voice wa
 | Apple's model on the Mac (`fm`) for other sentences | Whole list: 23 of 28 typed sentences, 2.4 s. The 12 best rows of the search: 13 of 28, 0.4 s. In use, asks first. |
 | Word list for the recogniser (`contextualStrings`) | 2 more of 16 right with a German accent, about 1 s slower. Not used. |
 | Both texts to the model | Worse (German 2 of 8). Dropped. |
-| Siri with a shortcut and `say.sh` | Taken out before it was tried, as it needs `hs2`. It is `scripts/say.sh` in commit c1533f9, and its steps are in `docs/using.md` there. |
+| Siri with a shortcut and `say.sh` | Taken out before it was tried, as it needs `hs2`. It is `scripts/say.sh` in commit c1533f9, and its steps are in `docs/use/search.md` there. |
 | Training the recogniser with our names (`SFCustomLanguageModelData`) | The system refuses to build the model from a plain program: once "Caller lacks write access to outDirectory", then no reason given. Open. |
 
 ## Answering a pick by voice

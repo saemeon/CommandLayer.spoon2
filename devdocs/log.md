@@ -2163,6 +2163,23 @@ is the owner's.
 ## [2027-01-02] done | My IP shows the addresses, and pictures in the general documentation
 The list My IP has both addresses; the website for the public one is asked when the list opens, not before. The pages in `docs/` show pictures of the plugins by their address on the website, as any picture, so they are there on GitHub too and need no code. A test refuses one whose example is gone.
 
+## [2027-01-02] finding | The first runs with real keys
+All 19 checks pass, in TextEdit with RichChooser. What failed at first was in the checks, and not in the launcher:
+- Letters sent without a pause between them are lost. The hands wait 30 ms after each.
+- An arrow key has to say that `fn` is held, as a real keyboard does, or a hotkey on it does not run.
+- The text from last time is selected 60 ms after the launcher opens. A letter that comes sooner is put behind it. Nobody types so soon.
+- "Zoom In" is greyed out in a plain text in TextEdit, so the check picks another menu item.
+Of the six checks that need real keys, those on `shift shift`, the key sequence and Fix Spelling have not been seen failing.
+
+## [2027-01-02] decision | The documentation has seven groups, and one page for each topic
+
+The six long pages became seventeen in the folders `start`, `use`, `extensions`, `configure`, `automate` and `write`; the sidebar of the website has the same groups. Who uses the launcher comes first, who writes for it last. The order follows VS Code's documentation and Raycast's manual.
+
+- **One place per fact** (owner: "that I can point single agents at one part and just let them rework this without kind of making other things wrong"). The table in `docs/write/contributing.md` says what belongs on which page, and a test compares it with the files. No test finds two pages that contradict each other.
+- `CONTRIBUTING.md` only links to the page Contributing of the documentation (owner), so that nothing is written twice. The file stays because GitHub shows it with an issue and a pull request.
+- The old addresses lead to the new pages, also with a chapter (`MOVED` in `tools/generate-site.js`).
+- The plugin reference stays one page, as it is searched and not read through.
+
 ## [2027-01-02] revisit | VS Code's snippets are there from the start (0.163.0)
 Changes "opt in" of the design. Owner: "include vscode snippets by default". `"snippets.includeVSCode": false` leaves them out.
 

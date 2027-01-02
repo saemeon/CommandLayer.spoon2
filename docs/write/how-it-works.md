@@ -10,7 +10,7 @@ Everything that the launcher can find is an item in its **catalog**. An item has
  you press a command's own key ─────────────────────┘
 ```
 
-There are several ways to a command, and one way from there on. A script or an [event](events.md#commands-on-an-event) can run one too. Each rule below has its place on this way.
+There are several ways to a command, and one way from there on. A script or an [event](../automate/events.md#commands-on-an-event) can run one too. Each rule below has its place on this way.
 
 - [The parts](#the-parts) and [who decides what](#who-decides-what)
 - [Loading](#loading), [opening](#opening), [finding](#finding), [picking](#picking), [running](#running-a-command)
@@ -159,7 +159,7 @@ The launcher does not wait for a slow source: its items join when they are there
 - A list with `"order": "given"` keeps the order of its sources until you type.
 - Items of a `search` source keep the order of that search. Your use does not change it.
 
-The settings are under [Search and ranking](configuration.md#search-and-ranking).
+The settings are under [Search and ranking](../configure/search.md).
 
 ## Picking
 
@@ -251,7 +251,7 @@ What happens with a requirement depends on its context key:
 | `key in other`, `key not in other` | the other value is a list that has it, or does not |
 | `!a`, `a && b`, `a \|\| b`, `( )` | as you expect |
 
-A name stands for the first of these that exists: a fact about the open list (`hasQuery`, `activePicker`), the kind of the item (`viewItem`), a setting (`config.<setting>`), a context key, or a field of the item. You can [add context keys of your own](configuration.md#what-a-command-requires).
+A name stands for the first of these that exists: a fact about the open list (`hasQuery`, `activePicker`), the kind of the item (`viewItem`), a setting (`config.<setting>`), a context key, or a field of the item. You can [add context keys of your own](../configure/entries.md#what-a-command-requires).
 
 ## Keys
 
@@ -289,4 +289,4 @@ Plugins declare the settings, the core checks them, and you or the settings wind
 
 What you use and your last 100 texts are in `state.json`. Passwords are in the Keychain.
 
-[Writing a plugin](writing-plugins.md) shows how to declare each part, and the [plugin reference](plugin-reference.md) has every field.
+[Writing a plugin](plugin.md) shows how to declare each part, and the [plugin reference](reference.md) has every field.

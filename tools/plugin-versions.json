@@ -102,7 +102,7 @@
   "vscode": {"version":"0.2.0","changed":"2027-01-02","code":"734da01ad21b"},
   "vscodebridge": {"version":"0.1.0","changed":"2027-01-02","code":"f28d806ccf63"},
   "webview": {"version":"0.1.0","changed":"2027-01-02","code":"819acdb52cf5"},
-  "welcome": {"version":"0.1.0","changed":"2027-01-02","code":"c96d447c81d7"},
+  "welcome": {"version":"0.1.1","changed":"2027-01-02","code":"cec3fad755d8"},
   "wezterm": {"version":"0.1.0","changed":"2027-01-02","code":"1bcd8e3212ae"},
   "windows": {"version":"0.1.0","changed":"2027-01-02","code":"a124e07edb51"},
   "workbench": {"version":"0.1.1","changed":"2027-01-02","code":"dba12a2e097d"},

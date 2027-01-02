@@ -2,6 +2,10 @@
  * ## For keys and plugins of your own
  *
  * - `welcome.open`: the start page. It lists what the plugins declare (`requires`, off as shipped) and `host.permissions`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): The link to the documentation opens its new page.
  */
 
 // The start page: what is missing, and what can be switched on. It lists what the plugins declare,
@@ -40,7 +44,7 @@ function plugin(cl) {
         permission: ({ id }) => cl.host.permissions.request(id),
         copy: ({ name, title }) => cl.executeCommand("system.copy", { text: cl.getPlugins().find((each) => each.name === name)?.requires.find((each) => each.title === title)?.hint ?? "" }),
         settings: () => cl.executeCommand("settingswindow.open"),
-        documentation: () => cl.executeCommand("system.open", { target: "https://saemeon.github.io/CommandLayer.spoon2/using.html" }),
+        documentation: () => cl.executeCommand("system.open", { target: "https://saemeon.github.io/CommandLayer.spoon2/use-search.html" }),
         close: () => cl.host.welcomeWindow.close(),
     }
 
@@ -70,7 +74,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "welcome", displayName: "Welcome", version: "0.1.0",
+        name: "welcome", displayName: "Welcome", version: "0.1.1",
         description: "The start page. Shows the permissions macOS has given, the programs that are missing and the plugins you can switch on. It opens by itself once, on the very first start.",
         categories: ["The Launcher"],
         commands: [{ id: "welcome.open", title: "Welcome", category: "Help", icon: { symbol: "house" }, run: open }],

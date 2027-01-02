@@ -1,6 +1,6 @@
 // The kernel: registries for what plugins declare, the picker session and the argument
 // loop. It never touches `hs`; everything it needs from the world comes through `host`.
-// The contract is docs/plugin-reference.md.
+// The contract is docs/write/reference.md.
 
 "use strict"
 

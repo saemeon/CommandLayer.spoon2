@@ -33,8 +33,8 @@
  * | `${url}` | a link |
  *
  * - With `match`, a task is only for what fits the regular expression. `${0}` is what was found, `${1}` its first group. Without one of the variables above it is about a text.
- * - `when` is a further [condition](../configuration.md#keys).
- * - `${clipboard}`, `${date}` and the other [placeholders](../configuration.md#placeholders) work too, and so do `${env:NAME}` and `${userHome}`. Questions are `inputs`, as in VS Code.
+ * - `when` is a further [condition](../configure/keys.md).
+ * - `${clipboard}`, `${date}` and the other [placeholders](../configure/entries.md#placeholders) work too, and so do `${env:NAME}` and `${userHome}`. Questions are `inputs`, as in VS Code.
  *
  * **The types**
  *

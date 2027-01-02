@@ -38,7 +38,7 @@
  *
  * None of them replaces a file that is there.
  *
- * For your first template, run "Open Templates Folder" and put a file into the folder that opens. Any kind of file works. In a text, [placeholders](../configuration.md#placeholders) such as `${date}` and `${input:Name of the client}` are filled in. A Word document is copied as it is.
+ * For your first template, run "Open Templates Folder" and put a file into the folder that opens. Any kind of file works. In a text, [placeholders](../configure/entries.md#placeholders) such as `${date}` and `${input:Name of the client}` are filled in. A Word document is copied as it is.
  *
  * The settings `files.templatesFolder` and `files.afterNew` change [where the templates are and what happens with a new file](#settings-for-new-files).
  *
@@ -48,7 +48,7 @@
  *
  * ## Settings for new files
  *
- * "New File from Template…" copies a file from `templates/` in [the launcher's folder](../configuration.md#files). Each file there is a template, and so is a document that macOS keeps as a folder.
+ * "New File from Template…" copies a file from `templates/` in [the launcher's folder](../configure/settings.md#files). Each file there is a template, and so is a document that macOS keeps as a folder.
  *
  * ```json
  * "files.templatesFolder": "~/Documents/Templates",
@@ -56,7 +56,7 @@
  * ```
  *
  * - `files.afterNew` says what happens with a new file, also an empty one: `open` (default) opens it in its default app, `edit` in your code editor, and `reveal` shows it in Finder.
- * - In a text, the [placeholders](../configuration.md#placeholders) are filled in. One that the launcher does not know stays, such as `${HOME}` in a script. One that it knows is always filled in, such as `${url}`. If it has no value, such as `${selectedText}` with nothing selected, you read so and no file is made.
+ * - In a text, the [placeholders](../configure/entries.md#placeholders) are filled in. One that the launcher does not know stays, such as `${HOME}` in a script. One that it knows is always filled in, such as `${url}`. If it has no value, such as `${selectedText}` with nothing selected, you read so and no file is made.
  * - A key can make a file from one template: `"command": "files.newFileFromTemplate", "args": { "template": "Letter.docx" }`. It asks for the rest.
  *
  * ## When macOS guards a folder
