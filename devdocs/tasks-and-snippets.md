@@ -43,6 +43,9 @@ So **Your Actions become tasks**, and the setting `actions.own` ends. There is o
 
 With `match`, `${0}` is what was found and `${1}` its first group, as in `actions.own` today. Without a variable that says more, `match` is about a text.
 
+**The words.** "Your Actions" goes as a name, for the plugin and in the settings. "Actions" stays for one thing: the list that `cmd+k` opens on a row.
+A **command** is what the launcher or a plugin brings, a **task** is your own, and the **actions** of a row are the commands and tasks that fit it.
+
 ### What cannot work
 
 | | Why | What happens |
