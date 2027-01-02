@@ -1,5 +1,5 @@
 /**
- * - Tiles need version 0.5 of the Spoon or newer. A list of commands becomes tiles with `"presenter": "keyPanel"`: see [Lists of commands](../configuration.md#lists-of-commands).
+ * - Tiles need version 0.5 of the Spoon or newer. A list of commands becomes tiles with `"presenter": "keyPanel"`: see [Lists of commands](../configure/lists.md#lists-of-commands).
  * - They have the theme of [the list](richchooser.md): `richchooser.theme` and `richchooser.lightTheme`. The display of [Voice](voice.md) has it too, with VoiceInput 0.2 or newer.
  *
  * ## For keys and plugins of your own

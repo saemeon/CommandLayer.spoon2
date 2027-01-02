@@ -35,7 +35,7 @@
  *
  * A list of your own in `settings.json` takes their place, so copy those that you want to keep. In the settings window they are rows: change one, take it out, or add your own beside them. `[]` leaves no link.
  *
- * `${query}` is what you type. With the example above, `gh hammerspoon` searches at once. The other [placeholders](../configuration.md#placeholders) work too.
+ * `${query}` is what you type. With the example above, `gh hammerspoon` searches at once. The other [placeholders](../configure/entries.md#placeholders) work too.
  *
  * Two more fields say how a link opens:
  *

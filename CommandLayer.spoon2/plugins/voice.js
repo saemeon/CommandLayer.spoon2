@@ -1,5 +1,5 @@
 /**
- * Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](../configuration.md#other-spoons) in your `init.js` first. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. The key is `ctrl+alt+v`, in every app. Change it, and everything else about voice, in the settings window under **Voice**, which is there once the Spoon is loaded.
+ * Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](../extensions/spoons.md#other-spoons) in your `init.js` first. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. The key is `ctrl+alt+v`, in every app. Change it, and everything else about voice, in the settings window under **Voice**, which is there once the Spoon is loaded.
  *
  * Tap the key and speak: it sends when you stop. Or hold it, speak and let go. Escape stops it. The first time it builds a small program, which takes some seconds, and macOS asks for the microphone.
  *
@@ -28,7 +28,7 @@
  * | "no" | Nothing, because "go" is often heard as "no". It listens again. |
  * | anything else | It is taken as the next command. |
  *
- * What you mean is found by matchers, one after the other: a name, a row of a list, a prefix with a text, then Apple's language model. `voice.matchers` has their order. A [plugin](../writing-plugins.md#a-matcher-for-what-you-say) can add one.
+ * What you mean is found by matchers, one after the other: a name, a row of a list, a prefix with a text, then Apple's language model. `voice.matchers` has their order. A [plugin](../write/plugin.md#a-matcher-for-what-you-say) can add one.
  *
  * `voice.languages` has the languages you speak, `en_US` at first. Each must be a language of Dictation in System Settings, Keyboard. `voice.silence` is how long you are quiet until it sends.
  *

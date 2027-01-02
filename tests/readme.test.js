@@ -17,11 +17,11 @@ const noSpoons = !fs.existsSync(require("../tools/lib/spoons.js").FOLDER) && "th
 const SITE = "https://saemeon.github.io/CommandLayer.spoon2/"
 const WRITTEN = ["README.md", .../** @type {string[]} */ (fs.readdirSync(path.join(__dirname, "..", "docs"), { recursive: true })).filter((file) => file.endsWith(".md")).map((file) => `docs/${file}`)]
 const PAGES = [...WRITTEN, ...Object.keys(MADE)]
-const CONFIGURATION = read("docs/configuration.md")
+const CONFIGURATION = read("docs/configure/settings.md")
 const settle = async () => { for (let i = 0; i < 10; i++) await tick() }
 
 function example() {
-    const code = /# Writing a plugin[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/writing-plugins.md"))?.[1]
+    const code = /# Write a plugin[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/write/plugin.md"))?.[1]
     assert.ok(code, "the page has a plugin example")
     const module = { exports: null }
     new Function("module", code)(module)
@@ -74,7 +74,7 @@ describe("the plugin in the documentation", () => {
 
 describe("the second plugin in the documentation", () => {
     it("loads, asks for a text and a choice, and finds rows for what is typed", async () => {
-        const code = /## Questions, keys and a search[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/writing-plugins.md"))?.[1]
+        const code = /## Questions, keys and a search[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/write/plugin.md"))?.[1]
         const made = { exports: /** @type {any} */ ({}) }
         new Function("module", code)(made)
         const { kernel, host, problems } = setup([made.exports])
@@ -124,14 +124,14 @@ describe("several Macs in the documentation", () => {
 })
 
 describe("the lists in the documentation", () => {
-    const code = /## Lists and their order[\s\S]*?```json\n([\s\S]*?)```/.exec(CONFIGURATION)?.[1]
+    const code = /```json\n([\s\S]*?)```/.exec(read("docs/configure/lists.md"))?.[1]
     const settings = `{ ${code} }`
 
     it("name sources that exist", () => {
         const { kernel, problems } = setup(["workbench", "calendar", "favorites", "apps", "browser", "files", "projects", "ssh", "windows", "zoxide"].map(plugin), { settings })
         assert.deepEqual(problems, [])
         const known = kernel.getSources().map((source) => source.name)
-        const named = /Sources for this include ([^\n]*?)\. New/.exec(CONFIGURATION)?.[1].match(/`[^`]+`/g).map((name) => name.slice(1, -1)) ?? []
+        const named = /Sources for this include ([^\n]*?)\. New/.exec(read("docs/configure/lists.md"))?.[1].match(/`[^`]+`/g).map((name) => name.slice(1, -1)) ?? []
         assert.ok(named.length > 5)
         for (const name of [...named, "projects", "browser.tabs"]) assert.ok(known.includes(name), name)
     })
@@ -158,7 +158,7 @@ describe("the lists in the documentation", () => {
 describe("the declared settings in the documentation", () => {
     const controls = (made) => made.kernel.settingsSchema().properties
 
-    for (const [file, after] of [["docs/writing-plugins.md", "## Settings of a plugin"], ["docs/plugin-reference.md", "## Settings of a plugin"]]) {
+    for (const [file, after] of [["docs/write/plugin.md", "## Settings of a plugin"], ["docs/write/reference.md", "## Settings of a plugin"]]) {
         it(`${file} declares settings that load and are checked`, () => {
             const text = fs.readFileSync(path.join(__dirname, "..", file), "utf8")
             const code = /```js\n([\s\S]*?)```/.exec(text.slice(text.indexOf(after)))?.[1]
@@ -222,13 +222,9 @@ describe("the documentation", () => {
         }
     })
 
-    it("names every section in the contents of a page, in order", () => {
-        for (const file of ["docs/using.md", "docs/configuration.md"]) {
-            const text = read(file).replace(/^```.*?^```/gms, "")
-            const [head] = text.split(/^## /m)
-            const named = [...head.matchAll(/\[([^\]]+)\]\(#/g)].map(([, name]) => name.toLowerCase())
-            assert.deepEqual(named, [...text.matchAll(/^###? (.+)$/gm)].map(([, name]) => name.toLowerCase()), file)
-        }
+    it("has one line in Contributing for each page on what belongs there", () => {
+        const named = [...read("docs/write/contributing.md").matchAll(/^\| \[`[^`]+`\]\(([^)]+)\) \| /gm)].map(([, file]) => path.posix.join("docs/write", file))
+        assert.deepEqual(named.sort(), [...WRITTEN].sort())
     })
 
     it("has a page for every shipped plugin, and stores none", () => {
@@ -285,25 +281,33 @@ describe("the documentation", () => {
                 if (anchor && (!file || file in files)) assert.ok(files[file || name].includes(`id="${anchor}"`), `${name}: ${target}`)
             }
         }
-        assert.ok(files["index.html"].includes("Learn more"))
+        assert.ok(files["index.html"].includes("<h2>Get started</h2>"))
         // The overview for a coding agent links every page and the contract, and stays short.
         const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\((.+?)\): /gm)].map(([, file, address]) => { assert.equal(address, SITE + file); assert.ok(file in files, file); return file })
         assert.deepEqual(linked.sort(), [...WRITTEN, INDEX, "docs/lists.md", "docs/reference.md"].sort())
         assert.equal([...files["extensions.html"].matchAll(/class="card"/g)].length, Object.keys(files).filter((name) => /^(plugin|spoon)-(?!reference)/.test(name)).length, "a card for each page")
-        // The two pages that became Extensions are linked from elsewhere, with their topics.
-        for (const old of ["plugins.html", "spoons.html"]) assert.match(files[old], /location\.replace\("extensions\.html" \+ location\.hash\)/)
+        // A page that is gone leads to the one that has the chapter now.
+        const leads = (old, hash) => {
+            const location = { hash, replace: (to) => { location.to = to } }
+            new Function("location", /<script>([\s\S]*)<\/script>/.exec(files[old])?.[1] ?? "")(location)
+            return location.to
+        }
+        for (const [old, hash, to] of [["plugins.html", "#text", "extensions.html"], ["configuration.html", "", "configure-settings.html"], ["configuration.html", "#keys", "configure-keys.html"],
+            ["configuration.html", "#placeholders", "configure-entries.html"], ["using.html", "#permissions", "start-install.html"], ["events.html", "#the-full-way", "automate-command-line.html"]]) assert.equal(leads(old, hash), to + hash)
+        // Every page of the sidebar has the whole sidebar, and a heading.
+        for (const name of ["configure-keys.html", "plugin-git.html"]) assert.ok(files[name].includes("<h2>Write your own</h2>") && files[name].includes("On this page"), name)
         // Those to start with are first, and exist: a wrong name would be missing without a word.
         const start = /Good to start with<\/h2>([\s\S]*?)<\/section>/.exec(files["extensions.html"])?.[1] ?? ""
         assert.equal([...start.matchAll(/class="card"/g)].length, noSpoons ? 5 : 6)
         assert.match(start, /^\s*<div class="cards">\s*<a class="card" href="plugin-windows\.html"/)
         for (const id of ["spoons", "built-in", "work-with-others"]) assert.ok(files["extensions.html"].includes(`id="${id}"`), id)
-        assert.ok(files["llms.txt"].split(/\s+/).length < 300)
+        assert.ok(files["llms.txt"].split(/\s+/).length < 420)
         assert.ok(!files["index.html"].includes("flowchart"))
     })
 })
 
 describe("the command line in the documentation", () => {
-    const section = /^## From the command line and with an agent$([\s\S]*?)^## /m.exec(read("docs/events.md"))?.[1] ?? ""
+    const section = read("docs/automate/command-line.md")
     const [address, script] = [...section.matchAll(/```bash\n([\s\S]*?)```/g)].map(([, code]) => code)
     const added = [["calendar.addReminder", { text: "Call Anna & Ben tomorrow at 9" }], ["calendar.addReminder", { text: "Call Anna tomorrow at 9" }]]
     // Both commands take the arguments that the shipped one declares.
@@ -346,7 +350,7 @@ describe("the command line in the documentation", () => {
 
 describe("the example of a Spoon", () => {
     it("works without the launcher, and as a panel in it", async () => {
-        const [, core, layer] = /## From a plugin to a Spoon[\s\S]*?```js\n([\s\S]*?)```[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/writing-plugins.md")) ?? []
+        const [, core, layer] = /## From a plugin to a Spoon[\s\S]*?```js\n([\s\S]*?)```[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/write/spoon.md")) ?? []
         const load = (code, values) => { const module = { exports: /** @type {any} */ (null) }; new Function("module", ...Object.keys(values), code)(module, ...Object.values(values)); return module.exports }
         const awake = new Set()
         let ends = null

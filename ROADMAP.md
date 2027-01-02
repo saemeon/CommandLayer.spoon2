@@ -60,7 +60,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Topics
 
 ### Core
-The contract is `docs/plugin-reference.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`.
+The contract is `docs/write/reference.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`.
 
 #### Settings window
 done when: a list's prefix, sources, first rows and order are changed in the window, `settings.json` keeps its comments, and the owner has seen it on screen (owner)
@@ -81,7 +81,7 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
 
 #### One page for each plugin
-done when: each plugin that a person uses has a generated page, and `docs/using.md` and `docs/configuration.md` hold nothing that belongs to one plugin
+done when: each plugin that a person uses has a generated page, and the pages in `docs/` hold nothing that belongs to one plugin
 What belongs to a plugin goes to the plugin, what is general stays general (owner, 2027-01-02).
 The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a similar route"):
   - head: icon, name, one sentence. Then the pictures, the longer text with its setup, the settings as a table (setting, needed, value), the commands each with a sentence, what it needs and its permissions, and what leaves the Mac
@@ -100,7 +100,7 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
 - [x] examples for the plugins that have something to show in the list
 - [ ] a still picture on the cards of the overview
 - [x] the texts about one plugin move out of the two guides
-- [x] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
+- [x] `devdocs/design.md` split: the contract to `docs/write/reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/write/plugin.md`
 - [x] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
 - [ ] the owner has looked at the overview on the website and at some pages (owner)
 - [ ] the settings window, seen on screen: the plugins under their categories, and the permissions on a plugin's page (owner)
@@ -131,7 +131,7 @@ done when: the README and the documentation describe the launcher as it is now, 
 
 #### Checks by script in place of by eye
 done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
-The helpers and 43 checks are built (`npm run test:app`, `docs/plugin-reference.md`, "Tests"), and the open checks are sorted. What a
+The helpers and 43 checks are built (`npm run test:app`, `docs/write/reference.md`, "Tests"), and the open checks are sorted. What a
 script or a Node test shows is out of the lists below. What a script can do with real keys in the real window ends with "(keys)".
 The rest needs a person: a device, an account, a voice, a question of macOS, or an eye. Since 2027-01-02 the checks have hands and a
 voice without a keyboard or a microphone (`tests/app/hands.js`, `giveVoice` in `tests/person.js`), so "(keys)" is only what the window shows.
@@ -162,7 +162,7 @@ apps must not hold the same keys, so the ported parts go off before Hammerspoon 
 #### See it on screen
 done when: seen on screen: each line below is ticked, or its fault is an item of its own (owner)
 
-From outside (`docs/events.md`):
+From outside (`docs/automate/events.md`):
 - [ ] the script with "Which branch" shows the list and prints the choice
 - [ ] `color pick` finds ColorPicker's action (keys)
 - [ ] "Create Apple Shortcut" on a command opens Shortcuts, and after Add the shortcut runs the command
@@ -178,7 +178,7 @@ Files, projects and git:
 - [ ] `berlin` and `shift+cmd+k`: the panel lies over the list (keys)
 - [ ] `shift shift` as a global key for `quickOpen` opens and closes the launcher; `shift+a`, shift with a click and fast typing of capitals do not (keys)
 - [ ] `rightcmd` as a global key runs on one tap of that side only, and typing is not slower while it is set (keys)
-- [ ] the key of `docs/configuration.md` with `sips.resize` and `share.airdrop`: AirDrop opens with the smaller picture
+- [ ] the key of `docs/configure/keys.md` with `sips.resize` and `share.airdrop`: AirDrop opens with the smaller picture
 - [ ] an entry of `share.mails` opens an email with the files selected in Finder, its address and its subject
 - [ ] **States** lists Tailscale and the Plex server with On or Off, and `watch ` starts Tailscale when it is off
 - [ ] The start page and the page of a plugin in the settings window say what a missing program is and how to install it
@@ -276,7 +276,7 @@ The command line tools (2026-12-29), each once its program is installed:
 
 The key panels:
 - [ ] the media controls look right, drawn by the Spoon KeyPanel, with the theme of the list
-- [ ] a key sequence: `ctrl+alt+k` and then the keys of the example in `docs/configuration.md`; the tiles appear after a moment, and known keys act before they do (keys)
+- [ ] a key sequence: `ctrl+alt+k` and then the keys of the example in `docs/configure/keys.md`; the tiles appear after a moment, and known keys act before they do (keys)
 - [ ] app icons on tiles look right (a picture made of the panel was grey with one)
 
 Apps, windows, dates and links (2027-01-01):
@@ -316,7 +316,7 @@ Your own files:
   - options: done | later | drop
 
 ### Plugins
-One item per plugin that is not built yet. The rules are in `CONTRIBUTING.md` and `docs/plugin-reference.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.
+One item per plugin that is not built yet. The rules are in `docs/write/contributing.md` and `docs/write/reference.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.
 
 #### The first round from the Raycast list, on screen
 done when: seen on screen (owner)
@@ -382,7 +382,7 @@ done when: seen on screen (owner)
 - [ ] `#ff8800` in the first list: four rows with the colour as their icon; **Colors** after a pick with the Spoon ColorPicker
 - [ ] `folders git`; `~/Downloads/` with `files.folderOrder` on `date`; Show Newest in Folder from Finder and with `cmd+k`
 - [ ] Make GIF… and Make Smaller… on one video and on several selected in Finder, also an HDR video from an iPhone; the launcher works during a long one
-- [ ] The first example of `docs/events.md` for the command line adds the reminder with its `&`; a command that is not in `urlhandler.commands` is refused with a message
+- [ ] The first example of `docs/automate/events.md` for the command line adds the reminder with its `&`; a command that is not in `urlhandler.commands` is refused with a message
 - [ ] Start Focus…: without a shortcut it says what to make; with `Focus Work`, made by the steps in the docs, a Focus of 2 minutes starts and ends; one that ends after midnight
 - [ ] Dismiss Notifications on a banner, on an alert with buttons such as Reply, on a stack, and with nothing there
 - [ ] **Clipboard** for the first time: macOS asks for access to data from other apps, and the list is there after Allow; after Don't Allow a message says what to do; whether macOS asks again after Hammerspoon 2 was quit

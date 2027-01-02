@@ -1,6 +1,6 @@
 # Tasks and snippets, as in VS Code
 
-Agreed with the owner and built on 2027-01-02 (0.158.0). How a person uses it is in [configuration.md](../docs/configuration.md#your-own-tasks), and the contract is in [design.md](design.md). Nothing was seen on screen yet but the settings window, in a browser.
+Agreed with the owner and built on 2027-01-02 (0.158.0). How a person uses it is in [the page of Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html), and the contract is in [design.md](design.md). Nothing was seen on screen yet but the settings window, in a browser.
 
 **The rule:** both files mean what they mean in VS Code. A file from VS Code works here unchanged. This page lists only where we add something, and what cannot work.
 A field that cannot work is never ignored silently: you read which one and why.

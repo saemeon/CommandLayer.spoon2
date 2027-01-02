@@ -6,7 +6,7 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 I wanted a launcher that is easy to configure and extend, for me and for others. It should do what other launchers do, and more.
 
-The launcher finds commands and runs them. Plugins provide these commands, and macOS, your apps, command line tools and Spoons do the work. You can connect whatever tool you like. [Contributions are very welcome](CONTRIBUTING.md).
+The launcher finds commands and runs them. Plugins provide these commands, and macOS, your apps, command line tools and Spoons do the work. You can connect whatever tool you like. [Contributions are very welcome](docs/write/contributing.md).
 
 ## How it works
 
@@ -34,9 +34,9 @@ For example, you type `pull`. The list shows "Git: Pull" first. You pick it and 
 
 A new tool needs only a small plugin: about half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
 
-The launcher stays a launcher. It has no AI chat, clipboard history or notes of its own: a Spoon or an app does that, and the launcher opens it or lists what it keeps. [Where the limits are](docs/how-it-works.md#where-the-limits-are)
+The launcher stays a launcher. It has no AI chat, clipboard history or notes of its own: a Spoon or an app does that, and the launcher opens it or lists what it keeps. [Where the limits are](docs/write/how-it-works.md#where-the-limits-are)
 
-[How it works in detail](docs/how-it-works.md)
+[How it works in detail](docs/write/how-it-works.md)
 
 ## What it does
 
@@ -60,14 +60,14 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 - [AI](https://saemeon.github.io/CommandLayer.spoon2/plugin-ai.html): ask Claude, ChatGPT, Gemini or Perplexity about a text
 - [Shell Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) and [Quicklinks](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html): your own command lines and links
 
-[All plugins, by topic](https://saemeon.github.io/CommandLayer.spoon2/extensions.html). Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. A few are off at first, and you can switch each one on or off.
+[All plugins, by topic](https://saemeon.github.io/CommandLayer.spoon2/extensions.html). Some need their tool, an account or [a Spoon](docs/extensions/spoons.md#other-spoons), and say so. A few are off at first, and you can switch each one on or off.
 
 <details>
 <summary><b>Write</b> your own plugin or Spoon to extend it.</summary>
 
-- **Write a plugin**: a JavaScript file that lists rows and commands, and calls the tool that does the work. [The guide](docs/writing-plugins.md) starts with a complete example. A coding agent can write one from a sentence such as "write a plugin that lists my notes".
+- **Write a plugin**: a JavaScript file that lists rows and commands, and calls the tool that does the work. [The guide](docs/write/plugin.md) starts with a complete example. A coding agent can write one from a sentence such as "write a plugin that lists my notes".
 - **Add your own entries in the settings**, without a plugin: [links](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html#your-own-links) such as a web search, [shell commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) and scripts, and [lists](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) made from what a command line prints.
-- **Load a Spoon**: its actions become commands here by themselves. A Spoon can also [bring its own lists and settings](docs/writing-plugins.md#if-you-write-a-spoon).
+- **Load a Spoon**: its actions become commands here by themselves. A Spoon can also [bring its own lists and settings](docs/write/spoon.md#if-you-write-a-spoon).
 
 </details>
 
@@ -76,8 +76,8 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 
 - **Settings**: change everything in a window ("Open Settings"), or directly in the files (`settings.json`, `keybindings.json`). Both are the same settings, and the files fit into your dotfiles.
 - **Look**: choose a [layout and a theme](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), also one of VS Code, and set your own colours.
-- **Order**: rank the rows by [how well they match, and by what you used last or most](docs/configuration.md#search-and-ranking). A plugin can bring its own ranking.
-- **Keys and lists**: give any command [a key](docs/configuration.md#keys), and choose [what each list shows](docs/configuration.md#lists-and-their-order) and its prefix.
+- **Order**: rank the rows by [how well they match, and by what you used last or most](docs/configure/search.md). A plugin can bring its own ranking.
+- **Keys and lists**: give any command [a key](docs/configure/keys.md), and choose [what each list shows](docs/configure/lists.md) and its prefix.
 
 ![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)
 
@@ -85,7 +85,7 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 
 ![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
 
-A list can also be [a grid](docs/configuration.md#a-grid), for what you find by its picture. It needs the Spoon RichChooser:
+A list can also be [a grid](docs/configure/lists.md#a-grid), for what you find by its picture. It needs the Spoon RichChooser:
 
 <img src="assets/grid.png" alt="The list of icons as a grid: tiles with an icon and its name, six in a row, below the search field" width="560">
 
@@ -125,23 +125,22 @@ Keys while the launcher is open, most of them as in VS Code:
 - `tab`: select several rows
 - `?`: all lists. Type the name of a list and press return to open it, such as `tabs`.
 
-[More](docs/using.md)
+[More](docs/use/search.md)
 
 > [!WARNING]
-> Hammerspoon needs the permission to control other apps, which macOS calls [System & App Protection Override](docs/using.md#permissions) (before 27.3, Device Control and Data Access). With it, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents. There is [a limited way](docs/events.md#from-the-command-line-and-with-an-agent) for them to run the commands you choose.
+> Hammerspoon needs the permission to control other apps, which macOS calls [System & App Protection Override](docs/start/install.md#permissions) (before 27.3, Device Control and Data Access). With it, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents. There is [a limited way](docs/automate/command-line.md) for them to run the commands you choose.
 
 ## Documentation
 
-- [How it works](docs/how-it-works.md): the parts, and the way from a key to a finished command
-- [Using the launcher](docs/using.md): permissions, keys, lists and actions
-- [Lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html): everything you can open, and how
-- [Configuration](docs/configuration.md): the settings window, the files, and examples
-- [Using the launcher from outside](docs/events.md): commands on an event, a button on the desktop, [the command line and agents](docs/events.md#from-the-command-line-and-with-an-agent), and questions from a script
-- [Writing a plugin](docs/writing-plugins.md): an example, its settings, and working with a coding agent. [Every field](docs/plugin-reference.md)
-- [Extensions](https://saemeon.github.io/CommandLayer.spoon2/extensions.html): all plugins, and the Spoons that add something to the launcher, in one search
-- [Settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html): each one with its default
+The [website](https://saemeon.github.io/CommandLayer.spoon2/) has all of it, with a search for extensions. The same pages on GitHub:
 
-The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon2/).
+- **Get started:** [install and permissions](docs/start/install.md)
+- **Use:** [search and lists](docs/use/search.md), [actions](docs/use/actions.md), [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html)
+- **Extensions:** [all plugins and Spoons](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), [switch on and load](docs/extensions/spoons.md)
+- **Configure:** [settings window and files](docs/configure/settings.md), [keys](docs/configure/keys.md), [lists](docs/configure/lists.md), [search and ranking](docs/configure/search.md), [look](docs/configure/look.md), [your own entries](docs/configure/entries.md)
+- **Automate:** [events and scripts](docs/automate/events.md), [command line and agents](docs/automate/command-line.md)
+- **Write your own:** [a plugin](docs/write/plugin.md), [a Spoon](docs/write/spoon.md), [how it works](docs/write/how-it-works.md), [every field](docs/write/reference.md), [contributing](docs/write/contributing.md)
+- **Reference:** [the settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html), each with its default
 
 ## Under the hood
 
@@ -185,7 +184,7 @@ flowchart LR
 - The **presenter** draws the rows and reports the pick. It is a plugin and can be replaced.
 - **Settings** are declared by the plugins and kept in your files, which the core reads and checks. The settings window is a plugin too: it draws what is declared and writes your files.
 
-[How it works](docs/how-it-works.md) has the rules, and the [plugin reference](docs/plugin-reference.md) every field.
+[How it works](docs/write/how-it-works.md) has the rules, and the [plugin reference](docs/write/reference.md) every field.
 
 </details>
 

@@ -1,6 +1,6 @@
 /**
  * - **Tabs** lists the open tabs of Safari and the Chromium browsers, and a pick goes to one.
- * - **Bookmarks** and **History** find the pages of Chromium browsers. Hammerspoon needs [Full Disk Access](../using.md#permissions) for them.
+ * - **Bookmarks** and **History** find the pages of Chromium browsers. Hammerspoon needs [Full Disk Access](../start/install.md#permissions) for them.
  * - A web address that you type in the first list is a row, and so is a web search for your text.
  * - "Copy URL" and "Copy as Markdown Link" take the page in front, or a tab under `cmd+k`.
  *
