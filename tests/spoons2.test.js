@@ -157,6 +157,19 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
 const FAKE = path.join(FOLDER, "tests/richchooser/fake-hs.js")
 
 describe("the list of the real RichChooser", { skip: skip || (fs.existsSync(FAKE) ? false : `no ${FAKE}`) }, () => {
+    it("draws a small picture of each of its own themes, in light and dark", () => {
+        require(FAKE).install()
+        try {
+            const spoon = require(path.join(FOLDER, "RichChooser.spoon2/init.js"))
+            const { version } = JSON.parse(fs.readFileSync(path.join(FOLDER, "RichChooser.spoon2/spoon.json"), "utf8"))
+            Object.assign(/** @type {any} */ (globalThis).hs, { spoons: { RichChooser: Object.assign(spoon, { version }) } })
+            const presenter = require("../CommandLayer.spoon2/host/richchooser.js").create({ imageOf: () => null, createPane: () => ({ show() {} }) })
+            const pictures = ["Amber", "Violet", "Graphite"].flatMap((theme) => ["light", "dark"].map((appearance) => decodeURIComponent(presenter.pictureOfTheme(theme, appearance))))
+            assert.equal(new Set(pictures).size, 6)
+            assert.ok(pictures.every((svg) => svg.includes(">afari<") && svg.includes('viewBox="0 0 302 144"') && !svg.includes('class="caret"')), pictures[0])
+        } finally { delete /** @type {any} */ (globalThis).hs }
+    })
+
     it("ticks rows with return and stays open, in a list and in a question, which cmd+return answers", async () => {
         const world = require(FAKE).install()
         world.modifiers = []

@@ -338,6 +338,7 @@ done when: used for some days, and the owner says whether it becomes the default
 - [ ] it looks right with your colours, in light and dark, and in the layout you like
 - [ ] a theme for VS Code, and another for light mode, look right in the list
 - [ ] the settings window shows the list on Appearance, and the picture follows each change. It is an SVG since 0.176.0 (RichChooser 0.29): real icons, the shadow, sharp in a wide window
+- [ ] the themes as pictures on Appearance (0.177.0, RichChooser 0.30): they come quickly after a reload, a click chooses one and the page stays where it is, Show All, and Show Light Mode changes them too
 - [ ] the preview is beside it, and the list is on the right screen with two screens
 - [ ] the mouse, the wheel, and a click on another app
 

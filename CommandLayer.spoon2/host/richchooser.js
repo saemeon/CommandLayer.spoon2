@@ -18,10 +18,19 @@ const isAtLeast = (wanted) => {
 }
 const hasChecks = () => isAtLeast(27)
 
+/** An SVG as the address of an image. */
+const addressOf = (svg) => `data:image/svg+xml,${encodeURIComponent(svg)}`
+
 const LAYOUT = "large"
 // The Spoon draws rows of its own into a picture. What the launcher does not have is left out.
 const PICTURE = { text: "s", title: "", hint: undefined, chips: undefined, footer: undefined, actions: undefined }
 const PICTURE_FOOTER = { text: "", buttons: [{ id: "open", label: "Open", keys: ["↩"] }, { id: "actions", label: "Commands", keys: ["⌘K"] }] }
+// A theme among others: the field, three rows and a key, small. It needs no icons, and a caret in each would be too much.
+const SAMPLE = {
+    text: "s", title: "", hint: undefined, chips: undefined, footer: null, actions: undefined, fieldButtons: [], caret: false,
+    layout: { extends: "standard", width: 300, headerHeight: 0, footerHeight: 0, headingHeight: 0, fieldHeight: 40, fieldSize: 16, rowHeight: 30, iconSize: 0, rowPadding: 14, listPadding: 6, radius: 10, borderWidth: 1, layers: ["panel", "fieldSlots", "divider", "rows"] },
+    rows: [{ label: "Safari", description: "App", positions: [0], keys: ["⌘S"] }, { label: "Notes", description: "App", positions: [4] }, { label: "Lock Screen", description: "System", positions: [5] }],
+}
 // For a layout that has no line below its rows.
 const FOOTER_HEIGHT = 36
 // The Spoon puts the caret behind a text it opens with, by a key it sends. This comes after it.
@@ -128,6 +137,8 @@ function create({ imageOf, createPane }, fixed = undefined) {
         layouts: () => Object.keys(loaded()?.layouts ?? {}),
         /** Its themes and those of VS Code on this Mac: `{ name, type }`. The type is dark, light or both. */
         themes: () => loaded()?.themes?.() ?? [],
+        /** A small picture of a theme, as the address of an image. Null while the Spoon is not loaded or older than 0.30. */
+        pictureOfTheme: (/** @type {string} */ theme, /** @type {"light" | "dark"} */ appearance) => isAtLeast(30) ? addressOf(loaded().svg({ ...SAMPLE, theme, appearance })) : null,
         resolved, show, update, hide, escape, preview, picture, highlighted: () => list?.selected?.index ?? 0,
     }
 
@@ -249,7 +260,7 @@ function create({ imageOf, createPane }, fixed = undefined) {
     function picture(style, appearance, theme) {
         // An older Spoon has no icons in its SVG.
         if (!isAtLeast(29)) return null
-        return `data:image/svg+xml,${encodeURIComponent(loaded().svg({ ...PICTURE, footer: style?.footer === false ? undefined : PICTURE_FOOTER, layout: layoutOf(styleFor(style)), theme, appearance, realIcons: true, shadow: true }))}`
+        return addressOf(loaded().svg({ ...PICTURE, footer: style?.footer === false ? undefined : PICTURE_FOOTER, layout: layoutOf(styleFor(style)), theme, appearance, realIcons: true, shadow: true }))
     }
 
     function hide() {

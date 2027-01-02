@@ -135,6 +135,13 @@ body:has(aside:not([hidden])) header { grid-column: 1 / 4; }
     aside img { max-height: 30vh; }
     body:has(aside:not([hidden])) main { grid-area: 3 / 2; }
 }
+/* The choices of a setting as pictures. */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+.gallery button { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 2px solid transparent; border-radius: 9px; background: none; color: inherit; font-size: 12px; text-align: center; cursor: pointer; }
+.gallery button:hover { border-color: var(--line); }
+.gallery button[aria-pressed=true] { border-color: var(--accent); font-weight: 600; }
+.gallery img { display: block; width: 100%; aspect-ratio: 302 / 144; object-fit: contain; }
+.gallery + button { margin-top: 8px; }
 .inset { margin: 14px 14px 0 17px; max-width: 650px; }
 .title label { display: flex; gap: 6px; }
 p.about { margin: 0 0 12px; font-size: 14px; }
@@ -194,6 +201,12 @@ let searched = ""
 const pictures = {}
 let drawnPictures = new Set()
 let pictureFor = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+
+// The pictures of choices, such as themes. They stay the same while the window is open.
+const choicePictures = {}
+let drawnChoice = Promise.resolve()
+const FEW = 6
+const openGalleries = new Set()
 
 // Every text comes in as text, never as HTML: titles come from plugins and files.
 function el(tag, props = {}, ...children) {
@@ -358,6 +371,36 @@ function pictureOf(presenter) {
     const other = pictureFor === "dark" ? "light" : "dark"
     return [el("img", { src: pictures[id], alt: `The launcher in ${pictureFor} mode` }),
         el("button", { className: "plain", onclick: () => { pictureFor = other; draw() } }, `Show ${words(other)} Mode`)]
+}
+
+// Puts the picture of a choice into its place, one after the other, since the first one of a theme reads its file.
+function paintChoice(image, key, choice) {
+    const id = JSON.stringify([key, choice, pictureFor])
+    const show = () => { image.src = choicePictures[id] || ""; image.hidden = !choicePictures[id] }
+    if (id in choicePictures) { show(); return }
+    const appearance = pictureFor
+    drawnChoice = drawnChoice.then(async () => {
+        // The page was drawn anew meanwhile, and has asked again.
+        if (!image.isConnected) return
+        if (!(id in choicePictures)) choicePictures[id] = (await ask({ do: "choice", key, choice, appearance })).picture
+        show()
+    }).catch(() => {})
+}
+
+/** The choices that are shown at first: the first ones, and always the chosen one. */
+const fewOf = (values, value) => { const first = values.slice(0, FEW); return first.includes(value) || !values.includes(value) ? first : [...first.slice(0, -1), value] }
+
+// The choices of a setting as pictures; a click chooses one.
+function galleryOf({ key, value, enum: values, enumItemLabels: labels, enumDescriptions: about }, set) {
+    const isOpen = openGalleries.has(key) || values.length <= FEW
+    const tiles = (isOpen ? values : fewOf(values, value)).map((choice) => {
+        const at = values.indexOf(choice)
+        const image = el("img", { alt: "", hidden: true })
+        paintChoice(image, key, choice)
+        return el("button", { ariaPressed: String(choice === value), title: about?.[at] ?? "", ariaLabel: `${key}: ${choice}`, onclick: () => set(choice) }, image, labels?.[at] || String(choice))
+    })
+    return [el("div", { className: "gallery" }, ...tiles),
+        isOpen ? null : el("button", { className: "plain", onclick: () => { openGalleries.add(key); draw() } }, `Show All ${values.length}`)]
 }
 
 const row = (label, note, ...controls) => el("div", { className: "row" }, el("div", { className: "grow" }, label, note ? el("small", {}, note) : null), ...controls)
@@ -722,6 +765,7 @@ function controlOf(setting, set) {
     if (setting.secret) return secretControl(setting)
     if (setting.isReadOnly) return inFile(setting)
     if (setting.type === "boolean") return el("input", { type: "checkbox", checked: setting.value, onchange: (event) => set(event.target.checked), ...label })
+    if (setting.hasPictures) return el("div", {}, choiceControl(setting, set, label), ...galleryOf(setting, set))
     if (setting.enum) return choiceControl(setting, set, label)
     if (setting.format === "color-hex") return colorControl(setting, set)
     if (isNumber(setting)) return el("input", { type: "number", step: setting.multipleOf ?? ([setting.type].flat().includes("integer") ? 1 : "any"), min: setting.minimum ?? setting.exclusiveMinimum ?? "", placeholder: setting.default ?? "", value: setting.value ?? "", onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)), ...label })

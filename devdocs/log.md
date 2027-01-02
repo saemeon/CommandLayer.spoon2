@@ -2331,3 +2331,10 @@ Owner: "should the settings preview of the theme and style switch to SVG?", "may
 - Looked at in a WKWebView with the content rules of the settings page, not yet in the window itself.
 - The page Look has each theme in light and dark and each layout: `drawLooks()` in `tools/lib/examples.js`, drawn at each build of the website from the example of the workbench. About 5 to 8 KB each.
 - Themes of VS Code are not in the gallery: the website is also built where VS Code is not installed.
+
+## [2027-01-02] done | The themes as pictures in the settings window (0.177.0)
+Owner: "Maybe now we should also have a theme gallery in the settings.?".
+- A setting with `enum` can have `enumPicture(choice, appearance)`. The window names no plugin: it shows the pictures of any setting that has them. The menu stays above them, for the keyboard.
+- Each picture is asked for by itself, one after the other, as the first use of a theme reads its file: about 5 ms each in Node for the 22 themes on this Mac. Not measured in Hammerspoon.
+- Six are shown at first, with the chosen one always among them. They keep their place until Show All, so that the settings below stay near.
+- The light theme has only its menu: the same pictures twice would make the page long.

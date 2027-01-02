@@ -76,7 +76,7 @@ The words are those of JSON Schema with VS Code's additions. Only `type` is need
 | `type: "string"` | a text field; with `editPresentation: "multilineText"` a larger one |
 | `type: "string"` with `secret: true` | whether it is set, with buttons to set and remove it. See [Secret settings](#secret-settings) |
 | `type: "number"` or `"integer"` | a number field; with `null` in a list of types it can be empty |
-| `enum` | a menu; `enumItemLabels` name the choices, `enumDescriptions` say what each does |
+| `enum` | a menu; `enumItemLabels` name the choices, `enumDescriptions` say what each does. With `enumPicture(choice, appearance)` the settings window shows each as a picture: return the address of an image for `"light"` or `"dark"`, or `null` |
 | `format: "color-hex"` | a colour field with its opacity |
 | `format: "command"` | a search for a command; the value is its id |
 | `format: "when"` | a text field, with a menu of the context keys |

@@ -237,6 +237,16 @@ describe("the list drawn by RichChooser", () => {
         assert.deepEqual([given, made.length], [[[{ extends: "compact", borderWidth: 3 }, { extends: "Amber" }, "dark", "", true, true]], 0])
     })
 
+    it("gives a small picture of a theme, without a caret", () => {
+        const given = []
+        spoons.RichChooser.svg = ({ theme, appearance, caret }) => { given.push([theme, appearance, caret]); return "<svg/>" }
+        spoons.RichChooser.version = "0.29.0"
+        assert.equal(presenter.pictureOfTheme("Violet", "light"), null, "an older one does not know the option caret")
+        spoons.RichChooser.version = "0.30.0"
+        assert.equal(presenter.pictureOfTheme("Violet", "light"), "data:image/svg+xml,%3Csvg%2F%3E")
+        assert.deepEqual([given, made.length], [[["Violet", "light", false]], 0])
+    })
+
     it("tells a pick with the keys held, and which row is highlighted", () => {
         const heard = []
         presenter.onPick = (index, modifiers) => heard.push(["pick", index, modifiers])
@@ -288,11 +298,12 @@ describe("the setting for what draws the list", () => {
     const presenterFor = (isLoaded) => ({ displayName: "RichChooser", shows: 0, isAvailable: () => isLoaded, layouts: () => isLoaded ? ["large", "compact", "grid"] : [], themes: () => isLoaded ? [{ name: "Amber", type: "both" }, { name: "Dark Modern", type: "dark" }, { name: "Quiet Light", type: "light" }] : [], show(given) { this.shows++; this.view = given }, update() {}, hide() {}, highlighted: () => 0 })
     async function open(isLoaded, settings = {}) {
         const richChooser = presenterFor(isLoaded)
+        let getConfiguration
         // @ts-ignore
-        const made = setup([plugin("workbench"), plugin("richchooser")], { services: { presenters: { richChooser } }, settings: JSON.stringify({ "quickOpen.presenter": "richChooser", ...settings }) })
+        const made = setup([plugin("workbench"), plugin("richchooser"), (cl) => { getConfiguration = cl.getConfiguration; return { name: "reader" } }], { services: { presenters: { richChooser } }, settings: JSON.stringify({ "quickOpen.presenter": "richChooser", ...settings }) })
         made.kernel.enter({ query: "" })
         await tick()
-        return { ...made, richChooser }
+        return { ...made, richChooser, getConfiguration }
     }
 
     it("offers it, and gives it its own settings", async () => {
@@ -317,12 +328,17 @@ describe("the setting for what draws the list", () => {
     })
 
     it("offers the themes that are on this Mac, and the light ones for light mode", async () => {
-        const { kernel, problems, richChooser } = await open(true, { "richchooser.theme": "Dark Modern" })
+        const { kernel, problems, richChooser, getConfiguration } = await open(true, { "richchooser.theme": "Dark Modern" })
         const { properties } = kernel.settingsSchema()
         assert.deepEqual(problems, [])
         assert.deepEqual(properties["richchooser.theme"].enum, ["Amber", "Dark Modern", "Quiet Light"])
         assert.deepEqual(properties["richchooser.lightTheme"].enum, ["", "Amber", "Quiet Light"])
         assert.deepEqual(properties["richchooser.theme"].enumDescriptions, ["Orange and gold. Light and dark.", "Dark.", "Light."])
+        // Each theme has a picture, which an older Spoon does not draw.
+        const { enumPicture } = getConfiguration().find(({ key }) => key === "richchooser.theme")
+        assert.equal(enumPicture("Amber", "dark"), null)
+        Object.assign(richChooser, { pictureOfTheme: (theme, appearance) => `data:${theme} ${appearance}` })
+        assert.equal(enumPicture("Amber", "dark"), "data:Amber dark")
         // Each layout says what it is like, and comes before the colours.
         assert.deepEqual(properties["richchooser.layout"].enumDescriptions.map((text) => text.split(" ")[0]), ["Rows", "Small"])
         assert.ok(properties["richchooser.layout"].order < properties["richchooser.theme"].order)

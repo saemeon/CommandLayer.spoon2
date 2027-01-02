@@ -451,6 +451,23 @@ describe("settings window", () => {
         assert.deepEqual([ask("away"), ask("none")], [{ picture: null }, { picture: null }])
     })
 
+    it("gives the page a picture of each choice of a setting that has them, and of nothing else", () => {
+        const looks = () => ({ name: "looks", configuration: { look: { type: "string", default: "a", enum: ["a", "b"], enumPicture: (choice, appearance) => choice === "b" ? null : `data:${choice} ${appearance}` } } })
+        const { page, state } = launcher({}, [looks])
+        const named = (key) => state().settings.find((each) => each.key === key)
+        assert.deepEqual([state().problems, named("looks.look").hasPictures, named("demo.way").hasPictures], [[], true, undefined])
+        const ask = (key, choice) => page.handler(JSON.stringify({ do: "choice", key, choice, appearance: "light" }))
+        assert.deepEqual(ask("looks.look", "a"), { picture: "data:a light" })
+        assert.deepEqual([ask("looks.look", "b"), ask("looks.look", "c"), ask("demo.way", "a"), ask("gone", "a")], Array(4).fill({ picture: null }))
+    })
+
+    it("shows the first choices as pictures, and the chosen one among them", () => {
+        const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const source = /const fewOf = .*/.exec(html)?.[0]
+        const fewOf = new Function("FEW", `${source}; return fewOf`)(3)
+        assert.deepEqual([fewOf(["a", "b", "c", "d"], "b"), fewOf(["a", "b", "c", "d"], "d"), fewOf(["a", "b", "c", "d"], "gone")], [["a", "b", "c"], ["a", "b", "d"], ["a", "b", "c"]])
+    })
+
     it("gives the page the things a plugin lists, with what each runs and its icon", async () => {
         const item = { kind: "app", id: "x.mail", label: "Mail", path: "/A/Mail.app" }
         const lister = () => ({
