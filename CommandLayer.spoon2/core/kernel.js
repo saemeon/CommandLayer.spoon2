@@ -229,6 +229,10 @@ function create(host, options = {}) {
     /** @type {Record<string, any>} */
     let settings = {}
     let matcher = match.create()
+    /** @type {WeakMap<object, string>} The source of each row, for the log */
+    const origins = new WeakMap()
+    /** @type {Set<string>} The sources that the log has named for rows that became one */
+    const merging = new Set()
     /** @type {Record<string, string | number>} */
     let style = {}
     /** @type {{ plugin: string, get: () => any } | null} The plugin that says which theme the launcher has */
@@ -1068,6 +1072,7 @@ function create(host, options = {}) {
         const given = Array.isArray(rows) ? rows : []
         const good = given.filter((row) => typeof row?.label === "string")
         if (good.length < given.length) log("error", `source ${name}: ${given.length - good.length} of ${given.length} rows have no label`)
+        for (const row of good) origins.set(row, name)
         return good
     }
 
@@ -1181,6 +1186,14 @@ function create(host, options = {}) {
         return [...rows].sort((a, b) => names.indexOf(a.section) - names.indexOf(b.section))
     }
 
+    // Two rows that only their label tells apart become one. An author would look for the other for long.
+    function noteMerged(row, same, spec) {
+        const names = [...new Set([origins.get(same), origins.get(row)])].map((name) => name ?? spec.name).join(" and ")
+        if (merging.has(names)) return
+        merging.add(names)
+        log("error", `source ${names}: rows with the same label and no id or key are shown as one`)
+    }
+
     // Works out the rows a level shows for what is typed.
     function compose(level) {
         const ctx = session.ctx
@@ -1205,7 +1218,8 @@ function create(host, options = {}) {
             level.combined = fixed.concat(namedRows(spec, ctx), spec.change ? given.flatMap(spec.change) : given)
         }
         const isGiven = spec.order === "given" || Boolean(spec.commands)
-        const seen = new Set()
+        /** @type {Map<string, any>} */
+        const seen = new Map()
         const rows = []
         // The answer of a search changes nothing in the rows that are ranked, so these keep their order.
         const kept = level.isAnswer && level.ranking?.of === level.combined && level.ranking.text === text ? level.ranking : null
@@ -1221,8 +1235,13 @@ function create(host, options = {}) {
         }
         const add = (row, extra) => {
             const key = rowKey(row)
-            if (seen.has(key) || !visible(row)) return false
-            seen.add(key)
+            const same = seen.get(key)
+            if (same) {
+                if (same !== row && row.key === undefined && row.id === undefined && visible(row)) noteMerged(row, same, spec)
+                return false
+            }
+            if (!visible(row)) return false
+            seen.set(key, row)
             rows.push(extra ? { ...row, ...extra } : row)
             return true
         }

@@ -222,7 +222,7 @@ Every row is an item. `label` is required.
 | Field | Meaning |
 |---|---|
 | `label`, `description` | The two lines of the row. |
-| `kind`, `id` | What the item is and which one. History is kept under `kind:id`; `key` replaces that. |
+| `kind`, `id` | What the item is and which one. History is kept under `kind:id`; `key` replaces that. Without both, the label takes the place of `id`: two rows with the same label are shown as one, and a line in the log names their source. |
 | `command`, `args` | What picking the row runs. The row itself is given to the first argument of the command that takes its kind. |
 | `picker` | A picker that picking the row opens, with the row as its item. |
 | `keywords` | Texts matched beside the label (the first 400 characters in all). The description is never matched. |

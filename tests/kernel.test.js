@@ -1036,6 +1036,25 @@ describe("sources", () => {
         assert.equal(host.logs.length, 1)
     })
 
+    it("names once in the log a source whose rows become one, as they have the same label and no id", async () => {
+        const readme = (more = {}) => ({ label: "README.md", ...more })
+        const files = (rows) => () => ({
+            name: "files", configurationDefaults: { "quickOpen.defaultPicker": "p" }, pickers: [{ name: "p", sections: [{ source: "files.all", title: "First", limit: 1 }] }],
+            sources: { "files.all": { mode: "list", pickers: ["p"], rows: () => rows } },
+        })
+        const shown = async (rows) => {
+            const { kernel, host } = setup([files(rows)])
+            kernel.enter()
+            await tick()
+            for (const text of ["r", "re", ""]) await host.type(text)
+            return [host.labels().length, host.logs, host.alerts]
+        }
+        assert.deepEqual(await shown([readme({ description: "~/a" }), readme({ description: "~/b" })]), [1, ["error: source files.all: rows with the same label and no id or key are shown as one"], []])
+        // A row that is in a section too, rows with an id or a key, and one that is not shown.
+        assert.deepEqual(await shown([readme({ id: "a" }), readme({ id: "b" }), readme({ key: "c" })]), [3, [], []])
+        assert.deepEqual(await shown([readme(), readme({ when: "!hasQuery && hasQuery" })]), [1, [], []])
+    })
+
     it("shows a list source's late rows when they land", async () => {
         const late = () => ({
             name: "late", configurationDefaults: { "quickOpen.defaultPicker": "p" },
