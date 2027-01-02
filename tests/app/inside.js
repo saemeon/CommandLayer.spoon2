@@ -128,6 +128,9 @@ const rowOf = (host) => (label) => until(`the row "${label}"`, () => host.view?.
 function harmless(host) {
     host.picked = []
     host.secrets = { get: async () => null, keys: () => [], ask: async () => false, delete: () => false }
+    // What is trusted in a check is not trusted later.
+    const trusted = new Map()
+    host.trust = { has: (name, text) => trusted.get(name) === text, add: (name, text) => { trusted.set(name, text) } }
     host.open = async (target) => { host.picked.push({ id: "open", args: { target } }); return { code: 0, stdout: "", stderr: "" } }
     return host
 }
@@ -170,7 +173,7 @@ const asked = JSON.parse(hs.fs.read(`${ROOT}/asked.json`))
 async function runAll(checks, launcher) {
     const results = []
     let stopped = ""
-    for (const [name, check] of Object.entries(checks).filter(([each]) => each.includes(asked.only))) {
+    for (const [name, check] of Object.entries(checks).filter(([each]) => asked.only.split(",").some((word) => each.includes(word)))) {
         const started = Date.now()
         /** @type {{ stop: () => void }[]} */
         const open = []

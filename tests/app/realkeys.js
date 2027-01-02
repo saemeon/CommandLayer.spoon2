@@ -1,5 +1,6 @@
 // What only real keys in the real window can show, each by its name. `npm run test:keys` runs these
 // after the checks of `keys.js`, which it runs with real keys too.
+/* global hs, HSRect */
 
 "use strict"
 
@@ -97,5 +98,86 @@ module.exports = {
         await editor.write("something else")
         await until("a word on it", () => host.alerts.length, 20)
         equal(editor.read(), "something else")
+    },
+
+    "real keys: capitals typed fast are no shift shift": async ({ launch, until }) => {
+        const { kernel, tap, editor } = launch(["workbench"], { keybindings: [{ key: "shift shift", command: "quickOpen", global: true }] })
+        await editor.write("")
+        for (const letter of "abc") await tap(56, "leftShift", letter)
+        await until("the capitals", () => editor.read().toUpperCase() === "ABC")
+        equal(kernel.isOpen(), false)
+    },
+
+    "real keys: Expand Prefix puts the snippet in place of the word, with the cursor in its gap": async ({ launch, until }) => {
+        const { pressGlobal, editor } = launch(["workbench", "selection", "snippets"], {
+            runs: ["snippets.expandPrefix"], keybindings: [{ key: FREE, command: "snippets.expandPrefix", global: true }],
+            files: { "snippets/mine.code-snippets": JSON.stringify({ Greeting: { prefix: "hlo", body: "Hello $0, bye" } }) },
+        })
+        await editor.write("so hlo", [6, 6])
+        await pressGlobal(FREE)
+        await until("the snippet", () => editor.read() === "so Hello , bye")
+        await until("the cursor in the gap", () => editor.cursor() === "so Hello ".length)
+    },
+
+    "real keys: a snippet with two gaps asks in one window, which has the defaults": async ({ launch, until }) => {
+        const { host, open, type, press, fillForm, editor } = launch(["workbench", "selection", "snippets", "form"], {
+            runs: ["snippets.insert", "form.open"], files: { "snippets/mine.code-snippets": JSON.stringify({ "Two Names": { body: "${1:Anna} and ${2:Ben}" } }) },
+        })
+        await editor.write("")
+        await open({ query: "" })
+        await type("two names")
+        await until("the snippet", () => onTop(host, "two names"))
+        await press("return")
+        await fillForm({ first: "", second: "Carl" })
+        await until("the text", () => editor.read() === "Anna and Carl")
+    },
+
+    "real keys: cmd+. has the open document, and Copy Path takes it on a key": async ({ launch, until, files }) => {
+        const { host, open, press, pressGlobal, kernel } = launch(["workbench", "context", "selection", "files"], {
+            runs: ["files.copyPath"], keybindings: [{ key: FREE, command: "files.copyPath", global: true }],
+        })
+        await open({ query: "" })
+        await press("cmd+.")
+        await until("the document", () => host.labels().includes("command layer checks.txt"))
+        await press("escape")
+        if (kernel.isOpen()) await press("escape")
+        await pressGlobal(FREE)
+        await until("the path", () => host.picked.length)
+        equal([host.picked[0].id, host.picked[0].args.text], ["system.copy", `${files}/editor/command layer checks.txt`])
+    },
+
+    "real keys: Append to Clipboard collects, and leaves a copied password alone": async ({ launch, until }) => {
+        const { host, kernel, pressGlobal, editor } = launch(["workbench", "ambient", "selection", "text"], {
+            runs: ["selection.appendToClipboard", "text.generatePassword", "system.copy"], keybindings: [{ key: FREE, command: "selection.appendToClipboard", global: true }],
+        })
+        hs.pasteboard.writeString("first")
+        await editor.write("second")
+        await pressGlobal(FREE)
+        await until("both", () => /^first\s+second$/.test(hs.pasteboard.readString() ?? ""))
+        await kernel.executeCommand("text.generatePassword")
+        const password = hs.pasteboard.readString()
+        equal([password?.length, hs.pasteboard.types().includes("org.nspasteboard.ConcealedType")], [20, true])
+        host.alerts.length = 0
+        await pressGlobal(FREE)
+        await until("the reason", () => host.alerts.length)
+        equal(hs.pasteboard.readString() === password, true)
+    },
+
+    "real keys: the layouts move the window in front, and Restore puts it back": async ({ launch, until }) => {
+        const { kernel, editor } = launch(["workbench", "windows"], { runs: ["leftHalf", "bottomRightSixth", "lastFourth", "maximizeHeight", "restore"].map((name) => `windows.${name}`) })
+        const screen = hs.screen.main()?.frame ?? fail("no screen")
+        const before = editor.frame()
+        const isAt = (x, y, w, h) => { const now = editor.frame(); return [now.x - x, now.y - y, now.w - w, now.h - h].every((off) => Math.abs(off) <= 2) }
+        const part = (left, top, wide, high) => [screen.x + left * screen.w, screen.y + top * screen.h, wide * screen.w, high * screen.h]
+        for (const [layout, ...place] of [["leftHalf", ...part(0, 0, 0.5, 1)], ["bottomRightSixth", ...part(2 / 3, 0.5, 1 / 3, 0.5)], ["lastFourth", ...part(0.75, 0, 0.25, 1)]]) {
+            await kernel.executeCommand(`windows.${layout}`)
+            await until(`${layout}, and not ${JSON.stringify(editor.frame())}`, () => isAt(...place), 2)
+        }
+        await kernel.executeCommand("windows.restore")
+        await until("where it was before the last move", () => isAt(...part(2 / 3, 0.5, 1 / 3, 0.5)), 2)
+        await kernel.executeCommand("windows.maximizeHeight")
+        await until("the full height, and the same width", () => isAt(...part(2 / 3, 0, 1 / 3, 1)), 2)
+        const window = hs.application.frontmost()?.focusedWindow
+        if (window) window.frame = new HSRect(before.x, before.y, before.w, before.h)
     },
 }

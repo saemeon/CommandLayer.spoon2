@@ -1,5 +1,6 @@
 // What only the real Mac can show, each by its name: a program's real answer, a file of macOS, a
 // real search. What a fake host can show is a Node test in `tests/`.
+/* global hs */
 
 "use strict"
 
@@ -343,5 +344,299 @@ module.exports = {
             equal(host.picked, [])
             await host.escape()
         }
+    },
+
+    "disks: a disk image is ejected, and the alert says why one stays": async ({ launch, until, mac, root }) => {
+        const image = `${root}/stick.dmg`
+        const name = "Command Layer Check"
+        const disk = `/Volumes/${name}`
+        const must = async (program, args) => { const { code, stderr } = await mac.exec(program, args); if (code !== 0) fail(stderr.trim()) }
+        await must("/usr/bin/hdiutil", ["create", "-quiet", "-size", "5m", "-fs", "HFS+", "-volname", name, image])
+        await must("/usr/bin/hdiutil", ["attach", "-quiet", "-noautoopen", image])
+        try {
+            const { host, kernel, row } = launch(["workbench", "system"], { runs: ["system.eject"] })
+            hs.fs.write(`${disk}/open.txt`, "in use")
+            // Something has the file open for two seconds.
+            const busy = mac.exec("/bin/sh", ["-c", 'exec /bin/sleep 2 < "$1"', "sh", `${disk}/open.txt`])
+            for (const wanted of [`${name} stays: `, `${name} can be removed`]) {
+                kernel.executeCommand("system.eject", {})
+                await row(name)
+                await host.pick(name)
+                await until("the answer", () => host.alerts.length, 20)
+                equal(host.alerts.pop().startsWith(wanted), true)
+                await busy
+            }
+            equal(mac.fs.exists(disk), false)
+        } finally {
+            if (mac.fs.exists(disk)) await mac.exec("/usr/bin/hdiutil", ["detach", "-force", disk])
+        }
+    },
+
+    "tasks: one for a file is offered with cmd+k on a file, and one for a text on a text": async ({ launch, until, files }) => {
+        const tasks = [
+            { label: "Count Lines", type: "shell", command: "wc -l ${file}", presentation: { reveal: "never" } },
+            { label: "Look Up Word", type: "open", command: "https://example.com/?q=${selectedText}" },
+        ]
+        const { host, kernel, editor, row } = launch(["workbench", "context", "selection", "files", "tasks"], {
+            runs: ["tasks.countLines"], files: { "tasks.json": JSON.stringify({ version: "2.0.0", tasks }) },
+        })
+        kernel.enter({ picker: "files" })
+        await host.type(`${files}/stones`)
+        await row("stones.txt")
+        kernel.press("cmd+k")
+        await until("the task first", () => host.labels()[0].includes("Count Lines"))
+        equal(host.labels().some((label) => label.includes("Look Up Word")), false)
+        await host.pick(0)
+        await until("its last line", () => host.alerts.some((text) => text.includes("1") && text.includes("stones.txt")))
+        editor.write("granite")
+        kernel.enter({ picker: "context" })
+        await until("the selected text", () => host.labels()[0] === "Selected text" && host.view.placeholder.startsWith("Actions"))
+        await host.pick(0)
+        await until("the task for a text first", () => host.labels()[0].includes("Look Up Word"))
+    },
+
+    "tasks: those of a project ask for trust once, and again when the file has changed": async ({ launch, until, mac, root }) => {
+        const folder = `${root}/files/repository`
+        const write = (word) => hs.fs.write(`${folder}/.vscode/tasks.json`, JSON.stringify({ version: "2.0.0", tasks: [{ label: "Write", type: "shell", command: `echo ${word} > made.txt`, presentation: { reveal: "never" } }] }))
+        await mac.exec("/bin/mkdir", ["-p", `${folder}/.vscode`])
+        const { host, kernel, row } = launch(["workbench", "projects", "tasks"], { runs: ["tasks.runProjectTask"] })
+        const run = () => { kernel.executeCommand("tasks.runProjectTask", { project: itemOf(folder, "project"), task: "Write" }) }
+        for (const [word, asks] of [["one", true], ["one", false], ["two", true]]) {
+            await mac.exec("/bin/rm", ["-f", `${folder}/made.txt`])
+            write(word)
+            run()
+            if (asks) {
+                await row("Yes")
+                equal([host.view.placeholder.includes(`echo ${word}`), mac.fs.exists(`${folder}/made.txt`)], [true, false])
+                await host.pick("Yes")
+            }
+            await until("the file", () => mac.fs.exists(`${folder}/made.txt`) && mac.fs.read(`${folder}/made.txt`) === `${word}\n`)
+        }
+    },
+
+    "tasks: an address opens when the task before it is done, and not after one that failed": async ({ launch, until }) => {
+        const task = (label, more) => ({ label, type: "shell", presentation: { reveal: "never" }, ...more })
+        const tasks = [
+            task("Good", { command: "sleep 0.3" }), task("Bad", { command: "sleep 0.3; exit 3" }),
+            task("Show", { type: "open", command: "https://example.com/good", dependsOn: "Good" }), task("Hide", { type: "open", command: "https://example.com/bad", dependsOn: "Bad" }),
+        ]
+        const { host, kernel } = launch(["workbench", "tasks"], { runs: ["tasks.show", "tasks.hide"], files: { "tasks.json": JSON.stringify({ version: "2.0.0", tasks }) } })
+        const opened = () => JSON.stringify(host.picked)
+        const good = kernel.executeCommand("tasks.show")
+        equal(opened(), "[]")
+        await good
+        await until("the address", () => opened().includes("/good"))
+        await kernel.executeCommand("tasks.hide")
+        equal(opened().includes("/bad"), false)
+    },
+
+    "files: a template is filled in, and one that is no text is copied as it is": async ({ launch, until, mac, files }) => {
+        const { host, kernel, row } = launch(["workbench", "files"], {
+            runs: ["files.newFileFromTemplate", "files.openTemplates"], files: { "templates/Letter.txt": "Dear ${input:Name}, today is ${date}.\n" },
+        })
+        const folder = itemOf(files, "folder")
+        kernel.executeCommand("files.newFileFromTemplate", { template: "Letter.txt", folder, name: "to Anna" })
+        await until("the question", () => host.view?.placeholder.includes("Name"))
+        await host.type("Anna")
+        await host.pick(0)
+        await until("the letter", () => mac.fs.exists(`${files}/to Anna.txt`))
+        equal(/^Dear Anna, today is [^$]*\d[^$]*\.\n$/.test(mac.fs.read(`${files}/to Anna.txt`)), true)
+        // A Word document is a packed folder, such as this one.
+        await mac.exec("/usr/bin/zip", ["-q", "-j", `${host.userPath("templates")}/Form.docx`, `${files}/stones.txt`])
+        kernel.executeCommand("files.newFileFromTemplate", { folder, name: "form" })
+        await row("Form.docx")
+        await host.pick("Form.docx")
+        await until("the document", () => mac.fs.exists(`${files}/form.docx`))
+        equal((await mac.exec("/usr/bin/cmp", [`${host.userPath("templates")}/Form.docx`, `${files}/form.docx`])).code, 0)
+        await kernel.executeCommand("files.openTemplates")
+        equal(host.picked.at(-1).args.target, host.userPath("templates"))
+    },
+
+    "files: the newest in a folder is first, in both ways to ask": async ({ launch, until, mac, files }) => {
+        for (const [name, when] of [["older.txt", "202601010000"], ["newer.txt", "202602010000"], ["a oldest.txt", "202501010000"]]) {
+            await mac.exec("/bin/mkdir", ["-p", `${files}/dated`])
+            await mac.exec("/usr/bin/touch", ["-t", when, `${files}/dated/${name}`])
+        }
+        const wanted = ["newer.txt", "older.txt", "a oldest.txt"]
+        const { host, kernel } = launch(["workbench", "files"], { runs: ["files.showNewest"], settings: { "files.folderOrder": "date" } })
+        kernel.enter({ picker: "files" })
+        await host.type(`${files}/dated/`)
+        await until("the order in Files", () => JSON.stringify(host.labels()) === JSON.stringify(wanted))
+        await host.escape()
+        await kernel.executeCommand("files.showNewest", { folder: itemOf(`${files}/dated`, "folder") })
+        await until("the order in Newest", () => host.view.placeholder !== "Search files by name" && JSON.stringify(host.labels()) === JSON.stringify(wanted))
+    },
+
+    "files: the preview of a text, a picture and a folder": async ({ launch, until, needs, mac, files }) => {
+        needs("ffmpeg")
+        const { host, kernel } = launch(["workbench", "files"], { settings: { "quickOpen.preview": true } })
+        let previewed = null
+        host.presenter.preview = (content) => { previewed = content }
+        for (const [name, isRight] of [["stones.txt", () => previewed?.text?.includes("granite")], ["picture.png", () => previewed?.image === `${files}/picture.png`], ["fruit", () => previewed?.text?.includes("apples.txt")]]) {
+            kernel.enter({ picker: "files" })
+            await host.type(`${files}/${name}`)
+            await until(`the row ${name}`, () => host.labels()[0] === name)
+            host.presenter.onHighlight(0)
+            await until(`the preview of ${name}`, isRight)
+            await host.escape()
+        }
+        equal(mac.fs.exists(`${files}/picture.png`), true)
+    },
+
+    "colors: a typed colour gives four ways to write it, with its picture": async ({ launch, until, mac }) => {
+        const { host, kernel } = launch(["workbench", "colors"])
+        kernel.enter({ query: "" })
+        await host.type("#ff8800")
+        const rows = await until("the rows", () => { const found = host.view.rows.filter(({ kind }) => kind === "color"); return found.length > 2 && found })
+        equal(rows.some(({ label }) => label === "rgb(255, 136, 0)"), true)
+        equal(rows.every(({ icon }) => mac.fs.read(icon.path).includes("rgb(255,136,0)")), true)
+    },
+
+    "papers: a DOI gives its row at once, and a selected one is offered": async ({ launch, until }) => {
+        const { host, kernel, editor } = launch(["workbench", "context", "selection", "papers"])
+        kernel.enter({ query: "" })
+        await host.type("10.1257/aer.20181169")
+        equal(host.view.rows[0].kind, "paper")
+        await host.escape()
+        editor.write("see https://doi.org/10.1257/aer.20181169 for more")
+        kernel.enter({ picker: "papers" })
+        await until("the selected paper", () => host.view.rows[0]?.kind === "paper" && host.view.rows[0].description.includes("Selected"))
+        await host.escape()
+        kernel.enter({ picker: "context" })
+        await until("the selected text", () => host.labels()[0] === "Selected text")
+        await host.pick(0)
+        await until("the actions of a paper", () => host.labels().some((label) => label.includes("Copy BibTeX")))
+    },
+
+    "run again: the last command and an earlier one, with the same choices": async ({ launch, until, files }) => {
+        const { host, kernel, row } = launch(["workbench", "files", "rerun"], { runs: ["rerun.last", "rerun.recent"] })
+        for (const name of ["stones.txt", "data.csv"]) {
+            kernel.enter({ picker: "files" })
+            await host.type(`${files}/${name}`)
+            await row(name)
+            await host.pick(name)
+            await until("the pick", () => host.picked.at(-1)?.id === "files.open")
+        }
+        const names = () => JSON.stringify(host.picked).match(/stones\.txt"|data\.csv"/g).length
+        const before = names()
+        host.picked.length = 0
+        await kernel.executeCommand("rerun.last")
+        equal([host.picked.length, JSON.stringify(host.picked).includes("data.csv")], [1, true])
+        host.picked.length = 0
+        kernel.executeCommand("rerun.recent")
+        await until("the two", () => host.view?.rows.length === 2)
+        await host.pick(1)
+        await until("the earlier one", () => JSON.stringify(host.picked).includes("stones.txt"))
+        equal(before > 1, true)
+    },
+
+    "developer: the value of a context key, and the times": async ({ launch, until }) => {
+        const { host, kernel, row } = launch(["workbench", "developer", "ambient", "text"], { runs: ["developer.inspectContextKeys", "developer.showPerformance"] })
+        kernel.enter({ query: "dark" })
+        await host.escape()
+        kernel.executeCommand("developer.inspectContextKeys")
+        await row("online")
+        await host.pick("online")
+        await until("its value", () => host.alerts.some((text) => /^online: (true|false)$/.test(text)))
+        kernel.executeCommand("developer.showPerformance")
+        await until("a time", () => host.view?.placeholder === "Slowest first" && host.view.rows.length)
+        await host.pick(0)
+        await until("the figures", () => host.alerts.some((text) => text.includes("median")))
+    },
+
+    "vpn: the same connections as macOS itself": async ({ launch, until, mac, needs }) => {
+        const { stdout } = await mac.exec("/usr/sbin/scutil", ["--nc", "list"])
+        const names = stdout.split("\n").slice(1).flatMap((line) => /"(.*)"/.exec(line)?.[1] ?? [])
+        needs("a VPN connection", names.length > 0)
+        const { host, kernel } = launch(["workbench", "vpn"])
+        kernel.enter({ picker: "vpn" })
+        await until("as many rows", () => host.view?.rows.length === names.length)
+        equal([...host.labels()].sort(), [...names].sort())
+    },
+
+    "zellij: a session is listed, and Kill asks first": async ({ launch, until, mac, needs }) => {
+        needs("zellij")
+        const name = `check-${Date.now() % 100000}`
+        const { host, kernel, row } = launch(["workbench", "zellij"], { runs: ["zellij.killSession"] })
+        const made = await mac.exec("zellij", ["attach", "--create-background", name])
+        if (made.code !== 0) fail(made.stderr.trim())
+        try {
+            kernel.enter({ picker: "zellij" })
+            await until("the session", () => host.view?.rows.find(({ id }) => id === name)?.description.startsWith("Detached"))
+            await host.escape()
+            const done = kernel.executeCommand("zellij.killSession", { session: { kind: "zellijSession", id: name, label: name } })
+            await row("Yes")
+            equal((await mac.exec("zellij", ["list-sessions", "--short"])).stdout.includes(name), true)
+            await host.pick("Yes")
+            await done
+            // One that lived this short leaves nothing that could be brought back.
+            kernel.enter({ picker: "zellij" })
+            await until("it is gone", () => host.view?.placeholder === "Go to a session" && host.view.rows.length && !host.view.rows.some(({ id }) => id === name))
+        } finally {
+            await mac.exec("zellij", ["delete-session", "--force", name])
+        }
+    },
+
+    "screenshots: each has its small picture": async ({ launch, until, needs, mac, files }) => {
+        needs("ffmpeg")
+        const { host, kernel } = launch(["workbench", "screenshots"])
+        // The folder of the files of this run is the one for screenshots. macOS guards the person's own.
+        const { exec } = host
+        host.exec = (program, args, ...more) => program.endsWith("/defaults") ? Promise.resolve({ code: 0, stdout: `${files}\n`, stderr: "" })
+            : program.endsWith("/mdfind") ? Promise.resolve({ code: 0, stdout: `${files}/picture.png   kMDItemFSCreationDate = 2026-01-01 10:00:00 +0000\n`, stderr: "" })
+                : exec(program, args, ...more)
+        kernel.enter({ picker: "screenshots" })
+        const path = await until("the small picture", () => host.view?.rows[0]?.icon?.path, 10)
+        const size = await mac.exec("/usr/bin/sips", ["-g", "pixelWidth", path])
+        equal([host.labels(), Number(/pixelWidth: (\d+)/.exec(size.stdout)?.[1]) < 640], [["picture.png"], true])
+    },
+
+    "spoons: a row of your own calls a method of a real Spoon": async ({ launch, until, needs }) => {
+        const { host, kernel, row } = launch(["workbench", "spoons"], { runs: ["spoons.call"], settings: { "spoons.methods": [{ title: "Is the listener built", spoon: "VoiceInput", method: "isBuilt" }, { title: "Not there", spoon: "VoiceInput", method: "nothingSuch" }] } })
+        needs("the Spoon VoiceInput", host.spoons.list().some(({ name }) => name === "VoiceInput"))
+        let called = null
+        const { call } = host.spoons
+        host.spoons.call = (...given) => called = call(...given)
+        for (const [title, found] of [["Is the listener built", true], ["Not there", false]]) {
+            kernel.enter({ query: title })
+            await row(title)
+            await host.pick(title)
+            await until("the call", () => called)
+            equal([called.found, found ? typeof called.value : "", host.alerts.length], [found, found ? "boolean" : "", found ? 0 : 1])
+            called = null
+        }
+    },
+
+    "text: a formatted copy is pasted plain, and as Markdown": async ({ launch, needs }) => {
+        needs("pandoc")
+        const { host, kernel, editor } = launch(["workbench", "ambient", "text"], { runs: ["text.pastePlain", "text.pasteMarkdown"] })
+        // What a browser gives for a part of a page. The real clipboard stays as it is.
+        host.ambient = { ...host.ambient, clipboardText: () => "A bold word and a link" }
+        host.clipboard = { ...host.clipboard, readHTML: () => '<meta charset="utf-8"><div>A <b>bold</b> word and <a href="https://example.com">a link</a></div>' }
+        for (const [id, wanted] of [["text.pastePlain", "A bold word and a link"], ["text.pasteMarkdown", "A **bold** word and [a link](https://example.com)"]]) {
+            editor.write("")
+            await kernel.executeCommand(id)
+            equal(editor.read(), wanted)
+        }
+    },
+
+    "spoons: the action of ColorPicker is found by its name": async ({ launch, until, needs }) => {
+        const { host, kernel } = launch(["workbench", "spoons"])
+        needs("the Spoon ColorPicker", host.spoons.list().some(({ name }) => name === "ColorPicker"))
+        kernel.enter({ query: "" })
+        await host.type("color pick")
+        await until("the action first", () => host.view.rows[0]?.kind === "spoonAction" && host.labels()[0].startsWith("ColorPicker"))
+    },
+
+    "files: ~/ in the first list is the home folder, and a line of a file opens the editor there": async ({ launch, until, files }) => {
+        const { host, kernel, row } = launch(["workbench", "files"], { runs: ["files.open"] })
+        kernel.enter({ query: "" })
+        await host.type("~/")
+        await row("Library")
+        await host.type(`${files}/stones.txt:12`)
+        await until("the line", () => host.view.rows[0]?.description?.endsWith("/stones.txt:12"))
+        await host.pick(0)
+        await until("the editor", () => host.picked.length)
+        equal([host.picked[0].id, JSON.stringify(host.picked[0].args).includes("12")], ["files.openInEditor", true])
     },
 }

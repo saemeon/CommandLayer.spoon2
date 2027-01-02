@@ -8,6 +8,7 @@
 //
 // Usage: npm run test:app [-- <word of a check's name>]
 //        npm run test:keys [-- <word of a check's name>]
+// Several words have a comma between them.
 
 "use strict"
 

@@ -2192,3 +2192,9 @@ Changes "Dropped: profiles (one was in use)" of 2026-12-28. Owner: "people can s
 - `host/profiles.js` decides which file counts, behind `readUserFile`, `writeUserFile` and `userPath`. Plugins do not see it.
 - Which one is active is in `hs.userdefaults`, so that each Mac has its own and no file has to be ignored by git.
 - Left out: a profile for a folder (the launcher has no open one), export, icons, and a history of what was used for each profile.
+
+## [2027-01-02] done | More checks by script
+25 new checks: 19 without a window or keys, and 6 with real keys. They found no fault in the launcher. Of those without keys, each but "files: ~/" was seen failing on broken code. Some things to know:
+- A key sent by a script with modifiers leaves them held for Hammerspoon. A command that waits for them to be let go took five seconds, so the hands let go of them.
+- A session of Zellij that is killed within a minute leaves nothing to bring back, so Delete is not in a check.
+- The sizes of the small pictures of screenshots are checked with a picture of the run, as macOS guards the person's desktop.
