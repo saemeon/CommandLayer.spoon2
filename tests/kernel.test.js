@@ -208,6 +208,20 @@ describe("what a condition asks of the open list", () => {
         }
     })
 
+    it("is changed by an extension that calls a key of the launcher, which hears if no list was open", async () => {
+        const { host, kernel } = await opened({}, "places")
+        assert.equal(await kernel.executeCommand("quickOpen.toggleSelectionMode"), true)
+        assert.equal(host.view.footer(0).text, "0 selected")
+        assert.equal(await kernel.executeCommand("quickOpen.back"), true)
+        await tick()
+        assert.deepEqual([kernel.isOpen(), host.view.footer(0).text], [true, "Places"], "it ends the selection first, as the key does")
+        assert.equal(await kernel.executeCommand("quickOpen.back"), true)
+        await tick()
+        assert.equal(kernel.isOpen(), false)
+        assert.equal(await kernel.executeCommand("quickOpen.back"), false)
+        assert.match(host.logs.at(-1), /"quickOpen.back" did nothing/)
+    })
+
     it("names a command without a title below the rows by its id", async () => {
         const { host } = await opened({ settings: JSON.stringify({ "quickOpen.footerCommands": ["list.quiet"] }) }, "places")
         assert.deepEqual(host.view.footer(0).buttons.map(({ label }) => label), ["list.quiet"])

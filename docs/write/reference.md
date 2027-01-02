@@ -365,7 +365,8 @@ The picker's own controls are commands, for keybindings and for rows: `quickOpen
 `quickOpen.clearInputHistory`, `quickOpen.resetRanking`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
 without `global` wins over a `global` entry of the same key. Those that act on the open list work only as a key or from a row: as a step of
-`runCommands` they say so, and the steps after them do not run.
+`runCommands` they say so, and the steps after them do not run. `cl.executeCommand` does with one what its key does, and gives
+true. While no list waits for a key it does nothing and gives false, such as before the `run` of a picked command has returned: to go back after that, say `after: "back"`.
 
 ## Presenter
 

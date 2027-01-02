@@ -1694,31 +1694,10 @@ function create(host, options = {}) {
 
     // A key pressed while a level is shown, or a picked row that runs one of the picker's controls.
     async function handleKey(current, level, outcome) {
-        const { entry, row, picked } = outcome
-        const args = entry.args ?? {}
-        if (entry.command === "quickOpen") {
-            // What was being searched for comes along after the new prefix of a key. The text
-            // before a picked row was only typed to find that row.
-            const carried = !picked && level.switches && typeof args.query === "string" ? (level.text ?? "") : ""
-            return { replace: { ...args, query: (args.query ?? "") + carried } }
-        }
-        if (entry.command === SELECTION_MODE) {
-            toggleSelectionMode(level.of ?? level)
-            return level.of ? POP : STAY
-        }
-        if (entry.command === "quickOpen.back") return leaveSelection(level) ? STAY : POP
-        if (entry.command === "quickOpen.hide") return CLOSE
-        if (entry.command === "quickOpen.showActions") {
-            const item = chosen(level, row)
-            if (!item || item.enabled === false) return STAY
-            // An item in a question has its actions too; an answer such as Yes has none.
-            if (level.answering && !actionRows(item, current.ctx).length) return STAY
-            return showActions(current, row)
-        }
-        if (level.answering) return STAY
-        if (entry.command === "quickOpen.sendText") return sendText(current, level)
-        if (entry.command === WITHOUT_HISTORY) return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, undefined, true)
-        if (entry.command === IN_BACKGROUND) return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, STAY)
+        const { entry, row } = outcome
+        const own = controls[entry.command]
+        if (level.answering && !own?.inQuestion) return STAY
+        if (own?.leads) return own.leads(current, level, outcome)
         return runCommand(current, entry.command, entry.args, { item: chosen(level, row), via: "id", level })
     }
 
@@ -2021,10 +2000,13 @@ function create(host, options = {}) {
      * @returns {Promise<any>} What the command's `run` returned
      */
     async function executeCommand(id, args) {
-        if (id === "quickOpen") { enter(args); return undefined }
-        if (id === "quickOpen.hide") { hide(); return undefined }
-        if (id === "quickOpen.accept") return acceptRow(args?.index)
-        return (await call(id === "quickOpen.input" ? question(args ?? {}) : id, args)).result
+        const own = controls[id]
+        if (own?.call) return own.call(args)
+        if (!own) return (await call(id, args)).result
+        // It is for the list that is open and waits for a key.
+        if (session?.resolve) { perform({ command: id, args }, highlightedRow()); return true }
+        log("error", `"${id}" did nothing, as no list waits for a key`)
+        return false
     }
 
     // How a command ended: `done` is false when it failed or a question was left. Each call has its
@@ -2073,27 +2055,95 @@ function create(host, options = {}) {
         return true
     }
 
-    // The picker's own controls are commands, so a key reaches them like any other.
+    const canPick = (row) => Boolean(row) && row.enabled !== false
+    const highlight = (level, index) => { level.view = { ...level.view, selected: index }; active.update(level.view) }
+    const highlightedRow = () => session?.level?.shown[active.highlighted()] ?? null
+
+    function step(level, by) {
+        const count = level.view.rows.length
+        highlight(level, count ? (active.highlighted() + by + count) % count : 0)
+    }
+
+    /** Selects the highlighted row, or takes it out again, and highlights the next one. */
+    function selectHighlighted(level, row) {
+        if (!canPick(row) || active.keysOnly) return
+        const index = active.highlighted()
+        if (!togglePicked(level, row)) { if (!level.actions) host.alert(`No command takes several of these: ${row.label}`); return }
+        level.selecting = true
+        draw(level, false)
+        highlight(level, Math.min(index + 1, level.shown.length - 1))
+    }
+
+    function selectAll(level) {
+        if (active.keysOnly || level.actions) return
+        for (const each of level.shown) if (each.enabled !== false && !level.picked.has(rowKey(each))) togglePicked(level, each)
+        if (!level.picked.size) { host.alert("No command takes several of these"); return }
+        level.selecting = true
+        draw(level, false)
+    }
+
+    /** Puts a text into the field. Without one, nothing happens. */
+    function write(level, text) {
+        if (text === null) return
+        level.query = text
+        draw(level, true)
+    }
+
+    /**
+     * The launcher's own commands, so that a key reaches them like any other. Each has one or more of these:
+     * `inPlace(level, row, args)` changes the open list, which goes on waiting. False when it has to lead on here.
+     * `leads(current, level, outcome)` ends the wait, and gives what a command gives: "stay", "pop", "close" or `{ replace }`.
+     * `inQuestion` says that it leads on in a question too. `call(args)` is for who calls it by its id, in place of pressing it.
+     * @type {Record<string, { title: string, keyOnly?: false, inQuestion?: true, inPlace?: (level: any, row: any, args?: any) => any, leads?: (current: any, level: any, outcome: any) => any, call?: (args?: any) => any }>}
+     */
+    const controls = {
+        "quickOpen.input": { title: "Ask for a text or a choice", keyOnly: false, call: async (args) => (await call(question(args ?? {}), args)).result },
+        "quickOpen": {
+            title: "Open the launcher", keyOnly: false, inQuestion: true, call: (args) => { enter(args) },
+            // What was being searched for comes along after the new prefix of a key. The text
+            // before a picked row was only typed to find that row.
+            leads: (_, level, { entry: { args = {} }, picked }) => {
+                const carried = !picked && level.switches && typeof args.query === "string" ? level.text ?? "" : ""
+                return { replace: { ...args, query: (args.query ?? "") + carried } }
+            },
+        },
+        "quickOpen.back": { title: "Go back one level", inQuestion: true, leads: (_, level) => leaveSelection(level) ? STAY : POP },
+        "quickOpen.hide": { title: "Close the launcher", keyOnly: false, inQuestion: true, call: () => hide(), leads: () => CLOSE },
+        "quickOpen.showActions": {
+            title: "Show the commands for the highlighted row", inQuestion: true,
+            leads: (current, level, { row }) => {
+                const item = chosen(level, row)
+                // An item in a question has its actions too; an answer such as Yes has none.
+                return !canPick(item) || (level.answering && !actionRows(item, current.ctx).length) ? STAY : showActions(current, row)
+            },
+        },
+        "quickOpen.sendText": { title: "Send the typed text to a command", leads: sendText },
+        "quickOpen.toggleSelection": { title: "Select the highlighted row, to act on several", inPlace: selectHighlighted },
+        [SELECTION_MODE]: {
+            title: "Select Several", inQuestion: true,
+            // In a question return is the answer, so it selects the row itself. Among the actions of a row it goes back to the list.
+            inPlace: (level, row) => {
+                if (level.canPickMany) return selectHighlighted(level, row)
+                if (level.actions) return false
+                toggleSelectionMode(level)
+                draw(level, false)
+            },
+            leads: (_, level) => { toggleSelectionMode(level.of ?? level); return level.of ? POP : STAY },
+        },
+        "quickOpen.selectAll": { title: "Select every row that is shown", inPlace: selectAll },
+        "quickOpen.selectNext": { title: "Highlight the next row", inPlace: (level) => step(level, 1) },
+        "quickOpen.selectPrevious": { title: "Highlight the row before", inPlace: (level) => step(level, -1) },
+        "quickOpen.accept": { title: "Pick the highlighted row", inPlace: (_, row, args) => { acceptRow(args?.index) }, call: (args) => acceptRow(args?.index) },
+        [IN_BACKGROUND]: { title: "Pick the highlighted row and keep the launcher open", leads: (current, level, { row }) => canPick(row) ? activate(current, level, row, level.text, STAY) : STAY },
+        [WITHOUT_HISTORY]: { title: "Run without History", leads: (current, level, { row }) => canPick(row) ? activate(current, level, row, level.text, undefined, true) : STAY },
+        "quickOpen.showRows": { title: "Show the list of a compact launcher", inPlace: (level) => { level.expanded = true; draw(level, false) } },
+        "quickOpen.complete": { title: "Complete the typed text", inPlace: (level, row) => write(level, completionOf(level, row)) },
+        "quickOpen.showPreviousInput": { title: "Bring back the text typed before", inPlace: (level) => { const text = previousInput(level); level.recalled = text ?? level.recalled; write(level, text) } },
+    }
+
     function registerControls() {
-        const control = (id, title, keyOnly = true) => commands.set(id, { id, title, keyOnly, palette: false, plugin: "", after: STAY, run: () => {} })
+        for (const [id, { title, keyOnly = true }] of Object.entries(controls)) commands.set(id, { id, title, keyOnly, palette: false, plugin: "", after: STAY, run: () => {} })
         commands.set("runCommands", { id: "runCommands", title: "Run Several Commands", palette: false, plugin: "", run: runCommands })
-        control("quickOpen.input", "Ask for a text or a choice", false)
-        control("quickOpen", "Open the launcher", false)
-        control("quickOpen.back", "Go back one level")
-        control("quickOpen.hide", "Close the launcher", false)
-        control("quickOpen.showActions", "Show the commands for the highlighted row")
-        control("quickOpen.sendText", "Send the typed text to a command")
-        control("quickOpen.toggleSelection", "Select the highlighted row, to act on several")
-        control(SELECTION_MODE, "Select Several")
-        control("quickOpen.selectAll", "Select every row that is shown")
-        control("quickOpen.selectNext", "Highlight the next row")
-        control("quickOpen.selectPrevious", "Highlight the row before")
-        control("quickOpen.accept", "Pick the highlighted row")
-        control(IN_BACKGROUND, "Pick the highlighted row and keep the launcher open")
-        control(WITHOUT_HISTORY, "Run without History")
-        control("quickOpen.showRows", "Show the list of a compact launcher")
-        control("quickOpen.complete", "Complete the typed text")
-        control("quickOpen.showPreviousInput", "Bring back the text typed before")
         commands.set("quickOpen.clearInputHistory", {
             id: "quickOpen.clearInputHistory", title: "Forget the texts typed before", palette: false, plugin: "",
             run: () => { inputs = []; saveState() },
@@ -2230,50 +2280,10 @@ function create(host, options = {}) {
 
     /** Runs the command of a key or of a button in the open launcher, for the highlighted row. */
     function perform(entry, row) {
-        const level = session.level
-        const step = { "quickOpen.selectNext": 1, "quickOpen.selectPrevious": -1 }[entry.command]
-        const highlight = (index) => { level.view = { ...level.view, selected: index }; active.update(level.view) }
-        if (step && level?.view && session.resolve) {
-            const count = level.view.rows.length
-            highlight(count ? (active.highlighted() + step + count) % count : 0)
-        } else if (entry.command === "quickOpen.toggleSelection" || (entry.command === SELECTION_MODE && level.canPickMany)) {
-            // In a question return is the answer, so the key of the selection mode selects the row itself.
-            if (!session.resolve || !row || row.enabled === false || active.keysOnly) return
-            const index = active.highlighted()
-            if (!togglePicked(level, row)) { if (!level.actions) host.alert(`No command takes several of these: ${row.label}`); return }
-            level.selecting = true
-            draw(level, false)
-            highlight(Math.min(index + 1, level.shown.length - 1))
-        } else if (entry.command === "quickOpen.selectAll") {
-            if (!session.resolve || active.keysOnly || level.actions) return
-            for (const each of level.shown) if (each.enabled !== false && !level.picked.has(rowKey(each))) togglePicked(level, each)
-            if (!level.picked.size) { host.alert("No command takes several of these"); return }
-            level.selecting = true
-            draw(level, false)
-        } else if (entry.command === SELECTION_MODE && session.resolve && !level.actions) {
-            toggleSelectionMode(level)
-            draw(level, false)
-        } else if (entry.command === "quickOpen.showPreviousInput") {
-            const text = session.resolve ? previousInput(level) : null
-            if (text !== null) {
-                level.query = level.recalled = text
-                draw(level, true)
-            }
-        } else if (entry.command === "quickOpen.complete") {
-            const text = session.resolve ? completionOf(level, row) : null
-            if (text !== null) {
-                level.query = text
-                draw(level, true)
-            }
-        } else if (entry.command === "quickOpen.showRows") {
-            level.expanded = true
-            redraw()
-        } else if (entry.command === "quickOpen.accept") {
-            acceptRow(entry.args?.index)
-        } else if (!step) {
-            // While a question's command runs, the launcher takes no key.
-            settle({ type: "key", entry, row })
-        }
+        // While a question's command runs, the launcher takes no key.
+        if (!session.resolve) return
+        const own = controls[entry.command]
+        if (!own?.inPlace || own.inPlace(session.level, row, entry.args) === false) settle({ type: "key", entry, row })
     }
 
     /**
@@ -2284,7 +2294,7 @@ function create(host, options = {}) {
     function press(key) {
         const chord = chordOf(key)
         if (!chord) return false
-        const row = session?.level ? session.level.shown[active.highlighted()] ?? null : null
+        const row = highlightedRow()
         const entry = resolveKey(chord, row)
         if (!entry) {
             if (!keybindings.some((each) => settingsFile.isSequence(each.chord) && each.chord.startsWith(`${chord} `))) return false
