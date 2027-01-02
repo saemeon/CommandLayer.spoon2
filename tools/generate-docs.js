@@ -251,7 +251,7 @@ a:hover { text-decoration: underline; }
 .sidebar ul { list-style: none; padding: 0; margin: 0 0 24px; }
 .sidebar li { margin: 4px 0; }
 .sidebar a[aria-current="page"] { font-weight: 600; color: var(--fg); }
-main { flex: 1; min-width: 0; padding: 24px 32px 64px; }
+main { flex: 1; min-width: 0; padding: 24px 32px 64px; overflow-wrap: break-word; }
 h1 { font-size: 32px; margin: 0 0 8px; }
 h1 .version { font-size: 16px; font-weight: 400; color: var(--muted); }
 h2 { margin-top: 40px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
