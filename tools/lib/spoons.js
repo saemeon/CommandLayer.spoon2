@@ -7,12 +7,20 @@ const fs = require("node:fs")
 const path = require("node:path")
 const { ROOT, read } = require("./plugin-facts.js")
 const { textOf } = require("./plugin-source.js")
+const { words } = require("../../CommandLayer.spoon2/plugins/spoons.js")
+const { declaredIn } = require("./declared.js")
+const { lineFor } = require("../../CommandLayer.spoon2/plugins/findspoons.js")
 const { analyseSource, splitOverview, addSourceToExample } = require("./extract.js")
 
 const FOLDER = path.resolve(process.env.SPOONS2 ?? path.join(ROOT, "..", "Spoons2"))
 const OWN = "saemeon/Spoons2"
 // CC0. Its list is what people there have accepted, each under one topic.
 const LIST = "https://raw.githubusercontent.com/hugoh/awesome-hs2/main/README.md"
+// One question for nearly all stars, as GitHub answers only 60 an hour without a token.
+const TOPIC = "https://api.github.com/search/repositories?q=topic:hammerspoon2-spoon&per_page=100"
+
+// Where a Spoon has its part for the launcher, as its init.js names it: commandlayer.js, or a file in such a folder.
+const LAYER = /require\(["']\.\/((?:[\w-]+\/)*commandlayer(?:\/[\w-]+)?)(?:\.js)?["']\)/g
 
 /** Takes any call and does nothing, in place of Hammerspoon while a Spoon is read. */
 const nothing = () => new Proxy(function () {}, {
@@ -25,7 +33,12 @@ const nothing = () => new Proxy(function () {}, {
 function launcherText(folder) {
     const at = path.join(folder, "lib", "commandlayer")
     const files = fs.existsSync(at) ? fs.readdirSync(at).filter((name) => name.endsWith(".js")).map((name) => path.join(at, name)) : [`${at}.js`].filter((file) => fs.existsSync(file))
-    const texts = files.map((file) => textOf(fs.readFileSync(file, "utf8")))
+    return joinTexts(files.map((file) => fs.readFileSync(file, "utf8")))
+}
+
+/** The comments at the top of some files, as one text. @param {string[]} sources */
+function joinTexts(sources) {
+    const texts = sources.map(textOf)
     return { setup: texts.map(({ setup }) => setup).filter(Boolean).join("\n\n"), use: texts.map(({ use }) => use).filter(Boolean).join("\n\n") }
 }
 
@@ -87,13 +100,28 @@ function readList(text) {
 /**
  * What a Spoon brings into the first list of the launcher. Its code is only read, never run.
  * @param {string} source Its init.js
- * @returns {{ actions: number, hasPlugin: boolean }}
+ * @returns {{ actions: string[], hasPlugin: boolean }} The actions as the launcher names them
  */
 function joinsWith(source) {
     try {
         const { bindings, members } = analyseSource(source)
-        return { actions: bindings?.length ?? 0, hasPlugin: members.some(({ name }) => name === "commandLayer") }
-    } catch { return { actions: 0, hasPlugin: false } }
+        return { actions: (bindings ?? []).map(({ name, message }) => message || words(name)), hasPlugin: members.some(({ name }) => name === "commandLayer") }
+    } catch { return { actions: [], hasPlugin: false } }
+}
+
+/** The text for the launcher of a Spoon by others. One with a mistake in it is left out. */
+function saysOf(layers) {
+    try { return joinTexts(layers) } catch { return { setup: "", use: "" } }
+}
+
+/** How many stars each repository has, by `owner/name` in small letters. Without an answer there are none. */
+async function starsOf(repositories, get) {
+    const ask = async (url) => { try { return JSON.parse(await get(url)) } catch { return {} } }
+    const known = new Map(((await ask(TOPIC)).items ?? []).map((each) => [String(each.full_name).toLowerCase(), each.stargazers_count]))
+    // Those without the topic. Many at once would mean that the first question failed.
+    const missing = repositories.filter((name) => !known.has(name))
+    if (missing.length <= 10) await Promise.all(missing.map(async (name) => known.set(name, (await ask(`https://api.github.com/repos/${name}`)).stargazers_count)))
+    return known
 }
 
 /**
@@ -101,12 +129,15 @@ function joinsWith(source) {
  * @param {(url: string) => Promise<string>} [get]
  */
 async function communitySpoons(get = async (url) => {
-    const answer = await fetch(url, { signal: AbortSignal.timeout(10_000) })
+    const token = url.startsWith("https://api.github.com/") && process.env.GITHUB_TOKEN
+    const answer = await fetch(url, { signal: AbortSignal.timeout(10_000), headers: token ? { authorization: `Bearer ${token}` } : {} })
     if (!answer.ok) throw new Error(`${url}: ${answer.status}`)
     return answer.text()
 }) {
     const all = readList(await get(LIST))
     if (!all.length) throw new Error("the list of awesome-hs2 has a form that is not known here")
+    const repositoryOf = ({ url }) => url.split("/").slice(3, 5).join("/").toLowerCase()
+    const stars = await starsOf([...new Set(all.map(repositoryOf))], get)
     const made = []
     // Some at a time, to be kind to GitHub.
     for (let at = 0; at < all.length; at += 16) {
@@ -116,7 +147,14 @@ async function communitySpoons(get = async (url) => {
             try { says = JSON.parse(about) ?? {} } catch { /* It is shown without a version. */ }
             // Some put their address behind their name, and 0.0.0 stands for a version that a release fills in.
             const text = (value) => typeof value === "string" && value.length < 60 && value !== "0.0.0" ? value.replace(/\s*<[^>]*>/g, "") : ""
-            return { ...each, author: text(says.author) || each.author, version: text(says.version), ...joinsWith(source) }
+            const joins = joinsWith(source)
+            // What it brings to the launcher is written in a file of its own, or in init.js.
+            const layers = joins.hasPlugin ? await Promise.all([...source.matchAll(LAYER)].slice(0, 8).map(([, file]) => get(`${files}${file}.js`).catch(() => ""))) : []
+            const folder = each.url.split("/tree/HEAD/")[1] ?? ""
+            return {
+                ...each, author: text(says.author) || each.author, version: text(says.version), stars: Number(stars.get(repositoryOf(each))) || 0, ...joins, files,
+                plugins: joins.hasPlugin ? [source, ...layers].flatMap(declaredIn) : [], load: lineFor(each.name, each.url.split("/").slice(3, 5).join("/"), folder), ...saysOf(layers),
+            }
         })))
     }
     return made

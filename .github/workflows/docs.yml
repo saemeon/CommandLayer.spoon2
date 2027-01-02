@@ -43,6 +43,8 @@ jobs:
         run: npm run docs
         env:
           SPOONS2: Spoons2
+          # For the stars of the Spoons: it lets the build ask GitHub more often
+          GITHUB_TOKEN: ${{ github.token }}
 
       - uses: actions/configure-pages@v6
 

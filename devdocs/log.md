@@ -2120,6 +2120,8 @@ Asked by the owner: as in mkdocs, and nothing about a Spoon is kept by hand here
 - `npm run reference` is gone. `npm run versions` keeps `tools/plugin-versions.json` and refuses changed code without a new version.
 - The text of a Spoon is in the Spoon: at the top of `lib/commandlayer.js` what it does in the launcher, else the start of its overview. Version, actions and the line that loads it are read from Spoons2 too. Which Spoons have a page follows from what they bring, so the list and `tools/spoons.json` are gone, and with them the topics of our Spoons.
 - The page Spoons lists the accepted ones of awesome-hs2 (CC0), with version and author from each `spoon.json`. What one brings to the launcher is read from its `init.js`, which is never run. Without a network the build says so and lists ours only.
+- A card names the actions that the Spoon adds, as the launcher names them, and the stars of its repository, which the Spoons of a collection share (owner).
+- A Spoon by others that exports `commandLayer` has a page too, as ours (owner). Its text, commands, lists and settings are read from the source (`tools/lib/declared.js`) and never run. The text is theirs, on our website: no HTML, links by https only, pictures from the Spoon's folder only. Today none of the list has one but ours.
 - The website is also built each Monday, for new versions of the Spoons.
 
 ## [2027-01-02] done | Which other signs people type as words

@@ -108,7 +108,7 @@ This is for the plugins that come with the launcher, as their pages are made fro
 
 For a plugin that comes with the launcher, [its page](https://saemeon.github.io/CommandLayer.spoon2/plugins.html) is made from the comment when the website is built. Links are those of a page in `docs/plugins/`, such as `windows.md` or `../configuration.md`, and a line of the changelog has the form above. `npm run versions` refuses changed code without a new version.
 
-A Spoon that [brings a plugin](#from-a-plugin-to-a-spoon) has its text in the same form at the top of its `lib/commandlayer.js`.
+A Spoon can have [such a page](#a-page-for-your-spoon) too.
 
 ## Actions on items
 
@@ -522,6 +522,27 @@ What changes on the way:
 For a web request there is `hs.http`. It has no time limit, so for a server at home use `curl` through `hs.task`.
 
 A Spoon needs a `spoon.json` too: see [Hammerspoon's guide](https://github.com/Hammerspoon/Spoons2Template). [WiiM](https://github.com/saemeon/Spoons2#wiim), [Timers](https://github.com/saemeon/Spoons2#timers) and [MediaStack](https://github.com/saemeon/Spoons2#mediastack) are larger examples of the same form.
+
+### A page for your Spoon
+
+The website lists the [Spoons](https://saemeon.github.io/CommandLayer.spoon2/spoons.html) that [awesome-hs2](https://github.com/hugoh/awesome-hs2) has accepted, each with the actions it adds. A Spoon that exports `commandLayer` gets a page of its own. To fill it, write a comment at the top of its `commandlayer.js`, in [the same form as in a plugin](#describe-it-in-the-file):
+
+```js
+/**
+ * ## Before you start
+ *
+ * - Allow Notifications, to see when it ends.
+ *
+ * ## How to use it
+ *
+ * `caffeine ` opens the switch. Press Return to keep the Mac awake.
+ */
+```
+
+- The page has this text, then the actions, commands, lists and settings of the Spoon.
+- The website reads your files and does not run them. So it shows only what is written out: a `title: "Keep Awake"`, but not a title that a function makes. It finds the file by the `require` in your `init.js`.
+- HTML is shown as text. A picture has to be in the folder of your Spoon, and a link has to start with `https://`.
+- The website is built once a week, so a change takes some days to show.
 
 ## With a coding agent
 

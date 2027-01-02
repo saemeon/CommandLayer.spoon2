@@ -122,6 +122,26 @@ function spoonPage(name, facts, plugins) {
     ])]
 }
 
+/**
+ * The page of a Spoon by others that brings a plugin for the launcher. Its text is theirs: the website shows it
+ * without HTML, and with links and pictures that are safe.
+ */
+const communityFile = ({ url, name }) => `${SPOONS}/${`${url.split("/")[3]}-${name}`.replace(/[^\w-]/g, "-")}.md`
+function communityPage(each) {
+    const { name, plugins } = each
+    return page([
+        `# ${name}`, prose(each.description),
+        [`by ${prose(each.author)}`, each.version && `Version ${prose(each.version)}`, `[Source and documentation](${each.url})`].filter(Boolean).join(" · "),
+        "## Before you start",
+        `- This Spoon is not part of the launcher, and nobody has reviewed it. It can do all that Hammerspoon can, so [read its code](${each.url}) first.`,
+        each.load ? `- Load it in your \`init.js\`, and reload Hammerspoon:\n\n    \`\`\`js\n    ${each.load}\n    \`\`\`` : "- Its page on GitHub says how to install it.",
+        each.setup,
+        each.use && !each.use.startsWith("## ") && "## How to use it", each.use,
+        each.actions.length && "## Actions", each.actions.length && each.actions.map((action) => `- ${prose(`${name}: ${action}`)}`).join("\n"),
+        ...plugins.flatMap((made) => plugins.length > 1 ? [`## ${prose(made.displayName)}`, prose(made.description), ...partsOf(made, "###")] : partsOf(made)),
+    ])
+}
+
 /** What the overview shows of each plugin and each Spoon. */
 const entriesOf = (plugins, spoons) => [
     ...plugins.map((each) => ({
@@ -177,4 +197,4 @@ function pages() {
     ])
 }
 
-module.exports = { pages, entries, CATEGORIES, PERMISSIONS, INDEX }
+module.exports = { communityFile, communityPage, pages, entries, CATEGORIES, PERMISSIONS, INDEX }

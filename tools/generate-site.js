@@ -14,7 +14,7 @@ const hljs = require("highlight.js")
 const { ROOT, readSpoon, findSpoons, repositorySlug, docsURL } = require("./lib/discover")
 const { analyseSource } = require("./lib/extract")
 const { spoonPage, stylesheet } = require("./generate-docs")
-const { pages, entries, CATEGORIES, INDEX } = require("./generate-pages")
+const { communityFile, communityPage, pages, entries, CATEGORIES, INDEX } = require("./generate-pages")
 const { communitySpoons } = require("./lib/spoons")
 const { shippedExamples, play, svgOf, writer } = require("./lib/examples")
 
@@ -94,16 +94,28 @@ async function drawExamples() {
 }
 const pictureOf = (name, index) => `example-${name}-${index + 1}.svg`
 
-/** @param {{ title: string, svg: string }[]} [drawn] The pictures of the examples in the text, in their order */
-function html(file, text, repository, drawn = []) {
+/**
+ * @param {{ title: string, svg: string }[]} [drawn] The pictures of the examples in the text, in their order
+ * @param {{ url: string, files: string }} [foreign] The Spoon whose text it is, when others wrote it: then it can
+ *   hold no HTML, its links are web pages, and its pictures come from its own folder
+ */
+function html(file, text, repository, drawn = [], foreign = undefined) {
     let examples = 0
     const markdown = new Marked({
         renderer: {
             heading({ tokens, depth, text: title }) { return `<h${depth} id="${anchor(title)}">${this.parser.parseInline(tokens)}</h${depth}>\n` },
-            link({ href, tokens }) { return `<a href="${escape(linkFrom(file, href, repository))}">${this.parser.parseInline(tokens)}</a>` },
-            image({ href, text: alt }) { return `<img src="${escape(linkFrom(file, href, repository))}" alt="${escape(alt)}">` },
+            ...(foreign ? { html: ({ text: raw }) => escape(raw) } : {}),
+            link({ href, tokens }) {
+                if (foreign && !/^(https:\/\/|#)/.test(href)) return this.parser.parseInline(tokens)
+                return `<a href="${escape(linkFrom(file, href, repository))}">${this.parser.parseInline(tokens)}</a>`
+            },
+            image({ href, text: alt }) {
+                const at = foreign && URL.canParse(href, foreign.files) ? new URL(href, foreign.files).href : ""
+                if (foreign) return at.startsWith(foreign.files) ? `<img src="${escape(at)}" alt="${escape(alt)}">` : escape(alt)
+                return `<img src="${escape(linkFrom(file, href, repository))}" alt="${escape(alt)}">`
+            },
             code({ text: code, lang }) {
-                if (lang === "mermaid") return `<pre class="mermaid">${escape(code)}</pre>\n`
+                if (lang === "mermaid" && !foreign) return `<pre class="mermaid">${escape(code)}</pre>\n`
                 const example = lang === "launcher" ? drawn[examples++] : undefined
                 if (example) return `<figure class="example"><img src="${pictureOf(path.basename(file, ".md"), examples - 1)}" alt="${escape(example.title)}"><figcaption>${escape(example.title)}</figcaption></figure>\n`
                 const language = hljs.getLanguage(lang ?? "") ? /** @type {string} */ (lang) : "plaintext"
@@ -141,6 +153,8 @@ const CARD_STYLE = `
 .card i { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: hsl(var(--hue) 55% 45%); color: white; font-style: normal; font-size: .9em; }
 .card span { flex: 1; opacity: .8; font-size: .92em; line-height: 1.45; }
 .card small { opacity: .65; }
+.card em { margin-left: auto; order: 1; font-style: normal; font-weight: 400; font-size: .8em; opacity: .7; }
+.card .adds { opacity: .9; }
 .card[target] strong::after { content: "↗"; opacity: .5; font-weight: 400; }
 .example { margin: 24px 0; }
 .example img { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
@@ -151,7 +165,7 @@ const CARD_STYLE = `
 const factsOf = (each) => [
     each.isSpoon ? "Spoon" : "", each.by, each.version ? `version ${each.version}` : "", each.changed ? `changed ${each.changed}` : "",
     each.commands?.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
-    each.isOff ? "off at first" : "", each.needs?.length ? `needs ${each.needs.join(", ")}` : "", each.joins,
+    each.isOff ? "off at first" : "", each.needs?.length ? `needs ${each.needs.join(", ")}` : "",
 ].filter(Boolean)
 
 /** The cards of the plugins, and of the Spoons that have a page. */
@@ -165,7 +179,10 @@ function pluginCards() {
 }
 
 const JOINS = "In the launcher"
-const joined = (each) => each.hasPlugin ? "brings its own commands and lists" : each.actions ? `${each.actions} ${each.actions === 1 ? "action" : "actions"} in the launcher` : ""
+const MOST = 6
+const namesOf = (each) => [...each.actions, ...each.plugins.flatMap(({ commands }) => commands.map(({ title }) => title))]
+/** The names of what a Spoon adds to the launcher, the first ones by name. */
+const adds = (names) => names.length > MOST + 1 ? `${names.slice(0, MOST).join(", ")} and ${names.length - MOST} more` : names.join(", ")
 /**
  * The cards of all Spoons: those with a page here, and the others with the page of their own on GitHub.
  * @param {Awaited<ReturnType<typeof communitySpoons>>} community
@@ -175,12 +192,13 @@ function spoonCards(community) {
     const isOurs = (each) => each.url.startsWith("https://github.com/saemeon/")
     const isMine = (each) => mine.has(each.name) && isOurs(each)
     const others = community.filter((each) => !each.url.startsWith(`https://github.com/${SLUG}`))
-    const topicOf = (title) => others.find((each) => each.name === title && isMine(each))?.topic
+    const listed = (title) => others.find((each) => each.name === title && isMine(each))
     const all = [
-        ...[...mine.values()].map((each) => ({ ...each, href: pageOf(each.file), categories: [JOINS, topicOf(each.title) ?? ""].filter(Boolean), facts: factsOf({ ...each, isSpoon: false }) })),
+        ...[...mine.values()].map((each) => ({ ...each, href: pageOf(each.file), categories: [JOINS, listed(each.title)?.topic ?? ""].filter(Boolean), adds: adds(each.commands), stars: listed(each.title)?.stars, facts: factsOf({ ...each, isSpoon: false, commands: [] }) })),
         ...others.filter((each) => !isMine(each)).map((each) => ({
-            title: each.name, text: each.description, href: each.url, isOutside: true, commands: [],
-            categories: [...(joined(each) ? [JOINS] : []), each.topic], facts: factsOf({ by: isOurs(each) ? "" : `by ${each.author}`, version: each.version, joins: joined(each) }),
+            title: each.name, text: each.description, stars: each.stars, ...(each.hasPlugin ? { href: pageOf(communityFile(each)) } : { href: each.url, isOutside: true }),
+            commands: namesOf(each), adds: adds(namesOf(each)) || (each.hasPlugin ? "its own commands and lists" : ""),
+            categories: [...(each.hasPlugin || each.actions.length ? [JOINS] : []), each.topic], facts: factsOf({ by: isOurs(each) ? "" : `by ${each.author}`, version: each.version }),
         })),
     ].sort((a, b) => a.title.localeCompare(b.title, "en"))
     return cards({
@@ -193,10 +211,10 @@ function spoonCards(community) {
 
 // An overview: a card for each, with a search and a button for each topic. Without JavaScript every card is there.
 function cards({ title, intro, hint, none, topics, all }) {
-    const card = ({ title: name, text, href, isOutside, categories, commands, facts }) => {
+    const card = ({ title: name, text, href, isOutside, categories, commands, facts, adds: added, stars }) => {
         const words = [name, text, ...categories, ...commands, ...facts].join(" ").toLowerCase()
         const topic = topics.indexOf(categories.find((each) => each !== JOINS) ?? "") + 1
-        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-categories="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topic * 30}" aria-hidden="true">${escape(name[0].toUpperCase())}</i>${escape(name)}</strong><span>${escape(text)}</span><small>${escape(facts.join(" · "))}</small></a>`
+        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-categories="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topic * 30}" aria-hidden="true">${escape(name[0].toUpperCase())}</i>${escape(name)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${escape(facts.join(" · "))}</small></a>`
     }
     return `<h1>${title}</h1>
 <p>${intro}</p>
@@ -301,6 +319,10 @@ function site(drawn = {}, community = []) {
             title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: to.startsWith("spoon-") ? "spoons.html" : "plugins.html", repository,
             body: html(file, text, repository, mine),
         })
+    }
+    for (const each of community.filter(({ hasPlugin, url }) => hasPlugin && !url.startsWith("https://github.com/saemeon/"))) {
+        const file = communityFile(each)
+        files[/** @type {string} */ (pageOf(file))] = layout({ title: each.name, current: "spoons.html", repository, body: html(file, communityPage(each), repository, [], each) })
     }
     Object.assign(files, texts)
     files[AGENT.to] = agentText(texts)
