@@ -56,6 +56,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.4 (2027-01-02): Like Alfred keeps the web searches that the launcher comes with.
  * - 0.4.3 (2027-01-02): The question before an import lists the command lines and scripts of the profile, and the commands that links may run.
  * - 0.4.2 (2027-01-02): Writes over no profile whose name has an umlaut or an accent, and leaves no half profile when a file cannot be written. An exported file has no token that stands in the settings.
  * - 0.4.1 (2027-01-02): Like Alfred shows `cmd+1` to `cmd+9` on the rows, and a space finds files.
@@ -178,7 +179,8 @@ module.exports = (cl) => {
         for (const [key, over] of Object.entries(changed)) {
             if (made.error) throw new Error(`${part}: ${made.error}`)
             if (Array.isArray(changed)) { if (!has(value ?? [], over)) made = jsoncedit.set(made.text, [-1], over) }
-            else made = jsoncedit.set(made.text, [key], laidOver(value?.[key], over))
+            // A list in the file takes the place of the shipped one, so that one is its start.
+            else made = jsoncedit.set(made.text, [key], laidOver(value?.[key] ?? (Array.isArray(over) ? cl.getConfiguration().find((each) => each.key === key)?.default : undefined), over))
         }
         if (made.error) throw new Error(`${part}: ${made.error}`)
         return made.text
@@ -358,7 +360,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run, more = {}) => ({ id: `profiles.${id}`, title, description, category: "Profiles", icon: { symbol }, run, ...more })
 
     return {
-        name: "profiles", displayName: "Profiles", version: "0.4.3",
+        name: "profiles", displayName: "Profiles", version: "0.4.4",
         description: "Sets of settings, keys, tasks and snippets with a name, such as Work and Private, and commands to change between them, as in VS Code.",
         categories: ["The Launcher"],
         links: { "VS Code": "https://code.visualstudio.com/docs/configure/profiles" },
