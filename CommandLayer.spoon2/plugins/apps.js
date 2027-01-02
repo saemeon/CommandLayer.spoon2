@@ -17,6 +17,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): `cmd+return` shows an app in Finder.
  *
  * ## For keys and plugins of your own
@@ -182,7 +183,7 @@ function plugin(cl) {
     const current = { kind: "app", when: "viewItem == 'app' && appRunning", current: "frontmostApp", preferCurrent: true }
 
     return {
-        name: "apps", displayName: "Applications", version: "0.1.1",
+        name: "apps", displayName: "Applications", version: "0.1.2",
         description: "Finds your installed applications with Spotlight, and opens one or switches to it. Press cmd+k to hide, quit, force quit or restart one, or to show it in Finder.",
         categories: ["Apps and Windows"],
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },

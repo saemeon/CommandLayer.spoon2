@@ -19,6 +19,10 @@
  * - Kinds of rows: `file` (a note, with `path`).
  * - Context keys: item key `obsidianNote`.
  * - `obsidian.open` with `{ note }`, `obsidian.newNote` and `obsidian.appendToDailyNote` with `{ query }`, `obsidian.openDailyNote`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // The notes in Obsidian's vaults, opened and written through its own links (https://obsidian.md/help/uri).
@@ -74,7 +78,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "obsidian", displayName: TITLE, version: "0.1.0",
+        name: "obsidian", displayName: TITLE, version: "0.1.1",
         description: "Finds the notes of your Obsidian vaults by name and opens one, the one changed last first. Makes a new note, opens the daily note and adds a text to it. For the daily note, Obsidian's core plugin Daily notes has to be on.",
         categories: ["Notes and Papers"],
         links: { Obsidian: "https://obsidian.md" },

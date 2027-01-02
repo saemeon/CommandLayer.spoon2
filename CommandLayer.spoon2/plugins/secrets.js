@@ -30,6 +30,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.4 (2027-01-02): No change for you: shared code.
  * - 0.2.3 (2027-01-02): `cmd+return` types or pastes a secret into the app in front.
  * - 0.2.2 (2027-01-02): A copied secret is taken off the clipboard after 90 seconds.
  * - 0.2.1 (2027-01-02): Lists the secrets of the Keychain, Proton Pass, 1Password and Bitwarden; only GitHub's token was there.
@@ -276,7 +277,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run) => ({ id: `secrets.${id}`, title, description, category: "Secrets", keywords: ["token", "password", "key"], icon: { symbol }, args: { secret: SECRET }, run })
 
     return {
-        name: "secrets", displayName: "Secrets", version: "0.2.3",
+        name: "secrets", displayName: "Secrets", version: "0.2.4",
         description: "Copies or pastes a token or a password from Proton Pass, 1Password, Bitwarden or the Keychain, or the token of GitHub's command line tool. The list has only their names.",
         categories: ["Text", "Developer Tools"],
         permissions: { "Control of Other Apps": "to paste" },

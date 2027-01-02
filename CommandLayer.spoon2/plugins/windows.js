@@ -51,6 +51,10 @@
  * - Kinds of rows: `window`, `windowArrangement`.
  * - Context keys: `focusedWindow`.
  * - `windows.move` with `{ layout }`; `windows.restore`; `windows.saveArrangement` with `{ name }`, `windows.restoreArrangement` and `windows.deleteArrangement` with `{ arrangement }` (an item or its name), kept in `arrangements.json` of the person's folder; `windows.showControls`: the view `windows.controls`; the setting `windows.provider` sends the moves to Rectangle, yabai, AeroSpace or Raycast.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // The windows on screen as rows, and moving the window you were in.
@@ -433,7 +437,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "windows", displayName: "Windows", version: "0.1.0",
+        name: "windows", displayName: "Windows", version: "0.1.1",
         description: "Goes to an open window. Moves and resizes the window in front: halves, thirds, fourths, sixths, full screen, next screen or your own layouts, and puts it back. Saves where all windows are, and restores it. Needs the permission to control other apps.",
         categories: ["Apps and Windows"],
         permissions: { "Control of Other Apps": "to move windows and go to one" },

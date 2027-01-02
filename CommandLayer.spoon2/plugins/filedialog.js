@@ -5,6 +5,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a folder.
  *
  * ## For keys and plugins of your own
@@ -50,7 +51,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "filedialog", displayName: "Open and Save Dialogs", version: "0.1.1",
+        name: "filedialog", displayName: "Open and Save Dialogs", version: "0.1.2",
         description: "Experimental. With an Open or Save dialog in front, pick a folder in the launcher, and the dialog goes there. Needs the permission to control other apps.",
         categories: ["Files and Folders"],
         permissions: { "Control of Other Apps": "to lead the dialog to a folder" },

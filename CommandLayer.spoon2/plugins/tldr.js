@@ -11,6 +11,10 @@
  *
  * - Kinds of rows: `tldrPage`.
  * - `tldr.copyExample`, `tldr.pasteExample` with `{ page, example }`, `tldr.update`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Short examples for a command line tool, from the tldr pages. tealdeer keeps the pages on this
@@ -59,7 +63,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "tldr", displayName: "tldr", version: "0.1.0",
+        name: "tldr", displayName: "tldr", version: "0.1.1",
         description: "Shows short examples for a command line tool, such as tar or git commit, and copies or pastes the one you pick. The program tealdeer keeps the pages on this Mac.",
         categories: ["Developer Tools"],
         permissions: { "Control of Other Apps": "to paste" },

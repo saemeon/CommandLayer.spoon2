@@ -15,6 +15,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.3 (2027-01-02): The disk itself has a name in the list, and your home folder is `~`.
  * - 0.1.2 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.1.1 (2027-01-02): Says "command" where it said "action".
  *
@@ -76,7 +77,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "collection", displayName: "Collection", version: "0.1.2",
+        name: "collection", displayName: "Collection", version: "0.1.3",
         description: "Collects files and folders from different places, and runs one command on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads.",
         categories: ["Files and Folders"],
         commands: [

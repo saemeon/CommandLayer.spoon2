@@ -21,6 +21,10 @@
  *
  * - Kinds of rows: `vpnConnection` (with `connected`, `application`).
  * - `vpn.toggle`, `vpn.connect`, `vpn.disconnect` with `{ connection }` (an item or its id in `scutil --nc list`), `vpn.openApp` with an item.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // The VPN connections that macOS lists for programs, with `scutil --nc`: a pick connects one, or
@@ -139,7 +143,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "vpn", displayName: TITLE, version: "0.1.0",
+        name: "vpn", displayName: TITLE, version: "0.1.1",
         description: "Connects and disconnects the VPNs of this Mac, those of apps too. IKEv2 connections made in System Settings are missing, as macOS does not let other programs control them.",
         categories: ["The Mac"],
         commands: [

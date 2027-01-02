@@ -8,6 +8,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a link.
  *
  * ## For keys and plugins of your own
@@ -166,7 +167,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "github", displayName: "GitHub", version: "0.1.1",
+        name: "github", displayName: "GitHub", version: "0.1.2",
         description: "Lists your GitHub repositories, pull requests and issues, and those of a repository you choose. Opens them in the browser and clones repositories. Sign in once with gh auth login.",
         categories: ["Developer Tools"],
         privacy: "`gh` asks GitHub with your account.",

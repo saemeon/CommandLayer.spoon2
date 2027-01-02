@@ -43,6 +43,7 @@
  *
  * ## Changelog
  *
+ * - 0.5.1 (2027-01-02): No change for you: shared code.
  * - 0.5.0 (2027-01-02): `Add Snippet…`.
  * - 0.4.3 (2027-01-02): `cmd+return` copies a snippet.
  * - 0.4.2 (2027-01-02): Also takes rows of other plugins that count as a folder.
@@ -373,7 +374,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "snippets", displayName: "Snippets", version: "0.5.0",
+        name: "snippets", displayName: "Snippets", version: "0.5.1",
         description: "Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and those that you have in VS Code are there too. Also shows the texts of the Spoon Snippets.",
         categories: ["Text", "Your Own Entries"],
         permissions: { "Control of Other Apps": "to paste, and to read the word before the cursor" },

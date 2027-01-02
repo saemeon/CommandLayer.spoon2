@@ -1,6 +1,7 @@
 /**
  * ## Changelog
  *
+ * - 0.2.3 (2027-01-02): No change for you: shared code.
  * - 0.2.2 (2027-01-02): Types nothing with a control character into Terminal, as what follows one could run.
  * - 0.2.1 (2027-01-02): When macOS does not allow it, the launcher offers to open the right page of System Settings.
  * - 0.2.0 (2027-01-02): A command that could not start says so to the command that ran it.
@@ -143,7 +144,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "terminal", displayName: "Terminal", version: "0.2.2",
+        name: "terminal", displayName: "Terminal", version: "0.2.3",
         description: "Opens folders and runs commands in the terminal app that you choose here: Terminal, WezTerm, kitty or Alacritty.",
         categories: ["Developer Tools"],
         permissions: { Automation: "of Terminal, when it is the terminal you choose" },

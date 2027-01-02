@@ -16,6 +16,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.1 (2027-01-02): Your home folder is `~` in the list, as in other lists.
  * - 0.2.0 (2027-01-02): All of VS Code's recent folders, and not only those of its menu.
  * - 0.1.1 (2027-01-02): A project also has the commands for a folder, such as New File….
  *
@@ -199,7 +200,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "projects", displayName: "Projects", version: "0.2.0",
+        name: "projects", displayName: "Projects", version: "0.2.1",
         description: "Lists the folders you work in, and opens one in the editor or with another command. They are the recent folders of VS Code, the folders that zoxide counts, and the git repositories in folders you name.",
         categories: ["Files and Folders"],
         links: { "VS Code": "https://code.visualstudio.com", zoxide: "https://github.com/ajeetdsouza/zoxide" },

@@ -10,6 +10,10 @@
  *
  * - Kinds of rows: `folder`.
  * - `zoxide.open` with `{ folder }` (an item or a path), which counts the visit; both this and `projects` read through `lib/zoxide.js`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // The folders you visit, in zoxide's order, and zoxide told about the ones picked here.
@@ -70,7 +74,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "zoxide", displayName: "zoxide", version: "0.1.0",
+        name: "zoxide", displayName: "zoxide", version: "0.1.1",
         description: "Lists the folders you visit most, as the command line tool zoxide counts them, and opens one. Folders you pick here count too.",
         categories: ["Files and Folders"],
         links: { zoxide: "https://github.com/ajeetdsouza/zoxide" },

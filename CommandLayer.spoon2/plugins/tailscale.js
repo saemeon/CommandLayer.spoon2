@@ -3,6 +3,10 @@
  *
  * - Context keys: `tailscaleOn`.
  * - `tailscale.up`, `tailscale.down`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Tailscale's private network, switched with its command line tool.
@@ -24,7 +28,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "tailscale", displayName: TITLE, version: "0.1.0",
+        name: "tailscale", displayName: TITLE, version: "0.1.1",
         description: "Connects this Mac to your Tailscale network and disconnects it. Another command can require that it is on.",
         categories: ["The Mac"],
         links: { Tailscale: "https://tailscale.com" },

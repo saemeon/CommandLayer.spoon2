@@ -71,6 +71,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): Its description leads to the page of Raycast's script commands.
  * - 0.1.0 (2027-01-02): Runs the script commands in your folders.
  *
@@ -182,7 +183,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "scriptcommands", displayName: "Script Commands", version: "0.1.1",
+        name: "scriptcommands", displayName: "Script Commands", version: "0.1.2",
         description: "Runs script files that have their title in a comment at the top, as Raycast's script commands do. Raycast is not needed.",
         categories: ["Your Own Entries"],
         links: { "script commands": "https://github.com/raycast/script-commands" },

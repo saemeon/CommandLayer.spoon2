@@ -104,6 +104,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.1 (2027-01-02): No change for you: shared code.
  * - 0.4.0 (2027-01-02): The setting `shell.commands` has ended. Its entries are tasks now, and this page says how to move one.
  * - 0.3.1 (2027-01-02): A line of a list also has the commands for a text, such as Copy.
  * - 0.3.0 (2027-01-02): A list can have rows from JSON, search while you type with `${query}`, and lead to another list. One that fails says so in its place. `${line}` in the `cmd` of a list is a problem that is shown.
@@ -310,7 +311,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "shell", displayName: "Shell Commands", version: "0.4.0",
+        name: "shell", displayName: "Shell Commands", version: "0.4.1",
         description: "Makes lists of your own, each from what a command line prints. Also runs a command line in the background for a key or another entry, without a terminal window. A command line that is a row of its own is a task.",
         categories: ["Your Own Entries"],
         endedSettings: { "shell.commands": "each entry is a task in tasks.json now. Write its title as label, cmd as a command of the type shell, and cwd in options. The page of Shell Commands shows how, also for output and questions" },

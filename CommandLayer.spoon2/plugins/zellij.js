@@ -18,6 +18,10 @@
  *
  * - Kinds of rows: `zellijSession` (with `exited`).
  * - `zellij.openSession`, `zellij.killSession`, `zellij.deleteSession` with `{ session }` (an item or its name), `zellij.newSession` with `{ query }`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Zellij's sessions: a pick goes to the window that shows one, or attaches in the terminal.
@@ -177,7 +181,7 @@ function plugin(cl) {
     const SESSION = { kind: "zellijSession", placeholder: "Which session", empty: "No sessions" }
 
     return {
-        name: "zellij", displayName: TITLE, version: "0.1.0",
+        name: "zellij", displayName: TITLE, version: "0.1.1",
         description: "Lists the sessions of Zellij, which splits a terminal into panes and keeps them when you leave. Goes to a session or makes a new one, ends a running one (Kill) or removes one that has ended (Delete).",
         categories: ["Developer Tools"],
         links: { Zellij: "https://zellij.dev" },

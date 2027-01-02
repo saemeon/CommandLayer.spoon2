@@ -9,6 +9,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.4 (2027-01-02): No change for you: shared code.
  * - 0.1.3 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.1.2 (2027-01-02): When git or gh cannot list the branches, the stashes or the repositories, a row says why.
  * - 0.1.1 (2027-01-02): `Clone…` takes no text that begins with `-`, which git would read as an option.
@@ -217,7 +218,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "git", displayName: "Git", version: "0.1.3",
+        name: "git", displayName: "Git", version: "0.1.4",
         description: "Runs git on a repository you pick: clone, pull, push and sync, and the work with branches and stashes. Asks before it pushes or deletes.",
         categories: ["Developer Tools"],
         privacy: "Clone, pull, push and sync talk to the server of the repository.",

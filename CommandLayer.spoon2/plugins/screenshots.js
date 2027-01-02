@@ -6,6 +6,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.3 (2027-01-02): Makes the small pictures only once when the list opens twice at once.
  * - 0.1.2 (2027-01-02): When Spotlight cannot search for the screenshots, a row says why.
  * - 0.1.1 (2027-01-02): Removes its small pictures when the launcher loads again.
  *
@@ -93,7 +94,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "screenshots", displayName: "Screenshots", version: "0.1.2",
+        name: "screenshots", displayName: "Screenshots", version: "0.1.3",
         description: "Takes screenshots with macOS's own tools, lists those you have with their pictures, and pastes the latest one.",
         categories: ["The Mac", "Files and Folders"],
         permissions: { "Control of Other Apps": "to press macOS's own shortcuts and to paste" },

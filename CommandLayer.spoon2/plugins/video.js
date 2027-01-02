@@ -26,6 +26,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): Show Running Commands… can stop it.
  *
  * ## For keys and plugins of your own
@@ -161,7 +162,7 @@ function plugin(cl) {
     const video = { kind: "file", when: "isVideo", current: "finderSelection", preferCurrent: true, canPickMany: true, placeholder: "Which video" }
 
     return {
-        name: "video", displayName: "Video", version: "0.1.1",
+        name: "video", displayName: "Video", version: "0.1.2",
         description: "Makes a GIF of a video, or makes a video smaller. Select videos in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
         categories: ["Files and Folders"],
         links: { ffmpeg: "https://ffmpeg.org" },

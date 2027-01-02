@@ -17,6 +17,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.4 (2027-01-02): No change for you: shared code.
  * - 0.1.3 (2027-01-02): A tab also has the commands for a link, such as Open With….
  * - 0.1.2 (2027-01-02): Copying says "Copied".
  * - 0.1.1 (2027-01-02): When macOS does not allow it, a row in Tabs, Bookmarks or History opens the right page of System Settings.
@@ -469,7 +470,7 @@ function plugin(cl) {
     const page = { kind: "url", pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, canPickMany: true, placeholder: "Which page" }
 
     return {
-        name: "browser", displayName: "Browser", version: "0.1.3",
+        name: "browser", displayName: "Browser", version: "0.1.4",
         description: "Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Tabs: Safari and Chromium browsers, such as Chrome, Edge and Arc. Bookmarks and history: Chromium browsers only, and Hammerspoon needs Full Disk Access.",
         categories: ["Web"],
         permissions: { Automation: "of the browser, for its tabs", "Full Disk Access": "for bookmarks and history" },

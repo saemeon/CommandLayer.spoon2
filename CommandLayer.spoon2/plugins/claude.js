@@ -8,6 +8,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.3 (2027-01-02): A session in your home folder shows `~`, as in other lists.
  * - 0.1.2 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.1.1 (2027-01-02): When Claude Code cannot list its sessions, a row says why.
  *
@@ -99,7 +100,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "claude", displayName: "Claude", version: "0.1.2",
+        name: "claude", displayName: "Claude", version: "0.1.3",
         description: "Asks Claude what you type, or what AI asks about a selected text: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.",
         categories: ["AI"],
         privacy: "Your question goes to Anthropic, through Claude's app or Claude Code.",

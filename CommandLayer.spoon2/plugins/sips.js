@@ -17,6 +17,10 @@
  *
  * - Context keys: `isPicture` of a row.
  * - `sips.resize` with `{ picture, size }`, `sips.convert` with `{ picture, format }`, `sips.rotate` with `{ picture, degrees }`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Resizes, converts and rotates pictures with sips, which macOS brings. The result is a new file
@@ -90,7 +94,7 @@ function plugin(cl) {
     const picture = { kind: "file", when: "isPicture", current: "finderSelection", preferCurrent: true, canPickMany: true, placeholder: "Which picture" }
 
     return {
-        name: "sips", displayName: "Images", version: "0.1.0",
+        name: "sips", displayName: "Images", version: "0.1.1",
         description: "Resizes, converts and rotates images with macOS's sips. Select them in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
         categories: ["Files and Folders"],
         links: { sips: "https://ss64.com/mac/sips.html" },

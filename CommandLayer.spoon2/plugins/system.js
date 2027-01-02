@@ -18,6 +18,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.4 (2027-01-02): No change for you: shared code.
  * - 0.1.3 (2027-01-02): `Open With…` also takes a tab.
  * - 0.1.2 (2027-01-02): Copying says "Copied".
  * - 0.1.1 (2027-01-02): The command `system.allowAccess` opens the page of System Settings for a permission.
@@ -211,7 +212,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "system", displayName: "System", version: "0.1.3",
+        name: "system", displayName: "System", version: "0.1.4",
         description: "Locks, sleeps, restarts and shuts down the Mac, and logs out. Switches dark mode, hidden files and Stage Manager. Empties the trash, ejects disks, closes notifications and starts dictation. Opens an item with an app you choose.",
         categories: ["The Mac"],
         permissions: { "Control of Other Apps": "to close notifications and to start dictation", Automation: "of Finder and System Events, for the trash, hidden files, dark mode, restart, shut down and log out" },

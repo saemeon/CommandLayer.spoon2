@@ -14,6 +14,10 @@
  *
  * - Kinds of rows: `zoteroItem` (with `itemType`, `citationKey`, `doi`, `link`, `pdf`).
  * - `zotero.showItem`, `zotero.openPdf`, `zotero.copyCitationKey`, `zotero.copyReference`, `zotero.copyDoi`, `zotero.copyLink` with `{ item }`; on a row only. `zotero.showPaper` with `{ paper }` shows a paper of `lib/papers.js`. The sources `zotero.typedPaper` (in the root) and `zotero.paper` (in the picker `papers`) give the item of a DOI or an arXiv number.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // The items of your Zotero library, through the local API of the running app. It only reads.
@@ -142,7 +146,7 @@ function plugin(cl) {
     const copy = (field) => ({ item }) => cl.executeCommand("system.copy", { text: item[field] })
 
     return {
-        name: "zotero", displayName: TITLE, version: "0.1.0",
+        name: "zotero", displayName: TITLE, version: "0.1.1",
         description: "Finds items in your Zotero library by title, author, year or citation key. Shows one in Zotero, opens its PDF, and copies its citation key, DOI or reference. Zotero has to run and to allow other programs: Settings > Advanced.",
         categories: ["Notes and Papers"],
         links: { Zotero: "https://www.zotero.org" },

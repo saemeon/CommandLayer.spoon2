@@ -79,6 +79,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.1 (2027-01-02): Two archives that are made at the same time get a name each. The disk itself has a name in a list, and your home folder is `~`.
  * - 0.4.0 (2027-01-02): `cmd+down` goes into a folder, `cmd+up` out of it, and `cmd+y` is Quick Look. An empty folder says so.
  * - 0.3.0 (2027-01-02): Files that you opened with the launcher come first in the search.
  * - 0.2.5 (2027-01-02): `cmd+return` shows a file, a folder or a project in Finder.
@@ -539,7 +540,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.4.0",
+        name: "files", displayName: "Files", version: "0.4.1",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },

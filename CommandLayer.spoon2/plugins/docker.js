@@ -14,6 +14,10 @@
  *
  * - Kinds of rows: `container` (with `state`, `addresses`).
  * - `docker.start`, `docker.stop`, `docker.restart`, `docker.remove`, `docker.showLogs`, `docker.openShell`, `docker.openInBrowser`, `docker.copyId` with `{ container }`; on a row only, not in the palette.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Docker's containers through its command line tool, whichever app runs Docker: OrbStack, Docker
@@ -103,7 +107,7 @@ function plugin(cl) {
     const DOWN = "state =~ /^(created|exited|dead)$/"
 
     return {
-        name: "docker", displayName: TITLE, version: "0.1.0",
+        name: "docker", displayName: TITLE, version: "0.1.1",
         description: "Lists your Docker containers, the running ones first. Starts, stops and removes one, shows its logs, opens a shell in it or its page in the browser.",
         categories: ["Developer Tools"],
         links: { Docker: "https://docs.docker.com" },

@@ -3,6 +3,10 @@
  *
  * - Kinds of rows: `yabaiSpace`.
  * - `yabai.focusSpace` with `{ space }` (an item, a number or a label); no rows without its socket.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // yabai's spaces, each focused when picked.
@@ -92,7 +96,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "yabai", displayName: "yabai", version: "0.1.0",
+        name: "yabai", displayName: "yabai", version: "0.1.1",
         description: "Lists the spaces of the window manager yabai and goes to the one you pick. yabai gives the list and does the switch.",
         categories: ["Apps and Windows"],
         links: { yabai: "https://github.com/asmvik/yabai" },

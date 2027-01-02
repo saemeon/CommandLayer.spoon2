@@ -24,6 +24,10 @@
  *
  * - Context keys: item key `isPdf`, `qpdfInstalled`, `pdftotextInstalled`.
  * - `pdf.splitPages`, `pdf.extractText`, `pdf.makeSmaller` with `{ pdf }` (an item or a path).
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Make Smaller says when its file could not be put beside the PDF, as another file took the name meanwhile.
  */
 
 // Splits a PDF into its pages, takes its text out and makes it smaller. qpdf, poppler's pdftotext
@@ -134,7 +138,7 @@ function plugin(cl) {
     const command = (id, title, symbol, needed, keywords, work) => ({ id: `pdf.${id}`, title, category: "PDF", keywords, icon: { symbol }, requires: [needed], args: { pdf }, run: onEach(work) })
 
     return {
-        name: "pdf", displayName: "PDF", version: "0.1.0",
+        name: "pdf", displayName: "PDF", version: "0.1.1",
         description: "Splits a PDF into its pages, takes its text out or makes it smaller. Select PDFs in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
         categories: ["Files and Folders", "Notes and Papers"],
         links: { qpdf: "https://qpdf.readthedocs.io", pdftotext: "https://poppler.freedesktop.org" },

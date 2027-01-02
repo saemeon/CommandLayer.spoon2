@@ -3,6 +3,10 @@
  *
  * - Context keys: `speaking`.
  * - `say.text` with `{ item }`, `say.stop`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Reads a text aloud with macOS's own voices.
@@ -34,7 +38,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "say", displayName: "Read Aloud", version: "0.1.0",
+        name: "say", displayName: "Read Aloud", version: "0.1.1",
         description: "Reads the selected text aloud with a voice of macOS.",
         categories: ["Text"],
         permissions: { "Control of Other Apps": "to read the selected text" },

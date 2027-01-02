@@ -12,6 +12,10 @@
  *
  * - Kinds of rows: `process` (with `pid`, and `port` in the list of ports).
  * - `processes.quit`, `processes.forceQuit` with `{ process }`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // The running processes, busiest first, read again every few seconds while the launcher shows them.
@@ -172,7 +176,7 @@ function plugin(cl) {
     const args = { process: { kind: "process", canPickMany: true, placeholder: "Which process" } }
 
     return {
-        name: "processes", displayName: "Processes", version: "0.1.0",
+        name: "processes", displayName: "Processes", version: "0.1.1",
         description: "Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list shows which program listens on which port.",
         categories: ["Developer Tools", "The Mac"],
         configuration: {

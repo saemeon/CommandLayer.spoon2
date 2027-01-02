@@ -9,6 +9,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a folder.
  *
  * ## For keys and plugins of your own
@@ -117,7 +118,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "grep", displayName: "Text Search", version: "0.1.1",
+        name: "grep", displayName: "Text Search", version: "0.1.2",
         description: "Pick Search In… and a folder, and search the text of its files as you type, from three letters on. A line you pick opens in the editor. Hidden files and those that .gitignore names are left out.",
         categories: ["Files and Folders"],
         links: { ripgrep: "https://github.com/BurntSushi/ripgrep" },
