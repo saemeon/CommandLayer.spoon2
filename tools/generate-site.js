@@ -21,13 +21,15 @@ const { shippedExamples, play, svgOf, writer } = require("./lib/examples")
 const NAME = "Command Layer"
 const SLUG = repositorySlug() ?? "saemeon/CommandLayer.spoon2"
 const SITE = docsURL("saemeon/CommandLayer.spoon2") ?? ""
+const EXTENSIONS = "extensions.html"
+// The pages that became this one. A link to them leads on, also one to a topic.
+const MOVED = ["plugins.html", "spoons.html"]
 const PAGES = [
     { file: "README.md", to: "index.html", title: "Overview" },
     { file: "docs/how-it-works.md", to: "how-it-works.html", title: "How it works" },
     { file: "docs/using.md", to: "using.html", title: "Using the launcher" },
     { file: "docs/lists.md", to: "lists.html", title: "Lists and prefixes" },
-    { file: INDEX, to: "plugins.html", title: "Plugins" },
-    { file: "docs/spoons/README.md", to: "spoons.html", title: "Spoons" },
+    { file: INDEX, to: EXTENSIONS, title: "Extensions" },
     { file: "docs/configuration.md", to: "configuration.html", title: "Configuration" },
     { file: "docs/events.md", to: "events.html", title: "Using the launcher from outside" },
     { file: "docs/writing-plugins.md", to: "writing-plugins.html", title: "Writing a plugin" },
@@ -153,6 +155,7 @@ const CARD_STYLE = `
 .card i { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: hsl(var(--hue) 55% 45%); color: white; font-style: normal; font-size: .9em; }
 .card span { flex: 1; opacity: .8; font-size: .92em; line-height: 1.45; }
 .card small { opacity: .65; }
+.find div { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
 .card em { margin-left: auto; order: 1; font-style: normal; font-weight: 400; font-size: .8em; opacity: .7; }
 .card .adds { opacity: .9; }
 .card[target] strong::after { content: "↗"; opacity: .5; font-weight: 400; }
@@ -163,81 +166,91 @@ const CARD_STYLE = `
 
 /** What is told of a plugin or a Spoon in a few words. */
 const factsOf = (each) => [
-    each.isSpoon ? "Spoon" : "", each.by, each.version ? `version ${each.version}` : "", each.changed ? `changed ${each.changed}` : "",
-    each.commands?.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
+    each.isSpoon ? "Spoon" : "Built in", each.by, each.isForeign ? "not reviewed" : "", each.version ? `version ${each.version}` : "", each.changed ? `changed ${each.changed}` : "",
+    !each.isSpoon && each.commands.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
     each.isOff ? "off at first" : "", each.needs?.length ? `needs ${each.needs.join(", ")}` : "",
 ].filter(Boolean)
 
-/** The cards of the plugins, and of the Spoons that have a page. */
-function pluginCards() {
-    const all = entries().map((each) => ({ ...each, href: pageOf(each.file), facts: factsOf(each) }))
-    return cards({
-        title: "Plugins", topics: Object.keys(CATEGORIES), all, hint: "Search plugins and their commands… (press /)",
-        intro: 'Everything in the launcher comes from a plugin. They all come with it, and you can switch each one on or off. A <a href="spoons.html">Spoon</a> is loaded by itself.',
-        none: 'No plugin matches. Look at the <a href="spoons.html">Spoons</a>, or <a href="writing-plugins.html">write one</a>.',
-    })
+const KINDS = ["Built in", "Spoons"]
+// The topic here of each topic of awesome-hs2. A new one of theirs is under OTHER until it is named here.
+const OTHER = "Other"
+const TOPICS = {
+    "Windows & Displays": "Apps and Windows", "Launchers & Hotkeys": "Apps and Windows", "Clipboard & Text": "Text", "Audio & Meetings": "The Mac", "App Integrations": "Apps and Windows",
+    "Screen & Pointer": "The Mac", "System & Monitoring": "The Mac", "Accessibility": "The Mac", "Building Blocks": "The Launcher",
 }
-
-const JOINS = "In the launcher"
 const MOST = 6
 const namesOf = (each) => [...each.actions, ...each.plugins.flatMap(({ commands }) => commands.map(({ title }) => title))]
 /** The names of what a Spoon adds to the launcher, the first ones by name. */
 const adds = (names) => names.length > MOST + 1 ? `${names.slice(0, MOST).join(", ")} and ${names.length - MOST} more` : names.join(", ")
+
 /**
- * The cards of all Spoons: those with a page here, and the others with the page of their own on GitHub.
+ * The plugins and the Spoons that add something to the launcher, as cards: with a page here, or else with the Spoon's own on GitHub.
  * @param {Awaited<ReturnType<typeof communitySpoons>>} community
  */
-function spoonCards(community) {
-    const mine = new Map(entries().filter(({ isSpoon }) => isSpoon).map((each) => [each.title, each]))
+function extensions(community) {
+    const own = entries()
     const isOurs = (each) => each.url.startsWith("https://github.com/saemeon/")
-    const isMine = (each) => mine.has(each.name) && isOurs(each)
-    const others = community.filter((each) => !each.url.startsWith(`https://github.com/${SLUG}`))
-    const listed = (title) => others.find((each) => each.name === title && isMine(each))
+    const listed = new Map(community.filter(isOurs).map((each) => [each.name, each]))
+    const topicOf = (each) => TOPICS[each?.topic] ?? OTHER
+    const others = community.filter((each) => !isOurs(each))
+    const joining = others.filter((each) => each.hasPlugin || each.actions.length)
     const all = [
-        ...[...mine.values()].map((each) => ({ ...each, href: pageOf(each.file), categories: [JOINS, listed(each.title)?.topic ?? ""].filter(Boolean), adds: adds(each.commands), stars: listed(each.title)?.stars, facts: factsOf({ ...each, isSpoon: false, commands: [] }) })),
-        ...others.filter((each) => !isMine(each)).map((each) => ({
-            title: each.name, text: each.description, stars: each.stars, ...(each.hasPlugin ? { href: pageOf(communityFile(each)) } : { href: each.url, isOutside: true }),
-            commands: namesOf(each), adds: adds(namesOf(each)) || (each.hasPlugin ? "its own commands and lists" : ""),
-            categories: [...(each.hasPlugin || each.actions.length ? [JOINS] : []), each.topic], facts: factsOf({ by: isOurs(each) ? "" : `by ${each.author}`, version: each.version }),
+        ...own.map((each) => ({
+            ...each, href: pageOf(each.file),
+            ...(each.isSpoon ? { categories: [topicOf(listed.get(each.title))], adds: adds(each.commands), stars: listed.get(each.title)?.stars } : {}),
+        })),
+        ...joining.map((each) => ({
+            title: each.name, text: each.description, stars: each.stars, version: each.version, by: `by ${each.author}`, isSpoon: true, isForeign: true, categories: [topicOf(each)],
+            commands: namesOf(each), adds: adds(namesOf(each)) || "its own commands and lists", ...(each.hasPlugin ? { href: pageOf(communityFile(each)) } : { href: each.url, isOutside: true }),
         })),
     ].sort((a, b) => a.title.localeCompare(b.title, "en"))
-    return cards({
-        title: "Spoons", topics: [JOINS, ...new Set(others.map(({ topic }) => topic))], all, hint: "Search Spoons… (press /)",
-        intro: `A Spoon is a program of its own for Hammerspoon, which also works without the launcher. Load one in your <code>init.js</code>, and the launcher shows its actions by itself: <a href="configuration.html#other-spoons">how that works</a>.</p>
-<p>${community.length ? 'The list is that of <a href="https://github.com/hugoh/awesome-hs2">awesome-hs2</a>, and the version and author are those each Spoon gives on GitHub. <strong>Nobody has reviewed these Spoons.</strong> One can do all that Hammerspoon can, so read its code first.' : 'For more, see <a href="https://github.com/hugoh/awesome-hs2">awesome-hs2</a>.'}`,
-        none: "No Spoon matches.",
-    })
+    const topics = [...Object.keys(CATEGORIES), OTHER].filter((name) => all.some(({ categories }) => categories.includes(name)))
+    return cards({ topics, all, rest: others.length - joining.length })
 }
 
-// An overview: a card for each, with a search and a button for each topic. Without JavaScript every card is there.
-function cards({ title, intro, hint, none, topics, all }) {
-    const card = ({ title: name, text, href, isOutside, categories, commands, facts, adds: added, stars }) => {
-        const words = [name, text, ...categories, ...commands, ...facts].join(" ").toLowerCase()
-        const topic = topics.indexOf(categories.find((each) => each !== JOINS) ?? "") + 1
-        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-categories="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topic * 30}" aria-hidden="true">${escape(name[0].toUpperCase())}</i>${escape(name)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${escape(facts.join(" · "))}</small></a>`
+// A card for each, with a search, a button for each kind and one for each topic. Without JavaScript every card is there.
+function cards({ topics, all, rest }) {
+    const card = (each) => {
+        const { title, text, href, isOutside, categories, commands, adds: added, stars } = each
+        const facts = factsOf(each)
+        const words = [title, text, ...categories, ...commands, ...facts].join(" ").toLowerCase()
+        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-kind="${KINDS[each.isSpoon ? 1 : 0]}" data-topics="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topics.indexOf(categories[0]) * 30}" aria-hidden="true">${escape(title[0].toUpperCase())}</i>${escape(title)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${escape(facts.join(" · "))}</small></a>`
     }
-    return `<h1>${title}</h1>
-<p>${intro}</p>
+    const buttons = (group, names) => `<div role="group" aria-label="${group}" data-group="${group.toLowerCase()}">
+${["All", ...names].map((name, index) => `<button type="button"${index ? ` id="${escape(anchor(name))}"` : ""} aria-pressed="${index === 0}">${escape(name)}</button>`).join("\n")}
+</div>`
+    return `<h1>Extensions</h1>
+<p>Everything in the launcher comes from an extension. A <strong>plugin</strong> is built in, and you switch it on or off. A <strong>Spoon</strong> is a program of its own for Hammerspoon: <a href="configuration.html#other-spoons">load it in your <code>init.js</code></a>, and the launcher shows what it adds.</p>
+<p>The Spoons by others come from the list <a href="https://github.com/hugoh/awesome-hs2">awesome-hs2</a>${rest ? `, which has ${rest} more that add nothing to the launcher by themselves` : ""}. Nobody here has reviewed them, and a Spoon can do all that Hammerspoon can. So read its code first.</p>
 <div class="find" hidden>
-<input type="search" placeholder="${hint}" aria-label="Search">
-${["All", ...topics].map((name, index) => `<button type="button" id="${escape(anchor(name))}" aria-pressed="${index === 0}">${escape(name)}</button>`).join("\n")}
+<input type="search" placeholder="Search extensions and their commands… (press /)" aria-label="Search extensions">
+${buttons("Kind", KINDS)}
+${buttons("Topic", topics)}
 </div>
-<p class="none" hidden>${none}</p>
+<p class="none" hidden>No extension matches. <a href="writing-plugins.html">Write one</a>.</p>
 <div class="cards">
 ${all.map(card).join("\n")}
 </div>
 <script>
-const find = document.querySelector(".find"), field = find.querySelector("input"), buttons = [...find.querySelectorAll("button")], all = [...document.querySelectorAll(".card")]
-// A link to a category opens it, and its name is the one of the heading in the repository.
-let chosen = buttons[0]
+const find = document.querySelector(".find"), field = find.querySelector("input"), all = [...document.querySelectorAll(".card")]
+const groups = [...find.querySelectorAll("[data-group]")].map((group) => [...group.querySelectorAll("button")])
+// The button that is chosen in each group; the first one is All.
+const chosen = groups.map(([first]) => first)
+const fits = (index, values) => chosen[index] === groups[index][0] || values.includes(chosen[index].textContent)
 function show() {
     const words = field.value.toLowerCase().split(/\\s+/).filter(Boolean)
-    for (const card of all) card.hidden = !((chosen === buttons[0] || card.dataset.categories.split("|").includes(chosen.textContent)) && words.every((word) => card.dataset.words.includes(word)))
-    for (const button of buttons) button.setAttribute("aria-pressed", String(button === chosen))
+    for (const card of all) card.hidden = !(fits(0, [card.dataset.kind]) && fits(1, card.dataset.topics.split("|")) && words.every((word) => card.dataset.words.includes(word)))
+    groups.forEach((buttons, index) => buttons.forEach((button) => button.setAttribute("aria-pressed", String(button === chosen[index]))))
     document.querySelector(".none").hidden = all.some((card) => !card.hidden)
 }
-function open() { chosen = buttons.find((button) => button.id === location.hash.slice(1)) ?? buttons[0]; show() }
-for (const button of buttons) button.addEventListener("click", () => { chosen = button; history.replaceState(null, "", button === buttons[0] ? location.pathname : "#" + button.id); show() })
+// A link to a kind or a topic opens it. A topic has the name of its heading in the Markdown.
+function open() { groups.forEach((buttons, index) => { chosen[index] = buttons.find((button) => button.id && button.id === location.hash.slice(1)) ?? buttons[0] }); show() }
+groups.forEach((buttons, index) => buttons.forEach((button) => button.addEventListener("click", () => {
+    chosen[index] = button
+    const named = chosen.filter((each) => each.id)
+    history.replaceState(null, "", named.length === 1 ? "#" + named[0].id : location.pathname)
+    show()
+})))
 field.addEventListener("input", show)
 addEventListener("hashchange", open)
 addEventListener("keydown", (event) => { if (document.activeElement !== field && (event.key === "/" || (event.key === "k" && event.metaKey))) { event.preventDefault(); field.focus() } })
@@ -307,7 +320,7 @@ function site(drawn = {}, community = []) {
     const written = PAGES.filter(({ file }) => fs.existsSync(path.join(ROOT, file))).map(({ file }) => [file, fs.readFileSync(path.join(ROOT, file), "utf8")])
     const texts = { ...Object.fromEntries(written), ...made }
     for (const { file, to, title } of PAGES) {
-        const body = to === "plugins.html" ? pluginCards() : to === "spoons.html" ? spoonCards(community) : html(file, file === "README.md" ? overview(texts[file]) : texts[file], repository)
+        const body = to === EXTENSIONS ? extensions(community) : html(file, file === "README.md" ? overview(texts[file]) : texts[file], repository)
         files[to] = layout({ title, current: to, repository, body })
     }
     for (const [file, text] of Object.entries(made)) {
@@ -316,14 +329,15 @@ function site(drawn = {}, community = []) {
         const mine = file.startsWith("docs/plugins/") ? drawn[path.basename(file, ".md")] ?? [] : []
         mine.forEach(({ svg }, index) => { files[pictureOf(path.basename(file, ".md"), index)] = svg })
         files[to] = layout({
-            title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: to.startsWith("spoon-") ? "spoons.html" : "plugins.html", repository,
+            title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: EXTENSIONS, repository,
             body: html(file, text, repository, mine),
         })
     }
     for (const each of community.filter(({ hasPlugin, url }) => hasPlugin && !url.startsWith("https://github.com/saemeon/"))) {
         const file = communityFile(each)
-        files[/** @type {string} */ (pageOf(file))] = layout({ title: each.name, current: "spoons.html", repository, body: html(file, communityPage(each), repository, [], each) })
+        files[/** @type {string} */ (pageOf(file))] = layout({ title: each.name, current: EXTENSIONS, repository, body: html(file, communityPage(each), repository, [], each) })
     }
+    for (const old of MOVED) files[old] = `<!doctype html>\n<meta charset="utf-8">\n<title>Extensions · ${NAME}</title>\n<meta http-equiv="refresh" content="1; url=${EXTENSIONS}">\n<script>location.replace("${EXTENSIONS}" + location.hash)</script>\n<p>This page is now <a href="${EXTENSIONS}">Extensions</a>.</p>\n`
     Object.assign(files, texts)
     files[AGENT.to] = agentText(texts)
     const spoons = findSpoons().map(readSpoon)

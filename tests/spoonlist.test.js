@@ -10,7 +10,7 @@ const LIST = `# Awesome
 - [About](#about)
 ## Windows & Displays
 
-- [Tiler](https://github.com/anna/spoons/tree/HEAD/Spoons/Tiler.spoon2) - Puts windows \`side\` by [side](https://x.example). From \`anna/spoons\`.
+- [Tiler](https://github.com/anna/spoons/tree/HEAD/Spoons/Tiler.spoon2) - Puts <i>windows</i> \`side\` by [side](https://x.example). From \`anna/spoons\`.
 - [Dots](https://github.com/ben/Dots.spoon2) - Draws <b>dots</b>.
 - [Caffeine](https://github.com/cleo/spoons/tree/HEAD/Caffeine.spoon2) - Keeps awake.
 - [Evil](https://evil.example/a/b) - Is elsewhere.
@@ -44,7 +44,7 @@ const get = async (url) => { if (!(url in FILES)) throw new Error("404"); return
 describe("the Spoons of others", () => {
     it("are read from the list of awesome-hs2, pages on GitHub only", () => {
         assert.deepEqual(readList(LIST).map(({ name, topic, description, files }) => [name, topic, description, files]), [
-            ["Tiler", "Windows & Displays", "Puts windows side by side.", "https://raw.githubusercontent.com/anna/spoons/HEAD/Spoons/Tiler.spoon2/"],
+            ["Tiler", "Windows & Displays", "Puts <i>windows</i> side by side.", "https://raw.githubusercontent.com/anna/spoons/HEAD/Spoons/Tiler.spoon2/"],
             ["Dots", "Windows & Displays", "Draws <b>dots</b>.", "https://raw.githubusercontent.com/ben/Dots.spoon2/HEAD/"],
             ["Caffeine", "Windows & Displays", "Keeps awake.", IN_CAFFEINE],
         ])
@@ -68,16 +68,19 @@ describe("the Spoons of others", () => {
     })
 
     it("have a card each, with their text as text", async () => {
-        const page = site({}, await communitySpoons(get))["spoons.html"]
-        assert.match(page, /href="https:\/\/github\.com\/anna\/spoons\/tree\/HEAD\/Spoons\/Tiler\.spoon2" target="_blank" rel="noopener" data-categories="In the launcher\|Windows &amp; Displays"/)
-        assert.match(page, /★ 12<.*<b>Adds<\/b> Left Half, Right<.*by Anna · version 1\.2\.0</)
-        assert.ok(page.includes("Draws &lt;b&gt;dots&lt;/b&gt;.") && !page.includes("<b>dots"))
+        const page = site({}, await communitySpoons(get))["extensions.html"]
+        assert.match(page, /href="https:\/\/github\.com\/anna\/spoons\/tree\/HEAD\/Spoons\/Tiler\.spoon2" target="_blank" rel="noopener" data-kind="Spoons" data-topics="Apps and Windows"/)
+        assert.match(page, /★ 12<.*<b>Adds<\/b> Left Half, Right<.*Spoon · by Anna · not reviewed · version 1\.2\.0</)
+assert.ok(page.includes("Puts &lt;i&gt;windows&lt;/i&gt;") && !page.includes("<i>windows"))
+        assert.ok(!page.includes("Dots"), "it adds nothing to the launcher")
+        assert.ok(page.includes("which has 1 more that add nothing"))
+        assert.ok(page.includes('data-kind="Built in"'), "the plugins are on the same page")
     })
 
     it("have a page when they bring a plugin, with what is written out in their files", async () => {
         const files = site({}, await communitySpoons(get))
         const page = files["spoon-cleo-Caffeine.html"].replace(/<[^>]*>/g, "")
-        assert.match(files["spoons.html"], /href="spoon-cleo-Caffeine\.html" data-cat[^>]*>.*<b>Adds<\/b> Toggle, For an Hour, Keep Awake</)
+        assert.match(files["extensions.html"], /href="spoon-cleo-Caffeine\.html" data-kind[^>]*>.*<b>Adds<\/b> Toggle, For an Hour, Keep Awake</)
         for (const part of ['hs.spoons.use(&quot;Caffeine&quot;, { source: &quot;cleo/spoons&quot; })', "Caffeine: Toggle", "caffeine.hour", "caffeine.toggle", "caffeine.minutes", "How long."]) assert.ok(page.includes(part), part)
         assert.ok(!page.includes("caffeine.made"), "a title that is computed is not known")
         assert.ok(!Object.keys(files).some((name) => /Tiler|Dots/.test(name)), "the others have none")
@@ -88,5 +91,10 @@ describe("the Spoons of others", () => {
         assert.ok(!/<script|<b>|javascript:|<[^>]*onerror/i.test(main), main)
         assert.deepEqual([...main.matchAll(/<img src="([^"]*)"/g)].map(([, src]) => src), [`${IN_CAFFEINE}images/a.png`])
         assert.ok(main.includes('<a href="https://x.example/a">good</a>'))
+    })
+
+    it("are under a topic of the launcher, and a new topic under Other", async () => {
+        const moved = async (url) => (await get(url)).replace("## Windows & Displays", "## Something New")
+        assert.match(site({}, await communitySpoons(moved))["extensions.html"], /data-topics="Other"[^>]*data-words="tiler/)
     })
 })

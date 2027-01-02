@@ -13,7 +13,7 @@
 - [What a command requires](#what-a-command-requires)
 - [Other Spoons](#other-spoons)
 
-This page is about the launcher as a whole. The settings of a plugin, with examples, are on [its own page](https://saemeon.github.io/CommandLayer.spoon2/plugins.html), and those of the launcher are in [Settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html).
+This page is about the launcher as a whole. The settings of a plugin, with examples, are on [its own page](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), and those of the launcher are in [Settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html).
 
 ## Settings window
 
@@ -49,7 +49,7 @@ Your own plugins get a page too. See [Settings of a plugin](writing-plugins.md#s
 
 ### Keys and tokens
 
-Some plugins need a token or a key of an account, such as [Todoist, Notion, Linear and Slack](https://saemeon.github.io/CommandLayer.spoon2/plugins.html#work-with-others). "Set Token…" asks for it in a dialog that hides it, and "Remove Token" takes it away. In the window these are the buttons Set… and Remove on the page of the plugin. The window shows only whether there is one.
+Some plugins need a token or a key of an account, such as [Todoist, Notion, Linear and Slack](https://saemeon.github.io/CommandLayer.spoon2/extensions.html#work-with-others). "Set Token…" asks for it in a dialog that hides it, and "Remove Token" takes it away. In the window these are the buttons Set… and Remove on the page of the plugin. The window shows only whether there is one.
 
 It is kept in macOS's Keychain and never in `settings.json`; one that you write there is shown as a mistake. Every Spoon and every plugin that you load can read what Hammerspoon keeps in the Keychain, so load only those that you trust. Other apps cannot read it.
 
@@ -128,7 +128,7 @@ A plugin is switched on or off in the settings window, or in `settings.json` wit
 - `browser.application`: the bundle id of the browser that opens addresses. Empty, it is your default browser.
 - `browser.searchUrl`: where "Search the Web" goes. `%s` is your text.
 
-The names of the plugins are on the page [Plugins](https://saemeon.github.io/CommandLayer.spoon2/plugins.html).
+The names of the plugins are on the page [Extensions](https://saemeon.github.io/CommandLayer.spoon2/extensions.html).
 
 ## Keys
 
@@ -519,7 +519,7 @@ hs.spoons.use("Timers", { source: "saemeon/Spoons2", start: true })
 hs.spoons.use("AutoQuit", { source: "saemeon/Spoons2", config: { apps: { "com.apple.Preview": 30 } }, start: true })
 ```
 
-RichChooser draws [the list](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html). KeyPanel draws the [tiles](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html) of the media controls and of key sequences. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](https://saemeon.github.io/CommandLayer.spoon2/spoon-WiiM.html). VoiceInput listens for [Voice](https://saemeon.github.io/CommandLayer.spoon2/plugin-voice.html). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](https://saemeon.github.io/CommandLayer.spoon2/spoon-MediaStack.html). KeyboardLock, Timers and AutoQuit are small helpers; AutoQuit quits only the apps you name there, each after its minutes. All of them have [a page](https://saemeon.github.io/CommandLayer.spoon2/spoons.html). Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
+RichChooser draws [the list](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html). KeyPanel draws the [tiles](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html) of the media controls and of key sequences. ScreenEffects plays confetti and other effects. WiiM lists and steers [WiiM speakers](https://saemeon.github.io/CommandLayer.spoon2/spoon-WiiM.html). VoiceInput listens for [Voice](https://saemeon.github.io/CommandLayer.spoon2/plugin-voice.html). MediaStack brings [Plex, qBittorrent, Radarr and Sonarr](https://saemeon.github.io/CommandLayer.spoon2/spoon-MediaStack.html). KeyboardLock, Timers and AutoQuit are small helpers; AutoQuit quits only the apps you name there, each after its minutes. All of them have [a page](https://saemeon.github.io/CommandLayer.spoon2/extensions.html#spoons). Hammerspoon downloads a Spoon the first time; `hs.spoons.update("KeyPanel")` in its console gets a newer version.
 
 [TextCapture](https://github.com/hugoh/TextCapture.spoon2) is by hugoh. It copies the text in an area of the screen:
 
@@ -527,4 +527,4 @@ RichChooser draws [the list](https://saemeon.github.io/CommandLayer.spoon2/plugi
 hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spoon2/releases/latest/download/TextCapture.spoon2.zip" })
 ```
 
-[All Spoons that people have shared](https://saemeon.github.io/CommandLayer.spoon2/spoons.html), with what each brings to the launcher, are on the website. To look for more from the launcher, open [Find Spoons](https://saemeon.github.io/CommandLayer.spoon2/plugin-findspoons.html). What a Spoon can do beside its own actions is a setting of [Other Spoons](https://saemeon.github.io/CommandLayer.spoon2/plugin-spoons.html).
+[The Spoons that add something to the launcher](https://saemeon.github.io/CommandLayer.spoon2/extensions.html#spoons), by many people, are on the website. To look for more from the launcher, open [Find Spoons](https://saemeon.github.io/CommandLayer.spoon2/plugin-findspoons.html). What a Spoon can do beside its own actions is a setting of [Other Spoons](https://saemeon.github.io/CommandLayer.spoon2/plugin-spoons.html).

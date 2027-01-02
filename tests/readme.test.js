@@ -287,7 +287,10 @@ describe("the documentation", () => {
         // The overview for a coding agent links every page and the contract, and stays short.
         const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\((.+?)\): /gm)].map(([, file, address]) => { assert.equal(address, SITE + file); assert.ok(file in files, file); return file })
         assert.deepEqual(linked.sort(), [...WRITTEN, INDEX, "docs/lists.md", "docs/reference.md"].sort())
-        assert.equal([...files["plugins.html"].matchAll(/class="card"/g)].length, Object.keys(files).filter((name) => /^(plugin|spoon)-(?!reference)/.test(name)).length, "a card for each page")
+        assert.equal([...files["extensions.html"].matchAll(/class="card"/g)].length, Object.keys(files).filter((name) => /^(plugin|spoon)-(?!reference)/.test(name)).length, "a card for each page")
+        // The two pages that became Extensions are linked from elsewhere, with their topics.
+        for (const old of ["plugins.html", "spoons.html"]) assert.match(files[old], /location\.replace\("extensions\.html" \+ location\.hash\)/)
+        for (const id of ["spoons", "built-in", "work-with-others"]) assert.ok(files["extensions.html"].includes(`id="${id}"`), id)
         assert.ok(files["llms.txt"].split(/\s+/).length < 300)
         assert.ok(!files["index.html"].includes("flowchart"))
     })

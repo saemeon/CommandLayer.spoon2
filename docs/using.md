@@ -2,7 +2,7 @@
 
 `alt+space` opens and closes it. Type a few letters and press return.
 
-This page explains the launcher itself. What you can do with it, from windows to translations, comes from its [plugins](https://saemeon.github.io/CommandLayer.spoon2/plugins.html), and each has a page of its own.
+This page explains the launcher itself. What you can do with it, from windows to translations, comes from its [plugins](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), and each has a page of its own.
 
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again. It needs macOS 26.
 

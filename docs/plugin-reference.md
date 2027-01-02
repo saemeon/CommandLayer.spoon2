@@ -405,7 +405,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 
 ## How a plugin gives to others
 
-Item kinds, context keys and the arguments of the commands are on [the page of each plugin](https://saemeon.github.io/CommandLayer.spoon2/plugins.html), under "For keys and plugins of your own".
+Item kinds, context keys and the arguments of the commands are on [the page of each plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), under "For keys and plugins of your own".
 
 Commands as data: the settings `shell.commands` and `applescript.scripts` hold a person's own
 commands, and a keybinding can name `shell.run` or `applescript.run` with its `args`. `${key}`

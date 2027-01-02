@@ -48,7 +48,7 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 
 </details>
 
-**Control** your Mac, your apps and your tools, through more than 100 [plugins](https://saemeon.github.io/CommandLayer.spoon2/plugins.html). Some of them:
+**Control** your Mac, your apps and your tools, through more than 100 [plugins](https://saemeon.github.io/CommandLayer.spoon2/extensions.html). Some of them:
 
 - [Windows](https://saemeon.github.io/CommandLayer.spoon2/plugin-windows.html): go to a window, halves and thirds, your own layouts
 - [Files](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html) and [Text Search](https://saemeon.github.io/CommandLayer.spoon2/plugin-grep.html): find them by name or by what they say
@@ -60,7 +60,7 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 - [AI](https://saemeon.github.io/CommandLayer.spoon2/plugin-ai.html): ask Claude, ChatGPT, Gemini or Perplexity about a text
 - [Shell Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) and [Quicklinks](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html): your own command lines and links
 
-[All plugins, by topic](https://saemeon.github.io/CommandLayer.spoon2/plugins.html). Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. A few are off at first, and you can switch each one on or off.
+[All plugins, by topic](https://saemeon.github.io/CommandLayer.spoon2/extensions.html). Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. A few are off at first, and you can switch each one on or off.
 
 <details>
 <summary><b>Write</b> your own plugin or Spoon to extend it.</summary>
@@ -138,8 +138,7 @@ Keys while the launcher is open, most of them as in VS Code:
 - [Configuration](docs/configuration.md): the settings window, the files, and examples
 - [Using the launcher from outside](docs/events.md): commands on an event, a button on the desktop, [the command line and agents](docs/events.md#from-the-command-line-and-with-an-agent), and questions from a script
 - [Writing a plugin](docs/writing-plugins.md): an example, its settings, and working with a coding agent. [Every field](docs/plugin-reference.md)
-- [Plugins](https://saemeon.github.io/CommandLayer.spoon2/plugins.html): a page for each, with its commands and settings
-- [Spoons](https://saemeon.github.io/CommandLayer.spoon2/spoons.html): programs of their own that join the launcher, by many people
+- [Extensions](https://saemeon.github.io/CommandLayer.spoon2/extensions.html): all plugins, and the Spoons that add something to the launcher, in one search
 - [Settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html): each one with its default
 
 The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon2/).

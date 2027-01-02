@@ -106,7 +106,7 @@ type 84 * 1.19 + 12
 
 This is for the plugins that come with the launcher, as their pages are made from this repository.
 
-For a plugin that comes with the launcher, [its page](https://saemeon.github.io/CommandLayer.spoon2/plugins.html) is made from the comment when the website is built. Links are those of a page in `docs/plugins/`, such as `windows.md` or `../configuration.md`, and a line of the changelog has the form above. `npm run versions` refuses changed code without a new version.
+For a plugin that comes with the launcher, [its page](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) is made from the comment when the website is built. Links are those of a page in `docs/plugins/`, such as `windows.md` or `../configuration.md`, and a line of the changelog has the form above. `npm run versions` refuses changed code without a new version.
 
 A Spoon can have [such a page](#a-page-for-your-spoon) too.
 
@@ -525,7 +525,7 @@ A Spoon needs a `spoon.json` too: see [Hammerspoon's guide](https://github.com/H
 
 ### A page for your Spoon
 
-The website lists the [Spoons](https://saemeon.github.io/CommandLayer.spoon2/spoons.html) that [awesome-hs2](https://github.com/hugoh/awesome-hs2) has accepted, each with the actions it adds. A Spoon that exports `commandLayer` gets a page of its own. To fill it, write a comment at the top of its `commandlayer.js`, in [the same form as in a plugin](#describe-it-in-the-file):
+The website lists the [Spoons](https://saemeon.github.io/CommandLayer.spoon2/extensions.html#spoons) that [awesome-hs2](https://github.com/hugoh/awesome-hs2) has accepted and that add something to the launcher: an action in `bindings`, or a plugin. A Spoon that exports `commandLayer` gets a page of its own. To fill it, write a comment at the top of its `commandlayer.js`, in [the same form as in a plugin](#describe-it-in-the-file):
 
 ```js
 /**

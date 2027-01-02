@@ -2134,3 +2134,9 @@ Owner: "install 1password and bitwarden, then add them". Installed with Homebrew
 
 ## [2027-01-02] finding | What the tools of 1Password and Bitwarden do
 Tried while signed out: `bw` answers in about half a second, `op` faster, and both rows to connect appear. Read in the code of `bw`: `bw unlock` asks Bitwarden's app for Touch ID first, but not with `--nointeraction` or a given password; `--passwordfile /dev/stdin` reads the password from the input; `bw list items` has the values with the names; `bw` leaves it to the caller to honour "Master password re-prompt" (`reprompt: 1`). `op item list` has no values, but what it calls `additional_information` can be the beginning of a note, so only the user name of a login is shown. Not tried: a real vault of either.
+
+## [2027-01-02] decision | One page Extensions on the website for plugins and Spoons
+Asked by the owner. VS Code's word, for the website only: in the guides, the settings window and the code a plugin stays a plugin and a Spoon a Spoon, which is Hammerspoon's word.
+- One search, with a filter for the kind (built in, Spoons) and for the topic. The topics are ours; `TOPICS` in `tools/generate-site.js` puts each of awesome-hs2 under one of them, and an unknown one is under Other.
+- Only Spoons that add something to the launcher are listed. The page says how many others awesome-hs2 has.
+- `plugins.html` and `spoons.html` lead to it, with the topic.
