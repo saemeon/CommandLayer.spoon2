@@ -16,6 +16,8 @@ You can add your own links, texts, command lines and scripts without writing a p
 
 ![The text papers bees is typed, and the lines that a shell command prints are rows](https://saemeon.github.io/CommandLayer.spoon2/example-shell-1.svg)
 
+Two commands add an entry without a file. `Add Quicklink…` keeps the page in front, a file, or an address that you selected, copied or type. `Add Snippet…` keeps the selected or the copied text. Each asks for a name.
+
 ## A command of your own
 
 `Open User Tasks` makes the file `tasks.json` and opens it. This task counts the lines of a file:
