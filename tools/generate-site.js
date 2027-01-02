@@ -15,8 +15,8 @@ const { ROOT, readSpoon, findSpoons, repositorySlug, docsURL } = require("./lib/
 const { analyseSource } = require("./lib/extract")
 const { spoonPage, stylesheet } = require("./generate-docs")
 const { communityFile, communityPage, pages, entries, CATEGORIES, INDEX } = require("./generate-pages")
-const { communitySpoons } = require("./lib/spoons")
-const { shippedExamples, play, svgOf, writer, drawLooks } = require("./lib/examples")
+const { FOLDER, communitySpoons } = require("./lib/spoons")
+const { shippedExamples, spoonExamples, play, svgOf, writer, drawLooks } = require("./lib/examples")
 
 const NAME = "Command Layer"
 const SLUG = repositorySlug() ?? "saemeon/CommandLayer.spoon2"
@@ -109,7 +109,7 @@ function linkFrom(file, target, repository) {
     return `${pageOf(at) ?? `${repository}/blob/main/${at}`}${hash ? `#${hash}` : ""}`
 }
 
-/** The pictures of the examples, by plugin. None without RichChooser, and then the steps stay as text. */
+/** The pictures of the examples, by plugin, and by `spoon-<name>` for a Spoon. None without RichChooser, and then the steps stay as text. */
 async function drawExamples() {
     if (!writer()) { console.warn("No pictures of the examples: the repository Spoons2 is not beside this one, nor in SPOONS2."); return {} }
     /** @type {Record<string, { title: string, svg: string }[]>} */
@@ -118,8 +118,14 @@ async function drawExamples() {
         drawn[name] = []
         for (const example of examples) drawn[name].push({ title: example.title, svg: svgOf(await play(name, example), example.title) })
     }
+    for (const [name, examples] of Object.entries(spoonExamples())) {
+        drawn[`spoon-${name}`] = []
+        for (const example of examples) drawn[`spoon-${name}`].push({ title: example.title, svg: svgOf(await play("spoons", example, example.made), example.title) })
+    }
     return drawn
 }
+// A plugin and a Spoon can have the same name but for its capitals, which a file system may not tell apart.
+const drawnName = (file) => `${file.startsWith("docs/spoons/") ? "spoon-" : ""}${path.basename(file, ".md")}`
 const pictureOf = (name, index) => `example-${name}-${index + 1}.svg`
 
 /**
@@ -152,7 +158,7 @@ function html(file, text, repository, drawn = [], foreign = undefined) {
             code({ text: code, lang }) {
                 if (lang === "mermaid" && !foreign) return `<pre class="mermaid">${escape(code)}</pre>\n`
                 const example = lang === "launcher" ? drawn[examples++] : undefined
-                if (example) return `<figure class="example"><img src="${pictureOf(path.basename(file, ".md"), examples - 1)}" alt="${escape(example.title)}"><figcaption>${escape(example.title)}</figcaption></figure>\n`
+                if (example) return `<figure class="example"><img src="${pictureOf(drawnName(file), examples - 1)}" alt="${escape(example.title)}"><figcaption>${escape(example.title)}</figcaption></figure>\n`
                 const language = hljs.getLanguage(lang ?? "") ? /** @type {string} */ (lang) : "plaintext"
                 return `<pre><code class="hljs language-${language}">${hljs.highlight(code, { language }).value}</code></pre>\n`
             },
@@ -436,7 +442,7 @@ function agentText(texts) {
  * @param {Record<string, { title: string, svg: string }[]>} [drawn] From `drawExamples`
  * @param {Awaited<ReturnType<typeof communitySpoons>>} [community] The Spoons of others
  * @param {Record<string, string>} [looks] From `drawLooks`
- * @returns {Record<string, string>} Each page's text by its name
+ * @returns {Record<string, any>} Each page's text by its name, and the bytes of a picture
  */
 function site(drawn = {}, community = [], looks = {}) {
     const slug = SLUG
@@ -453,8 +459,10 @@ function site(drawn = {}, community = [], looks = {}) {
     for (const [file, text] of Object.entries(made)) {
         const to = /** @type {string} */ (pageOf(file))
         if (to in files) continue
-        const mine = file.startsWith("docs/plugins/") ? drawn[path.basename(file, ".md")] ?? [] : []
-        mine.forEach(({ svg }, index) => { files[pictureOf(path.basename(file, ".md"), index)] = svg })
+        const mine = drawn[drawnName(file)] ?? []
+        mine.forEach(({ svg }, index) => { files[pictureOf(drawnName(file), index)] = svg })
+        // The pictures that a Spoon of ours has in its folder.
+        for (const [, name, picture] of text.matchAll(/\]\(https:\/\/[\w./-]+?\/spoon-(\w+)\/([\w./-]+)\)/g)) files[`spoon-${name}/${picture}`] = fs.readFileSync(path.join(FOLDER, `${name}.spoon2`, picture))
         files[to] = layout({
             title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: EXTENSIONS, isPart: true, repository,
             body: html(file, text, repository, mine),

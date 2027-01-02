@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { parse, examplesIn, play, svgOf, writer, shippedExamples } = require("../tools/lib/examples.js")
+const { parse, examplesIn, play, svgOf, writer, shippedExamples, spoonExamples } = require("../tools/lib/examples.js")
 const { drawExamples, site } = require("../tools/generate-site.js")
 
 const noWriter = !writer() && "the repository Spoons2 is not beside this one, nor in SPOONS2"
@@ -14,6 +14,7 @@ describe("the examples of the plugins", () => {
             [{ title: "A sum", steps: [{ does: "type", what: "1 + 1" }, { does: "press", what: "return" }] }])
         assert.throws(() => parse("click here"), /"click here" in an example must be/)
         assert.throws(() => parse("# Only a title"), /needs a step/)
+        assert.throws(() => parse("result a.jpg\ntype a"), /is its last step/)
     })
 
     it("each end with a list that has rows", async () => {
@@ -46,6 +47,30 @@ describe("the examples of the plugins", () => {
         assert.match(files["example-git-1.svg"], /^<svg /)
         // Without the pictures the steps are there as text.
         assert.match(site()["plugin-git.html"], /type checkout/)
+    })
+
+    it("end with a picture of the result, once the launcher has closed", { skip: noWriter }, async () => {
+        const run = (text) => play("apps", parse(text), { folder: "/pictures", services: { apps: { list: () => [{ name: "Notes", path: "/Applications/Notes.app" }] } } })
+        await assert.rejects(run("type qu\nresult a.jpg"), /the launcher is still open/)
+        const { ScreenEffects: [confetti] } = spoonExamples()
+        const views = await play("spoons", confetti, confetti.made)
+        assert.deepEqual(views.at(-2).rows[0].label, "ScreenEffects: Confetti")
+        assert.deepEqual([views.at(-2).press, views.at(-1).seconds], ["↩ return", 3])
+        assert.match(views.at(-1).result, /ScreenEffects\.spoon2\/pictures\/effects\/confetti\.jpg$/)
+        const svg = svgOf(views, "Confetti")
+        const step = views.length - 1
+        assert.match(svg, new RegExp(`<g class="s${step}"><image width="[\\d.]+" height="[\\d.]+" href="data:image/jpeg;base64,[\\w+/=]+"/></g>\\n</svg>\\n$`))
+        assert.ok(svg.includes(`.light>.s${step},.dark>.s${step}{display:none}`) && svg.includes(`@keyframes s${step}{`) && !svg.includes(`@keyframes s${step + 1}{`))
+        assert.throws(() => svgOf([...views.slice(0, -1), { result: "/a.txt" }], ""), /must be a picture/)
+    })
+
+    it("and the pictures of a Spoon are on its page", { skip: noWriter }, async () => {
+        const files = site(await drawExamples())
+        const page = files["spoon-ScreenEffects.html"]
+        assert.match(page, /<img src="example-spoon-ScreenEffects-1\.svg" alt="Confetti flies over the screen">/)
+        const pictures = [...page.matchAll(/<img src="(spoon-ScreenEffects\/[^"]+)"/g)].map(([, name]) => name)
+        assert.equal(pictures.length, 6)
+        for (const name of pictures) assert.ok(Buffer.isBuffer(files[name]) && files[name].length > 1000, name)
     })
 
     it("have the warnings of GitHub as warnings", () => {

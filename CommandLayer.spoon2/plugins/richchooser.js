@@ -17,7 +17,8 @@
  *
  * ## Changelog
  *
- * - 0.3.0 (2027-01-02): The settings window shows a picture of each theme and layout. It needs RichChooser 0.30.
+ * - 0.4.0 (2027-01-02): The settings window shows a picture of each layout too, in the chosen theme.
+ * - 0.3.0 (2027-01-02): The settings window shows a picture of each theme. It needs RichChooser 0.30.
  * - 0.2.2 (2027-01-02): The picture in the settings window is sharper and follows a change faster. It needs RichChooser 0.29.
  * - 0.2.1 (2027-01-02): The line below the rows says Commands for `cmd+k`.
  * - 0.2.0 (2027-01-02): `richchooser.footer` puts a line with the keys below the rows, in every layout.
@@ -66,7 +67,7 @@ module.exports = (cl) => {
         textSize: { order: 6, type: "number", exclusiveMinimum: 0, description: "The size of the name in each row, in points. By default it is that of the layout." },
     }
     return {
-        name: "richchooser", displayName: "RichChooser", version: "0.3.0",
+        name: "richchooser", displayName: "RichChooser", version: "0.4.0",
         description: "Draws the list with headings, the letters that match, and the colours of a theme. Needs the Spoon RichChooser; without it the list is plain. Here you also choose the sizes and what a row shows.",
         categories: ["The Launcher"],
         links: { RichChooser: "https://github.com/saemeon/Spoons2#richchooser" },

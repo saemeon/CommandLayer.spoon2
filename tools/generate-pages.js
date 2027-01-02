@@ -11,12 +11,14 @@ const path = require("node:path")
 const { ROOT, prose, code, table, settingsTable, shipped } = require("./lib/plugin-facts.js")
 const { sourceOf } = require("./lib/plugin-source.js")
 const { ownSpoons } = require("./lib/spoons.js")
+const { docsURL } = require("./lib/discover")
 const { made } = require("./generate-reference.js")
 
 const PLUGINS = "docs/plugins"
 const SPOONS = "docs/spoons"
 const INDEX = `${PLUGINS}/README.md`
 const REPOSITORY = "https://github.com/saemeon/CommandLayer.spoon2"
+const SITE = docsURL("saemeon/CommandLayer.spoon2") ?? ""
 const COLLECTION = "https://github.com/saemeon/Spoons2"
 // In plugin-versions.js.
 const VERSIONS = path.join(ROOT, "tools", "plugin-versions.json")
@@ -106,6 +108,9 @@ function pluginPage(each, all, spoons) {
     ])]
 }
 
+/** A Spoon names its pictures as files in its folder. The website has a copy of them. */
+const withPictures = (name, text) => text.replace(/(!\[[^\]]*\]\()(?![a-z]+:|\/|\.\.)([^)\s]+\))/gi, `$1${SITE}spoon-${name}/$2`)
+
 function spoonPage(name, facts, plugins) {
     const uses = plugins.find((each) => each.requires.some(({ title }) => spoonIn(title) === name))
     return [`${SPOONS}/${name}.md`, page([
@@ -115,7 +120,7 @@ function spoonPage(name, facts, plugins) {
         uses && `The plugin [${uses.displayName}](../plugins/${uses.name}.md) uses this Spoon, and its page says how.`,
         !facts.setup.includes("hs.spoons.use(") && `- This is a [Spoon of its own](../extensions/spoons.md#load-a-spoon). Load it in your \`init.js\`, and reload Hammerspoon:\n\n${["```js", ...facts.load.split("\n"), "```"].map((line) => line && `    ${line}`).join("\n")}`,
         facts.setup,
-        facts.use && !facts.use.startsWith("## ") && "## How to use it", facts.use,
+        facts.use && !facts.use.startsWith("## ") && "## How to use it", withPictures(name, facts.use),
         facts.actions.length && `## ${facts.plugins.some(({ commands }) => commands.length) ? "More commands" : "Commands"}`,
         facts.actions.length && `They are in the first list, as \`${name}: ${facts.actions[0]}\`. ${facts.actions.length > 1 ? `The others: ${facts.actions.slice(1).map(prose).join(", ")}.` : ""}`.trim(),
         ...facts.plugins.flatMap((each) => facts.plugins.length > 1 ? [`## ${each.displayName}`, prose(each.description), ...partsOf(each, "###")] : partsOf(each)),

@@ -2332,6 +2332,12 @@ Owner: "should the settings preview of the theme and style switch to SVG?", "may
 - The page Look has each theme in light and dark and each layout: `drawLooks()` in `tools/lib/examples.js`, drawn at each build of the website from the example of the workbench. About 5 to 8 KB each.
 - Themes of VS Code are not in the gallery: the website is also built where VS Code is not installed.
 
+## [2027-01-02] decision | An example can end with a picture of its result, and a Spoon declares its pictures (owner)
+Owner: "in the screen effects, there we should maybe also have like an example of the launcher, so kind of show the workflow", and a Spoon needs "a way to declare kind of like images they want in the documentation". Of `show`, `result` and `preview` the step is `result`: the preview is the pane beside the list.
+- The launcher is still played by the real code, with the real list of what the Spoon exports. Only the last picture is a file, and it is in the SVG, as an SVG in a page may load nothing.
+- Pictures are Markdown in the Spoon's text, with a path in its folder, as the pages of Spoons by others had already. An example of those is not drawn, as it would run their code.
+- Not built yet: one command that makes such pictures again in Hammerspoon, from functions that a Spoon exports; moving effects, whose size is not measured; the alert of a command as its result.
+
 ## [2027-01-02] done | The themes as pictures in the settings window (0.177.0)
 Owner: "Maybe now we should also have a theme gallery in the settings.?".
 - A setting with `enum` can have `enumPicture(choice, appearance)`. The window names no plugin: it shows the pictures of any setting that has them. The menu stays above them, for the keyboard.

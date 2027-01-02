@@ -94,9 +94,11 @@ type 84 * 1.19 + 12
 
 - The line with `#` says what the picture shows.
 - `type <text>` types letter by letter. `press <key>` takes `return`, `down`, `up`, `escape` or a key of the launcher such as `cmd+k`. The picture shows the key below the launcher.
+- `result <picture>` can be the last step. The launcher has to be closed by then, and the picture shows what is on the screen now: `result pictures/effects/confetti.jpg`, as on the page of [ScreenEffects](https://saemeon.github.io/CommandLayer.spoon2/spoon-ScreenEffects.html). The picture is a JPEG, PNG or WebP file. Its path starts in the folder of the Spoon, and for a plugin in the folder of this repository. Leave everything private out of it.
 - The real launcher plays it, without a Mac. So an example that no longer works is a failing test, and no picture is stored.
 - The website keeps the picture as `example-<plugin>-<number>.svg`. So another page, also on GitHub, can show it like any picture.
 - What the plugin reads from the Mac is made up, in `tools/examples/<plugin>.js`. [The one of Git](../../tools/examples/git.js) shows how.
+- A Spoon of [Spoons2](https://github.com/saemeon/Spoons2) has its examples in the comment of its `commandlayer.js`. Its own commands are in the list, and the example runs none of them.
 
 ## Tests
 
