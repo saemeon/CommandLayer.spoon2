@@ -2204,6 +2204,7 @@ function create(host, options = {}) {
         control("quickOpen.sendText", "Send the typed text to a command")
         control("quickOpen.toggleSelection", "Select the highlighted row, to act on several")
         control(SELECTION_MODE, "Select Several")
+        control("quickOpen.selectAll", "Select every row that is shown")
         control("quickOpen.selectNext", "Highlight the next row")
         control("quickOpen.selectPrevious", "Highlight the row before")
         control("quickOpen.accept", "Pick the highlighted row")
@@ -2325,6 +2326,12 @@ function create(host, options = {}) {
             level.selecting = true
             draw(level, false)
             highlight(Math.min(index + 1, level.shown.length - 1))
+        } else if (entry.command === "quickOpen.selectAll") {
+            if (!session.resolve || active.keysOnly || level.actions) return
+            for (const each of level.shown) if (each.enabled !== false && !level.picked.has(rowKey(each))) togglePicked(level, each)
+            if (!level.picked.size) { host.alert("No command takes several of these"); return }
+            level.selecting = true
+            draw(level, false)
         } else if (entry.command === SELECTION_MODE && session.resolve && !level.actions) {
             toggleSelectionMode(level)
             draw(level, false)

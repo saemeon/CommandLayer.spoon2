@@ -2787,6 +2787,39 @@ describe("selecting several rows", () => {
         assert.deepEqual(ran, [["open", { target: "a" }]])
     })
 
+    it("selects every row that is shown and can be selected, beside what was selected before", async () => {
+        const { host, press, marked, mark, ran } = await world()
+        await press("shift+cmd+a")
+        assert.deepEqual(marked(), ["Alpha", "Beta", "Gamma", "Delta"])
+        await press("shift+cmd+s")
+        await mark("Gamma")
+        await host.type("eta")
+        await press("shift+cmd+a")
+        await press("shift+cmd+a")
+        await host.type("")
+        assert.deepEqual(marked(), ["Beta", "Gamma"])
+        await press("cmd+k")
+        await press("shift+cmd+a")
+        await host.pick("Copy")
+        assert.deepEqual(ran, [["copy", { target: ["c", "b"] }]])
+    })
+
+    it("says so when none of the rows can be selected", async () => {
+        const { host, press } = await world()
+        await host.type("eps")
+        await press("shift+cmd+a")
+        assert.deepEqual([host.alerts, host.view.rows[0].picked], [["No command takes several of these"], undefined])
+    })
+
+    it("selects every answer of a question that takes several", async () => {
+        const { host, press, ran, kernel } = await world()
+        kernel.executeCommand("s.tag")
+        await tick()
+        await press("shift+cmd+a")
+        await host.pick("red")
+        assert.deepEqual(ran, [["tag", { target: ["here"], tags: ["red", "blue", "green"] }]])
+    })
+
     it("ends with the launcher when one clicks elsewhere", async () => {
         const { host, mark, kernel } = await world()
         await mark("Alpha")

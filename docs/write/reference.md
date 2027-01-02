@@ -346,7 +346,7 @@ when a command takes its kind; otherwise the pick does nothing.
 
 `quickOpen.toggleSelectionMode` begins the selection mode of a list, or ends it and forgets what was selected. In it a pick selects the row or takes it out, and runs nothing. `escape` ends it too.
 In a question with `canPickMany`, it selects the highlighted row and goes on to the next, as `quickOpen.toggleSelection` does. A pick is the answer there: what was selected, or the picked row. A question that takes a `text` has one answer.
-`quickOpen.toggleSelection` selects the highlighted row, goes on to the next, and begins the mode. The context key `isSelecting` is true in it. A presenter with `keysOnly` has no such mode, and a question in it takes one answer.
+`quickOpen.toggleSelection` selects the highlighted row, goes on to the next, and begins the mode. `quickOpen.selectAll` selects each row shown that can be selected. The context key `isSelecting` is true in it. A presenter with `keysOnly` has no such mode, and a question in it takes one answer.
 
 Selected rows belong to the level and go with it. They stay while the text changes, until a command got them, and
 they stand in the place of the highlighted row for `quickOpen.showActions`, for a key and for return with a modifier, which opens the
@@ -355,7 +355,7 @@ A row can be selected when a command takes several of it, or when the question d
 it cannot take are refused as one is.
 
 The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
-`quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.sendText`, `quickOpen.toggleSelectionMode`, `quickOpen.toggleSelection`, `quickOpen.selectNext`,
+`quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.sendText`, `quickOpen.toggleSelectionMode`, `quickOpen.toggleSelection`, `quickOpen.selectAll`, `quickOpen.selectNext`,
 `quickOpen.selectPrevious`, `quickOpen.accept` (with `{ index }` the row at that place, counted from 0), `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.complete` (Tab's completion), `quickOpen.showPreviousInput` and
 `quickOpen.clearInputHistory`, `quickOpen.resetRanking`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry

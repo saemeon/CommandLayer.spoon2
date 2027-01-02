@@ -23,7 +23,7 @@ On other rows, and in a question, it is the same as `return`. You can [choose an
 ## Several rows at once
 
 1. Press `cmd+shift+s`, or pick `Select Several` under `cmd+k`. Each row gets a checkbox.
-2. `return` or a click selects a row, and does nothing else. The same again takes it out. You can type something else in between: what you selected stays.
+2. `return` or a click selects a row, and does nothing else. The same again takes it out. You can type something else in between: what you selected stays. `cmd+shift+a` selects every row that the list shows now, so type first to select only what you look for.
 3. `cmd+k` shows the commands that take all of them, such as `Copy`, `Move to…` and `Compress` for files, `Quit` for apps, or `Close Tab` for tabs. Nothing runs before you pick one. `Compress` takes only files that are in the same folder.
 
 `escape`, or `cmd+shift+s` again, takes the checkboxes away and forgets what you selected.

@@ -17,6 +17,7 @@ These work while the launcher is open:
 | `right`, at the end of the text | Adds the grey letters, if there are some. Otherwise the same as `cmd+k`. `left` goes back from the commands |
 | `cmd+1` to `cmd+9`, `cmd+0` | Picks one of the first ten rows |
 | `cmd+shift+s` | Gives each row a checkbox, to [select several](actions.md#several-rows-at-once) |
+| `cmd+shift+a` | Selects every row that the list shows |
 | `tab` | Adds the grey letters that follow your text |
 | `escape` | Goes back one step, and closes the launcher from the first list |
 | `up`, in the empty field | Brings back a text from before |

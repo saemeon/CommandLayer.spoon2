@@ -17,6 +17,7 @@
  *
  * ## Changelog
  *
+ * - 0.5.3 (2027-01-02): `cmd+shift+a` selects every row that is shown.
  * - 0.5.2 (2027-01-02): The right arrow adds the grey letters when there are some, as `tab` does.
  * - 0.5.1 (2027-01-02): A new `settings.json` names the page for AI agents.
  * - 0.5.0 (2027-01-02): `cmd+0` picks the tenth row.
@@ -53,7 +54,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "workbench", displayName: "Launcher", version: "0.5.2",
+        name: "workbench", displayName: "Launcher", version: "0.5.3",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
         categories: ["The Launcher"],
         needed: true,
@@ -133,6 +134,7 @@ module.exports = (cl) => {
             { key: "cmd+k", command: "quickOpen.showActions" },
             { key: "shift+cmd+k", command: "quickOpen.sendText", when: "hasQuery" },
             { key: "shift+cmd+s", command: "quickOpen.toggleSelectionMode" },
+            { key: "shift+cmd+a", command: "quickOpen.selectAll" },
             { key: "tab", command: "quickOpen.complete", when: "hasCompletion" },
             { key: "shift+enter", command: "quickOpen.acceptInBackground" },
             ...Array.from({ length: 10 }, (_, index) => ({ key: `cmd+${(index + 1) % 10}`, command: "quickOpen.accept", args: { index } })),
