@@ -1,6 +1,7 @@
 /**
  * ## Changelog
  *
+ * - 0.5.2 (2027-01-02): The changelog is a section of its own, no longer folded.
  * - 0.5.1 (2027-01-02): The changelog is at the bottom of the page of a plugin.
  * - 0.5.0 (2027-01-02): Shows a picture of each theme and layout, and a click chooses it.
  * - 0.4.1 (2027-01-02): The section Plugins is called Extensions, and `Configure Plugin` is `Configure Extension`. Its id stays.
@@ -482,7 +483,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "settingswindow", displayName: "Settings Window", version: "0.5.1",
+        name: "settingswindow", displayName: "Settings Window", version: "0.5.2",
         description: "A window with every setting, list and key. It writes your changes to your files, such as settings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
         categories: ["The Launcher"],
         needed: true,

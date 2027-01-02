@@ -63,7 +63,8 @@ table.presets td, table.presets th { padding-left: 6px; padding-right: 6px; }
 table.presets td:not(:first-child) { color: var(--soft); }
 details { margin: 10px 0 14px; }
 summary { cursor: default; padding-left: 17px; }
-details > p, details > pre { padding-left: 17px; }
+details > p, details > pre, .changelog { padding-left: 17px; }
+.changelog { max-width: 650px; margin-bottom: 24px; }
 nav { overflow: auto; border-right: 1px solid var(--line); padding: 8px; }
 nav button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 6px 10px; border-radius: 6px; text-align: left; }
 nav button[aria-current=true] { background: var(--accent); color: white; }
@@ -997,13 +998,12 @@ function markdown(plugin, text) {
     })
 }
 const openTexts = new Set()
-function textOf(plugin, title, part) {
+function setupOf(plugin) {
     loadText(plugin)
-    const text = texts[plugin]?.[part]
-    if (!text) return []
-    const id = `${plugin} ${title}`
-    return [el("details", { open: openTexts.has(id), ontoggle: (event) => { openTexts[event.target.open ? "add" : "delete"](id) } }, el("summary", {}, title), ...markdown(plugin, text))]
+    const text = texts[plugin]?.setup
+    return text ? [el("details", { open: openTexts.has(plugin), ontoggle: (event) => { openTexts[event.target.open ? "add" : "delete"](plugin) } }, el("summary", {}, "Before You Start"), ...markdown(plugin, text))] : []
 }
+const changelogOf = (plugin) => texts[plugin]?.changelog ? [el("h3", {}, "Changelog"), el("div", { className: "changelog" }, ...markdown(plugin, texts[plugin].changelog))] : []
 
 // Both are texts that the plugin may leave out.
 const versionOf = (about) => [about?.version && `Version ${about.version}`, about?.author && `by ${about.author}`].filter(Boolean).join(" · ")
@@ -1017,13 +1017,13 @@ function pluginPage(group) {
         ...(versionOf(about) ? [el("p", { className: "about" }, versionOf(about))] : []),
         ...(about?.requires ?? []).map((each) => requirement(about, each)),
         ...Object.entries(about?.permissions ?? {}).map(([name, what]) => el("p", { className: "about" }, "Needs ", el("b", {}, name), ` ${what}`)),
-        ...(about?.privacy ? [el("p", { className: "about" }, el("b", {}, "What leaves this Mac: "), about.privacy.replace(/`/g, ""))] : []), ...(about ? textOf(about.name, "Before You Start", "setup") : [])),
+        ...(about?.privacy ? [el("p", { className: "about" }, el("b", {}, "What leaves this Mac: "), about.privacy.replace(/`/g, ""))] : []), ...(about ? setupOf(about.name) : [])),
         ...group.items.filter((item) => item.key !== toggle?.key && item.key !== THINGS[group.id]?.off).map(settingItem),
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
             ...(list.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
         ...commandsOf(state.keybindings.filter((each) => each.plugin === group.id && each.what.command && !(THINGS[group.id] && each.what.args))),
         ...(THINGS[group.id] && !group.off ? thingsOf(THINGS[group.id]) : []), ...presetsFor(group),
-        ...(about ? [el("div", { className: "inset" }, ...textOf(about.name, "Changelog", "changelog"))] : [])]
+        ...(about ? changelogOf(about.name) : [])]
 }
 // Few people set these, so they are folded above the keys.
 let guideOpen = false
