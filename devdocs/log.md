@@ -2623,3 +2623,11 @@ From the review of 2 January (I6, I7, I8, L6, L14).
 - Quick Look (`cmd+y`) was in front only after about six seconds in the checks. The program `qlmanage` takes that time.
 - A check on a PDF selected in Finder ran on a file of the owner once: the plugin Applications was not loaded, so the launcher asked, and the list of recent files was open. The file was not changed. Now the command runs only when the launcher has the file of the check, and qpdf takes no other.
 - The guard of the real keys waits a second for the window in TextEdit before it stops the run.
+
+## [2027-01-02] decision | The roadmap is shorter (owner: "i think the roadmap should be cleaned up")
+Ticked lines are gone from `ROADMAP.md`, ideas are grouped, and an item that waited only for the owner's eye is a line under "See it on screen" or "Read the documentation and the website".
+- Finished, except for that look: Settings window (2026-12-29), One page for each plugin (2027-01-02), WiiM through its Spoon (0.115.0), The media stack through its Spoon (0.118.0), README and documentation after the recent changes.
+- No longer listed as ideas, as they are decided against: a chat window of our own (owner, 2026-12-29: "should we just dispatch? … more in our spirit"), Dia, a speed test and `networkQuality`, a tool for regular expressions, suggested keybindings, the confetti tool of gradigit beside Raycast's.
+- Left out from Raycast's built-in extensions: contacts (Hammerspoon 2 has no call for them), typing practice, MCP. What Raycast has and the launcher does not is in `docs/start/coming-from.md`.
+- The pages of the plugins follow Raycast's store (owner: "maybe we should go a similar route"), but show no number of installs, as nothing counts them.
+- `hs_interactive-gt` is a command registry whose `commands()` would fit a `{ list, pick }` entry of `spoons.methods`. Read, and not run.

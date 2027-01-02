@@ -1,91 +1,64 @@
 # Roadmap
-A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. First release: v0.31.0 (2026-12-28).
+A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. What is done is in the [log](devdocs/log.md).
 
 ## In progress
 - [ ] [The findings of the reviews](#the-findings-of-the-reviews)
-- [ ] [Settings window](#settings-window)
-## Todo
-- [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [Checks by script in place of by eye](#checks-by-script-in-place-of-by-eye)
-- [ ] [One page for each plugin](#one-page-for-each-plugin)
-- [ ] [WiiM through its Spoon](#wiim-through-its-spoon)
-- [ ] [The media stack through its Spoon](#the-media-stack-through-its-spoon)
+## Todo
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
 - [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
 ## Review
+- [ ] [Read the documentation and the website](#read-the-documentation-and-the-website) (owner)
+- [ ] [The list drawn by RichChooser, on screen](#the-list-drawn-by-richchooser-on-screen) (owner)
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
-- **Plugins that could come next.** The owner picks. What is built is on [the website](https://saemeon.github.io/CommandLayer.spoon2/extensions.html). Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
-  - Small: add the selected text to what is copied.
-  - Small to medium: Jira, with a token.
-  - "VS Code: Run Project Task…", set aside by the owner (2027-01-02, "lets get back to this"). VS Code gives the task to the window used last, so our extension has to check the folder (`devdocs/tasks-and-snippets.md`).
-- **Changes to the core or to the way of working.** No plugins: each changes how every list, command or key behaves. So each needs a design that the owner agrees to, and is built alone.
-  - The first five are built ([devdocs/core-extensions.md](devdocs/core-extensions.md)): a command's result for the next one, sending the typed text, a modifier as a key, selecting several rows, and a grid.
-  - Medium: widgets with live content, such as the next event: a Spoon that answers on this Mac only, for a widget app and for scripts.
-- **Decided against** (`devdocs/log.md`): Dia, a chat window, a speed test, a tool for regular expressions, suggested keybindings.
-- Voice, what is left to try (`devdocs/voice.md`): a list of what was heard and what was picked, to work from real mistakes; Whisper in place of Apple's recogniser; Siri, "maybe for later" (owner): a shortcut that passes a sentence on, by a way without `hs2`, or Siri AI once it is out of its preview.
-- A history of dictations, as text only, with a limit and a way to clear it.
-- Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
-- Beside a row: tags. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
-- A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
-- From Raycast's built-in extensions, left out: contacts (no `hs.*` call), Focus, typing practice, widgets, AI, MCP.
-- Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
-- Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. Its chooser mock lacks `refreshChoices`, `selectedRow`, `query` and more that `host/presenter.js` uses, so it fits the small services only.
-- Focusing a running app with `app.activate(true)` and using `launchOrFocus` only when it is not running or has no window, as AppLauncher.spoon2 does. Compare the two in the app before changing `host/services/applications.js`.
-- Right-click on a row shows its actions (`chooser.contextMenu`, `onContextMenuSelect`).
-- Selected text through a copy when Accessibility gives none, with the clipboard put back after, as ReadAloud does.
-- Rows for menu bar extras (`AXExtrasMenuBar`; an app that does not answer costs 1.5 s).
-- The connection type (USB, Bluetooth) beside each audio device.
-- A context key for "in a meeting", as WatchForMeeting has, perhaps with `hs.camera`.
-- `cl.lib(name)` for a private plugin, which now has to name `lib/` by the repository's full path, so it loads only where that path is the same. Panel items with `icon`, `confirm`, `after` and `palette`. Both came up with the private media control plugin.
-- A view for the private media control plugin: plain commands in a key panel, with the owner's choice of keys.
-- Key panels: `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer); a key such as `/` that opens the same rows in the list, to search them (vscode-which-key).
-- "Clone Repository…" also on a page inside a GitHub repository, such as an issue. Now it is offered on the repository's main page only.
-- Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file), m1ddc (an external screen). Asked and not wanted now: `networkQuality`, and the confetti tool of gradigit beside Raycast's.
-- A chat window of our own: not wanted (owner, 2026-12-29: "should we just dispatch? … more in our spirit"). Questions open in Claude's app or in Claude Code.
-- Voice, the steps of `devdocs/design.md`, "From a text to what runs": a better input, such as cleaning the text while it is spoken, or Siri AI in place of Apple's recogniser; a matcher that suggests several commands for one sentence, such as "turn the TV off and my light on", as one row with `runCommands` (owner: "an idea for later").
-- A command id for each link and shell command of the person, so that keys, voice and `requires` treat them like any command.
-- What a command requires (an experiment since 0.100.0, `devdocs/log.md`), the next steps once the owner has used it: whether another plugin is on, as `config.<plugin>.enabled`; `<command>.requires` in the settings window, and a completion of the ids in an editor; escape while a command waits; how to switch a state off; other comparisons than "is equal to", such as a volume of at least 20 (owner: equal is "okay for now"); the home server's NAS and containers.
-- Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows
-
-- From Hammerspoon's whole API (read 2026-12-30, version 2.0.1), noted and not started:
-  - A notification when a long command ends, with a button that shows the output (`hs.notify`).
+- **New plugins**
+  - Jira, with a token.
+  - "VS Code: Run Project Task…". VS Code gives the task to the window used last, so the plugin has to check the folder (`devdocs/tasks-and-snippets.md`). Set aside (owner: "lets get back to this").
+  - Radarr and Sonarr: show whether a title is there, add it after a question, and list what is downloading. The API keys go into the Keychain. Only the search is built (owner).
+  - pandoc, to convert a file, and m1ddc, for an external screen.
+  - Rows for the menu bar icons of other apps (`AXExtrasMenuBar`). An app that does not answer costs 1.5 s.
+- **More in the plugins that are there**
+  - Add the selected text to what is copied.
+  - "Clone Repository…" on every page of a GitHub repository, such as an issue, and not only on its main page.
+  - USB or Bluetooth beside each audio device.
+  - Icon themes other than codicons, each a table as in `plugins/codicons.js`.
+  - A view for the private media control plugin: commands in a key panel, with the owner's keys.
+- **The list and the key panels**
+  - Highlight the matched letters in the built-in list too. This needs styled row text in Hammerspoon 2.
+  - Tags beside a row.
+  - A right-click on a row shows its commands (`chooser.contextMenu`).
+  - Key panels: `shift` and a letter for what is rarer or cannot be undone, and `/` to search the same rows in the list.
+  - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): tiles with a letter, also on a Stream Deck. Read, and not run (`devdocs/log.md`).
+  - Widgets with live content, such as the next event, from a Spoon that answers on this Mac only.
+- **The engine**
+  - A notification when a long command ends, with a button for its output (`hs.notify`).
+  - A context key for "in a meeting", perhaps with `hs.camera`.
+  - An id for each link and shell command of the person, so that keys, voice and `requires` treat it as any command.
+  - Selected text through a copy when Accessibility gives none, as ReadAloud does.
+  - Focus a running app with `app.activate(true)`, and use `launchOrFocus` only for others, as AppLauncher.spoon2 does. Compare the two in the app first.
+  - `cl.lib(name)` for a private plugin, which now has to name `lib/` by its full path, and panel items with `icon`, `confirm`, `after` and `palette`.
+  - Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock). Its chooser lacks what `host/presenter.js` uses, so it fits the small services only.
+- **What a command requires,** the next steps once the owner has used it: another plugin is on; a place in the settings window; completion in an editor; escape while a command waits; switch a state off; "at least" beside "is equal to"; the home server's NAS and containers.
+- **Voice** (`devdocs/voice.md`, and `devdocs/design.md`, "From a text to what runs")
+  - A list of what was heard and what was picked, to work from real mistakes.
+  - Clean the text while it is spoken, or Whisper or Siri AI in place of Apple's recogniser.
+  - Several commands for one sentence, such as "turn the TV off and my light on", as one row (owner: "an idea for later").
+  - Siri: a shortcut that passes a sentence on, without `hs2` (owner: "maybe for later").
+  - A history of dictations, as text only, with a limit and a way to clear it.
 
 ## Topics
 
 ### Core
-The contract is `docs/write/reference.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`.
-
-#### Settings window
-done when: a list's prefix, sources, first rows and order are changed in the window, `settings.json` keeps its comments, and the owner has seen it on screen (owner)
-Decided with the owner (`devdocs/log.md`, 2026-12-29).
-- [x] a menu bar menu that opens the launcher and the files (2026-12-29)
-- [x] one value written into the text of a file: comments and layout stay, a file with a mistake is not touched (2026-12-29)
-- [x] the pages Lists, Plugins and General, after Raycast's layout (2026-12-29)
-- [ ] on screen: it opens in front and takes typing; a list changed, a key recorded, a plugin switched off and on
-- [x] a form for the look (2026-12-29)
-- [x] the look shown at once, as a sketch beside the settings (2026-12-29)
-- [x] the settings as VS Code shows them: search, groups, name, description and control (2026-12-29)
-- [x] names and descriptions come from the settings' keys and declarations, no labels of the window's own (2026-12-29)
-- [x] a key for the highlighted row, set from the launcher: Set Keybinding… (2026-12-29)
-- [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
+The contract with the plugins is `docs/write/reference.md`.
 
 #### The findings of the reviews
 done when: the jobs of the three batches are on `main`, and each of their points is in `devdocs/log.md` and no longer in [devdocs/reviews-2027-01-02.md](devdocs/reviews-2027-01-02.md)
-The letters and numbers are those of that page. The owner said yes to the three batches (2027-01-02). The jobs of a batch run at the same time, each in a session with a branch, and the next batch starts from the joined state. Owner: "the fixes should be in proportion to the thing they fix".
-- [x] A1 to A16, B1 to B10: data, secrets, trust and search (0.179.0)
-- [x] 1a, the engine: C1 to C5, C7, C8, C10, C12 to C15, D10, N2
-- [x] 1b, mistakes in a person's files are shown: D1 to D5, D9, D12, H10
-- [x] 1c, extensions: E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2
-- [x] 1d, documentation and website: K1 to K23, L1 to L3, L11, L12, M2, M3, M6, M9, M10
-- [x] 2a, the engine: G2, G3, G6, H1, H4, H5, F2, M1, N5
-- [x] 2b, daily use: F1, F5, F7, F8, F9, F10, N3; the screen to open on; all recent folders of VS Code in Projects, from `~/.vscode-shared/sharedStorage/state.vscdb`, with its menu as the fallback
-- [x] 2c, in place of Raycast: I6 with L6, I7, I8
-- [x] 2d, website: L4, L5, L7, L8, L17, M4, M5
-- [ ] 3a (in work since 2027-01-02), a simpler core: J1 to J4, J6, J9. It comes after 1a and 2a, as it moves the code that they change
-- [ ] 3b (in work since 2027-01-02), helpers of the extensions in place of copies: J10
-- [ ] 3c (in work since 2027-01-02), home page and a launcher to try in the browser: L18, L9
-- [ ] 3d (in work since 2027-01-02), a check without Hammerspoon: M7, M8 with J11 and H8
+The letters and numbers are those of that page. Batches 1 and 2 are done. The four jobs of batch 3 are in work, each on a branch (2027-01-02). Owner: "the fixes should be in proportion to the thing they fix".
+- [ ] 3a, a simpler core: J1 to J4, J6, J9
+- [ ] 3b, helpers of the extensions in place of copies: J10
+- [ ] 3c, home page and a launcher to try in the browser: L18, L9
+- [ ] 3d, a check without Hammerspoon: M7, M8 with J11 and H8
 - [ ] the reviewers say yes to these, and they are in no batch. The owner decides (owner):
   - H3, `Show Problems` opens the page in the settings window and not a message (small)
   - H9, a command that reloads without your own extensions, to see if one of them is at fault (small)
@@ -94,61 +67,19 @@ The letters and numbers are those of that page. The owner said yes to the three 
   - I9, import of quicklinks and snippets from Raycast, if the owner has many there (medium)
 - Not planned: C9, C11, C18 to C24, D8, E6 to E9 and B11 are rare, or only a wrong extension causes them: fix one when it happens. C16: look on screen first. C17 and C25 go away with J4 and J2. Also N7, N13, H6 and all that the page marks as later.
 
-#### One page for each plugin
-done when: each plugin that a person uses has a generated page, and the pages in `docs/` hold nothing that belongs to one plugin
-What belongs to a plugin goes to the plugin, what is general stays general (owner, 2027-01-02).
-The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a similar route"):
-  - head: icon, name, one sentence. Then the pictures, the longer text with its setup, the settings as a table (setting, needed, value), the commands each with a sentence, what it needs and its permissions, and what leaves the Mac
-  - at the side: categories, requirements, the source file, report a bug, plugins of the same category
-  - the index: a card for each plugin, by category, with a search
-  - author, version and how to get it: a shipped plugin has those of the launcher, a Spoon those of its `spoon.json` and its `hs.spoons.use` line, a file by someone else the optional fields `author` and `version`
-  - "Before you start": each requirement with its install line to copy
-  - not taken: installs, which nothing counts, and a version history for each shipped plugin
-- [x] new fields: a longer text, examples, permissions, categories, and a `description` for a command
-- [x] the generator writes an index and the pages; the settings window groups by category
-- [x] pages for Spoons too, also for one without a plugin, such as ScreenEffects: from `spoon.json` and its `bindings`. A list in the repository names them, beginning with Spoons2; a Spoon by strangers only when the owner adds it, as building the pages runs its code
-- [x] pictures, as in sphinx-gallery: an example in a plugin's comment has steps (`type`, `press`), and the host of the tests plays them with made-up data, so each is a test too. `svg()` of RichChooser draws them when the site is built, and none is stored (2027-01-02)
-- [x] the pages are made for the website and not stored, a Spoon brings its own text, and a page lists the Spoons of awesome-hs2 with what each brings to the launcher
-- [ ] the owner has looked at the pictures of Calculator, Git and Emoji (owner)
-- [ ] the owner has looked at the page Extensions, and at the website after the push: Spoons2 first, then this one (owner)
-- [x] examples for the plugins that have something to show in the list
-- [ ] a still picture on the cards of the overview
-- [x] the texts about one plugin move out of the two guides
-- [x] `devdocs/design.md` split: the contract to `docs/write/reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/write/plugin.md`
-- [x] the README has a few highlights and a link to the index; it says that the goal is a launcher with almost no restrictions (owner)
-- [ ] the owner has looked at the overview on the website and at some pages (owner)
-- [ ] the settings window, seen on screen: the plugins under their categories, and the permissions on a plugin's page (owner)
+#### Read the documentation and the website
+done when: the owner has read them and says that they describe the launcher as it is (owner)
+- [ ] the short README and the pages in `docs/`
+- [ ] after the push, Spoons2 first and then this repository: the overview of the extensions, with the pictures of Calculator, Git and Emoji, and some pages
 
-#### WiiM through its Spoon
-done when: the WiiM Spoon brings the plugin in `commandLayer`, `plugins/wiim.js` is gone, and the keys and settings of `wiim` still work
-- [x] a loaded Spoon brings a plugin (0.112.0)
-- [x] a panel is described in a field, so a Spoon needs no file of ours (0.114.0)
-- [x] the plugin is in the Spoon, on its branch: WiiM 0.3.0 (2026-12-31)
-- [x] the branch is merged in Spoons2 (2026-12-31)
-- [ ] tried with the real speaker
-- [x] `plugins/wiim.js` and its tests are removed here (0.115.0)
-
-#### The media stack through its Spoon
-done when: one Spoon in Spoons2 works with Plex, qBittorrent, Radarr and Sonarr, alone and in the launcher through `commandLayer`, and the four plugins are gone here
-- [x] a Spoon can bring several plugins (0.117.0)
-- [x] the Spoon is built in Spoons2 and merged (MediaStack 0.1.0, 2026-12-31)
-- [ ] with the real servers: the token of Plex is entered again, and `plex.watch` works with `plex.address` as it is (owner)
-- [x] `plugins/plex.js`, `qbittorrent.js`, `radarr.js`, `sonarr.js` and what only they use are removed here (0.118.0)
-
-#### README and documentation after the recent changes
-done when: the README and the documentation describe the launcher as it is now, and the owner has read them (owner)
-- [x] the settings window: what it changes, how it is opened, a picture; how a plugin declares its settings
-- [x] the changes since the last release, read from `devdocs/log.md` and the commits: among them Spaces, your own actions with the right-click entry, questions in commands and links, project tasks, the learning order, `runCommands`, `when` in lists, Set Keybinding…
-- [x] the examples in the README's Configuration still fit the settings
-- [x] once the five extensions of the core are in `main`: review the README and every page in `docs/` again, for correctness against the code, clarity and structure (owner, 2027-01-01)
-- [ ] the owner has read the short README and the pages in `docs/` (owner)
+#### Still pictures on the overview of the extensions
+done when: each card of the overview shows a still picture of its example
 
 #### Checks by script in place of by eye
 done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
 The helpers and the checks are built (`npm run test:app`, `docs/write/reference.md`, "Tests"), and the open checks are sorted. What a
 script or a Node test shows is out of the lists below. The rest needs a person: a device, an account, a voice, a question of
 macOS, or an eye. `npm run test:keys` also runs with real keys and windows, and each of its checks was seen passing on 2027-01-02.
-- [x] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
@@ -160,7 +91,6 @@ done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
 done when: Hammerspoon 1 is off for some days and nothing is missed (owner)
 Its scripts are ported to private files beside the launcher's, kept in the dotfiles, and on since 2026-12-28 on this Mac. Two
 apps must not hold the same keys, so the ported parts go off before Hammerspoon 1 runs again.
-- [x] in the apps' settings: Hammerspoon 1 does not start at login, Hammerspoon 2 does (this Mac)
 - [ ] the keyboard layer: symbols with option, function keys with hyper, window mode, F3 for the display, control twice
 - [ ] `media ` shows the right states of the speaker, the TV and the server; then one harmless action of each
 - [ ] the volume keys, held too; the remote's keys, in the launcher, in YouTube and on another web page
@@ -173,6 +103,12 @@ apps must not hold the same keys, so the ported parts go off before Hammerspoon 
 
 #### See it on screen
 done when: seen on screen: each line below is ticked, or its fault is an item of its own (owner)
+
+The settings window and real devices:
+- [ ] the settings window opens in front and takes typing; a list changed, a key recorded, a plugin switched off and on
+- [ ] the settings window, seen on screen: the plugins under their categories, and the permissions on a plugin's page
+- [ ] WiiM through its Spoon, tried with the real speaker
+- [ ] the media stack, with the real servers: the token of Plex is entered again, and `plex.watch` works with `plex.address` as it is
 
 From outside (`docs/automate/events.md`):
 - [ ] the script with "Which branch" shows the list and prints the choice
@@ -237,7 +173,6 @@ Text, sound and calculation:
 
 Your own tasks, and what is filled in (2027-01-02):
 - [ ] Add to the Right-Click Menu, then a right-click on selected text and on a file in Finder opens `context `, with the text or the file still found
-- [x] Set Keybinding… on a row opens the settings window at that row, and the next key pressed there is taken
 - [ ] Run Project Task… on a project runs in the terminal
 - [ ] a task of the type `open` with `dependsOn` a terminal task does not open after ctrl+c there or a closed window
 
@@ -250,9 +185,6 @@ Profiles (2027-01-02):
 
 The window (2027-01-02):
 - [ ] the line below the rows, in `large` and the other layouts: its look, and a click on Commands and on what return does
-- [x] grey letters after `~/Doc`, in line with the text, and `tab` adds them; no message about tab in the console
-- [x] the right arrow with a real keyboard: at the end of the text it opens the commands on the row, and the text stays in the list behind the panel (RichChooser 0.31.1)
-- [x] the selection mode with a real keyboard and RichChooser 0.27: `cmd+shift+s`, return and a click tick without a flicker, typing in between, `cmd+k`, escape
 - [ ] "Quit" asks with checkboxes and `cmd+return` is the answer
 - [ ] the numbers ⌘1 to ⌘0 on the rows, on since 0.178.0 (the keys: seen 2027-01-02); also in a chooser of your own with `rowKeys` (RichChooser 0.28), where a key ticks a checkbox
 - [ ] `quickOpen.footerCommands` with two commands and a title: the line, a click, and the setting in the settings window
@@ -290,7 +222,6 @@ Search after the review (2027-01-02, 0.179.0):
 Everyday commands (2026-12-29):
 - [ ] Sleep, Start Screen Saver, Toggle Dark Mode
 - [ ] Start Dictation with the cursor in a text field
-- [x] **Emoji**: the grid opens fast, `lol` finds 😂, and a pick lands in the text field; typing stays quick
 - [ ] Emoji & Symbols opens in the browser, VS Code and Notes, and a pick lands in the text field
 - [ ] the settings window, a plugin's page: icons, an alias typed there, a command switched off and on
 - [ ] cmd+k on Displays, Add to Favorites: it has its icon on top of the empty launcher
@@ -300,11 +231,9 @@ Everyday commands (2026-12-29):
 
 The command line tools (2026-12-29), each once its program is installed:
 - [ ] **tldr**: a command, its examples, one copied; Fortune
-- [x] Claude: `claude ` and a question opens in Claude's app
 - [ ] AI: Ask about Selected Text… with Claude, and with another `ai.service`; with `claude.openIn` as `terminal`, in Claude Code
 - [ ] **uv**: newer versions show after a moment
 - [ ] **Bluetooth**: the headphones connected and disconnected; Translate on selected text, once English and German are downloaded in System Settings
-- [x] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app
 - [ ] New Session… (Claude) opens one in a project
 - [ ] Welcome: the permissions are right, a button opens System Settings, a switch turns a plugin on and the page stays
 - [ ] qBittorrent: switched on and with the address set, `qbittorrent ` shows the downloads and their speed changes; a pick pauses one and resumes it; Set API Key… when it asks for a sign-in
@@ -362,7 +291,6 @@ done when: seen on screen (owner)
 
 #### The list drawn by RichChooser, on screen
 done when: used for some days, and the owner says whether it becomes the default (owner)
-- [x] tried with real keys: open, type, arrows, `cmd+k`, escape, the text from last time (2026-12-31)
 - [ ] it looks right with your colours, in light and dark, and in the layout you like
 - [ ] a theme for VS Code, and another for light mode, look right in the list
 - [ ] the settings window shows the list on Appearance, and the picture follows each change. It is an SVG since 0.176.0 (RichChooser 0.29): real icons, the shadow, sharp in a wide window
