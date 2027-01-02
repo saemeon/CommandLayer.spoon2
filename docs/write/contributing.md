@@ -38,6 +38,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 - A plugin contributes through its declaration only, and everything it does is a command run by id.
 - If a tool already does the job, the plugin calls it.
 - A mistake in a user's file is shown to them, not only logged.
+- Before you write a small helper in a plugin, look in `lib/`: `paths.js` has the parts of a path, `failed.js` the lines of an error, `fill.js` quotes for the shell and for AppleScript, `freepath.js` finds a free file name, `tempfolder.js` makes a temporary folder, and `wait.js` waits.
 - A plugin comes with a test in `tests/`. A bug fix comes with a test that fails without it.
 - The documentation changes in the same commit as the code:
   - what belongs to one plugin: the comment at the top of its file, [in this form](plugin.md#describe-it-in-the-file). The website makes its page from it

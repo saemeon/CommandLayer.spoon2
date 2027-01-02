@@ -214,6 +214,8 @@ Your own plugin can use both `cl.host` and Hammerspoon's own `hs`, as you do in 
 
 All of them, and most of `cl.host`, are in the [plugin reference](reference.md#cl).
 
+If you copy from a plugin that comes with the launcher, copy the helpers that it takes from `../lib/` too. That folder is only for the launcher's own plugins and can change at any time.
+
 ## Describe it in the file
 
 A plugin is one file, and its documentation is in it, as with a Spoon: a comment at the top, in Markdown. What needs several files is better as [a Spoon](spoon.md#if-you-write-a-spoon).
