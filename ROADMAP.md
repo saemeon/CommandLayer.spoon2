@@ -94,11 +94,10 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
 - [x] new fields: a longer text, examples, permissions, categories, and a `description` for a command
 - [x] the generator writes an index and the pages; the settings window groups by category
 - [x] pages for Spoons too, also for one without a plugin, such as ScreenEffects: from `spoon.json` and its `bindings`. A list in the repository names them, beginning with Spoons2; a Spoon by strangers only when the owner adds it, as building the pages runs its code
-- [ ] pictures, as in sphinx-gallery: an example has steps (`type`, `press`), and the host of the tests plays them with made-up data, so each is a test too. They are drawn as SVG when the site is built, and none is stored
-  - tried on 2027-01-02 (`devdocs/log.md`): RichChooser's own layers, run in Node, give the same picture as on the Mac
-  - [ ] the writer in Spoons2, beside the drawing that RichChooser and KeyPanel share: shapes to SVG, a table of letter widths, light and dark in one file, steps one after the other
-  - [ ] icons: the codicons; the few SF Symbols with a poor or no match, such as `power`, and the icons of apps
-  - [ ] first Calculator, Git and Emoji, for the owner to look at
+- [x] pictures, as in sphinx-gallery: an example in a plugin's comment has steps (`type`, `press`), and the host of the tests plays them with made-up data, so each is a test too. `svg()` of RichChooser draws them when the site is built, and none is stored (2027-01-02)
+- [ ] the owner has looked at the pictures of Calculator, Git and Emoji (owner)
+- [ ] examples for more plugins, and a still picture on the cards of the overview
+- [ ] the icons of apps in an example, which are plain tiles now
 - [x] the texts about one plugin move out of the two guides
 - [x] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
 - [x] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays

@@ -88,6 +88,24 @@ A plugin is one file, and its documentation is in it, as with a Spoon: a comment
 
 The settings window reads the comment of a plugin of your own too. It shows paragraphs, lists, code, bold text and links to the web. The comment has to be the first thing in the file.
 
+### An example that is drawn
+
+A code block `launcher` has what a person does, one step in each line. On the website it is a moving picture of the launcher, and elsewhere the steps can be read:
+
+````
+```launcher
+# A sum is worked out while you type it
+type 84 * 1.19 + 12
+```
+````
+
+- The line with `#` says what the picture shows.
+- `type <text>` types letter by letter. `press <key>` takes `return`, `down`, `up`, `escape` or a key of the launcher such as `cmd+k`.
+- The real launcher plays it, without a Mac. So an example that no longer works is a failing test, and no picture is stored.
+- What the plugin reads from the Mac is made up, in `tools/examples/<plugin>.js`. [The one of Git](../tools/examples/git.js) shows how.
+
+This is for the plugins that come with the launcher, as their pages are made from this repository.
+
 For a plugin that comes with the launcher, `npm run reference` makes [its page](plugins/README.md) from the comment. Links are those of a page in `docs/plugins/`, and a line of the changelog has the form above.
 
 ## Actions on items

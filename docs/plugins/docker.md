@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - It needs docker: `brew install --cask orbstack, or Docker Desktop`.
 
+## How to use it
+
 **Docker Containers** lists your containers, the running ones first. Pick one to start, stop or restart it, to read its logs or to open a shell in it. The logs and the shell open in your [terminal](terminal.md). One with a published port can also be opened in the browser. Remove asks first, and is there only for a stopped container.
 
 It works with OrbStack, Docker Desktop and any other app that brings the `docker` command. That app has to run.

@@ -14,6 +14,8 @@ Version 0.1.0 · changed 2027-01-02
 - Allow [Calendars](../using.md#permissions) for your events.
 - Allow [Reminders](../using.md#permissions) to list, add and complete reminders.
 
+## How to use it
+
 - **Calendar** lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
 - An event that runs or starts in the next 15 minutes is the first row of the empty launcher. Return joins its video call, or shows it in Calendar. `"calendar.showNext": false` leaves it out. An event that was just added can come a moment after the list. With `quickOpen.compact` it is there once you press arrow down.
 - "Join Next Meeting" opens the call whose start is nearest, up to 15 minutes ahead. It knows Zoom, Teams, Google Meet, Webex, Whereby, Jitsi and FaceTime links.

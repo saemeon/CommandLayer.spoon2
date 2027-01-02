@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - Allow [Automation](../using.md#permissions) of Finder, for the files selected there.
 
+## How to use it
+
 `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
 
 **Folders** finds folders only, by name or by a path. The folder with that very name comes first, and one near your home folder before one deep down.

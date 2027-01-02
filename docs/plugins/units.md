@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - It needs Qalculate: `brew install libqalculate`.
 
+## How to use it
+
 Type `5 miles to km` or `20 usd to chf`, and the result is a row. "Update Exchange Rates" gets the rates of today.
 
 ## Commands

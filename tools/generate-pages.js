@@ -120,7 +120,8 @@ function pluginPage(each, all, spoons) {
         [`Version ${each.version}`, `changed ${each.changed}`, byOther(each.author)].filter(Boolean).join(" · "),
         `${categoriesOf(each.categories)} · [Source](../../CommandLayer.spoon2/plugins/${each.name}.js) · [Report a problem](${issue})`,
         (before.length || setup) && "## Before you start", before.length && before.join("\n"), setup,
-        use,
+        // Else it would stand under the heading above.
+        (before.length || setup) && use && !use.startsWith("## ") && "## How to use it", use,
         ...partsOf(each),
         changes.length && "## Changelog",
         changes.length && changes.map(({ version, date, text }) => `- ${version} (${date}): ${text}`).join("\n"),

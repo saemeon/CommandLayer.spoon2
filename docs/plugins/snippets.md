@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - Allow [Control of Other Apps](../using.md#permissions) to paste.
 
+## How to use it
+
 Texts that you write often. Pick one in the launcher and it is pasted into the app in front.
 
 ```json

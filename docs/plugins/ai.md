@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - Allow [Control of Other Apps](../using.md#permissions) to read the selected text.
 
+## How to use it
+
 "AI: Ask" asks for a question and passes it on. "Ask about Selected Text…" asks about the selected text, with one of the questions on a list or your own. Typed text that finds nothing can go to an AI too. Both ask Claude, until you [choose another service](#the-service-and-the-questions) or change the list of questions. "Claude: Ask", "ChatGPT: Ask", "Gemini: Ask" and "Perplexity: Ask" each ask that one.
 
 - **Claude** opens in its app with the question filled in, and you send it. Without the app, or with `"claude.openIn": "terminal"`, Claude Code answers in your terminal. **Claude Sessions** lists the sessions of Claude Code that run.

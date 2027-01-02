@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - It needs Zotero: `brew install --cask zotero`.
 
+## How to use it
+
 **Zotero Library** shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. Return shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
 
 Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applications on this computer to communicate with Zotero". The launcher only reads your library. Group libraries are not searched.

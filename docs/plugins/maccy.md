@@ -14,6 +14,8 @@ Version 0.1.0 · changed 2027-01-02
 - Allow [Control of Other Apps](../using.md#permissions) to paste.
 - Allow [Data from Other Apps](../using.md#permissions) to read what Maccy keeps.
 
+## How to use it
+
 **Clipboard** lists what the app [Maccy](https://maccy.app) keeps of your clipboard: texts, links, files and pictures, the latest first. Pinned copies say so. Type words of a text to find it. The words of a picture are found too, if Maccy recognised them.
 
 - Return pastes the copy into the app in front, a text with its formatting. The copy is then on the clipboard.

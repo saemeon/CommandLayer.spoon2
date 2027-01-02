@@ -30,8 +30,16 @@ jobs:
 
       - run: npm ci
 
+      # RichChooser draws the pictures of the examples
+      - uses: actions/checkout@v7
+        with:
+          repository: saemeon/Spoons2
+          path: Spoons2
+
       - name: Build the docs
         run: npm run docs
+        env:
+          SPOONS2: Spoons2
 
       - uses: actions/configure-pages@v6
 

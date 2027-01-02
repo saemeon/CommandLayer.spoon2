@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - This plugin is off at first. [Switch it on](../using.md#plugins-that-are-off).
 
+## How to use it
+
 "Copy Link", on a command, copies an address that runs it, with its arguments when the row has some. A Stream Deck, Karabiner, a shortcut or a note can open it. "Create Apple Shortcut" makes a shortcut of Apple's Shortcuts with the same address; macOS signs it with your contact details, and Apple gets a copy. Both are there while the plugin URL Handler is [on](../using.md#plugins-that-are-off).
 
 Links run only the commands in `urlhandler.commands`. For another command the launcher asks first, and adds it to that list when you say Yes. **Any web page can then open such an address with arguments of its own**, so allow no command that runs what its arguments say, such as `shell.run`.

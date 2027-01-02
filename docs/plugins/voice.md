@@ -14,6 +14,8 @@ Version 0.1.0 · changed 2027-01-02
 - Allow [Control of Other Apps](../using.md#permissions) to paste what you dictate.
 - Allow [Microphone](../using.md#permissions) to hear you.
 
+## How to use it
+
 Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](../configuration.md#other-spoons) in your `init.js` first. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. The key is `ctrl+alt+v`, in every app. Change it, and everything else about voice, in the settings window under **Voice**, which is there once the Spoon is loaded.
 
 Tap the key and speak: it sends when you stop. Or hold it, speak and let go. Escape stops it. The first time it builds a small program, which takes some seconds, and macOS asks for the microphone.
