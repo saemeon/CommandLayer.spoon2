@@ -236,7 +236,7 @@ Text, sound and calculation:
 
 Your own tasks, and what is filled in (2027-01-02):
 - [ ] Add to the Right-Click Menu, then a right-click on selected text and on a file in Finder opens `context `, with the text or the file still found
-- [ ] Set Keybinding… on a row opens the settings window at that row, and the next key pressed there is taken
+- [x] Set Keybinding… on a row opens the settings window at that row, and the next key pressed there is taken
 - [ ] Run Project Task… on a project runs in the terminal
 - [ ] a task of the type `open` with `dependsOn` a terminal task does not open after ctrl+c there or a closed window
 
