@@ -298,4 +298,260 @@ module.exports = {
         await press("return")
         await until("the right text", () => editor.read() === "I have two apples.")
     },
+
+    "keys: cmd+down goes into a folder, and cmd+up out of it": async ({ launch, until, files }) => {
+        const { host, open, type, press, field } = launch(["workbench", "files"], { runs: ["files.goIntoFolder", "files.goUp"] })
+        await open({ picker: "files" })
+        await type(`${files}/fruit`)
+        await until("the folder", () => host.view.rows[0]?.kind === "folder" && onTop(host, "fruit"))
+        await press("cmd+down")
+        await until("what is in it", () => host.labels().includes("apples.txt"))
+        await press("cmd+up")
+        await until("the folder around it", () => host.labels().includes("stones.txt") && !field().includes("fruit"))
+    },
+
+    "keys: cmd+shift+a selects every file that is shown": async ({ launch, until, files }) => {
+        const { host, open, type, press } = launch(["workbench", "files"])
+        await open({ picker: "files" })
+        await type(`${files}/`)
+        await until("the folder", () => host.labels().includes("stones.txt"))
+        const all = host.view.rows.filter(({ kind }) => kind === "file" || kind === "folder").length
+        await press("shift+cmd+a")
+        await until("all selected", () => host.view.rows.filter(({ picked }) => picked).length === all)
+    },
+
+    "keys: an alias with a text after it gives the text to its command": async ({ launch, until }) => {
+        const { host, open, type, press } = launch(["workbench", "aliases", "largetype"], { settings: { "aliases.commands": [{ alias: "lt", command: "largetype.showTyped" }] } })
+        await open({ query: "" })
+        await type("lt berlin")
+        await until("the row with the text", () => onTop(host, "berlin") && onTop(host, "large type"))
+        await press("return")
+        await until("the pick", () => host.picked.length)
+        equal([host.picked[0].id, host.picked[0].args.query], ["largetype.showTyped", "berlin"])
+    },
+
+    "keys: Add Quicklink takes a typed address, and the link is in the first list": async ({ launch, until }) => {
+        const { host, load, open, type, press } = launch(["workbench", "browser", "quicklinks", "settingswindow"], { runs: ["quicklinks.add", "settingswindow.set"] })
+        await open({ query: "" })
+        await type("add quicklink")
+        await until("the command", () => onTop(host, "add quicklink"))
+        await press("return")
+        await until("the question", () => /address/i.test(host.view.placeholder))
+        await type("https://example.com/zebra")
+        await until("the address", () => host.view.rows[0]?.label.includes("example.com/zebra"))
+        await press("return")
+        await until("the name", () => host.view.placeholder.startsWith("Name of the link"))
+        await type("Zebra Page")
+        await press("return")
+        await until("the setting", () => host.readUserFile("settings.json").includes("example.com/zebra"))
+        await load()
+        await open({ query: "" })
+        await type("zebra page")
+        await until("the link", () => onTop(host, "zebra page"))
+        await press("return")
+        await until("the page", () => JSON.stringify(host.picked).includes("https://example.com/zebra"))
+    },
+
+    "keys: Add Snippet takes the selected text, and the snippet is pasted": async ({ launch, until }) => {
+        const { host, load, open, type, press, editor } = launch(["workbench", "selection", "snippets", "settingswindow"], { runs: ["snippets.add", "snippets.insert", "settingswindow.set"] })
+        await editor.write("costs $5")
+        await open({ query: "" })
+        await type("add snippet")
+        await until("the command", () => onTop(host, "add snippet"))
+        await press("return")
+        await until("the selected text", () => host.labels()[0] === "costs $5")
+        await press("return")
+        await until("the name", () => host.view.placeholder.startsWith("Name of the snippet"))
+        await type("zebra price")
+        await press("return")
+        await until("the file", () => host.readUserFile("snippets/my.code-snippets")?.includes("zebra price"))
+        await load()
+        await editor.write("")
+        await open({ query: "" })
+        await type("zebra price")
+        await until("the snippet", () => onTop(host, "zebra price"))
+        await press("return")
+        await until("the text", () => editor.read() === "costs $5")
+    },
+
+    "keys: with the keys of Raycast, backspace in an empty field goes back, and deletes a letter in another": async ({ launch, until }) => {
+        const { TOOLS } = require("../../CommandLayer.spoon2/lib/liketools.js")
+        const keybindings = TOOLS.Raycast.keybindings.filter(({ global }) => !global)
+        const { host, open, type, press, field } = launch(["workbench", "help", "files", "favorites", "settingswindow"], { keybindings, files: { "keybindings.json": JSON.stringify([{ key: "alt+space", command: "-quickOpen" }, ...keybindings]) } })
+        await open({ query: "" })
+        await type("files")
+        await until("the list on top", () => onTop(host, "files"))
+        await press("return")
+        await until("Files", () => host.view.placeholder === "Search files by name")
+        await type("a")
+        await press("backspace")
+        await until("the empty field, still in Files", () => field() === "" && host.view.placeholder === "Search files by name")
+        await press("backspace")
+        await until("the first list", () => host.view.placeholder !== "Search files by name")
+    },
+
+    "keys: a file that was opened is first when its name is typed again": async ({ launch, until, files }) => {
+        const { host, open, type, press } = launch(["workbench", "files", "ranking"], { runs: ["ranking.getUsed"] })
+        const { exec } = host
+        // Spotlight does not know the folder of the checks.
+        const found = ["data.csv", "fruit/apples.txt", "stones.txt"].map((name) => `${files}/${name}`)
+        host.exec = (program, ...more) => program.endsWith("/mdfind") ? Promise.resolve({ code: 0, stdout: `${found.join("\n")}\n`, stderr: "" }) : exec(program, ...more)
+        const search = async () => {
+            await open({ picker: "files", query: "" })
+            await type("zebra")
+            await until("the three", () => host.view.rows.length >= 3 && host.labels().includes("stones.txt"))
+        }
+        await search()
+        equal(host.labels()[0], "data.csv")
+        const index = host.labels().indexOf("stones.txt")
+        for (let count = 0; count < index; count++) await press("down")
+        await press("return")
+        await until("the pick", () => host.picked.length)
+        await search()
+        await until("it on top", () => onTop(host, "stones.txt"))
+    },
+
+    "keys: Explain Key says what cmd+enter runs": async ({ launch, until }) => {
+        const { host, open, type, press } = launch(["workbench", "files", "developer"], { runs: ["developer.explainKey"] })
+        await open({ query: "" })
+        await type("explain key")
+        await until("the command", () => onTop(host, "explain key"))
+        await press("return")
+        await until("the question", () => host.view.placeholder.startsWith("A key"))
+        await type("cmd+enter")
+        await press("return")
+        await until("its entries", () => host.view.rows.find(({ label, description }) => label === "Reveal in Finder" && /Runs where .*file/.test(description)))
+    },
+
+    "keys: cmd+return reveals a file, pastes a sum and copies an emoji": async ({ launch, until, files }) => {
+        const { host, open, type, press } = launch(["workbench", "files", "calculator", "emoji"])
+        const second = async (request, text, isThere, wanted) => {
+            host.picked.length = 0
+            await open(request)
+            await type(text)
+            await until(text, isThere)
+            await press("cmd+return")
+            await until(wanted, () => host.picked.length)
+            equal(host.picked[0].id, wanted)
+        }
+        await second({ picker: "files", query: "" }, `${files}/stones`, () => onTop(host, "stones.txt"), "files.revealInFinder")
+        await second({ query: "" }, "80 + 20%", () => onTop(host, "96"), "calculator.paste")
+        await second({ picker: "emoji", query: "" }, "chequered", () => onTop(host, "chequered flag"), "emoji.copy")
+    },
+
+    "keys: cmd+k has the commands for a project and a number first, then those for a folder and a text": async ({ launch, until }) => {
+        const { host, open, type, press } = launch(["workbench", "projects", "files", "calculator", "text", "largetype"])
+        await open({ query: "" })
+        await type("80 + 20%")
+        await until("the sum", () => onTop(host, "96"))
+        await press("cmd+k")
+        await until("the commands", () => host.view.placeholder.startsWith("Commands"))
+        equal([host.labels().slice(0, 2).sort(), host.labels().some((label) => label.includes("Large Type"))], [["Copy", "Paste"], true])
+        await open({ picker: "projects" })
+        await until("a project", () => host.view.rows.find(({ kind }) => kind === "project"))
+        await press("cmd+k")
+        await until("the commands", () => host.view.placeholder.startsWith("Commands"))
+        equal([host.labels()[0], ["New File…", "New Folder…"].every((each) => host.labels().includes(each))], ["Open Project", true])
+    },
+
+    "keys: a command with two questions says which one it is": async ({ launch, until }) => {
+        const { host, open, type, press } = launch(["workbench", "files", "new"], { runs: ["files.newFileFromTemplate"], files: { "templates/Letter.md": "Dear\n" } })
+        const says = (step) => JSON.stringify([host.view.placeholder, host.view.footer?.(0)?.text]).includes(`New File from Template ${step}`)
+        await open({ picker: "new" })
+        await type("letter")
+        await until("the template", () => onTop(host, "letter.md"))
+        await press("return")
+        await until("the first question", () => says("1/2"))
+        await type("~/")
+        await until("a folder", () => host.view.rows[0]?.kind === "folder")
+        await press("return")
+        await until("the second question", () => says("2/2"))
+        await press("escape")
+    },
+
+    "keys: Quit asks for the app in front, and for two that are selected": async ({ launch, until, needs, mac }) => {
+        const running = mac.applications.running().filter(({ id }) => id !== mac.hammerspoon.info().id)
+        needs("two open apps", running.length > 1)
+        const { host, open, type, press } = launch(["workbench", "apps"])
+        const { name } = mac.applications.frontmost()
+        await open({ query: "" })
+        await type("app: quit")
+        await until("the command", () => host.labels()[0] === "App: Quit")
+        await press("return")
+        await until("the question", () => host.labels()[0] === "Yes")
+        equal(host.view.placeholder, `Quit ${name}?`)
+        await press("escape")
+        await open({ query: "" })
+        await until("the apps", () => host.view.rows.filter(({ description }) => description === "Running").length > 1, 10)
+        await press("shift+cmd+s")
+        await until("the checkboxes", () => host.view.rows.some(({ picked }) => picked === false))
+        const wanted = host.view.rows.filter(({ kind, description }) => kind === "app" && description === "Running").slice(0, 2)
+        let at = host.view.selected
+        for (const row of wanted) {
+            const index = host.view.rows.findIndex(({ id }) => id === row.id)
+            for (; at < index; at++) await press("down")
+            for (; at > index; at--) await press("up")
+            await press("return")
+            await until("a tick", () => host.view.rows.find(({ id }) => id === row.id).picked)
+        }
+        await press("cmd+k")
+        await type("quit")
+        await until("Quit", () => host.labels()[0] === "Quit")
+        await press("return")
+        await until("the question for both", () => host.labels()[0] === "Yes")
+        equal([wanted.every(({ label }) => host.view.placeholder.includes(label)), host.picked.length], [true, 0])
+    },
+
+    "keys: a key of your own runs the highlighted command": async ({ launch, until }) => {
+        const mine = [{ key: "cmd+backspace", command: "text.count", when: "viewItem == 'command'" }]
+        const { host, open, type, press } = launch(["workbench", "text"], { keybindings: mine, files: { "keybindings.json": JSON.stringify([{ key: "alt+space", command: "-quickOpen" }, ...mine]) } })
+        await open({ query: "" })
+        await type("count words")
+        await until("the command", () => onTop(host, "count words"))
+        await press("cmd+backspace")
+        await until("the command", () => host.picked.length)
+        equal(host.picked[0].id, "text.count")
+    },
+
+    "keys: the right arrow takes the grey letters first, then opens the commands": async ({ launch, until, files }) => {
+        const { host, open, type, press, field } = launch(["workbench", "files"])
+        await open({ query: "" })
+        await type(`${files}/sto`)
+        await until("the file", () => host.labels().includes("stones.txt"))
+        await press("right")
+        await until("the whole path", () => field() === `${files}/stones.txt`)
+        await until("its row", () => onTop(host, "stones.txt"))
+        await press("right")
+        await until("the commands", () => host.view.placeholder.startsWith("Commands"))
+    },
+
+    "keys: a list of your own searches while you type, leads to another, and escape closes it": async ({ launch, until }) => {
+        const lists = [
+            { title: "Letters", prefix: "letters ", cmd: "printf '%s one\\n%s two\\n' ${query} ${query}", command: "shell.pickFromList", args: { list: "Below" } },
+            { title: "Below", cmd: "printf 'below %s\\n' ${from}" },
+        ]
+        const { host, kernel, open, type, press } = launch(["workbench", "shell"], { settings: { "shell.lists": lists }, runs: ["shell.pickFromList"] })
+        await open({ query: "" })
+        await type("letters kiwi")
+        await until("what the program found", () => host.labels().includes("kiwi two"))
+        await press("return")
+        await until("the second list", () => host.labels().includes("below kiwi one"))
+        await press("escape")
+        await until("it is closed", () => !kernel.isOpen())
+    },
+
+    "keys: Add to Favorites puts a list with its icon on top": async ({ launch, until }) => {
+        const { host, load, open, type, press } = launch(["workbench", "help", "files", "favorites", "settingswindow"], { runs: ["favorites.add", "settingswindow.set"] })
+        await open({ query: "" })
+        await type("downloads")
+        await until("the list", () => host.labels()[0] === "Downloads")
+        await press("cmd+k")
+        await type("add to fav")
+        await until("the action", () => onTop(host, "add to favorites"))
+        await press("return")
+        await until("the setting", () => host.readUserFile("settings.json").includes("files.downloads"))
+        await load()
+        await open({ query: "" })
+        await until("the list on top, with its icon", () => host.labels()[0] === "Downloads" && host.view.rows[0].icon)
+    },
 }

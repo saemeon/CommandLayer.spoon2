@@ -10,6 +10,10 @@ const equal = (got, wanted) => {
 
 const fail = (text) => { throw new Error(text) }
 const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
+/** Waits until a program runs, or has ended: one that is stopped may finish something first. */
+async function settles(isRunning, wanted, otherwise) {
+    for (const end = Date.now() + 10_000; await isRunning() !== wanted;) if (Date.now() > end) fail(otherwise)
+}
 const itemOf = (path, kind = "file") => ({ kind, id: path, path, label: nameOf(path) })
 // To speak a command: the rest of what is said is only noted.
 const SPEAKS = ["voice.search", "voice.matchName", "voice.matchList", "voice.matchPrefix"]
@@ -856,5 +860,152 @@ module.exports = {
         const newest = stdout.trim().split("\n").map((line) => line.split(/\s+kMDItemFSCreationDate = /))
             .filter(([each]) => each.slice(0, each.lastIndexOf("/")) === path.slice(0, path.lastIndexOf("/"))).sort((a, b) => b[1].localeCompare(a[1]))[0][0]
         equal(path === newest, true)
+    },
+
+    "running: a task in the background is listed, and a pick stops it": async ({ launch, until, mac }) => {
+        const tasks = [{ label: "Wait Long", type: "shell", command: "sleep 61.25", presentation: { reveal: "never" } }]
+        const { host, kernel } = launch(["workbench", "tasks"], { runs: ["tasks.waitLong", "workbench.showRunning"], files: { "tasks.json": JSON.stringify({ version: "2.0.0", tasks }) } })
+        const sleeps = async () => (await mac.exec("/usr/bin/pgrep", ["-f", "^sleep 61.25"])).code === 0
+        kernel.executeCommand("tasks.waitLong")
+        await settles(sleeps, true, "the task did not start")
+        kernel.executeCommand("workbench.showRunning")
+        await until("the task", () => host.view?.rows[0]?.label === "Wait Long" && host.view.rows[0].enabled !== false)
+        await host.pick("Wait Long")
+        await settles(sleeps, false, "the program still runs")
+    },
+
+    "running: Make GIF of a long film is stopped, and ffmpeg ends": async ({ launch, until, mac, needs, files }) => {
+        needs("ffmpeg")
+        const film = `${files}/long film.mp4`
+        await mac.exec("ffmpeg", ["-v", "error", "-stream_loop", "400", "-i", `${files}/film.mp4`, "-c", "copy", film])
+        const { host, kernel } = launch(["workbench", "video"], { runs: ["video.makeGif", "workbench.showRunning"] })
+        const works = async () => (await mac.exec("/usr/bin/pgrep", ["-f", "ffmpeg.*long film.mp4"])).code === 0
+        const done = kernel.executeCommand("video.makeGif", { video: [itemOf(film)], size: 320 })
+        await settles(works, true, "ffmpeg did not start")
+        kernel.executeCommand("workbench.showRunning")
+        await until("the command", () => host.view?.rows[0]?.label === "Make GIF")
+        await host.pick("Make GIF")
+        await done
+        await settles(works, false, "ffmpeg still runs")
+        equal(mac.fs.exists(`${files}/long film.gif`), false)
+    },
+
+    "projects: the folders that VS Code keeps, also older ones": async ({ launch, until, mac, needs }) => {
+        const file = `${mac.home}/.vscode-shared/sharedStorage/state.vscdb`
+        needs("VS Code's list of folders", mac.fs.exists(file))
+        const { stdout } = await mac.exec("/usr/bin/sqlite3", ["-readonly", file, "SELECT value FROM ItemTable WHERE key = 'history.recentlyOpenedPathsList'"])
+        const folders = (JSON.parse(stdout || "{}").entries ?? []).map(({ folderUri }) => folderUri).filter((uri) => uri?.startsWith("file://"))
+            .map((uri) => decodeURIComponent(uri.slice(7))).filter((path) => mac.fs.isDirectory(path))
+        needs("folders in that list", folders.length > 0)
+        const { host, kernel } = launch(["workbench", "projects"])
+        kernel.enter({ picker: "projects" })
+        const missing = () => folders.filter((path) => !host.view?.rows.some((row) => row.id === path)).length
+        // Only the number, as the folders are the person's own.
+        await until("all folders", () => missing() === 0).catch(() => fail(`${missing()} of ${folders.length} folders are missing`))
+    },
+
+    "script commands: an emoji, a window, three arguments and a password": async ({ launch, until, root }) => {
+        const folder = `${root}/scripts`
+        const script = (name, head, body) => hs.fs.write(`${folder}/${name}.sh`, `#!/bin/bash\n${["@raycast.schemaVersion 1", `@raycast.title ${name}`, ...head.map((line) => `@raycast.${line}`)].map((line) => `# ${line}\n`).join("")}\n${body}\n`)
+        hs.fs.mkdir(folder)
+        script("Zebra Window", ["mode fullOutput", "icon 🦓"], "echo first; echo second")
+        script("Zebra Three", ["mode compact", ...[1, 2, 3].map((each) => `argument${each} { "type": "text", "placeholder": "Part ${each}" }`)], "echo \"$1-$2-$3\"")
+        script("Zebra Secret", ["mode compact", 'argument1 { "type": "password", "placeholder": "Word" }'], "echo \"${#1} letters\"")
+        const { host, kernel, row, fillForm } = launch(["workbench", "scriptcommands"], { runs: ["scriptcommands.run"], settings: { "scriptcommands.directories": [folder] } })
+        host.secrets = { ...host.secrets, askOnce: async () => "a b$c" }
+        const pick = async (name) => { kernel.enter({ query: "" }); await host.type(name); await row(name); await host.pick(name) }
+        await pick("Zebra Window")
+        await until("the window", () => host.picked.some(({ id, args }) => id === "webview.open" && /first\s+second/.test(args.html)))
+        await pick("Zebra Three")
+        await fillForm({ "Part 1": "a b", "Part 2": "$HOME", "Part 3": "c'd" })
+        await until("the three", () => host.alerts.includes("Zebra Three: a b-$HOME-c'd"))
+        await pick("Zebra Secret")
+        await until("the password", () => host.alerts.includes("Zebra Secret: 5 letters"))
+    },
+
+    "problems: a misspelt field of a key, and a setting that has ended, are named": async ({ launch }) => {
+        const wrong = (options) => { try { launch(["workbench", "shell"], options) } catch (error) { return error.message } return "" }
+        const key = wrong({ files: { "keybindings.json": '[{ "key": "cmd+j", "command": "workbench.reload", "wehn": "hasQuery" }]' } })
+        const ended = wrong({ settings: { "shell.commands": [{ title: "Site Size", cmd: "du -sh ." }] } })
+        equal([key.includes("wehn"), /shell\.commands/.test(ended) && /task/i.test(ended)], [true, true])
+    },
+
+    "git: a folder whose repository is broken has a row with the reason": async ({ launch, until, mac, root }) => {
+        const folder = `${root}/broken`
+        await mac.exec("/bin/mkdir", ["-p", `${folder}/.git`])
+        const { host, kernel } = launch(["workbench", "git"], { runs: ["git.checkout"] })
+        kernel.executeCommand("git.checkout", { repository: itemOf(folder, "folder") })
+        await until("the reason", () => host.view?.rows[0]?.enabled === false && /git|repository/i.test(JSON.stringify(host.view.rows[0])))
+    },
+
+    "open with: an address has the browsers of this Mac": async ({ launch, until, mac }) => {
+        const { host, kernel } = launch(["workbench", "system"], { runs: ["system.openWith"] })
+        kernel.executeCommand("system.openWith", { target: { kind: "url", id: "https://example.com", url: "https://example.com", label: "Example" } })
+        await until("Safari", () => host.labels().includes("Safari"))
+        equal(host.view.rows.filter(({ description }) => description === "Default").length, 1)
+        await host.pick("Safari")
+        await until("the pick", () => host.picked.length)
+        equal([host.picked[0].id, host.picked[0].args.application.includes("Safari"), host.picked[0].args.target], ["system.open", true, "https://example.com"])
+        equal(mac.fs.exists("/Applications/Safari.app"), true)
+    },
+
+    "menu items: those of a named app are in the first list, also while it is behind": async ({ launch, until }) => {
+        const { host, kernel } = launch(["workbench", "apps", "appmenus"], { settings: { "appmenus.apps": [{ app: "com.apple.finder" }] } })
+        kernel.enter({ query: "" })
+        const row = await until("an item of Finder", () => host.view.rows.find((each) => each.kind === "menu" && JSON.stringify(each.id).includes("com.apple.finder")), 10)
+        await host.pick(row.label)
+        await until("the pick", () => host.picked.length)
+        equal([host.picked[0].id, JSON.stringify(host.picked[0].args).includes("com.apple.finder")], ["appmenus.select", true])
+    },
+
+    "search: strasse finds Straße": async ({ launch, until }) => {
+        const { host, kernel } = launch(["workbench", "quicklinks"], { settings: { "quicklinks.links": [{ title: "Lange Straße", url: "https://example.com" }] } })
+        kernel.enter({ query: "" })
+        await host.type("strasse")
+        await until("it on top", () => host.labels()[0] === "Lange Straße")
+    },
+
+    "calendar: a reminder with a time is due then": async ({ launch, mac, needs }) => {
+        needs("access to Reminders", mac.permissions.granted("reminders"))
+        const title = `Command Layer check ${Date.now()}`
+        const { kernel } = launch(["workbench", "calendar"], { runs: ["calendar.addReminder"] })
+        await kernel.executeCommand("calendar.addReminder", { text: `${title} in 20 min` })
+        const made = (await hs.eventkit.incompleteReminders()).find((each) => each.title === title) ?? fail("the reminder is not there")
+        const minutes = (made.dueDate.getTime() - Date.now()) / 60000
+        made.remove()
+        equal(Math.abs(minutes - 20) < 1.1, true)
+    },
+
+    "calendar: an event that starts soon is on top, and return joins it": async ({ launch, until }) => {
+        const { host, kernel } = launch(["workbench", "calendar"])
+        const start = Date.now() + 5 * 60000
+        host.permissions = { ...host.permissions, granted: () => true }
+        host.calendar = { ...host.calendar, events: () => [{ id: "e", title: "Zebra Meeting", url: "https://meet.google.com/abc-defg-hij", calendar: "Work", start, end: start + 3600000, allDay: false }] }
+        kernel.enter({ query: "" })
+        await until("the event on top", () => host.labels()[0] === "Zebra Meeting")
+        await host.pick(0)
+        await until("the pick", () => host.picked.length)
+        equal(host.picked[0].id, "calendar.join")
+    },
+
+    "settings: Open Settings makes the file when there is none, with the page for agents in its second line": async ({ launch, until, mac }) => {
+        const { host, kernel } = launch(["workbench"], { runs: ["workbench.openSettings"] })
+        await mac.exec("/bin/rm", [host.userPath("settings.json")])
+        kernel.executeCommand("workbench.openSettings")
+        await until("the file", () => host.picked.length)
+        equal(/^\/\/ .*https:\/\/\S+\/llms\.txt$/.test(host.readUserFile("settings.json").split("\n")[1]), true)
+    },
+
+    "qr code: the picture says the text": async ({ launch, until, mac, root }) => {
+        const { host, kernel } = launch(["workbench", "qrcode"], { runs: ["qrcode.show"], settings: { "qrcode.enabled": true } })
+        const text = "https://example.com/?q=zebra"
+        kernel.executeCommand("qrcode.show", { item: { kind: "text", text, label: text }, text })
+        const html = (await until("the window", () => host.picked.find(({ id }) => id === "webview.open"))).args.html
+        const data = /data:image\/png;base64,([A-Za-z0-9+/=]+)/.exec(html)?.[1] ?? fail(`no picture in the page: ${html.slice(0, 200)}`)
+        hs.fs.write(`${root}/code.b64`, data)
+        const read = `ObjC.import("CoreImage"); const image = $.CIImage.imageWithContentsOfURL($.NSURL.fileURLWithPath("${root}/code.png"))
+const found = $.CIDetector.detectorOfTypeContextOptions("CIDetectorTypeQRCode", $(), $()).featuresInImage(image); ObjC.unwrap(found.objectAtIndex(0).messageString)`
+        await mac.exec("/usr/bin/base64", ["-D", "-i", `${root}/code.b64`, "-o", `${root}/code.png`])
+        equal((await mac.exec("/usr/bin/osascript", ["-l", "JavaScript", "-e", read])).stdout.trim(), text)
     },
 }
