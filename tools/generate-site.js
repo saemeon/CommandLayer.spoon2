@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Builds the documentation website from the README, the pages in docs/ and the comments in init.js.
-// Nothing is written for the site alone: change those files.
+// Nothing is written for the site alone: change those files. The pages of the plugins and Spoons are made
+// from their code (generate-pages.js), and the Spoons of others come from GitHub (lib/spoons.js).
 //
 // Usage: node tools/generate-site.js [output directory, default _site]
 
@@ -10,19 +11,23 @@ const fs = require("node:fs")
 const path = require("node:path")
 const { Marked } = require("marked")
 const hljs = require("highlight.js")
-const { ROOT, readSpoon, findSpoons, repositorySlug } = require("./lib/discover")
+const { ROOT, readSpoon, findSpoons, repositorySlug, docsURL } = require("./lib/discover")
 const { analyseSource } = require("./lib/extract")
 const { spoonPage, stylesheet } = require("./generate-docs")
 const { pages, entries, CATEGORIES, INDEX } = require("./generate-pages")
+const { communitySpoons } = require("./lib/spoons")
 const { shippedExamples, play, svgOf, writer } = require("./lib/examples")
 
 const NAME = "Command Layer"
+const SLUG = repositorySlug() ?? "saemeon/CommandLayer.spoon2"
+const SITE = docsURL("saemeon/CommandLayer.spoon2") ?? ""
 const PAGES = [
     { file: "README.md", to: "index.html", title: "Overview" },
     { file: "docs/how-it-works.md", to: "how-it-works.html", title: "How it works" },
     { file: "docs/using.md", to: "using.html", title: "Using the launcher" },
     { file: "docs/lists.md", to: "lists.html", title: "Lists and prefixes" },
     { file: INDEX, to: "plugins.html", title: "Plugins" },
+    { file: "docs/spoons/README.md", to: "spoons.html", title: "Spoons" },
     { file: "docs/configuration.md", to: "configuration.html", title: "Configuration" },
     { file: "docs/events.md", to: "events.html", title: "Using the launcher from outside" },
     { file: "docs/writing-plugins.md", to: "writing-plugins.html", title: "Writing a plugin" },
@@ -32,8 +37,8 @@ const PAGES = [
 // The options of hs.spoons.use, from the comments in init.js. The name is the one the page always had.
 const OPTIONS = { to: "CommandLayer.html", title: "Options in init.js" }
 
-// An overview for a coding agent, in the form of https://llmstxt.org. The pages stay where they are, on
-// GitHub, so their links to each other work.
+// An overview for a coding agent, in the form of https://llmstxt.org. The site has each page as Markdown too,
+// under the name it has in the repository or would have there, so their links to each other work.
 const AGENT = {
     to: "llms.txt",
     parts: {
@@ -67,6 +72,8 @@ const pageOf = (file) => PAGES.find((each) => each.file === file)?.to ?? /^docs\
 
 /** Where a link of a Markdown file leads on the site: a page of the site, a picture, or the repository on GitHub. */
 function linkFrom(file, target, repository) {
+    // A Markdown file links to a page that only the site has by its address.
+    if (target.startsWith(SITE)) return target.slice(SITE.length) || "index.html"
     if (/^([a-z]+:|#)/i.test(target)) return target
     const [place, hash] = target.split("#")
     const at = path.posix.normalize(path.posix.join(path.posix.dirname(file), place))
@@ -134,35 +141,70 @@ const CARD_STYLE = `
 .card i { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: hsl(var(--hue) 55% 45%); color: white; font-style: normal; font-size: .9em; }
 .card span { flex: 1; opacity: .8; font-size: .92em; line-height: 1.45; }
 .card small { opacity: .65; }
+.card[target] strong::after { content: "↗"; opacity: .5; font-weight: 400; }
 .example { margin: 24px 0; }
 .example img { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
 .example figcaption { margin-top: 6px; font-size: .88em; opacity: .7; }
 `
 
-/** What is told of a plugin in a few words. */
+/** What is told of a plugin or a Spoon in a few words. */
 const factsOf = (each) => [
     each.isSpoon ? "Spoon" : "", each.by, each.version ? `version ${each.version}` : "", each.changed ? `changed ${each.changed}` : "",
-    each.commands.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
-    each.isOff ? "off at first" : "", each.needs.length ? `needs ${each.needs.join(", ")}` : "",
+    each.commands?.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
+    each.isOff ? "off at first" : "", each.needs?.length ? `needs ${each.needs.join(", ")}` : "", each.joins,
 ].filter(Boolean)
 
-// The overview of the plugins: a card for each, with a search and a button for each category. Without
-// JavaScript every card is there.
-function cards() {
-    const names = Object.keys(CATEGORIES)
-    const all = entries()
-    const card = (each) => {
-        const facts = factsOf(each)
-        const words = [each.title, each.text, ...each.categories, ...each.commands, ...facts].join(" ").toLowerCase()
-        return `<a class="card" href="${pageOf(each.file)}" data-categories="${escape([...each.categories, ...(each.isSpoon ? ["Spoons"] : [])].join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${names.indexOf(each.categories[0]) * 30}" aria-hidden="true">${escape(each.title[0].toUpperCase())}</i>${escape(each.title)}</strong><span>${escape(each.text)}</span><small>${escape(facts.join(" · "))}</small></a>`
+/** The cards of the plugins, and of the Spoons that have a page. */
+function pluginCards() {
+    const all = entries().map((each) => ({ ...each, href: pageOf(each.file), facts: factsOf(each) }))
+    return cards({
+        title: "Plugins", topics: Object.keys(CATEGORIES), all, hint: "Search plugins and their commands… (press /)",
+        intro: 'Everything in the launcher comes from a plugin. They all come with it, and you can switch each one on or off. A <a href="spoons.html">Spoon</a> is loaded by itself.',
+        none: 'No plugin matches. Look at the <a href="spoons.html">Spoons</a>, or <a href="writing-plugins.html">write one</a>.',
+    })
+}
+
+const JOINS = "In the launcher"
+const joined = (each) => each.hasPlugin ? "brings its own commands and lists" : each.actions ? `${each.actions} ${each.actions === 1 ? "action" : "actions"} in the launcher` : ""
+/**
+ * The cards of all Spoons: those with a page here, and the others with the page of their own on GitHub.
+ * @param {Awaited<ReturnType<typeof communitySpoons>>} community
+ */
+function spoonCards(community) {
+    const mine = new Map(entries().filter(({ isSpoon }) => isSpoon).map((each) => [each.title, each]))
+    const isOurs = (each) => each.url.startsWith("https://github.com/saemeon/")
+    const isMine = (each) => mine.has(each.name) && isOurs(each)
+    const others = community.filter((each) => !each.url.startsWith(`https://github.com/${SLUG}`))
+    const topicOf = (title) => others.find((each) => each.name === title && isMine(each))?.topic
+    const all = [
+        ...[...mine.values()].map((each) => ({ ...each, href: pageOf(each.file), categories: [JOINS, topicOf(each.title) ?? ""].filter(Boolean), facts: factsOf({ ...each, isSpoon: false }) })),
+        ...others.filter((each) => !isMine(each)).map((each) => ({
+            title: each.name, text: each.description, href: each.url, isOutside: true, commands: [],
+            categories: [...(joined(each) ? [JOINS] : []), each.topic], facts: factsOf({ by: isOurs(each) ? "" : `by ${each.author}`, version: each.version, joins: joined(each) }),
+        })),
+    ].sort((a, b) => a.title.localeCompare(b.title, "en"))
+    return cards({
+        title: "Spoons", topics: [JOINS, ...new Set(others.map(({ topic }) => topic))], all, hint: "Search Spoons… (press /)",
+        intro: `A Spoon is a program of its own for Hammerspoon, which also works without the launcher. Load one in your <code>init.js</code>, and the launcher shows its actions by itself: <a href="configuration.html#other-spoons">how that works</a>.</p>
+<p>${community.length ? 'The list is that of <a href="https://github.com/hugoh/awesome-hs2">awesome-hs2</a>, and the version and author are those each Spoon gives on GitHub. <strong>Nobody has reviewed these Spoons.</strong> One can do all that Hammerspoon can, so read its code first.' : 'For more, see <a href="https://github.com/hugoh/awesome-hs2">awesome-hs2</a>.'}`,
+        none: "No Spoon matches.",
+    })
+}
+
+// An overview: a card for each, with a search and a button for each topic. Without JavaScript every card is there.
+function cards({ title, intro, hint, none, topics, all }) {
+    const card = ({ title: name, text, href, isOutside, categories, commands, facts }) => {
+        const words = [name, text, ...categories, ...commands, ...facts].join(" ").toLowerCase()
+        const topic = topics.indexOf(categories.find((each) => each !== JOINS) ?? "") + 1
+        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-categories="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topic * 30}" aria-hidden="true">${escape(name[0].toUpperCase())}</i>${escape(name)}</strong><span>${escape(text)}</span><small>${escape(facts.join(" · "))}</small></a>`
     }
-    return `<h1>Plugins</h1>
-<p>Everything in the launcher comes from a plugin. They all come with it, and you can switch each one on or off. A <a href="configuration.html#other-spoons">Spoon</a> is loaded by itself.</p>
+    return `<h1>${title}</h1>
+<p>${intro}</p>
 <div class="find" hidden>
-<input type="search" placeholder="Search plugins and their commands… (press /)" aria-label="Search plugins">
-${["All", ...names, "Spoons"].map((name, index) => `<button type="button" id="${anchor(name)}" aria-pressed="${index === 0}">${escape(name)}</button>`).join("\n")}
+<input type="search" placeholder="${hint}" aria-label="Search">
+${["All", ...topics].map((name, index) => `<button type="button" id="${escape(anchor(name))}" aria-pressed="${index === 0}">${escape(name)}</button>`).join("\n")}
 </div>
-<p class="none" hidden>No plugin matches. <a href="writing-plugins.html">Write one</a>.</p>
+<p class="none" hidden>${none}</p>
 <div class="cards">
 ${all.map(card).join("\n")}
 </div>
@@ -224,9 +266,10 @@ ${body.includes('<pre class="mermaid">') ? CHARTS : ""}</body>
 `
 }
 
-function agentText(slug) {
-    const words = (file) => Math.round(fs.readFileSync(path.join(ROOT, file), "utf8").split(/\s+/).length / 100) * 100
-    const line = ([file, about]) => `- [${file}](https://raw.githubusercontent.com/${slug}/main/${file}): ${about} (${words(file)} words)`
+/** @param {Record<string, string>} texts The Markdown of the pages by file */
+function agentText(texts) {
+    const words = (file) => Math.round(texts[file].split(/\s+/).length / 100) * 100
+    const line = ([file, about]) => `- [${file}](${SITE}${file}): ${about} (${words(file)} words)`
     const parts = Object.entries(AGENT.parts).map(([title, pages]) => `## ${title}\n\n${Object.entries(pages).map(line).join("\n")}\n`)
     return `# ${NAME}\n\n> A keyboard launcher for macOS, built on Hammerspoon 2. A plugin is a JavaScript file that lists rows and commands.\n\nRead only the page that you need.\n\n${parts.join("\n")}`
 }
@@ -234,29 +277,33 @@ function agentText(slug) {
 /**
  * The files of the site.
  * @param {Record<string, { title: string, svg: string }[]>} [drawn] From `drawExamples`
+ * @param {Awaited<ReturnType<typeof communitySpoons>>} [community] The Spoons of others
  * @returns {Record<string, string>} Each page's text by its name
  */
-function site(drawn = {}) {
-    const slug = repositorySlug() ?? "saemeon/CommandLayer.spoon2"
+function site(drawn = {}, community = []) {
+    const slug = SLUG
     const repository = `https://github.com/${slug}`
     /** @type {Record<string, string>} */
     const files = { ".nojekyll": "", "style.css": `${stylesheet()}\nmain img { max-width: 100%; height: auto; border-radius: 8px; }\n${CARD_STYLE}` }
+    const made = pages()
+    const written = PAGES.filter(({ file }) => fs.existsSync(path.join(ROOT, file))).map(({ file }) => [file, fs.readFileSync(path.join(ROOT, file), "utf8")])
+    const texts = { ...Object.fromEntries(written), ...made }
     for (const { file, to, title } of PAGES) {
-        if (file === INDEX) { files[to] = layout({ title, current: to, repository, body: cards() }); continue }
-        const text = fs.readFileSync(path.join(ROOT, file), "utf8")
-        files[to] = layout({ title, current: to, repository, body: html(file, file === "README.md" ? overview(text) : text, repository) })
+        const body = to === "plugins.html" ? pluginCards() : to === "spoons.html" ? spoonCards(community) : html(file, file === "README.md" ? overview(texts[file]) : texts[file], repository)
+        files[to] = layout({ title, current: to, repository, body })
     }
-    for (const [file, text] of Object.entries(pages())) {
+    for (const [file, text] of Object.entries(made)) {
         const to = /** @type {string} */ (pageOf(file))
-        if (file === INDEX) continue
+        if (to in files) continue
         const mine = file.startsWith("docs/plugins/") ? drawn[path.basename(file, ".md")] ?? [] : []
         mine.forEach(({ svg }, index) => { files[pictureOf(path.basename(file, ".md"), index)] = svg })
         files[to] = layout({
-            title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: "plugins.html", repository,
+            title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: to.startsWith("spoon-") ? "spoons.html" : "plugins.html", repository,
             body: html(file, text, repository, mine),
         })
     }
-    files[AGENT.to] = agentText(slug)
+    Object.assign(files, texts)
+    files[AGENT.to] = agentText(texts)
     const spoons = findSpoons().map(readSpoon)
     const spoon = spoons[0]
     const page = spoonPage({ spoon, analysis: analyseSource(spoon.source), spoons, repoName: NAME, slug })
@@ -267,11 +314,15 @@ function site(drawn = {}) {
 module.exports = { site, drawExamples }
 
 async function write() {
-    const files = site(await drawExamples())
+    const community = await communitySpoons().catch((error) => { console.warn(`Without the Spoons of others: ${error.message}`); return [] })
+    const files = site(await drawExamples(), community)
     const out = path.resolve(process.argv[2] ?? path.join(ROOT, "_site"))
     fs.rmSync(out, { recursive: true, force: true })
     fs.cpSync(path.join(ROOT, "assets"), path.join(out, "assets"), { recursive: true })
-    for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(out, name), text)
+    for (const [name, text] of Object.entries(files)) {
+        fs.mkdirSync(path.dirname(path.join(out, name)), { recursive: true })
+        fs.writeFileSync(path.join(out, name), text)
+    }
     console.log(`Wrote the site to ${path.relative(process.cwd(), out) || "."}`)
 }
 

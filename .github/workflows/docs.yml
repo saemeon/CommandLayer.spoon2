@@ -7,6 +7,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # New versions and texts of the Spoons come by themselves, each Monday
+  schedule:
+    - cron: "17 5 * * 1"
 
 permissions:
   contents: read
@@ -30,7 +33,7 @@ jobs:
 
       - run: npm ci
 
-      # RichChooser draws the pictures of the examples
+      # The pages of its Spoons come from there, and RichChooser draws the pictures of the examples
       - uses: actions/checkout@v7
         with:
           repository: saemeon/Spoons2

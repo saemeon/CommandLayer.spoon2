@@ -2101,3 +2101,12 @@ Proton Pass through `pass-cli`, the login keychain through `security`, and the t
 
 ## [2027-01-02] finding | What the tools for secrets give
 `pass-cli item list --output json` has the passwords with the names, as the tests of Raycast's extension show; `lib/vaults.js` drops them while it reads. Its identifiers can begin with `-`, so they are given as `--item-id=…`. `security dump-keychain` without `-d` has names and no values. `find-generic-password -w` prints a password that is not ASCII as bare hexadecimal digits, which cannot be told from a password of such digits; `-g` marks it with `0x`. `hs.keychain` sees only what Hammerspoon stored itself. Not tried: `pass-cli` itself, which is not installed here, and a real password from the Keychain, as macOS asks the owner.
+
+## [2027-01-02] decision | Generated pages are made for the website and not stored
+Asked by the owner: as in mkdocs, and nothing about a Spoon is kept by hand here.
+- The pages of the plugins and Spoons, the lists and the settings of the launcher are made in memory (`tools/generate-pages.js`) when the website is built. `docs/` has only what is written by hand. Written pages link to the address on the website, which the local build turns into its own pages.
+- The website has each page as Markdown too, for `llms.txt`, as GitHub has no longer all of them.
+- `npm run reference` is gone. `npm run versions` keeps `tools/plugin-versions.json` and refuses changed code without a new version.
+- The text of a Spoon is in the Spoon: at the top of `lib/commandlayer.js` what it does in the launcher, else the start of its overview. Version, actions and the line that loads it are read from Spoons2 too. Which Spoons have a page follows from what they bring, so the list and `tools/spoons.json` are gone, and with them the topics of our Spoons.
+- The page Spoons lists the accepted ones of awesome-hs2 (CC0), with version and author from each `spoon.json`. What one brings to the launcher is read from its `init.js`, which is never run. Without a network the build says so and lists ours only.
+- The website is also built each Monday, for new versions of the Spoons.

@@ -15,7 +15,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
-- **Plugins that could come next.** The owner picks. What is built is in `docs/plugins/README.md`. Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
+- **Plugins that could come next.** The owner picks. What is built is on [the website](https://saemeon.github.io/CommandLayer.spoon2/plugins.html). Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
   - Small: add the selected text to what is copied.
   - Small to medium: Jira, with a token.
   - "VS Code: Run Project Task…", set aside by the owner (2027-01-02, "lets get back to this"). VS Code gives the task to the window used last, so our extension has to check the folder (`devdocs/tasks-and-snippets.md`).
@@ -95,7 +95,9 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
 - [x] the generator writes an index and the pages; the settings window groups by category
 - [x] pages for Spoons too, also for one without a plugin, such as ScreenEffects: from `spoon.json` and its `bindings`. A list in the repository names them, beginning with Spoons2; a Spoon by strangers only when the owner adds it, as building the pages runs its code
 - [x] pictures, as in sphinx-gallery: an example in a plugin's comment has steps (`type`, `press`), and the host of the tests plays them with made-up data, so each is a test too. `svg()` of RichChooser draws them when the site is built, and none is stored (2027-01-02)
+- [x] the pages are made for the website and not stored, a Spoon brings its own text, and a page lists the Spoons of awesome-hs2 with what each brings to the launcher
 - [ ] the owner has looked at the pictures of Calculator, Git and Emoji (owner)
+- [ ] the owner has looked at the page Spoons, and at the website after the push: Spoons2 first, then this one (owner)
 - [ ] examples for more plugins, and a still picture on the cards of the overview
 - [x] the texts about one plugin move out of the two guides
 - [x] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`

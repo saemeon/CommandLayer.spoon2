@@ -87,7 +87,7 @@ The launcher finds a command, asks for what is missing and passes it on. What ne
 | Not built in | What the launcher does |
 | --- | --- |
 | A chat with an AI | Opens your question in Claude, ChatGPT, Gemini or Perplexity |
-| A history of the clipboard | Lists what the app [Maccy](plugins/maccy.md) keeps, and pastes it |
+| A history of the clipboard | Lists what the app [Maccy](https://saemeon.github.io/CommandLayer.spoon2/plugin-maccy.html) keeps, and pastes it |
 | Text that appears while you type | Lists the snippets of the Spoon [Snippets](https://github.com/treyg/hs2-spoons), which does it |
 | Notes | Finds and makes them in Apple Notes and Obsidian |
 | Weather, flights or shares | Opens the page or app you choose, with a link of your own |
