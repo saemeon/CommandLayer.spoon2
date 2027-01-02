@@ -11,7 +11,7 @@ unless an entry below revisits them.
 - The longer text and the examples are this part of the page and not fields of the plugin, which the plan had: a text of several paragraphs with tables is easier to write in Markdown, and the launcher does not need it.
 - New fields: `categories`, `permissions`, `privacy`, `author`, `version`, and a `description` for a command. Only a command whose title does not say enough has one.
 - What the Spoons say about themselves is kept in `tools/spoons.json`, written by `npm run reference` when Spoons2 is beside this repository. So the website is built without it, and a new version there breaks no test here.
-- The website has an overview with a card for each plugin and Spoon, after Raycast's store: what it does, author, version, number of commands, what it needs, with a search and the categories as buttons. Not taken: downloads and Install (owner, 2027-01-02).
+- The website has an overview with a card for each plugin and Spoon, after Raycast's store: what it does, version, number of commands, what it needs, with a search and the categories as buttons. Not taken: downloads and Install, and the author, unless it is someone else (owner, 2027-01-02: "too much promotion").
 - No sorting of plugins into "gives access" and "about a topic" (owner: "Without the split").
 - The texts about one plugin left `docs/using.md` and `docs/configuration.md`. The contract left `devdocs/design.md` for `docs/plugin-reference.md`, and `docs/plugins.md` is `docs/writing-plugins.md`.
 - The examples in the documents outside the two guides are now loaded by the tests too.

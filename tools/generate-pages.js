@@ -56,6 +56,9 @@ const FOLDER = path.resolve(process.env.SPOONS2 ?? path.join(ROOT, "..", "Spoons
 
 // The first sentence, and the next one too when it is a short one.
 const summary = (text) => /^.{30,}?[.!?](?=\s+[A-Z“"]|$)/s.exec(text)?.[0] ?? text
+// An author is named only when it is someone else than the launcher's.
+const OWN_AUTHOR = JSON.parse(fs.readFileSync(path.join(ROOT, "CommandLayer.spoon2", "spoon.json"), "utf8")).author
+const byOther = (author) => author && author !== OWN_AUTHOR ? `by ${author}` : ""
 const anchor = (title) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-")
 const readFile = (file) => fs.existsSync(path.join(ROOT, file)) ? fs.readFileSync(path.join(ROOT, file), "utf8") : ""
 
@@ -131,7 +134,7 @@ function spoonPage(name, facts, plugins) {
     const uses = plugins.find((each) => each.name === plugin)
     return [file, page([
         `# ${name}`, prose(facts.description),
-        [facts.version && `Version ${facts.version}`, `by ${facts.author}`, categoriesOf(categories), `[Source and documentation](${home})`].filter(Boolean).join(" · "),
+        [facts.version && `Version ${facts.version}`, byOther(facts.author), categoriesOf(categories), `[Source and documentation](${home})`].filter(Boolean).join(" · "),
         "## Before you start",
         [`- This is a [Spoon of its own](../configuration.md#other-spoons). Load it in your \`init.js\`, and reload Hammerspoon:\n\n    \`\`\`js\n    hs.spoons.use("${name}", { ${options.join(", ")} })\n    \`\`\`\n`,
             uses && `- The plugin [${uses.displayName}](../plugins/${uses.name}.md) uses it, and its page says how.`,
@@ -147,11 +150,11 @@ function spoonPage(name, facts, plugins) {
 const entriesOf = (plugins, spoons) => [
     ...plugins.map((each) => ({
         title: each.displayName, file: `${PLUGINS}/${each.name}.md`, text: each.description, categories: each.categories, commands: each.commands.map(({ title }) => title),
-        author: each.author, version: each.version, isOff: each.isOff, isSpoon: false, needs: each.requires.filter(({ optional }) => !optional).map(({ title }) => title),
+        by: byOther(each.author), version: each.version, isOff: each.isOff, isSpoon: false, needs: each.requires.filter(({ optional }) => !optional).map(({ title }) => title),
     })),
     ...Object.entries(spoons).map(([name, facts]) => ({
         title: name, file: `${SPOONS}/${name}.md`, text: facts.description, categories: SPOON_LIST[name].categories, commands: [...facts.actions, ...facts.plugins.flatMap((each) => each.commands.map(({ title }) => title))],
-        author: facts.author, version: facts.version, isOff: false, isSpoon: true, needs: [],
+        by: byOther(facts.author), version: facts.version, isOff: false, isSpoon: true, needs: [],
     })),
 ].sort((a, b) => a.title.localeCompare(b.title, "en"))
 
@@ -175,7 +178,7 @@ ${names.map((name) => `## ${name}\n\n${table(["Plugin", "What it does"], entries
 
 A Spoon is a program of its own for Hammerspoon, which also works without the launcher. [How to load one](../configuration.md#other-spoons).
 
-${table(["Spoon", "What it does", "By", "Version"], Object.entries(spoons).map(([name, facts]) => [`[${name}](../spoons/${name}.md)`, prose(facts.description), facts.author, facts.version ?? ""]))}
+${table(["Spoon", "What it does", "Version"], Object.entries(spoons).map(([name, facts]) => [`[${name}](../spoons/${name}.md)`, `${prose(facts.description)}${byOther(facts.author) ? ` It is ${byOther(facts.author)}.` : ""}`, facts.version ?? ""]))}
 `
 }
 

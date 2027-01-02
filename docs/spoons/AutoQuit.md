@@ -4,7 +4,7 @@
 
 Quits the apps you name when you have not used them for some minutes.
 
-Version 0.1.0 · by Simon Niederberger · [Apps and Windows](../plugins/README.md#apps-and-windows) · [Source and documentation](https://github.com/saemeon/Spoons2#autoquit)
+Version 0.1.0 · [Apps and Windows](../plugins/README.md#apps-and-windows) · [Source and documentation](https://github.com/saemeon/Spoons2#autoquit)
 
 ## Before you start
 

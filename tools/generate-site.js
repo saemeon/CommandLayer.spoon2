@@ -116,11 +116,11 @@ const CARD_STYLE = `
 .card small, .facts { opacity: .65; }
 `
 
-/** What is told of a plugin in a few words. A shipped one has the author and the version of the launcher. */
+/** What is told of a plugin in a few words. A shipped one has the version of the launcher. */
 function factsOf(each) {
     const launcher = JSON.parse(fs.readFileSync(path.join(ROOT, "CommandLayer.spoon2", "spoon.json"), "utf8"))
     return [
-        each.isSpoon ? "Spoon" : "", `by ${each.author || launcher.author}`, each.version || !each.isSpoon ? `version ${each.version || launcher.version}` : "",
+        each.isSpoon ? "Spoon" : "", each.by, each.version || !each.isSpoon ? `version ${each.version || launcher.version}` : "",
         each.commands.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
         each.isOff ? "off at first" : "", each.needs.length ? `needs ${each.needs.join(", ")}` : "",
     ].filter(Boolean)

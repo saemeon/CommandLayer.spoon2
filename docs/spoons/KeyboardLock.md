@@ -4,7 +4,7 @@
 
 Blocks the keyboard for some seconds, so that you can clean it.
 
-Version 0.1.0 · by Simon Niederberger · [The Mac](../plugins/README.md#the-mac) · [Source and documentation](https://github.com/saemeon/Spoons2#keyboardlock)
+Version 0.1.0 · [The Mac](../plugins/README.md#the-mac) · [Source and documentation](https://github.com/saemeon/Spoons2#keyboardlock)
 
 ## Before you start
 

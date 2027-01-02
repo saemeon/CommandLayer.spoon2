@@ -4,7 +4,7 @@
 
 A panel of tiles, each picked with one key, to build menus and key guides with.
 
-Version 0.5.1 · by Simon Niederberger · [The Launcher](../plugins/README.md#the-launcher) · [Source and documentation](https://github.com/saemeon/Spoons2#keypanel)
+Version 0.5.1 · [The Launcher](../plugins/README.md#the-launcher) · [Source and documentation](https://github.com/saemeon/Spoons2#keypanel)
 
 ## Before you start
 

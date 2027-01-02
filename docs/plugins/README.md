@@ -213,15 +213,15 @@ The [Spoons](#spoons) at the end are programs of their own. All prefixes and lis
 
 A Spoon is a program of its own for Hammerspoon, which also works without the launcher. [How to load one](../configuration.md#other-spoons).
 
-| Spoon | What it does | By | Version |
-| --- | --- | --- | --- |
-| [AutoQuit](../spoons/AutoQuit.md) | Quits the apps you name when you have not used them for some minutes. | Simon Niederberger | 0.1.0 |
-| [KeyboardLock](../spoons/KeyboardLock.md) | Blocks the keyboard for some seconds, so that you can clean it. | Simon Niederberger | 0.1.0 |
-| [KeyPanel](../spoons/KeyPanel.md) | A panel of tiles, each picked with one key, to build menus and key guides with. | Simon Niederberger | 0.5.1 |
-| [MediaStack](../spoons/MediaStack.md) | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. | Simon Niederberger | 0.2.0 |
-| [RichChooser](../spoons/RichChooser.md) | A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend. | Simon Niederberger | 0.24.1 |
-| [ScreenEffects](../spoons/ScreenEffects.md) | 37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text. | Simon Niederberger | 0.22.0 |
-| [TextCapture](../spoons/TextCapture.md) | Copies the text in an area of the screen. | hugoh |  |
-| [Timers](../spoons/Timers.md) | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. | Simon Niederberger | 0.1.0 |
-| [VoiceInput](../spoons/VoiceInput.md) | Listens to speech in one or more languages and gives back the text, on this Mac. | Simon Niederberger | 0.3.0 |
-| [WiiM](../spoons/WiiM.md) | Finds WiiM network speakers and streamers, reads what they play and steers them. | Simon Niederberger | 0.3.0 |
+| Spoon | What it does | Version |
+| --- | --- | --- |
+| [AutoQuit](../spoons/AutoQuit.md) | Quits the apps you name when you have not used them for some minutes. | 0.1.0 |
+| [KeyboardLock](../spoons/KeyboardLock.md) | Blocks the keyboard for some seconds, so that you can clean it. | 0.1.0 |
+| [KeyPanel](../spoons/KeyPanel.md) | A panel of tiles, each picked with one key, to build menus and key guides with. | 0.5.1 |
+| [MediaStack](../spoons/MediaStack.md) | Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next. | 0.2.0 |
+| [RichChooser](../spoons/RichChooser.md) | A richer version of Hammerspoon's chooser: a list with a search field, whose look you can configure and extend. | 0.24.1 |
+| [ScreenEffects](../spoons/ScreenEffects.md) | 37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text. | 0.22.0 |
+| [TextCapture](../spoons/TextCapture.md) | Copies the text in an area of the screen. It is by hugoh. |  |
+| [Timers](../spoons/Timers.md) | Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar. | 0.1.0 |
+| [VoiceInput](../spoons/VoiceInput.md) | Listens to speech in one or more languages and gives back the text, on this Mac. | 0.3.0 |
+| [WiiM](../spoons/WiiM.md) | Finds WiiM network speakers and streamers, reads what they play and steers them. | 0.3.0 |

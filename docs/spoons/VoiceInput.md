@@ -4,7 +4,7 @@
 
 Listens to speech in one or more languages and gives back the text, on this Mac.
 
-Version 0.3.0 · by Simon Niederberger · [The Launcher](../plugins/README.md#the-launcher) · [Source and documentation](https://github.com/saemeon/Spoons2#voiceinput)
+Version 0.3.0 · [The Launcher](../plugins/README.md#the-launcher) · [Source and documentation](https://github.com/saemeon/Spoons2#voiceinput)
 
 ## Before you start
 

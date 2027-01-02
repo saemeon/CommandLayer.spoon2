@@ -4,7 +4,7 @@
 
 Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar.
 
-Version 0.1.0 · by Simon Niederberger · [Answers and Dates](../plugins/README.md#answers-and-dates) · [Source and documentation](https://github.com/saemeon/Spoons2#timers)
+Version 0.1.0 · [Answers and Dates](../plugins/README.md#answers-and-dates) · [Source and documentation](https://github.com/saemeon/Spoons2#timers)
 
 ## Before you start
 
