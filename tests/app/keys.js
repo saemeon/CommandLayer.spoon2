@@ -74,7 +74,9 @@ module.exports = {
         await until("Large Type on top", () => onTop(host, "large type"))
         await press("return")
         await until("the pick", () => host.picked.length)
-        equal([host.picked[0].id, host.picked[0].args.item.text], ["largetype.show", "berlin"])
+        // Two commands do this, one for an item and one for a text.
+        const { id, args } = host.picked[0]
+        equal([id.startsWith("largetype."), args.item?.text ?? args.query], [true, "berlin"])
     },
 
     "keys: a text from before is replaced by the next letter, and arrow up brings it back": async ({ launch, until }) => {
