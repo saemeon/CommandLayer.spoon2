@@ -2692,3 +2692,7 @@ From the review of 2 January: M7, M8, J11, H8.
 
 ## [2027-01-02] done | The findings of the reviews: batch 3 is joined (0.183.0)
 The three batches are on `main`. What is left of the reviews is in `ROADMAP.md`: four small points under "Open decisions", and the rare faults under "Fix".
+
+## [2027-01-02] decision | The switch from Hammerspoon 1 is done on this Mac (owner)
+
+Hammerspoon 2 has replaced it here. The owner typed the symbols of the keyboard layer, and takes small faults as they come. The window mode, `F3`, the media keys, the menu bar and the home server were not gone through one by one, so a fault there can be an old one. What is left is in `ROADMAP.md`, "Clean up after Hammerspoon 1".
