@@ -12,6 +12,7 @@ unless an entry below revisits them.
 - The icons are VS Code's codicons (`tools/icons.json`, CC BY 4.0), since SF Symbols may not be given on and need a Mac. Only symbols that have a codicon in the plugin Icons are there.
 - It starts at the first letter typed: before that the list has what the host of the tests happens to have.
 - The website needs the repository Spoons2. Without it the steps stay as text, and the build says so.
+- The pictures show what a plugin does and need not be perfect (owner), so icons of apps stay plain tiles.
 
 ## [2027-01-02] decision | The lists have a page for everyone, docs/lists.md (owner)
 
