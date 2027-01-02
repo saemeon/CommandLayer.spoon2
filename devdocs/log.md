@@ -2357,3 +2357,6 @@ Owner: "should we also in the readme switch to a generated svg", then "maybe kee
 - A test compares the texts in the files with what the launcher shows now. A change of colours or sizes alone is not noticed.
 - `launcher.gif` stays as it is. It was made with `picture()`, which RichChooser no longer has, so a new one needs another way.
 - `settings.png` is the page itself in Chrome, with the plugins on the fake host, default settings and pictures drawn in Hammerspoon.
+
+## [2027-01-02] done | The examples on the website show cmd+k as a panel over the list
+Owner: "yes add the cmd+k panel". Nine examples drew the commands on a row as a whole list, which is not what a person sees. The kernel says in `view.over` which list is below, and `svg()` of RichChooser 0.31 draws both. An older clone of Spoons2 refuses the option, so Spoons2 has to be pushed first.

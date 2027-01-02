@@ -88,10 +88,12 @@ async function play(name, { steps }, made = madeUpFor(name)) {
     const look = (seconds) => {
         if (!open) throw new Error("the launcher is closed, so there is nothing to draw")
         const { view, selected, layout } = open
-        views.push({ seconds, layout, selected, text: view.query ?? "", placeholder: view.placeholder ?? "", rows: view.rows.map((row, index) => ({
+        const seen = (one, highlighted) => ({ selected: highlighted, text: one.query ?? "", placeholder: one.placeholder ?? "", rows: one.rows.map((row, index) => ({
             id: `${index} ${row.kind ?? ""} ${row.id ?? row.label}`, label: row.label, description: row.description, section: row.section,
             positions: row.positions, keys: row.keybinding, enabled: row.enabled, checked: row.picked, icon: row.icon,
         })) })
+        // The commands on a row are a small panel over the list.
+        views.push({ seconds, layout, ...seen(view, selected), ...(view.over ? { over: seen(view.over, view.over.selected) } : {}) })
     }
     const keys = {
         return: () => { const own = open; const row = own.view.rows[own.selected]; if (row?.enabled && row.picked === undefined) own.hide(); own.onPick(own.selected, []) },
@@ -156,9 +158,10 @@ function svgOf(views, label) {
     const result = views.at(-1).result
     // The result takes the place of a last view, which the writer counts and which is then not shown.
     const seen = result ? [...views.slice(0, -1), { ...views.at(-2), press: undefined, seconds: END }] : views
+    const withIcons = (view) => ({ ...view, rows: view.rows.map((row) => ({ ...row, icon: simple(row.icon) })) })
     const svg = /** @type {any} */ (writer()).draw({
         label, drawing, empty: "",
-        steps: seen.map((view) => ({ ...view, layout: LAYOUTS[view.layout], rows: view.rows.map((row) => ({ ...row, icon: simple(row.icon) })) })),
+        steps: seen.map((view) => ({ ...withIcons(view), layout: LAYOUTS[view.layout], ...(view.over ? { over: withIcons(view.over) } : {}) })),
     })
     return result ? withResult(svg, result, seen.length - 1) : svg
 }

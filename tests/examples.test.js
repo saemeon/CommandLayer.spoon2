@@ -52,6 +52,16 @@ describe("the examples of the plugins", () => {
         assert.match(site()["plugin-git.html"], /type checkout/)
     })
 
+    it("show the commands on a row as a panel over the list", { skip: noWriter }, async () => {
+        const views = await play("docker", parse("type docker containers\npress return\npress down\npress cmd+k"))
+        // The second container has no page for a browser, so its logs come first.
+        const { over, rows } = views.at(-1)
+        assert.deepEqual([over.rows.map(({ label }) => label), over.selected, rows[0].label], [["website", "database", "cache", "old-website"], 1, "Show Logs"])
+        assert.equal(views.at(-2).over, undefined)
+        const svg = svgOf(views.slice(-1), "")
+        assert.ok([">old-website</text>", ">Show Logs</text>"].every((text) => svg.includes(text)))
+    })
+
     it("end with a picture of the result, once the launcher has closed", { skip: noWriter }, async () => {
         const run = (text) => play("apps", parse(text), { folder: "/pictures", services: { apps: { list: () => [{ name: "Notes", path: "/Applications/Notes.app" }] } } })
         await assert.rejects(run("type qu\nresult a.jpg"), /the launcher is still open/)
