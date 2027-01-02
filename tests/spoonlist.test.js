@@ -93,6 +93,13 @@ assert.ok(page.includes("Puts &lt;i&gt;windows&lt;/i&gt;") && !page.includes("<i
         assert.ok(main.includes('<a href="https://x.example/a">good</a>'))
     })
 
+    it("come after the plugins to start with, by their stars and one for each repository", async () => {
+        const twice = async (url) => url.endsWith("README.md") ? LIST.replace("- [Dots]", "- [Tiler2](https://github.com/anna/spoons/tree/HEAD/Spoons/Tiler.spoon2) - The same.\n- [Dots]") : get(url)
+        const sections = site({}, await communitySpoons(twice))["extensions.html"].split("<main>")[1].split("<h2>").slice(1)
+        assert.deepEqual(sections.map((text) => text.split("<")[0]), ["Good to start with", "Spoons with the most stars", "All others"])
+        assert.ok(sections[1].includes(">Tiler<") && !sections[1].includes(">Tiler2<") && sections[2].includes(">Tiler2<"))
+    })
+
     it("are under a topic of the launcher, and a new topic under Other", async () => {
         const moved = async (url) => (await get(url)).replace("## Windows & Displays", "## Something New")
         assert.match(site({}, await communitySpoons(moved))["extensions.html"], /data-topics="Other"[^>]*data-words="tiler/)

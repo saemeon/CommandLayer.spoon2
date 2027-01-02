@@ -1,6 +1,13 @@
 /**
  * **Clipboard** lists what the app [Maccy](https://maccy.app) keeps of your clipboard: texts, links, files and pictures, the latest first. Pinned copies say so. Type words of a text to find it. The words of a picture are found too, if Maccy recognised them.
  *
+ * ```launcher
+ * # The latest copies, and one found by a word
+ * type clipboard
+ * press return
+ * type report
+ * ```
+ *
  * - Return pastes the copy into the app in front, a text with its formatting. The copy is then on the clipboard.
  * - `cmd+k` has Copy, and what fits a link, a file or a text, such as Open in Browser or Translate. A text of more than 10,000 characters has only Paste and Copy.
  * - "Clipboard History" opens Maccy's own window, where you pin and delete copies.

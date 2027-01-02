@@ -290,6 +290,10 @@ describe("the documentation", () => {
         assert.equal([...files["extensions.html"].matchAll(/class="card"/g)].length, Object.keys(files).filter((name) => /^(plugin|spoon)-(?!reference)/.test(name)).length, "a card for each page")
         // The two pages that became Extensions are linked from elsewhere, with their topics.
         for (const old of ["plugins.html", "spoons.html"]) assert.match(files[old], /location\.replace\("extensions\.html" \+ location\.hash\)/)
+        // Those to start with are first, and exist: a wrong name would be missing without a word.
+        const start = /Good to start with<\/h2>([\s\S]*?)<\/section>/.exec(files["extensions.html"])?.[1] ?? ""
+        assert.equal([...start.matchAll(/class="card"/g)].length, 12)
+        assert.match(start, /^\s*<div class="cards">\s*<a class="card" href="plugin-windows\.html"/)
         for (const id of ["spoons", "built-in", "work-with-others"]) assert.ok(files["extensions.html"].includes(`id="${id}"`), id)
         assert.ok(files["llms.txt"].split(/\s+/).length < 300)
         assert.ok(!files["index.html"].includes("flowchart"))
