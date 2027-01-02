@@ -1,5 +1,6 @@
 // What a page of the website does in the browser: the search of the whole site, and a button that copies an
-// example. Without JavaScript the pages are as complete, and neither is shown.
+// example. On the home page it starts the launcher to try. Without JavaScript the pages are as complete, and none of
+// these is shown.
 
 "use strict"
 
@@ -124,5 +125,19 @@
         const frame = Object.assign(document.createElement("div"), { className: "code" })
         block.replaceWith(frame)
         frame.append(block, button)
+    }
+
+    // The launcher to try takes the place of the picture. It is loaded only when someone starts it.
+    const demo = document.querySelector("#try")
+    if (demo) {
+        const button = demo.querySelector("button")
+        button.addEventListener("click", () => {
+            button.disabled = true
+            const script = Object.assign(document.createElement("script"), { src: "demo.js" })
+            script.onload = () => { button.remove() }
+            script.onerror = () => { button.disabled = false; button.textContent = "It could not be loaded. Try again" }
+            document.head.append(script)
+        })
+        demo.hidden = false
     }
 }

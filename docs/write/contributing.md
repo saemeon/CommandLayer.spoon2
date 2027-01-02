@@ -79,6 +79,8 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 | [`write/style.md`](style.md) | how the documentation is written and reviewed: kinds of pages, language, form and words |
 | [`write/reference.md`](reference.md) | the contract between the kernel and its plugins: every field |
 
+- The home page of the website has the chapters of the README, each up to its first heading of the third level. `tools/generate-home.js` puts extensions, recipes and the latest changes between them. So what only GitHub should show goes under such a heading.
+- The launcher to try on the home page is the real core with the plugins that `tools/demo/bundle.js` names, in one script. Its Mac is made up, in `tools/demo/mac.js`. If a plugin calls something new of `cl.host`, `tests/demo.test.js` can fail: add it there.
 - A new page needs an entry in `GROUPS` in `tools/generate-site.js`, which makes the sidebar, and a line here. The tests check both, and every link. One that only contributors need, such as the style guide, is in `UNLISTED` and has a link here.
 - A page or a chapter that gets another name: add the old page to `MOVED` there, so that links from elsewhere still lead to it. Keep the headings where you can, as links name them.
 - The pages of the plugins and Spoons, those of the group Reference, What's new and `index.json` are made from the code. Change them there. What's new has the lines under `## Changelog` of the plugins, and the releases.

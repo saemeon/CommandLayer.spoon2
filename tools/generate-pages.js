@@ -13,7 +13,7 @@ const { sourceOf } = require("./lib/plugin-source.js")
 const { ownSpoons } = require("./lib/spoons.js")
 const { docsURL } = require("./lib/discover")
 const { made } = require("./generate-reference.js")
-const { news } = require("./generate-news.js")
+const { news, latest } = require("./generate-news.js")
 
 const PLUGINS = "docs/plugins"
 const SPOONS = "docs/spoons"
@@ -210,4 +210,7 @@ function pages(releases) {
     ])
 }
 
-module.exports = { communityFile, communityPage, pages, entries, CATEGORIES, PERMISSIONS, INDEX }
+/** The newest changes, as in `docs/news.md`. */
+const newest = (count) => latest(everything().plugins, count)
+
+module.exports = { newest, communityFile, communityPage, pages, entries, CATEGORIES, PERMISSIONS, INDEX }
