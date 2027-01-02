@@ -2193,6 +2193,15 @@ Changes "Dropped: profiles (one was in use)" of 2026-12-28. Owner: "people can s
 - Which one is active is in `hs.userdefaults`, so that each Mac has its own and no file has to be ignored by git.
 - Left out: a profile for a folder (the launcher has no open one), export, icons, and a history of what was used for each profile.
 
+## [2027-01-02] done | Profiles like Raycast, Alfred, Spotlight and VS Code (0.166.0)
+Owner: "build for me 2 profiles, one Alfred and one Raycast. Maybe there's even more". New Profile… has a field "Look and keys of". What it changes is in `lib/liketools.js`, from the manuals of the tools.
+- It goes over what the profile starts from and does not replace it, so a person's links, folders and keys stay. That is also why a copy of Default is now the first choice.
+- `space` for files and the right arrow for actions, as in Alfred, are not possible: the kernel keeps both keys for the search field. Picking a row with `cmd+1` to `cmd+9` has no command yet.
+- LaunchBar is left out: its public pages do not name its default keys.
+
+## [2027-01-02] revisit | A page can be read alone, and repeats what it needs for that
+"One place per fact" went too far: the page Install only linked to the lines for `init.js` (owner). Now a page repeats the few lines that its reader needs, and only the details have one place. The setup is in the README and on the page Install, and a test compares the two.
+
 ## [2027-01-02] done | More checks by script
 25 new checks: 19 without a window or keys, and 6 with real keys. They found no fault in the launcher. Of those without keys, each but "files: ~/" was seen failing on broken code. Some things to know:
 - A key sent by a script with modifiers leaves them held for Hammerspoon. A command that waits for them to be let go took five seconds, so the hands let go of them.

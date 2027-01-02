@@ -10,6 +10,7 @@ const path = require("node:path")
 const { setup, plugin, tick } = require("./fakehost.js")
 const { withShared } = require("../CommandLayer.spoon2/core/settings.js")
 const jsonc = require("../CommandLayer.spoon2/lib/jsonc.js")
+const { TOOLS } = require("../CommandLayer.spoon2/lib/liketools.js")
 
 const ALL = "workbench.settings.applyToAllProfiles"
 
@@ -142,7 +143,7 @@ describe("the commands for profiles", () => {
         const made = launcher({ form: { name: " Work ", source: "Empty", ...OWN } })
         await made.run("newProfile")
         assert.deepEqual([remembered, made.state().profile, made.host.alerts], ["Work", "Work", ["Profile: Work"]])
-        assert.deepEqual(made.asked[0].fields.map(({ placeholder }) => placeholder), ["Name", "Start from", "Settings", "Keys", "Tasks", "Snippets"])
+        assert.deepEqual(made.asked[0].fields.map(({ placeholder }) => placeholder), ["Name", "Start from", "Look and keys of", "Settings", "Keys", "Tasks", "Snippets"])
         assert.deepEqual(fs.readdirSync(path.join(dir, "profiles/Work")).sort(), ["keybindings.json", "settings.json", "snippets", "tasks.json"])
         assert.deepEqual([made.setting("quickOpen.compact"), made.kernel.getProblems()], [false, []])
     })
@@ -245,5 +246,65 @@ describe("the settings window and the files of a profile", () => {
         await made.kernel.executeCommand("tasks.openUserTasks")
         await made.kernel.executeCommand("workbench.openKeybindings")
         assert.deepEqual(made.opened, ["profiles/Work/settings.json", "profiles/Work/tasks.json", "keybindings.json"])
+    })
+})
+
+describe("a profile like another tool", () => {
+    const OWN = { "settings.json": "Its own", "keybindings.json": "Its own", "tasks.json": "From Default", snippets: "From Default" }
+
+    it("goes over a copy, which keeps what is the person's", async () => {
+        put("settings.json", `// mine
+{
+  "richchooser.layout": "large", // big
+  "quicklinks.links": [{ "title": "Mine", "url": "https://x.org" }],
+  "pickers": { "files": { "title": "Papers" }, "tabs": { "prefix": "t " } }
+}`)
+        put("keybindings.json", [{ key: "alt+space", command: "-quickOpen" }, { key: "cmd+j", command: "quickOpen", global: true }])
+        await launcher({ form: { name: "A", source: "Copy of Default", tool: "Alfred", ...OWN } }).run("newProfile")
+        const settings = json("profiles/A/settings.json")
+        assert.match(text("profiles/A/settings.json") ?? "", /^\/\/ mine\n/)
+        assert.equal(settings["richchooser.layout"], "spacious")
+        assert.deepEqual(settings["quicklinks.links"].map(({ title }) => title), ["Mine", "Search Google", "Search Wikipedia", "Search Amazon", "Search Google Maps"])
+        assert.deepEqual(settings.pickers, { files: { title: "Papers", prefix: "open " }, tabs: { prefix: "t " } })
+        const keys = json("profiles/A/keybindings.json")
+        assert.deepEqual(keys.slice(0, 3), [{ key: "alt+space", command: "-quickOpen" }, { key: "cmd+j", command: "quickOpen", global: true }, { key: "alt+space", command: "quickOpen", global: true }])
+        assert.equal(text("profiles/A/tasks.json"), null)
+        // Made twice, nothing is there twice.
+        await launcher({ form: { name: "B", source: "Copy of A", tool: "Alfred", ...OWN } }).run("newProfile")
+        assert.deepEqual([json("profiles/B/settings.json"), json("profiles/B/keybindings.json")], [settings, keys])
+    })
+
+    it("has settings and keys of its own even when Default's were chosen, and begins with those", async () => {
+        put("settings.json", { "quickOpen.smartCase": true })
+        await launcher({ form: { name: "R", source: "Empty", tool: "Raycast", ...OWN, "settings.json": "From Default", "keybindings.json": "From Default", "tasks.json": "Its own" } }).run("newProfile")
+        assert.deepEqual([json("profiles/R/settings.json")["quickOpen.smartCase"], json("profiles/R/settings.json")["ranking.usage"], json("settings.json")], [true, "frecency", { "quickOpen.smartCase": true }])
+        assert.deepEqual(json("profiles/R/tasks.json"), { version: "2.0.0", tasks: [] })
+    })
+
+    it("is not made from a file with a mistake, and leaves nothing behind", async () => {
+        put("keybindings.json", "[ {")
+        const made = launcher({ form: { name: "R", source: "Copy of Default", tool: "Raycast", ...OWN } })
+        assert.deepEqual(await made.run("newProfile"), { code: 1 })
+        assert.match(made.host.alerts.at(-1), /^keybindings\.json: /)
+        assert.deepEqual([remembered, fs.existsSync(path.join(dir, "profiles"))], [null, false])
+    })
+
+    const everyPlugin = () => fs.readdirSync(path.join(__dirname, "../CommandLayer.spoon2/plugins")).map((file) => plugin(file.slice(0, -3)))
+    for (const [name, { settings, keybindings }] of Object.entries(TOOLS)) it(`${name}: names only settings, commands, lists and keys that are there`, () => {
+        const made = setup(everyPlugin(), { services: { userDir: () => dir, home: dir, expand: (file) => file, readUserFile: () => null, writeUserFile: () => true, after() {} } })
+        const before = made.kernel.start({}).length
+        assert.deepEqual(made.kernel.start({ settings: JSON.stringify(settings), keybindings: JSON.stringify(keybindings) }).slice(before), [])
+        const lists = made.kernel.getPickers().map((picker) => picker.name)
+        for (const { args } of keybindings) if (args && "picker" in args) assert.ok(lists.includes(args.picker), String(args.picker))
+        const ids = made.kernel.getCommands().map((command) => command.id)
+        for (const { command } of settings["aliases.commands"] ?? []) assert.ok(ids.includes(command), command)
+    })
+
+    it("orders as the preset of that name in the settings", () => {
+        const { presets } = plugin("ranking")(/** @type {any} */ ({ setting: () => undefined }))
+        for (const [name, title] of [["Raycast", "Raycast"], ["VS Code", "VS Code, command palette"]]) {
+            const preset = presets.find((each) => each.title === title).settings
+            for (const key of Object.keys(preset)) assert.equal(TOOLS[name].settings[key], preset[key], `${name}: ${key}`)
+        }
     })
 })
