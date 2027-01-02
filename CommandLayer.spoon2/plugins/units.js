@@ -8,6 +8,9 @@ const NUMBER = String.raw`-?\d[\d.,]*`
 const UNIT = String.raw`[a-zµ°€$£¥]+[23]?(?:/[a-z]+[23]?)?`
 const CONVERSION = new RegExp(`^(?:(${NUMBER})\\s*(${UNIT})|([€$£¥])\\s*(${NUMBER}))\\s+(?:to|in|into|as)\\s+(${UNIT})$`, "i")
 
+// Where the Mac's region writes the currency first, qalc says "CHF 16.64".
+const ANSWER = /^(?:≈|approx\.)?\s*[-−]?\s*(?:[€$£¥]|[A-Z]{3}\s)?\s*[-−]?[\d.,]/
+
 // Currency codes are upper case to qalc, and these are typed in lower case.
 const CURRENCIES = "usd eur gbp chf jpy cad aud nzd sek nok dkk pln czk huf ron try inr cny hkd sgd krw brl mxn zar thb idr ils php myr isk btc".split(" ")
 const named = (unit) => CURRENCIES.includes(unit.toLowerCase()) ? unit.toUpperCase() : unit
@@ -29,7 +32,7 @@ function plugin(cl) {
         const { code, stdout, stderr } = await cl.exec("qalc", ["-t", "-m", "1000", conversion], { signal })
         const result = stdout.trim()
         // What it does not know it repeats, or complains about.
-        if (signal?.aborted || code !== 0 || stderr.trim() || result.includes("\n") || !/^(?:≈|approx\.)?\s*[-−€$£¥]?\s*[\d.,]/.test(result)) return []
+        if (signal?.aborted || code !== 0 || stderr.trim() || result.includes("\n") || !ANSWER.test(result)) return []
         return [{ kind: "number", id: result, label: result, description: `${conversion} =`, icon: { symbol: "ruler" }, command: "system.copy", args: { text: result } }]
     }
 

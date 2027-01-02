@@ -82,6 +82,11 @@ const SYMBOLS = {
     "com.apple.wifi-settings-extension": "wifi",
 }
 
+// The name of a program and not of a page, such as PowerPreferences for Battery.
+const BUILD_NAME = /^[A-Z][a-z]+[A-Z]\w*(?:Preferences|Settings|Extension)$|^[A-Z][a-z]+Preferences$/
+/** A pane with a build name only is named after its id, com.apple.Battery-Settings.extension. */
+const readable = (name, id) => BUILD_NAME.test(name) ? /^com\.apple\.([A-Z][\w-]*?)-?Settings/.exec(id)?.[1].replaceAll("-", " ") ?? name : name
+
 const isText = (value) => typeof value === "string" && value !== ""
 
 /**
@@ -95,7 +100,7 @@ function parsePanes(stdout) {
     const panes = new Map()
     for (const { id, localisedName, displayName, bundleName } of JSON.parse(stdout)) {
         const name = [localisedName, displayName, bundleName].find(isText)
-        if (isText(id) && name && !panes.has(id)) panes.set(id, { id, name })
+        if (isText(id) && name && !panes.has(id)) panes.set(id, { id, name: readable(name, id) })
     }
     return [...panes.values()].sort((a, b) => a.name.localeCompare(b.name))
 }

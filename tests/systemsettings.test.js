@@ -56,6 +56,13 @@ describe("systemsettings", () => {
         ])
     })
 
+    it("names a pane that has a build name only after its id", () => {
+        const named = (id, displayName) => plugin("systemsettings").parsePanes(JSON.stringify([pane(id, { displayName })]))[0].name
+        assert.equal(named("com.apple.Battery-Settings.extension", "PowerPreferences"), "Battery")
+        assert.equal(named("com.apple.HeadphoneSettings", "HeadphoneSettingsExtension"), "Headphone")
+        for (const name of ["AirDrop & Handoff", "VPN", "CarPlay", "Touch ID & Password"]) assert.equal(named("com.apple.Any-Settings.extension", name), name)
+    })
+
     it("lists each pane with a label, its own URL and an icon, the gear for one it does not know", async () => {
         const made = launcher()
         await open(made)
