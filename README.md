@@ -44,29 +44,29 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 <summary><b>Search</b> by keyboard or voice.</summary>
 
 - **Keyboard**: open the launcher with a key and type.
-- **Voice** (experimental): hold a key and say the command, or dictate a text. It needs the Spoon VoiceInput: [how to set it up](docs/plugins/voice.md).
+- **Voice** (experimental): hold a key and say the command, or dictate a text. It needs the Spoon VoiceInput: [how to set it up](https://saemeon.github.io/CommandLayer.spoon2/plugin-voice.html).
 
 </details>
 
-**Control** your Mac, your apps and your tools, through more than 100 [plugins](docs/plugins/README.md). Some of them:
+**Control** your Mac, your apps and your tools, through more than 100 [plugins](https://saemeon.github.io/CommandLayer.spoon2/plugins.html). Some of them:
 
-- [Windows](docs/plugins/windows.md): go to a window, halves and thirds, your own layouts
-- [Files](docs/plugins/files.md) and [Text Search](docs/plugins/grep.md): find them by name or by what they say
-- [Browser](docs/plugins/browser.md): tabs, bookmarks, history and web search
-- [Calendar](docs/plugins/calendar.md): the next event, join its call, copy when you are free
-- [Calculator](docs/plugins/calculator.md), [units](docs/plugins/units.md) and [dates](docs/plugins/dates.md): the answer as you type
-- [Rewrite](docs/plugins/rewrite.md) and [Translate](docs/plugins/translate.md): the selected text, on this Mac
-- [Git](docs/plugins/git.md), [GitHub](docs/plugins/github.md) and [VS Code](docs/plugins/vscode.md): branches, pull requests, projects
-- [AI](docs/plugins/ai.md): ask Claude, ChatGPT, Gemini or Perplexity about a text
-- [Shell Commands](docs/plugins/shell.md) and [Quicklinks](docs/plugins/quicklinks.md): your own command lines and links
+- [Windows](https://saemeon.github.io/CommandLayer.spoon2/plugin-windows.html): go to a window, halves and thirds, your own layouts
+- [Files](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html) and [Text Search](https://saemeon.github.io/CommandLayer.spoon2/plugin-grep.html): find them by name or by what they say
+- [Browser](https://saemeon.github.io/CommandLayer.spoon2/plugin-browser.html): tabs, bookmarks, history and web search
+- [Calendar](https://saemeon.github.io/CommandLayer.spoon2/plugin-calendar.html): the next event, join its call, copy when you are free
+- [Calculator](https://saemeon.github.io/CommandLayer.spoon2/plugin-calculator.html), [units](https://saemeon.github.io/CommandLayer.spoon2/plugin-units.html) and [dates](https://saemeon.github.io/CommandLayer.spoon2/plugin-dates.html): the answer as you type
+- [Rewrite](https://saemeon.github.io/CommandLayer.spoon2/plugin-rewrite.html) and [Translate](https://saemeon.github.io/CommandLayer.spoon2/plugin-translate.html): the selected text, on this Mac
+- [Git](https://saemeon.github.io/CommandLayer.spoon2/plugin-git.html), [GitHub](https://saemeon.github.io/CommandLayer.spoon2/plugin-github.html) and [VS Code](https://saemeon.github.io/CommandLayer.spoon2/plugin-vscode.html): branches, pull requests, projects
+- [AI](https://saemeon.github.io/CommandLayer.spoon2/plugin-ai.html): ask Claude, ChatGPT, Gemini or Perplexity about a text
+- [Shell Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) and [Quicklinks](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html): your own command lines and links
 
-[All plugins, by topic](docs/plugins/README.md). Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. A few are off at first, and you can switch each one on or off.
+[All plugins, by topic](https://saemeon.github.io/CommandLayer.spoon2/plugins.html). Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons), and say so. A few are off at first, and you can switch each one on or off.
 
 <details>
 <summary><b>Write</b> your own plugin or Spoon to extend it.</summary>
 
 - **Write a plugin**: a JavaScript file that lists rows and commands, and calls the tool that does the work. [The guide](docs/writing-plugins.md) starts with a complete example. A coding agent can write one from a sentence such as "write a plugin that lists my notes".
-- **Add your own entries in the settings**, without a plugin: [links](docs/plugins/quicklinks.md#your-own-links) such as a web search, [shell commands](docs/plugins/shell.md) and scripts, and [lists](docs/plugins/shell.md#lists-from-a-command-line) made from what a command line prints.
+- **Add your own entries in the settings**, without a plugin: [links](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html#your-own-links) such as a web search, [shell commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) and scripts, and [lists](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) made from what a command line prints.
 - **Load a Spoon**: its actions become commands here by themselves. A Spoon can also [bring its own lists and settings](docs/writing-plugins.md#if-you-write-a-spoon).
 
 </details>
@@ -75,7 +75,7 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 <summary><b>Configure</b> its look, the order of the rows, the keys and every list.</summary>
 
 - **Settings**: change everything in a window ("Open Settings"), or directly in the files (`settings.json`, `keybindings.json`). Both are the same settings, and the files fit into your dotfiles.
-- **Look**: choose a [layout and a theme](docs/plugins/richchooser.md), also one of VS Code, and set your own colours.
+- **Look**: choose a [layout and a theme](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), also one of VS Code, and set your own colours.
 - **Order**: rank the rows by [how well they match, and by what you used last or most](docs/configuration.md#search-and-ranking). A plugin can bring its own ranking.
 - **Keys and lists**: give any command [a key](docs/configuration.md#keys), and choose [what each list shows](docs/configuration.md#lists-and-their-order) and its prefix.
 
@@ -134,12 +134,13 @@ Keys while the launcher is open, most of them as in VS Code:
 
 - [How it works](docs/how-it-works.md): the parts, and the way from a key to a finished command
 - [Using the launcher](docs/using.md): permissions, keys, lists and actions
-- [Lists and prefixes](docs/lists.md): everything you can open, and how
+- [Lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html): everything you can open, and how
 - [Configuration](docs/configuration.md): the settings window, the files, and examples
 - [Using the launcher from outside](docs/events.md): commands on an event, a button on the desktop, [the command line and agents](docs/events.md#from-the-command-line-and-with-an-agent), and questions from a script
 - [Writing a plugin](docs/writing-plugins.md): an example, its settings, and working with a coding agent. [Every field](docs/plugin-reference.md)
-- [Plugins](docs/plugins/README.md): a page for each, with its commands and settings
-- [Settings of the launcher](docs/reference.md): each one with its default
+- [Plugins](https://saemeon.github.io/CommandLayer.spoon2/plugins.html): a page for each, with its commands and settings
+- [Spoons](https://saemeon.github.io/CommandLayer.spoon2/spoons.html): programs of their own that join the launcher, by many people
+- [Settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html): each one with its default
 
 The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon2/).
 

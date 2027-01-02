@@ -9,8 +9,14 @@ const path = require("node:path")
 const { execFileSync, spawnSync } = require("node:child_process")
 const { setup, plugin, tick } = require("./fakehost.js")
 
-const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8")
-const PAGES = ["README.md", .../** @type {string[]} */ (fs.readdirSync(path.join(__dirname, "..", "docs"), { recursive: true })).filter((file) => file.endsWith(".md")).map((file) => `docs/${file}`)]
+const { pages, CATEGORIES, PERMISSIONS, INDEX } = require("../tools/generate-pages.js")
+// The pages of the plugins are made for the website only, and are read as if they were in docs/.
+const MADE = pages()
+const read = (file) => MADE[file] ?? fs.readFileSync(path.join(__dirname, "..", file), "utf8")
+const noSpoons = !fs.existsSync(require("../tools/lib/spoons.js").FOLDER) && "the repository Spoons2 is not beside this one, nor in SPOONS2"
+const SITE = "https://saemeon.github.io/CommandLayer.spoon2/"
+const WRITTEN = ["README.md", .../** @type {string[]} */ (fs.readdirSync(path.join(__dirname, "..", "docs"), { recursive: true })).filter((file) => file.endsWith(".md")).map((file) => `docs/${file}`)]
+const PAGES = [...WRITTEN, ...Object.keys(MADE)]
 const CONFIGURATION = read("docs/configuration.md")
 const settle = async () => { for (let i = 0; i < 10; i++) await tick() }
 
@@ -206,7 +212,7 @@ describe("the documentation", () => {
 
     it("links only to files and headings that exist", () => {
         const headings = (text) => [...text.matchAll(/^#+ (.*)$/gm)].map(([, title]) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-"))
-        for (const page of [...PAGES, "CONTRIBUTING.md"]) {
+        for (const page of [...WRITTEN, "CONTRIBUTING.md"]) {
             for (const [, target] of read(page).matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
                 const [file, anchor] = target.split("#")
                 const at = file ? path.join(path.dirname(page), file) : page
@@ -225,27 +231,33 @@ describe("the documentation", () => {
         }
     })
 
-    it("has a page for every shipped plugin and every Spoon of the list, as they are now", () => {
-        const { pages, leftOver, INDEX } = require("../tools/generate-pages.js")
-        const made = pages()
-        for (const name of names) assert.ok(made[`docs/plugins/${name}.md`], name)
-        for (const [file, text] of Object.entries(made)) assert.ok(read(file) === text, `${file}: run npm run reference`)
-        assert.deepEqual(leftOver(made), [])
-        for (const name of names) assert.ok(made[INDEX].includes(`](${name}.md)`), name)
-        const { made: tables } = require("../tools/generate-reference.js")
-        for (const [file, text] of Object.entries(tables())) assert.equal(read(file), text, "run npm run reference")
-        assert.match(read("docs/lists.md"), /\n\| Context \| .* \| `context ` \| \[Context\]\(plugins\/context\.md\) \| `context` \|\n/)
+    it("has a page for every shipped plugin, and stores none", () => {
+        for (const name of names) {
+            assert.ok(MADE[`docs/plugins/${name}.md`], name)
+            assert.ok(MADE[INDEX].includes(`](${name}.md)`), name)
+        }
+        for (const file of Object.keys(MADE)) assert.ok(!fs.existsSync(path.join(__dirname, "..", file)), `${file} is made for the website, and is not stored`)
+        assert.match(MADE["docs/lists.md"], /\n\| Context \| .* \| `context ` \| \[Context\]\(plugins\/context\.md\) \| `context` \|\n/)
+    })
+
+    it("has a page for every Spoon that joins the launcher, with the text of the Spoon", { skip: noSpoons }, () => {
+        const page = (name) => MADE[`docs/spoons/${name}.md`]
+        for (const name of ["AutoQuit", "KeyboardLock", "KeyPanel", "MediaStack", "RichChooser", "ScreenEffects", "Timers", "VoiceInput", "WiiM"]) assert.ok(page(name), name)
+        assert.equal(page("CanvasElements"), undefined, "it shows nothing in the launcher")
+        assert.match(page("WiiM"), /hs\.spoons\.use\("WiiM", \{ source: "saemeon\/Spoons2" \}\)[\s\S]*## How to use it\n\n`wiim ` lists/)
+        // It has to be started, which its own example says, and nothing for the launcher.
+        assert.match(page("AutoQuit"), /source: "saemeon\/Spoons2",\n.*apps[\s\S]*start: true/)
+        assert.equal(page("Timers").split("hs.spoons.use(").length, 2)
     })
 
     it("has the version of every plugin as it is now", () => {
-        const { versions, VERSIONS } = require("../tools/generate-pages.js")
+        const { versions, VERSIONS } = require("../tools/plugin-versions.js")
         const { versions: now, mistakes } = versions()
         assert.deepEqual(mistakes, [])
-        assert.deepEqual(JSON.parse(read(VERSIONS)), now, "run npm run reference")
+        assert.deepEqual(JSON.parse(read(VERSIONS)), now, "run npm run versions")
     })
 
     it("knows the categories and the permissions that the plugins name", () => {
-        const { CATEGORIES, PERMISSIONS } = require("../tools/generate-pages.js")
         for (const { name, categories, permissions } of require("../tools/lib/plugin-facts.js").shipped().plugins) {
             assert.ok(categories.length && categories.every((each) => each in CATEGORIES), `${name}: ${categories}`)
             for (const each of Object.keys(permissions)) assert.ok(PERMISSIONS.includes(each), `${name}: ${each}`)
@@ -255,18 +267,26 @@ describe("the documentation", () => {
     it("makes a website whose links lead to its own pages, headings and pictures", () => {
         const { site } = require("../tools/generate-site.js")
         const files = site()
+        const isThere = (target) => target in files || noSpoons && target.startsWith("spoon-")
+        // A written page names the address of one that only the website has.
+        for (const page of [...WRITTEN, "CONTRIBUTING.md"]) for (const [, target] of read(page).matchAll(/\]\(([^)]+)\)/g)) {
+            if (!target.startsWith(SITE)) continue
+            const [file, anchor] = target.slice(SITE.length).split("#")
+            assert.ok(!file || isThere(file), `${page}: ${target}`)
+            if (anchor && file in files) assert.ok(files[file].includes(`id="${anchor}"`), `${page}: ${target}`)
+        }
         for (const [name, text] of Object.entries(files)) {
             if (!name.endsWith(".html")) continue
             for (const [, target] of text.matchAll(/(?:href|src)="(?!https?:)([^"]+)"/g)) {
                 const [file, anchor] = target.split("#")
-                assert.ok(!file || file in files || fs.existsSync(path.join(__dirname, "..", file)), `${name}: ${target}`)
-                if (anchor) assert.ok(files[file || name].includes(`id="${anchor}"`), `${name}: ${target}`)
+                assert.ok(!file || isThere(file) || fs.existsSync(path.join(__dirname, "..", file)), `${name}: ${target}`)
+                if (anchor && (!file || file in files)) assert.ok(files[file || name].includes(`id="${anchor}"`), `${name}: ${target}`)
             }
         }
         assert.ok(files["index.html"].includes("Learn more"))
         // The overview for a coding agent links every page and the contract, and stays short.
-        const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\(https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/main\/(.+?)\): /gm)].map(([, , file]) => file)
-        assert.deepEqual(linked.sort(), ["README.md", "docs/plugins/README.md", ...fs.readdirSync(path.join(__dirname, "../docs")).filter((file) => file.endsWith(".md")).map((file) => `docs/${file}`)].sort())
+        const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\((.+?)\): /gm)].map(([, file, address]) => { assert.equal(address, SITE + file); assert.ok(file in files, file); return file })
+        assert.deepEqual(linked.sort(), [...WRITTEN, INDEX, "docs/lists.md", "docs/reference.md"].sort())
         assert.equal([...files["plugins.html"].matchAll(/class="card"/g)].length, Object.keys(files).filter((name) => /^(plugin|spoon)-(?!reference)/.test(name)).length, "a card for each page")
         assert.ok(files["llms.txt"].split(/\s+/).length < 300)
         assert.ok(!files["index.html"].includes("flowchart"))
