@@ -40,7 +40,7 @@ const PERMISSIONS = ["Control of Other Apps", "Automation", "Full Disk Access", 
 
 // The first sentence, and the next one too when it is a short one.
 const summary = (text) => /^.{30,}?[.!?](?=\s+[A-Z“"]|$)/s.exec(text)?.[0] ?? text
-// An author is named only when it is someone else than the launcher's.
+// A plugin names its author only when it is someone else than the launcher's. A Spoon always does.
 const OWN_AUTHOR = JSON.parse(fs.readFileSync(path.join(ROOT, "CommandLayer.spoon2", "spoon.json"), "utf8")).author
 const byOther = (author) => author && author !== OWN_AUTHOR ? `by ${author}` : ""
 const anchor = (title) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-")
@@ -110,7 +110,7 @@ function spoonPage(name, facts, plugins) {
     const uses = plugins.find((each) => each.requires.some(({ title }) => spoonIn(title) === name))
     return [`${SPOONS}/${name}.md`, page([
         `# ${name}`, prose(facts.description),
-        [`Version ${facts.version}`, byOther(facts.author), `[Source and documentation](${COLLECTION}#${name.toLowerCase()})`].filter(Boolean).join(" · "),
+        [`Version ${facts.version}`, facts.author && `by ${facts.author}`, `[Source and documentation](${COLLECTION}#${name.toLowerCase()})`].filter(Boolean).join(" · "),
         "## Before you start",
         uses && `The plugin [${uses.displayName}](../plugins/${uses.name}.md) uses this Spoon, and its page says how.`,
         !facts.setup.includes("hs.spoons.use(") && `- This is a [Spoon of its own](../extensions/spoons.md#load-a-spoon). Load it in your \`init.js\`, and reload Hammerspoon:\n\n${["```js", ...facts.load.split("\n"), "```"].map((line) => line && `    ${line}`).join("\n")}`,
@@ -150,7 +150,7 @@ const entriesOf = (plugins, spoons) => [
     })),
     ...Object.entries(spoons).map(([name, facts]) => ({
         title: name, file: `${SPOONS}/${name}.md`, text: facts.description, categories: [], commands: [...facts.actions, ...facts.plugins.flatMap((each) => each.commands.map(({ title }) => title))],
-        by: byOther(facts.author), version: facts.version, isOff: false, isSpoon: true, needs: [],
+        by: facts.author ? `by ${facts.author}` : "", version: facts.version, isOff: false, isSpoon: true, needs: [],
     })),
 ].sort((a, b) => a.title.localeCompare(b.title, "en"))
 

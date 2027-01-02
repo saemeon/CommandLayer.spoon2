@@ -261,6 +261,9 @@ describe("the documentation", () => {
         assert.equal(page("CanvasElements"), undefined, "it shows nothing in the launcher")
         assert.match(page("WiiM"), /hs\.spoons\.use\("WiiM", \{ source: "saemeon\/Spoons2" \}\)[\s\S]*## How to use it\n\n`wiim ` lists/)
         // It has to be started, which its own example says, and nothing for the launcher.
+        // A Spoon names its author. A plugin of the launcher does not.
+        assert.match(page("WiiM"), /^Version [\d.]+ · by Simon Niederberger · /m)
+        assert.ok(!Object.entries(MADE).some(([file, text]) => file.startsWith("docs/plugins/") && text.includes("by Simon Niederberger")))
         assert.match(page("AutoQuit"), /source: "saemeon\/Spoons2",\n.*apps[\s\S]*start: true/)
         assert.equal(page("Timers").split("hs.spoons.use(").length, 2)
     })
@@ -319,6 +322,9 @@ describe("the documentation", () => {
         const start = /Good to start with<\/h2>([\s\S]*?)<\/section>/.exec(files["extensions.html"])?.[1] ?? ""
         assert.equal([...start.matchAll(/class="card"/g)].length, noSpoons ? 5 : 6)
         assert.match(start, /^\s*<div class="cards">\s*<a class="card" href="plugin-windows\.html"/)
+        assert.match(start, /<small>Built in · v[\d.]+ · <time>changed [\d-]+<\/time> · <abbr title="\d+ commands">⌘ \d+<\/abbr>/)
+        // The cards can also be a list, which their script makes.
+        assert.match(files["extensions.html"], /data-view="cards" aria-pressed="true">Cards<[\s\S]*data-view="list" aria-pressed="false">List</)
         for (const id of ["spoons", "built-in", "work-with-others"]) assert.ok(files["extensions.html"].includes(`id="${id}"`), id)
         assert.ok(files["llms.txt"].split(/\s+/).length < 420)
         assert.ok(!files["index.html"].includes("flowchart"))

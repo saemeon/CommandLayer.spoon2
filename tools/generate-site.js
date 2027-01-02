@@ -173,7 +173,7 @@ const overview = (text) => text.split(/^(?=## )/m).filter((chapter) => !/^## Doc
 
 const CARD_STYLE = `
 .find { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
-.find input { flex: 1 1 100%; font: inherit; padding: 10px 14px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 10px; background: transparent; color: inherit; }
+.find input { font: inherit; padding: 10px 14px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 10px; background: transparent; color: inherit; }
 .find button { font: inherit; font-size: .85em; padding: 4px 12px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 99px; background: transparent; color: inherit; cursor: pointer; }
 .find button[aria-pressed=true] { background: color-mix(in srgb, currentColor 16%, transparent); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
@@ -184,9 +184,19 @@ const CARD_STYLE = `
 .card i { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: hsl(var(--hue) 55% 45%); color: white; font-style: normal; font-size: .9em; }
 .card span { flex: 1; opacity: .8; font-size: .92em; line-height: 1.45; }
 .card small { opacity: .65; }
+.card abbr, .card time { text-decoration: none; white-space: nowrap; }
 .find div { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
 .card em { margin-left: auto; order: 1; font-style: normal; font-weight: 400; font-size: .8em; opacity: .7; }
 .card .adds { opacity: .9; }
+.find .view { flex: none; align-items: center; }
+.find input { min-width: 200px; flex: 1 1 0; }
+.as-list .cards { display: block; border-top: 1px solid var(--border); }
+.as-list .card:not([hidden]) { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: center; gap: 16px; padding: 4px 8px; border: none; border-bottom: 1px solid var(--border); border-radius: 0; }
+.as-list .card:hover, .as-list .card:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
+.as-list .card i { width: 22px; height: 22px; border-radius: 6px; font-size: .75em; }
+.as-list .card span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-list .card small, .as-list .card em { display: none; }
+@media (max-width: 760px) { .as-list .card:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 .card[target] strong::after { content: "↗"; opacity: .5; font-weight: 400; }
 .layout { max-width: 1400px; }
 .sidebar a { color: inherit; }
@@ -212,7 +222,7 @@ main img[src^="example-"] { border-radius: 0; filter: drop-shadow(0 8px 18px rgb
 
 /** What is told of a plugin or a Spoon in a few words. */
 const factsOf = (each) => [
-    each.isSpoon ? "Spoon" : "Built in", each.by, each.isForeign ? "not reviewed" : "", each.version ? `version ${each.version}` : "", each.changed ? `changed ${each.changed}` : "",
+    each.isSpoon ? "Spoon" : "Built in", each.by, each.isForeign ? "not reviewed" : "", each.version ? `v${each.version}` : "", each.changed ? `changed ${each.changed}` : "",
     !each.isSpoon && each.commands.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
     each.isOff ? "off by default" : "", each.needs?.length ? `needs ${each.needs.join(", ")}` : "",
 ].filter(Boolean)
@@ -267,11 +277,13 @@ function extensions(community) {
 
 // A card for each, with a search, a button for each kind and one for each topic. Without JavaScript every card is there.
 function cards({ topics, groups, rest }) {
+    // A number of commands is the sign of the command key and the number. A pointer on it shows the words.
+    const short = (fact) => /^\d+ commands?$/.test(fact) ? `<abbr title="${fact}">⌘ ${parseInt(fact)}</abbr>` : /^changed /.test(fact) ? `<time>${escape(fact)}</time>` : escape(fact)
     const card = (each) => {
         const { title, text, href, isOutside, categories, commands, adds: added, stars } = each
         const facts = factsOf(each)
         const words = [title, text, ...categories, ...commands, ...facts].join(" ").toLowerCase()
-        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-kind="${KINDS[each.isSpoon ? 1 : 0]}" data-topics="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topics.indexOf(categories[0]) * 30}" aria-hidden="true">${escape(title[0].toUpperCase())}</i>${escape(title)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${escape(facts.join(" · "))}</small></a>`
+        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-kind="${KINDS[each.isSpoon ? 1 : 0]}" data-topics="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topics.indexOf(categories[0]) * 30}" aria-hidden="true">${escape(title[0].toUpperCase())}</i>${escape(title)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${facts.map(short).join(" · ")}</small></a>`
     }
     const buttons = (group, names) => `<div role="group" aria-label="${group}" data-group="${group.toLowerCase()}">
 ${["All", ...names].map((name, index) => `<button type="button"${index ? ` id="${escape(anchor(name))}"` : ""} aria-pressed="${index === 0}">${escape(name)}</button>`).join("\n")}
@@ -281,6 +293,10 @@ ${["All", ...names].map((name, index) => `<button type="button"${index ? ` id="$
 <p>The Spoons by others come from the list <a href="https://github.com/hugoh/awesome-hs2">awesome-hs2</a>${rest ? `, which has ${rest} more that add nothing to the launcher by themselves` : ""}. Nobody here has reviewed them, and a Spoon can do all that Hammerspoon can. So read its code first.</p>
 <div class="find" hidden>
 <input type="search" placeholder="Search extensions and their commands… (press /)" aria-label="Search extensions">
+<div class="view" role="group" aria-label="View">
+<button type="button" data-view="cards" aria-pressed="true">Cards</button>
+<button type="button" data-view="list" aria-pressed="false">List</button>
+</div>
 ${buttons("Kind", KINDS)}
 ${buttons("Topic", topics)}
 </div>
@@ -304,6 +320,20 @@ function show() {
     groups.forEach((buttons, index) => buttons.forEach((button) => button.setAttribute("aria-pressed", String(button === chosen[index]))))
     document.querySelector(".none").hidden = all.some((card) => !card.hidden)
 }
+// The list has every extension in one place, in the order of the names. The cards go back to their sections.
+const homes = all.map((card) => card.parentElement), whole = document.createElement("section"), views = [...find.querySelectorAll("[data-view]")]
+const titleOf = (card) => card.querySelector("strong i").nextSibling.data
+const sorted = [...all].sort((a, b) => titleOf(a).localeCompare(titleOf(b), "en"))
+whole.append(Object.assign(document.createElement("h2"), { textContent: "From A to Z" }), Object.assign(document.createElement("div"), { className: "cards" }))
+document.querySelector("main section:last-of-type").after(whole)
+function view(name) {
+    document.body.classList.toggle("as-list", name === "list")
+    if (name === "list") whole.lastChild.append(...sorted)
+    else all.forEach((card, index) => homes[index].append(card))
+    views.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === name)))
+    show()
+}
+views.forEach((button) => button.addEventListener("click", () => { view(button.dataset.view); try { localStorage.setItem("extensions.view", button.dataset.view) } catch {} }))
 // A link to a kind or a topic opens it. A topic has the name of its heading in the Markdown.
 function open() { groups.forEach((buttons, index) => { chosen[index] = buttons.find((button) => button.id && button.id === location.hash.slice(1)) ?? buttons[0] }); show() }
 groups.forEach((buttons, index) => buttons.forEach((button) => button.addEventListener("click", () => {
@@ -316,7 +346,10 @@ field.addEventListener("input", show)
 addEventListener("hashchange", open)
 addEventListener("keydown", (event) => { if (document.activeElement !== field && (event.key === "/" || (event.key === "k" && event.metaKey))) { event.preventDefault(); field.focus() } })
 find.hidden = false
+let last = null
+try { last = localStorage.getItem("extensions.view") } catch {}
 open()
+if (last === "list") view(last)
 </script>`
 }
 

@@ -70,7 +70,7 @@ describe("the Spoons of others", () => {
     it("have a card each, with their text as text", async () => {
         const page = site({}, await communitySpoons(get))["extensions.html"]
         assert.match(page, /href="https:\/\/github\.com\/anna\/spoons\/tree\/HEAD\/Spoons\/Tiler\.spoon2" target="_blank" rel="noopener" data-kind="Spoons" data-topics="Apps and Windows"/)
-        assert.match(page, /★ 12<.*<b>Adds<\/b> Left Half, Right<.*Spoon · by Anna · not reviewed · version 1\.2\.0</)
+        assert.match(page, /★ 12<.*<b>Adds<\/b> Left Half, Right<.*Spoon · by Anna · not reviewed · v1\.2\.0</)
 assert.ok(page.includes("Puts &lt;i&gt;windows&lt;/i&gt;") && !page.includes("<i>windows"))
         assert.ok(!page.includes("Dots"), "it adds nothing to the launcher")
         assert.ok(page.includes("which has 1 more that add nothing"))

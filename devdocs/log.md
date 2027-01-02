@@ -2298,6 +2298,9 @@ Each read all pages, and a quarter of the texts of the plugins. About 160 findin
 ## [2027-01-02] done | The checks start without `hs2` too
 Where `hs2` does not answer, `npm run test:app` and `test:keys` give a line to paste into the console of Hammerspoon 2, and wait for the result. So nothing else needs control over Hammerspoon for them.
 
+## [2027-01-02] decision | Our own Spoons name their author on the website, plugins do not (owner)
+A Spoon is a package of its own, with an author in its `spoon.json`. The plugins are parts of the launcher, so the same name on each would be noise.
+
 ## [2027-01-02] done | The window: a hint line in every layout, the right arrow, space, and Tab's completion (0.173.0)
 Owner: "do all of the ideas".
 - `richchooser.footer` puts the line into layouts without one, such as `large`. On by default; Like Alfred and Like Spotlight have it off.
