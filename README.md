@@ -60,7 +60,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 
 - [Applications](docs/reference.md#applications): open, switch to, hide or quit an app
 - [Windows](docs/reference.md#windows): go to a window; halves, thirds, fourths, sixths, corners, next screen, your own layouts; save all windows and put them back
-- [Spaces](docs/reference.md#spaces): go to a desktop, add or remove one
+- [Desktops](docs/reference.md#desktops): go to a desktop, add or remove one
 - [App Menus](docs/reference.md#app-menus): run any menu item of the app in front; the recent documents of an app
 - [Displays](docs/reference.md#displays): resolution, brightness and the main display
 - [yabai](docs/reference.md#yabai): the spaces of this window manager
@@ -112,8 +112,8 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Text](docs/reference.md#text): JSON, upper and lower case, Base64, hashes, word count, passwords; paste without formatting
 - [Rewrite](docs/reference.md#rewrite): correct, improve or shorten the selected text, on this Mac
 - [Translate](docs/reference.md#translate): the selected text, or `good morning in german` as you type, on this Mac
-- [TextCapture](docs/reference.md#textcapture): copy the text in an area of the screen
-- [Say](docs/reference.md#say): read a text aloud
+- [Text from Screen](docs/reference.md#text-from-screen): copy the text in an area of the screen
+- [Read Aloud](docs/reference.md#read-aloud): the selected text, with a voice of macOS
 - [Large Type](docs/reference.md#large-type): a text in large letters across the screen
 - [QR Code](docs/reference.md#qr-code): a text or a link to scan with a phone
 - [Maccy](docs/reference.md#maccy): find and paste what you copied before, from the app Maccy
@@ -128,7 +128,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Calculator](docs/reference.md#calculator): sums as you type, also `80 + 20%`
 - [Units and Currencies](docs/reference.md#units-and-currencies): `5 miles to km`, `20 usd to chf`
 - [Dates and Times](docs/reference.md#dates-and-times): `today + 30 days`, `time in tokyo`, `week number`
-- [Colours](docs/reference.md#colours): `#ff8800` as RGB, HSL and OKLCH, the contrast of two colours
+- [Colors](docs/reference.md#colors): `#ff8800` as RGB, HSL and OKLCH, the contrast of two colours
 - [Calendar](docs/reference.md#calendar): next events, the next one on top of the empty launcher, join a video call, make an event from one line, copy when you are free, list, complete and add reminders
 - [Todoist](docs/reference.md#todoist): today's tasks, complete one, add one
 
@@ -142,7 +142,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [ChatGPT](docs/reference.md#chatgpt): ask it
 - [Gemini](docs/reference.md#gemini): ask it
 - [Perplexity](docs/reference.md#perplexity): ask it
-- [Apple's Language Model](docs/reference.md#apples-language-model): describe a command in your own words
+- [Do What I Say](docs/reference.md#do-what-i-say): describe a command in your own words
 
 </details>
 

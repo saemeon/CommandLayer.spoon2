@@ -286,11 +286,11 @@ describe("say and fortune", () => {
         made.kernel.executeCommand("say.text", { item: "long" })
         await wait()
         await made.open(">")
-        assert.ok(made.host.labels().includes("Say: Stop Reading"), made.host.labels().join())
+        assert.ok(made.host.labels().includes("Read Aloud: Stop Reading"), made.host.labels().join())
         await made.kernel.executeCommand("say.stop")
         assert.equal(made.host.execs[0].options.signal.aborted, true)
         await made.open(">")
-        assert.ok(!made.host.labels().includes("Say: Stop Reading"))
+        assert.ok(!made.host.labels().includes("Read Aloud: Stop Reading"))
     })
 
     it("shows a saying, or how to get the program", async () => {

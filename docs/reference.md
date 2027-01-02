@@ -31,9 +31,10 @@ The name is for `pickers` in `settings.json`.
 | Claude Sessions | `claude.sessions` | The running sessions of Claude Code: those that wait for you first, then those that are ready, then those that work. | [Claude](#claude) |
 | Clipboard | `maccy.history` | What you copied before, from the app Maccy, the latest first. | [Maccy](#maccy) |
 | Collection | `collection` | The files you collected, and an entry to run one action on all of them. | [Collection](#collection) |
-| Colours | `colors` | The other ways to write a colour that you type. With nothing typed, those of the colour you copied. | [Colours](#colours) |
+| Colors | `colors` | The other ways to write a colour that you type. With nothing typed, those of the colour you copied. | [Colors](#colors) |
 | Commands | `commands` | Every command of the launcher and its plugins. | [Launcher](#launcher) |
 | Context | `context` | What you are working on now: the Finder selection, the web page, the selected text, the open document and the window, with the actions for each. | [Context](#context) |
+| Desktops | `spaces` | The desktops and fullscreen apps of every screen, to go to one. | [Desktops](#desktops) |
 | Displays | `displays` | The connected displays: resolution, brightness and the main display. | [Displays](#displays) |
 | Docker Containers | `docker` | Docker's containers, the running ones first, to start, stop or look into. | [Docker](#docker) |
 | Downloads | `files.downloads` | What came into your Downloads folder, the latest first. | [Files](#files) |
@@ -62,7 +63,6 @@ The name is for `pickers` in `settings.json`.
 | Shortcuts | `shortcuts` | The shortcuts of Apple's Shortcuts app. | [Shortcuts](#shortcuts) |
 | Slack | `slack` | Your channels and the people of your Slack workspace. | [Slack](#slack) |
 | Slack Messages | `slackMessages` | Searches the messages in Slack, the latest first. | [Slack](#slack) |
-| Spaces | `spaces` | The desktops and fullscreen apps of every screen, to go to one. | [Spaces](#spaces) |
 | Spoons | `spoons` | What the other Spoons you have loaded can do. | [Other Spoons](#other-spoons) |
 | States | `states` | What can be switched on or set before a command runs, and how it is now, then the programs and other things that commands need. | [States](#states) |
 | System Settings | `systemsettings` | The pages of macOS System Settings. | [System Settings](#system-settings) |
@@ -147,18 +147,6 @@ Finds a menu item of the app in front by its name and picks it, or copies its pa
 | `appmenus.maxItems` | `400` | At most this many menu items from one app. |
 | `appmenus.skipMenus` | `["Apple","Services"]` | Menus that are not listed, by title. |
 
-### Apple's Language Model
-
-Runs the command that you describe in your own words, such as make it darker. Pick Do What I Say and type it. You see the command before it runs. Nothing leaves this Mac.
-
-Off as shipped.
-
-Needs Apple's language model: It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license.
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `fm.askFirst` | `true` | Show what the model picked and wait for return. A name you say exactly runs at once. |
-
 ### AppleScript
 
 Runs AppleScripts. Each script that you name in the settings is a row in the launcher. Keys and other plugins can run one too. macOS's own osascript does the work.
@@ -238,7 +226,7 @@ Can use the Codicon font: brew install --cask font-codicon.
 
 Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads.
 
-### Colours
+### Colors
 
 Writes a colour that you type, such as #ff8800 or rgb(255, 136, 0), as HEX, RGB, HSL and OKLCH, and copies the one you pick. Also takes the colour you copied, and gives the contrast of two colours.
 
@@ -252,6 +240,10 @@ Prefix: `context `
 
 Answers a question about dates as you type it, such as today + 30 days, days until 24 December, time in Tokyo, week number or unix 1700000000. Pick the row to copy the answer.
 
+### Desktops
+
+Lists the desktops and fullscreen apps of each screen, which macOS calls Spaces, and goes to the one you pick. Adds and removes desktops. Mission Control opens for a moment, as macOS has no other way.
+
 ### Developer Tools
 
 Helps to find out why something in the launcher does not work: shows its log, the value of every context key and how long each part takes, and sets how much the log holds.
@@ -259,6 +251,18 @@ Helps to find out why something in the launcher does not work: shows its log, th
 ### Displays
 
 Changes the resolution and brightness of a display, and which one is the main display. A new resolution goes back after 15 seconds unless you keep it. The brightness of most external displays needs BetterDisplay.
+
+### Do What I Say
+
+Runs the command that you describe in your own words, such as make it darker. Apple's language model on this Mac finds it. You see the command before it runs. Nothing leaves this Mac.
+
+Off as shipped.
+
+Needs Apple's language model: It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `fm.askFirst` | `true` | Show what the model picked and wait for return. A name you say exactly runs at once. |
 
 ### Docker
 
@@ -589,6 +593,14 @@ Needs Raycast: brew install --cask raycast.
 | `raycast.commands` | a list | Raycast's deeplinks. Raycast gives a command's url with cmd+k, Copy Deeplink. |
 | `raycast.scriptDirectories` |  | The folders of script commands added in Raycast's own settings. Each script is a row that Raycast runs. |
 
+### Read Aloud
+
+Reads the selected text aloud with a voice of macOS.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `say.voice` |  | The name of the voice, such as Samantha. Empty takes the one of macOS's settings. |
+
 ### Rewrite
 
 Corrects, improves or shortens the selected text in its place, up to 2,000 characters. Undo in the app brings the old text back. No text leaves this Mac.
@@ -616,14 +628,6 @@ Needs Spoon RichChooser: Load it in your init.js: hs.spoons.use("RichChooser", {
 ### Run Again
 
 Runs an earlier command again with the same choices, for example the same branch or window. Repeats the last one, or lets you pick.
-
-### Say
-
-Reads the selected text aloud with a voice of macOS.
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `say.voice` |  | The name of the voice, such as Samantha. Empty takes the one of macOS's settings. |
 
 ### Screenshots
 
@@ -692,10 +696,6 @@ Pastes texts that you keep in the settings, with the date, the copied text or yo
 | --- | --- | --- |
 | `snippets.snippets` |  | Your own texts. `${date}`, `${clipboard}`, `${selectedText}` and other context keys are filled in; `${input:Name}` asks you for a text and `${pick:one,two}` for a choice. |
 
-### Spaces
-
-Lists the desktops and fullscreen apps of each screen, which macOS calls Spaces, and goes to the one you pick. Adds and removes desktops. Mission Control opens for a moment, as macOS has no other way.
-
 ### SSH Hosts
 
 Lists the hosts in ~/.ssh/config. Connects to one with ssh in the terminal, or opens it as a remote window in the editor.
@@ -745,6 +745,12 @@ Can use pandoc: brew install pandoc.
 | `text.passwordLength` | `20` | How many characters a generated password has. |
 | `text.passwordSigns` | `true` | Whether a generated password has signs (-_.!?@#%+=\*:) beside letters and digits. |
 
+### Text from Screen
+
+Copies the text in an area of the screen that you select, also from a picture or a video. It is read on this Mac. Needs the Spoon TextCapture and the permission Screen Recording.
+
+Needs Spoon TextCapture: Load it in your init.js: hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spoon2/releases/latest/download/TextCapture.spoon2.zip" }).
+
 ### Text Search
 
 Pick Search In… and a folder, and search the text of its files as you type, from three letters on. A line you pick opens in the editor. Hidden files and those that .gitignore names are left out.
@@ -757,12 +763,6 @@ Needs ripgrep: brew install ripgrep.
 | `grep.maxPerFile` | `5` | At most this many lines found in one file. |
 | `grep.maxResults` | `200` | At most this many lines found, in all. |
 | `grep.roots` |  | Folders Search In… offers first; ~ is your home folder. |
-
-### TextCapture
-
-Copies the text in an area of the screen that you select, also from a picture or a video. It is read on this Mac. Needs the Spoon TextCapture and the permission Screen Recording.
-
-Needs Spoon TextCapture: Load it in your init.js: hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spoon2/releases/latest/download/TextCapture.spoon2.zip" }).
 
 ### tldr
 

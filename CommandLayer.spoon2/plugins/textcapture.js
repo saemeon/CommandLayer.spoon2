@@ -5,7 +5,7 @@
 const SPOON = "TextCapture"
 
 module.exports = (cl) => ({
-    name: "textcapture", displayName: "TextCapture",
+    name: "textcapture", displayName: "Text from Screen",
     description: "Copies the text in an area of the screen that you select, also from a picture or a video. It is read on this Mac. Needs the Spoon TextCapture and the permission Screen Recording.",
     links: { TextCapture: "https://github.com/hugoh/TextCapture.spoon2" },
     requires: ["textCaptureLoaded"],

@@ -720,7 +720,7 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `brew` | | | `brew.install`, `brew.search`, `brew.info` with `{ query }` |
 | `audio` | | | `audio.setOutputDevice`, `audio.setInputDevice` with `{ device }` (a UID), `audio.setVolume` with `{ percent }` (0 to 100), `audio.toggleMicrophoneMute` with `{ muted }` |
 | `calculator` | `number` | | `calculator.copy` with `{ number }` |
-| `colors` | `color` | | `colors.copy` with `{ color }` (an item or a text); the source `colors.answer` in the root, and the **Colours** picker, which reads the context key `clipboard` while nothing is typed. The icon of a row is an SVG written with `host.pages.write` |
+| `colors` | `color` | | `colors.copy` with `{ color }` (an item or a text); the source `colors.answer` in the root, and the **Colors** picker, which reads the context key `clipboard` while nothing is typed. The icon of a row is an SVG written with `host.pages.write` |
 | `processes` | `process` (with `pid`, and `port` in the list of ports) | | `processes.quit`, `processes.forceQuit` with `{ process }` |
 | `quicklinks` | `quicklink` (with `url`) | `hasTextQuicklinks` | `quicklinks.open` with `{ url, query, application, revealIfOpen }`, `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl` |
 | `shortcuts` | `shortcut` | | `shortcuts.run` with `{ shortcut }` (a name or a row), `shortcuts.startFocus` with `{ focus, length }` (a shortcut named `Focus …`, which gets the end as text on its input, such as `2027-01-31 09:05`), the source `shortcuts.focuses` |

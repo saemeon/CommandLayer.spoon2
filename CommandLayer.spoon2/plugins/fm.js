@@ -53,8 +53,8 @@ module.exports = Object.assign((cl) => {
     const run = async ({ text }, ctx) => { await sentence.follow(cl, { text }, { matchers: [spoken.matchName.bind(null, cl), match].map((matcher) => (said) => matcher(said, ctx)) }) }
 
     return {
-        name: "fm", displayName: "Apple's Language Model",
-        description: "Runs the command that you describe in your own words, such as make it darker. Pick Do What I Say and type it. You see the command before it runs. Nothing leaves this Mac.",
+        name: "fm", displayName: "Do What I Say",
+        description: "Runs the command that you describe in your own words, such as make it darker. Apple's language model on this Mac finds it. You see the command before it runs. Nothing leaves this Mac.",
         links: { "Apple's language model": "https://developer.apple.com/documentation/foundationmodels" },
         requires: ["fmInstalled"],
         context: { fmInstalled: { title: "Apple's language model", instant: true, get: () => cl.host.hasProgram("fm"), hint: "It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license." } },
@@ -63,7 +63,7 @@ module.exports = Object.assign((cl) => {
             askFirst: { type: "boolean", default: true, description: "Show what the model picked and wait for return. A name you say exactly runs at once." },
         },
         commands: [{
-            id: "fm.run", title: "Do What I Say", category: "Apple's Language Model", keywords: ["ask", "ai", "sentence"], icon: { symbol: "sparkles" },
+            id: "fm.run", title: "Do What I Say", keywords: ["ask", "ai", "sentence"], icon: { symbol: "sparkles" },
             args: { text: { text: true, placeholder: "Say what to do in your own words" } }, run,
         }, { id: "fm.match", title: "Find What a Sentence Means", palette: false, after: "stay", run: match }],
     }
