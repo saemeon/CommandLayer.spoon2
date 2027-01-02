@@ -15,7 +15,6 @@ const { check } = require("./checks.js")
 const { themeOf } = require("./theme.js")
 const schema = require("./schema.js")
 const pickerFields = require("./pickers.js")
-const { isObject } = declarations
 const requiresStore = require("./requires.js")
 const { symbols, signs } = require("../lib/chord.js")
 
@@ -635,7 +634,7 @@ function create(host, options = {}) {
         const requiredTitles = plugin.requires.flatMap((clause) => when.keys(clause)).map((key) => declaration.context?.[key]?.title ?? key)
         if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: shipsOn, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${requiredTitles.length ? ` Requires ${requiredTitles.join(", ")}.` : ""}` }
         if (typeof factory.readSource === "function") sourceTexts.set(name, factory.readSource)
-        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", categories: declaration.categories ?? [], permissions: declaration.permissions ?? {}, privacy: declaration.privacy ?? "", author: declaration.author ?? "", version: declaration.version ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => isObject(entry))), presets: declaration.presets ?? [], files: declaration.files ?? {}, pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
+        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", categories: declaration.categories ?? [], permissions: declaration.permissions ?? {}, privacy: declaration.privacy ?? "", author: declaration.author ?? "", version: declaration.version ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => entry)), presets: declaration.presets ?? [], files: declaration.files ?? {}, pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) {
             const wrong = schema.secretMistake(value)
             if (wrong) problem(where, `${name}.${key}: ${wrong}`)

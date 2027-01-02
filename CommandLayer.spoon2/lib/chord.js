@@ -4,8 +4,19 @@
 
 const SIGNS = {
     ctrl: "⌃", alt: "⌥", shift: "⇧", cmd: "⌘", enter: "↩", escape: "⎋", tab: "⇥", space: "Space",
-    backspace: "⌫", delete: "⌦", left: "←", right: "→", up: "↑", down: "↓", home: "↖", end: "↘", pageup: "⇞", pagedown: "⇟",
+    backspace: "⌫", delete: "⌫", forwarddelete: "⌦", left: "←", right: "→", up: "↑", down: "↓", home: "↖", end: "↘", pageup: "⇞", pagedown: "⇟",
 }
+
+// The names that hs.hotkey knows, from `hs.keycodes.map`, and the two that `init.js` translates. A single
+// character is not here: which ones there are depends on the keyboard layout.
+const NAMES = new Set(["enter", "backspace", "return", "tab", "space", "delete", "forwarddelete", "escape", "help", "capslock", "fn",
+    "home", "end", "pageup", "pagedown", "left", "right", "up", "down", ...Array.from({ length: 20 }, (_, index) => `f${index + 1}`),
+    "volup", "voldown", "mute", "rightcmd", "rightshift", "rightalt", "rightctrl",
+    ...[..."0123456789.-*/=,", "enter", "clear"].map((key) => `pad${key}`), "yen", "underscore", "eisu", "kana",
+    "minus", "equal", "leftbracket", "rightbracket", "backslash", "semicolon", "quote", "comma", "period", "slash", "grave"])
+
+/** Whether a key can have this name. Some layouts have a key that types two letters, such as لا. */
+const isKeyName = (name) => [...name].length === 1 || NAMES.has(name) || /[^ -~]/.test(name)
 
 /** The signs of one chord, one for each key: `shift+cmd+p` gives `⇧`, `⌘` and `P`. */
 function signsOf(chord) {
@@ -28,4 +39,4 @@ function symbols(key) {
 /** The signs of all its keys, for a presenter that draws each as a key. */
 const signs = (key) => key.split(" ").flatMap(signsOf)
 
-module.exports = { symbols, signs }
+module.exports = { NAMES, isKeyName, symbols, signs }

@@ -583,13 +583,73 @@ describe("keybindings", () => {
             ]`,
         })
         assert.deepEqual(problems.filter((p) => p.source === "keybindings.json").map((p) => p.message), [
-            'entry 1 (demo.open): the key "cmd+" does not read',
+            'entry 1 (demo.open): the key "cmd+" does not read: write one key, with ctrl, alt, shift or cmd before it, such as "shift+cmd+p"',
             "entry 2 (demo.open): a is a key the search field needs",
             "entry 3 (demo.open): when: a parenthesis is not closed",
             "entry 4 has no command",
             'cmd+l: there is no command "demo.nothing"',
         ])
         assert.ok(!kernel.chords().open.includes("cmd+b"))
+    })
+
+    // What is said of these entries, and how many keys they give the command.
+    const said = (...entries) => {
+        const { kernel, problems } = setup([demo()], { keybindings: JSON.stringify(entries) })
+        return [problems.filter((p) => p.source === "keybindings.json").map((p) => p.message), kernel.getKeybindings().filter((entry) => entry.source === "keybindings.json").length]
+    }
+
+    it("leaves out an entry with a field that there is not, so that a key never loses its condition", () => {
+        const entry = { key: "ctrl+alt+u", command: "demo.open", global: true }
+        const fields = "; an entry can have key, command, args, when and global"
+        assert.deepEqual(said({ ...entry, wehn: "online" }), [[`entry 1 (demo.open) is left out: there is no field "wehn"${fields}`], 0])
+        assert.deepEqual(said({ key: "ctrl+alt+u", command: "demo.open", systemWide: true }), [['entry 1 (demo.open) is left out: "systemWide" is called "global" here'], 0])
+        assert.deepEqual(said({ ...entry, global: "yes" }), [['entry 1 (demo.open) is left out: "global" must be true or false'], 0])
+        for (const args of ["text", ["a"], null]) assert.deepEqual(said({ ...entry, args }), [['entry 1 (demo.open) is left out: "args" must be an object, such as { "picker": "files" }'], 0])
+        assert.deepEqual(said({ ...entry, a: 1, global: 1 })[0].length, 2)
+        assert.deepEqual(said({ ...entry, args: {}, when: "screenCount" })[1], 1)
+    })
+
+    it("says which key there is not, and what to write", () => {
+        const of = (key) => said({ key, command: "demo.open" })
+        const wrong = (text) => [[`entry 1 (demo.open): ${text}`], 0]
+        assert.deepEqual(of("cmd+bananas"), wrong('there is no key "bananas"'))
+        assert.deepEqual(of("cmd+pagdown"), wrong('there is no key "pagdown"; did you mean "pagedown"?'))
+        assert.deepEqual(of("cmd+[Slash]"), wrong('there is no key "[slash]"; write "slash"'))
+        assert.deepEqual(of("cmd+[KeyA]"), wrong('there is no key "[keya]"; write "a"'))
+        assert.deepEqual(of("cmd+numpad1"), wrong('there is no key "numpad1"; write "pad1"'))
+        assert.deepEqual(of("cmd+k cmd+s"), wrong('the key "cmd+k cmd+s" does not read: after the first key only single letters or digits can follow, such as "cmd+k s"'))
+        assert.deepEqual(of(undefined), wrong('there is no "key"'))
+        assert.deepEqual(of(5), wrong("the key 5 does not read: it must be text"))
+        for (const key of ["enter", "Return"]) assert.deepEqual(of(key), wrong("enter alone runs the highlighted row; add a modifier, such as cmd+enter"))
+        for (const key of ["cmd+enter", "cmd+backspace", "cmd+forwarddelete", "cmd+pad1", "f20", "cmd+comma", "cmd+é", "cmd+لا", "cmd+§", "cmd++", "hyper+volup"]) assert.deepEqual(of(key), [[], 1], key)
+    })
+
+    it("says what a command without a name means", () => {
+        for (const command of ["", "-"]) assert.deepEqual(said({ key: "cmd+j", command }), [[`entry 1: the command "${command}" names nothing; to take a key away, write "-" and the id of its command, such as "-quickOpen"`], 0])
+    })
+
+    it("says when a removal removes nothing, but for a plugin that is off", () => {
+        assert.deepEqual(said({ key: "cmd+j", command: "-demo.oepn" })[0], ['cmd+j: there is no command "demo.oepn", so nothing is removed'])
+        assert.deepEqual(said({ key: "cmd+j", command: "-demo.open" })[0], ['cmd+j: "demo.open" has no such key, so nothing is removed'])
+        assert.deepEqual(said({ command: "-demo.open" })[0], ['"demo.open" has no key, so nothing is removed'])
+        const { problems } = setup([demo()], { settings: '{ "demo.enabled": false }', keybindings: '[{ "key": "cmd+k", "command": "-demo.open" }]' })
+        assert.deepEqual(problems.filter((p) => p.source === "keybindings.json"), [])
+    })
+
+    it("names what the condition of a global key asks for and nothing has", () => {
+        const context = () => ({ name: "context", displayName: "Context", configuration: { size: { type: "number", default: 1 } }, context: { frontmostAppName: () => "Mail", isBig: { item: true, get: () => true } } })
+        const of = (when, global = true, settings = undefined) => setup([demo(), context], { settings, keybindings: JSON.stringify([{ key: "ctrl+alt+u", command: "demo.open", when, global }]) }).problems.filter((p) => p.source === "keybindings.json").map((p) => p.message)
+        assert.deepEqual(of("frontmostAppNam == 'Safari'"), ['ctrl+alt+u: when: there is no context key "frontmostAppNam"; did you mean "frontmostAppName"?'])
+        assert.deepEqual(of("config.context.siz == 2"), ['ctrl+alt+u: when: there is no setting "context.siz"; did you mean "context.size"?'])
+        assert.deepEqual(of("frontmostAppName == 'Safari'", true, '{ "context.enabled": false }'), ['ctrl+alt+u: when: the plugin Context, with the context key "frontmostAppName", is off'])
+        // What a row has is not known here.
+        for (const clause of ["frontmostAppName == Safari && config.context.size", "viewItem == 'file' && path", "isBig && size", "hasQuery"]) assert.deepEqual(of(clause), [], clause)
+        assert.deepEqual(of("frontmostAppNam", false), [])
+    })
+
+    it("takes no name of JavaScript's own for a setting", () => {
+        const { problems } = setup([demo()], { settings: '{ "constructor": 1, "toString": 2, "workbench.settings.applyToAllProfiles": ["valueOf"] }' })
+        assert.deepEqual(problems.filter((p) => p.source === "settings.json").map((p) => p.message), ['"constructor" is not a setting', '"toString" is not a setting', 'workbench.settings.applyToAllProfiles: "valueOf" is not a setting'])
     })
 
     it("reports a keybindings file that does not parse", () => {
@@ -2238,7 +2298,7 @@ describe("a key made of several keys", () => {
     ]
     function guide(entries = KEYS, settings = {}) {
         const log = []
-        const made = setup([(cl) => ({
+        const made = setup([(cl) => (cl.setContext("on", false), {
             name: "m", configurationDefaults: { "quickOpen.guidePresenter": "keyPanel" },
             commands: [
                 { id: "m.play", title: "Play/Pause", icon: { symbol: "play" }, run: () => { log.push("play") } },
@@ -2299,13 +2359,13 @@ describe("a key made of several keys", () => {
     it("reads only letters and digits after the first key, and only for every app", () => {
         const { problems, kernel } = guide([
             { key: "ctrl+k cmd+p", command: "m.play", global: true }, { key: "ctrl+k p", command: "m.play" }, { key: "k p", command: "m.play", global: true },
-            { key: "ctrl+j", command: "m.next", global: true }, { key: "ctrl+j p", command: "m.play", global: true }, { key: "ctrl+jj p", command: "m.play", global: true },
+            { key: "ctrl+f", command: "m.next", global: true }, { key: "ctrl+f p", command: "m.play", global: true }, { key: "ctrl+f1 p", command: "m.play", global: true },
         ])
         assert.deepEqual(problems.map((entry) => entry.message), [
-            'entry 1 (m.play): the key "ctrl+k cmd+p" does not read',
+            'entry 1 (m.play): the key "ctrl+k cmd+p" does not read: after the first key only single letters or digits can follow, such as "ctrl+k s"',
             'entry 2 (m.play): several keys in a row need "global": true',
             "entry 3 (m.play): k is a key the search field needs",
-            "ctrl+j p: ctrl+j already runs m.next",
+            "ctrl+f p: ctrl+f already runs m.next",
         ])
         assert.equal(kernel.press("ctrl+k"), false)
     })

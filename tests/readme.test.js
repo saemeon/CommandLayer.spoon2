@@ -197,6 +197,13 @@ describe("the documentation", () => {
         }
     })
 
+    it("has sets of keys like those of other tools that are read without a mistake", () => {
+        for (const [tool, { settings, keybindings }] of Object.entries(require("../CommandLayer.spoon2/lib/liketools.js").TOOLS)) {
+            const { problems } = setup(names.map(plugin), { settings: JSON.stringify(settings), keybindings: JSON.stringify(keybindings) })
+            assert.deepEqual(problems, [], tool)
+        }
+    })
+
     it("has tasks that are read without a mistake", () => {
         const [, text] = /```jsonc\n(\{\n {2}"version"[\s\S]*?)```/.exec(read("docs/plugins/tasks.md")) ?? []
         const { problems, kernel } = setup(names.map(plugin), { services: { readUserFile: (name) => name === "tasks.json" ? text : null } })
