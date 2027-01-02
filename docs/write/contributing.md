@@ -4,7 +4,7 @@ Bug reports and pull requests are welcome, above all new plugins: a plugin conne
 
 ## Setup
 
-Requires [Node.js](https://nodejs.org) 22 or later. Hammerspoon 2 is not needed for the tests.
+You need [Node.js](https://nodejs.org) 22 or later. Hammerspoon 2 is not needed for the tests.
 
 ```sh
 npm install
@@ -34,7 +34,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 - The kernel names no plugin, picker or kind of item.
 - A plugin contributes through its declaration only, and everything it does is a command run by id.
 - If a tool already does the job, the plugin calls it.
-- A mistake in a person's file is shown to them, not only logged.
+- A mistake in a user's file is shown to them, not only logged.
 - A plugin comes with a test in `tests/`. A bug fix comes with a test that fails without it.
 - The documentation changes in the same commit as the code:
   - what belongs to one plugin: the comment at the top of its file, [in this form](plugin.md#describe-it-in-the-file). The website makes its page from it
@@ -77,11 +77,11 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 
 ## The page of a shipped plugin
 
-[The page of a plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) is made from [the comment at the top of its file](plugin.md#describe-it-in-the-file) when the website is built. Links are those of a page in `docs/plugins/`, such as `windows.md` or `../configure/keys.md`, and a line of the changelog has the form `- 0.2.0 (2027-01-31): What is new.`. `npm run versions` refuses changed code without a new version.
+[The page of a plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) is made from [the comment at the top of its file](plugin.md#describe-it-in-the-file) when the website is built. Write links as on a page in `docs/plugins/`, a folder that only the website has, such as `windows.md` or `../configure/keys.md`, and a line of the changelog has the form `- 0.2.0 (2027-01-31): What is new.`. `npm run versions` refuses changed code without a new version.
 
 ### An example that is drawn
 
-A code block `launcher` has what a person does, one step in each line. On the website it is a moving picture of the launcher, and elsewhere the steps can be read:
+A code block `launcher` has what a user does, one step in each line. On the website it is a moving picture of the launcher, and elsewhere the steps can be read:
 
 ````
 ```launcher
@@ -100,22 +100,41 @@ type 84 * 1.19 + 12
 
 ## Tests
 
-`tests/<name>.test.js` uses `setup([plugin("workbench"), plugin("<name>")], { services, settings })`
-from `tests/fakehost.js`. It returns `{ kernel, host, problems }`. `host.answers = (command,
-args) => ({ stdout })` answers `cl.exec`; `host.execs` records the calls. A person's actions:
-`kernel.enter({ query })`, `await tick()`, `await host.type(text)`, `await host.pick(label)`,
-`host.highlight(label)`, `kernel.press("cmd+k")`, `await host.escape()`. What is on screen:
-`host.labels()`, `host.view`. `host.escape()` in a question goes back one level, and
-`kernel.enter()` after it does not start afresh. Expected values come from hand calculation or a known output,
-never from the code under test, and each new test is seen failing once on broken code.
+This test opens the launcher, types, picks a row and reads the alert. Save it as `tests/myplugin.test.js`, beside a plugin `myplugin` that counts lines with `wc`:
+
+```js
+const { it } = require("node:test")
+const assert = require("node:assert/strict")
+const { setup, tick, plugin } = require("./fakehost.js")
+
+it("says how many lines there are", async () => {
+    const { kernel, host, problems } = setup([plugin("workbench"), plugin("myplugin")])
+    assert.deepEqual(problems, [])
+    host.answers = () => ({ stdout: "  3 /tmp/a\n" })
+    kernel.enter()
+    await tick()
+    await host.type("count")
+    await host.pick("Count Lines")
+    await tick()
+    assert.deepEqual(host.alerts, ["3 lines"])
+})
+```
+
+- `setup(plugins, { services, settings })` loads the plugins with a fake host.
+- `host.answers = (command, args) => ({ stdout })` answers `cl.exec`, and `host.execs` has the calls.
+- What the user does: `kernel.enter({ query })`, `await tick()`, `await host.type(text)`, `await host.pick(label)`, `host.highlight(label)`, `kernel.press("cmd+k")`, `await host.escape()`. In a question, `host.escape()` goes back one level, and `kernel.enter()` after it does not start afresh.
+- What is on the screen: `host.labels()` and `host.view`.
+- Expected values come from hand calculation or a known output, never from the code under test. See each new test fail once on broken code.
+
+### Checks on the real Mac
 
 What only the real Mac can show is a check in `tests/app/checks.js`, run by `npm run test:app`: a
-launcher inside Hammerspoon 2 on the real host, with the same person in front of it (`tests/person.js`)
+launcher inside Hammerspoon 2 on the real host, with the same user in front of it (`tests/person.js`)
 and no window. `launch(["workbench", "<name>"], { settings, runs })` loads only the plugins that are
 named, so nothing watches the Mac twice. A command runs only if `runs` names it; another that is
 picked is noted in `host.picked`, and so is what leaves the launcher, such as `system.copy` or `editor.open`,
 while its plugin is not loaded. A check gets no secrets. It may change only the files in the folder `files`, made by
-`run.js`. `needs(what, isThere)` skips a check where a program or a permission is missing. Titles of the person's own
+`run.js`. `needs(what, isThere)` skips a check where a program or a permission is missing. Titles of the user's own
 items stay out of its messages. Sources do run, so a check names only plugins whose lists read. `row(label)` and
 `until(what, read)` wait for an answer; there are no fixed pauses.
 
@@ -124,13 +143,13 @@ the field. They press no real key; `tests/app/keys.js` has the checks that are a
 front: `editor.write(text, [from, to])` selects a part of a text, `system.paste` replaces it, and `editor.read()` gives the
 result. With the plugin `voice` loaded, `host.say("open Safari")` is what the Spoon VoiceInput would have heard, and
 `host.listening` has the options it was given, or null while nothing listens. `files` in the options of `launch` writes
-files of the person, such as a snippet, and `await load()` reads the settings again after a check has changed them.
+files of the user, such as a snippet, and `await load()` reads the settings again after a check has changed them.
+
+### Checks with real keys
 
 `npm run test:keys` runs the checks of `tests/app/keys.js` with real keys in the real window, and those of
 `tests/app/realkeys.js`, which need it. So a check in `keys.js` has to work with both, and awaits `editor.write`. It takes
-the keyboard for a minute or two, moves the window of its file, and a dialog on the Mac asks for that each time. `-- "zellij,vpn"` runs only the checks with one of these words in
-their names. Nothing skips the dialog, and no answer
-means no. An agent never answers it: only the person at the Mac does. A file of the checks in TextEdit stays in front; the
+the keyboard for a minute or two, moves the window of its file, and a dialog on the Mac asks for that each time. `npm run test:keys -- "zellij,vpn"` runs only the checks with one of these words in their names. Nothing skips the dialog, and no answer means no. An agent never answers it: only the user at the Mac does. A file of the checks in TextEdit stays in front; the
 run stops when another app or document comes there, at `ctrl+alt+escape`, and at ctrl+c in the terminal.
 
 ## Where things are

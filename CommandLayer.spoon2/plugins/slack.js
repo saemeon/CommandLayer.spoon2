@@ -25,7 +25,7 @@
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `slackChat` (with `type`, `team`), `slackMessage` (with `url`).
- * - `slack.open` with `{ chat }`, `slack.openMessage` and `slack.copyLink` with `{ message }`; the sources `slack.chats` and `slack.messages`; off as shipped. Read only.
+ * - `slack.open` with `{ chat }`, `slack.openMessage` and `slack.copyLink` with `{ message }`; the sources `slack.chats` and `slack.messages`. Read only.
  */
 
 // Slack through its Web API (https://docs.slack.dev/apis/web-api/): your channels, the people, and a

@@ -25,12 +25,12 @@
  * | "yes" | The highlighted row runs. |
  * | "continue" | The highlighted row runs, and it listens for the next command. |
  * | "stop", "cancel", "wrong" | The list closes. |
- * | "no" | Nothing, because "go" is often heard as "no". It listens again. |
+ * | "no" | Nothing runs. "go" is often heard as "no", so it listens again. |
  * | anything else | It is taken as the next command. |
  *
  * What you mean is found by matchers, one after the other: a name, a row of a list, a prefix with a text, then Apple's language model. `voice.matchers` has their order. A [plugin](../write/more.md#a-matcher-for-what-you-say) can add one.
  *
- * `voice.languages` has the languages you speak, `en_US` at first. Each must be a language of Dictation in System Settings, Keyboard. `voice.silence` is how long you are quiet until it sends.
+ * `voice.languages` has the languages you speak, `en_US` by default. Each must be a language of Dictation in System Settings, Keyboard. `voice.silence` is how long you are quiet until it sends.
  *
  * ## Dictate
  *
@@ -40,9 +40,9 @@
  * { "key": "ctrl+alt+d", "global": true, "command": "voice.dictate" }
  * ```
  *
- * It waits twice as long for you to go on, and stops after five minutes. The text is pasted at the end, so it stays on the clipboard.
+ * It waits twice as long for you to go on as with a command, and stops after five minutes. The text is pasted at the end, so it stays on the clipboard.
  *
- * The text comes into a window first, where you can change it. Return writes it into the app, shift+return begins a new line, and escape throws it away. To write it at once, switch the setting `voice.confirm` off.
+ * The text comes into a window first, where you can change it. `return` writes it into the app, `shift+return` begins a new line, and `escape` throws it away. To write it at once, switch the setting `voice.confirm` off.
  *
  * These are off by default, and need VoiceInput 0.3 or newer. They are in the settings window under Voice, or in `settings.json`:
  *
@@ -55,7 +55,7 @@
  *
  * - `voice.words`: names and terms that it should know, 100 at most. Short ones work best.
  * - `voice.replace`: what it hears and what it writes for it. It looks for whole words, and capitals do not matter.
- * - `voice.cleanUp`: filler words go, and Apple's language model on this Mac corrects spelling and punctuation. The text comes about a second later. It needs macOS 27 with Apple Intelligence, and its terms accepted once with `sudo fm license`. If the model fails, only the filler words go, and you read why. Read the result: a model can make mistakes.
+ * - `voice.cleanUp`: filler words go, and Apple's language model on this Mac corrects spelling and punctuation. The text comes about a second later. It needs macOS 27 with Apple Intelligence, and you accept its terms once: run `sudo fm license` in a terminal. If the model fails, only the filler words go, and a message says why. Read the result: a model can make mistakes.
  * - `voice.mute`: the sound of the Mac is off while it listens.
  *
  * After an update of VoiceInput, the first press of the key builds its small program again.
@@ -66,7 +66,7 @@
  *
  * - 0.4.0 (2027-01-02): What you dictated comes into a window with several lines.
  * - 0.3.0 (2027-01-02): The launcher shows what you dictated first. `"voice.confirm": false` writes it at once, as before.
- * - 0.2.0 (2027-01-02): The setting `voice.confirm`.
+ * - 0.2.0 (2027-01-02): Adds the setting `voice.confirm`.
  *
  * ## For keys and plugins of your own
  *

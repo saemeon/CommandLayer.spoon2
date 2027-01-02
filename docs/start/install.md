@@ -14,10 +14,12 @@ The launcher runs in Hammerspoon 2, a free app that automates macOS with JavaScr
     })
     ```
 
-3. Quit Hammerspoon 2 and open it again. This loads the file, also after each later change.
+3. Quit Hammerspoon 2 and open it again. This loads the file. After a later change, run `Hammerspoon: Reload` in the launcher.
 4. Press `alt+space`, type a few letters, and press `return`.
 
-The launcher needs nothing else. Three other Spoons, which are add-ons for Hammerspoon, are recommended with it. They add a list with themes, voice and screen effects. To use them too, put this into `init.js` instead:
+If nothing happens, click Hammerspoon's icon in the Dock. Its console says what went wrong. Another app may also use `alt+space`: [give the launcher another key](../configure/keys.md).
+
+The launcher needs nothing else. We recommend three other Spoons with it. A Spoon is a package for Hammerspoon. These add a list with themes, voice and screen effects:
 
 ```js
 hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }) // a list with themes and a grid
@@ -29,7 +31,9 @@ hs.spoons.use("CommandLayer", {
 })
 ```
 
-[More Spoons](../extensions/spoons.md#load-a-spoon) work in the same way: add a line for each.
+Voice also needs the microphone and Apple's command line tools. To install these, run `xcode-select --install` in a terminal.
+
+[Add more Spoons](../extensions/spoons.md#load-a-spoon) in the same way, with a line for each.
 
 ## The start page
 
@@ -37,19 +41,25 @@ The start page opens by itself once, on the very first start. It shows the permi
 
 ## Permissions
 
-macOS asks for most of these when a feature first needs them. It never asks for Full Disk Access: switch that on in System Settings, Privacy & Security.
+macOS asks for most of these when a feature first needs them. It never asks for Full Disk Access. If you want the bookmarks and the history of your browser, switch it on in System Settings, Privacy & Security.
 
 - **Control of other apps**: their windows and menu items, the notifications on screen, and keys sent to an app. Its name depends on your macOS:
     - **System & App Protection Override** from macOS 27.3 on. There, "Accessibility" is a setting of its own for assistive technology, and the launcher does not need it. You can allow single apps only; the launcher then controls those and no others. What you allowed before 27.3 stays allowed.
     - **Device Control and Data Access** in macOS 27.0 to 27.2.
     - **Accessibility** in older versions.
 - **Automation**, per app: the browser (tabs), Finder, Terminal, Notes, Calendar, and System Events (restart, shut down, log out, dark mode).
-- **Files & Folders**, per folder: Downloads, Documents, Desktop and other disks, for the lists of files. A list [says so](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#when-macos-guards-a-folder) when a folder is not allowed.
+- **Files & Folders**, per folder: Downloads, Documents, Desktop and other disks, for the lists of files. If a folder is not allowed, the list says so: see [When macOS guards a folder](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#when-macos-guards-a-folder).
 - **Full Disk Access**: only for the browser's bookmarks and history.
 - **Data from other apps**: only for [what you copied before](https://saemeon.github.io/CommandLayer.spoon2/plugin-maccy.html), which Maccy keeps.
 - **Calendars** and **Reminders**: only for your events, and to list, add and complete reminders.
-- For a Spoon: the **Microphone** (VoiceInput), **Screen Recording** (TextCapture), the **Local Network** (WiiM), and **Notifications** (Timers), which you give in Hammerspoon's settings. Without it a timer only plays its sound.
+- For a Spoon: the **Microphone** (VoiceInput), **Screen Recording** (TextCapture), and the **Local Network** (WiiM). Timers needs **Notifications**, which you allow in Hammerspoon's settings. Without them a timer only plays its sound.
 
 ## Programs
 
 Some plugins call a program, such as ripgrep or `gh`. While it is missing, their commands are at the end of the list and say what they need. Pick one to see how to install it.
+
+## Update or remove
+
+To get a newer version, run `hs.spoons.update("CommandLayer")` in Hammerspoon's console, then `Hammerspoon: Reload` in the launcher.
+
+To remove the launcher, take its lines out of `init.js`, quit Hammerspoon 2 and open it again. Your settings stay in `~/.config/Hammerspoon2/commandlayer/`.

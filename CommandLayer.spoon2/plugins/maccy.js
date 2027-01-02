@@ -9,7 +9,7 @@
  * ```
  *
  * - `return` pastes the copy into the app in front, a text with its formatting. The copy is then on the clipboard.
- * - `cmd+k` has Copy, and what fits a link, a file or a text, such as Open in Browser or Translate. A text of more than 10,000 characters has only Paste and Copy.
+ * - `cmd+k` has `Copy`, and what fits a link, a file or a text, such as `Open in Browser` or `Translate`. A text of more than 10,000 characters has only Paste and Copy.
  * - `Clipboard History` opens Maccy's own window, where you pin and delete copies.
  *
  * It lists the 200 latest copies and all pinned ones. `maccy.limit` changes the number. The first 2,000 characters of a text are searched.
@@ -30,7 +30,7 @@
  *
  * - Kinds of rows: `maccyCopy`; its `text`, `url`, `file` and `folder` rows have the copy's number in `maccyCopy`.
  * - Context keys: `maccyInstalled`.
- * - `maccy.open`; the **Clipboard** picker, read from Maccy's database. Its sources are searches, so `cl.getRows` and questions do not reach them, and its rows leave nothing behind (see Row).
+ * - `maccy.open`; the list **Clipboard**, read from Maccy's database. Its sources are searches, so `cl.getRows` and questions do not reach them, and its rows leave nothing behind (see [Row](../write/reference.md#row)).
  */
 
 // Maccy's clipboard history: as rows here, read from Maccy's database, and in Maccy's own window.

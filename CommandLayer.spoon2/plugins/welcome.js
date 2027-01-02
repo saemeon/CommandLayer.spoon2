@@ -1,7 +1,7 @@
 /**
  * ## For keys and plugins of your own
  *
- * - `welcome.open`: the start page. It lists what the plugins declare (`requires`, off as shipped) and `host.permissions`.
+ * - `welcome.open`: the start page. It lists what the plugins declare (`requires`) and `host.permissions`.
  *
  * ## Changelog
  *

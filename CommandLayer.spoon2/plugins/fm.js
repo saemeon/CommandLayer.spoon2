@@ -1,5 +1,7 @@
 /**
- * **Do What I Say** takes a sentence that names no command, such as "make it darker". Words that several names have, such as "screen", open the search. Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also pick `Do What I Say` and type the sentence.
+ * **Do What I Say** runs the command that you describe in your own words, such as "make it darker". Pick it and type the sentence. With the Spoon VoiceInput you can also say it. If a word is in several names, such as "screen", the search opens instead. Apple's language model on this Mac picks the command, and nothing is sent anywhere.
+ *
+ * Switch this plugin on first. It needs macOS 27 with Apple Intelligence. Accept the terms of the model once: run `sudo fm license` in a terminal.
  *
  * ```launcher
  * # A sentence in your own words finds the command
@@ -9,7 +11,7 @@
  * press return
  * ```
  *
- * You see what was picked before it runs. Press `return`, or say it as above. `"fm.askFirst": false` runs it at once.
+ * You see what was picked before it runs. Press `return` to run it. `"fm.askFirst": false` runs it at once.
  *
  * ## For keys and plugins of your own
  *

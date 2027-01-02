@@ -1,10 +1,10 @@
 /**
- * - Tiles need version 0.5 of the Spoon or newer. A list of commands becomes tiles with `"presenter": "keyPanel"`: see [Lists of commands](../configure/lists.md#lists-of-commands).
- * - They have the theme of [the list](richchooser.md): `richchooser.theme` and `richchooser.lightTheme`. The display of [Voice](voice.md) has it too, with VoiceInput 0.2 or newer.
+ * - `"presenter": "keyPanel"` shows a list of commands as tiles: see [Lists of commands](../configure/lists.md#lists-of-commands). This needs version 0.5 of the Spoon or newer.
+ * - The tiles have the theme of [the list](richchooser.md): `richchooser.theme` and `richchooser.lightTheme`. The display of [Voice](voice.md) has it too, with VoiceInput 0.2 or newer.
  *
  * ## For keys and plugins of your own
  *
- * - The presenters `chooser`; `richChooser` and `grid`; `keyPanel`. Each of the last two plugins needs its Spoon.
+ * - The presenter `keyPanel`, which needs the Spoon KeyPanel.
  */
 
 // The Key Panel, drawn by the Spoon KeyPanel through `host/keypanel.js`.

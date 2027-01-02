@@ -11,13 +11,13 @@
  *
  * ## A key and the separator
  *
- * [Append to Clipboard](#collecting-quotes) has no key at first. This one, in `keybindings.json`, works in every app:
+ * [Append to Clipboard](#collecting-quotes) has no key by default. This one, in `keybindings.json`, works in every app:
  *
  * ```json
  * { "key": "ctrl+alt+c", "command": "selection.appendToClipboard", "global": true }
  * ```
  *
- * What stands between two texts is a setting, a blank line at first. `\n` is a new line:
+ * What stands between two texts is a setting, a blank line by default. `\n` is a new line:
  *
  * ```json
  * "selection.appendSeparator": "\n\n---\n\n"

@@ -1,6 +1,6 @@
 # How it works
 
-**Commands act on items.** An item is a thing such as an app, a window, a file or a browser tab. A command opens it, moves it or sends it. Some commands need no item, such as Lock Screen.
+**Commands act on items.** An item is a thing such as an app, a window, a file or a browser tab. A command opens it, moves it or sends it. Some commands need no item, such as `Lock Screen`.
 
 Everything that the launcher can find is an item in its **catalog**. An item has a **kind**, such as `app` or `file`. Most commands are in the catalog too, as items of the kind `command`, so you can find them in the same way. Whatever you type, say or press ends in one command, or in nothing.
 
@@ -12,9 +12,9 @@ Everything that the launcher can find is an item in its **catalog**. An item has
 
 There are several ways to a command, and one way from there on. A script or an [event](../automate/events.md#commands-on-an-event) can run one too. Each rule below has its place on this way.
 
-- [The parts](#the-parts) and [who decides what](#who-decides-what)
+- [The parts](#the-parts), [who decides what](#who-decides-what) and [where the limits are](#where-the-limits-are)
 - [Loading](#loading), [opening](#opening), [finding](#finding), [picking](#picking), [running](#running-a-command)
-- [Conditions and requirements](#conditions-and-requirements)
+- [Conditions and requirements](#conditions-and-requirements), and [how to write them](#how-to-write-them)
 - [Keys](#keys), [voice](#voice), [settings and mistakes](#settings-and-mistakes)
 
 ## The parts
@@ -33,10 +33,10 @@ Both rows are items. Mail is an app, and `Send by Email` is a command. These par
 | Part | Here | In general |
 | --- | --- | --- |
 | **Item** | Mail | One thing in the catalog. It has a kind, here `app`. A plugin chooses the words for its kinds. Nothing can be done with an item that has no kind, except what its pick does. |
-| **Command** | Open, and with `cmd+k` also Quit and Hide | What runs. Most are shown as an item too, so `cmd+k` works on them, for example to give one a key. |
+| **Command** | `Open`, and with `cmd+k` also `Quit` and `Hide` | What runs. Most are shown as an item too, so `cmd+k` works on them, for example to give one a key. |
 | **Argument** | which app to quit | What a command needs to know, often an item. |
 | **Source** | `apps`, which finds the apps on your Mac | Where items come from. |
-| **List** | what you look at: the first list, Root | It shows the items of some sources, or a fixed set of commands, some with a prefix. It can be drawn in its own way, such as a grid. The settings call it a picker, as VS Code does. |
+| **List** | what you look at: the first list, Root | It shows the items of some sources, or a fixed set of commands. Some lists have a prefix. It can be drawn in its own way, such as a grid. The settings call it a picker, as VS Code does. |
 | **Context** | Mail is running | What is true now, about your Mac or about an item. It is made of **context keys**: facts with a name. `tailscaleOn` is about your Mac, `appRunning` about an item. |
 | **Condition** | Quit is offered only while the app runs | A test of the context, written in `when`. |
 | **Requirement** | none here; for `Connect` the VPN's program is one | A condition that must be true before a command runs, written in `requires`. Another command can make some of them true. |
@@ -50,7 +50,7 @@ flowchart LR
     fact["<b>Context</b><br>is Mail running?"] -- "decides if it is offered" --> quit
 ```
 
-A **plugin** brings such parts along. The plugin Apps brings the item, the commands, the source and the context key above. It has no list of its own: it adds its items to Root, as many plugins do.
+A **plugin** brings such parts along. The plugin Applications brings the item, the commands, the source and the context key above. It has no list of its own: it adds its items to Root, as many plugins do.
 
 **Plugins fit together without knowing each other.** Mail says "I am an `app`", and Quit says "I take an `app`". That is enough for `cmd+k` to offer it. In the same way `Send with AirDrop` is offered on every file, whichever plugin found the file. If you write a command that takes an `app`, it is under `cmd+k` on Mail too. A source also says which kinds it gives (`kinds`). Only then is it asked when a command needs such an item.
 
@@ -58,12 +58,12 @@ The other words you meet build on these parts:
 
 | Word | What it is | Example |
 | --- | --- | --- |
-| Action | a command, offered for an item | Quit, on Mail |
+| Command on a row | a command that `cmd+k` offers for an item | `Quit`, on Mail |
 | Keybinding | a key for a command | `ctrl+alt+q` for Quit |
 | Question | a list or a field for what a command still needs | the repository, for `Git: Pull` |
 | Fallback | a command that takes your text when nothing matches | `Search the Web for …` |
 
-Much of what the launcher does is no part of the core, but made of these parts. Favorites are an example: `Add to Favorites` is a command that takes almost any item, a source gives your favorites, and Root shows them first.
+Much of what the launcher does is no part of the core, but made of these parts. Favourites are an example: `Add to Favorites` is a command that takes almost any item, a source gives your favourites, and Root shows them first.
 
 ## Who decides what
 
@@ -78,7 +78,7 @@ Much of what the launcher does is no part of the core, but made of these parts. 
 | How the work is done | the tool |
 | Names, keys, and what is switched off | you |
 
-The **core** connects these parts and keeps the order of the steps. It knows no app and no tool, and it never calls Hammerspoon: the **host** does that for it. Ranker and presenter come from plugins and can be replaced. If one of them fails, the core goes on without it.
+The **core** connects these parts and keeps the order of the steps. It knows no app and no tool, and it never calls Hammerspoon: the **host** does that for it. The **ranker**, which orders the rows, and the **presenter**, which draws the list, come from plugins. You can replace both. If one of them fails, the core goes on without it.
 
 ## Where the limits are
 
@@ -130,9 +130,9 @@ All of this happens again when you save one of your JSON files. A changed plugin
 
 - The launcher opens with the first list, which is `quickOpen.defaultPicker`.
 - In the first list, a text that starts with a prefix shows the list of that prefix. If several lists fit, the longest prefix wins. A command can have a prefix too. It counts only if no list fits.
-- A list that an item opens, the actions of an item and a question are each one level. `escape` goes back one level. A click on another app closes everything.
+- A list that an item opens, the commands on an item and a question are each one level. `escape` goes back one level. A click on another app closes everything.
 - If you close the first list without a pick, your text is there again for 90 seconds (`quickOpen.preserveInput`).
-- While the launcher is open, it keeps what it knows about your Mac: such a context key is read when it is first needed, and again only when a command changes or requires it. A fact about an item is read for each item.
+- While the launcher is open, it keeps what it knows about your Mac. It reads a context key when it first needs it, and again only when a command changes or requires it. It reads a fact about an item for each item.
 
 ## Finding
 
@@ -163,15 +163,15 @@ The settings are under [Search and ranking](../configure/search.md).
 
 ## Picking
 
-| The item names | Return does this |
+| The item names | `return` does this |
 | --- | --- |
 | a list | opens it |
 | a command | runs it |
-| nothing | shows its actions |
+| nothing | shows the commands on it |
 
 - `shift+return` does the same and keeps the launcher open.
-- `cmd+k` shows the actions: those for this kind of item first, then those for any item.
-- `tab` selects several items. Return then shows the actions that take several.
+- `cmd+k` shows the commands on the item: those for this kind of item first, then those for any item.
+- `tab` selects several items. `return` then shows the commands that take several.
 - `cmd+shift+k` shows the commands that take the text you typed.
 - The pick is remembered for the order at once, also if you then leave the question. `Run without History` remembers nothing.
 
@@ -195,12 +195,12 @@ flowchart TD
 
 ![Git: Checkout to… is picked, and the launcher asks for the repository and then for the branch](https://saemeon.github.io/CommandLayer.spoon2/example-git-1.svg)
 
-Escape and "no" go back to the question before. If there was none, nothing runs.
+`escape` and "no" go back to the question before. If there was none, nothing runs.
 
 **An argument** gets the first of these that there is:
 
 1. a value that the key, the item or the call gives
-2. the item that you picked, or the highlighted one if you pressed a key. If the highlighted item has the right kind but cannot be used, a message says so and nothing runs. An item of another kind is ignored: with Mail highlighted, a key for "Close Window" closes the window in front
+2. the item that you picked, or the highlighted one if you pressed a key. If the highlighted item has the right kind but cannot be used, a message says so and nothing runs. An item of another kind is ignored: with Mail highlighted, a key for `Window: Close` closes the window in front
 3. the text you typed, if the command was offered for that text
 4. what is in front of you (`current`), such as the window. After a pick, only if the command prefers it
 5. nothing, if the argument is optional
@@ -251,7 +251,15 @@ What happens with a requirement depends on its context key:
 | `key in other`, `key not in other` | the other value is a list that has it, or does not |
 | `!a`, `a && b`, `a \|\| b`, `( )` | as you expect |
 
-A name stands for the first of these that exists: a fact about the open list (`hasQuery`, `activePicker`), the kind of the item (`viewItem`), a setting (`config.<setting>`), a context key, or a field of the item. You can [add context keys of your own](../configure/requirements.md).
+A name stands for the first of these that exists:
+
+1. a fact about the open list (`hasQuery`, `activePicker`)
+2. the kind of the item (`viewItem`)
+3. a setting (`config.<setting>`)
+4. a context key
+5. a field of the item
+
+You can [add context keys of your own](../configure/requirements.md).
 
 ## Keys
 
@@ -261,8 +269,8 @@ A name stands for the first of these that exists: a fact about the open list (`h
 - `"command": "-<id>"` takes a key away.
 - In the open launcher, a key gives its command the highlighted item.
 - While a question is open, only the launcher's own keys work, such as `cmd+k`.
-- A sequence such as `ctrl+alt+k m` needs `global`. After the first key, tiles show what can follow.
-- A global key is taken from every app, also where its `when` is false. A modifier by itself, such as `shift shift`, is taken from none.
+- A sequence such as `ctrl+alt+k m` needs `global` and the Spoon KeyPanel. After the first key, tiles show what can follow.
+- A global key is taken from every app, also where its `when` is false. A modifier by itself, such as `shift shift`, still works in the other apps.
 
 ## Voice
 

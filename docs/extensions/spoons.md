@@ -2,14 +2,14 @@
 
 Extensions add commands, lists and settings to the launcher. There are two kinds:
 
-- A **plugin** comes with the launcher. You switch it on or off.
-- A **Spoon** is an add-on for Hammerspoon, which also works without the launcher. You load it in your `init.js`.
+- A **plugin** runs inside the launcher. Most come with it, and you switch each one on or off. You can also add your own.
+- A **Spoon** is a package for Hammerspoon, which also works without the launcher. You load it in your `init.js`.
 
 [All extensions](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) says what each one does and what it needs. You can also [write one](../write/plugin.md).
 
 ## Switch a plugin on or off
 
-Most plugins are on by default. Use the page Plugins of the settings window, or write the name of the plugin into `settings.json`:
+Most plugins are on by default. Use the page Plugins of the settings window, or write the name of the plugin into `settings.json`, which `Open Settings (JSON)` opens:
 
 ```json
 "slack.enabled": true
@@ -28,7 +28,7 @@ These go well with the launcher:
 | [ScreenEffects](https://saemeon.github.io/CommandLayer.spoon2/spoon-ScreenEffects.html) | Confetti and other effects on the screen |
 | [KeyPanel](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html) | Tiles for the media controls and for key sequences |
 
-Write a line for each one that you want into `init.js`, and reload Hammerspoon:
+Write a line for each one that you want into `init.js`, and run `Hammerspoon: Reload`:
 
 ```js
 hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" })
@@ -57,4 +57,4 @@ Extensions that open a file, run a command line or open an address use these app
 - `editor.application`: the editor that opens files and folders: `code`, `cursor`, `zed` or `subl`. `auto` (default) takes the first one installed.
 - `terminal.application`: the terminal that runs commands: `terminal` (default), `wezterm`, `kitty` or `alacritty`.
 - `browser.application`: the bundle id of the browser that opens addresses. If it is empty, the launcher uses your default browser.
-- `browser.searchUrl`: where `Search the Web` goes. `%s` is your text.
+- `browser.searchUrl`: where `Search the Web` goes. `%s` is your text. The default is `https://duckduckgo.com/?q=%s`.

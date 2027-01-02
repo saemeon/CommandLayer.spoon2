@@ -11,7 +11,7 @@
  * type lisbon
  * ```
  *
- * New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers. In Safari, New Private Window is found by its English name in the menu.
+ * `New Tab`, `New Window` and `New Private Window` work from any app, in Safari and in Chromium browsers. They use the browser in front. If no browser is in front, they use your default browser. In Safari, `New Private Window` is found by its English name in the menu.
  *
  * `Search Google Scholar` asks for a text and searches for it. GitHub, npm, MDN and Stack Overflow have a search too, and you can [change these links or add your own](quicklinks.md#your-own-links). A link can go to its tab when the page is open already, or open in an app that you choose.
  *
@@ -23,7 +23,7 @@
  *
  * - Kinds of rows: `tab`, `url` (with `url`).
  * - Context keys: `activeTab`, `url`, `pageTitle`.
- * - `browser.open` with `{ page, application, revealIfOpen }` (a bundle id in place of the browser; go to the tab that shows the page), `browser.searchWeb`; the **History** picker is not in the entry picker, and its rows save no URL.
+ * - `browser.open` with `{ page, application, revealIfOpen }` (a bundle id in place of the browser; go to the tab that shows the page), `browser.searchWeb`; the list **History** is not in the first list, and its rows save no URL.
  */
 
 // The tabs of Safari and Chromium browsers, the bookmarks and history of Chromium browsers,

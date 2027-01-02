@@ -1,5 +1,5 @@
 /**
- * `AI: Ask` asks for a question and passes it on. `Ask about Selected Text…` asks about the selected text, with one of the questions on a list or your own. Typed text that finds nothing can go to an AI too. Both ask Claude, until you [choose another service](#the-service-and-the-questions) or change the list of questions. `Claude: Ask`, `ChatGPT: Ask`, `Gemini: Ask` and `Perplexity: Ask` each ask that one.
+ * `AI: Ask` asks for a question and passes it on to an AI. `Ask about Selected Text…` asks about the selected text, with a question from a list or one of your own. A text that finds nothing in the launcher can go to the AI too. All three ask Claude by default. You can [choose another service and other questions](#the-service-and-the-questions). `Claude: Ask`, `ChatGPT: Ask`, `Gemini: Ask` and `Perplexity: Ask` always ask their own service.
  *
  * ```launcher
  * # A question about the selected text is picked from a list

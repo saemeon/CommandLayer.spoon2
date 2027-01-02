@@ -26,7 +26,7 @@
  * | Insert Snippet for File…, Copy Snippet for File… | On a file's row: a snippet with the name or path of a file in it |
  * | Insert Project Snippet…, Copy Project Snippet… | On a project's row: a snippet of that project |
  *
- * - **Gaps.** The launcher asks for `$1`, `${2:name}` and `${3|a,b|}` first, all in one window, and then pastes. In VS Code you go from gap to gap with tab; that is not possible in another app. `$0` is where the cursor goes, up to 500 signs back.
+ * - **Gaps.** The launcher asks for `$1`, `${2:name}` and `${3|a,b|}` first, all in one window, and then pastes. In VS Code you go from gap to gap with tab; that is not possible in another app. After that, the cursor goes to `$0`, if at most 500 characters follow it.
  * - **Variables.** Those of VS Code, such as `${CLIPBOARD}`, `${TM_SELECTED_TEXT}`, `${CURRENT_YEAR}` and `${UUID}`. An empty one takes its default: `${CLIPBOARD:nothing}`. Changes such as `${1/(.*)/${1:/upcase}/}` work as in VS Code.
  * - **Added here:** every context key, such as `${pageTitle}`, and [dates](../configure/entries.md#placeholders) such as `${date+7d:D MMMM}`.
  * - `include` and `exclude` say for which files a snippet with a file's name is, for example `["*.md"]`.

@@ -1,6 +1,8 @@
 /**
+ * Name a command line in the settings, and it is a row that runs it. It can also fill a list:
+ *
  * ```launcher
- * # After a word of your own, here papers, the lines that a command prints are rows
+ * # Type papers, and each line that a command prints is a row
  * type papers bees
  * press down
  * ```
@@ -14,7 +16,7 @@
  * ]
  * ```
  *
- * - A [placeholder](../configure/entries.md#placeholders) is written as one quoted word, so that no text can run as a command. Do not put quotes around it: inside quotes, backticks, a comment, `$((…))` or a here-document the command does not run, and the launcher says so.
+ * - A [placeholder](../configure/entries.md#placeholders) is written as one quoted word, so that no text can run as a command. Do not put quotes around it. Inside quotes, backticks, a comment, `$((…))` or a here-document the command does not run, and the launcher says so.
  * - `output`: `"alert"` shows the last line for a moment, `"window"` all of it.
  *
  * A command with more than one question asks them together, in a small window. `return` runs it, `escape` leaves it. `"form.enabled": false` asks one after the other in the launcher.

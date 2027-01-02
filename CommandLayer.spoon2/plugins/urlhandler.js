@@ -8,7 +8,7 @@
  * ## For keys and plugins of your own
  *
  * - Context keys: `canHaveLink`.
- * - A `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; `urlhandler.copyLink` with `{ row }` copies the URL of a command's row, and asks before it adds the command to that list; off as shipped.
+ * - A `hammerspoon2://commandlayer?command=<id>&args=<JSON object>` URL runs a command listed in `urlhandler.commands`; `urlhandler.copyLink` with `{ row }` copies the URL of a command's row, and asks before it adds the command to that list.
  */
 
 // Runs a command from a hammerspoon2://commandlayer?command=<id>&args=<JSON object> URL, so

@@ -1,10 +1,10 @@
 # Lists
 
-You can give a list a prefix, change what it shows, and make lists of your own. The page Lists of the settings window does most of this. In `settings.json` the setting is `pickers`, since a list is called a picker there.
+You can give a list a prefix, change what it shows, and make lists of your own. The page Lists of the settings window does most of this. In `settings.json` the setting is `pickers`, since a list is called a picker there. The file can have `"pickers"` only once: if it is there already, add only the lines inside it.
 
 ## A prefix of your own
 
-Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix at first. Give one to the lists that you open most, in the settings window or here. The names are in the last column of [All lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html):
+Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix by default. Give one to the lists that you open most, in the settings window or here. The names are in the last column of [All lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html):
 
 ```json
 "pickers": {
@@ -37,7 +37,7 @@ The first list is `root`. Its `sections` say what comes first while nothing is t
 ```
 
 - A source is where rows come from, such as your projects or the tabs of your browser. Here it has to be a part of the list.
-- Each shows 3 rows, unless `limit` says another number.
+- Each section shows 3 rows. `limit` sets another number.
 - Your sections replace the shipped ones, which are Next Event and Favorites. Keep those that you want.
 
 ## A list of your own
@@ -123,7 +123,7 @@ Two such lists come with the launcher. `Media: Show Controls` (`media.controls`)
 
 ## Home
 
-The Home list (View: Show Home) leads to other lists. Its rows are yours to set. `sound` is the list made [above](#lists-of-commands):
+The list **Home** (`View: Show Home`) leads to other lists. Its rows are yours to set. `sound` is the list made [above](#lists-of-commands):
 
 ```json
 "pickers": {

@@ -17,7 +17,7 @@
  *
  * ## For keys and plugins of your own
  *
- * - The presenters `chooser`; `richChooser` and `grid`; `keyPanel`. Each of the last two plugins needs its Spoon.
+ * - The presenters `richChooser` and `grid`, which need the Spoon RichChooser.
  */
 
 // The searchable list, drawn by the Spoon RichChooser through `host/richchooser.js`.

@@ -17,7 +17,7 @@ bindings: {
 },
 ```
 
-- `message`: the name of the row, after that of the Spoon. Without one, the action's name is written as words.
+- `message`: the title of the command, shown after the name of the Spoon. Without one, the name in `bindings` is written as words.
 - `icon`: `{ symbol }`, `{ app }`, `{ file }` or `{ path }`, as in a row of a plugin.
 - `keywords`: other words that find it.
 
@@ -40,13 +40,13 @@ module.exports = {
 - Keep what the Spoon does apart from how it looks in the launcher. `commandLayer` calls the Spoon; the rest of the Spoon does not know the launcher, and works without it.
 - The plugin has its settings, its switch and its page in the settings window, like any other.
 - A Spoon for several services can bring a plugin for each: `commandLayer: [(cl) => plex(cl), (cl) => radarr(cl)]`.
-- The actions in `bindings` stay in the list too, and the texts, numbers and switches of the Spoon are [settings](../extensions/spoons.md#load-a-spoon) also without a plugin.
+- The actions in `bindings` stay in the list too, and the texts, numbers and switches of the Spoon are [settings of the plugin Other Spoons](https://saemeon.github.io/CommandLayer.spoon2/plugin-spoons.html), also without a plugin of their own.
 - It does not matter whether the Spoon is loaded before or after the launcher.
 - A name is used once. The first plugin with a name keeps it, in [the order of loading](../use/how-it-works.md#loading), and a second one is shown as a problem.
 
 ## From a plugin to a Spoon
 
-Ask: would someone use this on a hotkey, without the launcher? Then write that part without `cl`, as functions that call `hs` and give back a value. The plugin only connects them to the launcher. Such a part can become a Spoon at any time. A plugin that only lists things or passes them on needs none of this.
+Ask: would someone use this with a key, without the launcher? Then write that part without `cl`, as functions that call `hs` and give back a value. The plugin only connects them to the launcher. Such a part can become a Spoon at any time. A plugin that only lists things or passes them on needs none of this.
 
 Here is a Spoon that keeps the Mac awake. `Caffeine.spoon2/init.js` does the work and does not know the launcher:
 
@@ -124,11 +124,11 @@ The website lists the [Spoons](https://saemeon.github.io/CommandLayer.spoon2/ext
  *
  * ## How to use it
  *
- * `caffeine ` opens the switch. Press Return to keep the Mac awake.
+ * `caffeine ` opens the switch. Press `return` to keep the Mac awake.
  */
 ```
 
-- The page has this text, then the actions, commands, lists and settings of the Spoon.
+- The page has this text, then the commands, lists and settings of the Spoon.
 - The website reads your files and does not run them. So it shows only what is written out: a `title: "Keep Awake"`, but not a title that a function makes. It finds the file by the `require` in your `init.js`.
 - HTML is shown as text. A picture has to be in the folder of your Spoon, and a link has to start with `https://`.
-- The website is built once a week, so a change can take a week to show.
+- The website reads your Spoon at least once a week, so a change can take a week to show.

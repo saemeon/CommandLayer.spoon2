@@ -9,7 +9,7 @@
  * press down
  * ```
  *
- * **Folders** finds folders only, by name or by a path. The folder with that very name comes first, and one near your home folder before one deep down.
+ * **Folders** finds folders only, by name or by a path. A folder with exactly the name that you typed comes first. Of the others, those near your home folder come first.
  *
  * `Show Newest in Folder` lists what is in a folder by date: what was changed last comes first. It takes the folder in front in Finder, and it is under `cmd+k` on any folder. To see every typed path in this order, set `"files.folderOrder": "date"`.
  *
@@ -38,17 +38,15 @@
  *
  * None of them replaces a file that is there.
  *
- * For your first template, run `Open Templates Folder` and put a file into the folder that opens. Any kind of file works. In a text, [placeholders](../configure/entries.md#placeholders) such as `${date}` and `${input:Name of the client}` are filled in. A Word document is copied as it is.
- *
- * The settings `files.templatesFolder` and `files.afterNew` change [where the templates are and what happens with a new file](#settings-for-new-files).
+ * For your first template, run `Open Templates Folder` and put a file into the folder that opens. Any kind of file works. In a text, [placeholders](#settings-for-new-files) such as `${date}` and `${input:Name of the client}` are filled in. A Word document is copied as it is.
  *
  * ## Downloads
  *
- * **Downloads** lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). `Open Latest Download` opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
+ * **Downloads** lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). `Open Latest Download` opens the first of them. With `cmd+k` on any file, `Copy` puts the file itself on the clipboard, and `Move to…` moves it into a folder that you pick.
  *
  * ## Settings for new files
  *
- * `New File from Template…` copies a file from `templates/` in [the launcher's folder](../configure/settings.md#files). Each file there is a template, and so is a document that macOS keeps as a folder.
+ * Each file in `templates/`, in [the launcher's folder](../configure/settings.md#files), is a template. So is a document that macOS keeps as a folder. This takes the templates from another folder, and opens a new file in your code editor:
  *
  * ```json
  * "files.templatesFolder": "~/Documents/Templates",
@@ -56,7 +54,7 @@
  * ```
  *
  * - `files.afterNew` says what happens with a new file, also an empty one: `open` (default) opens it in its default app, `edit` in your code editor, and `reveal` shows it in Finder.
- * - In a text, the [placeholders](../configure/entries.md#placeholders) are filled in. One that the launcher does not know stays, such as `${HOME}` in a script. One that it knows is always filled in, such as `${url}`. If it has no value, such as `${selectedText}` with nothing selected, you read so and no file is made.
+ * - In a text, the [placeholders](../configure/entries.md#placeholders) are filled in. One that the launcher does not know stays, such as `${HOME}` in a script. One that it knows is always filled in, such as `${url}`. If it has no value, such as `${selectedText}` with nothing selected, a message says so and no file is made.
  * - A key can make a file from one template: `"command": "files.newFileFromTemplate", "args": { "template": "Letter.docx" }`. It asks for the rest.
  *
  * ## When macOS guards a folder

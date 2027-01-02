@@ -1,6 +1,6 @@
 # Your own entries
 
-Each of these plugins has entries of your own, in a setting or a file:
+You can add your own links, texts, command lines and scripts without writing a plugin. Each kind belongs to one plugin:
 
 | You want | Plugin |
 |---|---|

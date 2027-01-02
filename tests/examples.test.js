@@ -47,4 +47,10 @@ describe("the examples of the plugins", () => {
         // Without the pictures the steps are there as text.
         assert.match(site()["plugin-git.html"], /type checkout/)
     })
+
+    it("have the warnings of GitHub as warnings", () => {
+        const page = site()["automate-events.html"]
+        assert.match(page, /<blockquote class="warning">\s*<p><strong>Warning<\/strong><\/p>/)
+        assert.ok(!page.includes("[!WARNING]"))
+    })
 })

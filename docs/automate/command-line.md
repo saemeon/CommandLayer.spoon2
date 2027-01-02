@@ -13,15 +13,25 @@ Use the address, above all for an agent. **The list limits an agent only while `
 
 ## The limited way
 
-`open` opens [the address of a command](events.md#the-address-of-a-command). This adds a reminder, once `calendar.addReminder` is in the list. `jq` encodes the arguments:
+First switch on the plugin URL Handler and name the commands that may run, in `settings.json`:
+
+```json
+"urlhandler.enabled": true,
+"urlhandler.commands": ["calendar.addReminder"]
+```
+
+> [!WARNING]
+> Any web page can open such an address too, with arguments of its own. So never allow a command that runs what its arguments say, such as `shell.run`.
+
+`open` then opens [the address of a command](events.md#the-address-of-a-command). This adds a reminder. `jq` encodes the arguments:
 
 ```bash
 args='{"text":"Call Anna & Ben tomorrow at 9"}'
 open "hammerspoon2://commandlayer?command=calendar.addReminder&args=$(printf %s "$args" | jq -sRr @uri)"
 ```
 
-- `args` is a JSON object. Leave `&args=…` out for a command that needs none.
-- The address that `Copy Link` copies has arguments only when the item has some. Otherwise look on [the page of the plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), under "For keys and plugins of your own", or at `args` in the code of the plugin.
+- `args` is a JSON object. If a command needs no arguments, leave out `&args=…`.
+- The address that `Copy Link` copies has arguments only when the item has some. Otherwise look on [the page of the plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), under `For keys and plugins of your own`, or at `args` in the code of the plugin.
 - Nothing comes back. The caller cannot read a list, and does not learn if the command worked. You see a message on the screen when an address is refused, and for most failures of a command.
 
 ## The full way

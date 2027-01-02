@@ -8,7 +8,7 @@
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `picker`.
- * - The `?` picker; its rows run `quickOpen` with `{ query }`; the entry picker shows the pickers among them once something is typed.
+ * - The `?` picker; its rows run `quickOpen` with `{ query }`; the first list shows the pickers among them once something is typed.
  */
 
 // `?`: every list there is, with its prefix when it has one, as VS Code's Quick Open has it. Built

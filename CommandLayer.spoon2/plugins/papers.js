@@ -12,7 +12,9 @@
  * - `Open PDF on arXiv`, for a paper of arXiv.
  * - `Find in Zotero` shows it in your library. A paper that is there already also has its own row, with its title.
  *
- * **Papers** with nothing typed lists the paper that you selected, else the one of the page in front, else the one you copied. So do the commands, such as `Paper: Copy BibTeX`, so you can give one a key. They are also under `cmd+k` on a tab, a link and a text that names one paper, for example the selected text in `context `. In a longer text a DOI is found too, such as at the end of a reference. **Papers** also says when the paper is not in your Zotero library.
+ * **Papers** with nothing typed lists one paper: the one you selected, else the one of the page in front, else the one you copied. It also says when the paper is not in your Zotero library.
+ *
+ * The commands, such as `Paper: Copy BibTeX`, take the same paper, so you can give one a key. They are also under `cmd+k` on a tab, a link and a text that names one paper. A DOI is found in a longer text too, such as at the end of a reference.
  *
  * | What is read | Example |
  * | --- | --- |

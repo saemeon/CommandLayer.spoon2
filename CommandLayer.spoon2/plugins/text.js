@@ -4,7 +4,7 @@
  * - `Copy Hash…` copies the SHA-256, SHA-512, SHA-1 or MD5 of the selected text, or of the file selected in Finder. `Paste UUID` pastes a new one.
  * - `Count Words` shows the words, characters and lines of the selected text, or of the text that you copied.
  * - `Generate Password` copies a new password of 20 characters. It is not shown. It is marked as private, as password managers do it, so a clipboard history such as Maccy leaves it out. `text.passwordLength` and `text.passwordSigns` change what it is made of.
- * - `Paste as Plain Text` pastes what you copied without its formatting. `Paste as Markdown` keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After both, the clipboard holds the pasted form.
+ * - `Paste as Plain Text` pastes what you copied without its formatting. `Paste as Markdown` keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After either command, the clipboard holds the text as it was pasted.
  *
  * ```launcher
  * # Each form of the selected text is shown before you pick one

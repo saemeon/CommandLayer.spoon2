@@ -17,7 +17,7 @@ How we write and review the README, the pages, and the texts in extensions. Brea
 |---|---|
 | README | What it is, a picture, how to install it, what it does, how it works in short, links to the pages |
 | For users | What you can do and the quickest way. Then one chapter for each task, the most common first |
-| Of an extension | One sentence on what you type and what you get. An example. One chapter for each task, and for a setting only if its description is not enough. `Changelog` and `For keys and plugins of your own` last |
+| Of an extension | Its description: one sentence on what you get, and what you type for it. A small extension needs no more. Then an example, and one chapter for each task, and for a setting only if its description is not enough. `Changelog` and `For keys and plugins of your own` last |
 | For authors | What you will make. A small, complete example that works. Its parts explained. Then one chapter for each addition |
 | How it works | The terms, one example followed through, then the rules |
 | Reference | One line on what it covers. Tables for fields: meaning, values, default. Short paragraphs for what involves several fields |
@@ -46,11 +46,11 @@ Leave out a part that does not apply. Keep the kinds apart: a page for users doe
 ## Form
 
 - **Headings** name a task or a thing, in sentence case. Keep them where you can, since links use them.
-- **Examples** come before the explanation. They are short, real and can be copied. One sentence says what the example does.
+- **Examples** come early: one or two sentences, the example, then the details. They are short, real and can be copied. One sentence says what the example does.
 - **Steps in order** are a numbered list, one step each. Other lists have bullets. Tables are for things with the same fields.
 - **Settings** have their meaning, their values and their default.
 - **Code style** is for what you type, press or look for by name: commands, keys, settings, ids, files and values. `Lock Screen`, `Window: Left Half`, `return`, `settings.json`.
-- **Bold** is for a term where it is defined, for the name of a list (**Files**), and for the first words of an entry in a list.
+- **Bold** is for a term where it is defined, for the name of a list (**Files**), for the first words of an entry in a list, and for the one sentence of a chapter that nobody should miss.
 - **Double quotes** are for words that someone says, for messages, and for titles in other apps.
 - **Names** of extensions, apps and pages have no mark.
 - **Links** say where they lead: "All keys", not "More" or "here".
@@ -59,14 +59,15 @@ Leave out a part that does not apply. Keep the kinds apart: a page for users doe
 
 ## Words
 
-A word under "Not" is wrong only in the meaning of its row. Names in code stay as they are.
+A word under "Not" is wrong only in the meaning of its row. Names in code stay as they are, such as `pickers`, and so does "action" for what a Spoon has in `bindings`.
 
 | Write | For | Not |
 |---|---|---|
 | launcher | Command Layer, in the text | app, palette, tool |
 | list | what you search in | picker, chooser |
 | row | a line of a list, as you see it | entry |
-| item | the thing behind a row, such as an app or a file. Only if the difference matters | object |
+| item | the thing behind a row, such as an app or a file. For How it works and for authors. Other pages say row | object |
+| entry | one line of a setting or a file that is a list, such as a link | row |
 | source | where the rows of a list come from | provider |
 | command | one thing that the launcher can do. It has a title and an id | action |
 | command on a row | what `cmd+k` offers for a row, or for several that you selected | action |

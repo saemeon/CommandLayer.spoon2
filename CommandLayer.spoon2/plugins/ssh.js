@@ -1,4 +1,6 @@
 /**
+ * `Connect in Editor` needs the extension Remote - SSH of VS Code.
+ *
  * ```launcher
  * # Connect asks for a host of your ssh config
  * type ssh connect

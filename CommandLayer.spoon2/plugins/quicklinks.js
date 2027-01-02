@@ -6,7 +6,7 @@
  * press down
  * ```
  *
- * A quicklink is a link with a name. Type the name and press `return` to open it. These web searches are there at first:
+ * A quicklink is a link with a name. Type the name and press `return` to open it. These web searches are there by default:
  *
  * - Search Google Scholar
  * - Search GitHub

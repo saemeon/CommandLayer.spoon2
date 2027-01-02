@@ -7,11 +7,11 @@
  * "chooser.textSize": 15
  * ```
  *
- * - `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
+ * - `chooser.width` is a share of the width of the screen, from 0 to 1 (default `0.4`). The other settings are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
  *
  * ## For keys and plugins of your own
  *
- * - The presenters `chooser`; `richChooser` and `grid`; `keyPanel`. Each of the last two plugins needs its Spoon.
+ * - The presenter `chooser`.
  */
 
 // The Hammerspoon Chooser: the searchable list. The kernel falls back on it, so it is also the host's own presenter.

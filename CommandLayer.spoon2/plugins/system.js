@@ -1,5 +1,5 @@
 /**
- * These are commands: Lock Screen, Sleep, Sleep Displays, Start Screen Saver, Restart…, Shut Down…, Log Out…, Empty Trash…, Toggle Dark Mode, Toggle Hidden Files, Toggle Stage Manager and Start Dictation. The four with dots ask first.
+ * Type the name of a command: `Lock Screen`, `Sleep`, `Sleep Displays`, `Start Screen Saver`, `Toggle Dark Mode`, `Toggle Hidden Files`, `Toggle Stage Manager` or `Start Dictation`. `Restart…`, `Shut Down…`, `Log Out…` and `Empty Trash…` ask first.
  *
  * ```launcher
  * # A disk is ejected from a list

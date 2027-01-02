@@ -2,7 +2,7 @@
 
 The quickest way to give something a key: highlight it in the launcher, press `cmd+k` and pick `Set Keybinding…`. The settings window opens, and you add the key there. Its page Keybindings lists every key, with what it runs.
 
-You can also write keys into `keybindings.json`, in [the launcher's folder](settings.md#files). This opens the launcher with `cmd+space` in place of `alt+space`:
+You can also write keys into `keybindings.json`. `Open Keyboard Shortcuts (JSON)` opens the file, and makes it if it is not there. Put your keys between `[` and `]`. These two entries open the launcher with `cmd+space` in place of `alt+space`:
 
 ```json
 { "key": "cmd+space", "command": "quickOpen", "global": true },
@@ -17,9 +17,11 @@ You can also write keys into `keybindings.json`, in [the launcher's folder](sett
 | `global` | `true`: the key works in every app. Without it, only while the launcher is open |
 | `when` | A condition. The key runs the command only while it is true |
 
+Spotlight also uses `cmd+space`. Switch off "Show Spotlight search" first, in System Settings, Keyboard, Keyboard Shortcuts.
+
 If several entries have the same key, the last one whose condition is true runs.
 
-The key that opens the launcher can also be set in `init.js`, with `hotkeys: { enter: [["cmd"], "space"] }`. It replaces the default.
+You can also set the key that opens the launcher in `init.js`, with `hotkeys: { enter: [["cmd"], "space"] }`. It replaces the default.
 
 ## A key for one list, or in one app
 
@@ -36,7 +38,7 @@ A condition compares **context keys**: facts that the launcher knows, such as `f
 
 ## Keys in the open launcher
 
-While the launcher is open, a key gives its command the highlighted row. If the row is of the right kind but cannot be used, such as Hide on an app that does not run, a message says so and nothing happens.
+While the launcher is open, a key gives its command the highlighted row. If the row is of the right kind but cannot be used, such as `Hide` on an app that does not run, a message says so and nothing happens.
 
 `shift+return` runs the highlighted row and keeps the launcher open, for example to zoom in several times. A row that opens an app still closes it, since the app comes to the front. Another key for the same:
 
@@ -51,7 +53,7 @@ While the launcher is open, a key gives its command the highlighted row. If the 
 { "key": "cmd+0", "command": "quickOpen.accept", "args": { "index": 9 } }
 ```
 
-`quickOpen.acceptWithoutHistory` runs the row without remembering that you used it. It has no key at first.
+`quickOpen.acceptWithoutHistory` runs the row without remembering that you used it. It has no key by default.
 
 ## A modifier as a key
 
@@ -64,7 +66,7 @@ While the launcher is open, a key gives its command the highlighted row. If the 
 
 The command runs when you let go, and only if you pressed nothing else in between, so `cmd+c` still copies. A tap is shorter than 0.3 seconds, and so is the time between two taps. In a password field, where macOS protects what you type, a tap does nothing.
 
-macOS has no hotkey for this. So while `keybindings.json` has such a key, macOS tells Hammerspoon of every key press and click, and Hammerspoon needs [the permission to control other apps](../start/install.md#permissions). The launcher looks only at the modifiers, and stores nothing.
+macOS has no key of this kind. So while `keybindings.json` has such a key, macOS tells Hammerspoon of every key press and click, and Hammerspoon needs [the permission to control other apps](../start/install.md#permissions). The launcher looks only at the modifiers, and stores nothing.
 
 ## Several commands with one key
 

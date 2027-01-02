@@ -12,7 +12,7 @@
  *
  * Enter it with `Set Token…`. It is kept in the [Keychain](../configure/settings.md#keys-and-tokens).
  *
- * ## Use it
+ * ## Find and open issues
  *
  * - **Linear** lists the open issues that are assigned to you. A text searches all issues. Pick one to open it. `cmd+k` copies its ID, its link or its branch name.
  * - `Linear: New Issue…` opens Linear's own page with your title.
@@ -21,7 +21,7 @@
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `linearIssue` (with `identifier`, `url`, `branchName`).
- * - `linear.open`, `linear.copyId`, `linear.copyLink`, `linear.copyBranchName` with `{ issue }`, `linear.newIssue` with `{ query }`; the source `linear.issues`, a search; off as shipped. Read only.
+ * - `linear.open`, `linear.copyId`, `linear.copyLink`, `linear.copyBranchName` with `{ issue }`, `linear.newIssue` with `{ query }`; the source `linear.issues`, a search. Read only.
  */
 
 // Linear through its GraphQL API (https://linear.app/developers/graphql): your open issues, and a

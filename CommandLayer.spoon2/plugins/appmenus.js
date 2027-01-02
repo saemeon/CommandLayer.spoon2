@@ -6,7 +6,7 @@
  * type slide
  * ```
  *
- * For several items of an app, name the app in `settings.json`. The launcher then lists its File menu down to the first separator. It leaves out items that cannot be chosen from another app. `sections` takes more of the menu, `menus` names other menus, and `items` names single items of the File menu, or of the menus in `menus`. Items in a submenu are not found:
+ * For several items of an app, name the app in `settings.json`. This lists the File menu of Finder down to the first separator, two sections of it for TextEdit, and two single items of Brave:
  *
  * ```json
  * "appmenus.apps": [
@@ -16,7 +16,9 @@
  * ]
  * ```
  *
- * The app has to run once after each reload before its items are there. A pick starts it again if it was closed.
+ * - `sections` takes more of the menu, `menus` names other menus, and `items` names single items of the File menu, or of the menus in `menus`.
+ * - Items in a submenu, and those that cannot be chosen from another app, are left out.
+ * - The app has to run once after each reload before its items are there. A pick starts it again if it was closed.
  *
  * ## Recent documents of an app
  *

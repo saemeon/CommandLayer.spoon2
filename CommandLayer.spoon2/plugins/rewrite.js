@@ -20,7 +20,7 @@
  *
  * ## Your own prompts
  *
- * What [Apple's language model](rewrite.md) can do with the selected text is a list. Yours replaces the shipped one, so keep the entries that you use:
+ * The prompts are a list, in the setting `rewrite.prompts`. Your list replaces the shipped one, so keep the entries that you use:
  *
  * ```json
  * "rewrite.prompts": [

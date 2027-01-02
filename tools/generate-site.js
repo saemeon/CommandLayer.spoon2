@@ -142,6 +142,13 @@ function html(file, text, repository, drawn = [], foreign = undefined) {
                 if (foreign) return at.startsWith(foreign.files) ? `<img src="${escape(at)}" alt="${escape(alt)}">` : escape(alt)
                 return `<img src="${escape(linkFrom(file, href, repository))}" alt="${escape(alt)}">`
             },
+            // `> [!WARNING]` is how GitHub writes a box with a heading.
+            blockquote({ tokens, text: quote }) {
+                const [, kind] = /^\[!(WARNING|NOTE|TIP|IMPORTANT|CAUTION)\]\n/.exec(quote) ?? []
+                if (!kind) return `<blockquote>\n${this.parser.parse(tokens)}</blockquote>\n`
+                const name = kind[0] + kind.slice(1).toLowerCase()
+                return `<blockquote class="${kind.toLowerCase()}">\n<p><strong>${name}</strong></p>\n${this.parser.parse(tokens).replace(`[!${kind}]`, "")}</blockquote>\n`
+            },
             code({ text: code, lang }) {
                 if (lang === "mermaid" && !foreign) return `<pre class="mermaid">${escape(code)}</pre>\n`
                 const example = lang === "launcher" ? drawn[examples++] : undefined

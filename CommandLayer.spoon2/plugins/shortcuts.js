@@ -21,7 +21,7 @@
  * { "key": "ctrl+alt+w", "global": true, "command": "shortcuts.startFocus", "args": { "focus": "Work", "length": 60 } }
  * ```
  *
- * To end a Focus early, make a shortcut "End Focus Work" with the action Set Focus and **Off**. It needs no input, and neither does one that leaves the Focus on until you turn it off. Every shortcut is in the first list under its name. For a key, take `cmd+k`, `Set Keybinding…`.
+ * To end a Focus early, make a shortcut "End Focus Work" with the action Set Focus and **Off**. It needs no input. A shortcut that keeps a Focus on until you switch it off needs none either. Every shortcut is in the first list under its name. To give one a key, press `cmd+k` on it and pick `Set Keybinding…`.
  *
  * By voice, say "start focus", then pick. To say the name of a shortcut, such as "shortcut end focus work", add `"shortcut": "shortcuts"` to `voice.lists`, beside [the words that are there](voice.md).
  *
