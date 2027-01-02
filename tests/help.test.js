@@ -180,7 +180,7 @@ describe("the shipped lists", () => {
         kernel.enter()
         await tick()
         const words = {
-            menus: "menus", tabs: "tabs", sessions: "claude.sessions", color: "colors", colour: "colors", files: "files", folders: "files.folders", downloads: "files.downloads", screenshots: "files.screenshots", "find spoons": "findspoons",
+            menus: "menus", tabs: "tabs", sessions: "claude.sessions", color: "colors", colour: "colors", files: "files", folders: "files.folders", downloads: "files.downloads", screenshots: "screenshots", "find spoons": "findspoons",
             repos: "repositories", prs: "pullRequests", issues: "issues", awake: "keepawake", clipboard: "maccy.history", new: "new", doi: "papers", ports: "processes.ports", "slack search": "slackMessages", vpn: "vpn", windows: "windows", zellij: "zellij", event: "newEvent",
         }
         for (const [word, name] of Object.entries(words)) {

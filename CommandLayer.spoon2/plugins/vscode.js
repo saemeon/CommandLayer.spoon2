@@ -96,6 +96,9 @@ function plugin(cl) {
         description: "Opens files, folders and settings in VS Code from any app. While VS Code is in front, it also runs its commands, such as Command Palette, Go to File and New Terminal.",
         links: { "VS Code": "https://code.visualstudio.com" },
         requires: ["vscodeInstalled"],
+        configuration: {
+            showCloneRepository: { type: "boolean", default: false, description: "Show \"Clone Repository…\", which clones with VS Code. Git's \"Clone…\" does it without." },
+        },
         commands: [
             ...MENU_COMMANDS.map(({ id, title, symbol, path }) => command(id, title, symbol, () => selectMenu(path))),
             anywhere("open", "Open in VS Code", "chevron.left.forwardslash.chevron.right", openWith("--reuse-window"), anything),
@@ -108,11 +111,14 @@ function plugin(cl) {
                 },
             }),
             // VS Code's Git extension answers this URL and asks where to put the clone.
-            anywhere("cloneRepository", "Clone Repository…", "square.and.arrow.down",
-                ({ repository }) => cl.executeCommand("system.open", {
-                    target: `vscode://vscode.git/clone?url=${encodeURIComponent(repository)}`, title: "VS Code",
-                }),
-                { repository: { text: true, placeholder: "Repository URL to clone in VS Code" } }),
+            {
+                ...anywhere("cloneRepository", "Clone Repository…", "square.and.arrow.down",
+                    ({ repository }) => cl.executeCommand("system.open", {
+                        target: `vscode://vscode.git/clone?url=${encodeURIComponent(repository)}`, title: "VS Code",
+                    }),
+                    { repository: { text: true, placeholder: "Repository URL to clone in VS Code" } }),
+                when: "vscodeInstalled && config.vscode.showCloneRepository",
+            },
             // VS Code's settings editor answers this URL and searches for the id.
             anywhere("openSetting", "Open Setting…", "gearshape",
                 ({ setting }) => cl.executeCommand("system.open", {

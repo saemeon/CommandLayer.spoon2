@@ -368,7 +368,7 @@ The actions of `cmd+k` keep their place. What you used is kept in `state.json`.
 ```json
 "aliases.commands": [{ "alias": "lh", "command": "windows.leftHalf" }],
 "favorites.commands": ["system.lockScreen", { "command": "quickOpen", "args": { "picker": "files" }, "title": "Files" }],
-"quickOpen.fallbacks": ["browser.searchWeb", "claude.ask"],
+"quickOpen.fallbacks": ["browser.searchWeb", "ai.ask"],
 "quickOpen.without": ["system.shutDown"]
 ```
 
@@ -546,7 +546,7 @@ Texts that you write often. Pick one in the launcher and it is pasted into the a
 - The text goes through the clipboard and stays there.
 - "Insert Snippet…" shows only the snippets. A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Signature" }`.
 - A snippet does not appear by itself while you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows the snippets that you gave it beside your own. It pastes them as they are, without placeholders. The Spoon's own `!date`, `!time` and `!ts` are not shown.
-- If [Raycast](https://www.raycast.com) keeps your snippets, "Search Snippets" opens its search.
+- If [Raycast](https://www.raycast.com) keeps your snippets, the row "Raycast: Search Snippets" of the plugin Raycast opens its search.
 
 ### Shell commands
 
@@ -684,11 +684,14 @@ What [Apple's language model](using.md#rewriting-a-text) can do with the selecte
 
 ### Questions for an AI app
 
-"Ask about Selected Text…" offers a list of questions. `claude.prompts`, `chatgpt.prompts`, `gemini.prompts` and `perplexity.prompts` are those of each app. Yours replace the shipped ones:
-
 ```json
-"claude.prompts": ["Explain this", "Find the weak point of this argument"]
+"ai.service": "chatgpt",
+"ai.prompts": ["Explain this", "Find the weak point of this argument"]
 ```
+
+- `ai.service` is the service that "AI: Ask" and "Ask about Selected Text…" ask: `claude` (default), `chatgpt`, `gemini` or `perplexity`.
+- `ai.prompts` are the questions offered for a selected text. Yours replace the shipped ones.
+- A key can ask another service: `"command": "ai.askAboutText", "args": { "service": "gemini", "prompt": "Explain this" }`. Without `prompt` it offers the questions. `service` can also be a plugin of your own with a command `<name>.ask`.
 
 ### Tasks of a project
 
@@ -812,7 +815,7 @@ The first starts a countdown of 25 minutes. The second asks for a text first and
 A property of a Spoon that is a text, a number or on and off is a setting too, on the page Other Spoons of the settings window:
 
 ```jsonc
-"spoons.ScreenEffects.banner": "Well done"
+"spoons.ScreenEffects.concert": "The Otters"
 ```
 
 - It wins over the `config` that `init.js` gives the Spoon. Without it, the Spoon has its own value again.

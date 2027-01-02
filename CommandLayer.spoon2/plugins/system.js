@@ -1,18 +1,13 @@
 // macOS itself: opening and revealing things, the clipboard, sleep, restart and the lock, the trash,
-// Emoji & Symbols, dictation, notifications, the screenshots, hidden files and Stage Manager.
+// Emoji & Symbols, dictation, notifications, hidden files and Stage Manager.
 
 "use strict"
+
+const { pressing } = require("../lib/press.js")
 
 // The items macOS adds to the Edit menu, in the languages with their own word for them.
 const DICTATION = /dictat|diktat|dictée|dictado|ditado|dettatura/i
 const EMOJI = /^emoji.*s[iíy]mb/i
-
-// By bundle id: the app has lived in more than one folder.
-const SCREENSHOT_BUNDLE = "com.apple.screenshot.launcher"
-
-// How long a key waits for the modifiers of the key that asked for it to be let go.
-const RELEASE_SECONDS = 0.05
-const RELEASE_TRIES = 40
 
 // Asking again while choosing costs nothing, and an app installed since is offered.
 const OPENERS_SECONDS = 300
@@ -99,18 +94,7 @@ function plugin(cl) {
         if (result.code !== 0) cl.alert(`Could not ${verb} ${title ?? targets[0] ?? bundle}`)
     }
 
-    // A key reaches the app that had focus only after the launcher has closed. A password field
-    // has its Secure Input back only then too, and the key is dropped. The host is asked at that
-    // moment, as the context key keeps the value it was first read with. The key exists only
-    // while the plugin `secureinput` is on. `blocked` says what did not happen.
-    // Bound to a key of its own, a command starts with that key's modifiers still down, and some
-    // apps add them to the key: it waits for up to two seconds.
-    const press = (modifiers, key, blocked, ctx, seconds = 0.1, tries = RELEASE_TRIES) => cl.host.after(seconds, () => {
-        if (tries > 0 && cl.host.heldModifiers?.().length) { press(modifiers, key, blocked, ctx, RELEASE_SECONDS, tries - 1); return }
-        const held = "secureInput" in ctx ? cl.host.secureInput() : null
-        if (held) cl.alert(`${blocked}: Secure Input is on${held.app ? ` in ${held.app}` : ""}`)
-        else cl.host.keyStroke(modifiers, key)
-    })
+    const press = pressing(cl)
 
     const script = (title, text) => cl.executeCommand("applescript.run", { title, script: text })
 
@@ -194,15 +178,9 @@ function plugin(cl) {
         cl.alert(code === 0 ? `${label} can be removed` : `${label} stays: ${(stderr.trim() || stdout.trim()).split("\n")[0]}`)
     }
 
-    // macOS's own shortcuts, so the system takes the picture.
-    const capture = (id, title, modifiers, key) => ({
-        id: `system.${id}`, title, category: "Screenshot", icon: { symbol: id.startsWith("copy") ? "doc.on.clipboard" : "camera" },
-        run: (args, ctx) => press(modifiers, key, `${title} did not start`, ctx),
-    })
-
     return {
         name: "system", displayName: "System",
-        description: "Locks, sleeps, restarts and shuts down the Mac, and logs out. Switches dark mode, hidden files and Stage Manager. Empties the trash, ejects disks, closes notifications, starts dictation and takes screenshots. Opens an item with an app you choose.",
+        description: "Locks, sleeps, restarts and shuts down the Mac, and logs out. Switches dark mode, hidden files and Stage Manager. Empties the trash, ejects disks, closes notifications and starts dictation. Opens an item with an app you choose.",
         commands: [
             { id: "system.open", run: (args) => open(args, "open", false) },
             { id: "system.reveal", run: (args) => open(args, "reveal", true) },
@@ -256,14 +234,6 @@ function plugin(cl) {
                 id: "system.emojiAndSymbols", title: "Emoji & Symbols", category: "System", keywords: ["smiley", "characters"], icon: { symbol: "face.smiling" },
                 run: showEmoji,
             },
-            {
-                id: "system.screenshotToolbar", title: "Show Toolbar", category: "Screenshot", keywords: ["recording", "capture"], icon: { symbol: "camera.viewfinder" },
-                run: () => open({ bundle: SCREENSHOT_BUNDLE, title: "Screenshot" }, "open", false),
-            },
-            capture("captureScreen", "Capture Entire Screen", ["cmd", "shift"], "3"),
-            capture("captureSelection", "Capture Selected Portion", ["cmd", "shift"], "4"),
-            capture("copyScreen", "Copy Entire Screen", ["ctrl", "cmd", "shift"], "3"),
-            capture("copySelection", "Copy Selected Portion", ["ctrl", "cmd", "shift"], "4"),
         ],
         sources: { "system.openers": { mode: "list", rows: openerRows }, "system.disks": { mode: "list", kinds: ["disk"], rows: diskRows } },
         context: { isDark: () => cl.host.isDark(), showsHiddenFiles, stageManager },

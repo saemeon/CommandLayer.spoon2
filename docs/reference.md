@@ -58,7 +58,7 @@ The name is for `pickers` in `settings.json`.
 | Projects | `projects` | The folders you work in, from VS Code's recent list and zoxide. | [Projects](#projects) |
 | Recent | `recent` | What you used last: projects, tabs, windows and apps. | [Launcher](#launcher) |
 | Reminders | `reminders` | Your reminders that are not completed. A pick offers to complete one. | [Calendar](#calendar) |
-| Screenshots | `files.screenshots` | The screenshots in the folder where macOS saves them, the latest first. | [Files](#files) |
+| Screenshots | `screenshots` | The screenshots in the folder where macOS saves them, the latest first. | [Screenshots](#screenshots) |
 | Shortcuts | `shortcuts` | The shortcuts of Apple's Shortcuts app. | [Shortcuts](#shortcuts) |
 | Slack | `slack` | Your channels and the people of your Slack workspace. | [Slack](#slack) |
 | Slack Messages | `slackMessages` | Searches the messages in Slack, the latest first. | [Slack](#slack) |
@@ -109,6 +109,15 @@ The name is for `pickers` in `settings.json`.
 ## Plugins
 
 Each plugin has a switch in the settings window, or `"<name>.enabled"` in the file. Commands of a plugin whose program is missing come last in the lists and say what to install.
+
+### AI
+
+Asks an AI about the selected text, or what you type. You choose the service: Claude, ChatGPT, Gemini or Perplexity.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `ai.prompts` | a list | The questions that are offered for a selected text. |
+| `ai.service` | `"claude"` | The service that gets your questions. Each has its own way to take one, which its plugin describes. |
 
 ### Aliases
 
@@ -207,22 +216,17 @@ Lists your next events and joins the video call of one. The event about to start
 
 ### ChatGPT
 
-Asks ChatGPT about the selected text, or what you type. The question opens in the browser, and stays in the browser's history.
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `chatgpt.prompts` | a list | The questions that are offered for a selected text. |
+Asks ChatGPT what you type, or what AI asks about a selected text. The question opens in the browser, and stays in the browser's history.
 
 ### Claude
 
-Asks Claude about the selected text, or what you type: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.
+Asks Claude what you type, or what AI asks about a selected text: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.
 
 Needs Claude Code or Claude's app: see claude.com/claude-code.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `claude.openIn` | `"app"` | Where a question opens. Without the app it is the terminal. |
-| `claude.prompts` | a list | The questions that are offered for a selected text. |
 
 ### Codicons
 
@@ -290,7 +294,7 @@ Keeps the rows you choose at the top of the first list. Press cmd+k on a row, su
 
 ### Files
 
-Finds files and folders by name with Spotlight, and lists recent files, downloads and screenshots. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates. Pastes the latest screenshot.
+Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -298,7 +302,7 @@ Finds files and folders by name with Spotlight, and lists recent files, download
 | `files.downloadsFolder` | `"~/Downloads"` | The folder of your downloads. Spotlight must know it. |
 | `files.folderOrder` | `"name"` | The order of what is in a folder, when you type its path. |
 | `files.recentDays` | `7` | How many days back a file counts as recently used. |
-| `files.recentLimit` | `25` | How many recent files, downloads and screenshots are listed before you type. |
+| `files.recentLimit` | `25` | How many recent files and downloads are listed before you type. |
 | `files.searchLimit` | `200` | At most this many files found by typing. |
 | `files.searchRoot` | `"~"` | The folder file search looks in. |
 | `files.templatesFolder` |  | The folder of your templates for new files. Empty for templates in the launcher's own folder. |
@@ -321,11 +325,7 @@ Needs fortune: brew install fortune.
 
 ### Gemini
 
-Asks Gemini about the selected text, or what you type. Gemini takes no question from another app, so the question is copied and Gemini's page opens in the browser. Paste it there.
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `gemini.prompts` | a list | The questions that are offered for a selected text. |
+Asks Gemini what you type, or what AI asks about a selected text. Gemini takes no question from another app, so the question is copied and Gemini's page opens in the browser. Paste it there.
 
 ### Git
 
@@ -528,11 +528,7 @@ Can use pdftotext: brew install poppler.
 
 ### Perplexity
 
-Asks Perplexity about the selected text, or what you type. The question opens in the browser, and stays in the browser's history.
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `perplexity.prompts` | a list | The questions that are offered for a selected text. |
+Asks Perplexity what you type, or what AI asks about a selected text. The question opens in the browser, and stays in the browser's history.
 
 ### Processes
 
@@ -629,6 +625,14 @@ Reads the selected text aloud with a voice of macOS.
 | --- | --- | --- |
 | `say.voice` |  | The name of the voice, such as Samantha. Empty takes the one of macOS's settings. |
 
+### Screenshots
+
+Takes screenshots with macOS's own tools, lists those you have with their pictures, and pastes the latest one.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `screenshots.limit` | `25` | How many screenshots are listed. |
+
 ### Secure Input
 
 Warns when a password field keeps the launcher from pressing keys for you, and names the app that causes it.
@@ -682,9 +686,7 @@ Off as shipped.
 
 ### Snippets
 
-Pastes texts that you keep in the settings, with the date, the copied text or your answers filled in, and the texts of the Spoon Snippets. Can open Raycast's search for snippets.
-
-Can use Raycast: brew install --cask raycast.
+Pastes texts that you keep in the settings, with the date, the copied text or your answers filled in, and the texts of the Spoon Snippets.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -704,7 +706,7 @@ Shows what is on or off on this Mac as far as commands need it, such as a VPN or
 
 ### System
 
-Locks, sleeps, restarts and shuts down the Mac, and logs out. Switches dark mode, hidden files and Stage Manager. Empties the trash, ejects disks, closes notifications, starts dictation and takes screenshots. Opens an item with an app you choose.
+Locks, sleeps, restarts and shuts down the Mac, and logs out. Switches dark mode, hidden files and Stage Manager. Empties the trash, ejects disks, closes notifications and starts dictation. Opens an item with an app you choose.
 
 ### System Settings
 
@@ -847,6 +849,10 @@ Connects and disconnects the VPNs of this Mac, those of apps too. IKEv2 connecti
 Opens files, folders and settings in VS Code from any app. While VS Code is in front, it also runs its commands, such as Command Palette, Go to File and New Terminal.
 
 Needs VS Code: brew install --cask visual-studio-code.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `vscode.showCloneRepository` | `false` | Show "Clone Repository…", which clones with VS Code. Git's "Clone…" does it without. |
 
 ### VS Code Bridge
 

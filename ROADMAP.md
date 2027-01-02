@@ -7,7 +7,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [Questions in own actions and lists](#questions-in-own-actions-and-lists)
 - [ ] [One page for each plugin](#one-page-for-each-plugin)
-- [ ] [Commands in the right plugin](#commands-in-the-right-plugin)
 - [ ] [Names and spelling](#names-and-spelling)
 - [ ] [Tasks and snippets in VS Code's shape](#tasks-and-snippets-in-vs-codes-shape)
 - [ ] [WiiM through its Spoon](#wiim-through-its-spoon)
@@ -104,13 +103,6 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
 - [ ] the texts about one plugin move out of the two guides
 - [ ] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
 - [ ] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
-
-#### Commands in the right plugin
-done when: the commands below are where the decision says, each with a test, and the documentation names the new ids
-- [ ] a generic plugin AI: `ai.prompts`, `ai.service`, Ask and Ask about Selected Text…; Claude, ChatGPT, Gemini and Perplexity keep their own Ask and say how a question reaches them
-- [ ] a plugin Screenshots: taking them (now in System), listing and pasting them (now in Files)
-- [ ] Raycast's snippet search is a link in `raycast.commands`, and the plugin Snippets no longer names Raycast
-- [ ] "VS Code: Clone Repository…" is off at first, with a setting that turns it on; Git's Clone… stays
 
 #### Names and spelling
 done when: titles, setting names and ids are American as in VS Code, a test keeps it so, and the rule is in `CLAUDE.md`
@@ -274,7 +266,7 @@ Everyday commands (2026-12-29):
 The command line tools (2026-12-29), each once its program is installed:
 - [ ] **tldr**: a command, its examples, one copied; Describe Data… on a CSV file; `5 miles to km` and `20 usd to chf`; Fortune
 - [x] Claude: `claude ` and a question opens in Claude's app
-- [ ] Claude: Ask about Selected Text…; with `claude.openIn` as `terminal`, in Claude Code
+- [ ] AI: Ask about Selected Text… with Claude, and with another `ai.service`; with `claude.openIn` as `terminal`, in Claude Code
 - [ ] **uv**: the tools, with newer versions after a moment; Show Python Packages… on a project
 - [ ] **Bluetooth**: the headphones connected and disconnected; Translate on selected text, once English and German are downloaded in System Settings
 - [x] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app
@@ -310,6 +302,7 @@ Apps, windows, dates and links (2027-01-01):
 - [ ] `scholar networks` opens Google Scholar with its results (your own `quicklinks.links` replace the shipped ones)
 
 Files, PDFs and links to commands (2027-01-01):
+- [ ] the commands of the plugin Screenshots: the four pictures and the toolbar, as before in System
 - [ ] Paste Latest Screenshot in Mail, Slack, a browser and a text editor; a new screenshot is found soon after its thumbnail is gone
 - [ ] Split into Pages, Extract Text and Make Smaller, on PDFs selected in Finder and with `cmd+k`, also on the Desktop
 - [ ] Add to Collection goes back to the list; "All N Items" in **Collection** opens the actions, and one runs on all

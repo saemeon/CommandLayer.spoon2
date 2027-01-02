@@ -2,14 +2,13 @@
 
 "use strict"
 
-const { askCommands, askInBrowser, prompts } = require("../lib/ask.js")
+const { askCommand, askInBrowser } = require("../lib/ask.js")
 
 const PAGE = "https://chatgpt.com/"
 
 module.exports = (cl) => ({
     name: "chatgpt", displayName: "ChatGPT",
-    description: "Asks ChatGPT about the selected text, or what you type. The question opens in the browser, and stays in the browser's history.",
+    description: "Asks ChatGPT what you type, or what AI asks about a selected text. The question opens in the browser, and stays in the browser's history.",
     links: { ChatGPT: PAGE },
-    configuration: { prompts },
-    commands: askCommands(cl, { name: "chatgpt", displayName: "ChatGPT", ask: askInBrowser(cl, { displayName: "ChatGPT", page: PAGE, address: `${PAGE}?q=` }) }),
+    commands: [askCommand({ name: "chatgpt", displayName: "ChatGPT", ask: askInBrowser(cl, { displayName: "ChatGPT", page: PAGE, address: `${PAGE}?q=` }) })],
 })

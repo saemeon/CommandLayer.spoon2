@@ -79,20 +79,19 @@ describe("system", () => {
         assert.deepEqual(calls[1], ["key", ["cmd"], "v"])
     })
 
-    it("lists the lock and the screenshots in the palette", async () => {
+    it("lists its commands in the palette", async () => {
         const { kernel, host, calls, timers } = launcher()
         kernel.enter({ query: ">" })
         await tick()
-        assert.deepEqual(host.labels().filter((label) => /System|Screenshot/.test(label)).sort(), [
-            "Screenshot: Capture Entire Screen", "Screenshot: Capture Selected Portion", "Screenshot: Copy Entire Screen",
-            "Screenshot: Copy Selected Portion", "Screenshot: Show Toolbar", "System: Dismiss Notifications", "System: Eject…", "System: Emoji & Symbols", "System: Empty Trash…",
+        assert.deepEqual(host.labels().filter((label) => /System/.test(label)).sort(), [
+            "System: Dismiss Notifications", "System: Eject…", "System: Emoji & Symbols", "System: Empty Trash…",
             "System: Lock Screen", "System: Log Out…", "System: Restart…", "System: Shut Down…", "System: Sleep", "System: Sleep Displays", "System: Start Dictation",
             "System: Start Screen Saver", "System: Toggle Dark Mode", "System: Toggle Hidden Files", "System: Toggle Stage Manager",
         ])
-        await host.pick("Screenshot: Copy Selected Portion")
+        await host.pick("System: Emoji & Symbols")
         assert.equal(host.visible, false)
         timers[0][1]()
-        assert.deepEqual(calls, [["key", ["ctrl", "cmd", "shift"], "4"]])
+        assert.deepEqual(calls, [["key", ["ctrl", "cmd"], "space"]])
     })
 
     it("locks the screen", async () => {

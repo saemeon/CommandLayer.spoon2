@@ -7,10 +7,10 @@ const { setup, tick, plugin } = require("./fakehost.js")
 const PRESSING = [
     ["system.paste", { text: "word" }, "Copied, not pasted"],
     ["system.emojiAndSymbols", {}, "Emoji & Symbols did not open"],
-    ["system.captureScreen", {}, "Capture Entire Screen did not start"],
-    ["system.captureSelection", {}, "Capture Selected Portion did not start"],
-    ["system.copyScreen", {}, "Copy Entire Screen did not start"],
-    ["system.copySelection", {}, "Copy Selected Portion did not start"],
+    ["screenshots.captureScreen", {}, "Capture Entire Screen did not start"],
+    ["screenshots.captureSelection", {}, "Capture Selected Portion did not start"],
+    ["screenshots.copyScreen", {}, "Copy Entire Screen did not start"],
+    ["screenshots.copySelection", {}, "Copy Selected Portion did not start"],
 ]
 
 // A media key may get through Secure Input, so it is pressed all the same.
@@ -34,7 +34,7 @@ function launcher(held, { settings } = {}) {
             { id: "probe.off", title: "Off", when: "!secureInput", run: () => {} },
         ],
     })
-    const made = setup([plugin("workbench"), plugin("system"), plugin("media"), plugin("secureinput"), probe], {
+    const made = setup([plugin("workbench"), plugin("system"), plugin("screenshots"), plugin("media"), plugin("secureinput"), probe], {
         settings,
         services: {
             secureInput: () => state.held,
@@ -87,7 +87,7 @@ describe("secureinput", () => {
 
     it("names no app when macOS does not say which", async () => {
         const { host, kernel, elapse } = launcher({ app: null })
-        await kernel.executeCommand("system.captureScreen")
+        await kernel.executeCommand("screenshots.captureScreen")
         await kernel.executeCommand("media.playPause")
         elapse()
         assert.deepEqual(host.alerts, [

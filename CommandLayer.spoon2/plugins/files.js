@@ -4,7 +4,8 @@
 "use strict"
 
 const { fillWhole } = require("../lib/fill.js")
-const { pathsOf } = require("../lib/paths.js")
+const { nameOf, parentOf, pathsOf, withoutSlash } = require("../lib/paths.js")
+const { parseRecent } = require("../lib/spotlight.js")
 
 // One path a line: every item selected in Finder, or the front window's folder when nothing is.
 // Each item is made an alias by itself, as Finder often refuses to make an `alias list` of them.
@@ -59,23 +60,6 @@ function nearestFirst(paths, name) {
 }
 
 /**
- * Reads what `mdfind -attr` prints for a date, newest first.
- * @param {string} stdout
- * @param {string} [date] The attribute
- * @returns {string[]} Paths
- */
-function parseRecent(stdout, date = "kMDItemLastUsedDate") {
-    const mark = `   ${date} = `
-    const files = []
-    for (const line of stdout.split("\n")) {
-        const at = line.lastIndexOf(mark)
-        if (at > 0) files.push({ path: line.slice(0, at), used: line.slice(at + mark.length) })
-    }
-    return files.filter((file) => file.used !== "(null)")
-        .sort((a, b) => a.used < b.used ? 1 : a.used > b.used ? -1 : 0).map((file) => file.path)
-}
-
-/**
  * Splits `file.py:12` into the name and the line. A text without a line is the name alone.
  * @param {string} text
  * @returns {{ name: string, line?: number }}
@@ -89,18 +73,9 @@ function parseLine(text) {
 const UNFINISHED = /\.(crdownload|download|part|partial)$/i
 const DOWNLOADED_DAYS = 365
 
-// macOS marks each screenshot for Spotlight, so its name can be in any language. A recording has the mark too.
-const SCREENSHOT = 'kMDItemIsScreenCapture == 1 && kMDItemContentTypeTree != "public.movie"'
-
-const withoutSlash = (path) => path.length > 1 ? path.replace(/\/$/, "") : path
-const nameOf = (path) => withoutSlash(path).slice(withoutSlash(path).lastIndexOf("/") + 1)
-const parentOf = (path) => withoutSlash(path).slice(0, withoutSlash(path).lastIndexOf("/")) || "/"
-
 // What macOS draws as a picture; a PDF as its first page.
 const PICTURE = /\.(png|jpe?g|gif|heic|webp|tiff?|bmp|icns|svg|pdf)$/i
 const PREVIEW_BYTES = 8000
-// The longer side of the small picture of a screenshot, in pixels: twice the size of a tile.
-const SMALL = 256
 const PREVIEW_LINES = 60
 
 // The shell writes its input to `$1` and replaces no file. Of a template, `$2`, it takes over that it can be run.
@@ -169,47 +144,6 @@ function plugin(cl) {
         if (signal?.aborted) return []
         if (code !== 0) { cl.log("error", `mdfind: ${stderr}`); return [] }
         return parseRecent(stdout, "kMDItemDateAdded").filter((path) => parentOf(path) === folder && !UNFINISHED.test(path)).slice(0, cl.setting("recentLimit"))
-    }
-
-    // Where macOS saves them: its setting `location`, or the desktop while there is none.
-    async function screenshotFolder() {
-        const { code, stdout } = await cl.exec("/usr/bin/defaults", ["read", "com.apple.screencapture", "location"])
-        return withoutSlash(cl.host.expand(code === 0 && stdout.trim() || "~/Desktop"))
-    }
-
-    async function screenshots(signal) {
-        const folder = await screenshotFolder()
-        const { code, stdout, stderr } = await cl.exec("/usr/bin/mdfind", ["-onlyin", folder, "-attr", "kMDItemFSCreationDate", SCREENSHOT], { signal })
-        if (signal?.aborted) return []
-        if (code !== 0) { cl.log("error", `mdfind: ${stderr}`); return [] }
-        return parseRecent(stdout, "kMDItemFSCreationDate").filter((path) => parentOf(path) === folder).slice(0, cl.setting("recentLimit"))
-    }
-
-    // The small pictures of screenshots, by path. They are in a temporary folder that macOS empties.
-    const small = new Map()
-    let smallFolder = ""
-
-    // macOS's own program draws them, as the pictures themselves are too large to keep 25 of them.
-    async function drawSmall(paths) {
-        smallFolder ||= (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-screenshots"])).stdout.trim()
-        if (!smallFolder) return
-        for (const path of paths) small.set(path, null)
-        await cl.exec("/usr/bin/qlmanage", ["-t", "-s", String(SMALL), "-o", smallFolder, ...paths])
-        for (const path of paths) small.set(path, `${smallFolder}/${nameOf(path)}.png`)
-        cl.invalidate("files.screenshots")
-    }
-
-    async function screenshotRows(query, ctx, signal) {
-        const paths = await screenshots(signal)
-        const missing = paths.filter((path) => !small.has(path))
-        if (missing.length) drawSmall(missing)
-        return paths.map((path) => ({ ...row(path, "file"), ...(small.get(path) ? { icon: { path: small.get(path), fallback: { file: path } } } : {}) }))
-    }
-
-    async function pasteLatestScreenshot() {
-        const [path] = await screenshots()
-        if (!path) { cl.alert(`No screenshot found in ${short(await screenshotFolder())}`); return undefined }
-        return cl.executeCommand("system.paste", { paths: [path] })
     }
 
     const kindOf = (path) => cl.host.fs.isDirectory(path) ? "folder" : "file"
@@ -451,11 +385,11 @@ function plugin(cl) {
 
     return {
         name: "files", displayName: "Files",
-        description: "Finds files and folders by name with Spotlight, and lists recent files, downloads and screenshots. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates. Pastes the latest screenshot.",
+        description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             recentDays: { type: "integer", minimum: 1, default: 7, description: "How many days back a file counts as recently used." },
-            recentLimit: { type: "integer", minimum: 1, default: 25, description: "How many recent files, downloads and screenshots are listed before you type." },
+            recentLimit: { type: "integer", minimum: 1, default: 25, description: "How many recent files and downloads are listed before you type." },
             searchLimit: { type: "integer", minimum: 1, default: 200, description: "At most this many files found by typing." },
             searchRoot: { type: "string", default: "~", description: "The folder file search looks in." },
             folderOrder: { type: "string", default: "name", enum: ["name", "date"], enumDescriptions: ["By name.", "What was changed last comes first."], description: "The order of what is in a folder, when you type its path." },
@@ -511,15 +445,10 @@ function plugin(cl) {
                 args: { target: targets, folder: { kind: "folder", pick: "files", placeholder: "Type the name or path of a folder" } }, run: moveTo,
             },
             { id: "files.openLatestDownload", title: "Open Latest Download", category: "File", icon: { symbol: "arrow.down.circle" }, run: openLatestDownload },
-            {
-                id: "files.pasteLatestScreenshot", title: "Paste Latest Screenshot", category: "Screenshot", keywords: ["insert", "picture", "capture"], icon: { symbol: "photo" },
-                run: pasteLatestScreenshot,
-            },
         ],
         sources: {
             "files.recent": { mode: "list", kinds: ["file"], pickers: ["files"], rows: recentRows },
             "files.downloads": { mode: "list", kinds: ["file", "folder"], pickers: ["files.downloads"], rows: async (query, ctx, signal) => (await downloads(signal)).map((path) => row(path, kindOf(path))) },
-            "files.screenshots": { mode: "list", kinds: ["file"], pickers: ["files.screenshots"], rows: screenshotRows },
             "files.templates": { mode: "list", kinds: ["template"], pickers: ["new"], rows: templateRows },
             "files.path": { mode: "search", kinds: ["file", "folder"], pickers: ["files", "root"], rows: (query, ctx, signal) => pathRows(query, { order: cl.setting("folderOrder"), signal }) },
             "files.newest": { mode: "search", kinds: ["file", "folder"], pickers: ["files.newest"], rows: (query, ctx, signal) => pathRows(query, { order: "date", signal }) },
@@ -532,7 +461,6 @@ function plugin(cl) {
             { name: "files.folders", description: "Any folder by its name, and no files.", title: "Folders", placeholder: "Search folders by name", empty: "No folders" },
             { name: "files.newest", palette: false, description: "What is in a folder, the one changed last first. Show Newest in Folder opens it.", title: "Newest in Folder", placeholder: "Path of a folder", empty: "Nothing in this folder" },
             { name: "files.downloads", description: "What came into your Downloads folder, the latest first.", title: "Downloads", placeholder: "The latest downloads", empty: "No downloads", order: "given" },
-            { name: "files.screenshots", description: "The screenshots in the folder where macOS saves them, the latest first.", title: "Screenshots", presenter: "grid", placeholder: "The latest screenshots", empty: "No screenshots", order: "given" },
         ],
         keybindings: [{ key: "cmd+p", command: "quickOpen", args: { picker: "files", query: "" } }],
         context: {
@@ -546,4 +474,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { namePredicate, searchArgs, nearestFirst, parseRecent, parseLine, withoutForeign })
+module.exports = Object.assign(plugin, { namePredicate, searchArgs, nearestFirst, parseLine, withoutForeign })

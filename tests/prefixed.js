@@ -24,7 +24,6 @@ const LISTS = {
     "files": "files ",
     "files.folders": "folders ",
     "files.downloads": "downloads ",
-    "files.screenshots": "screenshots ",
     "findspoons": "find spoons ",
     "repositories": "repos ",
     "pullRequests": "prs ",
@@ -40,6 +39,7 @@ const LISTS = {
     "processes": "processes ",
     "processes.ports": "ports ",
     "projects": "projects ",
+    "screenshots": "screenshots ",
     "shortcuts": "shortcuts ",
     "slack": "slack ",
     "slackMessages": "slack search ",
@@ -57,6 +57,7 @@ const LISTS = {
     "zoxide": "zoxide ",
 }
 const COMMANDS = {
+    "ai.ask": "ask ",
     "brew.install": "brew install ",
     "brew.search": "brew search ",
     "brew.info": "brew info ",
