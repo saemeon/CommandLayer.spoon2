@@ -184,10 +184,10 @@ const LOOKS = Object.fromEntries([
     ...LOOK_LAYOUTS.map((layout) => [`look-${layout}.svg`, { label: `The layout ${layout}`, theme: LOOK.theme, layout }]),
 ])
 
-/** A layout with the line below the rows, as the launcher has it in each. */
+/** A layout with the line below the rows, as the launcher has it in each. Always an object. */
 function withFooter(name) {
     const { layers } = require(path.join(SPOONS2, "RichChooser.spoon2", "lib", "layouts.js")).layouts[name]
-    return !layers || layers.includes("footer") ? name : { extends: name, footerHeight: 36, layers: [...layers, "footer"] }
+    return !layers || layers.includes("footer") ? { extends: name } : { extends: name, footerHeight: 36, layers: [...layers, "footer"] }
 }
 
 /** Draws them, with the last view of the example. */
@@ -217,4 +217,4 @@ function spoonExamples() {
     }))]).filter(([, examples]) => examples.length))
 }
 
-module.exports = { parse, examplesIn, play, svgOf, writer, shippedExamples, spoonExamples, LOOKS, drawLooks }
+module.exports = { SPOONS2, parse, examplesIn, play, svgOf, writer, shippedExamples, spoonExamples, LOOKS, drawLooks, simple, withFooter }

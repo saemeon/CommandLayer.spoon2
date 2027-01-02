@@ -16,11 +16,14 @@ npm run typecheck   # the Spoon against Hammerspoon 2's API
 npm run build       # the Spoon's init.d.ts
 npm run versions    # notes the version of each plugin, and refuses changed code without a new one
 npm run docs        # the website in _site/, with a page for each plugin and Spoon
+npm run pictures    # the pictures of the themes and the grid in the README, drawn in the running Hammerspoon 2
 ```
 
 The tests load the Spoons of [Spoons2](https://github.com/saemeon/Spoons2) into the launcher when they find a clone of it beside this one, or in the folder that `SPOONS2` names. Without one, they skip that part, and the website you build has no pages of the Spoons and no pictures of the examples.
 
 `npm run test:app` starts a launcher inside Hammerspoon 2 that has no window: the programs and files are real, the screen is not. It leaves your own launcher, your files and the keyboard alone. The command line tool `hs2` starts the checks, but it [gives programs much control](../automate/command-line.md#the-full-way). Without `hs2` you get a line to paste into the console of Hammerspoon 2, which starts them too.
+
+`npm run pictures` needs Hammerspoon 2 for the icons of the Mac, and a clone of Spoons2 for RichChooser. It opens nothing. Run it when a test says that a picture of the README no longer shows what the launcher does, and after a change to the look.
 
 To run a clone in Hammerspoon 2, give its folder as `path` in place of `source`:
 

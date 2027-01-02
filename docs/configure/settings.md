@@ -4,7 +4,7 @@ Change everything in a window, or in the files that it writes. Both are the same
 
 ## Settings window
 
-![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](../../assets/settings.png)
+![The settings window: the pages at the left, the layouts of the list as pictures, and the launcher as it is set now at the right](../../assets/settings.png)
 
 `Preferences: Open Settings`, in the launcher, opens it. So does `Open Settings` in the menu bar.
 

@@ -17,6 +17,7 @@
     "typecheck": "node tools/fetch-types.js --if-missing && tsc -p tsconfig.json",
     "versions": "node tools/plugin-versions.js",
     "docs": "node tools/generate-site.js",
+    "pictures": "node tools/make-pictures.js",
     "template-updates": "node tools/check-template-updates.js",
     "test": "node --test \"tools/tests/*.test.js\" \"tests/*.test.js\"",
     "test:app": "node tests/app/run.js",

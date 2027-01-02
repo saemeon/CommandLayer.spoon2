@@ -2349,3 +2349,11 @@ Owner: "Maybe now we should also have a theme gallery in the settings.?".
 Owner: "does it also show the layout gallery ?", then "yes build it".
 - Each is 360 points wide and 250 high, in the sizes of the layout itself, so that they can be compared. The large preview shows the true width.
 - They are in the chosen theme, so after each change the page asks for all pictures again, and shows the old ones until the new ones are there.
+
+## [2027-01-02] done | The themes and the grid in the README are SVGs
+Owner: "should we also in the readme switch to a generated svg", then "maybe keep the gif, since it shows the confetty / but switch the stati ones".
+- `npm run pictures` draws them in the running Hammerspoon, as only there RichChooser has the icons of the Mac. The rows come from the real launcher on the fake host, as for the examples of the website (`tools/lib/pictures.js`).
+- macOS gives icons of 256 pixels, which made the grid 994 KB. `sips` makes them twice the size they are drawn with: 181 KB, against 607 KB for the PNG. The themes are 34 KB, against 196 KB.
+- A test compares the texts in the files with what the launcher shows now. A change of colours or sizes alone is not noticed.
+- `launcher.gif` stays as it is. It was made with `picture()`, which RichChooser no longer has, so a new one needs another way.
+- `settings.png` is the page itself in Chrome, with the plugins on the fake host, default settings and pictures drawn in Hammerspoon.

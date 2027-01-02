@@ -90,15 +90,17 @@ Keys while the launcher is open, most of them as in VS Code:
 - **Order**: rank the rows by [how well they match, and by what you used last or most](docs/configure/search.md). A plugin can bring its own ranking.
 - **Keys and lists**: give any command [a key](docs/configure/keys.md), and choose [what each list shows](docs/configure/lists.md) and its prefix.
 
-![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)
+![The settings window: the pages at the left, the layouts of the list as pictures, and the launcher as it is set now at the right](assets/settings.png)
 
 </details>
 
-![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
+| Amber, dark | Violet, light |
+|---|---|
+| <img src="assets/theme-amber.svg" alt="A list of projects and tabs in the theme Amber in dark mode, with an orange highlight"> | <img src="assets/theme-violet.svg" alt="The same list in the theme Violet in light mode, with a violet highlight"> |
 
 A list can also be [a grid](docs/configure/lists.md#a-grid), for what you find by its picture. It needs the Spoon RichChooser:
 
-<img src="assets/grid.png" alt="The list of icons as a grid: tiles with an icon and its name, six in a row, below the search field" width="560">
+<img src="assets/grid.svg" alt="The list of icons as a grid: tiles with an icon and its name, six in a row, below the search field" width="560">
 
 [Spoons2](https://github.com/saemeon/Spoons2) has Spoons that go well with the launcher: a list with themes, voice input, timers, screen effects and more. Each works without the launcher too.
 

@@ -1,8 +1,11 @@
 "use strict"
 
+const fs = require("node:fs")
+const path = require("node:path")
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { parse, examplesIn, play, svgOf, writer, shippedExamples, spoonExamples } = require("../tools/lib/examples.js")
+const { pictures, textsOf } = require("../tools/lib/pictures.js")
 const { drawExamples, site } = require("../tools/generate-site.js")
 
 const noWriter = !writer() && "the repository Spoons2 is not beside this one, nor in SPOONS2"
@@ -77,5 +80,23 @@ describe("the examples of the plugins", () => {
         const page = site()["automate-events.html"]
         assert.match(page, /<blockquote class="warning">\s*<p><strong>Warning<\/strong><\/p>/)
         assert.ok(!page.includes("[!WARNING]"))
+    })
+})
+
+describe("the pictures of the README", () => {
+    it("show what the launcher shows, or `npm run pictures` draws them again", { skip: noWriter }, async () => {
+        const all = await pictures()
+        for (const [name, { options }] of Object.entries(all)) {
+            const kept = fs.readFileSync(path.join(__dirname, "..", "assets", name), "utf8")
+            assert.deepEqual(textsOf(kept), textsOf(/** @type {any} */ (writer()).draw(options)), name)
+            assert.ok(kept.includes("data:image/png;base64,"), `${name} has the icons of the Mac`)
+        }
+        assert.ok(textsOf(fs.readFileSync(path.join(__dirname, "..", "assets/theme-amber.svg"), "utf8")).includes("weather-app"))
+    })
+
+    it("are each in the README", () => {
+        const readme = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8")
+        const used = [...readme.matchAll(/assets\/([\w-]+\.\w+)/g)].map(([, name]) => name)
+        assert.deepEqual([...new Set(used)].sort(), fs.readdirSync(path.join(__dirname, "..", "assets")).filter((name) => !name.startsWith(".")).sort())
     })
 })
