@@ -78,7 +78,7 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 
 - A new page needs an entry in `GROUPS` in `tools/generate-site.js`, which makes the sidebar, and a line here. The tests check both, and every link. One that only contributors need, such as the style guide, is in `UNLISTED` and has a link here.
 - A page or a chapter that gets another name: add the old page to `MOVED` there, so that links from elsewhere still lead to it. Keep the headings where you can, as links name them.
-- The pages of the plugins and Spoons, those of the group Reference, and What's new are made from the code. Change them there. What's new has the lines under `## Changelog` of the plugins, and the releases.
+- The pages of the plugins and Spoons, those of the group Reference, What's new and `index.json` are made from the code. Change them there. What's new has the lines under `## Changelog` of the plugins, and the releases.
 
 ## The page of a shipped plugin
 

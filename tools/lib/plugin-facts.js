@@ -29,16 +29,24 @@ const titled = (command) => String(command.title).replace(/ ?\$\{query\}/, "…"
  * Plugins with what belongs to each, in the order of their names.
  * @param {((cl: any) => any)[]} modules
  * @param {Record<string, any>} [services] Of the stand-in for the host
- * @returns {{ plugins: any[], settings: [string, any][], pickers: any[], commands: any[], keybindings: any[] }}
+ * @returns {{ plugins: any[], settings: [string, any][], pickers: any[], commands: any[], keybindings: any[], sources: any[], contextKeys: { name: string, plugin: string, isOfRow: boolean }[] }}
  */
 function read(modules, services = {}) {
     /** @type {any} */
     let cl
     const names = []
-    const counted = modules.map((each) => (given) => { const made = each(given); names.push(made.name); return made })
+    /** @type {{ name: string, plugin: string, isOfRow: boolean }[]} */
+    let contextKeys = []
+    const counted = modules.map((each) => (given) => {
+        const made = each(given)
+        names.push(made.name)
+        contextKeys.push(...Object.entries(made.context ?? {}).map(([name, { item }]) => ({ name, plugin: made.name, isOfRow: Boolean(item) })))
+        return made
+    })
     // A plugin is asked for its name only once it is made, and the settings come before that.
     const load = (settings) => {
         names.length = 0
+        contextKeys = []
         return setup([...counted, (given) => { cl = given; return { name: "facts" } }], {
             settings,
             // As on a Mac: a plugin sets a default only for a presenter that is there.
@@ -50,26 +58,30 @@ function read(modules, services = {}) {
     const settings = Object.entries(kernel.settingsSchema().properties)
     const commands = kernel.getCommands()
     const keybindings = kernel.getKeybindings()
+    // Those that a list can name. One for `cmd+k` is asked for a row, and is in no list.
+    const sources = kernel.getSources().filter(({ mode }) => mode !== "actions").map(({ name, kinds = [], mode, plugin: from, pickers: shownIn = [] }) => {
+        const shown = kernel.getPickers().filter((picker) => (picker.sources?.includes(name) || shownIn.includes(picker.name)) && !picker.without?.includes(name))
+        return { name, kinds, mode, plugin: from, lists: shown.map(({ title }) => title), names: shown.map((picker) => picker.name) }
+    }).sort((a, b) => a.name.localeCompare(b.name, "en"))
     const plugins = cl.getPlugins().filter((each) => names.includes(each.name)).sort((a, b) => a.displayName.localeCompare(b.displayName, "en")).map((each) => {
         const own = commands.filter((command) => command.plugin === each.name && command.title)
         const pickers = kernel.getPickers().filter((picker) => picker.plugin === each.name && (picker.prefix || picker.palette !== false)).sort((a, b) => a.title.localeCompare(b.title, "en"))
         return {
             ...each, pickers,
             commands: own.map((command) => ({
-                id: command.id, title: titled(command), category: command.category, description: command.description ?? "", prefix: command.prefix ?? "",
+                id: command.id, title: titled(command), category: command.category, description: command.description ?? "", prefix: command.prefix ?? "", args: Object.keys(command.args ?? {}),
                 keys: keybindings.filter((entry) => entry.command === command.id && !entry.args).map(({ key }) => key),
             })).sort((a, b) => a.title.localeCompare(b.title, "en")),
             prefixes: [
                 ...pickers.filter((picker) => picker.prefix).map((picker) => ({ prefix: picker.prefix, opens: picker.title })),
                 ...own.filter((command) => command.prefix).map((command) => ({ prefix: command.prefix, opens: `${command.category}: ${titled(command)}` })),
             ],
-            // Those that a list can name. One for `cmd+k` is asked for a row, and the kernel's own has no plugin.
-            sources: kernel.getSources().filter((source) => source.plugin === each.name && source.mode !== "actions").map(({ name, kinds = [], mode, pickers: shownIn = [] }) => ({ name, kinds, mode, lists: kernel.getPickers().filter((picker) => (picker.sources?.includes(name) || shownIn.includes(picker.name)) && !picker.without?.includes(name)).map((picker) => picker.title) })).sort((a, b) => a.name.localeCompare(b.name, "en")),
+            sources: sources.filter((source) => source.plugin === each.name),
             isOff: settings.some(([key, declared]) => key === `${each.name}.enabled` && declared.default === false),
             settings: settings.filter(([key]) => key.startsWith(`${each.name}.`) && key !== `${each.name}.enabled`),
         }
     })
-    return { plugins, settings, pickers: kernel.getPickers(), commands, keybindings }
+    return { plugins, settings, pickers: kernel.getPickers(), commands, keybindings, sources, contextKeys }
 }
 
 const shipped = () => read(fs.readdirSync(path.join(ROOT, "CommandLayer.spoon2", "plugins")).map((file) => plugin(file.replace(/\.js$/, ""))))

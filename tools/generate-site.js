@@ -17,6 +17,7 @@ const { spoonPage, stylesheet } = require("./generate-docs")
 const { communityFile, communityPage, pages, entries, CATEGORIES, INDEX } = require("./generate-pages")
 const { FOLDER, fromGitHub, communitySpoons } = require("./lib/spoons")
 const { releasesOf } = require("./generate-news")
+const { index } = require("./generate-index")
 const { shippedExamples, spoonExamples, play, svgOf, writer, drawLooks } = require("./lib/examples")
 
 const NAME = "Command Layer"
@@ -652,6 +653,7 @@ function site(drawn = {}, community = [], looks = {}, releases = []) {
     const page = spoonPage({ spoon, analysis: analyseSource(spoon.source), spoons, repoName: NAME, slug })
     add({ title: OPTIONS.title, to: OPTIONS.to, current: OPTIONS.to, body: /<main>\n([\s\S]*)\n<\/main>/.exec(page)?.[1] ?? "", file: "CommandLayer.spoon2/init.js" })
     files["search-index.js"] = searchIndex(shown)
+    files["index.json"] = index(VERSION, community)
     return files
 }
 
