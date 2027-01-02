@@ -11,6 +11,7 @@ npm install
 npm run lint        # spoon.json and the JavaScript
 npm test            # the kernel and the plugins against a fake host
 npm run test:app    # a few checks with the real Mac, in the running Hammerspoon 2
+npm run test:keys   # those on keys with your real keyboard, after a dialog has asked you
 npm run typecheck   # the Spoon against Hammerspoon 2's API
 npm run build       # the Spoon's init.d.ts
 npm run versions    # notes the version of each plugin, and refuses changed code without a new one

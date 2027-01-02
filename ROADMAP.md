@@ -134,7 +134,7 @@ The helpers and 43 checks are built (`npm run test:app`, `docs/plugin-reference.
 script or a Node test shows is out of the lists below. What a script can do with real keys in the real window ends with "(keys)".
 The rest needs a person: a device, an account, a voice, a question of macOS, or an eye. Since 2027-01-02 the checks have hands and a
 voice without a keyboard or a microphone (`tests/app/hands.js`, `giveVoice` in `tests/person.js`), so "(keys)" is only what the window shows.
-- [ ] the checks marked "(keys)", at a time that the owner chooses
+- [ ] the first run of `npm run test:keys`, which asks in a dialog first; then what it shows is taken off the lists below (owner)
 - [ ] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
 #### New Terminal in VS Code does nothing

@@ -8,8 +8,9 @@
  * where a hotkey would bring it.
  * @param {{ host: any, kernel: any }} launcher The host has a person in front of it (`tests/person.js`)
  * @param {(seconds: number) => Promise<void>} sleep
+ * @param {Function} until
  */
-function handsAt({ host, kernel }, sleep) {
+function handsAt({ host, kernel }, sleep, until) {
     /** The chords that the launcher takes from the list now. @type {string[]} */
     let taken = []
     host.onListKeys = (chords) => { taken = chords }
@@ -18,7 +19,7 @@ function handsAt({ host, kernel }, sleep) {
     const { show } = host.presenter
     host.presenter.show = (view) => { isSelected = Boolean(view.selectQuery); show(view) }
 
-    return {
+    const hands = {
         async open(request) {
             if (kernel.isOpen()) kernel.hide()
             kernel.enter(request)
@@ -42,7 +43,16 @@ function handsAt({ host, kernel }, sleep) {
             else kernel.press(chord)
             await sleep(0)
         },
+        /** Answers the questions of a command, by what each asks. Without a window they come one after the other. */
+        async fillForm(answers) {
+            for (const [question, answer] of Object.entries(answers)) {
+                await until(`the question ${question}`, () => host.view.placeholder.includes(question))
+                await hands.type(answer)
+                await hands.press("return")
+            }
+        },
     }
+    return hands
 }
 
 /** An app with a text in it, which the launcher reads the selection of and pastes into. */
