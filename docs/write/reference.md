@@ -328,14 +328,18 @@ invalidated or a context key it read resolved meanwhile.
 A picked row runs its `command` or opens its `picker`. A row with neither opens its actions,
 when a command takes its kind; otherwise the pick does nothing.
 
-Rows that were selected with `quickOpen.toggleSelection` belong to the level and go with it. They stay while the text changes, and
-they stand in the place of the highlighted row for `quickOpen.showActions`, for a key and for a pick, which then opens the
-actions. An action has to take each of them, by its `when` too. A source with the mode `actions` is for one item and is not asked.
+`quickOpen.toggleSelectionMode` begins the selection mode of a list, or ends it and forgets what was selected. In it a pick selects the row or takes it out, and runs nothing. Escape ends it too.
+A question with `canPickMany` begins in this mode and stays in it, unless it takes a `text`; there return with any modifier is the answer: what was selected, or the highlighted row.
+`quickOpen.toggleSelection` selects the highlighted row, goes on to the next, and begins the mode. The context key `isSelecting` is true in it. A presenter with `keysOnly` has no such mode, and a question in it takes one answer.
+
+Selected rows belong to the level and go with it. They stay while the text changes, and
+they stand in the place of the highlighted row for `quickOpen.showActions`, for a key and for return with a modifier, which opens the
+actions if it has no command of its own. An action has to take each of them, by its `when` too. A source with the mode `actions` is for one item and is not asked.
 A row can be selected when a command takes several of it, or when the question does. In a command with `current`, several items that
 it cannot take are refused as one is.
 
 The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
-`quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.sendText`, `quickOpen.toggleSelection`, `quickOpen.selectNext`,
+`quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.sendText`, `quickOpen.toggleSelectionMode`, `quickOpen.toggleSelection`, `quickOpen.selectNext`,
 `quickOpen.selectPrevious`, `quickOpen.accept` (with `{ index }` the row at that place, counted from 0), `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.complete` (Tab's completion), `quickOpen.showPreviousInput` and
 `quickOpen.clearInputHistory`, `quickOpen.resetRanking`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
@@ -357,6 +361,7 @@ without `global` wins over a `global` entry of the same key. Those that act on t
 | `displayName`, `keysOnly` | Optional: its name for a person, and whether it draws keys only, so it cannot be the launcher's own. |
 | `listsOnly` | Optional: it draws only the lists that name it. Their questions go to the launcher's own presenter, and it is no choice for `quickOpen.presenter`. |
 | `drawsKeys` | Optional: `true` when it draws the key of a row itself, from `keybinding`. |
+| `drawsChecks` | Optional: `true` when it draws a checkbox for each row that has `picked`, and stays open when such a row is picked. Any other one closes itself for a pick, as always, and is shown again. |
 | `drawsHint` | Optional: `true` when it can draw how the text goes on, and then the view has `hint`. |
 | `ownsArrows` | Optional: `true` when the left and right arrow keys go through its rows, so the launcher does not take them. |
 | `drawsFooter`, `onButton(id, index)` | Optional: `true` when it has a line below the rows, and then the view has `footer`. The kernel sets `onButton`; call it with the `id` of a clicked button and the highlighted row. |
@@ -366,8 +371,8 @@ without `global` wins over a `global` entry of the same key. Those that act on t
 
 `view` is `{ placeholder, query, selected, rows, theme }`. `selectQuery` says that the text is from last time: select it, so that typing replaces it. `screen` is the setting `quickOpen.screen`, when it is not the default. `theme` is that of `cl.theme()`. A row has `label`, `description`, `icon`
 and `enabled`, and, when the row has them, `kind`, `id`, `section` (its heading, drawn where
-it changes) and `positions` (the places in `label` of the letters the query matched). `picked` is true for a selected row, which has a ✓ in
-its description too. The chooser ignores `kind`, `id`, `picked` and `positions`. `keybinding` is the signs of its key, such as `["⇧", "⌘", "P"]`, for a presenter
+it changes) and `positions` (the places in `label` of the letters the query matched). `picked` is there in the selection mode only, `true` for a selected row and `false` for another. Without `drawsChecks` a selected row has a ✓ in
+its description. The chooser ignores `kind`, `id`, `picked` and `positions`. `keybinding` is the signs of its key, such as `["⇧", "⌘", "P"]`, for a presenter
 with `drawsKeys`; for another one the key is in the description. `mnemonic` (the letter that picks the row) and `repeat` (a held
 key picks it again) are for a presenter with keys. `next` says what a pick does when it does not
 close the launcher: `"level"` leads to more rows, `"stay"` keeps these. A view with `delay` is
@@ -418,7 +423,7 @@ fails is shown as a problem. It is not asked about an untyped list with `order: 
 A getter is `(ctx) => value` or a promise of one, computed at most once per open and only
 when read. With `when`, it is computed only while the clause holds. With `item: true` the
 getter is `(ctx, item) => value`, computed per item for a clause about a row. Keys the kernel
-sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `hasCompletion` (Tab can complete the text), `isCompact`, `isActions` (the list is the actions of a row), `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
+sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `hasCompletion` (Tab can complete the text), `isCompact`, `isActions` (the list is the actions of a row), `isSelecting` (each row has a checkbox), `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
 `frontmostApp` (an app item), `frontmostAppID`, `frontmostAppName`, and the item key `appRunning`.
 
 A getter that returns a promise gives `undefined` to another getter that reads it through

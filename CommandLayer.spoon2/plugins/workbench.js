@@ -7,6 +7,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.0 (2027-01-02): `cmd+shift+s` gives each row a checkbox, to select several. `tab` no longer selects a row, and only completes the text.
  * - 0.3.0 (2027-01-02): The right arrow shows the actions, and `tab` completes a path or the word of a list.
  * - 0.2.0 (2027-01-02): `cmd+1` to `cmd+9` run one of the first nine rows.
  * - 0.1.1 (2027-01-02): Opens the files of the active profile.
@@ -38,7 +39,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "workbench", displayName: "Launcher", version: "0.3.0",
+        name: "workbench", displayName: "Launcher", version: "0.4.0",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
         categories: ["The Launcher"],
         needed: true,
@@ -115,7 +116,7 @@ module.exports = (cl) => {
             { key: "left", command: "quickOpen.back", when: "isActions" },
             { key: "cmd+k", command: "quickOpen.showActions" },
             { key: "shift+cmd+k", command: "quickOpen.sendText", when: "hasQuery" },
-            { key: "tab", command: "quickOpen.toggleSelection" },
+            { key: "shift+cmd+s", command: "quickOpen.toggleSelectionMode" },
             { key: "tab", command: "quickOpen.complete", when: "hasCompletion" },
             { key: "shift+enter", command: "quickOpen.acceptInBackground" },
             ...Array.from({ length: 9 }, (_, index) => ({ key: `cmd+${index + 1}`, command: "quickOpen.accept", args: { index } })),

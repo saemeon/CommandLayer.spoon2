@@ -40,13 +40,13 @@ describe("file commands on the open document", () => {
     it("takes what is selected in Finder there, and never a document", async () => {
         assert.deepEqual((await run("files.copyPath", { front: FINDER, finder: "/me/x\n/me/y\n", document: "/me/a.pdf" })).copied, ["/me/x\n/me/y"])
         const none = await run("files.copyPath", { front: FINDER, document: "/me/a.pdf" })
-        assert.deepEqual([none.copied, none.asks], [[], "Search files by name"])
+        assert.deepEqual([none.copied, none.asks], [[], "Search files by name · ⌘↩ when done"])
     })
 
     it("asks for a file without a document, and for what changes a file also with one", async () => {
-        assert.equal((await run("files.copyPath")).asks, "Search files by name")
+        assert.equal((await run("files.copyPath")).asks, "Search files by name · ⌘↩ when done")
         for (const id of ["files.rename", "files.compress", "files.moveTo"]) {
-            assert.equal((await run(id, { document: "/me/a.pdf" })).asks, "Search files by name", id)
+            assert.equal((await run(id, { document: "/me/a.pdf" })).asks.split(" · ")[0], "Search files by name", id)
         }
     })
 })

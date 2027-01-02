@@ -14,13 +14,17 @@ With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugi
 
 ## Several rows at once
 
-`tab` selects the row and goes on to the next. While grey letters follow your text, `tab` adds those first. Press `tab` on it again to take it out. A selected row has a ✓. You can type something else in between: what you selected stays until the launcher closes.
+1. Press `cmd+shift+s`, or pick "Select Several" under `cmd+k`. Each row gets a checkbox.
+2. `return` or a click selects a row, and does nothing else. The same again takes it out. You can type something else in between: what you selected stays.
+3. `cmd+k` shows the actions that take all of them, such as Copy, Move to… and Compress for files, Quit for apps, or Close Tab for tabs. Nothing runs before you pick one.
 
-Then press `cmd+k` or `return`. This shows the actions that take all of them, such as Copy, Move to… and Compress for files, Quit for apps, or Close Tab for tabs. Nothing runs before you pick one.
+Escape, or `cmd+shift+s` again, takes the checkboxes away and forgets what you selected.
 
-A question that takes several answers, such as which apps to quit, works the same way. To gather files from several lists and use them later, there is the [collection](https://saemeon.github.io/CommandLayer.spoon2/plugin-collection.html).
+A question that takes several answers, such as which apps to quit, has the checkboxes from the start. There `cmd+return` is the answer: all that you selected, or the highlighted row if you selected none.
 
-![Two files are selected with tab, and command K shows what can be done with both](https://saemeon.github.io/CommandLayer.spoon2/example-files-2.svg)
+The checkboxes need the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.27 or newer. Without it, a selected row has a ✓, and the list closes and opens again at each one. To gather files from several lists and use them later, there is the [collection](https://saemeon.github.io/CommandLayer.spoon2/plugin-collection.html).
+
+![Two files are selected, and command K shows what can be done with both](https://saemeon.github.io/CommandLayer.spoon2/example-files-2.svg)
 
 ## What is in front of you
 

@@ -272,7 +272,7 @@ describe("browser", () => {
         await tick()
         assert.equal(made.host.visible, true)
         assert.equal(made.scripts().some((script) => script.includes("active tab of front window")), false)
-        await made.host.pick("Wiki")
+        await made.host.pick("Wiki", ["cmd"])
         assert.deepEqual(made.calls, [["copy", "https://wiki.example.org/"]])
     })
 

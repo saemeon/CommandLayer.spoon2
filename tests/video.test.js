@@ -94,7 +94,7 @@ describe("video", () => {
         const made = launcher({ files: { "/p/a.mkv": 5e6, "/p/b.ts": 1 }, selection: file("/p/b.ts") })
         await made.run("video.makeSmaller")
         assert.deepEqual(made.host.labels(), ["a.mkv"])
-        await made.host.pick("a.mkv")
+        await made.host.pick("a.mkv", ["cmd"])
         await wait()
         assert.deepEqual(made.host.labels(), ["Same Size", "1080p", "720p", "480p"])
     })

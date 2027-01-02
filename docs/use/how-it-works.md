@@ -171,7 +171,7 @@ The settings are under [Search and ranking](../configure/search.md).
 
 - `shift+return` does the same and keeps the launcher open.
 - `cmd+k` shows the actions: those for this kind of item first, then those for any item.
-- `tab` selects several items. Return then shows the actions that take several.
+- `cmd+shift+s` gives each item a checkbox, which return ticks. `cmd+k` then shows the actions that take all of them.
 - `cmd+shift+k` shows the commands that take the text you typed.
 - The pick is remembered for the order at once, also if you then leave the question. "Run without History" remembers nothing.
 

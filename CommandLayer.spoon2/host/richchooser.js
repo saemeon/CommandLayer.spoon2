@@ -11,6 +11,12 @@ function loaded() {
     return spoon?.layouts ? spoon : undefined
 }
 
+/** Whether the Spoon is at least 0.27, which has checkboxes. */
+const hasChecks = () => {
+    const [major, minor] = String(loaded()?.version ?? "0.0").split(".").map(Number)
+    return major > 0 || minor >= 27
+}
+
 const LAYOUT = "large"
 // The Spoon draws rows of its own into a picture. What the launcher does not have is left out.
 const PICTURE = { text: "s", title: "", hint: undefined, chips: undefined, footer: undefined, actions: undefined }
@@ -116,6 +122,7 @@ function create({ imageOf, createPane }, fixed = undefined) {
         drawsKeys: true,
         drawsFooter: true,
         drawsHint: true,
+        get drawsChecks() { return hasChecks() },
         ownsArrows: Boolean(fixed),
         isAvailable: () => Boolean(fixed ? loaded()?.layouts[fixed] : loaded()),
         /** The names of the layouts, also those that a person added; none while the Spoon is not loaded. */
@@ -127,7 +134,7 @@ function create({ imageOf, createPane }, fixed = undefined) {
 
     const rowsOf = (view) => view.rows.map((row, index) => ({
         index, id: `${row.kind ?? ""} ${row.id ?? row.label}`, label: row.label, description: row.description, section: row.section,
-        positions: row.positions, keys: row.keybinding, enabled: row.enabled, picked: row.picked,
+        positions: row.positions, keys: row.keybinding, enabled: row.enabled, ...(hasChecks() ? { checked: row.picked } : { picked: row.picked }),
         // Asked for when the row is drawn: a list can have thousands, and an icon takes some milliseconds.
         get icon() { return iconOf(imageOf, row.icon) },
     }))
@@ -189,6 +196,7 @@ function create({ imageOf, createPane }, fixed = undefined) {
             },
             onButton: (id, row) => { if (row && list === mine) presenter.onButton?.(id, row.index) },
             onPick: (row, modifiers) => { if (row && list === mine) presenter.onPick?.(row.index, modifiers) },
+            ...(hasChecks() ? { onCheck: (row) => { if (list === mine) presenter.onPick?.(row.index, []) } } : {}),
             onHighlight: (row) => { if (list === mine) presenter.onHighlight?.(row?.index ?? 0) },
             // It reports escape and a click elsewhere the same way. After escape the app is still in front.
             onDismiss: () => { if (list === mine) presenter.onDismiss?.(frontmost() === frontAtShow ? "escape" : "away") },

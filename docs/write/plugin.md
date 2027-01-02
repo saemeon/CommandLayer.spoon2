@@ -70,7 +70,7 @@ module.exports = (cl) => ({
 
 - `file` is the row, with the fields that its source gave it.
 - Without a file, the launcher asks for one. It lists the rows of the sources that say `kinds: ["file"]`. Give your own source `kinds` too if commands should find its rows.
-- With `canPickMany: true` beside `kind`, the command also takes several rows selected with `tab`. `file` is then always a list.
+- With `canPickMany: true` beside `kind`, the command also takes several [selected rows](../use/actions.md#several-rows-at-once). `file` is then always a list.
 
 ## Questions, keys and a search
 

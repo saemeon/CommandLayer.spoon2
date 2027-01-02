@@ -153,3 +153,47 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
         for (const theme of ["Amber", "Violet", "Graphite"]) spoons.KeyPanel.create({ rows: [], layout: { extends: "tiles", borderWidth: 4, radius: 20 }, theme: themeOf({ dark: theme, light: "Amber" }, COLORS) })
     })
 })
+
+const FAKE = path.join(FOLDER, "tests/richchooser/fake-hs.js")
+
+describe("the list of the real RichChooser", { skip: skip || (fs.existsSync(FAKE) ? false : `no ${FAKE}`) }, () => {
+    it("ticks rows with return and stays open, in a list and in a question, which cmd+return answers", async () => {
+        const world = require(FAKE).install()
+        world.modifiers = []
+        try {
+            const spoon = require(path.join(FOLDER, "RichChooser.spoon2/init.js"))
+            // Hammerspoon reads it from the same file.
+            const { version } = JSON.parse(fs.readFileSync(path.join(FOLDER, "RichChooser.spoon2/spoon.json"), "utf8"))
+            Object.assign(/** @type {any} */ (globalThis).hs, { spoons: { RichChooser: Object.assign(spoon, { version }) } })
+            Object.assign(/** @type {any} */ (globalThis).hs.application, { frontmost: () => ({ pid: 1 }) })
+            const presenter = require("../CommandLayer.spoon2/host/richchooser.js").create({ imageOf: () => null, createPane: () => ({ show() {} }) })
+            const ran = []
+            const files = ["a", "b", "c"].map((id) => ({ kind: "file", id, label: `File ${id}` }))
+            const { kernel, problems } = setup([plugin("workbench"), () => ({
+                name: "s", commands: [{ id: "s.copy", title: "Copy", args: { target: { kind: "file", canPickMany: true } }, run: ({ target }) => { ran.push(target.map(({ id }) => id)) } }],
+                sources: { "s.files": { mode: "list", kinds: ["file"], pickers: ["files"], rows: () => files } }, pickers: [{ name: "files" }],
+            })], { services: { presenter } })
+            const press = async (key) => { world.native.press(key); await tick() }
+            const ticks = () => world.canvas.elements.filter(({ type }) => type === "segments").length
+            kernel.enter({ picker: "files" })
+            await tick()
+            kernel.press("shift+cmd+s")
+            await press("return")
+            await press("down")
+            await press("return")
+            assert.deepEqual([ticks(), world.native.isVisible], [2, true])
+            await press("escape")
+            assert.deepEqual([ticks(), world.native.isVisible], [0, true])
+            kernel.hide()
+            kernel.executeCommand("s.copy")
+            await tick()
+            await press("down")
+            await press("return")
+            assert.equal(ticks(), 1)
+            world.modifiers = ["cmd"]
+            await press("return")
+            assert.deepEqual([ran, kernel.isOpen(), problems, world.errors], [[["b"]], false, [], []])
+            spoon.shutdown()
+        } finally { world.remove() }
+    })
+})

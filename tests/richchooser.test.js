@@ -71,6 +71,22 @@ describe("the list drawn by RichChooser", () => {
     })
     afterEach(() => { delete /** @type {any} */ (globalThis).hs })
 
+    it("has checkboxes with a Spoon from 0.27 on, which reports a tick and stays open", () => {
+        const heard = []
+        const ticked = view([row("Alpha", { picked: true }), row("Beta", { picked: false })])
+        presenter.onPick = (...given) => heard.push(given)
+        for (const [version, has] of [["0.26.0", false], ["0.27.0", true], ["1.0.0", true]]) {
+            spoons.RichChooser.version = version
+            assert.equal(presenter.drawsChecks, has, version)
+            presenter.show(ticked)
+            const { options, rows } = made.at(-1)
+            assert.deepEqual([rows.map(({ checked }) => checked), rows.map(({ picked }) => picked), "onCheck" in options], has ? [[true, false], [undefined, undefined], true] : [[undefined, undefined], [true, false], false], version)
+        }
+        made.at(-1).options.onCheck(made.at(-1).rows[1], true)
+        assert.deepEqual(heard, [[1, []]])
+        assert.equal(made.at(-1).isVisible, true)
+    })
+
     it("draws a grid with the layout of that name, and a list over it", () => {
         const grid = create({ imageOf: () => null, createPane: () => ({ show() {} }) }, "grid")
         assert.equal(grid.isAvailable(), false, "a Spoon without the layout")

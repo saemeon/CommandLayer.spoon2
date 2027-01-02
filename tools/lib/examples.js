@@ -61,7 +61,7 @@ async function play(name, { steps }) {
     const presenter = (layout) => {
         /** @type {any} */
         const own = {
-            layout, isAvailable: () => true, drawsKeys: true, onQuery: null, onPick: null, onDismiss: null, onHighlight: null, view: null, selected: 0,
+            layout, isAvailable: () => true, drawsKeys: true, drawsChecks: true, onQuery: null, onPick: null, onDismiss: null, onHighlight: null, view: null, selected: 0,
             show(view) { own.update(view); open = own }, update(view) { own.view = view; own.selected = view.selected ?? 0 },
             hide() { if (open === own) open = null }, highlighted: () => own.selected,
         }
@@ -82,11 +82,11 @@ async function play(name, { steps }) {
         const { view, selected, layout } = open
         views.push({ seconds, layout, selected, text: view.query ?? "", placeholder: view.placeholder ?? "", rows: view.rows.map((row, index) => ({
             id: `${index} ${row.kind ?? ""} ${row.id ?? row.label}`, label: row.label, description: row.description, section: row.section,
-            positions: row.positions, keys: row.keybinding, enabled: row.enabled, picked: row.picked, icon: row.icon,
+            positions: row.positions, keys: row.keybinding, enabled: row.enabled, checked: row.picked, icon: row.icon,
         })) })
     }
     const keys = {
-        return: () => { const own = open; if (own.view.rows[own.selected]?.enabled) own.hide(); own.onPick(own.selected, []) },
+        return: () => { const own = open; const row = own.view.rows[own.selected]; if (row?.enabled && row.picked === undefined) own.hide(); own.onPick(own.selected, []) },
         down: () => { open.selected = Math.min(open.selected + 1, open.view.rows.length - 1); open.onHighlight?.(open.selected) },
         up: () => { open.selected = Math.max(open.selected - 1, 0); open.onHighlight?.(open.selected) },
         escape: () => { const own = open; own.hide(); own.onDismiss("escape") },

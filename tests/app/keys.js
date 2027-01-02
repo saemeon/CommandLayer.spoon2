@@ -37,14 +37,17 @@ module.exports = {
         equal([host.picked[0].id, host.picked[0].args.text?.length], ["system.copy", 1500])
     },
 
-    "keys: tab marks three files, and one action takes them all": async ({ launch, until, files }) => {
+    "keys: return ticks three files, and one action takes them all": async ({ launch, until, files }) => {
         const { host, open, type, press, field } = launch(["workbench", "files"])
         await open({ picker: "files" })
         await type(`${files}/`)
         await until("the folder", () => host.labels().includes("data.csv"))
         const names = host.labels().slice(0, 3)
+        await press("shift+cmd+s")
+        await until("the checkboxes", () => host.view.rows[0].picked === false)
         for (let count = 1; count <= 3; count++) {
-            await press("tab")
+            if (count > 1) await press("down")
+            await press("return")
             await until(`${count} marks`, () => host.view.rows.filter(({ picked }) => picked).length === count)
         }
         equal(field(), `${files}/`)

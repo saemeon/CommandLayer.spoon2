@@ -18,8 +18,10 @@
  * type files
  * press return
  * type report
- * press tab
- * press tab
+ * press cmd+shift+s
+ * press return
+ * press down
+ * press return
  * press cmd+k
  * ```
  *

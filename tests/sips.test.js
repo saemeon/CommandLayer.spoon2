@@ -115,7 +115,7 @@ describe("sips", () => {
         const made = launcher({ files: ["/p/a.png", "/p/b.txt"], selection: file("/p/b.txt") })
         await made.run("sips.rotate")
         assert.deepEqual(made.host.labels(), ["a.png"])
-        await made.host.pick("a.png")
+        await made.host.pick("a.png", ["cmd"])
         await wait()
         await made.host.pick("To the Left")
         await wait()

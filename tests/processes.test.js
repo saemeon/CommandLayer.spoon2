@@ -70,7 +70,7 @@ describe("processes", () => {
         assert.equal(host.view.rows[0].description, "45.1% CPU · 383 MB · pid 98043")
         // Return on a row opens its actions, and counts as a use of the row.
         await host.pick("autofsd")
-        assert.deepEqual(host.labels(), ["Quit", "Force Quit"])
+        assert.deepEqual(host.labels(), ["Quit", "Force Quit", "Select Several"])
         await host.escape()
         await act("autofsd", "Quit")
         kernel.enter({ query: "processes " })
@@ -245,7 +245,7 @@ describe("processes", () => {
             assert.deepEqual(made.host.labels(), ["Code Helper (Renderer) on port 80", label, "Core Audio Driver (ARK.driver) on port 5432"])
             assert.equal(made.host.view.rows[1].description, "Also from the network · pid 98043")
             await made.host.pick(label)
-            assert.deepEqual(made.host.labels(), ["Quit", "Force Quit", "Open in Browser"])
+            assert.deepEqual(made.host.labels(), ["Quit", "Force Quit", "Open in Browser", "Select Several"])
             await made.host.pick("Open in Browser")
             await made.settle()
             assert.deepEqual(opened, ["http://localhost:3000"])

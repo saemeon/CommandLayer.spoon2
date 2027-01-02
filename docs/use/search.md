@@ -15,7 +15,8 @@ These work while the launcher is open:
 | `cmd+k` | Shows the [actions](actions.md) of the row |
 | `right`, at the end of the text | The same as `cmd+k`. `left` goes back from the actions |
 | `cmd+1` to `cmd+9` | Runs one of the first nine rows |
-| `tab` | Selects the row, to act on several. While grey letters follow your text, it adds them |
+| `cmd+shift+s` | Gives each row a checkbox, to [act on several](actions.md#several-rows-at-once) |
+| `tab` | Adds the grey letters that follow your text |
 | `escape` | Goes back one step, and closes the launcher from the first list |
 | `up`, in the empty field | Brings back a text from before |
 | `cmd+shift+p`, `cmd+o` | Lists the commands |

@@ -253,7 +253,7 @@ describe("files", () => {
         host.highlight("wiki")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History", "Show Newest in Folder"])
+        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History", "Select Several", "Show Newest in Folder"])
         await host.pick("Open in Terminal")
         assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/Git/wiki" }]])
     })
@@ -293,7 +293,7 @@ describe("files", () => {
         await tick()
         assert.equal(host.execs.some((call) => call.command === "/usr/bin/osascript"), false)
         assert.equal(host.visible, true)
-        await host.pick("mid.md")
+        await host.pick("mid.md", ["cmd"])
         assert.deepEqual(calls, [["system.copy", { text: "/Users/me/mid.md" }]])
     })
 

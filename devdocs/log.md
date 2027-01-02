@@ -2285,3 +2285,11 @@ Owner: "do all of the ideas".
 - Tab completes only a path, and the prefix of a list or a command. To complete each name, as Spotlight draws it, would take Tab from selecting rows nearly always, and gains nothing.
 - RichChooser 0.26.0 has `takesTab: false`, as the launcher has Tab itself. With an older one Tab completes too, but nothing is drawn.
 - `cmd+k` stays the key that is shown for the actions, as it works everywhere in the text.
+
+## [2027-01-02] decision | Several rows are selected in a mode with checkboxes, and no longer with Tab (0.174.0)
+Owner: "maybe not with tab selects, but rather with that one can maybe change into like a selection mode, and then there's like a checkbox or so per row", then "yes build it".
+- `cmd+shift+s` or "Select Several" begins it, return and a click tick, `cmd+k` shows the actions for all, escape ends it. Tab only completes now.
+- A question with several answers is in this mode from the start, and `cmd+return` is the answer. So one answer takes `cmd+return` too, where return was enough before. The line below the rows says so, and the placeholder where there is no such line.
+- The button for escape says "Cancel" and not "Done", as the ticks are forgotten.
+- The checkbox is RichChooser's (0.27.0), as any list can use it; what is ticked is the kernel's. Return leaves the list open through `onInvalid` of Hammerspoon's chooser.
+- A panel of keys takes one answer, as it has no key to end with.
