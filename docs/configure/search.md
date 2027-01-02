@@ -18,6 +18,8 @@ With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has
 
 The better match comes first, and what you used counts too. A row is also found by words that you do not see, such as its keywords and words that mean the same. A match there counts less than one in the title.
 
+If two rows match equally well and you used neither, the one that matches earlier in its title comes first, then the one with the shorter title: `sleep` gives System: Sleep before Keep Awake: Allow Sleep. A list with an order of its own, such as your downloads or the days of a calendar, keeps that order between equal matches.
+
 | Setting | Values |
 |---|---|
 | `ranking.usage`: which of the rows you used come first | `recency` (default): those you used last<br>`frequency`: those you used most<br>`frecency`: those you use often, where older use counts less |

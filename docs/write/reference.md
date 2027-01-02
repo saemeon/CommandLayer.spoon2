@@ -322,7 +322,7 @@ The fields a user can set are declared once, in `core/pickers.js`: the schema of
 | `without` | What the list leaves out, by name: a source, also one that names this list itself, a command, or a picker its rows lead to. The command keeps its keys and stays in other lists. |
 | `sections` | `[{ source, limit, title, when }]`: with nothing typed, the first rows of each source, then the rest. A section whose `when` does not hold is left out, and its rows are among the rest. |
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
-| `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
+| `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match, and equal matches keep the order given. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
 
 `plugins/workbench.js` ships `root` (the default), `commands` (`>`), `recent` (`recent `) and `home`
 (a list whose rows lead to other pickers, opened by `workbench.showHome`). A source of things the user used names `recent` in its `pickers`.

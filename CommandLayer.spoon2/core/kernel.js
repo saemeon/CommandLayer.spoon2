@@ -1137,8 +1137,8 @@ function create(host, options = {}) {
     const keepRanking = () => withRanker((ranker, name) => { rankings[name] = ranker.save?.() })
 
     /** @returns {any[]} The rows that match, in the ranker's order. One it leaves out comes last. */
-    function ordered(rows, text, positions = undefined, guessed = false, sections = undefined) {
-        const matched = guessed ? matcher.guess(rows, text) : matcher.find(rows, text, positions)
+    function ordered(rows, text, { positions = undefined, guessed = false, sections = undefined, isOrdered = false } = {}) {
+        const matched = guessed ? matcher.guess(rows, text) : matcher.find(rows, text, positions, isOrdered)
         const found = matched.map(({ row, score }) => ({ row, key: rowKey(row), score }))
         const ranked = withRanker((ranker) => ranker.rank([...found], text).map((entry) => { if (entry.section) sections?.set(entry.row, entry.section); return entry.row }))
         const rest = found.map((entry) => entry.row)
@@ -1183,7 +1183,8 @@ function create(host, options = {}) {
         const positions = level.positions = new Map()
         // The ranker's headings. A row with a heading of its own source has it in the row.
         const headings = level.headings = new Map()
-        const ranked = level.combined.some((row) => row.section) ? undefined : headings
+        const hasSections = level.combined.some((row) => row.section)
+        const ranked = hasSections ? undefined : headings
         const add = (row, extra) => {
             const key = rowKey(row)
             if (seen.has(key) || !visible(row)) return false
@@ -1203,12 +1204,12 @@ function create(host, options = {}) {
                     if (add(row, section.title ? { section: section.title } : null)) count++
                 }
             }
-            for (const row of isGiven ? level.combined : bySection(ordered(level.combined, "", undefined, false, ranked), level.combined)) add(row)
+            for (const row of isGiven ? level.combined : bySection(ordered(level.combined, "", { sections: ranked }), level.combined)) add(row)
         } else {
             for (const name of names) {
                 for (const row of level.searches.get(name)?.rows ?? []) if (row.first) add(row)
             }
-            for (const row of ordered(level.combined, text, positions, false, ranked)) add(row)
+            for (const row of ordered(level.combined, text, { positions, sections: ranked, isOrdered: isGiven || hasSections })) add(row)
             for (const row of level.combined) if (row.alwaysShow) add(row)
         }
         for (const name of names) {
@@ -1220,7 +1221,7 @@ function create(host, options = {}) {
         }
         const pending = level.waiting || names.some((name) => (level.lists.get(name) ?? level.searches.get(name))?.pending)
         const none = rows.length === 0 && text.trim() !== ""
-        if (none && !pending) for (const row of ordered(level.combined, text, undefined, true)) add(row)
+        if (none && !pending) for (const row of ordered(level.combined, text, { guessed: true })) add(row)
         if (none && spec.textCommands === "fallback") {
             for (const row of textCommandRows(text.trim(), ctx)) add(row)
         }

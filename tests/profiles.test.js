@@ -207,7 +207,7 @@ describe("the commands for profiles", () => {
         const made = launcher()
         made.kernel.enter({ query: ">profile" })
         await made.settle()
-        assert.deepEqual(made.host.labels().filter((label) => /^Profiles/.test(label)), ["Profiles: Export Profile…", "Profiles: Import Profile…", "Profiles: New Profile…"])
+        assert.deepEqual(made.host.labels().filter((label) => /^Profiles/.test(label)), ["Profiles: New Profile…", "Profiles: Export Profile…", "Profiles: Import Profile…"])
     })
 
     it("put one in the Trash after a question, and go back to Default", async () => {

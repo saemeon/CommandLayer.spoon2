@@ -235,9 +235,10 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
      * @param {any[]} rows
      * @param {string} query
      * @param {Map<any, number[]>} [positions] Filled with the places of the matched letters in each found row's label
+     * @param {boolean} [isOrdered] Whether the order of the rows decides between equal matches, and not their labels
      * @returns {{ row: any, score: number }[]} `score` is 1 for the best match, and 0 for every row with an empty query
      */
-    function find(rows, query, positions = undefined) {
+    function find(rows, query, positions = undefined, isOrdered = false) {
         const trimmed = query.trim()
         if (trimmed === "") return rows.map((row) => ({ row, score: 0 }))
         const keepCase = smartCase && /\p{Lu}/u.test(trimmed)
@@ -245,21 +246,28 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
         const cased = (text) => keepCase ? text : text.toLowerCase()
         const known = finders[`${keepCase}`]
         let finder = known.get(rows)
+        // A found row, and what decides between equal scores: where the match starts in the label, and
+        // how long that is. Neither says anything where only the keywords match.
+        const foundRow = (row, index, score, at) => {
+            if (at) positions?.set(row, drawn(textsOf(row), at))
+            const isByLabel = Boolean(at?.length) && !isOrdered
+            return { row, index, score, start: isByLabel ? at[0] : isOrdered ? 0 : Infinity, length: isByLabel ? row.label.length : 0 }
+        }
         if (type === "words") {
             if (!finder) known.set(rows, finder = rows.map((row) => ({ row, label: cased(textsOf(row).label), folded: cased(textsOf(row).all) })))
             const matched = finder.flatMap(({ row, label, folded }, index) => {
                 const own = textsOf(row)
                 const inLabel = matchWords(own.label, label, typed)
-                if (inLabel && positions) positions.set(row, drawn(own, inLabel.at))
                 const score = inLabel ? inLabel.score : isInKeywords(own.all, folded, typed) ? 0.4 : 0
-                return score ? [{ row, index, score: label === typed ? score * WHOLE_WEIGHT : score }] : []
+                return score ? [foundRow(row, index, label === typed ? score * WHOLE_WEIGHT : score, inLabel?.at)] : []
             })
             return best(matched)
         }
         if (!finder) {
             const finderOf = (selector) => new Fzf(rows, { selector, match: extendedMatch, casing: keepCase ? "case-sensitive" : "case-insensitive", ...(type === "fuzzy" ? {} : { fuzzy: false }) })
-            known.set(rows, finder = { all: finderOf((row) => textsOf(row).all), label: finderOf((row) => textsOf(row).label) })
+            known.set(rows, finder = { all: finderOf((row) => textsOf(row).all), label: finderOf((row) => textsOf(row).label), order: new Map(rows.map((row, index) => [row, index])) })
         }
+        const { order } = finder
         // A text with fzf's signs is left to fzf.
         const hasSigns = /(^|\s)['^!|]|\$(\s|$)/.test(typed)
         const isTooLoose = (label, text, places) => !hasSigns && type === "fuzzy" && strictness !== "low" && isScattered(label, text, typed, places)
@@ -268,7 +276,7 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
         /** @type {Map<any, any> | null} */
         let byLabel = null
         const inLabelOf = (row) => (byLabel ??= new Map(finder.label.find(typed).map((entry) => [entry.item, entry]))).get(row)
-        return best(finder.all.find(typed).flatMap((entry, index) => {
+        return best(finder.all.find(typed).flatMap((entry) => {
             const row = entry.item
             const own = textsOf(row)
             const label = cased(own.label)
@@ -277,8 +285,7 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
             const weight = label === typed ? WHOLE_WEIGHT : 1
             if (inLabel.length === places.length) {
                 if (isTooLoose(own.label, label, places)) return []
-                positions?.set(row, drawn(own, places))
-                return [{ row, index, score: entry.score * weight }]
+                return [foundRow(row, order.get(row), entry.score * weight, places)]
             }
             const alone = inLabelOf(row)
             const title = alone && !isTooLoose(own.label, label, placesOf(alone)) ? alone : null
@@ -286,18 +293,18 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
             // not scattered over them.
             const isInHidden = hasSigns || isInKeywords(own.all, cased(own.all), typed)
             if (!title && !isInHidden) return []
-            positions?.set(row, drawn(own, title ? placesOf(title) : inLabel))
-            return [{ row, index, score: Math.max(title ? title.score * weight : 0, isInHidden ? entry.score * KEYWORDS_WEIGHT : 0) }]
+            return [foundRow(row, order.get(row), Math.max(title ? title.score * weight : 0, isInHidden ? entry.score * KEYWORDS_WEIGHT : 0), title ? placesOf(title) : inLabel)]
         }))
     }
 
     return { find, guess }
 }
 
-// The best match first and as 1, equal ones in their order.
+// The best match first and as 1. Of equal ones the one that matches earlier in its label, then the
+// one with the shorter label, then the one given first.
 function best(found) {
     const top = found.reduce((max, entry) => Math.max(max, entry.score), 0) || 1
-    return found.sort((a, b) => b.score - a.score || a.index - b.index).map(({ row, score }) => ({ row, score: score / top }))
+    return found.sort((a, b) => b.score - a.score || (a.start === b.start ? 0 : a.start - b.start) || a.length - b.length || a.index - b.index).map(({ row, score }) => ({ row, score: score / top }))
 }
 
 module.exports = { create }

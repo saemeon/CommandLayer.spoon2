@@ -62,7 +62,7 @@ describe("match", () => {
         assert.deepEqual(words("ull"), [["Git: Pull", "ull"]])
         // A whole word before the starts of several.
         assert.deepEqual(match.find([{ label: "Paste All Links" }, { label: "My Pal" }], "pal", undefined, "words").map(({ row }) => row.label), ["My Pal", "Paste All Links"])
-        assert.deepEqual(words("p").map(([label]) => label), ["Git: Pull", "Go to Page", "Log Popup", "openGitProject"])
+        assert.deepEqual(words("p").map(([label]) => label), ["Log Popup", "Git: Pull", "Go to Page", "openGitProject"])
         assert.deepEqual(match.find([{ label: "Quit", keywords: ["vscode"] }], "vscode", undefined, "words").length, 1)
     })
 
@@ -121,12 +121,24 @@ describe("match", () => {
         assert.ok(found.indexOf("Visual Studio Code") < found.indexOf("Voice: Speak a Command"), found.join(", "))
         assert.deepEqual(at.get(all[2]), [0, 7, 14])
         assert.equal(found.at(-1), "Unrelated")
-        assert.equal(labels(find(all, "shot"))[0], "Screenshot: Show Toolbar")
+        assert.ok(labels(find(all, "shot")).slice(0, 2).includes("Screenshot: Show Toolbar"))
         // The same score with the keywords as without them.
         const score = (row) => find([row, { label: "vsc vsc" }], "vsc").find((entry) => entry.row === row)?.score
         assert.equal(score(all[2]), score({ label: "Visual Studio Code" }))
         // What the whole text does not have is not found by the title.
         assert.deepEqual(labels(find([{ label: "Git: Pull", keywords: ["push"] }], "git !push")), [])
+    })
+
+    it("puts of equal matches the one that starts earlier first, then the shorter title, then the one given first", () => {
+        for (const type of /** @type {const} */ (["fuzzy", "contiguous", "words"])) {
+            const order = (text, ...titles) => labels(match.find(titles.map((label) => ({ label })), text, undefined, type))
+            assert.deepEqual(order("sleep", "Keep Awake: Allow Sleep", "System: Sleep Displays", "System: Sleep"), ["System: Sleep", "System: Sleep Displays", "Keep Awake: Allow Sleep"], type)
+            assert.deepEqual(order("note", "Obsidian: Open Daily Note", "Notes App", "Notes"), ["Notes", "Notes App", "Obsidian: Open Daily Note"], type)
+            assert.deepEqual(order("ma", "Maps", "Mail"), ["Maps", "Mail"], type)
+            // Found by their keywords only, or in a list with an order of its own: as given.
+            assert.deepEqual(labels(match.find([{ label: "Long Title", keywords: ["word"] }, { label: "Title", keywords: ["word"] }], "word", undefined, type)), ["Long Title", "Title"], type)
+            assert.deepEqual(labels(create({ type }).find([{ label: "My Notes" }, { label: "Our Note" }], "note", undefined, true)), ["My Notes", "Our Note"], type)
+        }
     })
 
     it("finds a keyword below a label, and only by the parts of its words", () => {
