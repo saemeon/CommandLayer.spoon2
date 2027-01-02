@@ -1050,11 +1050,14 @@ function create(host, options = {}) {
                     && (!best || picker.prefix.length > best.prefix.length)) best = picker
             }
             if (best) return { spec: best, text: level.query.slice(best.prefix.length) }
+            let own = null
             for (const command of commands.values()) {
-                if (command.prefix && !isOff(command.id) && level.query.startsWith(command.prefix)) {
-                    const placeholder = Object.values(command.args ?? {}).find((arg) => arg.text)?.placeholder ?? String(command.title ?? "").replace("${query}", "…")
-                    return { spec: { name: command.id, command: command.id, placeholder }, text: level.query.slice(command.prefix.length) }
-                }
+                if (command.prefix && !isOff(command.id) && level.query.startsWith(command.prefix)
+                    && (!own || command.prefix.length > own.prefix.length)) own = command
+            }
+            if (own) {
+                const placeholder = Object.values(own.args ?? {}).find((arg) => arg.text)?.placeholder ?? String(own.title ?? "").replace("${query}", "…")
+                return { spec: { name: own.id, command: own.id, placeholder }, text: level.query.slice(own.prefix.length) }
             }
         }
         return { spec: level.spec, text: level.query }

@@ -829,6 +829,26 @@ describe("pickers", () => {
         assert.deepEqual(log, ["install ripgrep"])
     })
 
+    it("takes the longest prefix of several commands, whichever comes first", async () => {
+        const log = []
+        const command = (id, prefix) => ({ id, title: id + " ${query}", prefix, args: { query: { text: true } }, run: ({ query }) => { log.push(`${id} ${query}`) } })
+        for (const order of [["g ", "g h "], ["g h ", "g "]]) {
+            const { kernel, host } = setup([() => ({
+                name: "g", configurationDefaults: { "quickOpen.defaultPicker": "p" }, pickers: [{ name: "p" }],
+                commands: order.map((prefix) => command(prefix === "g " ? "g.web" : "g.hub", prefix)),
+            })])
+            kernel.enter()
+            await tick()
+            await host.type("g h foo")
+            await host.pick(0)
+            kernel.enter()
+            await tick()
+            await host.type("g foo")
+            await host.pick(0)
+        }
+        assert.deepEqual(log, ["g.hub foo", "g.web foo", "g.hub foo", "g.web foo"])
+    })
+
     it("says so when a picker has no rows", async () => {
         const { kernel, host } = setup([demo()])
         kernel.enter({ query: "menu x" })
