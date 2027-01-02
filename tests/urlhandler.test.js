@@ -161,11 +161,12 @@ describe("Copy Link", () => {
             commands: [{ id: "demo.run", title: "Run", run: (args) => { ran.push(args) } }, { id: "demo.other", title: "Other", run() {} }],
             sources: { "demo.rows": { mode: "list", pickers: ["root"], rows: () => [
                 { kind: "command", id: "demo.run", key: "with", label: "With Arguments", command: "demo.run", args: { name: "a & b=c?#+%", list: [1, "ü"] } },
+                { kind: "command", id: "shell.run", key: "line", label: "A Command Line", command: "shell.run", args: { cmd: "date" } },
                 { kind: "command", id: "demo:own", label: "No Command", command: "demo.run" },
                 { kind: "folder", id: "/a", path: "/a", label: "Folder", command: "demo.run", args: { n: 1 } },
             ] } },
         })
-        const made = setup(["workbench", "settingswindow", "urlhandler"].map(plugin).concat(demo), {
+        const made = setup(["workbench", "settingswindow", "urlhandler"].map(plugin).concat(demo, () => ({ name: "shell", commands: [{ id: "shell.run", run: (args) => { ran.push(args) } }] })), {
             settings,
             services: {
                 after: (seconds, fn) => { timers.push(fn) },
@@ -237,6 +238,27 @@ describe("Copy Link", () => {
         reload()
         await open(copied[0])
         assert.equal(ran.length, 1)
+    })
+
+    // One yes for one command line would be a yes for any other, from any web page.
+    it("does not allow a command that runs what its arguments say, unless the person wrote it into the setting", async () => {
+        const made = world(ON)
+        await made.actions("A Command Line")
+        await made.host.pick("Copy Link")
+        await tick()
+        assert.match(made.host.alerts.at(-1), /^No link: "shell\.run" runs what its arguments say/)
+        assert.deepEqual([made.copied, made.texts["settings.json"]], [[], ON])
+        const own = world('{ "urlhandler.enabled": true, "urlhandler.commands": ["shell.run"] }')
+        await own.actions("A Command Line")
+        await own.host.pick("Copy Link")
+        assert.equal(own.copied.length, 1)
+    })
+
+    it("knows commands that exist", () => {
+        const { RUN_ARGUMENTS } = require("../CommandLayer.spoon2/plugins/urlhandler.js")
+        const { kernel } = setup(["shell", "terminal", "applescript", "spoons", "settingswindow", "system", "raycast", "vscodebridge"].map(plugin), { settings: '{ "vscodebridge.enabled": true }' })
+        const ids = kernel.getCommands().map(({ id }) => id)
+        assert.deepEqual(RUN_ARGUMENTS.filter((id) => !ids.includes(id)), [])
     })
 
     it("copies nothing when the command could not be allowed", async () => {

@@ -1,9 +1,13 @@
 /**
  * `Copy Link`, on a command, copies an address that runs it, with its arguments when the row has some. A Stream Deck, Karabiner, a shortcut or a note can open it. `Create Apple Shortcut` makes a shortcut of Apple's Shortcuts with the same address; macOS signs it with your contact details, and Apple gets a copy. Both are there while the plugin URL Handler is [on](../extensions/spoons.md#switch-a-plugin-on-or-off).
  *
- * Links run only the commands in `urlhandler.commands`. For another command the launcher asks first, and adds it to that list when you say Yes. **Any web page can then open such an address with arguments of its own**, so allow no command that runs what its arguments say, such as `shell.run`.
+ * Links run only the commands in `urlhandler.commands`. For another command the launcher asks first, and adds it to that list when you say Yes. **Any web page can then open such an address with arguments of its own**, so allow only commands that do no harm with any argument. For one that runs what its arguments say, such as `shell.run`, there is no link. Make a [task](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) of it: a task is a command of its own, and has one.
  *
  * With such a link, a command can run [on an event](../automate/events.md#commands-on-an-event), for example when a display is connected.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): `Copy Link` no longer allows a command that runs what its arguments say, such as `shell.run`.
  *
  * ## For keys and plugins of your own
  *
@@ -20,6 +24,13 @@
 const { whatRuns } = require("../lib/whatruns.js")
 
 const EVENT = "commandlayer"
+
+// Each runs, opens or changes whatever its arguments say. A yes for one of them in a link would be a yes
+// for every command line, from any web page.
+const RUN_ARGUMENTS = [
+    "runCommands", "shell.run", "terminal.run", "applescript.run", "spoons.call", "system.open", "raycast.open",
+    "settingswindow.set", "vscodebridge.run", "vscodebridge.runCommand",
+]
 
 const isText = (value) => typeof value === "string" && value.trim() !== ""
 
@@ -118,10 +129,12 @@ function plugin(cl) {
         return what && (what.command === "quickOpen" || cl.getCommands().some((each) => each.id === what.command)) ? what : null
     }
 
+    const isRefused = (id) => !isAllowed(id) && RUN_ARGUMENTS.includes(id)
+
     /** @returns {string | null} The question before a link to a command that links may not run yet */
     function allowing(item) {
         const what = linked(item)
-        return what && !isAllowed(what.command) ? `Links may not run "${shown(what.command)}" yet. Allow it? Any web page can then run it, with any arguments.` : null
+        return what && !isAllowed(what.command) && !isRefused(what.command) ? `Links may not run "${shown(what.command)}" yet. Allow it? Any web page can then run it, with any arguments.` : null
     }
 
     /**
@@ -131,6 +144,7 @@ function plugin(cl) {
     async function allowedLink(item) {
         const what = linked(item)
         if (!what) { cl.alert("This row has no link"); return null }
+        if (isRefused(what.command)) { cl.alert(`No link: "${what.command}" runs what its arguments say, and any web page could then choose them. Make it a task, which has a link of its own`); return null }
         // Nothing comes back when the file could not be written, and the reason is shown.
         if (!isAllowed(what.command) && !await cl.executeCommand("settingswindow.set", { key: "urlhandler.commands", value: [...cl.setting("commands"), what.command] })) return null
         return linkTo(what)
@@ -159,7 +173,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "urlhandler", displayName: "URL Handler", version: "0.1.0",
+        name: "urlhandler", displayName: "URL Handler", version: "0.1.1",
         description: "Lets a link run a command, so that a Stream Deck, Karabiner or a shortcut can use the launcher. A web page can open such a link too, so only the commands that you list run.",
         categories: ["Your Own Entries"],
         links: { Karabiner: "https://karabiner-elements.pqrs.org" },
@@ -180,7 +194,7 @@ function plugin(cl) {
         }, {
             id: "urlhandler.createShortcut", title: "Create Apple Shortcut", description: "Makes a shortcut of Apple's app with this address.", category: "URL Handler", icon: { symbol: "square.2.layers.3d" }, palette: false,
             args: { row: { when: "canHaveLink" } },
-            confirm: ({ row }) => [allowing(row), "The shortcut is signed with your contact details, and Apple gets a copy. Create it?"].filter(Boolean).join(" "),
+            confirm: ({ row }) => isRefused(linked(row)?.command) ? null : [allowing(row), "The shortcut is signed with your contact details, and Apple gets a copy. Create it?"].filter(Boolean).join(" "),
             run: createShortcut,
         }],
         context: { canHaveLink: { item: true, get: (ctx, item) => linked(item) !== null } },
@@ -192,4 +206,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { readArgs, linkTo, shortcutFile })
+module.exports = Object.assign(plugin, { RUN_ARGUMENTS, readArgs, linkTo, shortcutFile })
