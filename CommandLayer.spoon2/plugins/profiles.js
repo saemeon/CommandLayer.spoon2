@@ -31,7 +31,7 @@
  *
  * - **Export Profile…** asks for the profile, for a folder and for the parts that go along. The file is `Work.commandlayer-profile`. What the profile takes from Default is in it too.
  * - **Look through the file before you give it away.** Any editor opens it. Your links, folders, addresses and commands are in it as they are, and so are the variables of your tasks (`options.env`). If you wrote a password or a token into one of them, take it out first. Those that a command such as `Set Token…` asked you for are not in the file, nor are comments and what you used.
- * - **Import Profile…** finds the file by its name. It is also under `cmd+k` on the file. First it says what is in the profile. A profile can run programs, so take one only from someone you trust.
+ * - **Import Profile…** finds the file by its name. It is also under `cmd+k` on the file. First it says what is in the profile, and lists each command line and script that it can run, and the commands that web pages could run with a link. Take a profile only from someone you trust.
  * - The new profile is not active at once, so you can read its files in `profiles/` first. If you have one of that name, it is called Work 2. A part that is not in the file comes from your Default.
  * - Plugins of your own, in `plugins/`, do not go along. Settings of a plugin that the other Mac does not have are shown there as problems.
  * - VS Code's exported profiles are another kind of file, and cannot be imported.
@@ -56,6 +56,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.3 (2027-01-02): The question before an import lists the command lines and scripts of the profile, and the commands that links may run.
  * - 0.4.2 (2027-01-02): Writes over no profile whose name has an umlaut or an accent, and leaves no half profile when a file cannot be written. An exported file has no token that stands in the settings.
  * - 0.4.1 (2027-01-02): Like Alfred shows `cmd+1` to `cmd+9` on the rows, and a space finds files.
  * - 0.4.0 (2027-01-02): Exports a profile into one file, and imports it.
@@ -81,6 +82,8 @@ const jsonc = require("../lib/jsonc.js")
 const jsoncedit = require("../lib/jsoncedit.js")
 const { TOOLS, laidOver, has } = require("../lib/liketools.js")
 const profilefile = require("../lib/profilefile.js")
+const { readTasks, factsOf } = require("../lib/tasks.js")
+const { textRows } = require("../lib/textrows.js")
 const { FOR_ALL, withShared } = require("../core/settings.js")
 
 const DEFAULT = "Default"
@@ -108,6 +111,9 @@ const PARTS = {
 
 const INCLUDE = "Include"
 const LEAVE_OUT = "Leave out"
+// The fields of settings and keys that hold something to run, and the setting with the commands for links.
+const RUNS = ["cmd", "script", "check"]
+const LINKS = "urlhandler.commands"
 // `-C` refuses a file that is there already.
 const WRITE_NEW = 'set -C; cat > "$1"'
 
@@ -290,17 +296,33 @@ module.exports = (cl) => {
 
     const readFrom = (file) => profilefile.read(cl.host.fs.read(cl.host.expand(file.path ?? file)))
 
-    // A profile of someone else can run programs, so the person hears what is in it first.
-    function questionOf({ file }) {
-        let found
-        // `importProfile` says what is wrong with the file.
-        try { found = readFrom(file) } catch { return null }
+    // What a profile can run: each command line and script, wherever it stands, and what links may run.
+    function whatItRuns({ settings = {}, keybindings = [], tasks }) {
+        const textsIn = (value, about) => typeof value !== "object" || value === null ? [] : Object.entries(value).flatMap(([key, each]) =>
+            RUNS.includes(key) && (typeof each === "string" || Array.isArray(each)) ? [{ text: [each].flat().join(" "), about }] : textsIn(each, about))
+        return textRows([
+            ...readTasks(tasks, { isOwn: true }).tasks.flatMap((entry) => entry.wrong ? [] : factsOf({ ...entry, label: `Task ${entry.label}` })),
+            ...Object.entries(settings).flatMap(([key, value]) => textsIn(value, key)),
+            ...keybindings.flatMap((entry) => textsIn(entry, `The key ${entry?.key}`)),
+            ...[settings[LINKS] ?? []].flat().map((id) => ({ text: String(id), about: "Any web page can run it with a link" })),
+        ])
+    }
+
+    /** A profile of someone else can run programs, so the person sees first what is in it. */
+    async function isWanted(found) {
         const count = (number, one, many = `${one}s`) => number ? [`${number} ${number === 1 ? one : many}`] : []
         const has = [
             ...count(Object.keys(found.settings ?? {}).filter((key) => key !== "$schema").length, "setting"), ...count(found.keybindings?.length, "key"),
             ...count(found.tasks?.tasks?.length, "task"), ...count(Object.values(found.snippets ?? {}).flatMap(Object.keys).length, "snippet"),
         ]
-        return `Import "${found.name}" with ${has.join(", ") || "nothing in it"}? A profile can run programs on this Mac, so take one only from someone you trust.`
+        const runs = whatItRuns(found)
+        return await cl.executeCommand("quickOpen.input", {
+            placeholder: `Import "${found.name}" with ${has.join(", ") || "nothing in it"}?`,
+            options: [
+                { label: "Yes", value: true, description: `A profile can run programs, so take one only from someone you trust.${runs.length ? " Below is what this one can run" : ""}` }, { label: "No", value: false },
+                ...runs,
+            ],
+        }) === true
     }
 
     // It is not made active, so that the person can read its files before anything in them counts.
@@ -310,6 +332,7 @@ module.exports = (cl) => {
         const wanted = asNamed(found.name)
         const mistake = mistakeIn(wanted)
         if (mistake) return fail(mistake)
+        if (!await isWanted(found)) return FAILED
         const name = freeName(wanted, (tried) => !isTaken(tried))
         const files = {
             ...(symbolFor(found.icon) ? { [ABOUT]: { icon: found.icon } } : {}),
@@ -335,7 +358,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run, more = {}) => ({ id: `profiles.${id}`, title, description, category: "Profiles", icon: { symbol }, run, ...more })
 
     return {
-        name: "profiles", displayName: "Profiles", version: "0.4.2",
+        name: "profiles", displayName: "Profiles", version: "0.4.3",
         description: "Sets of settings, keys, tasks and snippets with a name, such as Work and Private, and commands to change between them, as in VS Code.",
         categories: ["The Launcher"],
         links: { "VS Code": "https://code.visualstudio.com/docs/configure/profiles" },
@@ -358,7 +381,6 @@ module.exports = (cl) => {
             }),
             command("importProfile", "Import Profile…", "Makes a profile from a file that Export Profile wrote.", "square.and.arrow.down", importProfile, {
                 args: { file: { kind: "file", when: "isProfileFile", pick: "files", placeholder: `Type the name of the file, which ends in ${profilefile.EXTENSION}` } },
-                confirm: questionOf,
             }),
             command("deleteProfile", "Delete Profile…", "Puts its files in the Trash.", "trash", deleteProfile, {
                 when: "hasProfiles", args: { profile: { options: () => optionsOf(names()), placeholder: "Delete which profile" } },

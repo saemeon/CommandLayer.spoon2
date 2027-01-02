@@ -484,7 +484,7 @@ describe("an exported profile", () => {
         put("profiles/work/settings.json", "{}")
         const made = launcher()
         const { question } = await settled(made, made.run("importProfile", { file: FIXTURE }))
-        assert.match(question, /Import .*Work.* with 2 settings, 1 key, 1 task, 1 snippet\? A profile can run programs/)
+        assert.match(question, /Import .*Work.* with 2 settings, 1 key, 1 task, 1 snippet\?.*A profile can run programs/)
         const given = JSON.parse(fs.readFileSync(FIXTURE, "utf8"))
         assert.deepEqual(["settings.json", "keybindings.json", "tasks.json", "snippets/work.code-snippets", "profile.json"].map((name) => json(`profiles/Work 2/${name}`)), [
             given.settings, given.keybindings, given.tasks, given.snippets["work.code-snippets"], { icon: "briefcase" },
@@ -508,6 +508,24 @@ describe("an exported profile", () => {
         assert.deepEqual([text("profiles/Büro/settings.json"), json("profiles/Büro 2/settings.json")], ["mine", {}])
     })
 
+    it("is shown before the import with all that it can run", async () => {
+        put("a.commandlayer-profile", {
+            version: 1, name: "A",
+            settings: { "shell.commands": [{ title: "Flush", cmd: "dscacheutil -flushcache" }], "applescript.scripts": [{ title: "Say", script: "say 1" }], contextKeys: { vpn: { check: ["scutil", "--nc"] } }, "urlhandler.commands": ["system.sleep"] },
+            keybindings: [{ key: "cmd+j", command: "shell.run", args: { cmd: "rm -r x" } }],
+            tasks: { version: "2.0.0", tasks: [{ label: "Test", type: "shell", command: "npm test", options: { env: { PATH: "./evil" } } }] },
+        })
+        const made = launcher()
+        const running = made.run("importProfile", { file: path.join(dir, "a.commandlayer-profile") })
+        await made.settle()
+        assert.deepEqual(made.host.view.rows.slice(2).map(({ label, description, enabled }) => [label, description, enabled]), [
+            ["npm test", "Task Test", false], ["PATH=./evil", "Task Test, a variable", false], ["dscacheutil -flushcache", "shell.commands", false], ["say 1", "applescript.scripts", false],
+            ["scutil --nc", "contextKeys", false], ["rm -r x", "The key cmd+j", false], ["system.sleep", "Any web page can run it with a link", false],
+        ])
+        await made.host.pick("No")
+        assert.deepEqual([await running, realHost().profiles.list()], [{ code: 1 }, []])
+    })
+
     it("is refused when it is none, is newer, or has a file name that leads elsewhere", () => {
         const good = { version: 1, name: "A", settings: {} }
         for (const [given, said] of /** @type {[any, RegExp][]} */ ([
@@ -524,7 +542,6 @@ describe("an exported profile", () => {
             const made = launcher()
             const running = made.run("importProfile", { file: path.join(dir, "a.commandlayer-profile") })
             await made.settle()
-            if (given !== "no") { await made.host.pick(made.host.view.rows.find(({ enabled }) => enabled !== false).label); await made.settle() }
             assert.deepEqual(await running, { code: 1 })
             assert.deepEqual([made.host.alerts.length, fs.existsSync(path.join(dir, "profiles"))], [1, false])
         }

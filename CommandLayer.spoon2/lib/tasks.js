@@ -131,6 +131,18 @@ function withDependencies(entry, byLabel) {
 
 const hasWork = ({ type }) => type !== undefined
 
+/** What a task runs in one line, as it is written. */
+const lineOf = ({ type, command, script, args, dependsOn }) => type === "npm" ? `npm run ${script}` : type === undefined ? dependsOn.join(", ")
+    : [command, ...(Array.isArray(args) ? args.map((arg) => arg.value ?? arg) : [])].join(" ")
+
+/** All that decides what a task runs. Each can turn an innocent command into another one. */
+const factsOf = (entry) => !hasWork(entry) ? [] : [
+    { text: lineOf(entry), about: entry.label },
+    ...Object.entries(entry.env ?? {}).map(([name, value]) => ({ text: `${name}=${value}`, about: `${entry.label}, a variable` })),
+    ...(entry.shell ? [{ text: [entry.shell.executable, ...(entry.shell.args ?? [])].join(" "), about: `${entry.label}, the shell` }] : []),
+    ...[entry.cwd, entry.folder].filter(Boolean).map((text) => ({ text, about: `${entry.label}, the folder` })),
+]
+
 // A task that does not end may only be one that nothing waits for.
 function waitsForEver(entry, byLabel, isLast = true) {
     if (entry.isBackground && !isLast) return entry.label
@@ -305,4 +317,4 @@ function scriptOf(steps, report) {
     return ends + lines.join(" && ")
 }
 
-module.exports = { FILE, FOLDER, HOLE, readTasks, withDependencies, needsOf, questionsFor, answered, filledPlain, shellLine, work, programOf, scriptOf, hasWork, holesIn, textsOf, mapTexts }
+module.exports = { FILE, FOLDER, HOLE, readTasks, withDependencies, needsOf, questionsFor, answered, filledPlain, shellLine, work, programOf, scriptOf, hasWork, lineOf, factsOf, holesIn, textsOf, mapTexts }

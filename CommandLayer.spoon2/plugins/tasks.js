@@ -70,6 +70,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.4 (2027-01-02): Lists what a task runs with the same code as Import Profile.
  * - 0.2.3 (2027-01-02): The question before a project's task shows its variables, its shell and its folder too, and says that Yes counts for all tasks of the file.
  * - 0.2.2 (2027-01-02): Uses the tasks of the active profile.
  * - 0.2.1 (2027-01-02): Finds a file's project with the same code as Snippets.
@@ -94,6 +95,7 @@ const { fill, fillArgs, asker, Left } = require("../lib/fill.js")
 const { slug, clausePattern } = require("../lib/slug.js")
 const { page, escapeHtml } = require("../lib/html.js")
 const { symbolFor } = require("./codicons.js")
+const { textRows } = require("../lib/textrows.js")
 const lib = require("../lib/tasks.js")
 
 const FILE = "tasks.json"
@@ -143,8 +145,6 @@ const LOOK_SECONDS = 0.5
 const MANAGERS = { "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn", "bun.lockb": "bun", "bun.lock": "bun" }
 
 const SYMBOLS = { open: "link", commandLayer: "bolt" }
-// What of a command line is read in one row, in the narrowest list.
-const ROW_TEXT = /.{1,80}/gu
 const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 const parentOf = (path) => path.slice(0, path.lastIndexOf("/")) || "/"
 const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
@@ -377,8 +377,7 @@ function plugin(cl) {
         }
     }
 
-    const lineOf = (entry) => entry.detail ?? (entry.type === "npm" ? `npm run ${entry.script}` : entry.type === undefined ? entry.dependsOn.join(", ")
-        : [entry.command, ...(Array.isArray(entry.args) ? entry.args.map((arg) => arg.value ?? arg) : [])].join(" "))
+    const lineOf = (entry) => entry.detail ?? lib.lineOf(entry)
 
     // ----- the tasks of a project -----
 
@@ -407,22 +406,6 @@ function plugin(cl) {
         })
     }
 
-    // All that decides what a task runs, as rows that cannot be picked: a field shows only the begin of a
-    // long question, and the file comes from someone else.
-    function whatItRuns(entry, byLabel, folder) {
-        const values = projectValues(folder)
-        const row = (text, description) => {
-            const line = lib.filledPlain(text, values).replace(/\r?\n/g, " ⏎ ").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "�").replace(/\s{2,}/gu, " ").trim()
-            return (line.match(ROW_TEXT) ?? []).map((label, index) => ({ label, description: index ? `${description}, continued` : description, enabled: false }))
-        }
-        return lib.withDependencies(entry, byLabel).all.filter(lib.hasWork).flatMap((each) => [
-            ...row(lineOf({ ...each, detail: undefined }), each.label),
-            ...Object.entries(each.env ?? {}).flatMap(([name, value]) => row(`${name}=${value}`, `${each.label}, a variable`)),
-            ...(each.shell ? row([each.shell.executable, ...(each.shell.args ?? [])].join(" "), `${each.label}, the shell`) : []),
-            ...[each.cwd, each.folder].filter(Boolean).flatMap((path) => row(path, `${each.label}, the folder`)),
-        ])
-    }
-
     /** Whether the person trusts the file, as it is now. */
     async function isTrusted(folder, entry, { tasks, byLabel }) {
         const text = textOf(folder)
@@ -431,7 +414,7 @@ function plugin(cl) {
             placeholder: `Trust ${tasks.length === 1 ? "the task" : `all ${tasks.length} tasks`} of ${nameOf(folder)}? This one runs what is listed below`,
             options: [
                 { label: "Yes", value: true, description: "Runs it, and from now on any task of this file until the file changes" }, { label: "No", value: false },
-                ...whatItRuns(entry, byLabel, folder).map((row, index) => ({ ...row, key: `runs:${index}` })),
+                ...textRows(lib.withDependencies(entry, byLabel).all.flatMap(lib.factsOf).map(({ text: fact, about }) => ({ text: lib.filledPlain(fact, projectValues(folder)), about }))),
             ],
         })
         if (answer !== true) return false
@@ -530,7 +513,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "tasks", displayName: "Tasks", version: "0.2.3",
+        name: "tasks", displayName: "Tasks", version: "0.2.4",
         description: "Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. The right-click menu of other apps can offer them through a Quick Action. Also runs the tasks of a project, and asks before it runs a file that is new or has changed.",
         categories: ["Your Own Entries", "Developer Tools"],
         endedSettings: { "actions.own": "each action is a task in tasks.json now. Write its title as label, and cmd as a command of the type shell" },
