@@ -11,12 +11,18 @@
  *
  * - Kinds of rows: `tldrPage`.
  * - `tldr.copyExample`, `tldr.pasteExample` with `{ page, example }`, `tldr.update`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Short examples for a command line tool, from the tldr pages. tealdeer keeps the pages on this
 // Mac and gives them as Markdown; only its update uses the network.
 
 "use strict"
+
+const { firstLine } = require("../lib/failed.js")
 
 /**
  * What a page says, as Markdown of the tldr pages.
@@ -57,7 +63,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "tldr", displayName: "tldr", version: "0.1.0",
+        name: "tldr", displayName: "tldr", version: "0.1.1",
         description: "Shows short examples for a command line tool, such as tar or git commit, and copies or pastes the one you pick. The program tealdeer keeps the pages on this Mac.",
         categories: ["Developer Tools"],
         permissions: { "Control of Other Apps": "to paste" },
@@ -74,7 +80,7 @@ function plugin(cl) {
                 run: async () => {
                     cl.alert("Downloading the tldr pages")
                     const { code, stderr } = await cl.exec("tldr", ["--update"])
-                    cl.alert(code === 0 ? "The tldr pages are up to date" : `tldr: ${stderr.trim().split("\n")[0] || "it is not installed"}`)
+                    cl.alert(code === 0 ? "The tldr pages are up to date" : `tldr: ${firstLine(stderr) || "it is not installed"}`)
                 },
             },
         ],

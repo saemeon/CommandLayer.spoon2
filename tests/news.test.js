@@ -37,6 +37,11 @@ A list with themes and &lt;b>more&lt;/b>. [All of this release](https://github.c
         assert.deepEqual(days(made("Ape", ...many), made("Zoo", ["0.1.1", "2027-04-01", "a"])), ["2 April 2027"])
     })
 
+    it("leaves out a change that no user notices, also when it is the only one of its day", () => {
+        const text = news([made("Ape", ["0.1.2", "2027-02-02", "No change for you: shared code."], ["0.1.1", "2027-02-01", "Climbs."])])
+        assert.equal(body(text), "## 1 February 2027\n\n- **[Ape](plugins/ape.md)** 0.1.1: Climbs.")
+    })
+
     it("reads the releases from GitHub, without a draft", async () => {
         const each = { tag_name: "v1.0.0", published_at: "2027-01-31T10:00:00Z", html_url: RELEASE.url, body: RELEASE.body, draft: false }
         assert.deepEqual(await releasesOf(async () => JSON.stringify([{ ...each, draft: true, published_at: null }, each])), [RELEASE])

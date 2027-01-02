@@ -104,6 +104,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.1 (2027-01-02): No change for you: shared code.
  * - 0.4.0 (2027-01-02): The setting `shell.commands` has ended. Its entries are tasks now, and this page says how to move one.
  * - 0.3.1 (2027-01-02): A line of a list also has the commands for a text, such as Copy.
  * - 0.3.0 (2027-01-02): A list can have rows from JSON, search while you type with `${query}`, and lead to another list. One that fails says so in its place. `${line}` in the `cmd` of a list is a problem that is shown.
@@ -122,13 +123,13 @@
 
 const { fill, fillArgs, fillShell, asker, keysOf, questionsOf, Left } = require("../lib/fill.js")
 const { page, escapeHtml } = require("../lib/html.js")
-const { reasonOf, failedRow } = require("../lib/failed.js")
+const { failedRow, lastLine, reasonOf } = require("../lib/failed.js")
 const { jsonRows } = require("../lib/jsonrows.js")
+const { nameOf, withoutSlash } = require("../lib/paths.js")
 
 // The element after `zsh -c` is a command line too, so a value in it is one quoted word.
 const isLine = (cmd, index) => index > 1 && /(^|\/)(ba|da|k|z)?sh$/.test(String(cmd[0])) && /^-[a-z]*c$/.test(String(cmd[index - 1]))
 
-const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 
 // A program that thinks it writes to a terminal colours its text.
 const COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[\\d;?]*[A-Za-z]`, "g")
@@ -220,9 +221,9 @@ function plugin(cl) {
 
     // A path is a file or folder with its actions, anything else a text.
     function lineRow(line) {
-        const path = /^~?\//.test(line) ? cl.host.expand(line).replace(/(.)\/$/, "$1") : ""
+        const path = /^~?\//.test(line) ? withoutSlash(cl.host.expand(line)) : ""
         if (!path || !cl.host.fs.exists(path)) return { kind: "shellLine", id: line, text: line, label: line }
-        return { kind: cl.host.fs.isDirectory(path) ? "folder" : "file", id: path, path, label: path.slice(path.lastIndexOf("/") + 1) || path, description: line, icon: { file: path } }
+        return { kind: cl.host.fs.isDirectory(path) ? "folder" : "file", id: path, path, label: nameOf(path), description: line, icon: { file: path } }
     }
 
     /** A row that the program describes itself. Each part is taken by its name, so that it cannot say what the row runs. */
@@ -310,7 +311,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "shell", displayName: "Shell Commands", version: "0.4.0",
+        name: "shell", displayName: "Shell Commands", version: "0.4.1",
         description: "Makes lists of your own, each from what a command line prints. Also runs a command line in the background for a key or another entry, without a terminal window. A command line that is a row of its own is a task.",
         categories: ["Your Own Entries"],
         endedSettings: { "shell.commands": "each entry is a task in tasks.json now. Write its title as label, cmd as a command of the type shell, and cwd in options. The page of Shell Commands shows how, also for output and questions" },

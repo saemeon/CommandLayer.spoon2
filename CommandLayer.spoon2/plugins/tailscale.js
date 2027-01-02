@@ -3,11 +3,17 @@
  *
  * - Context keys: `tailscaleOn`.
  * - `tailscale.up`, `tailscale.down`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Tailscale's private network, switched with its command line tool.
 
 "use strict"
+
+const { lastLine } = require("../lib/failed.js")
 
 const TITLE = "Tailscale"
 // It gives up by itself, so that a sign-in that nobody does ends.
@@ -16,13 +22,13 @@ const SIGN_IN = "25s"
 module.exports = (cl) => {
     async function change(args, done) {
         const result = await cl.exec("tailscale", args)
-        if (result.code !== 0) cl.alert(`${TITLE}: ${(result.stderr || result.stdout).trim().split("\n").pop() || "it did not answer"}`)
+        if (result.code !== 0) cl.alert(`${TITLE}: ${lastLine(result.stderr) || lastLine(result.stdout) || "it did not answer"}`)
         else cl.alert(done)
         return result
     }
 
     return {
-        name: "tailscale", displayName: TITLE, version: "0.1.0",
+        name: "tailscale", displayName: TITLE, version: "0.1.1",
         description: "Connects this Mac to your Tailscale network and disconnects it. Another command can require that it is on.",
         categories: ["The Mac"],
         links: { Tailscale: "https://tailscale.com" },

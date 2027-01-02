@@ -7,6 +7,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a folder.
  *
  * ## For keys and plugins of your own
@@ -19,6 +20,8 @@
 // something runs in the terminal, where its output and questions can be seen.
 
 "use strict"
+
+const { firstLine } = require("../lib/failed.js")
 
 /**
  * The tools in `uv tool list`: a line `name v1.2.3`, then a line `- program` for each.
@@ -41,7 +44,7 @@ function plugin(cl) {
 
     async function read(args) {
         const result = await cl.exec("uv", [...args, "--color", "never"])
-        if (result.code !== 0) throw new Error(result.stderr.trim().split("\n")[0] || "uv did not answer")
+        if (result.code !== 0) throw new Error(firstLine(result.stderr) || "uv did not answer")
         return result.stdout
     }
 
@@ -86,7 +89,7 @@ function plugin(cl) {
     const onTool = (id, title, symbol, more) => ({ id: `uv.${id}`, title, category: "uv", icon: { symbol }, args: { tool: { kind: "uvTool", placeholder: "Which tool" } }, ...more })
 
     return {
-        name: "uv", displayName: "uv", version: "0.1.1",
+        name: "uv", displayName: "uv", version: "0.1.2",
         description: "Lists the Python tools and Python versions that uv has installed, to upgrade or remove them, and the packages in the environment of a project. uv does the work, in the terminal.",
         categories: ["Developer Tools"],
         privacy: "uv downloads Python and packages from their servers.",

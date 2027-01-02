@@ -16,6 +16,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.1 (2027-01-02): Your home folder is `~` in the list, as in other lists.
  * - 0.2.0 (2027-01-02): All of VS Code's recent folders, and not only those of its menu.
  * - 0.1.1 (2027-01-02): A project also has the commands for a folder, such as New File….
  *
@@ -31,6 +32,7 @@
 "use strict"
 
 const zoxide = require("../lib/zoxide.js")
+const { nameOf, shortPath, withoutSlash } = require("../lib/paths.js")
 
 const STORAGE = "~/Library/Application Support/Code/User/globalStorage/storage.json"
 // All of VS Code's recent folders. The menu in STORAGE has only the latest.
@@ -65,11 +67,11 @@ function projectsOf(places) {
     for (const { scheme, authority, path: given } of places) {
         const host = typeof authority === "string" ? /^ssh-remote\+(.+)$/.exec(authority)?.[1] : undefined
         if (scheme !== "file" && !host) continue
-        const path = given.length > 1 ? given.replace(/\/$/, "") : given
+        const path = withoutSlash(given)
         // The same path on two hosts, or here and on a host, is two projects.
         const key = `${host ? authority : ""}\0${path}`
         if (found.has(key)) continue
-        const name = path.slice(path.lastIndexOf("/") + 1).replace(/\.code-workspace$/, "") || path
+        const name = nameOf(path).replace(/\.code-workspace$/, "") || path
         found.set(key, host ? { path, name, host: remoteHost(host), authority } : { path, name })
     }
     return [...found.values()]
@@ -129,7 +131,7 @@ function plugin(cl) {
     // zoxide's folders, most used first. Kept, and read again behind each open.
     const visited = zoxide.reader(cl, ({ folders }) => { if (folders.length) cl.invalidate("projects") })
 
-    const short = (path) => path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
 
     // Behind the list, which shows what was read before, or at first the menu.
     async function readHistory(written) {
@@ -161,7 +163,7 @@ function plugin(cl) {
 
     // A named folder that is a repository itself, or those in it, one level down.
     const repositoriesIn = (folder) => {
-        const path = cl.host.expand(folder).replace(/(.)\/$/, "$1")
+        const path = withoutSlash(cl.host.expand(folder))
         return isRepository(path) ? [path] : cl.host.fs.list(path).map((name) => `${path}/${name}`).filter(isRepository).sort((a, b) => a.localeCompare(b))
     }
 
@@ -189,7 +191,7 @@ function plugin(cl) {
         const often = (visited.last()?.folders ?? []).filter((path) => !onlyGit || isRepository(path))
         for (const path of [...often, ...cl.setting("folders").flatMap(repositoriesIn)]) {
             if (!isNew(path)) continue
-            list.push({ path, name: path.slice(path.lastIndexOf("/") + 1) || path })
+            list.push({ path, name: nameOf(path) })
         }
         return list.map((project) => project.kind ? project : {
             kind: "project", id: project.path, label: project.name, path: project.path,
@@ -198,7 +200,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "projects", displayName: "Projects", version: "0.2.0",
+        name: "projects", displayName: "Projects", version: "0.2.1",
         description: "Lists the folders you work in, and opens one in the editor or with another command. They are the recent folders of VS Code, the folders that zoxide counts, and the git repositories in folders you name.",
         categories: ["Files and Folders"],
         links: { "VS Code": "https://code.visualstudio.com", zoxide: "https://github.com/ajeetdsouza/zoxide" },

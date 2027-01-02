@@ -15,6 +15,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.3 (2027-01-02): The disk itself has a name in the list, and your home folder is `~`.
  * - 0.1.2 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.1.1 (2027-01-02): Says "command" where it said "action".
  *
@@ -28,10 +29,8 @@
 
 "use strict"
 
-const { pathsOf } = require("../lib/paths.js")
+const { nameOf, pathsOf, shortPath, withoutSlash } = require("../lib/paths.js")
 
-const withoutSlash = (path) => path.length > 1 ? path.replace(/\/$/, "") : path
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 
 /**
  * In memory only: a collection is for now, and a path says what someone works on. By the host, as the plugin is
@@ -48,7 +47,7 @@ module.exports = (cl) => {
     const paths = () => keep(collected.filter((path) => cl.host.fs.exists(path)))
     const ownPaths = (items) => pathsOf(items).map((path) => withoutSlash(cl.host.expand(path)))
     const isIn = (item) => { const own = ownPaths(item); return own.length > 0 && own.every((path) => collected.includes(path)) }
-    const short = (path) => path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
     const count = (number) => `${number} ${number === 1 ? "item" : "items"}`
 
     function change(next) {
@@ -78,7 +77,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "collection", displayName: "Collection", version: "0.1.2",
+        name: "collection", displayName: "Collection", version: "0.1.3",
         description: "Collects files and folders from different places, and runs one command on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads.",
         categories: ["Files and Folders"],
         commands: [

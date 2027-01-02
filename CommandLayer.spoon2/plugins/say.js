@@ -3,11 +3,17 @@
  *
  * - Context keys: `speaking`.
  * - `say.text` with `{ item }`, `say.stop`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Reads a text aloud with macOS's own voices.
 
 "use strict"
+
+const { firstLine } = require("../lib/failed.js")
 
 module.exports = (cl) => {
     /** @type {AbortController | null} */
@@ -22,7 +28,7 @@ module.exports = (cl) => {
         // Read from the input, so a text that starts with a dash is no option.
         const { code, stderr } = await cl.exec("/usr/bin/say", [...(voice ? ["-v", voice] : []), "-f", "-"], { input: text, signal: mine.signal })
         if (speaking === mine) speaking = null
-        if (code !== 0 && !mine.signal.aborted) cl.alert(`Read Aloud: ${stderr.trim().split("\n")[0] || "it did not work"}`)
+        if (code !== 0 && !mine.signal.aborted) cl.alert(`Read Aloud: ${firstLine(stderr) || "it did not work"}`)
         return undefined
     }
 
@@ -32,7 +38,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "say", displayName: "Read Aloud", version: "0.1.0",
+        name: "say", displayName: "Read Aloud", version: "0.1.1",
         description: "Reads the selected text aloud with a voice of macOS.",
         categories: ["Text"],
         permissions: { "Control of Other Apps": "to read the selected text" },

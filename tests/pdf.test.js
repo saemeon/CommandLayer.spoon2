@@ -87,6 +87,14 @@ describe("pdf", () => {
         assert.deepEqual(made.host.alerts, ["Made a small 2.pdf: 400 KB, was 5.0 MB"])
     })
 
+    it("replaces no file that came while it worked, and does not say that it made one", async () => {
+        const made = launcher({ files: { "/p/a.pdf": 5e6 }, packed: 1e6 })
+        const answers = made.host.answers
+        made.host.answers = (command, args, options) => command === "/bin/mv" ? (made.there.set(args[2], 7), null) : answers(command, args, options)
+        await made.run("pdf.makeSmaller", { pdf: file("/p/a.pdf") })
+        assert.deepEqual([made.there.get("/p/a small.pdf"), made.host.alerts], [7, ["a.pdf: a small.pdf is there already"]])
+    })
+
     it("makes nothing when nothing is smaller, and when the filter made no file", async () => {
         for (const reduced of [3000, 0]) {
             const made = launcher({ files: { "/p/a.pdf": 1000 }, packed: 1000, reduced })

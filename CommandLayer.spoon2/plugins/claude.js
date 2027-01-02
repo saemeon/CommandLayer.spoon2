@@ -8,6 +8,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.3 (2027-01-02): A session in your home folder shows `~`, as in other lists.
  * - 0.1.2 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.1.1 (2027-01-02): When Claude Code cannot list its sessions, a row says why.
  *
@@ -25,6 +26,7 @@
 
 const { askCommand } = require("../lib/ask.js")
 const { failedRow } = require("../lib/failed.js")
+const { shortPath } = require("../lib/paths.js")
 
 // Of a link's text the app keeps this many characters.
 const LINK_MAX = 14000
@@ -80,7 +82,7 @@ function plugin(cl) {
         const rank = ({ status }) => order.indexOf(status) === -1 ? 0 : order.indexOf(status)
         return sessions.sort((a, b) => rank(a) - rank(b) || (b.startedAt ?? 0) - (a.startedAt ?? 0)).map(({ sessionId, name, cwd = "", status, pid, kind }) => {
             const app = apps.get(pid)
-            const folder = cwd.startsWith(`${cl.host.home}/`) ? `~${cwd.slice(cl.host.home.length)}` : cwd
+            const folder = shortPath(cwd, cl.host.home)
             return {
                 kind: "claudeSession", id: sessionId, label: name || folder || sessionId, path: cwd, app, background: kind !== "interactive",
                 description: [STATES[status] ?? status, folder, app?.slice(app.lastIndexOf("/") + 1, -4)].filter(Boolean).join(" · "),
@@ -98,7 +100,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "claude", displayName: "Claude", version: "0.1.2",
+        name: "claude", displayName: "Claude", version: "0.1.3",
         description: "Asks Claude what you type, or what AI asks about a selected text: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.",
         categories: ["AI"],
         privacy: "Your question goes to Anthropic, through Claude's app or Claude Code.",

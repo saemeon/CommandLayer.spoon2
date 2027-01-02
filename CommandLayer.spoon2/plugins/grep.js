@@ -9,6 +9,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a folder.
  *
  * ## For keys and plugins of your own
@@ -22,6 +23,9 @@
 
 "use strict"
 
+const { nameOf, parentOf, shortPath, withoutSlash } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
+
 // Shorter text is on too many lines to be of use.
 const MIN_LENGTH = 3
 
@@ -31,10 +35,6 @@ const LINES_AFTER = 40
 
 // Stands between the path, the line number and the text. A colon can be in a file's name.
 const SEPARATOR = "\x1f"
-
-const withoutSlash = (path) => path.length > 1 ? path.replace(/\/+$/, "") : path
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
-const parentOf = (path) => path.slice(0, path.lastIndexOf("/")) || "/"
 
 /**
  * The arguments rg takes to find a text, as it is written, in files and folders.
@@ -70,7 +70,7 @@ function parseMatches(stdout, limit) {
 }
 
 function plugin(cl) {
-    const short = (path) => path === cl.host.home || path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
     const notice = (label, description) => ({ label, description, enabled: false })
 
     // Folders of the setting come before the projects and files the question also lists.
@@ -102,7 +102,7 @@ function plugin(cl) {
         }))
         // 1 is nothing found. After an error the lines found before it are still of use.
         if (result.code !== 0 && result.code !== 1) {
-            const why = result.stderr.trim().split("\n")[0] || `rg ended with ${result.code}`
+            const why = firstLine(result.stderr) || `rg ended with ${result.code}`
             cl.log("error", `rg in ${where}: ${why}`)
             return [...rows, notice(why, `The search in ${where} failed`)]
         }
@@ -118,7 +118,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "grep", displayName: "Text Search", version: "0.1.1",
+        name: "grep", displayName: "Text Search", version: "0.1.2",
         description: "Pick Search In… and a folder, and search the text of its files as you type, from three letters on. A line you pick opens in the editor. Hidden files and those that .gitignore names are left out.",
         categories: ["Files and Folders"],
         links: { ripgrep: "https://github.com/BurntSushi/ripgrep" },

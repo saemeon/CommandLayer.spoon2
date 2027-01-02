@@ -17,6 +17,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): `cmd+return` shows an app in Finder.
  *
  * ## For keys and plugins of your own
@@ -29,6 +30,9 @@
 // Every installed application, as Spotlight lists them: launch, focus, hide, quit, restart.
 
 "use strict"
+
+const { nameOf } = require("../lib/paths.js")
+const { waiting } = require("../lib/wait.js")
 
 const QUERY = 'kMDItemContentType == "com.apple.application-bundle"'
 
@@ -51,7 +55,7 @@ function parseApplications(stdout) {
         apps.push({
             path,
             id: known(values.kMDItemCFBundleIdentifier),
-            name: (known(values.kMDItemDisplayName) ?? path.slice(path.lastIndexOf("/") + 1)).replace(/\.app$/, ""),
+            name: (known(values.kMDItemDisplayName) ?? nameOf(path)).replace(/\.app$/, ""),
             lastUsed: known(values.kMDItemLastUsedDate),
         })
     }
@@ -111,7 +115,7 @@ function plugin(cl) {
     const row = (app, isRunning) => ({
         kind: "app", id: app.id ?? app.path, label: app.name, path: app.path,
         description: isRunning ? "Running" : undefined,
-        keywords: [app.path.slice(app.path.lastIndexOf("/") + 1).replace(/\.app$/, ""), app.id ?? ""].filter((word) => word && word !== app.name),
+        keywords: [nameOf(app.path).replace(/\.app$/, ""), app.id ?? ""].filter((word) => word && word !== app.name),
         icon: app.id ? { app: app.id } : { file: app.path },
         command: "apps.open",
     })
@@ -145,7 +149,7 @@ function plugin(cl) {
         if (result.code !== 0) cl.alert(`Could not open ${app.label}`)
     }
 
-    const wait = (seconds) => new Promise((resolve) => { cl.host.after(seconds, () => resolve(undefined)) })
+    const wait = waiting(cl)
 
     async function restart({ app }) {
         // Nothing would be left to open it again.
@@ -179,7 +183,7 @@ function plugin(cl) {
     const current = { kind: "app", when: "viewItem == 'app' && appRunning", current: "frontmostApp", preferCurrent: true }
 
     return {
-        name: "apps", displayName: "Applications", version: "0.1.1",
+        name: "apps", displayName: "Applications", version: "0.1.2",
         description: "Finds your installed applications with Spotlight, and opens one or switches to it. Press cmd+k to hide, quit, force quit or restart one, or to show it in Finder.",
         categories: ["Apps and Windows"],
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },

@@ -14,12 +14,18 @@
  *
  * - Kinds of rows: `container` (with `state`, `addresses`).
  * - `docker.start`, `docker.stop`, `docker.restart`, `docker.remove`, `docker.showLogs`, `docker.openShell`, `docker.openInBrowser`, `docker.copyId` with `{ container }`; on a row only, not in the palette.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Docker's containers through its command line tool, whichever app runs Docker: OrbStack, Docker
 // Desktop, Colima or another.
 
 "use strict"
+
+const { lastLine } = require("../lib/failed.js")
 
 const TITLE = "Docker"
 const LOG_LINES = "1000"
@@ -59,7 +65,7 @@ function parseContainers(stdout) {
 }
 
 function plugin(cl) {
-    const lastLine = ({ code, stderr }) => stderr.trim().split("\n").pop() || `docker ended with ${code}`
+    const whyOf = ({ code, stderr }) => lastLine(stderr) || `docker ended with ${code}`
     const notice = (label, description) => [{ label, description, enabled: false, alwaysShow: true }]
 
     async function rows(query, ctx, signal) {
@@ -67,7 +73,7 @@ function plugin(cl) {
         if (signal?.aborted) return []
         if (result.code === 127) return notice("docker is not installed", "Install OrbStack or Docker Desktop")
         if (/cannot connect to the docker daemon|failed to connect to the docker api/i.test(result.stderr)) return notice("Docker is not running", "Start the app that runs it, such as OrbStack or Docker Desktop")
-        if (result.code !== 0) return notice("Docker could not be read", lastLine(result))
+        if (result.code !== 0) return notice("Docker could not be read", whyOf(result))
         return parseContainers(result.stdout).map(({ id, name, image, state, status, addresses }) => ({
             kind: "container", id, label: name, state, addresses, isPublished: state === "running" && addresses.length > 0, keywords: [image],
             description: [status || state, image, addresses.join(", ")].filter(Boolean).join(" · "),
@@ -77,7 +83,7 @@ function plugin(cl) {
 
     async function change({ container }, args, done) {
         const result = await cl.exec("docker", [...args, container.id])
-        cl.alert(result.code === 0 ? `${container.label} ${done}` : `${TITLE}: ${lastLine(result)}`)
+        cl.alert(result.code === 0 ? `${container.label} ${done}` : `${TITLE}: ${whyOf(result)}`)
         cl.invalidate("docker")
         return result
     }
@@ -101,7 +107,7 @@ function plugin(cl) {
     const DOWN = "state =~ /^(created|exited|dead)$/"
 
     return {
-        name: "docker", displayName: TITLE, version: "0.1.0",
+        name: "docker", displayName: TITLE, version: "0.1.1",
         description: "Lists your Docker containers, the running ones first. Starts, stops and removes one, shows its logs, opens a shell in it or its page in the browser.",
         categories: ["Developer Tools"],
         links: { Docker: "https://docs.docker.com" },

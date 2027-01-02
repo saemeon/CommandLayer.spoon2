@@ -9,6 +9,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.4 (2027-01-02): No change for you: shared code.
  * - 0.1.3 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.1.2 (2027-01-02): When git or gh cannot list the branches, the stashes or the repositories, a row says why.
  * - 0.1.1 (2027-01-02): `Clone…` takes no text that begins with `-`, which git would read as an option.
@@ -24,7 +25,8 @@
 
 "use strict"
 
-const { failedRow } = require("../lib/failed.js")
+const { failedRow, lastLine } = require("../lib/failed.js")
+const { nameOf } = require("../lib/paths.js")
 
 // How long the list of your own repositories is kept, in seconds.
 const OWN_REPOSITORIES_SECONDS = 300
@@ -42,7 +44,6 @@ function parseRepository(url) {
 
 const isUrl = (repository) => repository.includes("://") || repository.startsWith("git@")
 const repositoryName = (repository) => /([^/:]+)$/.exec(repository.replace(/\.git$/, ""))?.[1] ?? repository
-const nameOf = (path) => path.replace(/\/+$/, "").slice(path.replace(/\/+$/, "").lastIndexOf("/") + 1) || path
 
 /**
  * Reads the repositories `gh --json` prints as rows of a question.
@@ -96,9 +97,6 @@ function parseStashes(stdout) {
         .map(([ref, description]) => ({ ref, description: description ?? "" }))
     return stashes
 }
-
-// The last line a program printed that is not blank.
-const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 
 function plugin(cl) {
     /** @type {{ rows: any[], at: number } | null} */
@@ -220,7 +218,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "git", displayName: "Git", version: "0.1.3",
+        name: "git", displayName: "Git", version: "0.1.4",
         description: "Runs git on a repository you pick: clone, pull, push and sync, and the work with branches and stashes. Asks before it pushes or deletes.",
         categories: ["Developer Tools"],
         privacy: "Clone, pull, push and sync talk to the server of the repository.",

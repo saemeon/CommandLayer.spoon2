@@ -6,6 +6,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.3 (2027-01-02): Makes the small pictures only once when the list opens twice at once.
  * - 0.1.2 (2027-01-02): When Spotlight cannot search for the screenshots, a row says why.
  * - 0.1.1 (2027-01-02): Removes its small pictures when the launcher loads again.
  *
@@ -20,10 +21,11 @@
 
 "use strict"
 
-const { nameOf, parentOf, withoutSlash } = require("../lib/paths.js")
+const { nameOf, parentOf, shortPath, withoutSlash } = require("../lib/paths.js")
 const { pressing } = require("../lib/press.js")
 const { parseRecent } = require("../lib/spotlight.js")
 const { failedRow, reasonOf } = require("../lib/failed.js")
+const { makeTempFolder, removeTempFolder } = require("../lib/tempfolder.js")
 
 // By bundle id: the app has lived in more than one folder.
 const BUNDLE = "com.apple.screenshot.launcher"
@@ -34,7 +36,7 @@ const SMALL = 256
 
 function plugin(cl) {
     const press = pressing(cl)
-    const short = (path) => path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
 
     // Where macOS saves them: its setting `location`, or the desktop while there is none.
     async function folderOf() {
@@ -53,13 +55,16 @@ function plugin(cl) {
 
     // The small pictures, by path. Their folder goes when the launcher loads again.
     const small = new Map()
+    /** @type {Promise<string> | undefined} */
+    let making
     let smallFolder = ""
 
     // macOS's own program draws them, as the pictures themselves are too large to keep 25 of them.
     async function drawSmall(paths) {
-        smallFolder ||= (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-screenshots"])).stdout.trim()
-        if (!smallFolder) return
+        // Before the folder is there, so that a list that opens meanwhile does not draw them too.
         for (const path of paths) small.set(path, null)
+        smallFolder = await (making ??= makeTempFolder(cl, "screenshots"))
+        if (!smallFolder) return
         await cl.exec("/usr/bin/qlmanage", ["-t", "-s", String(SMALL), "-o", smallFolder, ...paths])
         for (const path of paths) small.set(path, `${smallFolder}/${nameOf(path)}.png`)
         cl.invalidate("screenshots.list")
@@ -89,7 +94,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "screenshots", displayName: "Screenshots", version: "0.1.2",
+        name: "screenshots", displayName: "Screenshots", version: "0.1.3",
         description: "Takes screenshots with macOS's own tools, lists those you have with their pictures, and pastes the latest one.",
         categories: ["The Mac", "Files and Folders"],
         permissions: { "Control of Other Apps": "to press macOS's own shortcuts and to paste" },
@@ -113,7 +118,7 @@ function plugin(cl) {
         ],
         sources: { "screenshots.list": { mode: "list", kinds: ["file"], pickers: ["screenshots"], rows } },
         pickers: [{ name: "screenshots", description: "The screenshots in the folder where macOS saves them, the latest first.", title: "Screenshots", presenter: "grid", placeholder: "The latest screenshots", empty: "No screenshots", order: "given" }],
-        dispose: () => { if (smallFolder) cl.exec("/bin/rm", ["-r", smallFolder]) },
+        dispose: () => { if (smallFolder) removeTempFolder(cl, smallFolder) },
     }
 }
 

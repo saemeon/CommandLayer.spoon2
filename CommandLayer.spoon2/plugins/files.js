@@ -79,6 +79,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.1 (2027-01-02): Two archives that are made at the same time get a name each. The disk itself has a name in a list, and your home folder is `~`.
  * - 0.4.0 (2027-01-02): `cmd+down` goes into a folder, `cmd+up` out of it, and `cmd+y` is Quick Look. An empty folder says so.
  * - 0.3.0 (2027-01-02): Files that you opened with the launcher come first in the search.
  * - 0.2.5 (2027-01-02): `cmd+return` shows a file, a folder or a project in Finder.
@@ -106,9 +107,10 @@
 "use strict"
 
 const { fillWhole } = require("../lib/fill.js")
-const { nameOf, parentOf, pathsOf, withoutSlash } = require("../lib/paths.js")
+const { nameOf, parentOf, pathsOf, shortPath, withoutSlash } = require("../lib/paths.js")
 const { parseRecent } = require("../lib/spotlight.js")
-const { failedRow } = require("../lib/failed.js")
+const { failedRow, firstLine } = require("../lib/failed.js")
+const { withFreePath } = require("../lib/freepath.js")
 
 const IS_FILE = "viewItem == 'file' || viewItem == 'folder' || viewItem == 'project'"
 
@@ -162,7 +164,7 @@ function searchArgs(query, root) {
 function nearestFirst(paths, name) {
     const wanted = name.toLowerCase()
     return paths.map((path) => {
-        const own = path.slice(path.lastIndexOf("/") + 1).toLowerCase()
+        const own = nameOf(path).toLowerCase()
         return { path, fit: own === wanted ? 0 : own.startsWith(wanted) ? 1 : 2, depth: path.split("/").length }
     }).sort((a, b) => a.fit - b.fit || a.depth - b.depth).map(({ path }) => path)
 }
@@ -207,7 +209,7 @@ function plugin(cl) {
     let recent = null
     let reading = null
 
-    const short = (path) => path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
 
     const row = (path, kind) => ({
         kind, id: path, path, label: nameOf(path), description: short(path), icon: { file: path }, command: "files.open",
@@ -293,7 +295,7 @@ function plugin(cl) {
             const to = `${into}/${nameOf(path)}`
             if (cl.host.fs.exists(to)) { cl.alert(`${nameOf(into)} has ${nameOf(path)} already`); return }
             const { code, stderr } = await cl.exec("/bin/mv", ["-n", path, `${into}/`])
-            if (code !== 0) { cl.alert(`Could not move ${nameOf(path)}: ${stderr.trim().split("\n")[0]}`); return }
+            if (code !== 0) { cl.alert(`Could not move ${nameOf(path)}: ${firstLine(stderr)}`); return }
         }
         cl.alert(`Moved to ${short(into)}`)
     }
@@ -309,7 +311,7 @@ function plugin(cl) {
 
     /** What is wrong with a name in this folder; nothing when it can be used. */
     const mistakeInName = (name, folder) => !name || /^\.{1,2}$/.test(name) || name.includes("/") ? `"${name}" is no name for a file` : cl.host.fs.exists(`${folder}/${name}`) ? `${nameOf(folder)} has ${name} already` : undefined
-    const failed = (what, { stderr }) => { cl.alert(`Could not ${what}: ${stderr.trim().split("\n")[0]}`) }
+    const failed = (what, { stderr }) => { cl.alert(`Could not ${what}: ${firstLine(stderr)}`) }
 
     async function rename({ target: item, name: typed }) {
         if (item.paths?.length > 1) { cl.alert("Rename takes one file at a time"); return }
@@ -335,12 +337,12 @@ function plugin(cl) {
         const folder = parentOf(paths[0])
         if (paths.some((path) => parentOf(path) !== folder)) { cl.alert("Compress takes files of one folder"); return { code: 1 } }
         const start = `${folder}/${paths.length > 1 ? "Archive" : nameOf(paths[0])}`
-        let to = `${start}.zip`
-        for (let number = 2; cl.host.fs.exists(to); number++) to = `${start} ${number}.zip`
-        const result = await cl.exec("/usr/bin/zip", ["-q", "-r", "-y", to, ...paths.map((path) => `./${nameOf(path)}`), "-x", "*.DS_Store"], { cwd: folder })
-        if (result.code !== 0) { failed("compress", { stderr: result.stderr || result.stdout }); return result }
-        cl.alert(`Made ${nameOf(to)}`)
-        return { kind: "file", id: to, path: to, label: nameOf(to) }
+        return withFreePath(cl, start, ".zip", async (to) => {
+            const result = await cl.exec("/usr/bin/zip", ["-q", "-r", "-y", to, ...paths.map((path) => `./${nameOf(path)}`), "-x", "*.DS_Store"], { cwd: folder })
+            if (result.code !== 0) { failed("compress", { stderr: result.stderr || result.stdout }); return result }
+            cl.alert(`Made ${nameOf(to)}`)
+            return { kind: "file", id: to, path: to, label: nameOf(to) }
+        })
     }
 
     async function newFolder({ folder, name: typed }) {
@@ -538,7 +540,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.4.0",
+        name: "files", displayName: "Files", version: "0.4.1",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },

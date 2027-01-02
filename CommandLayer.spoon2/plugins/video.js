@@ -26,6 +26,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): Show Running Commands… can stop it.
  *
  * ## For keys and plugins of your own
@@ -39,7 +40,10 @@
 
 "use strict"
 
-const { pathsOf } = require("../lib/paths.js")
+const { nameOf, parentOf, pathsOf } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
+const { inTempFolder } = require("../lib/tempfolder.js")
+const { withFreePath } = require("../lib/freepath.js")
 
 // Not ".ts", which is TypeScript more often than a video.
 const VIDEO = /\.(mp4|m4v|mov|mkv|webm|avi|mpe?g|m2ts|mts|wmv|flv|3gp|ogv)$/i
@@ -52,7 +56,6 @@ const LARGEST_GIF = 2000
 // The bright colours of an HDR video of a phone would turn grey in a file that has none.
 const COLOURS = "scale=out_color_matrix=bt709:out_primaries=bt709:out_transfer=bt709:out_range=tv"
 
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 const size = (bytes) => bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`
 const isGifSize = (pixels) => Number.isInteger(pixels) && pixels >= 16 && pixels <= LARGEST_GIF
 const pixelsOf = (text) => /^\d+$/.test(text) ? Number(text) : NaN
@@ -77,28 +80,17 @@ function scaleTo(side, pixels) {
 function reasonOf(stderr) {
     if (/matches no streams/.test(stderr)) return "it has no picture"
     if (/Invalid data|moov atom/.test(stderr)) return "it is damaged or no video"
-    return stderr.trim().split("\n")[0].replace(/^(\[[^\]]*\]\s*)+/, "") || "ffmpeg was stopped"
+    return firstLine(stderr).replace(/^(\[[^\]]*\]\s*)+/, "") || "ffmpeg was stopped"
 }
 
 function plugin(cl) {
-    // The names that are being written, since a file is there only once it was moved.
-    const writing = new Set()
-
     /** Moves a finished file beside the video under a name that nothing has: "a.gif", then "a 2.gif". */
-    async function moveBeside(made, path, addition, extension) {
-        const start = `${path.replace(VIDEO, "")}${addition}`
-        let to = `${start}.${extension}`
-        for (let number = 2; writing.has(to.toLowerCase()) || cl.host.fs.exists(to); number++) to = `${start} ${number}.${extension}`
-        writing.add(to.toLowerCase())
-        try {
-            const { code, stderr } = await cl.exec("/bin/mv", ["-n", made, to])
-            // mv can call it a success when a file took the name meanwhile and nothing was moved.
-            if (code !== 0 || cl.host.fs.exists(made)) throw new Error(stderr.trim().split("\n")[0] || `${nameOf(to)} is there already`)
-            return to
-        } finally {
-            writing.delete(to.toLowerCase())
-        }
-    }
+    const moveBeside = (made, path, addition, extension) => withFreePath(cl, `${path.replace(VIDEO, "")}${addition}`, `.${extension}`, async (to) => {
+        const { code, stderr } = await cl.exec("/bin/mv", ["-n", made, to])
+        // mv can call it a success when a file took the name meanwhile and nothing was moved.
+        if (code !== 0 || cl.host.fs.exists(made)) throw new Error(firstLine(stderr) || `${nameOf(to)} is there already`)
+        return to
+    })
 
     async function ffmpeg(args, signal) {
         const { code, stderr } = await cl.exec("ffmpeg", ["-nostdin", "-v", "error", "-y", ...args], { signal })
@@ -134,13 +126,11 @@ function plugin(cl) {
     }
 
     // Everything is written in a temporary folder, so that nothing half made is ever beside the video.
-    async function inTemporaryFolder(path, work) {
-        const place = path.slice(0, path.lastIndexOf("/")) || "/"
+    async function inOwnFolder(path, work) {
+        const place = parentOf(path)
         // Said now, and not after a long job.
-        if ((await cl.exec("/bin/test", ["-w", place])).code !== 0) throw new Error(`nothing can be saved in ${nameOf(place) || place}`)
-        const folder = (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-video"])).stdout.trim()
-        if (!folder) throw new Error("there is no place for a temporary file")
-        try { return await work(path, folder) } finally { await cl.exec("/bin/rm", ["-r", folder]) }
+        if ((await cl.exec("/bin/test", ["-w", place])).code !== 0) throw new Error(`nothing can be saved in ${nameOf(place)}`)
+        return inTempFolder(cl, "video", (folder) => work(path, folder))
     }
 
     const ownPaths = (items) => pathsOf(items).map((path) => cl.host.expand(path)).filter((path) => VIDEO.test(path))
@@ -152,7 +142,7 @@ function plugin(cl) {
         cl.alert(started(paths.length > 1 ? `${paths.length} videos` : nameOf(paths[0])))
         const said = []
         for (const path of paths) {
-            try { said.push(await inTemporaryFolder(path, work)) } catch (error) { said.push(`${nameOf(path)}: ${error.message}`) }
+            try { said.push(await inOwnFolder(path, work)) } catch (error) { said.push(`${nameOf(path)}: ${error.message}`) }
             if (signal?.aborted) return
         }
         cl.alert(said.join("\n"))
@@ -172,7 +162,7 @@ function plugin(cl) {
     const video = { kind: "file", when: "isVideo", current: "finderSelection", preferCurrent: true, canPickMany: true, placeholder: "Which video" }
 
     return {
-        name: "video", displayName: "Video", version: "0.1.1",
+        name: "video", displayName: "Video", version: "0.1.2",
         description: "Makes a GIF of a video, or makes a video smaller. Select videos in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
         categories: ["Files and Folders"],
         links: { ffmpeg: "https://ffmpeg.org" },

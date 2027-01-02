@@ -43,6 +43,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.8 (2027-01-02): No change for you: shared code.
  * - 0.4.7 (2027-01-02): In a new profile like Raycast, `backspace` in an empty field goes back.
  * - 0.4.6 (2027-01-02): Like Raycast and Like Alfred add no key for Reveal in Finder, as `cmd+return` does that in every profile.
  * - 0.4.5 (2027-01-02): Also takes rows of other plugins that count as a folder.
@@ -75,6 +76,7 @@ const { TOOLS, laidOver, has } = require("../lib/liketools.js")
 const profilefile = require("../lib/profilefile.js")
 const { readTasks, factsOf } = require("../lib/tasks.js")
 const { textRows } = require("../lib/textrows.js")
+const { withoutSlash } = require("../lib/paths.js")
 const { FOR_ALL, withShared } = require("../core/settings.js")
 
 const DEFAULT = "Default"
@@ -277,7 +279,7 @@ module.exports = (cl) => {
         } catch (error) {
             return fail(error.message)
         }
-        const parent = cl.host.expand(folder.path ?? folder).replace(/(.)\/$/, "$1")
+        const parent = withoutSlash(cl.host.expand(folder.path ?? folder))
         const path = `${parent}/${freeName(profile, (name) => !cl.host.fs.exists(`${parent}/${name}${profilefile.EXTENSION}`))}${profilefile.EXTENSION}`
         const { code } = await cl.exec("/bin/sh", ["-c", WRITE_NEW, "sh", path], { input: text })
         if (code !== 0) return fail(`${path} could not be written`)
@@ -350,7 +352,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run, more = {}) => ({ id: `profiles.${id}`, title, description, category: "Profiles", icon: { symbol }, run, ...more })
 
     return {
-        name: "profiles", displayName: "Profiles", version: "0.4.7",
+        name: "profiles", displayName: "Profiles", version: "0.4.8",
         description: "Sets of settings, keys, tasks and snippets with a name, such as Work and Private, and commands to change between them, as in VS Code.",
         categories: ["The Launcher"],
         links: { "VS Code": "https://code.visualstudio.com/docs/configure/profiles" },

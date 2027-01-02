@@ -15,6 +15,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): "Copied" comes from the plugin System, as everywhere.
  *
  * ## For keys and plugins of your own
@@ -28,6 +29,8 @@
 // UUIDs and passwords.
 
 "use strict"
+
+const { firstLine } = require("../lib/failed.js")
 
 const capital = (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
 
@@ -114,7 +117,7 @@ function plugin(cl) {
             const text = await textOf(item, ctx)
             if (!text.trim()) { cl.alert(await nothing(ctx)); return undefined }
             const { code, stdout, stderr } = await cl.exec("jq", [...options(), "."], { input: text })
-            if (code !== 0) { cl.alert(`This is not JSON: ${stderr.trim().split("\n")[0].replace(/^jq: (parse )?error[^:]*: /, "")}`); return undefined }
+            if (code !== 0) { cl.alert(`This is not JSON: ${firstLine(stderr).replace(/^jq: (parse )?error[^:]*: /, "")}`); return undefined }
             return give(item, stdout.replace(/\n$/, ""))
         },
     })
@@ -189,7 +192,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "text", displayName: "Text", version: "0.1.1",
+        name: "text", displayName: "Text", version: "0.1.2",
         description: "Changes the selected or copied text: upper and lower case, JSON (with jq), Base64 and web addresses. Pastes a copy without its formatting, or as Markdown (with pandoc). Counts words, and makes hashes, UUIDs and passwords.",
         categories: ["Text"],
         permissions: { "Control of Other Apps": "to read the selected text and to paste" },

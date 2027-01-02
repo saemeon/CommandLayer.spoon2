@@ -68,6 +68,22 @@ describe("screenshots", () => {
         assert.equal(drawn().length, 1)
     })
 
+    it("makes one folder for the small pictures, also when the list opens twice at once", async () => {
+        const { kernel, host } = made({ location: "/me/Shots", found, small: "/tmp/small" })
+        const count = (program) => host.execs.filter(({ command }) => command === program).length
+        const answers = host.answers
+        host.answers = async (command, args) => {
+            if (command === "/usr/bin/mktemp") for (let i = 0; i < 20; i++) await tick()
+            return answers(command, args)
+        }
+        kernel.enter({ query: "screenshots " })
+        for (let i = 0; i < 20 && !count("/usr/bin/mktemp"); i++) await tick()
+        kernel.hide()
+        kernel.enter({ query: "screenshots " })
+        for (let i = 0; i < 60; i++) await tick()
+        assert.deepEqual(["/usr/bin/mktemp", "/usr/bin/qlmanage"].map(count), [1, 1])
+    })
+
     it("removes the small pictures when the launcher loads again, and only if there are some", async () => {
         const { kernel, host } = made({ location: "/me/Shots", found, small: "/tmp/small" })
         const removed = () => host.execs.filter(({ command }) => command === "/bin/rm").map(({ args }) => args)

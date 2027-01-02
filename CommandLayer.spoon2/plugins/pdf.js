@@ -24,6 +24,10 @@
  *
  * - Context keys: item key `isPdf`, `qpdfInstalled`, `pdftotextInstalled`.
  * - `pdf.splitPages`, `pdf.extractText`, `pdf.makeSmaller` with `{ pdf }` (an item or a path).
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Make Smaller says when its file could not be put beside the PDF, as another file took the name meanwhile.
  */
 
 // Splits a PDF into its pages, takes its text out and makes it smaller. qpdf, poppler's pdftotext
@@ -31,7 +35,10 @@
 
 "use strict"
 
-const { pathsOf } = require("../lib/paths.js")
+const { nameOf, pathsOf } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
+const { inTempFolder } = require("../lib/tempfolder.js")
+const { withFreePath } = require("../lib/freepath.js")
 
 const PDF = /\.pdf$/i
 // Below this share of what qpdf makes, the pictures are worth drawing anew in a lower resolution.
@@ -51,25 +58,14 @@ function run([from, to, filter]) {
   return pdf.writeToFileWithOptions(to, options) ? "yes" : "no"
 }`
 
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 const size = (bytes) => bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`
 
 function plugin(cl) {
-    // The names that are being written, since a file is there only once its program is done.
-    const writing = new Set()
-
-    /** Keeps a path beside the PDF that nothing has, "a small.pdf" or "a small 2.pdf", until `work` is done. */
-    async function withFreePath(path, addition, work) {
-        const start = path.replace(PDF, "")
-        const [, name, ending] = /^(.*?)(\.\w+)?$/.exec(addition) ?? []
-        let free = `${start}${addition}`
-        for (let number = 2; writing.has(free.toLowerCase()) || cl.host.fs.exists(free); number++) free = `${start}${name} ${number}${ending ?? ""}`
-        writing.add(free.toLowerCase())
-        try { return await work(free) } finally { writing.delete(free.toLowerCase()) }
-    }
+    /** A free path beside the PDF, "a small.pdf" or "a small 2.pdf". */
+    const beside = (path, addition, ending, work) => withFreePath(cl, `${path.replace(PDF, "")}${addition}`, ending, work)
 
     const reasonOf = ({ stderr }) => /password/i.test(stderr) ? "it is locked with a password"
-        : /damaged|trailer|not a PDF|Syntax Error/i.test(stderr) ? "it is damaged or no PDF" : stderr.trim().split("\n")[0] || "it could not be read"
+        : /damaged|trailer|not a PDF|Syntax Error/i.test(stderr) ? "it is damaged or no PDF" : firstLine(stderr) || "it could not be read"
     const failure = (result) => { throw new Error(reasonOf(result)) }
 
     const ownPaths = (items) => pathsOf(items).map((path) => cl.host.expand(path)).filter((path) => PDF.test(path))
@@ -90,7 +86,7 @@ function plugin(cl) {
         if (!isDone(count)) failure(count)
         const pages = Number(count.stdout.trim())
         if (pages < 2) throw new Error("it has only one page")
-        return withFreePath(path, " pages", async (folder) => {
+        return beside(path, " pages", "", async (folder) => {
             const made = await cl.exec("/bin/mkdir", [folder])
             if (made.code !== 0) failure(made)
             // qpdf puts the number in place of the first %d, with zeros so that the names sort.
@@ -110,7 +106,7 @@ function plugin(cl) {
         if (read.code !== 0) failure(read)
         // Each page ends with a form feed, also one without text.
         if (!read.stdout.trim()) throw new Error("it has no text, only pictures, as a scan has")
-        return withFreePath(path, ".txt", async (to) => {
+        return beside(path, "", ".txt", async (to) => {
             const result = await cl.exec("pdftotext", [path, to])
             if (result.code !== 0) failure(result)
             return `Made ${nameOf(to)}`
@@ -118,9 +114,7 @@ function plugin(cl) {
     }
 
     async function makeSmaller(path) {
-        const folder = (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-pdf"])).stdout.trim()
-        if (!folder) throw new Error("there is no place for a temporary file")
-        try {
+        return inTempFolder(cl, "pdf", async (folder) => {
             const [packed, reduced] = [`${folder}/packed.pdf`, `${folder}/reduced.pdf`]
             const result = await cl.exec("qpdf", ["--object-streams=generate", "--recompress-flate", "--compression-level=9", path, packed])
             if (!isDone(result)) failure(result)
@@ -130,21 +124,21 @@ function plugin(cl) {
             const sizes = Object.fromEntries(stdout.split("\n").filter(Boolean).map((line) => [line.slice(line.indexOf(" ") + 1), Number(line.slice(0, line.indexOf(" ")))]))
             const best = sizes[reduced] > 0 && sizes[reduced] < sizes[packed] * WORTH_IT ? reduced : packed
             if (!(sizes[best] < sizes[path])) throw new Error("it cannot be made smaller")
-            return await withFreePath(path, " small.pdf", async (to) => {
+            return await beside(path, " small", ".pdf", async (to) => {
                 const moved = await cl.exec("/bin/mv", ["-n", best, to])
                 if (moved.code !== 0) failure(moved)
+                // mv calls it a success when a file took the name meanwhile and nothing was moved.
+                if (cl.host.fs.exists(best)) throw new Error(`${nameOf(to)} is there already`)
                 return `Made ${nameOf(to)}: ${size(sizes[best])}, was ${size(sizes[path])}`
             })
-        } finally {
-            await cl.exec("/bin/rm", ["-r", folder])
-        }
+        })
     }
 
     const pdf = { kind: "file", when: "isPdf", current: "finderSelection", preferCurrent: true, canPickMany: true, placeholder: "Which PDF" }
     const command = (id, title, symbol, needed, keywords, work) => ({ id: `pdf.${id}`, title, category: "PDF", keywords, icon: { symbol }, requires: [needed], args: { pdf }, run: onEach(work) })
 
     return {
-        name: "pdf", displayName: "PDF", version: "0.1.0",
+        name: "pdf", displayName: "PDF", version: "0.1.1",
         description: "Splits a PDF into its pages, takes its text out or makes it smaller. Select PDFs in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
         categories: ["Files and Folders", "Notes and Papers"],
         links: { qpdf: "https://qpdf.readthedocs.io", pdftotext: "https://poppler.freedesktop.org" },

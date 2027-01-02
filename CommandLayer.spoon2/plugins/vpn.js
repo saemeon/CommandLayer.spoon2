@@ -21,12 +21,19 @@
  *
  * - Kinds of rows: `vpnConnection` (with `connected`, `application`).
  * - `vpn.toggle`, `vpn.connect`, `vpn.disconnect` with `{ connection }` (an item or its id in `scutil --nc list`), `vpn.openApp` with an item.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // The VPN connections that macOS lists for programs, with `scutil --nc`: a pick connects one, or
 // disconnects it.
 
 "use strict"
+
+const { waiting } = require("../lib/wait.js")
+const { lastLine } = require("../lib/failed.js")
 
 const TITLE = "VPN"
 const SCUTIL = "/usr/sbin/scutil"
@@ -59,7 +66,7 @@ function parseConnections(stdout) {
 
 function plugin(cl) {
     const idOf = (connection) => connection?.id ?? connection
-    const wait = () => new Promise((resolve) => { cl.host.after(POLL_SECONDS, () => resolve(undefined)) })
+    const wait = waiting(cl)
 
     async function read() {
         const { code, stdout, stderr } = await cl.exec(SCUTIL, ["--nc", "list"])
@@ -110,11 +117,11 @@ function plugin(cl) {
         cl.alert(`${up ? "Connecting" : "Disconnecting"} ${name}…`)
         let refusal = ""
         cl.exec(SCUTIL, ["--nc", up ? "start" : "stop", id]).then(({ code, stdout, stderr }) => {
-            if (code !== 0) refusal = (stderr.trim() || stdout.trim()).split("\n").pop() || `scutil ended with ${code}`
+            if (code !== 0) refusal = lastLine(stderr) || lastLine(stdout) || `scutil ended with ${code}`
         })
         let hasMoved = false
         for (let waited = POLL_SECONDS; waited <= LONGEST_SECONDS; waited += POLL_SECONDS) {
-            await wait()
+            await wait(POLL_SECONDS)
             const now = await find()
             if (now?.state === goal) { cl.alert(done); cl.invalidate("vpn.connections"); return }
             // It tried and fell back, or never began.
@@ -136,7 +143,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "vpn", displayName: TITLE, version: "0.1.0",
+        name: "vpn", displayName: TITLE, version: "0.1.1",
         description: "Connects and disconnects the VPNs of this Mac, those of apps too. IKEv2 connections made in System Settings are missing, as macOS does not let other programs control them.",
         categories: ["The Mac"],
         commands: [

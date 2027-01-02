@@ -12,11 +12,18 @@
  *
  * - Kinds of rows: `process` (with `pid`, and `port` in the list of ports).
  * - `processes.quit`, `processes.forceQuit` with `{ process }`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // The running processes, busiest first, read again every few seconds while the launcher shows them.
 
 "use strict"
+
+const { nameOf } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
 
 const COLUMNS = "pid=,pcpu=,time=,rss=,comm="
 
@@ -44,7 +51,7 @@ function parseProcesses(stdout) {
             cpu: number(cpu),
             seconds: time.split(":").reduce((sum, part) => sum * 60 + number(part), 0),
             mb: Math.floor(Number(rss) / 1024),
-            name: command.slice(command.lastIndexOf("/") + 1) || command,
+            name: nameOf(command),
             command,
         })
     }
@@ -161,7 +168,7 @@ function plugin(cl) {
             if (now.stdout.trim() !== process.program) { cl.alert(`${process.label} is no longer running`); return }
         }
         const result = await cl.exec("/bin/kill", [signal, String(process.pid)])
-        if (result.code !== 0) cl.alert(`Could not quit ${process.label ?? process.pid}: ${result.stderr.split("\n")[0]}`)
+        if (result.code !== 0) cl.alert(`Could not quit ${process.label ?? process.pid}: ${firstLine(result.stderr)}`)
     }
 
     const sendAll = async (signal, processes) => { for (const process of processes) await send(signal, process) }
@@ -169,7 +176,7 @@ function plugin(cl) {
     const args = { process: { kind: "process", canPickMany: true, placeholder: "Which process" } }
 
     return {
-        name: "processes", displayName: "Processes", version: "0.1.0",
+        name: "processes", displayName: "Processes", version: "0.1.1",
         description: "Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list shows which program listens on which port.",
         categories: ["Developer Tools", "The Mac"],
         configuration: {

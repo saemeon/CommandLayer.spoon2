@@ -2,7 +2,7 @@
 
 "use strict"
 
-const parentOf = (path) => path.slice(0, path.lastIndexOf("/")) || "/"
+const { parentOf } = require("./paths.js")
 
 /**
  * The folder of a file's project: the nearest one that VS Code or git knows, or the file's own.

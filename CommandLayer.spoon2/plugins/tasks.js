@@ -87,6 +87,7 @@
  *
  * ## Changelog
  *
+ * - 0.3.5 (2027-01-02): Leaves no temporary folder behind when the terminal does not open.
  * - 0.3.4 (2027-01-02): A typed answer with `${` reaches a command of the launcher as you typed it.
  * - 0.3.3 (2027-01-02): `Show Running Commands…` stops a task of yours that runs in the background.
  * - 0.3.2 (2027-01-02): When a task in the background fails, the message has the last line of the error.
@@ -117,10 +118,13 @@ const jsonc = require("../lib/jsonc.js")
 const { fill, fillArgs, asker, Left } = require("../lib/fill.js")
 const { slug, clausePattern } = require("../lib/slug.js")
 const { page, escapeHtml } = require("../lib/html.js")
-const { reasonOf } = require("../lib/failed.js")
+const { lastLine, reasonOf } = require("../lib/failed.js")
 const { symbolFor } = require("./codicons.js")
 const { textRows } = require("../lib/textrows.js")
 const lib = require("../lib/tasks.js")
+const { nameOf, parentOf } = require("../lib/paths.js")
+const { waiting } = require("../lib/wait.js")
+const { makeTempFolder, removeTempFolder } = require("../lib/tempfolder.js")
 
 const FILE = "tasks.json"
 const TEMPLATE = `// Your own tasks, in the form of VS Code's tasks.json. Each is a command of Command Layer:
@@ -169,9 +173,6 @@ const LOOK_SECONDS = 0.5
 const MANAGERS = { "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn", "bun.lockb": "bun", "bun.lock": "bun" }
 
 const SYMBOLS = { open: "link", commandLayer: "bolt" }
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
-const parentOf = (path) => path.slice(0, path.lastIndexOf("/")) || "/"
-const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 // What an answer of a list or a command is in a task: an item stands for its text, address, path or name.
 const answerText = (answer) => {
     const text = typeof answer === "object" && answer !== null ? answer.text ?? answer.url ?? answer.path ?? answer.label : answer
@@ -195,7 +196,7 @@ function plugin(cl) {
 
     // ----- running -----
 
-    const wait = (seconds) => new Promise((resolve) => { cl.host.after(seconds, () => resolve(undefined)) })
+    const wait = waiting(cl)
 
     const projectOf = (path) => findProject(cl.host.fs, path)
 
@@ -274,11 +275,14 @@ function plugin(cl) {
                 const isPlain = !run.shell && !Object.keys(run.env).length
                 return (await cl.executeCommand("terminal.run", { cmd: isPlain ? run.cmd : lib.programOf(run), target, title, ...how }))?.code ? false : true
             }
-            const place = isLast ? "" : (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-task"])).stdout.trim()
+            const place = isLast ? "" : await makeTempFolder(cl, "task")
             if (!isLast && !place) throw new Refusal("there is no temporary folder")
             const report = `${place}/code`
             const begun = await cl.executeCommand("terminal.run", { cmd: ["/bin/zsh", "-lc", lib.scriptOf(steps, isLast ? undefined : report)], target: steps[0].folder, title, ...how })
-            if (begun?.code) return false
+            if (begun?.code) {
+                if (place) await removeTempFolder(cl, place)
+                return false
+            }
             if (isLast) return true
             // A terminal does not say when a program has ended, so the program writes it down.
             let code = null
@@ -287,7 +291,7 @@ function plugin(cl) {
                 code = cl.host.fs.read(report)?.trim()
             }
             if (disposed) return false
-            await cl.exec("/bin/rm", ["-r", place])
+            await removeTempFolder(cl, place)
             return code === "0"
         }
 
@@ -577,7 +581,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "tasks", displayName: "Tasks", version: "0.3.4",
+        name: "tasks", displayName: "Tasks", version: "0.3.5",
         description: "Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. The right-click menu of other apps can offer them through a Quick Action. Also runs the tasks of a project, and asks before it runs a file that is new or has changed.",
         categories: ["Your Own Entries", "Developer Tools"],
         endedSettings: { "actions.own": "each action is a task in tasks.json now. Write its title as label, and cmd as a command of the type shell" },

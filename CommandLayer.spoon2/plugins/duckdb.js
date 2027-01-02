@@ -9,6 +9,10 @@
  *
  * - Context keys: `isDataFile` of a row.
  * - `duckdb.describe` with `{ file }`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // What is in a data file: its columns, their types and values, and the first rows, read by DuckDB.
@@ -16,6 +20,8 @@
 "use strict"
 
 const { page, table, escapeHtml } = require("../lib/html.js")
+const { nameOf } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
 
 const DATA = /\.(csv|tsv|parquet|json|jsonl|ndjson)(\.gz)?$/i
 const SHOWN = 50
@@ -34,13 +40,13 @@ function plugin(cl) {
 
     async function ask(sql) {
         const { code, stdout, stderr } = await cl.exec("duckdb", ["-no-init", "-json", "-c", sql])
-        if (code !== 0) throw new Error(stderr.trim().split("\n")[0] || "DuckDB is not installed")
+        if (code !== 0) throw new Error(firstLine(stderr) || "DuckDB is not installed")
         return stdout.trim() ? JSON.parse(stdout) : []
     }
 
     async function describe({ file }) {
         const path = cl.host.expand(file.path ?? file)
-        const name = path.slice(path.lastIndexOf("/") + 1)
+        const name = nameOf(path)
         cl.alert(`Reading ${name}`)
         const from = `FROM ${sqlPath(path)}`
         const [columns, rows] = await Promise.all([ask(`SUMMARIZE SELECT * ${from}`), ask(`SELECT * ${from} LIMIT ${SHOWN}`)])
@@ -53,7 +59,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "duckdb", displayName: "DuckDB", version: "0.1.0",
+        name: "duckdb", displayName: "DuckDB", version: "0.1.1",
         description: "Shows what is in a CSV, TSV, Parquet or JSON file: each column with its type, smallest and largest value and empty cells, and the first rows. DuckDB reads the file on this Mac.",
         categories: ["Developer Tools"],
         links: { DuckDB: "https://duckdb.org" },

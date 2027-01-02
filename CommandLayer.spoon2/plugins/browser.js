@@ -17,6 +17,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.4 (2027-01-02): No change for you: shared code.
  * - 0.1.3 (2027-01-02): A tab also has the commands for a link, such as Open With….
  * - 0.1.2 (2027-01-02): Copying says "Copied".
  * - 0.1.1 (2027-01-02): When macOS does not allow it, a row in Tabs, Bookmarks or History opens the right page of System Settings.
@@ -48,6 +49,7 @@ const BROWSERS = [
 const SAFARI = { id: "com.apple.Safari", name: "Safari" }
 const WITH_TABS = [...BROWSERS, SAFARI]
 const { refusedRow, NOT_ALLOWED } = require("../lib/access.js")
+const { appleScriptString } = require("../lib/fill.js")
 
 const AUTOMATION = "macOS does not let Hammerspoon 2 control the browser. The list Tabs leads to the setting"
 const MAX_URL_LENGTH = 2048
@@ -62,8 +64,6 @@ rm -f "$2"
 /bin/cp -c "$1" "$2" && /usr/bin/sqlite3 -readonly -json "file:$2?immutable=1" "$3"`
 const historyQuery = (limit) => `select id, url, title, last_visit_time as visited from urls where title <> '' order by last_visit_time desc limit ${limit}`
 
-// Inside an AppleScript string only a backslash and a double quote are special.
-const appleScriptString = (text) => `"${String(text).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`
 
 // One line a tab: window, tab, whether it is the window's active tab, URL, title. The URLs
 // and titles of a window are asked for as two lists, which is two Apple Events a window.
@@ -470,7 +470,7 @@ function plugin(cl) {
     const page = { kind: "url", pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, canPickMany: true, placeholder: "Which page" }
 
     return {
-        name: "browser", displayName: "Browser", version: "0.1.3",
+        name: "browser", displayName: "Browser", version: "0.1.4",
         description: "Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Tabs: Safari and Chromium browsers, such as Chrome, Edge and Arc. Bookmarks and history: Chromium browsers only, and Hammerspoon needs Full Disk Access.",
         categories: ["Web"],
         permissions: { Automation: "of the browser, for its tabs", "Full Disk Access": "for bookmarks and history" },
@@ -536,4 +536,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { parseTabs, parseUrl, isSamePage, parseBookmarks, appleScriptString })
+module.exports = Object.assign(plugin, { parseTabs, parseUrl, isSamePage, parseBookmarks })

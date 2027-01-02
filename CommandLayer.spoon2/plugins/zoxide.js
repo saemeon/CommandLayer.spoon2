@@ -10,6 +10,10 @@
  *
  * - Kinds of rows: `folder`.
  * - `zoxide.open` with `{ folder }` (an item or a path), which counts the visit; both this and `projects` read through `lib/zoxide.js`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // The folders you visit, in zoxide's order, and zoxide told about the ones picked here.
@@ -17,6 +21,8 @@
 "use strict"
 
 const zoxide = require("../lib/zoxide.js")
+const { nameOf, shortPath } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
 
 // An app is a folder on disk too, so a path counts only from an item of one of these kinds.
 const FOLDER_KINDS = ["folder", "project"]
@@ -25,16 +31,16 @@ function plugin(cl) {
     // The first rows wait for zoxide, so only a later change needs another draw.
     const visited = zoxide.reader(cl, (answer, before) => { if (before) cl.invalidate("zoxide") })
 
-    const short = (path) => path === cl.host.home || path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
     // Shown whatever is typed: with no folders there is nothing to match.
     const notice = (label, description) => ({ label, description, enabled: false, alwaysShow: true })
 
     function build({ code, folders, stderr }) {
         // env, which finds zoxide on the PATH, ends with 127 when there is none.
         if (code === 127) return [notice("zoxide is not installed", "It ranks the folders you visit: brew install zoxide")]
-        if (code !== 0) return [notice(stderr.trim().split("\n")[0] || `zoxide ended with ${code}`, "zoxide gave no folders")]
+        if (code !== 0) return [notice(firstLine(stderr) || `zoxide ended with ${code}`, "zoxide gave no folders")]
         return folders.map((path) => ({
-            kind: "folder", id: path, path, label: path.slice(path.lastIndexOf("/") + 1) || path, description: short(path),
+            kind: "folder", id: path, path, label: nameOf(path), description: short(path),
             // zoxide matches on the whole path, so a parent folder finds a row here too.
             keywords: [short(path)], icon: { file: path }, command: "zoxide.open",
         }))
@@ -68,7 +74,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "zoxide", displayName: "zoxide", version: "0.1.0",
+        name: "zoxide", displayName: "zoxide", version: "0.1.1",
         description: "Lists the folders you visit most, as the command line tool zoxide counts them, and opens one. Folders you pick here count too.",
         categories: ["Files and Folders"],
         links: { zoxide: "https://github.com/ajeetdsouza/zoxide" },

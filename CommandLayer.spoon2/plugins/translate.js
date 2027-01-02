@@ -12,6 +12,10 @@
  * ## For keys and plugins of your own
  *
  * - `translate.text` with `{ item }`, `translate.into` with `{ item, language }`; the source `translate.answer` in the root, a `text` with the id `translation`. It waits for a pause in the typing itself, as a `delay` would hold up every other text.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Translates the selected text, and a text typed with its language behind it ("good morning in german"),
@@ -20,6 +24,7 @@
 "use strict"
 
 const { page, escapeHtml } = require("../lib/html.js")
+const { waiting } = require("../lib/wait.js")
 
 // How likely each language is for a text, by macOS's Natural Language framework. The text comes from the input.
 const RECOGNISE = `ObjC.import("NaturalLanguage"); ObjC.import("Foundation")
@@ -85,7 +90,7 @@ function plugin(cl) {
 
     // The translation of what is typed, once the typing pauses. A source's `delay` would hold every other text up too.
     async function answer({ text, to }, signal) {
-        await new Promise((resolve) => cl.host.after(PAUSE_SECONDS, () => resolve(undefined)))
+        await waiting(cl)(PAUSE_SECONDS)
         if (signal.aborted) return []
         const own = cl.setting("languages")
         // Nobody asks for a language that the text is in already, so that guess is a wrong one.
@@ -126,7 +131,7 @@ function plugin(cl) {
     const item = { kind: "text", current: "wholeSelectedText", preferCurrent: true, optional: true }
 
     return {
-        name: "translate", displayName: "Translate", version: "0.1.0",
+        name: "translate", displayName: "Translate", version: "0.1.1",
         description: "Translates the selected text, or what you type with a language after it, such as “good morning in german”, and copies the result. Download the languages in System Settings first. No text leaves this Mac.",
         categories: ["Text", "AI"],
         permissions: { "Control of Other Apps": "to read the selected text" },

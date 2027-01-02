@@ -9,11 +9,17 @@
  *
  * - Kinds of rows: `weztermPane`.
  * - `wezterm.focusPane` with `{ pane }` (an item or its number), `wezterm.focusTerminal` with `{ terminals }` (device paths such as `/dev/ttys003`), which answers whether a pane has one; no rows and no process while WezTerm is not running.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // WezTerm's panes, each focused when picked.
 
 "use strict"
+
+const { shortPath } = require("../lib/paths.js")
 
 const BUNDLE = "com.github.wez.wezterm"
 const PATHS = ["/opt/homebrew/bin/wezterm", "/usr/local/bin/wezterm", "/Applications/WezTerm.app/Contents/MacOS/wezterm"]
@@ -57,7 +63,7 @@ function plugin(cl) {
 
     const program = () => PATHS.find((path) => cl.host.fs.exists(path))
     const isRunning = () => cl.host.applications.running().some((app) => app.id === BUNDLE)
-    const short = (path) => path === cl.host.home || path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
 
     // The panes of the last read are shown at once; a read lands late and redraws.
     async function read(bin) {
@@ -114,7 +120,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "wezterm", displayName: "WezTerm", version: "0.1.0",
+        name: "wezterm", displayName: "WezTerm", version: "0.1.1",
         description: "Lists the open panes of the terminal app WezTerm and goes to the one you pick. Asks WezTerm's command line tool.",
         categories: ["Developer Tools"],
         links: { WezTerm: "https://wezterm.org" },

@@ -39,6 +39,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 - A plugin contributes through its declaration only, and everything it does is a command run by id.
 - If a tool already does the job, the plugin calls it.
 - A mistake in a user's file is shown to them, not only logged.
+- Before you write a small helper in a plugin, look in `lib/`: `paths.js` has the parts of a path, `failed.js` the lines of an error, `fill.js` quotes for the shell and for AppleScript, `freepath.js` finds a free file name, `tempfolder.js` makes a temporary folder, and `wait.js` waits.
 - A plugin comes with a test in `tests/`. A bug fix comes with a test that fails without it.
 - The documentation changes in the same commit as the code:
   - what belongs to one plugin: the comment at the top of its file, [in this form](plugin.md#describe-it-in-the-file). The website makes its page from it
@@ -84,7 +85,7 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 
 ## The page of a shipped plugin
 
-[The page of a plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) is made from [the comment at the top of its file](plugin.md#describe-it-in-the-file) when the website is built. Write links as on a page in `docs/plugins/`, a folder that only the website has, such as `windows.md` or `../configure/keys.md`, and a line of the changelog has the form `- 0.2.0 (2027-01-31): What is new.`. `npm run versions` refuses changed code without a new version.
+[The page of a plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) is made from [the comment at the top of its file](plugin.md#describe-it-in-the-file) when the website is built. Write links as on a page in `docs/plugins/`, a folder that only the website has, such as `windows.md` or `../configure/keys.md`, and a line of the changelog has the form `- 0.2.0 (2027-01-31): What is new.`. `npm run versions` refuses changed code without a new version. If no user notices the change, write `No change for you: shared code.`. A line that begins with `No change for you` is not on the page What's new.
 
 ### An example that is drawn
 

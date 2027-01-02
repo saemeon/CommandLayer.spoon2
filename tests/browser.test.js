@@ -106,10 +106,6 @@ describe("browser", () => {
         assert.deepEqual(launcher().problems, [])
     })
 
-    it("writes a value into AppleScript with its quotes and backslashes escaped", () => {
-        assert.equal(plugin("browser").appleScriptString('a"b\\c'), '"a\\"b\\\\c"')
-    })
-
     it("reads the tab lines, a tab inside a title kept", () => {
         assert.deepEqual(plugin("browser").parseTabs(TABS), [
             { window: 1, index: 1, active: false, url: "https://example.org/a", title: "Page A" },

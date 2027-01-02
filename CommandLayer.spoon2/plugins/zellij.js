@@ -18,11 +18,18 @@
  *
  * - Kinds of rows: `zellijSession` (with `exited`).
  * - `zellij.openSession`, `zellij.killSession`, `zellij.deleteSession` with `{ session }` (an item or its name), `zellij.newSession` with `{ query }`.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): No change for you: shared code.
  */
 
 // Zellij's sessions: a pick goes to the window that shows one, or attaches in the terminal.
 
 "use strict"
+
+const { waiting } = require("../lib/wait.js")
+const { lastLine } = require("../lib/failed.js")
 
 const TITLE = "Zellij"
 const WEZTERM = "com.github.wez.wezterm"
@@ -76,19 +83,19 @@ function plugin(cl) {
     let sessions = []
 
     const nameOf = (session) => session?.id ?? session
-    const lastLine = ({ code, stdout, stderr }) => (stderr.trim() || stdout.trim()).split("\n").pop() || `zellij ended with ${code}`
+    const whyOf = ({ code, stdout, stderr }) => lastLine(stderr) || lastLine(stdout) || `zellij ended with ${code}`
 
     /** @returns {Promise<string | null>} What went wrong, or null */
     async function read() {
         const result = await cl.exec("zellij", ["list-sessions", "--no-formatting"])
         sessions = result.code === 0 ? parseSessions(result.stdout) : []
-        return result.code === 0 || /no active zellij sessions/i.test(result.stdout + result.stderr) ? null : lastLine(result)
+        return result.code === 0 || /no active zellij sessions/i.test(result.stdout + result.stderr) ? null : whyOf(result)
     }
 
     // The first line is a heading, each other one is a terminal that shows the session.
     async function stateOf({ name, exited }) {
         if (exited) return "Exited, a pick brings it back"
-        const late = new Promise((resolve) => { cl.host.after(CLIENTS_SECONDS, () => resolve(null)) })
+        const late = waiting(cl)(CLIENTS_SECONDS)
         const result = await Promise.race([cl.exec("zellij", [`--session=${name}`, "action", "list-clients"]), late])
         if (result?.code !== 0) return "Running"
         return result.stdout.trim().split("\n").length > 1 ? "Attached" : "Detached"
@@ -166,7 +173,7 @@ function plugin(cl) {
     async function end(session, verb, done) {
         const name = nameOf(session)
         const result = await cl.exec("zellij", [verb, "--", name])
-        cl.alert(result.code === 0 ? `${name} is ${done}` : `${TITLE}: ${lastLine(result)}`)
+        cl.alert(result.code === 0 ? `${name} is ${done}` : `${TITLE}: ${whyOf(result)}`)
         cl.invalidate("zellij.sessions")
         return result
     }
@@ -174,7 +181,7 @@ function plugin(cl) {
     const SESSION = { kind: "zellijSession", placeholder: "Which session", empty: "No sessions" }
 
     return {
-        name: "zellij", displayName: TITLE, version: "0.1.0",
+        name: "zellij", displayName: TITLE, version: "0.1.1",
         description: "Lists the sessions of Zellij, which splits a terminal into panes and keeps them when you leave. Goes to a session or makes a new one, ends a running one (Kill) or removes one that has ended (Delete).",
         categories: ["Developer Tools"],
         links: { Zellij: "https://zellij.dev" },

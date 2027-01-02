@@ -43,6 +43,7 @@
  *
  * ## Changelog
  *
+ * - 0.5.1 (2027-01-02): No change for you: shared code.
  * - 0.5.0 (2027-01-02): `Add Snippet…`.
  * - 0.4.3 (2027-01-02): `cmd+return` copies a snippet.
  * - 0.4.2 (2027-01-02): Also takes rows of other plugins that count as a folder.
@@ -68,6 +69,8 @@ const jsonc = require("../lib/jsonc.js")
 const lib = require("../lib/snippets.js")
 const { fill, asker } = require("../lib/fill.js")
 const { pressing } = require("../lib/press.js")
+const { nameOf } = require("../lib/paths.js")
+const { waiting } = require("../lib/wait.js")
 
 // https://github.com/treyg/hs2-spoons: it replaces a trigger while you type, and holds its texts by trigger.
 const SPOON = "Snippets"
@@ -105,7 +108,6 @@ const LOOKS = 25
 // Each step back is a key, so a long way is left to the person.
 const MOST_STEPS = 500
 
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 const textOf = (value) => typeof value === "object" && value !== null ? value.text ?? value.url ?? value.path : value
 
 function short(text) {
@@ -122,7 +124,7 @@ function signsIn(text) {
 module.exports = (cl) => {
     let disposed = false
     const press = pressing(cl)
-    const wait = (seconds) => new Promise((resolve) => { cl.host.after(seconds, () => resolve(undefined)) })
+    const wait = waiting(cl)
 
     // ----- the files -----
 
@@ -372,7 +374,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "snippets", displayName: "Snippets", version: "0.5.0",
+        name: "snippets", displayName: "Snippets", version: "0.5.1",
         description: "Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and those that you have in VS Code are there too. Also shows the texts of the Spoon Snippets.",
         categories: ["Text", "Your Own Entries"],
         permissions: { "Control of Other Apps": "to paste, and to read the word before the cursor" },

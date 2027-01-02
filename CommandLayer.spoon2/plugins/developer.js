@@ -1,6 +1,7 @@
 /**
  * ## Changelog
  *
+ * - 0.2.1 (2027-01-02): No change for you: shared code.
  * - 0.2.0 (2027-01-02): Explain Key… says what a key runs, or why it does nothing.
  *
  * ## For keys and plugins of your own
@@ -15,6 +16,7 @@
 
 const { normalizeKey } = require("../core/settings.js")
 const { symbols } = require("../lib/chord.js")
+const { nameOf } = require("../lib/paths.js")
 
 // Long enough to recognise a value, short enough for one line.
 const SHORT = 60
@@ -23,7 +25,6 @@ const SHORT = 60
 const PRIVATE_KEYS = ["clipboard", "selectedText"]
 
 const counted = (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`
-const nameOf = (path) => path.replace(/\/+$/, "").split("/").pop() || path
 
 // By code points, which stays quick for a clipboard of megabytes.
 const lengthOf = (text) => counted([...text].length, "character")
@@ -108,7 +109,7 @@ function plugin(cl) {
     const command = (id, title, symbol, more) => ({ id: `developer.${id}`, title, category: "Developer", icon: { symbol }, ...more })
 
     return {
-        name: "developer", displayName: "Developer Tools", version: "0.2.0",
+        name: "developer", displayName: "Developer Tools", version: "0.2.1",
         description: "Helps to find out why something in the launcher does not work: shows its log, what a key runs or why it does nothing, the value of every context key and how long each part takes, and sets how much the log holds.",
         categories: ["The Launcher"],
         commands: [

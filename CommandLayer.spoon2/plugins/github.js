@@ -8,6 +8,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): No change for you: shared code.
  * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a link.
  *
  * ## For keys and plugins of your own
@@ -21,6 +22,8 @@
 // requests of a repository you choose, opened in the browser.
 
 "use strict"
+
+const { firstLine } = require("../lib/failed.js")
 
 // A list read less than this many seconds ago is not read again.
 const FRESH_SECONDS = 10
@@ -124,7 +127,7 @@ function plugin(cl) {
                 notice = null
                 readAt = cl.host.now()
             } else {
-                const why = result.stderr.trim().split("\n")[0] || `gh ended with ${result.code}`
+                const why = firstLine(result.stderr) || `gh ended with ${result.code}`
                 cl.log("error", `gh ${args[0]} ${args[1]}: ${why}`)
                 notice = missing(result) ?? { label: "GitHub could not be read", description: why, enabled: false, alwaysShow: true }
             }
@@ -164,7 +167,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "github", displayName: "GitHub", version: "0.1.1",
+        name: "github", displayName: "GitHub", version: "0.1.2",
         description: "Lists your GitHub repositories, pull requests and issues, and those of a repository you choose. Opens them in the browser and clones repositories. Sign in once with gh auth login.",
         categories: ["Developer Tools"],
         privacy: "`gh` asks GitHub with your account.",
