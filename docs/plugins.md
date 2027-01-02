@@ -172,6 +172,9 @@ configuration: {
 
 This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in [`devdocs/design.md`](../devdocs/design.md#settings-of-a-plugin).
 
+- **A list in a file of its own.** `files: { entries: { file: "journal.json", path: ["entries"], type: "array", items: { … } } }` gives the same rows on the page of your plugin, and the window writes them into `journal.json` beside `settings.json`. Your plugin reads the file itself. Tasks and Snippets work this way.
+- **A setting that you take out.** `endedSettings: { "journal.path": "the folder is journal.folder now" }` tells a person who still has it what to do.
+
 ## What a command needs
 
 `context` declares what is true on this Mac, and `requires` what has to be true before a command runs. This plugin needs the program `pandoc`, and one of its commands needs the VPN:
@@ -228,6 +231,7 @@ hs.spoons.use("CommandLayer", {
 - `run` can use everything that your `init.js` has loaded, such as another Spoon.
 - The ids start with the plugin's name.
 - A title is shown after its category, as in "Journal: Open Folder". Leave the category out when it would repeat the title. The shipped plugins spell titles, settings and ids as VS Code does: Color, Center, Maximize.
+- `first: true` puts a command before the others with `cmd+k`. Use it only for what the person wrote themself.
 - A command whose title starts with "New", or with `"new"` in its `keywords`, is also in the list **New**.
 - A plugin that needs `cl` is a function, as in a file: `const mine = (cl) => ({ name: "mine", … })`.
 - `plugins: [require("./journal.js")]` takes one from a file of your own choice.
@@ -267,6 +271,8 @@ const answers = await cl.executeCommand("form.open", {
     fields: [{ name: "title", placeholder: "Title" }, { name: "kind", placeholder: "Kind", options: ["Idea", "Task"] }],
 })
 ```
+
+`value` stands in a field at first. A field with `optional: true` may stay empty.
 
 ## Preview
 

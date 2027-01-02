@@ -2019,3 +2019,20 @@ A hard cut without old names. The owner's settings named none of them; only the 
 Titles, setting names and ids are American; `tests/names.test.js` reads all that the plugins declare and failed on eleven names before. New ids: `windows.maximize`, `windows.maximizeHeight`, `windows.maximizeWidth` and `windows.center`, and the same names as `layout` of `windows.move`. The British words find them still, typed or spoken.
 Shown names: Say is Read Aloud, Apple's Language Model is Do What I Say, TextCapture is Text from Screen, Spaces is Desktops, which "spaces" finds too. Their ids stay. "Read Aloud" and "Do What I Say" have no category, as it would say the same twice.
 A placeholder and a message count as explanations, so they are British.
+
+## [2027-01-02] revisit | Snippets have VS Code's files and syntax here, and expansion while typing stays with the Spoon
+Changes "Full integrations belong in Spoons or apps" (2027-01-01) for one part. Owner: "should we not fully align with vscode", and on expansion: "i dont think we should make the launcher too dynamic". So the launcher reads `*.code-snippets`, asks for the gaps and pastes; a key expands the word before the cursor; nothing watches what is typed. The design is in `devdocs/tasks-and-snippets.md`.
+
+## [2027-01-02] decision | A person's own action is a task, and a task is a command
+Owner: "this would bring Your actions and Tasks closer together ? or unify them in one framework", "tasks could also just be Commands". Each entry of `tasks.json` is a command `tasks.<name>`. Its variables are its arguments, so the kernel offers it on the rows that fit, and no list of actions is needed. The words: everything that runs is a command; a task is a command that someone wrote in a `tasks.json`; the actions of a row are the commands that fit it. "Your Actions" is gone.
+
+## [2027-01-02] done | Tasks and snippets in VS Code's form (0.158.0)
+- Tasks: `npm`, `inputs`, `dependsOn` in parallel or in sequence, `osx`, VS Code's quoting, `options.shell`, `presentation`, Run Build Task and Run Test Task, and in the own file `open`, `commandLayer`, `match` and `when`. What cannot work is named, and never ignored.
+- Ended, with a message that says what to do: `actions.own` and `snippets.snippets`. Gone with them: the plugin `actions`; `actions.addToRightClickMenu` is `tasks.addToRightClickMenu`.
+- For plugins: a command can say `first`, and a plugin `endedSettings` and `files`. With `files` the settings window draws a list that is kept in a file of its own, and writes it there.
+- `lib/jsonc.js` uses the vendored parser of VS Code, so a mistake is said with its line and column. The args of a list can ask; a question in its `cmd` is a problem.
+- Fixed: `options.env` of a task was ignored without a word.
+
+## [2027-01-02] finding | How VS Code quotes, orders and fills, read in the code of 1.151.1
+An argument is quoted only when a space outside quotes would take it apart. A dependency that fails stops the task. A variable of a snippet that VS Code does not know becomes a gap with its name in it. `/kebabcase` also takes `myHTTPFile2` apart.
+A terminal does not say when a program ends. The script therefore writes its exit code from a trap, also after ctrl+c and when the window is closed (`SIGHUP`); tried with zsh in the tests, not yet in Terminal and WezTerm.

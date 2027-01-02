@@ -6,7 +6,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [One page for each plugin](#one-page-for-each-plugin)
-- [ ] [Tasks and snippets in VS Code's shape](#tasks-and-snippets-in-vs-codes-shape)
 - [ ] [WiiM through its Spoon](#wiim-through-its-spoon)
 - [ ] [The media stack through its Spoon](#the-media-stack-through-its-spoon)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
@@ -17,6 +16,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - **Plugins that could come next.** The owner picks. What is built is in `docs/reference.md`. Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
   - Small: add the selected text to what is copied.
   - Small to medium: Jira, with a token.
+  - "VS Code: Run Project Task…", set aside by the owner (2027-01-02, "lets get back to this"). VS Code gives the task to the window used last, so our extension has to check the folder (`devdocs/tasks-and-snippets.md`).
 - **Changes to the core or to the way of working.** No plugins: each changes how every list, command or key behaves. So each needs a design that the owner agrees to, and is built alone.
   - The first five are built ([devdocs/core-extensions.md](devdocs/core-extensions.md)): a command's result for the next one, sending the typed text, a modifier as a key, selecting several rows, and a grid.
   - Medium: widgets with live content, such as the next event: a Spoon that answers on this Mac only, for a widget app and for scripts.
@@ -101,15 +101,6 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
 - [ ] the texts about one plugin move out of the two guides
 - [ ] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
 - [ ] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
-
-#### Tasks and snippets in VS Code's shape
-done when: the owner has agreed to a design in `devdocs/tasks-and-snippets.md`, and it is built with tests
-Owner: "we really want to evolve this and pin it down. so we are powerful", "we have kind of everything configurable that vscode allows". Worked on in a session of its own.
-- [ ] the design: what of VS Code's `tasks.json` and snippet files is taken, and what is not
-- [ ] tasks: `env` (ignored without a word now), `npm`, questions in the person's own tasks, `dependsOn`, and a type for Command Layer commands in the person's own file only
-- [ ] titles by source: Run My Task…, Run Project Task…, VS Code: Show Task Menu…; and "VS Code: Run Project Task…", once it is known which window gets the task
-- [ ] snippets: whether the launcher gets an engine of its own, with VS Code's syntax, beside the Spoon Snippets
-- [ ] one reader for JSON with comments, for all files in VS Code's form
 
 #### WiiM through its Spoon
 done when: the WiiM Spoon brings the plugin in `commandLayer`, `plugins/wiim.js` is gone, and the keys and settings of `wiim` still work
@@ -221,6 +212,7 @@ Your own tasks, and what is filled in (2027-01-02):
 - [ ] the form of an input with a default has the default in its field
 
 Snippets in VS Code's form (2027-01-02):
+- [ ] the pages Tasks and Snippets in the settings window: change an entry, add one, and look at the file
 - [ ] a snippet with two gaps asks in one window, with the defaults in the fields, and the text lands in the app in front
 - [ ] `$0` in the middle: the cursor is there after pasting, in TextEdit, Mail and a browser
 - [ ] Expand Prefix on a key: in TextEdit, Mail, VS Code and a browser; which of them does not say what is selected?

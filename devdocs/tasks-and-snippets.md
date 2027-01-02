@@ -1,6 +1,6 @@
 # Tasks and snippets, as in VS Code
 
-A proposal. Nothing of it is built.
+Agreed with the owner and built on 2027-01-02 (0.158.0). How a person uses it is in [configuration.md](../docs/configuration.md#your-own-tasks), and the contract is in [design.md](design.md). Nothing was seen on screen yet but the settings window, in a browser.
 
 **The rule:** both files mean what they mean in VS Code. A file from VS Code works here unchanged. This page lists only where we add something, and what cannot work.
 A field that cannot work is never ignored silently: you read which one and why.
@@ -153,8 +153,9 @@ Tasks ask through `inputs`. Questions (`${input:…}`, `${pick:…}`) will also 
 
 Open: "VS Code: Run Project Task…". VS Code gives the task to the window that was used last, which can be another project. So our extension would have to check the folder. Set aside by the owner.
 
-## For who builds it
+## For who changes it
 
+- Built a little differently: a snippet for a file has two commands of its own, Insert and Copy Snippet for File…. An editor gets a schema for `tasks.json` only, as VS Code knows `*.code-snippets` itself.
 - `lib/jsonc.js` keeps `parse(text)` and uses the vendored `lib/jsonc-parser/` inside. A mistake is said with line and column. Our own 50 lines go.
 - Changed decision: [log.md](log.md), 2027-01-01, "Full integrations belong in Spoons or apps". Snippets gets VS Code's files and syntax. Expansion while typing stays with the Spoon.
 - What changes for a person: an argument without a space is no longer quoted, as in VS Code, so `*.txt` and `$HOME` work in it. `snippets.snippets` and `actions.own` end; what is in them is named as a problem with the way to move it. The plugin Your Actions keeps only Add to the Right-Click Menu, which moves to Tasks.
