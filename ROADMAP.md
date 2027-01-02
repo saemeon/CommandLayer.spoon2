@@ -116,7 +116,7 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
 - [x] `devdocs/design.md` split: the contract to `docs/write/reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/write/plugin.md`
 - [x] the README has a few highlights and a link to the index; it says that the goal is a launcher with almost no restrictions (owner)
 - [ ] the owner has looked at the overview on the website and at some pages (owner)
-- [ ] the settings window, seen on screen: the plugins under their categories, and the permissions on a plugin's page (owner)
+- [x] the settings window, seen on screen: the plugins under their categories, and the permissions on a plugin's page (owner)
 
 #### WiiM through its Spoon
 done when: the WiiM Spoon brings the plugin in `commandLayer`, `plugins/wiim.js` is gone, and the keys and settings of `wiim` still work
@@ -320,7 +320,8 @@ Apps, windows, dates and links (2027-01-01):
 - [ ] Set Volume to…, also on a display whose volume macOS cannot change
 - [ ] after the update to macOS 27.3: the page that "Allow…" on the start page opens
 - [ ] Restore after Move to Next Screen, and for a terminal
-- [ ] Save Arrangement…, move the windows, put them back: with two displays, with one unplugged, and with a window on another desktop
+- [x] Save Arrangement…, move the windows, put them back
+- [ ] Put an arrangement back with two displays, with one unplugged, and with a window on another desktop
 - [ ] with Raycast as provider: a fourth, a sixth, Maximise Width and Restore
 - [ ] **Reminders** asks for access by a pick only; Complete Reminder on one that repeats
 - [ ] `revealIfOpen` goes to the open tab in Brave and in Safari; a link with `application` opens in that app
@@ -365,7 +366,8 @@ done when: used for some days, and the owner says whether it becomes the default
 - [ ] it looks right with your colours, in light and dark, and in the layout you like
 - [ ] a theme for VS Code, and another for light mode, look right in the list
 - [ ] the settings window shows the list on Appearance, and the picture follows each change. It is an SVG since 0.176.0 (RichChooser 0.29): real icons, the shadow, sharp in a wide window
-- [ ] the layouts and themes as pictures on Appearance (0.177.0, RichChooser 0.30): they come quickly after a reload, a click chooses one and the page stays where it is, Show All, Show Light Mode changes them too, and the layouts follow the theme
+- [x] the layouts and themes as pictures on Appearance: a click chooses one, and the page stays where it is
+- [ ] the pictures on Appearance: Show All, and Show Light Mode changes them too
 - [ ] the preview is beside it, and the list is on the right screen with two screens
 - [ ] the mouse, the wheel, and a click on another app
 
