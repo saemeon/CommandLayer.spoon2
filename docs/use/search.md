@@ -62,7 +62,7 @@ You can change the order:
 
 ## Aliases
 
-An alias is a short text of your own, such as `ff` for Firefox. Type it, and that app or command is the first row. To set one for a command, press `cmd+k` on it and pick `Configure Command`. For an app, open the page Applications of the settings window.
+An alias is a short text of your own, such as `ff` for Firefox. Type it, and that app or command is the first row. If the command takes a text, type the text after the alias. To set one for a command, press `cmd+k` on it and pick `Configure Command`. For an app, open the page Applications of the settings window.
 
 ![The alias ff is typed, and Firefox is the first row](https://saemeon.github.io/CommandLayer.spoon2/example-aliases-1.svg)
 

@@ -42,6 +42,7 @@ const { symbols, signs } = require("../lib/chord.js")
  * @property {boolean} [repeat] True when a held key picks the row again
  * @property {"close" | "stay" | "back"} [after] In place of its command's `after`
  * @property {boolean} [typed] Set by the kernel on the row made from typed text
+ * @property {string} [sent] A text that the row's command gets
  * @property {boolean} [textCommand] Set by the kernel on a row that runs a command with the typed text
  */
 

@@ -233,6 +233,7 @@ Every row is an item. `label` is required.
 | `picker` | A picker that picking the row opens, with the row as its item. |
 | `keywords` | Texts matched beside the label (the first 400 characters in all). The description is never matched. |
 | `icon` | `{ app: bundleId }`, `{ file: path }`, `{ fileType: uti }`, `{ symbol: sfSymbolName }`, `{ path: imageFile }` or `{ font: name, glyph: text }`. |
+| `sent` | A text for the first argument of the command that takes one, as if the user had typed it. |
 | `alwaysShow` | Kept whatever is typed, after the matching rows. |
 | `completion` | What the text typed for its source can be completed to, such as `~/Documents/` for `~/Doc`. Tab does it, if the text begins the same. |
 | `first` | On a row of a `search` source: above the matching rows, for a row the user asked for by its prefix. |
