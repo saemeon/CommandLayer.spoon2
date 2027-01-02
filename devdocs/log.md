@@ -2637,3 +2637,58 @@ Ticked lines are gone from `ROADMAP.md`, ideas are grouped, and an item that wai
 - "See it on screen" is one list by topic. Before, it was by date and in seven items. A line that was seen is deleted, as the log has what was built.
 - "Checks by script in place of by eye" is done: what a script can see is in `tests/app/`, and the list has the rest.
 - `devdocs/README.md` says what each page is for. `core-extensions.md` is gone, as its five parts are built: the reasons are in `design.md`, the rules in `docs/write/reference.md`, and the plan is in git.
+
+## [2027-01-02] decision | The kernel is smaller: what is drawn has a file of its own, and doubled paths are one
+Part J of the reviews of 2 January: J1 to J4, J6 and J9, with C9, C11, C17 and C25. `core/kernel.js` went from 2,509 to 2,334 lines.
+- `core/view.js` has what is drawn of a level: each row, the line below the rows, the completion. It gets what it needs as arguments and changes nothing, so it is tested without a launcher. `quickOpen.footerCommands` is there too (N1).
+- `core/running.js` has the commands that run now, and `core/checks.js` also says why a key does nothing.
+- The launcher's own commands are one table, `controls`. An extension that calls one gets true, or false while no list waits for a key.
+- One loop shows a list, a question and a confirmation. One function gives the keys of the open list, so `isSelecting` and the others work for rows and sections too.
+- The value of an instant context key is in the context. What a key said last stays in `requires.js`, as it outlives a context.
+- `tests/size.test.js` limits the kernel to 2,400 lines. The files of `core/` together are about 80 lines longer: the gain is a smaller middle, not less code.
+- Left out: the list behind the panel of `cmd+k` keeps its old rows after an action that stays (C16). To put it together again costs a whole list at each letter in the panel.
+- Each point of the reviews, and its result:
+  - J1, J2, J3, J4, J9: built as proposed
+  - J6: two of the three stores are one
+  - C9: a condition that leads back to its own key finds no value there, and the list of commands stays
+  - C11: a command without a title shows its id below the rows
+  - C17: a condition such as `isSelecting` works for rows and sections too
+  - C25: an extension that calls a key of the launcher gets an answer
+  - C16: left out, and a line to see on screen
+
+## [2027-01-02] done | The small helpers of the plugins are in lib/ once
+From the review of 2 January (J10).
+- `lib/paths.js` has the name, the folder and the short form of a path, `lib/failed.js` the first and the last line of an output, `lib/freepath.js` a free file name, `lib/tempfolder.js` temporary folders and `lib/wait.js` waiting. Quoting was in `lib/fill.js` already.
+- Faults that the copies had: a row without a label for the disk `/`, the home folder in full in five plugins, one archive in place of two made at once, a smaller PDF that was announced and not made, a temporary folder left by Tasks, and two made by Screenshots.
+- decision: `lib/` is for the shipped plugins and no public interface. `docs/write/plugin.md` tells authors to copy the helpers with the plugin.
+- decision: a line of a changelog that begins with "No change for you" is on the page of its plugin and not on What's new.
+- First and last line of an error stay as each plugin had them, as the programs put their message in different places.
+- Each point of the reviews, and its result:
+  - J10: 40 plugins use the shared helpers. The code is 25 lines shorter without comments: the gain is one place for each fix
+
+## [2027-01-02] done | The website has a home page, and a launcher to try in the browser
+
+- The home page is made from the chapters of the README, each up to its first heading of the third level, and from the code: extensions, recipes, tools and news. Nothing is written for it but its buttons and two headings.
+- The README is shorter: its list of extensions is a sentence and a link.
+- "Try it here" starts the real core in the page with made-up apps and files: one script of 205 KB compressed, loaded on the click. `tools/demo/` has the bundler, the made-up Mac, the window and the sums of `bc`.
+- The window is plain HTML and not RichChooser's SVG, for phones and screen readers.
+- A made-up Mac has to be truthful: one that says that every file exists makes a plugin look for a free name for ever.
+- Each point of the reviews, and its result:
+  - L18: the home page
+  - L9: the launcher to try, in the built-in browser only. Safari, Firefox and a phone are not checked
+  - L13: the list of extensions in the README is one sentence and a link
+
+## [2027-01-02] done | A check without Hammerspoon, and smaller schemas
+From the review of 2 January: M7, M8, J11, H8.
+- `check.js` runs the kernel on a host that only reads files, so no rule is written twice. What a Spoon could bring is a warning: a name whose first part belongs to no plugin that is loaded, a choice such as a presenter, and what depends on a program.
+- It tells these from the text of the message, as a problem has only a source and a message. A test has each form, so a changed message fails there.
+- Loading a plugin runs its code. Those in the folder of the person's own launcher are loaded, as the launcher does that anyway. Those of another folder are loaded only with `--plugins`, and are named otherwise.
+- The ids of the commands stand once in the schema of the settings, which is about half as large. The schemas stay at draft 7, which VS Code supports in full.
+- A list cannot name its schema, so `keybindings.json` needs an entry in `json.schemas` of the editor. The launcher does not write that: it is the person's file.
+- Each point of the reviews, and its result:
+  - M7: `check.js`
+  - M8, J11: the schema of the settings went from 180 KB to 96 KB
+  - H8: `keybindings.schema.json`
+
+## [2027-01-02] done | The findings of the reviews: batch 3 is joined (0.183.0)
+The three batches are on `main`. What is left of the reviews is in `ROADMAP.md`: four small points under "Open decisions", and the rare faults under "Fix".

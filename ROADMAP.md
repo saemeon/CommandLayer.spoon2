@@ -10,7 +10,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Wh
 | [Ideas](#ideas) | Not agreed yet | owner picks |
 
 ## In progress
-- [ ] [The findings of the reviews](#the-findings-of-the-reviews)
 ## Todo
 - [ ] [Open decisions](#open-decisions) (owner)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
@@ -60,14 +59,6 @@ The contract with the plugins is `docs/write/reference.md`, and the rules for a 
 
 ### Build
 
-#### The findings of the reviews
-done when: the jobs of the three batches are on `main`, and each of their points is in `devdocs/log.md` and no longer in [devdocs/reviews-2027-01-02.md](devdocs/reviews-2027-01-02.md)
-The letters and numbers are those of that page. Batches 1 and 2 are done. The four jobs of batch 3 are built, each on a branch, and not joined yet (2027-01-02). Owner: "the fixes should be in proportion to the thing they fix".
-- [ ] 3a, a simpler core: J1 to J4, J6, J9
-- [ ] 3b, helpers of the extensions in place of copies: J10
-- [ ] 3c, home page and a launcher to try in the browser: L18, L9
-- [ ] 3d, a check without Hammerspoon: M7, M8 with J11 and H8
-
 #### Still pictures on the overview of the extensions
 done when: each card of the overview shows a still picture of its example
 
@@ -90,7 +81,7 @@ done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
 done when: each is fixed or happened to nobody for some months
 Nobody works on these. They are rare, or only a wrong extension causes them: fix one when it happens. The letters are those of [devdocs/reviews-2027-01-02.md](devdocs/reviews-2027-01-02.md).
 - very long texts are slow (B11)
-- the list behind `cmd+k` can keep its old rows (C16): look on screen first
+- the list behind `cmd+k` can keep its old rows after an action that stays (C16). A fix makes each letter in the panel slower, so look on screen first
 - keys, lists and results from an extension at the edges (C18 to C24)
 - the first list switched off gives only an alert (D8)
 - programs without a time limit, and the other points on extensions (E6 to E9)
@@ -112,7 +103,7 @@ done when: each question has an answer (owner)
   - options: yes, as it is built | no, load them always
   - proposed: yes, as it is built
 - Q: Does the launcher to try stay on the home page of the website?
-  - why: it is built (batch 3), works with made-up data and loads 205 KB on a click. Try it first
+  - why: it works with made-up data and loads 205 KB on a click. Try it first
   - options: stays | goes
   - proposed: stays
 
@@ -128,6 +119,11 @@ done when: each line below is seen on screen and gone, or its fault is an item u
 All of this is built and tested by script. What a script can see is not in this list (`npm run test:app`, `npm run test:keys`). What is left needs your eye, your voice, a device, an account or a question of macOS. Delete a line once you saw it work.
 
 **The launcher's window and keys**
+- [ ] in Select Several the line below the rows says `Select ↩ · Commands · Cancel esc`, and in a question for several answers `Choose ↩` and `Select`
+- [ ] with `quickOpen.compact`: only the field, and `down` or a letter shows the list
+- [ ] grey completion behind the text, and tab takes it; `up` in the empty field brings back the last text, `up` again the one before
+- [ ] a command that asks Yes or No, such as Empty Trash: No and escape go back, and `cmd+k` there does nothing
+- [ ] `cmd+k` on a row and `shift+return` on an action that changes the list: does the list behind show the old rows? (C16)
 - [ ] the line below the rows with its three buttons (`Open ↩`, `Reveal in Finder ⌘↩`, `Commands ⌘K`): it looks right and fits the width in each layout, also in `compact` and `large`, and a click on each works
 - [ ] the list drawn by RichChooser looks right with your colours, in light and dark, and in the layout you like
 - [ ] a theme for VS Code, and another for light mode, look right in the list
@@ -170,6 +166,8 @@ All of this is built and tested by script. What a script can see is not in this 
 - [ ] Import Profile…, and Run Project Task… in a project with a new `tasks.json`: below Yes and No is what can run, and it reads well
 
 **Your own entries: tasks, snippets, lists, scripts**
+- [ ] in VS Code, `settings.json` completes the commands in `quickOpen.fallbacks`; with the entry in `json.schemas` from `docs/configure/keys.md`, `keybindings.json` completes `command` and marks a wrong field
+- [ ] a task in a terminal with another one after it runs both
 - [ ] the message about `shell.commands` is readable, and the page Shell Commands is enough to move the owner's entries
 - [ ] a task of your own, and Run Project Task… on a project, run in the terminal
 - [ ] a task of the type `open` with `dependsOn` a terminal task does not open after ctrl+c there or a closed window
@@ -188,6 +186,9 @@ All of this is built and tested by script. What a script can see is not in this 
 - [ ] The first example of `docs/automate/events.md` for the command line adds the reminder with its `&`; a command that is not in `urlhandler.commands` is refused with a message
 
 **Files, pictures, PDFs and video**
+- [ ] the home folder is `~` in Files, Collection and Projects
+- [ ] Compress, Make Smaller (PDF), Resize Image and Make GIF put their file beside the original, and a second one gets a 2
+- [ ] the small pictures of Screenshots show, also when the list is opened twice quickly
 - [ ] in Files, `cmd+down` and `cmd+up` go in and out without a flicker
 - [ ] in Files, `cmd+y`: how long Quick Look takes to appear. In the checks it was in front only after about six seconds
 - [ ] "Quick Look" on a file selected in Finder: the panel is in front, and closes with escape or its button
@@ -315,6 +316,9 @@ All of this is built and tested by script. What a script can see is not in this 
 - [ ] Radarr and Sonarr: with an address set, `cmd+.` on an IMDb page opens the search with the title found
 
 **The website**
+- [ ] the launcher to try on the home page, in Safari: `cmd+k`, `cmd+p` and `cmd+r` work in it, and do not print or reload the page
+- [ ] the same on a real phone: the keyboard does not cover the list
+- [ ] the home page: does the shorter README still say enough, and are six moving pictures at once too many?
 - [ ] Website: print All default keys on paper. It has to fit on one sheet and be easy to read.
 - [ ] Website: try two or three recipes with your own files. Each has to do what its page says.
 - [ ] after the next publication: `cmd+k` on the website finds a setting, and a copy button copies, in the owner's browser
