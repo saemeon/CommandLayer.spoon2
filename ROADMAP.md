@@ -73,10 +73,7 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 - [x] the look shown at once, as a sketch beside the settings (2026-12-29)
 - [x] the settings as VS Code shows them: search, groups, name, description and control (2026-12-29)
 - [x] names and descriptions come from the settings' keys and declarations, no labels of the window's own (2026-12-29)
-- Q: What does "follow desktop" do as a setting?
-  - why: neither launcher has a setting or a text of that name. The launcher opens on the screen with the focused window
-  - options: the screen to open on (focused window, mouse, main screen) | the settings window moves to the Space you are on | light and dark after macOS
-  - proposed: the screen to open on
+- [ ] a setting for the screen that the launcher opens on: the one with the focused window (default), the one with the mouse, or the main screen (owner, 2027-01-02). In job 2b
 - [x] a key for the highlighted row, set from the launcher: Set Keybinding… (2026-12-29)
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
 
@@ -89,7 +86,7 @@ The letters and numbers are those of that page. The owner said yes to the three 
 - [ ] 1c, extensions: E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2
 - [ ] 1d, documentation and website: K1 to K23, L1 to L3, L11, L12, M2, M3, M6, M9, M10
 - [ ] 2a, the engine: G2, G3, G6, H1, H4, H5, F2, M1, N5
-- [ ] 2b, daily use: F1, F5, F7, F8, F9, F10, N3
+- [ ] 2b, daily use: F1, F5, F7, F8, F9, F10, N3; the screen to open on; all recent folders of VS Code in Projects, from `~/.vscode-shared/sharedStorage/state.vscdb`, with its menu as the fallback
 - [ ] 2c, in place of Raycast: I6 with L6, I7, I8
 - [ ] 2d, website: L4, L5, L7, L8, L17, M4, M5
 - [ ] 3a, a simpler core: J1 to J4, J6, J9. It comes after 1a and 2a, as it moves the code that they change
@@ -335,9 +332,7 @@ Rewriting, translating and small text tools (2027-01-01):
 Your own files:
 - [ ] a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager
 
-- Q: Will you allow Hammerspoon 2 to control Terminal when macOS asks?
-  - why: `terminal.run` in Terminal.app goes through AppleScript. macOS's prompt takes the focus and closes the launcher once. Finder and Brave are allowed already
-  - options: done | later | drop
+- [ ] `terminal.run` in Terminal.app: macOS asks once if Hammerspoon 2 may control Terminal, which closes the launcher once. Click Allow (owner said yes, 2027-01-02)
 
 ### Plugins
 One item per plugin that is not built yet. The rules are in `docs/write/contributing.md` and `docs/write/reference.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.

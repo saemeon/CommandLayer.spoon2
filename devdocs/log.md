@@ -2425,3 +2425,9 @@ Owner: "bring this document into devdocs. i.e. integrate it there". The points a
 - Files learn from use, as a setting (N14). It is an exception to the rule that a search keeps its order.
 - "What a command requires" and "How it works" move to less prominent places (N9).
 - No settings for one Mac only (N12).
+
+## [2027-01-02] decision | Four smaller questions (owner)
+- "Follow desktop" means a choice of the screen that the launcher opens on.
+- In a question for several answers with selected rows, a click on another row answers with the selected ones. That is fine for now: RichChooser reports a click and return in the same way.
+- `CLAUDE.md` keeps only what `AGENTS.md`, which it includes, does not say.
+- Projects gets all recent folders of VS Code. Finding: VS Code 1.151 keeps 40 folders in `~/.vscode-shared/sharedStorage/state.vscdb`, and its menu, which the plugin reads, has ten. `globalStorage/state.vscdb` no longer has the list.
