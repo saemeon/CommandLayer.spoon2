@@ -51,7 +51,7 @@
  *
  * ```json
  * { "key": "ctrl+alt+w", "command": "profiles.switchProfile", "args": { "profile": "Work" }, "global": true },
- * { "key": "ctrl+alt+m", "command": "quickOpen", "args": { "picker": "browser.tabs" }, "when": "currentProfile == 'Work'", "global": true }
+ * { "key": "ctrl+alt+m", "command": "quickOpen", "args": { "picker": "tabs" }, "when": "currentProfile == 'Work'", "global": true }
  * ```
  *
  * ## Changelog
