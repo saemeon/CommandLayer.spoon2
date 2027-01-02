@@ -30,7 +30,7 @@
  * ## Give a profile away
  *
  * - **Export Profile…** asks for the profile, for a folder and for the parts that go along. The file is `Work.commandlayer-profile`. What the profile takes from Default is in it too.
- * - **Look through the file before you give it away.** Any editor opens it. Your links, folders, addresses and commands are in it as they are. Comments, passwords, tokens and what you used are not.
+ * - **Look through the file before you give it away.** Any editor opens it. Your links, folders, addresses and commands are in it as they are, and so are the variables of your tasks (`options.env`). If you wrote a password or a token into one of them, take it out first. Those that a command such as `Set Token…` asked you for are not in the file, nor are comments and what you used.
  * - **Import Profile…** finds the file by its name. It is also under `cmd+k` on the file. First it says what is in the profile. A profile can run programs, so take one only from someone you trust.
  * - The new profile is not active at once, so you can read its files in `profiles/` first. If you have one of that name, it is called Work 2. A part that is not in the file comes from your Default.
  * - Plugins of your own, in `plugins/`, do not go along. Settings of a plugin that the other Mac does not have are shown there as problems.
@@ -56,6 +56,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.2 (2027-01-02): Writes over no profile whose name has an umlaut or an accent, and leaves no half profile when a file cannot be written. An exported file has no token that stands in the settings.
  * - 0.4.1 (2027-01-02): Like Alfred shows `cmd+1` to `cmd+9` on the rows, and a space finds files.
  * - 0.4.0 (2027-01-02): Exports a profile into one file, and imports it.
  * - 0.3.1 (2027-01-02): The choice of another tool is called Like.
@@ -132,11 +133,21 @@ module.exports = (cl) => {
     const FAILED = { code: 1 }
     const fail = (message) => { cl.alert(message); return FAILED }
 
+    // As in the names of the folders: a person or a file can give "ü" in another form.
+    const asNamed = (name) => String(name).trim().normalize("NFC")
+
     // What is wrong with a name for a folder, or nothing.
-    function mistakeIn(name) {
-        if (!name || /^\.|[/:\\]/.test(name)) return "A profile needs a name without / or :, which does not begin with a dot"
-        // The disk of a Mac sees no difference between capitals and small letters.
-        return [DEFAULT, ...names()].some((each) => each.toLowerCase() === name.toLowerCase()) ? `There is a profile "${name}" already` : null
+    const mistakeIn = (name) => !name || /^\.|[/:\\]/.test(name) ? "A profile needs a name without / or :, which does not begin with a dot" : null
+    // The disk of a Mac sees no difference between capitals and small letters, and has its own rules for
+    // other letters. So it is asked too.
+    const isTaken = (name) => [DEFAULT, ...names()].some((each) => each.toLowerCase() === name.toLowerCase()) || profiles().exists(name)
+
+    /** Writes the files of a new profile, or leaves nothing of it. @returns {Promise<boolean>} */
+    async function write(name, files, { hasSnippets = false } = {}) {
+        if ((!hasSnippets || profiles().write(name, SNIPPETS) !== false) && Object.entries(files).every(([file, text]) => profiles().write(name, file, text) !== false)) return true
+        const isGone = !profiles().exists(name) || (await profiles().trash(name)).code === 0
+        cl.alert(`The profile "${name}" could not be written${isGone ? "" : `. A part of it is in profiles/${name}`}`)
+        return false
     }
 
     function change(profile) {
@@ -146,7 +157,8 @@ module.exports = (cl) => {
         cl.host.restart()
     }
 
-    function switchProfile({ profile }) {
+    function switchProfile(given) {
+        const profile = asNamed(given.profile)
         if (profile !== DEFAULT && !names().includes(profile)) return fail(`There is no profile "${profile}"`)
         change(profile === DEFAULT ? "" : profile)
         return undefined
@@ -190,8 +202,8 @@ module.exports = (cl) => {
             { name: "history", placeholder: "History", options: [`From ${DEFAULT}`, `${OWN}, empty at first`] },
         ])
         if (!answers) return FAILED
-        const name = String(answers.name).trim()
-        const mistake = mistakeIn(name)
+        const name = asNamed(answers.name)
+        const mistake = mistakeIn(name) ?? (isTaken(name) ? `There is a profile "${name}" already` : null)
         if (mistake) return fail(mistake)
         const tool = Object.hasOwn(TOOLS, answers.tool) ? answers.tool : undefined
         // What another tool changes is a file of the profile's own, and then begins as the one of Default.
@@ -208,13 +220,13 @@ module.exports = (cl) => {
         } catch (error) {
             return fail(error.message)
         }
-        const isWritten = (!own.includes(SNIPPETS) || profiles().write(name, SNIPPETS) !== false) && Object.entries(files).every(([file, text]) => profiles().write(name, file, text) !== false)
-        if (!isWritten) return fail(`The profile "${name}" could not be written`)
+        if (!await write(name, files, { hasSnippets: own.includes(SNIPPETS) })) return FAILED
         change(name)
         return undefined
     }
 
-    function setIcon({ profile, icon }) {
+    function setIcon({ profile: given, icon }) {
+        const profile = asNamed(given)
         if (!names().includes(profile)) return fail(`There is no profile "${profile}"`)
         const file = `profiles/${profile}/${ABOUT}`
         const { text, error } = jsoncedit.set(cl.host.readUserFile(file), ["icon"], icon || undefined)
@@ -245,12 +257,15 @@ module.exports = (cl) => {
         if (made.settings) {
             if (profiles().has(source, "settings.json")) made.settings = withShared(made.settings, valueOf("settings.json", "") ?? {})
             delete made.settings[FOR_ALL]
+            // A token that a person wrote there by mistake.
+            for (const { key, secret } of cl.getConfiguration()) if (secret) delete made.settings[key]
         }
         const files = parts.includes(SNIPPETS) ? Object.keys(filesOf(SNIPPETS, source)).map((file) => [file.slice(SNIPPETS.length + 1), valueOf(file, source)]) : []
         return { ...made, ...(files.length ? { snippets: Object.fromEntries(files) } : {}) }
     }
 
-    async function exportProfile({ profile, folder }) {
+    async function exportProfile({ profile: given, folder }) {
+        const profile = asNamed(given)
         if (profile !== DEFAULT && !names().includes(profile)) return fail(`There is no profile "${profile}"`)
         const answers = await asker(cl, `Export ${profile}`)(Object.entries(PARTS).map(([part, { title }]) => ({ name: part, placeholder: title, options: [INCLUDE, LEAVE_OUT] })))
         if (!answers) return FAILED
@@ -269,7 +284,7 @@ module.exports = (cl) => {
         const { code } = await cl.exec("/bin/sh", ["-c", WRITE_NEW, "sh", path], { input: text })
         if (code !== 0) return fail(`${path} could not be written`)
         await cl.executeCommand("system.reveal", { target: path })
-        cl.alert("Look through the file before you give it away: your links, folders and commands are in it")
+        cl.alert("Look through the file before you give it away: your links, folders, commands and the variables of your tasks are in it")
         return undefined
     }
 
@@ -289,24 +304,25 @@ module.exports = (cl) => {
     }
 
     // It is not made active, so that the person can read its files before anything in them counts.
-    function importProfile({ file }) {
+    async function importProfile({ file }) {
         let found
         try { found = readFrom(file) } catch (error) { return fail(`The profile was not imported: ${error.message}`) }
-        const wanted = found.name.trim()
-        const mistake = [DEFAULT, ...names()].some((name) => name.toLowerCase() === wanted.toLowerCase()) ? null : mistakeIn(wanted)
+        const wanted = asNamed(found.name)
+        const mistake = mistakeIn(wanted)
         if (mistake) return fail(mistake)
-        const name = freeName(wanted, (tried) => !mistakeIn(tried))
+        const name = freeName(wanted, (tried) => !isTaken(tried))
         const files = {
             ...(symbolFor(found.icon) ? { [ABOUT]: { icon: found.icon } } : {}),
             ...Object.fromEntries(Object.entries(profilefile.PARTS).filter(([part]) => found[part] !== undefined).map(([part, own]) => [own, found[part]])),
             ...Object.fromEntries(Object.entries(found.snippets ?? {}).map(([own, value]) => [`${SNIPPETS}/${own}`, value])),
         }
-        for (const [own, value] of Object.entries(files)) if (profiles().write(name, own, `${JSON.stringify(value, null, 2)}\n`) === false) return fail(`The profile "${name}" could not be written`)
+        if (!await write(name, Object.fromEntries(Object.entries(files).map(([own, value]) => [own, `${JSON.stringify(value, null, 2)}\n`])))) return FAILED
         cl.alert(`Imported the profile "${name}". It counts once you pick it in Switch Profile…`)
         return undefined
     }
 
-    async function deleteProfile({ profile }) {
+    async function deleteProfile(given) {
+        const profile = asNamed(given.profile)
         if (!names().includes(profile)) return fail(`There is no profile "${profile}"`)
         const wasActive = profiles().current() === profile
         const { code } = await profiles().trash(profile)
@@ -319,7 +335,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run, more = {}) => ({ id: `profiles.${id}`, title, description, category: "Profiles", icon: { symbol }, run, ...more })
 
     return {
-        name: "profiles", displayName: "Profiles", version: "0.4.1",
+        name: "profiles", displayName: "Profiles", version: "0.4.2",
         description: "Sets of settings, keys, tasks and snippets with a name, such as Work and Private, and commands to change between them, as in VS Code.",
         categories: ["The Launcher"],
         links: { "VS Code": "https://code.visualstudio.com/docs/configure/profiles" },
