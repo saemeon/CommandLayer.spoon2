@@ -10,7 +10,7 @@
  *
  * Make a connection at [app.notion.com/developers/connections](https://app.notion.com/developers/connections), with "API token" as its authentication method. Its token is on the tab Configuration. Then choose under "Content access" which pages it may see: it finds no others. Only an owner of the workspace can make a connection.
  *
- * Enter it with "Set Token…". It is kept in the [Keychain](../configure/settings.md#keys-and-tokens).
+ * Enter it with `Set Token…`. It is kept in the [Keychain](../configure/settings.md#keys-and-tokens).
  *
  * ## Use it
  *

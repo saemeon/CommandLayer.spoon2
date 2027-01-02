@@ -1,6 +1,6 @@
 /**
- * - "Send with AirDrop" sends the files selected in Finder, the selected text, or the page in front. A selection of more than 50,000 characters is too long: you read so, and nothing is sent. It is also under `cmd+k` on a file, a tab or a link. macOS's window opens and you pick the device there. Text arrives as a small file.
- * - "Send by Email" opens a new message with the same: the selected files as attachments, the text or the address.
+ * - `Send with AirDrop` sends the files selected in Finder, the selected text, or the page in front. A selection of more than 50,000 characters is too long: you read so, and nothing is sent. It is also under `cmd+k` on a file, a tab or a link. macOS's window opens and you pick the device there. Text arrives as a small file.
+ * - `Send by Email` opens a new message with the same: the selected files as attachments, the text or the address.
  *
  * ```launcher
  * # Emails that are sent often are rows of their own

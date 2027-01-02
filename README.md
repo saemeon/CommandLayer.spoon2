@@ -2,7 +2,7 @@
 
 A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), a free app that automates macOS with JavaScript. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
-![Command shift P lists the commands, command R what is recent and command P the files; command K opens the actions of a file in a small panel; then a sum, and a command that throws confetti](assets/launcher.gif)
+![Command shift P lists the commands, command R what is recent and command P the files; command K opens the commands on a file in a small panel; then a sum, and a command that throws confetti](assets/launcher.gif)
 
 The goal is a launcher with almost no restrictions. You can change its keys, its lists, its look and the order of the rows, and replace the parts that draw and order them. What is missing, you add with a plugin of your own, for whatever tool you like.
 
@@ -25,7 +25,7 @@ You need macOS 26 or later. [Install and permissions](docs/start/install.md) has
         ```
     - Recommended setup
         ```js
-        hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }) // nicer looking chooser
+        hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }) // a list with themes and a grid
         hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }) // control the launcher by voice: ctrl+alt+v (experimental)
         hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" }) // screen effects like confetti and fireworks
         hs.spoons.use("CommandLayer", {
@@ -33,7 +33,7 @@ You need macOS 26 or later. [Install and permissions](docs/start/install.md) has
             start: true,
         })
         ```
-3. Press `alt+space`, type a few letters, and press return.
+3. Press `alt+space`, type a few letters, and press `return`.
 
 Keys while the launcher is open, most of them as in VS Code:
 
@@ -42,7 +42,7 @@ Keys while the launcher is open, most of them as in VS Code:
 - `cmd+r`: what is recent
 - `cmd+k`: what you can do with the highlighted row
 - `tab`: select several rows
-- `?`: all lists. Type the name of a list and press return to open it, such as `tabs`.
+- `?`: all lists. Type the name of a list and press `return` to open it, such as `tabs`.
 
 [More](docs/use/search.md)
 
@@ -71,7 +71,7 @@ Keys while the launcher is open, most of them as in VS Code:
 - [AI](https://saemeon.github.io/CommandLayer.spoon2/plugin-ai.html): ask Claude, ChatGPT, Gemini or Perplexity about a text
 - [Shell Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) and [Quicklinks](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html): your own command lines and links
 
-[All plugins, by topic](https://saemeon.github.io/CommandLayer.spoon2/extensions.html). Some need their tool, an account or [a Spoon](docs/extensions/spoons.md#other-spoons), and say so. A few are off at first, and you can switch each one on or off.
+[All plugins, by topic](https://saemeon.github.io/CommandLayer.spoon2/extensions.html). Some need their tool, an account or [a Spoon](docs/extensions/spoons.md#load-a-spoon), and say so. A few are off at first, and you can switch each one on or off.
 
 <details>
 <summary><b>Write</b> your own plugin or Spoon to extend it.</summary>
@@ -85,7 +85,7 @@ Keys while the launcher is open, most of them as in VS Code:
 <details>
 <summary><b>Configure</b> its look, the order of the rows, the keys and every list.</summary>
 
-- **Settings**: change everything in a window ("Open Settings"), or directly in the files (`settings.json`, `keybindings.json`). Both are the same settings, and the files fit into your dotfiles.
+- **Settings**: change everything in a window (`Open Settings`), or directly in the files (`settings.json`, `keybindings.json`). Both are the same settings, and the files fit into your dotfiles.
 - **Look**: choose a [layout and a theme](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), also one of VS Code, and set your own colours.
 - **Order**: rank the rows by [how well they match, and by what you used last or most](docs/configure/search.md). A plugin can bring its own ranking.
 - **Keys and lists**: give any command [a key](docs/configure/keys.md), and choose [what each list shows](docs/configure/lists.md) and its prefix.
@@ -124,7 +124,7 @@ A list can also be [a grid](docs/configure/lists.md#a-grid), for what you find b
 4. **Ask and check.** If something is missing, such as a repository, the launcher asks. If something has to be true first, such as a VPN that is on, it makes it true or says what is needed.
 5. **Run.** The command is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
 
-For example, you type `pull`. The list shows "Git: Pull" first. You pick it and choose a repository, and `git pull` runs in your terminal.
+For example, you type `pull`. The list shows `Git: Pull` first. You pick it and choose a repository, and `git pull` runs in your terminal.
 
 A new tool needs only a small plugin: about half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
 
@@ -137,8 +137,8 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 The [website](https://saemeon.github.io/CommandLayer.spoon2/) has all of it, with a search for extensions. The same pages on GitHub:
 
 - **Get started:** [install and permissions](docs/start/install.md)
-- **Use:** [search and lists](docs/use/search.md), [actions](docs/use/actions.md), [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html), [how it works](docs/use/how-it-works.md)
-- **Extensions:** [all plugins and Spoons](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), [plugins and Spoons](docs/extensions/spoons.md)
+- **Use:** [search and lists](docs/use/search.md), [commands on a row](docs/use/actions.md), [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html), [how it works](docs/use/how-it-works.md)
+- **Extensions:** [all extensions](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), [add extensions](docs/extensions/spoons.md)
 - **Configure:** [settings window and files](docs/configure/settings.md), [keys](docs/configure/keys.md), [lists](docs/configure/lists.md), [search and ranking](docs/configure/search.md), [look](docs/configure/look.md), [your own entries](docs/configure/entries.md), [what a command requires](docs/configure/requirements.md)
 - **Automate:** [events and scripts](docs/automate/events.md), [command line and agents](docs/automate/command-line.md)
 - **Write your own:** [a plugin](docs/write/plugin.md), [more for your plugin](docs/write/more.md), [a Spoon](docs/write/spoon.md), [every field](docs/write/reference.md), [contributing](docs/write/contributing.md)

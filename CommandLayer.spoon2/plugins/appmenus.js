@@ -1,5 +1,5 @@
 /**
- * The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick "Add to Favorites". It then works from any app, and starts its own app if that is not running. "Set Keybinding…" gives it a key.
+ * The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick `Add to Favorites`. It then works from any app, and starts its own app if that is not running. `Set Keybinding…` gives it a key.
  *
  * ```launcher
  * # A menu item of the app in front is found by its name
@@ -20,7 +20,7 @@
  *
  * ## Recent documents of an app
  *
- * "Open Recent…" lists the documents that an app opened last. It is under `cmd+k` on an app that runs, also when it is not in front. On its own it takes the app in front.
+ * `Open Recent…` lists the documents that an app opened last. It is under `cmd+k` on an app that runs, also when it is not in front. On its own it takes the app in front.
  *
  * The list is the one of the app's own File menu, "Open Recent". It is not there for:
  * - an app that does not run. macOS keeps such a list for many apps, but it lets no other app read it without Full Disk Access. Spotlight knows when a file was opened, but not with which app.

@@ -74,7 +74,7 @@ describe("the actions of a row", () => {
         host.highlight("Read")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual([host.view.placeholder, host.view.over], ["Actions for Read", undefined])
+        assert.deepEqual([host.view.placeholder, host.view.over], ["Commands for Read", undefined])
         await host.escape()
         assert.equal(host.view.over, over)
         await host.escape()

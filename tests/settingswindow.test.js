@@ -715,7 +715,7 @@ describe("settings window", () => {
 
     it("refuses a key that is taken, needed for typing, or no key", () => {
         const { send, texts } = launcher()
-        assert.match(send({ do: "addKey", name: "demo", key: "cmd+k" }).error, /already runs Show the actions for the highlighted row/)
+        assert.match(send({ do: "addKey", name: "demo", key: "cmd+k" }).error, /already runs Show the commands for the highlighted row/)
         assert.match(send({ do: "addKey", name: "demo", key: "a" }).error, /search field/)
         assert.match(send({ do: "addKey", name: "demo", key: "cmd+" }).error, /not a key/)
         assert.equal(texts["keybindings.json"], null)

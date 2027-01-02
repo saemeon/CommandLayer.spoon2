@@ -1,5 +1,5 @@
 /**
- * Texts that you write often. They are files in the folder `snippets/` beside `settings.json`, in the form of [VS Code's snippets](https://code.visualstudio.com/docs/editing/userdefinedsnippets): `*.code-snippets`, or `python.json` for one language. "Configure Snippets" makes the first file, or opens one.
+ * Texts that you write often. They are files in the folder `snippets/` beside `settings.json`, in the form of [VS Code's snippets](https://code.visualstudio.com/docs/editing/userdefinedsnippets): `*.code-snippets`, or `python.json` for one language. `Configure Snippets` makes the first file, or opens one.
  *
  * ```launcher
  * # Each snippet is in the first list, by its name or its prefix
@@ -30,14 +30,14 @@
  * - **Variables.** Those of VS Code, such as `${CLIPBOARD}`, `${TM_SELECTED_TEXT}`, `${CURRENT_YEAR}` and `${UUID}`. An empty one takes its default: `${CLIPBOARD:nothing}`. Changes such as `${1/(.*)/${1:/upcase}/}` work as in VS Code.
  * - **Added here:** every context key, such as `${pageTitle}`, and [dates](../configure/entries.md#placeholders) such as `${date+7d:D MMMM}`.
  * - `include` and `exclude` say for which files a snippet with a file's name is, for example `["*.md"]`.
- * - **What differs.** `TM_LINE_NUMBER`, `WORKSPACE_NAME` and others that only an editor knows need a default, or the snippet is left out. `scope` does not limit a snippet; its row names the language. `isFileTemplate` has no effect: see [new files](files.md#new-files-and-folders). "Show Problems" names these.
+ * - **What differs.** `TM_LINE_NUMBER`, `WORKSPACE_NAME` and others that only an editor knows need a default, or the snippet is left out. `scope` does not limit a snippet; its row names the language. `isFileTemplate` has no effect: see [new files](files.md#new-files-and-folders). `Show Problems` names these.
  * - Your own snippets in VS Code are there too. They are only read. `"snippets.includeVSCode": false` leaves them out.
  * - **Of a project.** The snippets in the `.vscode` folder of a project are offered on its row, and those for a file on its files. They are only read, and are not in the first list. `${WORKSPACE_NAME}` and `${WORKSPACE_FOLDER}` work in them.
  * - A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Reply" }`.
  * - The text goes through the clipboard and stays there.
  * - Expand Prefix needs an app that tells macOS what is selected. It does not work in a terminal.
  * - Nothing watches what you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows its snippets beside your own and pastes them as they are. The Spoon's own `!date`, `!time` and `!ts` are not shown.
- * - If [Raycast](https://www.raycast.com) keeps your snippets, the row "Raycast: Search Snippets" of the plugin Raycast opens its search.
+ * - If [Raycast](https://www.raycast.com) keeps your snippets, the row `Raycast: Search Snippets` of the plugin Raycast opens its search.
  * - The settings window shows your snippets on the page of this plugin, where you can change one or add one. Those of VS Code are only shown.
  *
  * ## Changelog

@@ -10,12 +10,12 @@
  *
  * Make a personal API key in Linear's settings, under [Security & Access](https://linear.app/settings/account/security). The permission "Read" is enough. If you cannot make one, an admin of the workspace has to allow keys of members.
  *
- * Enter it with "Set Token…". It is kept in the [Keychain](../configure/settings.md#keys-and-tokens).
+ * Enter it with `Set Token…`. It is kept in the [Keychain](../configure/settings.md#keys-and-tokens).
  *
  * ## Use it
  *
  * - **Linear** lists the open issues that are assigned to you. A text searches all issues. Pick one to open it. `cmd+k` copies its ID, its link or its branch name.
- * - "Linear: New Issue…" opens Linear's own page with your title.
+ * - `Linear: New Issue…` opens Linear's own page with your title.
  * - The launcher changes nothing in Linear.
  *
  * ## For keys and plugins of your own

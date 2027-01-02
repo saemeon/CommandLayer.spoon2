@@ -91,7 +91,7 @@ describe("spoons", () => {
         const { kernel, host } = launcher('{ "spoons.skip": ["CommandLayer", "Caffeine"] }')
         kernel.enter({ query: "spoons " })
         await tick()
-        assert.deepEqual(host.labels(), ["No other Spoon exports actions"])
+        assert.deepEqual(host.labels(), ["No other Spoon has commands"])
     })
 
     it("says so when an action fails or is not there", async () => {

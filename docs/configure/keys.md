@@ -1,6 +1,6 @@
 # Keys
 
-The quickest way to give something a key: highlight it in the launcher, press `cmd+k` and pick "Set Keybinding…". The settings window opens, and you add the key there. Its page Keybindings lists every key, with what it runs.
+The quickest way to give something a key: highlight it in the launcher, press `cmd+k` and pick `Set Keybinding…`. The settings window opens, and you add the key there. Its page Keybindings lists every key, with what it runs.
 
 You can also write keys into `keybindings.json`, in [the launcher's folder](settings.md#files). This opens the launcher with `cmd+space` in place of `alt+space`:
 
@@ -32,7 +32,7 @@ The first key opens the list of windows. The second opens your tabs, and only wo
 
 A global key is taken from every app, also where its condition is false. It does nothing there, so choose one that no other app needs.
 
-A condition compares **context keys**: facts that the launcher knows, such as `frontmostAppName`, the name of the app in front. Other common ones are `frontmostAppID`, `viewItem` (the kind of the highlighted row) and `hasQuery` (something is typed). "Inspect Context Keys" lists them all with their value now. Conditions are written as in VS Code, with `==`, `!=`, `=~ /pattern/`, `<`, `>`, `in`, `!`, `&&`, `||` and parentheses.
+A condition compares **context keys**: facts that the launcher knows, such as `frontmostAppName`, the name of the app in front. Other common ones are `frontmostAppID`, `viewItem` (the kind of the highlighted row) and `hasQuery` (something is typed). `Inspect Context Keys` lists them all with their value now. Conditions are written as in VS Code, with `==`, `!=`, `=~ /pattern/`, `<`, `>`, `in`, `!`, `&&`, `||` and parentheses.
 
 ## Keys in the open launcher
 

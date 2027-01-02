@@ -1,5 +1,5 @@
 /**
- * **Zotero Library** shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. Return shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
+ * **Zotero Library** shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. `return` shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
  *
  * ```launcher
  * # An item of the library is found by its author

@@ -21,8 +21,8 @@ hammerspoon2://commandlayer?command=windows.restoreArrangement&args=%7B%22arrang
 
 The arguments are `{"arrangement":"Desk"}`, encoded as an address needs it.
 
-1. Switch on the plugin URL Handler, which is [off at first](../extensions/spoons.md#plugins-that-are-off).
-2. Press `cmd+k` on a command and choose "Copy Link". If the command is not allowed yet, the launcher asks, and adds it to the list `urlhandler.commands`.
+1. Switch on the plugin URL Handler, which is [off by default](../extensions/spoons.md#switch-a-plugin-on-or-off).
+2. Press `cmd+k` on a command and choose `Copy Link`. If the command is not allowed yet, the launcher asks, and adds it to the list `urlhandler.commands`.
 
 Only the commands in this list run.
 
@@ -55,8 +55,8 @@ Which events there are:
 
 ### With Shortcuts
 
-1. Switch on the plugin URL Handler, which is [off at first](../extensions/spoons.md#plugins-that-are-off).
-2. Press `cmd+k` on a command and choose "Create Apple Shortcut". The launcher asks if [the address of the command](#the-address-of-a-command) may run it. Then it opens the Shortcuts app with a shortcut that runs it.
+1. Switch on the plugin URL Handler, which is [off by default](../extensions/spoons.md#switch-a-plugin-on-or-off).
+2. Press `cmd+k` on a command and choose `Create Apple Shortcut`. The launcher asks if [the address of the command](#the-address-of-a-command) may run it. Then it opens the Shortcuts app with a shortcut that runs it.
 3. Click Add.
 4. Open the shortcut and add an automation, such as a display that is connected.
 

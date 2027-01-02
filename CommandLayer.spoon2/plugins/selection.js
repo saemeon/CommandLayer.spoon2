@@ -1,12 +1,12 @@
 /**
  * ## Collecting quotes
  *
- * "Append to Clipboard" adds the selected text to the text that you copied, so several quotes from a paper can be pasted at once. Copy the first one with `cmd+c`, then select the next and append it, and so on. To start afresh, copy with `cmd+c` again. Give it [a key](#a-key-and-the-separator), and it works without the launcher.
+ * `Append to Clipboard` adds the selected text to the text that you copied, so several quotes from a paper can be pasted at once. Copy the first one with `cmd+c`, then select the next and append it, and so on. To start afresh, copy with `cmd+c` again. Give it [a key](#a-key-and-the-separator), and it works without the launcher.
  *
  * - A blank line stands between two texts. `selection.appendSeparator` changes that.
  * - The result is plain text: the formatting of the first copy is gone.
  * - It changes nothing, and says why, when nothing is selected, when you copied files or a picture, and when the copy is a private one of a password manager. A selection can have 50,000 characters.
- * - Some apps do not tell macOS what is selected. There it says "No text selected".
+ * - Some apps do not tell macOS what is selected. There it says `No text selected`.
  * - A clipboard history such as Maccy keeps every step: the first quote, the first two, and so on.
  *
  * ## A key and the separator

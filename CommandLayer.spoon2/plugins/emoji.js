@@ -1,5 +1,5 @@
 /**
- * **Emoji** shows all emoji, as a grid with the Spoon [RichChooser](richchooser.md) 0.24 or newer. Type a name or what you mean, such as `lol`, `congrats` or `switzerland`. Return pastes the emoji into the app in front, and `cmd+k` has Copy Emoji. Those you used last come first.
+ * **Emoji** shows all emoji, as a grid with the Spoon [RichChooser](richchooser.md) 0.24 or newer. Type a name or what you mean, such as `lol`, `congrats` or `switzerland`. `return` pastes the emoji into the app in front, and `cmd+k` has Copy Emoji. Those you used last come first.
  *
  * ```launcher
  * # An emoji is found by what it means
@@ -9,7 +9,7 @@
  * ```
  *
  * - macOS brings the names and the words, in English. A new emoji is there once your macOS has it.
- * - The emoji have no other skin tones here. For those, and for other characters, open macOS's own window with "Emoji & Symbols".
+ * - The emoji have no other skin tones here. For those, and for other characters, open macOS's own window with `Emoji & Symbols`.
  *
  * ## For keys and plugins of your own
  *

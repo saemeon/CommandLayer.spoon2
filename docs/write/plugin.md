@@ -43,12 +43,12 @@ module.exports = (cl) => {
 - `pickers` declares a list and its prefix. A source gives the rows, and names the lists that show them.
 - With `mode: "list"` the source is asked once when the list opens, and the launcher filters its rows. With `"search"` it is asked again for each letter typed.
 - `command` is what runs when the row is picked. `files.open` comes from the plugin Files.
-- The rows have the kind `file`, so `cmd+k` offers the file actions on them, such as Copy Path and Reveal in Finder.
+- The rows have the kind `file`, so `cmd+k` offers the commands on a file, such as `Copy Path` and Reveal in Finder.
 - `presenter: "grid"` in the entry of `pickers` draws the list as a grid, if the Spoon RichChooser is loaded.
 - `"journal.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 
-For the settings window, a plugin can also say what it is about and what it needs: `categories: ["Text"]`, `permissions: { Automation: "of Notes" }`, `privacy: "The text goes to example.com."`, and its `author` and `version`. All are optional.
+For the settings window, a plugin can also say what it is about and what it needs: `categories: [`Text`]`, `permissions: { Automation: "of Notes" }`, `privacy: "The text goes to example.com."`, and its `author` and `version`. All are optional.
 
 ## Actions on items
 
@@ -120,8 +120,8 @@ module.exports = (cl) => ({
 
 ## Try it
 
-1. Save the file and run "Hammerspoon: Reload". "Command Layer: Reload" reads only your settings again.
-2. A mistake in the declaration is in an alert, and later under "Show Problems".
+1. Save the file and run `Hammerspoon: Reload`. `Command Layer: Reload` reads only your settings again.
+2. A mistake in the declaration is in an alert, and later under `Show Problems`.
 3. Errors while it runs are in Hammerspoon's console. The commands of the plugin [Developer Tools](https://saemeon.github.io/CommandLayer.spoon2/plugin-developer.html) show the log, the value of each context key, and which source is slow.
 
 To test a plugin without Hammerspoon, work in a clone of the repository: `tests/fakehost.js` stands in for the Mac, and each file in `tests/` is an example.
@@ -177,7 +177,7 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 | `cl.invalidate(source)` | Says that the rows of a source have changed, so that an open list asks again. Without a source, all of the plugin. |
 | `cl.contextValue(ctx, key)` | Gives a promise of the value of a [context key](more.md#what-a-command-needs), a named fact such as the selected text. `ctx` is the second argument of `run` and of `rows`. |
 | `cl.theme()` | Gives the [theme of the launcher](more.md#follow-the-theme), for something that you draw. |
-| `cl.problem(message)` | Adds a mistake in the person's settings to the list of problems. Found while the plugins load, it is in an alert; later, only "Show Problems" shows it. |
+| `cl.problem(message)` | Adds a mistake in the person's settings to the list of problems. Found while the plugins load, it is in an alert; later, only `Show Problems` shows it. |
 
 In your own plugin, call Hammerspoon as you do in `init.js`, such as `hs.application.frontmost()`. `cl` is for the launcher. The shipped plugins use `cl.host` in place of `hs`, only so that they can be tested without Hammerspoon.
 

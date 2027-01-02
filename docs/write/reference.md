@@ -22,7 +22,7 @@ reaches the world through `cl`. A person's own may call `hs`.
 | `commands` | A list of commands. |
 | `sources` | `{ "<name>": source }`. |
 | `displayName`, `description` | Its name for a person and a few sentences on what it does and which tool does the work, for the settings window and the schema. |
-| `categories` | A list of texts, such as `["Text"]`, the main one first. The settings window and the pages group the plugins by it. The shipped ones are in `tools/generate-pages.js`. |
+| `categories` | A list of texts, such as `[`Text`]`, the main one first. The settings window and the pages group the plugins by it. The shipped ones are in `tools/generate-pages.js`. |
 | `permissions` | `{ "<permission of macOS>": "what it is for" }`. |
 | `privacy` | What leaves the Mac, and where it goes. Left out when nothing does. |
 | `version` | Its own, such as `"0.1.0"`. The settings window shows it. A shipped plugin has to have one, and a change to its code raises it (`npm run versions` checks that). |
@@ -91,7 +91,7 @@ What limits a value: `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum
 
 What says more to a person: `description`, one or two sentences on what the setting does; `order`, where what has one comes first; `deprecationMessage`, shown when the file has the setting, which is hidden otherwise. A setting of the kernel itself has a `category`, its page in the settings window; a plugin's settings are on the page of the plugin, and one with a `category` (`General`, `Search`, `Appearance` or `Keybindings`) is on that page too while the plugin is on. Another `category`, such as `Voice`, is a page beside these, which shows the page of the plugin once what the plugin `requires` is there.
 
-- The name in the window is made from the key: `cloneRoots` is "Clone Roots". There is no field for another name.
+- The name in the window is made from the key: `cloneRoots` is `Clone Roots`. There is no field for another name.
 - `default` is what `cl.setting` gives while the file says nothing. One that does not fit its own declaration is a problem of the plugin.
 - A wrong property in the file is left out, and so is a wrong entry of a list as a whole. A plugin reads only values that fit and checks nothing itself.
 - A word that is not known here still reaches the schema for an editor.
@@ -100,7 +100,7 @@ What says more to a person: `description`, one or two sentences on what the sett
 
 **Secret settings.** `token: { type: "string", secret: true, description: "…" }` is a setting whose value is in the macOS Keychain and in no file. `plugins/todoist.js` uses one, through `lib/account.js`.
 
-- The kernel adds the commands `<plugin>.setToken`, "Set Token…", and `<plugin>.removeToken`, "Remove Token", named after the key. A plugin that has a command with such an id is shown as a problem.
+- The kernel adds the commands `<plugin>.setToken`, `Set Token…`, and `<plugin>.removeToken`, `Remove Token`, named after the key. A plugin that has a command with such an id is shown as a problem.
 - The plugin reads it with `await cl.secrets.get("token")` when it needs it, and gets `undefined` while it is not set. `cl.setting` never gives it.
 - A value in `settings.json` is shown as a problem that does not repeat it, and the schema for an editor allows none. A file that does not parse is reported without the text at which it stopped.
 - It is a setting of its own: a secret inside a list or an object, with another type or with a `default`, is a problem of the plugin.
@@ -372,7 +372,7 @@ its mistakes, when it says something: colours as `#RRGGBB` or `#RRGGBBAA` and si
 (`core/style.js`). A presenter draws what it can of it; the key panel takes no text sizes.
 `over` is there for the actions of a row: the view they belong to, with that row in `selected`. A presenter that can
 leaves it on the screen and draws the actions small above it; any other ignores it and draws a level like the rest.
-It is still a level of its own: escape goes back to the list through `show`.
+It is still a level of its own: `escape` goes back to the list through `show`.
 
 The hierarchy is in the pickers, not in the presenter: a pick can lead to more rows, and back
 goes up. A list and a panel are two ways to show the same levels, so no presenter keeps a

@@ -32,7 +32,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 
 - `core/` never uses `hs`. Everything that does is in `host/`.
 - The kernel names no plugin, picker or kind of item.
-- A plugin contributes through its declaration only, and every action is a command run by id.
+- A plugin contributes through its declaration only, and everything it does is a command run by id.
 - If a tool already does the job, the plugin calls it.
 - A mistake in a person's file is shown to them, not only logged.
 - A plugin comes with a test in `tests/`. A bug fix comes with a test that fails without it.
@@ -45,7 +45,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 
 ## The documentation
 
-Each page has one topic and covers it, so it can be read alone and rewritten alone. A reader can do what the title promises without opening another page: repeat the few lines they need for that, and link to the rest. Explain the details in one place only. Where code is repeated, a test compares the copies. What belongs to one plugin is in its file, and what belongs to one Spoon in the Spoon.
+The [style guide](style.md) says how we write. Each page has one topic and covers it, so it can be read alone and rewritten alone. A reader can do what the title promises without opening another page: repeat the few lines they need for that, and link to the rest. Explain the details in one place only. Where code is repeated, a test compares the copies. What belongs to one plugin is in its file, and what belongs to one Spoon in the Spoon.
 
 | Page | What belongs there |
 |---|---|
@@ -68,6 +68,7 @@ Each page has one topic and covers it, so it can be read alone and rewritten alo
 | [`write/more.md`](more.md) | what a plugin can also do, one chapter for each |
 | [`write/spoon.md`](spoon.md) | how a Spoon joins the launcher |
 | [`write/contributing.md`](contributing.md) | how to change the launcher itself, its tests, the pages of shipped plugins, and this table |
+| [`write/style.md`](style.md) | how the documentation is written and reviewed: kinds of pages, language, form and words |
 | [`write/reference.md`](reference.md) | the contract between the kernel and its plugins: every field |
 
 - A new page needs an entry in `GROUPS` in `tools/generate-site.js`, which makes the sidebar, and a line here. The tests check both, and every link.

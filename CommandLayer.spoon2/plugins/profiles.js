@@ -22,7 +22,7 @@
  * | VS Code | Your key | Small rows | `ctrl+r` Projects, `ctrl+w` Windows, `cmd+,` Settings |
  *
  * - **Ranking.** Raycast: what you use often and lately comes first, and while you type the better match wins. VS Code: what you used last comes first, also while you type, and the letters match as in its command palette. Alfred and Spotlight do not say how they order, so the ranking stays that of the profile you start from.
- * - It comes close and is not the same. In Alfred, `cmd+1` to `cmd+9` pick a row, a space finds files and the right arrow shows the actions. Here the word `open` finds files and `cmd+k` shows the actions.
+ * - It comes close and is not the same. In Alfred, `cmd+1` to `cmd+9` pick a row, a space finds files and the right arrow shows the commands on a row. Here the word `open` finds files, and `cmd+k` shows the commands.
  * - The looks need the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), and the clipboard needs the app [Maccy](https://maccy.app).
  * - The other tool has to be closed or have another key, or both take the same one. For `cmd+space`, switch off "Show Spotlight search" in System Settings, Keyboard, Keyboard Shortcuts.
  * - It is a start: everything is in the files of the profile, where you can change it.
@@ -38,7 +38,7 @@
  *
  * ## More about profiles
  *
- * - **Its files** are in `profiles/Work/` beside your `settings.json`: `settings.json`, `keybindings.json`, `tasks.json` and the folder `snippets/`. What you change in the settings window goes into the active profile, and "Open Settings (JSON)" opens its file.
+ * - **Its files** are in `profiles/Work/` beside your `settings.json`: `settings.json`, `keybindings.json`, `tasks.json` and the folder `snippets/`. What you change in the settings window goes into the active profile, and `Open Settings (JSON)` opens its file.
  * - **A folder is a profile.** One that you make or copy into `profiles/` yourself is in Switch Profile… at once, with the name of the folder.
  * - **From Default.** A new profile can take its settings, keys, tasks or snippets from Default. It then has no such file, and a change counts in both. To undo this, put the file into its folder.
  * - **A setting for all profiles.** Name it in `"workbench.settings.applyToAllProfiles"`, for example `["quickOpen.iconTheme"]`. Its value then comes from the `settings.json` of Default, in every profile. VS Code has the same setting.

@@ -42,7 +42,7 @@ function world({ token = TOKEN, answers = {} } = {}) {
 }
 
 describe("slack", () => {
-    it("is off at first", () => {
+    it("is off by default", () => {
         assert.ok(!setup([plugin("slack")]).kernel.getCommands().some((command) => command.id.startsWith("slack.")))
     })
 

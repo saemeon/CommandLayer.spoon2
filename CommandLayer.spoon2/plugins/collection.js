@@ -1,17 +1,21 @@
 /**
- * "Add to Collection" is under `cmd+k` on any file or folder, and the list stays open for the next one. In Finder it takes what is selected. **Collection** shows what you collected, from as many folders as you like.
+ * `Add to Collection` is under `cmd+k` on any file or folder, and the list stays open for the next one. In Finder it takes what is selected. **Collection** shows what you collected, from as many folders as you like.
  *
  * ```launcher
- * # One action runs on files from three folders
+ * # One command runs on files from three folders
  * type collection
  * press return
  * press return
  * ```
  *
- * - Pick "All 3 Items" and then an action, such as Copy, Compress, Move to…, Send by Email or Make Smaller. It runs on all of them, as on a selection of several files in Finder. An action that is for one file, such as Open in Terminal, takes the first. Compress takes files of one folder only.
- * - "Remove from Collection" takes one out, and "Clear Collection" all. The files stay where they are.
+ * - Pick `All 3 Items` and then a command, such as Copy, Compress, Move to…, Send by Email or Make Smaller. It runs on all of them, as on a selection of several files in Finder. A command that is for one file, such as Open in Terminal, takes the first. Compress takes files of one folder only.
+ * - `Remove from Collection` takes one out, and `Clear Collection` all. The files stay where they are.
  * - A file that was moved or deleted leaves the collection. So after Move to… it is empty.
  * - The collection is in memory only. It stays when your settings change, and is gone when Hammerspoon reloads.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Says "command" where it said "action".
  *
  * ## For keys and plugins of your own
  *
@@ -67,14 +71,14 @@ module.exports = (cl) => {
         const first = each.find(({ kind }) => kind === "file") ?? each[0]
         const all = {
             kind: first.kind, id: "collection:all", key: "collection:all", path: first.path, paths: [first.path, ...own.filter((path) => path !== first.path)],
-            label: `All ${own.length} Items`, description: "Pick an action for all of them", icon: { symbol: "square.stack.3d.up" },
+            label: `All ${own.length} Items`, description: "Pick a command for all of them", icon: { symbol: "square.stack.3d.up" },
         }
         return [...(own.length > 1 ? [all] : []), ...each, { kind: "command", id: "collection.clear", key: "collection:clear", label: "Clear Collection", description: "The files stay where they are", icon: { symbol: "xmark.circle" }, command: "collection.clear" }]
     }
 
     return {
-        name: "collection", displayName: "Collection", version: "0.1.0",
-        description: "Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads.",
+        name: "collection", displayName: "Collection", version: "0.1.1",
+        description: "Collects files and folders from different places, and runs one command on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads.",
         categories: ["Files and Folders"],
         commands: [
             {
@@ -94,7 +98,7 @@ module.exports = (cl) => {
             { id: "collection.clear", title: "Clear Collection", category: "Collection", icon: { symbol: "xmark.circle" }, run: () => { change([]); cl.alert("The collection is empty") } },
         ],
         sources: { collection: { mode: "list", pickers: ["collection"], rows } },
-        pickers: [{ name: "collection", description: "The files you collected, and an entry to run one action on all of them.", title: "Collection", placeholder: "What you collected", empty: "Nothing collected. Press cmd+k on a file and pick Add to Collection", order: "given" }],
+        pickers: [{ name: "collection", description: "The files you collected, and an entry to run one command on all of them.", title: "Collection", placeholder: "What you collected", empty: "Nothing collected. Press cmd+k on a file and pick Add to Collection", order: "given" }],
         context: { inCollection: { item: true, get: (ctx, item) => isIn(item) } },
     }
 }

@@ -1,8 +1,8 @@
 /**
- * The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and **Spoons** lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](../write/spoon.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
+ * What a loaded Spoon exports in `bindings` is in the first list as commands, and **Spoons** lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](../write/spoon.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
  *
  * ```launcher
- * # The actions of the Spoons that are loaded
+ * # The commands of the Spoons that are loaded
  * type spoons
  * press return
  * type tea
@@ -27,6 +27,10 @@
  * - What the property is for is in the Spoon's documentation, since Hammerspoon does not tell.
  * - Some Spoons read a property only when they start. Give those their value in `init.js`.
  * - A property whose name looks like a password, a token or a key is left out. The values of the others are written into `settings.schema.json`, as every default is.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Says "command" where it said "action".
  *
  * ## For keys and plugins of your own
  *
@@ -179,11 +183,11 @@ function plugin(cl) {
     }
 
     return {
-        name: "spoons", displayName: "Other Spoons", version: "0.1.0",
-        description: "Runs the actions of the other Hammerspoon Spoons you have loaded. In the settings you can add more of what a Spoon can do, and change how it is set up.",
+        name: "spoons", displayName: "Other Spoons", version: "0.1.1",
+        description: "Runs the commands of the other Hammerspoon Spoons you have loaded. In the settings you can add more of what a Spoon can do, and change how it is set up.",
         categories: ["The Launcher"],
         configuration: {
-            skip: { type: "array", items: { type: "string" }, default: ["CommandLayer", "TextCapture"], description: "Spoons whose actions are not offered, such as one that has a plugin of its own." },
+            skip: { type: "array", items: { type: "string" }, default: ["CommandLayer", "TextCapture"], description: "Spoons whose commands are not offered, such as one that has a plugin of its own." },
             methods: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "spoon"], properties: {
                 title: { type: "string", description: "The name of the row." }, spoon: { type: "string", description: "The name of the Spoon." },
                 method: { type: "string", description: "The method that the row calls." }, list: { type: "string", description: "Or a method that returns a list to choose from." },
@@ -216,7 +220,7 @@ function plugin(cl) {
             "spoons.actions": { mode: "list", kinds: ["spoonAction"], pickers: ["root", "spoons"], rows },
             "spoons.methods": { mode: "list", kinds: ["spoonMethod", "spoonTextMethod", "spoonList"], pickers: ["root", "spoons"], rows: methodRows },
         },
-        pickers: [{ name: "spoons", description: "What the other Spoons you have loaded can do.", title: "Spoons", placeholder: "Run an action of a Spoon", empty: "No other Spoon exports actions" }],
+        pickers: [{ name: "spoons", description: "What the other Spoons you have loaded can do.", title: "Spoons", placeholder: "Run a command of a Spoon", empty: "No other Spoon has commands" }],
     }
 }
 

@@ -34,13 +34,13 @@ const GROUPS = {
     ],
     "Use": [
         { file: "docs/use/search.md", to: "use-search.html", title: "Search and lists", about: "keys, lists, prefixes and the order of the rows" },
-        { file: "docs/use/actions.md", to: "use-actions.html", title: "Actions", about: "what can be done with a row, with several, or with a text" },
+        { file: "docs/use/actions.md", to: "use-actions.html", title: "Commands on a row", about: "what `cmd+k` offers for a row, for several, or for a text" },
         { file: "docs/lists.md", to: "lists.html", title: "All lists and prefixes", about: "every list, with its prefix and its name in `pickers`" },
         { file: "docs/use/how-it-works.md", to: "use-how-it-works.html", title: "How it works", about: "the model: the parts, the way of a command, `when` and `requires`" },
     ],
     "Extensions": [
         { file: INDEX, to: EXTENSIONS, title: "All extensions", about: "every plugin, by topic. Each has a page with what it needs, its commands and its settings" },
-        { file: "docs/extensions/spoons.md", to: "extensions-spoons.html", title: "Plugins and Spoons", about: "plugins that are off, the apps that plugins use, and other Spoons" },
+        { file: "docs/extensions/spoons.md", to: "extensions-spoons.html", title: "Add extensions", about: "plugins that are off, the apps that plugins use, and other Spoons" },
     ],
     "Configure": [
         { file: "docs/configure/settings.md", to: "configure-settings.html", title: "Settings window and files", about: "the window, the files, tokens and several Macs" },
@@ -59,6 +59,7 @@ const GROUPS = {
         { file: "docs/write/plugin.md", to: "write-plugin.html", title: "Write a plugin", about: "start here: an example, then lists, commands and settings" },
         { file: "docs/write/more.md", to: "write-more.html", title: "More for your plugin", about: "panels, forms, previews, themes, passwords, voice, and what a command needs" },
         { file: "docs/write/spoon.md", to: "write-spoon.html", title: "Write a Spoon", about: "a Spoon that brings its own lists" },
+        { file: "docs/write/style.md", to: "write-style.html", title: "Style guide", about: "how the documentation is written and reviewed" },
         { file: "docs/write/reference.md", to: "write-reference.html", title: "Plugin reference", about: "the full contract. Search it for the field or the member of `cl` you need" },
         { file: "docs/write/contributing.md", to: "write-contributing.html", title: "Contributing", about: "to change the launcher itself: commands, rules, and what belongs on which page" },
     ],
@@ -206,7 +207,7 @@ main img[src^="example-"] { border-radius: 0; filter: drop-shadow(0 8px 18px rgb
 const factsOf = (each) => [
     each.isSpoon ? "Spoon" : "Built in", each.by, each.isForeign ? "not reviewed" : "", each.version ? `version ${each.version}` : "", each.changed ? `changed ${each.changed}` : "",
     !each.isSpoon && each.commands.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
-    each.isOff ? "off at first" : "", each.needs?.length ? `needs ${each.needs.join(", ")}` : "",
+    each.isOff ? "off by default" : "", each.needs?.length ? `needs ${each.needs.join(", ")}` : "",
 ].filter(Boolean)
 
 const KINDS = ["Built in", "Spoons"]
@@ -269,7 +270,7 @@ function cards({ topics, groups, rest }) {
 ${["All", ...names].map((name, index) => `<button type="button"${index ? ` id="${escape(anchor(name))}"` : ""} aria-pressed="${index === 0}">${escape(name)}</button>`).join("\n")}
 </div>`
     return `<h1>Extensions</h1>
-<p>Everything in the launcher comes from an extension. A <strong>plugin</strong> is built in, and you switch it on or off. A <strong>Spoon</strong> is a program of its own for Hammerspoon: <a href="extensions-spoons.html#other-spoons">load it in your <code>init.js</code></a>, and the launcher shows what it adds.</p>
+<p>Everything in the launcher comes from an extension. A <strong>plugin</strong> is built in, and you switch it on or off. A <strong>Spoon</strong> is a program of its own for Hammerspoon: <a href="extensions-spoons.html#load-a-spoon">load it in your <code>init.js</code></a>, and the launcher shows what it adds.</p>
 <p>The Spoons by others come from the list <a href="https://github.com/hugoh/awesome-hs2">awesome-hs2</a>${rest ? `, which has ${rest} more that add nothing to the launcher by themselves` : ""}. Nobody here has reviewed them, and a Spoon can do all that Hammerspoon can. So read its code first.</p>
 <div class="find" hidden>
 <input type="search" placeholder="Search extensions and their commands… (press /)" aria-label="Search extensions">

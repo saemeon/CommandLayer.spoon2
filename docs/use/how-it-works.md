@@ -28,7 +28,7 @@ You open the launcher, type `mail` and see this:
  Share: Send by Email               ◀── kind: command
 ```
 
-Both rows are items. Mail is an app, and "Send by Email" is a command. These parts are behind it:
+Both rows are items. Mail is an app, and `Send by Email` is a command. These parts are behind it:
 
 | Part | Here | In general |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Both rows are items. Mail is an app, and "Send by Email" is a command. These par
 | **List** | what you look at: the first list, Root | It shows the items of some sources, or a fixed set of commands, some with a prefix. It can be drawn in its own way, such as a grid. The settings call it a picker, as VS Code does. |
 | **Context** | Mail is running | What is true now, about your Mac or about an item. It is made of **context keys**: facts with a name. `tailscaleOn` is about your Mac, `appRunning` about an item. |
 | **Condition** | Quit is offered only while the app runs | A test of the context, written in `when`. |
-| **Requirement** | none here; for "Connect" the VPN's program is one | A condition that must be true before a command runs, written in `requires`. Another command can make some of them true. |
+| **Requirement** | none here; for `Connect` the VPN's program is one | A condition that must be true before a command runs, written in `requires`. Another command can make some of them true. |
 
 ```mermaid
 flowchart LR
@@ -52,7 +52,7 @@ flowchart LR
 
 A **plugin** brings such parts along. The plugin Apps brings the item, the commands, the source and the context key above. It has no list of its own: it adds its items to Root, as many plugins do.
 
-**Plugins fit together without knowing each other.** Mail says "I am an `app`", and Quit says "I take an `app`". That is enough for `cmd+k` to offer it. In the same way "Send with AirDrop" is offered on every file, whichever plugin found the file. If you write a command that takes an `app`, it is under `cmd+k` on Mail too. A source also says which kinds it gives (`kinds`). Only then is it asked when a command needs such an item.
+**Plugins fit together without knowing each other.** Mail says "I am an `app`", and Quit says "I take an `app`". That is enough for `cmd+k` to offer it. In the same way `Send with AirDrop` is offered on every file, whichever plugin found the file. If you write a command that takes an `app`, it is under `cmd+k` on Mail too. A source also says which kinds it gives (`kinds`). Only then is it asked when a command needs such an item.
 
 The other words you meet build on these parts:
 
@@ -60,10 +60,10 @@ The other words you meet build on these parts:
 | --- | --- | --- |
 | Action | a command, offered for an item | Quit, on Mail |
 | Keybinding | a key for a command | `ctrl+alt+q` for Quit |
-| Question | a list or a field for what a command still needs | the repository, for "Git: Pull" |
-| Fallback | a command that takes your text when nothing matches | "Search the Web for …" |
+| Question | a list or a field for what a command still needs | the repository, for `Git: Pull` |
+| Fallback | a command that takes your text when nothing matches | `Search the Web for …` |
 
-Much of what the launcher does is no part of the core, but made of these parts. Favorites are an example: "Add to Favorites" is a command that takes almost any item, a source gives your favorites, and Root shows them first.
+Much of what the launcher does is no part of the core, but made of these parts. Favorites are an example: `Add to Favorites` is a command that takes almost any item, a source gives your favorites, and Root shows them first.
 
 ## Who decides what
 
@@ -98,7 +98,7 @@ Ask three questions about an idea:
 - **Does it need a window of its own** to work in, such as a chat? Then it is a Spoon or an app.
 - **Is it one action or one list** of something that exists already? Then it is a small plugin.
 
-A Spoon needs no plugin to be in the launcher: the actions that it declares are found once it is loaded. If someone writes a Spoon for a chat with an AI, the launcher opens it that way.
+A Spoon needs no plugin to be in the launcher: the commands that it declares are found once it is loaded. If someone writes a Spoon for a chat with an AI, the launcher opens it that way.
 
 ## Loading
 
@@ -130,7 +130,7 @@ All of this happens again when you save one of your JSON files. A changed plugin
 
 - The launcher opens with the first list, which is `quickOpen.defaultPicker`.
 - In the first list, a text that starts with a prefix shows the list of that prefix. If several lists fit, the longest prefix wins. A command can have a prefix too. It counts only if no list fits.
-- A list that an item opens, the actions of an item and a question are each one level. Escape goes back one level. A click on another app closes everything.
+- A list that an item opens, the actions of an item and a question are each one level. `escape` goes back one level. A click on another app closes everything.
 - If you close the first list without a pick, your text is there again for 90 seconds (`quickOpen.preserveInput`).
 - While the launcher is open, it keeps what it knows about your Mac: such a context key is read when it is first needed, and again only when a command changes or requires it. A fact about an item is read for each item.
 
@@ -173,7 +173,7 @@ The settings are under [Search and ranking](../configure/search.md).
 - `cmd+k` shows the actions: those for this kind of item first, then those for any item.
 - `tab` selects several items. Return then shows the actions that take several.
 - `cmd+shift+k` shows the commands that take the text you typed.
-- The pick is remembered for the order at once, also if you then leave the question. "Run without History" remembers nothing.
+- The pick is remembered for the order at once, also if you then leave the question. `Run without History` remembers nothing.
 
 ## Running a command
 
@@ -280,10 +280,10 @@ Plugins declare the settings, the core checks them, and you or the settings wind
 
 | What is wrong | What counts | Where you see it |
 | --- | --- | --- |
-| a value in `settings.json` | the default | an alert, and "Show Problems" |
+| a value in `settings.json` | the default | an alert, and `Show Problems` |
 | an entry of a list, or a key | the other entries | the same |
 | a file that cannot be read | the defaults, or no keys of yours | the same |
-| a ranker or presenter that fails | the best fit alone, or the plain list | "Show Problems" |
+| a ranker or presenter that fails | the best fit alone, or the plain list | `Show Problems` |
 | a command that fails or cannot run | | an alert. A program that ends with an error is silent, unless the command says so |
 | a source that fails | no items | Hammerspoon's console |
 

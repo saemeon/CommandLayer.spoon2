@@ -1,5 +1,5 @@
 /**
- * Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](../extensions/spoons.md#other-spoons) in your `init.js` first. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. The key is `ctrl+alt+v`, in every app. Change it, and everything else about voice, in the settings window under **Voice**, which is there once the Spoon is loaded.
+ * Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](../extensions/spoons.md#load-a-spoon) in your `init.js` first. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. The key is `ctrl+alt+v`, in every app. Change it, and everything else about voice, in the settings window under **Voice**, which is there once the Spoon is loaded.
  *
  * Tap the key and speak: it sends when you stop. Or hold it, speak and let go. Escape stops it. The first time it builds a small program, which takes some seconds, and macOS asks for the microphone.
  *
@@ -15,7 +15,7 @@
  *
  * When several rows of that list fit, they are shown. `voice.lists` has these words, each with its list, so you can add one: `"bookmark": "browser.bookmarks"`. It replaces the shipped words, so keep those you use.
  *
- * A word that is heard wrongly again and again becomes a search word of the right command or app: `cmd+k`, "Add Search Words…". For a row of a list, such as a project, it helps only when you type. When nothing fits, the search opens with what you said, without words such as "could you please".
+ * A word that is heard wrongly again and again becomes a search word of the right command or app: `cmd+k`, `Add Search Words…`. For a row of a list, such as a project, it helps only when you type. When nothing fits, the search opens with what you said, without words such as "could you please".
  *
  * While a list is open after you spoke, it listens for your pick for some seconds:
  *
@@ -34,7 +34,7 @@
  *
  * ## Dictate
  *
- * "Dictate" writes what you say into the app in front, in place of running it. Give it a key, which works like that of "Speak a Command":
+ * `Dictate` writes what you say into the app in front, in place of running it. Give it a key, which works like that of `Speak a Command`:
  *
  * ```json
  * { "key": "ctrl+alt+d", "global": true, "command": "voice.dictate" }
@@ -44,7 +44,7 @@
  *
  * The text comes into a window first, where you can change it. Return writes it into the app, shift+return begins a new line, and escape throws it away. To write it at once, switch the setting `voice.confirm` off.
  *
- * These are off at first, and need VoiceInput 0.3 or newer. They are in the settings window under Voice, or in `settings.json`:
+ * These are off by default, and need VoiceInput 0.3 or newer. They are in the settings window under Voice, or in `settings.json`:
  *
  * ```json
  * "voice.words": ["Zotero", "Typst"],
@@ -60,7 +60,7 @@
  *
  * After an update of VoiceInput, the first press of the key builds its small program again.
  *
- * macOS has a dictation of its own, "Start Dictation", which shows the words while you speak.
+ * macOS has a dictation of its own, `Start Dictation`, which shows the words while you speak.
  *
  * ## Changelog
  *

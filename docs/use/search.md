@@ -34,9 +34,9 @@ Four lists open as soon as you type their prefix: `>` the commands, `?` the help
 
 ## Your last text
 
-If you close the launcher without picking anything and open it again within 90 seconds, your text is still there. It is selected, so typing replaces it. If you close it from the actions of a row, it opens empty.
+If you close the launcher without picking anything and open it again within 90 seconds, your text is still there. It is selected, so typing replaces it. If you close it from the commands on a row, it opens empty.
 
-The arrow key up, in the empty field, brings back earlier texts with which you picked something, the latest first. "Clear Search History" forgets them.
+The arrow key up, in the empty field, brings back earlier texts with which you picked something, the latest first. `Clear Search History` forgets them.
 
 ## Order of the rows
 
@@ -48,9 +48,9 @@ Some results come from a separate search, such as files found by name. They foll
 
 You can change the order:
 
-- To find a row under another name, press `cmd+k` on it and pick "Add Search Words…".
-- To run a row without remembering it, press `cmd+k` and pick "Run without History".
-- To forget how often you used a row, press `cmd+k` on it and pick "Reset Ranking". "Reset Ranking of Everything" does this for all rows.
+- To find a row under another name, press `cmd+k` on it and pick `Add Search Words…`.
+- To run a row without remembering it, press `cmd+k` and pick `Run without History`.
+- To forget how often you used a row, press `cmd+k` on it and pick `Reset Ranking`. `Reset Ranking of Everything` does this for all rows.
 - The settings for [search and ranking](../configure/search.md) have other ways to order.
 
 ## Aliases

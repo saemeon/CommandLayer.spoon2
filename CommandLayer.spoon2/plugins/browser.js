@@ -2,7 +2,7 @@
  * - **Tabs** lists the open tabs of Safari and the Chromium browsers, and a pick goes to one.
  * - **Bookmarks** and **History** find the pages of Chromium browsers. Hammerspoon needs [Full Disk Access](../start/install.md#permissions) for them.
  * - A web address that you type in the first list is a row, and so is a web search for your text.
- * - "Copy URL" and "Copy as Markdown Link" take the page in front, or a tab under `cmd+k`.
+ * - `Copy URL` and `Copy as Markdown Link` take the page in front, or a tab under `cmd+k`.
  *
  * ```launcher
  * # An open tab is found by its title
@@ -13,7 +13,7 @@
  *
  * New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers. In Safari, New Private Window is found by its English name in the menu.
  *
- * "Search Google Scholar" asks for a text and searches for it. GitHub, npm, MDN and Stack Overflow have a search too, and you can [change these links or add your own](quicklinks.md#your-own-links). A link can go to its tab when the page is open already, or open in an app that you choose.
+ * `Search Google Scholar` asks for a text and searches for it. GitHub, npm, MDN and Stack Overflow have a search too, and you can [change these links or add your own](quicklinks.md#your-own-links). A link can go to its tab when the page is open already, or open in an app that you choose.
  *
  * ## Changelog
  *

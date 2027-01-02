@@ -21,7 +21,7 @@ open "hammerspoon2://commandlayer?command=calendar.addReminder&args=$(printf %s 
 ```
 
 - `args` is a JSON object. Leave `&args=…` out for a command that needs none.
-- The address that "Copy Link" copies has arguments only when the item has some. Otherwise look on [the page of the plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), under "For keys and plugins of your own", or at `args` in the code of the plugin.
+- The address that `Copy Link` copies has arguments only when the item has some. Otherwise look on [the page of the plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), under "For keys and plugins of your own", or at `args` in the code of the plugin.
 - Nothing comes back. The caller cannot read a list, and does not learn if the command worked. You see a message on the screen when an address is refused, and for most failures of a command.
 
 ## The full way

@@ -112,7 +112,7 @@ describe("context", () => {
         const { host, kernel, state } = await open()
         await host.pick("Notes")
         assert.equal(host.visible, true)
-        assert.equal(host.view.placeholder, "Actions for Notes")
+        assert.equal(host.view.placeholder, "Commands for Notes")
         const picked = host.labels()
         assert.ok(picked.includes("Close") && picked.includes("Left Half"), picked.join())
         assert.deepEqual(state.focused, [])

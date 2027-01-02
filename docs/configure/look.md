@@ -28,10 +28,10 @@ The Spoon RichChooser draws the list with headings and a theme: see [RichChooser
 
 ## Preview
 
-This is experimental and off at first:
+This is experimental and off by default:
 
 ```json
 "quickOpen.preview": true
 ```
 
-A pane to the right of the list then shows what is in the highlighted row: the start of a text file, a picture, the first page of a PDF, the names in a folder, or the lines around a line found with "Search In…". If there is no room beside the list, it is not shown. A file that is only in the cloud is not downloaded for it.
+A pane to the right of the list then shows what is in the highlighted row: the start of a text file, a picture, the first page of a PDF, the names in a folder, or the lines around a line found with `Search In…`. If there is no room beside the list, it is not shown. A file that is only in the cloud is not downloaded for it.

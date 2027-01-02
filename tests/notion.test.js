@@ -31,7 +31,7 @@ function world({ settings = {}, token = TOKEN, answer = [200, { object: "list", 
 }
 
 describe("notion", () => {
-    it("is off at first", () => {
+    it("is off by default", () => {
         assert.ok(!setup([plugin("notion")]).kernel.getCommands().some((command) => command.id.startsWith("notion.")))
     })
 

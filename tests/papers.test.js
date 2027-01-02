@@ -175,7 +175,7 @@ describe("papers", () => {
         await made.host.pick("Open PDF on arXiv")
         await wait()
         assert.deepEqual(made.calls, [["system.open", "https://arxiv.org/pdf/2301.01234v2"]])
-        assert.deepEqual(ours(await made.actions("", "Some words")), ["No actions for this row"])
+        assert.deepEqual(ours(await made.actions("", "Some words")), ["No commands for this row"])
     })
 
     it("asks for what is missing when nothing names a paper", async () => {

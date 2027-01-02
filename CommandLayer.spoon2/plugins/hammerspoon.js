@@ -1,9 +1,9 @@
 /**
- * "Restart" quits Hammerspoon 2 and opens it again. macOS asks again for some permissions only after that.
+ * `Restart` quits Hammerspoon 2 and opens it again. macOS asks again for some permissions only after that.
  *
  * ## Changelog
  *
- * - 0.2.0 (2027-01-02): "Restart" quits Hammerspoon 2 and opens it again.
+ * - 0.2.0 (2027-01-02): `Restart` quits Hammerspoon 2 and opens it again.
  *
  * ## For keys and plugins of your own
  *

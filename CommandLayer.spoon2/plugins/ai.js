@@ -1,5 +1,5 @@
 /**
- * "AI: Ask" asks for a question and passes it on. "Ask about Selected Text…" asks about the selected text, with one of the questions on a list or your own. Typed text that finds nothing can go to an AI too. Both ask Claude, until you [choose another service](#the-service-and-the-questions) or change the list of questions. "Claude: Ask", "ChatGPT: Ask", "Gemini: Ask" and "Perplexity: Ask" each ask that one.
+ * `AI: Ask` asks for a question and passes it on. `Ask about Selected Text…` asks about the selected text, with one of the questions on a list or your own. Typed text that finds nothing can go to an AI too. Both ask Claude, until you [choose another service](#the-service-and-the-questions) or change the list of questions. `Claude: Ask`, `ChatGPT: Ask`, `Gemini: Ask` and `Perplexity: Ask` each ask that one.
  *
  * ```launcher
  * # A question about the selected text is picked from a list
@@ -19,7 +19,7 @@
  * "ai.prompts": ["Explain this", "Find the weak point of this argument"]
  * ```
  *
- * - `ai.service` is the service that "AI: Ask" and "Ask about Selected Text…" ask: `claude` (default), `chatgpt`, `gemini` or `perplexity`.
+ * - `ai.service` is the service that `AI: Ask` and `Ask about Selected Text…` ask: `claude` (default), `chatgpt`, `gemini` or `perplexity`.
  * - `ai.prompts` are the questions offered for a selected text. Yours replace the shipped ones.
  * - A key can ask another service: `"command": "ai.askAboutText", "args": { "service": "gemini", "prompt": "Explain this" }`. Without `prompt` it offers the questions. `service` can also be a plugin of your own with a command `<name>.ask`.
  *

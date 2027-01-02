@@ -6,7 +6,7 @@
  * press down
  * ```
  *
- * A quicklink is a link with a name. Type the name and press return to open it. These web searches are there at first:
+ * A quicklink is a link with a name. Type the name and press `return` to open it. These web searches are there at first:
  *
  * - Search Google Scholar
  * - Search GitHub
@@ -15,7 +15,7 @@
  * - Search MDN
  * - Search Stack Overflow
  *
- * They have no prefix. Pick one and type the text, or type the text first: when it finds nothing, the row "Open Link with Text" lists them.
+ * They have no prefix. Pick one and type the text, or type the text first: when it finds nothing, the row `Open Link with Text` lists them.
  *
  * ```launcher
  * # A typed text is sent to a link, or to another command that takes one

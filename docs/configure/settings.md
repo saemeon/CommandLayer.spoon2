@@ -6,7 +6,7 @@ Change everything in a window, or in the files that it writes. Both are the same
 
 ![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](../../assets/settings.png)
 
-"Open Settings", in the launcher or the menu bar, opens it.
+`Open Settings`, in the launcher or the menu bar, opens it.
 
 | Page | What is on it |
 |---|---|
@@ -19,10 +19,10 @@ Change everything in a window, or in the files that it writes. Both are the same
 | About | The version, and links to the changelog, the code and the documentation |
 
 - The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
-- "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row. "Configure Command" and "Configure Plugin" open it at a command and at its plugin.
+- `Set Keybinding…`, in the actions of a row (`cmd+k`), opens the window at that row. `Configure Command` and `Configure Plugin` open it at a command and at its plugin.
 - An entry of a list, such as a link or a shell command, is one row. Click it to edit it.
 - The pages of the plugins [Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) and [Snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) show your entries as rows too, and write into their files.
-- A mistake in your files is counted at the top and shown at its setting. A mistake in [what a command requires](requirements.md) is only under "Show Problems", as the window has no field for that yet.
+- A mistake in your files is counted at the top and shown at its setting. A mistake in [what a command requires](requirements.md) is only under `Show Problems`, as the window has no field for that yet.
 
 When you change something, the window writes it into your files:
 
@@ -36,7 +36,7 @@ Your own plugins get a page too. See [Settings of a plugin](../write/plugin.md#s
 
 ### Keys and tokens
 
-Some plugins need a token or a key of an account, such as [Todoist, Notion, Linear and Slack](https://saemeon.github.io/CommandLayer.spoon2/extensions.html#work-with-others). "Set Token…" asks for it in a dialog that hides it, and "Remove Token" takes it away. In the window these are the buttons Set… and Remove on the page of the plugin. The window shows only whether there is one.
+Some plugins need a token or a key of an account, such as [Todoist, Notion, Linear and Slack](https://saemeon.github.io/CommandLayer.spoon2/extensions.html#work-with-others). `Set Token…` asks for it in a dialog that hides it, and `Remove Token` takes it away. In the window these are the buttons Set… and Remove on the page of the plugin. The window shows only whether there is one.
 
 It is kept in macOS's Keychain and never in `settings.json`; one that you write there is shown as a mistake. Every Spoon and every plugin that you load can read what Hammerspoon keeps in the Keychain, so load only those that you trust. Other apps cannot read it.
 
@@ -54,18 +54,18 @@ hs.spoons.use("CommandLayer", {
 
 - `settings.json`: settings as in VS Code, for example `"quickOpen.iconTheme": "codicons"`. `"$schema": "./settings.schema.json"` turns on completion in an editor.
 - `keybindings.json`: a list of keys.
-- `tasks.json`: [your own tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html), in VS Code's format. "Open User Tasks" makes and opens it. Each task is a command.
+- `tasks.json`: [your own tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html), in VS Code's format. `Open User Tasks` makes and opens it. Each task is a command.
 - `snippets/`: [your snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html), in VS Code's format.
 - `sites/*.jsonc`: [commands for one web page](https://saemeon.github.io/CommandLayer.spoon2/plugin-sites.html).
 - `templates/`: files to [start a new file from](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#settings-for-new-files).
-- `profiles/`: [more sets](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) of settings, keys, tasks and snippets, such as one for work, as in VS Code. "New Profile…" makes one.
+- `profiles/`: [more sets](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) of settings, keys, tasks and snippets, such as one for work, as in VS Code. `New Profile…` makes one.
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](../write/plugin.md#in-your-initjs).
 
-The launcher reloads the files when they are saved and shows mistakes in one alert. If one value is wrong, only that value is ignored. If a whole file cannot be read, for example because a comma is missing, the launcher uses the defaults in its place until you correct it. "Show Problems" lists every mistake. A change to a plugin needs a reload of Hammerspoon.
+The launcher reloads the files when they are saved and shows mistakes in one alert. If one value is wrong, only that value is ignored. If a whole file cannot be read, for example because a comma is missing, the launcher uses the defaults in its place until you correct it. `Show Problems` lists every mistake. A change to a plugin needs a reload of Hammerspoon.
 
 ## Several Macs
 
-The [files](#files) can lie in a repository of your dotfiles, so that every Mac has the same launcher. Set `userDir` to the folder there, or make the usual folder a link to it. With a link for each single file the launcher does not notice when `git pull` changes one: run "Command Layer: Reload" then.
+The [files](#files) can lie in a repository of your dotfiles, so that every Mac has the same launcher. Set `userDir` to the folder there, or make the usual folder a link to it. With a link for each single file the launcher does not notice when `git pull` changes one: run `Command Layer: Reload` then.
 
 | Goes with the files | Stays on each Mac |
 |---|---|

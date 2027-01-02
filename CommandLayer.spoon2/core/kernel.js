@@ -1564,7 +1564,7 @@ function create(host, options = {}) {
         if (rows.length && row.command && !row.command.startsWith("quickOpen") && !current.level?.answering) {
             rows.push({ key: `action:${WITHOUT_HISTORY}`, label: commands.get(WITHOUT_HISTORY).title, icon: { symbol: "eye.slash" }, command: WITHOUT_HISTORY, args: { row, text: current.level?.text ?? "" } })
         }
-        const spec = { placeholder: `Actions for ${Array.isArray(row) ? `${row.length} items` : row.label}`, rows, empty: Array.isArray(row) ? "No action takes all of these" : "No actions for this row", presenter: current.level?.actions ? presenterFor(current.level) : current.level?.presenter, order: "given" }
+        const spec = { placeholder: `Commands for ${Array.isArray(row) ? `${row.length} items` : row.label}`, rows, empty: Array.isArray(row) ? "No command takes all of these" : "No commands for this row", presenter: current.level?.actions ? presenterFor(current.level) : current.level?.presenter, order: "given" }
         // The actions of an action are a level like the rest: a panel over a panel would be too much.
         const behind = current.level?.actions ? undefined : current.level?.view
         if (behind) behind.selected = Math.max(0, current.level.shown.indexOf(highlighted))
@@ -1934,7 +1934,7 @@ function create(host, options = {}) {
         control("quickOpen", "Open the launcher", false)
         control("quickOpen.back", "Go back one level")
         control("quickOpen.hide", "Close the launcher", false)
-        control("quickOpen.showActions", "Show the actions for the highlighted row")
+        control("quickOpen.showActions", "Show the commands for the highlighted row")
         control("quickOpen.sendText", "Send the typed text to a command")
         control("quickOpen.toggleSelection", "Select the highlighted row, to act on several")
         control("quickOpen.selectNext", "Highlight the next row")
@@ -2073,7 +2073,7 @@ function create(host, options = {}) {
             } else if (entry.command === "quickOpen.toggleSelection") {
                 if (!session.resolve || !row || row.enabled === false) return true
                 const index = active.highlighted()
-                if (!togglePicked(level, row)) { if (!level.actions) host.alert(`No action takes several of these: ${row.label}`); return true }
+                if (!togglePicked(level, row)) { if (!level.actions) host.alert(`No command takes several of these: ${row.label}`); return true }
                 draw(level, false)
                 highlight(Math.min(index + 1, level.shown.length - 1))
             } else if (entry.command === "quickOpen.showPreviousInput") {

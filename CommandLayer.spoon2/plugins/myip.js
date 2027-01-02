@@ -1,5 +1,5 @@
 /**
- * **My IP** shows both addresses of this Mac: the local one, in your own network, and the public one, which websites see. Return copies one. "Copy Local IP Address" and "Copy Public IP Address" copy it without the list.
+ * **My IP** shows both addresses of this Mac: the local one, in your own network, and the public one, which websites see. `return` copies one. `Copy Local IP Address` and `Copy Public IP Address` copy it without the list.
  *
  * ```launcher
  * # Both addresses of this Mac, ready to copy

@@ -11,10 +11,10 @@
  *
  * **Folders** finds folders only, by name or by a path. The folder with that very name comes first, and one near your home folder before one deep down.
  *
- * "Show Newest in Folder" lists what is in a folder by date: what was changed last comes first. It takes the folder in front in Finder, and it is under `cmd+k` on any folder. To see every typed path in this order, set `"files.folderOrder": "date"`.
+ * `Show Newest in Folder` lists what is in a folder by date: what was changed last comes first. It takes the folder in front in Finder, and it is under `cmd+k` on any folder. To see every typed path in this order, set `"files.folderOrder": "date"`.
  *
  * ```launcher
- * # Two files are selected, for an action on both
+ * # Two files are selected, for one command on both
  * type files
  * press return
  * type report
@@ -24,31 +24,31 @@
  * ```
  *
  * These work on the files selected in Finder, and with `cmd+k` on any file:
- * - "Quick Look" shows a file without opening it.
- * - "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
- * - "Compress" makes a zip file beside the files. Several files become `Archive.zip`.
+ * - `Quick Look` shows a file without opening it.
+ * - `Rename…` takes the new name. A name without an ending keeps the old ending. It never replaces another file.
+ * - `Compress` makes a zip file beside the files. Several files become `Archive.zip`.
  *
  * ## New files and folders
  *
  * **New** lists all that makes something new: a file, a folder, a note, a task, a reminder, a browser tab, and what your other plugins have. `new folder` finds one from the first list too.
  *
- * - "New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
- * - "New File…" makes an empty file there and opens it. The ending that you type decides its kind: `notes.txt`, `page.html`. A file without an ending opens as text. An empty file is no Word or Pages document: use a template for those.
- * - "New File from Template…" copies a file that you prepared, such as a letter. Each template is also a row of **New**. If you type no ending, the file gets that of the template.
+ * - `New Folder…` makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
+ * - `New File…` makes an empty file there and opens it. The ending that you type decides its kind: `notes.txt`, `page.html`. A file without an ending opens as text. An empty file is no Word or Pages document: use a template for those.
+ * - `New File from Template…` copies a file that you prepared, such as a letter. Each template is also a row of **New**. If you type no ending, the file gets that of the template.
  *
  * None of them replaces a file that is there.
  *
- * For your first template, run "Open Templates Folder" and put a file into the folder that opens. Any kind of file works. In a text, [placeholders](../configure/entries.md#placeholders) such as `${date}` and `${input:Name of the client}` are filled in. A Word document is copied as it is.
+ * For your first template, run `Open Templates Folder` and put a file into the folder that opens. Any kind of file works. In a text, [placeholders](../configure/entries.md#placeholders) such as `${date}` and `${input:Name of the client}` are filled in. A Word document is copied as it is.
  *
  * The settings `files.templatesFolder` and `files.afterNew` change [where the templates are and what happens with a new file](#settings-for-new-files).
  *
  * ## Downloads
  *
- * **Downloads** lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
+ * **Downloads** lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). `Open Latest Download` opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
  *
  * ## Settings for new files
  *
- * "New File from Template…" copies a file from `templates/` in [the launcher's folder](../configure/settings.md#files). Each file there is a template, and so is a document that macOS keeps as a folder.
+ * `New File from Template…` copies a file from `templates/` in [the launcher's folder](../configure/settings.md#files). Each file there is a template, and so is a document that macOS keeps as a folder.
  *
  * ```json
  * "files.templatesFolder": "~/Documents/Templates",

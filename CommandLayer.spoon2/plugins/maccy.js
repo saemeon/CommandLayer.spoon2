@@ -8,9 +8,9 @@
  * type report
  * ```
  *
- * - Return pastes the copy into the app in front, a text with its formatting. The copy is then on the clipboard.
+ * - `return` pastes the copy into the app in front, a text with its formatting. The copy is then on the clipboard.
  * - `cmd+k` has Copy, and what fits a link, a file or a text, such as Open in Browser or Translate. A text of more than 10,000 characters has only Paste and Copy.
- * - "Clipboard History" opens Maccy's own window, where you pin and delete copies.
+ * - `Clipboard History` opens Maccy's own window, where you pin and delete copies.
  *
  * It lists the 200 latest copies and all pinned ones. `maccy.limit` changes the number. The first 2,000 characters of a text are searched.
  *

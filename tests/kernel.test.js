@@ -405,7 +405,7 @@ describe("keybindings", () => {
         host.highlight("Safari")
         kernel.press("cmd+k")
         await tick()
-        assert.equal(host.view.placeholder, "Actions for Safari")
+        assert.equal(host.view.placeholder, "Commands for Safari")
         // Back leads to the question, which still takes its answer.
         await host.escape()
         assert.equal(host.view.placeholder, "Which app")
@@ -877,7 +877,7 @@ describe("the argument loop", () => {
         host.highlight("Safari")
         kernel.press("cmd+k")
         await tick()
-        assert.equal(host.view.placeholder, "Actions for Safari")
+        assert.equal(host.view.placeholder, "Commands for Safari")
         assert.deepEqual(host.labels(), ["Open", "Quit", "Run without History"])
         await host.pick("Quit")
         assert.equal(host.view.placeholder, "Quit Safari?")
@@ -1775,7 +1775,7 @@ describe("review fixes", () => {
         await tick()
         await host.pick("thing")
         assert.deepEqual(host.labels(), ["Act"])
-        assert.equal(host.view.placeholder, "Actions for thing")
+        assert.equal(host.view.placeholder, "Commands for thing")
         await host.escape()
         await host.pick("plain")
         // Nothing can be done with it, so the picker stays as it is.
@@ -2429,7 +2429,7 @@ describe("selecting several rows", () => {
         const { host, ran, mark, press, kernel } = await world()
         await mark("Gamma", "Alpha")
         await press("cmd+k")
-        assert.equal(host.view.placeholder, "Actions for 2 items")
+        assert.equal(host.view.placeholder, "Commands for 2 items")
         assert.deepEqual(host.labels().sort(), ["Copy", "Maybe", "Move", "Tag", "Whole"])
         await host.pick("Copy")
         assert.deepEqual(ran, [["copy", { target: ["c", "a"] }]])
@@ -2451,7 +2451,7 @@ describe("selecting several rows", () => {
         await host.type("")
         assert.deepEqual(marked().sort(), ["Alpha", "Beta"])
         await host.pick("Gamma")
-        assert.deepEqual([host.view.placeholder, ran], ["Actions for 2 items", []])
+        assert.deepEqual([host.view.placeholder, ran], ["Commands for 2 items", []])
         await host.escape()
         assert.deepEqual(marked().sort(), ["Alpha", "Beta"])
     })
@@ -2461,14 +2461,14 @@ describe("selecting several rows", () => {
         await mark("Alpha")
         host.highlight("Gamma")
         await press("cmd+k")
-        assert.equal(host.view.placeholder, "Actions for Alpha")
+        assert.equal(host.view.placeholder, "Commands for Alpha")
         assert.ok(host.labels().includes("Open") && host.labels().includes("Print"))
     })
 
     it("takes no row that nothing takes several of, and says so", async () => {
         const { host, mark, marked } = await world()
         await mark("Epsilon")
-        assert.deepEqual([marked(), host.alerts], [[], ["No action takes several of these: Epsilon"]])
+        assert.deepEqual([marked(), host.alerts], [[], ["No command takes several of these: Epsilon"]])
     })
 
     it("gives a list for one item too, however the command is run, and nothing for what is left out", async () => {

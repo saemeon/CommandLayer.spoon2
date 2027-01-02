@@ -1,5 +1,5 @@
 /**
- * **Secrets** lists the names of what you keep in [Proton Pass](https://proton.me/pass), [1Password](https://1password.com), [Bitwarden](https://bitwarden.com) and the Keychain of this Mac, such as a token for GitLab. Return copies the secret. `cmd+k` has Insert, which pastes it into the app in front, and Show Value.
+ * **Secrets** lists the names of what you keep in [Proton Pass](https://proton.me/pass), [1Password](https://1password.com), [Bitwarden](https://bitwarden.com) and the Keychain of this Mac, such as a token for GitLab. `return` copies the secret. `cmd+k` has Insert, which pastes it into the app in front, and Show Value.
  *
  * ```launcher
  * # A secret is found by its name, and is never shown in the list

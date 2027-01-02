@@ -8,9 +8,9 @@
  * type mail
  * ```
  *
- * "Window: Left Half" and its like move the window in front: halves, thirds, fourths (columns), sixths, corners, full height or width, full screen and the next screen.
+ * `Window: Left Half` and its like move the window in front: halves, thirds, fourths (columns), sixths, corners, full height or width, full screen and the next screen.
  *
- * "Window: Move to Layout…" also has layouts of your own, each with its left edge, top edge, width and height as shares of the screen:
+ * `Window: Move to Layout…` also has layouts of your own, each with its left edge, top edge, width and height as shares of the screen:
  *
  * ```json
  * "windows.layouts": [
@@ -24,11 +24,11 @@
  * - A value in points takes the place of its part of `unit`. Side Column starts at the right edge and is 420 points wide. A window that does not fit there is moved back onto the screen.
  * - What is left out stays as the window has it: `{ "title": "Laptop Size", "width": 1280, "height": 800 }` changes the size only.
  *
- * "Window: Restore" puts a window back where it was before the launcher last moved it. A second Restore undoes the first. The launcher remembers this until Hammerspoon 2 quits or reloads. It knows nothing of a move that you made with the mouse or another tool. When the display is no longer connected, the window stays and the launcher says so.
+ * `Window: Restore` puts a window back where it was before the launcher last moved it. A second Restore undoes the first. The launcher remembers this until Hammerspoon 2 quits or reloads. It knows nothing of a move that you made with the mouse or another tool. When the display is no longer connected, the window stays and the launcher says so.
  *
  * ## All windows at once
  *
- * "Window: Save Arrangement…" asks for a name and saves where the windows on your screens are now. The arrangement is then in the first list under its name, and a pick puts the windows back. "Delete Arrangement…" is among its actions (`cmd+k`). A key can name one:
+ * `Window: Save Arrangement…` asks for a name and saves where the windows on your screens are now. The arrangement is then in the first list under its name, and a pick puts the windows back. `Delete Arrangement…` is among its actions (`cmd+k`). A key can name one:
  *
  * ```json
  * { "key": "ctrl+alt+1", "global": true, "command": "windows.restoreArrangement", "args": { "arrangement": "Desk" } }

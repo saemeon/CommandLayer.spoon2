@@ -2,7 +2,7 @@
 
 Some commands only work when something else is ready, such as a VPN that is on. You can tell the launcher what a command needs. Before it runs the command, it checks this and switches on what it can. This is an experiment, so the settings may change.
 
-With this, "SSH: Connect" switches the VPN Tailscale on first:
+With this, `SSH: Connect` switches the VPN Tailscale on first:
 
 ```json
 "ssh.connect.requires": ["tailscaleOn"]
@@ -41,4 +41,4 @@ This one starts a film on a server at home. It needs the VPN, the server and the
 - A key such as `ripgrepInstalled` says whether a program is there. Without the program, the command says what it needs and comes last in the list. In a list whose commands you named, it keeps its place.
 - A context key that gives no value counts as not true, also with `!`.
 
-`plex.watch` and `wiimSource` come with the [Spoons MediaStack and WiiM](../extensions/spoons.md#other-spoons).
+`plex.watch` and `wiimSource` come with the [Spoons MediaStack and WiiM](../extensions/spoons.md#load-a-spoon).

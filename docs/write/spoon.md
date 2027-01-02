@@ -40,7 +40,7 @@ module.exports = {
 - Keep what the Spoon does apart from how it looks in the launcher. `commandLayer` calls the Spoon; the rest of the Spoon does not know the launcher, and works without it.
 - The plugin has its settings, its switch and its page in the settings window, like any other.
 - A Spoon for several services can bring a plugin for each: `commandLayer: [(cl) => plex(cl), (cl) => radarr(cl)]`.
-- The actions in `bindings` stay in the list too, and the texts, numbers and switches of the Spoon are [settings](../extensions/spoons.md#other-spoons) also without a plugin.
+- The actions in `bindings` stay in the list too, and the texts, numbers and switches of the Spoon are [settings](../extensions/spoons.md#load-a-spoon) also without a plugin.
 - It does not matter whether the Spoon is loaded before or after the launcher.
 - A name is used once. The first plugin with a name keeps it, in [the order of loading](../use/how-it-works.md#loading), and a second one is shown as a problem.
 

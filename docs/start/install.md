@@ -15,12 +15,12 @@ The launcher runs in Hammerspoon 2, a free app that automates macOS with JavaScr
     ```
 
 3. Quit Hammerspoon 2 and open it again. This loads the file, also after each later change.
-4. Press `alt+space`, type a few letters, and press return.
+4. Press `alt+space`, type a few letters, and press `return`.
 
-The launcher needs nothing else. Three other Spoons, which are add-ons for Hammerspoon, are recommended with it. They add a nicer list, voice and screen effects. To use them too, put this into `init.js` instead:
+The launcher needs nothing else. Three other Spoons, which are add-ons for Hammerspoon, are recommended with it. They add a list with themes, voice and screen effects. To use them too, put this into `init.js` instead:
 
 ```js
-hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }) // nicer looking chooser
+hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }) // a list with themes and a grid
 hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }) // control the launcher by voice: ctrl+alt+v (experimental)
 hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" }) // screen effects like confetti and fireworks
 hs.spoons.use("CommandLayer", {
@@ -29,11 +29,11 @@ hs.spoons.use("CommandLayer", {
 })
 ```
 
-[More Spoons](../extensions/spoons.md#other-spoons) can be added in the same way, at any time.
+[More Spoons](../extensions/spoons.md#load-a-spoon) work in the same way: add a line for each.
 
 ## The start page
 
-The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
+The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. `Welcome` opens it again.
 
 ## Permissions
 

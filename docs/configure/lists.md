@@ -105,7 +105,7 @@ A key for it in `keybindings.json`:
 - `"after": "stay"`: the list stays open. Otherwise the command runs when you let the key go.
 - `"repeat"`: the command repeats while its key is held.
 
-Two such lists come with the launcher. "Media: Show Controls" (`media.controls`) has tiles, and "Window: Show Controls" (`windows.controls`) has a search field. `"presenter": "keyPanel"` gives a list tiles, and `"presenter": ""` a search field:
+Two such lists come with the launcher. `Media: Show Controls` (`media.controls`) has tiles, and `Window: Show Controls` (`windows.controls`) has a search field. `"presenter": "keyPanel"` gives a list tiles, and `"presenter": ""` a search field:
 
 ```json
 "pickers": { "windows.controls": { "presenter": "keyPanel" } }
