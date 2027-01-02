@@ -5,6 +5,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - [ ] [Settings window](#settings-window)
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
+- [ ] [Checks by script in place of by eye](#checks-by-script-in-place-of-by-eye)
 - [ ] [Questions in own actions and lists](#questions-in-own-actions-and-lists)
 - [ ] [One page for each plugin](#one-page-for-each-plugin)
 - [ ] [Tasks and snippets in VS Code's shape](#tasks-and-snippets-in-vs-codes-shape)
@@ -40,7 +41,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Rows for VPN connections (`scutil --nc`) and for menu bar extras (`AXExtrasMenuBar`; an app that does not answer costs 1.5 s).
 - The connection type (USB, Bluetooth) beside each audio device.
 - A context key for "in a meeting", as WatchForMeeting has.
-- A console script for the on-screen checks, like AppLauncher.spoon2's `smoke.js`: it sets up each check and says what should be seen.
 - `cl.lib(name)` for a private plugin, which now has to name `lib/` by the repository's full path, so it loads only where that path is the same. Panel items with `icon`, `confirm`, `after` and `palette`. Both came up with the private media control plugin.
 - A view for the private media control plugin: plain commands in a key panel, with the owner's choice of keys.
 - Key panels: `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer); a key such as `/` that opens the same rows in the list, to search them (vscode-which-key).
@@ -137,6 +137,14 @@ done when: the README and the documentation describe the launcher as it is now, 
 - [x] the examples in the README's Configuration still fit the settings
 - [x] once the five extensions of the core are in `main`: review the README and every page in `docs/` again, for correctness against the code, clarity and structure (owner, 2027-01-01)
 - [ ] the owner has read the short README and the pages in `docs/` (owner)
+
+#### Checks by script in place of by eye
+done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
+The helpers and three checks are built (`npm run test:app`, `devdocs/design.md`, "Tests").
+- [ ] sort the open checks: a Node test covers it already, `npm run test:app`, real keys, or the owner only
+- [ ] the checks that only read and need no window
+- [ ] the checks with real keys in the real window, at a time that the owner chooses
+- [ ] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
 #### Questions in own actions and lists
 done when: `${input:…}` and `${pick:…}` ask in `actions.own` and in `shell.lists`, or a problem says that they cannot, each with a test
