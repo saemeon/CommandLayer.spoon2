@@ -32,6 +32,8 @@ devdocs/                    this page, the log and plans
 ```
 
 - **The kernel never touches `hs`,** so it and every plugin run in Node. The tests need no Mac and take seconds. What only a Mac can show is small, and is in `host/`.
+- **`core/kernel.js` has what shares the state of the open launcher:** the registries, the levels, the questions and the keys. What needs only a few values has a file of its own and gets them as arguments: `view.js` (what is drawn of a level), `checks.js` (mistakes, and why a key does nothing), `declaration.js` (the form of a plugin), `running.js` (the commands that run now), `requires.js`, `match.js` and `settings.js`. Two files for the kernel itself would share about 35 variables. `tests/size.test.js` limits its length, so that it does not grow unseen.
+- **Each of the launcher's own commands has one entry,** in the table `controls` of the kernel: what it does in the open list, and what it does when a plugin calls it.
 - **The kernel names no plugin, list or kind.** What it knew by name could not be replaced, and every new kind would change it.
 - **A plugin is a declaration.** The kernel can check it, show it in the settings window, document it and leave it out without running it. Code is only in `run`, in sources and in getters.
 

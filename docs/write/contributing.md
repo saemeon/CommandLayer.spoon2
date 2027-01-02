@@ -35,6 +35,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 
 - `core/` never uses `hs`. Everything that does is in `host/`.
 - The kernel names no plugin, picker or kind of item.
+- `core/kernel.js` has a limit for its length, which a test checks. What needs only a few values of the kernel goes into a file of its own in `core/`, as `view.js` and `running.js` do, and gets them as arguments.
 - A plugin contributes through its declaration only, and everything it does is a command run by id.
 - If a tool already does the job, the plugin calls it.
 - A mistake in a user's file is shown to them, not only logged.

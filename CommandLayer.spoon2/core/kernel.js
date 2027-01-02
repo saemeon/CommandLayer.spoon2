@@ -11,11 +11,12 @@ const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
 const kernelSettings = require("./kernelsettings.js")
 const declarations = require("./declaration.js")
-const { check, OF_LAUNCHER } = require("./checks.js")
+const { check, explain, OF_LAUNCHER } = require("./checks.js")
 const { themeOf } = require("./theme.js")
 const schema = require("./schema.js")
 const pickerFields = require("./pickers.js")
 const requiresStore = require("./requires.js")
+const runningStore = require("./running.js")
 const views = require("./view.js")
 const { symbols } = require("../lib/chord.js")
 
@@ -442,9 +443,12 @@ function create(host, options = {}) {
             })),
             getKeybindings: () => keybindings.slice(),
             getRemovedKeybindings: () => removedKeybindings.slice(),
-            explainKey,
+            explainKey: async (key, ctx) => {
+                const chord = chordOf(key)
+                return chord && explain(chord, [...removedKeybindings, ...keybindings], { contextKeys, staticContext, test: lookup(ctx), valueOf: (name) => contextValue(ctx, name) })
+            },
             getProblems: () => problems.slice(),
-            getRunning: () => [...running],
+            getRunning: () => running.list(),
             isOpen: () => session !== null,
             getConfiguration: () => Object.entries(withChoices()).sort(([a], [b]) => a.localeCompare(b))
                 .map(([key, declaration]) => ({ ...declaration, key, value: settings[key], modified: key in written })),
@@ -1891,7 +1895,7 @@ function create(host, options = {}) {
             if (!how.quiet && (how.via === "id" || (how.via === "pick" && how.row?.kind === "command" && rowKey(how.row) !== key))) withRanker((ranker) => ranker.picked?.(key, ""))
             if (how.via === "pick" && !how.quiet) tell("picked", { command: id, args: { ...values }, row: how.row })
             const result = command.run(values, ctx, stopper.signal)
-            if (command.title && isThenable(result)) track(command, stopper, result)
+            if (command.title && isThenable(result)) running.track(command, stopper, result)
             // What was selected is done with, once a command got it.
             const selected = (how.level?.of ?? how.level)?.picked
             if (selected?.size && Object.values(values).flat().some((value) => [...selected.values()].includes(value))) selected.clear()
@@ -1939,17 +1943,7 @@ function create(host, options = {}) {
         return after === BACK ? POP : STAY
     }
 
-    /** The commands that run now, the newest last. One is here while its promise is pending. */
-    const running = new Set()
-
-    function track({ id, title, cancellable }, stopper, result) {
-        const cancel = () => { stopper.abort(); host.alert(`Stopped: ${title.replace(/…$/, "")}`) }
-        const entry = { id, title, since: host.now(), ...(cancellable ? { cancel } : {}) }
-        const ended = () => { running.delete(entry); tell("running", running.size) }
-        running.add(entry)
-        tell("running", running.size)
-        result.then(ended, ended)
-    }
+    const running = runningStore.create({ now: () => host.now(), alert: (text) => host.alert(text), changed: (count) => tell("running", count) })
 
     // Tells the plugins what a pick runs, before it runs, as a reload would unload them, and how many commands run.
     function tell(field, value) {
@@ -2208,25 +2202,6 @@ function create(host, options = {}) {
     }
 
     const chordOf = (key) => settingsFile.normalizeTap(key) ?? settingsFile.normalizeChord(key)
-
-    /**
-     * The entries of a key, and of the sequences that begin with it, the one that counts first. `fails` are the conditions
-     * that do not hold now, `by` the file that took the entry away, `depends` those on a row or the open list, which cannot be told here. Null for what is no key.
-     * @param {string} key The chord, in any spelling
-     * @param {Record<string, any>} ctx
-     */
-    async function explainKey(key, ctx) {
-        const chord = chordOf(key)
-        if (!chord) return null
-        const isOfList = (name) => OF_LAUNCHER.includes(name) || contextKeys.get(name)?.item || !(contextKeys.has(name) || staticContext.has(name) || name.startsWith("config."))
-        const found = [...removedKeybindings, ...keybindings].filter((entry) => entry.chord === chord || entry.chord.startsWith(`${chord} `)).reverse()
-        return Promise.all(found.map(async (entry) => {
-            const clauses = entry.when ? when.parts(entry.when) : []
-            await Promise.all(clauses.flatMap(when.keys).map((name) => contextValue(ctx, name)))
-            const depends = clauses.filter((clause) => when.keys(clause).some(isOfList))
-            return { ...entry, depends, fails: clauses.filter((clause) => !depends.includes(clause) && !when.evaluate(clause, lookup(ctx))) }
-        }))
-    }
 
     // The commands that a key held down has run, by the chord.
     const held = new Map()

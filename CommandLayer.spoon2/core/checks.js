@@ -1,4 +1,5 @@
-// What is wrong in the files of a person and between plugins, looked for once everything is loaded.
+// What is wrong in the files of a person and between plugins, looked for once everything is loaded, and why a key
+// does nothing now.
 
 "use strict"
 
@@ -40,7 +41,7 @@ function checkRequires({ commands, contextKeys, staticContext, ownRequires, keyb
     }
 }
 
-// What a condition can ask of the open launcher, beside the fields of a row: see `resolveKey` of the kernel.
+// What a condition can ask of the open launcher, beside the fields of a row: see `localsOf` of the kernel.
 const OF_LAUNCHER = ["viewItem", "activePicker", "hasQuery", "hasPreviousInput", "isCompact", "isActions", "isSelecting", "hasCompletion"]
 
 /**
@@ -149,4 +150,23 @@ function check(loaded) {
     checkRequires(loaded)
 }
 
-module.exports = { check, OF_LAUNCHER }
+/**
+ * The entries of a key, and of the sequences that begin with it, the one that counts first. `fails` are the conditions that do
+ * not hold now, `by` the file that took the entry away, `depends` those on a row or the open list, which cannot be told here.
+ * @param {string} chord
+ * @param {settingsFile.Keybinding[]} entries Also those that were taken away
+ * @param {{ contextKeys: Map<string, any>, staticContext: Map<string, any>, test: (key: string) => any, valueOf: (key: string) => Promise<any> }} context
+ *   `valueOf` waits for a slow key, which `test` then knows
+ */
+function explain(chord, entries, { contextKeys, staticContext, test, valueOf }) {
+    const isOfList = (name) => OF_LAUNCHER.includes(name) || contextKeys.get(name)?.item || !(contextKeys.has(name) || staticContext.has(name) || name.startsWith("config."))
+    const found = entries.filter((entry) => entry.chord === chord || entry.chord.startsWith(`${chord} `)).reverse()
+    return Promise.all(found.map(async (entry) => {
+        const clauses = entry.when ? when.parts(entry.when) : []
+        await Promise.all(clauses.flatMap(when.keys).map(valueOf))
+        const depends = clauses.filter((clause) => when.keys(clause).some(isOfList))
+        return { ...entry, depends, fails: clauses.filter((clause) => !depends.includes(clause) && !when.evaluate(clause, test)) }
+    }))
+}
+
+module.exports = { check, explain, OF_LAUNCHER }
