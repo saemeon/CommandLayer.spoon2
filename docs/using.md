@@ -20,6 +20,7 @@ macOS asks for most of these when a feature first needs them. It never asks for 
     - **Device Control and Data Access** in macOS 27.0 to 27.2.
     - **Accessibility** in older versions.
 - **Automation**, per app: the browser (tabs), Finder, Terminal, Notes, Calendar, and System Events (restart, shut down, log out, dark mode).
+- **Files & Folders**, per folder: Downloads, Documents, Desktop and other disks, for the lists of files. A list [says so](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#when-macos-guards-a-folder) when a folder is not allowed.
 - **Full Disk Access**: only for the browser's bookmarks and history.
 - **Data from other apps**: only for [what you copied before](https://saemeon.github.io/CommandLayer.spoon2/plugin-maccy.html), which Maccy keeps.
 - **Calendars** and **Reminders**: only for your events, and to list, add and complete reminders.

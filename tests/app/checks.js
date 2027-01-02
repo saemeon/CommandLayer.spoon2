@@ -81,7 +81,7 @@ module.exports = {
     "search: a word with a typing mistake, a setting and another word for a command": async ({ launch, until }) => {
         const { host, kernel } = launch(["workbench", "apps", "system", "systemsettings"])
         kernel.enter()
-        for (const [text, wanted] of [["settigns", "System Settings"], ["theme", "Toggle Dark Mode"], ["reboot", "Restart…"]]) {
+        for (const [text, wanted] of [["settigns", "System Settings"], ["theme", "Toggle Dark Mode"], ["reboot", "Restart…"], ["privacy and security", "Privacy & Security"]]) {
             await host.type(text)
             await until(`${wanted} near the top for "${text}"`, () => host.labels().slice(0, 3).some((label) => label.includes(wanted)))
         }
@@ -204,6 +204,18 @@ module.exports = {
         const { host, kernel } = launch(["workbench", "files"])
         kernel.enter({ picker: "files.downloads" })
         await until("a file", () => host.view?.rows.some(({ kind }) => kind))
+    },
+
+    "files: a folder that macOS guards says so": async ({ launch, until, mac, needs }) => {
+        // Nobody allows this one but with Full Disk Access, and macOS does not ask for it.
+        needs("a Mac on which Hammerspoon has no Full Disk Access", (await mac.exec("/bin/ls", [`${mac.home}/Library/Safari`])).code !== 0)
+        const { host, kernel } = launch(["workbench", "files"])
+        kernel.enter({ picker: "files" })
+        await host.type("~/Library/Safari/")
+        await until("the row", () => host.labels()[0] === "macOS does not let Hammerspoon read Safari")
+        await host.pick(0)
+        await until("the pick", () => host.picked.length)
+        equal(host.picked, [{ id: "files.allowAccess", args: { id: "fullDiskAccess" } }])
     },
 
     "own list: the lines of a command are rows, and a pick copies one": async ({ launch, until, files }) => {
