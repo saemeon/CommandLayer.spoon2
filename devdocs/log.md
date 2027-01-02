@@ -2276,3 +2276,12 @@ Owner: "Yes, build command 1 to command 9 to pick a row", and "the real raycast 
 - The entry on the profiles said that there is no command for the number keys. This was wrong: `quickOpen.accept` took an `index` already. The keys are now in the plugin Launcher, counted from the top of the list and not of what is in sight.
 - `quickOpen.showRowKeys` draws them, and is off at first: they would hide the keys of commands. Like Alfred has it on.
 - The view has `footer(index)`. RichChooser draws it in the layouts that have a footer, `standard` and `compact`. Its keys go there as one sign, `⌘K`, since RichChooser takes `⌘` and `K` as a key of its own, which the launcher has already.
+
+## [2027-01-02] done | The window: a hint line in every layout, the right arrow, space, and Tab's completion (0.173.0)
+Owner: "do all of the ideas".
+- `richchooser.footer` puts the line into layouts without one, such as `large`. On by default; Like Alfred and Like Spotlight have it off.
+- `space`, `backspace`, `left` and `right` can have a command. Each press is looked at with an event tap (`host/fieldkeys.js`), which reads the cursor of the field, and the kernel says whether the field needs the key (`pressInField()`). So the earlier "not possible" is wrong, and RichChooser needed no change for it. A hotkey would take the key from an input method too, such as the space that picks a Japanese candidate.
+- A key that is held goes on where it went first: holding the right arrow to reach the end of the text does not open the actions.
+- Tab completes only a path, and the prefix of a list or a command. To complete each name, as Spotlight draws it, would take Tab from selecting rows nearly always, and gains nothing.
+- RichChooser 0.26.0 has `takesTab: false`, as the launcher has Tab itself. With an older one Tab completes too, but nothing is drawn.
+- `cmd+k` stays the key that is shown for the actions, as it works everywhere in the text.

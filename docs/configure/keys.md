@@ -51,6 +51,22 @@ While the launcher is open, a key gives its command the highlighted row. If the 
 { "key": "cmd+0", "command": "quickOpen.accept", "args": { "index": 9 } }
 ```
 
+Most keys that edit your text, such as `delete`, stay with the search field. Four can also have a command, which they run only when the field has no use for them:
+
+| Key | Runs its command |
+|---|---|
+| `space`, `backspace` | In the empty field |
+| `right` | With the cursor at the end of the text |
+| `left` | With the cursor at the start of the text |
+
+This lists files with a space, as Alfred does:
+
+```json
+{ "key": "space", "command": "quickOpen", "args": { "picker": "files" }, "when": "activePicker == 'root'" }
+```
+
+These four need the permission Accessibility, and cannot have `"global": true`. To get the right arrow back for the text only, write `{ "key": "right", "command": "-quickOpen.showActions" }`.
+
 `quickOpen.acceptWithoutHistory` runs the row without remembering that you used it. It has no key at first.
 
 ## A modifier as a key

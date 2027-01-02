@@ -76,11 +76,11 @@ describe("the list drawn by RichChooser", () => {
         assert.equal(grid.isAvailable(), false, "a Spoon without the layout")
         spoons.RichChooser.layouts.grid = {}
         assert.equal(grid.isAvailable(), true)
-        const tiles = view([row("Alpha", { picked: true }), row("Beta")], { style: { layout: "compact", width: 700 } })
+        const tiles = view([row("Alpha", { picked: true }), row("Beta")], { style: { layout: "compact", footer: true, width: 700 } })
         grid.show(tiles)
         assert.deepEqual(made[0].options.layout, { extends: "grid", width: 700 })
         assert.deepEqual(made[0].rows.map(({ picked }) => picked), [true, undefined])
-        grid.show(view([row("Copy")], { over: tiles, style: { layout: "compact", width: 700 } }))
+        grid.show(view([row("Copy")], { over: tiles, style: { layout: "compact", footer: true, width: 700 } }))
         assert.deepEqual([made.length, made[1].options.over === undefined, made[1].options.layout], [2, false, { extends: "compact", width: 700 }])
         grid.show(tiles)
         assert.equal(made.at(-1).options.layout.extends, "grid")
@@ -116,6 +116,27 @@ describe("the list drawn by RichChooser", () => {
         onButton("more", made[0].rows[1])
         onButton("more", null)
         assert.deepEqual([heard, presenter.drawsFooter], [[["more", 1]], true])
+    })
+
+    it("draws the line below the rows in every layout, and in none when a person wants it so", () => {
+        spoons.RichChooser.layouts = { standard: {}, large: { footerHeight: 0, layers: ["rows"] }, mine: { extends: "large", width: 5 }, own: { extends: "large", footerHeight: 50, layers: ["rows", "footer"] }, loop: { extends: "loop" } }
+        const line = (layout) => { const { footerHeight, layers } = /** @type {any} */ (layoutOf({ layout, footer: true })); return [footerHeight, layers] }
+        assert.deepEqual(["standard", "large", "mine", "own", "loop", "gone"].map(line), [[undefined, undefined], [36, ["rows", "footer"]], [36, ["rows", "footer"]], [undefined, undefined], [undefined, undefined], [undefined, undefined]])
+        assert.equal("layers" in layoutOf({ layout: "large", footer: false }), false)
+        const footer = () => ({ text: "Drinks", buttons: [] })
+        presenter.show(view([row("Tea")], { style: { footer: false }, footer }))
+        assert.equal(made[0].options.footer(made[0].rows[0]), null)
+    })
+
+    it("shows the rest of a word, and leaves Tab to the launcher; a Spoon that cannot do that shows none", () => {
+        const more = { hint: (index) => index ? null : "teapot" }
+        presenter.show(view([row("Tea"), row("Call")], more))
+        const { takesTab, hint } = made[0].options
+        assert.deepEqual([takesTab, hint("tea", made[0].rows[0]), hint("tea", made[0].rows[1]), hint("tea", null)], [false, "teapot", "", ""])
+        const { create: real } = spoons.RichChooser
+        spoons.RichChooser.create = function (options) { if ("takesTab" in options) throw new Error("RichChooser: there is no option"); return real.call(this, options) }
+        presenter.show(view([row("Tea")], more))
+        assert.deepEqual([made.at(-1).isVisible, "hint" in made.at(-1).options], [true, false])
     })
 
     it("asks the kernel once for each letter, and draws its answer once", () => {
@@ -258,7 +279,7 @@ describe("the setting for what draws the list", () => {
     it("offers it, and gives it its own settings", async () => {
         const { kernel, problems, richChooser, host } = await open(true, { "richchooser.layout": "compact", "richchooser.width": 700 })
         assert.deepEqual([problems, richChooser.shows > 0, host.visible], [[], true, false])
-        assert.deepEqual(richChooser.view.style, { layout: "compact", width: 700 })
+        assert.deepEqual(richChooser.view.style, { layout: "compact", footer: true, width: 700 })
         assert.ok(JSON.stringify(kernel.settingsSchema().properties["quickOpen.presenter"]).includes("richChooser"))
     })
 

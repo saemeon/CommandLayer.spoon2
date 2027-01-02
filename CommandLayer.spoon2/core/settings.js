@@ -83,6 +83,10 @@ function normalizeKey(key) {
 /** Whether a key is several keys in a row. A double tap is one. */
 const isSequence = (key) => key?.includes(" ") && !normalizeTap(key)
 
+// Of these, the launcher can have those that the field has no use for at the moment: see `pressInField()` of the kernel.
+const SHARED = ["space", "backspace", "left", "right"]
+const sharesField = (chord) => SHARED.includes(chord)
+
 /**
  * Says whether a chord is one the search field needs.
  * @param {string} chord A chord from `normalizeChord`
@@ -203,7 +207,7 @@ function readKeybindings(input, source) {
             problems.push({ source, message: `${where} (${entry.command}): several keys in a row need "global": true` })
             return
         }
-        if (!removal && editsText(first)) {
+        if (!removal && editsText(first) && (entry.global === true || !sharesField(chord))) {
             problems.push({ source, message: `${where} (${entry.command}): ${first} is a key the search field needs` })
             return
         }
@@ -306,6 +310,6 @@ function fileSchemas(files) {
 }
 
 module.exports = { FOR_ALL, withShared,
-    normalizeChord, normalizeKey, normalizeTap, isSequence, editsText, readSettings, resolveSettings, readKeybindings,
+    normalizeChord, normalizeKey, normalizeTap, isSequence, editsText, sharesField, readSettings, resolveSettings, readKeybindings,
     effectiveKeybindings, settingsSchema, fileSchemas, REQUIRES, REQUIRES_SUFFIX,
 }

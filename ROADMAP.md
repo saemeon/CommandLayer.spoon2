@@ -218,7 +218,9 @@ Profiles (2027-01-02):
 - [ ] Delete Profile… on a test profile: it is in the Trash, and Default is active
 
 The window (2027-01-02):
-- [ ] the line below the rows in the layouts `standard` and `compact`: its look, and a click on Actions and on the action of return
+- [ ] the line below the rows, in `large` and the other layouts: its look, and a click on Actions and on the action of return
+- [ ] grey letters after `~/Doc`, in line with the text, and `tab` adds them; no message about tab in the console
+- [ ] the right arrow with a real keyboard: at the end of the text it opens the actions, in the middle and held down it moves the cursor
 - [ ] `quickOpen.showRowKeys`: ⌘1 to ⌘9 on the rows, and a key picks the row with its number
 
 Secrets (2027-01-02):

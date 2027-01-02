@@ -171,6 +171,38 @@ module.exports = {
         await until("the answer", () => host.alerts.includes("Greet Them: Ada-Bob"))
     },
 
+    "keys: the right arrow at the end of the text shows the actions, and the left one goes back": async ({ launch, until }) => {
+        const { host, open, type, press, field } = launch(["workbench", "text"])
+        await open({ picker: "commands" })
+        await type("copy")
+        await until("a row", () => host.view.rows[0]?.kind === "command")
+        const { placeholder } = host.view
+        await press("right")
+        await until("the actions", () => host.view.placeholder.startsWith("Actions for"))
+        await press("left")
+        await until("the list", () => host.view.placeholder === placeholder && field() === "copy")
+    },
+
+    "keys: a space in the empty field finds files, and one after a letter is a space": async ({ launch, until }) => {
+        const { host, open, type, press, field } = launch(["workbench", "files"], { keybindings: [{ key: "space", command: "quickOpen", args: { picker: "files" }, when: "activePicker == 'root'" }], files: { "keybindings.json": "[{ \"key\": \"space\", \"command\": \"quickOpen\", \"args\": { \"picker\": \"files\" }, \"when\": \"activePicker == 'root'\" }]" } })
+        await open({ query: "" })
+        await type("a")
+        await press("space")
+        await until("the space", () => field() === "a ")
+        await open({ query: "" })
+        await press("space")
+        await until("the files", () => host.view.placeholder === "Search files by name" && field() === "")
+    },
+
+    "keys: tab completes a path": async ({ launch, until, files }) => {
+        const { host, open, type, press, field } = launch(["workbench", "files"])
+        await open({ query: "" })
+        await type(`${files}/sto`)
+        await until("the file", () => host.labels().includes("stones.txt"))
+        await press("tab")
+        await until("the whole path", () => field() === `${files}/stones.txt`)
+    },
+
     "keys: cmd+2 runs the second row, and not the first": async ({ launch, until }) => {
         const { host, open, type, press } = launch(["workbench", "text"])
         await open({ picker: "commands" })

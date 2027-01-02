@@ -1,5 +1,5 @@
 /**
- * `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
+ * `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too. `tab` completes the path.
  *
  * ```launcher
  * # Files are found by name
@@ -65,6 +65,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.0 (2027-01-02): `tab` completes a path.
  * - 0.1.2 (2027-01-02): The row for a folder that macOS guards runs `system.allowAccess`.
  * - 0.1.1 (2027-01-02): A folder that macOS does not let Hammerspoon read says so and opens the setting. It looked empty before.
  *
@@ -427,15 +428,17 @@ function plugin(cl) {
         const start = typed.slice(folder.length)
         const fits = (each) => each.toLowerCase().startsWith(start.toLowerCase()) && (start.startsWith(".") || !each.startsWith("."))
         const exactFirst = (a, b) => Number(b === start) - Number(a === start)
+        // The path as it was typed, so that ~ stays. A folder ends in a slash, as what is in it comes next.
+        const completed = (found) => start ? { ...found, completion: `${name.slice(0, name.length - start.length)}${nameOf(found.path)}${found.kind === "folder" ? "/" : ""}` } : found
         const limit = cl.setting("searchLimit")
         if (order === "name" && !onlyFolders) {
             const names = cl.host.fs.list(folder)
             if (!names.length) return refusedRows(withoutSlash(folder), signal)
-            return names.filter(fits).sort((a, b) => exactFirst(a, b) || a.localeCompare(b)).slice(0, limit).map((each) => rowAt(folder + each, line))
+            return names.filter(fits).sort((a, b) => exactFirst(a, b) || a.localeCompare(b)).slice(0, limit).map((each) => completed(rowAt(folder + each, line)))
         }
         return listed(folder, signal).then((entries) => !entries.length && !signal?.aborted ? refusedRows(withoutSlash(folder), signal) : entries.filter((each) => fits(each.name) && (!onlyFolders || each.kind === "folder"))
             .sort((a, b) => exactFirst(a.name, b.name) || (order === "name" ? a.name.localeCompare(b.name) : 0))
-            .slice(0, limit).map((each) => each.kind === "folder" ? row(folder + each.name, "folder") : rowAt(folder + each.name, line)))
+            .slice(0, limit).map((each) => completed(each.kind === "folder" ? row(folder + each.name, "folder") : rowAt(folder + each.name, line))))
     }
 
     function showNewest({ folder }) {
@@ -491,7 +494,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.1.2",
+        name: "files", displayName: "Files", version: "0.2.0",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },

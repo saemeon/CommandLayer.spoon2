@@ -14,6 +14,9 @@ function loaded() {
 const LAYOUT = "large"
 // The Spoon draws rows of its own into a picture. What the launcher does not have is left out.
 const PICTURE = { text: "s", title: "", hint: undefined, chips: undefined, footer: undefined, actions: undefined }
+const PICTURE_FOOTER = { text: "", buttons: [{ id: "open", label: "Open", keys: ["↩"] }, { id: "actions", label: "Actions", keys: ["⌘K"] }] }
+// For a layout that has no line below its rows.
+const FOOTER_HEIGHT = 36
 // A picture is shown small, and most of its time goes into its pixels.
 const PICTURE_SCALE = 0.6
 // The Spoon puts the caret behind a text it opens with, by a key it sends. This comes after it.
@@ -21,12 +24,32 @@ const SELECT_SECONDS = 0.06
 
 const given = (values) => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined))
 
+/** What a layout of the Spoon says about this, or the one that it extends. Nothing when that is as in all layouts. */
+function partOf(layouts, name, part) {
+    const seen = new Set()
+    for (let layout = layouts[name]; layout && !seen.has(layout); layout = layouts[layout.extends]) {
+        seen.add(layout)
+        if (layout[part] !== undefined) return layout[part]
+    }
+    return undefined
+}
+
+/** What gives a layout the line below the rows, if it has none. */
+function withFooter(name) {
+    const layouts = loaded()?.layouts ?? {}
+    const layers = partOf(layouts, name, "layers")
+    return given({
+        footerHeight: partOf(layouts, name, "footerHeight") === 0 ? FOOTER_HEIGHT : undefined,
+        layers: layers && !layers.includes("footer") ? [...layers, "footer"] : undefined,
+    })
+}
+
 /**
  * The Spoon's layout for the person's style. What is not set stays as the layout has it.
  * @param {Record<string, any>} [style] `quickOpen.style` with the plugin's own settings
  */
-const layoutOf = ({ layout = LAYOUT, width, textSize, borderWidth, cornerRadius } = {}) =>
-    ({ extends: layout, ...given({ width, labelSize: textSize, borderWidth, radius: cornerRadius }) })
+const layoutOf = ({ layout = LAYOUT, footer = false, width, textSize, borderWidth, cornerRadius } = {}) =>
+    ({ extends: layout, ...(footer ? withFooter(layout) : {}), ...given({ width, labelSize: textSize, borderWidth, radius: cornerRadius }) })
 
 /**
  * A theme that the person added to the Spoon, in place of its name, as another Spoon does not know
@@ -92,6 +115,8 @@ function create({ imageOf, createPane }, fixed = undefined) {
         onButton: null,
         drawsKeys: true,
         drawsFooter: true,
+        drawsHint: true,
+        ownsArrows: Boolean(fixed),
         isAvailable: () => Boolean(fixed ? loaded()?.layouts[fixed] : loaded()),
         /** The names of the layouts, also those that a person added; none while the Spoon is not loaded. */
         layouts: () => Object.keys(loaded()?.layouts ?? {}),
@@ -156,9 +181,8 @@ function create({ imageOf, createPane }, fixed = undefined) {
             layout: layoutOf(styleFor(view.style, more.over)), theme: view.theme, ...more, placeholder: view.placeholder, rows: rowsFor, screen: () => screen,
             // The kernel has a row that says so. Without rows there is only the field.
             empty: "",
-            // The layout decides whether it is drawn.
             footer: (row) => {
-                const said = row && shown?.footer?.(row.index)
+                const said = view.style?.footer !== false && row && shown?.footer?.(row.index)
                 if (!said) return null
                 // The launcher has the keys itself. As one sign they are only drawn, where several would be taken a second time.
                 return { text: said.text, buttons: said.buttons.map((button) => ({ ...button, keys: [button.keys.join("")] })) }
@@ -169,7 +193,15 @@ function create({ imageOf, createPane }, fixed = undefined) {
             // It reports escape and a click elsewhere the same way. After escape the app is still in front.
             onDismiss: () => { if (list === mine) presenter.onDismiss?.(frontmost() === frontAtShow ? "escape" : "away") },
         }
-        const mine = loaded().create(options)
+        // The launcher has Tab as a key of its own. A Spoon before 0.26 cannot leave it, so it gets no hint.
+        const create = () => {
+            try {
+                return loaded().create({ ...options, takesTab: false, hint: (_, row) => (row && shown?.hint?.(row.index)) || "" })
+            } catch {
+                return loaded().create(options)
+            }
+        }
+        const mine = create()
         list = mine
         shown = view
         rows = rowsOf(view)
@@ -208,7 +240,7 @@ function create({ imageOf, createPane }, fixed = undefined) {
 
     // It opens nothing.
     function picture(style, appearance, theme) {
-        const image = loaded()?.picture({ ...PICTURE, layout: layoutOf(styleFor(style)), theme, appearance })
+        const image = loaded()?.picture({ ...PICTURE, footer: style?.footer === false ? undefined : PICTURE_FOOTER, layout: layoutOf(styleFor(style)), theme, appearance })
         if (!image) return null
         image.size = new HSSize(image.size.w * PICTURE_SCALE, image.size.h * PICTURE_SCALE)
         return image.toDataURL("png")

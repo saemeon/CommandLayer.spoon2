@@ -7,13 +7,17 @@
  * ```
  *
  * - `richchooser.layout` has the sizes and what a row shows: `large`, `standard`, `compact`, `spacious`, `plain`, or [one of your own](https://saemeon.github.io/Spoons2/RichChooser.html).
- * - `standard` and `compact` have a line below the rows: what `return` does with the highlighted row, and `cmd+k` for its actions. A click works too.
+ * - `richchooser.footer` is the line below the rows: what `return` does with the highlighted row, and `cmd+k` for its actions. A click works too. `false` leaves it out.
  * - `richchooser.theme` has the colours: `Amber`, `Violet`, `Graphite`, or a theme for VS Code. The settings window offers those that VS Code and its extensions have on your Mac. Each theme goes with each layout.
  * - `richchooser.lightTheme` is another one for when macOS is in light mode. `Amber`, `Violet` and `Graphite` are light and dark, so they need none; most themes for VS Code are one of the two.
  * - `richchooser.width` and `richchooser.textSize` are in points. Without them they are those of the layout.
  * - The settings window shows a picture of the list on the pages Appearance and RichChooser, in light or dark mode. It follows each change.
  * - On a slow Mac: `plain` draws in about a third of the time of the other layouts, and `"quickOpen.showKeybindings": false` saves up to a third in those. Themes and headings cost next to nothing.
  * - `"quickOpen.presenter": "chooser"` goes back to the launcher's own simple list. While the Spoon is not loaded, or is older than version 0.22, the launcher draws the list itself.
+ *
+ * ## Changelog
+ *
+ * - 0.2.0 (2027-01-02): `richchooser.footer` puts a line with the keys below the rows, in every layout.
  *
  * ## For keys and plugins of your own
  *
@@ -49,11 +53,12 @@ module.exports = (cl) => {
         lightTheme: { category: "Appearance", order: 3, type: "string", default: "", ...(themes.length && {
             enum: ["", ...lightThemes.map(({ name }) => name)], enumItemLabels: ["The same theme", ...lightThemes.map(({ name }) => name)], enumDescriptions: ["", ...lightThemes.map(aboutTheme)],
         }), description: "Another theme for when macOS is in light mode. You need it only for a theme that is not light and dark." },
-        width: { order: 4, type: "number", exclusiveMinimum: 0, description: "The width of the launcher, in points. By default it is that of the layout." },
-        textSize: { order: 5, type: "number", exclusiveMinimum: 0, description: "The size of the name in each row, in points. By default it is that of the layout." },
+        footer: { category: "Appearance", order: 4, type: "boolean", default: true, description: "A line below the rows that says what return does with the highlighted row, and the key for its actions." },
+        width: { order: 5, type: "number", exclusiveMinimum: 0, description: "The width of the launcher, in points. By default it is that of the layout." },
+        textSize: { order: 6, type: "number", exclusiveMinimum: 0, description: "The size of the name in each row, in points. By default it is that of the layout." },
     }
     return {
-        name: "richchooser", displayName: "RichChooser", version: "0.1.0",
+        name: "richchooser", displayName: "RichChooser", version: "0.2.0",
         description: "Draws the list with headings, the letters that match, and the colours of a theme. Needs the Spoon RichChooser; without it the list is plain. Here you also choose the sizes and what a row shows.",
         categories: ["The Launcher"],
         links: { RichChooser: "https://github.com/saemeon/Spoons2#richchooser" },
@@ -75,10 +80,10 @@ module.exports = (cl) => {
         },
         presenters: presenter && {
             richChooser: Object.assign(presenter, {
-                style: () => Object.fromEntries(["layout", "width", "textSize"].map((name) => [name, cl.setting(name)]).filter(([, value]) => value !== undefined)),
+                style: () => Object.fromEntries(["layout", "footer", "width", "textSize"].map((name) => [name, cl.setting(name)]).filter(([, value]) => value !== undefined)),
             }),
             // For a list whose rows are looked at, such as pictures. Its tiles have a layout of their own.
-            ...(grid && { grid: Object.assign(grid, { style: () => Object.fromEntries(["width"].map((name) => [name, cl.setting(name)]).filter(([, value]) => value !== undefined)) }) }),
+            ...(grid && { grid: Object.assign(grid, { style: () => Object.fromEntries(["footer", "width"].map((name) => [name, cl.setting(name)]).filter(([, value]) => value !== undefined)) }) }),
         },
     }
 }

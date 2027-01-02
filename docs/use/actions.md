@@ -1,6 +1,6 @@
 # Actions
 
-An action is something you can do with a row, such as Reveal in Finder for a file, or Quit for an app. Highlight the row and press `cmd+k` to see its actions.
+An action is something you can do with a row, such as Reveal in Finder for a file, or Quit for an app. Highlight the row and press `cmd+k` to see its actions, or the right arrow when you are at the end of your text.
 
 Each action is a command, like everything the launcher can do. So you can also find it by name, or give it a key. It then takes what is in front of you, or asks.
 
@@ -14,7 +14,7 @@ With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugi
 
 ## Several rows at once
 
-`tab` selects the row and goes on to the next. Press `tab` on it again to take it out. A selected row has a ✓. You can type something else in between: what you selected stays until the launcher closes.
+`tab` selects the row and goes on to the next. While grey letters follow your text, `tab` adds those first. Press `tab` on it again to take it out. A selected row has a ✓. You can type something else in between: what you selected stays until the launcher closes.
 
 Then press `cmd+k` or `return`. This shows the actions that take all of them, such as Copy, Move to… and Compress for files, Quit for apps, or Close Tab for tabs. Nothing runs before you pick one.
 

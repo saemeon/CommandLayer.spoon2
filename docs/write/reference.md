@@ -222,6 +222,7 @@ Every row is an item. `label` is required.
 | `keywords` | Texts matched beside the label (the first 400 characters in all). The description is never matched. |
 | `icon` | `{ app: bundleId }`, `{ file: path }`, `{ fileType: uti }`, `{ symbol: sfSymbolName }`, `{ path: imageFile }` or `{ font: name, glyph: text }`. |
 | `alwaysShow` | Kept whatever is typed, after the matching rows. |
+| `completion` | What the text typed for its source can be completed to, such as `~/Documents/` for `~/Doc`. Tab does it, if the text begins the same. |
 | `first` | On a row of a `search` source: above the matching rows, for a row the person asked for by its prefix. |
 | `enabled: false` | Shown faded; picking it does nothing. |
 | `when` | The row is shown only while the clause holds. |
@@ -335,7 +336,7 @@ it cannot take are refused as one is.
 
 The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
 `quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.sendText`, `quickOpen.toggleSelection`, `quickOpen.selectNext`,
-`quickOpen.selectPrevious`, `quickOpen.accept` (with `{ index }` the row at that place, counted from 0), `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.showPreviousInput` and
+`quickOpen.selectPrevious`, `quickOpen.accept` (with `{ index }` the row at that place, counted from 0), `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.complete` (Tab's completion), `quickOpen.showPreviousInput` and
 `quickOpen.clearInputHistory`, `quickOpen.resetRanking`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
 without `global` wins over a `global` entry of the same key. Those that act on the open list work only as a key or from a row: as a step of
@@ -356,6 +357,8 @@ without `global` wins over a `global` entry of the same key. Those that act on t
 | `displayName`, `keysOnly` | Optional: its name for a person, and whether it draws keys only, so it cannot be the launcher's own. |
 | `listsOnly` | Optional: it draws only the lists that name it. Their questions go to the launcher's own presenter, and it is no choice for `quickOpen.presenter`. |
 | `drawsKeys` | Optional: `true` when it draws the key of a row itself, from `keybinding`. |
+| `drawsHint` | Optional: `true` when it can draw how the text goes on, and then the view has `hint`. |
+| `ownsArrows` | Optional: `true` when the left and right arrow keys go through its rows, so the launcher does not take them. |
 | `drawsFooter`, `onButton(id, index)` | Optional: `true` when it has a line below the rows, and then the view has `footer`. The kernel sets `onButton`; call it with the `id` of a clicked button and the highlighted row. |
 | `picture(style, appearance, theme)` | Optional: how it looks with this style and theme in `"light"` or `"dark"`, as the address of an image. It opens nothing. The settings window shows it on Appearance and on the page of its plugin. |
 | `isAvailable()` | Optional: whether it can draw now, asked before each list. While it says no, the launcher's own presenter draws. |
@@ -371,6 +374,7 @@ close the launcher: `"level"` leads to more rows, `"stay"` keeps these. A view w
 drawn after so many seconds, but takes its keys at once. `style` is the setting `quickOpen.style` without
 its mistakes, when it says something: colours as `#RRGGBB` or `#RRGGBBAA` and sizes in points
 (`core/style.js`). A presenter draws what it can of it; the key panel takes no text sizes.
+`hint(index)` is the whole text that Tab makes of the one in the field while that row is highlighted, or `null`.
 `footer(index)` is `{ text, buttons: [{ id, label, keys }] }` for the line below the rows while that row is highlighted: the name of the list or how many rows are selected, what
 return does, and the key for the actions. The keys are only to be drawn, as the kernel has them already.
 `over` is there for the actions of a row: the view they belong to, with that row in `selected`. A presenter that can
@@ -414,7 +418,7 @@ fails is shown as a problem. It is not asked about an untyped list with `order: 
 A getter is `(ctx) => value` or a promise of one, computed at most once per open and only
 when read. With `when`, it is computed only while the clause holds. With `item: true` the
 getter is `(ctx, item) => value`, computed per item for a clause about a row. Keys the kernel
-sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
+sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `hasCompletion` (Tab can complete the text), `isCompact`, `isActions` (the list is the actions of a row), `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
 `frontmostApp` (an app item), `frontmostAppID`, `frontmostAppName`, and the item key `appRunning`.
 
 A getter that returns a promise gives `undefined` to another getter that reads it through

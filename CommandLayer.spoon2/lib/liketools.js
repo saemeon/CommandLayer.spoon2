@@ -26,7 +26,7 @@ const TOOLS = {
     },
     Alfred: {
         settings: {
-            "richchooser.layout": "spacious", "richchooser.theme": "Graphite", "quickOpen.compact": true, "quickOpen.showRowKeys": true,
+            "richchooser.layout": "spacious", "richchooser.footer": false, "richchooser.theme": "Graphite", "quickOpen.compact": true, "quickOpen.showRowKeys": true,
             pickers: { files: { prefix: "open " } },
             "aliases.commands": [
                 alias("lock", "system.lockScreen"), alias("sleep", "system.sleep"), alias("sleepdisplays", "system.sleepDisplays"), alias("screensaver", "system.startScreenSaver"),
@@ -42,13 +42,14 @@ const TOOLS = {
         },
         keybindings: [
             ALT_SPACE, OPEN_SETTINGS, ...reveal("cmd+enter"),
+            { key: "space", command: "quickOpen", args: { picker: "files" }, when: "activePicker == 'root'" },
             { key: "cmd+y", command: "files.quickLook", when: isFile },
             { key: "alt+cmd+c", command: "quickOpen", args: { picker: "maccy.history" }, global: true },
         ],
     },
     Spotlight: {
         settings: {
-            "richchooser.layout": "spacious", "richchooser.theme": "Graphite", "quickOpen.compact": true,
+            "richchooser.layout": "spacious", "richchooser.footer": false, "richchooser.theme": "Graphite", "quickOpen.compact": true,
             pickers: { applications: { title: "Applications", sources: ["apps"] } },
         },
         keybindings: [

@@ -8,6 +8,7 @@ const presenterModule = require("./presenter.js")
 const keypanelModule = require("./keypanel.js")
 const richchooserModule = require("./richchooser.js")
 const taps = require("./taps.js")
+const fieldkeys = require("./fieldkeys.js")
 const profiles = require("./profiles.js")
 const { encoded, textOf } = require("./output.js")
 
@@ -138,6 +139,7 @@ function create(spoon) {
 
         after: (seconds, fn) => hs.timer.doAfter(seconds, fn),
         watchTaps: taps.watch,
+        watchFieldKeys: fieldkeys.watch,
     }
     Object.assign(host, profiles(host))
     // Each file in services/ adds what one kind of plugin needs: `(host) => ({ name: service })`.

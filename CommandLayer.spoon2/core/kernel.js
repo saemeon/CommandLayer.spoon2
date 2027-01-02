@@ -36,6 +36,7 @@ const { symbols, signs } = require("../lib/chord.js")
  * @property {string} [section] The heading it stands under while nothing is typed
  * @property {string} [keys] The first keys of a sequence: picking the row shows what follows them
  * @property {any} [icon] Whatever the host draws as the row's image
+ * @property {string} [completion] What the text typed for its source can be completed to, such as the whole path of a folder
  * @property {any} [value] In a question: the answer, in place of the row itself
  * @property {string} [key] What the row's history is kept under; `kind:id` when absent
  * @property {string} [mnemonic] The letter that picks the row in a presenter with keys
@@ -61,6 +62,8 @@ const { symbols, signs } = require("../lib/chord.js")
  * @property {{ extends: any, colors?: Record<string, string> }} theme The theme of the launcher (`core/theme.js`)
  * @property {(index: number) => { text: string, buttons: { id: string, label: string, keys: string[] }[] }} [footer] For a presenter
  *   that `drawsFooter`: what to say below the rows while the row at this place is highlighted
+ * @property {(index: number) => string | null} [hint] For a presenter that `drawsHint`: the whole text that the one in the field
+ *   can be completed to while the row at this place is highlighted
  * @property {PresenterView} [over] The view this one belongs to, such as that of the row whose actions these are. A presenter
  *   that can leaves it on the screen behind this one, and draws this one small. For any other it is a level like the rest
  */
@@ -71,6 +74,8 @@ const { symbols, signs } = require("../lib/chord.js")
  * @property {boolean} [keysOnly] It draws keys and takes no text
  * @property {boolean} [listsOnly] It draws the lists that name it, and no question
  * @property {boolean} [drawsKeys] It draws the key of a row itself. Otherwise the key is in the description
+ * @property {boolean} [drawsHint] It draws the rest of a word behind the text, from the `hint` of the view
+ * @property {boolean} [ownsArrows] The arrow keys to the left and to the right go through its rows
  * @property {boolean} [drawsFooter] It has a line below the rows, for the `footer` of the view
  * @property {((id: string, index: number) => void) | null} [onButton] Set by the kernel; called with the `id` of a button of the footer that was clicked, and the highlighted row
  * @property {() => boolean} [isAvailable] Whether it can draw now. The launcher's own draws in its place when not
@@ -1242,6 +1247,15 @@ function create(host, options = {}) {
         return (row.after ?? commands.get(row.command)?.after) === STAY ? "stay" : undefined
     }
 
+    /** The whole text that Tab makes of the one in the field, or null: to the prefix of a list or a command, or what the row's source says. */
+    function completionOf(level, row) {
+        if (!row || !level?.query.trim()) return null
+        const ofCommand = row.kind === "command" && !isOff(row.command) ? commands.get(row.command)?.prefix : undefined
+        const whole = row.completion !== undefined ? level.query.slice(0, level.query.length - (level.text ?? "").length) + row.completion
+            : !level.switches ? undefined : row.command === "quickOpen" ? row.args?.query : pickers.get(row.picker)?.prefix ?? ofCommand
+        return whole && whole.length > level.query.length && whole.toLowerCase().startsWith(level.query.toLowerCase()) ? whole : null
+    }
+
     // What return does with a row, in a word or two.
     function accepting(level, row) {
         if (level.answering) return "Choose"
@@ -1302,6 +1316,7 @@ function create(host, options = {}) {
             ...(Object.keys(drawn).length ? { style: drawn } : {}),
             theme: theme(),
             ...(level.over ? { over: level.over } : {}),
+            ...(active.drawsHint ? { hint: (index) => completionOf(level, level.shown[index]) } : {}),
             ...(active.drawsFooter ? { footer: (index) => footerOf(level, index) } : {}),
             rows: rows.map((row, index) => {
                 const chord = numbers[index] ?? row.keybinding
@@ -1989,6 +2004,7 @@ function create(host, options = {}) {
         control("quickOpen.acceptInBackground", "Pick the highlighted row and keep the launcher open")
         control(WITHOUT_HISTORY, "Run without History")
         control("quickOpen.showRows", "Show the list of a compact launcher")
+        control("quickOpen.complete", "Complete the typed text")
         control("quickOpen.showPreviousInput", "Bring back the text typed before")
         commands.set("quickOpen.clearInputHistory", {
             id: "quickOpen.clearInputHistory", title: "Forget the texts typed before", palette: false, plugin: "",
@@ -2049,7 +2065,7 @@ function create(host, options = {}) {
 
     function resolveKey(chord, row, highlighted = undefined) {
         const level = session?.level
-        const local = level ? { activePicker: effective(level).spec.name, hasQuery: (level.text ?? "").trim() !== "", hasPreviousInput: previousInput(level, highlighted) !== null, isCompact: Boolean(level.compact) } : {}
+        const local = level ? { activePicker: effective(level).spec.name, hasQuery: (level.text ?? "").trim() !== "", hasPreviousInput: previousInput(level, highlighted) !== null, isCompact: Boolean(level.compact), isActions: Boolean(level.actions), hasCompletion: completionOf(level, row) !== null } : {}
         let ctx = session?.ctx
         // While the launcher is open, an entry for the open launcher wins over a global one.
         for (const global of session ? [false, true] : [true]) {
@@ -2128,6 +2144,12 @@ function create(host, options = {}) {
                     level.query = level.recalled = text
                     draw(level, true)
                 }
+            } else if (entry.command === "quickOpen.complete") {
+                const text = session.resolve ? completionOf(level, row) : null
+                if (text !== null) {
+                    level.query = text
+                    draw(level, true)
+                }
             } else if (entry.command === "quickOpen.showRows") {
                 level.expanded = true
                 redraw()
@@ -2145,19 +2167,36 @@ function create(host, options = {}) {
     }
 
     /**
+     * Handles a key that edits the text, such as space, if the search field has no use for it now: space and
+     * backspace in an empty field, and an arrow key at the end of the text that it leads out of.
+     * @param {string} key
+     * @param {{ text: string, from: number, length: number }} field What is in it, with an unfinished letter, and what is selected
+     * @returns {boolean} Whether the launcher took the key. If not, it is for the field
+     */
+    function pressInField(key, { text, from, length }) {
+        const level = session?.level
+        if (!level || !session.resolve || active.keysOnly || length || text !== level.query) return false
+        const isArrow = key === "left" || key === "right"
+        if (isArrow ? active.ownsArrows || from !== (key === "left" ? 0 : text.length) : text !== "") return false
+        return press(key)
+    }
+
+    /**
      * Lists the chords to bind.
-     * @returns {{ global: string[], open: string[], taps: string[] }} Chords that work everywhere, chords
-     *   that work while the launcher is open, and modifiers that are a key by themselves, of both sorts
+     * @returns {{ global: string[], open: string[], taps: string[], field: string[] }} Chords that work everywhere, chords
+     *   that work while the launcher is open, those for `pressInField()`, and modifiers that are a key by themselves, of both sorts
      */
     function chords() {
         const global = new Set()
         const open = new Set()
         const taps = new Set()
+        const field = new Set()
         for (const { chord, global: everywhere } of keybindings) {
             if (settingsFile.normalizeTap(chord)) taps.add(chord)
+            else if (settingsFile.sharesField(chord)) field.add(chord)
             else (everywhere ? global : open).add(chord.split(" ")[0])
         }
-        return { taps: [...taps], global: [...global], open: [...open].filter((chord) => !chord.endsWith("+enter")) }
+        return { taps: [...taps], field: [...field], global: [...global], open: [...open].filter((chord) => !chord.endsWith("+enter")) }
     }
 
     /**
@@ -2184,7 +2223,7 @@ function create(host, options = {}) {
     }
 
     return {
-        use, start, stop: unloadAll, enter, hide, escape, press, release, chords, invalidate, executeCommand, setting,
+        use, start, stop: unloadAll, enter, hide, escape, press, pressInField, release, chords, invalidate, executeCommand, setting,
         isOpen: () => session !== null,
         getProblems: () => problems.slice(),
         getCommands: () => [...commands.values()],

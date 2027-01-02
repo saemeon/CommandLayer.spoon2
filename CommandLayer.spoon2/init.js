@@ -27,6 +27,10 @@ let openKeys = []
 const listKeys = new Map()
 /** @type {{ stop: () => void } | null} What watches for a modifier that is a key by itself */
 let taps = null
+/** @type {string[]} Keys that the search field has too, such as space */
+let sharedKeys = []
+/** @type {{ stop: () => void } | null} What watches for them while the launcher is open */
+let fieldKeys = null
 /** @type {HSPathWatcher | null} */
 let watcher = null
 /** @type {HSTimer | null} */
@@ -136,6 +140,8 @@ function start() {
         }
         // No other app may be left without its arrow keys.
         if (!open) for (const key of listKeys.values()) key.disable()
+        fieldKeys?.stop()
+        fieldKeys = open && sharedKeys.length ? host.watchFieldKeys(sharedKeys, kernel.pressInField) : null
     }
     host.onListKeys = (chords) => {
         for (const [chord, key] of listKeys) {
@@ -274,6 +280,8 @@ function unbind() {
     listKeys.clear()
     taps?.stop()
     taps = null
+    fieldKeys?.stop()
+    fieldKeys = null
 }
 
 // A chord in the kernel's spelling, as hs.hotkey takes it.
@@ -286,6 +294,7 @@ function hotkeyOf(chord, pressed, released = null) {
 function bind() {
     unbind()
     const chords = kernel.chords()
+    sharedKeys = chords.field
     for (const chord of chords.global) {
         const key = hotkeyOf(chord, () => {
             kernel.press(chord)
