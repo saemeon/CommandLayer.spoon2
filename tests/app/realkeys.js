@@ -279,7 +279,7 @@ module.exports = {
         await until("the file", () => onTop(host, "stones.txt"))
         await press("cmd+y")
         try {
-            await until("its panel in front", panel, 10).catch((error) => {
+            await until("its panel in front", panel, 3).catch((error) => {
                 const app = hs.application.runningApplications().find(({ name }) => name === "qlmanage")
                 fail(`${error.message}; ${app ? `it runs as ${app.kind}, with ${app.allWindows.length} windows` : "it does not run"}, in front is ${hs.application.frontmost()?.name}`)
             })

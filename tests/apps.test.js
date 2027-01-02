@@ -354,6 +354,13 @@ describe("the host's applications", () => {
             assert.deepEqual([applications.isRunning("com.a"), applications.isRunning("com.b")], [true, false])
             assert.deepEqual([applications.forceQuit("com.a"), applications.quit("com.a"), applications.forceQuit("com.b")], [true, true, false])
             assert.deepEqual(calls, ["kill9", "kill"])
+            const front = []
+            // The first time macOS says yes and does nothing yet.
+            const program = (name, pid) => ({ name, pid, setFrontmost: () => { front.push(pid); return true } })
+            globalThis.hs.application.frontmost = () => front.length > 1 ? { pid: 2 } : { pid: 9 }
+            globalThis.hs.application.runningApplications = () => [program("qlmanage", 1), program("qlmanage", 2), program("x", 3)]
+            assert.deepEqual([1, 2, 3].map(() => applications.bringToFront("qlmanage")), [false, true, true])
+            assert.deepEqual([applications.bringToFront("none"), front], [false, [2, 2]])
         } finally {
             globalThis.hs = before
         }

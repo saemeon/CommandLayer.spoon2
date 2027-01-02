@@ -187,6 +187,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.largeType.show(text)`, `.hide()` | A text in large letters over the screen, until a click or escape. |
 | `host.applications.running()`, `.frontmost()` | `{ id, name, pid, path, hidden }`; `id` is the bundle id. |
 | `host.applications.launchOrFocus(id)`, `.hide(id)`, `.quit(id)`, `.forceQuit(id)`, `.isRunning(id)` | By bundle id. |
+| `host.applications.bringToFront(name)` | For a program without a bundle id, such as `qlmanage`, which opens behind the window in front. `true` once it is in front, so ask again until then. |
 | `host.env(name)`, `host.keyStroke(modifiers, key)`, `host.lockScreen()` | An environment variable of the app; a key pressed in the app that has focus; the lock. |
 | `host.windows.list(source)`, `.focused()` | `{ id, title, app, appId, minimized, frame, screen, display }`; `screen` is the usable area of the window's screen, and `display` its `{ id, name }`. The source `recent` (default) has minimised windows and other Spaces, last used first. `focused` is null for Finder's desktop. |
 | `host.windows.get(id)` | The same for one window as it is now, `null` when it is gone. |

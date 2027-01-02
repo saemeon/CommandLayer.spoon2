@@ -2711,3 +2711,9 @@ The owner answered them one by one.
 ## [2027-01-02] decision | The switch from Hammerspoon 1 is done on this Mac (owner)
 
 Hammerspoon 2 has replaced it here. The owner typed the symbols of the keyboard layer, and takes small faults as they come. The window mode, `F3`, the media keys, the menu bar and the home server were not gone through one by one, so a fault there can be an old one. What is left is in `ROADMAP.md`, "Clean up after Hammerspoon 1".
+
+## [2027-01-02] finding | Quick Look opened behind the window in front
+
+- `cmd+y` seemed to do nothing. `qlmanage` ran and had its window after 0.3 s, but behind: macOS does not let a program that was started in the background come forward. The six seconds in the checks were this, and not a slow program.
+- `activate()` is refused for it, and Accessibility does not see its window. `setFrontmost(true)` works, so the host has `applications.bringToFront(name)`. It answers with what is in front, as macOS can say yes too early.
+- Typing `notes` gives two rows named Notes, the app and the list. The row with the lock is in the list.
