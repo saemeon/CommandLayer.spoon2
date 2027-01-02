@@ -32,6 +32,17 @@ describe("when", () => {
         assert.equal(holds('viewItem == "folder"'), true)
     })
 
+    it("reads === and !== as == and !=", () => {
+        assert.deepEqual(["viewItem === 'folder'", "viewItem !== 'folder'", "viewItem==='folder' && url", "screenCount === 2"].map(holds), [true, false, true, true])
+        assert.deepEqual([when.check("viewItem === 'folder'"), when.viewItems("viewItem === 'folder'")], [null, ["folder"]])
+        assert.notEqual(when.check("viewItem ==== 'folder'"), null)
+    })
+
+    it("compares texts that are numbers by size", () => {
+        const sized = (text) => when.evaluate(text, (key) => ({ size: "10", word: "ten", none: "" })[key])
+        assert.deepEqual(["size > 9", "size > '9'", "size <= 10", "size < 9", "word > 1", "none < 1", "missing < 1"].map(sized), [true, true, true, false, false, false, false])
+    })
+
     it("compares a key with true and false as set and not set", () => {
         assert.equal(holds("url == true"), true)
         assert.equal(holds("off == false"), true)
