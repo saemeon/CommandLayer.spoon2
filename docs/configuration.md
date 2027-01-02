@@ -350,7 +350,7 @@ These settings are on the page Search of the settings window.
 | `quickOpen.smartCase` | `false` (default): capitals make no difference. `true`: once you type a capital, capitals and small letters must all be as in the title. Accents never count: `zurich` finds Zürich |
 | `quickOpen.matchStrictness`: how loose a fuzzy match can be | `medium` (default): most letters stand together or start words. `low`: they can be anywhere in the title, in their order |
 | `quickOpen.typoTolerance` | From `0` to `4` (default `2`): when nothing is found, so many mistakes in a word are allowed, one for every four letters. `settigns` finds System Settings |
-| `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. The launcher has many already, such as `restart, reboot` and `settings, preferences` ([the list](../CommandLayer.spoon2/core/synonyms.js)) |
+| `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. The launcher has many already, such as `restart, reboot`, `settings, preferences` and `and, &` ([the list](../CommandLayer.spoon2/core/synonyms.js)) |
 | `ranking.usage`: which of the rows you used come first | `recency` (default): used last. `frequency`: used most. `frecency`: used often, where older use counts less |
 | `ranking.history` | How many of the rows you used come first (`50`), with nothing typed or where your use decides first |
 | `ranking.unused`: the order of the rows you did not use | `given` (default): as the list gives them, commands and apps by name. `alphabetical`: all by name |
