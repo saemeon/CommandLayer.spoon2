@@ -1,6 +1,7 @@
 /**
  * ## Changelog
  *
+ * - 0.4.1 (2027-01-02): The section Plugins is called Extensions, and `Configure Plugin` is `Configure Extension`. Its id stays.
  * - 0.4.0 (2027-01-02): Shows the active profile, and writes your changes into it.
  * - 0.3.0 (2027-01-02): Shows and changes what a plugin keeps in a file of its own, such as your tasks and snippets.
  * - 0.2.0 (2027-01-02): Shows what to do first and the changelog on the page of a plugin.
@@ -475,7 +476,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "settingswindow", displayName: "Settings Window", version: "0.4.0",
+        name: "settingswindow", displayName: "Settings Window", version: "0.4.1",
         description: "A window with every setting, list and key. It writes your changes to your files, such as settings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
         categories: ["The Launcher"],
         needed: true,
@@ -505,11 +506,11 @@ function plugin(cl) {
                 open()
             },
         }, {
-            id: "settingswindow.configurePlugin", title: "Configure Plugin", category: "Preferences", icon: { symbol: "puzzlepiece.extension" }, palette: false,
+            id: "settingswindow.configurePlugin", title: "Configure Extension", category: "Preferences", icon: { symbol: "puzzlepiece.extension" }, palette: false,
             args: { row: { when: "canConfigurePlugin" } },
             run: ({ row }) => {
                 const page = pluginPageOf(row)
-                if (!page) { cl.alert("This row has no plugin with a page"); return }
+                if (!page) { cl.alert("This row has no extension with a page"); return }
                 opening = { page }
                 open()
             },

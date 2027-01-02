@@ -71,7 +71,7 @@
   "secrets": {"version":"0.2.1","changed":"2027-01-02","code":"e9afce8a19be"},
   "secureinput": {"version":"0.1.0","changed":"2027-01-02","code":"0c6134c11978"},
   "selection": {"version":"0.1.0","changed":"2027-01-02","code":"154f9a4758d7"},
-  "settingswindow": {"version":"0.4.0","changed":"2027-01-02","code":"b47b3e8c25b4"},
+  "settingswindow": {"version":"0.4.1","changed":"2027-01-02","code":"7f6fd63dc0f4"},
   "share": {"version":"0.1.0","changed":"2027-01-02","code":"d6a70cfe32e7"},
   "shell": {"version":"0.2.0","changed":"2027-01-02","code":"55db6f08820e"},
   "shortcuts": {"version":"0.1.0","changed":"2027-01-02","code":"0a1d5dd78cf7"},

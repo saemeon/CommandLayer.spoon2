@@ -296,7 +296,7 @@ Files, PDFs and links to commands (2027-01-01):
 - [ ] Split into Pages, Extract Text and Make Smaller, on PDFs selected in Finder, also on the Desktop
 - [ ] with `"filedialog.enabled": true`: Go to Folder in Dialog in an Open and a Save dialog, as a window and as a sheet, also in TextEdit
 - [ ] with URL Handler on: Copy Link on a command, its question is readable in full, and the copied link runs the command with its arguments
-- [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Plugin on a command and on a list
+- [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Extension on a command and on a list
 
 Rewriting, translating and small text tools (2027-01-01):
 - [ ] Fix Spelling and Grammar in Mail and a browser field: the suggestion is easy to read, return replaces the selection, and `cmd+z` brings the old text back

@@ -818,7 +818,7 @@ describe("settings window", () => {
 
         it("shows the command on the page of its plugin, once", async () => {
             const { offered, pick, state } = await opened("Go", ">")
-            assert.deepEqual(offered, ["Configure Command", "Configure Plugin"])
+            assert.deepEqual(offered, ["Configure Command", "Configure Extension"])
             assert.deepEqual(await pick("Configure Command"), { open: { command: "tool.go" }, page: "set:tool" })
             // The page finds the row by this text, among those of the plugin.
             assert.ok(state().keybindings.some((row) => row.plugin === "tool" && JSON.stringify(row.what) === '{"command":"tool.go"}'))
@@ -831,10 +831,10 @@ describe("settings window", () => {
         })
 
         it("shows the page of the plugin of a command and of a list", async () => {
-            assert.deepEqual(await (await opened("Go", ">")).pick("Configure Plugin"), { open: undefined, page: "set:tool" })
+            assert.deepEqual(await (await opened("Go", ">")).pick("Configure Extension"), { open: undefined, page: "set:tool" })
             const list = await opened("Tool List")
-            assert.deepEqual(list.offered, ["Configure Plugin"])
-            assert.deepEqual(await list.pick("Configure Plugin"), { open: undefined, page: "set:tool" })
+            assert.deepEqual(list.offered, ["Configure Extension"])
+            assert.deepEqual(await list.pick("Configure Extension"), { open: undefined, page: "set:tool" })
         })
 
         it("shows a command whose plugin has no page among the keys", async () => {

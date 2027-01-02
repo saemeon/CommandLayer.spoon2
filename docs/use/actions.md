@@ -36,6 +36,6 @@ Press `cmd+k` on a row and pick `Add to Favorites`. Before you type, it is then 
 
 ## Change a command, or add one
 
-`Configure Command` opens the settings window at a command, where it has its alias, its keys and its switch. `Configure Plugin`, on a command or a list, opens the page of the plugin that brings it.
+`Configure Command` opens the settings window at a command, where it has its alias, its keys and its switch. `Configure Extension`, on a command or a list, opens the page of the plugin that brings it.
 
 You can add [tasks of your own](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html), which come first under `cmd+k`.

@@ -19,7 +19,7 @@ Change everything in a window, or in the files that it writes. Both are the same
 | About | The version, and links to the changelog, the code and the documentation |
 
 - The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
-- `Set Keybinding…`, one of the commands on a row (`cmd+k`), opens the window at that row. `Configure Command` and `Configure Plugin` open it at a command and at its plugin.
+- `Set Keybinding…`, one of the commands on a row (`cmd+k`), opens the window at that row. `Configure Command` and `Configure Extension` open it at a command and at the plugin that brings it.
 - An entry of a list, such as a link or a shell command, is one row. Click it to edit it.
 - The pages of the plugins [Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) and [Snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) show your entries as rows too, and write into their files.
 - A mistake in your files is counted at the top and shown at its setting. A mistake in [what a command requires](requirements.md) is only under `Show Problems`, as the window has no field for that yet.

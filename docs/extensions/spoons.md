@@ -9,7 +9,7 @@ Extensions add commands, lists and settings to the launcher. There are two kinds
 
 ## Switch a plugin on or off
 
-Most plugins are on by default. Use the page Plugins of the settings window, or write the name of the plugin into `settings.json`, which `Open Settings (JSON)` opens:
+Most plugins are on by default. Use the section Extensions of the settings window, or write the name of the plugin into `settings.json`, which `Open Settings (JSON)` opens:
 
 ```json
 "slack.enabled": true

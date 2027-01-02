@@ -2283,6 +2283,7 @@ Hammerspoon 2 was started again, and macOS refused Maccy's history at once: `ope
 ## [2027-01-02] decision | The documentation has a style guide (owner)
 `docs/write/style.md` says how we write: principles, kinds of pages, language, form, words and how to review. It is from the proposals of four models (Fable, Opus, Sonnet, Haiku), the guides of other projects (named at its end) and the owner's rules.
 - **Extension** is the word for both kinds, a plugin and a Spoon (owner).
+  The settings window has a section Extensions and `Configure Extension` too (owner). Ids and context keys keep `plugin`.
 - **Command on a row** in place of "action", also in the launcher: "Commands for Safari" (owner). Hammerspoon's own word for what a Spoon has in `bindings` stays "action".
 - **Titles of commands in code style**, as `Lock Screen`, not in quotes (owner).
 - **Lists are generated.** Only a choice is kept by hand, such as the four Spoons on the page Add extensions (owner).
