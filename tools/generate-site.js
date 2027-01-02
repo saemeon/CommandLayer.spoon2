@@ -160,7 +160,7 @@ const CARD_STYLE = `
 .card .adds { opacity: .9; }
 .card[target] strong::after { content: "↗"; opacity: .5; font-weight: 400; }
 .example { margin: 24px 0; }
-.example img { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
+main img[src^="example-"] { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
 .example figcaption { margin-top: 6px; font-size: .88em; opacity: .7; }
 `
 

@@ -324,6 +324,8 @@ Two such lists are included: Media: Show Controls, drawn as tiles, and Window: S
 "pickers": { "files.downloads": { "presenter": "grid" }, "icons": { "presenter": "" } }
 ```
 
+![The emoji as a grid, narrowed by the word congrats](https://saemeon.github.io/CommandLayer.spoon2/example-emoji-1.svg)
+
 ### Home
 
 The Home list (View: Show Home) leads to other lists. Its rows are yours to set. `sound` is the list made [above](#lists-of-commands):
@@ -379,6 +381,8 @@ The actions of `cmd+k` keep their place. What you used is kept in `state.json`.
 - Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
 - `quickOpen.without` switches commands off: no list shows them and [Voice](https://saemeon.github.io/CommandLayer.spoon2/plugin-voice.html) does not find them. Their keys still run them. The switch of a command in the settings window writes it.
 
+![Four favorites are at the top of the first list](https://saemeon.github.io/CommandLayer.spoon2/example-favorites-1.svg)
+
 ## Look
 
 The Spoon RichChooser draws the list with headings and a theme: see [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html). Without it you get [the plain list](https://saemeon.github.io/CommandLayer.spoon2/plugin-chooser.html). [Key Panel](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html) draws tiles.
@@ -432,6 +436,8 @@ Each of these plugins has entries of your own, in a setting or a file:
 | An email that you send often | [Share](https://saemeon.github.io/CommandLayer.spoon2/plugin-share.html#emails-you-send-often) |
 | A file to start from | [Files](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#new-files-and-folders) |
 | A question for an AI, or a way to rewrite a text | [AI](https://saemeon.github.io/CommandLayer.spoon2/plugin-ai.html), [Rewrite](https://saemeon.github.io/CommandLayer.spoon2/plugin-rewrite.html) |
+
+![The text papers bees is typed, and the lines that a shell command prints are rows](https://saemeon.github.io/CommandLayer.spoon2/example-shell-1.svg)
 
 ### Placeholders
 

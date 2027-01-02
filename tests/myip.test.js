@@ -7,7 +7,7 @@ const service = require("../CommandLayer.spoon2/host/services/network.js")
 
 function launcher({ local = "192.0.2.7", answer = { stdout: "203.0.113.9\n" }, settings = {} } = {}) {
     const copied = []
-    const made = setup([plugin("workbench"), plugin("system"), plugin("myip")], {
+    const made = setup([plugin("workbench"), plugin("system"), plugin("help"), plugin("myip")], {
         settings: JSON.stringify(settings), services: { network: { localAddress: () => local }, clipboard: { write: (text) => copied.push(text) } },
     })
     made.host.answers = (command) => command === "/usr/bin/curl" ? answer : {}
@@ -38,6 +38,32 @@ describe("my IP", () => {
         const made = launcher({ answer: { stdout: "2001:db8::1" }, settings: { "myip.service": "https://ip.example/me" } })
         await made.kernel.executeCommand("myip.copyPublic")
         assert.deepEqual([made.copied, made.asked()[0].args.at(-1)], [["2001:db8::1"], "https://ip.example/me"])
+    })
+
+    it("shows both addresses, and asks the website only once the list is open", async () => {
+        const made = launcher()
+        made.kernel.enter()
+        await made.host.type("my ip")
+        assert.equal(made.asked().length, 0)
+        await made.host.pick("My IP")
+        for (let i = 0; i < 8; i++) await tick()
+        assert.deepEqual(made.host.view.rows.map(({ label, description }) => [label, description]), [["192.0.2.7", "Local IP address"], ["203.0.113.9", "Public IP address"]])
+        await made.host.type("public")
+        assert.deepEqual(made.host.view.rows.map(({ label }) => label), ["203.0.113.9"])
+        assert.equal(made.asked().length, 1)
+        await made.host.pick("203.0.113.9")
+        for (let i = 0; i < 8; i++) await tick()
+        assert.deepEqual(made.copied, ["203.0.113.9"])
+        assert.ok(!JSON.stringify(made.host.saved ?? {}).includes("203.0.113.9"), "the address is not kept")
+    })
+
+    it("says in the list which address is not known", async () => {
+        const made = launcher({ local: null, answer: { code: 6 } })
+        made.kernel.enter()
+        await made.host.type("my ip")
+        await made.host.pick("My IP")
+        for (let i = 0; i < 8; i++) await tick()
+        assert.deepEqual(made.host.view.rows.map(({ label, enabled }) => [label, enabled]), [["This Mac is in no network", false], ["api.ipify.org did not say the address", false]])
     })
 
     it("copies nothing that is no address, and says so", async () => {

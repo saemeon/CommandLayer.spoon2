@@ -13,6 +13,16 @@
  *
  * "Show Newest in Folder" lists what is in a folder by date: what was changed last comes first. It takes the folder in front in Finder, and it is under `cmd+k` on any folder. To see every typed path in this order, set `"files.folderOrder": "date"`.
  *
+ * ```launcher
+ * # Two files are selected, for an action on both
+ * type files
+ * press return
+ * type report
+ * press tab
+ * press tab
+ * press cmd+k
+ * ```
+ *
  * These work on the files selected in Finder, and with `cmd+k` on any file:
  * - "Quick Look" shows a file without opening it.
  * - "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.

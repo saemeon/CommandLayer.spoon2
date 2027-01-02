@@ -2159,3 +2159,6 @@ as no answer, and there is no option that skips it. It is kept in `tests/app/`, 
 The keys go nowhere else: a file of the checks in TextEdit is in front, and this is looked up before each letter. It guards against a
 run nobody asked for, not against a program that can control Hammerspoon already. Built and started without a key; its first run
 is the owner's.
+
+## [2027-01-02] done | My IP shows the addresses, and pictures in the general documentation
+The list My IP has both addresses; the website for the public one is asked when the list opens, not before. The pages in `docs/` show pictures of the plugins by their address on the website, as any picture, so they are there on GitHub too and need no code. A test refuses one whose example is gone.

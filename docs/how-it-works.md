@@ -193,6 +193,8 @@ flowchart TD
     sure -- "no" --> ask
 ```
 
+![Git: Checkout to… is picked, and the launcher asks for the repository and then for the branch](https://saemeon.github.io/CommandLayer.spoon2/example-git-1.svg)
+
 Escape and "no" go back to the question before. If there was none, nothing runs.
 
 **An argument** gets the first of these that there is:

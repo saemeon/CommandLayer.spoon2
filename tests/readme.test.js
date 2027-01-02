@@ -267,7 +267,9 @@ describe("the documentation", () => {
     it("makes a website whose links lead to its own pages, headings and pictures", () => {
         const { site } = require("../tools/generate-site.js")
         const files = site()
-        const isThere = (target) => target in files || noSpoons && target.startsWith("spoon-")
+        // The pictures are not drawn here, but each has its example.
+        const drawn = new Set(Object.entries(require("../tools/lib/examples.js").shippedExamples()).flatMap(([name, examples]) => examples.map((_, index) => `example-${name}-${index + 1}.svg`)))
+        const isThere = (target) => target in files || drawn.has(target) || noSpoons && target.startsWith("spoon-")
         // A written page names the address of one that only the website has.
         for (const page of [...WRITTEN, "CONTRIBUTING.md"]) for (const [, target] of read(page).matchAll(/\]\(([^)]+)\)/g)) {
             if (!target.startsWith(SITE)) continue
