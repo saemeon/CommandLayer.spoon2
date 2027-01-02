@@ -34,7 +34,7 @@ The first key opens the list of windows. The second opens your tabs, and only wo
 
 A global key is taken from every app, also where its condition is false. It does nothing there, so choose one that no other app needs.
 
-A condition compares **context keys**: facts that the launcher knows, such as `frontmostAppName`, the name of the app in front. Other common ones are `frontmostAppID`, `viewItem` (the kind of the highlighted row) and `hasQuery` (something is typed). `Inspect Context Keys` lists them all with their value now. Conditions are written as in VS Code, with `==`, `!=`, `=~ /pattern/`, `<`, `>`, `in`, `!`, `&&`, `||` and parentheses.
+A condition compares [**context keys**](../use/how-it-works.md#the-parts): facts that the launcher knows, such as `frontmostAppName`, the name of the app in front. Other common ones are `frontmostAppID`, `viewItem` (the [kind](../use/how-it-works.md#the-parts) of the highlighted row, such as `app` or `file`) and `hasQuery` (something is typed). `Inspect Context Keys` lists them all with their value now. Conditions are written as in VS Code, with `==`, `!=`, `=~ /pattern/`, `<`, `>`, `in`, `!`, `&&`, `||` and parentheses.
 
 ## Keys in the open launcher
 

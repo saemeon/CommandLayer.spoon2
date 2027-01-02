@@ -40,7 +40,7 @@ Each layout goes with each theme.
 
 ![The layout standard](https://saemeon.github.io/CommandLayer.spoon2/look-standard.svg)
 
-**`compact`**: the smallest rows, without icons. The name of a group is at the right.
+**`compact`**: the smallest rows, without icons, and a frame around the search field. The name of a group is at the right.
 
 ![The layout compact](https://saemeon.github.io/CommandLayer.spoon2/look-compact.svg)
 
@@ -66,7 +66,7 @@ This opens the launcher on the screen with the mouse, and always empty:
 - `quickOpen.showToggled`: `true` (default) shows On or Off beside a command that switches something, such as `Toggle Dark Mode`.
 - `quickOpen.showKeybindings`: `true` (default) shows the key beside a command. With more than one key you see the newest, and one of `f13` to `f20` only if there is no other.
 - `quickOpen.showRowKeys`: `true` (default) shows `cmd+1` to `cmd+0` on the first ten rows, in place of their own keys. The keys work also with `false`.
-- `quickOpen.compact`: `true` shows only the search field until you type, and `down` shows the list. `false` is the default.
+- `quickOpen.compact`: `true` shows only the search field until you type, and `down` shows the list. `false` is the default. It has nothing to do with the layout `compact`, which makes the rows small.
 
 ## The line below the rows
 
@@ -97,6 +97,8 @@ If the list is empty (default), the line stays as it is. A question, and the che
 
 - Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it, the plain list has a glass background), `borderColor`, `textColor`, `subTextColor`, `selectionColor`.
 - Sizes in points: `borderWidth`, `cornerRadius`.
+
+The width, the number of rows and the size of the text belong to what draws the list. They are settings of [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html#settings) or of [the plain list](https://saemeon.github.io/CommandLayer.spoon2/plugin-chooser.html#settings).
 
 ## Preview
 
