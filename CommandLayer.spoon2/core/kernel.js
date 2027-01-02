@@ -127,6 +127,8 @@ const { symbols, signs } = require("../lib/chord.js")
 const HELD = Symbol("held")
 // For how long rows that are listed outside the launcher wait for slow context keys.
 const ROWS_SECONDS = 1
+// For how long the rows of the text before stay while a search works: without them the list would flicker.
+const OLD_ROWS_SECONDS = 0.5
 // Picks a row and keeps nothing of it.
 const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 const SELECTION_MODE = "quickOpen.toggleSelectionMode"
@@ -1046,11 +1048,14 @@ function create(host, options = {}) {
                     && (!best || picker.prefix.length > best.prefix.length)) best = picker
             }
             if (best) return { spec: best, text: level.query.slice(best.prefix.length) }
+            let own = null
             for (const command of commands.values()) {
-                if (command.prefix && !isOff(command.id) && level.query.startsWith(command.prefix)) {
-                    const placeholder = Object.values(command.args ?? {}).find((arg) => arg.text)?.placeholder ?? String(command.title ?? "").replace("${query}", "…")
-                    return { spec: { name: command.id, command: command.id, placeholder }, text: level.query.slice(command.prefix.length) }
-                }
+                if (command.prefix && !isOff(command.id) && level.query.startsWith(command.prefix)
+                    && (!own || command.prefix.length > own.prefix.length)) own = command
+            }
+            if (own) {
+                const placeholder = Object.values(own.args ?? {}).find((arg) => arg.text)?.placeholder ?? String(own.title ?? "").replace("${query}", "…")
+                return { spec: { name: own.id, command: own.id, placeholder }, text: level.query.slice(own.prefix.length) }
             }
         }
         return { spec: level.spec, text: level.query }
@@ -1076,15 +1081,24 @@ function create(host, options = {}) {
         const late = state && resolved.slice(state.resolved).some((key) => state.reads.has(key) || list(source.uses).includes(key))
         if (state && !state.stale && !late && state.count === count && (!search || state.query === text)) return
         state?.controller.abort()
-        state = { rows: state?.rows ?? [], pending: true, stale: false, count, resolved: resolved.length, query: text, controller: new AbortController(), reads: new Set() }
+        // `of` is the text that the rows were found for.
+        const keepsRows = !search || state?.of === text || text.trim() !== ""
+        state = { rows: keepsRows ? state?.rows ?? [] : [], of: state?.of, pending: true, stale: false, count, resolved: resolved.length, query: text, controller: new AbortController(), reads: new Set() }
         states.set(name, state)
         const land = (rows) => {
             if (state.controller.signal.aborted || states.get(name) !== state) return false
             state.rows = drawable(rows, name)
+            state.of = text
             state.pending = false
-            level.combined = null
+            // The rows of a search are not among the ones that are ranked.
+            if (!search) level.combined = null
             performance.add(`source ${name}`, host.now() - started)
             return true
+        }
+        const redrawAnswered = () => {
+            if (session?.level !== level || !session.resolve) return
+            level.isAnswer = search
+            redraw()
         }
         let started = 0
         const call = (waited) => {
@@ -1101,14 +1115,19 @@ function create(host, options = {}) {
                 reading = null
             }
             if (!isThenable(result)) {
-                if (land(result) && waited && session?.level === level) redraw()
+                if (land(result) && waited) redrawAnswered()
                 return
             }
+            if (search && state.rows.length && state.of !== text) host.after?.(OLD_ROWS_SECONDS, () => {
+                if (!state.pending || state.controller.signal.aborted) return
+                state.rows = []
+                redrawAnswered()
+            })
             Promise.resolve(result).catch((error) => {
                 log("error", `source ${name}: ${error.message}`)
                 return []
             }).then((rows) => {
-                if (land(rows) && session?.level === level) redraw()
+                if (land(rows)) redrawAnswered()
             })
         }
         // A search waits for a pause in the typing before it asks.
@@ -1137,8 +1156,8 @@ function create(host, options = {}) {
     const keepRanking = () => withRanker((ranker, name) => { rankings[name] = ranker.save?.() })
 
     /** @returns {any[]} The rows that match, in the ranker's order. One it leaves out comes last. */
-    function ordered(rows, text, positions = undefined, guessed = false, sections = undefined) {
-        const matched = guessed ? matcher.guess(rows, text) : matcher.find(rows, text, positions)
+    function ordered(rows, text, { positions = undefined, guessed = false, sections = undefined, isOrdered = false } = {}) {
+        const matched = guessed ? matcher.guess(rows, text) : matcher.find(rows, text, positions, isOrdered)
         const found = matched.map(({ row, score }) => ({ row, key: rowKey(row), score }))
         const ranked = withRanker((ranker) => ranker.rank([...found], text).map((entry) => { if (entry.section) sections?.set(entry.row, entry.section); return entry.row }))
         const rest = found.map((entry) => entry.row)
@@ -1180,10 +1199,18 @@ function create(host, options = {}) {
         const isGiven = spec.order === "given" || Boolean(spec.commands)
         const seen = new Set()
         const rows = []
-        const positions = level.positions = new Map()
+        // The answer of a search changes nothing in the rows that are ranked, so these keep their order.
+        const kept = level.isAnswer && level.ranking?.of === level.combined && level.ranking.text === text ? level.ranking : null
+        level.isAnswer = false
+        const positions = level.positions = kept?.positions ?? new Map()
         // The ranker's headings. A row with a heading of its own source has it in the row.
-        const headings = level.headings = new Map()
-        const ranked = level.combined.some((row) => row.section) ? undefined : headings
+        const headings = level.headings = kept?.headings ?? new Map()
+        const hasSections = level.combined.some((row) => row.section)
+        const ranked = hasSections ? undefined : headings
+        const inOrder = (options = {}) => {
+            level.ranking = { of: level.combined, text, positions, headings, rows: kept?.rows ?? ordered(level.combined, text, { sections: ranked, ...options }) }
+            return level.ranking.rows
+        }
         const add = (row, extra) => {
             const key = rowKey(row)
             if (seen.has(key) || !visible(row)) return false
@@ -1203,12 +1230,12 @@ function create(host, options = {}) {
                     if (add(row, section.title ? { section: section.title } : null)) count++
                 }
             }
-            for (const row of isGiven ? level.combined : bySection(ordered(level.combined, "", undefined, false, ranked), level.combined)) add(row)
+            for (const row of isGiven ? level.combined : bySection(inOrder(), level.combined)) add(row)
         } else {
             for (const name of names) {
                 for (const row of level.searches.get(name)?.rows ?? []) if (row.first) add(row)
             }
-            for (const row of ordered(level.combined, text, positions, false, ranked)) add(row)
+            for (const row of inOrder({ positions, isOrdered: isGiven || hasSections })) add(row)
             for (const row of level.combined) if (row.alwaysShow) add(row)
         }
         for (const name of names) {
@@ -1220,7 +1247,7 @@ function create(host, options = {}) {
         }
         const pending = level.waiting || names.some((name) => (level.lists.get(name) ?? level.searches.get(name))?.pending)
         const none = rows.length === 0 && text.trim() !== ""
-        if (none && !pending) for (const row of ordered(level.combined, text, undefined, true)) add(row)
+        if (none && !pending) for (const row of ordered(level.combined, text, { guessed: true })) add(row)
         if (none && spec.textCommands === "fallback") {
             for (const row of textCommandRows(text.trim(), ctx)) add(row)
         }

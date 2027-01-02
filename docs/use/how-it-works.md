@@ -129,7 +129,7 @@ All of this happens again when you save one of your JSON files. A changed plugin
 ```
 
 - The launcher opens with the first list, which is `quickOpen.defaultPicker`.
-- In the first list, a text that starts with a prefix shows the list of that prefix. If several lists fit, the longest prefix wins. A command can have a prefix too. It counts only if no list fits.
+- In the first list, a text that starts with a prefix shows the list of that prefix. If several lists fit, the longest prefix wins. A command can have a prefix too. It counts only if no list fits, and the longest wins there too.
 - A list that an item opens, the commands on an item and a question are each one level. `escape` goes back one level. A click on another app closes everything.
 - If you close the first list without a pick, your text is there again for 90 seconds (`quickOpen.preserveInput`).
 - While the launcher is open, it keeps what it knows about your Mac. It reads a context key when it first needs it, and again only when a command changes or requires it. It reads a fact about an item for each item.

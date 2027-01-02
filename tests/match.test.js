@@ -62,7 +62,7 @@ describe("match", () => {
         assert.deepEqual(words("ull"), [["Git: Pull", "ull"]])
         // A whole word before the starts of several.
         assert.deepEqual(match.find([{ label: "Paste All Links" }, { label: "My Pal" }], "pal", undefined, "words").map(({ row }) => row.label), ["My Pal", "Paste All Links"])
-        assert.deepEqual(words("p").map(([label]) => label), ["Git: Pull", "Go to Page", "Log Popup", "openGitProject"])
+        assert.deepEqual(words("p").map(([label]) => label), ["Log Popup", "Git: Pull", "Go to Page", "openGitProject"])
         assert.deepEqual(match.find([{ label: "Quit", keywords: ["vscode"] }], "vscode", undefined, "words").length, 1)
     })
 
@@ -78,6 +78,67 @@ describe("match", () => {
         const at = new Map()
         match.find(all, "map", at, "words")
         assert.deepEqual(at.get(all[0]), [7, 8, 9])
+    })
+
+    it("finds a title in any script as it is written, also in the parts that some file names have", () => {
+        const titles = ["Мой файл", "Настройки", "プログラム", "ブック", "がくせい", "한글 메모", "Ρυθμίσεις", "Ёлка", "שלום", "设置"]
+        for (const type of /** @type {const} */ (["fuzzy", "contiguous", "words"])) {
+            for (const title of titles) for (const form of ["NFC", "NFD"]) {
+                const all = [{ label: title.normalize(form) }]
+                for (const text of [title, title.normalize("NFD")]) assert.equal(match.find(all, text, undefined, type).length, 1, `${type}: ${title} ${form}`)
+            }
+            // An accent does not count, but й, ブ and 한 are not и, フ and 하.
+            const found = (text) => labels(match.find(titles.map((label) => ({ label })), text, undefined, type))
+            assert.deepEqual([found("ρυθμισεις"), found("елка"), found("мои"), found("フック"), found("하글")], [["Ρυθμίσεις"], ["Ёлка"], [], [], []], type)
+        }
+        const at = new Map()
+        const folder = { label: "한글 mail".normalize("NFD") }
+        match.find([folder], "mail", at)
+        assert.equal(at.get(folder).map((place) => folder.label[place]).join(""), "mail")
+    })
+
+    it("finds ß, æ and œ by two letters, and marks the letter itself", () => {
+        const all = ["Lange Straße 12", "Œuvre", "Ærø", "Strasse"].map((label) => ({ label }))
+        for (const type of /** @type {const} */ (["fuzzy", "contiguous", "words"])) {
+            const at = new Map()
+            const found = (text) => match.find(all, text, at, type).map(({ row }) => [row.label, at.get(row).map((place) => row.label[place]).join("")])
+            assert.deepEqual(found("strasse").sort(), [["Lange Straße 12", "Straße"], ["Strasse", "Strasse"]], type)
+            assert.deepEqual(found("straße").sort(), [["Lange Straße 12", "Straße"], ["Strasse", "Strasse"]], type)
+            assert.deepEqual([found("12"), found("oeuvre"), found("œuvre"), found("aero")], [[["Lange Straße 12", "12"]], [["Œuvre", "Œuvre"]], [["Œuvre", "Œuvre"]], [["Ærø", "Ærø"]]], type)
+        }
+        assert.deepEqual(labels(create().guess(all, "strassse")), ["Lange Straße 12", "Strasse"])
+    })
+
+    it("counts the match in the title, also where the keywords match better", () => {
+        const all = [
+            { label: "Voice: Speak a Command", keywords: ["voice.speak"] }, { label: "VS Code: Show Task Menu…", keywords: ["vscode.showTaskMenu"] },
+            { label: "Visual Studio Code", keywords: ["com.microsoft.VSCode"] }, { label: "Screenshot: Show Toolbar", keywords: ["screenshots.toolbar", "shot"] },
+            { label: "Unrelated", keywords: ["vsc"] },
+        ]
+        const { find } = create({ strictness: "medium", synonyms: shipped })
+        const at = new Map()
+        const found = labels(find(all, "vsc", at))
+        assert.ok(found.indexOf("Visual Studio Code") < found.indexOf("Voice: Speak a Command"), found.join(", "))
+        assert.deepEqual(at.get(all[2]), [0, 7, 14])
+        assert.equal(found.at(-1), "Unrelated")
+        assert.ok(labels(find(all, "shot")).slice(0, 2).includes("Screenshot: Show Toolbar"))
+        // The same score with the keywords as without them.
+        const score = (row) => find([row, { label: "vsc vsc" }], "vsc").find((entry) => entry.row === row)?.score
+        assert.equal(score(all[2]), score({ label: "Visual Studio Code" }))
+        // What the whole text does not have is not found by the title.
+        assert.deepEqual(labels(find([{ label: "Git: Pull", keywords: ["push"] }], "git !push")), [])
+    })
+
+    it("puts of equal matches the one that starts earlier first, then the shorter title, then the one given first", () => {
+        for (const type of /** @type {const} */ (["fuzzy", "contiguous", "words"])) {
+            const order = (text, ...titles) => labels(match.find(titles.map((label) => ({ label })), text, undefined, type))
+            assert.deepEqual(order("sleep", "Keep Awake: Allow Sleep", "System: Sleep Displays", "System: Sleep"), ["System: Sleep", "System: Sleep Displays", "Keep Awake: Allow Sleep"], type)
+            assert.deepEqual(order("note", "Obsidian: Open Daily Note", "Notes App", "Notes"), ["Notes", "Notes App", "Obsidian: Open Daily Note"], type)
+            assert.deepEqual(order("ma", "Maps", "Mail"), ["Maps", "Mail"], type)
+            // Found by their keywords only, or in a list with an order of its own: as given.
+            assert.deepEqual(labels(match.find([{ label: "Long Title", keywords: ["word"] }, { label: "Title", keywords: ["word"] }], "word", undefined, type)), ["Long Title", "Title"], type)
+            assert.deepEqual(labels(create({ type }).find([{ label: "My Notes" }, { label: "Our Note" }], "note", undefined, true)), ["My Notes", "Our Note"], type)
+        }
     })
 
     it("finds a keyword below a label, and only by the parts of its words", () => {

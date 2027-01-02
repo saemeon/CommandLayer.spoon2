@@ -222,7 +222,7 @@ Every row is an item. `label` is required.
 | Field | Meaning |
 |---|---|
 | `label`, `description` | The two lines of the row. |
-| `kind`, `id` | What the item is and which one. History is kept under `kind:id`; `key` replaces that. |
+| `kind`, `id` | What the item is and which one. History is kept under `kind:id`; `key` replaces that. Rows without both are told apart by their label, so two with the same label are shown as one. |
 | `command`, `args` | What picking the row runs. The row itself is given to the first argument of the command that takes its kind. |
 | `picker` | A picker that picking the row opens, with the row as its item. |
 | `keywords` | Texts matched beside the label (the first 400 characters in all). The description is never matched. |
@@ -297,12 +297,12 @@ command alone. `plugins/brew.js` is the model.
 | Field | Meaning |
 |---|---|
 | `mode` | `"list"`: asked once for each level with `""`, filtered by the kernel. `"search"`: asked on each keystroke with the text; its rows are shown as given, after the list rows. `"actions"`: asked for the actions of `given.item`, only of the `kinds` it names if it names any; it returns an array, joins no list, and a row may have a `when`. |
-| `rows(query, ctx, signal, given)` | `given` is what is known where the rows are asked for: in a question, the answers before it by name (`given.repository`); in a picker a row opened, that row as `given.item`; else `{}`. Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
+| `rows(query, ctx, signal, given)` | `given` is what is known where the rows are asked for: in a question, the answers before it by name (`given.repository`); in a picker a row opened, that row as `given.item`; else `{}`. Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. Give a call that may hang a time limit of its own: until every source has answered, the list does not look for typing mistakes. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
 | `kinds` | The item kinds its rows carry, so a question for that kind asks this source. |
 | `pickers` | The pickers it joins, by name. |
 | `inFirstList` | `true`: it joins the list that the plugins set as `quickOpen.defaultPicker`, whatever its name. |
 | `uses` | Context keys it reads, when it reads them after an `await`. Keys read before are tracked. |
-| `delay` | For `"search"`: the seconds without a keystroke before it is asked. Without it, each keystroke asks and the call before is cancelled through `signal`. |
+| `delay` | For `"search"`: the seconds without a keystroke before it is asked. Without it, each keystroke asks and the call before is cancelled through `signal`. The rows of the text before stay for half a second after it is asked, and go at once when the field is empty. |
 
 ## Picker
 
@@ -322,7 +322,7 @@ The fields a user can set are declared once, in `core/pickers.js`: the schema of
 | `without` | What the list leaves out, by name: a source, also one that names this list itself, a command, or a picker its rows lead to. The command keeps its keys and stays in other lists. |
 | `sections` | `[{ source, limit, title, when }]`: with nothing typed, the first rows of each source, then the rest. A section whose `when` does not hold is left out, and its rows are among the rest. |
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
-| `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
+| `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match, and equal matches keep the order given. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
 
 `plugins/workbench.js` ships `root` (the default), `commands` (`>`), `recent` (`recent `) and `home`
 (a list whose rows lead to other pickers, opened by `workbench.showHome`). A source of things the user used names `recent` in its `pickers`.

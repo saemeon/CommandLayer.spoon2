@@ -8,13 +8,17 @@ You can change how your text finds a row, and in which order the rows come. Thes
 |---|---|
 | `quickOpen.matchType` | `fuzzy` (default): other letters may stand between yours, so `stdio` finds Visual Studio Code<br>`words`: your letters stand together, or each part starts a word, so `vsc` finds it<br>`contiguous`: your letters stand together, so `stud` finds it |
 | `quickOpen.matchStrictness`: how loose a fuzzy match can be | `medium` (default): most letters stand together or start words<br>`low`: they can be anywhere in the title, in their order |
-| `quickOpen.smartCase` | `false` (default): capitals make no difference<br>`true`: once you type a capital, capitals and small letters must be as in the title<br>Accents never count: `zurich` finds Zürich |
+| `quickOpen.smartCase` | `false` (default): capitals make no difference<br>`true`: once you type a capital, capitals and small letters must be as in the title<br>Accents never count: `zurich` finds Zürich. ß, æ and œ are also two letters: `strasse` finds Straße |
 | `quickOpen.typoTolerance` | From `0` to `4` (default `2`). When nothing is found, the launcher allows this many typing mistakes in a word, but at most one for every four letters. `settigns` finds System Settings. The first letter has to be right |
 | `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. Many are there already, such as `restart, reboot` and `settings, preferences` ([the list](../../CommandLayer.spoon2/core/synonyms.js)) |
 
-With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has these letters together, `^map` starts with them, `git !push` is without push, and `maps | mail` is either.
+With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has these letters together, `^map` starts with them, `git !push` is without push, and `maps | mail` is either. To find a title that has such a sign, leave the sign out: `us` finds "US$ rates".
 
 ## The order of the rows
+
+The better match comes first, and what you used counts too. A row is also found by words that you do not see, such as its keywords and words that mean the same. A match there counts less than one in the title.
+
+If two rows match equally well and you used neither, the one that matches earlier in its title comes first, then the one with the shorter title: `sleep` gives System: Sleep before Keep Awake: Allow Sleep. A list with an order of its own, such as your downloads or the days of a calendar, keeps that order between equal matches.
 
 | Setting | Values |
 |---|---|
