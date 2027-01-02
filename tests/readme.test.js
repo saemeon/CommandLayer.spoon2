@@ -322,6 +322,7 @@ describe("the documentation", () => {
         const start = /Good to start with<\/h2>([\s\S]*?)<\/section>/.exec(files["extensions.html"])?.[1] ?? ""
         assert.equal([...start.matchAll(/class="card"/g)].length, noSpoons ? 5 : 6)
         assert.match(start, /^\s*<div class="cards">\s*<a class="card" href="plugin-windows\.html"/)
+        assert.match(start, /<small>Built in · v[\d.]+ · <time>changed [\d-]+<\/time> · <abbr title="\d+ commands">⌘ \d+<\/abbr>/)
         // The cards can also be a list, which their script makes.
         assert.match(files["extensions.html"], /data-view="cards" aria-pressed="true">Cards<[\s\S]*data-view="list" aria-pressed="false">List</)
         for (const id of ["spoons", "built-in", "work-with-others"]) assert.ok(files["extensions.html"].includes(`id="${id}"`), id)

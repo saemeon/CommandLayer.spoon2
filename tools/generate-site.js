@@ -184,6 +184,7 @@ const CARD_STYLE = `
 .card i { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: hsl(var(--hue) 55% 45%); color: white; font-style: normal; font-size: .9em; }
 .card span { flex: 1; opacity: .8; font-size: .92em; line-height: 1.45; }
 .card small { opacity: .65; }
+.card abbr, .card time { text-decoration: none; white-space: nowrap; }
 .find div { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
 .card em { margin-left: auto; order: 1; font-style: normal; font-weight: 400; font-size: .8em; opacity: .7; }
 .card .adds { opacity: .9; }
@@ -221,7 +222,7 @@ main img[src^="example-"] { border-radius: 0; filter: drop-shadow(0 8px 18px rgb
 
 /** What is told of a plugin or a Spoon in a few words. */
 const factsOf = (each) => [
-    each.isSpoon ? "Spoon" : "Built in", each.by, each.isForeign ? "not reviewed" : "", each.version ? `version ${each.version}` : "", each.changed ? `changed ${each.changed}` : "",
+    each.isSpoon ? "Spoon" : "Built in", each.by, each.isForeign ? "not reviewed" : "", each.version ? `v${each.version}` : "", each.changed ? `changed ${each.changed}` : "",
     !each.isSpoon && each.commands.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
     each.isOff ? "off by default" : "", each.needs?.length ? `needs ${each.needs.join(", ")}` : "",
 ].filter(Boolean)
@@ -276,11 +277,13 @@ function extensions(community) {
 
 // A card for each, with a search, a button for each kind and one for each topic. Without JavaScript every card is there.
 function cards({ topics, groups, rest }) {
+    // A number of commands is the sign of the command key and the number. A pointer on it shows the words.
+    const short = (fact) => /^\d+ commands?$/.test(fact) ? `<abbr title="${fact}">⌘ ${parseInt(fact)}</abbr>` : /^changed /.test(fact) ? `<time>${escape(fact)}</time>` : escape(fact)
     const card = (each) => {
         const { title, text, href, isOutside, categories, commands, adds: added, stars } = each
         const facts = factsOf(each)
         const words = [title, text, ...categories, ...commands, ...facts].join(" ").toLowerCase()
-        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-kind="${KINDS[each.isSpoon ? 1 : 0]}" data-topics="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topics.indexOf(categories[0]) * 30}" aria-hidden="true">${escape(title[0].toUpperCase())}</i>${escape(title)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${escape(facts.join(" · "))}</small></a>`
+        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-kind="${KINDS[each.isSpoon ? 1 : 0]}" data-topics="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topics.indexOf(categories[0]) * 30}" aria-hidden="true">${escape(title[0].toUpperCase())}</i>${escape(title)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${facts.map(short).join(" · ")}</small></a>`
     }
     const buttons = (group, names) => `<div role="group" aria-label="${group}" data-group="${group.toLowerCase()}">
 ${["All", ...names].map((name, index) => `<button type="button"${index ? ` id="${escape(anchor(name))}"` : ""} aria-pressed="${index === 0}">${escape(name)}</button>`).join("\n")}
