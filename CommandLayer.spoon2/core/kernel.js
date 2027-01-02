@@ -1524,19 +1524,18 @@ function create(host, options = {}) {
         closeSession(session)
     }
 
-    // Shows a level until it is left. Returns "back", "close" or `{ replace }`.
-    async function navigate(current, level) {
+    // Shows a level until it is left. Returns "back", "close" or `{ replace }`. In a question `onPick` gives
+    // `{ value }` for an answer, which is returned too, and nothing when it goes on.
+    async function navigate(current, level, onPick = (row, text) => activate(current, level, row, text)) {
         if (level.switches) current.first = level
         for (;;) {
             const outcome = await show(current, level)
-            if (outcome.type === BACK) { abortLevel(level); return BACK }
             if (outcome.type === CLOSE) return CLOSE
             if (outcome.type === "redraw") continue
-            const result = outcome.type === "key"
-                ? await handleKey(current, level, outcome)
-                : await activate(current, level, outcome.row, outcome.text)
-            if (result === CLOSE || isReplace(result)) return result
+            const result = outcome.type === BACK ? POP
+                : outcome.type === "key" ? await handleKey(current, level, outcome) : await onPick(outcome.row, outcome.text)
             if (result === POP) { abortLevel(level); return BACK }
+            if (result === CLOSE || typeof result === "object") return result
         }
     }
 
@@ -1742,26 +1741,13 @@ function create(host, options = {}) {
                 if (session?.level === level) redraw()
             })
         }
-        for (;;) {
-            const outcome = await show(current, level)
-            if (outcome.type === CLOSE) return CLOSE
-            if (outcome.type === BACK) { abortLevel(level); return BACK }
-            if (outcome.type === "key") {
-                const result = await handleKey(current, level, outcome)
-                if (result === CLOSE || isReplace(result)) return result
-                if (result === POP) { abortLevel(level); return BACK }
-                continue
-            }
-            if (outcome.type !== "pick") continue
-            const row = outcome.row
-            if (row.typed) {
-                const reason = level.spec.validate?.(row.value)
-                if (reason) { host.alert(reason); continue }
-            }
+        return navigate(current, level, (row) => {
+            const reason = row.typed && level.spec.validate?.(row.value)
+            if (reason) { host.alert(reason); return STAY }
             abortLevel(level)
             const answers = (level.picked.size ? [...level.picked.values()] : [row]).map((each) => "value" in each ? each.value : each)
             return { value: spec.canPickMany ? answers : answers[0] }
-        }
+        })
     }
 
     /**
@@ -1892,16 +1878,9 @@ function create(host, options = {}) {
             const others = ensureSession()
             if (others) await others
             const level = newLevel({ placeholder: question, presenter: presenterFor(current.level), rows: [{ label: "Yes", value: true, key: "yes" }, { label: "No", value: false, key: "no" }] }, { answering: true, turn })
-            let outcome = await show(current, level)
-            // A key is no answer: it leaves the question, or does nothing and the question stays.
-            while (outcome.type === "key") {
-                const result = await handleKey(current, level, outcome)
-                if (result === CLOSE || isReplace(result)) return leave(result)
-                if (result === POP) break
-                outcome = await show(current, level)
-            }
-            if (outcome.type === CLOSE) return leave(CLOSE)
-            if (outcome.type === "pick" && outcome.row.value === true) break
+            const answer = await navigate(current, level, (row) => ({ value: row.value }))
+            if (answer === CLOSE || isReplace(answer)) return leave(answer)
+            if (answer.value === true) break
             // No, and escape, step back one argument and leave from the first.
             if (!stepBack()) return leave(STAY)
         } } catch (error) {
