@@ -64,8 +64,7 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 | [`configure/lists.md`](../configure/lists.md) | the setting `pickers` |
 | [`configure/search.md`](../configure/search.md) | the settings for matching and order, aliases, favorites and fallbacks |
 | [`configure/look.md`](../configure/look.md) | the settings for place and look |
-| [`configure/entries.md`](../configure/entries.md) | which plugin takes which entries, and placeholders |
-| [`configure/requirements.md`](../configure/requirements.md) | `requires` and context keys of your own |
+| [`configure/entries.md`](../configure/entries.md) | which plugin takes which entries, placeholders, and `requires` with context keys of your own |
 | [`automate/events.md`](../automate/events.md) | addresses of commands, events and widgets |
 | [`automate/command-line.md`](../automate/command-line.md) | scripts and agents that run commands |
 | [`automate/agents.md`](../automate/agents.md) | what an agent has to know to change the files of a user or to write a plugin, in short, with links. `llms.txt` begins with it |
@@ -76,9 +75,9 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 | [`write/style.md`](style.md) | how the documentation is written and reviewed: kinds of pages, language, form and words |
 | [`write/reference.md`](reference.md) | the contract between the kernel and its plugins: every field |
 
-- A new page needs an entry in `GROUPS` in `tools/generate-site.js`, which makes the sidebar, and a line here. The tests check both, and every link.
+- A new page needs an entry in `GROUPS` in `tools/generate-site.js`, which makes the sidebar, and a line here. The tests check both, and every link. One that only contributors need, such as the style guide, is in `UNLISTED` and has a link here.
 - A page or a chapter that gets another name: add the old page to `MOVED` there, so that links from elsewhere still lead to it. Keep the headings where you can, as links name them.
-- The pages of the plugins and Spoons, the lists and the settings are made from the code. Change them there.
+- The pages of the plugins and Spoons, and those of the group Reference, are made from the code. Change them there.
 
 ## The page of a shipped plugin
 

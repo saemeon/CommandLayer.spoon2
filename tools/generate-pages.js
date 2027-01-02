@@ -195,7 +195,7 @@ const entries = () => { const { plugins, spoons } = everything(); return entries
 function pages() {
     const { plugins, spoons } = everything()
     return Object.fromEntries([
-        ...Object.entries(made()),
+        ...Object.entries(made(Object.keys(CATEGORIES))),
         [INDEX, index(plugins, spoons)],
         ...plugins.map((each) => pluginPage(each, plugins, spoons)),
         ...Object.entries(spoons).map(([name, facts]) => spoonPage(name, facts, plugins)),

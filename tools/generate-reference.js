@@ -1,5 +1,5 @@
-// Makes two pages from what the plugins declare: docs/lists.md, all lists with their prefixes, for everyone, and
-// docs/reference.md, the settings of the launcher itself. generate-pages.js has them with the other pages.
+// Makes the pages of the group Reference from what the plugins declare: all lists, all commands, and the settings
+// of the launcher itself. generate-pages.js has them with the other pages.
 
 "use strict"
 
@@ -24,6 +24,24 @@ The last column is only for those who write their settings by hand: [\`pickers\`
 `
 }
 
+/** @param {string[]} categories The topics of the plugins, in their order */
+function commands(categories) {
+    const { plugins } = shipped()
+    const all = plugins.flatMap((each) => each.commands.map((command) => ({ ...command, each })))
+    const chapter = (name) => {
+        const rows = all.filter(({ each }) => each.categories[0] === name).sort((a, b) => a.each.displayName.localeCompare(b.each.displayName, "en") || a.title.localeCompare(b.title, "en"))
+        return rows.length ? [`## ${name}\n\n${table(["Command", "Plugin", "Id"], rows.map(({ title, id, each }) => [prose(title), `[${each.displayName}](plugins/${each.name}.md)${each.isOff ? ", off by default" : ""}`, code(id)]))}`] : []
+    }
+    return `# All commands
+
+Every command that comes with the launcher, by topic. In the launcher, type \`>\` to search them. The id is for [a key](configure/keys.md), [an alias](configure/search.md#aliases-favorites-and-fallbacks) or [a list of your own](configure/lists.md#lists-of-commands). What a command does is on the page of its plugin.
+
+The commands of a Spoon are on [its own page](plugins/README.md#spoons).
+
+${categories.flatMap(chapter).join("\n\n")}
+`
+}
+
 const reference = () => `# Settings of the launcher
 
 These are the settings of the launcher itself. The commands and settings of a plugin are on [its own page](plugins/README.md), and the lists are in [All lists and prefixes](lists.md). Examples are in [Search and ranking](configure/search.md), [Lists](configure/lists.md) and [Look](configure/look.md).
@@ -31,7 +49,10 @@ These are the settings of the launcher itself. The commands and settings of a pl
 ${settingsTable(shipped().settings.filter(([key]) => key.startsWith("quickOpen.") || ["pickers", "contextKeys"].includes(key)))}
 `
 
-/** The pages, by file. */
-const made = () => ({ "docs/lists.md": lists(), "docs/reference.md": reference() })
+/**
+ * The pages, by file.
+ * @param {string[]} categories
+ */
+const made = (categories) => ({ "docs/lists.md": lists(), "docs/commands.md": commands(categories), "docs/reference.md": reference() })
 
 module.exports = { made }

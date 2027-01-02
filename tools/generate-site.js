@@ -39,7 +39,6 @@ const GROUPS = {
     "Use": [
         { file: "docs/use/search.md", to: "use-search.html", title: "Search and lists", about: "keys, lists, prefixes and the order of the rows" },
         { file: "docs/use/actions.md", to: "use-actions.html", title: "Commands on a row", about: "what `cmd+k` offers for a row, for several, or for a text" },
-        { file: "docs/lists.md", to: "lists.html", title: "All lists and prefixes", about: "every list, with its prefix and its name in `pickers`" },
         { file: "docs/use/how-it-works.md", to: "use-how-it-works.html", title: "How it works", about: "the model: the parts, the way of a command, `when` and `requires`" },
     ],
     "Extensions": [
@@ -52,8 +51,7 @@ const GROUPS = {
         { file: "docs/configure/lists.md", to: "configure-lists.html", title: "Lists", about: "the setting `pickers`: order, prefixes, lists of your own, grids" },
         { file: "docs/configure/search.md", to: "configure-search.html", title: "Search and ranking", about: "matching, order, aliases, favorites and fallbacks" },
         { file: "docs/configure/look.md", to: "configure-look.html", title: "Look", about: "place, colours and preview" },
-        { file: "docs/configure/entries.md", to: "configure-entries.html", title: "Your own entries", about: "links, texts, scripts and placeholders" },
-        { file: "docs/configure/requirements.md", to: "configure-requirements.html", title: "What a command requires", about: "`requires`, and context keys of your own" },
+        { file: "docs/configure/entries.md", to: "configure-entries.html", title: "Your own entries", about: "links, texts, scripts, placeholders, `requires`, and context keys of your own" },
     ],
     "Automate": [
         { file: "docs/automate/events.md", to: "automate-events.html", title: "Events and scripts", about: "addresses of commands, events and widgets" },
@@ -64,18 +62,21 @@ const GROUPS = {
         { file: "docs/write/plugin.md", to: "write-plugin.html", title: "Write a plugin", about: "start here: an example, then lists, commands and settings" },
         { file: "docs/write/more.md", to: "write-more.html", title: "More for your plugin", about: "panels, forms, previews, themes, passwords, voice, and what a command needs" },
         { file: "docs/write/spoon.md", to: "write-spoon.html", title: "Write a Spoon", about: "a Spoon that brings its own lists" },
-        { file: "docs/write/style.md", to: "write-style.html", title: "Style guide", about: "how the documentation is written and reviewed" },
         { file: "docs/write/reference.md", to: "write-reference.html", title: "Plugin reference", about: "the full contract. Search it for the field or the member of `cl` you need" },
         { file: "docs/write/contributing.md", to: "write-contributing.html", title: "Contributing", about: "to change the launcher itself: commands, rules, and what belongs on which page" },
     ],
     "Reference": [
+        { file: "docs/lists.md", to: "lists.html", title: "All lists and prefixes", about: "every list, with its prefix and its name in `pickers`" },
+        { file: "docs/commands.md", to: "commands.html", title: "All commands", about: "every command of the plugins, with its id" },
         { file: "docs/reference.md", to: "reference.html", title: "Settings of the launcher", about: "each setting with its default" },
         // From the comments in init.js. The name is the one the page always had.
         { to: "CommandLayer.html", title: "Options in init.js" },
     ],
 }
+// Pages that the sidebar does not have, and the one that links to them.
+const UNLISTED = [{ file: "docs/write/style.md", to: "write-style.html", title: "Style guide", about: "how the documentation is written and reviewed", from: "write-contributing.html" }]
 const ALL = Object.values(GROUPS).flat()
-const PAGES = /** @type {{ file: string, to: string, title: string, about: string }[]} */ (ALL.filter(({ file }) => file))
+const PAGES = /** @type {{ file: string, to: string, title: string, about: string, from?: string }[]} */ ([...ALL.filter(({ file }) => file), ...UNLISTED])
 const OPTIONS = ALL[ALL.length - 1]
 // Chapters that are no longer there under their name, and the page that has what was in them.
 const ENDED = {
@@ -86,11 +87,14 @@ const ENDED = {
 const MOVED = {
     "plugins.html": [EXTENSIONS], "spoons.html": [EXTENSIONS],
     "using.html": ["use-search.html", "use-actions.html", "start-install.html", "extensions-spoons.html"],
-    "configuration.html": ["configure-settings.html", "configure-keys.html", "configure-lists.html", "configure-search.html", "configure-look.html", "configure-entries.html", "configure-requirements.html", "extensions-spoons.html"],
+    "configuration.html": ["configure-settings.html", "configure-keys.html", "configure-lists.html", "configure-search.html", "configure-look.html", "configure-entries.html", "extensions-spoons.html"],
     "events.html": ["automate-events.html", "automate-command-line.html"],
     "writing-plugins.html": ["write-plugin.html", "write-more.html", "write-spoon.html", "write-contributing.html"],
+    "configure-requirements.html": ["configure-entries.html#what-a-command-requires"],
     "how-it-works.html": ["use-how-it-works.html"], "write-how-it-works.html": ["use-how-it-works.html"], "plugin-reference.html": ["write-reference.html", "write-contributing.html"],
 }
+// The same for the Markdown of a page, which the overview for agents named: its old file, the page now, and the chapter.
+const MOVED_TEXTS = { "docs/configure/requirements.md": ["What a command requires", "entries.md#what-a-command-requires"] }
 
 // An overview for a coding agent, in the form of https://llmstxt.org. The site has each page as Markdown too,
 // under the name it has in the repository or would have there, so their links to each other work.
@@ -545,12 +549,13 @@ ${body.includes('<pre class="mermaid">') ? CHARTS : ""}</body>
 `
 }
 
-// A page that is no longer there leads to the one that has its chapter, and without one to the first.
-function movedPage(files, [first, ...others]) {
+// A page that is no longer there leads to the one that has its chapter, and without one to the first, which can name a chapter itself.
+function movedPage(files, [start, ...others]) {
+    const [first] = start.split("#")
     const places = Object.fromEntries([...others].reverse().flatMap((to) => [...files[to].matchAll(/<h[1-3] id="([^"]+)"/g)].map(([, id]) => [id, to])))
     Object.assign(places, Object.fromEntries(Object.entries(ENDED).filter(([, to]) => others.includes(to))))
     for (const [, id] of files[first].matchAll(/<h[1-3] id="([^"]+)"/g)) delete places[id]
-    return `<!doctype html>\n<meta charset="utf-8">\n<title>${NAME}</title>\n<meta http-equiv="refresh" content="1; url=${first}">\n<script>const places = ${JSON.stringify(places)}\nlocation.replace((places[location.hash.slice(1)] ?? "${first}") + location.hash)</script>\n<p>This page is now <a href="${first}">here</a>.</p>\n`
+    return `<!doctype html>\n<meta charset="utf-8">\n<title>${NAME}</title>\n<meta http-equiv="refresh" content="1; url=${start}">\n<script>const places = ${JSON.stringify(places)}\nlocation.replace(location.hash ? (places[location.hash.slice(1)] ?? "${first}") + location.hash : "${start}")</script>\n<p>This page is now <a href="${start}">here</a>.</p>\n`
 }
 
 /** @param {Record<string, string>} texts The Markdown of the pages by file */
@@ -582,9 +587,9 @@ function site(drawn = {}, community = [], looks = {}) {
     /** @type {{ to: string, title: string, body: string }[]} */
     const shown = []
     const add = (page) => { files[page.to] = layout({ ...page, repository }); shown.push(page) }
-    for (const { file, to, title } of PAGES) {
+    for (const { file, to, title, from } of PAGES) {
         const body = to === EXTENSIONS ? extensions(community) : html(file, file === "README.md" ? overview(texts[file]) : texts[file], repository)
-        add({ title, to, current: to, body, file, isMarkdown: true })
+        add({ title, to, current: from ?? to, isPart: Boolean(from), body, file, isMarkdown: true })
     }
     for (const [file, text] of Object.entries(made)) {
         const to = /** @type {string} */ (pageOf(file))
@@ -600,6 +605,7 @@ function site(drawn = {}, community = [], looks = {}) {
         add({ title: each.name, to: pageOf(file), current: EXTENSIONS, isPart: true, body: html(file, communityPage(each), repository, [], each) })
     }
     for (const [old, now] of Object.entries(MOVED)) files[old] = movedPage(files, now)
+    for (const [old, [title, now]] of Object.entries(MOVED_TEXTS)) files[old] = `# ${title}\n\nThis is now a chapter of [another page](${now}).\n`
     for (const file of Object.keys(texts)) files[file] = markdownOf(file, texts, repository)
     files[AGENT] = agentText(texts, repository)
     const spoons = findSpoons().map(readSpoon)

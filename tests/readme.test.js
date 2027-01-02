@@ -359,7 +359,7 @@ describe("the documentation", () => {
         assert.ok(files["index.html"].includes("<h2>Get started</h2>"))
         // The overview for a coding agent links every page and the contract, and stays short.
         const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\((.+?)\): /gm)].map(([, file, address]) => { assert.equal(address, SITE + file); assert.ok(file in files, file); return file })
-        assert.deepEqual(linked.sort(), [...WRITTEN, INDEX, "docs/lists.md", "docs/reference.md"].sort())
+        assert.deepEqual(linked.sort(), [...WRITTEN.filter((file) => file !== "docs/write/style.md"), INDEX, "docs/lists.md", "docs/commands.md", "docs/reference.md"].sort())
         // It begins with the page for agents, whose links are addresses there.
         assert.ok(files["llms.txt"].includes("## What runs code"))
         assert.deepEqual([...files["llms.txt"].matchAll(/\]\((?!https:\/\/)([^)]+)\)/g)], [])
@@ -371,7 +371,16 @@ describe("the documentation", () => {
             return location.to
         }
         for (const [old, hash, to] of [["plugins.html", "#text", "extensions.html"], ["configuration.html", "", "configure-settings.html"], ["configuration.html", "#keys", "configure-keys.html"],
-            ["configuration.html", "#placeholders", "configure-entries.html"], ["using.html", "#permissions", "start-install.html"], ["events.html", "#the-full-way", "automate-command-line.html"]]) assert.equal(leads(old, hash), to + hash)
+            ["configuration.html", "#placeholders", "configure-entries.html"], ["using.html", "#permissions", "start-install.html"], ["events.html", "#the-full-way", "automate-command-line.html"],
+            ["configure-requirements.html", "", "configure-entries.html#what-a-command-requires"], ["configuration.html", "#what-a-command-requires", "configure-entries.html"]]) assert.equal(leads(old, hash), to + hash)
+        assert.match(files["docs/configure/requirements.md"], /\]\(entries\.md#what-a-command-requires\)/)
+        // The style guide is for contributors: its page is there, and the sidebar does not have it.
+        assert.ok(!files["index.html"].includes("write-style.html"))
+        assert.match(files["write-contributing.html"], /<main>[\s\S]*href="write-style\.html"/)
+        assert.match(files["write-style.html"], /href="write-contributing\.html" aria-current="page"/)
+        // Each command is once on the page that has them all.
+        const ids = [...files["docs/commands.md"].matchAll(/ \| `([^`]+)` \|$/gm)].map(([, id]) => id)
+        assert.deepEqual(ids.sort(), require("../tools/lib/plugin-facts.js").shipped().plugins.flatMap(({ commands }) => commands.map(({ id }) => id)).sort())
         // Every page of the sidebar has the whole sidebar, and a heading.
         for (const name of ["configure-keys.html", "plugin-git.html"]) assert.ok(files[name].includes("<h2>Write your own</h2>") && files[name].includes("On this page"), name)
         // Those to start with are first, and exist: a wrong name would be missing without a word.

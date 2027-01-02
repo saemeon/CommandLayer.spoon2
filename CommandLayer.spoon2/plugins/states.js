@@ -7,7 +7,7 @@
  * press return
  * ```
  *
- * A command can require a state: `plex.watch` can need Tailscale on and the speaker on HDMI. The launcher then sees to that first. If it cannot, the command does not run, and a message says why. You say [what a command requires](../configure/requirements.md) in your settings.
+ * A command can require a state: `plex.watch` can need Tailscale on and the speaker on HDMI. The launcher then sees to that first. If it cannot, the command does not run, and a message says why. You say [what a command requires](../configure/entries.md#what-a-command-requires) in your settings.
  *
  * ## For keys and plugins of your own
  *
