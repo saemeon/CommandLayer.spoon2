@@ -5,6 +5,10 @@ Decisions, done items and findings, newest last. Format:
 The Lua launcher's log is in `CommandLayer.spoon`, `devdocs/log.md`; its decisions hold here
 unless an entry below revisits them.
 
+## [2027-01-02] decision | The lists have a page for everyone, docs/lists.md (owner)
+
+The tables Prefixes and Lists of `docs/reference.md` are one table there, with the name for `settings.json` in the last column: read first, those names looked like old prefixes. `docs/reference.md` keeps the settings of the launcher.
+
 ## [2027-01-02] decision | Any section in a plugin's comment, three with a place of their own (0.160.0)
 
 - A plugin's comment can have any `## ` section; the page shows it in its order. `## Before you start`, `## Changelog` (was `## Changes`) and `## For keys and plugins of your own` are supported: the first two are in the settings window too (owner).

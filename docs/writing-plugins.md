@@ -187,7 +187,7 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 
 In your own plugin, call Hammerspoon as you do in `init.js`, such as `hs.application.frontmost()`. `cl` is for the launcher. The shipped plugins use `cl.host` in place of `hs`, only so that they can be tested without Hammerspoon.
 
-All of them, and most of `cl.host`, are in [`devdocs/design.md`](plugin-reference.md#cl).
+All of them, and most of `cl.host`, are in the [plugin reference](plugin-reference.md#cl).
 
 ## Settings of a plugin
 
@@ -212,7 +212,7 @@ configuration: {
 },
 ```
 
-This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in [`devdocs/design.md`](plugin-reference.md#settings-of-a-plugin).
+This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in the [plugin reference](plugin-reference.md#settings-of-a-plugin).
 
 ## What a command needs
 
@@ -237,7 +237,7 @@ All plugins share the names of context keys, so start yours with the name of the
 - `instant: true` is for a `get` that answers at once, without a promise. While such a key is false, the command says what it needs and comes last in the list.
 - For a value, write `"speakerSource == 'HDMI'"`. The key's command gets `HDMI` as its argument `value`.
 
-More is in [`devdocs/design.md`](plugin-reference.md#what-a-command-requires).
+More is in the [plugin reference](plugin-reference.md#what-a-command-requires).
 
 ## What `run` gives back
 
@@ -297,7 +297,7 @@ module.exports = (cl) => {
 
 - `get` answers at once. To read the state from outside, such as from a device, give the panel a function `refresh`, and `every` for how many seconds until it reads again.
 - When the state changes by itself, call `cl.invalidate()`, and an open list shows it.
-- `type` is `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` or `from`. What each one takes is in [`devdocs/design.md`](plugin-reference.md#panel).
+- `type` is `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` or `from`. What each one takes is in the [plugin reference](plugin-reference.md#panel).
 
 ## Asking for several values
 
@@ -505,4 +505,4 @@ An agent can also run the commands of the launcher: see [From the command line a
 
 ## More
 
-The fields are described in [`devdocs/design.md`](plugin-reference.md). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.
+The fields are described in the [plugin reference](plugin-reference.md). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.

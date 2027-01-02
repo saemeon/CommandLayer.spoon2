@@ -6,7 +6,7 @@ naming: one spelling per concept, VS Code's. Titles, setting names and ids are A
 
 A keyboard launcher for Hammerspoon 2. Guiding rule: **don't fight the system, ride it.** The layer is a dispatcher: if macOS, a Spoon or a CLI already does something, route to it.
 - The contract between kernel and plugins: `docs/plugin-reference.md`; the reasons behind it: `devdocs/design.md`. Decisions and findings: `devdocs/log.md`. Todos: `ROADMAP.md`.
-- The README is for people and stays short; detail goes to `docs/`. `npm run reference` generates `docs/reference.md` and the pages in `docs/plugins/` and `docs/spoons/`. The text of a plugin is the comment at the top of its file.
+- The README is for people and stays short; detail goes to `docs/`. `npm run reference` generates `docs/lists.md`, `docs/reference.md` and the pages in `docs/plugins/` and `docs/spoons/`. The text of a plugin is the comment at the top of its file.
 - The Lua launcher it replaces is `~/Git/Commandlayer.spoon` (read-only reference).
 - Spoon conventions and the template's tooling: @AGENTS.md
 

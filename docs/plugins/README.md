@@ -17,7 +17,7 @@ Everything in the launcher comes from a plugin. Each has a page with what it nee
 - [Your Own Entries](#your-own-entries): commands and links that you add
 - [The Launcher](#the-launcher): how it looks, orders and opens
 
-The [Spoons](#spoons) at the end are programs of their own. All prefixes and lists in one place are in the [reference](../reference.md).
+The [Spoons](#spoons) at the end are programs of their own. All lists in one place are in [Lists and prefixes](../lists.md).
 
 ## Apps and Windows
 

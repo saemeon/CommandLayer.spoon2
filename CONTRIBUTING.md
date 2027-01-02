@@ -13,7 +13,7 @@ npm test            # the kernel and the plugins against a fake host
 npm run test:app    # a few checks with the real Mac, in the running Hammerspoon 2
 npm run typecheck   # the Spoon against Hammerspoon 2's API
 npm run build       # the Spoon's init.d.ts
-npm run reference   # docs/reference.md, from the plugins
+npm run reference   # docs/lists.md, docs/reference.md and the pages in docs/plugins/ and docs/spoons/, from the plugins
 npm run docs        # the website, from the README and docs/
 ```
 

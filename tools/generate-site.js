@@ -20,12 +20,13 @@ const PAGES = [
     { file: "README.md", to: "index.html", title: "Overview" },
     { file: "docs/how-it-works.md", to: "how-it-works.html", title: "How it works" },
     { file: "docs/using.md", to: "using.html", title: "Using the launcher" },
+    { file: "docs/lists.md", to: "lists.html", title: "Lists and prefixes" },
     { file: INDEX, to: "plugins.html", title: "Plugins" },
     { file: "docs/configuration.md", to: "configuration.html", title: "Configuration" },
     { file: "docs/events.md", to: "events.html", title: "Using the launcher from outside" },
     { file: "docs/writing-plugins.md", to: "writing-plugins.html", title: "Writing a plugin" },
     { file: "docs/plugin-reference.md", to: "plugin-reference.html", title: "Plugin reference" },
-    { file: "docs/reference.md", to: "reference.html", title: "Reference" },
+    { file: "docs/reference.md", to: "reference.html", title: "Settings of the launcher" },
 ]
 // The options of hs.spoons.use, from the comments in init.js. The name is the one the page always had.
 const OPTIONS = { to: "CommandLayer.html", title: "Options in init.js" }
@@ -43,7 +44,8 @@ const AGENT = {
         "To configure it": {
             "docs/configuration.md": "the settings and key files, with examples",
             "docs/plugins/README.md": "every plugin, by topic. Each has a page with what it needs, its commands and its settings",
-            "docs/reference.md": "every list and prefix, and the settings of the launcher itself",
+            "docs/lists.md": "every list, with its prefix and its name in `pickers`",
+            "docs/reference.md": "the settings of the launcher itself",
         },
         "To run its commands from outside": {
             "docs/events.md": "start here to run a command from the command line or as an agent, and for events, widgets and scripts",

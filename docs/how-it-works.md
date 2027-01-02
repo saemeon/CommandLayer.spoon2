@@ -287,4 +287,4 @@ Plugins declare the settings, the core checks them, and you or the settings wind
 
 What you use and your last 100 texts are in `state.json`. Passwords are in the Keychain.
 
-[Writing a plugin](writing-plugins.md) shows how to declare each part, and [`devdocs/design.md`](../devdocs/design.md) has every field.
+[Writing a plugin](writing-plugins.md) shows how to declare each part, and the [plugin reference](plugin-reference.md) has every field.

@@ -37,7 +37,7 @@ A few plugins that not many people need are switched off at first: IMDb, QR Code
 
 ### Lists and prefixes
 
-Without a prefix, the launcher searches apps, commands and more together. This is the first list. To open one list, type its name or a part of it and press return: `tabs` opens **Tabs**. On this page the names of lists are in bold. `?` shows [all lists](reference.md#lists).
+Without a prefix, the launcher searches apps, commands and more together. This is the first list. To open one list, type its name or a part of it and press return: `tabs` opens **Tabs**. On this page the names of lists are in bold. `?` shows all lists, and so does the page [Lists and prefixes](lists.md).
 
 Four prefixes open a list as you type: `>` the commands, `?` the help, `recent ` what you used last, and `context ` what is in front. The last two count with the space. The other lists have none, so that a search such as `color pick` stays a search. You can [give a list a prefix](configuration.md#a-prefix-of-your-own).
 
