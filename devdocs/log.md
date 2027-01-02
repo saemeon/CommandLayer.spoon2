@@ -2365,3 +2365,12 @@ Owner: "yes add the cmd+k panel". Nine examples drew the commands on a row as a 
 Owner, after trying the keys: "please make the hints default". `quickOpen.showRowKeys` was off at first, as the numbers take the place of the commands' own keys on the first ten rows. That is still so.
 - Only a presenter with `drawsKeys` shows them: another one would have them as text in the description of every row.
 - The profiles like Raycast, Spotlight and VS Code have them off, as these tools show none.
+
+## [2027-01-02] done | Twelve reviews, and their points on data, secrets and trust (0.178.1)
+Owner asked for reviews by several models, and then "fix a1 to a5" and all of part A. The list with all points is outside this repository, in the shared notes of the sessions. Owner on the size of a fix: it is in proportion to the fault, "sometimes worse is better".
+- A question with facts that a person has to read shows them as rows below Yes and No (`lib/textrows.js`). `confirm` is one line in the field, which cuts a long text off. Used for a project's task and for the import of a profile.
+- `fs.exists` decides whether the name of a profile is free, as the disk has its own rules for "ü" and for capitals. macOS keeps "ü" in two forms.
+- `Copy Link` has a list of the commands that run what their arguments say (`RUN_ARGUMENTS`). A new command of this kind has to be added there. A field in the declaration was not worth a change of the contract.
+- Only a sentence in the documentation: a placeholder in the code for `python3 -c`, `osascript -e` or `ssh`, the name of a used secret in `state.json`, Bitwarden's key in a variable, and links to VS Code's extension.
+- Left as it is: a value in a `case` inside `"$(…)"` of a task can run as code. A person has to write such a task first, and the fix was longer than the risk is large.
+- Not tried in Terminal.app: that a control character runs the rest of a line. It does in zsh.

@@ -216,6 +216,8 @@ Profiles (2027-01-02):
 - [ ] New Profile… with "Like" Raycast, Alfred, Spotlight and VS Code, each over a copy of Default: does it look and feel like the tool?
 - [ ] the icons in Switch Profile… are drawn
 - [ ] Delete Profile… on a test profile: it is in the Trash, and Default is active
+- [ ] Import Profile…, and Run Project Task… in a project with a new `tasks.json`: below Yes and No is what can run, and it reads well
+- [ ] Copy Secret…: after 90 seconds `cmd+v` pastes nothing
 
 The window (2027-01-02):
 - [ ] the line below the rows, in `large` and the other layouts: its look, and a click on Commands and on what return does
