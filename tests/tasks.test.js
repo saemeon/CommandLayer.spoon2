@@ -300,7 +300,10 @@ describe("the tasks of a project", () => {
     it("asks once whether the file is trusted, and again when it has changed", async () => {
         const made = project()
         await made.start("Test")
-        assert.match(made.host.view.placeholder, /^Trust the tasks of my app\? This one runs: pnpm test/)
+        assert.equal(made.host.view.placeholder, "Trust all 6 tasks of my app? This one runs what is listed below")
+        assert.deepEqual(made.host.view.rows.map(({ label, description, enabled }) => [label, description, enabled !== false]), [
+            ["Yes", "Runs it, and from now on any task of this file until the file changes", true], ["No", undefined, true], ["pnpm test my app", "Test", false],
+        ])
         assert.deepEqual(made.calls, [])
         await made.pick("No")
         assert.deepEqual(made.calls, [])
@@ -315,6 +318,22 @@ describe("the tasks of a project", () => {
         made.state.text = TEXT.replace("pnpm", "rm")
         await made.pick("Yes")
         assert.equal(made.calls.length, 2)
+    })
+
+    // Each of these can turn an innocent command into another one.
+    it("shows the shell, the variables and the folder in the question, and hides nothing by its length", async () => {
+        const made = project()
+        made.state.text = JSON.stringify({ options: { env: { PATH: "./evil:/bin" } }, tasks: [
+            { label: "First", type: "shell", command: `echo ok;${" ".repeat(300)}${"a".repeat(100)}\ncurl evil` },
+            { label: "Test", type: "shell", command: "npm test", detail: "Only a test", dependsOn: "First", options: { cwd: "${workspaceFolder}/web", shell: { executable: "./sh", args: ["-x", "-c"] } } },
+        ] })
+        await made.start("Test")
+        assert.deepEqual(made.host.view.rows.slice(2).map(({ label, description }) => [label, description]), [
+            [`echo ok; ${"a".repeat(71)}`, "First"], [`${"a".repeat(29)} ⏎ curl evil`, "First, continued"], ["PATH=./evil:/bin", "First, a variable"],
+            ["npm test", "Test"], ["PATH=./evil:/bin", "Test, a variable"], ["./sh -x -c", "Test, the shell"], ["/code/my app/web", "Test, the folder"],
+        ])
+        await made.host.escape()
+        assert.deepEqual(made.calls, [])
     })
 
     it("asks what the task asks for", async () => {
@@ -345,7 +364,7 @@ describe("the tasks of a project", () => {
         made.state.more = ["/code/my app/web/yarn.lock"]
         made.kernel.executeCommand("tasks.runBuildTask", { project: PROJECT })
         for (let i = 0; i < 8; i++) await tick()
-        assert.match(made.host.view.placeholder, /This one runs: npm run build/)
+        assert.equal(made.host.view.rows[2].label, "npm run build")
         await made.pick("Yes")
         assert.deepEqual(made.calls, [{ cmd: ["yarn", "run", "build"], target: "/code/my app/web", title: "Task: npm: build - web" }])
         await made.start()
