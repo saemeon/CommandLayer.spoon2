@@ -7,6 +7,7 @@
  *
  * ## Changelog
  *
+ * - 0.5.1 (2027-01-02): The right arrow adds the grey letters when there are some, as `tab` does.
  * - 0.5.0 (2027-01-02): `cmd+0` picks the tenth row.
  * - 0.4.0 (2027-01-02): `cmd+shift+s` gives each row a checkbox, to select several. `tab` no longer selects a row, and only completes the text.
  * - 0.3.0 (2027-01-02): The right arrow shows the commands on a row, and `tab` completes a path or the word of a list.
@@ -40,7 +41,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "workbench", displayName: "Launcher", version: "0.5.0",
+        name: "workbench", displayName: "Launcher", version: "0.5.1",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
         categories: ["The Launcher"],
         needed: true,
@@ -114,6 +115,8 @@ module.exports = (cl) => {
             { key: "cmd+r", command: "quickOpen", args: { query: "recent " } },
             // Before cmd+k: the last key of a command is the one that is shown, and that one works everywhere in the text.
             { key: "right", command: "quickOpen.showActions", when: "viewItem && !isActions" },
+            // Later entries win. In shells and browsers this key takes the grey text too.
+            { key: "right", command: "quickOpen.complete", when: "hasCompletion && !isActions" },
             { key: "left", command: "quickOpen.back", when: "isActions" },
             { key: "cmd+k", command: "quickOpen.showActions" },
             { key: "shift+cmd+k", command: "quickOpen.sendText", when: "hasQuery" },

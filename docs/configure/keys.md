@@ -67,7 +67,7 @@ This lists files with a space, as Alfred does:
 { "key": "space", "command": "quickOpen", "args": { "picker": "files" }, "when": "activePicker == 'root'" }
 ```
 
-These four need [the permission to control other apps](../start/install.md#permissions). They cannot have `"global": true`. To get the right arrow back for the text only, write `{ "key": "right", "command": "-quickOpen.showActions" }`.
+These four need [the permission to control other apps](../start/install.md#permissions). They cannot have `"global": true`. If grey letters follow your text, the right arrow adds them, as `tab` does. To get it back for the text only, write `{ "key": "right", "command": "-quickOpen.showActions" }`.
 
 `quickOpen.acceptWithoutHistory` runs the row without remembering that you used it. It has no key by default.
 
