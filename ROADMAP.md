@@ -97,8 +97,14 @@ Decided with the owner (`devdocs/log.md`, 2027-01-02).
 #### One page for each plugin
 done when: each plugin that a person uses has a generated page, and `docs/using.md` and `docs/configuration.md` hold nothing that belongs to one plugin
 What belongs to a plugin goes to the plugin, what is general stays general (owner, 2027-01-02).
-- [ ] new fields: a longer text, examples, permissions, categories
+The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a similar route"):
+  - head: icon, name, one sentence. Then the pictures, the longer text with its setup, the settings as a table (setting, needed, value), the commands each with a sentence, what it needs and its permissions, and what leaves the Mac
+  - at the side: categories, requirements, the source file, report a bug, plugins of the same category
+  - the index: a card for each plugin, by category, with a search
+  - not taken: installs, authors, and a version history for each plugin, as all ship with the launcher in one version
+- [ ] new fields: a longer text, examples, permissions, categories, and a `description` for a command
 - [ ] the generator writes an index and the pages; the settings window groups by category
+- [ ] pictures, as in sphinx-gallery: an example has steps (`type`, `press`); the host of the tests plays them with made-up data, so each is a test too, and RichChooser's `picture()` draws them. Stills as a rule, a GIF where movement explains something, at most six. First Calculator, Git and Emoji, for the owner to look at
 - [ ] the texts about one plugin move out of the two guides
 - [ ] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
 - [ ] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
