@@ -1,6 +1,6 @@
 # Coming from another tool
 
-Much of what Raycast, Alfred, Spotlight and VS Code do is here too, and some of it is not. This page says for each feature what to use here and what is missing. It was compared on 2 January 2027 with the manuals of Raycast 2, Alfred 6 and VS Code, and with Spotlight in macOS 26. These tools have changed since then.
+Much of what Raycast, Alfred, Spotlight and VS Code do is here too, and some of it is not. This page says for each feature what to use here and what is missing. It was compared on 2 January 2027 with the manuals of Raycast 2, Alfred 6 and VS Code, and with Apple's guide to Spotlight. These tools have changed since then.
 
 You can keep the other tool. Nothing here needs Raycast or Alfred. One app or Spoon does the work of some features, such as Maccy for the clipboard.
 
@@ -78,11 +78,10 @@ It can have a text that you type: [how to send it](https://saemeon.github.io/Com
 
 | In Spotlight | Here | What is missing |
 |---|---|---|
-| Apps, files, settings, sums | The first list. Files are in a list of their own, `cmd+p` | Mails, messages, contacts and photos |
+| Apps, files, settings, sums | The first list. Files are in a list of their own, `cmd+p` | Mails and messages |
 | Clipboard | **Clipboard**, with the app [Maccy](https://saemeon.github.io/CommandLayer.spoon2/plugin-maccy.html) | |
 | Actions of apps | The commands of the plugins, and your [Shortcuts](https://saemeon.github.io/CommandLayer.spoon2/plugin-shortcuts.html) | An action that an app gives to Spotlight, until you put it into a shortcut |
 | Quick keys | [Aliases](https://saemeon.github.io/CommandLayer.spoon2/plugin-aliases.html) | |
-| Answers from the web | `Search the Web` opens your browser | The answer in the list |
 
 The launcher finds files through Spotlight's index. So leave the indexing on, also if you give `cmd+space` to the launcher.
 
