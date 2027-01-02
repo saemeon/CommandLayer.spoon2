@@ -19,7 +19,7 @@
   "colors": {"version":"0.1.2","changed":"2027-01-02","code":"3a6b02b9e995"},
   "context": {"version":"0.1.1","changed":"2027-01-02","code":"a1ec11dd97e8"},
   "dates": {"version":"0.1.1","changed":"2027-01-02","code":"b929865dc5c8"},
-  "developer": {"version":"0.1.0","changed":"2027-01-02","code":"b1f66a14e7ec"},
+  "developer": {"version":"0.2.0","changed":"2027-01-02","code":"4ac2850d133c"},
   "displays": {"version":"0.1.0","changed":"2027-01-02","code":"0f402e949932"},
   "docker": {"version":"0.1.0","changed":"2027-01-02","code":"48c25a138eba"},
   "duckdb": {"version":"0.1.0","changed":"2027-01-02","code":"aa67393c96ee"},

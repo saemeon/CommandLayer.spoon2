@@ -11,7 +11,7 @@ const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
 const kernelSettings = require("./kernelsettings.js")
 const declarations = require("./declaration.js")
-const { check } = require("./checks.js")
+const { check, OF_LAUNCHER } = require("./checks.js")
 const { themeOf } = require("./theme.js")
 const schema = require("./schema.js")
 const pickerFields = require("./pickers.js")
@@ -474,6 +474,7 @@ function create(host, options = {}) {
             })),
             getKeybindings: () => keybindings.slice(),
             getRemovedKeybindings: () => removedKeybindings.slice(),
+            explainKey,
             getProblems: () => problems.slice(),
             isOpen: () => session !== null,
             getConfiguration: () => Object.entries(withChoices()).sort(([a], [b]) => a.localeCompare(b))
@@ -2290,6 +2291,25 @@ function create(host, options = {}) {
     }
 
     const chordOf = (key) => settingsFile.normalizeTap(key) ?? settingsFile.normalizeChord(key)
+
+    /**
+     * The entries of a key, and of the sequences that begin with it, the one that counts first. `fails` are the conditions
+     * that do not hold now, `by` the file that took the entry away, `depends` those on a row or the open list, which cannot be told here. Null for what is no key.
+     * @param {string} key The chord, in any spelling
+     * @param {Record<string, any>} ctx
+     */
+    async function explainKey(key, ctx) {
+        const chord = chordOf(key)
+        if (!chord) return null
+        const isOfList = (name) => OF_LAUNCHER.includes(name) || contextKeys.get(name)?.item || !(contextKeys.has(name) || staticContext.has(name) || name.startsWith("config."))
+        const found = [...removedKeybindings, ...keybindings].filter((entry) => entry.chord === chord || entry.chord.startsWith(`${chord} `)).reverse()
+        return Promise.all(found.map(async (entry) => {
+            const clauses = entry.when ? when.parts(entry.when) : []
+            await Promise.all(clauses.flatMap(when.keys).map((name) => contextValue(ctx, name)))
+            const depends = clauses.filter((clause) => when.keys(clause).some(isOfList))
+            return { ...entry, depends, fails: clauses.filter((clause) => !depends.includes(clause) && !when.evaluate(clause, lookup(ctx))) }
+        }))
+    }
 
     // The commands that a key held down has run, by the chord.
     const held = new Map()

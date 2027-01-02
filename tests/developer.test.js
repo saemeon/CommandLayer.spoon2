@@ -7,14 +7,15 @@ const { setup, tick, plugin } = require("./fakehost.js")
 const { shortValue } = plugin("developer")
 
 // `context` and `sources` are those of a plugin beside it; `cl` is that plugin's.
-function launcher({ context = {}, sources = {} } = {}) {
+function launcher({ context = {}, sources = {} } = {}, keybindings = []) {
     const calls = []
     let cl
-    const beside = (own) => { cl = own; return { name: "beside", context, sources } }
+    const beside = (own) => { cl = own; return { name: "beside", context, sources, commands: keybindings.length ? [{ id: "beside.old", title: "Old", run() {} }] : [] } }
     const made = setup([plugin("workbench"), plugin("hammerspoon"), beside, plugin("developer")], {
+        keybindings: JSON.stringify(keybindings),
         services: { hammerspoon: { openConsole: () => { calls.push("openConsole") } } },
     })
-    assert.deepEqual(made.problems, [])
+    if (!keybindings.length) assert.deepEqual(made.problems, [])
     return Object.assign(made, { calls, cl })
 }
 
@@ -28,12 +29,12 @@ async function ask({ kernel, host }, title) {
 const shown = (host) => host.view.rows.map((row) => [row.label, row.description])
 
 describe("developer", () => {
-    it("has five commands in the palette, no keys and nothing of its own in the root", async () => {
+    it("has six commands in the palette, no keys and nothing of its own in the root", async () => {
         const made = launcher()
         const own = made.kernel.getCommands().filter((command) => command.id.startsWith("developer."))
         assert.deepEqual(own.map((command) => `${command.category}: ${command.title}`), [
             "Developer: Show Logs", "Developer: Set Log Level…", "Developer: Inspect Context Keys",
-            "Developer: Show Performance", "Developer: Reset Performance",
+            "Developer: Explain Key…", "Developer: Show Performance", "Developer: Reset Performance",
         ])
         const { CODICONS } = plugin("codicons")
         for (const { id, icon } of own) assert.ok(CODICONS[icon?.symbol], id)
@@ -81,6 +82,34 @@ describe("developer", () => {
             await made.host.pick(label)
         }
         assert.deepEqual(made.host.alerts, ["late: here now", "none: No value"])
+    })
+
+    it("explains a key: what runs, what comes first, and which condition does not hold", async () => {
+        const made = launcher({ context: { front: async () => { await tick(); return "Mail" } } }, [
+            { key: "cmd+j", command: "beside.old" },
+            { key: "ctrl+alt+j", command: "beside.old", global: true },
+            { key: "ctrl+alt+j", command: "beside.old", when: "front == 'Mail'", args: { now: 1 }, global: true },
+            { key: "ctrl+alt+j", command: "beside.old", when: "viewItem == 'app' && front == 'Mail'" },
+            { key: "ctrl+alt+j", command: "beside.old", when: "front == 'Safari' && !(front == 'Mail')", global: true },
+            { key: "ctrl+alt+j m", command: "beside.old", global: true },
+            { key: "cmd+j", command: "-beside.old" },
+        ])
+        const of = async (key) => { await made.kernel.executeCommand("quickOpen.hide"); made.kernel.executeCommand("developer.explainKey", { key }); for (let i = 0; i < 6; i++) await tick(); return shown(made.host) }
+        const user = "keybindings.json"
+        assert.deepEqual(await of("Option+Ctrl+J"), [
+            ["Old", `Runs where viewItem == 'app' · In the open launcher · ${user}`],
+            ["⌃⌥J M  Old", `Runs · In every app · ${user}`],
+            ["Old", `Does not run, as this is not true now: front == 'Safari' && !(front == 'Mail') · In every app · ${user}`],
+            ["Old", `Runs · {"now":1} · In every app · ${user}`],
+            ["Old", `Does not run, as Old comes first · In every app · ${user}`],
+        ])
+        assert.deepEqual(await of("cmd+j"), [["Old", `Taken away by ${user} · In the open launcher · ${user}`]])
+        await made.host.pick("Old")
+        assert.deepEqual(made.host.alerts, [`Old: Taken away by ${user} · In the open launcher · ${user}`])
+        assert.deepEqual(await of("cmd+u"), [["The launcher has nothing for ⌘U", "If the key does something, it belongs to macOS or another app"]])
+        assert.deepEqual(await of("cmd+"), [['"cmd+" is not a key', "Write it as in keybindings.json, such as cmd+enter"]])
+        made.host.entryKeys = () => ["option+space"]
+        assert.equal((await of("alt+space"))[0][0], "Open the launcher")
     })
 
     it("shows only the length of the clipboard and of the selected text, in the row and in the alert", async () => {

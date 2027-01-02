@@ -21,7 +21,7 @@ Spotlight also uses `cmd+space`. Switch off "Show Spotlight search" first, in Sy
 
 An entry with a mistake, such as a field that is not in this table, is left out, and a message says what is wrong. `systemWide` of VS Code is called `global` here.
 
-If several entries have the same key, the last one whose condition is true runs.
+If several entries have the same key, the last one whose condition is true runs. `Explain Key…` says which one that is, and why another does not run.
 
 You can also set the key that opens the launcher in `init.js`, with `hotkeys: { enter: [["cmd"], "space"] }`. It replaces the default.
 
