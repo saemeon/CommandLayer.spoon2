@@ -18,7 +18,7 @@
  *
  * - A [placeholder](../configure/entries.md#placeholders) is written as one quoted word, so that no text can run as a command. Do not put quotes around it. Inside quotes, backticks, a comment, `$((…))` or a here-document the command does not run, and the launcher says so.
  * - `cmd` can also be a list: a program and its arguments, which no shell reads. Then a placeholder is put in as it is. So never put one into code, as in `["python3", "-c", "…"]`, `["osascript", "-e", "…"]` or the line for `ssh`: its text could run there. Give it as one more argument, which the code reads.
- * - `output`: `"alert"` shows the last line for a moment, `"window"` all of it.
+ * - `output`: `"alert"` shows the last line for a moment, `"window"` all of it. When the command fails, the last line of its error is shown.
  *
  * A command with more than one question asks them together, in a small window. `return` runs it, `escape` leaves it. `"form.enabled": false` asks one after the other in the launcher.
  *
@@ -42,6 +42,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.1 (2027-01-02): When a command line fails, the message has the last line of the error.
  * - 0.2.0 (2027-01-02): The `args` of a list can ask a question. One in its `cmd` is a problem that is shown.
  *
  * ## For keys and plugins of your own
@@ -56,6 +57,7 @@
 
 const { fill, fillArgs, fillShell, asker, keysOf, questionsOf, Left } = require("../lib/fill.js")
 const { page, escapeHtml } = require("../lib/html.js")
+const { reasonOf } = require("../lib/failed.js")
 
 // The element after `zsh -c` is a command line too, so a value in it is one quoted word.
 const isLine = (cmd, index) => index > 1 && /(^|\/)(ba|da|k|z)?sh$/.test(String(cmd[0])) && /^-[a-z]*c$/.test(String(cmd[index - 1]))
@@ -114,7 +116,7 @@ function plugin(cl) {
         }
         const result = await cl.exec(program, argv, cwd ? { cwd: cl.host.expand ? cl.host.expand(cwd) : cwd } : {})
         if (result.code !== 0) {
-            cl.alert(`Failed: ${name}`)
+            cl.alert(`Failed: ${name}\n${reasonOf(result)}`)
             cl.log("error", `${[program, ...argv].join(" ")}: ${result.stderr}`)
             return result
         }
@@ -205,7 +207,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "shell", displayName: "Shell Commands", version: "0.2.0",
+        name: "shell", displayName: "Shell Commands", version: "0.2.1",
         description: "Puts your own command lines into the launcher. Each one that you name in the settings is a row that runs, or a list of the lines it prints. They run in the background, without a terminal window.",
         categories: ["Your Own Entries"],
         configuration: {

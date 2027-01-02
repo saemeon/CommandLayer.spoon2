@@ -170,7 +170,7 @@ describe("requires", () => {
         assert.deepEqual([made.sent, made.ran], [["vpn up"], ["mount", "watch"]])
         withShare({ world: { requires: { "films.watch": ["shareOn"], "films.mount": ["vpnOn"] } }, lines: { "vpn up": () => ({ code: 1, stdout: "To sign in, open x\n" }) } })
         await run(made, "films.watch", 6)
-        assert.deepEqual([made.ran, made.host.alerts], [[], ["Starting Share…", "Starting VPN…", "Failed: VPN", "Share: VPN: To sign in, open x"]])
+        assert.deepEqual([made.ran, made.host.alerts], [[], ["Starting Share…", "Starting VPN…", "Failed: VPN\nTo sign in, open x", "Share: VPN: To sign in, open x"]])
         withShare({ boom: true, world: { requires: { "films.watch": ["shareOn"] } } })
         await run(made, "films.watch", 6)
         assert.deepEqual(made.host.alerts, ["Starting Share…", "Share: no such share"])

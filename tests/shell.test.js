@@ -40,6 +40,13 @@ describe("fill", () => {
         assert.equal(await fill("echo ${text} ${page} ${files}", (key) => items[key], shellQuote), "echo 'two words' 'u' '/a' '/b'")
     })
 
+    it("takes /raw in a link only", async () => {
+        const read = () => "a/b ?c=d"
+        assert.equal(await fill("x/${t:/raw}/${t}", read, encodeURIComponent), "x/a/b ?c=d/a%2Fb%20%3Fc%3Dd")
+        assert.equal(await fill("${t:/raw:/upcase}", read), "A/B ?C=D")
+        for (const escape of [shellQuote, appleScriptString]) await assert.rejects(fill("${t:/raw}", read, escape), /works only in a link/)
+    })
+
     it("writes a value as one shell word and as an AppleScript string", () => {
         assert.equal(shellQuote("it's; rm -rf ~"), "'it'\\''s; rm -rf ~'")
         assert.equal(appleScriptString('say "hi" \\ there'), '"say \\"hi\\" \\\\ there"')
@@ -74,7 +81,7 @@ describe("shell", () => {
         await kernel.executeCommand("shell.run", { cmd: "fail now", title: "Build" })
         await kernel.executeCommand("shell.run", { cmd: "  " })
         await kernel.executeCommand("shell.run", { cmd: [] })
-        assert.deepEqual(host.alerts, ["Failed: fail", "Failed: Build", "Shell: there is no command to run", "Shell: there is no command to run"])
+        assert.deepEqual(host.alerts, ["Failed: fail\nboom", "Failed: Build\nboom", "Shell: there is no command to run", "Shell: there is no command to run"])
         assert.equal(ran().length, 3)
         assert.match(host.logs.join("\n"), /fail now: boom/)
     })
