@@ -24,8 +24,13 @@
  *
  * Raycast asks whether to run a command that is opened by an address.
  *
+ * ## Script commands
+ *
+ * The plugin [Script Commands](scriptcommands.md) runs your script commands without Raycast. To let Raycast run them, name their folder in `raycast.scriptDirectories`. Raycast has to know the folder too: add it in Raycast's own settings.
+ *
  * ## Changelog
  *
+ * - 0.2.1 (2027-01-02): Shows the icon of a script command, and leaves out templates.
  * - 0.2.0 (2027-01-02): Sends a typed text to a command of Raycast, with `fallbackText` and `arguments`. AI Chat is in the list.
  *
  * ## For keys and plugins of your own
@@ -40,6 +45,7 @@
 "use strict"
 
 const { fillWhole, keysOf } = require("../lib/fill.js")
+const { scriptReader } = require("../lib/scriptcommands.js")
 
 const RAYCAST = "/Applications/Raycast.app"
 const ICON = { app: "com.raycast.macos" }
@@ -52,30 +58,10 @@ const COMMANDS = [
     { title: "Raycast: AI Chat", url: "raycast://extensions/raycast/ai/ai-chat", fallbackText: "${query}" },
 ]
 
-// Raycast reads a script's header from its first lines.
-const HEADER_LINES = 40
-
 const isText = (value) => typeof value === "string" && value.trim() !== ""
-
-/**
- * Reads the header of a script command: `@raycast.title Hello` in a `#`, `//` or `--` comment.
- * @param {string | null} text The script, null when it cannot be read
- * @returns {Record<string, string> | null} The fields by name, null without a title
- */
-function scriptHeader(text) {
-    /** @type {Record<string, string>} */
-    const header = {}
-    for (const line of (text ?? "").split("\n", HEADER_LINES)) {
-        const found = /@raycast\.(\w+)\s+(.*\S)/.exec(line)
-        if (found) header[found[1]] ??= found[2]
-    }
-    return header.title ? header : null
-}
 
 function plugin(cl) {
     const reported = new Set()
-    // Per folder: when it was changed, and the script commands in it.
-    const folders = new Map()
 
     const installed = () => cl.host.fs.exists(RAYCAST)
 
@@ -118,24 +104,10 @@ function plugin(cl) {
         })
     }
 
-    // The files are read again only when the folder changed.
-    function readFolder(folder) {
-        const modified = cl.host.fs.modified(folder)
-        const kept = folders.get(folder)
-        if (kept?.modified === modified) return kept.rows
-        const rows = []
-        for (const file of cl.host.fs.list(folder)) {
-            const header = file.startsWith(".") ? null : scriptHeader(cl.host.fs.read(`${folder}/${file}`))
-            if (!header) continue
-            const name = file.replace(/\.[^.]+$/, "")
-            rows.push(row(header.title, `raycast://script-commands/${encodeURIComponent(name)}`, {
-                description: header.packageName ? `Raycast script · ${header.packageName}` : "Raycast script",
-                icon: { symbol: "chevron.left.forwardslash.chevron.right" },
-            }))
-        }
-        folders.set(folder, { modified, rows })
-        return rows
-    }
+    const scriptsIn = scriptReader(cl.host)
+    const readFolder = (folder) => scriptsIn(folder).map(({ file, title, packageName, icon }) => row(title, `raycast://script-commands/${encodeURIComponent(file.replace(/\.[^.]+$/, ""))}`, {
+        description: packageName ? `Raycast script · ${packageName}` : "Raycast script", icon,
+    }))
 
     function scriptRows() {
         if (!installed()) return []
@@ -148,7 +120,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "raycast", displayName: "Raycast", version: "0.2.0",
+        name: "raycast", displayName: "Raycast", version: "0.2.1",
         description: "Opens commands of Raycast, also with a text that you type, and runs the script commands in your folders through Raycast. You need this only if you like a feature of Raycast better.",
         categories: ["Your Own Entries"],
         links: { Raycast: "https://www.raycast.com" },
