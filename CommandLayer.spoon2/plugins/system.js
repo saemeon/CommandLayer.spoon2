@@ -16,11 +16,15 @@
  *
  * Start Dictation picks the item of that name in the Edit menu of the app in front. An app without it cannot take dictation this way.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): The command `system.allowAccess` opens the page of System Settings for a permission.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `disk` (with `path`).
  * - Context keys: `isDark`, `showsHiddenFiles`, `stageManager`.
- * - `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy` with `{ text, isPrivate }`, where `isPrivate` keeps it out of clipboard histories, `system.paste` with `{ text }`, for files `{ paths }`, or `{ copied: true }` for what is on the clipboard already, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager`, `system.dismissNotifications`.
+ * - `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy` with `{ text, isPrivate }`, where `isPrivate` keeps it out of clipboard histories, `system.paste` with `{ text }`, for files `{ paths }`, or `{ copied: true }` for what is on the clipboard already, `system.allowAccess` with `{ id }`, which opens the page of System Settings for a permission, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager`, `system.dismissNotifications`.
  */
 
 // macOS itself: opening and revealing things, the clipboard, sleep, restart and the lock, the trash,
@@ -204,12 +208,13 @@ function plugin(cl) {
     }
 
     return {
-        name: "system", displayName: "System", version: "0.1.0",
+        name: "system", displayName: "System", version: "0.1.1",
         description: "Locks, sleeps, restarts and shuts down the Mac, and logs out. Switches dark mode, hidden files and Stage Manager. Empties the trash, ejects disks, closes notifications and starts dictation. Opens an item with an app you choose.",
         categories: ["The Mac"],
         permissions: { "Control of Other Apps": "to close notifications and to start dictation", Automation: "of Finder and System Events, for the trash, hidden files, dark mode, restart, shut down and log out" },
         commands: [
             { id: "system.open", run: (args) => open(args, "open", false) },
+            { id: "system.allowAccess", run: ({ id }) => cl.host.permissions.request(id) },
             { id: "system.reveal", run: (args) => open(args, "reveal", true) },
             {
                 id: "system.openWith", title: "Open With…", description: "Opens the item with an app that you pick.", category: "File", icon: { symbol: "arrow.up.forward.app" },

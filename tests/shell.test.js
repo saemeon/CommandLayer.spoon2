@@ -116,10 +116,12 @@ describe("applescript", () => {
         assert.equal(await kernel.executeCommand("applescript.run", { script: "fail", title: "Tidy" }), undefined)
         await kernel.executeCommand("applescript.run", { script: "fail" })
         await kernel.executeCommand("applescript.run", { script: "error -1743" })
+        await tick()
+        assert.deepEqual([host.view.placeholder, host.labels()], ["macOS does not let Hammerspoon 2 control the app", ["Open Automation in System Settings"]])
+        await host.escape()
         await kernel.executeCommand("applescript.run", { script: " " })
         assert.deepEqual(host.alerts, [
-            "Failed: Tidy", "Failed: AppleScript",
-            "Allow Hammerspoon 2 to control the app: System Settings > Privacy & Security > Automation", "AppleScript: there is no script to run",
+            "Failed: Tidy", "Failed: AppleScript", "AppleScript: there is no script to run",
         ])
         assert.equal(ran().length, 3)
         assert.match(host.logs.join("\n"), /Tidy: boom/)

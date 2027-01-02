@@ -1,6 +1,7 @@
 /**
  * ## Changelog
  *
+ * - 0.2.1 (2027-01-02): When macOS does not allow it, the launcher offers to open the right page of System Settings.
  * - 0.2.0 (2027-01-02): A command that could not start says so to the command that ran it.
  *
  * ## For keys and plugins of your own
@@ -12,6 +13,7 @@
 
 "use strict"
 
+const { sayRefused, NOT_ALLOWED } = require("../lib/access.js")
 // Single quotes take everything as it is but a single quote, which closes, is written
 // escaped, and opens again.
 const quote = (value) => `'${String(value).replace(/'/g, "'\\''")}'`
@@ -22,7 +24,7 @@ const appleScriptString = (text) => `"${String(text).replace(/\\/g, "\\\\").repl
 // What a command gives back that did not start.
 const FAILED = { code: 1 }
 
-const AUTOMATION = "Allow Hammerspoon 2 to control Terminal: System Settings > Privacy & Security > Automation"
+const AUTOMATION = "macOS does not let Hammerspoon 2 control Terminal"
 
 const withCommand = (args, shell, line, separator) => [...args, ...separator, shell, "-lc", line]
 
@@ -131,7 +133,7 @@ function plugin(cl) {
             const script = `tell application "Terminal"\n  activate\n  do script ${appleScriptString(typed)}\nend tell`
             const result = await cl.exec("/usr/bin/osascript", ["-e", script])
             // -1743 and -1744: macOS did not let the app control Terminal.
-            if (result.code !== 0 && /-174[34]/.test(result.stderr)) cl.alert(AUTOMATION)
+            if (result.code !== 0 && NOT_ALLOWED.test(result.stderr)) sayRefused(cl, "automation", AUTOMATION)
             else if (result.code !== 0) cl.alert(`Failed: ${what}`)
             return result.code === 0 ? undefined : FAILED
         }
@@ -141,7 +143,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "terminal", displayName: "Terminal", version: "0.2.0",
+        name: "terminal", displayName: "Terminal", version: "0.2.1",
         description: "Opens folders and runs commands in the terminal app that you choose here: Terminal, WezTerm, kitty or Alacritty.",
         categories: ["Developer Tools"],
         permissions: { Automation: "of Terminal, when it is the terminal you choose" },

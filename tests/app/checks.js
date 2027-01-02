@@ -116,7 +116,7 @@ module.exports = {
     },
 
     "voice: what is dictated is pasted": async ({ launch, until }) => {
-        const { host, kernel } = launch(["workbench", "voice"], { runs: ["voice.dictate"], settings: { "voice.words": ["Zotero"], "voice.mute": true } })
+        const { host, kernel } = launch(["workbench", "voice"], { runs: ["voice.dictate"], settings: { "voice.words": ["Zotero"], "voice.mute": true, "voice.confirm": false } })
         kernel.executeCommand("voice.dictate")
         const { words, mute } = await until("the listener", () => host.listening)
         equal([words, mute], [["Zotero"], true])
@@ -252,7 +252,7 @@ module.exports = {
         await until("the row", () => host.labels()[0] === "macOS does not let Hammerspoon read Safari")
         await host.pick(0)
         await until("the pick", () => host.picked.length)
-        equal(host.picked, [{ id: "files.allowAccess", args: { id: "fullDiskAccess" } }])
+        equal(host.picked, [{ id: "system.allowAccess", args: { id: "fullDiskAccess" } }])
     },
 
     "own list: the lines of a command are rows, and a pick copies one": async ({ launch, until, files }) => {
@@ -356,14 +356,15 @@ module.exports = {
         try {
             const { host, kernel, row } = launch(["workbench", "system"], { runs: ["system.eject"] })
             hs.fs.write(`${disk}/open.txt`, "in use")
-            // Something has the file open for two seconds.
-            const busy = mac.exec("/bin/sh", ["-c", 'exec /bin/sleep 2 < "$1"', "sh", `${disk}/open.txt`])
+            // Something has the file open for five seconds, as the Mac can be busy.
+            const busy = mac.exec("/bin/sh", ["-c", 'exec /bin/sleep 5 < "$1"', "sh", `${disk}/open.txt`])
             for (const wanted of [`${name} stays: `, `${name} can be removed`]) {
                 kernel.executeCommand("system.eject", {})
                 await row(name)
                 await host.pick(name)
                 await until("the answer", () => host.alerts.length, 20)
-                equal(host.alerts.pop().startsWith(wanted), true)
+                const said = host.alerts.pop()
+                if (!said.startsWith(wanted)) fail(`said "${said}", not "${wanted}…"`)
                 await busy
             }
             equal(mac.fs.exists(disk), false)
@@ -641,7 +642,7 @@ module.exports = {
     },
 
     "voice: what is dictated can be changed in the launcher first": async ({ launch, until }) => {
-        const { host, kernel } = launch(["workbench", "voice"], { runs: ["voice.dictate"], settings: { "voice.confirm": true } })
+        const { host, kernel } = launch(["workbench", "voice"], { runs: ["voice.dictate"] })
         kernel.executeCommand("voice.dictate")
         await until("the listener", () => host.listening)
         await host.say("Two words.")

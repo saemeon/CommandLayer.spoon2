@@ -188,9 +188,10 @@ describe("browser", () => {
         const refusal = { code: 1, stderr: "execution error: Not authorized to send Apple events to Brave Browser. (-1743)" }
         const made = launcher({ answer: { onTab: refusal, tabs: refusal } })
         await open(made, "tabs ")
+        await tick()
+        assert.deepEqual(made.host.labels(), ["macOS does not let Hammerspoon 2 control the browser"])
         await made.kernel.executeCommand("browser.goToTab", { tab: { kind: "tab", url: "https://example.org/a", browser: BRAVE } })
-        assert.equal(made.host.alerts.length, 1)
-        assert.match(made.host.alerts[0], /Automation/)
+        assert.deepEqual(made.host.alerts, ["macOS does not let Hammerspoon 2 control the browser. The list Tabs leads to the setting"])
         assert.deepEqual(made.calls, [["open", "https://example.org/a", {}]])
     })
 
@@ -305,16 +306,16 @@ describe("browser", () => {
         assert.deepEqual(made.calls, [["open", "https://search.example/?q=zzqq%20caf%C3%A9%20%26%20tea&x=1", {}]])
     })
 
-    it("says once when macOS does not let it read the bookmarks, and reads them when it does", async () => {
+    it("leads to the setting when macOS does not let it read the bookmarks, and reads them when it does", async () => {
         const made = launcher()
         made.state.modified[FILE] = 1
         made.state.unreadable = true
         for (let i = 0; i < 2; i++) {
             await open(made, "bookmarks ")
-            assert.deepEqual(made.host.labels(), ["No bookmarks"])
+            assert.deepEqual(made.host.view.rows.map(({ label, enabled }) => [label, enabled]), [["macOS does not let Hammerspoon 2 read Brave's bookmarks", true]])
             await made.host.escape()
         }
-        assert.deepEqual(made.host.alerts, ["Could not read Brave's bookmarks. Allow Hammerspoon 2: System Settings > Privacy & Security > Full Disk Access"])
+        assert.deepEqual(made.host.alerts, [])
         made.state.unreadable = false
         await open(made, "bookmarks ")
         assert.equal(made.host.labels()[0], "Wiki")
@@ -436,15 +437,12 @@ describe("browser", () => {
         assert.deepEqual(made.host.labels(), ["New page", "Old page in Chrome", "Older"])
     })
 
-    it("says once when the history cannot be read, and never what is in it", async () => {
+    it("leads to the setting when macOS guards the history, says once when it cannot be read, and never what is in it", async () => {
         const made = launcher({ modified: { [HISTORY]: 5 } })
         made.state.history[HISTORY] = { code: 1, stderr: "cp: History: Operation not permitted" }
         await open(made, "history ")
-        assert.deepEqual(made.host.labels(), ["No history"])
-        await made.host.escape()
-        await open(made, "history ")
-        assert.equal(made.host.alerts.length, 1)
-        assert.match(made.host.alerts[0], /^Could not read Brave's history\. .*Full Disk Access$/)
+        await tick()
+        assert.deepEqual([made.host.labels(), made.host.alerts], [["macOS does not let Hammerspoon 2 read Brave's history"], []])
         const broken = launcher({ modified: { [HISTORY]: 5 } })
         broken.state.history[HISTORY] = { stdout: "secret.example" }
         await open(broken, "history ")

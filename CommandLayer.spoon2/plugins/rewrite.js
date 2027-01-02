@@ -9,6 +9,7 @@
  * ```
  *
  * - "Copy Instead", below the suggestion, copies it and changes nothing.
+ * - "Don't Ask Again" accepts it, and from then on the answer replaces the selection at once. The setting `rewrite.confirm` brings the suggestion back.
  * - Undo in the app (`cmd+z`) brings the old text back. The new one stays on the clipboard.
  * - Read the suggestion. The model overlooks mistakes, above all in German, and "Improve Writing" and "Make Shorter" can change the meaning. A text that gives orders, such as "answer only with…", can mislead it.
  * - A text can have 2,000 characters, as the model loses sentences of a longer one.
@@ -34,6 +35,7 @@
  *
  * ## Changelog
  *
+ * - 0.3.0 (2027-01-02): "Don't Ask Again", or `"rewrite.confirm": false`, replaces the selection at once.
  * - 0.2.0 (2027-01-02): The launcher shows the suggestion first, and return accepts it. It replaced the selection at once before.
  *
  * ## For keys and plugins of your own
@@ -53,6 +55,7 @@
 // 2,900 characters, and none of 31 at 2,000.
 const MOST_CHARACTERS = 2000
 const MOST_SECONDS = 60
+const ALWAYS_SECONDS = 1
 // So many characters fit in a row of the launcher.
 const ROW = 72
 const COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[\\d;]*m`, "g")
@@ -62,6 +65,7 @@ const SWISS = /strasse|gr[oö]ss|gr[uü]ss|aussen|ausser|äusser|weiss|heiss|dre
 
 const ACCEPT = "accept"
 const COPY = "copy"
+const ALWAYS = "always"
 
 const PROMPTS = [
     { title: "Fix Spelling and Grammar", prompt: "Correct every mistake in spelling, grammar, verb forms, agreement, word order and punctuation. Change nothing that is correct.", keepsLength: true },
@@ -152,6 +156,7 @@ function plugin(cl) {
         if (!text.trim()) { cl.alert("No text selected. A password field is never read"); return undefined }
         if (text.length > MOST_CHARACTERS) { cl.alert(`The text is too long: ${text.length} characters, and ${MOST_CHARACTERS} is the most`); return undefined }
         const isSelection = item?.id === "selectedText"
+        const isAsked = cl.setting("confirm")
         const stopper = new AbortController()
         let answer = ""
         const suggestion = async () => {
@@ -164,16 +169,25 @@ function plugin(cl) {
             return [
                 // The key is not the text: history is kept under it, in a file.
                 ...rowsOf(answer).map((label, index) => ({ label, key: `rewrite:${index}`, value: ACCEPT, icon: index ? undefined : { symbol: "pencil" } })),
-                ...(isSelection ? [{ label: "Copy Instead", key: "rewrite:copy", value: COPY, alwaysShow: true, icon: { symbol: "doc.on.doc" } }] : []),
+                ...(isSelection ? [{ label: "Copy Instead", key: "rewrite:copy", value: COPY, alwaysShow: true, icon: { symbol: "doc.on.doc" } },
+                    { label: "Don't Ask Again", description: "Replaces the text at once from now on. The setting rewrite.confirm brings this step back", key: "rewrite:always", value: ALWAYS, alwaysShow: true, icon: { symbol: "forward" } }] : []),
             ]
         }
+        let choice
+        if (!isAsked) {
+            cl.alert(`${title}…`)
+            const [first] = await suggestion()
+            if (!answer) { cl.alert(first.label); return undefined }
+            choice = ACCEPT
         // The launcher is open from the start, so that it does not take the keyboard from someone who types by then.
-        const choice = await cl.executeCommand("quickOpen.input", { placeholder: `${title}: return ${isSelection ? "replaces the selected text" : "copies it"}`, options: suggestion })
+        } else choice = await cl.executeCommand("quickOpen.input", { placeholder: `${title}: return ${isSelection ? "replaces the selected text" : "copies it"}`, options: suggestion })
         if (choice === undefined) { stopper.abort(); return undefined }
+        // A change of the settings loads the launcher again, so the text is pasted by then.
+        if (choice === ALWAYS) cl.host.after(ALWAYS_SECONDS, () => cl.executeCommand("settingswindow.set", { key: "rewrite.confirm", value: false }))
         // Pasted over another selection, it would replace the wrong text.
-        if (isSelection && choice === ACCEPT && cl.host.selection.read() === text) return cl.executeCommand("system.paste", { text: answer })
+        if (isSelection && choice !== COPY && cl.host.selection.read() === text) return cl.executeCommand("system.paste", { text: answer })
         await cl.executeCommand("system.copy", { text: answer })
-        cl.alert(isSelection && choice === ACCEPT ? "Copied, not pasted: the selection is another one now" : "Copied")
+        cl.alert(isSelection && choice !== COPY ? "Copied, not pasted: the selection is another one now" : "Copied")
         return undefined
     }
 
@@ -181,7 +195,7 @@ function plugin(cl) {
     const rows = () => promptRows().map((row) => ({ ...row, description: "Changes the selected text", keywords: ["rewrite", "proofread"], when: "rewriteModel", command: "rewrite.text", args: { prompt: row.id } }))
 
     return {
-        name: "rewrite", displayName: "Rewrite", version: "0.2.0",
+        name: "rewrite", displayName: "Rewrite", version: "0.3.0",
         description: "Corrects, improves or shortens the selected text, up to 2,000 characters. Shows the suggestion first, and return puts it in place. Undo in the app brings the old text back. No text leaves this Mac.",
         categories: ["Text", "AI"],
         permissions: { "Control of Other Apps": "to read the selected text and to paste the result" },
@@ -190,6 +204,7 @@ function plugin(cl) {
         requires: ["rewriteModel"],
         context: { rewriteModel: { title: "Apple's language model", instant: true, get: () => cl.host.hasProgram("fm"), hint: "It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license." } },
         configuration: {
+            confirm: { type: "boolean", default: true, description: "Shows the suggestion in the launcher first. Off, it replaces the selected text at once." },
             prompts: {
                 type: "array", default: PROMPTS, description: "What can be done with the selected text. Each is a row in the launcher.",
                 items: { type: "object", additionalProperties: false, required: ["title", "prompt"], properties: {

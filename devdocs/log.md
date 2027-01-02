@@ -2252,3 +2252,9 @@ Owner asked whether a profile could be a plugin, with a core that only gets the 
 - In place of "It should do what other launchers do, and more": the goal is a launcher with almost no restrictions ("openly configurable and extensible").
 - The quick start is directly after the picture. "Under the hood" is gone, as "How it works" has the same.
 - "How it works" is in the group Use, since it explains the words that users meet. "What a command requires" has a page of its own. "Write a plugin" is in two pages: what a first plugin needs, and `docs/write/more.md`.
+
+## [2027-01-02] decision | A text that a model or the microphone made is confirmed by default
+The owner: "generally make confirm the default more in general. and maybe give a hint that it can be made auto". `rewrite.confirm` and `voice.confirm` are on at first. Each step says how to switch it off: "Don't Ask Again", as in VS Code, for a rewritten text, and the line below the field for a dictated one. A command with one sure result, such as Format JSON, still does it at once.
+
+## [2027-01-02] decision | Blocked access leads to its setting
+macOS asks once. After a "no", a list has a row that opens the page of System Settings, and a command that failed offers the same in the launcher (`lib/access.js`). Where macOS keeps a "no" to data from other apps, which Maccy's history needs, Apple does not say; the row opens Files & Folders and names the way that should work: quit Hammerspoon 2 and open it again.

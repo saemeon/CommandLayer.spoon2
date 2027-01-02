@@ -7,6 +7,10 @@
  * ]
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): When macOS does not allow it, the launcher offers to open the right page of System Settings.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `appleScript`.
@@ -17,9 +21,10 @@
 
 "use strict"
 
+const { sayRefused, NOT_ALLOWED } = require("../lib/access.js")
 const { fill, asker, Left, appleScriptString } = require("../lib/fill.js")
 
-const AUTOMATION = "Allow Hammerspoon 2 to control the app: System Settings > Privacy & Security > Automation"
+const AUTOMATION = "macOS does not let Hammerspoon 2 control the app"
 
 function plugin(cl) {
     /**
@@ -45,7 +50,8 @@ function plugin(cl) {
         const result = await cl.exec("/usr/bin/osascript", ["-e", filled])
         if (result.code === 0) return result.stdout.replace(/\r?\n$/, "")
         // -1743 and -1744: macOS did not let the app control the other one.
-        cl.alert(/-174[34]/.test(result.stderr) ? AUTOMATION : `Failed: ${title ?? "AppleScript"}`)
+        if (NOT_ALLOWED.test(result.stderr)) sayRefused(cl, "automation", AUTOMATION)
+        else cl.alert(`Failed: ${title ?? "AppleScript"}`)
         cl.log("error", `${title ?? "script"}: ${result.stderr}`)
         return undefined
     }
@@ -58,7 +64,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "applescript", displayName: "AppleScript", version: "0.1.0",
+        name: "applescript", displayName: "AppleScript", version: "0.1.1",
         description: "Runs AppleScripts. Each script that you name in the settings is a row in the launcher. Keys and other plugins can run one too. macOS's own osascript does the work.",
         categories: ["Your Own Entries"],
         links: { AppleScripts: "https://support.apple.com/guide/script-editor/welcome/mac" },

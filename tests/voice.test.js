@@ -188,7 +188,7 @@ describe("voice", () => {
     it("dictates into the app in front, and runs nothing of what was said", async () => {
         const pasted = []
         const system = () => ({ name: "system", commands: [{ id: "system.paste", title: "Paste", palette: false, run: ({ text }) => { pasted.push(text) } }] })
-        const made = world({ heard: { text: " Dark mode \n" }, extra: [system] })
+        const made = world({ heard: { text: " Dark mode \n" }, extra: [system], settings: { "voice.confirm": false } })
         const { run, released } = made.kernel.getCommands().find(({ id }) => id === "voice.dictate")
         assert.ok(run)
         made.kernel.executeCommand("voice.dictate")
@@ -205,11 +205,11 @@ describe("voice", () => {
         assert.deepEqual([pasted.length, silent.host.alerts], [1, ["Nothing heard"]])
     })
 
-    it("shows what was dictated in the launcher first with voice.confirm, where it can be changed", async () => {
+    it("shows what was dictated in the launcher first, where it can be changed", async () => {
         for (const [leave, wanted] of [[(host) => host.pick(0), ["Two words."]], [async (host) => { await host.type("Three words."); await host.pick(0) }, ["Three words."]], [(host) => host.escape(), []]]) {
             const pasted = []
             const system = () => ({ name: "system", commands: [{ id: "system.paste", title: "Paste", palette: false, run: ({ text }) => { pasted.push(text) } }] })
-            const made = world({ heard: { text: "Two words." }, extra: [system], settings: { "voice.confirm": true } })
+            const made = world({ heard: { text: "Two words." }, extra: [system] })
             made.kernel.executeCommand("voice.dictate")
             await wait()
             made.kernel.executeCommand("voice.dictate")
@@ -238,7 +238,7 @@ describe("voice", () => {
             await wait()
             return { given, pasted, alerts: host.alerts, problems: kernel.getProblems() }
         }
-        const all = { "voice.words": ["Zotero"], "voice.replace": { cordo: "Quarto" }, "voice.cleanUp": true, "voice.mute": true }
+        const all = { "voice.words": ["Zotero"], "voice.replace": { cordo: "Quarto" }, "voice.cleanUp": true, "voice.mute": true, "voice.confirm": false }
         // The text is there also when the clean-up failed, and why is said.
         assert.deepEqual(await use("voice.dictate", all), { given: [{ words: ["Zotero"], replace: { cordo: "Quarto" }, cleanUp: true, mute: true }], pasted: ["Quarto"], alerts: ["Not cleaned up: the model is not there"], problems: [] })
         assert.deepEqual((await use("voice.dictate", {})).given, [{}])

@@ -18,7 +18,11 @@
  *
  * The copies are not in the first list. `maccy.showInFirstList` puts the ones that match there, once you typed three letters. An old password can then appear while you look for something else.
  *
- * **The permission.** Maccy's history is in a folder that macOS protects. When you open the list for the first time, macOS asks whether Hammerspoon 2 may access data from other apps. Without your yes the list says that it may not read the history. macOS can ask again after Hammerspoon 2 was quit. Full Disk Access also allows it, but gives Hammerspoon far more than this list needs.
+ * **The permission.** Maccy's history is in a folder that macOS protects. When you open the list for the first time, macOS asks whether Hammerspoon 2 may access data from other apps. Without your yes the list says that it may not read the history, and return opens System Settings. macOS can ask again after Hammerspoon 2 was quit. Full Disk Access also allows it, but gives Hammerspoon far more than this list needs.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): When macOS does not allow it, the row in the list opens System Settings.
  *
  * ## For keys and plugins of your own
  *
@@ -31,6 +35,8 @@
 // Maccy watches the clipboard and keeps what was copied. Nothing is written to its data.
 
 "use strict"
+
+const { refusedRow } = require("../lib/access.js")
 
 const MACCY = "/Applications/Maccy.app"
 const STORE = "~/Library/Containers/org.p0deje.Maccy/Data/Library/Application Support/Maccy/Storage.sqlite"
@@ -75,7 +81,7 @@ const pictureQuery = (id) => `select ZTYPE as type, base64(ZVALUE) as value from
 const INSTALL = "brew install --cask maccy"
 const WRONG = {
     none: ["Maccy has no history yet", "Open Maccy and copy something"],
-    refused: ["macOS does not let Hammerspoon 2 read Maccy's history", "Quit Hammerspoon 2, open it again and allow it to access data from other apps"],
+    refused: ["macOS does not let Hammerspoon 2 read Maccy's history", "Quit Hammerspoon 2 and open it again, so that macOS asks. Or open Files & Folders in System Settings"],
     unknown: ["This version of Maccy keeps its history in another form", "Use Clipboard History, which opens Maccy's own window"],
     failed: ["Maccy's history could not be read", "Use Clipboard History, which opens Maccy's own window"],
     missing: ["Maccy is not installed", INSTALL],
@@ -234,6 +240,7 @@ function plugin(cl) {
     const history = (text, ctx) => withCopies(ctx, ({ rows, wrong }) => {
         if (!wrong) return matching(rows, text)
         const [label, description] = WRONG[wrong]
+        if (wrong === "refused") return [refusedRow("filesAndFolders", label, description)]
         return [{ key: "maccy:wrong", label, description, enabled: false, icon: { symbol: "exclamationmark.triangle" } }]
     })
 
@@ -272,7 +279,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "maccy", displayName: "Maccy", version: "0.1.0",
+        name: "maccy", displayName: "Maccy", version: "0.1.1",
         description: "Lists what you copied before, and pastes it again. The app Maccy keeps the copies, and the launcher only reads them: macOS asks whether Hammerspoon may read Maccy's data. Opens Maccy's own window too.",
         categories: ["Text"],
         permissions: { "Control of Other Apps": "to paste", "Data from Other Apps": "to read what Maccy keeps" },

@@ -11,6 +11,10 @@
  *
  * Notes has to run for this, so macOS starts it when you open the list. macOS asks once whether Hammerspoon 2 may control it.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): When macOS does not allow it, a row in the list opens the right page of System Settings.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `note`.
@@ -35,7 +39,7 @@ const NEW_SCRIPT = `tell application "Notes"
 show (make new note with properties {body:\${body}})
 activate
 end tell`
-const AUTOMATION = "Allow Hammerspoon 2 to control Notes: System Settings > Privacy & Security > Automation"
+const { refusedRow, NOT_ALLOWED } = require("../lib/access.js")
 
 /** A text as the HTML that Notes takes, a line each. Notes makes the first line the title. */
 const htmlOf = (text) => text.trim().split(/\r?\n/).map((line) => {
@@ -56,8 +60,9 @@ function plugin(cl) {
             const { code, stdout, stderr } = await cl.exec("/usr/bin/osascript", ["-l", "JavaScript", "-e", LIST_SCRIPT])
             reading = null
             if (code !== 0) {
-                cl.alert(/-174[34]/.test(stderr) ? AUTOMATION : "Could not read the list of notes")
                 cl.log("error", `list: ${stderr}`)
+                if (NOT_ALLOWED.test(stderr)) return [refusedRow("automation", "macOS does not let Hammerspoon 2 control Notes")]
+                cl.alert("Could not read the list of notes")
                 return kept ?? []
             }
             if (kept && stdout === last) return kept
@@ -86,7 +91,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "notes", displayName: "Notes", version: "0.1.0",
+        name: "notes", displayName: "Notes", version: "0.1.1",
         description: "Finds the notes of Apple's Notes app by their title and opens one. Makes a new note from what you type or from the selected text. It never reads the text of a note. macOS asks you to allow it.",
         categories: ["Notes and Papers"],
         permissions: { Automation: "of Notes" },

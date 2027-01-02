@@ -65,8 +65,7 @@ describe("notes", () => {
         const made = launcher()
         made.state.list = { code: 1, stderr: "execution error: Error: Error: Not authorized to send Apple events to Notes. (-1743)" }
         await made.open()
-        assert.match(made.alerts.join(), /Automation/)
-        assert.deepEqual(made.host.labels(), ["No notes"])
+        assert.deepEqual([made.alerts, made.host.labels()], [[], ["macOS does not let Hammerspoon 2 control Notes"]])
     })
 
     it("asks for all titles at once, the note changed last first, and for no text", () => {

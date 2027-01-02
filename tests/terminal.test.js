@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, plugin } = require("./fakehost.js")
+const { setup, tick, plugin } = require("./fakehost.js")
 
 const WEZTERM = "/opt/homebrew/bin/wezterm"
 
@@ -59,7 +59,12 @@ describe("terminal", () => {
         const { kernel, host } = launcher()
         host.answers = () => ({ code: 1, stderr: "execution error: Not authorized to send Apple events to Terminal. (-1743)" })
         await kernel.executeCommand("terminal.run", { cmd: "ls", target: "/r" })
-        assert.match(host.alerts[0], /Automation/)
+        await tick()
+        assert.deepEqual([host.view.placeholder, host.labels()], ["macOS does not let Hammerspoon 2 control Terminal", ["Open Automation in System Settings"]])
+        const opened = []
+        host.permissions = { request: async (id) => { opened.push(id) } }
+        await host.pick(0)
+        assert.deepEqual(opened, ["automation"])
     })
 
     it("spawns in a running WezTerm and brings it to the front", async () => {

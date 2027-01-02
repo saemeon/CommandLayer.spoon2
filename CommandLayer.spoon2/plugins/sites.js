@@ -23,6 +23,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): When macOS does not allow it, the launcher offers to open the right page of System Settings.
  * - 0.1.1 (2027-01-02): The code that makes an id from a name is shared with Tasks; nothing changes for you.
  *
  * ## For keys and plugins of your own
@@ -38,6 +39,7 @@
 
 "use strict"
 
+const { sayRefused, NOT_ALLOWED } = require("../lib/access.js")
 const jsonc = require("../lib/jsonc.js")
 const { slug, clausePattern } = require("../lib/slug.js")
 const { appleScriptString } = require("../lib/fill.js")
@@ -46,7 +48,7 @@ const FOLDER = "sites"
 const SITE_FIELDS = ["name", "match", "commands"]
 const COMMAND_FIELDS = ["title", "keys", "js"]
 
-const AUTOMATION = "Allow Hammerspoon 2 to control the browser: System Settings > Privacy & Security > Automation"
+const AUTOMATION = "macOS does not let Hammerspoon 2 control the browser"
 const ALLOW_JAVASCRIPT = "Allow JavaScript in the browser: View > Developer > Allow JavaScript from Apple Events"
 
 const MODIFIERS = { cmd: "cmd", command: "cmd", meta: "cmd", ctrl: "ctrl", control: "ctrl", alt: "alt", option: "alt", opt: "alt", shift: "shift" }
@@ -170,7 +172,7 @@ function plugin(cl) {
         const result = await cl.exec("/usr/bin/osascript", ["-e", javascriptScript(bundle), "--", js])
         if (result.code === 0) return
         // -1743 and -1744: macOS did not let the app control the browser.
-        if (/-174[34]/.test(result.stderr)) cl.alert(AUTOMATION)
+        if (NOT_ALLOWED.test(result.stderr)) sayRefused(cl, "automation", AUTOMATION)
         else if (/JavaScript through AppleScript/i.test(result.stderr)) cl.alert(ALLOW_JAVASCRIPT)
         else cl.alert(`Failed: ${title}`)
         cl.log("error", `${title}: ${result.stderr}`)
@@ -210,7 +212,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "sites", displayName: "Site Commands", version: "0.1.1",
+        name: "sites", displayName: "Site Commands", version: "0.1.2",
         description: "Adds commands for one web page: a key of the page, or a script to run in it, for which the browser has to be a Chromium one. You write them in files in the folder sites, beside settings.json.",
         categories: ["Web", "Your Own Entries"],
         permissions: { "Control of Other Apps": "to press a key of the page", Automation: "of the browser, to run a script in the page" },

@@ -287,7 +287,7 @@ describe("maccy's history", () => {
         for (const [options, label] of cases) {
             const made = withHistory(options)
             await made.open()
-            assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.enabled]), [[label, false]])
+            assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.enabled]), [[label, label.startsWith("macOS")]])
             assert.ok(made.host.view.rows[0].description)
             assert.deepEqual(made.host.logs, [])
         }

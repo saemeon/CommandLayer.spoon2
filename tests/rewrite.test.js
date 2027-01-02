@@ -9,9 +9,9 @@ const FIX = "Fix Spelling and Grammar"
 const TEXT = "I has a cat."
 
 // `answer` is what fm prints. `later` is what is selected once it has answered.
-function launcher({ text = TEXT, later = text, answer = "I have a cat.\n", result = {}, settings = {}, hasFm = true } = {}) {
+function launcher({ text = TEXT, later = text, answer = "I have a cat.\n", result = {}, settings = {}, hasFm = true, more = [] } = {}) {
     const state = { written: [], keys: [], timers: [], answered: false }
-    const made = setup([plugin("workbench"), plugin("system"), plugin("selection"), plugin("rewrite")], {
+    const made = setup([plugin("workbench"), plugin("system"), plugin("selection"), plugin("rewrite"), ...more], {
         settings: JSON.stringify(settings),
         services: {
             hasProgram: (name) => name !== "fm" || hasFm,
@@ -50,7 +50,7 @@ describe("rewrite", () => {
         const made = launcher({ text, answer: "It rained all day.\n\nWe went home." })
         made.start()
         await settle()
-        assert.deepEqual([made.host.labels(), made.host.view.placeholder], [["It rained all day.", "We went home.", "Copy Instead"], `${FIX}: return replaces the selected text`])
+        assert.deepEqual([made.host.labels(), made.host.view.placeholder], [["It rained all day.", "We went home.", "Copy Instead", "Don't Ask Again"], `${FIX}: return replaces the selected text`])
         untouched(made)
         await made.host.pick("We went home.")
         await settle()
@@ -70,6 +70,26 @@ describe("rewrite", () => {
         await left.host.escape()
         await settle()
         untouched(left)
+    })
+
+    it("replaces the text at once without rewrite.confirm, which Don't Ask Again switches off", async () => {
+        const made = launcher({ settings: { "rewrite.confirm": false } })
+        await made.start()
+        assert.deepEqual([made.host.shows, made.state.written, made.state.keys, made.host.alerts], [0, ["I have a cat."], ["cmd+v"], [`${FIX}…`]])
+        const same = launcher({ settings: { "rewrite.confirm": false }, answer: TEXT })
+        await same.start()
+        untouched(same)
+        assert.equal(same.host.alerts.at(-1), "Nothing to change")
+        const set = []
+        const asked = launcher({ more: [() => ({ name: "settingswindow", commands: [{ id: "settingswindow.set", run: (args) => { set.push(args) } }] })] })
+        asked.start()
+        await settle()
+        await asked.host.pick("Don't Ask Again")
+        await settle()
+        assert.deepEqual([asked.state.keys, set], [["cmd+v"], []])
+        asked.state.timers.find(({ seconds }) => seconds === 1).run()
+        await settle()
+        assert.deepEqual(set, [{ key: "rewrite.confirm", value: false }])
     })
 
     it("stops the model when the launcher is left before the answer", async () => {

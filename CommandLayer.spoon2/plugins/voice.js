@@ -42,21 +42,21 @@
  *
  * It waits twice as long for you to go on, and stops after five minutes. The text is pasted at the end, so it stays on the clipboard.
  *
- * These are off at first, and all but the last need VoiceInput 0.3 or newer. They are in the settings window under Voice, or in `settings.json`:
+ * The text comes into the launcher's field first, where you can change it. Return writes it into the app, and escape throws it away. To write it at once, switch the setting `voice.confirm` off.
+ *
+ * These are off at first, and need VoiceInput 0.3 or newer. They are in the settings window under Voice, or in `settings.json`:
  *
  * ```json
  * "voice.words": ["Zotero", "Typst"],
  * "voice.replace": { "cordo": "Quarto" },
  * "voice.cleanUp": true,
- * "voice.mute": true,
- * "voice.confirm": true
+ * "voice.mute": true
  * ```
  *
  * - `voice.words`: names and terms that it should know, 100 at most. Short ones work best.
  * - `voice.replace`: what it hears and what it writes for it. It looks for whole words, and capitals do not matter.
  * - `voice.cleanUp`: filler words go, and Apple's language model on this Mac corrects spelling and punctuation. The text comes about a second later. It needs macOS 27 with Apple Intelligence, and its terms accepted once with `sudo fm license`. If the model fails, only the filler words go, and you read why. Read the result: a model can make mistakes.
  * - `voice.mute`: the sound of the Mac is off while it listens.
- * - `voice.confirm`: the text comes into the launcher's field first, where you can change it. Return writes it into the app, and escape throws it away.
  *
  * After an update of VoiceInput, the first press of the key builds its small program again.
  *
@@ -64,7 +64,8 @@
  *
  * ## Changelog
  *
- * - 0.2.0 (2027-01-02): The setting `voice.confirm` shows what you dictated in the launcher first.
+ * - 0.3.0 (2027-01-02): The launcher shows what you dictated first. `"voice.confirm": false` writes it at once, as before.
+ * - 0.2.0 (2027-01-02): The setting `voice.confirm`.
  *
  * ## For keys and plugins of your own
  *
@@ -206,7 +207,7 @@ module.exports = (cl) => {
         const said = textOf(heard)
         if (!said) return
         if (heard.problem) cl.alert(`Not cleaned up: ${heard.problem}`)
-        const text = cl.setting("confirm") ? await cl.executeCommand("quickOpen.input", { placeholder: "Return writes it into the app in front", value: said }) : said
+        const text = cl.setting("confirm") ? await cl.executeCommand("quickOpen.input", { placeholder: "Return writes it into the app. The setting voice.confirm turns this step off", value: said }) : said
         if (text) cl.executeCommand("system.paste", { text })
     }, { extra: dictationOptions(), held, quiet: DICTATION_QUIET * cl.setting("silence"), longest: DICTATION_LONGEST })
 
@@ -236,7 +237,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "voice", displayName: "Voice", version: "0.2.0",
+        name: "voice", displayName: "Voice", version: "0.3.0",
         description: "Runs a command that you say, or writes what you dictate into the app in front. Hold ctrl+alt+v, speak and let go; escape stops it. Give Dictate a key of its own. Needs the Spoon VoiceInput and the microphone. Your voice stays on this Mac.",
         categories: ["The Launcher"],
         permissions: { Microphone: "to hear you", "Control of Other Apps": "to paste what you dictate" },
@@ -256,7 +257,7 @@ module.exports = (cl) => {
             replace: { category: "Voice", type: "object", additionalProperties: { type: "string" }, default: {}, description: "What Dictate hears and what it writes for it, such as Quarto for cordo. Whole words; capitals do not matter." },
             cleanUp: { category: "Voice", type: "boolean", default: false, description: "Takes filler words out of what you dictate, and corrects spelling and punctuation with Apple's language model on this Mac. The text comes about a second later. Needs macOS 27 with Apple Intelligence." },
             mute: { category: "Voice", type: "boolean", default: false, description: "Turns the sound of the Mac off while Dictate listens." },
-            confirm: { category: "Voice", type: "boolean", default: false, description: "Shows what you dictated in the launcher first, where you can change it. Return writes it into the app in front." },
+            confirm: { category: "Voice", type: "boolean", default: true, description: "Shows what you dictated in the launcher first, where you can change it. Off, it is written into the app in front at once." },
             matchers: { category: "Voice", type: "array", items: { type: "string", format: "command" }, default: ["voice.matchName", "voice.matchList", "voice.matchPrefix", "fm.match"], description: "The commands that find what you meant, asked in this order until one finds something: a name, a row of a list such as a project, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens." },
         },
         commands: [{

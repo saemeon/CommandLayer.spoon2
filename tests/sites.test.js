@@ -157,12 +157,13 @@ describe("sites", () => {
         const said = async (stderr) => {
             const made = launcher({ answer: { code: 1, stderr } })
             await made.kernel.executeCommand("sites.player.copyTitle")
-            return made.host.alerts
+            await tick()
+            return made.host.visible ? made.host.labels() : made.host.alerts
         }
         assert.deepEqual(await said("execution error: Brave Browser got an error: Executing JavaScript through AppleScript is turned off. (12)"),
             ["Allow JavaScript in the browser: View > Developer > Allow JavaScript from Apple Events"])
         assert.deepEqual(await said("Not authorised to send Apple events. (-1743)"),
-            ["Allow Hammerspoon 2 to control the browser: System Settings > Privacy & Security > Automation"])
+            ["Open Automation in System Settings"])
         assert.deepEqual(await said("boom"), ['Failed: Player: Copy "title"'])
     })
 

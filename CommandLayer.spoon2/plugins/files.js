@@ -65,6 +65,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): The row for a folder that macOS guards runs `system.allowAccess`.
  * - 0.1.1 (2027-01-02): A folder that macOS does not let Hammerspoon read says so and opens the setting. It looked empty before.
  *
  * ## For keys and plugins of your own
@@ -231,7 +232,7 @@ function plugin(cl) {
         return [{
             key: "files:refused", label: `macOS does not let Hammerspoon read ${nameOf(folder)}`, icon: { symbol: "lock" }, alwaysShow: true,
             description: id === "filesAndFolders" ? "Open Files & Folders in System Settings. Allow it there, then restart Hammerspoon 2" : "It needs Full Disk Access, which opens far more than this folder. Open it in System Settings",
-            command: "files.allowAccess", args: { id },
+            command: "system.allowAccess", args: { id },
         }]
     }
 
@@ -490,7 +491,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.1.1",
+        name: "files", displayName: "Files", version: "0.1.2",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },
@@ -553,7 +554,6 @@ function plugin(cl) {
                 args: { target: targets, folder: { kind: "folder", pick: "files", placeholder: "Type the name or path of a folder" } }, run: moveTo,
             },
             { id: "files.openLatestDownload", title: "Open Latest Download", category: "File", icon: { symbol: "arrow.down.circle" }, run: openLatestDownload },
-            { id: "files.allowAccess", run: ({ id }) => cl.host.permissions.request(id) },
         ],
         sources: {
             "files.recent": { mode: "list", kinds: ["file"], pickers: ["files"], rows: recentRows },

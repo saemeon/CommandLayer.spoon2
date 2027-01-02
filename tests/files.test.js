@@ -340,8 +340,7 @@ describe("files", () => {
     describe("a folder that macOS guards", () => {
         const refused = (error = "Operation not permitted") => {
             const asked = []
-            const system = () => ({ name: "system", commands: [{ id: "system.open", run() {} }] })
-            const made = setup([plugin("workbench"), plugin("apps"), plugin("files"), system], { services: {
+            const made = setup([plugin("workbench"), plugin("apps"), plugin("files"), plugin("system")], { services: {
                 home: "/Users/me", expand: (path) => path.replace(/^~/, "/Users/me"), fs: { isDirectory: () => true, list: () => [] },
                 applications: { running: () => [], frontmost: () => ({ id: "x", name: "X" }) }, permissions: { request: async (id) => { asked.push(id) } },
             } })

@@ -11,7 +11,7 @@ const realHands = require("./realhands.js")
 
 // What leaves the launcher: another app, the clipboard, a window. Where a check does not load the
 // plugin, these only note what they were given.
-const OUTSIDE = { system: ["copy", "paste", "open", "reveal"], editor: ["open"], terminal: ["run"], browser: ["open"], webview: ["open"] }
+const OUTSIDE = { system: ["copy", "paste", "open", "reveal", "allowAccess"], editor: ["open"], terminal: ["run"], browser: ["open"], webview: ["open"] }
 
 const ROOT = __dirname.replace(/\/tests\/app$/, "")
 const files = `${ROOT}/files`

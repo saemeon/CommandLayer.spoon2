@@ -15,6 +15,10 @@
  *
  * "Search Google Scholar" asks for a text and searches for it. GitHub, npm, MDN and Stack Overflow have a search too, and you can [change these links or add your own](quicklinks.md#your-own-links). A link can go to its tab when the page is open already, or open in an app that you choose.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): When macOS does not allow it, a row in Tabs, Bookmarks or History opens the right page of System Settings.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `tab`, `url` (with `url`).
@@ -41,8 +45,9 @@ const BROWSERS = [
 // Safari has other words for its tabs, and its files are not read.
 const SAFARI = { id: "com.apple.Safari", name: "Safari" }
 const WITH_TABS = [...BROWSERS, SAFARI]
-const AUTOMATION = "Allow Hammerspoon 2 to control the browser: System Settings > Privacy & Security > Automation"
-const FULL_DISK_ACCESS = "Allow Hammerspoon 2: System Settings > Privacy & Security > Full Disk Access"
+const { refusedRow, NOT_ALLOWED } = require("../lib/access.js")
+
+const AUTOMATION = "macOS does not let Hammerspoon 2 control the browser. The list Tabs leads to the setting"
 const MAX_URL_LENGTH = 2048
 
 // Copies the file $1 to $2, runs the query $3 on the copy and removes it. A running browser
@@ -247,7 +252,9 @@ function plugin(cl) {
     /** @type {Promise<void> | null} The read that is running */
     let readingHistory = null
     const historyFailed = new Set()
-    let bookmarksFailed = false
+    /** The browsers whose tabs or history macOS does not let be read */
+    const refusedTabs = new Set()
+    const refusedHistory = new Set()
     let warned = false
 
     const runningBrowsers = () => {
@@ -257,7 +264,7 @@ function plugin(cl) {
 
     // True when macOS did not let the app control the browser; said once.
     function refused(result) {
-        if (result.code === 0 || !/-174[34]/.test(result.stderr)) return false
+        if (result.code === 0 || !NOT_ALLOWED.test(result.stderr)) return false
         if (!warned) cl.alert(AUTOMATION)
         warned = true
         return true
@@ -271,7 +278,11 @@ function plugin(cl) {
 
     async function askTabs(browser) {
         const result = await cl.exec("/usr/bin/osascript", ["-e", browser === SAFARI ? SAFARI_TABS : tabsScript(browser.id)])
-        if (result.code !== 0) { refused(result); return }
+        if (result.code !== 0) {
+            if (refused(result) && !refusedTabs.has(browser.id)) { refusedTabs.add(browser.id); cl.invalidate("browser.tabsRefused") }
+            return
+        }
+        if (refusedTabs.delete(browser.id)) cl.invalidate("browser.tabsRefused")
         const before = JSON.stringify(tabs.get(browser.id) ?? [])
         const now = parseTabs(result.stdout)
         tabs.set(browser.id, now)
@@ -300,8 +311,11 @@ function plugin(cl) {
         return [...rows, ...last]
     }
 
+    const unreadable = (browser, what) => refusedRow("fullDiskAccess", `macOS does not let Hammerspoon 2 read ${browser.name}'s ${what}`, "It needs Full Disk Access, which opens far more than this. Open it in System Settings")
+
     function bookmarkRows() {
         const rows = []
+        let refusal = null
         for (const browser of BROWSERS) {
             const file = `${browser.data}/${cl.setting("profile")}/Bookmarks`
             const modified = cl.host.fs.modified(file)
@@ -310,11 +324,7 @@ function plugin(cl) {
             if (!hit || hit.modified !== modified) {
                 const text = cl.host.fs.read(file)
                 // macOS shows that the file is there and gives nothing of it without the permission.
-                if (text === null) {
-                    if (!bookmarksFailed) cl.alert(`Could not read ${browser.name}'s bookmarks. ${FULL_DISK_ACCESS}`)
-                    bookmarksFailed = true
-                    continue
-                }
+                if (text === null) { refusal ??= unreadable(browser, "bookmarks"); continue }
                 hit = {
                     modified,
                     rows: parseBookmarks(text).map((bookmark) => ({
@@ -327,7 +337,7 @@ function plugin(cl) {
             }
             rows.push(...hit.rows)
         }
-        return rows
+        return refusal ? [...rows, refusal] : rows
     }
 
     // One browser after the other, since the copies share one name.
@@ -341,10 +351,12 @@ function plugin(cl) {
                 : { code: -1, stdout: "", stderr: "" }
             const pages = result.code === 0 ? parseHistory(result.stdout) : null
             if (!pages) {
-                if (!historyFailed.has(browser.id)) cl.alert([`Could not read ${browser.name}'s history`, /not permitted/.test(result.stderr) && FULL_DISK_ACCESS].filter(Boolean).join(". "))
+                if (/not permitted/.test(result.stderr)) { refusedHistory.add(browser.id); continue }
+                if (!historyFailed.has(browser.id)) cl.alert(`Could not read ${browser.name}'s history`)
                 historyFailed.add(browser.id)
                 continue
             }
+            refusedHistory.delete(browser.id)
             const before = JSON.stringify(history.get(browser.id)?.pages ?? [])
             history.set(browser.id, { modified, pages })
             if (JSON.stringify(pages) !== before) cl.invalidate("browser.history")
@@ -354,7 +366,8 @@ function plugin(cl) {
     // The pages of every browser, the latest first, each URL once.
     function historyRows() {
         const seen = new Set()
-        return BROWSERS.flatMap((browser) => (history.get(browser.id)?.pages ?? []).map((page) => ({ browser, page })))
+        const refusal = BROWSERS.find((browser) => refusedHistory.has(browser.id))
+        const rows = BROWSERS.flatMap((browser) => (history.get(browser.id)?.pages ?? []).map((page) => ({ browser, page })))
             .sort((a, b) => b.page.visited - a.page.visited)
             .filter(({ page }) => !seen.has(page.url) && seen.add(page.url))
             .map(({ browser, page }) => ({
@@ -363,6 +376,7 @@ function plugin(cl) {
                 // The launcher saves the key of a picked row, so the key must not hold the URL.
                 key: `browser.history:${browser.id}:${page.id}`,
             }))
+        return refusal ? [...rows, unreadable(refusal, "history")] : rows
     }
 
     // The pages of the last read are shown at once; only the first read is waited for.
@@ -454,7 +468,7 @@ function plugin(cl) {
     const page = { kind: ["tab", "url"], pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, canPickMany: true, placeholder: "Which page" }
 
     return {
-        name: "browser", displayName: "Browser", version: "0.1.0",
+        name: "browser", displayName: "Browser", version: "0.1.1",
         description: "Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Tabs: Safari and Chromium browsers, such as Chrome, Edge and Arc. Bookmarks and history: Chromium browsers only, and Hammerspoon needs Full Disk Access.",
         categories: ["Web"],
         permissions: { Automation: "of the browser, for its tabs", "Full Disk Access": "for bookmarks and history" },
@@ -499,6 +513,7 @@ function plugin(cl) {
         ],
         sources: {
             "browser.tabs": { mode: "list", kinds: ["tab"], pickers: ["root", "tabs", "recent"], uses: ["frontmostAppID"], rows: tabRows },
+            "browser.tabsRefused": { mode: "list", pickers: ["tabs"], rows: () => refusedTabs.size ? [refusedRow("automation", "macOS does not let Hammerspoon 2 control the browser")] : [] },
             "browser.bookmarks": { mode: "list", kinds: ["url"], pickers: ["bookmarks"], rows: bookmarkRows },
             // It names no `kinds`: a question for a URL does not list the history unasked.
             "browser.history": { mode: "list", pickers: ["history"], rows: askHistory },
