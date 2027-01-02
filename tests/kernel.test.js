@@ -954,6 +954,37 @@ describe("sources", () => {
         assert.ok(ranked.includes("foo"))
     })
 
+    it("takes the rows of the last text away when the search for the next one does not answer", async () => {
+        const timers = []
+        const answers = {}
+        const slow = () => ({
+            name: "slow", configurationDefaults: { "quickOpen.defaultPicker": "p" }, pickers: [{ name: "p" }],
+            sources: { "slow.search": { mode: "search", pickers: ["p"], rows: (query) => new Promise((resolve) => { answers[query] = (label) => resolve([{ label }]) }) } },
+        })
+        const { kernel, host } = setup([slow], { services: { after: (seconds, fn) => { timers.push([seconds, fn]) } } })
+        const wait = async (most) => { for (const [seconds, fn] of timers.splice(0)) if (seconds <= most) fn(); await tick() }
+        kernel.enter()
+        await host.type("foo")
+        answers.foo("Delete foo")
+        await tick()
+        await host.type("zzz")
+        // For a moment they stay, so that the list does not flicker.
+        assert.deepEqual(host.labels(), ["Delete foo"])
+        await wait(1)
+        assert.deepEqual(host.labels(), ["Searching…"])
+        answers.zzz("zzz")
+        await tick()
+        assert.deepEqual(host.labels(), ["zzz"])
+        // An answer in time is not taken away, and no text has no old rows.
+        await host.type("a")
+        answers.a("a")
+        await tick()
+        await wait(1)
+        assert.deepEqual(host.labels(), ["a"])
+        await host.type("")
+        assert.deepEqual(host.labels(), ["Searching…"])
+    })
+
     it("shows a list source's late rows when they land", async () => {
         const late = () => ({
             name: "late", configurationDefaults: { "quickOpen.defaultPicker": "p" },

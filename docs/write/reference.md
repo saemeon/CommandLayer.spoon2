@@ -302,7 +302,7 @@ command alone. `plugins/brew.js` is the model.
 | `pickers` | The pickers it joins, by name. |
 | `inFirstList` | `true`: it joins the list that the plugins set as `quickOpen.defaultPicker`, whatever its name. |
 | `uses` | Context keys it reads, when it reads them after an `await`. Keys read before are tracked. |
-| `delay` | For `"search"`: the seconds without a keystroke before it is asked. Without it, each keystroke asks and the call before is cancelled through `signal`. |
+| `delay` | For `"search"`: the seconds without a keystroke before it is asked. Without it, each keystroke asks and the call before is cancelled through `signal`. The rows of the text before stay for half a second after it is asked, and go at once when the field is empty. |
 
 ## Picker
 

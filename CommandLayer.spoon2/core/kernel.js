@@ -127,6 +127,8 @@ const { symbols, signs } = require("../lib/chord.js")
 const HELD = Symbol("held")
 // For how long rows that are listed outside the launcher wait for slow context keys.
 const ROWS_SECONDS = 1
+// For how long the rows of the text before stay while a search works: without them the list would flicker.
+const OLD_ROWS_SECONDS = 0.5
 // Picks a row and keeps nothing of it.
 const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 const SELECTION_MODE = "quickOpen.toggleSelectionMode"
@@ -1076,11 +1078,14 @@ function create(host, options = {}) {
         const late = state && resolved.slice(state.resolved).some((key) => state.reads.has(key) || list(source.uses).includes(key))
         if (state && !state.stale && !late && state.count === count && (!search || state.query === text)) return
         state?.controller.abort()
-        state = { rows: state?.rows ?? [], pending: true, stale: false, count, resolved: resolved.length, query: text, controller: new AbortController(), reads: new Set() }
+        // `of` is the text that the rows were found for.
+        const keepsRows = !search || state?.of === text || text.trim() !== ""
+        state = { rows: keepsRows ? state?.rows ?? [] : [], of: state?.of, pending: true, stale: false, count, resolved: resolved.length, query: text, controller: new AbortController(), reads: new Set() }
         states.set(name, state)
         const land = (rows) => {
             if (state.controller.signal.aborted || states.get(name) !== state) return false
             state.rows = drawable(rows, name)
+            state.of = text
             state.pending = false
             // The rows of a search are not among the ones that are ranked.
             if (!search) level.combined = null
@@ -1092,6 +1097,12 @@ function create(host, options = {}) {
             level.isAnswer = search
             redraw()
         }
+        // Does something if no answer came by then.
+        const unlessAnswered = (seconds, act) => host.after?.(seconds, () => {
+            if (!state.pending || state.controller.signal.aborted || states.get(name) !== state) return
+            act()
+            redrawAnswered()
+        })
         let started = 0
         const call = (waited) => {
             started = host.now()
@@ -1110,6 +1121,7 @@ function create(host, options = {}) {
                 if (land(result) && waited) redrawAnswered()
                 return
             }
+            if (search && state.rows.length && state.of !== text) unlessAnswered(OLD_ROWS_SECONDS, () => { state.rows = [] })
             Promise.resolve(result).catch((error) => {
                 log("error", `source ${name}: ${error.message}`)
                 return []
