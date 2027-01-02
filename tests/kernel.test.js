@@ -923,6 +923,37 @@ describe("sources", () => {
         assert.deepEqual(host.labels(), ["me/all"])
     })
 
+    it("ranks the list once for a text, and not again for each answer of a search", async () => {
+        const ranked = []
+        let given = 0
+        const mixed = () => ({
+            name: "mixed", configurationDefaults: { "quickOpen.defaultPicker": "p", "quickOpen.ranker": "counting" },
+            rankers: { counting: { rank: (found, text) => { ranked.push(text); return found.map((entry) => ({ ...entry, section: "Ranked" })) } } },
+            sources: {
+                "mixed.list": { mode: "list", pickers: ["p"], rows: () => [{ label: "foo one" }, { label: "other" }] },
+                "mixed.search": { mode: "search", pickers: ["p"], rows: async (query) => { await tick(); return query ? [{ label: `found ${query}` }] : [] } },
+                "mixed.late": { mode: "list", pickers: ["p"], rows: async () => { await tick(); await tick(); given++; return [{ label: "foo late" }] } },
+            },
+            pickers: [{ name: "p" }],
+        })
+        const { kernel, host } = setup([mixed])
+        kernel.enter()
+        for (let i = 0; i < 4; i++) await tick()
+        ranked.length = 0
+        host.presenter.onQuery("foo")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(host.labels(), ["foo one", "foo late", "found foo"])
+        assert.deepEqual(host.view.rows.map(({ section, positions }) => [section, positions]), [["Ranked", [0, 1, 2]], ["Ranked", [0, 1, 2]], [undefined, undefined]])
+        assert.deepEqual([ranked, given], [["foo"], 1])
+        // A list that lands is ranked.
+        await host.escape()
+        kernel.enter({ query: "foo" })
+        ranked.length = 0
+        for (let i = 0; i < 6; i++) await tick()
+        assert.deepEqual(host.labels(), ["foo one", "foo late", "found foo"])
+        assert.ok(ranked.includes("foo"))
+    })
+
     it("shows a list source's late rows when they land", async () => {
         const late = () => ({
             name: "late", configurationDefaults: { "quickOpen.defaultPicker": "p" },

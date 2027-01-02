@@ -1082,9 +1082,15 @@ function create(host, options = {}) {
             if (state.controller.signal.aborted || states.get(name) !== state) return false
             state.rows = drawable(rows, name)
             state.pending = false
-            level.combined = null
+            // The rows of a search are not among the ones that are ranked.
+            if (!search) level.combined = null
             performance.add(`source ${name}`, host.now() - started)
             return true
+        }
+        const redrawAnswered = () => {
+            if (session?.level !== level || !session.resolve) return
+            level.isAnswer = search
+            redraw()
         }
         let started = 0
         const call = (waited) => {
@@ -1101,14 +1107,14 @@ function create(host, options = {}) {
                 reading = null
             }
             if (!isThenable(result)) {
-                if (land(result) && waited && session?.level === level) redraw()
+                if (land(result) && waited) redrawAnswered()
                 return
             }
             Promise.resolve(result).catch((error) => {
                 log("error", `source ${name}: ${error.message}`)
                 return []
             }).then((rows) => {
-                if (land(rows) && session?.level === level) redraw()
+                if (land(rows)) redrawAnswered()
             })
         }
         // A search waits for a pause in the typing before it asks.
@@ -1180,11 +1186,18 @@ function create(host, options = {}) {
         const isGiven = spec.order === "given" || Boolean(spec.commands)
         const seen = new Set()
         const rows = []
-        const positions = level.positions = new Map()
+        // The answer of a search changes nothing in the rows that are ranked, so these keep their order.
+        const kept = level.isAnswer && level.ranking?.of === level.combined && level.ranking.text === text ? level.ranking : null
+        level.isAnswer = false
+        const positions = level.positions = kept?.positions ?? new Map()
         // The ranker's headings. A row with a heading of its own source has it in the row.
-        const headings = level.headings = new Map()
+        const headings = level.headings = kept?.headings ?? new Map()
         const hasSections = level.combined.some((row) => row.section)
         const ranked = hasSections ? undefined : headings
+        const inOrder = (options = {}) => {
+            level.ranking = { of: level.combined, text, positions, headings, rows: kept?.rows ?? ordered(level.combined, text, { sections: ranked, ...options }) }
+            return level.ranking.rows
+        }
         const add = (row, extra) => {
             const key = rowKey(row)
             if (seen.has(key) || !visible(row)) return false
@@ -1204,12 +1217,12 @@ function create(host, options = {}) {
                     if (add(row, section.title ? { section: section.title } : null)) count++
                 }
             }
-            for (const row of isGiven ? level.combined : bySection(ordered(level.combined, "", { sections: ranked }), level.combined)) add(row)
+            for (const row of isGiven ? level.combined : bySection(inOrder(), level.combined)) add(row)
         } else {
             for (const name of names) {
                 for (const row of level.searches.get(name)?.rows ?? []) if (row.first) add(row)
             }
-            for (const row of ordered(level.combined, text, { positions, sections: ranked, isOrdered: isGiven || hasSections })) add(row)
+            for (const row of inOrder({ positions, isOrdered: isGiven || hasSections })) add(row)
             for (const row of level.combined) if (row.alwaysShow) add(row)
         }
         for (const name of names) {
