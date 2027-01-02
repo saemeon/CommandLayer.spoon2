@@ -58,9 +58,6 @@ The contract with the plugins is `docs/write/reference.md`, and the rules for a 
 
 ### Build
 
-#### Still pictures on the overview of the extensions
-done when: each card of the overview shows a still picture of its example
-
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database
 - Lua: `extensions/browser/session.lua`, `browser.lua` (favicons)
@@ -94,7 +91,7 @@ Nothing is open. Questions come here as `- Q:`, each with a proposal.
 #### Read the documentation and the website
 done when: the owner has read them and says that they describe the launcher as it is (owner)
 - [ ] the short README and the pages in `docs/`
-- [ ] after the push, Spoons2 first and then this repository: the overview of the extensions, with the pictures of Calculator, Git and Emoji, and some pages
+- [ ] after the push, Spoons2 first and then this repository: the overview of the extensions, the pages of Calculator, Git and Emoji with their pictures, and some other pages
 
 #### See it on screen
 done when: each line below is seen on screen and gone, or its fault is an item under "Fix" (owner)

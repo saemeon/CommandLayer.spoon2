@@ -2711,3 +2711,7 @@ The owner answered them one by one.
 ## [2027-01-02] decision | The switch from Hammerspoon 1 is done on this Mac (owner)
 
 Hammerspoon 2 has replaced it here. The owner typed the symbols of the keyboard layer, and takes small faults as they come. The window mode, `F3`, the media keys, the menu bar and the home server were not gone through one by one, so a fault there can be an old one. What is left is in `ROADMAP.md`, "Clean up after Hammerspoon 1".
+
+## [2027-01-02] decision | The overview of the extensions has no pictures
+- Still pictures on the cards were tried and dropped, and the view Pictures went too: they all show the same launcher with a typed word, so they say little about what an extension does.
+- The moving examples stay where a text explains them: on the page of each extension, and on the home page.

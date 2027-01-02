@@ -33,7 +33,7 @@ function home(readme, { cards, news, links }) {
     const card = ({ title: name, text, href, picture: drawn }) => `<a class="shot" href="${escape(href)}"><strong>${escape(name)}</strong><span>${escape(text)}</span>${drawn ? `<img src="${escape(drawn)}" alt="" loading="lazy">` : ""}</a>`
     return [
         title, what,
-        `<p class="buttons"><a href="#quick-start">Install</a><a href="extensions.html${cards.some(({ picture: drawn }) => drawn) ? "#pictures" : ""}">See what it can do</a></p>`,
+        `<p class="buttons"><a href="#quick-start">Install</a><a href="extensions.html">See what it can do</a></p>`,
         // The button is shown by `site.js`, which also starts the launcher in the place of the picture.
         `<p id="try" hidden><button type="button">Try it here</button> A demo: the real launcher in this page, with made-up apps and files. It changes nothing on your Mac. Type <code>saf</code> or <code>12*7</code>, and press <code>cmd+k</code> on a row.</p>\n\n<div id="demo">\n\n${picture}\n\n</div>`,
         does.slice(0, 2).join("\n\n"),
