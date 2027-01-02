@@ -80,7 +80,7 @@ function check(item) {
  * @param {any} cl The plugin's `cl`
  * @param {{ name: string, title: string, description?: string, prefix?: string, placeholder?: string, root?: boolean,
  *   value?: () => string, icon?: any, presenter?: string, refresh?: () => any, every?: number, items: PanelItem[] }} spec
- *   `name` is the plugin's name and the picker's. `root` adds a row to the root picker that opens
+ *   `name` is the plugin's name and the picker's. `root` adds a row to the first list that opens
  *   the panel, with `value` beside it. `refresh` reads the state from outside: it runs when the
  *   panel opens, at most once a second, and again every `every` seconds while the panel is shown.
  * @returns {{ commands: any[], sources: Record<string, object>, pickers: object[], changed: () => void }}
@@ -251,7 +251,7 @@ function panel(cl, spec) {
     picker(spec.name, spec.title, spec.items, null, { prefix: spec.prefix, placeholder: spec.placeholder ?? spec.title })
     if (spec.root) {
         sources[`${spec.name}.panelEntry`] = {
-            mode: "list", pickers: ["root"],
+            mode: "list", inFirstList: true,
             // The key of the picker's row in the help, so that the entry picker shows one of the two.
             rows: () => [{ key: `picker:${spec.name}`, label: spec.title, description: spec.value?.() ?? "Panel", picker: spec.name, ...(spec.icon ? { icon: spec.icon } : {}) }],
         }

@@ -25,6 +25,17 @@ function launcher({ selection } = {}) {
 }
 
 describe("collection", () => {
+    it("stays when a setting changes, and is empty in another Hammerspoon", async () => {
+        const made = launcher()
+        await made.kernel.executeCommand("collection.add", { target: { kind: "file", path: "/me/a.txt" } })
+        made.kernel.start({ settings: '{ "quickOpen.compact": false }' })
+        await made.kernel.executeCommand("collection.add", { target: { kind: "file", path: "/x/b.pdf" } })
+        assert.equal(made.host.alerts.at(-1), "The collection has 2 items")
+        const other = launcher()
+        await other.kernel.executeCommand("collection.add", { target: { kind: "file", path: "/x/b.pdf" } })
+        assert.equal(other.host.alerts.at(-1), "The collection has 1 item")
+    })
+
     it("takes files from a list, which stays open for the next one, and runs an action on all", async () => {
         const made = launcher()
         assert.deepEqual(made.problems, [])

@@ -1990,3 +1990,20 @@ Commands: one generic AI plugin above the four services; a plugin Screenshots; R
 Names: American in titles, setting names and ids, as in VS Code; British in explanations. Four plugins are named after what they do.
 Core: three cuts in `kernel.js`, and the middle stays together; no names of plugins in the kernel; two parts with one name are a problem; controls say that they are keys; the collection outlives a change of the settings.
 Tasks grow towards VS Code's and take Command Layer commands too, in a design of its own. That session also looks again at an engine for snippets, which was left to the Spoon Snippets on 2027-01-01.
+
+## [2027-01-02] decision | The plugin pages follow Raycast's store, with pictures made from examples
+Owner: "we could allow some generic way for plugins to define a workflow or commandsequence that generates a screenshot or gif", and, with pictures of an extension's page in Raycast's store, "maybe we should go a similar route". Read for it: Raycast's [rules for an extension](https://developers.raycast.com/basics/prepare-an-extension-for-store) and its [manifest](https://developers.raycast.com/information/manifest). Taken: one sentence for the description, a sentence for each command, categories from a fixed list, at most six pictures of one size and look, no private data. Raycast's authors take the pictures by hand; ours are drawn from steps that run as tests, so they cannot go out of date.
+
+## [2027-01-02] done | Kernel cuts and small changes (0.155.0)
+`core/kernel.js` went from 2,351 lines to about 2,130: reading a declaration is in `core/declaration.js`, the checks at the start in `core/checks.js`, the launcher's settings in `core/kernelsettings.js`. The suite passed on the cuts alone, before anything else changed.
+The kernel and the panel helper name no part of a plugin: `chooser`, `ranking` and `keypanel` set the defaults of the settings that chose them, `workbench` says what kind typed text is (`typedKind`), and a panel joins the first list with `inFirstList`. A test looks for the names.
+Two lists, rankers or presenters with one name are a problem, unless the later says `replaces: true`. The check found one in our own tests: a plugin `home` with a panel had replaced the list `home`.
+A control of the launcher as a step of `runCommands` says that it works only as a key. The collection stays when a setting changes. `tools/generate-readme.js`, which nothing ran, is removed.
+
+## [2027-01-02] finding | The launcher can be drawn as an SVG without Hammerspoon
+Owner: "we dont have to save a png or screen shot every time, but could have like a dynamic svg". RichChooser works out a list of shapes (`compose` in `lib/layers/index.js`) before it draws, and that part needs Hammerspoon only for the width of a text and for icons. In a trial a script in Node ran it with a table of widths and the codicons, fed it the rows of the real kernel on the host of the tests, and wrote the shapes as SVG.
+Against `picture()` in Hammerspoon, with the same two views: the same size (750 x 199 and 750 x 511 points), colours and places. Different: the icons, and the typed text is a little wider. One view has 4 to 13 KB with light and dark in one file; 15 steps of typing a sum have 47 KB, 7 KB compressed. The GIF of the README has 1 MB.
+This is not the copy in HTML that was removed on 2026-12-29: the layout, the themes and the sizes are RichChooser's own. Not tried: a grid, the panel of actions, GitHub's page, a computer without Apple's font.
+
+## [2027-01-02] decision | Spoons and plugins by others have pages too, with author and version
+Owner: "ScreenEffects should also be shown in the docs. and it would be kind of have a version and an author". It takes back a part of the entry above on Raycast's store, which left authors out.

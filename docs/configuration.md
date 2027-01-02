@@ -184,6 +184,8 @@ While the launcher is open, a key gives its command the highlighted row. If the 
 { "key": "ctrl+alt+l", "command": "runCommands", "args": { "commands": ["media.playPause", "system.lockScreen"] }, "global": true }
 ```
 
+The launcher's own keys, such as `quickOpen.accept` and `quickOpen.back`, cannot be steps: you read so, and the rest does not run.
+
 What one command makes, the next one gets. This key makes the picture selected in Finder smaller and sends the new one with AirDrop:
 
 ```json

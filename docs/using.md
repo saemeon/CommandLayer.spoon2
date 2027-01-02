@@ -255,7 +255,7 @@ The settings `files.templatesFolder` and `files.afterNew` change [where the temp
 - Pick "All 3 Items" and then an action, such as Copy, Compress, Move to…, Send by Email or Make Smaller. It runs on all of them, as on a selection of several files in Finder. An action that is for one file, such as Open in Terminal, takes the first. Compress takes files of one folder only.
 - "Remove from Collection" takes one out, and "Clear Collection" all. The files stay where they are.
 - A file that was moved or deleted leaves the collection. So after Move to… it is empty.
-- The collection is in memory only. It is gone when Hammerspoon reloads or your settings change.
+- The collection is in memory only. It stays when your settings change, and is gone when Hammerspoon reloads.
 
 ### Pictures
 

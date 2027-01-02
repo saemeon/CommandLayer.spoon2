@@ -6,7 +6,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [Questions in own actions and lists](#questions-in-own-actions-and-lists)
-- [ ] [Kernel cuts and small changes](#kernel-cuts-and-small-changes)
 - [ ] [One page for each plugin](#one-page-for-each-plugin)
 - [ ] [Commands in the right plugin](#commands-in-the-right-plugin)
 - [ ] [Names and spelling](#names-and-spelling)
@@ -84,21 +83,24 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 - [x] a key for the highlighted row, set from the launcher: Set Keybinding… (2026-12-29)
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
 
-#### Kernel cuts and small changes
-done when: the three files exist, the four changes have tests, and the suite passes
-Decided with the owner (`devdocs/log.md`, 2027-01-02).
-- [ ] out of `core/kernel.js`: reading a declaration (`core/declaration.js`), the checks at the start (`core/checks.js`), the launcher's own settings (`core/kernelsettings.js`)
-- [ ] the kernel and the panel helper no longer name `text`, `root`, `ranking` and `keyPanel`
-- [ ] two lists, rankers or presenters with one name are a problem, unless the plugin says that it replaces the other
-- [ ] a control that works only as a key, such as `quickOpen.accept`, says so as a step of `runCommands`
-- [ ] the collection stays when a setting changes
-- [ ] `tools/generate-readme.js` and its tests are removed
-
 #### One page for each plugin
 done when: each plugin that a person uses has a generated page, and `docs/using.md` and `docs/configuration.md` hold nothing that belongs to one plugin
 What belongs to a plugin goes to the plugin, what is general stays general (owner, 2027-01-02).
-- [ ] new fields: a longer text, examples, permissions, categories
+The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a similar route"):
+  - head: icon, name, one sentence. Then the pictures, the longer text with its setup, the settings as a table (setting, needed, value), the commands each with a sentence, what it needs and its permissions, and what leaves the Mac
+  - at the side: categories, requirements, the source file, report a bug, plugins of the same category
+  - the index: a card for each plugin, by category, with a search
+  - author, version and how to get it: a shipped plugin has those of the launcher, a Spoon those of its `spoon.json` and its `hs.spoons.use` line, a file by someone else the optional fields `author` and `version`
+  - "Before you start": each requirement with its install line to copy
+  - not taken: installs, which nothing counts, and a version history for each shipped plugin
+- [ ] new fields: a longer text, examples, permissions, categories, and a `description` for a command
 - [ ] the generator writes an index and the pages; the settings window groups by category
+- [ ] pages for Spoons too, also for one without a plugin, such as ScreenEffects: from `spoon.json` and its `bindings`. A list in the repository names them, beginning with Spoons2; a Spoon by strangers only when the owner adds it, as building the pages runs its code
+- [ ] pictures, as in sphinx-gallery: an example has steps (`type`, `press`), and the host of the tests plays them with made-up data, so each is a test too. They are drawn as SVG when the site is built, and none is stored
+  - tried on 2027-01-02 (`devdocs/log.md`): RichChooser's own layers, run in Node, give the same picture as on the Mac
+  - [ ] the writer in Spoons2, beside the drawing that RichChooser and KeyPanel share: shapes to SVG, a table of letter widths, light and dark in one file, steps one after the other
+  - [ ] icons: the codicons; the few SF Symbols with a poor or no match, such as `power`, and the icons of apps
+  - [ ] first Calculator, Git and Emoji, for the owner to look at
 - [ ] the texts about one plugin move out of the two guides
 - [ ] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
 - [ ] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays

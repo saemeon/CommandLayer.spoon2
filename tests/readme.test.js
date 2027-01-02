@@ -183,7 +183,7 @@ describe("the documentation", () => {
             // The Spoons MediaStack and WiiM bring these.
             const plex = () => ({ name: "plex", commands: [{ id: "plex.watch", title: "Watch", run() {} }], context: { wiimSource: () => "HDMI" } })
             // The host has this presenter; the stand-in for it has only the key panels.
-            const rich = () => ({ name: "rich", presenters: Object.fromEntries(["richChooser", "grid"].map((name) => [name, { show() {}, update() {}, hide() {}, highlighted: () => 0 }])) })
+            const rich = () => ({ name: "rich", presenters: Object.fromEntries(["richChooser", "grid"].map((name) => [name, { replaces: true, show() {}, update() {}, hide() {}, highlighted: () => 0 }])) })
             const { problems } = setup([...names.map(plugin), plex, rich], { settings: JSON.stringify(settings), keybindings: `[${isKeys ? text : text.includes("quickOpen.keyGroups") ? media : ""}]` })
             assert.deepEqual(problems, [], text)
         }

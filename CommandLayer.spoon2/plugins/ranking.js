@@ -109,7 +109,7 @@ module.exports = (cl) => {
     })
 
     return {
-        name: "ranking", displayName: "Ranking",
+        name: "ranking", displayName: "Ranking", configurationDefaults: { "quickOpen.ranker": "ranking" },
         description: "Orders the rows by how well they match and by what you used. Press cmd+k on a row and pick Reset Ranking to forget its use.",
         configuration: {
             usage: {

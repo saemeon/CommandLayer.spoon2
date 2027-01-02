@@ -9,13 +9,15 @@ const match = require("./match.js")
 const synonyms = require("./synonyms.js")
 const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
+const kernelSettings = require("./kernelsettings.js")
+const declarations = require("./declaration.js")
+const { check } = require("./checks.js")
 const { themeOf } = require("./theme.js")
 const schema = require("./schema.js")
-const styles = require("./style.js")
 const pickerFields = require("./pickers.js")
+const { isObject } = declarations
 const requiresStore = require("./requires.js")
 const { symbols, signs } = require("../lib/chord.js")
-const panel = require("../lib/panel.js")
 
 /**
  * @typedef {object} Row A row of a picker. Every row is an item: a thing with a `kind`.
@@ -115,77 +117,8 @@ const panel = require("../lib/panel.js")
 const HELD = Symbol("held")
 // For how long rows that are listed outside the launcher wait for slow context keys.
 const ROWS_SECONDS = 1
-const CONTEXT_TYPES = { title: "string", hint: "string", command: "string", args: "object", instant: "boolean" }
 // Picks a row and keeps nothing of it.
 const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
-
-// The fields each part of a declaration may have. Another one is a mistake that is shown.
-const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "needed", "dispose"],
-    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "run", "released"],
-    argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "canPickMany", "title", "placeholder", "empty"],
-    panel: ["title", "description", "prefix", "placeholder", "root", "icon", "value", "refresh", "every", "presenter", "items"],
-    source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
-    picker: ["name", "keywords", "palette", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
-    contextKey: ["get", "when", "item", "title", "command", "args", "hint", "instant"],
-    preset: ["title", "settings"],
-    entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat", "when"],
-}
-
-// The parts of a declaration that hold more than one thing, and how.
-const LISTS = ["commands", "pickers", "presets"]
-const OBJECTS = ["links", "configuration", "configurationDefaults", "sources", "presenters", "rankers", "previews", "iconThemes", "context", "panel"]
-const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
-
-/**
- * A plugin's declaration without the parts that could not be read, so that one mistake costs one part.
- * @param {any} declaration
- * @param {(message: string) => void} report
- */
-function readable(declaration, report) {
-    const read = { ...declaration }
-    // An entry of these is an object with fields of its own.
-    const isEntry = (part, value) => isObject(value) || !["configuration", "sources", "presenters", "rankers", ...LISTS].includes(part)
-    for (const part of [...LISTS, ...OBJECTS]) {
-        const value = declaration[part]
-        if (value === undefined) continue
-        const isList = LISTS.includes(part)
-        if (isList ? !Array.isArray(value) : !isObject(value)) {
-            report(`"${part}" must be ${isList ? "a list" : "an object"}`)
-            delete read[part]
-            continue
-        }
-        const wrong = Object.entries(value).filter(([, entry]) => !isEntry(part, entry)).map(([name]) => name)
-        for (const name of wrong) report(`${part}, ${isList ? `entry ${Number(name) + 1}` : name}: must be an object`)
-        read[part] = isList ? value.filter((entry) => isEntry(part, entry)) : Object.fromEntries(Object.entries(value).filter(([name]) => !wrong.includes(name)))
-    }
-    // The names a person reads and types.
-    for (const part of LISTS) {
-        read[part] = read[part]?.map((entry) => {
-            const wrong = ["title", "category", "prefix"].filter((field) => entry[field] !== undefined && typeof entry[field] !== "string")
-            for (const field of wrong) report(`${entry.id ?? entry.name}: "${field}" must be a text`)
-            return wrong.length ? Object.fromEntries(Object.entries(entry).filter(([field]) => !wrong.includes(field))) : entry
-        })
-    }
-    return read
-}
-
-/** A declaration with the lists and commands of its field `panel` among its own. A mistake in it leaves the rest. */
-function withPanel(declaration, cl, report) {
-    const { panel: spec } = declaration
-    if (!spec) return declaration
-    for (const field of Object.keys(spec)) if (!FIELDS.panel.includes(field)) report(`panel: there is no field "${field}"`)
-    try {
-        const parts = panel(cl, { title: declaration.displayName ?? declaration.name, ...spec, name: declaration.name })
-        return {
-            ...declaration, commands: [...parts.commands, ...(declaration.commands ?? [])],
-            sources: { ...parts.sources, ...declaration.sources }, pickers: [...parts.pickers, ...(declaration.pickers ?? [])],
-        }
-    } catch (error) {
-        report(error.message)
-        return declaration
-    }
-}
 
 const CLOSE = "close"
 const STAY = "stay"
@@ -279,6 +212,8 @@ function create(host, options = {}) {
     let style = {}
     /** @type {{ plugin: string, get: () => any } | null} The plugin that says which theme the launcher has */
     let themeFrom = null
+    /** What a typed text is as an item, as a plugin says. */
+    let typedKind = ""
     /** @type {settingsFile.Keybinding[]} */
     let keybindings = []
     let removedKeybindings = []
@@ -308,38 +243,6 @@ function create(host, options = {}) {
     const problem = (source, message) => { problems.push({ source, message }) }
 
     // ----- settings ------------------------------------------------------------------
-
-    const KERNEL_SETTINGS = {
-        "quickOpen.defaultPicker": { category: "General", type: "string", description: "The list the launcher opens with." },
-        "quickOpen.screen": { category: "General", type: "string", default: "focusedWindow", enum: ["focusedWindow", "mouse", "primary"], enumItemLabels: ["With the focused window", "With the mouse", "The main screen"], description: "The screen the launcher opens on." },
-        "quickOpen.preserveInput": { category: "General", type: "number", default: 90, minimum: 0, description: "For how many seconds after closing the launcher without a pick it opens again with the same text. The text is selected, so typing replaces it. 0 always opens it empty." },
-        "quickOpen.iconTheme": { category: "Appearance", type: "string", default: "", description: "The icons of the rows. A plugin can add a theme; empty is Apple's SF Symbols." },
-        "quickOpen.guidePresenter": { category: "Keybindings", type: "string", default: "keyPanel", description: "The presenter that shows the keys that can follow the first key of a sequence." },
-        "quickOpen.guideDelay": { category: "Keybindings", type: "number", default: 0.2, minimum: 0, description: "The seconds before the guide is drawn. Its keys work at once, so keys you know show nothing." },
-        "quickOpen.keyGroups": { category: "Keybindings", type: "object", default: {}, additionalProperties: { type: "object", required: ["title"], additionalProperties: false, properties: { title: { type: "string", description: "The name in the tiles." }, icon: { type: "object", description: "An icon, such as { \"symbol\": \"play\" }." } } }, description: "Names for the keys that more keys follow. The name is the first keys, such as ctrl+alt+k m." },
-        "quickOpen.preview": { category: "Appearance", type: "boolean", default: false, description: "Experimental. Shows what is in the highlighted file or folder, or around a line that was found, beside the list." },
-        "quickOpen.matchType": { category: "Search", type: "string", default: "fuzzy", enum: ["fuzzy", "words", "contiguous"], enumItemLabels: ["Fuzzy", "Words", "Contiguous"], enumDescriptions: ["Other letters may stand between the typed ones: vsc finds Visual Studio Code.", "The typed letters stand together, or each part starts a word, in this order: vsc and vis code find Visual Studio Code, and stdio does not.", "The typed letters stand together: stud finds Visual Studio Code, and vsc does not. Words can be typed in any order."], order: 1, description: "How a text finds a row. Words finds less than fuzzy, as VS Code's command palette does, and contiguous finds the least." },
-        "quickOpen.matchStrictness": { category: "Search", order: 1.05, type: "string", default: "medium", enum: ["low", "medium"], enumItemLabels: ["Low", "Medium"], enumDescriptions: ["The letters can be anywhere in the title, in their order.", "Most letters stand together or start words: setings finds Settings, and dspl does not find Command: Show Problems."], description: "How loose a fuzzy match can be. Words and Contiguous are stricter than both." },
-        "quickOpen.synonyms": { category: "Search", order: 1.3, type: "array", default: [], items: { type: "string", pattern: ",", patternErrorMessage: "Write at least two words with a comma between them" }, description: "Words of your own that mean the same, such as bill, invoice: a title with one of them is found by the other. Many are there already, such as restart, reboot and settings, preferences." },
-        "quickOpen.smartCase": { category: "Search", order: 1.1, type: "boolean", default: false, description: "A capital you type finds only a capital. Off, capitals make no difference. Accents never do: zurich finds Zürich." },
-        "quickOpen.typoTolerance": { category: "Search", order: 1.2, type: "integer", default: 2, minimum: 0, maximum: 4, description: "When nothing is found, how many wrong, missing, extra or swapped letters a word can have: settigns finds System Settings. A word needs four letters for each, so 3 needs 12 letters. The first letter has to be right. 0 allows none." },
-        "quickOpen.ranker": { category: "Search", order: 2, type: "string", default: "ranking", description: "What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use." },
-        "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
-        "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them and Voice does not find them. Their keys still run them." },
-        "contextKeys": { category: "General", type: "object", default: {}, additionalProperties: { type: "object", required: ["check"], additionalProperties: false, properties: {
-            check: { type: "string", minLength: 1, description: "A command line. The key is true when it succeeds, and false when it does not." },
-            title: { type: "string", description: "What to call it." },
-            command: { type: "string", format: "command", description: "The command that makes it true, such as shell.run." },
-            args: { type: "object", description: "The arguments of that command." },
-            hint: { type: "string", description: "What you are told when it is not true and no command helps." },
-        } }, description: "Experimental. Context keys of your own, by name, for a when clause or for what a command requires." },
-        "quickOpen.showToggled": { category: "Appearance", type: "boolean", default: true, description: "Shows On or Off beside a command that switches something, such as Toggle Dark Mode." },
-        "quickOpen.showKeybindings": { category: "Appearance", type: "boolean", default: true, description: "Shows the key of a command beside it. Drawn as keys it takes a little longer; switch it off on a slow Mac." },
-        "quickOpen.compact": { category: "Appearance", type: "boolean", default: false, description: "Shows only the search field until you type. Arrow down shows the list, with your favorites." },
-        "quickOpen.presenter": { category: "Appearance", order: 0, type: "string", default: "chooser", description: "What draws the launcher. A plugin can add another." },
-        "quickOpen.style": { category: "Appearance", type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },
-        "pickers": { type: "object", default: {}, description: "Changes to lists by name, and lists of your own." },
-    }
 
     // What the settings that name a picker, a presenter or an icon theme can hold now, for an editor
     // to offer. A presenter with keys only cannot take text, so it is no choice for the launcher itself.
@@ -651,38 +554,7 @@ function create(host, options = {}) {
         }))
     }
 
-    // What is wrong with conditions, which would otherwise show at the first use.
-    function checkRequires() {
-        for (const [key, { command, instant, get, plugin }] of contextKeys) {
-            if (instant) {
-                let value
-                try { value = get({}) } catch { /* Logged when it is read for a command. */ }
-                if (isThenable(value)) problem(`plugin ${plugin}`, `the context key "${key}" is instant, so its get must give the value and not a promise`)
-            }
-            if (command && !commands.has(command) && !ofPluginOff(command)) problem("context keys", `${key}: there is no command "${command}"`)
-        }
-        for (const id of ownRequires.keys()) if (!commands.has(id) && !ofPluginOff(id)) problem("settings.json", `"${id}.requires": there is no command "${id}"`)
-        for (const id of ["quickOpen", "quickOpen.hide"]) if (ownRequires.has(id)) problem("settings.json", `"${id}.requires": opening and closing the launcher requires nothing`)
-        // Without the launcher open a key does not wait, and what is not known does not hold.
-        for (const { global, chord, source, when: clause } of keybindings) {
-            for (const key of global && clause ? when.keys(clause) : []) if (contextKeys.get(key)?.plugin === "settings.json") problem(source, `${chord}: when: "${key}" takes a moment to check, and a global key cannot wait; name it in requires of the command`)
-        }
-        // The conditions of a command whose plugin is off are not looked at, as its keys are not known either.
-        for (const [id, command] of commands) {
-            const place = ownRequires.has(id) ? "settings.json" : `plugin ${command.plugin}`
-            for (const clause of conditionsOf(command)) {
-                const wrong = when.check(clause)
-                if (wrong) problem(place, `${id}.requires: ${wrong}`)
-                const target = when.target(clause)
-                const setter = commands.get(contextKeys.get(target?.key ?? "")?.command)
-                if (target?.value !== undefined && setter && !setter.args?.value) problem(place, `${id}.requires: ${clause}: the command "${setter.id}" has no argument "value"`)
-                for (const key of when.keys(clause)) if (contextKeys.get(key)?.item) problem(place, `${id}.requires: "${key}" is about a row, not about the Mac`)
-                for (const key of when.keys(clause)) if (!contextKeys.has(key) && !staticContext.has(key) && !key.startsWith("config.")) problem(place, `${id}.requires: there is no context key "${key}"`)
-            }
-        }
-    }
-
-    const owns = (plugin, id) => id === plugin.name || id.startsWith(plugin.name + ".")
+    const owns = (plugin, id) => declarations.owns(plugin.name, id)
 
     const ofPluginOff = (id) => described.some((plugin) => settings[`${plugin.name}.enabled`] === false && owns(plugin, id))
     const isOff = (id) => settings["quickOpen.without"].includes(id)
@@ -727,7 +599,7 @@ function create(host, options = {}) {
         }
         plugin.name = name
         const where = `plugin ${name}`
-        declaration = withPanel(readable(declaration, (message) => problem(where, message)), cl, (message) => problem(where, message))
+        declaration = declarations.withPanel(declarations.readable(declaration, (message) => problem(where, message)), cl, (message) => problem(where, message))
         plugin.declaration = declaration
         // What draws with the presenter the kernel falls back on cannot be off, nor what says so itself.
         const needed = declaration.needed === true || Object.values(declaration.presenters ?? {}).includes(host.presenter)
@@ -747,83 +619,44 @@ function create(host, options = {}) {
         const wish = raw[`${name}.enabled`]
         if (!needed && !(typeof wish === "boolean" ? wish : shipsOn)) return
         plugins.set(name, plugin)
-        const known = (part, value, place) => {
-            for (const key of Object.keys(value ?? {})) {
-                if (!FIELDS[part].includes(key)) problem(where, `${place}there is no field "${key}"`)
-            }
-        }
-        known("plugin", declaration, "")
         for (const [key, value] of Object.entries(declaration.configurationDefaults ?? {})) {
             plugin.defaults = { ...(plugin.defaults ?? {}), [key]: value }
         }
-        for (const command of declaration.commands ?? []) {
-            if (typeof command.id !== "string" || !owns(plugin, command.id)) {
-                problem(where, `the command "${command.id}" is outside the plugin's name`)
-                continue
-            }
-            const wrong = command.when ? when.check(command.when) : null
-            if (wrong) { problem(where, `${command.id}: when: ${wrong}`); continue }
-            const unclear = command.toggled ? when.check(command.toggled) : null
-            if (unclear) problem(where, `${command.id}: toggled: ${unclear}`)
-            // Without its conditions it could run when it must not.
-            if (command.requires !== undefined && !(Array.isArray(command.requires) && command.requires.every((clause) => typeof clause === "string"))) { problem(where, `${command.id}: requires: must be a list of conditions, such as ["online"]`); continue }
-            if (typeof command.run !== "function") { problem(where, `the command "${command.id}" has no function "run"`); continue }
+        const parts = declarations.checked(declaration, (message) => problem(where, message))
+        for (const command of parts.commands) {
             if (commands.has(command.id)) problem(where, `the command "${command.id}" is there twice`)
-            known("command", command, `${command.id}: `)
-            for (const [argument, spec] of Object.entries(command.args ?? {})) known("argument", spec, `${command.id}, argument ${argument}: `)
             commands.set(command.id, { ...command, plugin: name })
         }
         for (const command of secretCommands(name, declaration)) {
             if (commands.has(command.id)) problem(where, `the command "${command.id}" is the launcher's own, for a secret setting`)
             commands.set(command.id, { ...command, plugin: name })
         }
-        for (const [sourceName, source] of Object.entries(declaration.sources ?? {})) {
-            if (!owns(plugin, sourceName)) {
-                problem(where, `the source "${sourceName}" is outside the plugin's name`)
-                continue
-            }
-            if (!["list", "search", "actions"].includes(source.mode)) {
-                problem(where, `the source "${sourceName}" needs mode "list", "search" or "actions"`)
-                continue
-            }
-            if (typeof source.rows !== "function") { problem(where, `the source "${sourceName}" has no function "rows"`); continue }
-            known("source", source, `the source "${sourceName}": `)
-            sources.set(sourceName, { ...source, name: sourceName, plugin: name })
-        }
-        for (const [presenterName, presenter] of Object.entries(declaration.presenters ?? {})) {
+        for (const [sourceName, source] of parts.sources) sources.set(sourceName, { ...source, name: sourceName, plugin: name })
+        typedKind ||= declaration.typedKind ?? ""
+        // The last one counts, so that a plugin can take the place of a shipped one. It has to say so.
+        const taken = (registry, what, id, entry) => { if (registry.has(id) && registry.get(id) !== entry && !entry.replaces) problem(where, `there is a ${what} "${id}" already; "replaces: true" takes its place`) }
+        for (const [presenterName, presenter] of parts.presenters) {
+            taken(presenters, "presenter", presenterName, presenter)
             presenters.set(presenterName, presenter)
             presenterPlugins.set(presenterName, name)
         }
-        for (const [rankerName, ranker] of Object.entries(declaration.rankers ?? {})) {
-            if (typeof ranker.rank === "function") rankers.set(rankerName, ranker)
-            else problem(where, `rankers, ${rankerName}: has no function "rank"`)
+        for (const [rankerName, ranker] of parts.rankers) {
+            taken(rankers, "ranker", rankerName, ranker)
+            rankers.set(rankerName, ranker)
         }
-        for (const preset of declaration.presets ?? []) {
-            known("preset", preset, `the preset "${preset.title}": `)
-            if (!isObject(preset.settings)) problem(where, `the preset "${preset.title}" has no settings`)
-        }
-        for (const [kind, preview] of Object.entries(declaration.previews ?? {})) {
-            if (typeof preview === "function") previews.set(kind, preview)
-            else problem(where, `previews, ${kind}: must be a function`)
-        }
+        for (const [kind, preview] of parts.previews) previews.set(kind, preview)
         for (const [themeName, iconTheme] of Object.entries(declaration.iconThemes ?? {})) iconThemes.set(themeName, iconTheme)
-        if (declaration.theme !== undefined) {
-            if (typeof declaration.theme !== "function") problem(where, "theme: must be a function")
-            else if (themeFrom) problem(where, `the plugin ${themeFrom.plugin} brings the theme already`)
-            else themeFrom = { plugin: name, get: declaration.theme }
+        if (parts.theme) {
+            if (themeFrom) problem(where, `the plugin ${themeFrom.plugin} brings the theme already`)
+            else themeFrom = { plugin: name, get: parts.theme }
         }
-        for (const picker of declaration.pickers ?? []) {
-            if (typeof picker.name !== "string" || picker.name === "") { problem(where, "a picker has no name"); continue }
-            known("picker", picker, `the picker "${picker.name}": `)
+        for (const picker of parts.pickers) {
+            taken(pickers, "list", picker.name, picker)
             pickers.set(picker.name, { ...picker, plugin: name })
         }
-        for (const [key, value] of Object.entries(declaration.context ?? {})) {
-            const entry = typeof value === "function" ? { get: value } : value
-            known("contextKey", entry, `the context key "${key}": `)
-            if (contextKeys.has(key)) { problem(where, `there is a context key "${key}" already, of the plugin ${contextKeys.get(key).plugin}`); continue }
-            const wrongType = Object.entries(CONTEXT_TYPES).find(([field, type]) => entry?.[field] !== undefined && typeof entry[field] !== type)
-            if (typeof entry?.get !== "function" || wrongType) { problem(where, `the context key "${key}": ${wrongType ? `${wrongType[0]} must be a ${wrongType[1]}` : "it has no function get"}`); continue }
-            contextKeys.set(key, { ...entry, plugin: name })
+        for (const [key, entry] of parts.context) {
+            if (contextKeys.has(key)) problem(where, `there is a context key "${key}" already, of the plugin ${contextKeys.get(key).plugin}`)
+            else contextKeys.set(key, { ...entry, plugin: name })
         }
         const read = settingsFile.readKeybindings(declaration.keybindings ?? [], where)
         plugin.keybindings = read.entries
@@ -854,6 +687,7 @@ function create(host, options = {}) {
         previews.clear()
         iconThemes.clear()
         themeFrom = null
+        typedKind = ""
         contextKeys.clear()
         staticContext.clear()
         declared = {}
@@ -871,7 +705,7 @@ function create(host, options = {}) {
      */
     function start(files = {}) {
         unloadAll()
-        declared = { ...KERNEL_SETTINGS }
+        declared = { ...kernelSettings }
         const read = settingsFile.readSettings(files.settings ?? null)
         problems.push(...read.problems)
         registerControls()
@@ -890,6 +724,9 @@ function create(host, options = {}) {
             if (wrong) problem("plugin", `configurationDefaults: ${wrong}`)
             else declared[key] = { ...declared[key], default: value }
         }
+        // The shipped first list, also when the person opens the launcher with another one.
+        const first = list(declared["quickOpen.defaultPicker"].default)
+        for (const source of sources.values()) if (source.inFirstList) source.pickers = [...new Set([...list(source.pickers), ...first])]
         // A default that does not fit would reach the plugin and the settings window.
         for (const [key, declaration] of Object.entries(declared)) {
             if (declaration.default === undefined || (typeof declaration.default === "string" && declaration.default === "")) continue
@@ -922,79 +759,13 @@ function create(host, options = {}) {
         entries.push(...user.entries)
         const effective = settingsFile.effectiveKeybindings(entries)
         ;({ kept: keybindings, removed: removedKeybindings } = effective)
-        for (const { chord, command, when: clause, source } of effective.idle) {
-            problem(source, `${chord ? `${chord}: ` : ""}no key of "${command.slice(1)}" has the condition "${clause}", so nothing is removed`)
-        }
-        for (const entry of keybindings) {
-            if (!commands.has(entry.command)) {
-                const off = described.find((each) => !plugins.has(each.name) && owns(each, entry.command))
-                problem(entry.source, `${entry.chord}: ${off ? `the plugin ${off.displayName}, with the command "${entry.command}", is off` : `there is no command "${entry.command}"`}`)
-            }
-            if (entry.command === "runCommands") for (const inner of list(entry.args?.commands)) if (!commands.has(inner?.command ?? inner)) problem(entry.source, `${entry.chord}: there is no command "${inner?.command ?? inner}"`)
-            const shorter = keybindings.find((other) => other.global && !other.when && entry.chord.startsWith(`${other.chord} `))
-            if (shorter) problem(entry.source, `${entry.chord}: ${shorter.chord} already runs ${shorter.command}`)
-        }
         // Up to 0.70 the kernel kept the use itself: a ranker that knows that form takes it over.
         withRanker((ranker, name) => ranker.load?.(options.state && !options.state.rankings && !(name in rankings) ? options.state : rankings[name]))
         style = settings["quickOpen.style"]
-        // A shipped command may belong to a plugin that is off; only what the person names is their mistake.
-        for (const key of Object.keys(read.values)) {
-            if (!declared[key] || settings[`${key.split(".")[0]}.enabled`] === false) continue
-            for (const message of schema.commandMistakes(key, read.values[key], declared[key], (id) => commands.has(id) || (key === "quickOpen.without" && ofPluginOff(id)))) problem("settings.json", message)
-        }
-        for (const id of settings["quickOpen.fallbacks"]) {
-            if (commands.has(id) && !textArgument(commands.get(id))) problem("settings.json", `quickOpen.fallbacks: "${id}" takes no text`)
-        }
-        for (const keys of Object.keys(settings["quickOpen.keyGroups"])) {
-            const chord = settingsFile.normalizeKey(keys)
-            if (!chord?.includes(" ") || !keybindings.some((entry) => entry.chord.startsWith(`${chord} `))) {
-                problem("settings.json", `quickOpen.keyGroups: no key goes on from "${keys}"`)
-            }
-        }
-        const prefixes = new Map()
-        for (const { name, id, prefix, title } of [...pickers.values(), ...commands.values()]) {
-            if (!prefix) continue
-            if (prefixes.has(prefix)) problem(name ? `picker ${name}` : `command ${id}`, `the prefix "${prefix}" already opens ${prefixes.get(prefix)}`)
-            else prefixes.set(prefix, title ?? name ?? id)
-        }
-        for (const { chord, source } of user.entries) if (chord === "escape") problem(source, "escape: this is the launcher's own key, which goes back a step")
-        for (const picker of pickers.values()) {
-            for (const name of list(picker.sources)) {
-                if (!sources.has(name)) problem(`picker ${picker.name}`, `there is no source "${name}"`)
-            }
-            for (const name of list(picker.without)) {
-                // What belongs to a plugin or a list that is off is left out anyway.
-                const off = settings.pickers?.[name]?.enabled === false || ofPluginOff(name)
-                if (!off && !sources.has(name) && !commands.has(name) && !pickers.has(name)) problem(`picker ${picker.name}`, `without: there is no source, command or list "${name}"`)
-            }
-            // A shipped section may name what the person switched off or left out.
-            for (const section of list(settings.pickers?.[picker.name]?.sections)) {
-                if (!sourcesOf(picker).includes(section?.source)) problem(`picker ${picker.name}`, `sections: "${section?.source}" is not a source of this list`)
-            }
-            const clauses = [...entriesOf(picker), ...list(picker.sections)].map((entry) => entry?.when).filter(Boolean)
-            for (const clause of clauses) {
-                const wrong = when.check(clause)
-                if (wrong) problem(`picker ${picker.name}`, `when: ${wrong}`)
-            }
-            const letters = new Map()
-            for (const entry of entriesOf(picker)) {
-                const letter = entry.mnemonic?.toString().toLowerCase()
-                // Commands with a `when` may share a letter, as only one of them is there at a time.
-                if (letter && !entry.when && !commands.get(entry.command)?.when) {
-                    const other = letters.get(letter)
-                    if (other) problem(`picker ${picker.name}`, `${other} and ${entry.picker ?? entry.command} have the same key "${letter}"`)
-                    letters.set(letter, entry.picker ?? entry.command)
-                }
-                const missing = entry.picker ? !pickers.has(entry.picker) && `there is no picker "${entry.picker}"`
-                    : !commands.has(entry.command) && `there is no command "${entry.command}"`
-                // A shipped view may name what the person switched off; only their own list is their mistake.
-                if (missing && settings.pickers?.[picker.name]?.commands) problem(`picker ${picker.name}`, missing)
-                for (const key of Object.keys(entry)) if (!FIELDS.entry.includes(key)) problem(`picker ${picker.name}`, `${entry.picker ?? entry.command}: there is no field "${key}"`)
-            }
-            // A shipped list may name a presenter that is off; it is a plain list then.
-            if (settings.pickers?.[picker.name]?.presenter && !presenters.has(picker.presenter)) problem(`picker ${picker.name}`, `there is no presenter "${picker.presenter}"`)
-        }
-        checkRequires()
+        check({
+            commands, sources, pickers, presenters, contextKeys, staticContext, plugins, described, declared, settings, written, keybindings, ownRequires,
+            idle: effective.idle, userEntries: user.entries, ofPluginOff, conditionsOf, sourcesOf, entriesOf, textArgument, list, problem,
+        })
         return problems.slice()
     }
 
@@ -1464,7 +1235,7 @@ function create(host, options = {}) {
             selected,
             ...(spec.delay ? { delay: spec.delay } : {}),
             ...(first && level.selectQuery ? { selectQuery: true } : {}),
-            ...(settings["quickOpen.screen"] !== KERNEL_SETTINGS["quickOpen.screen"].default ? { screen: settings["quickOpen.screen"] } : {}),
+            ...(settings["quickOpen.screen"] !== kernelSettings["quickOpen.screen"].default ? { screen: settings["quickOpen.screen"] } : {}),
             ...(Object.keys(drawn).length ? { style: drawn } : {}),
             theme: theme(),
             ...(level.over ? { over: level.over } : {}),
@@ -1782,7 +1553,7 @@ function create(host, options = {}) {
         const sent = (level.text ?? "").trim()
         // The field of actions and of this list searches them.
         if (!sent || level.actions) return STAY
-        const rows = actionRows({ kind: "text", id: "typed", label: sent, text: sent }, current.ctx, true)
+        const rows = actionRows({ kind: typedKind, id: "typed", label: sent, text: sent }, current.ctx, true)
         const first = pickers.get(settings["quickOpen.defaultPicker"]) ?? level.spec
         const behind = level.view
         if (behind) behind.selected = active.highlighted()
@@ -2111,6 +1882,7 @@ function create(host, options = {}) {
         for (const step of steps) {
             const id = step?.command ?? step
             if (!commands.has(id)) { host.alert(`There is no command "${id}".`); return }
+            if (commands.get(id).keyOnly) { host.alert(`"${id}" works only as a key, not as a step of runCommands.`); return }
             if (id === "quickOpen" || id === "quickOpen.hide") { executeCommand(id, step.args); continue }
             const { done, result } = await call(id, step.args, item)
             if (!done || (typeof result?.code === "number" && result.code !== 0)) return
@@ -2127,12 +1899,12 @@ function create(host, options = {}) {
 
     // The picker's own controls are commands, so a key reaches them like any other.
     function registerControls() {
-        const control = (id, title) => commands.set(id, { id, title, palette: false, plugin: "", after: STAY, run: () => {} })
+        const control = (id, title, keyOnly = true) => commands.set(id, { id, title, keyOnly, palette: false, plugin: "", after: STAY, run: () => {} })
         commands.set("runCommands", { id: "runCommands", title: "Run Several Commands", palette: false, plugin: "", run: runCommands })
-        control("quickOpen.input", "Ask for a text or a choice")
-        control("quickOpen", "Open the launcher")
+        control("quickOpen.input", "Ask for a text or a choice", false)
+        control("quickOpen", "Open the launcher", false)
         control("quickOpen.back", "Go back one level")
-        control("quickOpen.hide", "Close the launcher")
+        control("quickOpen.hide", "Close the launcher", false)
         control("quickOpen.showActions", "Show the actions for the highlighted row")
         control("quickOpen.sendText", "Send the typed text to a command")
         control("quickOpen.toggleSelection", "Select the highlighted row, to act on several")

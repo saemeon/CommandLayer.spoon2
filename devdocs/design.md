@@ -19,7 +19,8 @@ ported line by line.
 ```
 CommandLayer.spoon2/        the Spoon; only this folder is installed
   init.js  spoon.json
-  core/                     the kernel; never touches `hs`
+  core/                     the kernel; never touches `hs`: declaration.js reads a plugin, kernelsettings.js has the
+                            launcher's own settings, checks.js looks for mistakes at the start, kernel.js does the rest
   host/                     everything that touches `hs`: chooser, hotkeys, tasks, files
   lib/                      helpers plugins import: the panel helper, the vendored fzf and jsonc-parser
   pages/                    the pages of the settings window and the start page
@@ -278,6 +279,7 @@ reaches the world through `cl`. A person's own may call `hs`.
 | `configuration` | `{ "<key>": declaration }`; the setting is `"<name>.<key>"`. See "Settings of a plugin" below. |
 | `configurationDefaults` | `{ "<setting>": value }`: another default for a declared setting. With `"<name>.enabled": false` for itself, a plugin ships switched off and is not loaded until the person switches it on. |
 | `needed` | `true` for a plugin that cannot be off, as the launcher or its settings could not be opened without it. It has no `"<name>.enabled"`. |
+| `typedKind` | The kind of item that typed text is, for `quickOpen.sendText`. `workbench` says `"text"`, and the first plugin with one counts. |
 | `commands` | A list of commands. |
 | `sources` | `{ "<name>": source }`. |
 | `displayName`, `description` | Its name for a person and a few sentences on what it does and which tool does the work, for the settings window and the schema. |
@@ -287,7 +289,7 @@ reaches the world through `cl`. A person's own may call `hs`.
 | `context` | `{ key: getter }` or `{ key: { get, when, item, title, command, args, hint, instant } }`. The last five are for `requires`: what to call the key, the command that changes what it reports, its arguments, what the person can do themself, and `instant: true` when `get` answers at once, without a promise. |
 | `links` | `{ "<word>": "https://…" }`: the pages of the tools its texts name. The settings window makes the word a link where it is first. |
 | `requires` | A list of conditions that every command of the plugin has, such as `["ripgrepInstalled"]`. See [What a command requires](#what-a-command-requires). |
-| `presenters` | `{ "<name>": presenter }`, see "Presenter" below. The plugin of the one the kernel falls back on has no switch. |
+| `presenters` | `{ "<name>": presenter }`, see "Presenter" below. A second one with the same name takes the place of the first and is a problem shown, unless it has `replaces: true`; the same holds for a ranker and a picker. The plugin of the one the kernel falls back on has no switch. |
 | `rankers` | `{ "<name>": ranker }`, see "Matching and ranking" above. Experimental. |
 | `presets` | `[{ title, settings: { "<key>": value } }]`: settings that go together. The settings window shows them as a table, where a button sets a row. |
 | `previews` | `{ "<kind>": (row) => content }`: what is in a row of that kind, or a promise of it: `{ text }`, `{ image: path }` or `{ icon }`; nothing for no preview. Experimental, asked for only while `quickOpen.preview` is on. |
@@ -545,6 +547,7 @@ command alone. `plugins/brew.js` is the model.
 | `rows(query, ctx, signal, given)` | `given` is what is known where the rows are asked for: in a question, the answers before it by name (`given.repository`); in a picker a row opened, that row as `given.item`; else `{}`. Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
 | `kinds` | The item kinds its rows carry, so a question for that kind asks this source. |
 | `pickers` | The pickers it joins, by name. |
+| `inFirstList` | `true`: it joins the list that the plugins set as `quickOpen.defaultPicker`, whatever its name. |
 | `uses` | Context keys it reads, when it reads them after an `await`. Keys read before are tracked. |
 | `delay` | For `"search"`: the seconds without a keystroke before it is asked. Without it, each keystroke asks and the call before is cancelled through `signal`. |
 
@@ -557,6 +560,7 @@ The fields a person can set are declared once, in `core/pickers.js`: the schema 
 | `name`, `title`, `placeholder`, `empty` | Its name, and what the field shows. |
 | `description` | One sentence on what it shows, for the settings window. |
 | `prefix` | Typing it in the entry picker switches to this picker; a word carries its space (`"recent "`). Shipped plugins declare none but `>`, `?`, `recent ` and `context `: a word takes searches away from the entry picker, so it is the person's choice. |
+| `replaces` | `true` when it takes the place of another plugin's picker with the same name on purpose. |
 | `keywords` | Other words that find the picker in the entry picker and in the help. |
 | `palette: false` | Only a command opens it: it is in neither the entry picker nor the help. |
 | `sources` | Source names, beside the sources that name the picker. The kernel's own source `commands` is the palette. |
@@ -588,7 +592,8 @@ The picker's own controls are commands, for keybindings and for rows: `quickOpen
 `quickOpen.selectPrevious`, `quickOpen.accept`, `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.showPreviousInput` and
 `quickOpen.clearInputHistory`, `quickOpen.resetRanking`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
-without `global` wins over a `global` entry of the same key.
+without `global` wins over a `global` entry of the same key. Those that act on the open list work only as a key or from a row: as a step of
+`runCommands` they say so, and the steps after them do not run.
 
 ### Presenter
 

@@ -5,6 +5,7 @@
 module.exports = (cl) => ({
     name: "keypanel", displayName: "Key Panel",
     description: "Shows a list as tiles, each with a key that runs it, such as the media controls and the next keys of a key sequence. Without the Spoon KeyPanel, the media controls are an ordinary list.",
+    configurationDefaults: { "quickOpen.guidePresenter": "keyPanel" },
     links: { KeyPanel: "https://github.com/saemeon/Spoons2#keypanel" },
     context: {
         keyPanelLoaded: {

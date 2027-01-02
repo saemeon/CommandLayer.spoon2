@@ -416,12 +416,12 @@ describe("the rows of another plugin in a panel", () => {
         const other = () => ({ name: "speakers", panel: { title: "Speakers", items: [{
             type: "each", id: "louder", entries: () => Object.keys(levels), label: (name) => name, value: (name) => levels[name], run: (name) => { levels[name] += 5 },
         }] } })
-        const home = () => ({ name: "home", panel: { title: "Home", prefix: "home ", items: [
+        const home = () => ({ name: "house", panel: { title: "House", prefix: "house ", items: [
             { type: "status", label: "Lamp", get: () => "On" }, { type: "from", source: "speakers.panel" }, { type: "from", source: "missing.panel" }, { type: "status", label: "Door", get: () => "Shut" },
         ] } })
         const { kernel, host, problems } = setup([plugin("workbench"), home, other])
         const rows = () => host.view.rows.map((row) => [row.label, row.description])
-        kernel.enter({ query: "home " })
+        kernel.enter({ query: "house " })
         await tick()
         assert.deepEqual(rows(), [["Lamp", "On"], ["Kitchen", "30"], ["Office", "10"], ["Door", "Shut"]])
         await host.pick("Kitchen")
