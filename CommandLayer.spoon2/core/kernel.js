@@ -2495,6 +2495,7 @@ function create(host, options = {}) {
         use, start, stop: unloadAll, enter, hide, escape, press, pressInField, release, chords, invalidate, executeCommand, setting,
         isOpen: () => session !== null,
         getProblems: () => problems.slice(),
+        getPlugins: () => described.map(({ name, version }) => ({ name, version, enabled: plugins.has(name) })),
         getCommands: () => [...commands.values()],
         getPickers: () => [...pickers.values()],
         getSources: () => [...sources.values()],
