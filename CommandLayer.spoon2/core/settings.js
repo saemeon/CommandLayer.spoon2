@@ -117,6 +117,25 @@ function readSettings(text, source = "settings.json") {
     return { values: value, problems: [] }
 }
 
+// The setting of this name in the default profile lists those that count in every one, as in VS Code.
+const FOR_ALL = "workbench.settings.applyToAllProfiles"
+
+/**
+ * The settings of a profile, with those that come from the default one.
+ * @param {Record<string, any>} values What the profile's file holds
+ * @param {Record<string, any>} defaults What the default profile's file holds
+ * @returns {Record<string, any>}
+ */
+function withShared(values, defaults) {
+    const shared = Array.isArray(defaults[FOR_ALL]) ? defaults[FOR_ALL].filter((key) => typeof key === "string") : []
+    const merged = { ...values }
+    for (const key of [FOR_ALL, ...shared]) {
+        if (Object.hasOwn(defaults, key)) merged[key] = defaults[key]
+        else delete merged[key]
+    }
+    return merged
+}
+
 /**
  * Checks settings against what is declared and returns the values that count.
  * @param {Record<string, any>} values What settings.json holds
@@ -286,7 +305,7 @@ function fileSchemas(files) {
     }))
 }
 
-module.exports = {
+module.exports = { FOR_ALL, withShared,
     normalizeChord, normalizeKey, normalizeTap, isSequence, editsText, readSettings, resolveSettings, readKeybindings,
     effectiveKeybindings, settingsSchema, fileSchemas, REQUIRES, REQUIRES_SUFFIX,
 }

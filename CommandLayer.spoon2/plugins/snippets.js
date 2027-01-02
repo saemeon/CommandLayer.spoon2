@@ -42,6 +42,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.1 (2027-01-02): Uses the snippets of the active profile.
  * - 0.4.0 (2027-01-02): Offers the snippets of a project on its row and on its files.
  * - 0.3.0 (2027-01-02): The snippets that you have in VS Code are there from the start.
  * - 0.2.0 (2027-01-02): Snippets are files in the form of VS Code's, with its gaps and variables. A command copies one, and a key expands a prefix. The setting `snippets.snippets` has ended.
@@ -148,7 +149,7 @@ module.exports = (cl) => {
 
     const filesIn = (folder) => (cl.host.fs?.list?.(folder) ?? []).filter((name) => IS_FILE.test(name)).sort().map((name) => `${folder}/${name}`)
     const vscodeFiles = () => filesIn(cl.host.expand?.(VSCODE_FOLDER) ?? "")
-    const ownFolder = () => `${cl.host.userDir?.() ?? ""}/${FOLDER}`
+    const ownFolder = () => cl.host.userPath?.(FOLDER) ?? ""
 
     // The other .json files there are VS Code's settings.
     const projectFiles = (folder) => filesIn(`${folder}/${PROJECT_FOLDER}`).filter((each) => each.endsWith(".code-snippets"))
@@ -341,7 +342,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "snippets", displayName: "Snippets", version: "0.4.0",
+        name: "snippets", displayName: "Snippets", version: "0.4.1",
         description: "Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and those that you have in VS Code are there too. Also shows the texts of the Spoon Snippets.",
         categories: ["Text", "Your Own Entries"],
         permissions: { "Control of Other Apps": "to paste, and to read the word before the cursor" },

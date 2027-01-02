@@ -5,6 +5,10 @@
  * press down
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Opens the files of the active profile.
+ *
  * ## For keys and plugins of your own
  *
  * - The lists `root`, `commands`, `recent` and `home`, and `workbench.showHome`, `workbench.openSettings`, `workbench.openKeybindings`, `workbench.reload`, `workbench.showProblems`, `workbench.clearSearchHistory`.
@@ -28,11 +32,11 @@ module.exports = (cl) => {
     // Opens one of the person's files in the default editor, made first if missing.
     function openUserFile(name, initial) {
         if (cl.host.readUserFile(name) === null) cl.host.writeUserFile(name, initial)
-        return cl.host.open(`${cl.host.userDir()}/${name}`, { text: true })
+        return cl.host.open(cl.host.userPath(name), { text: true })
     }
 
     return {
-        name: "workbench", displayName: "Launcher", version: "0.1.0",
+        name: "workbench", displayName: "Launcher", version: "0.1.1",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
         categories: ["The Launcher"],
         needed: true,

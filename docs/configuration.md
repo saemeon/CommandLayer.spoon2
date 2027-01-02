@@ -71,6 +71,7 @@ hs.spoons.use("CommandLayer", {
 - `snippets/`: [your snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html), in VS Code's format.
 - `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL. `js` works in Chromium browsers only: switch on View, Developer, Allow JavaScript from Apple Events there first.
 - `templates/`: files to [start a new file from](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#settings-for-new-files).
+- `profiles/`: [more sets](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) of settings, keys, tasks and snippets, such as one for work, as in VS Code. "New Profile…" makes one.
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](writing-plugins.md#in-your-initjs).
 
 The launcher reloads the files when they are saved and shows mistakes in one alert. A wrong value is left out, and the rest counts. A file that cannot be read, for example because of a missing comma, does not count at all until you correct it: all settings are the defaults, or your own keys are gone and the default ones are back. "Show Problems" lists every mistake. A change to a plugin needs a reload of Hammerspoon.
@@ -83,7 +84,8 @@ The [files](#files) can lie in a repository of your dotfiles, so that every Mac 
 |---|---|
 | `settings.json`, with your links, favorites and aliases | `state.json`: the rows you used and the texts you typed |
 | `keybindings.json` | `arrangements.json`: saved [window arrangements](https://saemeon.github.io/CommandLayer.spoon2/plugin-windows.html#all-windows-at-once), which name the displays of this Mac and the titles of its windows |
-| `tasks.json`, `snippets/`, `sites/`, `templates/` and `plugins/` | `settings.schema.json` and `tasks.schema.json`: the launcher writes them anew when it loads |
+| `tasks.json`, `snippets/`, `profiles/`, `sites/`, `templates/` and `plugins/` | `settings.schema.json` and `tasks.schema.json`: the launcher writes them anew when it loads |
+| | Which [profile](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) is active |
 | | [Keys and tokens](#keys-and-tokens), in the Keychain. Set them on each Mac |
 | | The [permissions](using.md#permissions) of macOS, the right-click menu, and the folders whose tasks you allowed |
 
@@ -98,7 +100,7 @@ tasks.schema.json
 
 The programs that plugins call, and other Spoons, have to be on each Mac too. A favorite or a key for a file or a folder holds its full path, so it works only where that path exists.
 
-**A setting that differs by Mac.** `settings.json` has no way to say this: each value in it counts on every Mac. A small plugin in `plugins/` can give another default. This one, saved as `plugins/mac.js`, does so on a Mac with the file `~/.work-mac`, which you make there and keep out of the repository:
+**A setting that differs by Mac.** Make a [profile](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) for that Mac. For one setting only, a small plugin in `plugins/` can give another default. This one, saved as `plugins/mac.js`, does so on a Mac with the file `~/.work-mac`, which you make there and keep out of the repository:
 
 ```js
 module.exports = (cl) => ({

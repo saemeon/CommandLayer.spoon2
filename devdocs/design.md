@@ -255,4 +255,4 @@ where rows or state are wanted.
 
 ## Not in v2
 
-Profiles, and matchers for typed text that a plugin brings.
+Matchers for typed text that a plugin brings.

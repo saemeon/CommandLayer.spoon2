@@ -22,6 +22,7 @@ module.exports = {
     "quickOpen.ranker": { category: "Search", order: 2, type: "string", default: "", description: "What orders the rows. A plugin can add another; empty puts the better match first and does not look at your use." },
     "quickOpen.fallbacks": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "The commands that are offered with your text when nothing matches it, in this order. Empty offers every command that takes a text." },
     "quickOpen.without": { category: "Search", type: "array", default: [], items: { type: "string", format: "command" }, description: "Commands that are switched off: no list shows them and Voice does not find them. Their keys still run them." },
+    "workbench.settings.applyToAllProfiles": { category: "General", type: "array", default: [], items: { type: "string" }, description: "The settings that have one value in all profiles, such as quickOpen.iconTheme. It is the one in the settings.json of the default profile." },
     "contextKeys": { category: "General", type: "object", default: {}, additionalProperties: { type: "object", required: ["check"], additionalProperties: false, properties: {
         check: { type: "string", minLength: 1, description: "A command line. The key is true when it succeeds, and false when it does not." },
         title: { type: "string", description: "What to call it." },

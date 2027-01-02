@@ -1,6 +1,7 @@
 /**
  * ## Changelog
  *
+ * - 0.4.0 (2027-01-02): Shows the active profile, and writes your changes into it.
  * - 0.3.0 (2027-01-02): Shows and changes what a plugin keeps in a file of its own, such as your tasks and snippets.
  * - 0.2.0 (2027-01-02): Shows what to do first and the changelog on the page of a plugin.
  *
@@ -20,7 +21,7 @@ const jsonc = require("../lib/jsonc.js")
 const { clean, words } = require("../core/schema.js")
 const { whatRuns } = require("../lib/whatruns.js")
 const { sectionsOf, supported } = require("../lib/plugintext.js")
-const { normalizeKey, isSequence, editsText } = require("../core/settings.js")
+const { normalizeKey, isSequence, editsText, FOR_ALL } = require("../core/settings.js")
 
 const FILES = { settings: "settings.json", keybindings: "keybindings.json" }
 // Changed by the switches (`show`) or in the file.
@@ -55,9 +56,11 @@ function plugin(cl) {
 
     const listSchema = () => cl.getConfiguration().find((setting) => setting.key === "pickers")?.additionalProperties.properties
 
-    const readFile = (file) => jsonc.parse(cl.host.readUserFile(FILES[file]) ?? "")
+    // A setting that counts in all profiles is in the file of the default one, "". Otherwise it is the active profile's.
+    const profileFor = (file, key) => file === "settings" && (key === FOR_ALL || list(cl.setting(FOR_ALL)).includes(key)) ? "" : undefined
+    const readFile = (file, key) => jsonc.parse(cl.host.readUserFile(FILES[file], profileFor(file, key)) ?? "")
     const writtenPickers = () => {
-        const { value } = readFile("settings")
+        const { value } = readFile("settings", "pickers")
         return isObject(value?.pickers) ? value.pickers : {}
     }
 
@@ -78,7 +81,7 @@ function plugin(cl) {
     // The texts of the files that the page was drawn from, and whether a change wrote one.
     let drawnFrom = {}
     let saved = false
-    const textsNow = () => Object.fromEntries(fileNames().map((file) => [file, cl.host.readUserFile(file)]))
+    const textsNow = () => ({ ...Object.fromEntries(fileNames().map((file) => [file, cl.host.readUserFile(file)])), "settings.json of the default profile": cl.host.readUserFile(FILES.settings, "") })
 
     // A change starts from what the page shows, so it waits until the page shows the file as it is.
     function checkCurrent() {
@@ -89,20 +92,21 @@ function plugin(cl) {
 
     // What the launcher left out of a list or an object as wrong is not on the page; saving would lose it.
     function checkWhole(path, name, declared) {
-        const inFile = path.reduce((inner, key) => inner?.[key], readFile("settings").value)
+        const inFile = path.reduce((inner, key) => inner?.[key], readFile("settings", path[0]).value)
         const [mistake] = typeof inFile === "object" && inFile !== null ? clean(inFile, declared, name).mistakes : []
         if (mistake) throw new Error(`Correct this in settings.json first. ${mistake}`)
     }
 
     // Changes one value in a file as it is on the disk now. A mistake in it is the person's to solve.
-    function write(file, path, value) {
+    const write = (file, path, value) => writeTo(profileFor(file, path[0]), file, path, value)
+    function writeTo(profile, file, path, value) {
         const name = FILES[file] ?? file
-        const before = cl.host.readUserFile(name)
+        const before = cl.host.readUserFile(name, profile)
         const { text, error } = jsoncedit.set(before, path, value)
         if (error) throw new Error(`${name} was not changed: ${error}`)
         if (text === (before ?? "")) return
         saved = true
-        if (cl.host.writeUserFile(name, text) === false) throw new Error(`${name} could not be written`)
+        if (cl.host.writeUserFile(name, text, profile) === false) throw new Error(`${name} could not be written`)
     }
 
     const opens = (picker, entry) => entry.command === "quickOpen" && ((entry.args === undefined ? cl.setting("quickOpen.defaultPicker") : entry.args?.picker) === picker.name || (picker.prefix && entry.args?.query === picker.prefix))
@@ -234,7 +238,7 @@ function plugin(cl) {
         const asked = opening
         opening = null
         return {
-            open: asked?.what, page: asked?.page, version: cl.host.version ?? "", contextKeys: cl.getContextKeys(),
+            open: asked?.what, page: asked?.page, version: cl.host.version ?? "", profile: cl.host.profiles?.current() ?? "", contextKeys: cl.getContextKeys(),
             lists: all.map((entry) => ({ ...entry, written: changes[entry.name] ?? {}, parent: parentOf(entry), plugin: declaredBy(entry.name)?.name })),
             sources: sources.map((source) => ({ name: source.name, label: labelOf(source), list: source.mode === "list" })).sort((a, b) => a.label.localeCompare(b.label)),
             fields: Object.fromEntries(fields.map((field) => [field, listSchema()[field]])),
@@ -292,7 +296,11 @@ function plugin(cl) {
                 check(name, declared, value)
                 checkWhole(property === undefined ? [key] : [key, property], name, declared)
             }
+            // As in VS Code, the value of the active profile becomes the one of all.
+            const added = key === FOR_ALL ? list(value).filter((each) => !list(cl.setting(FOR_ALL)).includes(each)) : []
+            const mine = readFile("settings").value ?? {}
             write("settings", property === undefined ? [key] : [key, property], value ?? undefined)
+            for (const each of added) if (Object.hasOwn(mine, each)) writeTo("", "settings", [each], mine[each])
         },
         /** One field of a list; without a value it is as shipped again. */
         list({ name, field, value: given }) {
@@ -387,7 +395,7 @@ function plugin(cl) {
         },
         edit({ file, key }) {
             const own = fileSettings().find((entry) => entry.key === key)
-            if (own) return cl.host.open(own.isReadOnly && !own.mistake ? cl.host.expand(own.file) : `${cl.host.userDir()}/${own.file}`, { text: true })
+            if (own) return cl.host.open(own.isReadOnly && !own.mistake ? cl.host.expand(own.file) : cl.host.userPath(own.file), { text: true })
             return cl.executeCommand(file === "keybindings" ? "workbench.openKeybindings" : "workbench.openSettings")
         },
         // A link in the comment of a plugin. Only one that is there, and only to the web.
@@ -467,7 +475,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "settingswindow", displayName: "Settings Window", version: "0.3.0",
+        name: "settingswindow", displayName: "Settings Window", version: "0.4.0",
         description: "A window with every setting, list and key. It writes your changes to your files, such as settings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
         categories: ["The Launcher"],
         needed: true,

@@ -225,14 +225,20 @@ function load() {
     // First, so a save while the files are read loads them once more.
     lastRead = host.userFiles()
     const settings = host.readUserFile("settings.json")
+    // A profile with settings of its own takes some from the default one.
+    const isOfProfile = host.userName("settings.json") !== "settings.json"
+    const defaultSettings = isOfProfile ? host.readUserFile("settings.json", "") : undefined
     const keybindings = host.readUserFile("keybindings.json")
     lastSpoons = loadedSpoons()
-    const problems = kernel.start({ settings, keybindings, plugins: host.spoons.withPlugin().map(({ plugin }) => plugin) })
+    const problems = kernel.start({ settings, defaultSettings, keybindings, plugins: host.spoons.withPlugin().map(({ plugin }) => plugin) })
     bind()
     const schema = JSON.stringify(kernel.settingsSchema(), null, 2)
-    if (host.readUserFile("settings.schema.json") !== schema) host.writeUserFile("settings.schema.json", schema)
+    // Beside the file that it is for, as that names it. Always in the person's folder too: without it there, this is the first start.
+    const beside = (file, name) => host.userName(file).replace(/[^/]+$/, name)
+    for (const name of new Set(["settings.schema.json", beside("settings.json", "settings.schema.json")])) if (host.readUserFile(name) !== schema) host.writeUserFile(name, schema)
     // For an editor, and only beside a file that there is.
-    for (const { file, name, schema: made } of kernel.fileSchemas()) {
+    for (const { file, name: schemaName, schema: made } of kernel.fileSchemas()) {
+        const name = beside(file, schemaName)
         const text = JSON.stringify(made, null, 2)
         if (host.readUserFile(file) !== null && host.readUserFile(name) !== text) host.writeUserFile(name, text)
     }

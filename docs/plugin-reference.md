@@ -167,7 +167,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.home`, `host.expand(path)` | The home folder; `~` expanded. |
 | `host.version` | The version of the Spoon. |
 | `host.fs.read(path)`, `.exists`, `.isDirectory`, `.list`, `.modified` | Files, synchronous. `read` gives `null` for a missing file. A symbolic link is followed. |
-| `host.userDir()`, `host.readUserFile(name)`, `host.writeUserFile(name, text)` | The person's folder. |
+| `host.userDir()`, `host.readUserFile(name)`, `host.writeUserFile(name, text)`, `host.userPath(name)` | The person's folder. `settings.json`, `keybindings.json`, `tasks.json` and `snippets/` are those of the active profile; `userPath` gives the full path. With `""` as a last argument, `readUserFile` and `writeUserFile` use the default profile. |
 | `host.open(target, { bundle, application, reveal, text })` | `/usr/bin/open`; `target` is a path, a URL or a list. Resolves with `{ code, stdout, stderr }`. |
 | `host.clipboard.read()`, `.write(text)`, `.writePrivate(text)`, `.lend(text)`, `.writeFiles(paths)`, `.writeForms(forms)`, `.writeData(base64, type)`, `.readHTML()` | The clipboard as text, and files as Finder copies them. `writePrivate` sets the marker of nspasteboard.org, and the context key `clipboard` is unset for it. `lend` does the same for one paste, and gives the function that puts back what was there, unless something else was copied since. `writeForms` writes one copy in several forms, `{ type: text }`, and `writeData` bytes such as a picture. `readHTML` gives the formatted form or `null`; ask the context key `clipboard` first, which is unset for a private copy. |
 | `host.network.localAddress()` | The IP address on the interface that leads to the internet, or `null`. |

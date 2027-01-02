@@ -2165,3 +2165,10 @@ Changes "opt in" of the design. Owner: "include vscode snippets by default". `"s
 
 ## [2027-01-02] decision | Tasks and snippets of a project, and no settings of one (0.164.0)
 Owner: "i think not, since the launcher is more global". The snippets in `.vscode` are offered on the project's row and on its files, as its tasks are. Settings of a project are not read: the launcher has no open project, and a downloaded project could change it. Profiles that a person switches between are another matter and open (owner: "people can switch between global profiles").
+
+## [2027-01-02] revisit | Profiles are back, in VS Code's form (0.165.0)
+Changes "Dropped: profiles (one was in use)" of 2026-12-28. Owner: "people can switch between global profiles", "we should mirror vscode in the profile behavior". A profile has its own settings, keys, tasks and snippets, or takes one of these as a whole from Default. `workbench.settings.applyToAllProfiles` is VS Code's setting, and the context keys `currentProfile` and `hasProfiles` have its names.
+- A profile is a folder in `profiles/`, so a part comes from Default when its file is not there. VS Code keeps that choice elsewhere.
+- `host/profiles.js` decides which file counts, behind `readUserFile`, `writeUserFile` and `userPath`. Plugins do not see it.
+- Which one is active is in `hs.userdefaults`, so that each Mac has its own and no file has to be ignored by git.
+- Left out: a profile for a folder (the launcher has no open one), export, icons, and a history of what was used for each profile.

@@ -28,6 +28,8 @@ function createHost(services = {}) {
             return { code: 0, stdout: "", stderr: "", ...(answer ?? {}) }
         },
         hasProgram: () => true,
+        userName: (name) => name,
+        userPath(name) { return `${this.userDir?.() ?? ""}/${name}` },
         // The Keychain; `typed` is what the person enters in the dialog, and nothing is Cancel.
         kept: new Map(),
         typed: "",

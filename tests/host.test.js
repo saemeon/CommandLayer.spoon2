@@ -56,7 +56,7 @@ describe("the host's files, behind symbolic links", () => {
     fs.utimesSync(path.join(dotfiles, "settings.json"), 1000, 1000)
     fs.symlinkSync(dotfiles, userDir)
     fs.symlinkSync(path.join(dotfiles, "settings.json"), path.join(dotfiles, "linked.json"))
-    globalThis.hs = /** @type {any} */ ({ fs: fakeFs })
+    globalThis.hs = /** @type {any} */ ({ userdefaults: { get: () => null }, fs: fakeFs })
     const host = require("../CommandLayer.spoon2/host/index.js").create({ userDir })
     after(() => { fs.rmSync(root, { recursive: true }); delete globalThis.hs })
 
@@ -96,7 +96,7 @@ describe("the host's copy of the person's files", () => {
             fs.mkdirSync(path.dirname(path.join(userDir, name)), { recursive: true })
             fs.writeFileSync(path.join(userDir, name), text)
         }
-        globalThis.hs = /** @type {any} */ ({ fs: fakeFs })
+        globalThis.hs = /** @type {any} */ ({ userdefaults: { get: () => null }, fs: fakeFs })
         try {
             const host = require("../CommandLayer.spoon2/host/index.js").create({ userDir })
             let before = host.userFiles()

@@ -21,7 +21,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - **Changes to the core or to the way of working.** No plugins: each changes how every list, command or key behaves. So each needs a design that the owner agrees to, and is built alone.
   - The first five are built ([devdocs/core-extensions.md](devdocs/core-extensions.md)): a command's result for the next one, sending the typed text, a modifier as a key, selecting several rows, and a grid.
   - Medium: widgets with live content, such as the next event: a Spoon that answers on this Mac only, for a widget app and for scripts.
-- **Profiles that a person switches between**, such as Work and Private, as in VS Code (owner, 2027-01-02: "we should mirror vscode in the profile behavior"). Dropped for version 2, as only one was in use (`devdocs/log.md`, 2026-12-28). A folder `profiles/<name>/` with `settings.json`, `keybindings.json`, `tasks.json` and `snippets/` of its own. A part that is not there comes from the default profile as a whole. New Profile copies one or starts empty, Switch Profile changes it, and `workbench.settings.applyToAllProfiles` names the settings that count in every one. Each Mac remembers its own.
 - **Decided against** (`devdocs/log.md`): Dia, a chat window, a speed test, a tool for regular expressions, suggested keybindings.
 - Voice, what is left to try (`devdocs/voice.md`): a list of what was heard and what was picked, to work from real mistakes; Whisper in place of Apple's recogniser; Siri, "maybe for later" (owner): a shortcut that passes a sentence on, by a way without `hs2`, or Siri AI once it is out of its preview.
 - A history of dictations, as text only, with a limit and a way to clear it.
@@ -218,6 +217,11 @@ Your own tasks, and what is filled in (2027-01-02):
 - [ ] Run Project Task… on a project asks for trust once and runs in the terminal
 - [ ] a task of the type `open` with `dependsOn` a terminal task opens when the terminal is done, and not after ctrl+c there or a closed window
 - [ ] the form of an input with a default has the default in its field
+
+Profiles (2027-01-02):
+- [ ] New Profile…: the form, an empty profile and a copy, and the key that opens the launcher still works
+- [ ] Switch Profile… with a key: the launcher loads again at once, and says which one is active; the settings window shows its name at the top
+- [ ] Delete Profile… on a test profile: it is in the Trash, and Default is active
 
 Secrets (2027-01-02):
 - [ ] the Keychain: macOS asks before it gives an entry; after Allow it is copied, and Maccy does not have it

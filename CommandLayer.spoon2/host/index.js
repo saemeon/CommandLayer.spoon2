@@ -8,6 +8,7 @@ const presenterModule = require("./presenter.js")
 const keypanelModule = require("./keypanel.js")
 const richchooserModule = require("./richchooser.js")
 const taps = require("./taps.js")
+const profiles = require("./profiles.js")
 const { encoded, textOf } = require("./output.js")
 
 // Where command line tools are looked for, since Hammerspoon has no login shell's PATH.
@@ -96,12 +97,14 @@ function create(spoon) {
 
         // Files of the person: settings.json, keybindings.json, state.json, plugins/, sites/, snippets/.
         userDir: () => resolved(spoon.userDir),
-        readUserFile(name) {
-            const path = resolved(`${spoon.userDir}/${name}`)
+        // `profile` is the active one when it is not given, and "" is the default one (`profiles.js`).
+        readUserFile(name, profile) {
+            const path = resolved(`${spoon.userDir}/${host.userName(name, profile)}`)
             // hs.fs.read logs an error for a file that is missing, and a missing file is normal.
             return hs.fs.isFile(path) ? hs.fs.read(path) : null
         },
-        writeUserFile(name, text) {
+        writeUserFile(given, text, profile) {
+            const name = host.userName(given, profile)
             const dir = resolved(spoon.userDir)
             // A name can have a folder in it, such as `snippets/my.code-snippets`.
             const folder = name.includes("/") ? resolved(`${dir}/${name.slice(0, name.lastIndexOf("/"))}`) : dir
@@ -109,12 +112,16 @@ function create(spoon) {
             return hs.fs.write(resolved(`${dir}/${name}`), text)
         },
         // The JSON files of the person as one text, to tell whether a save changed anything:
-        // those in the folder and one level below, without what the launcher writes itself.
+        // those in the folder and one level below, without what the launcher writes itself, and the
+        // same of the active profile.
         userFiles() {
             const dir = host.userDir()
             const names = (folder) => host.fs.list(folder).filter((name) => !name.startsWith(".")).sort()
-            const paths = names(dir).flatMap((name) => host.fs.isDirectory(`${dir}/${name}`) ? names(`${dir}/${name}`).map((inner) => `${name}/${inner}`) : [name])
-            return JSON.stringify(paths.filter((name) => /\.(?:jsonc?|code-snippets)$/.test(name) && !WRITTEN.includes(name)).map((name) => [name, host.readUserFile(name)]))
+            const filesIn = (folder) => names(`${dir}/${folder}`).flatMap((name) => host.fs.isDirectory(`${dir}/${folder}${name}`) ? names(`${dir}/${folder}${name}`).map((inner) => `${folder}${name}/${inner}`) : [`${folder}${name}`])
+            const profile = host.profiles.current()
+            const paths = [...filesIn(""), ...(profile ? filesIn(`profiles/${profile}/`) : [])]
+            const isTheirs = (path) => /\.(?:jsonc?|code-snippets)$/.test(path) && !WRITTEN.includes(path.slice(path.lastIndexOf("/") + 1))
+            return JSON.stringify(paths.filter(isTheirs).map((path) => [path, host.fs.read(`${dir}/${path}`)]))
         },
         saveState: (state) => host.writeUserFile("state.json", JSON.stringify(state)),
 
@@ -132,6 +139,7 @@ function create(spoon) {
         after: (seconds, fn) => hs.timer.doAfter(seconds, fn),
         watchTaps: taps.watch,
     }
+    Object.assign(host, profiles(host))
     // Each file in services/ adds what one kind of plugin needs: `(host) => ({ name: service })`.
     for (const name of (hs.fs.list(`${__dirname}/services`) ?? []).filter((file) => file.endsWith(".js")).sort()) {
         Object.assign(host, require(`${__dirname}/services/${name}`)(host))

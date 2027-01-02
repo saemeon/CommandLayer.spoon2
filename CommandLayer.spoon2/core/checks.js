@@ -70,6 +70,7 @@ function check(loaded) {
     for (const id of settings["quickOpen.fallbacks"]) {
         if (commands.has(id) && !textArgument(commands.get(id))) problem("settings.json", `quickOpen.fallbacks: "${id}" takes no text`)
     }
+    for (const key of settings[settingsFile.FOR_ALL]) if (!declared[key]) problem("settings.json", `${settingsFile.FOR_ALL}: "${key}" is not a setting`)
     for (const keys of Object.keys(settings["quickOpen.keyGroups"])) {
         const chord = settingsFile.normalizeKey(keys)
         if (!chord?.includes(" ") || !keybindings.some((entry) => entry.chord.startsWith(`${chord} `))) {
