@@ -354,6 +354,22 @@ describe("a profile like another tool", () => {
         for (const { command } of settings["aliases.commands"] ?? []) assert.ok(ids.includes(command), command)
     })
 
+    it("Raycast: goes back with backspace in an empty field, and stays in the first list", async () => {
+        const birds = () => ({ name: "birds", commands: [{ id: "birds.sing", title: "Sing", args: { bird: { kind: "bird" } }, run() {} }], sources: { birds: { mode: "list", pickers: ["root"], rows: () => [{ kind: "bird", id: "1", label: "Wren", command: "birds.sing" }] } } })
+        const { kernel, host } = setup([plugin("workbench"), birds], { keybindings: JSON.stringify([...TOOLS.Raycast.keybindings.filter(({ key }) => key === "backspace"), { key: "cmd+k", command: "quickOpen.showActions" }]) })
+        const back = async (text = "") => { const isTaken = kernel.pressInField("backspace", { text, from: text.length, length: 0 }); await tick(); return isTaken }
+        kernel.enter()
+        await host.type("wren")
+        kernel.press("cmd+k")
+        await tick()
+        await host.type("s")
+        assert.equal(await back("s"), false)
+        await host.type("")
+        assert.deepEqual([await back(), host.view.query], [true, "wren"])
+        await host.type("")
+        assert.deepEqual([await back(), host.visible], [false, true])
+    })
+
     it("orders as the preset of that name in the settings", () => {
         const { presets } = plugin("ranking")(/** @type {any} */ ({ setting: () => undefined }))
         for (const [name, title] of [["Raycast", "Raycast"], ["VS Code", "VS Code, command palette"]]) {

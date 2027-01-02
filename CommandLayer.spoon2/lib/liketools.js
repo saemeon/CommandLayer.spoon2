@@ -20,6 +20,7 @@ const TOOLS = {
         keybindings: [
             ALT_SPACE, OPEN_SETTINGS, ...reveal("cmd+enter"),
             { key: "ctrl+n", command: "quickOpen.selectNext" }, { key: "ctrl+p", command: "quickOpen.selectPrevious" },
+            { key: "backspace", command: "quickOpen.back", when: "activePicker != 'root'" },
             { key: "cmd+w", command: "quickOpen.hide" }, { key: "cmd+f", command: "favorites.add" },
             { key: "shift+cmd+up", command: "favorites.moveUp" }, { key: "shift+cmd+down", command: "favorites.moveDown" },
         ],
