@@ -9,6 +9,10 @@
  * press down
  * ```
  *
+ * Files and folders that you opened with the launcher come first among those found, in the order of `ranking.usage`: by default, the one you used last. The others follow in Spotlight's order. `"files.usedFirst": false` switches this off.
+ *
+ * For this, the launcher keeps the path of what you pick in `state.json`, as it does for every row. The file stays on your Mac and has the last 3000 uses at most. `Reset Ranking`, with `cmd+k` on a file, forgets it, and `Run without History` does not keep it. Files that you open in Finder or another app do not count.
+ *
  * **Folders** finds folders only, by name or by a path. A folder with exactly the name that you typed comes first. Of the others, those near your home folder come first.
  *
  * `Show Newest in Folder` lists what is in a folder by date: what was changed last comes first. It takes the folder in front in Finder, and it is under `cmd+k` on any folder. To see every typed path in this order, set `"files.folderOrder": "date"`.
@@ -65,6 +69,7 @@
  *
  * ## Changelog
  *
+ * - 0.3.0 (2027-01-02): Files that you opened with the launcher come first in the search.
  * - 0.2.3 (2027-01-02): Copying says "Copied".
  * - 0.2.2 (2027-01-02): When Spotlight cannot search, a row says why.
  * - 0.2.1 (2027-01-02): Rename replaces no other file whose name differs in its capitals only.
@@ -399,6 +404,14 @@ function plugin(cl) {
         return path ? { kind: "folder", id: path, path, label: nameOf(path) } : undefined
     }
 
+    // Spotlight finds more than is shown, so what was used is taken out of all of it.
+    async function usedFirst(paths) {
+        if (!cl.setting("usedFirst") || !cl.getCommands().some(({ id }) => id === "ranking.getUsed")) return paths
+        const found = new Set(paths)
+        const used = await cl.executeCommand("ranking.getUsed", { kinds: ["file", "folder"] }) ?? []
+        return [...new Set([...used.filter((path) => found.has(path)), ...paths])]
+    }
+
     async function searchRows(query, ctx, signal) {
         const { name, line } = parseLine(query)
         if (name.length < 2 || isPath(name)) return []
@@ -406,7 +419,7 @@ function plugin(cl) {
         const result = await cl.exec("/usr/bin/mdfind", args, { signal })
         if (signal?.aborted) return []
         if (result.code !== 0) return [failedRow("The files could not be searched", result)]
-        return result.stdout.split("\n").filter(Boolean).slice(0, cl.setting("searchLimit"))
+        return (await usedFirst(result.stdout.split("\n").filter(Boolean))).slice(0, cl.setting("searchLimit"))
             .map((path) => rowAt(path, line))
     }
 
@@ -505,7 +518,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.2.3",
+        name: "files", displayName: "Files", version: "0.3.0",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },
@@ -514,6 +527,7 @@ function plugin(cl) {
             recentDays: { type: "integer", minimum: 1, default: 7, description: "How many days back a file counts as recently used." },
             recentLimit: { type: "integer", minimum: 1, default: 25, description: "How many recent files and downloads are listed before you type." },
             searchLimit: { type: "integer", minimum: 1, default: 200, description: "At most this many files found by typing." },
+            usedFirst: { type: "boolean", default: true, description: "Files and folders that you opened with the launcher come first among those found by name." },
             searchRoot: { type: "string", default: "~", description: "The folder file search looks in." },
             folderOrder: { type: "string", default: "name", enum: ["name", "date"], enumDescriptions: ["By name.", "What was changed last comes first."], description: "The order of what is in a folder, when you type its path." },
             downloadsFolder: { type: "string", default: "~/Downloads", description: "The folder of your downloads. Spotlight must know it." },

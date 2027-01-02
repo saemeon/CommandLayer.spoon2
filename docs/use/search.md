@@ -51,7 +51,7 @@ Before you type, [the next event](https://saemeon.github.io/CommandLayer.spoon2/
 
 Once you type, the rows that match best come first. Among similar matches, what you used last is higher. What you picked for the same letters before counts most: if you pick Terminal for `t`, it comes first for `t`.
 
-Some results come from a separate search, such as files found by name. They follow after the other rows, in the order that the search gives them.
+Some results come from a separate search, such as files found by name. They follow after the other rows, in the order that the search gives them. Only among files do those that you opened before [come first](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html).
 
 You can change the order:
 

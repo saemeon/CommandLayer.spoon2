@@ -98,6 +98,27 @@ describe("files", () => {
         assert.equal(host.labels().includes("mid.md"), false)
     })
 
+    it("puts files that were opened before first, also one beyond the limit, and keeps the order of the others", async () => {
+        const search = async (settings, more = [plugin("ranking")]) => {
+            const made = setup([plugin("workbench"), plugin("files"), ...more, () => ({ name: "system", commands: [{ id: "system.open", run() {} }] })], {
+                settings: JSON.stringify({ "files.searchLimit": 3, ...settings }),
+                services: { home: "/me", expand: (path) => path, fs: { isDirectory: (path) => path === "/me/d1", list: () => [] } },
+            })
+            let found = "/me/a1\n/me/b1\n/me/c1\n/me/d1\n/me/e1\n"
+            made.host.answers = (command, args) => ({ stdout: args.includes("-name") ? found : "" })
+            const wait = async () => { for (let i = 0; i < 6; i++) await tick() }
+            const type = async () => { made.kernel.enter({ query: "files " }); await made.host.type("files 1x"); await wait(); return made.host.labels() }
+            const before = await type()
+            // Two are opened, the later one a folder.
+            for (const name of ["e1", "d1"]) { made.kernel.hide(); found = `/me/${name}\n`; await type(); await made.host.pick(name); await wait() }
+            found = "/me/a1\n/me/b1\n/me/c1\n/me/d1\n/me/e1\n"
+            return [before, await type()]
+        }
+        assert.deepEqual(await search({}), [["a1", "b1", "c1"], ["d1", "e1", "a1"]])
+        for (const settings of [{ "files.usedFirst": false }, { "ranking.whenTyped": "ignore" }, { "quickOpen.ranker": "" }]) assert.deepEqual((await search(settings))[1], ["a1", "b1", "c1"], JSON.stringify(settings))
+        assert.deepEqual((await search({}, []))[1], ["a1", "b1", "c1"])
+    })
+
     it("searches by name from two characters on, at most files.searchLimit", async () => {
         const { kernel, host } = withCommands({ settings: '{ "files.searchLimit": 2, "files.searchRoot": "~/Git" }' })
         kernel.enter({ query: "files " })
