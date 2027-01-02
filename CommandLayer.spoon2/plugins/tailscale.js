@@ -9,6 +9,8 @@
 
 "use strict"
 
+const { lastLine } = require("../lib/failed.js")
+
 const TITLE = "Tailscale"
 // It gives up by itself, so that a sign-in that nobody does ends.
 const SIGN_IN = "25s"
@@ -16,7 +18,7 @@ const SIGN_IN = "25s"
 module.exports = (cl) => {
     async function change(args, done) {
         const result = await cl.exec("tailscale", args)
-        if (result.code !== 0) cl.alert(`${TITLE}: ${(result.stderr || result.stdout).trim().split("\n").pop() || "it did not answer"}`)
+        if (result.code !== 0) cl.alert(`${TITLE}: ${lastLine(result.stderr) || lastLine(result.stdout) || "it did not answer"}`)
         else cl.alert(done)
         return result
     }

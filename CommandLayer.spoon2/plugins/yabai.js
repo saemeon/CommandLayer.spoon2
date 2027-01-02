@@ -9,6 +9,8 @@
 
 "use strict"
 
+const { firstLine } = require("../lib/failed.js")
+
 // A redraw must not lead to the next read.
 const FRESH_MS = 3000
 
@@ -86,7 +88,7 @@ function plugin(cl) {
         // Which space is in front has changed.
         readAt = -Infinity
         if (result.code === 127) cl.alert("yabai is not installed")
-        else if (result.code !== 0) cl.alert(`yabai: ${result.stderr.trim().split("\n")[0] || "could not focus that space"}`)
+        else if (result.code !== 0) cl.alert(`yabai: ${firstLine(result.stderr) || "could not focus that space"}`)
     }
 
     return {

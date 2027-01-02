@@ -40,6 +40,7 @@
 "use strict"
 
 const { nameOf, parentOf, pathsOf } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
 
 // Not ".ts", which is TypeScript more often than a video.
 const VIDEO = /\.(mp4|m4v|mov|mkv|webm|avi|mpe?g|m2ts|mts|wmv|flv|3gp|ogv)$/i
@@ -76,7 +77,7 @@ function scaleTo(side, pixels) {
 function reasonOf(stderr) {
     if (/matches no streams/.test(stderr)) return "it has no picture"
     if (/Invalid data|moov atom/.test(stderr)) return "it is damaged or no video"
-    return stderr.trim().split("\n")[0].replace(/^(\[[^\]]*\]\s*)+/, "") || "ffmpeg was stopped"
+    return firstLine(stderr).replace(/^(\[[^\]]*\]\s*)+/, "") || "ffmpeg was stopped"
 }
 
 function plugin(cl) {
@@ -92,7 +93,7 @@ function plugin(cl) {
         try {
             const { code, stderr } = await cl.exec("/bin/mv", ["-n", made, to])
             // mv can call it a success when a file took the name meanwhile and nothing was moved.
-            if (code !== 0 || cl.host.fs.exists(made)) throw new Error(stderr.trim().split("\n")[0] || `${nameOf(to)} is there already`)
+            if (code !== 0 || cl.host.fs.exists(made)) throw new Error(firstLine(stderr) || `${nameOf(to)} is there already`)
             return to
         } finally {
             writing.delete(to.toLowerCase())

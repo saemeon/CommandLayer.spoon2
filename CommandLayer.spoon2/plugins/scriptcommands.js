@@ -86,7 +86,7 @@
 
 const { asker } = require("../lib/fill.js")
 const { page, escapeHtml } = require("../lib/html.js")
-const { reasonOf } = require("../lib/failed.js")
+const { firstLine, lastLine, reasonOf } = require("../lib/failed.js")
 const { headerOf, pathFrom, scriptReader } = require("../lib/scriptcommands.js")
 const { nameOf, parentOf } = require("../lib/paths.js")
 
@@ -176,7 +176,7 @@ function plugin(cl) {
             await cl.executeCommand("webview.open", { html: page(`<pre>${escapeHtml(said.trim() || "It said nothing.")}</pre>`), title })
             return result
         }
-        const line = said.split("\n").filter((each) => each.trim() !== "").at(mode === "inline" ? 0 : -1)
+        const line = mode === "inline" ? firstLine(said) : lastLine(said)
         if (line) cl.alert(`${title}: ${line}`)
         return result
     }

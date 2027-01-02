@@ -108,7 +108,7 @@
 const { fillWhole } = require("../lib/fill.js")
 const { nameOf, parentOf, pathsOf, shortPath, withoutSlash } = require("../lib/paths.js")
 const { parseRecent } = require("../lib/spotlight.js")
-const { failedRow } = require("../lib/failed.js")
+const { failedRow, firstLine } = require("../lib/failed.js")
 
 const IS_FILE = "viewItem == 'file' || viewItem == 'folder' || viewItem == 'project'"
 
@@ -293,7 +293,7 @@ function plugin(cl) {
             const to = `${into}/${nameOf(path)}`
             if (cl.host.fs.exists(to)) { cl.alert(`${nameOf(into)} has ${nameOf(path)} already`); return }
             const { code, stderr } = await cl.exec("/bin/mv", ["-n", path, `${into}/`])
-            if (code !== 0) { cl.alert(`Could not move ${nameOf(path)}: ${stderr.trim().split("\n")[0]}`); return }
+            if (code !== 0) { cl.alert(`Could not move ${nameOf(path)}: ${firstLine(stderr)}`); return }
         }
         cl.alert(`Moved to ${short(into)}`)
     }
@@ -309,7 +309,7 @@ function plugin(cl) {
 
     /** What is wrong with a name in this folder; nothing when it can be used. */
     const mistakeInName = (name, folder) => !name || /^\.{1,2}$/.test(name) || name.includes("/") ? `"${name}" is no name for a file` : cl.host.fs.exists(`${folder}/${name}`) ? `${nameOf(folder)} has ${name} already` : undefined
-    const failed = (what, { stderr }) => { cl.alert(`Could not ${what}: ${stderr.trim().split("\n")[0]}`) }
+    const failed = (what, { stderr }) => { cl.alert(`Could not ${what}: ${firstLine(stderr)}`) }
 
     async function rename({ target: item, name: typed }) {
         if (item.paths?.length > 1) { cl.alert("Rename takes one file at a time"); return }

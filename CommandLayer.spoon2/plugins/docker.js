@@ -21,6 +21,8 @@
 
 "use strict"
 
+const { lastLine } = require("../lib/failed.js")
+
 const TITLE = "Docker"
 const LOG_LINES = "1000"
 // An image has bash or only sh.
@@ -59,7 +61,7 @@ function parseContainers(stdout) {
 }
 
 function plugin(cl) {
-    const lastLine = ({ code, stderr }) => stderr.trim().split("\n").pop() || `docker ended with ${code}`
+    const whyOf = ({ code, stderr }) => lastLine(stderr) || `docker ended with ${code}`
     const notice = (label, description) => [{ label, description, enabled: false, alwaysShow: true }]
 
     async function rows(query, ctx, signal) {
@@ -67,7 +69,7 @@ function plugin(cl) {
         if (signal?.aborted) return []
         if (result.code === 127) return notice("docker is not installed", "Install OrbStack or Docker Desktop")
         if (/cannot connect to the docker daemon|failed to connect to the docker api/i.test(result.stderr)) return notice("Docker is not running", "Start the app that runs it, such as OrbStack or Docker Desktop")
-        if (result.code !== 0) return notice("Docker could not be read", lastLine(result))
+        if (result.code !== 0) return notice("Docker could not be read", whyOf(result))
         return parseContainers(result.stdout).map(({ id, name, image, state, status, addresses }) => ({
             kind: "container", id, label: name, state, addresses, isPublished: state === "running" && addresses.length > 0, keywords: [image],
             description: [status || state, image, addresses.join(", ")].filter(Boolean).join(" · "),
@@ -77,7 +79,7 @@ function plugin(cl) {
 
     async function change({ container }, args, done) {
         const result = await cl.exec("docker", [...args, container.id])
-        cl.alert(result.code === 0 ? `${container.label} ${done}` : `${TITLE}: ${lastLine(result)}`)
+        cl.alert(result.code === 0 ? `${container.label} ${done}` : `${TITLE}: ${whyOf(result)}`)
         cl.invalidate("docker")
         return result
     }

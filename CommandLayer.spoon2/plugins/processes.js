@@ -19,6 +19,7 @@
 "use strict"
 
 const { nameOf } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
 
 const COLUMNS = "pid=,pcpu=,time=,rss=,comm="
 
@@ -163,7 +164,7 @@ function plugin(cl) {
             if (now.stdout.trim() !== process.program) { cl.alert(`${process.label} is no longer running`); return }
         }
         const result = await cl.exec("/bin/kill", [signal, String(process.pid)])
-        if (result.code !== 0) cl.alert(`Could not quit ${process.label ?? process.pid}: ${result.stderr.split("\n")[0]}`)
+        if (result.code !== 0) cl.alert(`Could not quit ${process.label ?? process.pid}: ${firstLine(result.stderr)}`)
     }
 
     const sendAll = async (signal, processes) => { for (const process of processes) await send(signal, process) }

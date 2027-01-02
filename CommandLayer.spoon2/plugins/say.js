@@ -9,6 +9,8 @@
 
 "use strict"
 
+const { firstLine } = require("../lib/failed.js")
+
 module.exports = (cl) => {
     /** @type {AbortController | null} */
     let speaking = null
@@ -22,7 +24,7 @@ module.exports = (cl) => {
         // Read from the input, so a text that starts with a dash is no option.
         const { code, stderr } = await cl.exec("/usr/bin/say", [...(voice ? ["-v", voice] : []), "-f", "-"], { input: text, signal: mine.signal })
         if (speaking === mine) speaking = null
-        if (code !== 0 && !mine.signal.aborted) cl.alert(`Read Aloud: ${stderr.trim().split("\n")[0] || "it did not work"}`)
+        if (code !== 0 && !mine.signal.aborted) cl.alert(`Read Aloud: ${firstLine(stderr) || "it did not work"}`)
         return undefined
     }
 

@@ -18,6 +18,8 @@
 
 "use strict"
 
+const { firstLine } = require("../lib/failed.js")
+
 /**
  * What a page says, as Markdown of the tldr pages.
  * @param {string} markdown
@@ -74,7 +76,7 @@ function plugin(cl) {
                 run: async () => {
                     cl.alert("Downloading the tldr pages")
                     const { code, stderr } = await cl.exec("tldr", ["--update"])
-                    cl.alert(code === 0 ? "The tldr pages are up to date" : `tldr: ${stderr.trim().split("\n")[0] || "it is not installed"}`)
+                    cl.alert(code === 0 ? "The tldr pages are up to date" : `tldr: ${firstLine(stderr) || "it is not installed"}`)
                 },
             },
         ],

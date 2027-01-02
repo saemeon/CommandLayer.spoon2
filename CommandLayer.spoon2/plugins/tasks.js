@@ -117,7 +117,7 @@ const jsonc = require("../lib/jsonc.js")
 const { fill, fillArgs, asker, Left } = require("../lib/fill.js")
 const { slug, clausePattern } = require("../lib/slug.js")
 const { page, escapeHtml } = require("../lib/html.js")
-const { reasonOf } = require("../lib/failed.js")
+const { lastLine, reasonOf } = require("../lib/failed.js")
 const { symbolFor } = require("./codicons.js")
 const { textRows } = require("../lib/textrows.js")
 const lib = require("../lib/tasks.js")
@@ -171,7 +171,6 @@ const LOOK_SECONDS = 0.5
 const MANAGERS = { "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn", "bun.lockb": "bun", "bun.lock": "bun" }
 
 const SYMBOLS = { open: "link", commandLayer: "bolt" }
-const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 // What an answer of a list or a command is in a task: an item stands for its text, address, path or name.
 const answerText = (answer) => {
     const text = typeof answer === "object" && answer !== null ? answer.text ?? answer.url ?? answer.path ?? answer.label : answer

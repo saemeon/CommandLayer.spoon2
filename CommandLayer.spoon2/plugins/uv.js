@@ -20,6 +20,8 @@
 
 "use strict"
 
+const { firstLine } = require("../lib/failed.js")
+
 /**
  * The tools in `uv tool list`: a line `name v1.2.3`, then a line `- program` for each.
  * @param {string} text
@@ -41,7 +43,7 @@ function plugin(cl) {
 
     async function read(args) {
         const result = await cl.exec("uv", [...args, "--color", "never"])
-        if (result.code !== 0) throw new Error(result.stderr.trim().split("\n")[0] || "uv did not answer")
+        if (result.code !== 0) throw new Error(firstLine(result.stderr) || "uv did not answer")
         return result.stdout
     }
 

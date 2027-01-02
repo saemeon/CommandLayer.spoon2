@@ -21,6 +21,7 @@
 "use strict"
 
 const { readPaper, papersIn, isSame } = require("../lib/papers.js")
+const { firstLine } = require("../lib/failed.js")
 
 const TITLE = "Zotero"
 const APP = "/Applications/Zotero.app"
@@ -69,7 +70,7 @@ function plugin(cl) {
     function problemOf({ code, stderr }) {
         if (code === NO_CONNECTION) return { label: "Zotero is not running", description: "Open Zotero to search your library" }
         if (code === HTTP_ERROR && / 403/.test(stderr)) return { label: "Zotero does not let other programs read the library", description: "Allow it in Zotero: Settings > Advanced" }
-        return { label: "Zotero could not be read", description: stderr.trim().split("\n")[0] || `curl ended with ${code}` }
+        return { label: "Zotero could not be read", description: firstLine(stderr) || `curl ended with ${code}` }
     }
 
     // Zotero searches, so that what it finds is the same as in its own window.

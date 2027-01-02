@@ -22,6 +22,8 @@
 
 "use strict"
 
+const { firstLine } = require("../lib/failed.js")
+
 // A list read less than this many seconds ago is not read again.
 const FRESH_SECONDS = 10
 
@@ -124,7 +126,7 @@ function plugin(cl) {
                 notice = null
                 readAt = cl.host.now()
             } else {
-                const why = result.stderr.trim().split("\n")[0] || `gh ended with ${result.code}`
+                const why = firstLine(result.stderr) || `gh ended with ${result.code}`
                 cl.log("error", `gh ${args[0]} ${args[1]}: ${why}`)
                 notice = missing(result) ?? { label: "GitHub could not be read", description: why, enabled: false, alwaysShow: true }
             }

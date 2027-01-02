@@ -35,6 +35,7 @@
 "use strict"
 
 const { pressing } = require("../lib/press.js")
+const { firstLine } = require("../lib/failed.js")
 
 // The items macOS adds to the Edit menu, in the languages with their own word for them.
 const DICTATION = /dictat|diktat|dictée|dictado|ditado|dettatura/i
@@ -206,7 +207,7 @@ function plugin(cl) {
     // diskutil, since it says why a disk stays, such as a file on it that is open.
     async function eject({ disk: { path, label, isLocal } }) {
         const { code, stdout, stderr } = await cl.exec("/usr/sbin/diskutil", [isLocal === false ? "unmount" : "eject", path])
-        cl.alert(code === 0 ? `${label} can be removed` : `${label} stays: ${(stderr.trim() || stdout.trim()).split("\n")[0]}`)
+        cl.alert(code === 0 ? `${label} can be removed` : `${label} stays: ${firstLine(stderr) || firstLine(stdout)}`)
     }
 
     return {

@@ -122,14 +122,13 @@
 
 const { fill, fillArgs, fillShell, asker, keysOf, questionsOf, Left } = require("../lib/fill.js")
 const { page, escapeHtml } = require("../lib/html.js")
-const { reasonOf, failedRow } = require("../lib/failed.js")
+const { failedRow, lastLine, reasonOf } = require("../lib/failed.js")
 const { jsonRows } = require("../lib/jsonrows.js")
 const { nameOf, withoutSlash } = require("../lib/paths.js")
 
 // The element after `zsh -c` is a command line too, so a value in it is one quoted word.
 const isLine = (cmd, index) => index > 1 && /(^|\/)(ba|da|k|z)?sh$/.test(String(cmd[0])) && /^-[a-z]*c$/.test(String(cmd[index - 1]))
 
-const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 
 // A program that thinks it writes to a terminal colours its text.
 const COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[\\d;?]*[A-Za-z]`, "g")

@@ -24,7 +24,7 @@
 
 "use strict"
 
-const { failedRow } = require("../lib/failed.js")
+const { failedRow, lastLine } = require("../lib/failed.js")
 const { nameOf } = require("../lib/paths.js")
 
 // How long the list of your own repositories is kept, in seconds.
@@ -96,9 +96,6 @@ function parseStashes(stdout) {
         .map(([ref, description]) => ({ ref, description: description ?? "" }))
     return stashes
 }
-
-// The last line a program printed that is not blank.
-const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 
 function plugin(cl) {
     /** @type {{ rows: any[], at: number } | null} */

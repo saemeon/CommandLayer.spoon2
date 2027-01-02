@@ -23,6 +23,7 @@
 "use strict"
 
 const { nameOf, parentOf, shortPath, withoutSlash } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
 
 // Shorter text is on too many lines to be of use.
 const MIN_LENGTH = 3
@@ -100,7 +101,7 @@ function plugin(cl) {
         }))
         // 1 is nothing found. After an error the lines found before it are still of use.
         if (result.code !== 0 && result.code !== 1) {
-            const why = result.stderr.trim().split("\n")[0] || `rg ended with ${result.code}`
+            const why = firstLine(result.stderr) || `rg ended with ${result.code}`
             cl.log("error", `rg in ${where}: ${why}`)
             return [...rows, notice(why, `The search in ${where} failed`)]
         }

@@ -18,6 +18,7 @@
 
 const zoxide = require("../lib/zoxide.js")
 const { nameOf, shortPath } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
 
 // An app is a folder on disk too, so a path counts only from an item of one of these kinds.
 const FOLDER_KINDS = ["folder", "project"]
@@ -33,7 +34,7 @@ function plugin(cl) {
     function build({ code, folders, stderr }) {
         // env, which finds zoxide on the PATH, ends with 127 when there is none.
         if (code === 127) return [notice("zoxide is not installed", "It ranks the folders you visit: brew install zoxide")]
-        if (code !== 0) return [notice(stderr.trim().split("\n")[0] || `zoxide ended with ${code}`, "zoxide gave no folders")]
+        if (code !== 0) return [notice(firstLine(stderr) || `zoxide ended with ${code}`, "zoxide gave no folders")]
         return folders.map((path) => ({
             kind: "folder", id: path, path, label: nameOf(path), description: short(path),
             // zoxide matches on the whole path, so a parent folder finds a row here too.

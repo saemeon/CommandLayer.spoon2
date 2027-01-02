@@ -1,9 +1,15 @@
-// Why a program failed, in words for the person.
+// Why a program failed, in words for the person, and the lines of what it said.
 
 "use strict"
 
 // More than this does not fit beside a row or in a message.
 const LONGEST = 120
+
+const linesOf = (text) => text.split("\n").map((line) => line.trim()).filter(Boolean)
+/** The first line with something in it, or "". */
+const firstLine = (text) => linesOf(text)[0] ?? ""
+/** The last line with something in it, or "". */
+const lastLine = (text) => linesOf(text).pop() ?? ""
 
 /**
  * The last line of what a program said about its failure, shortened.
@@ -11,7 +17,7 @@ const LONGEST = 120
  * @returns {string}
  */
 function reasonOf({ code, stdout = "", stderr = "" }) {
-    const said = `${stdout}\n${stderr}`.split("\n").map((line) => line.trim()).filter(Boolean).pop() ?? `It ended with ${code}`
+    const said = lastLine(`${stdout}\n${stderr}`) || `It ended with ${code}`
     return said.length > LONGEST ? `${said.slice(0, LONGEST)}…` : said
 }
 
@@ -22,4 +28,4 @@ function reasonOf({ code, stdout = "", stderr = "" }) {
  */
 const failedRow = (label, result) => ({ key: `failed:${label}`, label, description: reasonOf(result), enabled: false, alwaysShow: true, icon: { symbol: "exclamationmark.triangle" } })
 
-module.exports = { reasonOf, failedRow }
+module.exports = { firstLine, lastLine, reasonOf, failedRow }

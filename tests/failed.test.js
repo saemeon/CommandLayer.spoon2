@@ -3,7 +3,7 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { setup, tick, plugin } = require("./fakehost.js")
-const { reasonOf } = require("../CommandLayer.spoon2/lib/failed.js")
+const { firstLine, lastLine, reasonOf } = require("../CommandLayer.spoon2/lib/failed.js")
 
 const wait = async () => { for (let i = 0; i < 12; i++) await tick() }
 
@@ -24,6 +24,11 @@ describe("a program that fails", () => {
         assert.equal(reasonOf({ code: 1, stdout: "said here\n", stderr: "" }), "said here")
         assert.equal(reasonOf({ code: 3 }), "It ended with 3")
         assert.equal(reasonOf({ code: 1, stderr: "x".repeat(500) }), `${"x".repeat(120)}…`)
+    })
+
+    it("has a first and a last line, without the empty ones", () => {
+        assert.deepEqual([firstLine("\n a \nb\n\n"), lastLine("\n a \nb\n\n")], ["a", "b"])
+        assert.deepEqual([firstLine(" \n"), lastLine("")], ["", ""])
     })
 
     it("is said in the list of Claude's sessions, also when it prints something else", async () => {

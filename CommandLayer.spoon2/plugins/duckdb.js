@@ -17,6 +17,7 @@
 
 const { page, table, escapeHtml } = require("../lib/html.js")
 const { nameOf } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
 
 const DATA = /\.(csv|tsv|parquet|json|jsonl|ndjson)(\.gz)?$/i
 const SHOWN = 50
@@ -35,7 +36,7 @@ function plugin(cl) {
 
     async function ask(sql) {
         const { code, stdout, stderr } = await cl.exec("duckdb", ["-no-init", "-json", "-c", sql])
-        if (code !== 0) throw new Error(stderr.trim().split("\n")[0] || "DuckDB is not installed")
+        if (code !== 0) throw new Error(firstLine(stderr) || "DuckDB is not installed")
         return stdout.trim() ? JSON.parse(stdout) : []
     }
 

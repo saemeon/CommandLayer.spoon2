@@ -32,6 +32,7 @@
 "use strict"
 
 const { nameOf, pathsOf } = require("../lib/paths.js")
+const { firstLine } = require("../lib/failed.js")
 
 const PDF = /\.pdf$/i
 // Below this share of what qpdf makes, the pictures are worth drawing anew in a lower resolution.
@@ -68,7 +69,7 @@ function plugin(cl) {
     }
 
     const reasonOf = ({ stderr }) => /password/i.test(stderr) ? "it is locked with a password"
-        : /damaged|trailer|not a PDF|Syntax Error/i.test(stderr) ? "it is damaged or no PDF" : stderr.trim().split("\n")[0] || "it could not be read"
+        : /damaged|trailer|not a PDF|Syntax Error/i.test(stderr) ? "it is damaged or no PDF" : firstLine(stderr) || "it could not be read"
     const failure = (result) => { throw new Error(reasonOf(result)) }
 
     const ownPaths = (items) => pathsOf(items).map((path) => cl.host.expand(path)).filter((path) => PDF.test(path))

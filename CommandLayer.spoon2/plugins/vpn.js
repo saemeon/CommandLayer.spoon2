@@ -29,6 +29,7 @@
 "use strict"
 
 const { waiting } = require("../lib/wait.js")
+const { lastLine } = require("../lib/failed.js")
 
 const TITLE = "VPN"
 const SCUTIL = "/usr/sbin/scutil"
@@ -112,7 +113,7 @@ function plugin(cl) {
         cl.alert(`${up ? "Connecting" : "Disconnecting"} ${name}…`)
         let refusal = ""
         cl.exec(SCUTIL, ["--nc", up ? "start" : "stop", id]).then(({ code, stdout, stderr }) => {
-            if (code !== 0) refusal = (stderr.trim() || stdout.trim()).split("\n").pop() || `scutil ended with ${code}`
+            if (code !== 0) refusal = lastLine(stderr) || lastLine(stdout) || `scutil ended with ${code}`
         })
         let hasMoved = false
         for (let waited = POLL_SECONDS; waited <= LONGEST_SECONDS; waited += POLL_SECONDS) {

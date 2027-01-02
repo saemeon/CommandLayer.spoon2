@@ -29,6 +29,8 @@
 
 "use strict"
 
+const { firstLine } = require("../lib/failed.js")
+
 const capital = (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
 
 /** The words of a name: "parseHTTPUrl_v2" is parse, HTTP, Url, v2. */
@@ -114,7 +116,7 @@ function plugin(cl) {
             const text = await textOf(item, ctx)
             if (!text.trim()) { cl.alert(await nothing(ctx)); return undefined }
             const { code, stdout, stderr } = await cl.exec("jq", [...options(), "."], { input: text })
-            if (code !== 0) { cl.alert(`This is not JSON: ${stderr.trim().split("\n")[0].replace(/^jq: (parse )?error[^:]*: /, "")}`); return undefined }
+            if (code !== 0) { cl.alert(`This is not JSON: ${firstLine(stderr).replace(/^jq: (parse )?error[^:]*: /, "")}`); return undefined }
             return give(item, stdout.replace(/\n$/, ""))
         },
     })
