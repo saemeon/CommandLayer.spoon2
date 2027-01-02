@@ -68,7 +68,7 @@
   "richchooser": {"version":"0.4.0","changed":"2027-01-02","code":"4e2b58d9ebb3"},
   "say": {"version":"0.1.0","changed":"2027-01-02","code":"19e4512e6764"},
   "screenshots": {"version":"0.1.2","changed":"2027-01-02","code":"33b1693b189f"},
-  "scriptcommands": {"version":"0.1.0","changed":"2027-01-02","code":"da1751143b6c"},
+  "scriptcommands": {"version":"0.1.1","changed":"2027-01-02","code":"c0fca73cb9c9"},
   "secrets": {"version":"0.2.2","changed":"2027-01-02","code":"e81b9ac84e18"},
   "secureinput": {"version":"0.1.0","changed":"2027-01-02","code":"0c6134c11978"},
   "selection": {"version":"0.1.1","changed":"2027-01-02","code":"4825e3193f5e"},

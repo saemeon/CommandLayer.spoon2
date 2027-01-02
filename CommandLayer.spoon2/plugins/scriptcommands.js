@@ -71,6 +71,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.1 (2027-01-02): Its description leads to the page of Raycast's script commands.
  * - 0.1.0 (2027-01-02): Runs the script commands in your folders.
  *
  * ## For keys and plugins of your own
@@ -182,10 +183,10 @@ function plugin(cl) {
     }
 
     return {
-        name: "scriptcommands", displayName: "Script Commands", version: "0.1.0",
+        name: "scriptcommands", displayName: "Script Commands", version: "0.1.1",
         description: "Runs script files that have their title in a comment at the top, as Raycast's script commands do. Raycast is not needed.",
         categories: ["Your Own Entries"],
-        links: { "Script commands": "https://github.com/raycast/script-commands" },
+        links: { "script commands": "https://github.com/raycast/script-commands" },
         configuration: {
             directories: { type: "array", items: { type: "string" }, default: [], description: "The folders with your script commands, such as ~/Scripts. Each script with a title is a row." },
         },
