@@ -48,6 +48,7 @@
 
 const { protonVaults, protonItems, protonSecrets, onePasswordItems, onePasswordSecrets, bitwardenItems, bitwardenSecrets, keychainItems, keychainPassword } = require("../lib/vaults.js")
 const { pressing } = require("../lib/press.js")
+const { waiting } = require("../lib/wait.js")
 
 const PROTON = "pass-cli"
 const ONE_PASSWORD = "op"
@@ -64,7 +65,7 @@ const PASTE_SECONDS = 0.6
 
 module.exports = (cl) => {
     const press = pressing(cl)
-    const wait = (seconds) => new Promise((resolve) => { cl.host.after(seconds, () => resolve(undefined)) })
+    const wait = waiting(cl)
     const notice = (label, description, /** @type {any} */ more = { enabled: false }) => ({ label, description, alwaysShow: true, icon: { symbol: "exclamationmark.triangle" }, ...more })
 
     // What a tool prints is not repeated: it can hold a secret.

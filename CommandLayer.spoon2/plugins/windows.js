@@ -57,6 +57,8 @@
 
 "use strict"
 
+const { waiting } = require("../lib/wait.js")
+
 // A layout is a title and a unit: x, y, width and height in fractions of the screen. Null keeps
 // what the window has. A person's own can have `x`, `y`, `width` and `height` in points as well.
 const LAYOUTS = [
@@ -256,7 +258,7 @@ function plugin(cl) {
         if (focused()) return true
         if (!cl.host.windows.focus(win.window)) { cl.alert(`${win.label} is gone`); return false }
         for (let tries = 0; tries < FOCUS_TRIES; tries++) {
-            await new Promise((resolve) => { cl.host.after(FOCUS_SECONDS, () => resolve(undefined)) })
+            await waiting(cl)(FOCUS_SECONDS)
             if (focused()) return true
         }
         cl.alert(`Could not focus ${win.label}`)

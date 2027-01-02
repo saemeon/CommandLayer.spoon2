@@ -28,6 +28,8 @@
 
 "use strict"
 
+const { waiting } = require("../lib/wait.js")
+
 const TITLE = "VPN"
 const SCUTIL = "/usr/sbin/scutil"
 const SETTINGS = "System Settings > VPN"
@@ -59,7 +61,7 @@ function parseConnections(stdout) {
 
 function plugin(cl) {
     const idOf = (connection) => connection?.id ?? connection
-    const wait = () => new Promise((resolve) => { cl.host.after(POLL_SECONDS, () => resolve(undefined)) })
+    const wait = waiting(cl)
 
     async function read() {
         const { code, stdout, stderr } = await cl.exec(SCUTIL, ["--nc", "list"])
@@ -114,7 +116,7 @@ function plugin(cl) {
         })
         let hasMoved = false
         for (let waited = POLL_SECONDS; waited <= LONGEST_SECONDS; waited += POLL_SECONDS) {
-            await wait()
+            await wait(POLL_SECONDS)
             const now = await find()
             if (now?.state === goal) { cl.alert(done); cl.invalidate("vpn.connections"); return }
             // It tried and fell back, or never began.

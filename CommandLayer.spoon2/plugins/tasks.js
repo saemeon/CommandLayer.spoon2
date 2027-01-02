@@ -122,6 +122,7 @@ const { symbolFor } = require("./codicons.js")
 const { textRows } = require("../lib/textrows.js")
 const lib = require("../lib/tasks.js")
 const { nameOf, parentOf } = require("../lib/paths.js")
+const { waiting } = require("../lib/wait.js")
 
 const FILE = "tasks.json"
 const TEMPLATE = `// Your own tasks, in the form of VS Code's tasks.json. Each is a command of Command Layer:
@@ -194,7 +195,7 @@ function plugin(cl) {
 
     // ----- running -----
 
-    const wait = (seconds) => new Promise((resolve) => { cl.host.after(seconds, () => resolve(undefined)) })
+    const wait = waiting(cl)
 
     const projectOf = (path) => findProject(cl.host.fs, path)
 

@@ -20,6 +20,7 @@
 "use strict"
 
 const { page, escapeHtml } = require("../lib/html.js")
+const { waiting } = require("../lib/wait.js")
 
 // How likely each language is for a text, by macOS's Natural Language framework. The text comes from the input.
 const RECOGNISE = `ObjC.import("NaturalLanguage"); ObjC.import("Foundation")
@@ -85,7 +86,7 @@ function plugin(cl) {
 
     // The translation of what is typed, once the typing pauses. A source's `delay` would hold every other text up too.
     async function answer({ text, to }, signal) {
-        await new Promise((resolve) => cl.host.after(PAUSE_SECONDS, () => resolve(undefined)))
+        await waiting(cl)(PAUSE_SECONDS)
         if (signal.aborted) return []
         const own = cl.setting("languages")
         // Nobody asks for a language that the text is in already, so that guess is a wrong one.

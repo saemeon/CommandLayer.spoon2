@@ -20,17 +20,18 @@
 "use strict"
 
 const { withoutSlash } = require("../lib/paths.js")
+const { waiting } = require("../lib/wait.js")
 
 const STEP_SECONDS = 0.1
 const TRIES = 20
 
 module.exports = (cl) => {
-    const wait = () => new Promise((resolve) => { cl.host.after(STEP_SECONDS, () => resolve(undefined)) })
+    const wait = waiting(cl)
 
     /** Looks again until `isSo` or two seconds are over. The first look is after a wait: the launcher closes first. */
     async function until(isSo) {
         for (let tries = 0; tries < TRIES; tries++) {
-            await wait()
+            await wait(STEP_SECONDS)
             if (isSo()) return true
         }
         return false

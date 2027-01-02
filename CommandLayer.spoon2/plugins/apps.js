@@ -31,6 +31,7 @@
 "use strict"
 
 const { nameOf } = require("../lib/paths.js")
+const { waiting } = require("../lib/wait.js")
 
 const QUERY = 'kMDItemContentType == "com.apple.application-bundle"'
 
@@ -147,7 +148,7 @@ function plugin(cl) {
         if (result.code !== 0) cl.alert(`Could not open ${app.label}`)
     }
 
-    const wait = (seconds) => new Promise((resolve) => { cl.host.after(seconds, () => resolve(undefined)) })
+    const wait = waiting(cl)
 
     async function restart({ app }) {
         // Nothing would be left to open it again.

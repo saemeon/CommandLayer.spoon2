@@ -24,6 +24,8 @@
 
 "use strict"
 
+const { waiting } = require("../lib/wait.js")
+
 const TITLE = "Zellij"
 const WEZTERM = "com.github.wez.wezterm"
 // A session that hangs must not hold up the list.
@@ -88,7 +90,7 @@ function plugin(cl) {
     // The first line is a heading, each other one is a terminal that shows the session.
     async function stateOf({ name, exited }) {
         if (exited) return "Exited, a pick brings it back"
-        const late = new Promise((resolve) => { cl.host.after(CLIENTS_SECONDS, () => resolve(null)) })
+        const late = waiting(cl)(CLIENTS_SECONDS)
         const result = await Promise.race([cl.exec("zellij", [`--session=${name}`, "action", "list-clients"]), late])
         if (result?.code !== 0) return "Running"
         return result.stdout.trim().split("\n").length > 1 ? "Attached" : "Detached"

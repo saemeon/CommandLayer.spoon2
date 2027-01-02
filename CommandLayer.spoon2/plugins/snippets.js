@@ -69,6 +69,7 @@ const lib = require("../lib/snippets.js")
 const { fill, asker } = require("../lib/fill.js")
 const { pressing } = require("../lib/press.js")
 const { nameOf } = require("../lib/paths.js")
+const { waiting } = require("../lib/wait.js")
 
 // https://github.com/treyg/hs2-spoons: it replaces a trigger while you type, and holds its texts by trigger.
 const SPOON = "Snippets"
@@ -122,7 +123,7 @@ function signsIn(text) {
 module.exports = (cl) => {
     let disposed = false
     const press = pressing(cl)
-    const wait = (seconds) => new Promise((resolve) => { cl.host.after(seconds, () => resolve(undefined)) })
+    const wait = waiting(cl)
 
     // ----- the files -----
 
