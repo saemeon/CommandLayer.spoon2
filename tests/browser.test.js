@@ -454,7 +454,7 @@ describe("browser", () => {
         await made.host.pick("Old page")
         assert.equal(made.host.saved !== null, true)
         assert.doesNotMatch(JSON.stringify(made.host.saved), /example\.org/)
-        for (const query of ["", "recent "]) {
+        for (const query of ["", "<"]) {
             await open(made, query)
             await made.host.type(`${query}Old page`)
             assert.equal(made.host.labels().includes("Old page"), false)

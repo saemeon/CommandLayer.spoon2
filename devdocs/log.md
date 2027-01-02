@@ -2529,3 +2529,7 @@ From the review of 2 January (E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2).
   - M6: `AGENTS.md` and the skill say what holds here. They differ from the template on purpose (owner)
   - M9: Each page names its Markdown copy, and links in Markdown stay in Markdown
   - M10: "Off by default." in the Markdown list of extensions. "Off at first." was there already
+
+## [2027-01-02] revisit | The prefix of Recent is `<` (owner, 0.181.0)
+
+It was `recent `. `<` looks like an arrow back and is the counterpart of `>`. No other list used it. As with `>`, no space is needed after it.

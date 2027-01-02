@@ -321,7 +321,7 @@ The fields a user can set are declared once, in `core/pickers.js`: the schema of
 |---|---|
 | `name`, `title`, `placeholder`, `empty` | Its name, and what the field shows. |
 | `description` | One sentence on what it shows, for the settings window. |
-| `prefix` | Typing it in the first list switches to this picker; a word carries its space (`"recent "`). Shipped plugins declare none but `>`, `?`, `recent ` and `context `: a word takes searches away from the first list, so it is the user's choice. |
+| `prefix` | Typing it in the first list switches to this picker; a word carries its space (`"context "`). Shipped plugins declare none but `>`, `?`, `<` and `context `: a word takes searches away from the first list, so it is the user's choice. |
 | `replaces` | `true` when it takes the place of another plugin's picker with the same name on purpose. |
 | `keywords` | Other words that find the picker in the first list and in the help. |
 | `palette: false` | Only a command opens it: it is in neither the first list nor the help. |
@@ -333,7 +333,7 @@ The fields a user can set are declared once, in `core/pickers.js`: the schema of
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
 | `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match, and equal matches keep the order given. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
 
-`plugins/workbench.js` ships `root` (the default), `commands` (`>`), `recent` (`recent `) and `home`
+`plugins/workbench.js` ships `root` (the default), `commands` (`>`), `recent` (`<`) and `home`
 (a list whose rows lead to other pickers, opened by `workbench.showHome`). A source of things the user used names `recent` in its `pickers`.
 
 A level that is shown again (after a command that stays, after the commands on a row, after a picker

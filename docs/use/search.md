@@ -33,7 +33,7 @@ When you open the launcher, you see the first list. It searches apps, commands a
 
 ![A question mark is typed, and the launcher lists its lists with their prefixes](https://saemeon.github.io/CommandLayer.spoon2/example-help-1.svg)
 
-Four lists open as soon as you type their prefix: `>` the commands, `?` the help, `recent ` what you used last, and `context ` what is in front. For the last two, type the space too. The other lists have no prefix by default, so a text such as `color pick` is an ordinary search. You can [give a list a prefix](../configure/lists.md#a-prefix-of-your-own).
+Four lists open as soon as you type their prefix: `>` the commands, `?` the help, `<` what you used last, and `context ` what is in front. For `context `, type the space too. The other lists have no prefix by default, so a text such as `color pick` is an ordinary search. You can [give a list a prefix](../configure/lists.md#a-prefix-of-your-own).
 
 ## Grey letters after your text
 

@@ -7,16 +7,17 @@
  * - `Clear Search History` forgets the texts that you typed.
  * - `Show Home` opens **Home**, a list that leads to other lists. [You choose its rows](../configure/lists.md#home).
  *
- * **Recent** lists the projects, tabs, windows and apps that you used last. `cmd+r` opens it.
+ * **Recent** lists the projects, tabs, windows and apps that you used last. Type `<` or press `cmd+r` to open it.
  *
  * ```launcher
  * # What you used last, each kind in its own group
- * type recent 
+ * type <
  * press down
  * ```
  *
  * ## Changelog
  *
+ * - 0.6.0 (2027-01-02): The prefix of Recent is `<`. It was `recent `.
  * - 0.5.2 (2027-01-02): The right arrow adds the grey letters when there are some, as `tab` does.
  * - 0.5.1 (2027-01-02): A new `settings.json` names the page for AI agents.
  * - 0.5.0 (2027-01-02): `cmd+0` picks the tenth row.
@@ -53,7 +54,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "workbench", displayName: "Launcher", version: "0.5.2",
+        name: "workbench", displayName: "Launcher", version: "0.6.0",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
         categories: ["The Launcher"],
         needed: true,
@@ -110,7 +111,7 @@ module.exports = (cl) => {
             },
             // The latest of each kind first; the plugins' sources name this picker themselves.
             {
-                name: "recent", description: "What you used last: projects, tabs, windows and apps.", title: "Recent", prefix: "recent ", placeholder: "Search recent projects, tabs, windows and apps", empty: "Nothing recent",
+                name: "recent", description: "What you used last: projects, tabs, windows and apps.", title: "Recent", prefix: "<", placeholder: "Search recent projects, tabs, windows and apps", empty: "Nothing recent",
                 sections: [
                     { source: "projects", limit: 3, title: "Projects" },
                     { source: "browser.tabs", limit: 3, title: "Tabs" },
@@ -124,7 +125,7 @@ module.exports = (cl) => {
             ...(cl.host.entryKeys?.().length ? [] : [{ key: "alt+space", command: "quickOpen", global: true }]),
             { key: "cmd+shift+p", command: "quickOpen", args: { query: ">" } },
             { key: "cmd+o", command: "quickOpen", args: { query: ">" } },
-            { key: "cmd+r", command: "quickOpen", args: { query: "recent " } },
+            { key: "cmd+r", command: "quickOpen", args: { query: "<" } },
             // Before cmd+k: the last key of a command is the one that is shown, and that one works everywhere in the text.
             { key: "right", command: "quickOpen.showActions", when: "viewItem && !isActions" },
             // Later entries win. In shells and browsers this key takes the grey text too.

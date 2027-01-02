@@ -108,7 +108,7 @@ describe("apps", () => {
         kernel.enter()
         await tick()
         const key = kernel.getKeybindings().find((entry) => entry.key === "cmd+r")
-        assert.deepEqual([key.command, key.args], ["quickOpen", { query: "recent " }])
+        assert.deepEqual([key.command, key.args], ["quickOpen", { query: "<" }])
         await kernel.executeCommand(key.command, key.args)
         await tick()
         assert.deepEqual(host.view.rows.map((row) => [row.label, row.description, row.section]),

@@ -246,7 +246,7 @@ describe("maccy's history", () => {
 
     it("is not in the first list, in recent or in a question, and does not read for them", async () => {
         const made = withHistory()
-        for (const query of ["hunter2", "recent hunter2"]) {
+        for (const query of ["hunter2", "< hunter2"]) {
             await made.open("")
             await made.host.type(query)
             await made.settle()

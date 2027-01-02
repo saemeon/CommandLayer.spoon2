@@ -125,7 +125,7 @@ A key in `keybindings.json` can be followed by single letters or digits, without
 { "key": "ctrl+alt+k h", "command": "workbench.showHome", "global": true },
 { "key": "ctrl+alt+k m p", "command": "media.playPause", "global": true },
 { "key": "ctrl+alt+k m n", "command": "media.nextTrack", "global": true },
-{ "key": "ctrl+alt+k r", "command": "quickOpen", "args": { "query": "recent " }, "global": true }
+{ "key": "ctrl+alt+k r", "command": "quickOpen", "args": { "query": "<" }, "global": true }
 ```
 
 The tiles appear after 0.2 seconds (`quickOpen.guideDelay`); the keys work before that. A group of keys gets a name in `settings.json`:

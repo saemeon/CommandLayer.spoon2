@@ -23,7 +23,7 @@ const drawn = ({ text, placeholder, rows }) => ({ text, placeholder, empty: "", 
 
 /** For each picture, by its file in `assets`: what `draw()` of RichChooser gets, which can be written as JSON, and the pixels of an icon, twice the points it is drawn with. */
 async function pictures() {
-    const recent = (await play("workbench", parse("type recent "), RECENT)).at(-1)
+    const recent = (await play("workbench", parse("type <"), RECENT)).at(-1)
     const icons = (await play("codicons", parse("type icons\npress return"))).at(-1)
     const tiles = ICONS.map((name) => {
         const row = icons.rows.find(({ label }) => label === name)
