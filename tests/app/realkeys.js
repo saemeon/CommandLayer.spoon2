@@ -184,4 +184,89 @@ module.exports = {
         const window = hs.application.frontmost()?.focusedWindow
         if (window) window.frame = new HSRect(before.x, before.y, before.w, before.h)
     },
+
+    "real windows: an app is restarted, and Force Quit ends it only after Yes": async ({ launch, until, needs, mac }) => {
+        const app = { kind: "app", id: "com.apple.calculator", label: "Calculator", path: "/System/Applications/Calculator.app" }
+        needs("Calculator, closed", !mac.applications.isRunning(app.id))
+        const { kernel, editor, press } = launch(["workbench", "apps"], { settings: { "apps.confirmQuit": false }, runs: ["apps.restart", "apps.forceQuit"] })
+        const pid = () => hs.application.matchingBundleID(app.id)?.pid
+        try {
+            await mac.exec("/usr/bin/open", ["-b", app.id])
+            const before = await until("Calculator", pid, 10)
+            await kernel.executeCommand("apps.restart", { app })
+            await until("another Calculator", () => pid() && pid() !== before, 10)
+            await until("it in front", () => hs.application.frontmost()?.bundleID === app.id, 10)
+            await editor.open()
+            const again = pid()
+            kernel.executeCommand("apps.forceQuit", { app: [app] })
+            await until("the question", () => kernel.isOpen())
+            equal(pid(), again)
+            await press("return")
+            await until("its end", () => !pid())
+        } finally {
+            hs.application.matchingBundleID(app.id)?.kill()
+            await editor.open()
+        }
+    },
+
+    "real windows: cmd+. has the PDF in Preview, and Open Windows brings it out of the Dock": async ({ launch, until, needs, mac, files }) => {
+        const PREVIEW = "com.apple.Preview"
+        needs("Preview, closed", !mac.applications.isRunning(PREVIEW))
+        const { host, kernel, editor } = launch(["workbench", "context", "files", "windows"], { runs: ["windows.focus"] })
+        const focused = () => hs.window.focusedWindow()
+        const text = focused()?.id
+        try {
+            await mac.exec("/usr/bin/open", ["-b", PREVIEW, `${files}/two pages.pdf`])
+            await until("Preview in front", () => hs.application.frontmost()?.bundleID === PREVIEW && focused()?.title.startsWith("two pages"), 10)
+            const { id } = focused()
+            kernel.enter({ picker: "context" })
+            await until("the PDF", () => host.labels().includes("two pages.pdf"))
+            kernel.hide()
+            await until("Preview again", () => focused()?.id === id)
+            kernel.enter({ picker: "windows" })
+            await until("the window used before first, and this one last", () => host.view.rows[0]?.id === String(text) && host.view.rows.at(-1)?.id === String(id))
+            kernel.hide()
+            hs.window.forID(id)?.minimize()
+            await until("the window in the Dock", () => hs.window.forID(id)?.isMinimized)
+            await editor.open()
+            kernel.enter({ picker: "windows" })
+            const row = await until("its row", () => host.view.rows.find((each) => each.id === String(id)))
+            equal(row.description.endsWith("minimised"), true)
+            kernel.hide()
+            await kernel.executeCommand("windows.focus", { window: row })
+            await until("the window in front", () => focused()?.id === id && !focused()?.isMinimized)
+        } finally {
+            hs.application.matchingBundleID(PREVIEW)?.kill()
+            await editor.open()
+        }
+    },
+
+    "real windows: an arrangement is saved, and restored after a move": async ({ launch, until }) => {
+        const { host, kernel, editor } = launch(["workbench", "windows"], { runs: ["saveArrangement", "restoreArrangement", "leftHalf"].map((name) => `windows.${name}`) })
+        const ours = hs.window.focusedWindow()?.id
+        // The windows of the person stay where they are.
+        const { list } = host.windows
+        host.windows = { ...host.windows, list: (source) => list(source).filter(({ id }) => id === ours) }
+        const before = editor.frame()
+        const off = () => { const now = editor.frame(); return Math.max(...["x", "y", "w", "h"].map((part) => Math.abs(now[part] - before[part]))) }
+        await kernel.executeCommand("windows.saveArrangement", { name: "check" })
+        equal(host.alerts, ["Saved 1 window as check"])
+        await kernel.executeCommand("windows.leftHalf")
+        await until("it has moved", () => off() > 2, 2)
+        await kernel.executeCommand("windows.restoreArrangement", { arrangement: "check" })
+        await until("it is back", () => off() <= 2, 2)
+    },
+
+    "real windows: Paste Latest Screenshot pastes the file itself": async ({ launch, until, files }) => {
+        const { host, kernel, editor } = launch(["workbench", "screenshots"], { runs: ["screenshots.pasteLatest"] })
+        const { exec } = host
+        host.exec = (program, args, ...more) => program.endsWith("/defaults") ? Promise.resolve({ code: 0, stdout: `${files}\n`, stderr: "" })
+            : program.endsWith("/mdfind") ? Promise.resolve({ code: 0, stdout: `${files}/picture.png   kMDItemFSCreationDate = 2026-01-01 10:00:00 +0000\n`, stderr: "" })
+                : exec(program, args, ...more)
+        await editor.write("")
+        await kernel.executeCommand("screenshots.pasteLatest")
+        await until("the file on the clipboard", () => hs.pasteboard.types().includes("public.file-url"))
+        // A plain text takes a file as its path.
+        await until("the paste", () => editor.read().includes("picture.png"))
+    },
 }

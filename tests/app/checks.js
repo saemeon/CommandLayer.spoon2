@@ -773,4 +773,76 @@ module.exports = {
         equal(written, ["made-up-token"])
     },
 
+    "apps: Quit All but This asks with the number of apps, and leaves this one, Finder and Hammerspoon": async ({ launch, until, needs }) => {
+        const { host, kernel, row } = launch(["workbench", "apps"], { runs: ["apps.quitAllButThis"] })
+        const all = host.applications.running().map(({ id }) => id)
+        const [kept, ...others] = all.filter((id) => !["com.apple.finder", host.hammerspoon.info().id].includes(id))
+        needs("two open apps", others.length > 0)
+        // No app of the person is asked to quit.
+        const asked = []
+        host.applications = { ...host.applications, quit: (id) => { asked.push(id); return true } }
+        const quit = () => kernel.executeCommand("apps.quitAllButThis", { app: { kind: "app", id: kept, label: "This" } })
+        for (const [answer, wanted] of [["No", []], ["Yes", others]]) {
+            const done = quit()
+            await row(answer)
+            equal([JSON.stringify(host.view).includes(`(${others.length})`), asked], [true, []])
+            await host.pick(answer)
+            await done
+            await until(`the apps after ${answer}`, () => asked.length === wanted.length)
+            equal(asked.sort(), wanted.sort())
+        }
+    },
+
+    "calendar: the events of today and tomorrow, as macOS has them": async ({ launch, until, mac, needs }) => {
+        needs("access to Calendars", mac.permissions.granted("calendars"))
+        const { host, kernel } = launch(["workbench", "calendar"])
+        const [from, to] = [new Date(), new Date()]
+        from.setHours(0, 0, 0, 0)
+        to.setHours(48, 0, 0, 0)
+        const wanted = hs.eventkit.events(from, to).filter(({ status, endDate }) => status !== "canceled" && endDate.getTime() > Date.now()).length
+        kernel.enter({ picker: "calendar" })
+        // Only the numbers, as the titles are the person's own.
+        await until(`${wanted} events`, () => host.view?.rows.filter(({ kind }) => kind === "event").length === wanted)
+    },
+
+    "calendar: a reminder is added, listed and completed": async ({ launch, until, mac, needs }) => {
+        needs("access to Reminders", mac.permissions.granted("reminders"))
+        const title = `Command Layer check ${Date.now()}`
+        const { host, kernel, row } = launch(["workbench", "calendar"], { runs: ["calendar.addReminder", "calendar.completeReminder"] })
+        const ours = async () => (await hs.eventkit.incompleteReminders()).filter((each) => each.title === title)
+        let id = ""
+        try {
+            await kernel.executeCommand("calendar.addReminder", { text: title })
+            id = (await ours())[0]?.id ?? fail("the reminder is not there")
+            kernel.executeCommand("calendar.completeReminder")
+            await row(title)
+            await host.pick(title)
+            await until("the alert", () => host.alerts.includes(`Completed: ${title}`))
+            equal([(await ours()).length, hs.eventkit.reminder(id)?.isCompleted], [0, true])
+        } finally {
+            if (id) hs.eventkit.reminder(id)?.remove()
+        }
+    },
+
+    "notes: as many as Notes has": async ({ launch, until, mac, needs }) => {
+        needs("Notes, open", mac.applications.isRunning("com.apple.Notes"))
+        const { host, kernel } = launch(["workbench", "notes"])
+        kernel.enter({ picker: "notes" })
+        const first = await until("the notes", () => host.view?.rows.find(({ kind, icon }) => kind === "note" || icon?.symbol === "lock"), 20)
+        needs("Automation of Notes", first.kind === "note")
+        const { stdout } = await mac.exec("/usr/bin/osascript", ["-e", 'tell application "Notes" to count notes'])
+        // The list has an end, so only as many as it shows.
+        equal([host.view.rows.every(({ kind }) => kind === "note"), host.view.rows.length <= Number(stdout)], [true, true])
+    },
+
+    "screenshots: Paste Latest takes the newest one that macOS knows": async ({ launch, mac, needs }) => {
+        const { host, kernel } = launch(["workbench", "screenshots"], { runs: ["screenshots.pasteLatest"] })
+        await kernel.executeCommand("screenshots.pasteLatest")
+        const path = host.picked.find(({ id }) => id === "system.paste")?.args.paths[0]
+        needs("a screenshot", path)
+        const { stdout } = await mac.exec("/usr/bin/mdfind", ["-onlyin", path.slice(0, path.lastIndexOf("/")), "-attr", "kMDItemFSCreationDate", 'kMDItemIsScreenCapture == 1 && kMDItemContentTypeTree == "public.image"'])
+        const newest = stdout.trim().split("\n").map((line) => line.split(/\s+kMDItemFSCreationDate = /))
+            .filter(([each]) => each.slice(0, each.lastIndexOf("/")) === path.slice(0, path.lastIndexOf("/"))).sort((a, b) => b[1].localeCompare(a[1]))[0][0]
+        equal(path === newest, true)
+    },
 }
