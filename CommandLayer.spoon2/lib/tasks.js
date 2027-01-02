@@ -188,7 +188,7 @@ function readTasks(value, { isOwn }) {
             group: isText(task.group) ? task.group : task.group?.kind, isDefault: Boolean(task.group?.isDefault), match: task.match, when: task.when,
             wrong: mistakeIn(task, { isOwn }) ?? (byLabel.has(label) ? "has the label of an earlier task" : null), unused: withoutEffect(task),
         }
-        entry.wrong ??= wrongVariable(entry, inputs)
+        entry.wrong ??= wrongVariable(entry, inputs, isOwn)
         if (!byLabel.has(label)) byLabel.set(label, entry)
         return entry
     })
@@ -203,7 +203,15 @@ function readTasks(value, { isOwn }) {
     return { tasks, inputs, mistakes }
 }
 
-function wrongVariable(entry, inputs) {
+// Why an input cannot ask with a command. What is in a project's file came from elsewhere, and runs no command.
+function wrongCommand({ command, args }, isOwn) {
+    if (!isOwn) return "with a command, which only your own tasks can do"
+    if (!isText(command)) return "with a command that it does not name"
+    if (args !== undefined && !isObject(args)) return "with a command whose args are no object"
+    return command === "quickOpen" && !isText(args?.picker) ? "with a list that it does not name. Write its name as picker in args" : null
+}
+
+function wrongVariable(entry, inputs, isOwn) {
     for (const name of textsOf(entry).flatMap(holesIn)) {
         if (name.startsWith("pick:")) return `uses \${${name}}, which does not work in tasks. Use an input of the type pickString`
         if (EDITOR.test(name)) return `uses \${${name}}, which only an editor knows`
@@ -211,6 +219,11 @@ function wrongVariable(entry, inputs) {
         if (id === undefined) continue
         const input = inputs.find((each) => each.id === id)
         if (!input) return `asks for "${id}", which is not among the inputs`
+        if (input.type === "command") {
+            const wrong = wrongCommand(input, isOwn)
+            if (wrong) return `asks for "${id}" ${wrong}`
+            continue
+        }
         if (input.type === "promptString" ? input.password === true : input.type !== "pickString" || !Array.isArray(input.options)) return `asks for "${id}", ${input.password ? "a password, which would be seen in the terminal" : "which only VS Code can ask"}`
     }
     return null
@@ -248,9 +261,15 @@ const questionsFor = (ids, inputs) => ids.map((id) => {
 const MARK = "\uE000"
 const unmarked = (text) => text.replaceAll(MARK, "")
 
-/** A task with the answers to its inputs in it. */
-function answered(entry, answers) {
-    const change = (text) => text.replace(/\$\{input:([^{}$]*)\}/g, (hole, id) => String(answers[id] ?? "").replaceAll("${", `$${MARK}{`))
+/**
+ * A task with the answers to its inputs in it.
+ * @param {any} entry
+ * @param {Record<string, any>} answers What was typed or chosen from the task's own options
+ * @param {Map<string, string>} variables The variable that holds the answer, for an input that a command asked.
+ *   Such an answer can come from the web, so it is quoted as the value of any variable is
+ */
+function answered(entry, answers, variables) {
+    const change = (text) => text.replace(/\$\{input:([^{}$]*)\}/g, (hole, id) => variables.has(id) ? `\${${variables.get(id)}}` : String(answers[id] ?? "").replaceAll("${", `$${MARK}{`))
     const { command, args, cwd, env, shell, folder } = entry
     return { ...entry, command: mapTexts(command, change), args: mapTexts(args, change), cwd: mapTexts(cwd, change), env: mapTexts(env, change), shell: mapTexts(shell, change), folder: mapTexts(folder, change) }
 }
