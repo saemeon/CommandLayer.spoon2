@@ -15,7 +15,9 @@ const { ROOT, readSpoon, findSpoons, repositorySlug, docsURL } = require("./lib/
 const { analyseSource } = require("./lib/extract")
 const { spoonPage, stylesheet } = require("./generate-docs")
 const { communityFile, communityPage, pages, entries, CATEGORIES, INDEX } = require("./generate-pages")
-const { FOLDER, communitySpoons } = require("./lib/spoons")
+const { FOLDER, fromGitHub, communitySpoons } = require("./lib/spoons")
+const { releasesOf } = require("./generate-news")
+const { index } = require("./generate-index")
 const { shippedExamples, spoonExamples, play, svgOf, writer, drawLooks } = require("./lib/examples")
 
 const NAME = "Command Layer"
@@ -36,11 +38,12 @@ const GROUPS = {
         { file: "docs/start/install.md", to: "start-install.html", title: "Install and permissions", about: "the lines for `init.js`, what macOS asks for, and missing programs" },
         { file: "docs/start/coming-from.md", to: "start-coming-from.html", title: "Coming from another tool", about: "for users of Raycast, Alfred, Spotlight or VS Code: what to use here, and what is missing" },
         { file: "docs/start/problems.md", to: "start-problems.html", title: "Something does not work", about: "what to check, by what you see" },
+        { file: "docs/news.md", to: "news.html", title: "What's new", about: "the latest changes, by day" },
     ],
     "Use": [
         { file: "docs/use/search.md", to: "use-search.html", title: "Search and lists", about: "keys, lists, prefixes and the order of the rows" },
         { file: "docs/use/actions.md", to: "use-actions.html", title: "Commands on a row", about: "what `cmd+k` offers for a row, for several, or for a text" },
-        { file: "docs/lists.md", to: "lists.html", title: "All lists and prefixes", about: "every list, with its prefix and its name in `pickers`" },
+        { file: "docs/use/recipes.md", to: "use-recipes.html", title: "Recipes", about: "entries to copy, by goal: one key for several apps, a search of a website, a key for a selected text" },
         { file: "docs/use/how-it-works.md", to: "use-how-it-works.html", title: "How it works", about: "the model: the parts, the way of a command, `when` and `requires`" },
     ],
     "Extensions": [
@@ -53,8 +56,7 @@ const GROUPS = {
         { file: "docs/configure/lists.md", to: "configure-lists.html", title: "Lists", about: "the setting `pickers`: order, prefixes, lists of your own, grids" },
         { file: "docs/configure/search.md", to: "configure-search.html", title: "Search and ranking", about: "matching, order, aliases, favorites and fallbacks" },
         { file: "docs/configure/look.md", to: "configure-look.html", title: "Look", about: "place, colours and preview" },
-        { file: "docs/configure/entries.md", to: "configure-entries.html", title: "Your own entries", about: "links, texts, scripts and placeholders" },
-        { file: "docs/configure/requirements.md", to: "configure-requirements.html", title: "What a command requires", about: "`requires`, and context keys of your own" },
+        { file: "docs/configure/entries.md", to: "configure-entries.html", title: "Your own entries", about: "links, texts, scripts, placeholders, `requires`, and context keys of your own" },
     ],
     "Automate": [
         { file: "docs/automate/events.md", to: "automate-events.html", title: "Events and scripts", about: "addresses of commands, events and widgets" },
@@ -65,18 +67,22 @@ const GROUPS = {
         { file: "docs/write/plugin.md", to: "write-plugin.html", title: "Write a plugin", about: "start here: an example, then lists, commands and settings" },
         { file: "docs/write/more.md", to: "write-more.html", title: "More for your plugin", about: "panels, forms, previews, themes, passwords, voice, and what a command needs" },
         { file: "docs/write/spoon.md", to: "write-spoon.html", title: "Write a Spoon", about: "a Spoon that brings its own lists" },
-        { file: "docs/write/style.md", to: "write-style.html", title: "Style guide", about: "how the documentation is written and reviewed" },
         { file: "docs/write/reference.md", to: "write-reference.html", title: "Plugin reference", about: "the full contract. Search it for the field or the member of `cl` you need" },
         { file: "docs/write/contributing.md", to: "write-contributing.html", title: "Contributing", about: "to change the launcher itself: commands, rules, and what belongs on which page" },
     ],
     "Reference": [
+        { file: "docs/keys.md", to: "keys.html", title: "All default keys", about: "every key that the launcher comes with" },
+        { file: "docs/lists.md", to: "lists.html", title: "All lists and prefixes", about: "every list, with its prefix and its name in `pickers`" },
+        { file: "docs/commands.md", to: "commands.html", title: "All commands", about: "every command of the plugins, with its id" },
         { file: "docs/reference.md", to: "reference.html", title: "Settings of the launcher", about: "each setting with its default" },
         // From the comments in init.js. The name is the one the page always had.
         { to: "CommandLayer.html", title: "Options in init.js" },
     ],
 }
+// Pages that the sidebar does not have, and the one that links to them.
+const UNLISTED = [{ file: "docs/write/style.md", to: "write-style.html", title: "Style guide", about: "how the documentation is written and reviewed", from: "write-contributing.html" }]
 const ALL = Object.values(GROUPS).flat()
-const PAGES = /** @type {{ file: string, to: string, title: string, about: string }[]} */ (ALL.filter(({ file }) => file))
+const PAGES = /** @type {{ file: string, to: string, title: string, about: string, from?: string }[]} */ ([...ALL.filter(({ file }) => file), ...UNLISTED])
 const OPTIONS = ALL[ALL.length - 1]
 // Chapters that are no longer there under their name, and the page that has what was in them.
 const ENDED = {
@@ -87,11 +93,14 @@ const ENDED = {
 const MOVED = {
     "plugins.html": [EXTENSIONS], "spoons.html": [EXTENSIONS],
     "using.html": ["use-search.html", "use-actions.html", "start-install.html", "extensions-spoons.html"],
-    "configuration.html": ["configure-settings.html", "configure-keys.html", "configure-lists.html", "configure-search.html", "configure-look.html", "configure-entries.html", "configure-requirements.html", "extensions-spoons.html"],
+    "configuration.html": ["configure-settings.html", "configure-keys.html", "configure-lists.html", "configure-search.html", "configure-look.html", "configure-entries.html", "extensions-spoons.html"],
     "events.html": ["automate-events.html", "automate-command-line.html"],
     "writing-plugins.html": ["write-plugin.html", "write-more.html", "write-spoon.html", "write-contributing.html"],
+    "configure-requirements.html": ["configure-entries.html#what-a-command-requires"],
     "how-it-works.html": ["use-how-it-works.html"], "write-how-it-works.html": ["use-how-it-works.html"], "plugin-reference.html": ["write-reference.html", "write-contributing.html"],
 }
+// The same for the Markdown of a page, which the overview for agents named: its old file, the page now, and the chapter.
+const MOVED_TEXTS = { "docs/configure/requirements.md": ["What a command requires", "entries.md#what-a-command-requires"] }
 
 // An overview for a coding agent, in the form of https://llmstxt.org. The site has each page as Markdown too,
 // under the name it has in the repository or would have there, so their links to each other work.
@@ -238,6 +247,11 @@ const CARD_STYLE = `
 .as-list .card span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .as-list .card small, .as-list .card em { display: none; }
 @media (max-width: 760px) { .as-list .card:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 26px 20px; align-items: start; }
+.shot { display: flex; flex-direction: column; gap: 3px; color: inherit; }
+.shot[hidden] { display: none; }
+.shot img { width: 100%; margin-top: 7px; }
+.shot span { opacity: .75; font-size: .88em; line-height: 1.4; }
 .card[target] strong::after { content: "↗"; opacity: .5; font-weight: 400; }
 .layout { max-width: 1400px; }
 .sidebar a { color: inherit; }
@@ -276,6 +290,19 @@ const CARD_STYLE = `
 @media (hover: none) { .copy { opacity: .85; } }
 main footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
 main footer p { margin: 6px 0; }
+@media print {
+  @page { margin: 12mm; }
+  .site-header, .sidebar, .chapters, .neighbours, main footer, .copy { display: none !important; }
+  main { padding: 0; }
+  .page-keys { font-size: 10.5px; line-height: 1.3; }
+  .page-keys main { columns: 2; column-gap: 8mm; }
+  .page-keys h1 { font-size: 20px; }
+  .page-keys h2 { font-size: 13px; margin: 10px 0 5px; padding: 0; border: none; break-after: avoid; }
+  .page-keys p { margin: 5px 0; }
+  .page-keys table { display: table; }
+  .page-keys tr { break-inside: avoid; }
+  .page-keys :is(th, td) { padding: 2px 6px; }
+}
 .example { margin: 24px 0; }
 main img:is([src^="example-"], [src^="look-"]) { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
 .example figcaption { margin-top: 6px; font-size: .88em; opacity: .7; }
@@ -307,8 +334,9 @@ const adds = (names) => names.length > MOST + 1 ? `${names.slice(0, MOST).join("
 /**
  * The plugins and the Spoons that add something to the launcher, as cards: with a page here, or else with the Spoon's own on GitHub.
  * @param {Awaited<ReturnType<typeof communitySpoons>>} community
+ * @param {Record<string, { title: string }[]>} drawn From `drawExamples`
  */
-function extensions(community) {
+function extensions(community, drawn) {
     const own = entries()
     const isOurs = (each) => each.url.startsWith("https://github.com/saemeon/")
     const listed = new Map(community.filter(isOurs).map((each) => [each.name, each]))
@@ -333,19 +361,25 @@ function extensions(community) {
         .filter(({ owner }) => !places.has(owner) && places.add(owner)).slice(0, STARRED)
     const groups = { "Good to start with": first, "Spoons with the most stars": starred, "All others": all.filter((each) => !first.includes(each) && !starred.includes(each)) }
     const topics = [...Object.keys(CATEGORIES), OTHER].filter((name) => all.some(({ categories }) => categories.includes(name)))
-    return cards({ topics, groups, rest: others.length - joining.length })
+    const pictures = all.flatMap((each) => {
+        const name = each.href.replace(/^plugin-|\.html$/g, "")
+        return (drawn[name] ?? []).map(({ title }, index) => ({ each, title, picture: pictureOf(name, index) }))
+    })
+    return cards({ topics, groups, pictures, rest: others.length - joining.length })
 }
 
 // A card for each, with a search and a menu of the kinds and the topics. Without JavaScript every card is there.
-function cards({ topics, groups, rest }) {
+function cards({ topics, groups, pictures, rest }) {
     // A number of commands is the sign of the command key and the number. A pointer on it shows the words.
     const short = (fact) => /^\d+ commands?$/.test(fact) ? `<abbr title="${fact}">⌘ ${parseInt(fact)}</abbr>` : /^changed /.test(fact) ? `<time>${escape(fact)}</time>` : escape(fact)
+    // What the search and the menu look at.
+    const found = (each, ...more) => `data-kind="${KINDS[each.isSpoon ? 1 : 0]}" data-topics="${escape(each.categories.join("|"))}" data-words="${escape([each.title, each.text, ...each.categories, ...each.commands, ...factsOf(each), ...more].join(" ").toLowerCase())}"`
     const card = (each) => {
-        const { title, text, href, isOutside, categories, commands, adds: added, stars } = each
+        const { title, text, href, isOutside, categories, adds: added, stars } = each
         const facts = factsOf(each)
-        const words = [title, text, ...categories, ...commands, ...facts].join(" ").toLowerCase()
-        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-kind="${KINDS[each.isSpoon ? 1 : 0]}" data-topics="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topics.indexOf(categories[0]) * 30}" aria-hidden="true">${escape(title[0].toUpperCase())}</i>${escape(title)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${facts.map(short).join(" · ")}</small></a>`
+        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} ${found(each)}><strong><i style="--hue: ${topics.indexOf(categories[0]) * 30}" aria-hidden="true">${escape(title[0].toUpperCase())}</i>${escape(title)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${facts.map(short).join(" · ")}</small></a>`
     }
+    const shot = ({ each, title, picture }) => `<a class="shot" href="${escape(each.href)}" ${found(each, title)}><strong>${escape(each.title)}</strong><span>${escape(title)}</span><img src="${escape(picture)}" alt="" loading="lazy"></a>`
     const options = (group, names) => `<optgroup label="${group}">
 ${names.map((name) => `<option id="${escape(anchor(name))}">${escape(name)}</option>`).join("\n")}
 </optgroup>`
@@ -362,7 +396,7 @@ ${options("Category", topics)}
 <div class="view" role="group" aria-label="View">
 <button type="button" data-view="cards" aria-pressed="true">Cards</button>
 <button type="button" data-view="list" aria-pressed="false">List</button>
-</div>
+${pictures.length ? '<button type="button" data-view="pictures" aria-pressed="false">Pictures</button>\n' : ""}</div>
 </div>
 <p class="none" hidden>No extension matches. <a href="write-plugin.html">Write one</a>.</p>
 ${Object.entries(groups).filter(([, all]) => all.length).map(([title, all]) => `<section>
@@ -371,15 +405,23 @@ ${Object.entries(groups).filter(([, all]) => all.length).map(([title, all]) => `
 ${all.map(card).join("\n")}
 </div>
 </section>`).join("\n")}
+${pictures.length ? `<section id="pictures" hidden>
+<h2>What it looks like</h2>
+<div class="shots">
+${pictures.map(shot).join("\n")}
+</div>
+</section>` : ""}
 <script>
 const find = document.querySelector(".find"), field = find.querySelector("input"), all = [...document.querySelectorAll(".card")]
+const shots = [...document.querySelectorAll(".shot")], gallery = document.querySelector("#pictures")
+let current = "cards"
 // The first choice of the menu is all of them.
 const menu = find.querySelector("select")
 function show() {
     const words = field.value.toLowerCase().split(/\\s+/).filter(Boolean)
-    for (const card of all) card.hidden = !((menu.selectedIndex === 0 || [card.dataset.kind, ...card.dataset.topics.split("|")].includes(menu.value)) && words.every((word) => card.dataset.words.includes(word)))
-    for (const section of document.querySelectorAll("main section")) section.hidden = [...section.querySelectorAll(".card")].every((card) => card.hidden)
-    document.querySelector(".none").hidden = all.some((card) => !card.hidden)
+    for (const card of [...all, ...shots]) card.hidden = !((menu.selectedIndex === 0 || [card.dataset.kind, ...card.dataset.topics.split("|")].includes(menu.value)) && words.every((word) => card.dataset.words.includes(word)))
+    for (const section of document.querySelectorAll("main section")) section.hidden = (section === gallery) !== (current === "pictures") || [...section.querySelectorAll(".card, .shot")].every((card) => card.hidden)
+    document.querySelector(".none").hidden = (current === "pictures" ? shots : all).some((card) => !card.hidden)
 }
 // The list has every extension in one place, in the order of the names. The cards go back to their sections.
 const homes = all.map((card) => card.parentElement), whole = document.createElement("section"), views = [...find.querySelectorAll("[data-view]")]
@@ -388,6 +430,7 @@ const sorted = [...all].sort((a, b) => titleOf(a).localeCompare(titleOf(b), "en"
 whole.append(Object.assign(document.createElement("h2"), { textContent: "From A to Z" }), Object.assign(document.createElement("div"), { className: "cards" }))
 document.querySelector("main section:last-of-type").after(whole)
 function view(name) {
+    current = name
     document.body.classList.toggle("as-list", name === "list")
     if (name === "list") whole.lastChild.append(...sorted)
     else all.forEach((card, index) => homes[index].append(card))
@@ -395,8 +438,8 @@ function view(name) {
     show()
 }
 views.forEach((button) => button.addEventListener("click", () => { view(button.dataset.view); try { localStorage.setItem("extensions.view", button.dataset.view) } catch {} }))
-// A link to a kind or a topic opens it. A topic has the name of its heading in the Markdown.
-function open() { menu.selectedIndex = Math.max(0, [...menu.options].findIndex((option) => option.id && option.id === location.hash.slice(1))); show() }
+// A link to a kind, a topic or the pictures opens it. A topic has the name of its heading in the Markdown.
+function open() { if (gallery && location.hash === "#pictures") view("pictures"); menu.selectedIndex = Math.max(0, [...menu.options].findIndex((option) => option.id && option.id === location.hash.slice(1))); show() }
 menu.addEventListener("change", () => {
     const { id } = menu.selectedOptions[0]
     history.replaceState(null, "", id ? "#" + id : location.pathname)
@@ -409,7 +452,7 @@ find.hidden = false
 let last = null
 try { last = localStorage.getItem("extensions.view") } catch {}
 open()
-if (last === "list") view(last)
+if (current !== "pictures" && (last === "list" || gallery && last === "pictures")) view(last)
 </script>`
 }
 
@@ -512,7 +555,7 @@ function layout({ title, to, current, body, repository, isPart = false, file, is
 <link rel="stylesheet" href="style.css">
 ${isMarkdown ? `<link rel="alternate" type="text/markdown" href="${file}">\n` : ""}<script src="site.js" defer></script>
 </head>
-<body>
+<body class="page-${to.replace(/\.html$/, "")}">
 <header class="site-header">
   <a class="site-title" href="index.html">${NAME}</a>
   <span class="site-subtitle">A keyboard launcher for macOS, built on Hammerspoon 2</span>
@@ -546,12 +589,13 @@ ${body.includes('<pre class="mermaid">') ? CHARTS : ""}</body>
 `
 }
 
-// A page that is no longer there leads to the one that has its chapter, and without one to the first.
-function movedPage(files, [first, ...others]) {
+// A page that is no longer there leads to the one that has its chapter, and without one to the first, which can name a chapter itself.
+function movedPage(files, [start, ...others]) {
+    const [first] = start.split("#")
     const places = Object.fromEntries([...others].reverse().flatMap((to) => [...files[to].matchAll(/<h[1-3] id="([^"]+)"/g)].map(([, id]) => [id, to])))
     Object.assign(places, Object.fromEntries(Object.entries(ENDED).filter(([, to]) => others.includes(to))))
     for (const [, id] of files[first].matchAll(/<h[1-3] id="([^"]+)"/g)) delete places[id]
-    return `<!doctype html>\n<meta charset="utf-8">\n<title>${NAME}</title>\n<meta http-equiv="refresh" content="1; url=${first}">\n<script>const places = ${JSON.stringify(places)}\nlocation.replace((places[location.hash.slice(1)] ?? "${first}") + location.hash)</script>\n<p>This page is now <a href="${first}">here</a>.</p>\n`
+    return `<!doctype html>\n<meta charset="utf-8">\n<title>${NAME}</title>\n<meta http-equiv="refresh" content="1; url=${start}">\n<script>const places = ${JSON.stringify(places)}\nlocation.replace(location.hash ? (places[location.hash.slice(1)] ?? "${first}") + location.hash : "${start}")</script>\n<p>This page is now <a href="${start}">here</a>.</p>\n`
 }
 
 /** @param {Record<string, string>} texts The Markdown of the pages by file */
@@ -570,22 +614,23 @@ function agentText(texts, repository) {
  * @param {Record<string, { title: string, svg: string }[]>} [drawn] From `drawExamples`
  * @param {Awaited<ReturnType<typeof communitySpoons>>} [community] The Spoons of others
  * @param {Record<string, string>} [looks] From `drawLooks`
+ * @param {Awaited<ReturnType<typeof releasesOf>>} [releases]
  * @returns {Record<string, any>} Each page's text by its name, and the bytes of a picture
  */
-function site(drawn = {}, community = [], looks = {}) {
+function site(drawn = {}, community = [], looks = {}, releases = []) {
     const slug = SLUG
     const repository = `https://github.com/${slug}`
     /** @type {Record<string, string>} */
     const files = { ".nojekyll": "", ...looks, "site.js": fs.readFileSync(path.join(__dirname, "site", "site.js"), "utf8"), "style.css": `${stylesheet()}\nmain img { max-width: 100%; height: auto; border-radius: 8px; }\n${CARD_STYLE}` }
-    const made = pages()
+    const made = pages(releases)
     const written = PAGES.filter(({ file }) => fs.existsSync(path.join(ROOT, file))).map(({ file }) => [file, fs.readFileSync(path.join(ROOT, file), "utf8")])
     const texts = { ...Object.fromEntries(written), ...made }
     /** @type {{ to: string, title: string, body: string }[]} */
     const shown = []
     const add = (page) => { files[page.to] = layout({ ...page, repository }); shown.push(page) }
-    for (const { file, to, title } of PAGES) {
-        const body = to === EXTENSIONS ? extensions(community) : html(file, file === "README.md" ? overview(texts[file]) : texts[file], repository)
-        add({ title, to, current: to, body, file, isMarkdown: true })
+    for (const { file, to, title, from } of PAGES) {
+        const body = to === EXTENSIONS ? extensions(community, drawn) : html(file, file === "README.md" ? overview(texts[file]) : texts[file], repository)
+        add({ title, to, current: from ?? to, isPart: Boolean(from), body, file, isMarkdown: true })
     }
     for (const [file, text] of Object.entries(made)) {
         const to = /** @type {string} */ (pageOf(file))
@@ -601,6 +646,7 @@ function site(drawn = {}, community = [], looks = {}) {
         add({ title: each.name, to: pageOf(file), current: EXTENSIONS, isPart: true, body: html(file, communityPage(each), repository, [], each) })
     }
     for (const [old, now] of Object.entries(MOVED)) files[old] = movedPage(files, now)
+    for (const [old, [title, now]] of Object.entries(MOVED_TEXTS)) files[old] = `# ${title}\n\nThis is now a chapter of [another page](${now}).\n`
     for (const file of Object.keys(texts)) files[file] = markdownOf(file, texts, repository)
     files[AGENT] = agentText(texts, repository)
     const spoons = findSpoons().map(readSpoon)
@@ -608,6 +654,7 @@ function site(drawn = {}, community = [], looks = {}) {
     const page = spoonPage({ spoon, analysis: analyseSource(spoon.source), spoons, repoName: NAME, slug })
     add({ title: OPTIONS.title, to: OPTIONS.to, current: OPTIONS.to, body: /<main>\n([\s\S]*)\n<\/main>/.exec(page)?.[1] ?? "", file: "CommandLayer.spoon2/init.js" })
     files["search-index.js"] = searchIndex(shown)
+    files["index.json"] = index(VERSION, community)
     return files
 }
 
@@ -615,7 +662,8 @@ module.exports = { site, drawExamples, PAGES }
 
 async function write() {
     const community = await communitySpoons().catch((error) => { console.warn(`Without the Spoons of others: ${error.message}`); return [] })
-    const files = site(await drawExamples(), community, writer() ? await drawLooks() : {})
+    const releases = await releasesOf(fromGitHub).catch((error) => { console.warn(`Without the releases: ${error.message}`); return [] })
+    const files = site(await drawExamples(), community, writer() ? await drawLooks() : {}, releases)
     const out = path.resolve(process.argv[2] ?? path.join(ROOT, "_site"))
     fs.rmSync(out, { recursive: true, force: true })
     fs.cpSync(path.join(ROOT, "assets"), path.join(out, "assets"), { recursive: true })

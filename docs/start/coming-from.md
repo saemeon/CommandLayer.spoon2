@@ -10,8 +10,8 @@ You can keep the other tool. Nothing here needs Raycast or Alfred. One app or Sp
 
 | Like | Opens with | Looks | Its keys and words |
 |---|---|---|---|
-| Raycast | `alt+space` | One line for each row | `cmd+return` Reveal in Finder, `ctrl+n` and `ctrl+p` down and up, `cmd+f` Add to Favorites, `shift+cmd+up` and `shift+cmd+down` move a favorite, `backspace` in an empty field goes back, `cmd+w` closes, `cmd+,` Settings |
-| Alfred | `alt+space` | Only a large search field until you type, then `cmd+1` to `cmd+9` on the rows | A space in the empty field finds files, `right` shows the commands on a row, `cmd+return` Reveal in Finder, `cmd+y` Quick Look, `alt+cmd+c` Clipboard, `cmd+,` Settings. The words `open`, `google`, `wiki`, `amazon`, `maps`, `lock`, `sleep`, `sleepdisplays`, `screensaver`, `restart`, `shutdown`, `logout`, `emptytrash`, `eject`, `quitall`, `volup`, `voldown`, `mute` and `snip` |
+| Raycast | `alt+space` | One line for each row | `ctrl+n` and `ctrl+p` down and up, `cmd+f` Add to Favorites, `shift+cmd+up` and `shift+cmd+down` move a favorite, `backspace` in an empty field goes back, `cmd+w` closes, `cmd+,` Settings |
+| Alfred | `alt+space` | Only a large search field until you type, then `cmd+1` to `cmd+9` on the rows | A space in the empty field finds files, `right` shows the commands on a row, `alt+cmd+c` Clipboard, `cmd+,` Settings. The words `open`, `google`, `wiki`, `amazon`, `maps`, `lock`, `sleep`, `sleepdisplays`, `screensaver`, `restart`, `shutdown`, `logout`, `emptytrash`, `eject`, `quitall`, `volup`, `voldown`, `mute` and `snip` |
 | Spotlight | `cmd+space` | Only a large search field until you type | `cmd+1` Applications, `cmd+2` Files, `cmd+3` Commands, `cmd+4` Clipboard, `cmd+r` Reveal in Finder |
 | VS Code | Your key | Small rows | `ctrl+r` Projects, `ctrl+w` Windows, `cmd+,` Settings |
 

@@ -23,8 +23,9 @@ The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder that `
 
 **Where the names are**
 
+- All names of commands, lists, sources, context keys and settings: [`index.json`](https://saemeon.github.io/CommandLayer.spoon2/index.json), with one on each line. Search it for a word. It is about the latest version, and the user may have an older one.
 - Every setting, and the sources of lists: `settings.schema.json` beside the file. It is large, so search it and do not read it whole.
-- Commands, lists, kinds of rows and context keys: the page of each [plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), and [all lists](https://saemeon.github.io/CommandLayer.spoon2/lists.html). Plugins that are off by default are marked there.
+- What a command, a list or a kind of row is for: the page of each [plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), and [all lists](https://saemeon.github.io/CommandLayer.spoon2/lists.html). Plugins that are off by default are marked there.
 - Placeholders such as `${selectedText}`: [Your own entries](../configure/entries.md#placeholders).
 
 **Check your change**

@@ -34,7 +34,8 @@ function launcher(text = TASKS, { real = false, files = {}, env = {} } = {}) {
         if (!real) return
         try { said.push(execFileSync("/bin/sh", ["-c", commandLine(args.cmd)], { encoding: "utf8" })) } catch (error) { said.push(error.stdout) }
     } }] })
-    const others = () => ({ name: "others", commands: [{ id: "others.note", run: (args) => { calls.push(["others.note", args]) } }, { id: "others.fail", run: () => ({ code: 3 }) }, { id: "others.word", run: () => "a&b" }], sources: {
+    let running = () => []
+    const others = (cl) => (running = cl.getRunning, { name: "others", commands: [{ id: "others.note", run: (args) => { calls.push(["others.note", args]) } }, { id: "others.fail", run: () => ({ code: 3 }) }, { id: "others.word", run: () => "a&b" }], sources: {
         "others.branches": { mode: "list", rows: (query, ctx, signal, given) => [{ kind: "branch", id: "b", label: `$(touch x) of ${given.repository.path}`, value: "$(touch x)" }] },
         "others.pages": { mode: "list", rows: () => [{ kind: "url", id: "p", label: "A page", url: "https://example.org/", command: "others.note" }] },
     } })
@@ -53,7 +54,7 @@ function launcher(text = TASKS, { real = false, files = {}, env = {} } = {}) {
     }
     const mistakes = () => made.kernel.getProblems().map((problem) => problem.message)
     const run = async (task) => { const result = await made.kernel.executeCommand("tasks.runTask", { task }); await settled(); return result }
-    return Object.assign(made, { calls, said, user, mistakes, run })
+    return Object.assign(made, { calls, said, user, mistakes, run, running: () => running() })
 }
 
 const SHELL = { type: "shell", command: "ls" }
@@ -267,6 +268,19 @@ describe("the order of tasks", () => {
             assert.equal(made.calls.some(([id]) => id === "others.note"), false)
             assert.deepEqual(made.host.alerts, alerts)
         }
+    })
+
+    it("can be stopped while it runs in the background, and not in a terminal", async () => {
+        const made = launcher({ tasks: [{ ...SHELL, label: "Long", presentation: { reveal: "never" } }, { ...SHELL, label: "Window" }, { label: "Both", dependsOn: ["Long", "Window"] }] })
+        made.host.answers = (command, args, { signal }) => new Promise((resolve) => { signal.addEventListener("abort", () => resolve({ code: 15 })) })
+        made.kernel.executeCommand("tasks.long", {})
+        await settled()
+        const [{ title, cancel }] = made.running()
+        assert.equal(title, "Long")
+        cancel()
+        await settled()
+        assert.deepEqual([made.running(), made.host.alerts], [[], ["Stopped: Long"]])
+        assert.deepEqual(["tasks.long", "tasks.window", "tasks.both"].map((id) => made.kernel.getCommands().find((each) => each.id === id).cancellable), [true, false, false])
     })
 
     it("starts several together unless they are a sequence, and each once", { skip: noZsh }, async () => {

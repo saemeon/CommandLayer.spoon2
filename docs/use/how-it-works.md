@@ -263,7 +263,7 @@ A name stands for the first of these that exists:
 4. a context key
 5. a field of the item
 
-You can [add context keys of your own](../configure/requirements.md).
+You can [add context keys of your own](../configure/entries.md#what-a-command-requires).
 
 ## Keys
 

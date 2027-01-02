@@ -48,7 +48,7 @@
  *
  * `open` and `commandLayer` are additions of the launcher. VS Code does not know them, so they work in your own file only.
  *
- * **Where it runs.** A task runs in a terminal window. With `"presentation": { "reveal": "never" }` it runs in the background, and its last line is shown for a moment, or that of its error. With `"reveal": "silent"` a window shows all it said when it fails. `"close": true` closes the terminal at the end, and `"panel": "new"` takes a new one.
+ * **Where it runs.** A task runs in a terminal window. With `"presentation": { "reveal": "never" }` it runs in the background, and its last line is shown for a moment, or that of its error. `Show Running Commands…` can stop it. With `"reveal": "silent"` a window shows all it said when it fails. `"close": true` closes the terminal at the end, and `"panel": "new"` takes a new one.
  *
  * **Several in order.** `dependsOn` runs other tasks first: all together, or one after the other with `"dependsOrder": "sequence"`. One that fails stops the rest.
  *
@@ -87,6 +87,7 @@
  *
  * ## Changelog
  *
+ * - 0.3.3 (2027-01-02): `Show Running Commands…` stops a task of yours that runs in the background.
  * - 0.3.2 (2027-01-02): When a task in the background fails, the message has the last line of the error.
  * - 0.3.1 (2027-01-02): Also takes rows that count as a folder, a link or a text.
  * - 0.3.0 (2027-01-02): An input of your own task can ask with a command or a list of the launcher.
@@ -245,9 +246,9 @@ function plugin(cl) {
     /**
      * Runs a task after those it depends on.
      * @param {any} entry
-     * @param {{ byLabel: Map<string, any>, values: Map<string, string>, folder?: string, ctx: any }} how
+     * @param {{ byLabel: Map<string, any>, values: Map<string, string>, folder?: string, ctx: any, signal?: AbortSignal }} how
      */
-    async function runAll(entry, { byLabel, values, folder, ctx }) {
+    async function runAll(entry, { byLabel, values, folder, ctx, signal }) {
         /** @type {Map<string, Promise<boolean>>} Each runs once, whoever waits for it */
         const started = new Map()
         const others = (each) => each.dependsOn.map((label) => byLabel.get(label))
@@ -292,7 +293,8 @@ function plugin(cl) {
         async function inBackground(each) {
             const { run, folder: cwd } = prepared(each)
             const argv = Array.isArray(run.cmd) ? run.cmd : [run.shell?.executable ?? "/bin/zsh", ...(run.shell?.args ?? ["-lc"]), run.cmd]
-            const result = await cl.exec(argv[0], argv.slice(1), { cwd, env: run.env })
+            const result = await cl.exec(argv[0], argv.slice(1), { cwd, env: run.env, signal })
+            if (signal?.aborted) return false
             if (result.code === 0) {
                 const said = lastLine(result.stdout)
                 if (said) cl.alert(`${each.label}: ${said}`)
@@ -338,7 +340,7 @@ function plugin(cl) {
                         : ["open", "commandLayer"].includes(step.type) ? inLauncher(step) : inBackground(step)
                     for (const each of group) started.set(each.label, ends)
                     const ok = await ends
-                    if (!ok && (group.length > 1 || entry !== step) && !disposed) cl.alert(`"${entry.label}" did not run to its end`)
+                    if (!ok && (group.length > 1 || entry !== step) && !disposed && !signal?.aborted) cl.alert(`"${entry.label}" did not run to its end`)
                     if (!ok) return false
                 } else if (!await ends) return false
             }
@@ -358,7 +360,7 @@ function plugin(cl) {
     }
 
     /** Runs a task with what it needs, and says why when it cannot. Gives a code when it fails, so that what follows stops. */
-    async function start(entry, { byLabel, inputs, given, ctx, folder, isOwn }) {
+    async function start(entry, { byLabel, inputs, given, ctx, folder, isOwn, signal = undefined }) {
         const { all } = lib.withDependencies(entry, byLabel)
         const needs = lib.needsOf(all)
         try {
@@ -382,7 +384,7 @@ function plugin(cl) {
                 values.set(variables.get(input.id), answer)
             }
             const filled = new Map([...byLabel].map(([label, each]) => [label, lib.answered(each, answers, variables)]))
-            return await runAll(filled.get(entry.label), { byLabel: filled, values, folder, ctx }) ? undefined : { code: 1 }
+            return await runAll(filled.get(entry.label), { byLabel: filled, values, folder, ctx, signal }) ? undefined : { code: 1 }
         } catch (error) {
             if (error instanceof Left) return { code: 1 }
             cl.alert(`"${entry.label}" did not run: ${error.message}`)
@@ -416,7 +418,8 @@ function plugin(cl) {
     }))
 
     function commandOf(entry, id) {
-        const needs = lib.needsOf(lib.withDependencies(entry, ownByLabel).all)
+        const { all } = lib.withDependencies(entry, ownByLabel)
+        const needs = lib.needsOf(all)
         const names = Object.keys(ITEMS).filter((name) => needs[name] && !(name === "folder" && needs.file))
         const args = Object.fromEntries(names.map((name, index) => {
             const { spec, field } = ITEMS[name]
@@ -425,7 +428,9 @@ function plugin(cl) {
         return {
             id, ...(entry.isHidden ? {} : { title: entry.label }), first: true, keywords: ["task"], when: entry.when, args,
             icon: { symbol: (entry.icon && symbolFor(entry.icon)) ?? SYMBOLS[entry.type] ?? "play" },
-            run: (given, ctx) => start(entry, { byLabel: ownByLabel, inputs: own.inputs, given, ctx, isOwn: true, folder: given.folder ? cl.host.expand(given.folder.path ?? given.folder) : undefined }),
+            // A terminal is stopped in its own window.
+            cancellable: all.every((each) => !isInTerminal(each) && each.type !== "commandLayer"),
+            run: (given, ctx, signal) => start(entry, { byLabel: ownByLabel, inputs: own.inputs, given, ctx, signal, isOwn: true, folder: given.folder ? cl.host.expand(given.folder.path ?? given.folder) : undefined }),
         }
     }
 
@@ -571,7 +576,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "tasks", displayName: "Tasks", version: "0.3.2",
+        name: "tasks", displayName: "Tasks", version: "0.3.3",
         description: "Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. The right-click menu of other apps can offer them through a Quick Action. Also runs the tasks of a project, and asks before it runs a file that is new or has changed.",
         categories: ["Your Own Entries", "Developer Tools"],
         endedSettings: { "actions.own": "each action is a task in tasks.json now. Write its title as label, and cmd as a command of the type shell" },

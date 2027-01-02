@@ -141,13 +141,13 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 
 The [website](https://saemeon.github.io/CommandLayer.spoon2/) has all of it, with a search. The same pages on GitHub:
 
-- **Get started:** [install and permissions](docs/start/install.md), [coming from Raycast, Alfred, Spotlight or VS Code](docs/start/coming-from.md), [something does not work](docs/start/problems.md)
-- **Use:** [search and lists](docs/use/search.md), [commands on a row](docs/use/actions.md), [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html), [how it works](docs/use/how-it-works.md)
+- **Get started:** [install and permissions](docs/start/install.md), [coming from Raycast, Alfred, Spotlight or VS Code](docs/start/coming-from.md), [something does not work](docs/start/problems.md), [what's new](https://saemeon.github.io/CommandLayer.spoon2/news.html)
+- **Use:** [search and lists](docs/use/search.md), [commands on a row](docs/use/actions.md), [recipes](docs/use/recipes.md), [how it works](docs/use/how-it-works.md)
 - **Extensions:** [all extensions](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), [add extensions](docs/extensions/spoons.md)
-- **Configure:** [settings window and files](docs/configure/settings.md), [keys](docs/configure/keys.md), [lists](docs/configure/lists.md), [search and ranking](docs/configure/search.md), [look](docs/configure/look.md), [your own entries](docs/configure/entries.md), [what a command requires](docs/configure/requirements.md)
-- **Automate:** [events and scripts](docs/automate/events.md), [command line and agents](docs/automate/command-line.md), [for AI agents](docs/automate/agents.md)
+- **Configure:** [settings window and files](docs/configure/settings.md), [keys](docs/configure/keys.md), [lists](docs/configure/lists.md), [search and ranking](docs/configure/search.md), [look](docs/configure/look.md), [your own entries](docs/configure/entries.md)
+- **Automate:** [events and scripts](docs/automate/events.md), [command line](docs/automate/command-line.md), [for AI agents](docs/automate/agents.md)
 - **Write your own:** [a plugin](docs/write/plugin.md), [more for your plugin](docs/write/more.md), [a Spoon](docs/write/spoon.md), [every field](docs/write/reference.md), [contributing](docs/write/contributing.md)
-- **Reference:** [the settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html), each with its default
+- **Reference:** [all default keys](https://saemeon.github.io/CommandLayer.spoon2/keys.html), [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html), [all commands](https://saemeon.github.io/CommandLayer.spoon2/commands.html), [the settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html), [the options in `init.js`](https://saemeon.github.io/CommandLayer.spoon2/CommandLayer.html)
 
 ## About
 

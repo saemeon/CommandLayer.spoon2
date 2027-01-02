@@ -7,7 +7,7 @@ You can run a command of the launcher from Apple's Shortcuts, a script or anothe
 Each command has an id, such as `system.lockScreen`. Whatever runs a command from outside names this id, as a key does.
 
 - **Give every argument.** For a missing one the command takes what is in front, such as the window, or the launcher opens and asks. A command that asks if you are sure does so here too.
-- What a command [requires](../configure/requirements.md) is checked as always, and made true if it can be.
+- What a command [requires](../configure/entries.md#what-a-command-requires) is checked as always, and made true if it can be.
 - The launcher ignores the `when` of the command here. Put your own condition around the call.
 - The page Keybindings of the settings window shows the id of each command.
 
