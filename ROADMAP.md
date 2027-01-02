@@ -219,8 +219,8 @@ Profiles (2027-01-02):
 
 The window (2027-01-02):
 - [ ] the line below the rows, in `large` and the other layouts: its look, and a click on Commands and on what return does
-- [ ] grey letters after `~/Doc`, in line with the text, and `tab` adds them; no message about tab in the console
-- [ ] the right arrow with a real keyboard: at the end of the text it opens the commands on the row, in the middle and held down it moves the cursor
+- [x] grey letters after `~/Doc`, in line with the text, and `tab` adds them; no message about tab in the console
+- [ ] the right arrow with a real keyboard: in the middle of the text and held down it moves the cursor (at the end it opens the commands: seen 2027-01-02), and the text stays in the list behind the panel (RichChooser 0.30.1)
 - [ ] the selection mode with a real keyboard and RichChooser 0.27: `cmd+shift+s`, return and a click tick without a flicker, typing in between, `cmd+k`, escape; "Quit" asks with checkboxes and `cmd+return` is the answer
 - [ ] `quickOpen.showRowKeys`: ⌘1 to ⌘0 on the rows, and a key picks the row with its number, also in a chooser of your own with `rowKeys` (RichChooser 0.28), where it ticks a checkbox
 - [ ] `quickOpen.footerCommands` with two commands and a title: the line, a click, and the setting in the settings window
