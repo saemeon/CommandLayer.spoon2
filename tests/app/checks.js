@@ -1008,4 +1008,10 @@ const found = $.CIDetector.detectorOfTypeContextOptions("CIDetectorTypeQRCode", 
         await mac.exec("/usr/bin/base64", ["-D", "-i", `${root}/code.b64`, "-o", `${root}/code.png`])
         equal((await mac.exec("/usr/bin/osascript", ["-l", "JavaScript", "-e", read])).stdout.trim(), text)
     },
+    "files: the bytes of a file are numbers, also those of no text": async ({ mac, root }) => {
+        await mac.exec("/bin/sh", ["-c", `printf 'SNSS\\003\\000\\000\\000\\377' > "$1"`, "sh", `${root}/bytes`])
+        const bytes = mac.fs.readBytes(`${root}/bytes`)
+        equal([bytes instanceof Uint8Array, [...bytes], new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getInt32(4, true)], [true, [83, 78, 83, 83, 3, 0, 0, 0, 255], 3])
+        equal(mac.fs.readBytes(`${root}/none`), null)
+    },
 }

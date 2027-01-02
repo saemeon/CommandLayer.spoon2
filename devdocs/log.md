@@ -2715,3 +2715,9 @@ Hammerspoon 2 has replaced it here. The owner typed the symbols of the keyboard 
 ## [2027-01-02] decision | The overview of the extensions has no pictures
 - Still pictures on the cards were tried and dropped, and the view Pictures went too: they all show the same launcher with a typed word, so they say little about what an extension does.
 - The moving examples stay where a text explains them: on the page of each extension, and on the home page.
+
+## [2027-01-02] done | Icons of websites, and tabs without Automation (0.185.0)
+- Tabs, bookmarks and history of Chromium browsers show the icon of the website, from the browser's `Favicons` database: the latest 500 hosts, read at most once an hour, as files in a temporary folder. Without Full Disk Access they keep the icon of the browser.
+- `lib/chromiumsession.js` reads the tabs from `Sessions/Session_*`, the versions 1 and 3. Another version is one line in the console, and the list leads to the setting Automation as before.
+- The browser is still asked first, and the file is the second way, for when macOS refuses. The roadmap wanted the file first. But the file has only one profile, no private windows, and comes some seconds late, so it would make the list worse for everyone who allowed Automation.
+- Going to a tab needs Automation in any case. Without it a pick opens the page in a new tab.

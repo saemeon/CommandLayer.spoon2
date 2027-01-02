@@ -8,7 +8,7 @@
   "audio": {"version":"0.1.0","changed":"2027-01-02","code":"4c951458c788"},
   "bluetooth": {"version":"0.1.0","changed":"2027-01-02","code":"649ac8fe5348"},
   "brew": {"version":"0.1.0","changed":"2027-01-02","code":"59b2a9d57244"},
-  "browser": {"version":"0.1.4","changed":"2027-01-02","code":"d3f4e94f64b0"},
+  "browser": {"version":"0.2.0","changed":"2027-01-02","code":"c7e096aff8a4"},
   "calculator": {"version":"0.2.2","changed":"2027-01-02","code":"a3a467acaa48"},
   "calendar": {"version":"0.1.0","changed":"2027-01-02","code":"3e11bb7dda0f"},
   "chatgpt": {"version":"0.1.0","changed":"2027-01-02","code":"4bd5740a0590"},

@@ -15,8 +15,15 @@
  *
  * `Search Google Scholar` asks for a text and searches for it. GitHub, npm, MDN and Stack Overflow have a search too, and you can [change these links or add your own](quicklinks.md#your-own-links). A link can go to its tab when the page is open already, or open in an app that you choose.
  *
+ * ## Tabs without Automation
+ *
+ * macOS asks whether Hammerspoon may control your browser. If you do not allow it, **Tabs** still works for Chromium browsers when Hammerspoon has Full Disk Access. The launcher then reads the file in which the browser notes its tabs. It has the tabs of the profile in `browser.profile`, a few seconds late. A pick opens the page in a new tab, as only the browser itself can go to the old one.
+ *
+ * With Full Disk Access, the pages also show the icon of their website.
+ *
  * ## Changelog
  *
+ * - 0.2.0 (2027-01-02): Pages have the icon of their website. Tabs of Chromium browsers are listed without Automation too.
  * - 0.1.4 (2027-01-02): No change for you: shared code.
  * - 0.1.3 (2027-01-02): A tab also has the commands for a link, such as Open With….
  * - 0.1.2 (2027-01-02): Copying says "Copied".
@@ -50,6 +57,8 @@ const SAFARI = { id: "com.apple.Safari", name: "Safari" }
 const WITH_TABS = [...BROWSERS, SAFARI]
 const { refusedRow, NOT_ALLOWED } = require("../lib/access.js")
 const { appleScriptString } = require("../lib/fill.js")
+const { parseSession } = require("../lib/chromiumsession.js")
+const { makeTempFolder, removeTempFolder } = require("../lib/tempfolder.js")
 
 const AUTOMATION = "macOS does not let Hammerspoon 2 control the browser. The list Tabs leads to the setting"
 const MAX_URL_LENGTH = 2048
@@ -58,12 +67,19 @@ const MAX_URL_LENGTH = 2048
 // locks the original. It is one process, so the copy goes even when the launcher is reloaded
 // meanwhile. `-c` clones, which takes no time for a large file; `immutable` keeps sqlite3 from
 // writing files of its own beside the copy.
-const HISTORY_SCRIPT = `umask 077
+const QUERY_SCRIPT = `umask 077
 trap 'rm -f "$2"' EXIT
 rm -f "$2"
 /bin/cp -c "$1" "$2" && /usr/bin/sqlite3 -readonly -json "file:$2?immutable=1" "$3"`
 const historyQuery = (limit) => `select id, url, title, last_visit_time as visited from urls where title <> '' order by last_visit_time desc limit ${limit}`
 
+// Writes the icon of each website into $folder as `<its number>.png`, the latest 500, and gives the names
+// of their hosts. `materialized` keeps sqlite3 from writing those beyond the limit.
+const iconQuery = (folder) => `with pages as (select icon_id, substr(page_url, instr(page_url, '://') + 3) as rest from icon_mapping where page_url like 'http%'),
+hosts as materialized (select substr(rest, 1, instr(rest || '/', '/') - 1) as host, max(icon_id) as icon from pages group by host order by icon desc limit 500)
+select host, icon, writefile('${folder.replace(/'/g, "''")}/' || icon || '.png', (select image_data from favicon_bitmaps where icon_id = icon and length(image_data) > 0 order by abs(width - 32) limit 1)) as size from hosts`
+// The browser writes its icons all the time, and a new one can wait.
+const ICONS_EVERY = 60 * 60 * 1000
 
 // One line a tab: window, tab, whether it is the window's active tab, URL, title. The URLs
 // and titles of a window are asked for as two lists, which is two Apple Events a window.
@@ -216,10 +232,10 @@ function parseBookmarks(text) {
 /**
  * Reads what sqlite3 printed as JSON; it prints nothing for no rows.
  * @param {string} stdout
- * @returns {{ id: number, url: string, title: string, visited: number }[] | null} Null when it
+ * @returns {any[] | null} The rows. Null when it
  *   is not JSON. The error is dropped, since its message quotes the text, which is private.
  */
-function parseHistory(stdout) {
+function parseJson(stdout) {
     if (stdout.trim() === "") return []
     try {
         return JSON.parse(stdout)
@@ -257,7 +273,10 @@ function plugin(cl) {
     /** The browsers whose tabs or history macOS does not let be read */
     const refusedTabs = new Set()
     const refusedHistory = new Set()
+    const unknownSession = new Set()
     let warned = false
+    /** @type {Map<string, { asked: number, folder: string, files: Map<string, string> }>} The icons of websites by host, by bundle id */
+    const icons = new Map()
 
     const runningBrowsers = () => {
         const running = new Set(cl.host.applications.running().map((app) => app.id))
@@ -272,6 +291,43 @@ function plugin(cl) {
         return true
     }
 
+    // Reads the icons late, like the tabs. Without Full Disk Access, pages keep the icon of their browser.
+    async function readIcons(browser) {
+        const file = `${browser.data}/${cl.setting("profile")}/Favicons`
+        const before = icons.get(browser.id)
+        if (!browser.data || (before && Date.now() - before.asked < ICONS_EVERY) || !cl.host.fs.modified(file)) return
+        const mine = { asked: Date.now(), folder: before?.folder ?? "", files: before?.files ?? new Map() }
+        icons.set(browser.id, mine)
+        mine.folder ||= await makeTempFolder(cl, "icons")
+        if (!mine.folder) return
+        const result = await cl.exec("/bin/sh", ["-c", QUERY_SCRIPT, "sh", cl.host.expand(file), `${mine.folder}/copy`, iconQuery(mine.folder)])
+        const found = result.code === 0 ? parseJson(result.stdout) : null
+        if (!found?.length) return
+        mine.files = new Map(found.filter(({ size }) => size).map(({ host, icon }) => [host, `${mine.folder}/${icon}.png`]))
+        for (const source of ["browser.tabs", "browser.bookmarks", "browser.history"]) cl.invalidate(source)
+    }
+
+    function iconOf(browser, url) {
+        const path = icons.get(browser.id)?.files.get(/^https?:\/\/([^/]+)/.exec(url)?.[1] ?? "")
+        return path ? { path, fallback: { app: browser.id } } : { app: browser.id }
+    }
+
+    // The tabs from the browser's own file, for when macOS does not let the browser be asked. Null when it cannot be read.
+    function savedTabs(browser) {
+        if (!browser.data) return null
+        const folder = `${browser.data}/${cl.setting("profile")}/Sessions`
+        const files = cl.host.fs.list(folder).filter((name) => name.startsWith("Session_")).map((name) => `${folder}/${name}`)
+        const latest = files.sort((a, b) => cl.host.fs.modified(b) - cl.host.fs.modified(a))[0]
+        const bytes = latest && cl.host.fs.readBytes(latest)
+        if (!bytes) return null
+        const { version, tabs: saved } = parseSession(bytes)
+        if (!saved && !unknownSession.has(browser.id)) {
+            unknownSession.add(browser.id)
+            cl.log("error", `${browser.name} writes its tabs in a format that is not known here: ${version}`)
+        }
+        return saved
+    }
+
     // The tabs of the last read are shown at once; a read lands late and redraws.
     function readTabs(browser) {
         if (!reading.has(browser.id)) reading.set(browser.id, askTabs(browser).finally(() => reading.delete(browser.id)))
@@ -280,20 +336,21 @@ function plugin(cl) {
 
     async function askTabs(browser) {
         const result = await cl.exec("/usr/bin/osascript", ["-e", browser === SAFARI ? SAFARI_TABS : tabsScript(browser.id)])
-        if (result.code !== 0) {
+        const saved = result.code !== 0 && NOT_ALLOWED.test(result.stderr) ? savedTabs(browser) : null
+        if (result.code !== 0 && !saved) {
             if (refused(result) && !refusedTabs.has(browser.id)) { refusedTabs.add(browser.id); cl.invalidate("browser.tabsRefused") }
             return
         }
         if (refusedTabs.delete(browser.id)) cl.invalidate("browser.tabsRefused")
         const before = JSON.stringify(tabs.get(browser.id) ?? [])
-        const now = parseTabs(result.stdout)
+        const now = saved ?? parseTabs(result.stdout)
         tabs.set(browser.id, now)
         if (JSON.stringify(now) !== before) cl.invalidate("browser.tabs")
     }
 
     const tabRow = (browser, tab) => ({
         kind: "tab", id: `${browser.id}:${tab.url}`, url: tab.url, browser: browser.id, label: tab.title || tab.url,
-        description: `${browser.name} · ${hostOf(tab.url)}`, keywords: [tab.url], icon: { app: browser.id }, command: "browser.goToTab",
+        description: `${browser.name} · ${hostOf(tab.url)}`, keywords: [tab.url], icon: iconOf(browser, tab.url), command: "browser.goToTab",
     })
 
     // With a browser in front, the tab you are on goes last: the first is the one before.
@@ -305,6 +362,7 @@ function plugin(cl) {
         for (const browser of running) {
             // Safari is asked only while it is in front, and keeps its last answer.
             if (browser !== SAFARI || ctx.frontmostAppID === SAFARI.id) readTabs(browser)
+            readIcons(browser)
             for (const tab of tabs.get(browser.id) ?? []) {
                 const current = browser.id === ctx.frontmostAppID && tab.window === 1 && tab.active
                 ;(current ? last : rows).push(tabRow(browser, tab))
@@ -332,12 +390,13 @@ function plugin(cl) {
                     rows: parseBookmarks(text).map((bookmark) => ({
                         kind: "url", id: bookmark.url, url: bookmark.url, label: bookmark.name,
                         description: [browser.name, bookmark.folder, hostOf(bookmark.url)].filter(Boolean).join(" · "),
-                        keywords: [bookmark.url], icon: { app: browser.id }, command: "browser.open", args: { page: pageItem(bookmark.url, bookmark.name) },
+                        keywords: [bookmark.url], command: "browser.open", args: { page: pageItem(bookmark.url, bookmark.name) },
                     })),
                 }
                 bookmarks.set(file, hit)
             }
-            rows.push(...hit.rows)
+            readIcons(browser)
+            rows.push(...hit.rows.map((row) => ({ ...row, icon: iconOf(browser, row.url) })))
         }
         return refusal ? [...rows, refusal] : rows
     }
@@ -349,9 +408,9 @@ function plugin(cl) {
         for (const { browser, file, modified } of stale) {
             // Without the person's own temporary folder there is no private place for a copy.
             const result = folder
-                ? await cl.exec("/bin/sh", ["-c", HISTORY_SCRIPT, "sh", cl.host.expand(file), `${folder}/commandlayer-history`, historyQuery(limit)])
+                ? await cl.exec("/bin/sh", ["-c", QUERY_SCRIPT, "sh", cl.host.expand(file), `${folder}/commandlayer-history`, historyQuery(limit)])
                 : { code: -1, stdout: "", stderr: "" }
-            const pages = result.code === 0 ? parseHistory(result.stdout) : null
+            const pages = result.code === 0 ? parseJson(result.stdout) : null
             if (!pages) {
                 if (/not permitted/.test(result.stderr)) { refusedHistory.add(browser.id); continue }
                 if (!historyFailed.has(browser.id)) cl.alert(`Could not read ${browser.name}'s history`)
@@ -374,7 +433,7 @@ function plugin(cl) {
             .filter(({ page }) => !seen.has(page.url) && seen.add(page.url))
             .map(({ browser, page }) => ({
                 kind: "url", id: page.url, url: page.url, label: page.title, description: `${browser.name} · ${hostOf(page.url)}`,
-                keywords: [page.url], icon: { app: browser.id }, command: "browser.open", args: { page: pageItem(page.url, page.title) },
+                keywords: [page.url], icon: iconOf(browser, page.url), command: "browser.open", args: { page: pageItem(page.url, page.title) },
                 // The launcher saves the key of a picked row, so the key must not hold the URL.
                 key: `browser.history:${browser.id}:${page.id}`,
             }))
@@ -387,6 +446,7 @@ function plugin(cl) {
         for (const browser of BROWSERS) {
             const file = `${browser.data}/${cl.setting("profile")}/History`
             const modified = cl.host.fs.modified(file)
+            if (modified) readIcons(browser)
             if (!modified) history.delete(browser.id)
             else if (history.get(browser.id)?.modified !== modified) stale.push({ browser, file, modified })
         }
@@ -470,10 +530,10 @@ function plugin(cl) {
     const page = { kind: "url", pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, canPickMany: true, placeholder: "Which page" }
 
     return {
-        name: "browser", displayName: "Browser", version: "0.1.4",
+        name: "browser", displayName: "Browser", version: "0.2.0",
         description: "Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Tabs: Safari and Chromium browsers, such as Chrome, Edge and Arc. Bookmarks and history: Chromium browsers only, and Hammerspoon needs Full Disk Access.",
         categories: ["Web"],
-        permissions: { Automation: "of the browser, for its tabs", "Full Disk Access": "for bookmarks and history" },
+        permissions: { Automation: "of the browser, for its tabs", "Full Disk Access": "for bookmarks and history, and for the icons of websites" },
         privacy: "What you search for goes to the search engine in `browser.searchUrl`.",
         configuration: {
             application: { type: "string", default: "", description: "The bundle id of the browser a URL opens in; empty for the default browser." },
@@ -527,6 +587,7 @@ function plugin(cl) {
             { name: "bookmarks", description: "The bookmarks of your browsers. Hammerspoon needs Full Disk Access for them.", title: "Bookmarks", placeholder: "Open a bookmark", empty: "No bookmarks" },
             { name: "history", description: "The pages you visited, latest first. Hammerspoon needs Full Disk Access for them.", title: "History", placeholder: "Open a page from the history", empty: "No history", order: "given" },
         ],
+        dispose: () => { for (const { folder } of icons.values()) if (folder) removeTempFolder(cl, folder) },
         context: {
             // The page in front, while a browser is in front: an item, and its parts.
             activeTab,

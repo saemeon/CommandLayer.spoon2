@@ -57,13 +57,7 @@ Not agreed. The owner picks. More features, with the effort for each, are in [de
 The contract with the plugins is `docs/write/reference.md`, and the rules for a new one are in `docs/write/contributing.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.
 
 ### Build
-
-#### Plugin: browser session files and favicons
-done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database
-- Lua: `extensions/browser/session.lua`, `browser.lua` (favicons)
-- uses: a `list` source with kept rows, a host service that reads a binary file, `cl.exec` (`sqlite3`), icon `{ path }`
-- reference: `plugins/browser.js` (tabs through AppleScript, which this replaces for Chromium)
-- note: needs a golden fixture of a session file; check first that `hs.fs` can read bytes
+Nothing is open.
 
 ### Fix
 
@@ -234,6 +228,8 @@ All of this is built and tested by script. What a script can see is not in this 
 - [ ] with Safari in front **Tabs** lists its tabs and a pick goes to one
 - [ ] with a file in `sites/`: a key command reaches the page in Brave and a `js` command runs; with "Allow JavaScript from Apple Events" off, the alert says where to turn it on
 - [ ] Browser: New Tab, New Window and New Private Window from another app
+- [ ] Tabs, Bookmarks and History show the icons of the websites, a moment after the first opening. Needs Full Disk Access
+- [ ] Tabs with Automation of the browser switched off and Full Disk Access on: the open tabs are listed, and a pick opens the page in a new tab
 - [ ] `revealIfOpen` goes to the open tab in Brave and in Safari; a link with `application` opens in that app
 - [ ] "Download Video" and "Download Audio of Video" on a page with a video: the terminal shows the progress, and QuickTime plays the file
 - [ ] Send by Email: two files selected in Finder become the attachments of one new message

@@ -8,6 +8,7 @@ const path = require("node:path")
 const { execFile, execFileSync } = require("node:child_process")
 const { setup, tick } = require("./fakehost.js")
 const { prefixed: plugin } = require("./prefixed.js")
+const { parseSession } = require("../CommandLayer.spoon2/lib/chromiumsession.js")
 
 const BRAVE = "com.brave.Browser"
 const TABS = [
@@ -31,6 +32,9 @@ const BOOKMARKS = JSON.stringify({ roots: {
 const FILE = "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Bookmarks"
 const HISTORY = "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/History"
 const CHROME_HISTORY = "~/Library/Application Support/Google/Chrome/Default/History"
+const ICONS = "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Favicons"
+const SESSIONS = "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Sessions"
+const REFUSAL = { code: 1, stderr: "execution error: Not authorized to send Apple events to Brave Browser. (-1743)" }
 const PAGES = [
     { id: 7, url: "https://www.example.org/new", title: "New page", visited: 30 },
     { id: 3, url: "https://example.org/old", title: "Old page", visited: 10 },
@@ -38,7 +42,7 @@ const PAGES = [
 
 function launcher({ settings, defaultBrowser = "com.brave.browser", frontmost = BRAVE, running = [BRAVE], answer = {}, modified = { [FILE]: 5 }, opened } = {}) {
     const calls = []
-    const state = { tabs: TABS, reads: 0, modified, history: { [HISTORY]: { stdout: JSON.stringify(PAGES) } } }
+    const state = { sessions: {}, icons: null, tabs: TABS, reads: 0, modified, history: { [HISTORY]: { stdout: JSON.stringify(PAGES) } } }
     const system = () => ({ name: "system", commands: [{ id: "system.copy", run: ({ text }) => { calls.push(["copy", text]) } }, ...opened ? [{ id: "system.open", run: (args) => { opened.push(args) } }] : []] })
     const made = setup([plugin("workbench"), plugin("apps"), plugin("browser"), system], {
         settings,
@@ -46,12 +50,13 @@ function launcher({ settings, defaultBrowser = "com.brave.browser", frontmost = 
             expand: (path) => path, defaultBrowser: () => defaultBrowser,
             env: (name) => name === "TMPDIR" ? "/private/tmp-of-person/" : undefined,
             applications: { running: () => running.map((id) => ({ id })), frontmost: () => ({ id: frontmost, name: "Front" }) },
-            fs: { modified: (path) => state.modified[path] ?? 0, read: () => { state.reads++; return state.unreadable ? null : BOOKMARKS } },
+            fs: { modified: (path) => state.modified[path] ?? 0, read: () => { state.reads++; return state.unreadable ? null : BOOKMARKS }, list: (folder) => folder === SESSIONS ? Object.keys(state.sessions) : [], readBytes: (file) => state.sessions[file.split("/").pop()] ?? null },
             open: async (target, options) => { calls.push(["open", target, options]); return { code: 0 } },
         },
     })
     made.host.answers = (command, args) => {
-        if (command === "/bin/sh") return state.history[args[3]]
+        if (command === "/usr/bin/mktemp") return { stdout: "/tmp/icons\n" }
+        if (command === "/bin/sh") return args[3] === ICONS ? state.icons : state.history[args[3]]
         if (command !== "/usr/bin/osascript") return null
         const script = args[1]
         if (script.includes("set out to")) return answer.tabs ?? { stdout: state.tabs }
@@ -70,7 +75,74 @@ async function open(made, query) {
     await tick()
 }
 
+// A session file, written by hand from Chromium's format: each record is its size in two bytes, its kind, and its numbers.
+const int = (...numbers) => Buffer.concat(numbers.map((number) => { const four = Buffer.alloc(4); four.writeInt32LE(number); return four }))
+const record = (kind, body) => { const size = Buffer.alloc(2); size.writeUInt16LE(body.length + 1); return Buffer.concat([size, Buffer.from([kind]), body]) }
+const visit = (tab, index, url, title) => {
+    const body = Buffer.concat([int(tab, index, url.length), Buffer.from(url.padEnd(Math.ceil(url.length / 4) * 4, "\0")), int(title.length), Buffer.from(title, "utf16le")])
+    return record(6, Buffer.concat([int(body.length), body]))
+}
+const session = (version, ...records) => new Uint8Array(Buffer.concat([Buffer.from("SNSS"), int(version), ...records]))
+// Window 70 has the tabs 1 and 2, window 80 is in front with tab 3, and window 90 is closed.
+const RECORDS = [
+    record(0, int(70, 1)), record(2, int(1, 1)), visit(1, 0, "https://a.example/old", "Old"), visit(1, 1, "https://a.example/x", "Später 🎉"), visit(1, 2, "https://a.example/later", "Gone back from"), record(7, int(1, 1)),
+    record(0, int(70, 2)), record(2, int(2, 0)), visit(2, 0, "https://b.example/", ""), record(8, int(70, 0)),
+    record(0, int(80, 3)), record(2, int(3, 0)), visit(3, 4, "https://c.example/1", "Front"), record(8, int(80, 0)),
+    record(0, int(70, 4)), record(2, int(4, 2)), visit(4, 0, "https://closed.example/", "Closed tab"), record(16, int(4, 0, 0, 0)),
+    record(0, int(90, 5)), visit(5, 0, "https://closed.example/window", "Closed window"), record(17, int(90, 0, 0, 0)),
+    record(255, Buffer.alloc(0)), record(20, int(80)),
+]
+const SAVED = [
+    { window: 1, index: 1, active: true, url: "https://c.example/1", title: "Front" },
+    { window: 2, index: 1, active: true, url: "https://b.example/", title: "" },
+    { window: 2, index: 2, active: false, url: "https://a.example/x", title: "Später 🎉" },
+]
+
 describe("browser", () => {
+    it("reads the tabs of a session file, and no file that is encrypted, newer or something else", () => {
+        for (const version of [1, 3]) assert.deepEqual(parseSession(session(version, ...RECORDS)), { version, tabs: SAVED })
+        for (const version of [2, 4, 5]) assert.deepEqual(parseSession(session(version, ...RECORDS)), { version, tabs: null })
+        for (const bytes of [new Uint8Array(0), new Uint8Array(Buffer.from("SNS")), new Uint8Array(Buffer.from("some other file"))]) assert.deepEqual(parseSession(bytes), { version: 0, tabs: null })
+        // The browser is writing the last record, or a record has lengths that lead out of it.
+        const whole = session(3, ...RECORDS)
+        for (let length = 8; length < whole.length; length++) assert.ok(Array.isArray(parseSession(whole.subarray(0, length)).tabs))
+        const wrong = [record(6, int(8, 9, 0, 4000)), record(6, int(8, 9, 0, -4)), record(6, Buffer.concat([int(8, 9, 0, 0), int(900)])), record(0, int(1)), record(16, Buffer.alloc(2))]
+        assert.deepEqual(parseSession(session(1, ...wrong, ...RECORDS)).tabs, SAVED)
+    })
+
+    it("lists the tabs from the latest session file when macOS does not let the browser be asked", async () => {
+        const made = launcher({ answer: { tabs: REFUSAL }, modified: { [`${SESSIONS}/Session_1`]: 1, [`${SESSIONS}/Session_2`]: 2, [`${SESSIONS}/Tabs_3`]: 3 } })
+        made.state.sessions = { Session_1: session(1), Session_2: session(3, ...RECORDS), Tabs_3: session(1) }
+        await open(made, "tabs ")
+        assert.deepEqual([made.host.labels(), made.host.alerts], [["https://b.example/", "Später 🎉", "Front"], []], "the one you are on is last")
+        const allowed = launcher()
+        allowed.state.sessions = { Session_2: session(3, ...RECORDS) }
+        await open(allowed, "tabs ")
+        assert.equal(allowed.host.labels()[0], "Page A", "the browser itself knows better")
+        const newer = launcher({ answer: { tabs: REFUSAL } })
+        newer.state.sessions = { Session_2: session(7, ...RECORDS) }
+        for (let i = 0; i < 2; i++) { await open(newer, "tabs "); await newer.host.escape() }
+        await open(newer, "tabs ")
+        assert.deepEqual(newer.host.labels(), ["macOS does not let Hammerspoon 2 control the browser"])
+        assert.deepEqual(newer.host.logs.map((log) => JSON.stringify(log).includes("not known here: 7")), [true])
+    })
+
+    it("shows the icon of a website once it is read, and asks for the icons again only after an hour", async () => {
+        const made = launcher({ modified: { [ICONS]: 5, [HISTORY]: 5, [FILE]: 5 } })
+        made.state.icons = { stdout: JSON.stringify([{ host: "example.org", icon: 7, size: 900 }, { host: "news.example.net", icon: 8, size: 0 }]) }
+        await open(made, "tabs ")
+        await tick()
+        await tick()
+        const icon = { path: "/tmp/icons/7.png", fallback: { app: BRAVE } }
+        assert.deepEqual(made.host.view.rows.map((row) => row.icon), [icon, { app: BRAVE }, { app: BRAVE }])
+        await made.host.escape()
+        await open(made, "history ")
+        assert.deepEqual(made.host.view.rows.find((row) => row.label === "Old page").icon, icon)
+        assert.equal(made.historyReads().filter((args) => args[3] === ICONS).length, 1)
+        made.kernel.stop()
+        assert.deepEqual(made.host.execs.at(-1).args, ["-r", "/tmp/icons"])
+    })
+
     it("opens a new tab or window from any app, in the browser in front or the default one", async () => {
         const ask = async (options, id = "browser.newTab") => {
             const made = launcher(options)
@@ -509,5 +581,32 @@ describe("browser", () => {
         assert.deepEqual(host.alerts, [])
         assert.deepEqual(host.labels(), ["Second", 'First "quoted" é'])
         assert.deepEqual(fs.readdirSync(temporary), [])
+    })
+
+    it("takes the latest icon of each host from Chromium's tables, the one nearest to the size of a row", { skip: noTools }, async (t) => {
+        const folder = fs.mkdtempSync(path.join(os.tmpdir(), "browser's-icons-"))
+        t.after(() => fs.rmSync(folder, { recursive: true }))
+        const database = path.join(folder, "Favicons")
+        const made = path.join(folder, "made")
+        fs.mkdirSync(made)
+        execFileSync("/usr/bin/sqlite3", [database, `
+            CREATE TABLE favicons(id INTEGER PRIMARY KEY, url LONGVARCHAR NOT NULL, icon_type INTEGER DEFAULT 1);
+            CREATE TABLE favicon_bitmaps(id INTEGER PRIMARY KEY, icon_id INTEGER NOT NULL, last_updated INTEGER DEFAULT 0, image_data BLOB, width INTEGER DEFAULT 0, height INTEGER DEFAULT 0, last_requested INTEGER DEFAULT 0);
+            CREATE TABLE icon_mapping(id INTEGER PRIMARY KEY, page_url LONGVARCHAR NOT NULL, icon_id INTEGER);
+            INSERT INTO icon_mapping(page_url, icon_id) VALUES ('https://example.org/a?u=https://other.example/', 1), ('https://example.org', 2), ('https://none.example/', 3), ('chrome://settings/', 4);
+            INSERT INTO favicon_bitmaps(icon_id, image_data, width) VALUES (1, 'old', 32), (2, 'small', 16), (2, 'right', 32), (2, 'large', 256), (4, 'own', 32);`])
+        const { host, kernel } = setup([plugin("workbench"), plugin("apps"), plugin("browser")], { services: {
+            expand: (file) => file === ICONS ? database : file, env: () => undefined,
+            applications: { running: () => [{ id: BRAVE }], frontmost: () => null },
+            fs: { modified: (file) => file === ICONS ? 5 : 0, read: () => null },
+            exec: (command, args) => command === "/usr/bin/mktemp" ? Promise.resolve({ code: 0, stdout: `${made}\n`, stderr: "" })
+                : command === "/usr/bin/osascript" ? Promise.resolve({ code: 0, stdout: TABS, stderr: "" })
+                : new Promise((resolve) => { execFile(command, args, (error, stdout, stderr) => resolve({ code: error ? 1 : 0, stdout, stderr })) }),
+        } })
+        kernel.enter({ query: "tabs " })
+        for (let i = 0; i < 200 && !host.view.rows[0]?.icon?.path; i++) await new Promise((resolve) => setTimeout(resolve, 10))
+        assert.equal(host.view.rows[0].icon.path, `${made}/2.png`)
+        assert.deepEqual(fs.readdirSync(made).filter((name) => fs.statSync(path.join(made, name)).size), ["2.png"])
+        assert.equal(fs.readFileSync(path.join(made, "2.png"), "utf8"), "right")
     })
 })

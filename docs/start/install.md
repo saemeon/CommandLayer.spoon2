@@ -49,7 +49,7 @@ macOS asks for most of these when a feature first needs them. It never asks for 
     - **Accessibility** in older versions.
 - **Automation**, per app: the browser (tabs), Finder, Terminal, Notes, Calendar, and System Events (restart, shut down, log out, dark mode).
 - **Files & Folders**, per folder: Downloads, Documents, Desktop and other disks, for the lists of files. If a folder is not allowed, the list says so: see [When macOS guards a folder](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#when-macos-guards-a-folder).
-- **Full Disk Access**: only for the browser's bookmarks and history.
+- **Full Disk Access**: only for the browser's bookmarks and history, the icons of their websites, and its tabs if you do not allow Automation.
 - **Data from other apps**: only for [what you copied before](https://saemeon.github.io/CommandLayer.spoon2/plugin-maccy.html), which Maccy keeps.
 - **Calendars** and **Reminders**: only for your events, and to list, add and complete reminders.
 - For a Spoon: the **Microphone** (VoiceInput), **Screen Recording** (TextCapture), and the **Local Network** (WiiM). Timers needs **Notifications**, which you allow in Hammerspoon's settings. Without them a timer only plays its sound.

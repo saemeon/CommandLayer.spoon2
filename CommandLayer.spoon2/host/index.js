@@ -130,6 +130,7 @@ function create(spoon) {
 
         fs: {
             read: (path) => hs.fs.isFile(resolved(path)) ? hs.fs.read(resolved(path)) : null,
+            readBytes: (path) => hs.fs.isFile(resolved(path)) ? hs.fs.withFile(resolved(path), "r", (file) => file.readBytes()) : null,
             exists: (path) => hs.fs.exists(expand(path)),
             isDirectory: (path) => hs.fs.isDirectory(resolved(path)),
             list: (path) => hs.fs.isDirectory(resolved(path)) ? hs.fs.list(resolved(path)) ?? [] : [],
