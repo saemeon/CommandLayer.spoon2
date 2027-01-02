@@ -1703,11 +1703,15 @@ function create(host, options = {}) {
         const typed = (text ?? "").trim()
         const entry = returnEntry(level, row)
         if (entry?.command === WITHOUT_HISTORY) quiet = true
-        if (!quiet) remember(level, row, typed)
+        // One that runs a command counts once that runs, as its question can be left.
+        const id = entry && ![WITHOUT_HISTORY, IN_BACKGROUND].includes(entry.command) ? entry.command : row.picker || row.keys ? undefined : row.command
+        const isRun = id && !/^quickOpen(\.|$)/.test(id) && !settings["quickOpen.countUnfinished"]
+        if (!isRun && !quiet) remember(level, row, typed)
+        const used = isRun && !quiet ? () => remember(level, row, typed) : undefined
         if (entry?.command === IN_BACKGROUND) after ??= STAY
         else if (entry && entry.command !== WITHOUT_HISTORY) {
             return entry.command.startsWith("quickOpen") ? handleKey(current, level, { entry, row, picked: true })
-                : runCommand(current, entry.command, entry.args, { item: row, via: "id", after, quiet, level })
+                : runCommand(current, entry.command, entry.args, { item: row, via: "id", after, quiet, used, level })
         }
         if (row.picker) {
             const spec = pickers.get(row.picker)
@@ -1722,7 +1726,7 @@ function create(host, options = {}) {
             if (!level.actions) useText(current)
             return handleKey(current, level, { entry: { command: row.command, args: row.args }, row, picked: true })
         }
-        return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), ...(row.sent ? { text: row.sent } : {}), row, via: "pick", after, quiet, level })
+        return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), ...(row.sent ? { text: row.sent } : {}), row, via: "pick", after, quiet, used, level })
     }
 
     // The keys that can follow the ones pressed: each runs its command, or leads on to more keys.
@@ -1929,7 +1933,7 @@ function create(host, options = {}) {
      * @param {any} current The open session, or null
      * @param {string | any} asked A command's id, or a command of the moment
      * @param {Record<string, any>} [given] Arguments that were given
-     * @param {{ item?: Row | Row[], row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, level?: any, turn?: any, ended?: { done: boolean, result: any, reason?: string }, changing?: Set<string> }} [how]
+     * @param {{ item?: Row | Row[], row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, used?: () => void, level?: any, turn?: any, ended?: { done: boolean, result: any, reason?: string }, changing?: Set<string> }} [how]
      *   `level` is where it was picked or its key pressed, and `turn` the question that a call is inside of
      * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
      */
@@ -2067,6 +2071,7 @@ function create(host, options = {}) {
         const start = () => {
             // Run by its key, or picked in a view or a favorite, it is used as the command too.
             const key = `command:${id}`
+            how.used?.()
             if (!how.quiet && (how.via === "id" || (how.via === "pick" && how.row?.kind === "command" && rowKey(how.row) !== key))) withRanker((ranker) => ranker.picked?.(key, ""))
             if (how.via === "pick" && !how.quiet) tellPicked({ command: id, args: { ...values }, row: how.row })
             const result = command.run(values, ctx)
