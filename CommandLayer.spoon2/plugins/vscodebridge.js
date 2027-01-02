@@ -5,6 +5,9 @@
  * press down
  * ```
  *
+ * > [!WARNING]
+ * > The extension in VS Code runs any VS Code command from any `vscode://` link, also from one on a web page. VS Code asks before it opens such a link, unless you told it not to ask again for this extension. Install the extension only if you accept that, and let VS Code ask.
+ *
  * ## For keys and plugins of your own
  *
  * - Context keys: `vscodeBridge`.
