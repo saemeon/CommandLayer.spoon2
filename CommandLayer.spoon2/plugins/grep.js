@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `textMatch` (with `path`, `line`).
+ * - `grep.searchIn` with `{ place, match }`; folders from `grep.roots`.
+ */
+
 // Search In…: text in a folder or a file, searched with ripgrep as you type; a line found
 // opens in the editor.
 
@@ -99,7 +106,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "grep", displayName: "Text Search",
+        name: "grep", displayName: "Text Search", version: "0.1.0",
         description: "Pick Search In… and a folder, and search the text of its files as you type, from three letters on. A line you pick opens in the editor. Hidden files and those that .gitignore names are left out.",
         categories: ["Files and Folders"],
         links: { ripgrep: "https://github.com/BurntSushi/ripgrep" },

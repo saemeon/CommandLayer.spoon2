@@ -1,16 +1,16 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/files.js. -->
 
 # Files
 
 Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Files and Folders](../plugins/README.md#files-and-folders) · [Source](../../CommandLayer.spoon2/plugins/files.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Files%3A%20)
 
 ## Before you start
 
 - Allow [Automation](../using.md#permissions) of Finder, for the files selected there.
-
-<!-- Written by hand from here on. -->
 
 `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
 
@@ -53,8 +53,6 @@ The settings `files.templatesFolder` and `files.afterNew` change [where the temp
 - `files.afterNew` says what happens with a new file, also an empty one: `open` (default) opens it in its default app, `edit` in your code editor, and `reveal` shows it in Finder.
 - In a text, the [placeholders](../configuration.md#placeholders) are filled in. One that the launcher does not know stays, such as `${HOME}` in a script. One that it knows is always filled in, such as `${url}`. If it has no value, such as `${selectedText}` with nothing selected, you read so and no file is made.
 - A key can make a file from one template: `"command": "files.newFileFromTemplate", "args": { "template": "Letter.docx" }`. It asks for the rest.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -102,12 +100,8 @@ The settings `files.templatesFolder` and `files.afterNew` change [where the temp
 
 [Collection](collection.md) · [Images](sips.md) · [New](new.md) · [Open and Save Dialogs](filedialog.md) · [PDF](pdf.md) · [Projects](projects.md) · [Text Search](grep.md) · [Video](video.md) · [zoxide](zoxide.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `file`, `folder` (with `path`; `paths` when several), `template`.
 - Context keys: `finderSelection`, `finderFolder` (Finder's front window), `openDocument` (the file in the window in front, not in Finder), `currentFile` (the first of `finderSelection` and `openDocument`, for a command that leaves the file as it is).
 - `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` and `files.newFile` with `{ folder, name }`, `files.newFileFromTemplate` with `{ template, folder, name }` (an item or the name of a file in the folder of templates), `files.openTemplates`, `files.showNewest` with `{ folder }` (opens the list `files.newest`), `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload`.
-
-<!-- Written by hand up to here. -->

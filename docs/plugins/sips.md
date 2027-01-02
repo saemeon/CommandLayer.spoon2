@@ -1,20 +1,18 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/sips.js. -->
 
 # Images
 
 Resizes, converts and rotates images with macOS's sips. Select them in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.
 
-[Files and Folders](../plugins/README.md#files-and-folders) · [Source](../../CommandLayer.spoon2/plugins/sips.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Images%3A%20)
+Version 0.1.0 · changed 2027-01-02
 
-<!-- Written by hand from here on. -->
+[Files and Folders](../plugins/README.md#files-and-folders) · [Source](../../CommandLayer.spoon2/plugins/sips.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Images%3A%20)
 
 "Resize Image…", "Convert Image…" and "Rotate Image…" change the pictures selected in Finder. They are also under `cmd+k` on a picture. The result is a new file beside the original, such as `photo 1280px.jpg`. No file is ever replaced.
 
 - The size is that of the longer side in pixels. Pick one, or type a number. A smaller picture is made larger.
 - A picture becomes PNG, JPEG, HEIC or TIFF. macOS can read WebP but not write it, so convert such a picture before you resize or rotate it.
 - One key can make a picture smaller and send the new one: see [Keys](../configuration.md#keys).
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -34,11 +32,7 @@ Resizes, converts and rotates images with macOS's sips. Select them in Finder fi
 
 [Collection](collection.md) · [Files](files.md) · [New](new.md) · [Open and Save Dialogs](filedialog.md) · [PDF](pdf.md) · [Projects](projects.md) · [Text Search](grep.md) · [Video](video.md) · [zoxide](zoxide.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Context keys: `isPicture` of a row.
 - `sips.resize` with `{ picture, size }`, `sips.convert` with `{ picture, format }`, `sips.rotate` with `{ picture, degrees }`.
-
-<!-- Written by hand up to here. -->

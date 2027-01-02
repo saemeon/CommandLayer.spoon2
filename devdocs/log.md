@@ -5,6 +5,14 @@ Decisions, done items and findings, newest last. Format:
 The Lua launcher's log is in `CommandLayer.spoon`, `devdocs/log.md`; its decisions hold here
 unless an entry below revisits them.
 
+## [2027-01-02] decision | A plugin is one file with its text, version and changes (0.159.0)
+
+- The text of a page is the comment at the top of the plugin's file, in Markdown, with the parts use, `## Changes` and `## For keys and plugins of your own`. Before, it was on the page itself, so a plugin was in two places. Who wants a folder writes a Spoon (owner: "this already calls for a spoon").
+- Each shipped plugin has a `version` of its own, all from 0.1.0, and a line for each change. `npm run reference` keeps a sum of the code without its comments in `tools/plugin-versions.json` and refuses changed code without a new version. It compares with the last commit, so one version is enough for all edits up to a commit. A change in `lib/` does not count.
+- The cards and pages show the version and the day of the last change, the settings window the version and the author. The first days are from git, without the three commits that touched more than 40 plugins at once.
+- Shipped plugins name no author (owner).
+- The texts of the ten Spoons are still on their pages: what they say is about the Spoon in the launcher.
+
 ## [2027-01-02] done | A page for each plugin (0.158.0)
 
 - `docs/plugins/<name>.md` for the 111 shipped plugins and `docs/spoons/<name>.md` for ten Spoons. `tools/generate-pages.js` makes them, and keeps what is between two marks: how to use a plugin, and at the end what it gives to keys and other plugins.

@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 // Writes a page for each shipped plugin and each Spoon that works with the launcher, and the list of them:
 // docs/plugins/<name>.md, docs/spoons/<name>.md and docs/plugins/README.md. It is run by `npm run reference`.
-// The part between the two marks on a page is written by hand, and stays.
+// How to use a plugin is in the comment at the top of its file (lib/plugin-source.js). Of a Spoon it is
+// between two marks on its page, written by hand, and stays.
 
 "use strict"
 
 const fs = require("node:fs")
 const path = require("node:path")
+const { execFileSync } = require("node:child_process")
 const { ROOT, prose, code, table, settingsTable, read, shipped } = require("./lib/plugin-facts.js")
+const { sourceOf, versionsOf } = require("./lib/plugin-source.js")
 
 const PLUGINS = "docs/plugins"
 const SPOONS = "docs/spoons"
@@ -52,6 +55,8 @@ const SPOON_LIST = {
     WiiM: { categories: ["The Mac"], permissions: { "Local Network": "to find the speakers" } },
 }
 const FACTS = path.join(ROOT, "tools", "spoons.json")
+// The version of each plugin, the day of it, and a sum of its code, to find a change without a new version.
+const VERSIONS = "tools/plugin-versions.json"
 const FOLDER = path.resolve(process.env.SPOONS2 ?? path.join(ROOT, "..", "Spoons2"))
 
 // The first sentence, and the next one too when it is a short one.
@@ -62,19 +67,15 @@ const byOther = (author) => author && author !== OWN_AUTHOR ? `by ${author}` : "
 const anchor = (title) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-")
 const readFile = (file) => fs.existsSync(path.join(ROOT, file)) ? fs.readFileSync(path.join(ROOT, file), "utf8") : ""
 
-/** The parts of a page that are written by hand: how to use it, and for a plugin what others can use of it. */
+/** What is written by hand on the page of a Spoon. */
 function written(file) {
-    const parts = readFile(file).split(START).slice(1).map((part) => {
-        const end = part.indexOf(END)
-        if (end < 0) throw new Error(`${file} has lost a mark of a written part: "${END}"`)
-        return part.slice(0, end).trim()
-    })
-    if (readFile(file) && !parts.length) throw new Error(`${file} has lost a mark of its written part: "${START}"`)
-    return parts
+    const text = readFile(file)
+    const [from, to] = [text.indexOf(START), text.indexOf(END)]
+    if (text && (from < 0 || to < from)) throw new Error(`${file} has lost a mark of its written part: "${START}" or "${END}"`)
+    return text ? text.slice(from + START.length, to).trim() : ""
 }
 
-const byHand = (text = "") => [START, text, END]
-const page = (parts) => `${["<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->", ...parts].filter(Boolean).join("\n\n")}\n`
+const page = (note, parts) => `${[`<!-- Made by tools/generate-pages.js (npm run reference). ${note} -->`, ...parts].filter(Boolean).join("\n\n")}\n`
 
 const categoriesOf = (categories) => categories.map((name) => `[${name}](${INDEX_FROM}#${anchor(name)})`).join(", ")
 const INDEX_FROM = "../plugins/README.md"
@@ -112,17 +113,20 @@ function pluginPage(each, all, spoons) {
         ...permissionsOf(each.permissions),
     ].filter(Boolean)
     const similar = all.filter((other) => other !== each && other.categories[0] === each.categories[0])
-    const [use, own] = written(file)
+    const { use, changes, others } = each.source
     const issue = `${REPOSITORY}/issues/new?title=${encodeURIComponent(`${each.displayName}: `)}`
-    return [file, page([
+    return [file, page(`Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/${each.name}.js.`, [
         `# ${each.displayName}`, prose(each.description),
+        [`Version ${each.version}`, `changed ${each.changed}`, byOther(each.author)].filter(Boolean).join(" · "),
         `${categoriesOf(each.categories)} · [Source](../../CommandLayer.spoon2/plugins/${each.name}.js) · [Report a problem](${issue})`,
         before.length && "## Before you start", before.length && before.join("\n"),
-        ...byHand(use),
+        use,
         ...partsOf(each),
+        changes.length && "## Changes",
+        changes.length && changes.map(({ version, date, text }) => `- ${version} (${date}): ${text}`).join("\n"),
         similar.length && "## More like this",
         similar.length && similar.map((other) => `[${other.displayName}](${other.name}.md)`).join(" · "),
-        ...byHand(own),
+        others && "## For keys and plugins of your own", others,
     ])]
 }
 
@@ -132,14 +136,14 @@ function spoonPage(name, facts, plugins) {
     const home = facts.home ?? `${COLLECTION}#${name.toLowerCase()}`
     const options = [`source: "${facts.source ?? "saemeon/Spoons2"}"`, load.config && `config: ${load.config}`, load.start && "start: true"].filter(Boolean)
     const uses = plugins.find((each) => each.name === plugin)
-    return [file, page([
+    return [file, page("Only what is between the two marks is written by hand.", [
         `# ${name}`, prose(facts.description),
         [facts.version && `Version ${facts.version}`, byOther(facts.author), categoriesOf(categories), `[Source and documentation](${home})`].filter(Boolean).join(" · "),
         "## Before you start",
         [`- This is a [Spoon of its own](../configuration.md#other-spoons). Load it in your \`init.js\`, and reload Hammerspoon:\n\n    \`\`\`js\n    hs.spoons.use("${name}", { ${options.join(", ")} })\n    \`\`\`\n`,
             uses && `- The plugin [${uses.displayName}](../plugins/${uses.name}.md) uses it, and its page says how.`,
             ...permissionsOf(permissions)].filter(Boolean).join("\n").trim(),
-        ...byHand(written(file)[0]),
+        START, written(file), END,
         facts.actions.length && "## Actions",
         facts.actions.length && `They are in the first list, as \`${name}: ${facts.actions[0]}\`. ${facts.actions.length > 1 ? `The others: ${facts.actions.slice(1).map(prose).join(", ")}.` : ""}`.trim(),
         ...facts.plugins.flatMap((each) => facts.plugins.length > 1 ? [`## ${each.displayName}`, prose(each.description), ...partsOf(each, "###")] : partsOf(each)),
@@ -150,7 +154,7 @@ function spoonPage(name, facts, plugins) {
 const entriesOf = (plugins, spoons) => [
     ...plugins.map((each) => ({
         title: each.displayName, file: `${PLUGINS}/${each.name}.md`, text: each.description, categories: each.categories, commands: each.commands.map(({ title }) => title),
-        by: byOther(each.author), version: each.version, isOff: each.isOff, isSpoon: false, needs: each.requires.filter(({ optional }) => !optional).map(({ title }) => title),
+        by: byOther(each.author), version: each.version, changed: each.changed, isOff: each.isOff, isSpoon: false, needs: each.requires.filter(({ optional }) => !optional).map(({ title }) => title),
     })),
     ...Object.entries(spoons).map(([name, facts]) => ({
         title: name, file: `${SPOONS}/${name}.md`, text: facts.description, categories: SPOON_LIST[name].categories, commands: [...facts.actions, ...facts.plugins.flatMap((each) => each.commands.map(({ title }) => title))],
@@ -214,9 +218,20 @@ function askSpoons() {
     } finally { Object.assign(globalThis, { hs: before }) }
 }
 
+/** The versions that the plugins have now, compared with those of the last commit. */
+function versions() {
+    let before = {}
+    try { before = JSON.parse(execFileSync("git", ["show", `HEAD:${VERSIONS}`], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) } catch { /* The first time, or without git. */ }
+    const now = new Date()
+    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-")
+    return versionsOf(shipped().plugins.map(({ name, version }) => ({ name, version, ...sourceOf(name) })), before, today)
+}
+
 function everything() {
     const asked = JSON.parse(fs.readFileSync(FACTS, "utf8"))
-    return { plugins: shipped().plugins, spoons: Object.fromEntries(Object.entries(SPOON_LIST).map(([name, { by }]) => [name, by ?? asked[name]])) }
+    const known = JSON.parse(readFile(VERSIONS))
+    const plugins = shipped().plugins.map((each) => ({ ...each, source: sourceOf(each.name), changed: known[each.name]?.changed ?? "" }))
+    return { plugins, spoons: Object.fromEntries(Object.entries(SPOON_LIST).map(([name, { by }]) => [name, by ?? asked[name]])) }
 }
 
 const entries = () => { const { plugins, spoons } = everything(); return entriesOf(plugins, spoons).map((each) => ({ ...each, text: summary(each.text) })) }
@@ -237,11 +252,15 @@ function pages() {
 /** The pages of plugins and Spoons that are not there any more. */
 const leftOver = (made) => [PLUGINS, SPOONS].flatMap((folder) => fs.existsSync(path.join(ROOT, folder)) ? fs.readdirSync(path.join(ROOT, folder)).map((name) => `${folder}/${name}`) : []).filter((file) => !(file in made))
 
-module.exports = { pages, entries, leftOver, CATEGORIES, PERMISSIONS, INDEX, PLUGINS, SPOONS }
+module.exports = { VERSIONS, versions, pages, entries, leftOver, CATEGORIES, PERMISSIONS, INDEX, PLUGINS, SPOONS }
 
 if (require.main === module) {
     const isCheck = process.argv.includes("--check")
     if (!isCheck && fs.existsSync(FOLDER)) fs.writeFileSync(FACTS, `${JSON.stringify(askSpoons(), null, 2)}\n`)
+    const { versions: now, mistakes } = versions()
+    for (const mistake of mistakes) console.error(mistake)
+    if (mistakes.length) process.exit(1)
+    if (!isCheck) fs.writeFileSync(path.join(ROOT, VERSIONS), `{\n${Object.entries(now).sort(([a], [b]) => a < b ? -1 : 1).map(([name, each]) => `  ${JSON.stringify(name)}: ${JSON.stringify(each)}`).join(",\n")}\n}\n`)
     const made = pages()
     const old = Object.keys(made).filter((file) => readFile(file) !== made[file])
     for (const file of leftOver(made)) console.error(`${file} is the page of no plugin: move what is written in it, and take it away`)

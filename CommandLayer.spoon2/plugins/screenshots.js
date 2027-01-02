@@ -1,3 +1,15 @@
+/**
+ * **Screenshots** lists your screenshots, the latest first, with the actions of a file under `cmd+k`. With RichChooser 0.24 or newer it is a grid of pictures. "Paste Latest Screenshot" pastes the newest one into the app in front, as a file that you copied in Finder. It then stays on the clipboard.
+ * - The folder is the one that macOS saves screenshots in: press `shift+cmd+5`, then Options. Only screenshots that are still in that folder count.
+ * - While the small preview is in the corner of the screen, macOS has not saved the file yet, and the screenshot before it is pasted. To avoid the wait, switch "Show Floating Thumbnail" off in the same Options.
+ * - An app that takes no files pastes the name of the file, or nothing.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `file`.
+ * - `screenshots.pasteLatest`, `screenshots.showToolbar`, `screenshots.captureScreen`, `screenshots.captureSelection`, `screenshots.copyScreen`, `screenshots.copySelection`.
+ */
+
 // Screenshots: macOS takes them, by its own shortcuts and its own app. Those in the folder where it
 // saves them are listed, and the latest one is pasted.
 
@@ -69,7 +81,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "screenshots", displayName: "Screenshots",
+        name: "screenshots", displayName: "Screenshots", version: "0.1.0",
         description: "Takes screenshots with macOS's own tools, lists those you have with their pictures, and pastes the latest one.",
         categories: ["The Mac", "Files and Folders"],
         permissions: { "Control of Other Apps": "to press macOS's own shortcuts and to paste" },

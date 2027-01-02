@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `welcome.open`: the start page. It lists what the plugins declare (`requires`, off as shipped) and `host.permissions`.
+ */
+
 // The start page: what is missing, and what can be switched on. It lists what the plugins declare,
 // and leaves every change to the settings window.
 
@@ -64,7 +70,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "welcome", displayName: "Welcome",
+        name: "welcome", displayName: "Welcome", version: "0.1.0",
         description: "The start page. Shows the permissions macOS has given, the programs that are missing and the plugins you can switch on. It opens by itself once, on the very first start.",
         categories: ["The Launcher"],
         commands: [{ id: "welcome.open", title: "Welcome", category: "Help", icon: { symbol: "house" }, run: open }],

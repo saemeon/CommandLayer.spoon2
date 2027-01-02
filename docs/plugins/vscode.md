@@ -1,8 +1,10 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/vscode.js. -->
 
 # VS Code
 
 Opens files, folders and settings in VS Code from any app. While VS Code is in front, it also runs its commands, such as Command Palette, Go to File and New Terminal.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Developer Tools](../plugins/README.md#developer-tools) · [Source](../../CommandLayer.spoon2/plugins/vscode.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=VS%20Code%3A%20)
 
@@ -10,10 +12,6 @@ Opens files, folders and settings in VS Code from any app. While VS Code is in f
 
 - It needs VS Code: `brew install --cask visual-studio-code`.
 - Allow [Control of Other Apps](../using.md#permissions) to pick menu items of VS Code.
-
-<!-- Written by hand from here on. -->
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -44,11 +42,7 @@ Opens files, folders and settings in VS Code from any app. While VS Code is in f
 
 [Docker](docker.md) · [DuckDB](duckdb.md) · [Editor](editor.md) · [Git](git.md) · [GitHub](github.md) · [Homebrew](brew.md) · [lazygit](lazygit.md) · [Processes](processes.md) · [SSH Hosts](ssh.md) · [Tasks](tasks.md) · [Terminal](terminal.md) · [tldr](tldr.md) · [uv](uv.md) · [VS Code Bridge](vscodebridge.md) · [WezTerm](wezterm.md) · [Zellij](zellij.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Context keys: `vscodeInstalled`.
 - Ten commands while VS Code is in front and four from any app, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }`.
-
-<!-- Written by hand up to here. -->

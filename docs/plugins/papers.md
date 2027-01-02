@@ -1,12 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/papers.js. -->
 
 # Papers
 
 Opens the page or the arXiv PDF of a paper by its DOI or arXiv number, which you type, select or copy. Copies its BibTeX or its reference, which doi.org gets from the service that has the paper, such as Crossref or DataCite.
 
-[Notes and Papers](../plugins/README.md#notes-and-papers) · [Source](../../CommandLayer.spoon2/plugins/papers.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Papers%3A%20)
+Version 0.1.0 · changed 2027-01-02
 
-<!-- Written by hand from here on. -->
+[Notes and Papers](../plugins/README.md#notes-and-papers) · [Source](../../CommandLayer.spoon2/plugins/papers.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Papers%3A%20)
 
 Type or paste a DOI or an arXiv number in the first list, and the paper is a row. Return opens its page. `cmd+k` has the rest:
 
@@ -30,8 +30,6 @@ Type or paste a DOI or an arXiv number in the first list, and the paper is a row
 **What is sent.** Nothing while you type, except the question to Zotero on this Mac. "Copy BibTeX" and "Copy Reference" send the DOI to doi.org, which passes the request on to the service where the DOI is registered: Crossref for most journals, DataCite for arXiv. As with every website, they see your IP address. The request has no name, no email address and no account. Opening a page or a PDF is a visit in your browser.
 
 **What comes back.** The entry and the reference are as the publisher registered them, so check names, capitals and the key. The entry is always that of the newest version of an arXiv paper. DataCite uses APA for a style that it does not know, and does not say so. You are told when a DOI is not known, when there is no BibTeX for it and when there is no connection.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -57,12 +55,8 @@ The DOI or arXiv number goes to doi.org or arXiv, and doi.org asks the service t
 
 [Notes](notes.md) · [Obsidian](obsidian.md) · [Zotero](zotero.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `paper` (with `doi`, `label`, `url`, and `arxiv`, `pdf` for one of arXiv).
 - Context keys: `currentPaper`; item keys `isPaper`, `isArxivPaper`.
 - `papers.openPage`, `papers.openPdf`, `papers.copyBibtex`, `papers.copyReference`, `papers.findInZotero` with `{ item }` (a `paper`, `text`, `url` or `tab`, or a text); the sources `papers.typed` in the root and `papers.list` in the **Papers** picker. `lib/papers.js` reads the identifiers: `readPaper` is strict, for the root, and `papersIn` finds them in any text.
-
-<!-- Written by hand up to here. -->

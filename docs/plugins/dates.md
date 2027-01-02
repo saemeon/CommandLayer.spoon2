@@ -1,12 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/dates.js. -->
 
 # Dates and Times
 
 Answers a question about dates as you type it, such as today + 30 days, days until 24 December, time in Tokyo, week number or unix 1700000000. Pick the row to copy the answer.
 
-[Answers and Dates](../plugins/README.md#answers-and-dates) · [Source](../../CommandLayer.spoon2/plugins/dates.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Dates%20and%20Times%3A%20)
+Version 0.1.0 · changed 2027-01-02
 
-<!-- Written by hand from here on. -->
+[Answers and Dates](../plugins/README.md#answers-and-dates) · [Source](../../CommandLayer.spoon2/plugins/dates.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Dates%20and%20Times%3A%20)
 
 Type a question about dates in the first list, and the answer is a row. Type the whole phrase; capitals do not matter.
 
@@ -21,17 +21,11 @@ Type a question about dates in the first list, and the answer is a row. Type the
 - A date is `today`, `tomorrow`, `yesterday`, a weekday (the next one), `2027-03-01`, `1.3.2027`, `1 march` or `march 1 2027`. `3/1/2027` is a sum, as it is read differently in each country.
 - A place is a large city, or a zone as in `europe/zurich`. Short names with one meaning work too, such as `utc`, `cet` and `est`. `est` and `pst` are the time in New York and Los Angeles, also in summer.
 
-<!-- Written by hand up to here. -->
-
 ## More like this
 
 [Calculator](calculator.md) · [Calendar](calendar.md) · [Colors](colors.md) · [Todoist](todoist.md) · [Units and Currencies](units.md)
-
-<!-- Written by hand from here on. -->
 
 ## For keys and plugins of your own
 
 - Kinds of rows: `number`.
 - The answer as a row while you type.
-
-<!-- Written by hand up to here. -->

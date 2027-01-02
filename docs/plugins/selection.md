@@ -1,16 +1,16 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/selection.js. -->
 
 # Selected Text
 
 Uses the text that is selected in any app: looks it up, searches the web for it, copies it or adds it to what you copied. Look Up opens the Dictionary app.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Text](../plugins/README.md#text) · [Source](../../CommandLayer.spoon2/plugins/selection.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Selected%20Text%3A%20)
 
 ## Before you start
 
 - Allow [Control of Other Apps](../using.md#permissions) to read the selected text.
-
-<!-- Written by hand from here on. -->
 
 ## Collecting quotes
 
@@ -36,8 +36,6 @@ What stands between two texts is a setting, a blank line at first. `\n` is a new
 "selection.appendSeparator": "\n\n---\n\n"
 ```
 
-<!-- Written by hand up to here. -->
-
 ## Commands
 
 | Command | What it does | Id |
@@ -61,12 +59,8 @@ Search the Web sends the selected text to your search engine. The other commands
 
 [Emoji](emoji.md) · [Large Type](largetype.md) · [Maccy](maccy.md) · [QR Code](qrcode.md) · [Read Aloud](say.md) · [Rewrite](rewrite.md) · [Snippets](snippets.md) · [Text](text.md) · [Text from Screen](textcapture.md) · [Translate](translate.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `text` (with `text`).
 - Context keys: `selectedText` (up to 1,000 characters), `wholeSelectedText` (up to 50,000), `selectionTooLong` (more than that).
 - `selection.lookUp`, `selection.searchWeb`, `selection.copy` with `{ item }`; `selection.appendToClipboard`, which takes only the selection (`id == 'selectedText'`).
-
-<!-- Written by hand up to here. -->

@@ -1,10 +1,16 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `imdb.search` with `{ query }`.
+ */
+
 // IMDb's search for films, series and people. On a page it finds, the plugins for Radarr and Sonarr
 // offer to look the title up there.
 
 "use strict"
 
 const plugin = (cl) => ({
-    name: "imdb", displayName: "IMDb",
+    name: "imdb", displayName: "IMDb", version: "0.1.0",
     description: "Searches IMDb in the browser for the film, series or person you type.",
     categories: ["Web"],
     privacy: "The text that you type goes to IMDb.",

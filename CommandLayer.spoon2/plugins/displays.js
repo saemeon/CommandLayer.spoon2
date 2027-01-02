@@ -1,3 +1,12 @@
+/**
+ * **Displays** lists the connected displays. Pick one to change its resolution or brightness, or to make it the main display. A new resolution goes back after 15 seconds unless you pick "Keep". macOS cannot change the brightness of most external displays; with [BetterDisplay](https://betterdisplay.pro) and its command line tool the launcher can.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `onlyDisplay`.
+ * - `displays.resolution`, `displays.brightness.increase`, `displays.brightness.decrease`, `displays.makeMain` with `{ entry }` (a display's id).
+ */
+
 // The displays: resolution, brightness and which one is the main display. macOS cannot change the
 // brightness of most external displays, so BetterDisplay's command line does that where it is installed.
 
@@ -110,7 +119,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "displays", displayName: "Displays",
+        name: "displays", displayName: "Displays", version: "0.1.0",
         description: "Changes the resolution and brightness of a display, and which one is the main display. A new resolution goes back after 15 seconds unless you keep it. The brightness of most external displays needs BetterDisplay.",
         categories: ["Apps and Windows"],
         links: { BetterDisplay: "https://betterdisplay.pro" },

@@ -1,12 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/collection.js. -->
 
 # Collection
 
 Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads.
 
-[Files and Folders](../plugins/README.md#files-and-folders) · [Source](../../CommandLayer.spoon2/plugins/collection.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Collection%3A%20)
+Version 0.1.0 · changed 2027-01-02
 
-<!-- Written by hand from here on. -->
+[Files and Folders](../plugins/README.md#files-and-folders) · [Source](../../CommandLayer.spoon2/plugins/collection.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Collection%3A%20)
 
 "Add to Collection" is under `cmd+k` on any file or folder, and the list stays open for the next one. In Finder it takes what is selected. **Collection** shows what you collected, from as many folders as you like.
 
@@ -14,8 +14,6 @@ Collects files and folders from different places, and runs one action on all of 
 - "Remove from Collection" takes one out, and "Clear Collection" all. The files stay where they are.
 - A file that was moved or deleted leaves the collection. So after Move to… it is empty.
 - The collection is in memory only. It stays when your settings change, and is gone when Hammerspoon reloads.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -36,11 +34,7 @@ Collects files and folders from different places, and runs one action on all of 
 
 [Files](files.md) · [Images](sips.md) · [New](new.md) · [Open and Save Dialogs](filedialog.md) · [PDF](pdf.md) · [Projects](projects.md) · [Text Search](grep.md) · [Video](video.md) · [zoxide](zoxide.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Context keys: item key `inCollection`.
 - `collection.add` and `collection.remove` with `{ target }` (an item or a path), `collection.show`, `collection.clear`; the first row of its list is a `file` or `folder` item with every path in `paths`, as `finderSelection` has for several.
-
-<!-- Written by hand up to here. -->

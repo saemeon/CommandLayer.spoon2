@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `rerun.last`, `rerun.recent`; the latest 20 picks with their arguments, in memory only.
+ */
+
 // A command picked before, run again with the arguments it had: the same branch checked out,
 // the same window moved, without answering again.
 
@@ -80,7 +86,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "rerun", displayName: "Run Again",
+        name: "rerun", displayName: "Run Again", version: "0.1.0",
         description: "Runs an earlier command again with the same choices, for example the same branch or window. Repeats the last one, or lets you pick.",
         categories: ["The Launcher"],
         commands: [

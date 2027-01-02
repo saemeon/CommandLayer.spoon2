@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `weztermPane`.
+ * - `wezterm.focusPane` with `{ pane }` (an item or its number), `wezterm.focusTerminal` with `{ terminals }` (device paths such as `/dev/ttys003`), which answers whether a pane has one; no rows and no process while WezTerm is not running.
+ */
+
 // WezTerm's panes, each focused when picked.
 
 "use strict"
@@ -101,7 +108,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "wezterm", displayName: "WezTerm",
+        name: "wezterm", displayName: "WezTerm", version: "0.1.0",
         description: "Lists the open panes of the terminal app WezTerm and goes to the one you pick. Asks WezTerm's command line tool.",
         categories: ["Developer Tools"],
         links: { WezTerm: "https://wezterm.org" },

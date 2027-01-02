@@ -1,8 +1,10 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/maccy.js. -->
 
 # Maccy
 
 Lists what you copied before, and pastes it again. The app Maccy keeps the copies, and the launcher only reads them: macOS asks whether Hammerspoon may read Maccy's data. Opens Maccy's own window too.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Text](../plugins/README.md#text) · [Source](../../CommandLayer.spoon2/plugins/maccy.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Maccy%3A%20)
 
@@ -11,8 +13,6 @@ Lists what you copied before, and pastes it again. The app Maccy keeps the copie
 - It needs Maccy: `brew install --cask maccy`.
 - Allow [Control of Other Apps](../using.md#permissions) to paste.
 - Allow [Data from Other Apps](../using.md#permissions) to read what Maccy keeps.
-
-<!-- Written by hand from here on. -->
 
 **Clipboard** lists what the app [Maccy](https://maccy.app) keeps of your clipboard: texts, links, files and pictures, the latest first. Pinned copies say so. Type words of a text to find it. The words of a picture are found too, if Maccy recognised them.
 
@@ -27,8 +27,6 @@ It lists the 200 latest copies and all pinned ones. `maccy.limit` changes the nu
 The copies are not in the first list. `maccy.showInFirstList` puts the ones that match there, once you typed three letters. An old password can then appear while you look for something else.
 
 **The permission.** Maccy's history is in a folder that macOS protects. When you open the list for the first time, macOS asks whether Hammerspoon 2 may access data from other apps. Without your yes the list says that it may not read the history. macOS can ask again after Hammerspoon 2 was quit. Full Disk Access also allows it, but gives Hammerspoon far more than this list needs.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -57,12 +55,8 @@ Nothing.
 
 [Emoji](emoji.md) · [Large Type](largetype.md) · [QR Code](qrcode.md) · [Read Aloud](say.md) · [Rewrite](rewrite.md) · [Selected Text](selection.md) · [Snippets](snippets.md) · [Text](text.md) · [Text from Screen](textcapture.md) · [Translate](translate.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `maccyCopy`; its `text`, `url`, `file` and `folder` rows have the copy's number in `maccyCopy`.
 - Context keys: `maccyInstalled`.
 - `maccy.open`; the **Clipboard** picker, read from Maccy's database. Its sources are searches, so `cl.getRows` and questions do not reach them, and its rows leave nothing behind (see Row).
-
-<!-- Written by hand up to here. -->

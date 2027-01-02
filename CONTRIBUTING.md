@@ -36,7 +36,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 - A mistake in a person's file is shown to them, not only logged.
 - A plugin comes with a test in `tests/`. A bug fix comes with a test that fails without it.
 - The documentation changes in the same commit as the code:
-  - what belongs to one plugin: its page in `docs/plugins/`, between the two marks
+  - what belongs to one plugin: the comment at the top of its file, [in this form](docs/writing-plugins.md#describe-it-in-the-file). `npm run reference` makes its page in `docs/plugins/` from it
   - what a user sees or types in the launcher itself: `docs/using.md`
   - its settings and files: `docs/configuration.md`
   - events, widgets, scripts and agents that use the launcher: `docs/events.md`

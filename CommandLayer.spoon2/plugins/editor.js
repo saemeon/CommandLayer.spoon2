@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `editor.open` with `{ target, line, remote }`.
+ */
+
 // Opens a file or folder in whichever editor is installed.
 
 "use strict"
@@ -48,7 +54,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "editor", displayName: "Editor",
+        name: "editor", displayName: "Editor", version: "0.1.0",
         description: "Opens files and folders in the code editor that you choose, such as VS Code, Cursor, Zed or Sublime Text.",
         categories: ["Developer Tools"],
         links: { "VS Code": "https://code.visualstudio.com", Cursor: "https://cursor.com", Zed: "https://zed.dev", "Sublime Text": "https://www.sublimetext.com" },

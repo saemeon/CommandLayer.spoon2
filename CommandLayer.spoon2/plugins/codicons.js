@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `icon`.
+ * - The icon theme `codicons`, the **Icons** picker, `codicons.copyName`, `codicons.showTable` (writes one HTML page of every icon through `host.pages.write(name, text)` and opens it).
+ */
+
 // An icon theme: VS Code's codicons in place of SF Symbols, where a symbol has a codicon.
 // Switched on with `"quickOpen.iconTheme": "codicons"`. Nothing is shipped: the glyphs come
 // from the font `codicon.ttf`, which has to be installed (in `~/Library/Fonts`); without it
@@ -414,7 +421,7 @@ function plugin(cl) {
     }))
 
     return {
-        name: "codicons", displayName: "Codicons",
+        name: "codicons", displayName: "Codicons", version: "0.1.0",
         description: "Gives the rows VS Code's icons in place of Apple's SF Symbols, once you choose codicons in the setting quickOpen.iconTheme. Lists all icons, to copy a name.",
         categories: ["The Launcher"],
         links: { "VS Code's icons": "https://github.com/microsoft/vscode-codicons" },

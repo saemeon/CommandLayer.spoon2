@@ -1,12 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/chooser.js. -->
 
 # Hammerspoon Chooser
 
 The plain list with a search field. The launcher uses it when you choose it, and while the Spoon RichChooser is not loaded.
 
-[The Launcher](../plugins/README.md#the-launcher) · [Source](../../CommandLayer.spoon2/plugins/chooser.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Hammerspoon%20Chooser%3A%20)
+Version 0.1.0 · changed 2027-01-02
 
-<!-- Written by hand from here on. -->
+[The Launcher](../plugins/README.md#the-launcher) · [Source](../../CommandLayer.spoon2/plugins/chooser.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Hammerspoon%20Chooser%3A%20)
 
 Without the Spoon RichChooser, this plugin draws the list. It has settings of its own:
 
@@ -17,8 +17,6 @@ Without the Spoon RichChooser, this plugin draws the list. It has settings of it
 ```
 
 - `chooser.width` is a share of the screen (0.4). The others are `chooser.subTextSize`, `chooser.querySize`, `chooser.queryColor` and `chooser.placeholderColor`.
-
-<!-- Written by hand up to here. -->
 
 ## Settings
 
@@ -36,10 +34,6 @@ Without the Spoon RichChooser, this plugin draws the list. It has settings of it
 
 [Aliases](aliases.md) · [Ambient Context](ambient.md) · [Codicons](codicons.md) · [Context](context.md) · [Developer Tools](developer.md) · [Favorites](favorites.md) · [Find Spoons](findspoons.md) · [Forms](form.md) · [Help](help.md) · [Key Panel](keypanel.md) · [Launcher](workbench.md) · [Menu Bar](menubar.md) · [Other Spoons](spoons.md) · [Ranking](ranking.md) · [RichChooser](richchooser.md) · [Run Again](rerun.md) · [Secure Input](secureinput.md) · [Settings Window](settingswindow.md) · [States](states.md) · [Voice](voice.md) · [Welcome](welcome.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - The presenters `chooser`; `richChooser` and `grid`; `keyPanel`. Each of the last two plugins needs its Spoon.
-
-<!-- Written by hand up to here. -->

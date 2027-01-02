@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `keepAwake`.
+ * - `keepawake.for` with `{ value }`.
+ */
+
 // Keeps the Mac awake, and says what else keeps it awake.
 
 "use strict"
@@ -94,7 +101,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "keepawake", displayName: "Keep Awake",
+        name: "keepawake", displayName: "Keep Awake", version: "0.1.0",
         description: "Keeps the Mac awake, for a number of minutes or until you allow sleep again. Shows which other programs keep it awake.",
         categories: ["The Mac"],
         configuration: {

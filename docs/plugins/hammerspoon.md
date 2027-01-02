@@ -1,14 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/hammerspoon.js. -->
 
 # Hammerspoon
 
 Reloads Hammerspoon, and opens its console, its settings and the folder with its files.
 
+Version 0.1.0 · changed 2027-01-02
+
 [Your Own Entries](../plugins/README.md#your-own-entries) · [Source](../../CommandLayer.spoon2/plugins/hammerspoon.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Hammerspoon%3A%20)
-
-<!-- Written by hand from here on. -->
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -23,10 +21,6 @@ Reloads Hammerspoon, and opens its console, its settings and the folder with its
 
 [AppleScript](applescript.md) · [Fortune](fortune.md) · [Raycast](raycast.md) · [Shell Commands](shell.md) · [Shortcuts](shortcuts.md) · [URL Handler](urlhandler.md) · [Your Actions](actions.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - `hammerspoon.reload`, `hammerspoon.openConsole`, `hammerspoon.openSettings` (its own menu item, as there is no call), `hammerspoon.openConfigFolder`.
-
-<!-- Written by hand up to here. -->

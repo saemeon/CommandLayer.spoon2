@@ -27,7 +27,8 @@ reaches the world through `cl`. A person's own may call `hs`.
 | `categories` | A list of texts, such as `["Text"]`, the main one first. The settings window and the pages group the plugins by it. The shipped ones are in `tools/generate-pages.js`. |
 | `permissions` | `{ "<permission of macOS>": "what it is for" }`. |
 | `privacy` | What leaves the Mac, and where it goes. Left out when nothing does. |
-| `author`, `version` | Of a plugin by someone else. A shipped one has those of the launcher, and a Spoon those of its `spoon.json`. |
+| `version` | Its own, such as `"0.1.0"`. The settings window shows it. A shipped plugin has to have one, and a change to its code raises it (`npm run reference` checks that). |
+| `author` | Who wrote it, when it is not the launcher's author. |
 | `pickers` | A list of pickers. |
 | `panel` | A state that is shown and changed. See [Panel](#panel). |
 | `keybindings` | `{ key, command, args, when, global }` entries, shipped defaults. |

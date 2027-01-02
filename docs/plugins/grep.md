@@ -1,18 +1,16 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/grep.js. -->
 
 # Text Search
 
 Pick Search In… and a folder, and search the text of its files as you type, from three letters on. A line you pick opens in the editor. Hidden files and those that .gitignore names are left out.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Files and Folders](../plugins/README.md#files-and-folders) · [Source](../../CommandLayer.spoon2/plugins/grep.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Text%20Search%3A%20)
 
 ## Before you start
 
 - It needs ripgrep: `brew install ripgrep`.
-
-<!-- Written by hand from here on. -->
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -33,11 +31,7 @@ Pick Search In… and a folder, and search the text of its files as you type, fr
 
 [Collection](collection.md) · [Files](files.md) · [Images](sips.md) · [New](new.md) · [Open and Save Dialogs](filedialog.md) · [PDF](pdf.md) · [Projects](projects.md) · [Video](video.md) · [zoxide](zoxide.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `textMatch` (with `path`, `line`).
 - `grep.searchIn` with `{ place, match }`; folders from `grep.roots`.
-
-<!-- Written by hand up to here. -->

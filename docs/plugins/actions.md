@@ -1,12 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/actions.js. -->
 
 # Your Actions
 
 Adds actions of your own for a text, a file or a link: open an address, run a command line or run a command. They come first when you press cmd+k on a row. One command puts them in the right-click menu of other apps, as a macOS Quick Action.
 
-[Your Own Entries](../plugins/README.md#your-own-entries) · [Source](../../CommandLayer.spoon2/plugins/actions.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Your%20Actions%3A%20)
+Version 0.1.0 · changed 2027-01-02
 
-<!-- Written by hand from here on. -->
+[Your Own Entries](../plugins/README.md#your-own-entries) · [Source](../../CommandLayer.spoon2/plugins/actions.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Your%20Actions%3A%20)
 
 An action is offered for a text, a file or a link: with `cmd+k` on a row, and with `cmd+.` for what is in front.
 
@@ -22,8 +22,6 @@ An action is offered for a text, a file or a link: with `cmd+k` on a row, and wi
 - Each action has one of `open` (an address or a file), `cmd` (a command line) and `command` (a command of the launcher, with its `args`).
 - Without `for` it is offered for all three. `when` is a further [condition](../configuration.md#keys). `"output": "window"` shows all that `cmd` prints.
 - "Add to the Right-Click Menu" adds an entry to the menus of other apps, which opens the list Context, with these actions first.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -41,10 +39,6 @@ An action is offered for a text, a file or a link: with `cmd+k` on a row, and wi
 
 [AppleScript](applescript.md) · [Fortune](fortune.md) · [Hammerspoon](hammerspoon.md) · [Raycast](raycast.md) · [Shell Commands](shell.md) · [Shortcuts](shortcuts.md) · [URL Handler](urlhandler.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - `actions.run`, `actions.addToRightClickMenu`; the actions of `actions.own`, through the source `actions.own`.
-
-<!-- Written by hand up to here. -->

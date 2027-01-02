@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `form.open` with `{ title, fields: [{ name, placeholder, options }] }` gives the answers by name, or nothing when it was left; `lib/fill.js` uses it for more than one question.
+ */
+
 // Several questions in one window, for a command that needs more than one answer.
 
 "use strict"
@@ -77,7 +83,7 @@ function plugin(cl) {
     cl.host.formWindow?.connect(handle)
 
     return {
-        name: "form", displayName: "Forms",
+        name: "form", displayName: "Forms", version: "0.1.0",
         description: "Asks for several values in one window, when a command, link, script or task of yours needs more than one. When this is off, the launcher asks one after the other.",
         categories: ["The Launcher"],
         commands: [{ id: "form.open", run: open }],

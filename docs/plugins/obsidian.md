@@ -1,16 +1,16 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/obsidian.js. -->
 
 # Obsidian
 
 Finds the notes of your Obsidian vaults by name and opens one, the one changed last first. Makes a new note, opens the daily note and adds a text to it. For the daily note, Obsidian's core plugin Daily notes has to be on.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Notes and Papers](../plugins/README.md#notes-and-papers) · [Source](../../CommandLayer.spoon2/plugins/obsidian.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Obsidian%3A%20)
 
 ## Before you start
 
 - It needs Obsidian: `brew install --cask obsidian`.
-
-<!-- Written by hand from here on. -->
 
 **Obsidian Notes** finds the notes of all your vaults by name, the one changed last first. Return opens the note in Obsidian. `cmd+k` has the actions of a file too, such as Reveal in Finder. A note that you find in another list has "Open in Obsidian" there.
 
@@ -19,8 +19,6 @@ Finds the notes of your Obsidian vaults by name and opens one, the one changed l
 - "Append to Daily Note" asks for a text, adds it to the end of the daily note, and shows the note.
 
 These three use the vault that you opened last. `obsidian.vault` names another one. For the daily note, Obsidian's core plugin Daily notes has to be on.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -47,12 +45,8 @@ These three use the vault that you opened last. `obsidian.vault` names another o
 
 [Notes](notes.md) · [Papers](papers.md) · [Zotero](zotero.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `file` (a note, with `path`).
 - Context keys: item key `obsidianNote`.
 - `obsidian.open` with `{ note }`, `obsidian.newNote` and `obsidian.appendToDailyNote` with `{ query }`, `obsidian.openDailyNote`.
-
-<!-- Written by hand up to here. -->

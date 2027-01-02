@@ -308,6 +308,13 @@ describe("settings window", () => {
         assert.deepEqual(group([...entries, { category: "Text", button: null }]), [["The Launcher", ["voice"]], ["Web", ["quicklinks", "sites"]], ["", ["mine"]]])
     })
 
+    it("says the version and the author of a plugin that names them", () => {
+        const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const { state } = launcher({}, [() => ({ name: "mine", version: "1.2.0", author: "Ada" }), () => ({ name: "plain" })])
+        const versionOf = new Function(`${/const versionOf = .*\n/.exec(html)?.[0]}; return versionOf`)()
+        assert.deepEqual(["mine", "plain"].map((name) => versionOf(state().plugins.find((each) => each.name === name))), ["Version 1.2.0 · by Ada", ""])
+    })
+
     it("lists the keys that a person starts with on the page General", () => {
         const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
         const source = /const firstKeys = [\s\S]*?\)\)\)\n/.exec(html)?.[0]

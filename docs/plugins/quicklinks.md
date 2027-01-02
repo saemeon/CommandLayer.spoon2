@@ -1,12 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/quicklinks.js. -->
 
 # Quicklinks
 
 Searches websites such as Google Scholar and GitHub for the text you type, and opens links that you name in the settings.
 
-[Web](../plugins/README.md#web), [Your Own Entries](../plugins/README.md#your-own-entries) · [Source](../../CommandLayer.spoon2/plugins/quicklinks.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Quicklinks%3A%20)
+Version 0.1.0 · changed 2027-01-02
 
-<!-- Written by hand from here on. -->
+[Web](../plugins/README.md#web), [Your Own Entries](../plugins/README.md#your-own-entries) · [Source](../../CommandLayer.spoon2/plugins/quicklinks.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Quicklinks%3A%20)
 
 ## Your own links
 
@@ -45,8 +45,6 @@ Two more fields say how a link opens:
 - `revealIfOpen` goes to the tab that shows the page, when there is one. It looks in Safari and in the Chromium browsers that run. The address has to be the same. A `/` at the end does not count, and a part after `#` counts only when your link has one. A page that sends you on to another address is not found.
 - `application` is the bundle id of the app that opens the link, in place of your browser. `osascript -e 'id of app "Firefox"'` prints the one of Firefox. With both fields, only the tabs of that app are looked at.
 
-<!-- Written by hand up to here. -->
-
 ## Commands
 
 | Command | Id |
@@ -68,12 +66,8 @@ The text that you type goes to the website of the link.
 
 [Browser](browser.md) · [IMDb](imdb.md) · [Site Commands](sites.md) · [Web View](webview.md) · [yt-dlp](ytdlp.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `quicklink` (with `url`).
 - Context keys: `hasTextQuicklinks`.
 - `quicklinks.open` with `{ url, query, application, revealIfOpen }`, `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl`.
-
-<!-- Written by hand up to here. -->

@@ -113,18 +113,15 @@ const CARD_STYLE = `
 .card strong { display: flex; align-items: center; gap: 10px; font-size: 1.05em; }
 .card i { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: hsl(var(--hue) 55% 45%); color: white; font-style: normal; font-size: .9em; }
 .card span { flex: 1; opacity: .8; font-size: .92em; line-height: 1.45; }
-.card small, .facts { opacity: .65; }
+.card small { opacity: .65; }
 `
 
-/** What is told of a plugin in a few words. A shipped one has the version of the launcher. */
-function factsOf(each) {
-    const launcher = JSON.parse(fs.readFileSync(path.join(ROOT, "CommandLayer.spoon2", "spoon.json"), "utf8"))
-    return [
-        each.isSpoon ? "Spoon" : "", each.by, each.version || !each.isSpoon ? `version ${each.version || launcher.version}` : "",
-        each.commands.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
-        each.isOff ? "off at first" : "", each.needs.length ? `needs ${each.needs.join(", ")}` : "",
-    ].filter(Boolean)
-}
+/** What is told of a plugin in a few words. */
+const factsOf = (each) => [
+    each.isSpoon ? "Spoon" : "", each.by, each.version ? `version ${each.version}` : "", each.changed ? `changed ${each.changed}` : "",
+    each.commands.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
+    each.isOff ? "off at first" : "", each.needs.length ? `needs ${each.needs.join(", ")}` : "",
+].filter(Boolean)
 
 // The overview of the plugins: a card for each, with a search and a button for each category. Without
 // JavaScript every card is there.
@@ -225,15 +222,12 @@ function site() {
         const text = fs.readFileSync(path.join(ROOT, file), "utf8")
         files[to] = layout({ title, current: to, repository, body: html(file, file === "README.md" ? overview(text) : text, repository) })
     }
-    const known = entries()
     for (const [file, text] of Object.entries(pages())) {
         const to = /** @type {string} */ (pageOf(file))
         if (file === INDEX) continue
-        const each = known.find((entry) => entry.file === file)
-        const body = html(file, text, repository)
         files[to] = layout({
             title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: "plugins.html", repository,
-            body: each && !each.isSpoon ? body.replace("</h1>", `</h1>\n<p class="facts">${escape(factsOf(each).join(" · "))}</p>`) : body,
+            body: html(file, text, repository),
         })
     }
     files[AGENT.to] = agentText(slug)

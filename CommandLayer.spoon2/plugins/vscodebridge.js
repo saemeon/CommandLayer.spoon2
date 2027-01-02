@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `vscodeBridge`.
+ * - `vscodebridge.run` with `{ command, args }` (any VS Code command by id), `vscodebridge.findInFiles` and `vscodebridge.quickOpen` with `{ query }`, `vscodebridge.runTask`, `vscodebridge.runCommand`; off as shipped, needs the Command Layer extension in VS Code.
+ */
+
 // What only a VS Code with the Command Layer extension in it answers: any command by its id.
 // Off as shipped; switching it on says that the extension is installed.
 
@@ -53,7 +60,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "vscodebridge", displayName: "VS Code Bridge",
+        name: "vscodebridge", displayName: "VS Code Bridge", version: "0.1.0",
         description: "Runs any VS Code command by its id, also with text you type. Needs the Command Layer extension in VS Code.",
         categories: ["Developer Tools"],
         links: { "VS Code": "https://code.visualstudio.com" },

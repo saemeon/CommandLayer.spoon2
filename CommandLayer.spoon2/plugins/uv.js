@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `uvTool`, `uvPython`, `pythonPackage`.
+ * - `uv.upgradeTool`, `uv.uninstallTool` with `{ tool }`, `uv.upgradeAllTools`, `uv.installTool`, `uv.uninstallPython`, `uv.showPackages` with `{ place }` (a project, a folder or a Python).
+ */
+
 // The tools and Pythons that uv keeps, and the packages of a Python environment. What changes
 // something runs in the terminal, where its output and questions can be seen.
 
@@ -69,7 +76,7 @@ function plugin(cl) {
     const onTool = (id, title, symbol, more) => ({ id: `uv.${id}`, title, category: "uv", icon: { symbol }, args: { tool: { kind: "uvTool", placeholder: "Which tool" } }, ...more })
 
     return {
-        name: "uv", displayName: "uv",
+        name: "uv", displayName: "uv", version: "0.1.0",
         description: "Lists the Python tools and Python versions that uv has installed, to upgrade or remove them, and the packages in the environment of a project. uv does the work, in the terminal.",
         categories: ["Developer Tools"],
         privacy: "uv downloads Python and packages from their servers.",

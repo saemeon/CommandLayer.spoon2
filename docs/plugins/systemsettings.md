@@ -1,14 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/systemsettings.js. -->
 
 # System Settings
 
 Opens a page of macOS System Settings, or copies its link.
 
+Version 0.1.0 · changed 2027-01-02
+
 [The Mac](../plugins/README.md#the-mac) · [Source](../../CommandLayer.spoon2/plugins/systemsettings.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=System%20Settings%3A%20)
-
-<!-- Written by hand from here on. -->
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -27,11 +25,7 @@ Opens a page of macOS System Settings, or copies its link.
 
 [Audio Devices](audio.md) · [Bluetooth](bluetooth.md) · [Keep Awake](keepawake.md) · [Keyboard Layouts](layouts.md) · [Media](media.md) · [My IP](myip.md) · [Screenshots](screenshots.md) · [System](system.md) · [Tailscale](tailscale.md) · [VPN](vpn.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `systemSettingsPane` (with `url`).
 - `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }`.
-
-<!-- Written by hand up to here. -->

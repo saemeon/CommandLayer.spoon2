@@ -1,3 +1,27 @@
+/**
+ * Texts that you write often. Pick one in the launcher and it is pasted into the app in front.
+ *
+ * ```json
+ * "snippets.snippets": [
+ *     { "title": "Signature", "body": ["Kind regards", "Ada"] },
+ *     { "title": "Meeting Notes", "body": "# ${input:Topic}\n${date:D MMMM YYYY}\n\n" },
+ *     { "title": "Quote", "body": "> ${clipboard:/trim}" }
+ * ]
+ * ```
+ *
+ * - `body` is a text, or a list of its lines. Its [placeholders](../configuration.md#placeholders) are filled in first. When one has no value, or you leave a question, nothing is pasted.
+ * - The text goes through the clipboard and stays there.
+ * - "Insert Snippet…" shows only the snippets. A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Signature" }`.
+ * - A snippet does not appear by itself while you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows the snippets that you gave it beside your own. It pastes them as they are, without placeholders. The Spoon's own `!date`, `!time` and `!ts` are not shown.
+ * - If [Raycast](https://www.raycast.com) keeps your snippets, the row "Raycast: Search Snippets" of the plugin Raycast opens its search.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `snippet` (without its text).
+ * - Context keys: `hasSnippets`.
+ * - `snippets.insert` with `{ snippet }`, one of `snippets.snippets` by its title, or of the Spoon Snippets by its trigger.
+ */
+
 // Texts of the person's own, pasted with their placeholders filled in, and those of
 // the Spoon Snippets.
 
@@ -46,7 +70,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "snippets", displayName: "Snippets",
+        name: "snippets", displayName: "Snippets", version: "0.1.0",
         description: "Pastes texts that you keep in the settings, with the date, the copied text or your answers filled in, and the texts of the Spoon Snippets.",
         categories: ["Text", "Your Own Entries"],
         permissions: { "Control of Other Apps": "to paste" },

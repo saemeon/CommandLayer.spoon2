@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `speaking`.
+ * - `say.text` with `{ item }`, `say.stop`.
+ */
+
 // Reads a text aloud with macOS's own voices.
 
 "use strict"
@@ -25,7 +32,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "say", displayName: "Read Aloud",
+        name: "say", displayName: "Read Aloud", version: "0.1.0",
         description: "Reads the selected text aloud with a voice of macOS.",
         categories: ["Text"],
         permissions: { "Control of Other Apps": "to read the selected text" },

@@ -1,14 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/keepawake.js. -->
 
 # Keep Awake
 
 Keeps the Mac awake, for a number of minutes or until you allow sleep again. Shows which other programs keep it awake.
 
+Version 0.1.0 · changed 2027-01-02
+
 [The Mac](../plugins/README.md#the-mac) · [Source](../../CommandLayer.spoon2/plugins/keepawake.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Keep%20Awake%3A%20)
-
-<!-- Written by hand from here on. -->
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -39,11 +37,7 @@ Keeps the Mac awake, for a number of minutes or until you allow sleep again. Sho
 
 [Audio Devices](audio.md) · [Bluetooth](bluetooth.md) · [Keyboard Layouts](layouts.md) · [Media](media.md) · [My IP](myip.md) · [Screenshots](screenshots.md) · [System](system.md) · [System Settings](systemsettings.md) · [Tailscale](tailscale.md) · [VPN](vpn.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Context keys: `keepAwake`.
 - `keepawake.for` with `{ value }`.
-
-<!-- Written by hand up to here. -->

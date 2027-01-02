@@ -1,8 +1,10 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/pdf.js. -->
 
 # PDF
 
 Splits a PDF into its pages, takes its text out or makes it smaller. Select PDFs in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Files and Folders](../plugins/README.md#files-and-folders), [Notes and Papers](../plugins/README.md#notes-and-papers) · [Source](../../CommandLayer.spoon2/plugins/pdf.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=PDF%3A%20)
 
@@ -10,8 +12,6 @@ Splits a PDF into its pages, takes its text out or makes it smaller. Select PDFs
 
 - It can use qpdf: `brew install qpdf`.
 - It can use pdftotext: `brew install poppler`.
-
-<!-- Written by hand from here on. -->
 
 These work on the PDFs selected in Finder, and with `cmd+k` on a PDF. The result is new and beside the original, which stays as it is. No file is ever replaced.
 
@@ -27,8 +27,6 @@ What to expect of Make Smaller:
 
 Split and Make Smaller need [qpdf](https://qpdf.readthedocs.io): `brew install qpdf`. Extract Text needs pdftotext: `brew install poppler`.
 
-<!-- Written by hand up to here. -->
-
 ## Commands
 
 | Command | Id |
@@ -41,11 +39,7 @@ Split and Make Smaller need [qpdf](https://qpdf.readthedocs.io): `brew install q
 
 [Collection](collection.md) · [Files](files.md) · [Images](sips.md) · [New](new.md) · [Open and Save Dialogs](filedialog.md) · [Projects](projects.md) · [Text Search](grep.md) · [Video](video.md) · [zoxide](zoxide.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Context keys: item key `isPdf`, `qpdfInstalled`, `pdftotextInstalled`.
 - `pdf.splitPages`, `pdf.extractText`, `pdf.makeSmaller` with `{ pdf }` (an item or a path).
-
-<!-- Written by hand up to here. -->

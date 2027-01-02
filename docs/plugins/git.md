@@ -1,18 +1,16 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/git.js. -->
 
 # Git
 
 Runs git on a repository you pick: clone, pull, push and sync, and the work with branches and stashes. Asks before it pushes or deletes.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Developer Tools](../plugins/README.md#developer-tools) · [Source](../../CommandLayer.spoon2/plugins/git.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Git%3A%20)
 
 ## Before you start
 
 - It can use gh: `brew install gh, to find repositories to clone by name`.
-
-<!-- Written by hand from here on. -->
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -59,12 +57,8 @@ Clone, pull, push and sync talk to the server of the repository.
 
 [Docker](docker.md) · [DuckDB](duckdb.md) · [Editor](editor.md) · [GitHub](github.md) · [Homebrew](brew.md) · [lazygit](lazygit.md) · [Processes](processes.md) · [SSH Hosts](ssh.md) · [Tasks](tasks.md) · [Terminal](terminal.md) · [tldr](tldr.md) · [uv](uv.md) · [VS Code](vscode.md) · [VS Code Bridge](vscodebridge.md) · [WezTerm](wezterm.md) · [Zellij](zellij.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `branch`, `stash`.
 - Context keys: item key `gitRepository`.
 - Sources `git.repositories` (`owner/name`), `git.branches`, `git.stashes` for a question after `repository`.
-
-<!-- Written by hand up to here. -->

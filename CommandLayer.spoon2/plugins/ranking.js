@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - The ranker, and `ranking.reset` for one row and `ranking.resetAll`.
+ */
+
 // The order of the rows: how well a row matches, and how it was used.
 
 "use strict"
@@ -109,7 +115,7 @@ module.exports = (cl) => {
     })
 
     return {
-        name: "ranking", displayName: "Ranking", configurationDefaults: { "quickOpen.ranker": "ranking" },
+        name: "ranking", displayName: "Ranking", version: "0.1.0", configurationDefaults: { "quickOpen.ranker": "ranking" },
         description: "Orders the rows by how well they match and by what you used. Press cmd+k on a row and pick Reset Ranking to forget its use.",
         categories: ["The Launcher"],
         configuration: {

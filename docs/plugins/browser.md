@@ -1,8 +1,10 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/browser.js. -->
 
 # Browser
 
 Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Tabs: Safari and Chromium browsers, such as Chrome, Edge and Arc. Bookmarks and history: Chromium browsers only, and Hammerspoon needs Full Disk Access.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Web](../plugins/README.md#web) · [Source](../../CommandLayer.spoon2/plugins/browser.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Browser%3A%20)
 
@@ -10,8 +12,6 @@ Finds open tabs, bookmarks and history, opens web addresses you type and searche
 
 - Allow [Automation](../using.md#permissions) of the browser, for its tabs.
 - Allow [Full Disk Access](../using.md#permissions) for bookmarks and history.
-
-<!-- Written by hand from here on. -->
 
 - **Tabs** lists the open tabs of Safari and the Chromium browsers, and a pick goes to one.
 - **Bookmarks** and **History** find the pages of Chromium browsers. Hammerspoon needs [Full Disk Access](../using.md#permissions) for them.
@@ -21,8 +21,6 @@ Finds open tabs, bookmarks and history, opens web addresses you type and searche
 New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers. In Safari, New Private Window is found by its English name in the menu.
 
 "Search Google Scholar" asks for a text and searches for it. GitHub, npm, MDN and Stack Overflow have a search too, and you can [change these links or add your own](quicklinks.md#your-own-links). A link can go to its tab when the page is open already, or open in an app that you choose.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -63,12 +61,8 @@ What you search for goes to the search engine in `browser.searchUrl`.
 
 [IMDb](imdb.md) · [Quicklinks](quicklinks.md) · [Site Commands](sites.md) · [Web View](webview.md) · [yt-dlp](ytdlp.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `tab`, `url` (with `url`).
 - Context keys: `activeTab`, `url`, `pageTitle`.
 - `browser.open` with `{ page, application, revealIfOpen }` (a bundle id in place of the browser; go to the tab that shows the page), `browser.searchWeb`; the **History** picker is not in the entry picker, and its rows save no URL.
-
-<!-- Written by hand up to here. -->

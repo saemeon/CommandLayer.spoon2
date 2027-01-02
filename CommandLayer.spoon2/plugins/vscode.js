@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `vscodeInstalled`.
+ * - Ten commands while VS Code is in front and four from any app, such as `vscode.goToFile`, `vscode.open` with `{ target }`, `vscode.openAtLine` with `{ target, line }`.
+ */
+
 // VS Code from outside, with nothing installed in it: the `code` CLI, the URLs its own
 // handlers answer, and its menu bar. A stock VS Code runs no command id sent from outside, so
 // a command is reached through the menu item that runs it.
@@ -92,7 +99,7 @@ function plugin(cl) {
     const anything = { target: { kind: ["file", "folder", "project"], placeholder: "Which file or project" } }
 
     return {
-        name: "vscode", displayName: "VS Code",
+        name: "vscode", displayName: "VS Code", version: "0.1.0",
         description: "Opens files, folders and settings in VS Code from any app. While VS Code is in front, it also runs its commands, such as Command Palette, Go to File and New Terminal.",
         categories: ["Developer Tools"],
         permissions: { "Control of Other Apps": "to pick menu items of VS Code" },

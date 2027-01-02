@@ -1,3 +1,53 @@
+/**
+ * `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
+ *
+ * **Folders** finds folders only, by name or by a path. The folder with that very name comes first, and one near your home folder before one deep down.
+ *
+ * "Show Newest in Folder" lists what is in a folder by date: what was changed last comes first. It takes the folder in front in Finder, and it is under `cmd+k` on any folder. To see every typed path in this order, set `"files.folderOrder": "date"`.
+ *
+ * These work on the files selected in Finder, and with `cmd+k` on any file:
+ * - "Quick Look" shows a file without opening it.
+ * - "Rename…" takes the new name. A name without an ending keeps the old ending. It never replaces another file.
+ * - "Compress" makes a zip file beside the files. Several files become `Archive.zip`.
+ *
+ * ## New files and folders
+ *
+ * **New** lists all that makes something new: a file, a folder, a note, a task, a reminder, a browser tab, and what your other plugins have. `new folder` finds one from the first list too.
+ *
+ * - "New Folder…" makes a folder where Finder's front window is, or in a folder that you pick, and shows it.
+ * - "New File…" makes an empty file there and opens it. The ending that you type decides its kind: `notes.txt`, `page.html`. A file without an ending opens as text. An empty file is no Word or Pages document: use a template for those.
+ * - "New File from Template…" copies a file that you prepared, such as a letter. Each template is also a row of **New**. If you type no ending, the file gets that of the template.
+ *
+ * None of them replaces a file that is there.
+ *
+ * For your first template, run "Open Templates Folder" and put a file into the folder that opens. Any kind of file works. In a text, [placeholders](../configuration.md#placeholders) such as `${date}` and `${input:Name of the client}` are filled in. A Word document is copied as it is.
+ *
+ * The settings `files.templatesFolder` and `files.afterNew` change [where the templates are and what happens with a new file](#settings-for-new-files).
+ *
+ * ## Downloads
+ *
+ * **Downloads** lists what came into your Downloads folder, the latest first, 25 at most (`files.recentLimit`). "Open Latest Download" opens the first of them. With `cmd+k` on any file, Copy puts the file itself on the clipboard, and Move to… moves it into a folder that you name.
+ *
+ * ## Settings for new files
+ *
+ * "New File from Template…" copies a file from `templates/` in [the launcher's folder](../configuration.md#files). Each file there is a template, and so is a document that macOS keeps as a folder.
+ *
+ * ```json
+ * "files.templatesFolder": "~/Documents/Templates",
+ * "files.afterNew": "edit"
+ * ```
+ *
+ * - `files.afterNew` says what happens with a new file, also an empty one: `open` (default) opens it in its default app, `edit` in your code editor, and `reveal` shows it in Finder.
+ * - In a text, the [placeholders](../configuration.md#placeholders) are filled in. One that the launcher does not know stays, such as `${HOME}` in a script. One that it knows is always filled in, such as `${url}`. If it has no value, such as `${selectedText}` with nothing selected, you read so and no file is made.
+ * - A key can make a file from one template: `"command": "files.newFileFromTemplate", "args": { "template": "Letter.docx" }`. It asks for the rest.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `file`, `folder` (with `path`; `paths` when several), `template`.
+ * - Context keys: `finderSelection`, `finderFolder` (Finder's front window), `openDocument` (the file in the window in front, not in Finder), `currentFile` (the first of `finderSelection` and `openDocument`, for a command that leaves the file as it is).
+ * - `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` and `files.newFile` with `{ folder, name }`, `files.newFileFromTemplate` with `{ template, folder, name }` (an item or the name of a file in the folder of templates), `files.openTemplates`, `files.showNewest` with `{ folder }` (opens the list `files.newest`), `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload`.
+ */
+
 // Recent files and file search through Spotlight, and what can be done with a file, a
 // folder or a project.
 
@@ -384,7 +434,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files",
+        name: "files", displayName: "Files", version: "0.1.0",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },

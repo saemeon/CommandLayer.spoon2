@@ -38,7 +38,7 @@ describe("developer", () => {
         const { CODICONS } = plugin("codicons")
         for (const { id, icon } of own) assert.ok(CODICONS[icon?.symbol], id)
         const declaration = plugin("developer")(made.cl)
-        assert.deepEqual(Object.keys(declaration), ["name", "displayName", "description", "categories", "commands"])
+        assert.deepEqual(Object.keys(declaration), ["name", "displayName", "version", "description", "categories", "commands"])
     })
 
     it("shows the logs in Hammerspoon's console", async () => {

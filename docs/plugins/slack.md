@@ -1,16 +1,16 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/slack.js. -->
 
 # Slack
 
 Lists the channels and people of your Slack workspace, and opens one in Slack's app. A second list searches messages. It only reads, with the token of a small app of your own.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Work with Others](../plugins/README.md#work-with-others) · [Source](../../CommandLayer.spoon2/plugins/slack.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Slack%3A%20)
 
 ## Before you start
 
 - This plugin is off at first. [Switch it on](../using.md#plugins-that-are-off).
-
-<!-- Written by hand from here on. -->
 
 ## Your token
 
@@ -27,8 +27,6 @@ Enter it with "Set Token…". It is kept in the [Keychain](../configuration.md#k
 - **Slack** lists your channels and the people of the workspace. A pick opens it in Slack's app. The list is read again after an hour.
 - **Slack Messages** finds messages, the latest first. It takes Slack's own words too, such as `from:@kim` and `in:#general`. Slack calls this way of searching old, so it could stop working.
 - The launcher only reads, and sends no message.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -61,11 +59,7 @@ Your token and what you search for go to Slack.
 
 [Linear](linear.md) · [Notion](notion.md) · [Share](share.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `slackChat` (with `type`, `team`), `slackMessage` (with `url`).
 - `slack.open` with `{ chat }`, `slack.openMessage` and `slack.copyLink` with `{ message }`; the sources `slack.chats` and `slack.messages`; off as shipped. Read only.
-
-<!-- Written by hand up to here. -->

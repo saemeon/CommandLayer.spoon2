@@ -1,4 +1,4 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Only what is between the two marks is written by hand. -->
 
 # Timers
 

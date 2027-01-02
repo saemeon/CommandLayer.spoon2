@@ -1,16 +1,16 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/video.js. -->
 
 # Video
 
 Makes a GIF of a video, or makes a video smaller. Select videos in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Files and Folders](../plugins/README.md#files-and-folders) · [Source](../../CommandLayer.spoon2/plugins/video.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Video%3A%20)
 
 ## Before you start
 
 - It needs ffmpeg: `brew install ffmpeg`.
-
-<!-- Written by hand from here on. -->
 
 "Download Video" saves the video of the page in front, and "Download Audio of Video" only its sound. They are also under `cmd+k` on a tab or an address. [yt-dlp](https://github.com/yt-dlp/yt-dlp) does it in your [terminal](terminal.md), where you see its progress, and `ctrl+c` stops it. It needs ffmpeg too: `brew install yt-dlp ffmpeg`.
 
@@ -28,8 +28,6 @@ Makes a GIF of a video, or makes a video smaller. Select videos in Finder first,
 - A long video takes minutes. An alert says that the work started, and another that it is done or failed. You can use the launcher meanwhile. To stop it, end `ffmpeg` in the list **Processes**.
 
 [Settings](video.md) change the sizes and the frame rate of a GIF.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -49,11 +47,7 @@ Makes a GIF of a video, or makes a video smaller. Select videos in Finder first,
 
 [Collection](collection.md) · [Files](files.md) · [Images](sips.md) · [New](new.md) · [Open and Save Dialogs](filedialog.md) · [PDF](pdf.md) · [Projects](projects.md) · [Text Search](grep.md) · [zoxide](zoxide.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Context keys: `isVideo` of a row, `ffmpegInstalled`.
 - `video.makeGif` with `{ video, size }` (pixels), `video.makeSmaller` with `{ video, size }` (`Same Size`, `1080p`, `720p` or `480p`).
-
-<!-- Written by hand up to here. -->

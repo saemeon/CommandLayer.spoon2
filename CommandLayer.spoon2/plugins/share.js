@@ -1,3 +1,22 @@
+/**
+ * - "Send with AirDrop" sends the files selected in Finder, the selected text, or the page in front. A selection of more than 50,000 characters is too long: you read so, and nothing is sent. It is also under `cmd+k` on a file, a tab or a link. macOS's window opens and you pick the device there. Text arrives as a small file.
+ * - "Send by Email" opens a new message with the same: the selected files as attachments, the text or the address.
+ *
+ * ## Emails you send often
+ *
+ * ```json
+ * "share.mails": [
+ *     { "title": "Send Mail to Work", "to": "me@example.com", "subject": "For work" }
+ * ]
+ * ```
+ *
+ * Select files in Finder and pick Send Mail to Work: a new email opens with the files, the address and the subject. You check it and send it. Without files it takes the selected text, or the address of the page in front.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `share.airdrop`, `share.email` with `{ item }`, the email also with `{ to, subject }` (a file, link or text; without one `finderSelection`, `wholeSelectedText`, then `activeTab`).
+ */
+
 // Sends files, a link or the selected text: with AirDrop, for example to a phone, or by email.
 
 "use strict"
@@ -36,7 +55,7 @@ module.exports = (cl) => {
 
     const args = { item: { kind: ["file", "folder", "project", "text", "url", "tab", "quicklink"], canPickMany: true, optional: true } }
     return {
-        name: "share", displayName: "Share",
+        name: "share", displayName: "Share", version: "0.1.0",
         description: "Sends the files selected in Finder, a link or the selected text, with AirDrop or as a new email. macOS's own window opens, and you check it there and send it.",
         categories: ["Work with Others"],
         privacy: "What you share goes to the person or device that you choose in macOS's window.",

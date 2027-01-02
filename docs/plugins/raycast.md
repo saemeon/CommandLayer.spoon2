@@ -1,18 +1,16 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/raycast.js. -->
 
 # Raycast
 
 Runs the Raycast commands that you list in the settings, and the script commands in your folders.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Your Own Entries](../plugins/README.md#your-own-entries) · [Source](../../CommandLayer.spoon2/plugins/raycast.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Raycast%3A%20)
 
 ## Before you start
 
 - It needs Raycast: `brew install --cask raycast`.
-
-<!-- Written by hand from here on. -->
-
-<!-- Written by hand up to here. -->
 
 ## Settings
 
@@ -25,12 +23,8 @@ Runs the Raycast commands that you list in the settings, and the script commands
 
 [AppleScript](applescript.md) · [Fortune](fortune.md) · [Hammerspoon](hammerspoon.md) · [Shell Commands](shell.md) · [Shortcuts](shortcuts.md) · [URL Handler](urlhandler.md) · [Your Actions](actions.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `raycastCommand`.
 - Context keys: `raycastInstalled`.
 - `raycast.open` with `{ target, title, fallbackText }`; rows from `raycast.commands` and `raycast.scriptDirectories`.
-
-<!-- Written by hand up to here. -->

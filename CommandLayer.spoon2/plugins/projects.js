@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `project`, `remoteProject`.
+ * - `projects.open`.
+ */
+
 // The folders you work in: VS Code's Open Recent list first, then zoxide's folders, then the git
 // repositories in the folders you name.
 
@@ -120,7 +127,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "projects", displayName: "Projects",
+        name: "projects", displayName: "Projects", version: "0.1.0",
         description: "Lists the folders you work in, and opens one in the editor or with another command. They are the recent folders of VS Code, the folders that zoxide counts, and the git repositories in folders you name.",
         categories: ["Files and Folders"],
         links: { "VS Code": "https://code.visualstudio.com", zoxide: "https://github.com/ajeetdsouza/zoxide" },

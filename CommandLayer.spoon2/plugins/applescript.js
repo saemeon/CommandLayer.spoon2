@@ -1,3 +1,18 @@
+/**
+ * Each script is a row in the launcher:
+ *
+ * ```json
+ * "applescript.scripts": [
+ *     { "title": "Say What I Copied", "script": "say ${clipboard}" }
+ * ]
+ * ```
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `appleScript`.
+ * - `applescript.run` with `{ script, title }`; resolves with what the script returned.
+ */
+
 // Runs an AppleScript given as data: in a setting, in a keybinding's args, or by another plugin.
 
 "use strict"
@@ -43,7 +58,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "applescript", displayName: "AppleScript",
+        name: "applescript", displayName: "AppleScript", version: "0.1.0",
         description: "Runs AppleScripts. Each script that you name in the settings is a row in the launcher. Keys and other plugins can run one too. macOS's own osascript does the work.",
         categories: ["Your Own Entries"],
         links: { AppleScripts: "https://support.apple.com/guide/script-editor/welcome/mac" },

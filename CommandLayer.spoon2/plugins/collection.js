@@ -1,3 +1,17 @@
+/**
+ * "Add to Collection" is under `cmd+k` on any file or folder, and the list stays open for the next one. In Finder it takes what is selected. **Collection** shows what you collected, from as many folders as you like.
+ *
+ * - Pick "All 3 Items" and then an action, such as Copy, Compress, Move to…, Send by Email or Make Smaller. It runs on all of them, as on a selection of several files in Finder. An action that is for one file, such as Open in Terminal, takes the first. Compress takes files of one folder only.
+ * - "Remove from Collection" takes one out, and "Clear Collection" all. The files stay where they are.
+ * - A file that was moved or deleted leaves the collection. So after Move to… it is empty.
+ * - The collection is in memory only. It stays when your settings change, and is gone when Hammerspoon reloads.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: item key `inCollection`.
+ * - `collection.add` and `collection.remove` with `{ target }` (an item or a path), `collection.show`, `collection.clear`; the first row of its list is a `file` or `folder` item with every path in `paths`, as `finderSelection` has for several.
+ */
+
 // Collects files from different places, so that one action runs on all of them.
 
 "use strict"
@@ -52,7 +66,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "collection", displayName: "Collection",
+        name: "collection", displayName: "Collection", version: "0.1.0",
         description: "Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads.",
         categories: ["Files and Folders"],
         commands: [

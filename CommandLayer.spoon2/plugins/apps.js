@@ -1,3 +1,21 @@
+/**
+ * These commands take the app in front. `cmd+k` on an app that runs has them too.
+ *
+ * - "Quit" and "Restart" let the app ask to save. Restart opens it again once it has quit. After 30 seconds without that it leaves the app as it is.
+ * - "Force Quit" does not ask the app, so anything unsaved is lost.
+ * - "Hide" hides its windows, and "Hide Others" those of all other apps.
+ *
+ * Quit and Restart ask first, unless you switch `apps.confirmQuit` off. Force Quit always asks.
+ *
+ * "Quit All Apps…" quits every app that has an icon in the Dock, and "Quit All but This…" all but the one you picked. Both always ask first. They leave Finder and Hammerspoon running, and each app can still ask to save.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `app`.
+ * - Context keys: `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning`.
+ * - `apps.open`, `apps.toggle`, `apps.quit`, `apps.restart`, `apps.forceQuit`, `apps.hideOthers`, `apps.quitAllButThis` with `{ app }`, `apps.quitAll`.
+ */
+
 // Every installed application, as Spotlight lists them: launch, focus, hide, quit, restart.
 
 "use strict"
@@ -151,7 +169,7 @@ function plugin(cl) {
     const current = { kind: "app", when: "viewItem == 'app' && appRunning", current: "frontmostApp", preferCurrent: true }
 
     return {
-        name: "apps", displayName: "Applications",
+        name: "apps", displayName: "Applications", version: "0.1.0",
         description: "Finds your installed applications with Spotlight, and opens one or switches to it. Press cmd+k to hide, quit, force quit or restart one, or to show it in Finder.",
         categories: ["Apps and Windows"],
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },

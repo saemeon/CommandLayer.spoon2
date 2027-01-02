@@ -1,3 +1,22 @@
+/**
+ * ## Your token
+ *
+ * The token is in Todoist's settings, under [Integrations](https://app.todoist.com/app/settings/integrations).
+ *
+ * Enter it with "Set Token…". It is kept in the [Keychain](../configuration.md#keys-and-tokens).
+ *
+ * ## Use it
+ *
+ * - **Todoist** lists what is overdue and what is due today, with its project. Pick a task to open it, or press `cmd+k` and pick Complete. A task that repeats goes to its next date.
+ * - "Todoist: Add Task…" takes a text as Todoist's own quick add does: `Pay the rent tomorrow #Home p1`.
+ * - `"todoist.openIn": "app"` opens tasks in Todoist's app.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `todoistTask`.
+ * - `todoist.open`, `todoist.complete` with `{ task }`, `todoist.addTask` with `{ query }`; the source `todoist.tasks`; off as shipped. `lib/account.js` sends its requests: `curl` gets the token in its input, and a failure is a text for the person.
+ */
+
 // Todoist through its API v1 (https://developer.todoist.com/api/v1/): what is due, and a new task.
 
 "use strict"
@@ -64,7 +83,7 @@ function plugin(cl) {
 
     const task = { kind: "todoistTask", pick: "todoist.tasks" }
     return {
-        name: "todoist", displayName: "Todoist",
+        name: "todoist", displayName: "Todoist", version: "0.1.0",
         description: "Lists your tasks of today and those that are overdue, and completes or opens them. Adds a task from a text with its date, project and priority, such as “Pay the rent tomorrow #Home p1”. It uses your Todoist account, with a token that you make there.",
         categories: ["Answers and Dates", "Work with Others"],
         privacy: "Your token and the tasks that you add go to Todoist.",

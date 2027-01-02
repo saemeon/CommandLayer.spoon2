@@ -50,6 +50,33 @@ module.exports = (cl) => {
 
 For the settings window, a plugin can also say what it is about and what it needs: `categories: ["Text"]`, `permissions: { Automation: "of Notes" }`, `privacy: "The text goes to example.com."`, and its `author` and `version`. All are optional.
 
+## Describe it in the file
+
+A plugin is one file, and its documentation is in it, as with a Spoon: a comment at the top, in Markdown. What needs several files is better as [a Spoon](#if-you-write-a-spoon).
+
+```js
+/**
+ * Type `journal ` and a part of a name.
+ *
+ * ## Another folder
+ *
+ * Set `journal.folder`.
+ *
+ * ## Changes
+ *
+ * - 0.2.0 (2027-01-31): Finds notes in folders of the folder too.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `journal.openFolder` opens the folder.
+ */
+```
+
+- First comes what a person needs to know to use it. The commands, lists, settings and requirements are added from the declaration, so do not repeat them.
+- `## Changes` has the versions, the latest first. The first line has the plugin's `version`.
+- The last part is for those who write a key or a plugin that uses yours.
+- All parts are optional. The launcher does not read the comment. For a plugin that comes with the launcher, `npm run reference` makes [its page](plugins/README.md) from it. Links are those of a page in `docs/plugins/`.
+
 ## Actions on items
 
 A command becomes an action of an item when one of its arguments accepts the kind of the item. This one is under `cmd+k` on every file, whichever plugin found the file:

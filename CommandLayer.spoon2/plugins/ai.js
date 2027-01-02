@@ -1,3 +1,26 @@
+/**
+ * "AI: Ask" asks for a question and passes it on. "Ask about Selected Text…" asks about the selected text, with one of the questions on a list or your own. Typed text that finds nothing can go to an AI too. Both ask Claude, until you [choose another service](#the-service-and-the-questions) or change the list of questions. "Claude: Ask", "ChatGPT: Ask", "Gemini: Ask" and "Perplexity: Ask" each ask that one.
+ *
+ * - **Claude** opens in its app with the question filled in, and you send it. Without the app, or with `"claude.openIn": "terminal"`, Claude Code answers in your terminal. **Claude Sessions** lists the sessions of Claude Code that run.
+ * - **ChatGPT** and **Perplexity** open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. A question too long for an address is copied, and you paste it.
+ * - **Gemini** takes no question in its address: the question is copied, and you paste it into the page.
+ *
+ * ## The service and the questions
+ *
+ * ```json
+ * "ai.service": "chatgpt",
+ * "ai.prompts": ["Explain this", "Find the weak point of this argument"]
+ * ```
+ *
+ * - `ai.service` is the service that "AI: Ask" and "Ask about Selected Text…" ask: `claude` (default), `chatgpt`, `gemini` or `perplexity`.
+ * - `ai.prompts` are the questions offered for a selected text. Yours replace the shipped ones.
+ * - A key can ask another service: `"command": "ai.askAboutText", "args": { "service": "gemini", "prompt": "Explain this" }`. Without `prompt` it offers the questions. `service` can also be a plugin of your own with a command `<name>.ask`.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `ai.ask` with `{ query, service }`, `ai.askAboutText` with `{ item, prompt, service }`. It runs `<service>.ask` with `{ query }`, so a plugin with such a command is a service; `service` is that of `ai.service` when it is left out.
+ */
+
 // AI: a question, typed or about a selected text, goes to the service that the person chose. Each
 // service is a plugin of its own, whose command `<name>.ask` takes the question.
 
@@ -22,7 +45,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "ai", displayName: "AI",
+        name: "ai", displayName: "AI", version: "0.1.0",
         description: "Asks an AI about the selected text, or what you type. You choose the service: Claude, ChatGPT, Gemini or Perplexity.",
         categories: ["AI"],
         permissions: { "Control of Other Apps": "to read the selected text" },

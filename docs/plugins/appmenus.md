@@ -1,16 +1,16 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/appmenus.js. -->
 
 # App Menus
 
 Finds a menu item of the app in front by its name and picks it, or copies its path. Opens a recent document of an app that has such a menu. Needs the permission to control other apps.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Apps and Windows](../plugins/README.md#apps-and-windows) · [Source](../../CommandLayer.spoon2/plugins/appmenus.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=App%20Menus%3A%20)
 
 ## Before you start
 
 - Allow [Control of Other Apps](../using.md#permissions) to read and pick the menu items.
-
-<!-- Written by hand from here on. -->
 
 The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick "Add to Favorites". It then works from any app, and starts its own app if that is not running. "Set Keybinding…" gives it a key.
 
@@ -34,8 +34,6 @@ The list is the one of the app's own File menu, "Open Recent". It is not there f
 - an app that does not run. macOS keeps such a list for many apps, but it lets no other app read it without Full Disk Access. Spotlight knows when a file was opened, but not with which app.
 - an app without that submenu in its File menu, such as Finder, which has Recent Folders under Go.
 - an app in a language other than English, German, French, Spanish, Italian, Portuguese or Dutch, as the submenu is found by its name.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -65,11 +63,7 @@ The list is the one of the app's own File menu, "Open Recent". It is not there f
 
 [Applications](apps.md) · [Desktops](spaces.md) · [Displays](displays.md) · [Windows](windows.md) · [yabai](yabai.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `menu`.
 - `appmenus.select` with `{ app, path }`, `appmenus.openRecent` with `{ app }` (an item or a bundle id).
-
-<!-- Written by hand up to here. -->

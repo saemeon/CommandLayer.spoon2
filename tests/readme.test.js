@@ -223,6 +223,13 @@ describe("the documentation", () => {
         assert.ok(reference().includes("| `context ` | Context | [Context](plugins/context.md) |"))
     })
 
+    it("has the version of every plugin as it is now", () => {
+        const { versions, VERSIONS } = require("../tools/generate-pages.js")
+        const { versions: now, mistakes } = versions()
+        assert.deepEqual(mistakes, [])
+        assert.deepEqual(JSON.parse(read(VERSIONS)), now, "run npm run reference")
+    })
+
     it("knows the categories and the permissions that the plugins name", () => {
         const { CATEGORIES, PERMISSIONS } = require("../tools/generate-pages.js")
         for (const { name, categories, permissions } of require("../tools/lib/plugin-facts.js").shipped().plugins) {

@@ -1,8 +1,10 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/rewrite.js. -->
 
 # Rewrite
 
 Corrects, improves or shortens the selected text in its place, up to 2,000 characters. Undo in the app brings the old text back. No text leaves this Mac.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Text](../plugins/README.md#text), [AI](../plugins/README.md#ai) · [Source](../../CommandLayer.spoon2/plugins/rewrite.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Rewrite%3A%20)
 
@@ -10,8 +12,6 @@ Corrects, improves or shortens the selected text in its place, up to 2,000 chara
 
 - It needs Apple's language model: It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license.
 - Allow [Control of Other Apps](../using.md#permissions) to read the selected text and to paste the result.
-
-<!-- Written by hand from here on. -->
 
 Select a text in any app and pick "Fix Spelling and Grammar", "Improve Writing" or "Make Shorter". The answer replaces the selection after one to six seconds. Apple's language model on this Mac writes it, and no text leaves the Mac. The language of the text stays. You can add [your own](#your-own-prompts).
 
@@ -38,8 +38,6 @@ What [Apple's language model](rewrite.md) can do with the selected text is a lis
 - `keepsLength` changes nothing when the answer has other lines than the text or is much shorter or longer.
 - Each entry is a row in the launcher. A key can name one: `"command": "rewrite.text", "args": { "prompt": "More Polite" }`.
 
-<!-- Written by hand up to here. -->
-
 ## Commands
 
 | Command | Id |
@@ -60,12 +58,8 @@ Nothing. Apple's language model on this Mac does the work.
 
 [Emoji](emoji.md) · [Large Type](largetype.md) · [Maccy](maccy.md) · [QR Code](qrcode.md) · [Read Aloud](say.md) · [Selected Text](selection.md) · [Snippets](snippets.md) · [Text](text.md) · [Text from Screen](textcapture.md) · [Translate](translate.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `rewritePrompt`.
 - Context keys: `rewriteModel`.
 - `rewrite.text` with `{ item, prompt }`, an entry of `rewrite.prompts` by its title; pastes over the selection if it is still the same, else copies.
-
-<!-- Written by hand up to here. -->

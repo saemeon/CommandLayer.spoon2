@@ -1,3 +1,18 @@
+/**
+ * **Find Spoons** lists the Spoons on GitHub that carry the topic [hammerspoon2-spoon](https://github.com/topics/hammerspoon2-spoon), with what each does, and marks those you have loaded. The project [awesome-hs2](https://github.com/hugoh/awesome-hs2) collects them twice a month, and the launcher reads its data. It goes by the name, so another Spoon of the same name is marked too. A pick opens the page of the Spoon. "Copy Line for init.js", under `cmd+k`, copies the line that installs and loads it, such as `hs.spoons.use("ColorPicker", { source: "treyg/hs2-spoons" })`.
+ *
+ * - **Read the code of a Spoon before you load it.** A Spoon can do all that Hammerspoon can: read your screen, press keys, run programs. Nobody has reviewed these Spoons.
+ * - The rows are everything that was found, also examples and Spoons that awesome-hs2 has not accepted for its own page. Archived ones and those that cannot be installed are left out.
+ * - The launcher installs nothing and does not change your `init.js`. You paste the line there yourself. The page of the Spoon says whether it also needs hotkeys, settings or `start: true`.
+ * - A Spoon has no such line when its name and its folder on GitHub do not match. Its page says how to install it.
+ * - The list is fetched from GitHub when you open it, and kept for a day or until Hammerspoon reloads.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `communitySpoon` (with `url`, and `line` where the folder has the Spoon's name).
+ * - `findspoons.openPage`, `findspoons.copyLine` with `{ spoon }` (an item); the source `findspoons.list`, read from `data/catalog.json` of awesome-hs2 when its picker opens. It installs nothing.
+ */
+
 // The Spoons that awesome-hs2 (https://github.com/hugoh/awesome-hs2) finds by the GitHub topic
 // hammerspoon2-spoon, to find one and read its page. Nothing is installed: a Spoon can do all that
 // Hammerspoon can, so the person reads it first.
@@ -97,7 +112,7 @@ function plugin(cl) {
 
     const category = "Find Spoons"
     return {
-        name: "findspoons", displayName: "Find Spoons",
+        name: "findspoons", displayName: "Find Spoons", version: "0.1.0",
         description: "Lists the Spoons for Hammerspoon 2 that are on GitHub, and marks the ones you have loaded. Opens the page of one, or copies the line that loads it. Installs nothing. The list is that of awesome-hs2, by the topic hammerspoon2-spoon.",
         categories: ["The Launcher"],
         privacy: "The list is fetched from GitHub when you open it. Nothing about you is sent with the request.",

@@ -1,8 +1,10 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/screenshots.js. -->
 
 # Screenshots
 
 Takes screenshots with macOS's own tools, lists those you have with their pictures, and pastes the latest one.
+
+Version 0.1.0 · changed 2027-01-02
 
 [The Mac](../plugins/README.md#the-mac), [Files and Folders](../plugins/README.md#files-and-folders) · [Source](../../CommandLayer.spoon2/plugins/screenshots.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Screenshots%3A%20)
 
@@ -10,14 +12,10 @@ Takes screenshots with macOS's own tools, lists those you have with their pictur
 
 - Allow [Control of Other Apps](../using.md#permissions) to press macOS's own shortcuts and to paste.
 
-<!-- Written by hand from here on. -->
-
 **Screenshots** lists your screenshots, the latest first, with the actions of a file under `cmd+k`. With RichChooser 0.24 or newer it is a grid of pictures. "Paste Latest Screenshot" pastes the newest one into the app in front, as a file that you copied in Finder. It then stays on the clipboard.
 - The folder is the one that macOS saves screenshots in: press `shift+cmd+5`, then Options. Only screenshots that are still in that folder count.
 - While the small preview is in the corner of the screen, macOS has not saved the file yet, and the screenshot before it is pasted. To avoid the wait, switch "Show Floating Thumbnail" off in the same Options.
 - An app that takes no files pastes the name of the file, or nothing.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -46,11 +44,7 @@ Takes screenshots with macOS's own tools, lists those you have with their pictur
 
 [Audio Devices](audio.md) · [Bluetooth](bluetooth.md) · [Keep Awake](keepawake.md) · [Keyboard Layouts](layouts.md) · [Media](media.md) · [My IP](myip.md) · [System](system.md) · [System Settings](systemsettings.md) · [Tailscale](tailscale.md) · [VPN](vpn.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `file`.
 - `screenshots.pasteLatest`, `screenshots.showToolbar`, `screenshots.captureScreen`, `screenshots.captureSelection`, `screenshots.copyScreen`, `screenshots.copySelection`.
-
-<!-- Written by hand up to here. -->

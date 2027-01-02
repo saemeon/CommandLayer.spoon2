@@ -1,16 +1,16 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/windows.js. -->
 
 # Windows
 
 Goes to an open window. Moves and resizes the window in front: halves, thirds, fourths, sixths, full screen, next screen or your own layouts, and puts it back. Saves where all windows are, and restores it. Needs the permission to control other apps.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Apps and Windows](../plugins/README.md#apps-and-windows) · [Source](../../CommandLayer.spoon2/plugins/windows.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Windows%3A%20)
 
 ## Before you start
 
 - Allow [Control of Other Apps](../using.md#permissions) to move windows and go to one.
-
-<!-- Written by hand from here on. -->
 
 **Open Windows** lists the open windows, and a pick goes to one. "Window: Left Half" and its like move the window in front: halves, thirds, fourths (columns), sixths, corners, full height or width, full screen and the next screen. "Window: Move to Layout…" also has layouts of your own, each with its left edge, top edge, width and height as shares of the screen:
 
@@ -47,8 +47,6 @@ The arrangements are in `arrangements.json` in your folder, with the titles of t
 ## Another tool moves the windows
 
 `windows.provider` lets Rectangle, yabai, AeroSpace or Raycast move the windows. If the tool does not have a move, the launcher says so. None of them has your own layouts or puts an arrangement back. Restore is then the one of Rectangle or Raycast; yabai and AeroSpace have none.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -112,12 +110,8 @@ The arrangements are in `arrangements.json` in your folder, with the titles of t
 
 [App Menus](appmenus.md) · [Applications](apps.md) · [Desktops](spaces.md) · [Displays](displays.md) · [yabai](yabai.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `window`, `windowArrangement`.
 - Context keys: `focusedWindow`.
 - `windows.move` with `{ layout }`; `windows.restore`; `windows.saveArrangement` with `{ name }`, `windows.restoreArrangement` and `windows.deleteArrangement` with `{ arrangement }` (an item or its name), kept in `arrangements.json` of the person's folder; `windows.showControls`: the view `windows.controls`; the setting `windows.provider` sends the moves to Rectangle, yabai, AeroSpace or Raycast.
-
-<!-- Written by hand up to here. -->

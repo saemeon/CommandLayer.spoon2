@@ -1,3 +1,11 @@
+/**
+ * "Copy Local IP Address" copies the address of this Mac in your own network. "Copy Public IP Address" copies the one that websites see. For that it asks [ipify](https://www.ipify.org), and only when you pick it. `myip.service` names another website.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `myip.copyLocal`, `myip.copyPublic`, which asks `myip.service`.
+ */
+
 // The addresses of this Mac: the one in its own network, and the one that the internet sees.
 
 "use strict"
@@ -33,7 +41,7 @@ module.exports = (cl) => {
     const command = (id, title, symbol, run) => ({ id: `myip.${id}`, title, category: "My IP", keywords: ["network", "internet"], icon: { symbol }, run })
 
     return {
-        name: "myip", displayName: "My IP",
+        name: "myip", displayName: "My IP", version: "0.1.0",
         description: "Copies the IP address of this Mac: the one in your own network, or the public one. For the public one it asks the website ipify, and only when you pick that command.",
         categories: ["The Mac"],
         privacy: "Nothing, but for the public address: then the website in `myip.service` is asked, and it sees that address.",

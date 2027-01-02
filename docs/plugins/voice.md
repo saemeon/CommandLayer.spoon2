@@ -1,8 +1,10 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/voice.js. -->
 
 # Voice
 
 Runs a command that you say, or writes what you dictate into the app in front. Hold ctrl+alt+v, speak and let go; escape stops it. Give Dictate a key of its own. Needs the Spoon VoiceInput and the microphone. Your voice stays on this Mac.
+
+Version 0.1.0 · changed 2027-01-02
 
 [The Launcher](../plugins/README.md#the-launcher) · [Source](../../CommandLayer.spoon2/plugins/voice.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Voice%3A%20)
 
@@ -11,8 +13,6 @@ Runs a command that you say, or writes what you dictate into the app in front. H
 - Load the Spoon [VoiceInput](../spoons/VoiceInput.md) first.
 - Allow [Control of Other Apps](../using.md#permissions) to paste what you dictate.
 - Allow [Microphone](../using.md#permissions) to hear you.
-
-<!-- Written by hand from here on. -->
 
 Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](../configuration.md#other-spoons) in your `init.js` first. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. The key is `ctrl+alt+v`, in every app. Change it, and everything else about voice, in the settings window under **Voice**, which is there once the Spoon is loaded.
 
@@ -75,8 +75,6 @@ After an update of VoiceInput, the first press of the key builds its small progr
 
 macOS has a dictation of its own, "Start Dictation", which shows the words while you speak.
 
-<!-- Written by hand up to here. -->
-
 ## Commands
 
 | Command | What it does | Id |
@@ -109,10 +107,6 @@ Nothing. Your voice stays on this Mac.
 
 [Aliases](aliases.md) · [Ambient Context](ambient.md) · [Codicons](codicons.md) · [Context](context.md) · [Developer Tools](developer.md) · [Favorites](favorites.md) · [Find Spoons](findspoons.md) · [Forms](form.md) · [Hammerspoon Chooser](chooser.md) · [Help](help.md) · [Key Panel](keypanel.md) · [Launcher](workbench.md) · [Menu Bar](menubar.md) · [Other Spoons](spoons.md) · [Ranking](ranking.md) · [RichChooser](richchooser.md) · [Run Again](rerun.md) · [Secure Input](secureinput.md) · [Settings Window](settingswindow.md) · [States](states.md) · [Welcome](welcome.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - `voice.search`, `voice.dictate`; the matchers `voice.matchName`, `voice.matchList`, `voice.matchPrefix` with `{ text, guesses }`.
-
-<!-- Written by hand up to here. -->

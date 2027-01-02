@@ -1,8 +1,10 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/calendar.js. -->
 
 # Calendar
 
 Lists your next events and joins the video call of one. The event about to start is on top of the first list. Makes an event or a reminder from one line, lists and completes reminders, and copies when you are free. macOS asks you to allow it.
+
+Version 0.1.0 · changed 2027-01-02
 
 [Answers and Dates](../plugins/README.md#answers-and-dates) · [Source](../../CommandLayer.spoon2/plugins/calendar.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Calendar%3A%20)
 
@@ -11,8 +13,6 @@ Lists your next events and joins the video call of one. The event about to start
 - Allow [Automation](../using.md#permissions) of Calendar, to show an event there.
 - Allow [Calendars](../using.md#permissions) for your events.
 - Allow [Reminders](../using.md#permissions) to list, add and complete reminders.
-
-<!-- Written by hand from here on. -->
 
 - **Calendar** lists what is left of today and tomorrow. A pick joins the video call, or shows the event in Calendar.
 - An event that runs or starts in the next 15 minutes is the first row of the empty launcher. Return joins its video call, or shows it in Calendar. `"calendar.showNext": false` leaves it out. An event that was just added can come a moment after the list. With `quickOpen.compact` it is there once you press arrow down.
@@ -58,8 +58,6 @@ Lists your next events and joins the video call of one. The event about to start
 { "key": "ctrl+alt+f", "command": "calendar.copyFreeTimes", "args": { "days": 3 }, "global": true }
 ```
 
-<!-- Written by hand up to here. -->
-
 ## Commands
 
 | Command | What it does | Id |
@@ -100,12 +98,8 @@ Nothing. Your calendar's own account syncs as always.
 
 [Calculator](calculator.md) · [Colors](colors.md) · [Dates and Times](dates.md) · [Todoist](todoist.md) · [Units and Currencies](units.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `event` (with `start`, `meeting`), `reminder` (with `due`).
 - Context keys: item key `hasMeeting`.
 - `calendar.join`, `calendar.show` with `{ event }`, `calendar.joinNext`, `calendar.newEvent`, `calendar.copyFreeTimes` with `{ days }` (optional), `calendar.addEvent` with `{ title, start, end, allDay }` (milliseconds; the end of a whole day is the start of the next one), which opens an iCalendar file in the calendar app, `calendar.addReminder` with `{ text }`, `calendar.completeReminder` with `{ reminder }`, `calendar.allowAccess`; `host.calendar` and `host.permissions`; the source `calendar.next`, at most one event, is the first section of `root` and is drawn with what was read last.
-
-<!-- Written by hand up to here. -->

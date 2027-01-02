@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `sshHost` (with `host`).
+ * - `ssh.connect` (also takes a `remoteProject`), `ssh.connectInEditor`.
+ */
+
 // The hosts of ~/.ssh/config: connected to by ssh in the terminal, or opened as a remote
 // window in the editor.
 
@@ -130,7 +137,7 @@ function plugin(cl) {
     const question = { placeholder: "Which host", empty: "No hosts in ~/.ssh/config" }
 
     return {
-        name: "ssh", displayName: "SSH Hosts",
+        name: "ssh", displayName: "SSH Hosts", version: "0.1.0",
         description: "Lists the hosts in ~/.ssh/config. Connects to one with ssh in the terminal, or opens it as a remote window in the editor.",
         categories: ["Developer Tools"],
         privacy: "ssh connects to the host that you pick.",

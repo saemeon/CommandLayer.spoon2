@@ -1,3 +1,17 @@
+/**
+ * ## The open document
+ *
+ * `cmd+.` also lists the file that is open in the window in front, such as a PDF in Preview. All actions of a file work on it, without a way through Finder: copy its path, show it in Finder, send it, or open it with another app.
+ *
+ * "Copy Path", "Copy", "Reveal in Finder", "Quick Look", "Open in Editor", "Open in Terminal" and "Open With…" take it by themselves, also on [a key of their own](../configuration.md#keys). In Finder they take what is selected there. To take another file, find it with `cmd+p` and press `cmd+k`. "Rename…", "Move to…" and "Compress" take the open document only from `cmd+.`.
+ *
+ * The app has to tell macOS which file it shows, and not every app does. Nothing is listed for such an app, for a new document that is not saved, for a web page, and for the folder of a terminal.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - The `context ` picker (`cmd+.`): the items of `finderSelection`, `activeTab`, `selectedText`, `openDocument` and `focusedWindow`; a pick opens the actions.
+ */
+
 // What the world points at now, as rows: what is selected in Finder, the page in front, the
 // selected text, the open document and the window in front. The commands on each come from the other plugins.
 
@@ -30,7 +44,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "context", displayName: "Context",
+        name: "context", displayName: "Context", version: "0.1.0",
         description: "Lists what you can do with what is in front of you: the files selected in Finder, the web page, the selected text, the open document and the window. Press cmd+. in the launcher to open it.",
         categories: ["The Launcher"],
         permissions: { "Control of Other Apps": "to read the selected text and the open document" },

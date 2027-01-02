@@ -1,3 +1,12 @@
+/**
+ * Type `5 miles to km` or `20 usd to chf`, and the result is a row. "Update Exchange Rates" gets the rates of today.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `number`.
+ * - The source `units.answer` in the root; `units.updateRates`.
+ */
+
 // Units and currencies typed into the launcher, answered by qalc as one row that can be copied.
 
 "use strict"
@@ -34,7 +43,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "units", displayName: "Units and Currencies",
+        name: "units", displayName: "Units and Currencies", version: "0.1.0",
         description: "Converts what you type in the launcher, such as 5 miles to km or 20 usd to chf. Pick the row to copy the result. The command line tool qalc works it out on this Mac, with the exchange rates of its last update.",
         categories: ["Answers and Dates"],
         privacy: "Nothing but a request for the exchange rates when you update them.",

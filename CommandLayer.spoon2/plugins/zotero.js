@@ -1,3 +1,14 @@
+/**
+ * **Zotero Library** shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. Return shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
+ *
+ * Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applications on this computer to communicate with Zotero". The launcher only reads your library. Group libraries are not searched.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `zoteroItem` (with `itemType`, `citationKey`, `doi`, `link`, `pdf`).
+ * - `zotero.showItem`, `zotero.openPdf`, `zotero.copyCitationKey`, `zotero.copyReference`, `zotero.copyDoi`, `zotero.copyLink` with `{ item }`; on a row only. `zotero.showPaper` with `{ paper }` shows a paper of `lib/papers.js`. The sources `zotero.typedPaper` (in the root) and `zotero.paper` (in the picker `papers`) give the item of a DOI or an arXiv number.
+ */
+
 // The items of your Zotero library, through the local API of the running app. It only reads.
 
 "use strict"
@@ -123,7 +134,7 @@ function plugin(cl) {
     const copy = (field) => ({ item }) => cl.executeCommand("system.copy", { text: item[field] })
 
     return {
-        name: "zotero", displayName: TITLE,
+        name: "zotero", displayName: TITLE, version: "0.1.0",
         description: "Finds items in your Zotero library by title, author, year or citation key. Shows one in Zotero, opens its PDF, and copies its citation key, DOI or reference. Zotero has to run and to allow other programs: Settings > Advanced.",
         categories: ["Notes and Papers"],
         links: { Zotero: "https://www.zotero.org" },

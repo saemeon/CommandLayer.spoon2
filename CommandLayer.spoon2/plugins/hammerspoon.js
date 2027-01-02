@@ -1,9 +1,15 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `hammerspoon.reload`, `hammerspoon.openConsole`, `hammerspoon.openSettings` (its own menu item, as there is no call), `hammerspoon.openConfigFolder`.
+ */
+
 // Hammerspoon 2 itself: reload it, open its console, its settings and its config folder.
 
 "use strict"
 
 module.exports = (cl) => ({
-    name: "hammerspoon", displayName: "Hammerspoon",
+    name: "hammerspoon", displayName: "Hammerspoon", version: "0.1.0",
     description: "Reloads Hammerspoon, and opens its console, its settings and the folder with its files.",
     categories: ["Your Own Entries"],
     links: { Hammerspoon: "https://github.com/Hammerspoon/hammerspoon2" },

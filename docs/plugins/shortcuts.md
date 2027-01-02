@@ -1,12 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/shortcuts.js. -->
 
 # Shortcuts
 
 Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Starts a Focus of macOS for a time, through a shortcut that you make and whose name starts with Focus, such as Focus Work.
 
-[Your Own Entries](../plugins/README.md#your-own-entries) · [Source](../../CommandLayer.spoon2/plugins/shortcuts.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Shortcuts%3A%20)
+Version 0.1.0 · changed 2027-01-02
 
-<!-- Written by hand from here on. -->
+[Your Own Entries](../plugins/README.md#your-own-entries) · [Source](../../CommandLayer.spoon2/plugins/shortcuts.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Shortcuts%3A%20)
 
 ## Start a Focus
 
@@ -27,8 +27,6 @@ To end a Focus early, make a shortcut "End Focus Work" with the action Set Focus
 
 By voice, say "start focus", then pick. To say the name of a shortcut, such as "shortcut end focus work", add `"shortcut": "shortcuts"` to `voice.lists`, beside [the words that are there](voice.md).
 
-<!-- Written by hand up to here. -->
-
 ## Commands
 
 | Command | What it does | Id |
@@ -46,11 +44,7 @@ By voice, say "start focus", then pick. To say the name of a shortcut, such as "
 
 [AppleScript](applescript.md) · [Fortune](fortune.md) · [Hammerspoon](hammerspoon.md) · [Raycast](raycast.md) · [Shell Commands](shell.md) · [URL Handler](urlhandler.md) · [Your Actions](actions.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `shortcut`.
 - `shortcuts.run` with `{ shortcut }` (a name or a row), `shortcuts.startFocus` with `{ focus, length }` (a shortcut named `Focus …`, which gets the end as text on its input, such as `2027-01-31 09:05`), the source `shortcuts.focuses`.
-
-<!-- Written by hand up to here. -->

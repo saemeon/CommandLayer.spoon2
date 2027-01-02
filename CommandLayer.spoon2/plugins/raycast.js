@@ -1,3 +1,11 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `raycastCommand`.
+ * - Context keys: `raycastInstalled`.
+ * - `raycast.open` with `{ target, title, fallbackText }`; rows from `raycast.commands` and `raycast.scriptDirectories`.
+ */
+
 // Raycast as a destination: its deeplinks as rows, and its script commands, which Raycast runs.
 
 "use strict"
@@ -93,7 +101,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "raycast", displayName: "Raycast",
+        name: "raycast", displayName: "Raycast", version: "0.1.0",
         description: "Runs the Raycast commands that you list in the settings, and the script commands in your folders.",
         categories: ["Your Own Entries"],
         links: { Raycast: "https://www.raycast.com" },

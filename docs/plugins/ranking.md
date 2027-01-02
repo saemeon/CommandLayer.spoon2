@@ -1,14 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/ranking.js. -->
 
 # Ranking
 
 Orders the rows by how well they match and by what you used. Press cmd+k on a row and pick Reset Ranking to forget its use.
 
+Version 0.1.0 · changed 2027-01-02
+
 [The Launcher](../plugins/README.md#the-launcher) · [Source](../../CommandLayer.spoon2/plugins/ranking.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Ranking%3A%20)
-
-<!-- Written by hand from here on. -->
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -32,10 +30,6 @@ Orders the rows by how well they match and by what you used. Press cmd+k on a ro
 
 [Aliases](aliases.md) · [Ambient Context](ambient.md) · [Codicons](codicons.md) · [Context](context.md) · [Developer Tools](developer.md) · [Favorites](favorites.md) · [Find Spoons](findspoons.md) · [Forms](form.md) · [Hammerspoon Chooser](chooser.md) · [Help](help.md) · [Key Panel](keypanel.md) · [Launcher](workbench.md) · [Menu Bar](menubar.md) · [Other Spoons](spoons.md) · [RichChooser](richchooser.md) · [Run Again](rerun.md) · [Secure Input](secureinput.md) · [Settings Window](settingswindow.md) · [States](states.md) · [Voice](voice.md) · [Welcome](welcome.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - The ranker, and `ranking.reset` for one row and `ranking.resetAll`.
-
-<!-- Written by hand up to here. -->

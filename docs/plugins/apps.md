@@ -1,12 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/apps.js. -->
 
 # Applications
 
 Finds your installed applications with Spotlight, and opens one or switches to it. Press cmd+k to hide, quit, force quit or restart one, or to show it in Finder.
 
-[Apps and Windows](../plugins/README.md#apps-and-windows) · [Source](../../CommandLayer.spoon2/plugins/apps.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Applications%3A%20)
+Version 0.1.0 · changed 2027-01-02
 
-<!-- Written by hand from here on. -->
+[Apps and Windows](../plugins/README.md#apps-and-windows) · [Source](../../CommandLayer.spoon2/plugins/apps.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Applications%3A%20)
 
 These commands take the app in front. `cmd+k` on an app that runs has them too.
 
@@ -17,8 +17,6 @@ These commands take the app in front. `cmd+k` on an app that runs has them too.
 Quit and Restart ask first, unless you switch `apps.confirmQuit` off. Force Quit always asks.
 
 "Quit All Apps…" quits every app that has an icon in the Dock, and "Quit All but This…" all but the one you picked. Both always ask first. They leave Finder and Hammerspoon running, and each app can still ask to save.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -47,12 +45,8 @@ Quit and Restart ask first, unless you switch `apps.confirmQuit` off. Force Quit
 
 [App Menus](appmenus.md) · [Desktops](spaces.md) · [Displays](displays.md) · [Windows](windows.md) · [yabai](yabai.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `app`.
 - Context keys: `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning`.
 - `apps.open`, `apps.toggle`, `apps.quit`, `apps.restart`, `apps.forceQuit`, `apps.hideOthers`, `apps.quitAllButThis` with `{ app }`, `apps.quitAll`.
-
-<!-- Written by hand up to here. -->

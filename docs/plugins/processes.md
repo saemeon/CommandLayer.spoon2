@@ -1,16 +1,14 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/processes.js. -->
 
 # Processes
 
 Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list shows which program listens on which port.
 
+Version 0.1.0 · changed 2027-01-02
+
 [Developer Tools](../plugins/README.md#developer-tools), [The Mac](../plugins/README.md#the-mac) · [Source](../../CommandLayer.spoon2/plugins/processes.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Processes%3A%20)
 
-<!-- Written by hand from here on. -->
-
 **Ports** lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -38,11 +36,7 @@ Lists the running processes, the busiest first, and keeps the list up to date. Q
 
 [Docker](docker.md) · [DuckDB](duckdb.md) · [Editor](editor.md) · [Git](git.md) · [GitHub](github.md) · [Homebrew](brew.md) · [lazygit](lazygit.md) · [SSH Hosts](ssh.md) · [Tasks](tasks.md) · [Terminal](terminal.md) · [tldr](tldr.md) · [uv](uv.md) · [VS Code](vscode.md) · [VS Code Bridge](vscodebridge.md) · [WezTerm](wezterm.md) · [Zellij](zellij.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `process` (with `pid`, and `port` in the list of ports).
 - `processes.quit`, `processes.forceQuit` with `{ process }`.
-
-<!-- Written by hand up to here. -->

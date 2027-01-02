@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `canHaveKeybinding`, `canConfigureCommand`, `canConfigurePlugin`.
+ * - `settingswindow.open`, `settingswindow.setKeybinding`, `settingswindow.configureCommand` and `settingswindow.configurePlugin` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own, which gives `true` once it is written; it alone writes the person's files, through `lib/jsoncedit.js`.
+ */
+
 // The settings window: the lists of the launcher and every declared setting, changed in the person's
 // own files. The page only shows; what it may change is decided here.
 
@@ -419,7 +426,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "settingswindow", displayName: "Settings Window",
+        name: "settingswindow", displayName: "Settings Window", version: "0.1.0",
         description: "A window with every setting, list and key. It writes your changes to settings.json and keybindings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
         categories: ["The Launcher"],
         needed: true,

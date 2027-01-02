@@ -1,3 +1,13 @@
+/**
+ * **Do What I Say** takes a sentence that names no command, such as "make it darker". Words that several names have, such as "screen", open the search. Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also pick "Do What I Say" and type the sentence.
+ *
+ * You see what was picked before it runs. Press return, or say it as above. `"fm.askFirst": false` runs it at once.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `fm.run` with `{ text }`, a sentence in any words; the matcher `fm.match` with `{ text }`.
+ */
+
 // A whole sentence instead of a command's name, in your own words: Apple's language model on this Mac
 // picks the command. `fm` is its command line tool, which comes with macOS 27. An experiment.
 
@@ -53,7 +63,7 @@ module.exports = Object.assign((cl) => {
     const run = async ({ text }, ctx) => { await sentence.follow(cl, { text }, { matchers: [spoken.matchName.bind(null, cl), match].map((matcher) => (said) => matcher(said, ctx)) }) }
 
     return {
-        name: "fm", displayName: "Do What I Say",
+        name: "fm", displayName: "Do What I Say", version: "0.1.0",
         description: "Runs the command that you describe in your own words, such as make it darker. Apple's language model on this Mac finds it. You see the command before it runs. Nothing leaves this Mac.",
         categories: ["AI", "The Launcher"],
         privacy: "Nothing. Apple's language model on this Mac does the work.",

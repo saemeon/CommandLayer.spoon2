@@ -1,12 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/shell.js. -->
 
 # Shell Commands
 
 Puts your own command lines into the launcher. Each one that you name in the settings is a row that runs, or a list of the lines it prints. They run in the background, without a terminal window.
 
-[Your Own Entries](../plugins/README.md#your-own-entries) · [Source](../../CommandLayer.spoon2/plugins/shell.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Shell%20Commands%3A%20)
+Version 0.1.0 · changed 2027-01-02
 
-<!-- Written by hand from here on. -->
+[Your Own Entries](../plugins/README.md#your-own-entries) · [Source](../../CommandLayer.spoon2/plugins/shell.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Shell%20Commands%3A%20)
 
 ```json
 "shell.commands": [
@@ -40,8 +40,6 @@ Each line that the command prints is a row.
 - A key opens a list with `"command": "shell.pickFromList", "args": { "list": "Papers" }`.
 - A list has 1000 rows at most.
 
-<!-- Written by hand up to here. -->
-
 ## Settings
 
 | Setting | Default | What it does |
@@ -53,11 +51,7 @@ Each line that the command prints is a row.
 
 [AppleScript](applescript.md) · [Fortune](fortune.md) · [Hammerspoon](hammerspoon.md) · [Raycast](raycast.md) · [Shortcuts](shortcuts.md) · [URL Handler](urlhandler.md) · [Your Actions](actions.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `shellCommand`, `shellList`, `shellLine` (with `text`).
 - `shell.pickFromList` with `{ list, line }`, a list of `shell.lists` by its title; `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it.
-
-<!-- Written by hand up to here. -->

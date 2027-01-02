@@ -1,3 +1,11 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `claudeSession` (with `path`, `app`).
+ * - Context keys: `claudeDesktop`.
+ * - `claude.goToSession` with `{ session }`, `claude.newSession` with `{ place }`, `claude.ask` with `{ query }`.
+ */
+
 // Claude: the running sessions of Claude Code, a new one in a project, and questions, which open in
 // Claude's app or in its command line tool. The conversation is theirs; nothing is shown here.
 
@@ -74,7 +82,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "claude", displayName: "Claude",
+        name: "claude", displayName: "Claude", version: "0.1.0",
         description: "Asks Claude what you type, or what AI asks about a selected text: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.",
         categories: ["AI"],
         privacy: "Your question goes to Anthropic, through Claude's app or Claude Code.",

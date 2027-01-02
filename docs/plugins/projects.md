@@ -1,14 +1,12 @@
-<!-- Made by tools/generate-pages.js (npm run reference). Only what is between two marks is written by hand. -->
+<!-- Made by tools/generate-pages.js (npm run reference). Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/projects.js. -->
 
 # Projects
 
 Lists the folders you work in, and opens one in the editor or with another command. They are the recent folders of VS Code, the folders that zoxide counts, and the git repositories in folders you name.
 
+Version 0.1.0 · changed 2027-01-02
+
 [Files and Folders](../plugins/README.md#files-and-folders) · [Source](../../CommandLayer.spoon2/plugins/projects.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Projects%3A%20)
-
-<!-- Written by hand from here on. -->
-
-<!-- Written by hand up to here. -->
 
 ## Commands
 
@@ -36,11 +34,7 @@ Lists the folders you work in, and opens one in the editor or with another comma
 
 [Collection](collection.md) · [Files](files.md) · [Images](sips.md) · [New](new.md) · [Open and Save Dialogs](filedialog.md) · [PDF](pdf.md) · [Text Search](grep.md) · [Video](video.md) · [zoxide](zoxide.md)
 
-<!-- Written by hand from here on. -->
-
 ## For keys and plugins of your own
 
 - Kinds of rows: `project`, `remoteProject`.
 - `projects.open`.
-
-<!-- Written by hand up to here. -->
