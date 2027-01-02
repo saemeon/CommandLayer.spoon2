@@ -15,6 +15,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.1.1 (2027-01-02): Says "command" where it said "action".
  *
  * ## For keys and plugins of your own
@@ -77,18 +78,18 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "collection", displayName: "Collection", version: "0.1.1",
+        name: "collection", displayName: "Collection", version: "0.1.2",
         description: "Collects files and folders from different places, and runs one command on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads.",
         categories: ["Files and Folders"],
         commands: [
             {
                 // Back to the list, to take the next one.
                 id: "collection.add", title: "Add to Collection", category: "Collection", keywords: ["collect", "gather", "basket"], icon: { symbol: "plus.circle" }, after: "back",
-                args: { target: { kind: ["file", "folder", "project"], canPickMany: true, when: "!inCollection", pick: "files", current: "finderSelection", preferCurrent: true, placeholder: "Which file" } }, run: add,
+                args: { target: { kind: ["file", "folder"], canPickMany: true, when: "!inCollection", pick: "files", current: "finderSelection", preferCurrent: true, placeholder: "Which file" } }, run: add,
             },
             {
                 id: "collection.remove", title: "Remove from Collection", category: "Collection", icon: { symbol: "minus.circle" }, palette: false, after: "back",
-                args: { target: { kind: ["file", "folder", "project"], canPickMany: true, when: "inCollection" } },
+                args: { target: { kind: ["file", "folder"], canPickMany: true, when: "inCollection" } },
                 run: ({ target }) => { const own = ownPaths(target); change(paths().filter((path) => !own.includes(path))) },
             },
             {

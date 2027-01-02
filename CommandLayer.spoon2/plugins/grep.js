@@ -7,6 +7,10 @@
  * type garden
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a folder.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `textMatch` (with `path`, `line`).
@@ -114,7 +118,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "grep", displayName: "Text Search", version: "0.1.0",
+        name: "grep", displayName: "Text Search", version: "0.1.1",
         description: "Pick Search In… and a folder, and search the text of its files as you type, from three letters on. A line you pick opens in the editor. Hidden files and those that .gitignore names are left out.",
         categories: ["Files and Folders"],
         links: { ripgrep: "https://github.com/BurntSushi/ripgrep" },
@@ -130,7 +134,7 @@ function plugin(cl) {
             id: "grep.searchIn", title: "Search In…", category: "Text", icon: { symbol: "text.magnifyingglass" },
             args: {
                 place: {
-                    kind: ["file", "folder", "project"], options: roots, pick: ["projects", "files"],
+                    kind: ["file", "folder"], options: roots, pick: ["projects", "files"],
                     current: "finderSelection", preferCurrent: true, placeholder: "Search in which folder or file",
                 },
                 match: { pick: "grep.search", placeholder: "Text to search" },

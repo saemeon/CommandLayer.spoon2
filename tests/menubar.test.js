@@ -2,14 +2,14 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { setup, plugin } = require("./fakehost.js")
+const { setup, tick, plugin } = require("./fakehost.js")
 
 /** The launcher with a menu bar that keeps what it was given; `settle` runs the timers. */
-function launcher(settings = null) {
+function launcher(settings = null, more = []) {
     const timers = []
     const bar = { shown: null, hidden: 0 }
     const restarts = []
-    const made = setup(["workbench", "menubar"].map(plugin), {
+    const made = setup([...["workbench", "menubar"].map(plugin), ...more], {
         settings,
         services: {
             after: (seconds, fn) => { timers.push(fn) }, restart: () => restarts.push(1),
@@ -74,6 +74,36 @@ describe("menubar", () => {
         kernel.start()
         settle()
         assert.equal(shows, 1)
+    })
+
+    it("is an hourglass while a command runs, also one that fails, and lists it", async () => {
+        const ends = []
+        const slow = () => ({ name: "slow", commands: [
+            { id: "slow.go", title: "Go…", run: (args, ctx, signal) => new Promise((resolve, reject) => { ends.push({ resolve, reject, signal }) }) },
+            { id: "slow.stop", title: "Stop Me", cancellable: true, run: (args, ctx, signal) => new Promise((resolve, reject) => { signal.addEventListener("abort", () => reject(new Error("aborted"))) }) },
+            { id: "slow.quick", title: "Quick", run() {} },
+        ] })
+        const { settle, bar, titles, kernel, host } = launcher(null, [slow])
+        settle()
+        const shown = [bar.shown]
+        kernel.executeCommand("slow.quick")
+        kernel.executeCommand("slow.go")
+        settle()
+        assert.deepEqual([bar.shown.symbol, titles().slice(0, 2)], ["hourglass", ["Running…", "-"]])
+        bar.shown.entries()[0].run()
+        for (let i = 0; i < 5; i++) await tick()
+        assert.deepEqual(host.view.rows.map(({ label, description, enabled }) => [label, description, enabled]), [["Go", "Just started · Cannot be stopped", false]])
+        kernel.hide()
+        kernel.executeCommand("slow.stop")
+        ends[0].reject(new Error("broken"))
+        await tick()
+        await tick()
+        assert.equal(bar.shown.symbol, "hourglass", "another one still runs")
+        kernel.executeCommand("workbench.showRunning")
+        for (let i = 0; i < 5; i++) await tick()
+        await host.pick("Stop Me")
+        for (let i = 0; i < 5; i++) await tick()
+        assert.deepEqual([bar.shown.symbol, host.alerts], [shown[0].symbol, ["Could not run Go…: broken", "Stopped: Stop Me"]])
     })
 
     it("goes away with the launcher", () => {

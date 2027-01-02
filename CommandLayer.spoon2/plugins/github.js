@@ -6,6 +6,10 @@
  * type launcher
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a link.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `url`.
@@ -160,7 +164,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "github", displayName: "GitHub", version: "0.1.0",
+        name: "github", displayName: "GitHub", version: "0.1.1",
         description: "Lists your GitHub repositories, pull requests and issues, and those of a repository you choose. Opens them in the browser and clones repositories. Sign in once with gh auth login.",
         categories: ["Developer Tools"],
         privacy: "`gh` asks GitHub with your account.",
@@ -175,7 +179,7 @@ function plugin(cl) {
             {
                 // Only on a row: the palette has git.clone, which asks for any repository.
                 id: "github.cloneRepository", title: "Clone Repository…", category: "GitHub", icon: { symbol: "square.and.arrow.down" }, palette: false,
-                args: { repository: { kind: ["url", "tab"], when: "githubRepository", pick: "github.myRepositories", placeholder: "Which repository" } },
+                args: { repository: { kind: "url", when: "githubRepository", pick: "github.myRepositories", placeholder: "Which repository" } },
                 run: clone,
             },
         ],

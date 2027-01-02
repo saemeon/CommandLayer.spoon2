@@ -1,26 +1,11 @@
 /**
- * Name a command line in the settings, and it is a row that runs it. It can also fill a list:
+ * A list can have the lines that a command prints as its rows:
  *
  * ```launcher
  * # Type papers, and each line that a command prints is a row
  * type papers bees
  * press down
  * ```
- *
- * ```json
- * "shell.commands": [
- *     { "title": "Flush DNS", "cmd": "dscacheutil -flushcache" },
- *     { "title": "Count Words", "cmd": "echo ${selectedText} | wc -w" },
- *     { "title": "Disk Usage", "cmd": "du -sh ~/${pick:Desktop,Documents,Downloads}/*", "output": "window" },
- *     { "title": "Look Up a Host", "cmd": "dig +short ${input:Which host}", "output": "window" }
- * ]
- * ```
- *
- * - A [placeholder](../configure/entries.md#placeholders) is written as one quoted word, so that no text can run as a command. Do not put quotes around it. Inside quotes, backticks, a comment, `$((…))` or a here-document the command does not run, and the launcher says so.
- * - `cmd` can also be a list: a program and its arguments, which no shell reads. Then a placeholder is put in as it is. So never put one into code, as in `["python3", "-c", "…"]`, `["osascript", "-e", "…"]` or the line for `ssh`: its text could run there. Give it as one more argument, which the code reads.
- * - `output`: `"alert"` shows the last line for a moment, `"window"` all of it. When the command fails, the last line of its error is shown.
- *
- * A command with more than one question asks them together, in a small window. `return` runs it, `escape` leaves it. `"form.enabled": false` asks one after the other in the launcher.
  *
  * ## Lists from a command line
  *
@@ -39,6 +24,7 @@
  * - `command` and `args` run something else with the row. `${line}` is the row's line. In a `cmd` it is one quoted word. `args` can also ask, with `${input:Name}`; the `cmd` of the list cannot, as it also runs while you type.
  * - A key opens a list with `"command": "shell.pickFromList", "args": { "list": "Papers" }`.
  * - A list has 1000 rows at most.
+ * - In `cmd`, a [placeholder](../configure/entries.md#placeholders) is written as one quoted word, so that no text can run as a command. Do not put quotes around it. Inside quotes, backticks, a comment, `$((…))` or a here-document the command does not run, and the launcher says so.
  *
  * ### Rows with a title and an icon
  *
@@ -79,15 +65,54 @@
  *
  * With `shell.pickFromList` as its `command`, a picked row opens the list that `args` names. There `${from}` is that row, in `cmd` and in `args`, and `${from.subtitle}` is a part of it. A list with `${from}` is not in the first list, as it needs that row.
  *
+ * ## A command line that is a row of its own
+ *
+ * That is a [task](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html), in the file `tasks.json`, which `Open User Tasks` opens. The setting `shell.commands`, which had such command lines before, has ended. This is how you move an entry:
+ *
+ * ```jsonc
+ * { "title": "Site Size", "cmd": "du -sh .", "cwd": "~/Code/site" }
+ * ```
+ *
+ * is now in the list `tasks`:
+ *
+ * ```jsonc
+ * { "label": "Site Size", "type": "shell", "command": "du -sh .", "options": { "cwd": "~/Code/site" }, "presentation": { "reveal": "never" } }
+ * ```
+ *
+ * | In `shell.commands` | In the task |
+ * |---|---|
+ * | `title` | `label` |
+ * | `cmd`, a text | `"type": "shell"` and `command` |
+ * | `cmd`, a list | `"type": "process"`, the first text as `command` and the others as `args` |
+ * | `cwd` | `"options": { "cwd": "…" }` |
+ * | `"output": "alert"`, or none | `"presentation": { "reveal": "never" }` |
+ * | `"output": "window"` | No `presentation`: a terminal shows all of it. For the window from before, see below |
+ * | `${selectedText}`, `${clipboard}`, `${date}` and other placeholders | The same |
+ * | `${input:Which host}` | `${input:host}`, with `{ "id": "host", "type": "promptString", "description": "Which host" }` in the list `inputs` of the file |
+ * | `${pick:one,two}` | `${input:which}`, with `{ "id": "which", "type": "pickString", "description": "Which one", "options": ["one", "two"] }` in `inputs` |
+ *
+ * - The answer to a question goes into the command line as you typed it, as in VS Code. If it can have spaces, put quotes around `${input:host}`.
+ * - With `${selectedText}`, `${file}` or `${url}`, a task is about such an item. If there is none, it asks for it or does not run.
+ *
+ * A window in place of the terminal is `shell.run`, as a task of the launcher:
+ *
+ * ```jsonc
+ * { "label": "Disk Usage", "type": "commandLayer", "command": "shell.run", "args": { "cmd": "du -sh ~/Documents/*", "title": "Disk Usage", "output": "window" } }
+ * ```
+ *
+ * `shell.run` also works with a key. Its `cmd` can be a text or a list: a program and its arguments, which no shell reads. In a list a placeholder is put in as it is. So never put one into code, as in `["python3", "-c", "…"]`, `["osascript", "-e", "…"]` or the line for `ssh`: its text could run there. Give it as one more argument, which the code reads. When the command asks more than one question, they are together in a small window. `"form.enabled": false` asks one after the other in the launcher.
+ *
  * ## Changelog
  *
+ * - 0.4.0 (2027-01-02): The setting `shell.commands` has ended. Its entries are tasks now, and this page says how to move one.
+ * - 0.3.1 (2027-01-02): A line of a list also has the commands for a text, such as Copy.
  * - 0.3.0 (2027-01-02): A list can have rows from JSON, search while you type with `${query}`, and lead to another list. One that fails says so in its place. `${line}` in the `cmd` of a list is a problem that is shown.
  * - 0.2.1 (2027-01-02): When a command line fails, the message has the last line of the error.
  * - 0.2.0 (2027-01-02): The `args` of a list can ask a question. One in its `cmd` is a problem that is shown.
  *
  * ## For keys and plugins of your own
  *
- * - Kinds of rows: `shellCommand`, `shellList`, `shellLine` (with `text`, and the JSON of the row as `fields`).
+ * - Kinds of rows: `shellList`, `shellLine` (with `text`, and the JSON of the row as `fields`).
  * - `shell.pickFromList` with `{ list, line, from }`, a list of `shell.lists` by its title, and the row of the list before; `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it.
  */
 
@@ -170,14 +195,6 @@ function plugin(cl) {
         const said = lastLine(result.stdout)
         if (said) cl.alert(title ? `${title}: ${said}` : said)
         return result
-    }
-
-    // The person's own commands, each a row that runs `shell.run` with what the setting gives.
-    function rows() {
-        return cl.setting("commands").map((entry) => ({
-            kind: "shellCommand", id: entry.title, label: entry.title, description: "Shell command",
-            command: "shell.run", args: { cmd: entry.cmd, title: entry.title, cwd: entry.cwd, output: entry.output },
-        }))
     }
 
     // ----- lists: each line that a command line prints is a row -----
@@ -293,13 +310,11 @@ function plugin(cl) {
     })
 
     return {
-        name: "shell", displayName: "Shell Commands", version: "0.3.0",
-        description: "Puts your own command lines into the launcher. Each one that you name in the settings is a row that runs, or a list of the lines it prints. They run in the background, without a terminal window.",
+        name: "shell", displayName: "Shell Commands", version: "0.4.0",
+        description: "Makes lists of your own, each from what a command line prints. Also runs a command line in the background for a key or another entry, without a terminal window. A command line that is a row of its own is a task.",
         categories: ["Your Own Entries"],
+        endedSettings: { "shell.commands": "each entry is a task in tasks.json now. Write its title as label, cmd as a command of the type shell, and cwd in options. The page of Shell Commands shows how, also for output and questions" },
         configuration: {
-            commands: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "cmd"], properties: { title: { type: "string", description: "The name of the row." }, cmd: { description: "A text for zsh, or a list that is run as it is.", type: ["string", "array"], minItems: 1, items: { type: "string" }, editPresentation: "multilineText" }, cwd: { type: "string", description: "The folder it runs in." },
-                output: { type: "string", enum: ["alert", "window"], default: "alert", enumDescriptions: ["Its last line, for a moment.", "All of it, in a window."], description: "How what it says is shown." },
-            } }, default: [], description: "Your own commands. ${key} in cmd is a context key, such as ${selectedText} or ${clipboard}, and is one quoted word, so put no quotes around it; ${date} is today; ${input:Which branch} asks you for a text and ${pick:one,two} for a choice." },
             lists: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "cmd"], properties: {
                 title: { type: "string", description: "The name of the list." }, cmd: { type: "string", description: "A text for zsh. Each line that it prints is a row, or each item of its JSON. With ${query}, it runs for each text that you type.", editPresentation: "multilineText" }, cwd: { type: "string", description: "The folder it runs in." },
                 prefix: { type: "string", description: "Typed first, it shows the rows of the list. A word ends with a space." },
@@ -307,12 +322,12 @@ function plugin(cl) {
                 args: { type: "object", description: "What command gets. ${line} is the picked row, ${line.subtitle} a part of its JSON, and ${input:Name} asks you for a text." },
             } }, default: [], description: "Lists of your own, each from a command line such as ls -d ~/Papers/*.pdf." },
         },
+        kinds: { shellLine: "text" },
         commands: [
             { id: "shell.run", run },
             { id: "shell.pickFromList", run: pickFromList, args: { list: { kind: "shellList", pick: "shell.lists" }, line: { pick: ["shell.list", "shell.search"], placeholder: "Pick a row", empty: "No rows" } } },
         ],
         sources: {
-            "shell.commands": { mode: "list", pickers: ["root"], rows },
             "shell.lists": { mode: "list", pickers: ["root"], rows: listRows },
             "shell.list": { mode: "list", rows: rowsOfList },
             "shell.search": { mode: "search", delay: SEARCH_SECONDS, rows: searchList },

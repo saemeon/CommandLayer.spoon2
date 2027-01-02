@@ -20,9 +20,9 @@ Change everything in a window, or in the files that it writes. Both are the same
 
 - The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
 - `Set Keybinding…`, one of the commands on a row (`cmd+k`), opens the window at that row. `Configure Command` and `Configure Extension` open it at a command and at the plugin that brings it.
-- An entry of a list, such as a link or a shell command, is one row. Click it to edit it.
+- An entry of a list, such as a link or a task, is one row. Click it to edit it.
 - The pages of the plugins [Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) and [Snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) show your entries as rows too, and write into their files.
-- A mistake in your files is counted at the top and shown at its setting. A mistake in [what a command requires](requirements.md) is only under `Show Problems`, as the window has no field for that yet.
+- A mistake in your files is counted at the top and shown at its setting. A mistake in [what a command requires](entries.md#what-a-command-requires) is only under `Show Problems`, as the window has no field for that yet.
 
 When you change something, the window writes it into your files:
 
@@ -73,7 +73,7 @@ The launcher reloads the files when they are saved and shows mistakes in one ale
 
 A profile is a set of settings, keys, tasks and snippets with a name, such as Work, as in VS Code. What you have at the start is the profile Default.
 
-- `New Profile…` makes one and changes to it. It asks what to start from, and can make the launcher more like Raycast, Alfred, Spotlight or VS Code: its look, its keys and its order of the rows.
+- `New Profile…` makes one and changes to it. It asks what to start from, and can make the launcher more like Raycast, Alfred, Spotlight or VS Code: its look, its keys and its order of the rows. [What changes for each](../start/coming-from.md#make-the-launcher-feel-like-the-other-tool).
 - `Switch Profile…` changes to another one. You can also give a profile [a key](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html#more-about-profiles).
 - The files of Work are in `profiles/Work/`. While it is active, the settings window and `Open Settings (JSON)` change those.
 
@@ -87,7 +87,7 @@ The [files](#files) can lie in a repository of your dotfiles, so that every Mac 
 |---|---|
 | `settings.json`, with your links, favourites and aliases | `state.json`: the rows you used and the texts you typed, also in the folder of a profile |
 | `keybindings.json` | `arrangements.json`: saved [window arrangements](https://saemeon.github.io/CommandLayer.spoon2/plugin-windows.html#all-windows-at-once), which name the displays of this Mac and the titles of its windows |
-| `tasks.json`, `snippets/`, `profiles/`, `sites/`, `templates/` and `plugins/` | `settings.schema.json` and `tasks.schema.json`: the launcher writes them anew when it loads |
+| `tasks.json`, `snippets/`, `profiles/`, `sites/`, `templates/` and `plugins/` | `settings.schema.json`, `tasks.schema.json` and `status.json`: the launcher writes them anew when it loads |
 | | Which [profile](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) is active |
 | | [Keys and tokens](#keys-and-tokens), in the Keychain. Set them on each Mac |
 | | The [permissions](../start/install.md#permissions) of macOS, the right-click menu, and the folders whose tasks you allowed |
@@ -96,6 +96,7 @@ The launcher writes the files in the right column into the same folder, so name 
 
 ```
 state.json
+status.json
 arrangements.json
 settings.schema.json
 tasks.schema.json

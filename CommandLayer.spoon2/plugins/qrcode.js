@@ -1,4 +1,8 @@
 /**
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a link.
+ *
  * ## For keys and plugins of your own
  *
  * - `qrcode.show` with `{ item }`.
@@ -41,14 +45,14 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "qrcode", displayName: "QR Code", version: "0.1.0",
+        name: "qrcode", displayName: "QR Code", version: "0.1.1",
         description: "Shows the selected text, or the address of a page or link, as a QR code, for example to open it on your phone. macOS draws it; nothing leaves this Mac.",
         categories: ["Text"],
         privacy: "Nothing. macOS draws the code.",
         configurationDefaults: { "qrcode.enabled": false },
         commands: [{
             id: "qrcode.show", title: "Show QR Code", category: "QR Code", icon: { symbol: "qrcode" },
-            args: { item: { kind: ["text", "url", "tab", "quicklink"], current: "wholeSelectedText", preferCurrent: true, optional: true } }, run: show,
+            args: { item: { kind: ["text", "url", "quicklink"], current: "wholeSelectedText", preferCurrent: true, optional: true } }, run: show,
         }],
     }
 }

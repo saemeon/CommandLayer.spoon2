@@ -148,7 +148,7 @@ describe("snippets of the person's own", () => {
     it("are files that are made when there is none, with no mistake in them", async () => {
         const made = own({ snippets: null })
         await openPalette(made)
-        assert.deepEqual(made.host.labels().filter((label) => /Snippet/.test(label) && !/Project/.test(label)), ["Snippets: Configure Snippets"])
+        assert.deepEqual(made.host.labels().filter((label) => /Snippet/.test(label) && !/Project/.test(label)), ["Snippets: Add Snippet…", "Snippets: Configure Snippets"])
         await made.kernel.executeCommand("snippets.configure")
         assert.deepEqual([Object.keys(made.user), made.opened], [["snippets/my.code-snippets"], [OWN_FILE]])
         assert.deepEqual(own({ snippets: made.user["snippets/my.code-snippets"] }).problems(), [])
@@ -211,7 +211,7 @@ describe("snippets of the person's own", () => {
 
         it("have their actions only on a project that has some", async () => {
             const made = own({ files })
-            made.kernel.use(() => ({ name: "rows", sources: { rows: { mode: "list", kinds: ["project"], pickers: ["root"], rows: () => ["site", "other"].map((label) => ({ kind: "project", id: label, label, path: `/p/${label}`, command: "x" })) } } }))
+            made.kernel.use(() => ({ name: "rows", kinds: { project: "folder" }, sources: { rows: { mode: "list", kinds: ["project"], pickers: ["root"], rows: () => ["site", "other"].map((label) => ({ kind: "project", id: label, label, path: `/p/${label}`, command: "x" })) } } }))
             made.kernel.start({})
             const actions = async (label) => {
                 made.kernel.enter({ query: label })

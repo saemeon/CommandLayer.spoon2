@@ -256,7 +256,7 @@ describe("Copy Link", () => {
 
     it("knows commands that exist", () => {
         const { RUN_ARGUMENTS } = require("../CommandLayer.spoon2/plugins/urlhandler.js")
-        const { kernel } = setup(["shell", "terminal", "applescript", "spoons", "settingswindow", "system", "raycast", "vscodebridge"].map(plugin), { settings: '{ "vscodebridge.enabled": true }' })
+        const { kernel } = setup(["shell", "terminal", "applescript", "spoons", "settingswindow", "system", "raycast", "scriptcommands", "vscodebridge"].map(plugin), { settings: '{ "vscodebridge.enabled": true }' })
         const ids = kernel.getCommands().map(({ id }) => id)
         assert.deepEqual(RUN_ARGUMENTS.filter((id) => !ids.includes(id)), [])
     })

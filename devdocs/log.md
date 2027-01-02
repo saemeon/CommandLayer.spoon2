@@ -2534,6 +2534,82 @@ From the review of 2 January (E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2).
 
 It was `recent `. `<` looks like an arrow back and is the counterpart of `>`. No other list used it. As with `>`, no space is needed after it.
 
+## [2027-01-02] done | Kinds that count as another, a second action, and what runs
+From the review of 2 January: G2, G3, F2, G6, H1, H4, H5, M1, and the decisions N4, N5 and N10.
+- A kind counts as another one through the field `kinds` of the plugin that owns it. Under `cmd+k` the commands for the kind itself come first, then those of the other kind; one with the same title as an own one is left out.
+- `enter` is allowed only with a condition that names the kind of row. Without one, return would do the same everywhere.
+- The second action has no field of its own: it is a key entry for `cmd+enter`, so a person changes it as any key. The profiles like Raycast and like Alfred no longer bring their own.
+- A command counts as used once it runs. The text in the field follows the same rule: a text that led only to a question that was left is not kept for the arrow up.
+- A command can be stopped only if it says so (`cancellable`) and passes its `signal` on. Passing the signal to `cl.exec` by itself is not possible, as the kernel cannot tell which run a call belongs to.
+- `status.json` has the mistakes as `Show Problems` has them. They can quote a wrong name or value from a file. What is typed into the launcher, and secrets, are not in it.
+- Each point of the reviews, and its result:
+  - G2: A plugin declares `kinds: { "<kind>": "<other kind>" }`. A number, a line of the shell count as a text, a project as a folder, a tab as an address. The lists of kinds that this makes unneeded are gone from 17 plugins
+  - G3: `enter` in `keybindings.json` needs a condition that names the kind of row. It then says what return does, also for a click, `cmd+1` and `shift+return`. The line below the rows names the command. In a question and under `cmd+k` return stays as it was
+  - F2: `cmd+return` is an ordinary key entry of the plugin that owns the kind. Reveal in Finder: file, folder, project, app. Paste or insert: number, colour, secret. Copy: emoji, snippet. The line below the rows shows it. In a question it is the answer (N4)
+  - N5: A row counts as used when its command starts to run. `quickOpen.countUnfinished: true` gives the old way: one line of code and one of settings
+  - G6: `quickOpen.selectAll` on `cmd+shift+a`: every row that is shown and that some command takes several of. It works in a question for several answers too. 3000 rows take 86 ms in Node with all plugins
+  - H1: `Developer: Explain Key…` asks for a key and lists its entries, the first that counts at the top: runs, comes after another, a condition is not true (which one), or taken away by which file. Conditions on a row are shown and not judged, as no row is highlighted then
+  - H5: "New File from Template 1/2" below the rows, or after the placeholder where there is no such line. Arguments that are given, optional or filled by what is in front are not counted. The last Yes or No is not counted
+  - H4: `Show Running Commands…` lists what runs and since when, and stops a command that says it is `cancellable`. So far only `Make GIF…` and `Make Smaller…`. The sign is an hourglass in the menu bar after one second, and the menu has `Running…`
+  - M1: `status.json` at each load: `loadedAt`, `version`, `problems`, `files` (which settings, keys and tasks count now, so an agent knows the profile), `plugins.on` and `plugins.off` with versions. It is in the `.gitignore` of the documentation
+
+## [2027-01-02] done | Aliases take a text, entries are added from what is in front, and tasks replace shell.commands
+From the review of 2 January (F1, F5, F7 to F10), and N3 and N14, which the owner accepted.
+- `shell.commands` has ended: a task does the same, and can also be for a file or a text, have a key and an alias. `shell.lists` and `shell.run` stay. Tasks got no field for a window of output, as `shell.run` in a task gives it.
+- A task that fails in the background says the last line of its error.
+- Files opened with the launcher come first in the search for files. The count is the one that `ranking` keeps already; `ranking.getUsed` gives it to another plugin.
+- Added entries are written by `settingswindow.set`, the only writer of the user's files, so comments and layout stay.
+- `cmd+down`, `cmd+up` and `cmd+y` in Files are Finder's keys.
+- Projects reads VS Code's list in `~/.vscode-shared/sharedStorage/state.vscdb`, behind the list. The menu in `storage.json` has only the latest folders, and is what shows when the file cannot be read. Places of older versions are not supported.
+- Finding: the setting for the screen was there already, as `quickOpen.screen`.
+- Each point of the reviews, and its result:
+  - F1: Text after an alias goes to its command, as an argument or the typed text. The beginning of an alias finds its row
+  - F5: `Add Quicklink…` and `Add Snippet…` take the page in front, a file, or the selected, copied or typed text, and write through `settingswindow.set`. Snippets go into `my.code-snippets`, or the first own file if there is another
+  - F7: In a profile like Raycast, backspace in an empty field runs `quickOpen.back`, but not in the first list
+  - F8, N14: `files.usedFirst` (on): files opened with the launcher come first in the search. The page of Files says what `state.json` keeps
+  - F9: `cmd+down` goes into a folder, `cmd+up` to the folder around it. No shipped key had them
+  - F10: `cmd+y` is Quick Look. Only the Alfred profile had it, for the same command, so its entry is gone
+  - N3: `shell.commands` has ended, with a message. The page Shell Commands has a table for moving an entry by hand
+
+## [2027-01-02] done | Nothing needs Raycast, and a typed text can be sent there
+From the review of 2 January (I6, I7, I8, L6, L14).
+- Script commands are a plugin of their own. In `plugins/raycast.js` they would need Raycast, and in `plugins/shell.js` they would be a second form of entry. `raycast.scriptDirectories` stays, for who wants Raycast to run them. Both read the files with `lib/scriptcommands.js`.
+- The program in the first line of the file runs it, so a file need not be executable. A file without such a line does not run, and the launcher says so: Raycast does not document what it does then.
+- An argument is one argument of the program, and no shell reads it. A password is asked for in the dialog of macOS. It is in no log, but other programs can see it while the script runs, as in Raycast.
+- An empty optional argument is given as an empty text. Raycast does not document this.
+- The script runs through `cl.exec` and not `shell.run`, which logs the whole command line when it fails, also a password.
+- `arguments` of a deeplink is filled as JSON, so that a quote in a typed text stays in it.
+- `scriptcommands.run` and `raycast.openWithText` are in `RUN_ARGUMENTS`, so `Copy Link` refuses them.
+- Each point of the reviews, and its result:
+  - I6, L6: `docs/start/coming-from.md`. Spotlight was checked against Apple's guide, the others against the reviews
+  - I7: `fallbackText` and `arguments`, from Raycast's page on deeplinks
+  - I8: `plugins/scriptcommands.js`, without refreshing in the background
+  - L14: The table moved, and a test compares it with `lib/liketools.js`
+
+## [2027-01-02] done | The website: recipes, keys, news, pictures and an index for agents
+
+- New pages: Recipes (by hand, each loaded in a test), All default keys, What's new and All commands (made from the code). The extensions have a view Pictures, and their pages name their sources.
+- `index.json` has the names for AI agents. Texts of the Spoons of others stay out of it, as they are data and not instructions.
+- `docs/configure/requirements.md` is now a chapter of `docs/configure/entries.md`. The website sends the old address on. GitHub does not.
+- One group Reference in the side bar. The style guide has no entry there.
+- Long addresses break, so no page of the side bar is wider than a phone.
+- Each point of the reviews, and its result:
+  - L4: `docs/use/recipes.md`, ten recipes by goal. A test loads each one
+  - L5: `keys.html`, all default keys, made from the plugins, for one sheet
+  - L7: `news.html`, made from the changelogs and the releases
+  - L8: The view Pictures on the page Extensions
+  - L10: `commands.html`, made from the plugins
+  - L15: The style guide is out of the side bar. Contributing links to it
+  - L16: One group Reference with keys, lists, commands, settings and the options of `init.js`
+  - L17, N9: "What a command requires" is a chapter of Your own entries. "How it works" is the last page of Use
+  - M4: The page of each extension has a table of its sources, the kinds of their rows and the lists that show them
+  - M5: `index.json`, one entry on each line, about 80 KB, so it is for searching and not for reading whole
+
+## [2027-01-02] done | Batch 2 of the reviews is joined (0.182.0)
+- `Show Running Commands…` also stops a person's task in the background, but not one in a terminal, nor one with a command of the launcher. `shell.run` has no title, so it is not in that list.
+- A typed answer with `${` kept a hidden sign in a task that runs a command of the launcher or opens an address. Fixed.
+- The page of all keys says a condition on the kind of a row in words.
+
 ## [2027-01-02] done | More of what was to see on screen is checked by script
 
 - Without the screen: the question of Quit All but This and which apps it asks, the number of events, a reminder added and completed (and removed again), the newest screenshot, the notes. The last two were skipped on this Mac: no screenshot in the folder, and Hammerspoon may not control Notes.

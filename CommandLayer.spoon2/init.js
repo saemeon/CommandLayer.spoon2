@@ -258,7 +258,23 @@ function load() {
         const text = JSON.stringify(made, null, 2)
         if (host.readUserFile(file) !== null && host.readUserFile(name) !== text) host.writeUserFile(name, text)
     }
+    // After the plugins had their first turn, as some look at their files then.
+    hs.timer.doAfter(0, writeStatus)
     return problems
+}
+
+// What a program can read to see whether a change worked: an agent does not see the screen. It has names and
+// mistakes, and nothing of what the person typed into the launcher.
+function writeStatus() {
+    if (!kernel) return
+    const all = kernel.getPlugins()
+    const versions = (enabled) => Object.fromEntries(all.filter((plugin) => plugin.enabled === enabled).map(({ name, version }) => [name, version]))
+    const status = {
+        loadedAt: new Date().toISOString(), version: host.version, problems: kernel.getProblems(),
+        files: ["settings.json", "keybindings.json", "tasks.json"].map((name) => host.userName(name)),
+        plugins: { on: versions(true), off: versions(false) },
+    }
+    host.writeUserFile("status.json", `${JSON.stringify(status, null, 2)}\n`)
 }
 
 function show(problems) {

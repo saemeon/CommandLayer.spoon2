@@ -4,7 +4,7 @@ What a coding agent has to know about Command Layer, in short. Read the page tha
 
 ## If you change the launcher of a user
 
-The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder that `userDir` names in `~/.config/Hammerspoon2/init.js`. They are JSON with comments. If a folder in `profiles/` is the active profile, its files count: ask the user which one is active.
+The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder that `userDir` names in `~/.config/Hammerspoon2/init.js`. They are JSON with comments. If a folder in `profiles/` is the active profile, its files count: `files` in `status.json` names those that count now.
 
 | File | What it has | Page |
 |---|---|---|
@@ -23,16 +23,30 @@ The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder that `
 
 **Where the names are**
 
+- All names of commands, lists, sources, context keys and settings: [`index.json`](https://saemeon.github.io/CommandLayer.spoon2/index.json), with one on each line. Search it for a word. It is about the latest version, and the user may have an older one.
 - Every setting, and the sources of lists: `settings.schema.json` beside the file. It is large, so search it and do not read it whole.
-- Commands, lists, kinds of rows and context keys: the page of each [plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), and [all lists](https://saemeon.github.io/CommandLayer.spoon2/lists.html). Plugins that are off by default are marked there.
+- What a command, a list or a kind of row is for: the page of each [plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), and [all lists](https://saemeon.github.io/CommandLayer.spoon2/lists.html). Plugins that are off by default are marked there.
 - Placeholders such as `${selectedText}`: [Your own entries](../configure/entries.md#placeholders).
 
 **Check your change**
 
 1. Compare each name and value with the schema and the pages.
 2. Save. The launcher reads the JSON files again by itself. A changed plugin needs `Hammerspoon: Reload`, which the user runs.
-3. You cannot see if it worked: mistakes are only on the user's screen. Ask them to run `Show Problems` and to tell you what it says.
-4. Say what you changed, and that you have not seen the result.
+3. Wait a second, then read `status.json` in the same folder. The launcher writes it each time it loads. If `loadedAt` is later than your change, the launcher has read it, and `problems` has to be empty.
+4. If `loadedAt` is older, Hammerspoon does not run, or you changed a plugin and nobody reloaded. Ask the user.
+5. Say what you changed, and that you have not seen how it looks or what a command does.
+
+```
+{
+  "loadedAt": "2027-01-02T09:30:00.000Z",
+  "version": "0.182.0",
+  "problems": [{ "source": "settings.json", "message": "\"lamp.color\" is not a setting" }],
+  "files": ["settings.json", "keybindings.json", "tasks.json"],
+  "plugins": { "on": { "apps": "0.3.0" }, "off": { "voice": "0.2.0" } }
+}
+```
+
+`loadedAt` is in UTC. `plugins` has the version of each plugin. A command of a plugin under `off` is in no list. The problems are those that `Show Problems` shows; they can quote a name or a value from the files. Passwords, and what the user typed into the launcher, are not in it. Never commit the file: in a repository it belongs [in `.gitignore`](../configure/settings.md#several-macs).
 
 If something is missing or does nothing, see [Something does not work](../start/problems.md).
 
@@ -42,7 +56,7 @@ These entries run programs or JavaScript with all that Hammerspoon may do. **Sho
 
 - a file in `plugins/`, and `init.js`
 - a task in `tasks.json`
-- `shell.commands`, `shell.lists` and `applescript.scripts`
+- `shell.lists` and `applescript.scripts`
 - `check` in `contextKeys`, which runs without a pick
 - `spoons.methods`, which calls any method of a Spoon
 - `js` in a file of `sites/`, which runs in a web page

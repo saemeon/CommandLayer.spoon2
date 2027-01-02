@@ -221,7 +221,8 @@ describe("the documentation", () => {
 
     it("has examples that load with the shipped plugins, each alone", () => {
         // A Spoon's settings are known only while it is loaded.
-        const blocks = PAGES.filter((page) => !page.startsWith("docs/spoons/")).flatMap((page) => [...read(page).matchAll(/```json\n([\s\S]*?)```/g)].map(([, text]) => text))
+        // The entries of a recipe belong together, and recipes.test.js loads them so.
+        const blocks = PAGES.filter((page) => !page.startsWith("docs/spoons/") && page !== "docs/use/recipes.md").flatMap((page) => [...read(page).matchAll(/```json\n([\s\S]*?)```/g)].map(([, text]) => text))
         assert.ok(blocks.length >= 40, `only ${blocks.length} examples`)
         // Two examples go on from another one: a key for the list "sound", and a name for some keys.
         const sound = JSON.parse(`{ ${blocks.find((text) => text.includes('"sound": {'))} }`)
@@ -236,6 +237,23 @@ describe("the documentation", () => {
             const rich = () => ({ name: "rich", presenters: Object.fromEntries(["richChooser", "grid"].map((name) => [name, { replaces: true, show() {}, update() {}, hide() {}, highlighted: () => 0 }])) })
             const { problems } = setup([...names.map(plugin), plex, rich], { settings: JSON.stringify(settings), keybindings: `[${isKeys ? text : text.includes("quickOpen.keyGroups") ? media : ""}]` })
             assert.deepEqual(problems, [], text)
+        }
+    })
+
+    it("names each key and word of the sets like other tools, and no others", () => {
+        const rows = read("docs/start/coming-from.md").split("| Like |")[1].split("\n\n")[0].split("\n").slice(2).map((row) => row.split(" | "))
+        const { TOOLS } = require("../CommandLayer.spoon2/lib/liketools.js")
+        assert.deepEqual(rows.map(([tool]) => tool.slice(2)), Object.keys(TOOLS))
+        // Written as a person knows the key. `right` and the keys on the rows are there without the set.
+        const shown = (key) => key.replace("enter", "return")
+        for (const [name, opens, looks, more] of rows) {
+            const { settings, keybindings } = TOOLS[name.slice(2)]
+            const named = [...`${opens} ${more}`.matchAll(/`([^`]+)`/g)].map(([, text]) => text).filter((text) => text !== "right")
+            const words = [...(settings["aliases.commands"] ?? []).map(({ alias }) => alias), ...[...settings["quicklinks.links"] ?? [], ...Object.values(settings.pickers ?? {})].flatMap(({ prefix }) => prefix?.trim() ?? [])]
+            const keys = [...new Set(keybindings.map(({ key }) => shown(key)))].filter((key) => key !== "space")
+            assert.deepEqual(named.sort(), [...keys, ...words].sort(), name)
+            assert.equal(more.includes("A space in the empty field"), keybindings.some(({ key }) => key === "space"), name)
+            assert.equal(looks.includes("`cmd+1` to `cmd+9`"), settings["quickOpen.showRowKeys"] === true, name)
         }
     })
 
@@ -288,7 +306,8 @@ describe("the documentation", () => {
     })
 
     it("says nothing twice on one page", () => {
-        for (const page of PAGES) {
+        // Several extensions can have the same piece of news.
+        for (const page of PAGES.filter((each) => each !== "docs/news.md")) {
             const lines = read(page).replace(/^ *```[\s\S]*?^ *```/gm, "").split("\n").filter((line) => line.length > 60 && !line.startsWith("|") && !line.startsWith("1. Switch on the plugin"))
             assert.deepEqual(lines.filter((line, index) => lines.indexOf(line) !== index), [], page)
         }
@@ -306,6 +325,14 @@ describe("the documentation", () => {
         }
         for (const file of Object.keys(MADE)) assert.ok(!fs.existsSync(path.join(__dirname, "..", file)), `${file} is made for the website, and is not stored`)
         assert.match(MADE["docs/lists.md"], /\n\| Context \| .* \| `context ` \| \[Context\]\(plugins\/context\.md\) \| `context` \|\n/)
+    })
+
+    it("names every source that a list can have on the page of its plugin", () => {
+        const { kernel } = setup(names.map(plugin), { settings: JSON.stringify(Object.fromEntries(names.map((name) => [`${name}.enabled`, true]))) })
+        const sources = kernel.getSources().filter(({ plugin: from, mode }) => from && mode !== "actions")
+        assert.ok(sources.length > 90)
+        for (const { name, plugin: from } of sources) assert.ok(MADE[`docs/plugins/${from}.md`].includes(`\n| \`${name}\` | `), name)
+        for (const row of ["| `browser.tabs` | `tab` | Tabs, Root, Recent |", "| `files.templates` | `template` | New |", "| `git.stashes` |  |  |"]) assert.ok(Object.values(MADE).some((text) => text.includes(`\n${row}\n`)), row)
     })
 
     it("has a page for every Spoon that joins the launcher, with the text of the Spoon", { skip: noSpoons }, () => {
@@ -359,7 +386,7 @@ describe("the documentation", () => {
         assert.ok(files["index.html"].includes("<h2>Get started</h2>"))
         // The overview for a coding agent links every page and the contract, and stays short.
         const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\((.+?)\): /gm)].map(([, file, address]) => { assert.equal(address, SITE + file); assert.ok(file in files, file); return file })
-        assert.deepEqual(linked.sort(), [...WRITTEN, INDEX, "docs/lists.md", "docs/reference.md"].sort())
+        assert.deepEqual(linked.sort(), [...WRITTEN.filter((file) => file !== "docs/write/style.md"), INDEX, "docs/news.md", "docs/keys.md", "docs/lists.md", "docs/commands.md", "docs/reference.md"].sort())
         // It begins with the page for agents, whose links are addresses there.
         assert.ok(files["llms.txt"].includes("## What runs code"))
         assert.deepEqual([...files["llms.txt"].matchAll(/\]\((?!https:\/\/)([^)]+)\)/g)], [])
@@ -371,7 +398,16 @@ describe("the documentation", () => {
             return location.to
         }
         for (const [old, hash, to] of [["plugins.html", "#text", "extensions.html"], ["configuration.html", "", "configure-settings.html"], ["configuration.html", "#keys", "configure-keys.html"],
-            ["configuration.html", "#placeholders", "configure-entries.html"], ["using.html", "#permissions", "start-install.html"], ["events.html", "#the-full-way", "automate-command-line.html"]]) assert.equal(leads(old, hash), to + hash)
+            ["configuration.html", "#placeholders", "configure-entries.html"], ["using.html", "#permissions", "start-install.html"], ["events.html", "#the-full-way", "automate-command-line.html"],
+            ["configure-requirements.html", "", "configure-entries.html#what-a-command-requires"], ["configuration.html", "#what-a-command-requires", "configure-entries.html"]]) assert.equal(leads(old, hash), to + hash)
+        assert.match(files["docs/configure/requirements.md"], /\]\(entries\.md#what-a-command-requires\)/)
+        // The style guide is for contributors: its page is there, and the sidebar does not have it.
+        assert.ok(!files["index.html"].includes("write-style.html"))
+        assert.match(files["write-contributing.html"], /<main>[\s\S]*href="write-style\.html"/)
+        assert.match(files["write-style.html"], /href="write-contributing\.html" aria-current="page"/)
+        // Each command is once on the page that has them all.
+        const ids = [...files["docs/commands.md"].matchAll(/ \| `([^`]+)` \|$/gm)].map(([, id]) => id)
+        assert.deepEqual(ids.sort(), require("../tools/lib/plugin-facts.js").shipped().plugins.flatMap(({ commands }) => commands.map(({ id }) => id)).sort())
         // Every page of the sidebar has the whole sidebar, and a heading.
         for (const name of ["configure-keys.html", "plugin-git.html"]) assert.ok(files[name].includes("<h2>Write your own</h2>") && files[name].includes("On this page"), name)
         // Those to start with are first, and exist: a wrong name would be missing without a word.
@@ -385,7 +421,7 @@ describe("the documentation", () => {
         assert.equal([...files["extensions.html"].matchAll(/<select/g)].length, 1)
         assert.match(files["extensions.html"], /<option id="spoons">Spoons<\/option>/)
         for (const id of ["spoons", "built-in", "work-with-others"]) assert.ok(files["extensions.html"].includes(`id="${id}"`), id)
-        assert.ok(files["llms.txt"].split(/\s+/).length < 1300)
+        assert.ok(files["llms.txt"].split(/\s+/).length < 1450)
         // The Markdown of a page leads to Markdown, and each page names its own.
         for (const [name, text] of Object.entries(files)) if (name.endsWith(".md")) {
             for (const [, target] of text.replace(/^( *)(`{3,})[\s\S]*?^\1\2$/gm, "").replace(/`[^`\n]*`/g, "").matchAll(/\]\(([^)\s]+)\)/g)) {
@@ -406,6 +442,24 @@ describe("the documentation", () => {
             assert.ok(files[name].includes(`describes version ${version} of`), name)
         }
         assert.ok(!files["index.html"].includes("flowchart"))
+    })
+})
+
+describe("the page of all default keys", () => {
+    const page = MADE["docs/keys.md"]
+
+    it("has the keys as the other pages write them, with what each does and when", () => {
+        for (const row of ["| `alt+space` | Open the launcher |", "| `cmd+p` | Open the list Files |  |", "| `cmd+shift+k` | Send the typed text to a command | something is typed |",
+            "| `shift+return` | Pick the highlighted row and keep the launcher open |  |", "| `cmd+1` to `cmd+0` | Pick one of the first 10 rows |  |", "| `m` | Maximize |"]) assert.ok(page.includes(`\n${row}\n`), row)
+    })
+
+    it("has every condition in words", () => { assert.doesNotMatch(page, /&&|isActions|viewItem|has[A-Z]/) })
+
+    it("has each key that the page Search and lists names", () => {
+        const table = /## Keys\n[\s\S]*?\n## /.exec(read("docs/use/search.md"))?.[0] ?? ""
+        const named = [...table.matchAll(/^\| ([^|]+) \|/gm)].flatMap(([, cell]) => [...cell.matchAll(/`([^`]+)`/g)].map(([, key]) => key)).filter((key) => key !== "cmd+9")
+        assert.ok(named.length > 12)
+        for (const key of named) assert.ok(page.includes(`\`${key}\``), key)
     })
 })
 

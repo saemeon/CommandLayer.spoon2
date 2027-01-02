@@ -620,7 +620,7 @@ describe("keybindings", () => {
         assert.deepEqual(of("cmd+k cmd+s"), wrong('the key "cmd+k cmd+s" does not read: after the first key only single letters or digits can follow, such as "cmd+k s"'))
         assert.deepEqual(of(undefined), wrong('there is no "key"'))
         assert.deepEqual(of(5), wrong("the key 5 does not read: it must be text"))
-        for (const key of ["enter", "Return"]) assert.deepEqual(of(key), wrong("enter alone runs the highlighted row; add a modifier, such as cmd+enter"))
+        for (const key of ["enter", "Return"]) assert.deepEqual(of(key), wrong(`enter alone runs the highlighted row; for one kind of row name the kind, such as "when": "viewItem == 'file'", or add a modifier, such as cmd+enter`))
         for (const key of ["cmd+enter", "cmd+backspace", "cmd+forwarddelete", "cmd+pad1", "f20", "cmd+comma", "cmd+é", "cmd+لا", "cmd+§", "cmd++", "hyper+volup"]) assert.deepEqual(of(key), [[], 1], key)
     })
 
@@ -795,7 +795,7 @@ describe("pickers", () => {
         await tick()
         await host.type(">clone")
         await host.pick("Git: Clone Repository…")
-        assert.equal(host.view.placeholder, "Clone Repository…: repo")
+        assert.equal(host.view.placeholder, "repo · Clone Repository 1/2")
         await host.escape()
         assert.equal(host.view.placeholder, "Run a command")
         assert.equal(host.view.query, ">clone")
@@ -1276,13 +1276,33 @@ describe("the argument loop", () => {
         await host.pick("Git: Clone Repository…")
         await tick()
         await host.pick("me/all")
-        assert.equal(host.view.placeholder, "Clone Repository…: into")
+        assert.equal(host.view.placeholder, "into · Clone Repository 2/2")
         await host.escape()
         await tick()
-        assert.equal(host.view.placeholder, "Clone Repository…: repo")
+        assert.equal(host.view.placeholder, "repo · Clone Repository 1/2")
         await host.escape()
         assert.equal(host.view.placeholder, "Run a command")
         assert.equal(log.some((l) => l.startsWith("clone")), false)
+    })
+
+    it("says which of several questions it is, and counts none that answers itself", async () => {
+        const one = { options: ["a", "b"], placeholder: "Pick" }
+        const args = { first: one, maybe: { text: true, optional: true }, front: { kind: "file", current: "here" }, gone: { ...one, current: "nothing" }, last: { text: true, placeholder: "Name" } }
+        const asks = () => ({ name: "q", commands: [{ id: "q.make", title: "Make It…", args, run() {} }], context: { here: () => ({ kind: "file", id: "f", label: "f" }), nothing: () => undefined } })
+        const { kernel, host } = setup([asks])
+        const ask = async (given) => { kernel.executeCommand("quickOpen.hide"); kernel.executeCommand("q.make", given); await tick(); await tick() }
+        await ask({})
+        assert.equal(host.view.placeholder, "Pick · Make It 1/3")
+        await host.pick("a")
+        await tick()
+        assert.equal(host.view.placeholder, "Pick · Make It 2/3")
+        await ask({ first: "a" })
+        assert.equal(host.view.placeholder, "Pick · Make It 1/2")
+        await ask({ first: "a", gone: "b" })
+        assert.equal(host.view.placeholder, "Name", "a single question")
+        host.presenter.drawsFooter = true
+        await ask({})
+        assert.deepEqual([host.view.placeholder, host.view.footer(0).text], ["Pick", "Make It 1/3"])
     })
 
     it("uses arguments that were given and asks only for the rest", async () => {
@@ -2785,6 +2805,39 @@ describe("selecting several rows", () => {
         assert.ok(boxes().every((box) => box === undefined), "the same key ends it")
         await host.pick("Alpha")
         assert.deepEqual(ran, [["open", { target: "a" }]])
+    })
+
+    it("selects every row that is shown and can be selected, beside what was selected before", async () => {
+        const { host, press, marked, mark, ran } = await world()
+        await press("shift+cmd+a")
+        assert.deepEqual(marked(), ["Alpha", "Beta", "Gamma", "Delta"])
+        await press("shift+cmd+s")
+        await mark("Gamma")
+        await host.type("eta")
+        await press("shift+cmd+a")
+        await press("shift+cmd+a")
+        await host.type("")
+        assert.deepEqual(marked(), ["Beta", "Gamma"])
+        await press("cmd+k")
+        await press("shift+cmd+a")
+        await host.pick("Copy")
+        assert.deepEqual(ran, [["copy", { target: ["c", "b"] }]])
+    })
+
+    it("says so when none of the rows can be selected", async () => {
+        const { host, press } = await world()
+        await host.type("eps")
+        await press("shift+cmd+a")
+        assert.deepEqual([host.alerts, host.view.rows[0].picked], [["No command takes several of these"], undefined])
+    })
+
+    it("selects every answer of a question that takes several", async () => {
+        const { host, press, ran, kernel } = await world()
+        kernel.executeCommand("s.tag")
+        await tick()
+        await press("shift+cmd+a")
+        await host.pick("red")
+        assert.deepEqual(ran, [["tag", { target: ["here"], tags: ["red", "blue", "green"] }]])
     })
 
     it("ends with the launcher when one clicks elsewhere", async () => {

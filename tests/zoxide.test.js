@@ -24,7 +24,7 @@ function launcher({ settings, answer = { stdout: FOLDERS }, add, more } = {}) {
         settings,
         services: {
             home: "/Users/me",
-            fs: { read: () => null, modified: () => 1, exists: () => true, isDirectory: () => true },
+            fs: { read: () => null, modified: () => 0, exists: () => true, isDirectory: () => true },
             applications: { running: () => [], frontmost: () => ({ id: "com.example.app", name: "Front" }) },
         },
     })
@@ -115,7 +115,7 @@ describe("zoxide", () => {
         host.highlight("notes")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History", "Select Several", "Show Newest in Folder"])
+        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Go into Folder", "Go to Enclosing Folder", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History", "Select Several", "Show Newest in Folder"])
         await host.pick("Open in Terminal")
         assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/work/notes" }]])
     })

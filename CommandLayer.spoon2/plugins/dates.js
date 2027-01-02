@@ -17,6 +17,10 @@
  * - A date is `today`, `tomorrow`, `yesterday`, a weekday (the next one), `2027-03-01`, `1.3.2027`, `1 march` or `march 1 2027`. `3/1/2027` is a sum, as it is read differently in each country.
  * - A place is a large city, or a zone as in `europe/zurich`. Short names with one meaning work too, such as `utc`, `cet` and `est`. `est` and `pst` are the time in New York and Los Angeles, also in summer.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): A result also has the commands for a text, such as Show in Large Type and Translate.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `number`.
@@ -278,13 +282,14 @@ function plugin(cl) {
         const answer = readQuestion(query, cl.host.now())
         if (!answer) return []
         const [label, description] = written(answer)
-        return [{ kind: "number", id: label, label, description, icon: { symbol: "zone" in answer ? "clock" : "calendar" }, command: "system.copy", args: { text: label } }]
+        return [{ kind: "number", id: label, text: label, label, description, icon: { symbol: "zone" in answer ? "clock" : "calendar" }, command: "system.copy", args: { text: label } }]
     }
 
     return {
-        name: "dates", displayName: "Dates and Times", version: "0.1.0",
+        name: "dates", displayName: "Dates and Times", version: "0.1.1",
         description: "Answers a question about dates as you type it, such as today + 30 days, days until 24 December, time in Tokyo, week number or unix 1700000000. Pick the row to copy the answer.",
         categories: ["Answers and Dates"],
+        kinds: { number: "text" },
         sources: { "dates.answer": { mode: "search", kinds: ["number"], pickers: ["root"], rows } },
     }
 }

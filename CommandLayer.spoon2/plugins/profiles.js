@@ -12,20 +12,7 @@
  *
  * ## Like Raycast, Alfred, Spotlight or VS Code
  *
- * "Like" in New Profile… makes the launcher more like another tool: its look, its keys and, where it is known, its ranking. This goes over what you start from: with Copy of Default you keep your links, your favourites and your own keys.
- *
- * | | Opens with | Looks | Its keys and words |
- * |---|---|---|---|
- * | Raycast | `alt+space` | One line for each row | `cmd+return` Reveal in Finder, `ctrl+n` and `ctrl+p` down and up, `cmd+f` Add to Favorites, `shift+cmd+up` and `shift+cmd+down` move a favorite, `cmd+w` closes, `cmd+,` Settings |
- * | Alfred | `alt+space` | Only a large search field until you type, then `cmd+1` to `cmd+9` on the rows | A space in the empty field finds files, `right` shows the commands on a row, `cmd+return` Reveal in Finder, `cmd+y` Quick Look, `alt+cmd+c` Clipboard, `cmd+,` Settings. The words `open`, `google`, `wiki`, `amazon`, `maps`, `lock`, `sleep`, `sleepdisplays`, `screensaver`, `restart`, `shutdown`, `logout`, `emptytrash`, `eject`, `quitall`, `volup`, `voldown`, `mute` and `snip` |
- * | Spotlight | `cmd+space` | Only a large search field until you type | `cmd+1` Applications, `cmd+2` Files, `cmd+3` Commands, `cmd+4` Clipboard, `cmd+r` Reveal in Finder |
- * | VS Code | Your key | Small rows | `ctrl+r` Projects, `ctrl+w` Windows, `cmd+,` Settings |
- *
- * - **Ranking.** Raycast: what you use often and lately comes first, and while you type the better match wins. VS Code: what you used last comes first, also while you type, and the letters match as in its command palette. Alfred and Spotlight do not say how they order, so the ranking stays that of the profile you start from.
- * - It comes close and is not the same.
- * - The looks need the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), and the clipboard needs the app [Maccy](https://maccy.app).
- * - The other tool has to be closed or have another key, or both take the same one. For `cmd+space`, switch off "Show Spotlight search" in System Settings, Keyboard, Keyboard Shortcuts.
- * - It is a start: everything is in the files of the profile, where you can change it.
+ * "Like" in New Profile… makes the launcher more like another tool: its look, its keys and, where it is known, its ranking. This goes over what you start from: with Copy of Default you keep your links, your favourites and your own keys. [Coming from another tool](../start/coming-from.md#make-the-launcher-feel-like-the-other-tool) has the keys and words of each, and says what the launcher has in place of the features of these tools.
  *
  * ## Give a profile away
  *
@@ -56,6 +43,9 @@
  *
  * ## Changelog
  *
+ * - 0.4.7 (2027-01-02): In a new profile like Raycast, `backspace` in an empty field goes back.
+ * - 0.4.6 (2027-01-02): Like Raycast and Like Alfred add no key for Reveal in Finder, as `cmd+return` does that in every profile.
+ * - 0.4.5 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.4.4 (2027-01-02): Like Alfred keeps the web searches that the launcher comes with.
  * - 0.4.3 (2027-01-02): The question before an import lists the command lines and scripts of the profile, and the commands that links may run.
  * - 0.4.2 (2027-01-02): Writes over no profile whose name has an umlaut or an accent, and leaves no half profile when a file cannot be written. An exported file has no token that stands in the settings.
@@ -360,7 +350,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run, more = {}) => ({ id: `profiles.${id}`, title, description, category: "Profiles", icon: { symbol }, run, ...more })
 
     return {
-        name: "profiles", displayName: "Profiles", version: "0.4.4",
+        name: "profiles", displayName: "Profiles", version: "0.4.7",
         description: "Sets of settings, keys, tasks and snippets with a name, such as Work and Private, and commands to change between them, as in VS Code.",
         categories: ["The Launcher"],
         links: { "VS Code": "https://code.visualstudio.com/docs/configure/profiles" },
@@ -378,7 +368,7 @@ module.exports = (cl) => {
             command("exportProfile", "Export Profile…", "Writes a profile into one file, to give away or to use on another Mac.", "square.and.arrow.up", exportProfile, {
                 args: {
                     profile: { options: () => optionsOf([DEFAULT, ...names()]), placeholder: "Which profile" },
-                    folder: { kind: ["folder", "project"], pick: "files.folders", placeholder: "Into which folder" },
+                    folder: { kind: "folder", pick: "files.folders", placeholder: "Into which folder" },
                 },
             }),
             command("importProfile", "Import Profile…", "Makes a profile from a file that Export Profile wrote.", "square.and.arrow.down", importProfile, {

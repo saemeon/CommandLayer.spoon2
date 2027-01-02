@@ -11,7 +11,7 @@ const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
 const kernelSettings = require("./kernelsettings.js")
 const declarations = require("./declaration.js")
-const { check } = require("./checks.js")
+const { check, OF_LAUNCHER } = require("./checks.js")
 const { themeOf } = require("./theme.js")
 const schema = require("./schema.js")
 const pickerFields = require("./pickers.js")
@@ -42,6 +42,7 @@ const { symbols, signs } = require("../lib/chord.js")
  * @property {boolean} [repeat] True when a held key picks the row again
  * @property {"close" | "stay" | "back"} [after] In place of its command's `after`
  * @property {boolean} [typed] Set by the kernel on the row made from typed text
+ * @property {string} [sent] A text that the row's command gets
  * @property {boolean} [textCommand] Set by the kernel on a row that runs a command with the typed text
  */
 
@@ -130,6 +131,9 @@ const ROWS_SECONDS = 1
 const OLD_ROWS_SECONDS = 0.5
 // Picks a row and keeps nothing of it.
 const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
+const IN_BACKGROUND = "quickOpen.acceptInBackground"
+/** The key of the second thing to do with a row, which stands below the rows. */
+const SECOND = "cmd+enter"
 const SELECTION_MODE = "quickOpen.toggleSelectionMode"
 
 const CLOSE = "close"
@@ -233,6 +237,8 @@ function create(host, options = {}) {
     let themeFrom = null
     /** What a typed text is as an item, as a plugin says. */
     let typedKind = ""
+    /** @type {Map<string, string>} The other kind that an item of a kind counts as too */
+    const otherKinds = new Map()
     /** @type {settingsFile.Keybinding[]} */
     let keybindings = []
     let removedKeybindings = []
@@ -469,7 +475,9 @@ function create(host, options = {}) {
             })),
             getKeybindings: () => keybindings.slice(),
             getRemovedKeybindings: () => removedKeybindings.slice(),
+            explainKey,
             getProblems: () => problems.slice(),
+            getRunning: () => [...running],
             isOpen: () => session !== null,
             getConfiguration: () => Object.entries(withChoices()).sort(([a], [b]) => a.localeCompare(b))
                 .map(([key, declaration]) => ({ ...declaration, key, value: settings[key], modified: key in written })),
@@ -662,6 +670,10 @@ function create(host, options = {}) {
         }
         for (const [sourceName, source] of parts.sources) sources.set(sourceName, { ...source, name: sourceName, plugin: name })
         typedKind ||= declaration.typedKind ?? ""
+        for (const [kind, other] of parts.kinds) {
+            if (otherKinds.has(kind) && otherKinds.get(kind) !== other) problem(where, `the kind "${kind}" counts as "${otherKinds.get(kind)}" already, by another plugin`)
+            else otherKinds.set(kind, other)
+        }
         // The last one counts, so that a plugin can take the place of a shipped one. It has to say so.
         const taken = (registry, what, id, entry) => { if (registry.has(id) && registry.get(id) !== entry && !entry.replaces) problem(where, `there is a ${what} "${id}" already; "replaces: true" takes its place`) }
         for (const [presenterName, presenter] of parts.presenters) {
@@ -718,6 +730,7 @@ function create(host, options = {}) {
         iconThemes.clear()
         themeFrom = null
         typedKind = ""
+        otherKinds.clear()
         contextKeys.clear()
         staticContext.clear()
         declared = {}
@@ -829,7 +842,8 @@ function create(host, options = {}) {
     function firstChord(id, test, args = undefined) {
         const ofRow = (key) => ["viewItem", "activePicker", "hasQuery"].includes(key) || contextKeys.get(key)?.item
         const works = (clause) => when.evaluate(clause, test) || when.keys(clause).some(ofRow)
-        const found = keybindings.filter((entry) => entry.command === id && JSON.stringify(entry.args) === JSON.stringify(args) && works(entry.when)).map(({ chord }) => chord)
+        // On the row of a command, return runs the command, and nothing for one kind of row.
+        const found = keybindings.filter((entry) => entry.command === id && entry.chord !== "enter" && JSON.stringify(entry.args) === JSON.stringify(args) && works(entry.when)).map(({ chord }) => chord)
         // F13 to F20 come from a remote or a remapped key, as most keyboards do not have them.
         return found.findLast((chord) => !/\bf(1[3-9]|20)\b/.test(chord)) ?? found.at(-1)
     }
@@ -908,6 +922,10 @@ function create(host, options = {}) {
     /** @returns {string[] | null} The kinds an argument takes, or null for any */
     const kindsOf = (spec) => spec.kind ? list(spec.kind) : when.viewItems(spec.when)
 
+    // By its field `kind` an argument takes an item that counts as this kind too. `viewItem` is always the item's own.
+    const isNamed = (spec, kind) => Boolean(kindsOf(spec)?.includes(kind))
+    const fitsKind = (spec, kind) => isNamed(spec, kind) || (Boolean(spec.kind) && isNamed(spec, otherKinds.get(kind)))
+
     /**
      * Says whether an argument takes an item.
      * @param {any} spec The argument's declaration
@@ -918,7 +936,7 @@ function create(host, options = {}) {
     function accepts(spec, item, ctx) {
         if (!spec.kind && !spec.when) return false
         if (item === null || typeof item !== "object" || typeof item.kind !== "string") return false
-        if (spec.kind && !list(spec.kind).includes(item.kind)) return false
+        if (spec.kind && !fitsKind(spec, item.kind)) return false
         return when.evaluate(spec.when, lookup(ctx, item))
     }
 
@@ -941,20 +959,25 @@ function create(host, options = {}) {
                 log("error", `source ${source.name}: ${messageOf(error)}`)
             }
         }
-        // Then what is for its kind, and last what takes a row of any kind, such as giving it a key.
-        const forAny = []
-        // A person's own come before the others.
-        for (const command of [...commands.values()].sort((a, b) => Number(b.first === true) - Number(a.first === true))) {
+        // Then a person's own for its kind, the others for its kind, and those for the kind that it counts as too.
+        // Last what takes a row of any kind, such as giving it a key, again with a person's own before the others.
+        /** @type {any[][]} */
+        const places = [[], [], [], [], []]
+        for (const command of commands.values()) {
             if (!command.title) continue
             const name = Object.keys(command.args ?? {}).find((n) => takes(command.args[n], item, ctx))
             if (!name || !list(item).every((each) => when.evaluate(command.when, lookup(ctx, each)))) continue
-            const { kind, when: condition } = command.args[name]
-            ;(kind || when.viewItems(condition) ? rows : forAny).push({
+            const spec = command.args[name]
+            const place = !kindsOf(spec) ? command.first ? 3 : 4 : command.first ? 0 : list(item).every((each) => isNamed(spec, each.kind)) ? 1 : 2
+            places[place].push({
                 kind: "command", id: command.id, key: `action:${list(item)[0].kind}:${command.id}`, label: command.title.replace("${query}", "…"),
                 keywords: list(command.category), command: command.id, args: { [name]: item }, icon: command.icon,
             })
         }
-        return ofKind ? rows : [...rows, ...forAny]
+        const [own, forKind, forOther, ...forAny] = places
+        // Its own Copy is in place of the one of the other kind.
+        rows.push(...own, ...forKind, ...forOther.filter(({ label }) => !forKind.some((each) => each.label === label)))
+        return ofKind ? rows : rows.concat(...forAny)
     }
 
     // Whether a row runs a command that still needs a text and does not refuse this one. A check that fails, as
@@ -1291,12 +1314,22 @@ function create(host, options = {}) {
         return whole && whole.length > level.query.length && whole.toLowerCase().startsWith(level.query.toLowerCase()) ? whole : null
     }
 
+    /** The key entry that says what return does with a row, if there is one. In a question return is the answer, and an action is run. */
+    function returnEntry(level, row) {
+        const entry = level.answering || level.actions ? null : resolveKey("enter", row)
+        return entry?.command === "quickOpen.accept" ? null : entry
+    }
+
+    const shortTitle = (id) => id === "quickOpen.showActions" ? "Commands" : id === "quickOpen" ? "Open" : commands.get(id)?.title?.replace(/…$/, "")
+
     // What return does with a row, in a word or two.
     function accepting(level, row) {
+        const entry = returnEntry(level, row)
+        if (entry && ![IN_BACKGROUND, WITHOUT_HISTORY].includes(entry.command)) return shortTitle(entry.command) ?? "Run"
         if (nextOf(row) === "level" || row.command?.startsWith("quickOpen")) return "Open"
         // An action and a command are their own title, which stands in the row.
         if (level.actions || row.kind === "command") return "Run"
-        return commands.get(row.command)?.title?.replace(/…$/, "") ?? "Open"
+        return shortTitle(row.command) ?? "Open"
     }
 
     // Whether its rows have a checkbox. Return ticks one, and in a question it is the answer. A panel of keys has no way to say that one is done.
@@ -1320,7 +1353,7 @@ function create(host, options = {}) {
     function footerButton({ id, command, title, args }, level, row) {
         const isAccept = id === "quickOpen.accept"
         const chord = isAccept ? "enter" : firstChord(command, lookup(session?.ctx, row), args)
-        const own = isAccept ? accepting(level, row) : command === "quickOpen.showActions" ? "Commands" : commands.get(command).title.replace(/…$/, "")
+        const own = isAccept ? accepting(level, row) : shortTitle(command)
         return { id, label: title ?? own, keys: chord ? signs(chord) : [] }
     }
 
@@ -1331,7 +1364,7 @@ function create(host, options = {}) {
     function footerOf(level, index) {
         const row = level.shown[index]
         const isFirst = level.spec.name === settings["quickOpen.defaultPicker"]
-        const text = isSelecting(level) || level.picked.size ? `${level.picked.size} selected` : isFirst ? "" : level.spec.title ?? ""
+        const text = isSelecting(level) || level.picked.size ? `${level.picked.size} selected` : level.spec.step ?? (isFirst ? "" : level.spec.title ?? "")
         if (!row || row.enabled === false) return { text, buttons: [] }
         if (level.answering) return { text, buttons: [
             { id: "quickOpen.accept", label: level.picked.size ? "Done" : "Choose", keys: ["↩"] },
@@ -1346,7 +1379,9 @@ function create(host, options = {}) {
             { id: "quickOpen.accept", label: level.picked.has(rowKey(row)) ? "Deselect" : "Select", keys: ["↩"] }, ...actions,
             { id: "quickOpen.back", label: "Cancel", keys: ["esc"] },
         ] }
-        return { text, buttons: [{ id: "quickOpen.accept", label: accepting(level, row), keys: ["↩"] }, ...actions] }
+        const entry = level.actions ? null : resolveKey(SECOND, row)
+        const second = entry && commands.has(entry.command) && worksOn(entry, level, row) ? [{ id: SECOND, label: shortTitle(entry.command) ?? "Run", keys: signs(SECOND) }] : []
+        return { text, buttons: [{ id: "quickOpen.accept", label: accepting(level, row), keys: ["↩"] }, ...second, ...actions] }
     }
 
     function draw(level, first) {
@@ -1376,9 +1411,10 @@ function create(host, options = {}) {
         level.drawnQuery = level.query
         const drawn = styleOf(active)
         const numbers = settings["quickOpen.showRowKeys"] && active.drawsKeys ? rowChords() : []
+        const hasFooter = active.drawsFooter && drawn.footer !== false
         /** @type {PresenterView} */
         const view = {
-            placeholder: [spec.placeholder ?? spec.title ?? "", level.canPickMany && !active.keysOnly && !(active.drawsFooter && drawn.footer !== false) && tickChord() && `${symbols(tickChord())} selects several`].filter(Boolean).join(" · "),
+            placeholder: [spec.placeholder ?? spec.title ?? "", !hasFooter && spec.step, level.canPickMany && !active.keysOnly && !hasFooter && tickChord() && `${symbols(tickChord())} selects several`].filter(Boolean).join(" · "),
             query: level.query,
             selected,
             ...(spec.delay ? { delay: spec.delay } : {}),
@@ -1581,8 +1617,9 @@ function create(host, options = {}) {
             if (modifiers.length) {
                 const chord = settingsFile.normalizeChord([...modifiers, "enter"].join("+"))
                 const entry = resolveKey(chord, row)
-                // A question takes its answer as with return alone.
-                if (entry && !(level.answering && ["quickOpen.acceptInBackground", WITHOUT_HISTORY].includes(entry.command))) { settle({ type: "key", entry, row }); return }
+                // A question takes its answer as with return alone, whatever the key does with such a row in a list.
+                const isAnswer = level.answering && (!entry?.command.startsWith("quickOpen") || [IN_BACKGROUND, WITHOUT_HISTORY].includes(entry.command))
+                if (entry && !isAnswer) { perform(entry, row); return }
             }
             // In a question, what was selected is the answer, whichever row is highlighted.
             if (row.enabled === false && !(level.answering && level.picked.size)) { settle({ type: "redraw" }); return }
@@ -1592,6 +1629,7 @@ function create(host, options = {}) {
             const row = session?.level?.shown[index]
             if (!row || !session.resolve) return
             if (id === "quickOpen.accept") acceptRow(index)
+            else if (id === SECOND) active.onPick(index, ["cmd"])
             else perform(footerCommands().find((entry) => entry.id === id) ?? { command: id }, row)
         }
         active.onDismiss = (reason) => {
@@ -1667,7 +1705,18 @@ function create(host, options = {}) {
         if (level.picked.size) return showActions(current, row)
         if (row.command === WITHOUT_HISTORY) return activate(current, level, row.args.row, row.args.text, after, true)
         const typed = (text ?? "").trim()
-        if (!quiet) remember(level, row, typed)
+        const entry = returnEntry(level, row)
+        if (entry?.command === WITHOUT_HISTORY) quiet = true
+        // One that runs a command counts once that runs, as its question can be left.
+        const id = entry && ![WITHOUT_HISTORY, IN_BACKGROUND].includes(entry.command) ? entry.command : row.picker || row.keys ? undefined : row.command
+        const isRun = id && !/^quickOpen(\.|$)/.test(id) && !settings["quickOpen.countUnfinished"]
+        if (!isRun && !quiet) remember(level, row, typed)
+        const used = isRun && !quiet ? () => remember(level, row, typed) : undefined
+        if (entry?.command === IN_BACKGROUND) after ??= STAY
+        else if (entry && entry.command !== WITHOUT_HISTORY) {
+            return entry.command.startsWith("quickOpen") ? handleKey(current, level, { entry, row, picked: true })
+                : runCommand(current, entry.command, entry.args, { item: row, via: "id", after, quiet, used, level })
+        }
         if (row.picker) {
             const spec = pickers.get(row.picker)
             if (!spec) { host.alert(`There is no picker "${row.picker}".`); return STAY }
@@ -1681,7 +1730,7 @@ function create(host, options = {}) {
             if (!level.actions) useText(current)
             return handleKey(current, level, { entry: { command: row.command, args: row.args }, row, picked: true })
         }
-        return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), ...(row.sent ? { text: row.sent } : {}), row, via: "pick", after, quiet, level })
+        return runCommand(current, row.command, row.args, { ...(row.textCommand ? { text } : { item: row }), ...(row.sent ? { text: row.sent } : {}), row, via: "pick", after, quiet, used, level })
     }
 
     // The keys that can follow the ones pressed: each runs its command, or leads on to more keys.
@@ -1816,12 +1865,12 @@ function create(host, options = {}) {
         if (level.answering) return STAY
         if (entry.command === "quickOpen.sendText") return sendText(current, level)
         if (entry.command === WITHOUT_HISTORY) return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, undefined, true)
-        if (entry.command === "quickOpen.acceptInBackground") return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, STAY)
+        if (entry.command === IN_BACKGROUND) return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, STAY)
         return runCommand(current, entry.command, entry.args, { item: chosen(level, row), via: "id", level })
     }
 
     // Asks for one argument. Returns `{ value }`, "back", "close" or `{ replace }`.
-    async function askArgument(current, command, name, spec, values, turn) {
+    async function askArgument(current, command, name, spec, values, turn, step) {
         const itemArgument = Boolean(spec.kind || spec.when)
         let names = []
         if (spec.pick) {
@@ -1830,15 +1879,14 @@ function create(host, options = {}) {
                 else if (pickers.has(pick)) names.push(...sourcesOf(pickers.get(pick)))
             }
         } else if (itemArgument) {
-            const kinds = kindsOf(spec)
             names = [...sources.values()]
-                .filter((source) => source.kinds && (!kinds || source.kinds.some((kind) => kinds.includes(kind))))
+                .filter((source) => source.kinds && (!kindsOf(spec) || source.kinds.some((kind) => fitsKind(spec, kind))))
                 .map((source) => source.name)
         }
         const optionRows = (options) => drawable(list(options).map((option) => typeof option === "object" && option !== null ? option : { label: String(option), value: option }), `${command.id} ${name}`)
         const options = typeof spec.options === "function" ? spec.options(values, current.ctx) : spec.options
         const level = newLevel({
-            placeholder: spec.placeholder ?? spec.title ?? `${command.title ?? command.id}: ${name}`,
+            placeholder: spec.placeholder ?? spec.title ?? (step ? name : `${command.title ?? command.id}: ${name}`), step,
             sources: names,
             rows: isThenable(options) ? [] : optionRows(options),
             accept: itemArgument ? (row) => accepts(spec, row, current.ctx) : null,
@@ -1889,7 +1937,7 @@ function create(host, options = {}) {
      * @param {any} current The open session, or null
      * @param {string | any} asked A command's id, or a command of the moment
      * @param {Record<string, any>} [given] Arguments that were given
-     * @param {{ item?: Row | Row[], row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, level?: any, turn?: any, ended?: { done: boolean, result: any, reason?: string }, changing?: Set<string> }} [how]
+     * @param {{ item?: Row | Row[], row?: Row, text?: string, via?: "pick" | "id" | "call", after?: "stay", ctx?: Record<string, any>, quiet?: boolean, used?: () => void, level?: any, turn?: any, ended?: { done: boolean, result: any, reason?: string }, changing?: Set<string> }} [how]
      *   `level` is where it was picked or its key pressed, and `turn` the question that a call is inside of
      * @returns {Promise<any>} "close", "stay", "pop" or `{ replace }`
      */
@@ -1914,8 +1962,11 @@ function create(host, options = {}) {
         const values = { ...(given ?? {}) }
         const questions = []
         let own = false
+        const stopper = new AbortController()
         const failed = (error) => {
             log("error", `${id}: ${stackOf(error)}`)
+            // The person stopped it, and knows.
+            if (stopper.signal.aborted) return
             refuse(messageOf(error), `Could not run ${command.title ?? id}: ${messageOf(error)}`)
         }
         const outer = how.turn ?? how.level?.turn
@@ -1955,6 +2006,12 @@ function create(host, options = {}) {
         // Each fills one argument, also when a question is asked again.
         let item = how.item
         let text = how.text
+        // What is in front, where an argument takes it.
+        const inFront = async (spec) => {
+            if (!spec.current || (!spec.preferCurrent && how.via === "pick")) return undefined
+            const value = await contextValue(ctx, spec.current) ?? undefined
+            return value !== undefined && (!(spec.kind || spec.when) || accepts(spec, value, ctx)) ? value : undefined
+        }
         try { for (;;) {
             let stepped = false
             for (const name of names) {
@@ -1967,23 +2024,25 @@ function create(host, options = {}) {
                 if (item && takes(spec, item, ctx)) { values[name] = filled(spec, item); item = null; continue }
                 // A key means the highlighted row, and a step of `runCommands` what the one before made: when it
                 // cannot be used, nothing else is taken in its place.
-                if (item && how.via !== "pick" && list(item).some((each) => kindsOf(spec)?.includes(each.kind))) {
+                if (item && how.via !== "pick" && list(item).some((each) => fitsKind(spec, each.kind))) {
                     refuse(`${command.title ?? id} does not work on ${Array.isArray(item) ? "all of these" : item.label ?? "this row"} now`)
                     return leave(STAY)
                 }
                 if (text && spec.text && !spec.validate?.(text, values)) { values[name] = text; text = null; continue }
-                if (spec.current && (spec.preferCurrent || how.via !== "pick")) {
-                    const value = await contextValue(ctx, spec.current)
-                    const itemArgument = Boolean(spec.kind || spec.when)
-                    if (value !== undefined && value !== null && (!itemArgument || accepts(spec, value, ctx))) {
-                        values[name] = filled(spec, value)
-                        continue
-                    }
-                }
+                const value = spec.current ? await inFront(spec) : undefined
+                if (value !== undefined) { values[name] = filled(spec, value); continue }
                 if (spec.optional) continue
                 const others = ensureSession()
                 if (others) await others
-                const answer = await askArgument(current, command, name, spec, values, turn)
+                // Which question of how many this is, such as `Create Branch 2/3`, without those that answer themselves.
+                let total = questions.length + 1
+                for (const next of names.slice(names.indexOf(name) + 1)) {
+                    const later = command.args[next]
+                    if (next in values || later.optional || (item && takes(later, item, ctx)) || (text && later.text)) continue
+                    if (!later.current || await inFront(later) === undefined) total++
+                }
+                const step = total > 1 ? `${(command.title ?? "").replace(/…$/, "").replace("${query}", "…")} ${questions.length + 1}/${total}`.trim() : undefined
+                const answer = await askArgument(current, command, name, spec, values, turn, step)
                 if (answer === CLOSE || isReplace(answer)) return leave(answer)
                 if (answer === BACK) {
                     if (!stepBack()) return leave(STAY)
@@ -2027,9 +2086,11 @@ function create(host, options = {}) {
         const start = () => {
             // Run by its key, or picked in a view or a favorite, it is used as the command too.
             const key = `command:${id}`
+            how.used?.()
             if (!how.quiet && (how.via === "id" || (how.via === "pick" && how.row?.kind === "command" && rowKey(how.row) !== key))) withRanker((ranker) => ranker.picked?.(key, ""))
-            if (how.via === "pick" && !how.quiet) tellPicked({ command: id, args: { ...values }, row: how.row })
-            const result = command.run(values, ctx)
+            if (how.via === "pick" && !how.quiet) tell("picked", { command: id, args: { ...values }, row: how.row })
+            const result = command.run(values, ctx, stopper.signal)
+            if (command.title && isThenable(result)) track(command, stopper, result)
             // What was selected is done with, once a command got it.
             const selected = (how.level?.of ?? how.level)?.picked
             if (selected?.size && Object.values(values).flat().some((value) => [...selected.values()].includes(value))) selected.clear()
@@ -2077,13 +2138,25 @@ function create(host, options = {}) {
         return after === BACK ? POP : STAY
     }
 
-    // Tells the plugins what a pick runs, before it runs: a reload would unload them.
-    function tellPicked(pick) {
+    /** The commands that run now, the newest last. One is here while its promise is pending. */
+    const running = new Set()
+
+    function track({ id, title, cancellable }, stopper, result) {
+        const cancel = () => { stopper.abort(); host.alert(`Stopped: ${title.replace(/…$/, "")}`) }
+        const entry = { id, title, since: host.now(), ...(cancellable ? { cancel } : {}) }
+        const ended = () => { running.delete(entry); tell("running", running.size) }
+        running.add(entry)
+        tell("running", running.size)
+        result.then(ended, ended)
+    }
+
+    // Tells the plugins what a pick runs, before it runs, as a reload would unload them, and how many commands run.
+    function tell(field, value) {
         for (const plugin of plugins.values()) {
             try {
-                plugin.declaration.picked?.(pick)
+                plugin.declaration[field]?.(value)
             } catch (error) {
-                log("error", `${plugin.name}: picked: ${messageOf(error)}`)
+                log("error", `${plugin.name}: ${field}: ${messageOf(error)}`)
             }
         }
     }
@@ -2159,10 +2232,11 @@ function create(host, options = {}) {
         control("quickOpen.sendText", "Send the typed text to a command")
         control("quickOpen.toggleSelection", "Select the highlighted row, to act on several")
         control(SELECTION_MODE, "Select Several")
+        control("quickOpen.selectAll", "Select every row that is shown")
         control("quickOpen.selectNext", "Highlight the next row")
         control("quickOpen.selectPrevious", "Highlight the row before")
         control("quickOpen.accept", "Pick the highlighted row")
-        control("quickOpen.acceptInBackground", "Pick the highlighted row and keep the launcher open")
+        control(IN_BACKGROUND, "Pick the highlighted row and keep the launcher open")
         control(WITHOUT_HISTORY, "Run without History")
         control("quickOpen.showRows", "Show the list of a compact launcher")
         control("quickOpen.complete", "Complete the typed text")
@@ -2245,6 +2319,25 @@ function create(host, options = {}) {
 
     const chordOf = (key) => settingsFile.normalizeTap(key) ?? settingsFile.normalizeChord(key)
 
+    /**
+     * The entries of a key, and of the sequences that begin with it, the one that counts first. `fails` are the conditions
+     * that do not hold now, `by` the file that took the entry away, `depends` those on a row or the open list, which cannot be told here. Null for what is no key.
+     * @param {string} key The chord, in any spelling
+     * @param {Record<string, any>} ctx
+     */
+    async function explainKey(key, ctx) {
+        const chord = chordOf(key)
+        if (!chord) return null
+        const isOfList = (name) => OF_LAUNCHER.includes(name) || contextKeys.get(name)?.item || !(contextKeys.has(name) || staticContext.has(name) || name.startsWith("config."))
+        const found = [...removedKeybindings, ...keybindings].filter((entry) => entry.chord === chord || entry.chord.startsWith(`${chord} `)).reverse()
+        return Promise.all(found.map(async (entry) => {
+            const clauses = entry.when ? when.parts(entry.when) : []
+            await Promise.all(clauses.flatMap(when.keys).map((name) => contextValue(ctx, name)))
+            const depends = clauses.filter((clause) => when.keys(clause).some(isOfList))
+            return { ...entry, depends, fails: clauses.filter((clause) => !depends.includes(clause) && !when.evaluate(clause, lookup(ctx))) }
+        }))
+    }
+
     // The commands that a key held down has run, by the chord.
     const held = new Map()
 
@@ -2280,6 +2373,12 @@ function create(host, options = {}) {
             level.selecting = true
             draw(level, false)
             highlight(Math.min(index + 1, level.shown.length - 1))
+        } else if (entry.command === "quickOpen.selectAll") {
+            if (!session.resolve || active.keysOnly || level.actions) return
+            for (const each of level.shown) if (each.enabled !== false && !level.picked.has(rowKey(each))) togglePicked(level, each)
+            if (!level.picked.size) { host.alert("No command takes several of these"); return }
+            level.selecting = true
+            draw(level, false)
         } else if (entry.command === SELECTION_MODE && session.resolve && !level.actions) {
             toggleSelectionMode(level)
             draw(level, false)
@@ -2367,7 +2466,7 @@ function create(host, options = {}) {
             else if (settingsFile.sharesField(chord)) field.add(chord)
             else (everywhere ? global : open).add(chord.split(" ")[0])
         }
-        return { taps: [...taps], field: [...field], global: [...global], open: [...open].filter((chord) => !chord.endsWith("+enter")) }
+        return { taps: [...taps], field: [...field], global: [...global], open: [...open].filter((chord) => !/(^|\+)enter$/.test(chord)) }
     }
 
     /**
@@ -2397,6 +2496,7 @@ function create(host, options = {}) {
         use, start, stop: unloadAll, enter, hide, escape, press, pressInField, release, chords, invalidate, executeCommand, setting,
         isOpen: () => session !== null,
         getProblems: () => problems.slice(),
+        getPlugins: () => described.map(({ name, version }) => ({ name, version, enabled: plugins.has(name) })),
         getCommands: () => [...commands.values()],
         getPickers: () => [...pickers.values()],
         getSources: () => [...sources.values()],

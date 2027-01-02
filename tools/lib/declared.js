@@ -21,7 +21,7 @@ const textOf = (value) => typeof value === "string" ? value : ""
 /**
  * The plugins that a file declares: each object with a name and commands, lists or settings.
  * @param {string} source
- * @returns {{ name: string, displayName: string, description: string, privacy: string, commands: any[], pickers: any[], settings: [string, any][] }[]}
+ * @returns {{ name: string, displayName: string, description: string, privacy: string, commands: any[], pickers: any[], sources: any[], settings: [string, any][] }[]}
  */
 function declaredIn(source) {
     /** @type {ReturnType<typeof declaredIn>} */
@@ -38,6 +38,7 @@ function declaredIn(source) {
                 commands: [...listOf(made.commands), ...listOf(items).filter(({ id }) => textOf(id)).map(({ id, label, description }) => ({ id: `${made.name}.${id}`, title: label, description }))]
                     .filter((each) => textOf(each.id) && textOf(each.title)).map(({ id, title: name, description }) => ({ id, title: name, description: textOf(description), keys: [] })),
                 pickers: [...listOf(made.pickers), ...(made.panel ? [{ name: made.name, title, prefix, description: about }] : [])].filter((each) => textOf(each.name) && textOf(each.title)).map(({ name, title: shown, prefix: typed, description }) => ({ name, title: shown, prefix: textOf(typed), description: textOf(description) })),
+                sources: Object.entries(made.sources ?? {}).filter(([, each]) => each && typeof each === "object" && each.mode !== "actions").map(([name, { kinds, mode }]) => ({ name, mode: textOf(mode), kinds: Array.isArray(kinds) ? kinds.filter((kind) => typeof kind === "string") : [], lists: [] })),
                 settings: Object.entries(made.configuration ?? {}).filter(([, each]) => typeof each === "object").map(([key, each]) => [key.startsWith(`${made.name}.`) ? key : `${made.name}.${key}`, { default: each.default, description: textOf(each.description) }]),
             })
             return

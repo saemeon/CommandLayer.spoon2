@@ -135,6 +135,36 @@ describe("aliases", () => {
         assert.deepEqual(ran, [["open", "/A/Mail.app"]])
     })
 
+    it("gives the text after an alias to the command", async () => {
+        const { kernel, host, ran } = start([{ alias: "sx", command: "demo.ask" }, { alias: "lh", command: "demo.left" }, { alias: "c", command: "quickOpen", args: { picker: "commands" } }])
+        kernel.enter()
+        await host.type("SX Hello World")
+        assert.deepEqual([host.view.rows[0].label, host.view.rows[0].description], ["Ask Hello World", "Alias sx"])
+        // One that takes no text, and a word that only begins with an alias, are no alias.
+        await host.type("lh hello")
+        assert.equal(host.view.rows.some(({ description }) => description === "Alias lh"), false)
+        await host.type("sxhello")
+        assert.equal(host.view.rows.some(({ description }) => description === "Alias sx"), false)
+        await host.type("c left")
+        await host.pick(host.view.rows[0].label)
+        assert.deepEqual([host.view.query, host.labels()], [">left", ["Window: Left Half"]])
+        kernel.hide()
+        kernel.enter()
+        await host.type("sx Hello World")
+        host.presenter.onPick(0, [])
+        await tick()
+        assert.deepEqual(ran, [["ask", "Hello World"]])
+    })
+
+    it("finds a row by the beginning of its alias, and shows it only while something is typed", async () => {
+        const { kernel, host } = start([{ alias: "zqx", command: "demo.left" }, { alias: "zqy", command: "demo.ask", args: { query: "fixed" } }])
+        kernel.enter()
+        await tick()
+        assert.equal(host.view.rows.some(({ description }) => /^Alias/.test(description ?? "")), false)
+        await host.type("zq")
+        assert.deepEqual(host.labels(), ["Window: Left Half", "Ask …"])
+    })
+
     it("names an alias for a command that does not exist", async () => {
         const { kernel, host } = start([{ alias: "zq", command: "demo.gone" }])
         kernel.enter({ query: "" })

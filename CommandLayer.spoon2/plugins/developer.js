@@ -1,13 +1,20 @@
 /**
+ * ## Changelog
+ *
+ * - 0.2.0 (2027-01-02): Explain Key… says what a key runs, or why it does nothing.
+ *
  * ## For keys and plugins of your own
  *
- * - `developer.showLogs` (through `hammerspoon.openConsole`), `developer.setLogLevel` with `{ level }`, `developer.inspectContextKeys` with `{ key }`, `developer.showPerformance` with `{ name }`, `developer.resetPerformance`.
+ * - `developer.explainKey` with `{ key }`, `developer.showLogs` (through `hammerspoon.openConsole`), `developer.setLogLevel` with `{ level }`, `developer.inspectContextKeys` with `{ key }`, `developer.showPerformance` with `{ name }`, `developer.resetPerformance`.
  */
 
 // A look into the running launcher: its log and how much reaches it, the context keys, and where
 // the time goes.
 
 "use strict"
+
+const { normalizeKey } = require("../core/settings.js")
+const { symbols } = require("../lib/chord.js")
 
 // Long enough to recognise a value, short enough for one line.
 const SHORT = 60
@@ -75,11 +82,34 @@ function plugin(cl) {
         return rows.length ? rows : [{ label: "Nothing recorded", enabled: false }]
     }
 
+    /** Each entry of a key as a row, in the order in which the launcher looks at them: what it runs, or why not. */
+    async function keyRows({ key }, ctx) {
+        const entries = await cl.explainKey(key, ctx)
+        if (!entries) return [{ label: `"${key}" is not a key`, description: "Write it as in keybindings.json, such as cmd+enter", enabled: false }]
+        const opens = (cl.host.entryKeys?.() ?? []).some((each) => normalizeKey(each) === normalizeKey(key)) ? [{ label: "Open the launcher", description: "Runs · In every app · init.js" }] : []
+        if (!entries.length && !opens.length) return [{ label: `The launcher has nothing for ${symbols(normalizeKey(key))}`, description: "If the key does something, it belongs to macOS or another app" }]
+        const titles = new Map(cl.getCommands().map(({ id, title }) => [id, title]))
+        // With the launcher open, its own keys come before those for every app.
+        const first = {}
+        return [...opens, ...[false, true].flatMap((global) => entries.filter((entry) => Boolean(entry.global) === global)).map((entry) => {
+            const { chord, command, args, when, global, by, fails, depends, source } = entry
+            const title = titles.get(command) ?? command
+            const before = first[`${global} ${chord}`]
+            const state = by ? `Taken away by ${by}`
+                : fails.length ? `Does not run, as this is not true now: ${fails.join(" && ")}`
+                : before ? `Does not run, as ${before} comes first`
+                : depends.length ? `Runs where ${depends.join(" && ")}` : "Runs"
+            if (state === "Runs") first[`${global} ${chord}`] = title
+            const about = [state, args && JSON.stringify(args), global ? "In every app" : "In the open launcher", source]
+            return { key: `developer.key:${chord} ${command} ${when}`, label: chord.includes(" ") ? `${symbols(chord)}  ${title}` : title, description: about.filter(Boolean).join(" · ") }
+        })]
+    }
+
     const command = (id, title, symbol, more) => ({ id: `developer.${id}`, title, category: "Developer", icon: { symbol }, ...more })
 
     return {
-        name: "developer", displayName: "Developer Tools", version: "0.1.0",
-        description: "Helps to find out why something in the launcher does not work: shows its log, the value of every context key and how long each part takes, and sets how much the log holds.",
+        name: "developer", displayName: "Developer Tools", version: "0.2.0",
+        description: "Helps to find out why something in the launcher does not work: shows its log, what a key runs or why it does nothing, the value of every context key and how long each part takes, and sets how much the log holds.",
         categories: ["The Launcher"],
         commands: [
             command("showLogs", "Show Logs", "terminal", { run: () => cl.executeCommand("hammerspoon.openConsole") }),
@@ -96,6 +126,11 @@ function plugin(cl) {
                     if (cl.getContextKeys().includes(key)) cl.alert(`${key}: ${shortValue(key, await cl.contextValue(ctx, key))}`)
                     else cl.alert(`There is no context key "${key}"`)
                 },
+            }),
+            command("explainKey", "Explain Key…", "keyboard", {
+                description: "Says what a key runs, or why it does nothing.", keywords: ["keybinding", "shortcut", "hotkey", "troubleshoot"],
+                args: { key: { text: true, placeholder: "A key, such as cmd+enter" }, entry: { placeholder: "What counts first is at the top", options: keyRows } },
+                run: ({ entry }) => cl.alert(typeof entry === "string" ? entry : `${entry.label}: ${entry.description}`),
             }),
             command("showPerformance", "Show Performance", "speedometer", {
                 args: { name: { placeholder: "Slowest first", options: timingRows } },

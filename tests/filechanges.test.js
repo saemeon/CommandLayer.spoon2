@@ -209,7 +209,7 @@ describe("a new file", () => {
         assert.deepEqual(made.host.labels(), ["New File…", "New File from Template…", "New Folder…", "Open Templates Folder", "Letter.md"])
         await made.host.pick("Letter.md")
         await tick()
-        assert.equal(made.host.view.placeholder, "In which folder")
+        assert.equal(made.host.view.placeholder, "In which folder · New File from Template 1/2")
     })
 })
 

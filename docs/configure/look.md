@@ -70,7 +70,7 @@ This opens the launcher on the screen with the mouse, and always empty:
 
 ## The line below the rows
 
-With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), a line below the rows says what `return` does, and shows the key for the commands on the row. You can choose which commands it shows, and what it calls them:
+With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), a line below the rows says what `return` and `cmd+return` do, and shows the key for the commands on the row. You can choose which commands it shows, and what it calls them:
 
 ```json
 "quickOpen.footerCommands": [

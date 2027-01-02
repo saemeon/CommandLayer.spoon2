@@ -32,7 +32,7 @@ function launcher({ settings, existing = [] } = {}) {
     const editor = () => ({ name: "editor", commands: [{ id: "editor.open", run: (args) => { calls.push(["editor.open", args]) } }] })
     // Two folders to pick from: one is a repository.
     const folders = () => ({
-        name: "projects",
+        name: "projects", kinds: { project: "folder" },
         sources: { projects: { mode: "list", kinds: ["project"], pickers: ["root"], rows: () => [
             { kind: "project", id: "/r/repo", label: "repo", path: "/r/repo" },
             { kind: "project", id: "/r/plain", label: "plain", path: "/r/plain" },

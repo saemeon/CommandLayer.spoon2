@@ -32,7 +32,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - From Raycast's built-in extensions, left out: contacts (no `hs.*` call), Focus, notes, typing practice, widgets, AI, MCP.
 - Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
 - Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. Its chooser mock lacks `refreshChoices`, `selectedRow`, `query` and more that `host/presenter.js` uses, so it fits the small services only.
-- A sign that a command is still running (AppLauncher.spoon2 shows a menu bar dot after 0.2 s). The launcher no longer waits for a slow command that stays, so no time limit is needed; only the sign is open.
 - Focusing a running app with `app.activate(true)` and using `launchOrFocus` only when it is not running or has no window, as AppLauncher.spoon2 does. Compare the two in the app before changing `host/services/applications.js`.
 - Right-click on a row shows its actions (`chooser.contextMenu`, `onContextMenuSelect`).
 - The path of the open document in `context ` (`AXDocument` of the focused window), as CopyPath does.
@@ -73,7 +72,6 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 - [x] the look shown at once, as a sketch beside the settings (2026-12-29)
 - [x] the settings as VS Code shows them: search, groups, name, description and control (2026-12-29)
 - [x] names and descriptions come from the settings' keys and declarations, no labels of the window's own (2026-12-29)
-- [ ] a setting for the screen that the launcher opens on: the one with the focused window (default), the one with the mouse, or the main screen (owner, 2027-01-02). In job 2b
 - [x] a key for the highlighted row, set from the launcher: Set Keybinding… (2026-12-29)
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
 
@@ -85,10 +83,10 @@ The letters and numbers are those of that page. The owner said yes to the three 
 - [x] 1b, mistakes in a person's files are shown: D1 to D5, D9, D12, H10
 - [x] 1c, extensions: E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2
 - [x] 1d, documentation and website: K1 to K23, L1 to L3, L11, L12, M2, M3, M6, M9, M10
-- [ ] 2a, the engine: G2, G3, G6, H1, H4, H5, F2, M1, N5
-- [ ] 2b, daily use: F1, F5, F7, F8, F9, F10, N3; the screen to open on; all recent folders of VS Code in Projects, from `~/.vscode-shared/sharedStorage/state.vscdb`, with its menu as the fallback
-- [ ] 2c, in place of Raycast: I6 with L6, I7, I8
-- [ ] 2d, website: L4, L5, L7, L8, L17, M4, M5
+- [x] 2a, the engine: G2, G3, G6, H1, H4, H5, F2, M1, N5
+- [x] 2b, daily use: F1, F5, F7, F8, F9, F10, N3; the screen to open on; all recent folders of VS Code in Projects, from `~/.vscode-shared/sharedStorage/state.vscdb`, with its menu as the fallback
+- [x] 2c, in place of Raycast: I6 with L6, I7, I8
+- [x] 2d, website: L4, L5, L7, L8, L17, M4, M5
 - [ ] 3a, a simpler core: J1 to J4, J6, J9. It comes after 1a and 2a, as it moves the code that they change
 - [ ] 3b, helpers of the extensions in place of copies: J10
 - [ ] 3c, home page and a launcher to try in the browser: L18, L9
@@ -179,6 +177,31 @@ From outside (`docs/automate/events.md`):
 - [ ] the script with "Which branch" shows the list and prints the choice
 - [ ] "Create Apple Shortcut" on a command opens Shortcuts, and after Add the shortcut runs the command
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
+
+After batch 2 of the reviews (0.182.0):
+- [ ] `cmd+k` on a project: `Open Project` is first, and New File and New Folder are there. On a sum: Copy and Paste first, then the commands for a text
+- [ ] The line below the rows with three buttons (`Open ↩`, `Reveal in Finder ⌘↩`, `Commands ⌘K`) fits the width in each layout, also in `compact`. A click on the second one works
+- [ ] `cmd+return` on a file shows it in Finder, on a sum pastes it into the app in front, on an emoji copies it
+- [ ] `cmd+shift+a` in Files selects all rows, and the line says how many
+- [ ] A command with two questions, such as `Letter.md` in the list `new ` (a template), shows "New File from Template 1/2" below the rows
+- [ ] `Explain Key…` with `cmd+enter`: the descriptions can be read and are not cut off too early
+- [ ] `Make GIF…` on a long video: the hourglass appears in the menu bar after a second, `Running…` opens the list, a pick stops it, ffmpeg is gone from Processes, and the sign goes away
+- [ ] A change in `settings.json` gives `status.json` a new `loadedAt` within a second, and the launcher does not load twice
+- [ ] an alias, a space and a text: the row shows the text, and return gives it to the command
+- [ ] `Add Quicklink…` with a page in front asks for a name, and the link is then in the first list
+- [ ] `Add Snippet…` with a selected text: the snippet is found and pasted
+- [ ] with a profile like Raycast, backspace in an empty field goes back, and in a field with text it only deletes
+- [ ] in Files, `cmd+down` on a folder shows what is in it and `cmd+up` goes back up, without a flicker
+- [ ] in Files, `cmd+y` shows Quick Look, and the launcher is as expected afterwards
+- [ ] a file opened with the launcher twice is first when its name is typed again
+- [ ] the message about `shell.commands` is readable, and the page Shell Commands is enough to move the owner's entries
+- [ ] `quickOpen.screen` as `mouse` and as `primary`, with two screens
+- [ ] Projects has the older folders of VS Code too
+- [ ] with Raycast: `Raycast: AI Chat` asks for a text, and Raycast opens with it in the field
+- [ ] a folder in `scriptcommands.directories`: a script with an emoji as its icon, one with `fullOutput`, one with a password, one with three arguments in the form
+- [ ] Website: print All default keys on paper. It has to fit on one sheet and be easy to read.
+- [ ] Website: try two or three recipes with your own files. Each has to do what its page says.
+- [ ] a task of your own in the background, such as `sleep 60`: `Show Running Commands…` stops it
 
 After batch 1 of the reviews (0.180.0):
 - [ ] `Quit` from the list of commands: return on an app asks to quit that one. `cmd+shift+s` on two apps gives checkboxes and "2 selected", and return asks for both

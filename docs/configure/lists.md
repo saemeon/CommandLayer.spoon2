@@ -57,7 +57,7 @@ This one has the rows of two sources:
 
 With `"order": "given"` the rows stay in the order of `sources` until you type. Without it, those you used come first. Once you type, [search and ranking](search.md) decides.
 
-Sources you can name include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. An editor completes the others, if `settings.json` starts with [`"$schema"`](settings.md#files). New kinds of rows come from a [plugin](../write/plugin.md).
+Sources you can name include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. An editor completes the others, if `settings.json` starts with [`"$schema"`](settings.md#files), and the page of each [extension](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) has its own, at the end. New kinds of rows come from a [plugin](../write/plugin.md).
 
 `projects` has the recent folders of VS Code and those that zoxide counts. Name the folders where you keep your git repositories, and those are in it too:
 

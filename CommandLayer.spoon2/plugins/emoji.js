@@ -11,6 +11,10 @@
  * - macOS brings the names and the words, in English. A new emoji is there once your macOS has it.
  * - The emoji have no other skin tones here. For those, and for other characters, open macOS's own window with `Emoji & Symbols`.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): `cmd+return` copies an emoji.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `emoji`.
@@ -92,7 +96,7 @@ function plugin(cl) {
     const args = { emoji: { kind: "emoji", placeholder: "Which emoji" } }
 
     return {
-        name: "emoji", displayName: "Emoji", version: "0.1.0",
+        name: "emoji", displayName: "Emoji", version: "0.1.1",
         description: "Finds an emoji by its name or by another word, such as lol or congrats, and pastes it. The words are English. With the Spoon RichChooser, 0.24 or newer, the emoji are a grid.",
         categories: ["Text"],
         permissions: { "Control of Other Apps": "to paste" },
@@ -100,6 +104,7 @@ function plugin(cl) {
             { id: "emoji.insert", title: "Insert Emoji", category: "Emoji", icon: { symbol: "face.smiling" }, palette: false, args, run: ({ emoji }) => cl.executeCommand("system.paste", { text: textOf(emoji) }) },
             { id: "emoji.copy", title: "Copy Emoji", category: "Emoji", icon: { symbol: "doc.on.doc" }, palette: false, args, run: ({ emoji }) => cl.executeCommand("system.copy", { text: textOf(emoji) }) },
         ],
+        keybindings: [{ key: "cmd+enter", command: "emoji.copy", when: "viewItem == 'emoji'" }],
         sources: { "emoji.list": { mode: "list", kinds: ["emoji"], pickers: ["emoji"], rows } },
         pickers: [{ name: "emoji", title: "Emoji", description: "All emoji. Return pastes one into the app in front.", keywords: ["smiley", "emoticon"], presenter: "grid", placeholder: "Find an emoji, such as party or lol", empty: "No such emoji" }],
     }

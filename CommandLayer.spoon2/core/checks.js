@@ -149,4 +149,4 @@ function check(loaded) {
     checkRequires(loaded)
 }
 
-module.exports = { check }
+module.exports = { check, OF_LAUNCHER }

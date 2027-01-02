@@ -10,8 +10,8 @@ const CONTEXT_TYPES = { title: "string", hint: "string", command: "string", args
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "categories", "permissions", "privacy", "author", "version", "links", "requires", "configuration", "configurationDefaults", "endedSettings", "files", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "needed", "typedKind", "dispose"],
-    command: ["id", "title", "description", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "first", "run", "released"],
+    plugin: ["name", "displayName", "description", "categories", "permissions", "privacy", "author", "version", "links", "requires", "configuration", "configurationDefaults", "endedSettings", "files", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "running", "needed", "typedKind", "kinds", "dispose"],
+    command: ["id", "title", "description", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "first", "run", "cancellable", "released"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "canPickMany", "title", "placeholder", "empty"],
     panel: ["title", "description", "prefix", "placeholder", "root", "icon", "value", "refresh", "every", "presenter", "items"],
     source: ["mode", "rows", "kinds", "pickers", "inFirstList", "uses", "delay"],
@@ -23,7 +23,7 @@ const FIELDS = {
 
 // The parts of a declaration that hold more than one thing, and how.
 const LISTS = ["commands", "pickers", "presets"]
-const OBJECTS = ["links", "permissions", "configuration", "configurationDefaults", "endedSettings", "files", "sources", "presenters", "rankers", "previews", "iconThemes", "context", "panel"]
+const OBJECTS = ["links", "permissions", "configuration", "configurationDefaults", "endedSettings", "files", "sources", "presenters", "rankers", "previews", "iconThemes", "context", "panel", "kinds"]
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
 
 /**
@@ -139,6 +139,10 @@ function checked(declaration, report) {
         if (typeof preview !== "function") report(`previews, ${kind}: must be a function`)
         return typeof preview === "function"
     })
+    const kinds = entries("kinds").filter(([kind, other]) => {
+        if (typeof other !== "string") report(`kinds, ${kind}: must be the name of another kind`)
+        return typeof other === "string"
+    })
     const hasTheme = typeof declaration.theme === "function"
     if (declaration.theme !== undefined && !hasTheme) report("theme: must be a function")
     const pickers = (declaration.pickers ?? []).filter((picker) => {
@@ -153,7 +157,7 @@ function checked(declaration, report) {
         report(`the context key "${key}": ${wrongType ? `${wrongType[0]} must be a ${wrongType[1]}` : "it has no function get"}`)
         return false
     })
-    return { commands, sources, presenters: entries("presenters"), rankers, previews, theme: hasTheme ? declaration.theme : undefined, pickers, context }
+    return { commands, sources, presenters: entries("presenters"), rankers, previews, kinds, theme: hasTheme ? declaration.theme : undefined, pickers, context }
 }
 
 module.exports = { ENTRY_FIELDS: FIELDS.entry, isObject, owns, readable, withPanel, checked }

@@ -24,10 +24,19 @@ const STORAGE = JSON.stringify({
     ] } } },
 })
 
-function launcher({ settings, storage = STORAGE, zoxide = "/Users/me/Git/toolkit\n/Users/me/Downloads\n/Users/me/Git/wiki\n" } = {}) {
+const HISTORY = JSON.stringify({ entries: [
+    { fileUri: "file:///Users/me/notes.md" },
+    { folderUri: "file:///Users/me/Git/alpha" },
+    { folderUri: `vscode-remote://ssh-remote%2B${HEX}/srv/my%20app`, remoteAuthority: `ssh-remote+${HEX}` },
+    { workspace: { id: "1", configPath: "file:///Users/me/work/all.code-workspace" } },
+    { folderUri: "file:///Users/me/Caf%C3%A9%20%23%201" }, { folderUri: "file:///Users/me/Git/alpha/" }, { folderUri: "file:///Users/me/gone" },
+    { folderUri: "vscode-remote://dev-container%2Babc/workspaces/x" }, { folderUri: "file:///%E0%A4%A" }, {}, null,
+] })
+
+function launcher({ settings, storage = STORAGE, history = undefined, zoxide = "/Users/me/Git/toolkit\n/Users/me/Downloads\n/Users/me/Git/wiki\n" } = {}) {
     const calls = []
-    const state = { modified: 1, reads: 0 }
-    const existing = ["/Users/me/Git/wiki", "/Users/me/work/all.code-workspace", "/Users/me/Git/toolkit", "/Users/me/Git/toolkit/.git",
+    const state = { modified: 1, reads: 0, history }
+    const existing = ["/Users/me/Git/wiki", "/Users/me/Git/alpha", "/Users/me/Café # 1", "/Users/me/work/all.code-workspace", "/Users/me/Git/toolkit", "/Users/me/Git/toolkit/.git",
         "/Users/me/Git/wiki/.git", "/Users/me/Downloads", "/Users/me/Git/zebra/.git", "/Users/me/Git/alpha/.git", "/Users/me/dotfiles/.git"]
     const editor = () => ({ name: "editor", commands: [{ id: "editor.open", run: (args) => { calls.push(["editor.open", args]) } }] })
     const other = () => ({ name: "other", commands: [{ id: "other.open", run: (args) => { calls.push(["other.open", args]) } }] })
@@ -38,13 +47,13 @@ function launcher({ settings, storage = STORAGE, zoxide = "/Users/me/Git/toolkit
             expand: (path) => path.replace("~", "/Users/me"),
             fs: {
                 read: () => { state.reads++; return storage },
-                modified: () => state.modified,
+                modified: (path) => path.endsWith("state.vscdb") && !state.history ? 0 : state.modified,
                 exists: (path) => existing.includes(path),
                 list: (path) => path === "/Users/me/Git" ? ["zebra", "wiki", "notes", "toolkit", "alpha"] : [],
             },
         },
     })
-    made.host.answers = (command) => command === "zoxide" ? { stdout: zoxide } : null
+    made.host.answers = (command) => command === "zoxide" ? { stdout: zoxide } : command === "/usr/bin/sqlite3" ? state.history : null
     return Object.assign(made, { calls, state })
 }
 
@@ -70,6 +79,51 @@ describe("projects", () => {
         ])
         assert.deepEqual(plugin("projects").parseRecent("not json"), [])
         assert.deepEqual(plugin("projects").parseRecent(null), [])
+    })
+
+    it("reads all that VS Code remembers, each once, and says when it has another form", () => {
+        const { parseHistory } = plugin("projects")
+        assert.deepEqual(parseHistory(HISTORY), [
+            { path: "/Users/me/Git/alpha", name: "alpha" },
+            { path: "/srv/my app", name: "my app", host: "me@box", authority: `ssh-remote+${HEX}` },
+            { path: "/Users/me/work/all.code-workspace", name: "all" },
+            { path: "/Users/me/Café # 1", name: "Café # 1" }, { path: "/Users/me/gone", name: "gone" },
+        ])
+        assert.deepEqual(parseHistory('{"entries":[]}'), [])
+        for (const text of ["", "no json", "null", "{}", '{"entries":1}']) assert.equal(parseHistory(text), null)
+    })
+
+    it("shows VS Code's menu until all of its recent folders are read, and reads them again only when they were written", async () => {
+        const { kernel, host, state } = launcher({ history: { stdout: HISTORY }, zoxide: "" })
+        const reads = () => host.execs.filter(({ command }) => command === "/usr/bin/sqlite3")
+        kernel.enter({ query: "projects " })
+        assert.deepEqual(host.labels(), ["wiki", "app", "all", "app"])
+        await tick()
+        await tick()
+        assert.deepEqual(host.labels(), ["alpha", "my app", "all", "Café # 1"])
+        assert.deepEqual(reads().map(({ args }) => args), [["-readonly", "-cmd", ".timeout 1000", "/Users/me/.vscode-shared/sharedStorage/state.vscdb", "select value from ItemTable where key = 'history.recentlyOpenedPathsList'"]])
+        await host.escape()
+        state.history = { stdout: '{"entries":[{"folderUri":"file:///Users/me/Git/wiki"}]}' }
+        state.modified = 2
+        for (let i = 0; i < 2; i++) {
+            kernel.enter({ query: "projects " })
+            await tick()
+            await tick()
+            assert.deepEqual(host.labels(), ["wiki"])
+            await host.escape()
+        }
+        assert.equal(reads().length, 2)
+    })
+
+    it("keeps to VS Code's menu when its recent folders cannot be read, and logs why", async () => {
+        for (const [history, why] of [[{ code: 1, stderr: "no such table: ItemTable" }, /no such table/], [{ stdout: "" }, /another form/]]) {
+            const { kernel, host } = launcher({ history, zoxide: "" })
+            kernel.enter({ query: "projects " })
+            await tick()
+            await tick()
+            assert.deepEqual(host.labels(), ["wiki", "app", "all", "app"])
+            assert.match(host.logs.join("\n"), why)
+        }
     })
 
     it("lists a folder once when tools save its path with other capitals", async () => {

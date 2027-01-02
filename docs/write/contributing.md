@@ -54,9 +54,11 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 |---|---|
 | [`README.md`](../../README.md) | what the launcher is, for someone who sees it for the first time, and the shortest way to install it |
 | [`start/install.md`](../start/install.md) | how to install the launcher, the permissions of macOS, and missing programs |
+| [`start/coming-from.md`](../start/coming-from.md) | for each feature of Raycast, Alfred, Spotlight and VS Code what to use here and what is missing, with the date of the comparison, and what "Like" in a new profile changes |
 | [`start/problems.md`](../start/problems.md) | what to check when something does not work, by what you see. At most eight, and a new one only after someone had the problem |
 | [`use/search.md`](../use/search.md) | how typing, lists and the keys of the open launcher behave |
 | [`use/actions.md`](../use/actions.md) | what can be done with rows and texts |
+| [`use/recipes.md`](../use/recipes.md) | entries to copy, by goal. At most twelve: the goal, the whole entry, what happens. `tests/recipes.test.js` loads each |
 | [`use/how-it-works.md`](../use/how-it-works.md) | the words, the parts of the core and its rules |
 | [`extensions/spoons.md`](../extensions/spoons.md) | how to switch on a plugin and load a Spoon, and the apps that plugins use |
 | [`configure/settings.md`](../configure/settings.md) | the settings window, the files and where they are |
@@ -64,8 +66,7 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 | [`configure/lists.md`](../configure/lists.md) | the setting `pickers` |
 | [`configure/search.md`](../configure/search.md) | the settings for matching and order, aliases, favorites and fallbacks |
 | [`configure/look.md`](../configure/look.md) | the settings for place and look |
-| [`configure/entries.md`](../configure/entries.md) | which plugin takes which entries, and placeholders |
-| [`configure/requirements.md`](../configure/requirements.md) | `requires` and context keys of your own |
+| [`configure/entries.md`](../configure/entries.md) | which plugin takes which entries, placeholders, and `requires` with context keys of your own |
 | [`automate/events.md`](../automate/events.md) | addresses of commands, events and widgets |
 | [`automate/command-line.md`](../automate/command-line.md) | scripts and agents that run commands |
 | [`automate/agents.md`](../automate/agents.md) | what an agent has to know to change the files of a user or to write a plugin, in short, with links. `llms.txt` begins with it |
@@ -76,9 +77,9 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 | [`write/style.md`](style.md) | how the documentation is written and reviewed: kinds of pages, language, form and words |
 | [`write/reference.md`](reference.md) | the contract between the kernel and its plugins: every field |
 
-- A new page needs an entry in `GROUPS` in `tools/generate-site.js`, which makes the sidebar, and a line here. The tests check both, and every link.
+- A new page needs an entry in `GROUPS` in `tools/generate-site.js`, which makes the sidebar, and a line here. The tests check both, and every link. One that only contributors need, such as the style guide, is in `UNLISTED` and has a link here.
 - A page or a chapter that gets another name: add the old page to `MOVED` there, so that links from elsewhere still lead to it. Keep the headings where you can, as links name them.
-- The pages of the plugins and Spoons, the lists and the settings are made from the code. Change them there.
+- The pages of the plugins and Spoons, those of the group Reference, What's new and `index.json` are made from the code. Change them there. What's new has the lines under `## Changelog` of the plugins, and the releases.
 
 ## The page of a shipped plugin
 

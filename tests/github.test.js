@@ -118,7 +118,7 @@ function mine(settings) {
     const git = () => ({ name: "git", commands: [{ id: "git.clone", title: "Clone…", run: (args) => { cloned.push(args) } }] })
     // Rows of other plugins: a tab and bookmarks.
     const pages = () => ({
-        name: "pages",
+        name: "pages", kinds: { tab: "url" },
         commands: [{ id: "pages.copy", title: "Copy", args: { page: { kind: ["url", "tab", "note"] } }, run: () => {} }],
         sources: {
             pages: {
