@@ -39,6 +39,8 @@ function world(files, answers = {}, options = {}) {
     made.host.answers = (program, args, options) => NOT_RUN.includes(program) ? answers[program]?.(args, options)
         : new Promise((resolve) => {
             const child = execFile(program, args, { cwd: options?.cwd }, (error, stdout, stderr) => resolve({ code: error ? Number(error.code) || 1 : 0, stdout, stderr }))
+            // A program that does not read its input can end before it is written.
+            child.stdin?.on("error", () => {})
             if (options?.input !== undefined) child.stdin?.end(options.input)
         })
     const item = (...names) => ({ kind: "file", id: names[0], label: names[0], path: path.join(folder, names[0]), ...(names.length > 1 && { paths: names.map((name) => path.join(folder, name)) }) })

@@ -10,6 +10,9 @@ const { setup, tick, plugin } = require("./fakehost.js")
 const { commandLine } = require("../CommandLayer.spoon2/plugins/terminal.js")
 const lib = require("../CommandLayer.spoon2/lib/tasks.js")
 
+// A task runs in zsh, as on a Mac. Without it, as on GitHub, those that run for real would wait for it.
+const noZsh = !fs.existsSync("/bin/zsh") && "there is no /bin/zsh here"
+
 const TASKS = `{
   // as VS Code writes it
   "version": "2.0.0",
@@ -83,7 +86,7 @@ describe("the person's own tasks", () => {
         assert.equal(made.calls.length, 1)
     })
 
-    it("get the variables of options.env, as texts", async () => {
+    it("get the variables of options.env, as texts", { skip: noZsh }, async () => {
         const env = { GREETING: "it's $HOME", B: "2" }
         const made = launcher({ options: { env: { B: "1", C: "3" } }, tasks: [
             { label: "Shell", type: "shell", command: "printf %s \"$GREETING\"; printf %s $B $C | cat", options: { env } },
@@ -177,19 +180,19 @@ describe("the order of tasks", () => {
     const say = (label, more = {}) => ({ label, type: "shell", command: `echo ${label.toLowerCase()}`, ...more })
     const note = (more) => ({ label: "Note", type: "commandLayer", command: "others.note", ...more })
 
-    it("is one window for terminal tasks that follow each other, each in its folder", async () => {
+    it("is one window for terminal tasks that follow each other, each in its folder", { skip: noZsh }, async () => {
         const made = launcher({ tasks: [say("A", { command: "pwd", options: { cwd: "/usr" } }), say("B", { dependsOn: "A" }), { label: "All", dependsOn: ["A", "B"], dependsOrder: "sequence" }] }, { real: true })
         await made.run("All")
         assert.deepEqual([made.calls.length, made.said], [1, ["> A\n/usr\n> B\nb\n"]])
     })
 
-    it("waits for the terminal before a command of the launcher", async () => {
+    it("waits for the terminal before a command of the launcher", { skip: noZsh }, async () => {
         const made = launcher({ tasks: [say("A"), note({ dependsOn: "A" })] }, { real: true })
         assert.equal(await made.run("Note"), undefined)
         assert.deepEqual(made.calls.map(([id]) => id), ["terminal.run", "others.note"])
     })
 
-    it("stops at one that fails, wherever it runs", async () => {
+    it("stops at one that fails, wherever it runs", { skip: noZsh }, async () => {
         for (const [first, alerts] of [
             [say("A", { command: "exit 3" }), ['"Note" did not run to its end']],
             [say("A", { command: "exit 3", presentation: { reveal: "never" } }), ["Failed: A", '"Note" did not run to its end']],
@@ -202,7 +205,7 @@ describe("the order of tasks", () => {
         }
     })
 
-    it("starts several together unless they are a sequence, and each once", async () => {
+    it("starts several together unless they are a sequence, and each once", { skip: noZsh }, async () => {
         const made = launcher({ tasks: [say("Base"), say("A", { dependsOn: "Base" }), say("B", { dependsOn: "Base" }), note({ dependsOn: ["A", "B"] })] }, { real: true })
         await made.run("Note")
         assert.equal(made.said.join("").match(/^base$/gm).length, 1)
@@ -222,14 +225,15 @@ describe("the order of tasks", () => {
         ])
     })
 
-    it("writes the exit code also when the window is closed", async () => {
+    it("writes the exit code also when the window is closed", { skip: noZsh }, async () => {
         const folder = fs.mkdtempSync(path.join(os.tmpdir(), "tasks-"))
         try {
             const report = path.join(folder, "it's code")
             const script = lib.scriptOf([{ label: "Wait", folder, run: { cmd: "echo $$ > pid; sleep 20", env: {} } }], report)
             const child = require("node:child_process").spawn("/bin/zsh", ["-lc", script], { detached: true, stdio: "ignore" })
-            const ended = new Promise((resolve) => { child.on("exit", resolve) })
-            while (!fs.existsSync(path.join(folder, "pid"))) await new Promise((resolve) => { setTimeout(resolve, 20) })
+            const ended = new Promise((resolve, reject) => { child.on("exit", resolve); child.on("error", reject) })
+            // It ends with the program, so that a mistake is a failure and no endless wait.
+            while (!fs.existsSync(path.join(folder, "pid"))) await Promise.race([new Promise((resolve) => { setTimeout(resolve, 20) }), ended.then((code) => { throw new Error(`it ended with ${code}`) })])
             // A terminal tells the whole group of its window.
             process.kill(-child.pid, "SIGHUP")
             await ended
@@ -250,7 +254,7 @@ describe("the quoting of VS Code", () => {
     it("writes strong, weak and escape", () => {
         assert.equal(line("echo", ...["strong", "weak", "escape"].map((quoting) => ({ value: "a $B 'c'", quoting }))), "echo 'a $B '\\''c'\\''' \"a $B 'c'\" a\\ $B\\ \\'c\\'")
     })
-    it("keeps a value a text in each", () => {
+    it("keeps a value a text in each", { skip: noZsh }, () => {
         const text = execFileSync("/bin/zsh", ["-c", line("printf '[%s]'", "${file}").replace(/^'.*?' /, "printf '[%s]' ") + ' "${HOME:+x}"'], { encoding: "utf8" })
         assert.equal(text, "[/a b/c][x]")
     })

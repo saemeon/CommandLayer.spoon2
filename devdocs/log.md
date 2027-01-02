@@ -2140,3 +2140,6 @@ Asked by the owner. VS Code's word, for the website only: in the guides, the set
 - One search, with a filter for the kind (built in, Spoons) and for the topic. The topics are ours; `TOPICS` in `tools/generate-site.js` puts each of awesome-hs2 under one of them, and an unknown one is under Other.
 - Only Spoons that add something to the launcher are listed. The page says how many others awesome-hs2 has.
 - `plugins.html` and `spoons.html` lead to it, with the topic.
+
+## [2027-01-02] finding | The tests on GitHub hung without zsh
+GitHub's Ubuntu has no `/bin/zsh`. The new tests that run a task for real waited for it without end, so the Lint run never finished. Eight tests are now skipped there, with the reason shown, as in `tests/fill.test.js`. Found by running the tests in a copy in which the path of zsh leads nowhere.
