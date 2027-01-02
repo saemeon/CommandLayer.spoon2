@@ -79,7 +79,7 @@ The [Spoons](#spoons) at the end are programs of their own. All lists in one pla
 | [QR Code](qrcode.md) | Shows the selected text, or the address of a page or link, as a QR code, for example to open it on your phone. macOS draws it; nothing leaves this Mac. Off at first. |
 | [Read Aloud](say.md) | Reads the selected text aloud with a voice of macOS. |
 | [Rewrite](rewrite.md) | Corrects, improves or shortens the selected text in its place, up to 2,000 characters. |
-| [Secrets](secrets.md) | Copies or pastes a token or a password from Proton Pass or the Keychain, or the token of GitHub's command line tool. |
+| [Secrets](secrets.md) | Copies or pastes a token or a password from Proton Pass, 1Password, Bitwarden or the Keychain, or the token of GitHub's command line tool. |
 | [Selected Text](selection.md) | Uses the text that is selected in any app: looks it up, searches the web for it, copies it or adds it to what you copied. |
 | [Snippets](snippets.md) | Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. |
 | [Text](text.md) | Changes the selected or copied text: upper and lower case, JSON (with jq), Base64 and web addresses. |
@@ -133,7 +133,7 @@ The [Spoons](#spoons) at the end are programs of their own. All lists in one pla
 | [Homebrew](brew.md) | Installs a package with Homebrew, searches for one or shows what it is. |
 | [lazygit](lazygit.md) | Opens a folder or project in lazygit, a git program for the terminal. |
 | [Processes](processes.md) | Lists the running processes, the busiest first, and keeps the list up to date. |
-| [Secrets](secrets.md) | Copies or pastes a token or a password from Proton Pass or the Keychain, or the token of GitHub's command line tool. |
+| [Secrets](secrets.md) | Copies or pastes a token or a password from Proton Pass, 1Password, Bitwarden or the Keychain, or the token of GitHub's command line tool. |
 | [SSH Hosts](ssh.md) | Lists the hosts in ~/.ssh/config. |
 | [Tasks](tasks.md) | Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. |
 | [Terminal](terminal.md) | Opens folders and runs commands in the terminal app that you choose here: Terminal, WezTerm, kitty or Alacritty. |

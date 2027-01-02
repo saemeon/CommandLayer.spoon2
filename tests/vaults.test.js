@@ -22,6 +22,25 @@ const ITEMS = [
     entry("f", "Empty", { Login: { username: "ada", password: "" } }),
     entry("g", "API", { Custom: { sections: [{ section_name: "Keys", section_fields: [{ name: "Key", content: { Hidden: "value-of-custom" } }] }] } }),
 ]
+// Made up, in the form of op 2 and bw.
+const OP = [
+    { id: "o1", title: "Registry", category: "LOGIN", vault: { id: "V1", name: "Private" }, additional_information: "ada" },
+    { id: "o2", title: "Diary", category: "SECURE_NOTE", vault: { id: "V1", name: "Private" }, additional_information: "value-of-first-line" },
+    { id: "o3", title: "Scan", category: "DOCUMENT", vault: { id: "V1", name: "Private" } },
+]
+const OP_FIELDS = {
+    o1: [{ id: "username", type: "STRING", purpose: "USERNAME", label: "username", value: "ada" }, { id: "password", type: "CONCEALED", purpose: "PASSWORD", label: "password", value: "value-of-registry" }, { id: "x", type: "CONCEALED", section: { id: "s", label: "Deploy" }, label: "token", value: "value-of-deploy" }, { id: "t", type: "OTP", label: "code", value: "value-of-otp" }, { id: "notesPlain", type: "STRING", purpose: "NOTES", label: "notesPlain", value: "a remark" }, { id: "e", type: "CONCEALED", label: "empty" }],
+    o2: [{ id: "notesPlain", type: "STRING", purpose: "NOTES", label: "notesPlain", value: "value-of-diary" }],
+}
+const SESSION = `${"Ab1+".repeat(21)}Ab==`
+const MASTER = " value of master "
+const BW = [
+    { id: "w1", type: 1, name: "Forge", login: { username: "ada", password: "value-of-forge", totp: "value-of-totp" }, fields: [{ name: "Plain", value: "x", type: 0 }], notes: "a remark" },
+    { id: "w2", type: 3, name: "Card", card: { number: "value-of-card", code: "value-of-code" }, fields: [{ name: "PIN", value: "value-of-pin", type: 1 }] },
+    { id: "w3", type: 2, name: "Plan", notes: "value-of-plan" },
+    { id: "w4", type: 5, name: "Server Key", sshKey: { privateKey: "value-of-key", publicKey: "x" }, reprompt: 1 },
+    { id: "w5", type: 1, name: "Gone", login: { password: "value-of-gone" }, deletedDate: "2026-01-01" },
+]
 const block = (type, lines) => `keychain: "/me/login.keychain-db"\nversion: 512\nclass: "${type}"\nattributes:\n${lines.map((line) => `    ${line}`).join("\n")}\n`
 const DUMP = [
     block("genp", ['0x00000007 <blob>="Build Server"', '"acct"<blob>="ada"', '"desc"<blob>=<NULL>', '"svce"<blob>="build"']),
@@ -33,15 +52,15 @@ const DUMP = [
     block("0x80001000 ", ['"alis"<blob>="A certificate"']),
 ].join("")
 
-function world({ settings = {}, answers = () => undefined, services = {}, plugins = [] } = {}) {
+function world({ settings = {}, answers = /** @type {(...call: any[]) => any} */ (() => undefined), services = {}, plugins = [] } = {}) {
     const events = []
     const host = {
         expand: (path) => path.replace("~", "/me"), heldModifiers: () => [],
-        after: (seconds, fn) => { setImmediate(fn) },
+        after: (seconds, fn) => { if (seconds < 60) setImmediate(fn); else events.push(["later", seconds, fn]) },
         alert: (text, seconds) => { events.push(["alert", text, seconds]) },
         keyStroke: (modifiers, key) => { events.push(["key", `${modifiers.join("+")}+${key}`]) },
         clipboard: { read: () => null, writePrivate: (text) => { events.push(["private", text]) }, lend: (text) => { events.push(["lend", text]); return () => { events.push(["back"]) } } },
-        answers: (command, args) => answers(command, args) ?? (command === "pass-cli"
+        answers: (command, args, options) => answers(command, args, options) ?? (command === "pass-cli"
             ? { stdout: JSON.stringify(args[0] === "vault" ? { vaults: [{ name: "Work", share_id: "S1" }] } : args[1] === "list" ? { items: ITEMS, folders: [] } : { item: ITEMS.find(({ id }) => args.includes(`--item-id=${id}`)), attachments: [] }) }
             : command === "gh" ? { stdout: `${GITHUB}\n` }
                 : args[0] === "dump-keychain" ? { stdout: DUMP } : { stdout: DUMP, stderr: `password: "${KEYCHAIN}"\n` }),
@@ -57,8 +76,8 @@ const ONLY = (name) => ({ settings: { "secrets.sources": [name] } })
 const proton = (id) => `protonPass ${JSON.stringify(["S1", id])}`
 
 describe("the list of secrets", () => {
-    it("has the names of all sources, and no value", async () => {
-        const made = world()
+    it("has the names of several sources, and no value", async () => {
+        const made = world({ settings: { "secrets.sources": ["protonPass", "keychain", "github"] } })
         const rows = await made.rows()
         assert.deepEqual(rows.map(({ label, description }) => [label, description]), [
             ["GitLab Token", "Proton Pass · Work · ada"], ["Server", "Proton Pass · Work · ada@example.com"], ["Codes", "Proton Pass · Work · Note"],
@@ -172,6 +191,134 @@ describe("a picked secret", () => {
             await made.kernel.executeCommand("secrets.copy", { secret })
             assert.deepEqual(made.events, [["alert", message, undefined]])
         }
+    })
+})
+
+describe("1Password", () => {
+    const op = (command, args) => command !== "op" ? undefined : args[1] === "list" ? { stdout: JSON.stringify(OP) } : { stdout: JSON.stringify({ ...OP.find(({ id }) => id === args[2]), fields: OP_FIELDS[args[2]] }) }
+
+    it("lists names, and not what a note begins with", async () => {
+        const made = world({ ...ONLY("onePassword"), answers: op })
+        const rows = await made.rows()
+        assert.deepEqual(rows.map(({ label, description }) => [label, description]), [["Registry", "1Password · Private · ada"], ["Diary", "1Password · Private · Note"]])
+        assert.deepEqual(made.host.execs.map(({ args }) => args), [["item", "list", "--format", "json"]])
+    })
+
+    it("gives a note, and asks which one of several", async () => {
+        const made = world({ answers: op })
+        await made.kernel.executeCommand("secrets.copy", { secret: 'onePassword ["V1","o2"]' })
+        assert.deepEqual(made.host.execs.at(-1).args, ["item", "get", "o2", "--vault=V1", "--reveal", "--format", "json"])
+        const running = made.kernel.executeCommand("secrets.copy", { secret: 'onePassword ["V1","o1"]' })
+        await made.settle()
+        assert.deepEqual(made.host.labels(), ["password", "Deploy · token"])
+        await made.host.pick("Deploy · token")
+        await running
+        assert.deepEqual(made.events.filter(([what]) => what === "private").map(([, text]) => text), ["value-of-diary", "value-of-deploy"])
+    })
+
+    it("says how to connect it, and when the person refused", async () => {
+        for (const [stderr, label] of [["No accounts configured for use with 1Password CLI.", "Connect 1Password"], ["error initializing client: connecting to desktop app timed out, make sure it is installed", "Connect 1Password"], ["authorization prompt dismissed, please try again", "1Password was not allowed"], ["value-x", "1Password did not answer"]]) {
+            const rows = await world({ ...ONLY("onePassword"), answers: () => ({ code: 1, stderr }) }).rows()
+            assert.deepEqual(rows.map((row) => row.label), [label])
+            assert.ok(!JSON.stringify(rows).includes("value"))
+        }
+    })
+})
+
+describe("Bitwarden", () => {
+    /** A vault that opens with the master password, or with Touch ID. */
+    function vault({ hasTouchId = false, isSignedIn = true, typed = MASTER, ...more } = {}) {
+        const asked = []
+        const state = { isOpen: true }
+        const made = world({
+            ...ONLY("bitwarden"), ...more,
+            answers: (command, args, options) => {
+                if (command !== "bw") return undefined
+                if (args[0] === "status") return { stdout: JSON.stringify({ status: isSignedIn ? "locked" : "unauthenticated" }) }
+                if (args[0] === "unlock") return (args.includes("--passwordfile") ? options.input === `${MASTER}\n` : hasTouchId) ? { stdout: SESSION } : { code: 1, stderr: "Invalid master password." }
+                if (options.env?.BW_SESSION !== SESSION || !state.isOpen) return { code: 1, stderr: "Vault is locked." }
+                return { stdout: args[0] === "list" ? JSON.stringify(BW) : JSON.stringify(BW.find(({ id }) => id === args[2])) }
+            },
+        })
+        made.host.secrets.askOnce = async (title, why) => { asked.push(why); return typed }
+        return { ...made, asked, state }
+    }
+
+    it("has a row to sign in or to unlock, and asks nothing by itself", async () => {
+        const out = vault({ isSignedIn: false })
+        assert.deepEqual((await out.rows()).map(({ label }) => label), ["Sign In to Bitwarden"])
+        const locked = vault()
+        assert.deepEqual((await locked.rows()).map(({ label }) => label), ["Unlock Bitwarden"])
+        assert.deepEqual([...out.asked, ...locked.asked], [])
+    })
+
+    it("lists the names after the master password, which is in no argument, variable, log or file", async () => {
+        const made = vault()
+        await made.rows()
+        await made.host.pick("Unlock Bitwarden")
+        await made.settle()
+        await made.settle()
+        assert.deepEqual(made.host.view.rows.map(({ label, description }) => [label, description]), [["Forge", "Bitwarden · ada"], ["Card", "Bitwarden · Card"], ["Plan", "Bitwarden · Note"], ["Server Key", "Bitwarden · SSH key"]])
+        assert.equal(made.asked.length, 1)
+        assert.ok(made.host.execs.some(({ args }) => args[0] === "sync"))
+        const seen = JSON.stringify([made.host.execs.map(({ args, options }) => [args, options?.env]), made.host.view.rows, made.host.logs, made.host.saved])
+        assert.ok(!seen.includes("value"))
+        assert.ok(!JSON.stringify([made.host.execs.map(({ args }) => args), made.host.view.rows, made.host.logs, made.host.saved]).includes(SESSION))
+    })
+
+    it("unlocks with Touch ID, without the master password", async () => {
+        const made = vault({ hasTouchId: true })
+        await made.kernel.executeCommand("secrets.copy", { secret: 'bitwarden ["w1"]' })
+        assert.deepEqual(made.events.filter(([what]) => what === "private"), [["private", "value-of-forge"]])
+        assert.deepEqual(made.asked, [])
+    })
+
+    it("asks again for an entry that wants it, and gives nothing without it", async () => {
+        const made = vault({ hasTouchId: true })
+        await made.kernel.executeCommand("secrets.copy", { secret: 'bitwarden ["w3"]' })
+        await made.kernel.executeCommand("secrets.copy", { secret: 'bitwarden ["w4"]' })
+        assert.deepEqual(made.asked, ["This entry asks for it each time."])
+        assert.deepEqual(made.events.filter(([what]) => what === "private").map(([, text]) => text), ["value-of-plan", "value-of-key"])
+        for (const typed of [null, "wrong"]) {
+            const refused = vault({ hasTouchId: true, typed })
+            await refused.kernel.executeCommand("secrets.copy", { secret: 'bitwarden ["w4"]' })
+            assert.equal(refused.asked.length, 1)
+            assert.deepEqual(refused.events.filter(([what]) => what === "private"), [])
+        }
+    })
+
+    it("has the card and its hidden field", async () => {
+        const made = vault({ hasTouchId: true })
+        const running = made.kernel.executeCommand("secrets.copy", { secret: 'bitwarden ["w2"]' })
+        await made.settle()
+        assert.deepEqual(made.host.labels(), ["Card Number", "Security Code", "PIN"])
+        await made.host.pick("PIN")
+        await running
+        assert.deepEqual(made.events.find(([what]) => what === "private"), ["private", "value-of-pin"])
+    })
+
+    it("forgets the key after 15 minutes without use, and when the vault was locked elsewhere", async () => {
+        const made = vault({ hasTouchId: true })
+        const copy = () => made.kernel.executeCommand("secrets.copy", { secret: 'bitwarden ["w3"]' })
+        const unlocks = () => made.host.execs.filter(({ args }) => args[0] === "unlock").length
+        await copy()
+        const first = made.events.filter(([what]) => what === "later")
+        assert.equal(first[0][1], 900)
+        await copy()
+        for (const [, , fn] of first) fn()
+        await copy()
+        assert.equal(unlocks(), 1)
+        made.events.filter(([what]) => what === "later").at(-1)[2]()
+        await copy()
+        assert.equal(unlocks(), 2)
+        made.state.isOpen = false
+        assert.deepEqual((await made.rows()).map(({ label }) => label), ["Unlock Bitwarden"])
+    })
+
+    it("says that the password was wrong", async () => {
+        const made = vault({ typed: "value-wrong" })
+        await made.kernel.executeCommand("secrets.unlockBitwarden")
+        assert.deepEqual(made.events, [["alert", "Bitwarden did not take this password", undefined]])
     })
 })
 

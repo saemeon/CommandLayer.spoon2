@@ -46,7 +46,7 @@ A list comes with its plugin. If the plugin is off, [switch it on](using.md#plug
 | Recent | What you used last: projects, tabs, windows and apps. | `recent ` | [Launcher](plugins/workbench.md) | `recent` |
 | Reminders | Your reminders that are not completed. A pick offers to complete one. |  | [Calendar](plugins/calendar.md) | `reminders` |
 | Screenshots | The screenshots in the folder where macOS saves them, the latest first. |  | [Screenshots](plugins/screenshots.md) | `screenshots` |
-| Secrets | The names of your secrets in Proton Pass and the Keychain |  | [Secrets](plugins/secrets.md) | `secrets` |
+| Secrets | The names of your secrets in password managers and the Keychain |  | [Secrets](plugins/secrets.md) | `secrets` |
 | Shortcuts | The shortcuts of Apple's Shortcuts app. |  | [Shortcuts](plugins/shortcuts.md) | `shortcuts` |
 | Slack | Your channels and the people of your Slack workspace. |  | [Slack](plugins/slack.md), off at first | `slack` |
 | Slack Messages | Searches the messages in Slack, the latest first. |  | [Slack](plugins/slack.md), off at first | `slackMessages` |

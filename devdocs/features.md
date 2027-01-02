@@ -193,7 +193,7 @@ On 2027-01-01: 172 features, 137 built or done by a Spoon, 1 being built or plan
 | 49 | Zoom | Raycast | Zoom | - | bridge | open, if it is used: needs a sign-in · M |
 | 59 | Mail, Gmail and WhatsApp: read and search | Raycast | Mail and others | - | bridge | no, for now: their apps do it · M |
 | 58 | Login codes and messages from Messages and Mail | Raycast, Alfred | Messages, Mail | - | not wanted | no: it reads private messages |
-|  | Tokens and passwords from a password manager: copy, paste, show | Raycast, Alfred | Proton Pass, Keychain, GitHub's tool | `secrets` | bridge | built; filling in a login is left to their own apps |
+|  | Tokens and passwords from a password manager: copy, paste, show | Raycast, Alfred | Proton Pass, 1Password, Bitwarden, Keychain, GitHub's tool | `secrets` | bridge | built; filling in a login is left to their own apps |
 
 ## Development
 

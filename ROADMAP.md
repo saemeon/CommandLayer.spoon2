@@ -225,6 +225,8 @@ Secrets (2027-01-02):
 - [ ] Insert pastes the token into a text field, and the copy from before is back; in a password field it says that it is copied, and `cmd+v` works
 - [ ] Show Value, for a long value too: it can be read, and goes away
 - [ ] Proton Pass, with `proton-pass-cli` installed: sign in from the row, the list, an entry with several secrets; how long the list takes, and what it says when the session is locked
+- [ ] 1Password, with its app: the question of the app and Touch ID, whether it asks at each opening of the list, the list, an entry with several secrets
+- [ ] Bitwarden: sign in from the row, unlock with the master password and with Touch ID through its app, the list, an entry that asks for the master password again
 
 Snippets in VS Code's form (2027-01-02):
 - [ ] the pages Tasks and Snippets in the settings window: change an entry, add one, and look at the file
