@@ -54,6 +54,7 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 |---|---|
 | [`README.md`](../../README.md) | what the launcher is, for someone who sees it for the first time, and the shortest way to install it |
 | [`start/install.md`](../start/install.md) | how to install the launcher, the permissions of macOS, and missing programs |
+| [`start/coming-from.md`](../start/coming-from.md) | for each feature of Raycast, Alfred, Spotlight and VS Code what to use here and what is missing, with the date of the comparison, and what "Like" in a new profile changes |
 | [`start/problems.md`](../start/problems.md) | what to check when something does not work, by what you see. At most eight, and a new one only after someone had the problem |
 | [`use/search.md`](../use/search.md) | how typing, lists and the keys of the open launcher behave |
 | [`use/actions.md`](../use/actions.md) | what can be done with rows and texts |

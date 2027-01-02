@@ -7,7 +7,8 @@ You can add your own links, texts, command lines and scripts without writing a p
 | A link, or a search of a website | [Quicklinks](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html) |
 | A text to paste | [Snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) |
 | A command line, or a list made from what it prints | [Shell Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) |
-| A script | [AppleScript](https://saemeon.github.io/CommandLayer.spoon2/plugin-applescript.html), [Shortcuts](https://saemeon.github.io/CommandLayer.spoon2/plugin-shortcuts.html), [Raycast](https://saemeon.github.io/CommandLayer.spoon2/plugin-raycast.html) |
+| A script | [Script Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-scriptcommands.html), [AppleScript](https://saemeon.github.io/CommandLayer.spoon2/plugin-applescript.html), [Shortcuts](https://saemeon.github.io/CommandLayer.spoon2/plugin-shortcuts.html) |
+| A command of Raycast | [Raycast](https://saemeon.github.io/CommandLayer.spoon2/plugin-raycast.html) |
 | A command for a text, a file, a folder or a link, in VS Code's format | [Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) |
 | A command for one web page | [Site Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-sites.html) |
 | An email that you send often | [Share](https://saemeon.github.io/CommandLayer.spoon2/plugin-share.html#emails-you-send-often) |

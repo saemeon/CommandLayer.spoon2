@@ -35,6 +35,8 @@ You need macOS 26 or later. [Install and permissions](docs/start/install.md) has
         ```
 3. Press `alt+space`, type a few letters, and press `return`.
 
+Do you use Raycast, Alfred, Spotlight or VS Code? [Coming from another tool](docs/start/coming-from.md) says what to use here for each feature, and what is missing.
+
 Keys while the launcher is open, most of them as in VS Code:
 
 - `cmd+shift+p`: commands by name, such as `Lock Screen`
@@ -139,7 +141,7 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 
 The [website](https://saemeon.github.io/CommandLayer.spoon2/) has all of it, with a search. The same pages on GitHub:
 
-- **Get started:** [install and permissions](docs/start/install.md), [something does not work](docs/start/problems.md)
+- **Get started:** [install and permissions](docs/start/install.md), [coming from Raycast, Alfred, Spotlight or VS Code](docs/start/coming-from.md), [something does not work](docs/start/problems.md)
 - **Use:** [search and lists](docs/use/search.md), [commands on a row](docs/use/actions.md), [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html), [how it works](docs/use/how-it-works.md)
 - **Extensions:** [all extensions](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), [add extensions](docs/extensions/spoons.md)
 - **Configure:** [settings window and files](docs/configure/settings.md), [keys](docs/configure/keys.md), [lists](docs/configure/lists.md), [search and ranking](docs/configure/search.md), [look](docs/configure/look.md), [your own entries](docs/configure/entries.md), [what a command requires](docs/configure/requirements.md)

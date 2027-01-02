@@ -7,6 +7,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): `Copy Link` does not allow `scriptcommands.run` and `raycast.openWithText` either.
  * - 0.1.1 (2027-01-02): `Copy Link` no longer allows a command that runs what its arguments say, such as `shell.run`.
  *
  * ## For keys and plugins of your own
@@ -28,7 +29,7 @@ const EVENT = "commandlayer"
 // Each runs, opens or changes whatever its arguments say. A yes for one of them in a link would be a yes
 // for every command line, from any web page.
 const RUN_ARGUMENTS = [
-    "runCommands", "shell.run", "terminal.run", "applescript.run", "spoons.call", "system.open", "raycast.open",
+    "runCommands", "shell.run", "terminal.run", "applescript.run", "spoons.call", "system.open", "raycast.open", "raycast.openWithText", "scriptcommands.run",
     "settingswindow.set", "vscodebridge.run", "vscodebridge.runCommand",
 ]
 
@@ -173,7 +174,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "urlhandler", displayName: "URL Handler", version: "0.1.1",
+        name: "urlhandler", displayName: "URL Handler", version: "0.1.2",
         description: "Lets a link run a command, so that a Stream Deck, Karabiner or a shortcut can use the launcher. A web page can open such a link too, so only the commands that you list run.",
         categories: ["Your Own Entries"],
         links: { Karabiner: "https://karabiner-elements.pqrs.org" },
