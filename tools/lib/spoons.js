@@ -127,16 +127,19 @@ async function starsOf(repositories, get) {
     return known
 }
 
-/**
- * The Spoons of awesome-hs2, each with its version, its author and what it brings to the launcher, all from GitHub.
- * @param {(url: string) => Promise<string>} [get]
- */
-async function communitySpoons(get = async (url) => {
+/** A file or an answer of GitHub. */
+async function fromGitHub(url) {
     const token = url.startsWith("https://api.github.com/") && process.env.GITHUB_TOKEN
     const answer = await fetch(url, { signal: AbortSignal.timeout(10_000), headers: token ? { authorization: `Bearer ${token}` } : {} })
     if (!answer.ok) throw new Error(`${url}: ${answer.status}`)
     return answer.text()
-}) {
+}
+
+/**
+ * The Spoons of awesome-hs2, each with its version, its author and what it brings to the launcher, all from GitHub.
+ * @param {(url: string) => Promise<string>} [get]
+ */
+async function communitySpoons(get = fromGitHub) {
     const all = readList(await get(LIST))
     if (!all.length) throw new Error("the list of awesome-hs2 has a form that is not known here")
     const repositoryOf = ({ url }) => url.split("/").slice(3, 5).join("/").toLowerCase()
@@ -163,4 +166,4 @@ async function communitySpoons(get = async (url) => {
     return made
 }
 
-module.exports = { FOLDER, ownSpoons, communitySpoons, readList, joinsWith }
+module.exports = { FOLDER, fromGitHub, ownSpoons, communitySpoons, readList, joinsWith }

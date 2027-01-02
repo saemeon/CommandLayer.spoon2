@@ -360,7 +360,7 @@ describe("the documentation", () => {
         assert.ok(files["index.html"].includes("<h2>Get started</h2>"))
         // The overview for a coding agent links every page and the contract, and stays short.
         const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\((.+?)\): /gm)].map(([, file, address]) => { assert.equal(address, SITE + file); assert.ok(file in files, file); return file })
-        assert.deepEqual(linked.sort(), [...WRITTEN.filter((file) => file !== "docs/write/style.md"), INDEX, "docs/keys.md", "docs/lists.md", "docs/commands.md", "docs/reference.md"].sort())
+        assert.deepEqual(linked.sort(), [...WRITTEN.filter((file) => file !== "docs/write/style.md"), INDEX, "docs/news.md", "docs/keys.md", "docs/lists.md", "docs/commands.md", "docs/reference.md"].sort())
         // It begins with the page for agents, whose links are addresses there.
         assert.ok(files["llms.txt"].includes("## What runs code"))
         assert.deepEqual([...files["llms.txt"].matchAll(/\]\((?!https:\/\/)([^)]+)\)/g)], [])

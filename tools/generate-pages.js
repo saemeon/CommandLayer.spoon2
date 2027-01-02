@@ -13,6 +13,7 @@ const { sourceOf } = require("./lib/plugin-source.js")
 const { ownSpoons } = require("./lib/spoons.js")
 const { docsURL } = require("./lib/discover")
 const { made } = require("./generate-reference.js")
+const { news } = require("./generate-news.js")
 
 const PLUGINS = "docs/plugins"
 const SPOONS = "docs/spoons"
@@ -190,12 +191,14 @@ const entries = () => { const { plugins, spoons } = everything(); return entries
 
 /**
  * The text of each page by its file. Those of the Spoons are there only beside a clone of Spoons2.
+ * @param {Parameters<typeof news>[1]} [releases] For the page What's new
  * @returns {Record<string, string>}
  */
-function pages() {
+function pages(releases) {
     const { plugins, spoons } = everything()
     return Object.fromEntries([
         ...Object.entries(made(Object.keys(CATEGORIES))),
+        ["docs/news.md", news(plugins, releases)],
         [INDEX, index(plugins, spoons)],
         ...plugins.map((each) => pluginPage(each, plugins, spoons)),
         ...Object.entries(spoons).map(([name, facts]) => spoonPage(name, facts, plugins)),
