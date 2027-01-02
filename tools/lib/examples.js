@@ -25,7 +25,7 @@ const ALWAYS_ON = ["chooser", "settingswindow"]
 const END = 3
 
 // A key as it is printed: cmd+k is ⌘K.
-const SIGNS = { return: "↩ return", down: "↓", up: "↑", escape: "esc", cmd: "⌘", shift: "⇧", alt: "⌥", ctrl: "⌃" }
+const SIGNS = { return: "↩ return", down: "↓", up: "↑", escape: "esc", tab: "⇥ tab", cmd: "⌘", shift: "⇧", alt: "⌥", ctrl: "⌃" }
 const signs = (key) => key.split("+").map((part) => SIGNS[part] ?? part.toUpperCase()).join("")
 
 /** @param {string} text @returns {{ title: string, steps: { does: string, what: string }[] }} */

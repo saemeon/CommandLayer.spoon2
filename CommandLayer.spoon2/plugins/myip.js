@@ -1,14 +1,21 @@
 /**
- * "Copy Local IP Address" copies the address of this Mac in your own network. "Copy Public IP Address" copies the one that websites see. For that it asks [ipify](https://www.ipify.org), and only when you pick it. `myip.service` names another website.
+ * **My IP** shows both addresses of this Mac: the local one, in your own network, and the public one, which websites see. Return copies one. "Copy Local IP Address" and "Copy Public IP Address" copy it without the list.
  *
  * ```launcher
- * # The address of this Mac is copied with a command
- * type ip address
+ * # Both addresses of this Mac, ready to copy
+ * type my ip
+ * press return
  * ```
+ *
+ * This Mac does not know its public address. The launcher asks the website [ipify](https://www.ipify.org) for it, and only when you open the list or pick the command. `myip.service` names another website.
+ *
+ * ## Changelog
+ *
+ * - 0.2.0 (2027-01-02): The list **My IP** shows both addresses.
  *
  * ## For keys and plugins of your own
  *
- * - `myip.copyLocal`, `myip.copyPublic`, which asks `myip.service`.
+ * - `myip.copyLocal`, `myip.copyPublic`, which asks `myip.service`; the **My IP** picker, which asks it too.
  */
 
 // The addresses of this Mac: the one in its own network, and the one that the internet sees.
@@ -33,21 +40,31 @@ module.exports = (cl) => {
     }
 
     // No Mac knows this address itself: a server has to say from where it was asked.
-    async function copyPublic() {
-        const service = cl.setting("service")
+    async function publicAddress(signal) {
         // Without the person's own .curlrc, and with nothing in the request but the request.
-        const { code, stdout } = await cl.exec("/usr/bin/curl", ["--disable", "--silent", "--fail", "--max-time", MOST_SECONDS, "--proto", "=https", "--", service])
+        const { code, stdout } = await cl.exec("/usr/bin/curl", ["--disable", "--silent", "--fail", "--max-time", MOST_SECONDS, "--proto", "=https", "--", cl.setting("service")], { signal })
         const address = stdout.trim()
-        if (code === 0 && ADDRESS.test(address)) return give(address, "public address")
-        cl.alert(`${service.split("/")[2]} did not say the address`)
+        return code === 0 && ADDRESS.test(address) ? address : undefined
+    }
+    const noPublic = () => `${cl.setting("service").split("/")[2]} did not say the address`
+
+    async function copyPublic() {
+        const address = await publicAddress()
+        if (address) return give(address, "public address")
+        cl.alert(noPublic())
         return undefined
     }
+
+    // The key keeps the address itself out of the history.
+    const row = (id, address, what, symbol, missing) => address
+        ? { key: `myip:${id}`, label: address, description: what, keywords: [what], icon: { symbol }, command: "system.copy", args: { text: address } }
+        : { key: `myip:${id}`, label: missing, description: what, icon: { symbol }, enabled: false }
 
     const command = (id, title, symbol, run) => ({ id: `myip.${id}`, title, category: "My IP", keywords: ["network", "internet"], icon: { symbol }, run })
 
     return {
-        name: "myip", displayName: "My IP", version: "0.1.0",
-        description: "Copies the IP address of this Mac: the one in your own network, or the public one. For the public one it asks the website ipify, and only when you pick that command.",
+        name: "myip", displayName: "My IP", version: "0.2.0",
+        description: "Shows and copies the IP addresses of this Mac: the one in your own network, and the public one. For the public one it asks the website ipify, and only when you open the list or pick that command.",
         categories: ["The Mac"],
         privacy: "Nothing, but for the public address: then the website in `myip.service` is asked, and it sees that address.",
         links: { ipify: "https://www.ipify.org" },
@@ -58,5 +75,11 @@ module.exports = (cl) => {
             command("copyLocal", "Copy Local IP Address", "network", copyLocal),
             command("copyPublic", "Copy Public IP Address", "globe", copyPublic),
         ],
+        // Two sources, so that the local address does not wait for the website.
+        sources: {
+            "myip.local": { mode: "list", pickers: ["myip"], rows: () => [row("local", cl.host.network.localAddress(), "Local IP address", "network", "This Mac is in no network")] },
+            "myip.public": { mode: "list", pickers: ["myip"], rows: async (query, ctx, signal) => [row("public", await publicAddress(signal), "Public IP address", "globe", noPublic())] },
+        },
+        pickers: [{ name: "myip", title: "My IP", description: "The local and the public IP address of this Mac. Return copies one.", placeholder: "Copy an address" }],
     }
 }

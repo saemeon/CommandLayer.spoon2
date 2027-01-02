@@ -2160,6 +2160,9 @@ The keys go nowhere else: a file of the checks in TextEdit is in front, and this
 run nobody asked for, not against a program that can control Hammerspoon already. Built and started without a key; its first run
 is the owner's.
 
+## [2027-01-02] done | My IP shows the addresses, and pictures in the general documentation
+The list My IP has both addresses; the website for the public one is asked when the list opens, not before. The pages in `docs/` show pictures of the plugins by their address on the website, as any picture, so they are there on GitHub too and need no code. A test refuses one whose example is gone.
+
 ## [2027-01-02] revisit | VS Code's snippets are there from the start (0.163.0)
 Changes "opt in" of the design. Owner: "include vscode snippets by default". `"snippets.includeVSCode": false` leaves them out.
 

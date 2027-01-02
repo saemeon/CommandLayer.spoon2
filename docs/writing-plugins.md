@@ -99,9 +99,12 @@ type 84 * 1.19 + 12
 ```
 ````
 
+![84 * 1.19 + 12 is typed, and the result is a row](https://saemeon.github.io/CommandLayer.spoon2/example-calculator-1.svg)
+
 - The line with `#` says what the picture shows.
 - `type <text>` types letter by letter. `press <key>` takes `return`, `down`, `up`, `escape` or a key of the launcher such as `cmd+k`. The picture shows the key below the launcher.
 - The real launcher plays it, without a Mac. So an example that no longer works is a failing test, and no picture is stored.
+- The website keeps the picture as `example-<plugin>-<number>.svg`. So another page, also on GitHub, can show it like any picture.
 - What the plugin reads from the Mac is made up, in `tools/examples/<plugin>.js`. [The one of Git](../tools/examples/git.js) shows how.
 
 This is for the plugins that come with the launcher, as their pages are made from this repository.
@@ -322,6 +325,8 @@ module.exports = (cl) => {
     }
 }
 ```
+
+![The panel Keep Awake opens, and a time is picked](https://saemeon.github.io/CommandLayer.spoon2/example-keepawake-1.svg)
 
 - `get` answers at once. To read the state from outside, such as from a device, give the panel a function `refresh`, and `every` for how many seconds until it reads again.
 - When the state changes by itself, call `cl.invalidate()`, and an open list shows it.
