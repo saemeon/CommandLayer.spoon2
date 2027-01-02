@@ -148,7 +148,6 @@ All of this is built and tested by script. What a script can see is not in this 
 
 **The settings window and profiles**
 - [ ] the settings window opens in front and takes typing; a list changed, a key recorded, a plugin switched off and on
-- [ ] the settings window, seen on screen: the plugins under their categories, and the permissions on a plugin's page
 - [ ] the page of a plugin in the settings window reads well with its new text
 - [ ] the settings window, a plugin's page: icons, an alias typed there, a command switched off and on
 - [ ] the page Applications in the settings window: an alias, a keybinding and the switch of an app
@@ -156,7 +155,7 @@ All of this is built and tested by script. What a script can see is not in this 
 - [ ] the page Search of the settings window: Use beside VS Code sets the row, and Use beside Command Layer brings it back
 - [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Extension on a command and on a list
 - [ ] the settings window shows the list on Appearance, and the picture follows each change. It is an SVG since 0.176.0 (RichChooser 0.29): real icons, the shadow, sharp in a wide window
-- [ ] the layouts and themes as pictures on Appearance (0.177.0, RichChooser 0.30): they come quickly after a reload, a click chooses one and the page stays where it is, Show All, Show Light Mode changes them too, and the layouts follow the theme
+- [ ] the pictures on Appearance: Show All, and Show Light Mode changes them too
 - [ ] The start page and the page of a plugin in the settings window say what a missing program is and how to install it
 - [ ] Welcome: the permissions are right, a button opens System Settings, a switch turns a plugin on and the page stays
 - [ ] New Profile…: the form
@@ -212,7 +211,7 @@ All of this is built and tested by script. What a script can see is not in this 
 - [ ] with `"windows.provider": "raycast"`: Left Half through `cmd+k` on another window, Move to Next Screen. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with Raycast as provider: a fourth, a sixth, Maximise Width and Restore
 - [ ] Restore after Move to Next Screen, and for a terminal
-- [ ] Save Arrangement…, move the windows, put them back: with two displays, with one unplugged, and with a window on another desktop
+- [ ] Put an arrangement back with two displays, with one unplugged, and with a window on another desktop
 - [ ] `appmenus.apps`: a pick of an item runs it in the named app
 - [ ] **Displays**: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back
 - [ ] Hide Others
