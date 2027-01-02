@@ -28,17 +28,15 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - Beside a row: tags. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
 - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
-- From Raycast's settings pages (screenshots of the owner, 2026-12-29, "for completeness", to be discussed): suggested keybindings.
-- From Raycast's built-in extensions, left out: contacts (no `hs.*` call), Focus, notes, typing practice, widgets, AI, MCP.
+- From Raycast's built-in extensions, left out: contacts (no `hs.*` call), Focus, typing practice, widgets, AI, MCP.
 - Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
 - Tests for `host/` and `init.js` with `hs2-mock` (github.com/hugoh/hs2-mock, MIT, one author), as a devDependency with a pinned version. Its chooser mock lacks `refreshChoices`, `selectedRow`, `query` and more that `host/presenter.js` uses, so it fits the small services only.
 - Focusing a running app with `app.activate(true)` and using `launchOrFocus` only when it is not running or has no window, as AppLauncher.spoon2 does. Compare the two in the app before changing `host/services/applications.js`.
 - Right-click on a row shows its actions (`chooser.contextMenu`, `onContextMenuSelect`).
-- The path of the open document in `context ` (`AXDocument` of the focused window), as CopyPath does.
 - Selected text through a copy when Accessibility gives none, with the clipboard put back after, as ReadAloud does.
-- Rows for VPN connections (`scutil --nc`) and for menu bar extras (`AXExtrasMenuBar`; an app that does not answer costs 1.5 s).
+- Rows for menu bar extras (`AXExtrasMenuBar`; an app that does not answer costs 1.5 s).
 - The connection type (USB, Bluetooth) beside each audio device.
-- A context key for "in a meeting", as WatchForMeeting has.
+- A context key for "in a meeting", as WatchForMeeting has, perhaps with `hs.camera`.
 - `cl.lib(name)` for a private plugin, which now has to name `lib/` by the repository's full path, so it loads only where that path is the same. Panel items with `icon`, `confirm`, `after` and `palette`. Both came up with the private media control plugin.
 - A view for the private media control plugin: plain commands in a key panel, with the owner's choice of keys.
 - Key panels: `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer); a key such as `/` that opens the same rows in the list, to search them (vscode-which-key).
@@ -46,15 +44,12 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Command line tools, noted and not started (owner, 2026-12-29): pandoc (convert a file), m1ddc (an external screen). Asked and not wanted now: `networkQuality`, and the confetti tool of gradigit beside Raycast's.
 - A chat window of our own: not wanted (owner, 2026-12-29: "should we just dispatch? … more in our spirit"). Questions open in Claude's app or in Claude Code.
 - Voice, the steps of `devdocs/design.md`, "From a text to what runs": a better input, such as cleaning the text while it is spoken, or Siri AI in place of Apple's recogniser; a matcher that suggests several commands for one sentence, such as "turn the TV off and my light on", as one row with `runCommands` (owner: "an idea for later").
-- A command id for each link and shell command of the person, so that keys, voice and `requires` treat them like any command; `kernel.js` in several files.
+- A command id for each link and shell command of the person, so that keys, voice and `requires` treat them like any command.
 - What a command requires (an experiment since 0.100.0, `devdocs/log.md`), the next steps once the owner has used it: whether another plugin is on, as `config.<plugin>.enabled`; `<command>.requires` in the settings window, and a completion of the ids in an editor; escape while a command waits; how to switch a state off; other comparisons than "is equal to", such as a volume of at least 20 (owner: equal is "okay for now"); the home server's NAS and containers.
 - Radarr and Sonarr, more than opening their search (owner, 2026-12-29: only the search first). With each app's API key, kept in the macOS Keychain and not in `settings.json`: show whether a title is there already, add it with a quality profile and a folder, after a question; what is downloading as rows
-- Plugins, noted only, the owner decides when they start: calendar (next events, join a meeting, add a reminder; `hs.eventkit`).
 
 - From Hammerspoon's whole API (read 2026-12-30, version 2.0.1), noted and not started:
-  - Share… on a file, a link or selected text: `hs.sharing.servicesFor`, AirDrop, Mail and Messages as rows.
   - A notification when a long command ends, with a button that shows the output (`hs.notify`).
-  - Sites and plugins with a secret: `hs.keychain`; the context key "in a meeting": `hs.camera`.
 
 ## Topics
 
@@ -87,10 +82,16 @@ The letters and numbers are those of that page. The owner said yes to the three 
 - [x] 2b, daily use: F1, F5, F7, F8, F9, F10, N3; the screen to open on; all recent folders of VS Code in Projects, from `~/.vscode-shared/sharedStorage/state.vscdb`, with its menu as the fallback
 - [x] 2c, in place of Raycast: I6 with L6, I7, I8
 - [x] 2d, website: L4, L5, L7, L8, L17, M4, M5
-- [ ] 3a, a simpler core: J1 to J4, J6, J9. It comes after 1a and 2a, as it moves the code that they change
-- [ ] 3b, helpers of the extensions in place of copies: J10
-- [ ] 3c, home page and a launcher to try in the browser: L18, L9
-- [ ] 3d, a check without Hammerspoon: M7, M8 with J11 and H8
+- [ ] 3a (in work since 2027-01-02), a simpler core: J1 to J4, J6, J9. It comes after 1a and 2a, as it moves the code that they change
+- [ ] 3b (in work since 2027-01-02), helpers of the extensions in place of copies: J10
+- [ ] 3c (in work since 2027-01-02), home page and a launcher to try in the browser: L18, L9
+- [ ] 3d (in work since 2027-01-02), a check without Hammerspoon: M7, M8 with J11 and H8
+- [ ] the reviewers say yes to these, and they are in no batch. The owner decides (owner):
+  - H3, `Show Problems` opens the page in the settings window and not a message (small)
+  - H9, a command that reloads without your own extensions, to see if one of them is at fault (small)
+  - F12, the result of a shell command is copied or pasted (small). It would be for a task now
+  - L13, the list of plugins in the README becomes one sentence and a link (small)
+  - I9, import of quicklinks and snippets from Raycast, if the owner has many there (medium)
 - Not planned: C9, C11, C18 to C24, D8, E6 to E9 and B11 are rare, or only a wrong extension causes them: fix one when it happens. C16: look on screen first. C17 and C25 go away with J4 and J2. Also N7, N13, H6 and all that the page marks as later.
 
 #### One page for each plugin
