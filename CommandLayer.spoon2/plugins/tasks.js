@@ -87,6 +87,7 @@
  *
  * ## Changelog
  *
+ * - 0.3.4 (2027-01-02): A typed answer with `${` reaches a command of the launcher as you typed it.
  * - 0.3.3 (2027-01-02): `Show Running Commands…` stops a task of yours that runs in the background.
  * - 0.3.2 (2027-01-02): When a task in the background fails, the message has the last line of the error.
  * - 0.3.1 (2027-01-02): Also takes rows that count as a folder, a link or a text.
@@ -310,13 +311,13 @@ function plugin(cl) {
             const read = (key) => values.has(key) ? values.get(key) : cl.contextValue(ctx, key)
             const plain = (value) => lib.mapTexts(value, (text) => text.replace(/\$\{(env:[^}]*|\/)\}/g, (hole, name) => values.get(name) ?? hole))
             if (type === "commandLayer") {
-                const step = { command, args: await fillArgs(command, plain(args), Object.fromEntries(values), read) }
+                const step = { command, args: lib.mapTexts(await fillArgs(command, plain(args), Object.fromEntries(values), read), lib.unmarked) }
                 return !(await cl.executeCommand("runCommands", { commands: [step] }))?.code
             }
             // In an address each value is one part of it; a path or an address alone is taken as it is.
             const target = plain(command).trim()
             const isAlone = /^\$\{[^{}]*\}$/.test(target)
-            const result = await cl.executeCommand("system.open", { target: await fill(target, read, isAlone || !/^[a-z][a-z\d+.-]*:/i.test(target) ? String : encodeURIComponent), title: label })
+            const result = await cl.executeCommand("system.open", { target: lib.unmarked(await fill(target, read, isAlone || !/^[a-z][a-z\d+.-]*:/i.test(target) ? String : encodeURIComponent)), title: label })
             return !result?.code
         }
 
@@ -576,7 +577,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "tasks", displayName: "Tasks", version: "0.3.3",
+        name: "tasks", displayName: "Tasks", version: "0.3.4",
         description: "Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. The right-click menu of other apps can offer them through a Quick Action. Also runs the tasks of a project, and asks before it runs a file that is new or has changed.",
         categories: ["Your Own Entries", "Developer Tools"],
         endedSettings: { "actions.own": "each action is a task in tasks.json now. Write its title as label, and cmd as a command of the type shell" },

@@ -270,6 +270,22 @@ describe("the order of tasks", () => {
         }
     })
 
+    it("give a typed answer to the launcher as it was typed", async () => {
+        const inputs = [{ id: "what", type: "promptString" }]
+        for (const [task, call] of [
+            [{ label: "Note", type: "commandLayer", command: "others.note", args: { text: "${input:what}" } }, ["others.note", { text: "a ${HOME}" }]],
+            [{ label: "Look", type: "open", command: "/tmp/${input:what}" }, ["system.open", "/tmp/a ${HOME}"]],
+        ]) {
+            const made = launcher({ tasks: [task], inputs })
+            const done = made.run(task.label)
+            await settled()
+            await made.host.type("a ${HOME}")
+            await made.host.pick(made.host.labels()[0])
+            await done
+            assert.deepEqual(made.calls, [call])
+        }
+    })
+
     it("can be stopped while it runs in the background, and not in a terminal", async () => {
         const made = launcher({ tasks: [{ ...SHELL, label: "Long", presentation: { reveal: "never" } }, { ...SHELL, label: "Window" }, { label: "Both", dependsOn: ["Long", "Window"] }] })
         made.host.answers = (command, args, { signal }) => new Promise((resolve) => { signal.addEventListener("abort", () => resolve({ code: 15 })) })

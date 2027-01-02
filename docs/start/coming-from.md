@@ -24,8 +24,8 @@ You can keep the other tool. Nothing here needs Raycast or Alfred. One app or Sp
 
 | In Raycast | Here | What is missing |
 |---|---|---|
-| Root search, Action Panel | The first list, and `cmd+k` for the commands on a row | Fields for arguments in the search bar: the launcher asks after you pick |
-| Aliases, hotkeys, favourites, fallback commands | All four: [search](../configure/search.md#aliases-favorites-and-fallbacks), [keys](../configure/keys.md) | |
+| Root search, Action Panel | The first list, `cmd+return` for the second command on a row, and `cmd+k` for all of them | Fields for arguments in the search bar: the launcher asks after you pick |
+| Aliases, hotkeys, favourites, fallback commands | All four, and a text after an alias goes to its command: [search](../configure/search.md#aliases-favorites-and-fallbacks), [keys](../configure/keys.md) | |
 | Clipboard History | **Clipboard**, with the app [Maccy](https://saemeon.github.io/CommandLayer.spoon2/plugin-maccy.html) | You pin and delete copies in Maccy's own window |
 | File Search | [Files](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html) with `cmd+p`, and [Text Search](https://saemeon.github.io/CommandLayer.spoon2/plugin-grep.html) | |
 | Snippets | [Snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html), in the form of VS Code's | Import from Raycast. To expand a text while you type, load the Spoon [Snippets](https://github.com/treyg/hs2-spoons) |
@@ -61,7 +61,7 @@ It can have a text that you type: [how to send it](https://saemeon.github.io/Com
 
 | In Alfred | Here | What is missing |
 |---|---|---|
-| `open`, `find`, `in` | `cmd+p` finds files, `cmd+k` has Reveal in Finder, and [Text Search](https://saemeon.github.io/CommandLayer.spoon2/plugin-grep.html) looks in the text | `tags`: no search for Finder's tags |
+| `open`, `find`, `in` | `cmd+p` finds files, `cmd+down` goes into a folder, `cmd+y` is Quick Look, `cmd+k` has Reveal in Finder, and [Text Search](https://saemeon.github.io/CommandLayer.spoon2/plugin-grep.html) looks in the text | `tags`: no search for Finder's tags |
 | Universal Actions, File Buffer | `cmd+k`, `cmd+.` for what is selected in an app, and [Collection](https://saemeon.github.io/CommandLayer.spoon2/plugin-collection.html) | |
 | Web searches with a keyword | [Quicklinks](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html) with a `prefix` | |
 | Bookmarks | [Browser](https://saemeon.github.io/CommandLayer.spoon2/plugin-browser.html) | Those of Safari |

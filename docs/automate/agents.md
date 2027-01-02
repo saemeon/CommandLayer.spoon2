@@ -39,7 +39,7 @@ The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder that `
 ```
 {
   "loadedAt": "2027-01-02T09:30:00.000Z",
-  "version": "0.180.0",
+  "version": "0.182.0",
   "problems": [{ "source": "settings.json", "message": "\"lamp.color\" is not a setting" }],
   "files": ["settings.json", "keybindings.json", "tasks.json"],
   "plugins": { "on": { "apps": "0.3.0" }, "off": { "voice": "0.2.0" } }

@@ -339,4 +339,4 @@ function scriptOf(steps, report) {
     return ends + lines.join(" && ")
 }
 
-module.exports = { FILE, FOLDER, HOLE, readTasks, withDependencies, needsOf, questionsFor, answered, filledPlain, shellLine, work, programOf, scriptOf, hasWork, lineOf, factsOf, holesIn, textsOf, mapTexts }
+module.exports = { FILE, FOLDER, HOLE, readTasks, withDependencies, needsOf, questionsFor, answered, unmarked, filledPlain, shellLine, work, programOf, scriptOf, hasWork, lineOf, factsOf, holesIn, textsOf, mapTexts }
