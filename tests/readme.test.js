@@ -196,6 +196,13 @@ describe("the documentation", () => {
         assert.ok(kernel.getCommands().some(({ id }) => id === "tasks.countLines"))
     })
 
+    it("has snippets that are read without a mistake", () => {
+        const [, text] = /```jsonc\n(\{\n {2}"Reply"[\s\S]*?)```/.exec(CONFIGURATION) ?? []
+        const { value, error } = require("../CommandLayer.spoon2/lib/jsonc.js").parse(text)
+        const { snippets } = require("../CommandLayer.spoon2/lib/snippets.js").readSnippets(value)
+        assert.deepEqual([error, snippets.map(({ name, wrong, unused }) => [name, wrong, unused])], [null, [["Reply", null, []], ["Quote", null, []], ["Name and Path", null, []]]])
+    })
+
     it("links only to files and headings that exist", () => {
         const headings = (text) => [...text.matchAll(/^#+ (.*)$/gm)].map(([, title]) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-"))
         for (const page of [...PAGES, "CONTRIBUTING.md"]) {

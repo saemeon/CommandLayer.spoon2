@@ -37,7 +37,7 @@ On 2027-01-01: 172 features, 137 built or done by a Spoon, 1 being built or plan
 |  | Settings window, start page, icon in the menu bar | Raycast, Alfred | Command Layer | `settingswindow`, `welcome`, `menubar` | launcher | built |
 |  | Themes, and how a list is drawn | Raycast, Alfred | Spoon RichChooser, Spoon KeyPanel | `chooser`, `richchooser`, `keypanel`, `codicons` | launcher | built |
 |  | Find a fault: log, context keys, times, blocked keys | - | Command Layer | `developer`, `secureinput` | launcher | built |
-| 12 | Placeholders in links, commands and snippets: date, clipboard, upper case, trim | Raycast, Alfred | Command Layer | `workbench` | launcher | built |
+| 12 | Placeholders in links, commands and tasks: date, clipboard, upper case, trim | Raycast, Alfred | Command Layer | `workbench` | launcher | built |
 |  | One list of all that makes something new | - | Command Layer | `new` | launcher | built |
 | 24 | The same settings on several Macs | Raycast | your dotfiles | - | launcher | built, a description |
 | 25 | The names of the permissions in macOS 27.3 | Raycast, Alfred | Command Layer | `welcome` | launcher | built |
@@ -109,7 +109,7 @@ On 2027-01-01: 172 features, 137 built or done by a Spoon, 1 being built or plan
 | # | Feature | Also in | Done by | Plugin | Kind | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | 67 | Clipboard history: search and paste a copy | Raycast, Alfred | Maccy | `maccy` | bridge | built |
-| 11 | Snippets: a list that pastes | Raycast, Alfred | your settings, Spoon Snippets | `snippets` | own logic | built; could become a Spoon |
+| 11 | Snippets: a list that pastes, and a key that expands a prefix | Raycast, Alfred | files in VS Code's form, Spoon Snippets | `snippets` | own logic | built; could become a Spoon |
 | 29 | Snippets that expand while you type | Raycast, Alfred | Spoon Snippets | - | bridge | done by that Spoon |
 | 13 | Correct, improve or shorten the selected text in place | Raycast | `fm`, Apple's model on the Mac | `rewrite` | bridge | built |
 | 14 | Translate, also while you type | Raycast | macOS | `translate` | bridge | built |

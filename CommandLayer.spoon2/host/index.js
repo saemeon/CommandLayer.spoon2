@@ -94,7 +94,7 @@ function create(spoon) {
             else console.log(`[CommandLayer] ${text}`)
         },
 
-        // Files of the person: settings.json, keybindings.json, state.json, plugins/, sites/.
+        // Files of the person: settings.json, keybindings.json, state.json, plugins/, sites/, snippets/.
         userDir: () => resolved(spoon.userDir),
         readUserFile(name) {
             const path = resolved(`${spoon.userDir}/${name}`)
@@ -103,7 +103,9 @@ function create(spoon) {
         },
         writeUserFile(name, text) {
             const dir = resolved(spoon.userDir)
-            if (!hs.fs.isDirectory(dir)) hs.fs.mkdir(dir)
+            // A name can have a folder in it, such as `snippets/my.code-snippets`.
+            const folder = name.includes("/") ? resolved(`${dir}/${name.slice(0, name.lastIndexOf("/"))}`) : dir
+            if (!hs.fs.isDirectory(folder)) hs.fs.mkdir(folder)
             return hs.fs.write(resolved(`${dir}/${name}`), text)
         },
         // The JSON files of the person as one text, to tell whether a save changed anything:
@@ -112,7 +114,7 @@ function create(spoon) {
             const dir = host.userDir()
             const names = (folder) => host.fs.list(folder).filter((name) => !name.startsWith(".")).sort()
             const paths = names(dir).flatMap((name) => host.fs.isDirectory(`${dir}/${name}`) ? names(`${dir}/${name}`).map((inner) => `${name}/${inner}`) : [name])
-            return JSON.stringify(paths.filter((name) => /\.jsonc?$/.test(name) && !WRITTEN.includes(name)).map((name) => [name, host.readUserFile(name)]))
+            return JSON.stringify(paths.filter((name) => /\.(?:jsonc?|code-snippets)$/.test(name) && !WRITTEN.includes(name)).map((name) => [name, host.readUserFile(name)]))
         },
         saveState: (state) => host.writeUserFile("state.json", JSON.stringify(state)),
 

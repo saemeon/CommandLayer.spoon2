@@ -1,75 +1,272 @@
-// Texts of the person's own, pasted with their placeholders filled in, and those of
-// the Spoon Snippets.
+// Texts of the person's own, in files as VS Code's, and those of the Spoon Snippets: pasted or
+// copied with their gaps and variables filled in.
 
 "use strict"
 
-const { fillWhole } = require("../lib/fill.js")
+const jsonc = require("../lib/jsonc.js")
+const lib = require("../lib/snippets.js")
+const { fill, asker } = require("../lib/fill.js")
+const { pressing } = require("../lib/press.js")
 
 // https://github.com/treyg/hs2-spoons: it replaces a trigger while you type, and holds its texts by trigger.
 const SPOON = "Snippets"
 const SHORT = 60
+const FOLDER = "snippets"
+const VSCODE_FOLDER = "~/Library/Application Support/Code/User/snippets"
+const IS_FILE = /^[^.].*\.(?:code-snippets|json)$/
+const NEW_FILE = "my.code-snippets"
+const TEMPLATE = `// Your own snippets, in the form of VS Code's. "prefix" finds one, and Expand Prefix puts the body
+// in its place. $1 and \${2:name} ask you, $0 is where the cursor goes, \${CLIPBOARD} is what you copied.
+{
+  // "Reply": {
+  //   "prefix": "reply",
+  //   "body": ["Dear \${1:name},", "", "$0", "", "Kind regards"],
+  //   "description": "An answer to a mail"
+  // }
+}
+`
+// Nothing can be selected with keys in these.
+const TERMINALS = ["com.apple.Terminal", "com.github.wez.wezterm", "com.googlecode.iterm2", "net.kovidgoyal.kitty", "com.mitchellh.ghostty", "dev.warp.Warp-Stable", "org.alacritty"]
+// A prefix such as `;sig` has signs that are no part of a word.
+const MOST_SIGNS = 3
+const LOOK_SECONDS = 0.1
+const LOOKS = 25
+// Each step back is a key, so a long way is left to the person.
+const MOST_STEPS = 500
 
-const textOf = ({ body }) => [].concat(body).join("\n")
+const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
+const textOf = (value) => typeof value === "object" && value !== null ? value.text ?? value.url ?? value.path : value
 
 function short(text) {
     const line = text.trim().replace(/\s+/g, " ")
     return line.length > SHORT ? `${line.slice(0, SHORT)}…` : line
 }
 
-module.exports = (cl) => {
-    // The row names the snippet and does not carry its text, so what is saved of a row does not either.
-    const row = (title, description) => ({ kind: "snippet", id: title, label: title, description, icon: { symbol: "text.quote" }, command: "snippets.insert", args: { snippet: title } })
+// The arrow goes over an accent or an emoji as one sign.
+function signsIn(text) {
+    const Segmenter = /** @type {any} */ (Intl).Segmenter
+    return Segmenter ? [...new Segmenter().segment(text)].length : [...text].length
+}
 
-    const ownSnippet = (title) => cl.setting("snippets").find((each) => each.title === title)
+module.exports = (cl) => {
+    let disposed = false
+    const press = pressing(cl)
+    const wait = (seconds) => new Promise((resolve) => { cl.host.after(seconds, () => resolve(undefined)) })
+
+    // ----- the files -----
+
+    /** @type {Map<string, { modified: number, snippets: any[] }>} Read again only when it was written */
+    const files = new Map()
+
+    function readFile(path, isOwn) {
+        const modified = cl.host.fs.modified?.(path) ?? 0
+        const known = files.get(path)
+        if (known && known.modified === modified) return known.snippets
+        const file = nameOf(path)
+        const { value, error } = jsonc.parse(cl.host.fs.read(path) ?? "")
+        // VS Code says its own mistakes.
+        const say = (message) => { if (isOwn) cl.problem(`${FOLDER}/${file}${message}`) }
+        if (error) say(`, ${error}`)
+        const { snippets, mistakes } = error ? { snippets: [], mistakes: [] } : lib.readSnippets(value, file.endsWith(".json") ? file.slice(0, -5) : undefined)
+        for (const mistake of mistakes) say(` ${mistake}`)
+        for (const { name, wrong, unused } of snippets) {
+            if (wrong) say(`: "${name}" ${wrong}, so it was left out`)
+            else if (unused.length) say(`: "${name}": ${unused.join(", ")} ${unused.length > 1 ? "have" : "has"} no effect here`)
+        }
+        const read = snippets.filter(({ wrong }) => !wrong || !isOwn).map((snippet) => ({ ...snippet, file, isOwn }))
+        files.set(path, { modified, snippets: read })
+        return read
+    }
+
+    const filesIn = (folder) => (cl.host.fs?.list?.(folder) ?? []).filter((name) => IS_FILE.test(name)).sort().map((name) => `${folder}/${name}`)
+    const ownFolder = () => `${cl.host.userDir()}/${FOLDER}`
+
+    /** All snippets with an id: its name, or its name and file when another one has that name. */
+    function all() {
+        const found = [
+            ...filesIn(ownFolder()).flatMap((path) => readFile(path, true)),
+            ...(cl.setting("includeVSCode") ? filesIn(cl.host.expand(VSCODE_FOLDER)).flatMap((path) => readFile(path, false)) : []),
+        ]
+        const byId = new Map()
+        for (const snippet of found) {
+            const id = byId.has(snippet.name) ? `${snippet.name} (${snippet.file})` : snippet.name
+            byId.set(id, { ...snippet, id })
+        }
+        return byId
+    }
     const spoonTexts = () => cl.host.spoons?.texts(SPOON, "snippets") ?? []
 
-    // Of two with one name the first is shown, and `insert` takes that one too.
-    const rows = () => [
-        ...cl.setting("snippets").map((snippet) => row(snippet.title, short(textOf(snippet)))),
-        ...spoonTexts().map(({ name, text }) => row(name, ["Spoon Snippets", text && short(text)].filter(Boolean).join(" · "))),
-    ]
+    // The row names the snippet and does not carry its text, so what is saved of a row does not either.
+    const row = (id, label, description, more = {}) => ({ kind: "snippet", id, label, description, icon: { symbol: "text.quote" }, command: "snippets.insert", args: { snippet: id }, ...more })
+    const rowOf = ({ id, name, wrong, description, body, prefixes, language, unused, isOwn }) => row(id, name, wrong ? `It ${wrong}`
+        : [description || short(body ?? ""), prefixes.join(", "), language, !isOwn && "VS Code", unused.length && `without ${unused.join(", ")}`].filter(Boolean).join(" · "), { enabled: !wrong, keywords: prefixes })
 
-    // As the Spoon has it: what looks like a placeholder is a part of its text.
-    async function insertOfSpoon(name) {
-        const { value, error } = cl.host.spoons.text(SPOON, "snippets", name)
-        if (error) throw new Error(error)
-        return cl.executeCommand("system.paste", { text: value })
+    // Of two with one name the first is shown by its name, and `insert` takes that one too.
+    const rows = () => {
+        const own = all()
+        return [...[...own.values()].map(rowOf), ...spoonTexts().filter(({ name }) => !own.has(name)).map(({ name, text }) => row(name, name, ["Spoon Snippets", text && short(text)].filter(Boolean).join(" · ")))]
     }
 
-    async function insert({ snippet: given }, ctx) {
-        const title = given?.id ?? given
-        const snippet = ownSnippet(title)
-        if (!snippet && spoonTexts().some(({ name }) => name === title)) return insertOfSpoon(title)
-        if (!snippet) { cl.alert(`There is no snippet "${title}" in snippets.snippets`); return undefined }
-        const text = await fillWhole(cl, ctx, textOf(snippet), { what: "snippet", title })
-        return text === undefined ? undefined : cl.executeCommand("system.paste", { text })
+    // ----- a snippet's text -----
+
+    // What the variables stand for, read before the first question, which changes what is in front.
+    async function valuesOf({ nodes }, { ctx, file, isExpanding }) {
+        const now = new Date()
+        const keys = cl.getContextKeys()
+        const values = new Map()
+        const unknown = []
+        for (const name of lib.namesOf(nodes)) {
+            if (name === "date") values.set(name, await fill("${date}", () => undefined))
+            else if (lib.SELECTED.includes(name)) values.set(name, isExpanding ? "" : textOf(await cl.contextValue(ctx, "wholeSelectedText")))
+            else if (name === "CLIPBOARD") values.set(name, textOf(await cl.contextValue(ctx, "clipboard")))
+            else if (lib.KNOWN.includes(name)) values.set(name, lib.valueOf(name, { now, file }))
+            else if (keys.includes(name)) values.set(name, textOf(await cl.contextValue(ctx, name)))
+            else if (!lib.EDITOR.includes(name)) unknown.push(name)
+        }
+        const dates = []
+        lib.everyNode(nodes, ({ date }) => { if (date) dates.push(date) })
+        for (const date of dates) values.set(date, await fill(date, () => undefined))
+        for (const [name, value] of values) values.set(name, String(value ?? ""))
+        return { values, unknown }
     }
+
+    /** The text with its answers, and where the cursor goes. Nothing when a question was left. */
+    async function filled(snippet, how) {
+        const { values, unknown } = await valuesOf(snippet, how)
+        // VS Code makes a gap of a variable that nobody knows, with its name in it.
+        const questions = [...lib.questionsOf(snippet.nodes, values), ...unknown.map((name) => ({ name, placeholder: name, value: name, optional: true }))]
+        const answers = questions.length ? await asker(cl, snippet.name)(questions) : {}
+        if (!answers) return undefined
+        for (const name of unknown) values.set(name, String(answers[name] ?? ""))
+        return lib.textOf(snippet.nodes, values, answers)
+    }
+
+    async function paste({ text, cursor }, ctx) {
+        await cl.executeCommand("system.paste", { text })
+        const steps = cursor === null ? 0 : signsIn(text.slice(cursor))
+        if (!steps || steps > MOST_STEPS) return
+        // The key for pasting goes out after a moment, and only once the modifiers are let go.
+        await wait(2 * LOOK_SECONDS)
+        for (let i = 0; i < LOOKS && cl.host.heldModifiers?.().length; i++) await wait(LOOK_SECONDS)
+        await wait(LOOK_SECONDS)
+        if (disposed || ("secureInput" in ctx && cl.host.secureInput())) return
+        for (let i = 0; i < steps; i++) cl.host.keyStroke([], "left")
+    }
+
+    const FAILED = { code: 1 }
+
+    async function use(/** @type {{ snippet: any, file?: any }} */ { snippet: given, file: target }, ctx, { isCopy = false, isExpanding = false } = {}) {
+        const id = given?.id ?? given
+        const snippet = all().get(id)
+        if (!snippet && spoonTexts().some(({ name }) => name === id)) {
+            // As the Spoon has it: what looks like a gap is a part of its text.
+            const { value, error } = cl.host.spoons.text(SPOON, "snippets", id)
+            if (error) throw new Error(error)
+            return cl.executeCommand(isCopy ? "system.copy" : "system.paste", { text: value })
+        }
+        if (!snippet || snippet.wrong) { cl.alert(snippet ? `The snippet "${id}" ${snippet.wrong}` : `There is no snippet "${id}"`); return FAILED }
+        const file = target?.path ?? (typeof target === "string" ? cl.host.expand(target) : undefined)
+        if (snippet.needsFile && !file) return cl.executeCommand(isCopy ? "snippets.copyForFile" : "snippets.insertForFile", { snippet: id })
+        const made = await filled(snippet, { ctx, file, isExpanding })
+        if (!made) return FAILED
+        if (isCopy) return cl.executeCommand("system.copy", { text: made.text })
+        return paste(made, ctx)
+    }
+
+    // ----- the prefix before the cursor -----
+
+    // An app takes a moment to say what the key has selected.
+    async function selectionOtherThan(before) {
+        for (let i = 0; i < LOOKS && !disposed; i++) {
+            await wait(LOOK_SECONDS)
+            const text = cl.host.selection?.read()
+            if (typeof text === "string" && text !== "" && text !== before) return text
+        }
+        return undefined
+    }
+
+    async function expand(_args, ctx) {
+        if (TERMINALS.includes(ctx.frontmostAppID)) { cl.alert("Not in a terminal: a word cannot be selected there from outside"); return FAILED }
+        const usable = [...all().values()].filter(({ wrong }) => !wrong)
+        const named = (prefix) => {
+            const same = usable.filter(({ prefixes }) => prefixes.includes(prefix))
+            return same.length ? same : usable.filter(({ prefixes }) => prefixes.some((each) => each.toLowerCase() === prefix.toLowerCase()))
+        }
+        const selected = cl.host.selection?.read()
+        let word = selected || undefined
+        if (!word) {
+            press(["alt", "shift"], "left", "Not expanded", ctx)
+            word = await selectionOtherThan("")
+            if (!word) { cl.alert("This app does not say what is before the cursor"); return FAILED }
+            // The sign before the word can be a part of the prefix, and the longest one wins.
+            const first = word
+            let best = named(word).length ? word : undefined
+            const isLonger = (text) => usable.some(({ prefixes }) => prefixes.some((each) => each.toLowerCase().endsWith(text.toLowerCase()) && each.length > text.length))
+            for (let i = 0; i < MOST_SIGNS && isLonger(word); i++) {
+                press(["shift"], "left", "Not expanded", ctx)
+                const longer = await selectionOtherThan(word)
+                if (!longer || !longer.endsWith(first)) break
+                word = longer
+                if (named(word).length) best = word
+            }
+            // Back to the longest that was found.
+            for (let steps = best ? signsIn(word) - signsIn(best) : 0; best && steps > 0; steps--) { press(["shift"], "right", "Not expanded", ctx); await wait(2 * LOOK_SECONDS) }
+            word = best ?? word
+        }
+        const found = named(word.trim())
+        if (!found.length) {
+            if (!selected) press([], "right", "Not expanded", ctx)
+            cl.alert(`No snippet has the prefix "${short(word)}"`)
+            return FAILED
+        }
+        const id = found.length === 1 ? found[0].id : await cl.executeCommand("quickOpen.input", { placeholder: `Which one for ${word}`, options: found.map((each) => ({ label: each.name, description: rowOf(each).description, value: each.id })) })
+        return id === undefined ? FAILED : use({ snippet: id }, ctx, { isExpanding: true })
+    }
+
+    // ----- commands -----
+
+    const open = (name) => cl.host.open(`${ownFolder()}/${name}`, { text: true })
+
+    async function configure() {
+        const names = filesIn(ownFolder()).map(nameOf)
+        if (!names.length) { cl.host.writeUserFile(`${FOLDER}/${NEW_FILE}`, TEMPLATE); return open(NEW_FILE) }
+        const name = names.length === 1 ? names[0] : await cl.executeCommand("quickOpen.input", { placeholder: "Which file", options: names })
+        return name === undefined ? FAILED : open(name)
+    }
+
+    const path = (file) => file?.path ?? (typeof file === "string" ? cl.host.expand(file) : undefined)
+    const forFile = ({ file }) => [...all().values()].filter((snippet) => snippet.needsFile && !snippet.wrong && lib.isFor(snippet, path(file))).map((snippet) => ({ label: snippet.name, description: rowOf(snippet).description, value: snippet.id }))
+    const SNIPPET = { kind: "snippet", pick: "snippets.list", placeholder: "Which snippet", empty: "No snippets" }
+    const command = (id, title, symbol, run, more = {}) => ({ id: `snippets.${id}`, title, category: "Snippets", keywords: ["paste", "template"], icon: { symbol }, when: "hasSnippets", args: { snippet: SNIPPET }, run, ...more })
+    const FOR_FILE = { args: {
+        file: { kind: "file", when: "hasFileSnippets", pick: "files", current: "currentFile", preferCurrent: true, placeholder: "For which file" },
+        snippet: { options: forFile, placeholder: "Which snippet", empty: "No snippet for this file" },
+    } }
+
+    // The setting is known only after every plugin has loaded. Mistakes are to be seen before the first use.
+    cl.host.after?.(0, () => { if (!disposed && cl.setting("enabled") === true) all() })
 
     return {
         name: "snippets", displayName: "Snippets",
-        description: "Pastes texts that you keep in the settings, with the date, the copied text or your answers filled in, and the texts of the Spoon Snippets.",
-        links: { "Spoon Snippets": "https://github.com/treyg/hs2-spoons" },
+        description: "Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and VS Code's own can be there too. Also shows the texts of the Spoon Snippets.",
+        links: { "VS Code's snippets": "https://code.visualstudio.com/docs/editing/userdefinedsnippets", "Spoon Snippets": "https://github.com/treyg/hs2-spoons" },
+        endedSettings: { "snippets.snippets": "each snippet is an entry in a file in snippets/ now. The command Configure Snippets makes one. Write its title as the name of the entry, ${input:Name} as ${1:Name}, and ${clipboard} as ${CLIPBOARD}" },
         configuration: {
-            snippets: {
-                type: "array", default: [],
-                description: "Your own texts. ${date}, ${clipboard}, ${selectedText} and other context keys are filled in; ${input:Name} asks you for a text and ${pick:one,two} for a choice.",
-                items: { type: "object", additionalProperties: false, required: ["title", "body"], properties: {
-                    title: { type: "string", description: "The name of the row." },
-                    body: { type: ["string", "array"], minItems: 1, items: { type: "string" }, editPresentation: "multilineText", description: "The text that is pasted, or a list of its lines." },
-                } },
-            },
+            includeVSCode: { type: "boolean", default: false, description: "Shows the snippets that you have in VS Code too. They are read there and never changed." },
         },
         commands: [
-            {
-                id: "snippets.insert", title: "Insert Snippet…", category: "Snippets", keywords: ["paste", "template"], icon: { symbol: "text.quote" },
-                when: "hasSnippets",
-                args: { snippet: { kind: "snippet", pick: "snippets.list", placeholder: "Which snippet", empty: "No snippets in snippets.snippets" } },
-                run: insert,
-            },
+            command("insert", "Insert Snippet…", "text.quote", (args, ctx) => use(args, ctx)),
+            command("copy", "Copy Snippet…", "doc.on.doc", (args, ctx) => use(args, ctx, { isCopy: true })),
+            command("insertForFile", "Insert Snippet for File…", "text.quote", (args, ctx) => use(args, ctx), FOR_FILE),
+            command("copyForFile", "Copy Snippet for File…", "doc.on.doc", (args, ctx) => use(args, ctx, { isCopy: true }), FOR_FILE),
+            command("expandPrefix", "Expand Prefix", "textformat.abc", expand, { args: undefined }),
+            command("configure", "Configure Snippets", "gearshape", configure, { args: undefined, when: undefined, keywords: ["edit", "file"] }),
         ],
         sources: { "snippets.list": { mode: "list", kinds: ["snippet"], pickers: ["root"], rows } },
         context: {
-            hasSnippets: () => cl.setting("snippets").length > 0 || spoonTexts().length > 0,
+            hasSnippets: () => all().size > 0 || spoonTexts().length > 0,
+            hasFileSnippets: { item: true, get: (ctx, item) => item?.kind === "file" && typeof item.path === "string" && forFile({ file: item }).length > 0 },
         },
+        dispose() { disposed = true },
     }
 }

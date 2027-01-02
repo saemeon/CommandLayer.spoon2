@@ -686,11 +686,11 @@ Off as shipped.
 
 ### Snippets
 
-Pastes texts that you keep in the settings, with the date, the copied text or your answers filled in, and the texts of the Spoon Snippets.
+Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and VS Code's own can be there too. Also shows the texts of the Spoon Snippets.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `snippets.snippets` |  | Your own texts. `${date}`, `${clipboard}`, `${selectedText}` and other context keys are filled in; `${input:Name}` asks you for a text and `${pick:one,two}` for a choice. |
+| `snippets.includeVSCode` | `false` | Shows the snippets that you have in VS Code too. They are read there and never changed. |
 
 ### Spaces
 

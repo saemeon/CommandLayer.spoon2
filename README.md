@@ -118,7 +118,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [QR Code](docs/reference.md#qr-code): a text or a link to scan with a phone
 - [Maccy](docs/reference.md#maccy): find and paste what you copied before, from the app Maccy
 - [Emoji](docs/reference.md#emoji): find one by its name or by what you mean
-- [Snippets](docs/reference.md#snippets): paste texts of your own
+- [Snippets](docs/reference.md#snippets): paste texts of your own, in the form of VS Code's snippets
 
 </details>
 

@@ -357,4 +357,4 @@ async function fillArgs(command, args, values, read, ask) {
     return filledIn(args, (key) => known.get(key), async () => answers)
 }
 
-module.exports = { fillArgs, fill, fillShell, fillWhole, asker, askEach, questionsOf, keysOf, hasHoles, misplacedHole, fillPlaces, Left, shellQuote, appleScriptString }
+module.exports = { fillArgs, fill, fillShell, fillWhole, asker, askEach, questionsOf, keysOf, hasHoles, dateText, misplacedHole, fillPlaces, Left, shellQuote, appleScriptString }

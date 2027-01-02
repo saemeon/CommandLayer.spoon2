@@ -226,6 +226,11 @@ Your own tasks, and what is filled in (2027-01-02):
 - [ ] a task of the type `open` with `dependsOn` a terminal task opens when the terminal is done, and not after ctrl+c there or a closed window
 - [ ] the form of an input with a default has the default in its field
 
+Snippets in VS Code's form (2027-01-02):
+- [ ] a snippet with two gaps asks in one window, with the defaults in the fields, and the text lands in the app in front
+- [ ] `$0` in the middle: the cursor is there after pasting, in TextEdit, Mail and a browser
+- [ ] Expand Prefix on a key: in TextEdit, Mail, VS Code and a browser; which of them does not say what is selected?
+
 Search and ranking (2026-12-30):
 - [ ] `zoom`: the one used last is first; `shift+return` runs it and the launcher stays, and VS Code or the browser zooms while it is open
 - [ ] the page Search of the settings window: Use beside VS Code sets the row, and Use beside Command Layer brings it back

@@ -84,6 +84,8 @@ describe("the host's files, behind symbolic links", () => {
         assert.equal(fs.readFileSync(path.join(dotfiles, "settings.json"), "utf8"), "[1]")
         host.writeUserFile("new.json", "x")
         assert.equal(host.readUserFile("new.json"), "x")
+        host.writeUserFile("snippets/new.code-snippets", "y")
+        assert.equal(host.readUserFile("snippets/new.code-snippets"), "y")
     })
 })
 
@@ -100,7 +102,7 @@ describe("the host's copy of the person's files", () => {
             let before = host.userFiles()
             const changed = () => { const now = host.userFiles(); const is = now !== before; before = now; return is }
             assert.equal(changed(), false)
-            for (const name of ["settings.json", "keybindings.json", "sites/player.jsonc"]) {
+            for (const name of ["settings.json", "keybindings.json", "sites/player.jsonc", "snippets/my.code-snippets"]) {
                 write(name, "{}")
                 assert.equal(changed(), true, `${name} is new`)
                 write(name, "[]")

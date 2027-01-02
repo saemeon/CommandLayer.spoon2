@@ -69,6 +69,7 @@ hs.spoons.use("CommandLayer", {
 - `keybindings.json`: a list of keys.
 - `tasks.json`: [your own tasks](#your-own-tasks), in VS Code's format. "Open User Tasks" makes and opens it. Each task is a command.
 - `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL. `js` works in Chromium browsers only: switch on View, Developer, Allow JavaScript from Apple Events there first.
+- `snippets/`: [your snippets](#snippets), in VS Code's format.
 - `templates/`: files to [start a new file from](#new-files).
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](plugins.md#in-your-initjs).
 
@@ -80,9 +81,9 @@ The [files](#files) can lie in a repository of your dotfiles, so that every Mac 
 
 | Goes with the files | Stays on each Mac |
 |---|---|
-| `settings.json`, with your links, snippets, favorites and aliases | `state.json`: the rows you used and the texts you typed |
+| `settings.json`, with your links, favorites and aliases | `state.json`: the rows you used and the texts you typed |
 | `keybindings.json` | `arrangements.json`: saved [window arrangements](using.md#all-windows-at-once), which name the displays of this Mac and the titles of its windows |
-| `tasks.json`, `sites/`, `templates/` and `plugins/` | `settings.schema.json`: the launcher writes it anew when it loads |
+| `tasks.json`, `snippets/`, `sites/`, `templates/` and `plugins/` | `settings.schema.json`: the launcher writes it anew when it loads |
 | | [Keys and tokens](#keys-and-tokens), in the Keychain. Set them on each Mac |
 | | The [permissions](using.md#permissions) of macOS, the right-click menu, and the folders whose tasks you allowed |
 
@@ -455,7 +456,7 @@ An item in the menu bar opens the launcher, its settings and your files, shows p
 
 ### Placeholders
 
-They work in links, snippets, [templates for new files](#new-files), shell commands, [lists from a command line](#lists-from-a-command-line) and AppleScripts. [Your own tasks](#your-own-tasks) have those of VS Code beside them. In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
+They work in links, [templates for new files](#new-files), shell commands, [lists from a command line](#lists-from-a-command-line) and AppleScripts. [Your own tasks](#your-own-tasks) and [snippets](#snippets) have those of VS Code. In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
 
 Without a value, such as `${selectedText}` with nothing selected, nothing is opened, pasted or made. Only a shell command runs all the same, with an empty text in that place.
 
@@ -532,20 +533,37 @@ Two more fields say how a link opens:
 
 ### Snippets
 
-Texts that you write often. Pick one in the launcher and it is pasted into the app in front.
+Texts that you write often. They are files in the folder `snippets/` beside `settings.json`, in the form of [VS Code's snippets](https://code.visualstudio.com/docs/editing/userdefinedsnippets): `*.code-snippets`, or `python.json` for one language. "Configure Snippets" makes the first file, or opens one.
 
-```json
-"snippets.snippets": [
-    { "title": "Signature", "body": ["Kind regards", "Ada"] },
-    { "title": "Meeting Notes", "body": "# ${input:Topic}\n${date:D MMMM YYYY}\n\n" },
-    { "title": "Quote", "body": "> ${clipboard:/trim}" }
-]
+```jsonc
+{
+  "Reply": {
+    "prefix": "reply",
+    "body": ["Dear ${1:name},", "", "$0", "", "Kind regards", "Ada"],
+    "description": "An answer to a mail"
+  },
+  "Quote": { "prefix": "quote", "body": "> ${CLIPBOARD}" },
+  "Name and Path": { "body": "${TM_FILENAME}: ${TM_FILEPATH}" }
+}
 ```
 
-- `body` is a text, or a list of its lines. Its [placeholders](#placeholders) are filled in first. When one has no value, or you leave a question, nothing is pasted.
+| Command | What it does |
+|---|---|
+| Insert Snippet… | Pastes it into the app in front. Each snippet is also in the first list |
+| Copy Snippet… | Copies it |
+| Expand Prefix | For a [key](#keys) of your own. Type `reply`, press the key, and the snippet is in its place. Or select a text that is a prefix |
+| Insert Snippet for File…, Copy Snippet for File… | On a file's row: a snippet with the name or path of a file in it |
+
+- **Gaps.** The launcher asks for `$1`, `${2:name}` and `${3|a,b|}` first, all in one window, and then pastes. In VS Code you go from gap to gap with tab; that is not possible in another app. `$0` is where the cursor goes, up to 500 signs back.
+- **Variables.** Those of VS Code, such as `${CLIPBOARD}`, `${TM_SELECTED_TEXT}`, `${CURRENT_YEAR}` and `${UUID}`. An empty one takes its default: `${CLIPBOARD:nothing}`. Changes such as `${1/(.*)/${1:/upcase}/}` work as in VS Code.
+- **Added here:** every context key, such as `${pageTitle}`, and [dates](#placeholders) such as `${date+7d:D MMMM}`.
+- `include` and `exclude` say for which files a snippet with a file's name is, for example `["*.md"]`.
+- **What differs.** `TM_LINE_NUMBER`, `WORKSPACE_NAME` and others that only an editor knows need a default, or the snippet is left out. `scope` does not limit a snippet; its row names the language. `isFileTemplate` has no effect: see [new files](#new-files). "Show Problems" names these.
+- `"snippets.includeVSCode": true` adds the snippets that you have in VS Code. They are only read.
+- A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Reply" }`.
 - The text goes through the clipboard and stays there.
-- "Insert Snippet…" shows only the snippets. A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Signature" }`.
-- A snippet does not appear by itself while you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows the snippets that you gave it beside your own. It pastes them as they are, without placeholders. The Spoon's own `!date`, `!time` and `!ts` are not shown.
+- Expand Prefix needs an app that tells macOS what is selected. It does not work in a terminal.
+- Nothing watches what you type. The Spoon [Snippets](https://github.com/treyg/hs2-spoons) does that. While it is loaded, the launcher shows its snippets beside your own and pastes them as they are. The Spoon's own `!date`, `!time` and `!ts` are not shown.
 - If [Raycast](https://www.raycast.com) keeps your snippets, the row "Raycast: Search Snippets" of the plugin Raycast opens its search.
 
 ### Shell commands
