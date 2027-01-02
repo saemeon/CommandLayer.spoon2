@@ -20,9 +20,13 @@
  *
  * - `Make GIF…` makes `clip.gif`. The size is that of the longer side in pixels. Pick one, or type a number. A smaller video is not made larger. A GIF has no sound and is large for its length, so it suits clips of some seconds.
  * - `Make Smaller…` makes `clip small.mp4` and says both sizes. Most browsers, phones and televisions play it. 1080p, 720p and 480p limit the shorter side, and Same Size keeps the picture as large as it is. When the file does not get smaller, it says so and makes none.
- * - A long video takes minutes. An alert says that the work started, and another that it is done or failed. You can use the launcher meanwhile. To stop it, end `ffmpeg` in the list **Processes**.
+ * - A long video takes minutes. An alert says that the work started, and another that it is done or failed. You can use the launcher meanwhile. To stop it, pick it in `Show Running Commands…`. What was made until then is deleted, and your video stays as it is.
  *
  * [Settings](video.md) change the sizes and the frame rate of a GIF.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Show Running Commands… can stop it.
  *
  * ## For keys and plugins of your own
  *
@@ -96,8 +100,8 @@ function plugin(cl) {
         }
     }
 
-    async function ffmpeg(args) {
-        const { code, stderr } = await cl.exec("ffmpeg", ["-nostdin", "-v", "error", "-y", ...args])
+    async function ffmpeg(args, signal) {
+        const { code, stderr } = await cl.exec("ffmpeg", ["-nostdin", "-v", "error", "-y", ...args], { signal })
         if (code !== 0) throw new Error(reasonOf(stderr))
     }
     // With "file:" a name that starts with a dash or has a colon is only a name.
@@ -109,21 +113,21 @@ function plugin(cl) {
     }
 
     // Two passes: the best 256 colours first. In one pass ffmpeg would hold the whole video in memory.
-    const makeGif = (pixels) => async (path, folder) => {
+    const makeGif = (pixels, signal) => async (path, folder) => {
         const [palette, made] = [`${folder}/palette.png`, `${folder}/made.gif`]
         // Without a format of its own here, ffmpeg makes an HDR video too dark.
         const frames = `fps=${cl.setting("gifFrameRate")},${scaleTo("longer", pixels)},${COLOURS},format=yuv444p`
-        await ffmpeg([...input(path), "-map", "0:V:0", "-vf", `${frames},palettegen=stats_mode=diff`, "-frames:v", "1", "-update", "1", palette])
-        await ffmpeg([...input(path), "-i", palette, "-filter_complex", `[0:V:0]${frames}[small];[small][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, made])
+        await ffmpeg([...input(path), "-map", "0:V:0", "-vf", `${frames},palettegen=stats_mode=diff`, "-frames:v", "1", "-update", "1", palette], signal)
+        await ffmpeg([...input(path), "-i", palette, "-filter_complex", `[0:V:0]${frames}[small];[small][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, made], signal)
         const [bytes] = await sizesOf(made)
         return `Made ${nameOf(await moveBeside(made, path, "", "gif"))}: ${size(bytes)}`
     }
 
     // H.264 with 8 bits and AAC in an MP4 is what every browser, phone and television plays.
-    const makeSmaller = (pixels) => async (path, folder) => {
+    const makeSmaller = (pixels, signal) => async (path, folder) => {
         const made = `${folder}/made.mp4`
         await ffmpeg([...input(path), "-map", "0:V:0", "-map", "0:a:0?", "-vf", `${scaleTo("shorter", pixels)},${COLOURS},format=yuv420p`, "-fpsmax", "60",
-            "-c:v", "libx264", "-crf", String(QUALITY), "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-movflags", "+faststart", made])
+            "-c:v", "libx264", "-crf", String(QUALITY), "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-movflags", "+faststart", made], signal)
         const [before, after] = await sizesOf(path, made)
         if (!(after < before)) throw new Error("it does not get smaller")
         return `Made ${nameOf(await moveBeside(made, path, " small", "mp4"))}: ${size(after)}, was ${size(before)}`
@@ -142,32 +146,33 @@ function plugin(cl) {
     const ownPaths = (items) => pathsOf(items).map((path) => cl.host.expand(path)).filter((path) => VIDEO.test(path))
 
     // One after the other, as ffmpeg takes the whole processor for one.
-    async function onEach(video, started, work) {
+    async function onEach(video, started, work, signal) {
         const paths = ownPaths(video)
         if (!paths.length) { cl.alert("No video selected"); return }
         cl.alert(started(paths.length > 1 ? `${paths.length} videos` : nameOf(paths[0])))
         const said = []
         for (const path of paths) {
             try { said.push(await inTemporaryFolder(path, work)) } catch (error) { said.push(`${nameOf(path)}: ${error.message}`) }
+            if (signal?.aborted) return
         }
         cl.alert(said.join("\n"))
     }
 
-    function gif({ video, size: typed }) {
+    function gif({ video, size: typed }, ctx, signal) {
         const pixels = typeof typed === "string" ? pixelsOf(typed) : typed
         if (!isGifSize(pixels)) { cl.alert(`"${typed}" is no size for a GIF`); return undefined }
-        return onEach(video, (what) => `Making a GIF of ${what}…`, makeGif(pixels))
+        return onEach(video, (what) => `Making a GIF of ${what}…`, makeGif(pixels, signal), signal)
     }
 
-    function smaller({ video, size: name }) {
+    function smaller({ video, size: name }, ctx, signal) {
         if (!Object.hasOwn(SIZES, name)) { cl.alert(`There is no size "${name}"`); return undefined }
-        return onEach(video, (what) => `Making ${what} smaller…`, makeSmaller(SIZES[name]))
+        return onEach(video, (what) => `Making ${what} smaller…`, makeSmaller(SIZES[name], signal), signal)
     }
 
     const video = { kind: "file", when: "isVideo", current: "finderSelection", preferCurrent: true, canPickMany: true, placeholder: "Which video" }
 
     return {
-        name: "video", displayName: "Video", version: "0.1.0",
+        name: "video", displayName: "Video", version: "0.1.1",
         description: "Makes a GIF of a video, or makes a video smaller. Select videos in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
         categories: ["Files and Folders"],
         links: { ffmpeg: "https://ffmpeg.org" },
@@ -186,11 +191,11 @@ function plugin(cl) {
                         options: () => cl.setting("gifSizes").map((pixels) => ({ label: `${pixels} pixels`, value: pixels })),
                     },
                 },
-                run: gif,
+                run: gif, cancellable: true,
             },
             {
                 id: "video.makeSmaller", title: "Make Smaller…", category: "Video", keywords: ["movie", "compress", "reduce", "size", "convert", "mp4", "screen recording"], icon: { symbol: "arrow.down.right.and.arrow.up.left" },
-                args: { video, size: { placeholder: "How large the picture may be", options: Object.keys(SIZES) } }, run: smaller,
+                args: { video, size: { placeholder: "How large the picture may be", options: Object.keys(SIZES) } }, run: smaller, cancellable: true,
             },
         ],
         context: {

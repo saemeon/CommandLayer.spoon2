@@ -17,6 +17,7 @@
  *
  * ## Changelog
  *
+ * - 0.5.4 (2027-01-02): Show Running Commands… lists what still runs, and stops one.
  * - 0.5.3 (2027-01-02): `cmd+shift+a` selects every row that is shown.
  * - 0.5.2 (2027-01-02): The right arrow adds the grey letters when there are some, as `tab` does.
  * - 0.5.1 (2027-01-02): A new `settings.json` names the page for AI agents.
@@ -53,8 +54,13 @@ module.exports = (cl) => {
         return cl.host.open(cl.host.userPath(name), { text: true })
     }
 
+    const runningRows = () => cl.getRunning().map((entry, index) => {
+        const minutes = Math.floor((cl.host.now() - entry.since) / 60000)
+        return { key: `workbench.running:${index}`, label: entry.title.replace(/…$/, ""), value: entry, enabled: Boolean(entry.cancel), description: `${minutes ? `For ${minutes} min` : "Just started"}${entry.cancel ? "" : " · Cannot be stopped"}` }
+    })
+
     return {
-        name: "workbench", displayName: "Launcher", version: "0.5.3",
+        name: "workbench", displayName: "Launcher", version: "0.5.4",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
         categories: ["The Launcher"],
         needed: true,
@@ -80,6 +86,11 @@ module.exports = (cl) => {
             {
                 id: "workbench.clearSearchHistory", title: "Clear Search History", description: "Forgets the texts you typed.", category: "Command Layer", icon: { symbol: "trash" },
                 run: () => cl.executeCommand("quickOpen.clearInputHistory"),
+            },
+            {
+                id: "workbench.showRunning", title: "Show Running Commands…", description: "Lists the commands that still run, and stops one.", category: "Command Layer", keywords: ["cancel", "stop", "progress", "busy"], icon: { symbol: "stop.circle" },
+                args: { entry: { placeholder: "Stop a command", empty: "Nothing is running", options: runningRows } },
+                run: ({ entry }) => entry.cancel?.(),
             },
             {
                 id: "workbench.showProblems", title: "Show Problems", description: "Lists the mistakes in your files.", category: "Command Layer", keywords: ["errors", "warnings"], icon: { symbol: "exclamationmark.triangle" },

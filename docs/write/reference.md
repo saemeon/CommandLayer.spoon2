@@ -41,6 +41,7 @@ reaches the world through `cl`. A user's own may call `hs`.
 | `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see [Icons](#icons). |
 | `theme` | `() => theme`: which theme the launcher has, as a name, `{ dark, light }` or `{ extends, colors }`. `richchooser` brings it from its settings. The first plugin with one keeps it, and a second is shown as a problem. |
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |
+| `running` | `(count) => {}`: called when a command with a title begins to take its time, and when it is done. `count` is how many run now, and `cl.getRunning()` names them. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
 
 ## What a command requires
@@ -145,6 +146,7 @@ How the window works: the plugin `settingswindow` collects what is declared and 
 | `cl.theme()` | The theme of the launcher, `{ extends, colors }`: what the plugin with `theme` says, `Amber` without one, and over it the colours of `quickOpen.style` in the words of a theme (`core/theme.js`). It is the same as `view.theme`, so whoever follows it has the colours of the list. Read it when something opens. |
 | `cl.problem(message)` | Reports a mistake in a user's file; shown with the others. |
 | `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getPluginSource()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the user's settings applied. `getPluginSource(name)` gives the text of a plugin's file, or `""`. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (a list of `{ title, hint, met, optional }` for its instant keys, looked up at the call) its `pickers` as `{ name, prefix, title, description }`, and its `categories`, `permissions`, `privacy`, `author`, `version`, `presets` and `files` as declared, also when the plugin or a picker is off. |
+| `cl.getRunning()` | The commands whose promise is pending, the newest last: `{ id, title, since, cancel }`. `since` is a time in milliseconds, and `cancel()` is there only for one that is `cancellable`. |
 | `cl.explainKey(key, ctx)` | A promise of the entries of a key, and of the sequences that begin with it, the one that counts first at the top. Each is an entry as `getKeybindings` gives it, with `fails` (the conditions that are not true now), `depends` (those on a row or the open list) and, if it was taken away, `by`. `null` for what is no key. |
 | `cl.getStates()`, `cl.readStates()`, `cl.ensure(clauses)` | Experimental. The context keys with a `command` or a `hint`: `{ key, title, command, args, hint, value, isChanging }`, where `value` is what was read last; reads them all; and makes conditions true, resolving with whether they are. |
 | `cl.getConfiguration()` | Every setting by key, those of plugins that are off too: `{ key, value, modified, type, default, enum, description }`. `modified`: `settings.json` sets it. |
@@ -269,7 +271,8 @@ A row whose own pick must leave nothing behind has the command `quickOpen.accept
 | `after` | `"close"` (default: the launcher closes before `run`), `"stay"` (it stays, on the row that was picked) or `"back"` (one level up). With `"stay"` and `"back"` the launcher does not wait for a slow `run`: it takes the next key, and the command calls `cl.invalidate` when its rows changed. `cl.executeCommand` always waits. |
 | `released` | Called without arguments when the key that ran the command is let go, for one that lasts while a key is held, such as Speak a Command. Only for an entry with `global`. |
 | `prefix` | A text command's own prefix: typing it shows the command alone with the rest as its text. |
-| `run(values, ctx)` | May return a promise. An exception is one alert. What it returns is below. |
+| `run(values, ctx, signal)` | May return a promise. An exception is one alert. What it returns is below. |
+| `cancellable` | `true`: `run` ends when its `signal` aborts, so `Show Running Commands…` can stop it. Give the signal to `cl.exec`, which then ends the program, and say nothing once `signal.aborted` is true: the launcher says that it was stopped. |
 
 What `run` returns, also as a promise, is one of these:
 

@@ -210,7 +210,7 @@ If a command asks several questions, the launcher says which one this is, such a
 
 **The launcher closes before the command runs.** A command or an item can keep it open with `after`: `stay`, or `back` for one level up.
 
-**If something fails**, while it asks or while it runs, you read why in an alert. Closing the launcher does not stop a command that runs or waits. A command that still finds out what it works on, or what to ask you, does not run then.
+**If something fails**, while it asks or while it runs, you read why in an alert. Closing the launcher does not stop a command that runs or waits. `Show Running Commands…` lists those that run, and stops the ones that can be stopped, such as `Make GIF…`. While one runs for more than a second, the icon in the menu bar is an hourglass. A command that still finds out what it works on, or what to ask you, does not run then.
 
 **If two commands ask at the same time**, the second question comes after the first is answered or left.
 

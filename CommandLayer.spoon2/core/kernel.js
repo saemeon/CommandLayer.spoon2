@@ -476,6 +476,7 @@ function create(host, options = {}) {
             getRemovedKeybindings: () => removedKeybindings.slice(),
             explainKey,
             getProblems: () => problems.slice(),
+            getRunning: () => [...running],
             isOpen: () => session !== null,
             getConfiguration: () => Object.entries(withChoices()).sort(([a], [b]) => a.localeCompare(b))
                 .map(([key, declaration]) => ({ ...declaration, key, value: settings[key], modified: key in written })),
@@ -1960,8 +1961,11 @@ function create(host, options = {}) {
         const values = { ...(given ?? {}) }
         const questions = []
         let own = false
+        const stopper = new AbortController()
         const failed = (error) => {
             log("error", `${id}: ${stackOf(error)}`)
+            // The person stopped it, and knows.
+            if (stopper.signal.aborted) return
             refuse(messageOf(error), `Could not run ${command.title ?? id}: ${messageOf(error)}`)
         }
         const outer = how.turn ?? how.level?.turn
@@ -2083,8 +2087,9 @@ function create(host, options = {}) {
             const key = `command:${id}`
             how.used?.()
             if (!how.quiet && (how.via === "id" || (how.via === "pick" && how.row?.kind === "command" && rowKey(how.row) !== key))) withRanker((ranker) => ranker.picked?.(key, ""))
-            if (how.via === "pick" && !how.quiet) tellPicked({ command: id, args: { ...values }, row: how.row })
-            const result = command.run(values, ctx)
+            if (how.via === "pick" && !how.quiet) tell("picked", { command: id, args: { ...values }, row: how.row })
+            const result = command.run(values, ctx, stopper.signal)
+            if (command.title && isThenable(result)) track(command, stopper, result)
             // What was selected is done with, once a command got it.
             const selected = (how.level?.of ?? how.level)?.picked
             if (selected?.size && Object.values(values).flat().some((value) => [...selected.values()].includes(value))) selected.clear()
@@ -2132,13 +2137,25 @@ function create(host, options = {}) {
         return after === BACK ? POP : STAY
     }
 
-    // Tells the plugins what a pick runs, before it runs: a reload would unload them.
-    function tellPicked(pick) {
+    /** The commands that run now, the newest last. One is here while its promise is pending. */
+    const running = new Set()
+
+    function track({ id, title, cancellable }, stopper, result) {
+        const cancel = () => { stopper.abort(); host.alert(`Stopped: ${title.replace(/…$/, "")}`) }
+        const entry = { id, title, since: host.now(), ...(cancellable ? { cancel } : {}) }
+        const ended = () => { running.delete(entry); tell("running", running.size) }
+        running.add(entry)
+        tell("running", running.size)
+        result.then(ended, ended)
+    }
+
+    // Tells the plugins what a pick runs, before it runs, as a reload would unload them, and how many commands run.
+    function tell(field, value) {
         for (const plugin of plugins.values()) {
             try {
-                plugin.declaration.picked?.(pick)
+                plugin.declaration[field]?.(value)
             } catch (error) {
-                log("error", `${plugin.name}: picked: ${messageOf(error)}`)
+                log("error", `${plugin.name}: ${field}: ${messageOf(error)}`)
             }
         }
     }

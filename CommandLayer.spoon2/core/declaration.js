@@ -10,8 +10,8 @@ const CONTEXT_TYPES = { title: "string", hint: "string", command: "string", args
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "categories", "permissions", "privacy", "author", "version", "links", "requires", "configuration", "configurationDefaults", "endedSettings", "files", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "needed", "typedKind", "kinds", "dispose"],
-    command: ["id", "title", "description", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "first", "run", "released"],
+    plugin: ["name", "displayName", "description", "categories", "permissions", "privacy", "author", "version", "links", "requires", "configuration", "configurationDefaults", "endedSettings", "files", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "running", "needed", "typedKind", "kinds", "dispose"],
+    command: ["id", "title", "description", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "first", "run", "cancellable", "released"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "canPickMany", "title", "placeholder", "empty"],
     panel: ["title", "description", "prefix", "placeholder", "root", "icon", "value", "refresh", "every", "presenter", "items"],
     source: ["mode", "rows", "kinds", "pickers", "inFirstList", "uses", "delay"],
