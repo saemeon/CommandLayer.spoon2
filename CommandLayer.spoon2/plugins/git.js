@@ -9,6 +9,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.3 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.1.2 (2027-01-02): When git or gh cannot list the branches, the stashes or the repositories, a row says why.
  * - 0.1.1 (2027-01-02): `Clone…` takes no text that begins with `-`, which git would read as an option.
  *
@@ -178,8 +179,7 @@ function plugin(cl) {
         cl.alert(result.code === 0 ? `Initialised a repository in ${nameOf(folder.path)}` : `git init failed: ${nameOf(folder.path)}`)
     }
 
-    const folders = "(viewItem == 'folder' || viewItem == 'project')"
-    const repository = { when: `${folders} && gitRepository`, pick: ["projects", "files"], placeholder: "Which repository" }
+    const repository = { kind: "folder", when: "gitRepository", pick: ["projects", "files"], placeholder: "Which repository" }
     const branchName = {
         text: true, placeholder: "Branch name",
         validate: (text) => /^[\w./-]+$/.test(text) ? null : "A branch name has letters, digits, . _ / and - only",
@@ -220,7 +220,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "git", displayName: "Git", version: "0.1.2",
+        name: "git", displayName: "Git", version: "0.1.3",
         description: "Runs git on a repository you pick: clone, pull, push and sync, and the work with branches and stashes. Asks before it pushes or deletes.",
         categories: ["Developer Tools"],
         privacy: "Clone, pull, push and sync talk to the server of the repository.",
@@ -246,7 +246,7 @@ function plugin(cl) {
             },
             {
                 id: "git.init", title: "Init", category: "Git", icon: { symbol: "sparkles" },
-                args: { folder: { when: `${folders} && !gitRepository`, pick: ["projects", "files"], placeholder: "Initialise a repository in" } },
+                args: { folder: { kind: "folder", when: "!gitRepository", pick: ["projects", "files"], placeholder: "Initialise a repository in" } },
                 run: init,
             },
             inTerminal("pull", "Pull", ["git", "pull"]),

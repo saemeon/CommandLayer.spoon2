@@ -10,7 +10,7 @@ const LINES = [
 ]
 
 module.exports = {
-    uses: [() => ({ name: "projects", sources: { projects: { mode: "list", kinds: ["project"], pickers: [], rows: () => FOLDERS } } })],
+    uses: [() => ({ name: "projects", kinds: { project: "folder" }, sources: { projects: { mode: "list", kinds: ["project"], pickers: [], rows: () => FOLDERS } } })],
     services: { home: "/Users/me", expand: (path) => path.replace(/^~/, "/Users/me"), fs: { exists: () => true, isDirectory: () => true } },
     answers: (command, args) => {
         if (command !== "rg") return undefined

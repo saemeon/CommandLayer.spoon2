@@ -18,6 +18,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.3 (2027-01-02): `Open With…` also takes a tab.
  * - 0.1.2 (2027-01-02): Copying says "Copied".
  * - 0.1.1 (2027-01-02): The command `system.allowAccess` opens the page of System Settings for a permission.
  *
@@ -45,11 +46,11 @@ const OPENERS_SECONDS = 300
 /**
  * Reads what to open from an item, and what the list of apps for it is kept under: its kind
  * and extension, or a URL's scheme.
- * @param {any} item A file, folder, project or url
+ * @param {any} item A file, a folder, or what has a `url`
  * @returns {{ target: string, key: string } | null}
  */
 function openWithTarget(item) {
-    if (item?.kind === "url") {
+    if (item?.url) {
         const scheme = /^([a-z][\w+.-]*):/i.exec(String(item.url ?? ""))?.[1]
         return scheme ? { target: item.url, key: `scheme:${scheme.toLowerCase()}` } : null
     }
@@ -209,7 +210,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "system", displayName: "System", version: "0.1.2",
+        name: "system", displayName: "System", version: "0.1.3",
         description: "Locks, sleeps, restarts and shuts down the Mac, and logs out. Switches dark mode, hidden files and Stage Manager. Empties the trash, ejects disks, closes notifications and starts dictation. Opens an item with an app you choose.",
         categories: ["The Mac"],
         permissions: { "Control of Other Apps": "to close notifications and to start dictation", Automation: "of Finder and System Events, for the trash, hidden files, dark mode, restart, shut down and log out" },
@@ -222,7 +223,7 @@ function plugin(cl) {
                 args: {
                     // By name: some sources of links need an earlier answer, such as a repository.
                     target: {
-                        kind: ["file", "folder", "project", "url"], pick: ["files", "projects", "browser.typedUrl"],
+                        kind: ["file", "folder", "url"], pick: ["files", "projects", "browser.typedUrl"],
                         current: "currentFile", preferCurrent: true, placeholder: "Open what",
                     },
                     app: { pick: "system.openers", placeholder: "Open with", empty: "No app opens this" },

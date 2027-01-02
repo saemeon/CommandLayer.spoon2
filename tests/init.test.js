@@ -18,7 +18,7 @@ function started(config, spoons = {}) {
     const [init, kernel, host] = FILES
     const stub = (file, exports) => { require.cache[file] = /** @type {any} */ ({ id: file, filename: file, loaded: true, exports }) }
     delete require.cache[init]
-    stub(kernel, { create: (host, options) => (Object.assign(given, { host, options }), { use: (factory) => given.push(factory), start: ({ plugins, ...files }) => { given.loads.push(plugins); given.files = files; return given.loads.length === 1 ? config.mistakes ?? [] : [] }, isOpen: () => false, enter: () => {}, stop: () => {}, chords: () => config.chords ?? { global: [], open: [], taps: [], field: [] }, settingsSchema: () => ({}), fileSchemas: () => [] }) })
+    stub(kernel, { create: (host, options) => (Object.assign(given, { host, options }), { use: (factory) => given.push(factory), start: ({ plugins, ...files }) => { given.loads.push(plugins); given.files = files; return given.loads.length === 1 ? config.mistakes ?? [] : [] }, isOpen: () => false, enter: () => {}, stop: () => {}, chords: () => config.chords ?? { global: [], open: [], taps: [], field: [] }, settingsSchema: () => ({}), fileSchemas: () => [], getPlugins: () => [], getProblems: () => [], ...config.kernel }) })
     stub(host, { create: () => ({ ...spoonsService(), fs: { list: () => [] }, userDir: () => "/user", userName: (name) => name, userFiles: () => "", readUserFile: () => null, writeUserFile: () => {}, ...config.host, alert: (text) => given.alerts.push(text), log: () => {} }) })
     const quiet = { enable: () => true, disable() {}, destroy() {}, start() {}, stop() {}, setCallback() {} }
     globalThis.hs = /** @type {any} */ ({ spoons, timer: { doAfter: (seconds, run) => { timers.push(run); return quiet } }, fs: { isDirectory: () => true, createPathWatcher: () => quiet }, hotkey: { create: (mods, key) => config.keys?.(mods, key) === null ? null : quiet } })
@@ -171,6 +171,26 @@ describe("plugins given to one start", () => {
         assert.deepEqual(titles(), ["Mine", "Play"])
         assert.deepEqual(kernel.start({}), [])
         assert.deepEqual(titles(), ["Mine"])
+    })
+})
+
+describe("status.json", () => {
+    it("says after each load when it was, what is wrong, which files count and which plugins are on", () => {
+        const { kernel } = setup([() => ({ name: "lamp", version: "1.2.0" }), () => ({ name: "radio", version: "0.3.0" })], { settings: '{ "radio.enabled": false, "lamp.color": 1 }' })
+        const written = []
+        const given = started({ kernel: { getPlugins: () => kernel.getPlugins().filter(({ version }) => version), getProblems: kernel.getProblems }, host: { version: "9.9.9", userName: (name) => name === "settings.json" ? "profiles/Work/settings.json" : name, writeUserFile: (name, text) => { if (name === "status.json") written.push(JSON.parse(text)) } } })
+        assert.deepEqual(written, [], "a plugin can still find a mistake")
+        given.later()
+        const [{ loadedAt, ...rest }] = written
+        assert.ok(Math.abs(Date.parse(loadedAt) - Date.now()) < 5000)
+        assert.deepEqual(rest, {
+            version: "9.9.9", problems: [{ source: "settings.json", message: '"lamp.color" is not a setting' }],
+            files: ["profiles/Work/settings.json", "keybindings.json", "tasks.json"],
+            plugins: { on: { lamp: "1.2.0" }, off: { radio: "0.3.0" } },
+        })
+        given.spoon.stop()
+        given.later()
+        assert.equal(written.length, 1, "not once it is stopped")
     })
 })
 

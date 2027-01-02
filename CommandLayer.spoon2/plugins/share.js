@@ -17,6 +17,10 @@
  *
  * Select files in Finder and pick Send Mail to Work: a new email opens with the files, the address and the subject. You check it and send it. Without files it takes the selected text, or the address of the page in front.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a link.
+ *
  * ## For keys and plugins of your own
  *
  * - `share.airdrop`, `share.email` with `{ item }`, the email also with `{ to, subject }` (a file, link or text; without one `finderSelection`, `wholeSelectedText`, then `activeTab`).
@@ -58,9 +62,9 @@ module.exports = (cl) => {
         kind: "mail", id: title, label: title, description: to, icon: { symbol: "envelope" }, command: "share.email", args: { to, subject },
     }))
 
-    const args = { item: { kind: ["file", "folder", "project", "text", "url", "tab", "quicklink"], canPickMany: true, optional: true } }
+    const args = { item: { kind: ["file", "folder", "text", "url", "quicklink"], canPickMany: true, optional: true } }
     return {
-        name: "share", displayName: "Share", version: "0.1.0",
+        name: "share", displayName: "Share", version: "0.1.1",
         description: "Sends the files selected in Finder, a link or the selected text, with AirDrop or as a new email. macOS's own window opens, and you check it there and send it.",
         categories: ["Work with Others"],
         privacy: "What you share goes to the person or device that you choose in macOS's window.",

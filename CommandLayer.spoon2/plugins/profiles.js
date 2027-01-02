@@ -56,6 +56,8 @@
  *
  * ## Changelog
  *
+ * - 0.4.6 (2027-01-02): Like Raycast and Like Alfred add no key for Reveal in Finder, as `cmd+return` does that in every profile.
+ * - 0.4.5 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.4.4 (2027-01-02): Like Alfred keeps the web searches that the launcher comes with.
  * - 0.4.3 (2027-01-02): The question before an import lists the command lines and scripts of the profile, and the commands that links may run.
  * - 0.4.2 (2027-01-02): Writes over no profile whose name has an umlaut or an accent, and leaves no half profile when a file cannot be written. An exported file has no token that stands in the settings.
@@ -360,7 +362,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run, more = {}) => ({ id: `profiles.${id}`, title, description, category: "Profiles", icon: { symbol }, run, ...more })
 
     return {
-        name: "profiles", displayName: "Profiles", version: "0.4.4",
+        name: "profiles", displayName: "Profiles", version: "0.4.6",
         description: "Sets of settings, keys, tasks and snippets with a name, such as Work and Private, and commands to change between them, as in VS Code.",
         categories: ["The Launcher"],
         links: { "VS Code": "https://code.visualstudio.com/docs/configure/profiles" },
@@ -378,7 +380,7 @@ module.exports = (cl) => {
             command("exportProfile", "Export Profile…", "Writes a profile into one file, to give away or to use on another Mac.", "square.and.arrow.up", exportProfile, {
                 args: {
                     profile: { options: () => optionsOf([DEFAULT, ...names()]), placeholder: "Which profile" },
-                    folder: { kind: ["folder", "project"], pick: "files.folders", placeholder: "Into which folder" },
+                    folder: { kind: "folder", pick: "files.folders", placeholder: "Into which folder" },
                 },
             }),
             command("importProfile", "Import Profile…", "Makes a profile from a file that Export Profile wrote.", "square.and.arrow.down", importProfile, {

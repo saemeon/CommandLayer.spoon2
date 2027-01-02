@@ -2,16 +2,28 @@
 
 Highlight a row and press `cmd+k`, or `right` at the end of your text if no grey letters follow it, to see what you can do with it, such as `Reveal in Finder` for a file, or `Quit` for an app. Each of these is a command, so you can also find it by name or [give it a key](../configure/keys.md). It then takes what is in front of you, or asks.
 
-The commands for this kind of row come first. Those for any row are last, such as `Set Keybinding…`, which gives the row a key of its own.
+The commands for this kind of row come first. Some rows also have the commands of another kind: a number those of a text, a project those of a folder, and a tab those of a link. So `cmd+k` on a sum can also show it in large letters or translate it. Those for any row are last, such as `Set Keybinding…`, which gives the row a key of its own.
 
 ![The app Notes is found, and command K shows what can be done with it](https://saemeon.github.io/CommandLayer.spoon2/example-apps-1.svg)
 
 With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.23 or newer, they open in a small panel beside the row. The search field is at the bottom of the panel, and `escape` goes back to the list. Without it, they take the place of the list.
 
+## The second action
+
+`cmd+return` does the second thing with some rows, without `cmd+k`. The line below the rows says what it is.
+
+| Row | `return` | `cmd+return` |
+|---|---|---|
+| A file, a folder, a project or an app | Opens it | Shows it in Finder |
+| A number from a sum, a unit or a date, a colour, a secret | Copies it | Puts it into the app in front |
+| An emoji, a snippet | Puts it into the app in front | Copies it |
+
+On other rows, and in a question, it is the same as `return`. You can [choose another command](../configure/keys.md#what-return-does) for it.
+
 ## Several rows at once
 
 1. Press `cmd+shift+s`, or pick `Select Several` under `cmd+k`. Each row gets a checkbox.
-2. `return` or a click selects a row, and does nothing else. The same again takes it out. You can type something else in between: what you selected stays.
+2. `return` or a click selects a row, and does nothing else. The same again takes it out. You can type something else in between: what you selected stays. `cmd+shift+a` selects every row that the list shows now, so type first to select only what you look for.
 3. `cmd+k` shows the commands that take all of them, such as `Copy`, `Move to…` and `Compress` for files, `Quit` for apps, or `Close Tab` for tabs. Nothing runs before you pick one. `Compress` takes only files that are in the same folder.
 
 `escape`, or `cmd+shift+s` again, takes the checkboxes away and forgets what you selected.

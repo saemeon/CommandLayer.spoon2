@@ -67,6 +67,20 @@ describe("the order by use", () => {
         assert.equal(await from({}, "zoom"), "Zoom In")
     })
 
+    it("counts a row once its command ran, and not when its question is left", async () => {
+        const asks = () => ({ ...things(ZOOM)(), commands: [{ id: "things.go", args: { how: { options: ["Fast", "Slow"] } }, run() {} }] })
+        const first = async (settings, leave) => {
+            const made = setup([asks, plugin("ranking")], { settings: JSON.stringify(settings), keybindings: KEYS })
+            await pick(made, "Zoom Out")
+            await tick()
+            assert.deepEqual(made.host.labels(), ["Fast", "Slow"])
+            await (leave ? made.host.escape() : made.host.pick("Fast"))
+            await tick()
+            return (await shown(made))[0]
+        }
+        assert.deepEqual([await first({}, false), await first({}, true), await first({ "quickOpen.countUnfinished": true }, true)], ["Zoom Out", "Zoom In", "Zoom Out"])
+    })
+
     it("counts a command run by its key, also over a reload", async () => {
         const two = () => ({ name: "two", commands: ["a", "b"].map((id) => ({ id: `two.${id}`, title: id, run() {} })), pickers: [{ name: "list", sources: ["commands"] }], configurationDefaults: { "quickOpen.defaultPicker": "list" } })
         const made = setup([two, plugin("ranking")], { keybindings: '[{ "key": "ctrl+b", "command": "two.b", "global": true }]' })

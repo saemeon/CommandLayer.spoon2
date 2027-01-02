@@ -3,6 +3,10 @@
  *
  * With such a dialog in front, open the launcher, find a folder, press `cmd+k` and pick `Go to Folder in Dialog…`. The launcher opens macOS's own field for a folder (`cmd+shift+g`), types the path and presses return. It presses return only when that field holds your folder. Otherwise it stops and says so, and nothing is opened or saved. An app with a dialog of its own, not that of macOS, does not work.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a folder.
+ *
  * ## For keys and plugins of your own
  *
  * - Context keys: `hasFileDialog`.
@@ -45,7 +49,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "filedialog", displayName: "Open and Save Dialogs", version: "0.1.0",
+        name: "filedialog", displayName: "Open and Save Dialogs", version: "0.1.1",
         description: "Experimental. With an Open or Save dialog in front, pick a folder in the launcher, and the dialog goes there. Needs the permission to control other apps.",
         categories: ["Files and Folders"],
         permissions: { "Control of Other Apps": "to lead the dialog to a folder" },
@@ -53,7 +57,7 @@ module.exports = (cl) => {
         commands: [{
             id: "filedialog.goTo", title: "Go to Folder in Dialog…", category: "File", keywords: ["open", "save", "panel", "choose"], icon: { symbol: "folder" },
             when: "hasFileDialog",
-            args: { folder: { kind: ["folder", "project"], placeholder: "Which folder" } }, run: goTo,
+            args: { folder: { kind: "folder", placeholder: "Which folder" } }, run: goTo,
         }],
         context: { hasFileDialog: () => cl.host.fileDialog.isOpen() },
     }

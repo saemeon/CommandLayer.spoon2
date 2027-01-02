@@ -6,6 +6,10 @@
  * type download
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a link.
+ *
  * ## For keys and plugins of your own
  *
  * - Context keys: `ytdlpInstalled`.
@@ -28,10 +32,10 @@ module.exports = (cl) => {
             cmd: ["yt-dlp", "--no-playlist", "--trim-filenames", LONGEST_NAME, ...options(), "--paths", cl.host.expand(cl.setting("folder")), "--", url], title,
         })
     }
-    const page = { kind: ["tab", "url"], pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, placeholder: "Which page" }
+    const page = { kind: "url", pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, placeholder: "Which page" }
 
     return {
-        name: "ytdlp", displayName: "yt-dlp", version: "0.1.0",
+        name: "ytdlp", displayName: "yt-dlp", version: "0.1.1",
         description: "Downloads the video of the page in front, or only its sound. yt-dlp does it in the terminal and knows thousands of sites. Your own yt-dlp settings apply too.",
         categories: ["Web"],
         privacy: "yt-dlp asks the website of the video.",

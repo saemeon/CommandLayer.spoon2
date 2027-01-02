@@ -19,9 +19,9 @@ Look for what you see. The causes are in the order in which to check them. `Show
 
 ## A key does nothing
 
-1. Look for the key on the page Keybindings of the settings window. If it is there twice, the last entry whose condition is true counts.
+1. Run `Explain Key…` and type the key. It lists what the launcher has for it, the entry that counts first at the top, and says which one runs, which condition is not true, and what was taken away.
 2. Without `"global": true` a key works only while the launcher is open.
-3. A `when` that is not true stops it without a message. `Inspect Context Keys` shows each value now.
+3. A `when` that is not true stops it without a message. `Inspect Context Keys` shows each value now. Conditions on a row, such as `viewItem`, are true only while such a row is highlighted.
 4. Another app or macOS can have the same key. Try the command with a key that no app uses, such as `ctrl+alt+cmd+j`.
 5. A modifier by itself, such as `shift shift`, and the keys `space`, `backspace`, `left` and `right` need [the permission to control other apps](install.md#permissions).
 

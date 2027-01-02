@@ -30,6 +30,10 @@
  *
  * **What comes back.** The entry and the reference are as the publisher registered them, so check names, capitals and the key. The entry is always that of the newest version of an arXiv paper. DataCite uses APA for a style that it does not know, and does not say so. You are told when a DOI is not known, when there is no BibTeX for it and when there is no connection.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a link.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `paper` (with `doi`, `label`, `url`, and `arxiv`, `pdf` for one of arXiv).
@@ -168,7 +172,7 @@ function plugin(cl) {
 
     const command = (id, title, symbol, keywords, run, { when = "isPaper", shown = undefined } = {}) => ({
         id: `papers.${id}`, title, category: "Paper", keywords: ["doi", "arxiv", ...keywords], icon: { symbol }, ...(shown ? { when: shown } : {}),
-        args: { item: { kind: ["paper", "text", "url", "tab"], when, current: "currentPaper", preferCurrent: true, pick: "papers.list", placeholder: "A DOI or an arXiv number", empty: "No DOI and no arXiv number" } },
+        args: { item: { kind: ["paper", "text", "url"], when, current: "currentPaper", preferCurrent: true, pick: "papers.list", placeholder: "A DOI or an arXiv number", empty: "No DOI and no arXiv number" } },
         run: ({ item }) => {
             const paper = paperOf(item)
             if (!paper) { cl.alert("This names no DOI and no arXiv number, or several"); return undefined }
@@ -177,7 +181,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "papers", displayName: "Papers", version: "0.1.0",
+        name: "papers", displayName: "Papers", version: "0.1.1",
         description: "Opens the page or the arXiv PDF of a paper by its DOI or arXiv number, which you type, select or copy. Copies its BibTeX or its reference, which doi.org gets from the service that has the paper, such as Crossref or DataCite.",
         categories: ["Notes and Papers"],
         privacy: "The DOI or arXiv number goes to doi.org or arXiv, and doi.org asks the service that has the paper.",

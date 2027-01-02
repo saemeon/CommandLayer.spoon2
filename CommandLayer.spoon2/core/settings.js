@@ -258,8 +258,9 @@ function readKeybindings(input, source) {
             return
         }
         const [first] = chord?.split(" ") ?? []
-        if (!removal && chord === "enter") {
-            problems.push({ source, message: `${where} (${entry.command}): enter alone runs the highlighted row; add a modifier, such as cmd+enter` })
+        // Without the kind it would take return away from every row, and as a global key from every app.
+        if (!removal && first === "enter" && (entry.global === true || !(typeof entry.when === "string" && (when.check(entry.when) || when.viewItems(entry.when))))) {
+            problems.push({ source, message: `${where} (${entry.command}): ${entry.global === true ? "enter alone cannot be global" : `enter alone runs the highlighted row; for one kind of row name the kind, such as "when": "viewItem == 'file'", or add a modifier, such as cmd+enter`}` })
             return
         }
         if (!removal && isSequence(chord) && entry.global !== true) {

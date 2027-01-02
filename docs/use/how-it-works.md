@@ -52,7 +52,7 @@ flowchart LR
 
 A **plugin** brings such parts along. The plugin Applications brings the item, the commands, the source and the context key above. It has no list of its own: it adds its items to Root, as many plugins do.
 
-**Plugins fit together without knowing each other.** Mail says "I am an `app`", and Quit says "I take an `app`". That is enough for `cmd+k` to offer it. In the same way `Send with AirDrop` is offered on every file, whichever plugin found the file. If you write a command that takes an `app`, it is under `cmd+k` on Mail too. A source also says which kinds it gives (`kinds`). Only then is it asked when a command needs such an item.
+**Plugins fit together without knowing each other.** Mail says "I am an `app`", and Quit says "I take an `app`". That is enough for `cmd+k` to offer it. In the same way `Send with AirDrop` is offered on every file, whichever plugin found the file. If you write a command that takes an `app`, it is under `cmd+k` on Mail too. A kind can also count as another: a project is a `folder` too, so what takes a folder takes a project. A source also says which kinds it gives (`kinds`). Only then is it asked when a command needs such an item.
 
 The other words you meet build on these parts:
 
@@ -175,7 +175,7 @@ The settings are under [Search and ranking](../configure/search.md).
 - `cmd+k` shows the commands on the item: those for this kind of item first, then those for any item.
 - `cmd+shift+s` gives each item a checkbox, which `return` selects. `cmd+k` then shows the commands that take all of them.
 - `cmd+shift+k` shows the commands that take the text you typed.
-- The pick is remembered for the order at once, also if you then leave the question. `Run without History` remembers nothing.
+- The pick is remembered for the order once the command runs, and not if you leave its question. [A setting](../configure/search.md) changes that. `Run without History` remembers nothing.
 
 ## Running a command
 
@@ -197,7 +197,7 @@ flowchart TD
 
 ![Git: Checkout to… is picked, and the launcher asks for the repository and then for the branch](https://saemeon.github.io/CommandLayer.spoon2/example-git-1.svg)
 
-`escape` and "no" go back to the question before. If there was none, nothing runs.
+If a command asks several questions, the launcher says which one this is, such as `New File from Template 1/2`: below the rows, or in the field if there is no such line. `escape` and "no" go back to the question before. If there was none, nothing runs.
 
 **An argument** gets the first of these that there is:
 
@@ -210,7 +210,7 @@ flowchart TD
 
 **The launcher closes before the command runs.** A command or an item can keep it open with `after`: `stay`, or `back` for one level up.
 
-**If something fails**, while it asks or while it runs, you read why in an alert. Closing the launcher does not stop a command that runs or waits. A command that still finds out what it works on, or what to ask you, does not run then.
+**If something fails**, while it asks or while it runs, you read why in an alert. Closing the launcher does not stop a command that runs or waits. `Show Running Commands…` lists those that run, and stops the ones that can be stopped, such as `Make GIF…`. While one runs for more than a second, the icon in the menu bar is an hourglass. A command that still finds out what it works on, or what to ask you, does not run then.
 
 **If two commands ask at the same time**, the second question comes after the first is answered or left.
 

@@ -71,6 +71,23 @@ describe("video", () => {
         assert.deepEqual([...made.there.keys()], ["/p/a.mov", "/p/b.mp4", "/p/c.webm", "/p/a small.mp4", "/p/a small 2.mp4"])
     })
 
+    it("is stopped from the list of what runs, and leaves nothing behind", async () => {
+        const made = launcher({ files: { "/p/a.mov": 5e6, "/p/b.mov": 5e6 } })
+        const { answers } = made.host
+        let signal
+        made.host.exec = (command, args, options) => command !== "ffmpeg" ? Promise.resolve({ code: 0, stdout: "", stderr: "", ...answers(command, args) })
+            : new Promise((resolve) => { signal = options.signal; signal.addEventListener("abort", () => resolve({ code: 15, stdout: "", stderr: "Exiting normally" })) })
+        const running = async () => { made.kernel.executeCommand("workbench.showRunning"); await wait(); return made.host.view.rows.map(({ label, description, enabled }) => [label, description, enabled]) }
+        await made.run("video.makeSmaller", { video: file("/p/a.mov", "/p/b.mov"), size: "720p" })
+        made.host.time += 125000
+        assert.deepEqual(await running(), [["Make Smaller", "For 2 min", true]])
+        await made.host.pick("Make Smaller")
+        await wait()
+        assert.deepEqual([signal.aborted, made.host.alerts], [true, ["Making 2 videos smaller…", "Stopped: Make Smaller"]])
+        assert.deepEqual([...made.there.keys()], ["/p/a.mov", "/p/b.mov"])
+        assert.deepEqual((await running()).map(([label]) => label), ["Nothing is running"])
+    })
+
     it("gives two runs at the same time a name each", async () => {
         const made = launcher({ files: { "/p/a.mov": 5e6 } })
         await Promise.all([320, 480].map((size) => made.kernel.executeCommand("video.makeGif", { video: "/p/a.mov", size })))

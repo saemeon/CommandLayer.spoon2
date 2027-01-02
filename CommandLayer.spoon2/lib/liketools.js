@@ -18,7 +18,7 @@ const TOOLS = {
     Raycast: {
         settings: { "quickOpen.showRowKeys": false, "richchooser.layout": "standard", "richchooser.theme": "Graphite", "quickOpen.compact": false, ...ranking("frecency", "tiebreak", true) },
         keybindings: [
-            ALT_SPACE, OPEN_SETTINGS, ...reveal("cmd+enter"),
+            ALT_SPACE, OPEN_SETTINGS,
             { key: "ctrl+n", command: "quickOpen.selectNext" }, { key: "ctrl+p", command: "quickOpen.selectPrevious" },
             { key: "cmd+w", command: "quickOpen.hide" }, { key: "cmd+f", command: "favorites.add" },
             { key: "shift+cmd+up", command: "favorites.moveUp" }, { key: "shift+cmd+down", command: "favorites.moveDown" },
@@ -41,7 +41,7 @@ const TOOLS = {
             ],
         },
         keybindings: [
-            ALT_SPACE, OPEN_SETTINGS, ...reveal("cmd+enter"),
+            ALT_SPACE, OPEN_SETTINGS,
             { key: "space", command: "quickOpen", args: { picker: "files" }, when: "activePicker == 'root'" },
             { key: "cmd+y", command: "files.quickLook", when: isFile },
             { key: "alt+cmd+c", command: "quickOpen", args: { picker: "maccy.history" }, global: true },

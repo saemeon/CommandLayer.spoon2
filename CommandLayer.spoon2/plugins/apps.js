@@ -15,6 +15,10 @@
  *
  * `Quit All Apps…` quits every app that has an icon in the Dock, and `Quit All but This…` all but the one you picked. Both always ask first. They leave Finder and Hammerspoon running, and each app can still ask to save.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): `cmd+return` shows an app in Finder.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `app`.
@@ -175,7 +179,7 @@ function plugin(cl) {
     const current = { kind: "app", when: "viewItem == 'app' && appRunning", current: "frontmostApp", preferCurrent: true }
 
     return {
-        name: "apps", displayName: "Applications", version: "0.1.0",
+        name: "apps", displayName: "Applications", version: "0.1.1",
         description: "Finds your installed applications with Spotlight, and opens one or switches to it. Press cmd+k to hide, quit, force quit or restart one, or to show it in Finder.",
         categories: ["Apps and Windows"],
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
@@ -239,6 +243,7 @@ function plugin(cl) {
                 run: ({ app }) => cl.host.open(app.path, { reveal: true }),
             },
         ],
+        keybindings: [{ key: "cmd+enter", command: "apps.revealInFinder", when: "viewItem == 'app'" }],
         sources: {
             apps: { mode: "list", kinds: ["app"], pickers: ["root"], rows: (query, ctx) => rows(query, ctx) },
             "apps.recent": { mode: "list", kinds: ["app"], pickers: ["recent"], rows: recentRows },

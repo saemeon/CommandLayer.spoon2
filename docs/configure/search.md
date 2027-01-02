@@ -29,6 +29,7 @@ If two rows match equally well and you used neither, the one that matches earlie
 | `ranking.whenTyped`: what your use does once you type | `bonus` (default): it counts beside the match<br>`tiebreak`: it decides between equal matches<br>`first`: the rows you used come before all others that match, as in VS Code<br>`ignore`: nothing |
 | `ranking.learn` | `true` (default): what you picked for the same text before comes first<br>`false`: it does not |
 | `quickOpen.ranker`: what orders the rows | `ranking` (default), a ranker of a [plugin](../write/plugin.md), or empty for the match alone |
+| `quickOpen.countUnfinished` | `false` (default): a row counts as used once its command ran<br>`true`: also when you leave the question that the command asks |
 
 The page Search of the settings window also has the table "Like Other Tools". Each of its rows has the settings that come close to one tool: VS Code, Albert, zoxide, rofi, Raycast, Flow Launcher, PowerToys Run, fzf or dmenu. The button Use sets them all. It is not exact, as a tool can have scores of its own. Spotlight, Alfred and LaunchBar do not say how they order.
 

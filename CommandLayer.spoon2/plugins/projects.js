@@ -12,6 +12,10 @@
  * type we
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): A project also has the commands for a folder, such as New File….
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `project`, `remoteProject`.
@@ -140,7 +144,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "projects", displayName: "Projects", version: "0.1.0",
+        name: "projects", displayName: "Projects", version: "0.1.1",
         description: "Lists the folders you work in, and opens one in the editor or with another command. They are the recent folders of VS Code, the folders that zoxide counts, and the git repositories in folders you name.",
         categories: ["Files and Folders"],
         links: { "VS Code": "https://code.visualstudio.com", zoxide: "https://github.com/ajeetdsouza/zoxide" },
@@ -151,6 +155,7 @@ function plugin(cl) {
             folders: { type: "array", items: { type: "string" }, default: [], description: "Folders whose git repositories are always in the list, such as ~/Git, or a repository itself." },
             opensWith: { type: "string", format: "command", default: "editor.open", description: "The command that opens a project, given its path as target." },
         },
+        kinds: { project: "folder" },
         commands: [{
             id: "projects.open", title: "Open Project", category: "Projects", icon: { symbol: "folder" }, args: { project: { kind: "project", pick: "projects" } },
             run: ({ project }) => cl.executeCommand(cl.setting("opensWith"), { target: project.path }),

@@ -16,7 +16,7 @@ function launcher({ settings, rg = {}, selection, services } = {}) {
     const calls = []
     const editor = () => ({ name: "editor", commands: [{ id: "editor.open", run: (args) => { calls.push(args) } }] })
     const projects = () => ({
-        name: "projects",
+        name: "projects", kinds: { project: "folder" },
         sources: { projects: { mode: "list", kinds: ["project"], rows: () => [{ kind: "project", id: "/Users/me/Git/wiki", label: "wiki", path: "/Users/me/Git/wiki" }] } },
     })
     const files = () => ({

@@ -5,6 +5,10 @@
  * press return
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Also takes rows of other plugins that count as a folder.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `uvTool`, `uvPython`, `pythonPackage`.
@@ -82,7 +86,7 @@ function plugin(cl) {
     const onTool = (id, title, symbol, more) => ({ id: `uv.${id}`, title, category: "uv", icon: { symbol }, args: { tool: { kind: "uvTool", placeholder: "Which tool" } }, ...more })
 
     return {
-        name: "uv", displayName: "uv", version: "0.1.0",
+        name: "uv", displayName: "uv", version: "0.1.1",
         description: "Lists the Python tools and Python versions that uv has installed, to upgrade or remove them, and the packages in the environment of a project. uv does the work, in the terminal.",
         categories: ["Developer Tools"],
         privacy: "uv downloads Python and packages from their servers.",
@@ -106,7 +110,7 @@ function plugin(cl) {
             {
                 id: "uv.showPackages", title: "Show Python Packages…", category: "uv", icon: { symbol: "shippingbox" },
                 args: {
-                    place: { kind: ["project", "folder", "uvPython"], pick: "projects", placeholder: "The packages of which project" },
+                    place: { kind: ["folder", "uvPython"], pick: "projects", placeholder: "The packages of which project" },
                     package: { options: packageRows, placeholder: "Opens its page on PyPI", empty: "No environment .venv there, or no packages in it" },
                 },
                 run: ({ package: found }) => cl.executeCommand("system.open", { target: `https://pypi.org/project/${encodeURIComponent(nameOf(found))}/` }),

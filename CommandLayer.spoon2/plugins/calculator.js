@@ -20,6 +20,8 @@
  *
  * ## Changelog
  *
+ * - 0.2.2 (2027-01-02): `cmd+return` pastes the result.
+ * - 0.2.1 (2027-01-02): A result also has the commands for a text, such as Show in Large Type and Translate.
  * - 0.2.0 (2027-01-02): Reads `1,000 + 5`, `10k * 3`, `2pi`, `3 x 4` and `255 to hex`, and numbers as your region writes them. `Paste`, under `cmd+k` on a result, writes it into the app in front.
  *
  * ## For keys and plugins of your own
@@ -141,7 +143,7 @@ function parseAnswer(stdout) {
 
 function plugin(cl) {
     // The sum is shown because the kernel keeps this row until the next sum is answered.
-    const rowOf = (answer, sum) => ({ kind: "number", id: answer, label: answer, description: `${sum} =`, icon: { symbol: "equal" }, command: "calculator.copy" })
+    const rowOf = (answer, sum) => ({ kind: "number", id: answer, text: answer, label: answer, description: `${sum} =`, icon: { symbol: "equal" }, command: "calculator.copy" })
 
     async function answerRows(expression, sum, signal) {
         const result = await cl.exec("/usr/bin/bc", ["-l"], { input: `${expression}\n`, signal })
@@ -152,11 +154,12 @@ function plugin(cl) {
     }
 
     return {
-        name: "calculator", displayName: "Calculator", version: "0.2.0",
+        name: "calculator", displayName: "Calculator", version: "0.2.2",
         description: "Works out a sum as you type it, such as 12*7, 80 + 20%, 20% of 80, 10k x 3, 255 to hex, sqrt(2), ln(10) or sin(1), with angles in radians. The sum is done by bc. Pick the row to copy the result.",
         categories: ["Answers and Dates"],
         permissions: { "Control of Other Apps": "to paste" },
         links: { bc: "https://github.com/gavinhoward/bc" },
+        kinds: { number: "text" },
         commands: [{
             id: "calculator.copy", title: "Copy", category: "Calculator", icon: { symbol: "doc.on.doc" }, palette: false,
             args: { number: { kind: "number", placeholder: "Type a sum" } },
@@ -166,6 +169,7 @@ function plugin(cl) {
             args: { number: { kind: "number", placeholder: "Type a sum" } },
             run: ({ number }) => cl.executeCommand("system.paste", { text: number.id ?? number }),
         }],
+        keybindings: [{ key: "cmd+enter", command: "calculator.paste", when: "viewItem == 'number'" }],
         sources: {
             "calculator.answer": {
                 mode: "search", kinds: ["number"], pickers: ["root"],
