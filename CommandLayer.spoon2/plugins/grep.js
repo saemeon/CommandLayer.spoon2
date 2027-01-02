@@ -1,4 +1,12 @@
 /**
+ * ```launcher
+ * # A text is searched in a folder while you type
+ * type search in
+ * press return
+ * press return
+ * type garden
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `textMatch` (with `path`, `line`).

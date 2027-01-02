@@ -1,6 +1,13 @@
 /**
  * These work on the PDFs selected in Finder, and with `cmd+k` on a PDF. The result is new and beside the original, which stays as it is. No file is ever replaced.
  *
+ * ```launcher
+ * # The actions of a PDF make new files of it
+ * type report
+ * press cmd+k
+ * type pdf
+ * ```
+ *
  * - "Split into Pages" makes a folder, such as `report pages`, with a PDF for each page.
  * - "Extract Text" makes a text file, `report.txt`. A scan is only a picture and has no text, and then no file is made.
  * - "Make Smaller" makes `report small.pdf` and says both sizes.

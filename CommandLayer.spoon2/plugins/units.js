@@ -1,6 +1,16 @@
 /**
  * Type `5 miles to km` or `20 usd to chf`, and the result is a row. "Update Exchange Rates" gets the rates of today.
  *
+ * ```launcher
+ * # A length in another unit
+ * type 5 miles to km
+ * ```
+ *
+ * ```launcher
+ * # An amount in another currency
+ * type 20 usd to chf
+ * ```
+ *
  * ## Changelog
  *
  * - 0.1.1 (2027-01-02): Shows a converted currency also where the Mac's region writes its name first, as in `CHF 16.64`.

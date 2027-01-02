@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # A text that finds nothing can be searched for on a website
+ * type graph theory
+ * press return
+ * press down
+ * ```
+ *
  * ## Your own links
  *
  * ```json
@@ -18,7 +25,13 @@
  * - Search MDN
  * - Search Stack Overflow
  *
- * They have no prefix. Pick one and type the text, or type the text first: when it finds nothing, they are offered for it.
+ * They have no prefix. Pick one and type the text, or type the text first: when it finds nothing, the row "Open Link with Text" lists them.
+ *
+ * ```launcher
+ * # A typed text is sent to a link, or to another command that takes one
+ * type berlin
+ * press shift+cmd+k
+ * ```
  *
  * A list of your own in `settings.json` takes their place, so copy those that you want to keep. In the settings window they are rows: change one, take it out, or add your own beside them. `[]` leaves no link.
  *

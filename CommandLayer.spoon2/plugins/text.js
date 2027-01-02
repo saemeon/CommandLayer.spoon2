@@ -6,6 +6,13 @@
  * - "Generate Password" copies a new password of 20 characters. It is not shown. It is marked as private, as password managers do it, so a clipboard history such as Maccy leaves it out. `text.passwordLength` and `text.passwordSigns` change what it is made of.
  * - "Paste as Plain Text" pastes what you copied without its formatting. "Paste as Markdown" keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After both, the clipboard holds the pasted form.
  *
+ * ```launcher
+ * # Each form of the selected text is shown before you pick one
+ * type change case
+ * press return
+ * type case
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Context keys: `jqInstalled`, `pandocInstalled`.

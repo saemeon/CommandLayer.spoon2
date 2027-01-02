@@ -1,6 +1,12 @@
 /**
  * Type or paste a DOI or an arXiv number in the first list, and the paper is a row. Return opens its page. `cmd+k` has the rest:
  *
+ * ```launcher
+ * # A typed arXiv number finds its paper, and its actions open its page or copy its BibTeX
+ * type 2301.01234
+ * press cmd+k
+ * ```
+ *
  * - "Copy BibTeX" copies its entry for LaTeX.
  * - "Copy Reference" copies it as a formatted reference, in the style of `zotero.style`.
  * - "Open PDF on arXiv", for a paper of arXiv.

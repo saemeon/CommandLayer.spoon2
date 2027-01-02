@@ -1,4 +1,9 @@
 /**
+ * ```launcher
+ * # A question that finds nothing in the launcher can go to ChatGPT
+ * type why is the sky blue
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - `chatgpt.ask` with `{ query }`; both this and `claude` have it from `lib/ask.js`.

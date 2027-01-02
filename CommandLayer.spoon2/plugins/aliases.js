@@ -1,4 +1,9 @@
 /**
+ * ```launcher
+ * # The alias ff stands for Firefox, so Firefox comes first
+ * type ff
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - The setting `aliases.commands`, `[{ alias, command, args }]`.

@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # The keyboard layout is changed from a list
+ * type keyboard layout
+ * press return
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - `layouts.select` with `{ layout }` (its name), `layouts.next`.

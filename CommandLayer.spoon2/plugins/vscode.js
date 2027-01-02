@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # While VS Code is in front, its commands are found by a word
+ * type terminal
+ * press down
+ * ```
+ *
  * ## Changelog
  *
  * - 0.2.0 (2027-01-02): "Show Task Menu…" is the name of the command that opens VS Code's own list of tasks.

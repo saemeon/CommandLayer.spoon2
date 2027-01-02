@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # All that makes something new is in one list
+ * type new
+ * press return
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - The list **New**. A command joins it by a title that starts with "New", or by the keyword `new`; rows join by naming the picker.

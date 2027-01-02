@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # Describe Data asks for a file, and offers only those with data
+ * type describe data
+ * press return
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Context keys: `isDataFile` of a row.

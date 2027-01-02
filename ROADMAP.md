@@ -97,7 +97,8 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
 - [x] the pages are made for the website and not stored, a Spoon brings its own text, and a page lists the Spoons of awesome-hs2 with what each brings to the launcher
 - [ ] the owner has looked at the pictures of Calculator, Git and Emoji (owner)
 - [ ] the owner has looked at the page Extensions, and at the website after the push: Spoons2 first, then this one (owner)
-- [ ] examples for more plugins, and a still picture on the cards of the overview
+- [x] examples for the plugins that have something to show in the list
+- [ ] a still picture on the cards of the overview
 - [x] the texts about one plugin move out of the two guides
 - [x] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
 - [x] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays

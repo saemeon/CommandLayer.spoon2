@@ -20,10 +20,12 @@ const BLOCK = /^```launcher\n([\s\S]*?)^```$/gm
 // Seconds: a letter, what a key leads to, and the end.
 const LETTER = 0.12
 const PAUSE = 1
+// They have no switch, so no setting for it.
+const ALWAYS_ON = ["chooser", "settingswindow"]
 const END = 3
 
 // A key as it is printed: cmd+k is ⌘K.
-const SIGNS = { return: "↩ return", down: "↓", up: "↑", escape: "esc", cmd: "⌘", shift: "⇧", alt: "⌥", ctrl: "⌃" }
+const SIGNS = { return: "↩ return", down: "↓", up: "↑", escape: "esc", tab: "⇥ tab", cmd: "⌘", shift: "⇧", alt: "⌥", ctrl: "⌃" }
 const signs = (key) => key.split("+").map((part) => SIGNS[part] ?? part.toUpperCase()).join("")
 
 /** @param {string} text @returns {{ title: string, steps: { does: string, what: string }[] }} */
@@ -67,9 +69,9 @@ async function play(name, { steps }) {
     }
     const list = presenter("large")
     const uses = made.uses ?? []
-    const names = [...new Set(["ranking", "system", "help", ...uses.filter((each) => typeof each === "string"), name])]
+    const names = [...new Set(["ranking", "system", "help", ...uses.filter((each) => typeof each === "string"), name])].filter((each) => each !== "workbench")
     const { kernel, host, problems } = setup([...["workbench", ...names].map(plugin), ...uses.filter((each) => typeof each === "function")], {
-        settings: JSON.stringify({ ...Object.fromEntries(names.map((each) => [`${each}.enabled`, true])), ...made.settings }),
+        settings: JSON.stringify({ ...Object.fromEntries(names.filter((each) => !ALWAYS_ON.includes(each)).map((each) => [`${each}.enabled`, true])), ...made.settings }),
         services: { ...made.services, presenter: list, presenters: { grid: presenter("grid") } },
     })
     if (problems.length) throw new Error(problems.map((problem) => `${problem.source}: ${problem.message}`).join("\n"))

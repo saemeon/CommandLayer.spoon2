@@ -160,7 +160,7 @@ const CARD_STYLE = `
 .card .adds { opacity: .9; }
 .card[target] strong::after { content: "↗"; opacity: .5; font-weight: 400; }
 .example { margin: 24px 0; }
-.example img { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
+main img[src^="example-"] { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
 .example figcaption { margin-top: 6px; font-size: .88em; opacity: .7; }
 `
 
@@ -178,6 +178,10 @@ const TOPICS = {
     "Windows & Displays": "Apps and Windows", "Launchers & Hotkeys": "Apps and Windows", "Clipboard & Text": "Text", "Audio & Meetings": "The Mac", "App Integrations": "Apps and Windows",
     "Screen & Pointer": "The Mac", "System & Monitoring": "The Mac", "Accessibility": "The Mac", "Building Blocks": "The Launcher",
 }
+// The pages that a person should see first, in this order.
+const FIRST = ["plugin-windows", "plugin-files", "plugin-maccy", "plugin-calculator", "plugin-snippets", "spoon-ScreenEffects"]
+// After them so many Spoons with the most stars.
+const STARRED = 6
 const MOST = 6
 const namesOf = (each) => [...each.actions, ...each.plugins.flatMap(({ commands }) => commands.map(({ title }) => title))]
 /** The names of what a Spoon adds to the launcher, the first ones by name. */
@@ -191,25 +195,32 @@ function extensions(community) {
     const own = entries()
     const isOurs = (each) => each.url.startsWith("https://github.com/saemeon/")
     const listed = new Map(community.filter(isOurs).map((each) => [each.name, each]))
+    const ownerOf = ({ url }) => url.split("/")[3]
     const topicOf = (each) => TOPICS[each?.topic] ?? OTHER
     const others = community.filter((each) => !isOurs(each))
     const joining = others.filter((each) => each.hasPlugin || each.actions.length)
     const all = [
         ...own.map((each) => ({
             ...each, href: pageOf(each.file),
-            ...(each.isSpoon ? { categories: [topicOf(listed.get(each.title))], adds: adds(each.commands), stars: listed.get(each.title)?.stars } : {}),
+            ...(each.isSpoon ? { categories: [topicOf(listed.get(each.title))], adds: adds(each.commands), stars: listed.get(each.title)?.stars, owner: listed.get(each.title) && ownerOf(listed.get(each.title)) } : {}),
         })),
         ...joining.map((each) => ({
-            title: each.name, text: each.description, stars: each.stars, version: each.version, by: `by ${each.author}`, isSpoon: true, isForeign: true, categories: [topicOf(each)],
+            title: each.name, text: each.description, stars: each.stars, owner: ownerOf(each), version: each.version, by: `by ${each.author}`, isSpoon: true, isForeign: true, categories: [topicOf(each)],
             commands: namesOf(each), adds: adds(namesOf(each)) || "its own commands and lists", ...(each.hasPlugin ? { href: pageOf(communityFile(each)) } : { href: each.url, isOutside: true }),
         })),
     ].sort((a, b) => a.title.localeCompare(b.title, "en"))
+    const first = FIRST.map((name) => all.find(({ href }) => href === `${name}.html`)).filter((each) => each !== undefined)
+    // The Spoons of a collection share its stars, and some people wrote many, so each person has one place.
+    const places = new Set()
+    const starred = all.filter(({ stars }) => stars).sort((a, b) => b.stars - a.stars)
+        .filter(({ owner }) => !places.has(owner) && places.add(owner)).slice(0, STARRED)
+    const groups = { "Good to start with": first, "Spoons with the most stars": starred, "All others": all.filter((each) => !first.includes(each) && !starred.includes(each)) }
     const topics = [...Object.keys(CATEGORIES), OTHER].filter((name) => all.some(({ categories }) => categories.includes(name)))
-    return cards({ topics, all, rest: others.length - joining.length })
+    return cards({ topics, groups, rest: others.length - joining.length })
 }
 
 // A card for each, with a search, a button for each kind and one for each topic. Without JavaScript every card is there.
-function cards({ topics, all, rest }) {
+function cards({ topics, groups, rest }) {
     const card = (each) => {
         const { title, text, href, isOutside, categories, commands, adds: added, stars } = each
         const facts = factsOf(each)
@@ -228,9 +239,12 @@ ${buttons("Kind", KINDS)}
 ${buttons("Topic", topics)}
 </div>
 <p class="none" hidden>No extension matches. <a href="writing-plugins.html">Write one</a>.</p>
+${Object.entries(groups).filter(([, all]) => all.length).map(([title, all]) => `<section>
+<h2>${title}</h2>
 <div class="cards">
 ${all.map(card).join("\n")}
 </div>
+</section>`).join("\n")}
 <script>
 const find = document.querySelector(".find"), field = find.querySelector("input"), all = [...document.querySelectorAll(".card")]
 const groups = [...find.querySelectorAll("[data-group]")].map((group) => [...group.querySelectorAll("button")])
@@ -240,6 +254,7 @@ const fits = (index, values) => chosen[index] === groups[index][0] || values.inc
 function show() {
     const words = field.value.toLowerCase().split(/\\s+/).filter(Boolean)
     for (const card of all) card.hidden = !(fits(0, [card.dataset.kind]) && fits(1, card.dataset.topics.split("|")) && words.every((word) => card.dataset.words.includes(word)))
+    for (const section of document.querySelectorAll("main section")) section.hidden = [...section.querySelectorAll(".card")].every((card) => card.hidden)
     groups.forEach((buttons, index) => buttons.forEach((button) => button.setAttribute("aria-pressed", String(button === chosen[index]))))
     document.querySelector(".none").hidden = all.some((card) => !card.hidden)
 }

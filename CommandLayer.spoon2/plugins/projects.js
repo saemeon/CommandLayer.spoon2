@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # The projects of VS Code, zoxide and your own folders are in one list
+ * type projects
+ * press return
+ * type we
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `project`, `remoteProject`.

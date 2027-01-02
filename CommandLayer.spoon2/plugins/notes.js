@@ -2,6 +2,13 @@
  * - **Notes** finds a note of Apple's Notes app by its title, the one changed last first. A pick opens it. The launcher asks Notes for the titles only, never for the text of a note. A locked note stays locked, and Notes asks for its password.
  * - "New Note" asks for a text, makes a new note and shows it. "New Note from Selected Text" does the same with the selected text. The first line is the title.
  *
+ * ```launcher
+ * # A note is found by its title
+ * type notes
+ * press return
+ * type lisbon
+ * ```
+ *
  * Notes has to run for this, so macOS starts it when you open the list. macOS asks once whether Hammerspoon 2 may control it.
  *
  * ## For keys and plugins of your own

@@ -1,6 +1,13 @@
 /**
  * **Obsidian Notes** finds the notes of all your vaults by name, the one changed last first. Return opens the note in Obsidian. `cmd+k` has the actions of a file too, such as Reveal in Finder. A note that you find in another list has "Open in Obsidian" there.
  *
+ * ```launcher
+ * # The notes of all vaults are found by name
+ * type obsidian notes
+ * press return
+ * type meeting
+ * ```
+ *
  * - "New Note" and a name makes a note in the folder that Obsidian has for new notes.
  * - "Open Daily Note" opens the note of today, or makes it.
  * - "Append to Daily Note" asks for a text, adds it to the end of the daily note, and shows the note.
