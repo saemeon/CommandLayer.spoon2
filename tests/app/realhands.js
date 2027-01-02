@@ -12,13 +12,19 @@
 const TEXTEDIT = "com.apple.TextEdit"
 const ANSWER_SECONDS = 60
 const PAUSE = 0.05
+// A fast typist. Without a pause, Hammerspoon gets no moment to take the letters.
+const LETTER = 0.03
+// Nobody types sooner after the launcher has opened. A text from last time is selected by then.
+const OPENED = 0.15
+// A real keyboard says that fn is held with these, and macOS looks for that.
+const WITH_FN = ["up", "down", "left", "right"]
 
 /** The run ends here, and no more keys are pressed. */
 class Stopped extends Error {}
 
 const own = () => hs.application.fromPID(hs.appinfo.pid)
 const focusedIn = (app) => app ? hs.ax.applicationElement(app)?.attributeValue("AXFocusedUIElement") ?? null : null
-const partsOf = (chord) => { const parts = chord.split("+"); return { key: /** @type {string} */ (parts.pop()), modifiers: parts } }
+const partsOf = (chord) => { const parts = chord.split("+"); const key = /** @type {string} */ (parts.pop()); return { key, modifiers: WITH_FN.includes(key) ? [...parts, "fn"] : parts } }
 
 /**
  * Asks the person at this Mac. Return, escape and no answer all mean no.
@@ -61,8 +67,9 @@ function textEdit(path, { sleep, until, exec, check }) {
     return {
         isFront, press,
         async open() {
-            await exec("/usr/bin/open", ["-b", TEXTEDIT, path])
-            await until("the file in TextEdit", text, 10)
+            const { code, stderr } = await exec("/usr/bin/open", ["-b", TEXTEDIT, path])
+            if (code !== 0) throw new Error(`TextEdit did not open the file: ${stderr.trim()}`)
+            await until("the file in TextEdit", text, 10).catch((error) => { throw new Error(`${error.message}; in front is ${hs.application.frontmost()?.title ?? "no app"}`) })
             isOpen = true
         },
         async write(given, [from, to] = [0, given.length]) {
@@ -102,19 +109,22 @@ function handsAt({ kernel }, { sleep, until, check, editor }) {
         hs.eventtap.keyStroke(modifiers, key)
         await sleep(PAUSE)
     }
-    return {
+    const hands = {
         async open(request) {
             if (kernel.isOpen()) kernel.hide()
             kernel.enter(request)
             await look()
+            await sleep(OPENED)
         },
         field: () => focusedIn(own())?.attributeValue("AXValue"),
+        selected: () => focusedIn(own())?.attributeValue("AXSelectedText") ?? "",
         async type(text) {
             for (const letter of text) {
                 await look()
                 hs.eventtap.keyStrokes(letter)
+                await sleep(LETTER)
             }
-            await sleep(PAUSE)
+            await until(`"${text}" in the field`, () => hands.field()?.endsWith(text), 2).catch((error) => { throw new Error(`${error.message}, which has "${hands.field()}"`) })
         },
         async press(chord) { await look(); await stroke(chord) },
         /** A key that works everywhere. If nothing takes it, it ends in the file in TextEdit. */
@@ -146,6 +156,7 @@ function handsAt({ kernel }, { sleep, until, check, editor }) {
             await until("the focus back in TextEdit", editor.isFront, 3)
         },
     }
+    return hands
 }
 
 module.exports = { Stopped, mayTakeKeyboard, textEdit, handsAt }

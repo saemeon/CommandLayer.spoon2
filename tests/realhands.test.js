@@ -7,7 +7,7 @@ const { mayTakeKeyboard, handsAt, textEdit, Stopped } = require("./app/realhands
 // A Mac that notes the keys it is given. `front` is the app in front.
 function fakeMac({ front = { bundleID: "com.apple.TextEdit", focusedWindow: { title: "checks.txt" } } } = {}) {
     const mac = { front, keys: [], dialog: null, timeout: null }
-    const field = { attributeValue: () => "" }
+    const field = { attributeValue: () => mac.keys.join("") }
     const hs = {
         appinfo: { pid: 1 },
         application: { frontmost: () => mac.front, fromPID: () => ({}) },

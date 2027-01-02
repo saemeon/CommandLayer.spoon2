@@ -2156,3 +2156,11 @@ as no answer, and there is no option that skips it. It is kept in `tests/app/`, 
 The keys go nowhere else: a file of the checks in TextEdit is in front, and this is looked up before each letter. It guards against a
 run nobody asked for, not against a program that can control Hammerspoon already. Built and started without a key; its first run
 is the owner's.
+
+## [2027-01-02] finding | The first runs with real keys
+All 19 checks pass, in TextEdit with RichChooser. What failed at first was in the checks, and not in the launcher:
+- Letters sent without a pause between them are lost. The hands wait 30 ms after each.
+- An arrow key has to say that `fn` is held, as a real keyboard does, or a hotkey on it does not run.
+- The text from last time is selected 60 ms after the launcher opens. A letter that comes sooner is put behind it. Nobody types so soon.
+- "Zoom In" is greyed out in a plain text in TextEdit, so the check picks another menu item.
+Of the six checks that need real keys, those on `shift shift`, the key sequence and Fix Spelling have not been seen failing.

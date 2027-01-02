@@ -26,6 +26,8 @@ const FILES = {
     "fruit/apples.txt": "one line\na red apple\n",
     "fruit/späte Äpfel.txt": "Boskoop, an apple for the winter\n",
     "stones.txt": "granite\n",
+    // The one in TextEdit, for real keys. It has a folder of its own, as checks count the files here.
+    "editor/command layer checks.txt": "",
     "data.csv": "name,height\nAnna,170\nBen,182\n",
     "two pages.pdf": pdfOf("first page", "second page"),
 }
@@ -83,8 +85,9 @@ function makePictures(folder) {
     draw("-c:v", "libx264", "-crf", "1", "-pix_fmt", "yuv420p", path.join(folder, "film.mp4"))
 }
 
-// Hammerspoon keeps the files that it has loaded by their path, so each run gets a new folder.
-const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "commandlayer-")))
+// Hammerspoon keeps the files that it has loaded by their path, so each run gets a new folder. With
+// real keys its path is typed, so it is a short one.
+const dir = fs.realpathSync(fs.mkdtempSync(path.join(keys ? "/tmp" : os.tmpdir(), "commandlayer-")))
 const root = path.join(__dirname, "../..")
 for (const name of ["CommandLayer.spoon2", "tests/person.js", "tests/app"]) fs.cpSync(path.join(root, name), path.join(dir, name), { recursive: true })
 for (const [name, text] of Object.entries(FILES)) {

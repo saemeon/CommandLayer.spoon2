@@ -75,7 +75,7 @@ module.exports = {
     },
 
     "keys: a text from before is replaced by the next letter, and arrow up brings it back": async ({ launch, until }) => {
-        const { host, open, type, press, field } = launch(["workbench", "text"])
+        const { host, open, type, press, field, selected } = launch(["workbench", "text"])
         await open({ query: "" })
         await type("count words")
         await until("the command", () => onTop(host, "count words"))
@@ -86,7 +86,7 @@ module.exports = {
         await until("the earlier text", () => field() === "count words")
         await press("escape")
         await open()
-        await until("the text from before", () => field() === "count words")
+        await until("the text from before, selected", () => selected() === "count words")
         await type("x")
         await until("the letter alone", () => field() === "x")
     },
