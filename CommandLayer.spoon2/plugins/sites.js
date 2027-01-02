@@ -7,6 +7,7 @@
 "use strict"
 
 const jsonc = require("../lib/jsonc.js")
+const { slug, clausePattern } = require("../lib/slug.js")
 const { appleScriptString } = require("../lib/fill.js")
 
 const FOLDER = "sites"
@@ -30,16 +31,6 @@ end run`
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
 
 /**
- * Writes a name as a part of a command id: "Next video" is "nextVideo".
- * @param {any} text
- * @returns {string} Empty for what is not a text with a letter or a digit
- */
-function slug(text) {
-    const words = typeof text === "string" ? text.match(/[\p{L}\p{N}]+/gu) ?? [] : []
-    return words.map((word, index) => index === 0 ? word.toLowerCase() : word[0].toUpperCase() + word.slice(1).toLowerCase()).join("")
-}
-
-/**
  * Reads a chord such as `shift+n`.
  * @param {any} text
  * @returns {{ modifiers: string[], key: string } | null} Null when it does not read as a key
@@ -55,9 +46,6 @@ function parseKeys(text) {
     if (!parts.every((part) => Object.hasOwn(MODIFIERS, part))) return null
     return { modifiers: [...new Set(parts.map((part) => MODIFIERS[part]))], key }
 }
-
-// A slash ends the pattern of a `when` clause, so a bare one is escaped.
-const clausePattern = (match) => match.replace(/\\[^]|\//g, (found) => found === "/" ? "\\/" : found)
 
 /**
  * Says why a text is not a regular expression.
@@ -196,4 +184,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { parseKeys, parseSites, slug })
+module.exports = Object.assign(plugin, { parseKeys, parseSites })

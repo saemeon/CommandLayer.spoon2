@@ -8,14 +8,14 @@ const os = require("node:os")
 const path = require("node:path")
 const { setup, tick, plugin } = require("./fakehost.js")
 
-const TICKET = { title: "Open Ticket", for: "text", match: "[A-Z]+-(\\d+)", open: "https://t.example/${0}?n=${1}&all=${text}" }
+const TICKET = { label: "Open Ticket", type: "open", match: "[A-Z]+-(\\d+)", command: "https://t.example/${0}?n=${1}&all=${selectedText}" }
 const ITEMS = [
     { kind: "text", id: "t", label: "some text", text: "see ABC-12 & more" }, { kind: "text", id: "o", label: "other text", text: "nothing" },
     { kind: "file", id: "f", label: "data.csv", path: "/tmp/it's data.csv" }, { kind: "url", id: "u", label: "page", url: "https://example.org/a" },
     { kind: "app", id: "a", label: "app", path: "/Applications/A.app" },
 ]
 
-function launcher(own, more = {}) {
+function launcher(own) {
     const calls = []
     const events = new Map()
     const timers = []
@@ -25,11 +25,11 @@ function launcher(own, more = {}) {
         commands: [record("things.go"), { ...record("things.act"), title: "Act on Text", args: { item: { kind: "text" } } }],
     })
     const system = () => ({ name: "system", commands: [record("system.open")] })
-    const made = setup([plugin("workbench"), things, system, plugin("actions"), ...(more.shell ? [plugin("shell")] : [])], {
-        settings: JSON.stringify({ "actions.own": own }),
-        services: { after: (seconds, fn) => { timers.push(fn) }, urlEvents: { bind: (name, fn) => events.set(name, fn), unbind: (name) => events.delete(name) } },
+    const made = setup([plugin("workbench"), things, system, plugin("tasks")], {
+        services: { readUserFile: (name) => name === "tasks.json" ? JSON.stringify({ tasks: own }) : null, home: "/me", env: () => undefined, expand: (path) => path, fs: { exists: () => false, read: () => null }, after: (seconds, fn) => { timers.push(fn) }, urlEvents: { bind: (name, fn) => events.set(name, fn), unbind: (name) => events.delete(name) } },
     })
     for (const fn of timers.splice(0)) fn()
+    const problems = () => made.kernel.getProblems().map(({ message }) => message)
     const alerts = []
     made.host.alert = (text) => alerts.push(text)
     const actionsFor = async (label) => {
@@ -42,7 +42,7 @@ function launcher(own, more = {}) {
         return made.host.labels()
     }
     const pick = async (label) => { await made.host.pick(label); for (let i = 0; i < 6; i++) await tick() }
-    return Object.assign(made, { calls, events, alerts, actionsFor, pick })
+    return Object.assign(made, { calls, events, alerts, actionsFor, pick, problems })
 }
 
 describe("the actions of a row", () => {
@@ -82,14 +82,16 @@ describe("the actions of a row", () => {
     })
 })
 
-describe("your actions", () => {
-    it("are first, and only for what they are for", async () => {
-        const made = launcher([TICKET, { title: "Count", for: "file", match: "\\.csv$", cmd: "wc -l ${path}" }, { title: "Any", command: "things.go" }])
-        assert.deepEqual(made.problems, [])
-        assert.deepEqual(await made.actionsFor("some text"), ["Open Ticket", "Any", "Act on Text"])
-        assert.deepEqual(await made.actionsFor("other text"), ["Any", "Act on Text"])
-        assert.deepEqual(await made.actionsFor("data.csv"), ["Count", "Any"])
-        assert.deepEqual(await made.actionsFor("page"), ["Any"])
+describe("the person's own tasks for an item", () => {
+    const BACKGROUND = { presentation: { reveal: "never" } }
+
+    it("are first among its actions, and only for what their variables name", async () => {
+        const made = launcher([TICKET, { label: "Count", type: "shell", match: "\\.csv$", command: "wc -l ${file}" }, { label: "Save", type: "open", command: "https://web.archive.org/save/${url}" }, { label: "Plain", type: "shell", command: "ls" }])
+        assert.deepEqual(made.problems(), [])
+        assert.deepEqual(await made.actionsFor("some text"), ["Open Ticket", "Act on Text"])
+        assert.deepEqual(await made.actionsFor("other text"), ["Act on Text"])
+        assert.deepEqual(await made.actionsFor("data.csv"), ["Count"])
+        assert.deepEqual(await made.actionsFor("page"), ["Save"])
         assert.ok(!(await made.actionsFor("app")).includes("Count"))
     })
 
@@ -101,31 +103,42 @@ describe("your actions", () => {
     })
 
     it("run a command with its arguments filled in, from the item and from the context", async () => {
-        const made = launcher([{ title: "Go", command: "things.go", args: { a: ["${text}", 3], b: { place: "${place}" }, cmd: "echo ${text}" } }])
+        const made = launcher([{ label: "Go", type: "commandLayer", command: "things.go", args: { a: ["${selectedText}", 3], b: { place: "${place}" }, cmd: "echo ${selectedText}" } }])
         await made.actionsFor("some text")
         await made.pick("Go")
         assert.deepEqual(made.calls, [["things.go", { a: ["see ABC-12 & more", 3], b: { place: "here" }, cmd: "echo 'see ABC-12 & more'" }]])
     })
 
-    it("give a command line each value as one word, whatever it holds", async () => {
-        const made = launcher([{ title: "Say", cmd: "printf %s ${text}" }], { shell: true })
-        const evil = "a'; touch /x; '${place} $(id)"
+    it("give a command line each value as a text, whatever it holds and in whichever quotes", async () => {
+        const made = launcher([
+            { label: "Bare", type: "shell", command: "printf %s ${selectedText}", ...BACKGROUND }, { label: "Double", type: "shell", command: "printf %s \"<${selectedText}>\"", ...BACKGROUND },
+            { label: "Single", type: "shell", command: "printf %s '<${selectedText}>'", ...BACKGROUND }, { label: "Word", type: "shell", command: "printf", args: ["%s", { value: "<${selectedText}>", quoting: "weak" }], ...BACKGROUND },
+            { label: "Program", type: "process", command: "/usr/bin/printf", args: ["%s", "<${selectedText}>"], ...BACKGROUND },
+        ])
+        const evil = "a'; touch /x; \"'${place} $(id) `id` $HOME !! \\"
         ITEMS[0].text = evil
         try {
-            await made.actionsFor("some text")
-            await made.pick("Say")
+            for (const label of ["Bare", "Double", "Single", "Word", "Program"]) { await made.actionsFor("some text"); await made.pick(label) }
         } finally {
             ITEMS[0].text = "see ABC-12 & more"
         }
-        const [{ args }] = made.host.execs
-        assert.equal(execFileSync("/bin/sh", ["-c", args[1]], { encoding: "utf8" }), evil)
+        const said = made.host.execs.map(({ command, args }) => execFileSync(command, args, { encoding: "utf8" }))
+        assert.deepEqual(said, [evil, ...Array(4).fill(`<${evil}>`)])
     })
 
-    it("are offered only while their condition holds, and a wrong one is a problem", async () => {
-        const made = launcher([{ title: "Here", command: "things.go", when: "place == 'here'" }, { title: "There", command: "things.go", when: "place == 'there'" }, { title: "Two", command: "things.go", cmd: "ls" }])
-        assert.deepEqual(await made.actionsFor("some text"), ["Here", "Act on Text"])
-        assert.match(made.kernel.getProblems()[0].message, /"Two" needs one of open, cmd and command, not cmd and command/)
-        assert.equal(launcher([{ title: "Bad", match: "(" }]).problems.length, 1)
+    it("does not run where a value could run as a command", async () => {
+        const made = launcher([{ label: "Ticks", type: "shell", command: "echo `cat ${selectedText}`", ...BACKGROUND }])
+        await made.actionsFor("some text")
+        await made.pick("Ticks")
+        assert.deepEqual([made.host.execs, made.calls], [[], []])
+        assert.match(made.alerts[0], /"Ticks" did not run: \$\{selectedText\} cannot stand in backticks/)
+    })
+
+    it("are offered only while their condition holds, and a mistake is a problem", async () => {
+        const go = { type: "commandLayer", command: "things.go", args: { text: "${selectedText}" } }
+        const made = launcher([{ ...go, label: "Here", when: "place == 'here'" }, { ...go, label: "There", when: "place == 'there'" }, { ...go, label: "Bad", match: "(" }, { ...go, label: "Gone", command: "things.gone" }])
+        assert.deepEqual((await made.actionsFor("some text")).slice(0, 2), ["Here", "Gone"])
+        assert.deepEqual(made.problems(), ['tasks.json: task 3 "Bad" has a match that is no regular expression, so it was left out', 'tasks.json: "Gone": there is no command "things.gone"'])
     })
 
     it("open the Context list for a right-click, and nothing else", async () => {

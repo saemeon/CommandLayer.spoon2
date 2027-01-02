@@ -150,13 +150,17 @@ async function fill(text, read, escape = String, ask) {
 }
 
 /**
- * Finds a hole where one quoted word would not stay one word: inside quotes of the person's own it
- * would end them, and the shell would run what the value says.
- * @param {string} line A command line
- * @returns {string | null} The hole, or null when each is at a place of its own
+ * Finds the holes of a command line and where each stands: `bare`, in `double` or `single` quotes of
+ * the person's own, or at no place (`none`) where a value could be written so that it stays a text.
+ * @param {string} line
+ * @param {(inside: string) => boolean} isHole Whether a `${…}` is one, and not the shell's own
+ * @returns {{ start: number, length: number, inside: string, place: "bare" | "double" | "single" | "none" }[]}
  */
-function misplacedHole(line) {
-    const firstIn = (text) => holesOf(text)[0]?.hole ?? null
+function placesIn(line, isHole) {
+    const places = []
+    const allIn = (text, start, place) => {
+        for (const found of text.matchAll(HOLE)) if (isHole(found[1])) places.push({ start: start + found.index, length: found[0].length, inside: found[1], place })
+    }
     // What is open: `"`, a backtick, `(` for a command, `{` for a variable and `m` for a sum.
     const open = []
     /** @type {string[]} The ends of the here-documents that start on the next line */
@@ -165,8 +169,8 @@ function misplacedHole(line) {
         const top = open.at(-1)
         const rest = line.slice(i)
         const [whole, inside] = /^\$\{((?:input|pick):[^}]*|[^{}$]*)\}/.exec(rest) ?? []
-        if (whole && parseHole(inside)) {
-            if (open.includes("`") || (top && top !== "(")) return whole
+        if (whole && isHole(inside)) {
+            places.push({ start: i, length: whole.length, inside, place: open.includes("`") ? "none" : !top || top === "(" ? "bare" : top === '"' ? "double" : "none" })
             i += whole.length
             continue
         }
@@ -178,19 +182,20 @@ function misplacedHole(line) {
         else if (top === "{") { if (rest[0] === "}") open.pop(); i++ }
         else if (rest[0] === '"') { open.push('"'); i++ }
         else if (rest[0] === "'") {
-            const quoted = (line[i - 1] === "$" ? /^'(?:[^'\\]|\\.)*'?/s : /^'[^']*'?/).exec(rest)?.[0] ?? "'"
-            if (firstIn(quoted)) return firstIn(quoted)
+            const isPlain = line[i - 1] !== "$"
+            const quoted = (isPlain ? /^'[^']*'?/ : /^'(?:[^'\\]|\\.)*'?/s).exec(rest)?.[0] ?? "'"
+            allIn(quoted, i, isPlain && !open.includes("`") ? "single" : "none")
             i += quoted.length
         } else if (rest[0] === "(") { open.push(top === "m" ? "m" : "("); i++ }
         else if (rest[0] === ")") { if (top === "(" || top === "m") open.pop(); i++ }
         else if (rest[0] === "#" && /^$|[\s;|&()]/.test(line[i - 1] ?? "")) {
             const comment = /^.*/.exec(rest)?.[0] ?? ""
-            if (firstIn(comment)) return firstIn(comment)
+            allIn(comment, i, "none")
             i += comment.length
         } else if (rest.startsWith("<<<")) i += 3
         else if (rest.startsWith("<<") && top !== "m") {
             const [start, end] = /^<<-?[ \t]*([^\s;|&<>()]+)/.exec(rest) ?? ["<<", ""]
-            if (firstIn(start)) return firstIn(start)
+            allIn(start, i, "none")
             documents.push(end.replace(/["'\\]/g, ""))
             i += start.length
         } else if (rest[0] === "\n" && documents.length) {
@@ -202,11 +207,43 @@ function misplacedHole(line) {
             }
             documents = []
             const body = lines.slice(0, count).join("\n")
-            if (firstIn(body)) return firstIn(body)
+            allIn(body, i + 1, "none")
             i += 1 + body.length
         } else i++
     }
-    return null
+    return places
+}
+
+/**
+ * Finds a hole where one quoted word would not stay one word: inside quotes of the person's own it
+ * would end them, and the shell would run what the value says.
+ * @param {string} line A command line
+ * @returns {string | null} The hole, or null when each is at a place of its own
+ */
+function misplacedHole(line) {
+    const found = placesIn(line, (inside) => parseHole(inside) !== null).find(({ place }) => place !== "bare")
+    return found ? `\${${found.inside}}` : null
+}
+
+/**
+ * Fills a command line whose holes may also stand in quotes, as in VS Code's tasks. A value always
+ * stays a text: in quotes it ends them, stands in its own, and opens them again.
+ * @param {string} line
+ * @param {(inside: string) => string | undefined} valueOf Nothing for what is the shell's own
+ * @returns {string}
+ */
+function fillPlaces(line, valueOf) {
+    let filled = ""
+    let end = 0
+    for (const { start, length, inside, place } of placesIn(line, (name) => valueOf(name) !== undefined)) {
+        if (place === "none") throw new Error(`\${${inside}} cannot stand in backticks, a comment, a sum or a here-document of a command line, as its text could run there`)
+        const value = String(valueOf(inside))
+        const quote = { bare: "", double: '"', single: "'" }[place]
+        const isPlain = place === "bare" && /^[\w@%+:,./-][\w@%+=:,./-]*$/.test(value)
+        filled += line.slice(end, start) + (isPlain ? value : quote + shellQuote(value) + quote)
+        end = start + length
+    }
+    return filled + line.slice(end)
 }
 
 /**
@@ -221,10 +258,23 @@ async function fillShell(line, read, ask) {
     return fill(line, read, shellQuote, ask)
 }
 
+// Without a form: first whether the suggested text, or nothing, is right.
+async function askOptional(cl, placeholder, value = "") {
+    const isOther = await cl.executeCommand("quickOpen.input", { placeholder, options: [{ label: value || "Leave it empty", value: false }, { label: "Another text…", value: true }] })
+    return isOther ? cl.executeCommand("quickOpen.input", { placeholder }) : isOther === false ? value : undefined
+}
+
 /** Asks one question after the other in the launcher. Nothing when one was left. */
 async function askEach(cl, questions) {
     const answers = {}
-    for (const { name, placeholder, options } of questions) {
+    for (const { name, placeholder, options, value, optional } of questions) {
+        // The launcher's field takes no empty text and suggests none.
+        if (!options && (optional || value !== undefined)) {
+            const given = await askOptional(cl, placeholder, value)
+            if (given === undefined) return undefined
+            answers[name] = given
+            continue
+        }
         const answer = await cl.executeCommand("quickOpen.input", { placeholder, options })
         if (answer === undefined || answer === null) return undefined
         answers[name] = answer
@@ -233,11 +283,12 @@ async function askEach(cl, questions) {
 }
 
 /**
- * What asks, for `fill`: the launcher for one answer, a form for more.
+ * What asks, for `fill`: the launcher for one answer, a form for more, and for one that may stay empty or has a
+ * suggested `value`.
  * @param {any} cl
  * @param {string} [title] What the form is for
  */
-const asker = (cl, title) => (questions) => questions.length > 1 && cl.getCommands().some((command) => command.id === "form.open")
+const asker = (cl, title) => (questions) => (questions.length > 1 || questions.some(({ value, optional }) => optional || value !== undefined)) && cl.getCommands().some((command) => command.id === "form.open")
     ? cl.executeCommand("form.open", { title, fields: questions }) : askEach(cl, questions)
 
 /** The context keys a text names. */
@@ -290,4 +341,4 @@ async function filledIn(value, read) {
  */
 const fillArgs = async (command, args, values, read) => FILLS.includes(command) ? { ...args, values } : filledIn(args, read)
 
-module.exports = { fillArgs, fill, fillShell, fillWhole, asker, askEach, questionsOf, keysOf, hasHoles, misplacedHole, Left, shellQuote, appleScriptString }
+module.exports = { fillArgs, fill, fillShell, fillWhole, asker, askEach, questionsOf, keysOf, hasHoles, misplacedHole, fillPlaces, Left, shellQuote, appleScriptString }

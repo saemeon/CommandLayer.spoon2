@@ -189,6 +189,13 @@ describe("the documentation", () => {
         }
     })
 
+    it("has tasks that are read without a mistake", () => {
+        const [, text] = /```jsonc\n(\{\n {2}"version"[\s\S]*?)```/.exec(CONFIGURATION) ?? []
+        const { problems, kernel } = setup(names.map(plugin), { services: { readUserFile: (name) => name === "tasks.json" ? text : null } })
+        assert.deepEqual(problems, [])
+        assert.ok(kernel.getCommands().some(({ id }) => id === "tasks.countLines"))
+    })
+
     it("links only to files and headings that exist", () => {
         const headings = (text) => [...text.matchAll(/^#+ (.*)$/gm)].map(([, title]) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-"))
         for (const page of [...PAGES, "CONTRIBUTING.md"]) {

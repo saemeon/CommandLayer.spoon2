@@ -89,7 +89,7 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 
 "Configure Command" opens the settings window at a command, where it has its alias, its keys and its switch. "Configure Plugin", on a command or a list, opens the page of the plugin that brings it.
 
-You can add [actions of your own](configuration.md#your-own-actions).
+You can add [tasks of your own](configuration.md#your-own-tasks), which are first among the actions.
 
 #### Links to commands
 

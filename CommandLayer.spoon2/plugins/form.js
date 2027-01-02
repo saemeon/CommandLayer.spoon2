@@ -16,7 +16,8 @@ function plugin(cl) {
 
     /**
      * Asks for several values.
-     * @param {{ title?: string, fields: { name: string, placeholder?: string, options?: any[] }[] }} form
+     * @param {{ title?: string, fields: { name: string, placeholder?: string, options?: any[], value?: string, optional?: boolean }[] }} form
+     *   `value` stands in the field at first, and an `optional` field may stay empty
      * @returns {Promise<Record<string, any> | undefined>} The answers by name, or nothing when the form was left
      */
     async function open({ title = "Command Layer", fields }) {
@@ -47,9 +48,9 @@ function plugin(cl) {
         submit({ values }) {
             const { fields, finish } = /** @type {any} */ (shown)
             const answers = {}
-            fields.forEach(({ name, placeholder, options }, index) => {
+            fields.forEach(({ name, placeholder, options, optional }, index) => {
                 const value = options ? options.map(optionOf)[Number(values?.[index])]?.value : values?.[index]
-                if (value === undefined || String(value).trim() === "") throw new Error(`"${placeholder ?? name}" is empty`)
+                if (value === undefined || (!optional && String(value).trim() === "")) throw new Error(`"${placeholder ?? name}" is empty`)
                 answers[name] = value
             })
             finish(answers)
@@ -64,7 +65,7 @@ function plugin(cl) {
             if (!shown) return { done: true }
             if (message?.do === "state") {
                 const { id, title, fields } = shown
-                return { state: JSON.stringify({ id, title, fields: fields.map(({ name, placeholder, options }) => ({ label: placeholder ?? name, options: options?.map((option) => optionOf(option).label) })) }) }
+                return { state: JSON.stringify({ id, title, fields: fields.map(({ name, placeholder, options, value, optional }) => ({ label: placeholder ?? name, value, optional, options: options?.map((option) => optionOf(option).label) })) }) }
             }
             if (!Object.hasOwn(does, message?.do)) throw new Error("The page asked for something unknown")
             does[message.do](message)

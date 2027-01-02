@@ -9,6 +9,9 @@ const quote = (value) => `'${String(value).replace(/'/g, "'\\''")}'`
 // Inside an AppleScript string only a backslash and a double quote are special.
 const appleScriptString = (text) => `"${String(text).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`
 
+// What a command gives back that did not start.
+const FAILED = { code: 1 }
+
 const AUTOMATION = "Allow Hammerspoon 2 to control Terminal: System Settings > Privacy & Security > Automation"
 
 const withCommand = (args, shell, line, separator) => [...args, ...separator, shell, "-lc", line]
@@ -102,15 +105,15 @@ function plugin(cl) {
     async function run({ cmd, target, title, keepOpen, newWindow }) {
         const what = title ?? "Run in terminal"
         let line = commandLine(cmd)
-        if (line === "") { cl.alert(`Failed: ${what}`); return }
+        if (line === "") { cl.alert(`Failed: ${what}`); return FAILED }
         const found = chosen()
-        if (!found) return
+        if (!found) return FAILED
         // A window that closes at once says nothing. The login shell is asked, since its PATH
         // is the one the command gets. A text can be anything the shell reads, so only a
         // list names its program.
         if (Array.isArray(cmd)) {
             const there = await cl.exec(shell(), ["-lc", `command -v ${quote(cmd[0])}`])
-            if (there.code !== 0) { cl.alert(`${cmd[0]} is not installed`); return }
+            if (there.code !== 0) { cl.alert(`${cmd[0]} is not installed`); return FAILED }
         }
         const dir = folder(target)
         if (!found.bin) {
@@ -120,7 +123,7 @@ function plugin(cl) {
             // -1743 and -1744: macOS did not let the app control Terminal.
             if (result.code !== 0 && /-174[34]/.test(result.stderr)) cl.alert(AUTOMATION)
             else if (result.code !== 0) cl.alert(`Failed: ${what}`)
-            return
+            return result.code === 0 ? undefined : FAILED
         }
         const sh = shell()
         if (keepOpen !== false) line += `\nexec ${quote(sh)} -l`

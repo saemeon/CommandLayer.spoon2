@@ -47,7 +47,7 @@ With `match`, `${0}` is what was found and `${1}` its first group, as in `action
 
 Each task in your own `tasks.json` **becomes a command** of the launcher, as the entries of `sites/` already do. `tasks.json` is the place where you write your own commands, in VS Code's form.
 
-- "Count Lines" gets the id `tasks.count-lines`. What a command can have, it has: a key, an alias, a switch, the palette, a place in `runCommands`, an address, being said by voice.
+- "Count Lines" gets the id `tasks.countLines`. What a command can have, it has: a key, an alias, a switch, the palette, a place in `runCommands`, an address, being said by voice.
 - `${file}` is then an argument of the kind file. The launcher already offers a command on the rows that fit its argument, and asks for the one that is missing. So the plugin needs no list of actions of its own.
 - `tasks.runTask` with a label stays, as VS Code's keybindings are written that way.
 - A new label is a new id, so a key on the old one is shown as a problem.

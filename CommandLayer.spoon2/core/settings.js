@@ -122,9 +122,10 @@ function readSettings(text, source = "settings.json") {
  * @param {Record<string, any>} values What settings.json holds
  * @param {Record<string, SettingDeclaration>} declared Every declared key, as `<plugin>.<key>`
  * @param {string} [source]
+ * @param {Record<string, string>} [ended] Settings that there were, with what took their place
  * @returns {{ values: Record<string, any>, problems: Problem[] }} Defaults, with valid values over them
  */
-function resolveSettings(values, declared, source = "settings.json") {
+function resolveSettings(values, declared, source = "settings.json", ended = {}) {
     const problems = []
     const resolved = {}
     for (const [key, declaration] of Object.entries(declared)) {
@@ -135,7 +136,7 @@ function resolveSettings(values, declared, source = "settings.json") {
         if (key === "$schema") continue
         const declaration = declared[key]
         if (!declaration) {
-            problems.push({ source, message: `"${key}" is not a setting` })
+            problems.push({ source, message: Object.hasOwn(ended, key) ? `"${key}" has ended: ${ended[key]}` : `"${key}" is not a setting` })
             continue
         }
         const fits = schema.clean(value, declaration, key)

@@ -405,6 +405,9 @@ function codicon(icon) {
     return found ? { font: "codicon", glyph: String.fromCodePoint(found[1]) } : undefined
 }
 
+/** The SF Symbol that stands for a codicon, by the codicon's name. Nothing when none does. */
+const symbolFor = (name) => Object.entries(CODICONS).find(([, [codiconName]]) => codiconName === name)?.[0]
+
 function plugin(cl) {
     // Every icon the table knows, for a person who looks for the name to write. The codicon is
     // drawn whatever the theme; without the font the host draws the SF Symbol.
@@ -434,4 +437,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { codicon, CODICONS })
+module.exports = Object.assign(plugin, { codicon, symbolFor, CODICONS })

@@ -9,7 +9,7 @@
 - [Search and ranking](#search-and-ranking)
 - [Aliases, favorites and fallbacks](#aliases-favorites-and-fallbacks)
 - [Look](#look): [opening](#opening), [a list drawn by RichChooser](#a-list-drawn-by-richchooser), [your own colours](#your-own-colours), [tiles](#tiles), [the simple list](#the-simple-list), [preview](#preview), [menu bar](#menu-bar)
-- [Your own entries](#your-own-entries): [placeholders](#placeholders), [links](#links), [snippets](#snippets), [shell commands](#shell-commands), [lists from a command line](#lists-from-a-command-line), [AppleScripts](#applescripts), [your own actions](#your-own-actions), [emails you send often](#emails-you-send-often), [new files](#new-files), [rewriting a text](#rewriting-a-text), [questions for an AI app](#questions-for-an-ai-app), [tasks of a project](#tasks-of-a-project)
+- [Your own entries](#your-own-entries): [placeholders](#placeholders), [links](#links), [snippets](#snippets), [shell commands](#shell-commands), [lists from a command line](#lists-from-a-command-line), [AppleScripts](#applescripts), [your own tasks](#your-own-tasks), [emails you send often](#emails-you-send-often), [new files](#new-files), [rewriting a text](#rewriting-a-text), [questions for an AI app](#questions-for-an-ai-app), [tasks of a project](#tasks-of-a-project)
 - [Smaller settings](#smaller-settings): [append to the clipboard](#append-to-the-clipboard), [when you are free](#when-you-are-free)
 - [What a command requires](#what-a-command-requires)
 - [Other Spoons](#other-spoons): [find a Spoon](#find-a-spoon), [the actions of a Spoon](#the-actions-of-a-spoon)
@@ -67,7 +67,7 @@ hs.spoons.use("CommandLayer", {
 
 - `settings.json`: settings as in VS Code, for example `"quickOpen.iconTheme": "codicons"`. `"$schema": "./settings.schema.json"` turns on completion in an editor.
 - `keybindings.json`: a list of keys.
-- `tasks.json`: your own tasks, in VS Code's format. "Open User Tasks" makes and opens it. Each task is a row.
+- `tasks.json`: [your own tasks](#your-own-tasks), in VS Code's format. "Open User Tasks" makes and opens it. Each task is a command.
 - `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL. `js` works in Chromium browsers only: switch on View, Developer, Allow JavaScript from Apple Events there first.
 - `templates/`: files to [start a new file from](#new-files).
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](plugins.md#in-your-initjs).
@@ -455,7 +455,7 @@ An item in the menu bar opens the launcher, its settings and your files, shows p
 
 ### Placeholders
 
-They work in links, snippets, [templates for new files](#new-files), shell commands, [lists from a command line](#lists-from-a-command-line), [your own actions](#your-own-actions) and AppleScripts. In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
+They work in links, snippets, [templates for new files](#new-files), shell commands, [lists from a command line](#lists-from-a-command-line) and AppleScripts. [Your own tasks](#your-own-tasks) have those of VS Code beside them. In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
 
 Without a value, such as `${selectedText}` with nothing selected, nothing is opened, pasted or made. Only a shell command runs all the same, with an empty text in that place.
 
@@ -468,8 +468,8 @@ Without a value, such as `${selectedText}` with nothing selected, nothing is ope
 | `${date}` | Today, as `2027-01-31` |
 | `${date:D MMMM YYYY}` | Today in another form |
 | `${date+7d}`, `${date-1M:MMMM}` | Another day: here in a week, and the month before |
-| `${input:Which host}` | A text that you are asked for. Not in your own actions and lists |
-| `${pick:one,two}` | A choice that you are asked for. Not in your own actions and lists |
+| `${input:Which host}` | A text that you are asked for. Not in lists; in tasks see [inputs](#your-own-tasks) |
+| `${pick:one,two}` | A choice that you are asked for. Not in lists and tasks |
 
 Every other context key works as well. "Inspect Context Keys" lists them all with their value now.
 
@@ -592,22 +592,57 @@ Each script is a row in the launcher:
 ]
 ```
 
-### Your own actions
+### Your own tasks
 
-An action is offered for a text, a file or a link: with `cmd+k` on a row, and with `cmd+.` for what is in front.
+A task is a command that you write yourself, in `tasks.json`. The file has the form of [VS Code's](https://code.visualstudio.com/docs/debugtest/tasks), so a task from there works here.
 
-```json
-"actions.own": [
-    { "title": "Open Ticket", "for": "text", "match": "[A-Z]+-[0-9]+", "open": "https://example.com/browse/${0}" },
-    { "title": "Count Lines", "for": "file", "cmd": "wc -l ${path}" },
-    { "title": "Save in the Web Archive", "for": "link", "open": "https://web.archive.org/save/${url}" }
-]
+```jsonc
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Count Lines", "type": "shell", "command": "wc -l ${file}", "presentation": { "reveal": "never" } },
+    { "label": "Open Ticket", "type": "open", "command": "https://example.com/browse/${0}", "match": "[A-Z]+-[0-9]+" },
+    { "label": "Save in the Web Archive", "type": "open", "command": "https://web.archive.org/save/${url}" },
+    { "label": "Build Site", "type": "shell", "command": "make html", "options": { "cwd": "~/Code/site" } },
+    { "label": "Show Site", "type": "open", "command": "http://localhost:8000", "dependsOn": "Build Site" }
+  ]
+}
 ```
 
-- `${text}`, `${path}` and `${url}` are what the action is for. `${0}` is what `match` found, `${1}` its first group.
-- Each action has one of `open` (an address or a file), `cmd` (a command line) and `command` (a command of the launcher, with its `args`).
-- Without `for` it is offered for all three. `when` is a further [condition](#keys). `"output": "window"` shows all that `cmd` prints.
-- "Add to the Right-Click Menu" adds an entry to the menus of other apps, which opens the list Context, with these actions first.
+**Each task is a command.** "Count Lines" has the id `tasks.countLines`, so it can have a key and an alias. A new label is a new id.
+
+**A variable says what a task is for.** It is then offered with `cmd+k` on such a row, and with `cmd+.` for what is in front. Started from the first list or a key, it takes what is in front, or asks.
+
+| In the task | It is for |
+|---|---|
+| `${file}`, `${fileBasename}`, `${fileDirname}`, `${relativeFile}` and the others of a file | a file |
+| `${workspaceFolder}`, `${workspaceFolderBasename}` | a project or a folder |
+| `${selectedText}` | a text |
+| `${url}` | a link |
+
+- With `match`, a task is only for what fits the regular expression. `${0}` is what was found, `${1}` its first group. Without one of the variables above it is about a text.
+- `when` is a further [condition](#keys).
+- `${clipboard}`, `${date}` and the other [placeholders](#placeholders) work too, and so do `${env:NAME}` and `${userHome}`. Questions are `inputs`, as in VS Code.
+
+**The types**
+
+| `type` | What `command` is |
+|---|---|
+| `shell` | A command line. `args` are quoted as in VS Code |
+| `process` | A program, with `args` |
+| `npm` | Nothing: `script` names a script of `package.json`. In your own file it needs `options.cwd`. The lock file says whether npm, pnpm, yarn or bun runs it |
+| `open` | An address or a file |
+| `commandLayer` | The id of a command of the launcher. `args` is an object |
+
+`open` and `commandLayer` are ours and work in your own file only.
+
+**Where it runs.** A task runs in a terminal window. With `"presentation": { "reveal": "never" }` it runs in the background, and its last line is shown for a moment. With `"silent"` a window shows all it said when it fails. `"close": true` closes the terminal at the end, and `"panel": "new"` takes a new one.
+
+**Several in order.** `dependsOn` runs other tasks first: all together, or one after the other with `"dependsOrder": "sequence"`. One that fails stops the rest.
+
+**What cannot work.** VS Code's `${lineNumber}`, `${config:…}` and `${command:…}`, the task types of its extensions, and an input that is a password. Such a task is left out. `problemMatcher`, `runOptions` and the rest of `presentation` have no effect. "Show Problems" names each of them.
+
+"Add to the Right-Click Menu" adds an entry to the menus of other apps, which opens the list Context, with your tasks first.
 
 ### Emails you send often
 
@@ -657,7 +692,11 @@ What [Apple's language model](using.md#rewriting-a-text) can do with the selecte
 
 ### Tasks of a project
 
-"Run Task…", in the actions of a project, lists the tasks in its `.vscode/tasks.json`. The first time, it asks whether you trust the file, and again when the file has changed.
+"Run Project Task…", in the actions of a project, lists the tasks in its `.vscode/tasks.json`. The first time, it asks whether you trust the file, and again when the file has changed.
+
+- "Run Project Task on File…" is offered on a file, when its project has tasks. It lists those with `${file}` or another variable of a file.
+- "Run Build Task…" and "Run Test Task…" run the default task of that `group`.
+- A task that cannot run here is grey and says why.
 
 ## Smaller settings
 

@@ -205,6 +205,8 @@ function create(host, options = {}) {
     const contextState = new WeakMap()
     /** @type {Record<string, settingsFile.SettingDeclaration>} */
     let declared = {}
+    /** @type {Record<string, string>} Settings that there were, with what took their place */
+    let ended = {}
     /** @type {Record<string, any>} */
     let settings = {}
     let matcher = match.create()
@@ -616,6 +618,7 @@ function create(host, options = {}) {
             if (wrong) problem(where, `${name}.${key}: ${wrong}`)
             declared[`${name}.${key}`] = value.secret ? { ...value, default: undefined } : value
         }
+        Object.assign(ended, declaration.endedSettings)
         const wish = raw[`${name}.enabled`]
         if (!needed && !(typeof wish === "boolean" ? wish : shipsOn)) return
         plugins.set(name, plugin)
@@ -691,6 +694,7 @@ function create(host, options = {}) {
         contextKeys.clear()
         staticContext.clear()
         declared = {}
+        ended = {}
         settings = {}
         written = {}
         keybindings = []
@@ -742,7 +746,7 @@ function create(host, options = {}) {
         problems.push(...own.problems)
         applyPickerSettings(own.values.pickers)
         const choices = withChoices()
-        const resolved = settingsFile.resolveSettings(takeRequires(others), choices)
+        const resolved = settingsFile.resolveSettings(takeRequires(others), choices, "settings.json", ended)
         settings = { ...resolved.values, ...own.values }
         addOwnContextKeys()
         matcher = match.create({
@@ -889,7 +893,8 @@ function create(host, options = {}) {
         }
         // Then what is for its kind, and last what takes a row of any kind, such as giving it a key.
         const forAny = []
-        for (const command of commands.values()) {
+        // A person's own come before the others.
+        for (const command of [...commands.values()].sort((a, b) => Number(b.first === true) - Number(a.first === true))) {
             if (!command.title) continue
             const name = Object.keys(command.args ?? {}).find((n) => takes(command.args[n], item, ctx))
             if (!name || !list(item).every((each) => when.evaluate(command.when, lookup(ctx, each)))) continue
@@ -1876,18 +1881,21 @@ function create(host, options = {}) {
 
     // VS Code's `runCommands`: one after the other, until one fails. A program that ends with
     // another code than 0 has failed too. An item that one returns is for the next, as if it had been picked.
+    // It says itself whether it got to the end.
+    const FAILED = { code: 1 }
     async function runCommands({ commands: steps }) {
-        if (!Array.isArray(steps) || !steps.length) { host.alert("runCommands: there are no commands to run"); return }
+        if (!Array.isArray(steps) || !steps.length) { host.alert("runCommands: there are no commands to run"); return FAILED }
         let item
         for (const step of steps) {
             const id = step?.command ?? step
-            if (!commands.has(id)) { host.alert(`There is no command "${id}".`); return }
-            if (commands.get(id).keyOnly) { host.alert(`"${id}" works only as a key, not as a step of runCommands.`); return }
+            if (!commands.has(id)) { host.alert(`There is no command "${id}".`); return FAILED }
+            if (commands.get(id).keyOnly) { host.alert(`"${id}" works only as a key, not as a step of runCommands.`); return FAILED }
             if (id === "quickOpen" || id === "quickOpen.hide") { executeCommand(id, step.args); continue }
             const { done, result } = await call(id, step.args, item)
-            if (!done || (typeof result?.code === "number" && result.code !== 0)) return
+            if (!done || (typeof result?.code === "number" && result.code !== 0)) return FAILED
             item = typeof result?.kind === "string" ? result : undefined
         }
+        return undefined
     }
 
     /** Picks a row of the open list, by its place from 0 or the highlighted one. False when there is none. */

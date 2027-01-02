@@ -718,7 +718,7 @@ Needs Tailscale's command line tool: see tailscale.com/download.
 
 ### Tasks
 
-Runs tasks in the terminal: your own, from the file tasks.json beside settings.json, and those of a project, from its .vscode/tasks.json. The files have the same form as in VS Code. It asks before it runs a project's file that is new or has changed.
+Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. The right-click menu of other apps can offer them through a Quick Action. Also runs the tasks of a project, and asks before it runs a file that is new or has changed.
 
 ### Terminal
 
@@ -892,14 +892,6 @@ Goes to an open window. Moves and resizes the window in front: halves, thirds, f
 Lists the spaces of the window manager yabai and goes to the one you pick. yabai gives the list and does the switch.
 
 Needs yabai: see github.com/asmvik/yabai.
-
-### Your Actions
-
-Adds actions of your own for a text, a file or a link: open an address, run a command line or run a command. They come first when you press cmd+k on a row. One command puts them in the right-click menu of other apps, as a macOS Quick Action.
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `actions.own` |  | Your own actions, each with one of open, cmd and command. `${text}`, `${path}` and `${url}` are what the action is for, `${0}` is what match found and `${1}` its first group. |
 
 ### yt-dlp
 

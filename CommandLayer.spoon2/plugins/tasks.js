@@ -1,211 +1,425 @@
-// The tasks of tasks.json in the person's folder, in VS Code's shape, each run in the terminal.
+// Tasks in VS Code's form. Each of the person's own, in tasks.json, is a command: what its variables
+// name is an argument, so a task with `${file}` is offered on a file. Those of a project are a list.
 
 "use strict"
 
-const { parse } = require("../lib/jsonc.js")
-const { shellQuote, asker } = require("../lib/fill.js")
+const jsonc = require("../lib/jsonc.js")
+const { fill, fillArgs, asker, Left } = require("../lib/fill.js")
+const { slug, clausePattern } = require("../lib/slug.js")
+const { page, escapeHtml } = require("../lib/html.js")
+const { symbolFor } = require("./codicons.js")
+const lib = require("../lib/tasks.js")
 
 const FILE = "tasks.json"
-const TEMPLATE = `// Command Layer tasks, in the shape of VS Code's tasks.json:
-// { "label", "type": "shell" or "process", "command", "args", "options": { "cwd" } }.
+const TEMPLATE = `// Your own tasks, in the form of VS Code's tasks.json. Each is a command of Command Layer:
+// { "label", "type": "shell", "process", "npm", "open" or "commandLayer", "command", "args", "options": { "cwd", "env" } }
+// With \${file}, \${workspaceFolder}, \${selectedText} or \${url} in it, a task is offered for such an item.
 {
   "version": "2.0.0",
   "tasks": [
   ]
 }
 `
-
-// What only VS Code fills. A shell would read each as an empty text, and `rm -r ${workspaceFolder}/x`
-// would be another command.
-const EDITOR_VARIABLE = /\$\{(?:(?:fileW|w)orkspace(?:Folder(?:Basename)?|Root(?:FolderName)?)(?::[^}]*)?|file(?:Basename(?:NoExtension)?|Dirname(?:Basename)?|Extname)?|relativeFile(?:Dirname)?|lineNumber|columnNumber|selectedText|userHome|execPath|pathSeparator|defaultBuildTask|cwd|\/|(?:env|config|command|input):[^}]*)\}/
-
 const PROJECT_FILE = ".vscode/tasks.json"
+const EVENT = "commandlayer-context"
+// How often the launcher looks whether a terminal has reported.
+const LOOK_SECONDS = 0.5
+// Which program runs a script of package.json, by the lock file beside it, as VS Code finds it.
+const MANAGERS = { "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn", "bun.lockb": "bun", "bun.lock": "bun" }
 
-const isText = (value) => typeof value === "string" && value.trim() !== ""
+const SYMBOLS = { open: "link", commandLayer: "bolt" }
+const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
+const parentOf = (path) => path.slice(0, path.lastIndexOf("/")) || "/"
+const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
+const baseOf = (variable) => /^[\w]+/.exec(variable)?.[0] ?? ""
 
-const isVariables = (env) => typeof env === "object" && env !== null && Object.values(env).every((value) => typeof value === "string")
+/** Why a task does not run, for the person. */
+class Refusal extends Error {}
 
-// VS Code writes an argument as a text, or as { value, quoting }.
-const wordsOf = (task) => (task.args ?? []).map((arg) => String(typeof arg === "object" && arg ? arg.value : arg))
-
-/**
- * Says why a task cannot run here.
- * @param {any} task
- * @returns {string | null} Null for a task that can
- */
-function mistake(task) {
-    if (typeof task !== "object" || !task) return "is not an object"
-    if (!isText(task.label)) return "has no label"
-    if (task.type !== "shell" && task.type !== "process") return `has the type ${JSON.stringify(task.type)}; only shell and process run here`
-    if (!isText(task.command)) return "has no command"
-    if (task.args !== undefined && !Array.isArray(task.args)) return "has args that are not a list"
-    if (task.options?.env !== undefined && !isVariables(task.options.env)) return "has a value in options.env that is not a text"
-    if (task.dependsOn !== undefined) return "depends on other tasks, which only VS Code runs"
-    const variable = [task.command, ...wordsOf(task), String(task.options?.cwd ?? "")].map((text) => EDITOR_VARIABLE.exec(text)?.[0]).find(Boolean)
-    return variable ? `uses ${variable}, which only VS Code fills` : null
-}
-
-/**
- * Fills what a task of a project says about its folder, and what it asks for, as VS Code does.
- * @param {any} task
- * @param {string} folder
- * @param {string} home
- * @param {Record<string, string>} answers By the id of the input
- */
-function inFolder(task, folder, home, answers = {}) {
-    const values = { workspaceFolder: folder, workspaceFolderBasename: folder.slice(folder.lastIndexOf("/") + 1), cwd: folder, userHome: home, pathSeparator: "/", "/": "/" }
-    const filled = (text) => String(text).replace(/\$\{(?:input:([^}]+)|([\w/]+))\}/g, (hole, input, name) => (input ? answers[input] : Object.hasOwn(values, name) ? values[name] : undefined) ?? hole)
-    const { osx, ...rest } = task
-    const own = { ...rest, ...(typeof osx === "object" ? osx : {}) }
-    return {
-        ...own, command: isText(own.command) ? filled(own.command) : own.command,
-        ...(Array.isArray(own.args) ? { args: wordsOf(own).map(filled) } : {}),
-        options: { ...own.options, cwd: isText(own.options?.cwd) ? filled(own.options.cwd) : folder },
-    }
-}
-
-/**
- * Gives a task as the arguments of `terminal.run`. A shell task's command is shell text, with
- * each argument one quoted word after it; a process task is words alone.
- * @param {any} task
- */
-function runArgs(task) {
-    const words = wordsOf(task)
-    const cmd = task.type === "process" ? [task.command, ...words] : [task.command, ...words.map(shellQuote)].join(" ")
-    const env = Object.entries(task.options?.env ?? {}).map(([name, value]) => `${name}=${value}`)
-    return {
-        // `env` and not `export`, which not every shell a person can choose has.
-        cmd: env.length ? ["/usr/bin/env", ...env, ...(Array.isArray(cmd) ? cmd : ["/bin/zsh", "-c", cmd])] : cmd,
-        target: isText(task.options?.cwd) ? task.options.cwd : undefined,
-        title: `Task: ${task.label}`,
-    }
+// What an item is to a task, by what the task needs.
+const ITEMS = {
+    file: { spec: { kind: "file", pick: "files", current: "currentFile", preferCurrent: true, placeholder: "Which file" }, field: "path" },
+    folder: { spec: { kind: ["project", "folder"], pick: "projects", current: "finderSelection", preferCurrent: true, placeholder: "Which project or folder" }, field: "path" },
+    link: { spec: { kind: ["tab", "url"], pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, placeholder: "Which page" }, field: "url" },
+    text: { spec: { kind: ["text", "shellLine"], current: "wholeSelectedText", preferCurrent: true, optional: true }, field: "text" },
 }
 
 function plugin(cl) {
-    /** @type {{ text: string | null, tasks: any[] }} */
-    let last = { text: null, tasks: [] }
+    let disposed = false
 
-    // Checked again only when the text is another one, so a mistake is one problem.
-    function read() {
-        const text = cl.host.readUserFile(FILE)
-        if (text === last.text) return last.tasks
-        last = { text, tasks: [] }
-        const { value, error } = parse(text ?? "")
-        if (error) { cl.problem(`${FILE} does not parse: ${error}`); return last.tasks }
-        if (value === undefined || value === null) return last.tasks
-        if (!Array.isArray(value.tasks)) { cl.problem(`${FILE} has no list of tasks`); return last.tasks }
-        const labels = new Set()
-        for (const [index, task] of value.tasks.entries()) {
-            const wrong = mistake(task) ?? (labels.has(task.label) ? "has the label of an earlier task" : null)
-            if (wrong) { cl.problem(`${FILE}: task ${index + 1} ${wrong}, so it was left out`); continue }
-            labels.add(task.label)
-            last.tasks.push(task)
+    // ----- running -----
+
+    const wait = (seconds) => new Promise((resolve) => { cl.host.after(seconds, () => resolve(undefined)) })
+
+    // The folder of a file's project: the nearest one that VS Code or git knows.
+    function projectOf(path) {
+        for (let folder = parentOf(path); folder !== "/"; folder = parentOf(folder)) {
+            if ([".vscode", ".git"].some((name) => cl.host.fs.exists(`${folder}/${name}`))) return folder
         }
-        return last.tasks
+        return parentOf(path)
     }
+
+    // What the variables stand for. Everything is read before the first question, which changes what is in front.
+    async function valuesOf(all, { file, folder, text, url, match }, ctx, isOwn) {
+        const values = new Map(Object.entries({ userHome: cl.host.home, pathSeparator: "/", "/": "/" }))
+        const set = (more) => { for (const [name, value] of Object.entries(more)) if (value !== undefined) values.set(name, value) }
+        const inside = folder ?? (file && projectOf(file))
+        if (inside) set({ workspaceFolder: inside, workspaceRoot: inside, cwd: inside, workspaceFolderBasename: nameOf(inside), workspaceRootFolderName: nameOf(inside) })
+        if (file) {
+            const name = nameOf(file)
+            const [, base, extension] = /^(.+?)(\.[^.]*)?$/s.exec(name) ?? [name, name, ""]
+            const relative = file.startsWith(`${inside}/`) ? file.slice(inside.length + 1) : file
+            set({
+                file, fileBasename: name, fileBasenameNoExtension: base, fileExtname: extension ?? "", fileDirname: parentOf(file), fileDirnameBasename: nameOf(parentOf(file)),
+                fileWorkspaceFolder: inside, relativeFile: relative, relativeFileDirname: relative.includes("/") ? parentOf(relative) : ".",
+            })
+        }
+        set({ selectedText: text, url })
+        if (match) set(Object.fromEntries([...[...match].map((part, index) => [String(index), part ?? ""]), ...Object.entries(match.groups ?? {})]))
+        const keys = isOwn ? ["date", ...cl.getContextKeys()] : []
+        const read = (key) => values.has(key) ? values.get(key) : cl.contextValue(ctx, key)
+        for (const name of new Set(all.flatMap(lib.textsOf).flatMap(lib.holesIn))) {
+            if (values.has(name) || name.startsWith("input:")) continue
+            if (name.startsWith("env:")) {
+                const value = cl.host.env(name.slice(4))
+                if (value === undefined || value === null) throw new Refusal(`Hammerspoon has no variable ${name.slice(4)}. In a command line, write \${${name.slice(4)}} for the shell`)
+                values.set(name, value)
+            } else if (keys.includes(baseOf(name)) || values.has(baseOf(name))) values.set(name, await fill(`\${${name}}`, read))
+        }
+        return values
+    }
+
+    // A script of package.json as the program that runs it.
+    function withProgram(entry, folder) {
+        if (entry.type !== "npm") return entry
+        const within = [folder, entry.folder].filter(Boolean).join("/")
+        const lock = Object.keys(MANAGERS).find((name) => cl.host.fs.exists(`${within}/${name}`))
+        return { ...entry, command: lock ? MANAGERS[lock] : "npm", args: ["run", entry.script, ...entry.args], cwd: within }
+    }
+
+    function folderFor(cwd, folder) {
+        if (!cwd) return folder ?? cl.host.home
+        return /^[/~]/.test(cwd) || !folder ? cl.host.expand(cwd) : `${folder}/${cwd}`
+    }
+
+    const isInTerminal = (entry) => !["open", "commandLayer"].includes(entry.type) && entry.reveal === "always"
+
+    /**
+     * Runs a task after those it depends on.
+     * @param {any} entry
+     * @param {{ byLabel: Map<string, any>, values: Map<string, string>, folder?: string, ctx: any }} how
+     */
+    async function runAll(entry, { byLabel, values, folder, ctx }) {
+        /** @type {Map<string, Promise<boolean>>} Each runs once, whoever waits for it */
+        const started = new Map()
+        const others = (each) => each.dependsOn.map((label) => byLabel.get(label))
+        // Several that do not run in sequence are one step, which starts them together.
+        const stepsOf = (each) => [
+            ...(each.isSequence || each.dependsOn.length < 2 ? others(each).flatMap(stepsOf) : [others(each)]),
+            ...(lib.hasWork(each) ? [each] : []),
+        ]
+        const prepared = (each) => {
+            const made = withProgram(each, folder ?? (each.type === "npm" ? cl.host.expand(lib.filledPlain(each.cwd ?? "", values)) : undefined))
+            const run = lib.work(made, values)
+            return { label: each.label, run, folder: folderFor(run.cwd, folder) }
+        }
+
+        async function inTerminal(group, isLast) {
+            const steps = group.map(prepared)
+            const last = group.at(-1)
+            const title = `Task: ${last.label}`
+            const how = { ...(last.close ? { keepOpen: false } : {}), ...(group.some((each) => each.isNewWindow) ? { newWindow: true } : {}) }
+            if (isLast && steps.length === 1) {
+                const [{ run, folder: target }] = steps
+                const isPlain = !run.shell && !Object.keys(run.env).length
+                return (await cl.executeCommand("terminal.run", { cmd: isPlain ? run.cmd : lib.programOf(run), target, title, ...how }))?.code ? false : true
+            }
+            const place = isLast ? "" : (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-task"])).stdout.trim()
+            if (!isLast && !place) throw new Refusal("there is no temporary folder")
+            const report = `${place}/code`
+            const begun = await cl.executeCommand("terminal.run", { cmd: ["/bin/zsh", "-lc", lib.scriptOf(steps, isLast ? undefined : report)], target: steps[0].folder, title, ...how })
+            if (begun?.code) return false
+            if (isLast) return true
+            // A terminal does not say when a program has ended, so the program writes it down.
+            let code = null
+            while (!disposed && !code) {
+                await wait(LOOK_SECONDS)
+                code = cl.host.fs.read(report)?.trim()
+            }
+            if (disposed) return false
+            await cl.exec("/bin/rm", ["-r", place])
+            return code === "0"
+        }
+
+        async function inBackground(each) {
+            const { run, folder: cwd } = prepared(each)
+            const argv = Array.isArray(run.cmd) ? run.cmd : [run.shell?.executable ?? "/bin/zsh", ...(run.shell?.args ?? ["-lc"]), run.cmd]
+            const result = await cl.exec(argv[0], argv.slice(1), { cwd, env: run.env })
+            if (result.code === 0) {
+                const said = lastLine(result.stdout)
+                if (said) cl.alert(`${each.label}: ${said}`)
+                return true
+            }
+            cl.alert(`Failed: ${each.label}`)
+            cl.log("error", `${each.label}: ${result.stderr}`)
+            if (each.reveal === "silent") await cl.executeCommand("webview.open", { html: page(`<pre>${escapeHtml(`${result.stdout}${result.stderr}`.trim() || "It said nothing.")}</pre>`), title: each.label })
+            return false
+        }
+
+        async function inLauncher({ label, type, command, args }) {
+            const read = (key) => values.has(key) ? values.get(key) : cl.contextValue(ctx, key)
+            const plain = (value) => lib.mapTexts(value, (text) => text.replace(/\$\{(env:[^}]*|\/)\}/g, (hole, name) => values.get(name) ?? hole))
+            if (type === "commandLayer") {
+                const step = { command, args: await fillArgs(command, plain(args), Object.fromEntries(values), read) }
+                return !(await cl.executeCommand("runCommands", { commands: [step] }))?.code
+            }
+            // In an address each value is one part of it; a path or an address alone is taken as it is.
+            const target = plain(command).trim()
+            const isAlone = /^\$\{[^{}]*\}$/.test(target)
+            const result = await cl.executeCommand("system.open", { target: await fill(target, read, isAlone || !/^[a-z][a-z\d+.-]*:/i.test(target) ? String : encodeURIComponent), title: label })
+            return !result?.code
+        }
+
+        async function runSteps(steps, isLast) {
+            for (let i = 0; i < steps.length; i++) {
+                const step = steps[i]
+                if (Array.isArray(step)) {
+                    const done = await Promise.all(step.map((each) => runSteps(stepsOf(each), isLast && i === steps.length - 1)))
+                    if (done.includes(false)) return false
+                    continue
+                }
+                let ends = started.get(step.label)
+                if (!ends) {
+                    const group = [step]
+                    // Those that follow each other in a terminal share its window.
+                    while (isInTerminal(step) && i + 1 < steps.length && !Array.isArray(steps[i + 1]) && isInTerminal(steps[i + 1]) && !started.has(steps[i + 1].label)) {
+                        const next = steps[++i]
+                        if (!group.includes(next)) group.push(next)
+                    }
+                    ends = isInTerminal(step) ? inTerminal(group, isLast && i === steps.length - 1)
+                        : ["open", "commandLayer"].includes(step.type) ? inLauncher(step) : inBackground(step)
+                    for (const each of group) started.set(each.label, ends)
+                    const ok = await ends
+                    if (!ok && (group.length > 1 || entry !== step) && !disposed) cl.alert(`"${entry.label}" did not run to its end`)
+                    if (!ok) return false
+                } else if (!await ends) return false
+            }
+            return true
+        }
+        return runSteps(stepsOf(entry), true)
+    }
+
+    /** Runs a task with what it needs, and says why when it cannot. Gives a code when it fails, so that what follows stops. */
+    async function start(entry, { byLabel, inputs, given, ctx, folder, isOwn }) {
+        const { all } = lib.withDependencies(entry, byLabel)
+        const needs = lib.needsOf(all)
+        try {
+            const text = given.text ?? (needs.text && !isOwn ? await cl.contextValue(ctx, "wholeSelectedText") : undefined)
+            const found = { folder, file: given.file?.path ?? given.file, text: text?.text ?? text, url: given.link?.url ?? given.link }
+            for (const key of ["file", "folder"]) if (typeof found[key] === "string") found[key] = cl.host.expand(found[key])
+            if (needs.text && typeof found.text !== "string") throw new Refusal("no text is selected")
+            const subject = found.file ?? found.url ?? found.text ?? found.folder
+            const match = entry.match === undefined ? undefined : new RegExp(entry.match, "u").exec(subject ?? "")
+            if (match === null) throw new Refusal(`it is only for what fits ${entry.match}`)
+            const values = await valuesOf(all, { ...found, match }, ctx, isOwn)
+            const answers = needs.inputs.length ? await asker(cl, entry.label)(lib.questionsFor(needs.inputs, inputs)) : {}
+            if (!answers) return { code: 1 }
+            const filled = new Map([...byLabel].map(([label, each]) => [label, lib.answered(each, answers)]))
+            return await runAll(filled.get(entry.label), { byLabel: filled, values, folder, ctx }) ? undefined : { code: 1 }
+        } catch (error) {
+            if (error instanceof Left) return { code: 1 }
+            cl.alert(`"${entry.label}" did not run: ${error.message}`)
+            return { code: 1 }
+        }
+    }
+
+    // ----- the person's own -----
+
+    function readOwn() {
+        const { value, error } = jsonc.parse(cl.host.readUserFile?.(FILE) ?? "")
+        if (error) { cl.problem(`${FILE}, ${error}`); return { tasks: [], inputs: [] } }
+        const { tasks, inputs, mistakes } = lib.readTasks(value, { isOwn: true })
+        for (const mistake of mistakes) cl.problem(`${FILE}${/^the field/.test(mistake) ? ":" : ""} ${mistake}`)
+        for (const [index, { label, type, cwd, wrong, unused }] of tasks.entries()) {
+            const place = `${FILE}: task ${index + 1}${label ? ` "${label}"` : ""}`
+            const without = type === "npm" && !wrong && !cwd ? "needs options.cwd, the folder of its package.json" : wrong
+            tasks[index].wrong = without
+            if (without) cl.problem(`${place} ${without}, so it was left out`)
+            else if (unused.length) cl.problem(`${place}: ${unused.join(", ")} ${unused.length > 1 ? "have" : "has"} no effect here`)
+        }
+        return { tasks: tasks.filter((entry) => !entry.wrong), inputs }
+    }
+    const own = readOwn()
+    const ownByLabel = new Map(own.tasks.map((entry) => [entry.label, entry]))
+
+    function commandOf(entry, id) {
+        const needs = lib.needsOf(lib.withDependencies(entry, ownByLabel).all)
+        const names = Object.keys(ITEMS).filter((name) => needs[name] && !(name === "folder" && needs.file))
+        const args = Object.fromEntries(names.map((name, index) => {
+            const { spec, field } = ITEMS[name]
+            return [name, index === 0 && entry.match !== undefined ? { ...spec, when: `${field} =~ /${clausePattern(entry.match)}/u` } : spec]
+        }))
+        return {
+            id, ...(entry.isHidden ? {} : { title: entry.label }), first: true, keywords: ["task"], when: entry.when, args,
+            icon: { symbol: (entry.icon && symbolFor(entry.icon)) ?? SYMBOLS[entry.type] ?? "play" },
+            run: (given, ctx) => start(entry, { byLabel: ownByLabel, inputs: own.inputs, given, ctx, isOwn: true, folder: given.folder ? cl.host.expand(given.folder.path ?? given.folder) : undefined }),
+        }
+    }
+
+    const lineOf = (entry) => entry.detail ?? (entry.type === "npm" ? `npm run ${entry.script}` : entry.type === undefined ? entry.dependsOn.join(", ")
+        : [entry.command, ...(Array.isArray(entry.args) ? entry.args.map((arg) => arg.value ?? arg) : [])].join(" "))
 
     // ----- the tasks of a project -----
 
     const pathOf = (project) => typeof project === "string" ? cl.host.expand(project) : project?.path
     const textOf = (folder) => cl.host.fs.read(`${folder}/${PROJECT_FILE}`)
-    const inputsOf = (task) => [...new Set([...JSON.stringify(task).matchAll(/\$\{input:([^}]+)\}/g)].map((found) => found[1]))]
 
     function projectFile(folder) {
-        const { value, error } = parse(textOf(folder) ?? "")
-        return error || !Array.isArray(value?.tasks) ? { tasks: [], inputs: [] } : { tasks: value.tasks.filter((task) => isText(task?.label)), inputs: Array.isArray(value.inputs) ? value.inputs : [] }
+        const { value, error } = jsonc.parse(textOf(folder) ?? "")
+        const { tasks, inputs } = error ? { tasks: [], inputs: [] } : lib.readTasks(value, { isOwn: false })
+        return { tasks: tasks.filter((entry) => entry.label), inputs, byLabel: new Map([...tasks].reverse().map((entry) => [entry.label, entry])) }
     }
 
-    const lineOf = (task) => [task.command, ...wordsOf(task)].join(" ")
+    const needsFile = (entry, byLabel) => !entry.wrong && lib.needsOf(lib.withDependencies(entry, byLabel).all).file
 
-    function projectRows({ project }) {
-        const folder = pathOf(project)
-        return projectFile(folder).tasks.map((task) => {
-            const here = inFolder(task, folder, cl.host.home, Object.fromEntries(inputsOf(task).map((id) => [id, "…"])))
-            const wrong = mistake(here)
-            return { label: task.label, value: task.label, enabled: !wrong, description: wrong ? `It ${wrong}` : lineOf(here), icon: { symbol: "play" }, key: `task:${folder}:${task.label}` }
+    function projectRows(folder, isShown = (/** @type {any} */ _entry, /** @type {any} */ _byLabel) => true) {
+        const { tasks, byLabel } = projectFile(folder)
+        const values = new Map(Object.entries({ workspaceFolder: folder, workspaceFolderBasename: nameOf(folder), cwd: folder, userHome: cl.host.home }))
+        return tasks.filter((entry) => !entry.isHidden && isShown(entry, byLabel)).map((entry) => {
+            const line = lib.filledPlain(lineOf(entry).replace(/\$\{input:[^}]*\}/g, "…"), values)
+            return {
+                label: entry.label, value: entry.label, enabled: !entry.wrong, icon: { symbol: (entry.icon && symbolFor(entry.icon)) ?? "play" }, key: `task:${folder}:${entry.label}`,
+                description: entry.wrong ? `It ${entry.wrong}` : [line, entry.unused.length && `without ${entry.unused.join(", ")}`].filter(Boolean).join(" · "),
+            }
         })
-    }
-
-    // Asks what the task asks for. Null when a question was left, or cannot be asked here.
-    async function answersFor(task, inputs) {
-        const questions = []
-        for (const id of inputsOf(task)) {
-            const input = inputs.find((each) => each?.id === id)
-            const options = input?.type === "pickString" && Array.isArray(input.options) ? input.options.map((option) => typeof option === "object" ? option : { label: String(option), value: option }) : undefined
-            if (input?.type !== "promptString" && !options) { cl.alert(`"${task.label}" asks for "${id}", which only VS Code can ask`); return null }
-            questions.push({ name: id, placeholder: input.description ?? id, options })
-        }
-        const answers = await asker(cl, task.label)(questions)
-        return answers ? Object.fromEntries(Object.entries(answers).map(([id, answer]) => [id, String(answer)])) : null
     }
 
     // The file as it was when the person was asked, so that another one is not run on that answer.
     let asked = null
 
-    const trustQuestion = ({ project, task }) => {
-        const folder = pathOf(project)
+    const trustQuestion = (folder, label) => {
         const text = textOf(folder)
         asked = text
         if (text === null || cl.host.trust.has(folder, text)) return null
-        const found = projectFile(folder).tasks.find((each) => each.label === task)
-        return `Trust the tasks of ${folder.slice(folder.lastIndexOf("/") + 1)}? This one runs: ${found ? lineOf(found) : task}`
+        const { byLabel } = projectFile(folder)
+        const found = byLabel.get(label)
+        const all = found && !found.wrong ? lib.withDependencies(found, byLabel).all.filter(lib.hasWork) : []
+        return `Trust the tasks of ${nameOf(folder)}? This one runs: ${all.length ? all.map((entry) => lineOf({ ...entry, detail: undefined })).join("; ") : label}`
     }
 
-    async function runProjectTask({ project, task: label }) {
-        const folder = pathOf(project)
+    async function runProjectTask(/** @type {{ folder: string, label: string, file?: string }} */ { folder, label, file }, ctx) {
         const text = textOf(folder)
-        const { tasks, inputs } = projectFile(folder)
-        const task = tasks.find((each) => each.label === label)
-        if (!task) { cl.alert(`There is no task "${label}" in ${PROJECT_FILE}`); return undefined }
-        if (text !== asked) { cl.alert(`${PROJECT_FILE} has just changed. Run the task again`); return undefined }
+        const { inputs, byLabel } = projectFile(folder)
+        const entry = byLabel.get(label)
+        if (!entry) { cl.alert(`There is no task "${label}" in ${PROJECT_FILE}`); return { code: 1 } }
+        if (text !== asked) { cl.alert(`${PROJECT_FILE} has just changed. Run the task again`); return { code: 1 } }
         cl.host.trust.add(folder, text)
-        const answers = await answersFor(task, inputs)
-        if (!answers) return undefined
-        const here = inFolder(task, folder, cl.host.home, answers)
-        const wrong = mistake(here)
-        if (wrong) { cl.alert(`"${label}" ${wrong}`); return undefined }
-        return cl.executeCommand("terminal.run", runArgs(here))
+        if (entry.wrong) { cl.alert(`"${label}" ${entry.wrong}`); return { code: 1 } }
+        if (!file && needsFile(entry, byLabel)) return cl.executeCommand("tasks.runProjectTaskOnFile", { task: label, project: folder })
+        return start(entry, { byLabel, inputs, given: { file }, ctx, folder, isOwn: false })
     }
 
-    const rows = () => read().map((task) => ({
-        kind: "task", id: task.label, label: task.label, description: `Task · ${[task.command, ...wordsOf(task)].join(" ")}`,
-        icon: { symbol: "play" }, command: "tasks.runTask", args: { task: { kind: "task", id: task.label, label: task.label } },
-    }))
+    // VS Code's build or test task of a project: the default one, or the only one, or the one that is picked.
+    const groupCommand = (id, title, group) => ({
+        id, title, category: "Tasks", icon: { symbol: group === "build" ? "hammer" : "checkmark.circle" }, args: { project: PROJECT },
+        run: async ({ project }) => {
+            const folder = pathOf(project)
+            const all = projectFile(folder).tasks.filter((entry) => entry.group === group && !entry.wrong)
+            const chosen = all.find((entry) => entry.isDefault) ?? (all.length === 1 ? all[0] : undefined)
+            if (!all.length) { cl.alert(`No ${group} task in ${PROJECT_FILE}`); return { code: 1 } }
+            const label = chosen?.label ?? await cl.executeCommand("quickOpen.input", { placeholder: `Which ${group} task`, options: all.map((entry) => entry.label) })
+            return label === undefined ? { code: 1 } : cl.executeCommand("tasks.runProjectTask", { project, task: label })
+        },
+    })
+    const PROJECT = { kind: ["project", "folder"], pick: "projects", placeholder: "A task of which project" }
+
+    const openOwn = () => {
+        if (cl.host.readUserFile(FILE) === null) cl.host.writeUserFile(FILE, TEMPLATE)
+        return cl.host.open(`${cl.host.userDir()}/${FILE}`, { text: true })
+    }
+
+    const fixed = [
+        {
+            id: "tasks.runTask", title: "Run My Task…", category: "Tasks", icon: { symbol: "play" },
+            args: { task: { kind: "task", pick: "tasks", placeholder: "Which task", empty: `No tasks in ${FILE}` } },
+            // A keybinding names a task by its label, as in VS Code.
+            run: ({ task }) => {
+                const label = typeof task === "string" ? task : task?.id
+                const id = ids.get(label)
+                if (!id) { cl.alert(`There is no task "${label}"`); return { code: 1 } }
+                return cl.executeCommand(id)
+            },
+        },
+        {
+            id: "tasks.runProjectTask", title: "Run Project Task…", category: "Tasks", icon: { symbol: "play" },
+            args: { project: PROJECT, task: { options: ({ project }) => projectRows(pathOf(project)), placeholder: "Which task", empty: `No tasks in ${PROJECT_FILE}` } },
+            confirm: ({ project, task }) => trustQuestion(pathOf(project), task),
+            run: ({ project, task }, ctx) => runProjectTask({ folder: pathOf(project), label: task }, ctx),
+        },
+        {
+            id: "tasks.runProjectTaskOnFile", title: "Run Project Task on File…", category: "Tasks", icon: { symbol: "play" },
+            args: {
+                file: { ...ITEMS.file.spec, when: "hasProjectTasks" },
+                task: { options: ({ file, project }) => projectRows(project ?? projectOf(pathOf(file)), needsFile), placeholder: "Which task", empty: `No task for a file in ${PROJECT_FILE}` },
+            },
+            confirm: ({ file, project, task }) => trustQuestion(project ?? projectOf(pathOf(file)), task),
+            run: ({ file, project, task }, ctx) => runProjectTask({ folder: project ?? projectOf(pathOf(file)), label: task, file: pathOf(file) }, ctx),
+        },
+        groupCommand("tasks.runBuildTask", "Run Build Task…", "build"),
+        groupCommand("tasks.runTestTask", "Run Test Task…", "test"),
+        { id: "tasks.openUserTasks", title: "Open User Tasks", category: "Tasks", icon: { symbol: "gearshape" }, run: openOwn },
+        {
+            id: "tasks.addToRightClickMenu", title: "Add to the Right-Click Menu", category: "Tasks", icon: { symbol: "plus" },
+            confirm: "Add “Command Layer…” to the right-click menu for text and files? It makes two Quick Actions in ~/Library/Services.",
+            run: () => {
+                const problem = cl.host.quickActions.add(EVENT)
+                cl.alert(problem ?? "Added. It can take a moment to appear in an app's right-click menu, under Services")
+            },
+        },
+    ]
+
+    /** @type {Map<string, string>} The id of each own task, by its label */
+    const ids = new Map()
+    const taken = new Map(fixed.map(({ id }) => [id, "a command of the launcher"]))
+    const commands = own.tasks.flatMap((entry) => {
+        const id = `tasks.${slug(entry.label)}`
+        if (id === "tasks." || taken.has(id)) { cl.problem(`${FILE}: "${entry.label}" ${id === "tasks." ? "needs a letter or a digit" : `would be ${id}, as ${taken.get(id)}`}, so it was left out`); return [] }
+        taken.set(id, `"${entry.label}"`)
+        ids.set(entry.label, id)
+        return [commandOf(entry, id)]
+    })
+
+    // A right-click entry opens this address. It carries nothing and only shows the Context list, so
+    // a page that opened it could do no more than that.
+    cl.host.after?.(0, () => {
+        if (disposed || cl.setting("enabled") !== true) return
+        cl.host.urlEvents?.bind(EVENT, () => { if (!disposed) cl.executeCommand("quickOpen", { query: "context " }) })
+        const known = new Set(cl.getCommands().map(({ id }) => id))
+        for (const { label, type, command } of own.tasks) if (type === "commandLayer" && !known.has(command)) cl.problem(`${FILE}: "${label}": there is no command "${command}"`)
+    })
 
     return {
         name: "tasks", displayName: "Tasks",
-        description: "Runs tasks in the terminal: your own, from the file tasks.json beside settings.json, and those of a project, from its .vscode/tasks.json. The files have the same form as in VS Code. It asks before it runs a project's file that is new or has changed.",
-        links: { "VS Code": "https://code.visualstudio.com/docs/debugtest/tasks" },
-        commands: [
-            {
-                id: "tasks.runTask", title: "Run Task", category: "Tasks", icon: { symbol: "play" },
-                args: { task: { kind: "task", pick: "tasks", placeholder: "Which task", empty: `No tasks in ${FILE}` } },
-                // A keybinding names a task by its label.
-                run: ({ task }) => {
-                    const label = typeof task === "string" ? task : task?.id
-                    const found = read().find((each) => each.label === label)
-                    if (!found) { cl.alert(`There is no task "${label}"`); return undefined }
-                    return cl.executeCommand("terminal.run", runArgs(found))
-                },
+        description: "Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. The right-click menu of other apps can offer them through a Quick Action. Also runs the tasks of a project, and asks before it runs a file that is new or has changed.",
+        endedSettings: { "actions.own": "each action is a task in tasks.json now. Write its title as label, and cmd as a command of the type shell" },
+        links: { "VS Code's form": "https://code.visualstudio.com/docs/debugtest/tasks", "Quick Action": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-on-mac-mchl97ff9142/mac" },
+        commands: [...fixed, ...commands],
+        sources: {
+            tasks: {
+                mode: "list", kinds: ["task"],
+                rows: () => own.tasks.filter((entry) => !entry.isHidden && ids.has(entry.label)).map((entry) => ({
+                    kind: "task", id: entry.label, label: entry.label, description: lineOf(entry), icon: { symbol: (entry.icon && symbolFor(entry.icon)) ?? SYMBOLS[entry.type] ?? "play" }, command: ids.get(entry.label),
+                })),
             },
-            {
-                id: "tasks.runProjectTask", title: "Run Task…", category: "Project", icon: { symbol: "play" },
-                args: {
-                    project: { kind: ["project", "folder"], pick: "projects", placeholder: "A task of which project" },
-                    task: { options: projectRows, placeholder: "Which task", empty: `No tasks in ${PROJECT_FILE}` },
-                },
-                confirm: trustQuestion, run: runProjectTask,
-            },
-            {
-                id: "tasks.openUserTasks", title: "Open User Tasks", category: "Tasks", icon: { symbol: "gearshape" },
-                run: () => {
-                    if (cl.host.readUserFile(FILE) === null) cl.host.writeUserFile(FILE, TEMPLATE)
-                    return cl.host.open(`${cl.host.userDir()}/${FILE}`, { text: true })
-                },
-            },
-        ],
-        sources: { tasks: { mode: "list", kinds: ["task"], pickers: ["root"], rows } },
+        },
+        context: {
+            hasProjectTasks: { item: true, get: (ctx, item) => item?.kind === "file" && typeof item.path === "string" && cl.host.fs.exists(`${projectOf(item.path)}/${PROJECT_FILE}`) },
+        },
+        dispose() {
+            disposed = true
+            cl.host.urlEvents?.unbind(EVENT)
+        },
     }
 }
 
-module.exports = Object.assign(plugin, { mistake, runArgs, inFolder })
+module.exports = plugin

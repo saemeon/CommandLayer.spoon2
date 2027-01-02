@@ -10,8 +10,8 @@ const CONTEXT_TYPES = { title: "string", hint: "string", command: "string", args
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "needed", "typedKind", "dispose"],
-    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "run", "released"],
+    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "endedSettings", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "needed", "typedKind", "dispose"],
+    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "first", "run", "released"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "canPickMany", "title", "placeholder", "empty"],
     panel: ["title", "description", "prefix", "placeholder", "root", "icon", "value", "refresh", "every", "presenter", "items"],
     source: ["mode", "rows", "kinds", "pickers", "inFirstList", "uses", "delay"],
@@ -23,7 +23,7 @@ const FIELDS = {
 
 // The parts of a declaration that hold more than one thing, and how.
 const LISTS = ["commands", "pickers", "presets"]
-const OBJECTS = ["links", "configuration", "configurationDefaults", "sources", "presenters", "rankers", "previews", "iconThemes", "context", "panel"]
+const OBJECTS = ["links", "configuration", "configurationDefaults", "endedSettings", "sources", "presenters", "rankers", "previews", "iconThemes", "context", "panel"]
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
 
 /**

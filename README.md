@@ -167,7 +167,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [Terminal](docs/reference.md#terminal): open folders and run commands in the terminal you use
 - [WezTerm](docs/reference.md#wezterm): go to a pane
 - [Zellij](docs/reference.md#zellij): go to a session, make, kill and delete one
-- [Tasks](docs/reference.md#tasks): your tasks, and those of a project, in VS Code's format
+- [Tasks](docs/reference.md#tasks): commands of your own, also for a file, a text or a link, and the tasks of a project, in VS Code's format
 - [SSH Hosts](docs/reference.md#ssh-hosts): connect in the terminal or the editor
 - [Docker](docs/reference.md#docker): start, stop and remove containers, logs, a shell
 - [Homebrew](docs/reference.md#homebrew): install, search, update
@@ -201,7 +201,6 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [AppleScript](docs/reference.md#applescript): a row for a script
 - [Shortcuts](docs/reference.md#shortcuts): run a shortcut of Apple's app
 - [Raycast](docs/reference.md#raycast): run Raycast's commands and your script commands
-- [Your Actions](docs/reference.md#your-actions): your own actions for a text, a file or a link
 - [Hammerspoon](docs/reference.md#hammerspoon): reload it, open its console
 - [URL Handler](docs/reference.md#url-handler): a link runs a command, for a Stream Deck or a shortcut
 - [Fortune](docs/reference.md#fortune): a random saying

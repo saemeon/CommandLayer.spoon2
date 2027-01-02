@@ -42,12 +42,12 @@ async function refresh() {
     asked = answer.state
     const { title, fields } = JSON.parse(answer.state)
     document.querySelector("h1").textContent = title
-    document.getElementById("fields").replaceChildren(...fields.map(({ label, options }) => {
+    document.getElementById("fields").replaceChildren(...fields.map(({ label, options, value, optional }) => {
         const line = document.createElement("label")
         const input = document.createElement(options ? "select" : "input")
-        input.required = true
+        input.required = !optional
         if (options) input.append(...options.map((option, index) => new Option(option, String(index))))
-        else input.autocomplete = "off"
+        else { input.autocomplete = "off"; input.value = value ?? "" }
         line.append(label, input)
         return line
     }))

@@ -3,121 +3,256 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { execFileSync } = require("node:child_process")
+const fs = require("node:fs")
+const os = require("node:os")
+const path = require("node:path")
 const { setup, tick, plugin } = require("./fakehost.js")
 const { commandLine } = require("../CommandLayer.spoon2/plugins/terminal.js")
+const lib = require("../CommandLayer.spoon2/lib/tasks.js")
 
 const TASKS = `{
   // as VS Code writes it
   "version": "2.0.0",
   "tasks": [
-    { "label": "Build", "type": "shell", "command": "make -j4 | tee log", "args": ["it's", { "value": "a b", "quoting": "strong" }], "options": { "cwd": "~/Git/thing" } },
-    { "label": "Test", "type": "process", "command": "npm", "args": ["test"] },
+    { "label": "Build", "type": "shell", "command": "make", "args": ["-j4", "it is", { "value": "a b", "quoting": "escape" }], "options": { "cwd": "~/Git/thing" } },
+    { "label": "Run Tests", "type": "process", "command": "npm", "args": ["test"] },
   ],
 }`
 
-function launcher(text = TASKS) {
+const settled = async () => { for (let i = 0; i < 12; i++) await tick() }
+
+// The terminal runs a command line for real when `real` is given, and reports as a window would.
+function launcher(text = TASKS, { real = false, files = {}, env = {} } = {}) {
     const calls = []
-    const files = { "tasks.json": text }
-    const terminal = () => ({ name: "terminal", commands: [{ id: "terminal.run", run: (args) => { calls.push(["terminal.run", args]) } }] })
-    const made = setup([plugin("workbench"), terminal, plugin("tasks")], {
+    const said = []
+    const user = { "tasks.json": typeof text === "object" && text ? JSON.stringify(text) : text }
+    const terminal = () => ({ name: "terminal", commands: [{ id: "terminal.run", run: (args) => {
+        calls.push(["terminal.run", args])
+        if (!real) return
+        try { said.push(execFileSync("/bin/sh", ["-c", commandLine(args.cmd)], { encoding: "utf8" })) } catch (error) { said.push(error.stdout) }
+    } }] })
+    const others = () => ({ name: "others", commands: [{ id: "others.note", run: (args) => { calls.push(["others.note", args]) } }, { id: "others.fail", run: () => ({ code: 3 }) }] })
+    const made = setup([plugin("workbench"), terminal, others, plugin("tasks")], {
         services: {
-            userDir: () => "/me/user",
-            readUserFile: (name) => files[name] ?? null,
-            writeUserFile: (name, content) => { files[name] = content },
+            userDir: () => "/me/user", home: os.tmpdir(), expand: (each) => each.replace(/^~/, "/me"), env: (name) => env[name],
+            readUserFile: (name) => user[name] ?? null, writeUserFile: (name, content) => { user[name] = content },
             open: async (target, options) => { calls.push(["open", target, options]); return { code: 0 } },
+            after: (seconds, run) => { setImmediate(run) },
+            fs: { exists: (each) => each in files || fs.existsSync(each), read: (each) => files[each] ?? (fs.existsSync(each) ? fs.readFileSync(each, "utf8") : null) },
         },
     })
+    if (real) made.host.answers = (command, args, options) => {
+        try { return { stdout: execFileSync(command, args, { encoding: "utf8", env: { ...process.env, ...options?.env }, stdio: "pipe" }) } } catch (error) { return { code: error.status ?? 1, stdout: error.stdout ?? "", stderr: error.stderr ?? "" } }
+    }
     const mistakes = () => made.kernel.getProblems().map((problem) => problem.message)
-    return Object.assign(made, { calls, files, mistakes })
+    const run = async (task) => { const result = await made.kernel.executeCommand("tasks.runTask", { task }); await settled(); return result }
+    return Object.assign(made, { calls, said, user, mistakes, run })
 }
 
-async function open(made, query = "") {
-    made.kernel.enter({ query })
-    await tick()
-}
+const SHELL = { type: "shell", command: "ls" }
 
-describe("tasks", () => {
-    it("lists the tasks in the root and runs a shell task as shell text, each argument one word", async () => {
+describe("the person's own tasks", () => {
+    it("are commands, found in the first list and run by their id", async () => {
         const made = launcher()
-        await open(made)
-        const row = made.host.view.rows.find((each) => each.label === "Build")
-        assert.equal(row.description, "Task · make -j4 | tee log it's a b")
+        made.kernel.enter({ query: "" })
+        await tick()
+        await made.host.type("build")
+        assert.equal(made.host.labels()[0], "Build")
         await made.host.pick("Build")
-        assert.deepEqual(made.calls, [["terminal.run", { cmd: "make -j4 | tee log 'it'\\''s' 'a b'", target: "~/Git/thing", title: "Task: Build" }]])
+        await settled()
+        assert.deepEqual(made.calls, [["terminal.run", { cmd: "make -j4 'it is' a\\ b", target: "/me/Git/thing", title: "Task: Build" }]])
+        await made.kernel.executeCommand("tasks.runTests")
+        assert.deepEqual(made.calls[1], ["terminal.run", { cmd: ["npm", "test"], target: os.tmpdir(), title: "Task: Run Tests" }])
     })
 
-    it("runs a process task as words, by its label from a keybinding", async () => {
+    it("run by their label, as a keybinding of VS Code names them", async () => {
         const made = launcher()
-        await made.kernel.executeCommand("tasks.runTask", { task: "Test" })
-        assert.deepEqual(made.calls, [["terminal.run", { cmd: ["npm", "test"], target: undefined, title: "Task: Test" }]])
-        await made.kernel.executeCommand("tasks.runTask", { task: "Deploy" })
+        await made.run("Run Tests")
+        assert.equal(made.calls.length, 1)
+        assert.deepEqual(await made.run("Deploy"), { code: 1 })
         assert.deepEqual(made.host.alerts, ['There is no task "Deploy"'])
     })
 
-    it("gives a task its variables, and leaves out one whose variables are no texts", async () => {
-        const env = { GREETING: "it's $HOME", B: "2" }
-        const made = launcher(JSON.stringify({ tasks: [
-            { label: "Shell", type: "shell", command: "printf %s \"$GREETING\"; printf %s $B | cat", options: { env } },
-            { label: "Process", type: "process", command: "/usr/bin/printenv", args: ["GREETING"], options: { env } },
-            { label: "Wrong", type: "shell", command: "ls", options: { env: { A: 1 } } },
-        ] }))
-        for (const task of ["Shell", "Process"]) await made.kernel.executeCommand("tasks.runTask", { task })
-        const said = made.calls.map(([, { cmd }]) => execFileSync("/bin/sh", ["-c", commandLine(cmd)], { encoding: "utf8" }))
-        assert.deepEqual(said, ["it's $HOME2", "it's $HOME\n"])
-        assert.match(made.mistakes()[0], /task 3 has a value in options\.env that is not a text/)
-    })
-
-    it("asks which task, from the palette", async () => {
-        const made = launcher()
-        await open(made, ">run task")
-        await made.host.pick("Tasks: Run Task")
-        assert.deepEqual(made.host.labels(), ["Build", "Test"])
-        await made.host.pick("Test")
+    it("are asked for by Run My Task, without the hidden ones", async () => {
+        const made = launcher({ tasks: [{ ...SHELL, label: "A", detail: "Lists it" }, { ...SHELL, label: "B", hide: true }] })
+        made.kernel.enter({ query: ">run my task" })
+        await tick()
+        await made.host.pick("Tasks: Run My Task…")
+        assert.deepEqual(made.host.view.rows.map(({ label, description }) => [label, description]), [["A", "Lists it"]])
+        await made.run("B")
         assert.equal(made.calls.length, 1)
     })
 
-    it("leaves out a task it cannot run, and says each mistake once", async () => {
-        const task = (more) => ({ label: "x", type: "shell", command: "ls", ...more })
-        const made = launcher(JSON.stringify({ tasks: [
-            "ls", task({ label: "" }), task({ type: "npm" }), task({ command: "" }), task({ args: "a" }),
-            task({ label: "Good", command: "echo ${HOME}" }), task({ label: "Good" }),
-            task({ label: "Clean", command: "rm -r ${workspaceFolder}/build" }), task({ label: "Env", args: ["${env:HOME}"] }),
-            task({ label: "Folder", options: { cwd: "${fileDirname}" } }),
-        ] }))
-        for (let i = 0; i < 2; i++) { await open(made); await made.host.escape() }
-        await open(made, ">run task")
-        await made.host.pick("Tasks: Run Task")
-        assert.deepEqual(made.host.labels(), ["Good"])
-        const left = (index, why) => `tasks.json: task ${index} ${why}, so it was left out`
+    it("get the variables of options.env, as texts", async () => {
+        const env = { GREETING: "it's $HOME", B: "2" }
+        const made = launcher({ options: { env: { B: "1", C: "3" } }, tasks: [
+            { label: "Shell", type: "shell", command: "printf %s \"$GREETING\"; printf %s $B $C | cat", options: { env } },
+            { label: "Process", type: "process", command: "/usr/bin/printenv", args: ["GREETING"], options: { env } },
+            { label: "Background", type: "shell", command: "echo $GREETING", options: { env }, presentation: { reveal: "never" } },
+            { label: "Wrong", ...SHELL, options: { env: { A: 1 } } },
+        ] }, { real: true })
+        for (const task of ["Shell", "Process", "Background"]) await made.run(task)
+        assert.deepEqual(made.said, ["it's $HOME23", "it's $HOME\n"])
+        assert.deepEqual(made.host.alerts, ["Background: it's $HOME"])
+        assert.match(made.mistakes()[0], /task 4 "Wrong" has a value in options\.env that is not a text/)
+    })
+
+    it("run in the shell that options.shell names", async () => {
+        const made = launcher({ tasks: [{ label: "Sh", type: "shell", command: "echo $0", options: { shell: { executable: "/bin/sh", args: ["-c"] } } }] }, { real: true })
+        await made.run("Sh")
+        assert.deepEqual(made.said, ["/bin/sh\n"])
+    })
+
+    it("take what is for macOS, of the task and of the file", async () => {
+        const made = launcher({ osx: { options: { cwd: "~/mac" } }, options: { cwd: "~/all" }, tasks: [{ label: "A", ...SHELL, windows: { command: "dir" }, osx: { command: "ls -G", presentation: { close: true, panel: "new" } } }] })
+        await made.run("A")
+        assert.deepEqual(made.calls, [["terminal.run", { cmd: "ls -G", target: "/me/mac", title: "Task: A", keepOpen: false, newWindow: true }]])
+        assert.deepEqual(made.mistakes(), [])
+    })
+
+    it("fill what is known, leave the shell its own, and refuse a variable that is not there", async () => {
+        const made = launcher({ tasks: [{ label: "A", type: "shell", command: "echo ${HOME} ${env:WHO} ${userHome}${/}x" }, { label: "B", type: "shell", command: "echo ${env:NOPE}" }] }, { env: { WHO: "a b" } })
+        await made.run("A")
+        assert.equal(made.calls[0][1].cmd, `echo \${HOME} 'a b' ${os.tmpdir()}/x`)
+        await made.run("B")
+        assert.equal(made.calls.length, 1)
+        assert.match(made.host.alerts[0], /^"B" did not run: Hammerspoon has no variable NOPE/)
+    })
+
+    it("are left out when they cannot run, and each mistake is said once", async () => {
+        const task = (more) => ({ label: "x", ...SHELL, ...more })
+        const made = launcher({ problemMatcher: "$tsc", tasks: [
+            "ls", task({ label: "" }), task({ type: "gulp" }), task({ command: "" }), task({ args: "a" }), task({ label: "Good" }), task({ label: "Good" }),
+            task({ label: "Line", args: ["${lineNumber}"] }), task({ label: "Config", command: "${config:a.b}" }), task({ label: "Odd", taskName: "x" }), task({ label: "Npm", type: "npm", script: "a" }),
+            task({ label: "Ask", command: "${input:no}" }), task({ label: "Secret", command: "${input:word}" }), task({ label: "Matcher", problemMatcher: [], presentation: { echo: true, panel: "shared" } }),
+            task({ label: "Panel", problemMatcher: "$tsc", presentation: { focus: true } }), task({ label: "Open Ticket", command: "ls" }), task({ label: "open ticket" }), task({ label: "Run Task" }), task({ label: "!" }),
+        ], inputs: [{ id: "word", type: "promptString", password: true }] })
+        const out = (index, label, why) => `tasks.json: task ${index}${label && ` "${label}"`} ${why}, so it was left out`
         assert.deepEqual(made.mistakes(), [
-            left(1, "is not an object"), left(2, "has no label"), left(3, 'has the type "npm"; only shell and process run here'),
-            left(4, "has no command"), left(5, "has args that are not a list"), left(7, "has the label of an earlier task"),
-            left(8, "uses ${workspaceFolder}, which only VS Code fills"), left(9, "uses ${env:HOME}, which only VS Code fills"),
-            left(10, "uses ${fileDirname}, which only VS Code fills"),
+            'tasks.json: the field "problemMatcher" has no effect here', out(1, "", "is not an object"), out(2, "", "has no label"), out(3, "x", 'has the type "gulp", which only VS Code runs'),
+            out(4, "x", "has no command"), out(5, "x", "has args that are not a list of texts"), out(7, "Good", "has the label of an earlier task"),
+            out(8, "Line", "uses ${lineNumber}, which only an editor knows"), out(9, "Config", "uses ${config:a.b}, which only an editor knows"), out(10, "Odd", 'has the field "taskName", which is not known here'),
+            out(11, "Npm", "needs options.cwd, the folder of its package.json"), out(12, "Ask", 'asks for "no", which is not among the inputs'), out(13, "Secret", 'asks for "word", a password, which would be seen in the terminal'),
+            'tasks.json: task 15 "Panel": problemMatcher, presentation.focus have no effect here', 'tasks.json: "open ticket" would be tasks.openTicket, as "Open Ticket", so it was left out',
+            'tasks.json: "Run Task" would be tasks.runTask, as a command of the launcher, so it was left out', 'tasks.json: "!" needs a letter or a digit, so it was left out',
         ])
     })
 
-    it("says that the file does not parse, or has no list, and is quiet without a file", async () => {
-        for (const [text, wanted] of [["{ \"tasks\": [ }", /^tasks\.json does not parse: /], ["{}", /^tasks\.json has no list of tasks$/]]) {
-            const made = launcher(text)
-            await open(made)
-            assert.equal(made.mistakes().length, 1)
-            assert.match(made.mistakes()[0], wanted)
-        }
-        const none = launcher(null)
-        await open(none)
-        assert.deepEqual(none.mistakes(), [])
+    it("took the place of the setting actions.own, which says so", () => {
+        const { problems } = setup([plugin("tasks")], { settings: '{ "actions.own": [], "actions.other": 1 }' })
+        assert.deepEqual(problems.map(({ message }) => message), ['"actions.own" has ended: each action is a task in tasks.json now. Write its title as label, and cmd as a command of the type shell', '"actions.other" is not a setting'])
     })
 
-    it("opens the file, made first if it is missing, with no mistake in it", async () => {
+    it("say that the file does not parse, or has no list, and are quiet without a file", () => {
+        for (const [text, wanted] of [["{ \"tasks\": [ }", ["tasks.json, line 1, column 14: a value is missing"]], ["{}", ["tasks.json has no list of tasks"]], [null, []]]) assert.deepEqual(launcher(text).mistakes(), wanted)
+    })
+
+    it("are written in a file that is made when it is missing, with no mistake in it", async () => {
         const made = launcher(null)
         await made.kernel.executeCommand("tasks.openUserTasks")
         assert.deepEqual(made.calls, [["open", "/me/user/tasks.json", { text: true }]])
-        await open(made)
-        assert.deepEqual(made.mistakes(), [])
+        assert.deepEqual(launcher(made.user["tasks.json"]).mistakes(), [])
         const kept = launcher()
         await kept.kernel.executeCommand("tasks.openUserTasks")
-        assert.equal(kept.files["tasks.json"], TASKS)
+        assert.equal(kept.user["tasks.json"], TASKS)
+    })
+})
+
+describe("a file's task", () => {
+    const TASK = { label: "Show", type: "shell", command: "echo ${fileBasename} ${fileBasenameNoExtension} ${fileExtname} ${relativeFile} ${workspaceFolderBasename}" }
+
+    it("asks for a file when none is given, and knows its project", async () => {
+        const made = launcher({ tasks: [TASK] }, { files: { "/code/app/.git": "" } })
+        const running = made.kernel.executeCommand("tasks.show")
+        await settled()
+        assert.equal(made.host.view.placeholder, "Which file")
+        await made.host.escape()
+        await running
+        await made.kernel.executeCommand("tasks.show", { file: "/code/app/src/a b.test.js" })
+        assert.equal(made.calls[0][1].cmd, "echo 'a b.test.js' 'a b.test' .js 'src/a b.test.js' app")
+    })
+})
+
+describe("the order of tasks", () => {
+    const say = (label, more = {}) => ({ label, type: "shell", command: `echo ${label.toLowerCase()}`, ...more })
+    const note = (more) => ({ label: "Note", type: "commandLayer", command: "others.note", ...more })
+
+    it("is one window for terminal tasks that follow each other, each in its folder", async () => {
+        const made = launcher({ tasks: [say("A", { command: "pwd", options: { cwd: "/usr" } }), say("B", { dependsOn: "A" }), { label: "All", dependsOn: ["A", "B"], dependsOrder: "sequence" }] }, { real: true })
+        await made.run("All")
+        assert.deepEqual([made.calls.length, made.said], [1, ["> A\n/usr\n> B\nb\n"]])
+    })
+
+    it("waits for the terminal before a command of the launcher", async () => {
+        const made = launcher({ tasks: [say("A"), note({ dependsOn: "A" })] }, { real: true })
+        assert.equal(await made.run("Note"), undefined)
+        assert.deepEqual(made.calls.map(([id]) => id), ["terminal.run", "others.note"])
+    })
+
+    it("stops at one that fails, wherever it runs", async () => {
+        for (const [first, alerts] of [
+            [say("A", { command: "exit 3" }), ['"Note" did not run to its end']],
+            [say("A", { command: "exit 3", presentation: { reveal: "never" } }), ["Failed: A", '"Note" did not run to its end']],
+            [{ label: "A", type: "commandLayer", command: "others.fail" }, ['"Note" did not run to its end']],
+        ]) {
+            const made = launcher({ tasks: [first, note({ dependsOn: "A" })] }, { real: true })
+            assert.deepEqual(await made.run("Note"), { code: 1 })
+            assert.equal(made.calls.some(([id]) => id === "others.note"), false)
+            assert.deepEqual(made.host.alerts, alerts)
+        }
+    })
+
+    it("starts several together unless they are a sequence, and each once", async () => {
+        const made = launcher({ tasks: [say("Base"), say("A", { dependsOn: "Base" }), say("B", { dependsOn: "Base" }), note({ dependsOn: ["A", "B"] })] }, { real: true })
+        await made.run("Note")
+        assert.equal(made.said.join("").match(/^base$/gm).length, 1)
+        assert.deepEqual(made.calls.at(-1)[0], "others.note")
+        // The first two share a window.
+        assert.equal(made.calls.length, 3)
+    })
+
+    it("refuses a circle, a task that is not there, and waiting for one that does not end", () => {
+        const made = launcher({ tasks: [
+            say("A", { dependsOn: "B" }), say("B", { dependsOn: "A" }), say("C", { dependsOn: "Gone" }), say("Watch", { isBackground: true }), say("D", { dependsOn: "Watch" }),
+            { label: "Both", dependsOn: ["Watch"] }, say("E", { dependsOn: { type: "gulp" } }),
+        ] })
+        assert.deepEqual(made.mistakes().map((text) => text.replace(/^tasks\.json: task \d+ |, so it was left out$/g, "")), [
+            '"A" waits for itself through "A"', '"B" waits for itself through "B"', '"C" depends on "Gone", which is not there', '"D" waits for "Watch", which has isBackground and does not end',
+            '"E" depends on a task of an extension, which only VS Code runs',
+        ])
+    })
+
+    it("writes the exit code also when the window is closed", async () => {
+        const folder = fs.mkdtempSync(path.join(os.tmpdir(), "tasks-"))
+        try {
+            const report = path.join(folder, "it's code")
+            const script = lib.scriptOf([{ label: "Wait", folder, run: { cmd: "echo $$ > pid; sleep 20", env: {} } }], report)
+            const child = require("node:child_process").spawn("/bin/zsh", ["-lc", script], { detached: true, stdio: "ignore" })
+            const ended = new Promise((resolve) => { child.on("exit", resolve) })
+            while (!fs.existsSync(path.join(folder, "pid"))) await new Promise((resolve) => { setTimeout(resolve, 20) })
+            // A terminal tells the whole group of its window.
+            process.kill(-child.pid, "SIGHUP")
+            await ended
+            assert.equal(fs.readFileSync(report, "utf8").trim(), "129")
+        } finally {
+            fs.rmSync(folder, { recursive: true })
+        }
+    })
+})
+
+describe("the quoting of VS Code", () => {
+    const line = (command, ...args) => lib.shellLine({ command, args }, new Map([["file", "/a b/c"]]))
+    it("quotes only what a space would take apart", () => {
+        assert.equal(line("ls", "*.txt", "$HOME", "a b", '"a b"', "a\\ b", "--x='a b'"), "ls *.txt $HOME 'a b' \"a b\" a\\ b --x='a b'")
+        assert.equal(line("/My App/run", "x"), "'/My App/run' x")
+        assert.equal(line("make -j4 | tee log"), "make -j4 | tee log")
+    })
+    it("writes strong, weak and escape", () => {
+        assert.equal(line("echo", ...["strong", "weak", "escape"].map((quoting) => ({ value: "a $B 'c'", quoting }))), "echo 'a $B '\\''c'\\''' \"a $B 'c'\" a\\ $B\\ \\'c\\'")
+    })
+    it("keeps a value a text in each", () => {
+        const text = execFileSync("/bin/zsh", ["-c", line("printf '[%s]'", "${file}").replace(/^'.*?' /, "printf '[%s]' ") + ' "${HOME:+x}"'], { encoding: "utf8" })
+        assert.equal(text, "[/a b/c][x]")
     })
 })
 
@@ -129,7 +264,7 @@ describe("the tasks of a project", () => {
         tasks: [
             { label: "Test", type: "process", command: "npm", args: ["test", "${workspaceFolderBasename}"], osx: { command: "pnpm" } },
             { label: "Deploy", type: "shell", command: "deploy ${input:where}", options: { cwd: "${workspaceFolder}/web" } },
-            { label: "All", type: "shell", command: "true", dependsOn: ["Test"] }, { label: "Open", type: "shell", command: "cat ${file}" },
+            { label: "All", type: "shell", command: "true", dependsOn: ["Test"] }, { label: "Open", type: "shell", command: "cat ${file}" }, { label: "Own", type: "commandLayer", command: "things.go" }, { label: "Hidden", type: "shell", command: "ls", hide: true },
         ],
     })
 
@@ -139,7 +274,7 @@ describe("the tasks of a project", () => {
         const state = { text: TEXT }
         const made = setup([plugin("workbench"), () => ({ name: "terminal", commands: [{ id: "terminal.run", run: (args) => { calls.push(args) } }] }), plugin("tasks")], {
             services: {
-                home: "/me", expand: (path) => path, readUserFile: () => null, fs: { read: (path) => path === FILE ? state.text : null },
+                home: "/me", expand: (path) => path, readUserFile: () => null, fs: { read: (path) => path === FILE ? state.text : null, exists: (path) => path === FILE || path === "/code/my app/.vscode" || state.more?.includes(path) },
                 trust: { has: (name, text) => trusted.get(name) === text, add: (name, text) => trusted.set(name, text) },
             },
         })
@@ -154,14 +289,14 @@ describe("the tasks of a project", () => {
         await made.start()
         assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.description, row.enabled]), [
             ["Test", "pnpm test my app", true], ["Deploy", "deploy …", true],
-            ["All", "It depends on other tasks, which only VS Code runs", false], ["Open", "It uses ${file}, which only VS Code fills", false],
+            ["All", "true", true], ["Open", "cat ${file}", true], ["Own", 'It has the type "commandLayer", which only your own tasks can have', false],
         ])
     })
 
     it("asks once whether the file is trusted, and again when it has changed", async () => {
         const made = project()
         await made.start("Test")
-        assert.match(made.host.view.placeholder, /^Trust the tasks of my app\? This one runs: npm test/)
+        assert.match(made.host.view.placeholder, /^Trust the tasks of my app\? This one runs: pnpm test/)
         assert.deepEqual(made.calls, [])
         await made.pick("No")
         assert.deepEqual(made.calls, [])
@@ -169,11 +304,11 @@ describe("the tasks of a project", () => {
         await made.pick("Yes")
         await made.start("Test")
         assert.deepEqual(made.calls, Array(2).fill({ cmd: ["pnpm", "test", "my app"], target: "/code/my app", title: "Task: Test" }))
-        made.state.text = TEXT.replace("npm", "curl")
+        made.state.text = TEXT.replace("pnpm", "curl")
         await made.start("Test")
         assert.equal(made.calls.length, 2)
         // It changes while the question is open: the yes was for another text.
-        made.state.text = TEXT.replace("npm", "rm")
+        made.state.text = TEXT.replace("pnpm", "rm")
         await made.pick("Yes")
         assert.equal(made.calls.length, 2)
     })
@@ -185,5 +320,31 @@ describe("the tasks of a project", () => {
         assert.equal(made.host.view.placeholder, "Where to")
         await made.pick("Live")
         assert.deepEqual(made.calls, [{ cmd: "deploy prod", target: "/code/my app/web", title: "Task: Deploy" }])
+    })
+
+    it("asks for the file of a task that needs one", async () => {
+        const made = project()
+        await made.start("Open")
+        await made.pick("Yes")
+        assert.equal(made.host.view.placeholder, "Which file")
+        await made.host.escape()
+        made.kernel.executeCommand("tasks.runProjectTaskOnFile", { file: { kind: "file", path: "/code/my app/src/a.js" } })
+        for (let i = 0; i < 5; i++) await tick()
+        assert.deepEqual(made.host.labels(), ["Open"])
+        await made.pick("Open")
+        assert.deepEqual(made.calls, [{ cmd: "cat '/code/my app/src/a.js'", target: "/code/my app", title: "Task: Open" }])
+    })
+
+    it("runs the build task, and a script with the program of the lock file", async () => {
+        const made = project()
+        made.state.text = JSON.stringify({ tasks: [{ type: "npm", script: "build", path: "web", group: { kind: "build", isDefault: true }, problemMatcher: "$tsc" }, { label: "Other", type: "shell", command: "ls", group: "build" }] })
+        made.state.more = ["/code/my app/web/yarn.lock"]
+        made.kernel.executeCommand("tasks.runBuildTask", { project: PROJECT })
+        for (let i = 0; i < 8; i++) await tick()
+        assert.match(made.host.view.placeholder, /This one runs: npm run build/)
+        await made.pick("Yes")
+        assert.deepEqual(made.calls, [{ cmd: ["yarn", "run", "build"], target: "/code/my app/web", title: "Task: npm: build - web" }])
+        await made.start()
+        assert.equal(made.host.view.rows[0].description, "npm run build · without problemMatcher")
     })
 })

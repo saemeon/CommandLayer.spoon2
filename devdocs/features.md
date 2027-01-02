@@ -28,7 +28,7 @@ On 2027-01-01: 172 features, 137 built or done by a Spoon, 1 being built or plan
 |  | Order by match and by use | Raycast, Alfred | Command Layer | `ranking` | launcher | built |
 |  | Aliases, and words that a row is found by | Raycast | Command Layer | `aliases` | launcher | built |
 | 37 | Favorites on top, moved up or down with a key | Raycast | Command Layer | `favorites` | launcher | built |
-|  | Actions on a row with `cmd+k`, and actions of your own | Raycast, Alfred, LaunchBar | Command Layer | `actions` | launcher | built |
+|  | Actions on a row with `cmd+k`, and tasks of your own | Raycast, Alfred, LaunchBar | Command Layer | `tasks` | launcher | built |
 | 17 | Copy a link to a command, and configure a command, from `cmd+k` | Raycast | Command Layer | `workbench` | launcher | built |
 |  | What can be done with the selection, the page or the window in front | Alfred | Command Layer | `context` | launcher | built |
 |  | Run an earlier command again with the same choices | - | Command Layer | `rerun` | launcher | built |

@@ -112,7 +112,7 @@ rows(query, ctx, signal, given)  // returns an array, or a promise of one
 - `mode: "list"`: asked once for each level; the kernel filters the rows as you type.
 - `mode: "search"`: asked on each keystroke; the earlier call is cancelled through `signal`.
 - `mode: "actions"`: asked, without a wait, for the actions of one item (`given.item`); they come
-  before the commands that take it. `plugins/actions.js` is the one that uses it.
+  before the commands that take it. No shipped plugin has one now: a command with `first: true` is enough.
 - `cl.invalidate(name)`: the rows changed. If an open picker shows the source, the kernel
   asks again and redraws, and keeps the highlighted row.
 
@@ -278,6 +278,7 @@ reaches the world through `cl`. A person's own may call `hs`.
 | `name` | The plugin's name. Every command id and source name is `name` or starts with `name.`. |
 | `configuration` | `{ "<key>": declaration }`; the setting is `"<name>.<key>"`. See "Settings of a plugin" below. |
 | `configurationDefaults` | `{ "<setting>": value }`: another default for a declared setting. With `"<name>.enabled": false` for itself, a plugin ships switched off and is not loaded until the person switches it on. |
+| `endedSettings` | `{ "<setting>": "what took its place" }`: a setting that there was. A person who still has it reads the text as a problem. |
 | `needed` | `true` for a plugin that cannot be off, as the launcher or its settings could not be opened without it. It has no `"<name>.enabled"`. |
 | `typedKind` | The kind of item that typed text is, for `quickOpen.sendText`. `workbench` says `"text"`, and the first plugin with one counts. |
 | `commands` | A list of commands. |
@@ -495,6 +496,7 @@ A row whose own pick must leave nothing behind has the command `quickOpen.accept
 |---|---|
 | `id`, `title`, `category` | The palette row reads `Category: Title`. A command without a title is not in the palette or among the actions; a picker that names it shows its id. `${query}` in the title is the typed text of a text command. |
 | `icon` | An icon descriptor, drawn on the command's row in the palette, in the actions and as a text command. |
+| `first` | `true`: among the actions of a row it comes before those without it. For what a person wrote themself. |
 | `keywords` | Other words that find it, such as `["speech", "voice"]` for Start Dictation. The id always does, and so do the words in `core/synonyms.js`. |
 | `toggled` | A `when` clause that holds while what the command switches is on, as VS Code's `toggled`. The row then reads On or Off beside its key. A context key that answers with a promise fills in later, and the list does not wait. After the command ran, the keys are read anew. |
 | `requires` | Experimental. A list of conditions that are made true before `run`, such as `["tailscaleOn"]`. See [What a command requires](#what-a-command-requires). |
@@ -691,14 +693,14 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `ambient` | | `clipboard` (unset for a private copy), `hostName`, `online` | |
 | `secureinput` | | `secureInput`, `secureInputApp` | while Secure Input is on, `system` warns in place of a key press that macOS would drop; `media` presses its key and warns |
 | `sites` | | | a command per entry of `sites/*.jsonc`, `sites.<site>.<title>`, offered while `url` matches; it presses the site's keys or runs its JavaScript |
-| `tasks` | `task` | | `tasks.runTask` with `{ task }` (an item or its label), `tasks.runProjectTask` with `{ project, task }`, `tasks.openUserTasks`; the shell and process tasks of `tasks.json` in the person's folder, run through `terminal.run` |
+| `tasks` | `task` | `hasProjectTasks` | `lib/tasks.js` reads a `tasks.json`, quotes as VS Code and orders what runs; nothing in it runs. Each own task is a command `tasks.<name>`: its variables are its arguments (`file`, `folder`, `text`, `link`), so the kernel offers it on the rows that fit. `tasks.runTask` with `{ task }` (an item or its label), `tasks.runProjectTask` with `{ project, task }`, `tasks.runProjectTaskOnFile` with `{ file, task }`, `tasks.runBuildTask` and `tasks.runTestTask` with `{ project }`, `tasks.openUserTasks`, `tasks.addToRightClickMenu`. What runs in a terminal goes through `terminal.run`. Consecutive terminal tasks are one script; when something follows, it writes its exit code into a temporary file that is looked at every half second. A value from an item or the screen is always a text for the shell; the answer to an input goes in as it was typed, as in VS Code |
 | `rerun` | | | `rerun.last`, `rerun.recent`; the latest 20 picks with their arguments, in memory only |
 | `developer` | | | `developer.showLogs` (through `hammerspoon.openConsole`), `developer.setLogLevel` with `{ level }`, `developer.inspectContextKeys` with `{ key }`, `developer.showPerformance` with `{ name }`, `developer.resetPerformance` |
 | `vscodebridge` | | `vscodeBridge` | `vscodebridge.run` with `{ command, args }` (any VS Code command by id), `vscodebridge.findInFiles` and `vscodebridge.quickOpen` with `{ query }`, `vscodebridge.runTask`, `vscodebridge.runCommand`; off as shipped, needs the Command Layer extension in VS Code |
 | `menubar` | | | the item in the menu bar; the setting `menubar.commands` names its commands |
 | `settingswindow` | | `canHaveKeybinding`, `canConfigureCommand`, `canConfigurePlugin` | `settingswindow.open`, `settingswindow.setKeybinding`, `settingswindow.configureCommand` and `settingswindow.configurePlugin` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own, which gives `true` once it is written; it alone writes the person's files, through `lib/jsoncedit.js` |
 | `welcome` | | | `welcome.open`: the start page. It lists what the plugins declare (`requires`, off as shipped) and `host.permissions` |
-| `form` | | | `form.open` with `{ title, fields: [{ name, placeholder, options }] }` gives the answers by name, or nothing when it was left; `lib/fill.js` uses it for more than one question |
+| `form` | | | `form.open` with `{ title, fields: [{ name, placeholder, options, value, optional }] }` gives the answers by name, or nothing when it was left; `value` stands in the field at first and an `optional` field may stay empty; `lib/fill.js` uses it for more than one question, and for one with either of these |
 | `aliases` | | | the setting `aliases.commands`, `[{ alias, command, args }]` |
 | `favorites` | | `isFavorite`, `canBeFavorite` | `favorites.add`, `favorites.remove`, `favorites.moveUp` and `favorites.moveDown` with `{ row }`, through `settingswindow.set`. A write loads the settings again and closes the launcher, so a move is written once the launcher has closed, or when the plugin is unloaded; what a row runs is worked out in `lib/whatruns.js`. A row can be a favorite, and have a keybinding, when it has a `path` or names its item in `args`, as `args: { pane: { kind, id, url, label } }`; a row that is gone tomorrow, such as a window, does neither |
 | `notes` | `note` | | `notes.open` with `{ note }` (an item or its id), `notes.newNote` with `{ query }`, `notes.newNoteFromText` with `{ item }`; titles only, through JavaScript for Automation |
@@ -724,7 +726,6 @@ sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `
 | `quicklinks` | `quicklink` (with `url`) | `hasTextQuicklinks` | `quicklinks.open` with `{ url, query, application, revealIfOpen }`, `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl` |
 | `shortcuts` | `shortcut` | | `shortcuts.run` with `{ shortcut }` (a name or a row), `shortcuts.startFocus` with `{ focus, length }` (a shortcut named `Focus …`, which gets the end as text on its input, such as `2027-01-31 09:05`), the source `shortcuts.focuses` |
 | `shell` | `shellCommand`, `shellList`, `shellLine` (with `text`) | | `shell.pickFromList` with `{ list, line }`, a list of `shell.lists` by its title; `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it |
-| `actions` | | | `actions.run`, `actions.addToRightClickMenu`; the actions of `actions.own`, through the source `actions.own` |
 | `uv` | `uvTool`, `uvPython`, `pythonPackage` | | `uv.upgradeTool`, `uv.uninstallTool` with `{ tool }`, `uv.upgradeAllTools`, `uv.installTool`, `uv.uninstallPython`, `uv.showPackages` with `{ place }` (a project, a folder or a Python) |
 | `tldr` | `tldrPage` | | `tldr.copyExample`, `tldr.pasteExample` with `{ page, example }`, `tldr.update` |
 | `duckdb` | | `isDataFile` of a row | `duckdb.describe` with `{ file }` |

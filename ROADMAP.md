@@ -230,12 +230,14 @@ Browser and web:
 Text, sound and calculation:
 - [ ] with the cursor in a password field: Emoji & Symbols and a screen capture press no key and an alert names the app; Play/Pause gives an alert, and does the music react?
 
-Your own actions, and what is filled in (2026-12-29):
-- [ ] an action from Your Actions is first with `cmd+k` on a file and with `cmd+.` on selected text
+Your own tasks, and what is filled in (2027-01-02):
+- [ ] a task with `${file}` or `${selectedText}` is first with `cmd+k` on a file and with `cmd+.` on selected text
 - [ ] Add to the Right-Click Menu, then a right-click on selected text and on a file in Finder opens `context `, with the text or the file still found
 - [ ] Set Keybinding… on a row opens the settings window at that row, and the next key pressed there is taken
 - [ ] a shell command with `${input:…}` asks, and one with `"output": "window"` shows all it says
-- [ ] Run Task… on a project asks for trust once and runs in the terminal
+- [ ] Run Project Task… on a project asks for trust once and runs in the terminal
+- [ ] a task of the type `open` with `dependsOn` a terminal task opens when the terminal is done, and not after ctrl+c there or a closed window
+- [ ] the form of an input with a default has the default in its field
 
 Search and ranking (2026-12-30):
 - [ ] `zoom`: the one used last is first; `shift+return` runs it and the launcher stays, and VS Code or the browser zooms while it is open
