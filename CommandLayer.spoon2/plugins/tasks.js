@@ -23,6 +23,8 @@ const PROJECT_FILE = ".vscode/tasks.json"
 
 const isText = (value) => typeof value === "string" && value.trim() !== ""
 
+const isVariables = (env) => typeof env === "object" && env !== null && Object.values(env).every((value) => typeof value === "string")
+
 // VS Code writes an argument as a text, or as { value, quoting }.
 const wordsOf = (task) => (task.args ?? []).map((arg) => String(typeof arg === "object" && arg ? arg.value : arg))
 
@@ -37,6 +39,7 @@ function mistake(task) {
     if (task.type !== "shell" && task.type !== "process") return `has the type ${JSON.stringify(task.type)}; only shell and process run here`
     if (!isText(task.command)) return "has no command"
     if (task.args !== undefined && !Array.isArray(task.args)) return "has args that are not a list"
+    if (task.options?.env !== undefined && !isVariables(task.options.env)) return "has a value in options.env that is not a text"
     if (task.dependsOn !== undefined) return "depends on other tasks, which only VS Code runs"
     const variable = [task.command, ...wordsOf(task), String(task.options?.cwd ?? "")].map((text) => EDITOR_VARIABLE.exec(text)?.[0]).find(Boolean)
     return variable ? `uses ${variable}, which only VS Code fills` : null
@@ -68,8 +71,11 @@ function inFolder(task, folder, home, answers = {}) {
  */
 function runArgs(task) {
     const words = wordsOf(task)
+    const cmd = task.type === "process" ? [task.command, ...words] : [task.command, ...words.map(shellQuote)].join(" ")
+    const env = Object.entries(task.options?.env ?? {}).map(([name, value]) => `${name}=${value}`)
     return {
-        cmd: task.type === "process" ? [task.command, ...words] : [task.command, ...words.map(shellQuote)].join(" "),
+        // `env` and not `export`, which not every shell a person can choose has.
+        cmd: env.length ? ["/usr/bin/env", ...env, ...(Array.isArray(cmd) ? cmd : ["/bin/zsh", "-c", cmd])] : cmd,
         target: isText(task.options?.cwd) ? task.options.cwd : undefined,
         title: `Task: ${task.label}`,
     }

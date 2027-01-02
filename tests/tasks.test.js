@@ -2,7 +2,9 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
+const { execFileSync } = require("node:child_process")
 const { setup, tick, plugin } = require("./fakehost.js")
+const { commandLine } = require("../CommandLayer.spoon2/plugins/terminal.js")
 
 const TASKS = `{
   // as VS Code writes it
@@ -50,6 +52,19 @@ describe("tasks", () => {
         assert.deepEqual(made.calls, [["terminal.run", { cmd: ["npm", "test"], target: undefined, title: "Task: Test" }]])
         await made.kernel.executeCommand("tasks.runTask", { task: "Deploy" })
         assert.deepEqual(made.host.alerts, ['There is no task "Deploy"'])
+    })
+
+    it("gives a task its variables, and leaves out one whose variables are no texts", async () => {
+        const env = { GREETING: "it's $HOME", B: "2" }
+        const made = launcher(JSON.stringify({ tasks: [
+            { label: "Shell", type: "shell", command: "printf %s \"$GREETING\"; printf %s $B | cat", options: { env } },
+            { label: "Process", type: "process", command: "/usr/bin/printenv", args: ["GREETING"], options: { env } },
+            { label: "Wrong", type: "shell", command: "ls", options: { env: { A: 1 } } },
+        ] }))
+        for (const task of ["Shell", "Process"]) await made.kernel.executeCommand("tasks.runTask", { task })
+        const said = made.calls.map(([, { cmd }]) => execFileSync("/bin/sh", ["-c", commandLine(cmd)], { encoding: "utf8" }))
+        assert.deepEqual(said, ["it's $HOME2", "it's $HOME\n"])
+        assert.match(made.mistakes()[0], /task 3 has a value in options\.env that is not a text/)
     })
 
     it("asks which task, from the palette", async () => {
