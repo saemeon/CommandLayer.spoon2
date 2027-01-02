@@ -40,6 +40,27 @@ function checkRequires({ commands, contextKeys, staticContext, ownRequires, keyb
     }
 }
 
+// What a condition can ask of the open launcher, beside the fields of a row: see `resolveKey` of the kernel.
+const OF_LAUNCHER = ["viewItem", "activePicker", "hasQuery", "hasPreviousInput", "isCompact", "isActions", "isSelecting", "hasCompletion"]
+
+/**
+ * The names in the condition of a global key that nothing has. With the launcher open a key can ask for the
+ * fields of a row, which are not known here, so a condition on the launcher or a row is not looked at.
+ */
+function checkNames({ chord, when: clause, source }, { contextKeys, staticContext, declared, described, plugins, problem }) {
+    const keys = when.keys(clause)
+    if (keys.some((key) => OF_LAUNCHER.includes(key) || contextKeys.get(key)?.item)) return
+    for (const key of keys) {
+        if (contextKeys.has(key) || staticContext.has(key)) continue
+        const setting = key.startsWith("config.") ? key.slice("config.".length) : null
+        if (setting !== null && Object.hasOwn(declared, setting)) continue
+        const off = described.find((each) => !plugins.has(each.name) && Object.hasOwn(each.context, key))
+        problem(source, `${chord}: when: ${off ? `the plugin ${off.displayName}, with the context key "${key}", is off`
+            : setting !== null ? `there is no setting "${setting}"${settingsFile.meant(setting, Object.keys(declared))}`
+                : `there is no context key "${key}"${settingsFile.meant(key, [...contextKeys.keys(), ...staticContext.keys()])}`}`)
+    }
+}
+
 /**
  * Reports the names that lead nowhere, the keys that take each other's place, and conditions that cannot hold.
  * @param {any} loaded What the kernel has loaded, with `problem` to report to
@@ -47,9 +68,14 @@ function checkRequires({ commands, contextKeys, staticContext, ownRequires, keyb
 function check(loaded) {
     const { commands, sources, pickers, presenters, plugins, described, declared, settings, written, keybindings, idle, userEntries, ofPluginOff, sourcesOf, entriesOf, textArgument, list, problem } = loaded
     for (const { chord, command, when: clause, source } of idle) {
-        problem(source, `${chord ? `${chord}: ` : ""}no key of "${command.slice(1)}" has the condition "${clause}", so nothing is removed`)
+        const id = command.slice(1)
+        // The keys of a plugin that is off are not known.
+        if (ofPluginOff(id)) continue
+        const why = !commands.has(id) ? `there is no command "${id}"` : clause !== undefined ? `no key of "${id}" has the condition "${clause}"` : `"${id}" has no ${chord ? "such " : ""}key`
+        problem(source, `${chord ? `${chord}: ` : ""}${why}, so nothing is removed`)
     }
     for (const entry of keybindings) {
+        if (entry.global && entry.when) checkNames(entry, loaded)
         if (!commands.has(entry.command)) {
             const off = described.find((each) => !plugins.has(each.name) && owns(each.name, entry.command))
             problem(entry.source, `${entry.chord}: ${off ? `the plugin ${off.displayName}, with the command "${entry.command}", is off` : `there is no command "${entry.command}"`}`)
@@ -64,13 +90,13 @@ function check(loaded) {
     }
     // A shipped command may belong to a plugin that is off; only what the person names is their mistake.
     for (const key of Object.keys(written)) {
-        if (!declared[key] || settings[`${key.split(".")[0]}.enabled`] === false) continue
+        if (!Object.hasOwn(declared, key) || settings[`${key.split(".")[0]}.enabled`] === false) continue
         for (const message of schema.commandMistakes(key, written[key], declared[key], (id) => commands.has(id) || (key === "quickOpen.without" && ofPluginOff(id)))) problem("settings.json", message)
     }
     for (const id of settings["quickOpen.fallbacks"]) {
         if (commands.has(id) && !textArgument(commands.get(id))) problem("settings.json", `quickOpen.fallbacks: "${id}" takes no text`)
     }
-    for (const key of settings[settingsFile.FOR_ALL]) if (!declared[key]) problem("settings.json", `${settingsFile.FOR_ALL}: "${key}" is not a setting`)
+    for (const key of settings[settingsFile.FOR_ALL]) if (!Object.hasOwn(declared, key)) problem("settings.json", `${settingsFile.FOR_ALL}: "${key}" is not a setting`)
     for (const keys of Object.keys(settings["quickOpen.keyGroups"])) {
         const chord = settingsFile.normalizeKey(keys)
         if (!chord?.includes(" ") || !keybindings.some((entry) => entry.chord.startsWith(`${chord} `))) {

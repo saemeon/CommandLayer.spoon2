@@ -284,11 +284,14 @@ function unbind() {
     fieldKeys = null
 }
 
+// What hs.hotkey calls these keys.
+const HOTKEY_NAMES = { enter: "return", backspace: "delete" }
+
 // A chord in the kernel's spelling, as hs.hotkey takes it.
 function hotkeyOf(chord, pressed, released = null) {
     const parts = chord === "+" ? ["+"] : chord.endsWith("++") ? [...chord.slice(0, -2).split("+"), "+"] : chord.split("+")
     const key = parts.pop()
-    return hs.hotkey.create(parts, key === "enter" ? "return" : key, pressed, released)
+    return hs.hotkey.create(parts, HOTKEY_NAMES[key] ?? key, pressed, released)
 }
 
 function bind() {
@@ -310,7 +313,7 @@ function bind() {
         // An arrow key is the list's own, but when the kernel says that it takes it.
         if (key && ["up", "down"].includes(chord)) listKeys.set(chord, key)
         else if (key) openKeys.push(key)
-        else host.log("error", `the key ${chord} could not be bound`)
+        else host.alert(`Command Layer: the key ${chord} could not be bound`)
     }
     if (!chords.taps.length) return
     // It is known once the modifier is let go, so its command hears that at once.

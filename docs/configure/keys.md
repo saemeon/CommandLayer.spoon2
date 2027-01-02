@@ -11,13 +11,15 @@ You can also write keys into `keybindings.json`. `Open Keyboard Shortcuts (JSON)
 
 | Field | What it is |
 |---|---|
-| `key` | The key, such as `ctrl+alt+w`. The return key is `enter` |
+| `key` | The key, such as `ctrl+alt+w`. The return key is `enter`; alone it runs the highlighted row, so it needs a modifier |
 | `command` | The id of the command. The page Keybindings of the settings window shows it. A `-` before it takes a default key away |
 | `args` | What the command needs to know, such as which list to open |
 | `global` | `true`: the key works in every app. Without it, only while the launcher is open |
 | `when` | A condition. The key runs the command only while it is true |
 
 Spotlight also uses `cmd+space`. Switch off "Show Spotlight search" first, in System Settings, Keyboard, Keyboard Shortcuts.
+
+An entry with a mistake, such as a field that is not in this table, is left out, and a message says what is wrong. `systemWide` of VS Code is called `global` here.
 
 If several entries have the same key, the last one whose condition is true runs.
 
@@ -34,7 +36,7 @@ The first key opens the list of windows. The second opens your tabs, and only wo
 
 A global key is taken from every app, also where its condition is false. It does nothing there, so choose one that no other app needs.
 
-A condition compares **context keys**: facts that the launcher knows, such as `frontmostAppName`, the name of the app in front. Other common ones are `frontmostAppID`, `viewItem` (the kind of the highlighted row) and `hasQuery` (something is typed). `Inspect Context Keys` lists them all with their value now. Conditions are written as in VS Code, with `==`, `!=`, `=~ /pattern/`, `<`, `>`, `in`, `!`, `&&`, `||` and parentheses.
+A condition compares **context keys**: facts that the launcher knows, such as `frontmostAppName`, the name of the app in front. Other common ones are `frontmostAppID`, `viewItem` (the kind of the highlighted row) and `hasQuery` (something is typed). `Inspect Context Keys` lists them all with their value now. Conditions are written as in VS Code, with `==`, `!=`, `=~ /pattern/`, `<`, `>`, `in`, `!`, `&&`, `||` and parentheses. `===` and `!==` mean the same as `==` and `!=`.
 
 ## Keys in the open launcher
 
@@ -117,7 +119,7 @@ This key copies the path of the file in the window in front, and in Finder the p
 
 ## Key sequences
 
-A key in `keybindings.json` can be followed by letters or digits. It needs `"global": true`. After the first key, tiles show the keys that can follow. They need the Spoon [KeyPanel](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html):
+A key in `keybindings.json` can be followed by single letters or digits, without modifiers. It needs `"global": true`. After the first key, tiles show the keys that can follow. They need the Spoon [KeyPanel](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html):
 
 ```json
 { "key": "ctrl+alt+k h", "command": "workbench.showHome", "global": true },

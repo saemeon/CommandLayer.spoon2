@@ -284,4 +284,4 @@ function matchPrefix(cl, { text, guesses = [text] }, prefixes) {
     return null
 }
 
-module.exports = { words, clearMatch, rowsToSay, withoutSmall, matchName, matchList, matchPrefix, nameApp, namesSeveral }
+module.exports = { distance, words, clearMatch, rowsToSay, withoutSmall, matchName, matchList, matchPrefix, nameApp, namesSeveral }

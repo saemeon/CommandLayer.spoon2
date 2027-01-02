@@ -7,6 +7,8 @@ const jsonc = require("../lib/jsonc.js")
 const schema = require("./schema.js")
 const when = require("./when.js")
 const { MODIFIERS } = require("./taps.js")
+const { NAMES, isKeyName } = require("../lib/chord.js")
+const { distance } = require("../lib/spoken.js")
 
 /** @typedef {{ source: string, message: string }} Problem */
 /** @typedef {import('./schema.js').Declaration} SettingDeclaration */
@@ -42,7 +44,7 @@ function normalizeChord(key) {
         const part = ALIASES[raw.trim()] ?? raw.trim()
         if (part === "hyper") MODIFIERS.forEach((m) => mods.add(m))
         else if (MODIFIERS.includes(part)) mods.add(part)
-        else if (main === null && part !== "") main = part
+        else if (main === null && isKeyName(part)) main = part
         else return null
     }
     if (main === null) return null
@@ -78,6 +80,34 @@ function normalizeKey(key) {
     const chord = normalizeChord(first)
     if (chord === null || !then.every((step) => /^[a-z0-9]$/i.test(step))) return null
     return [chord, ...then.map((step) => step.toLowerCase())].join(" ")
+}
+
+/**
+ * What was probably meant, as the end of a message.
+ * @param {string} word
+ * @param {Iterable<string>} names
+ */
+function meant(word, names) {
+    const [best] = word.length < 4 ? [] : [...names].map((name) => ({ name, far: distance(word, name) })).filter(({ far }) => far <= 2 && far < word.length / 2).sort((a, b) => a.far - b.far)
+    return best ? `; did you mean "${best.name}"?` : ""
+}
+
+/**
+ * Says what is wrong with a key that `normalizeKey` does not read.
+ * @param {any} key
+ * @returns {string}
+ */
+function keyMistake(key) {
+    if (key === undefined) return 'there is no "key"'
+    const said = `the key ${JSON.stringify(key)} does not read`
+    if (typeof key !== "string") return `${said}: it must be text`
+    const [first, ...then] = key.trim().toLowerCase().replace(/\s*\+\s*/g, "+").split(/\s+/)
+    if (then.length && normalizeChord(first)) return `${said}: after the first key only single letters or digits can follow, such as "${first} s"`
+    const unknown = first.split("+").find((part) => part !== "" && part !== "hyper" && !MODIFIERS.includes(ALIASES[part] ?? part) && !isKeyName(ALIASES[part] ?? part))
+    if (!unknown) return `${said}: write one key, with ctrl, alt, shift or cmd before it, such as "shift+cmd+p"`
+    // VS Code's names for places on the keyboard: `[Slash]`, `[KeyA]`, `numpad1`.
+    const name = unknown.replace(/^\[(?:key|digit|arrow)?(.+)\]$/, "$1").replace(/^numpad/, "pad")
+    return `there is no key "${unknown}"${name !== unknown && isKeyName(name) ? `; write "${name}"` : meant(unknown, NAMES)}`
 }
 
 /** Whether a key is several keys in a row. A double tap is one. */
@@ -157,7 +187,7 @@ function resolveSettings(values, declared, source = "settings.json", ended = {})
     for (const [key, value] of Object.entries(values)) {
         // Names the schema for an editor.
         if (key === "$schema") continue
-        const declaration = declared[key]
+        const declaration = Object.hasOwn(declared, key) ? declared[key] : undefined
         if (!declaration) {
             problems.push({ source, message: Object.hasOwn(ended, key) ? `"${key}" has ended: ${ended[key]}` : `"${key}" is not a setting` })
             continue
@@ -169,8 +199,24 @@ function resolveSettings(values, declared, source = "settings.json", ended = {})
     return { values: resolved, problems }
 }
 
+const KEY_FIELDS = ["key", "command", "args", "when", "global"]
+
+/**
+ * What is wrong with the fields of an entry, but for its key and its condition.
+ * @param {Record<string, any>} entry
+ * @returns {string[]}
+ */
+function fieldMistakes(entry) {
+    const wrong = Object.keys(entry).filter((field) => !KEY_FIELDS.includes(field)).map((field) => field === "systemWide" ? '"systemWide" is called "global" here'
+        : `there is no field "${field}"; an entry can have key, command, args, when and global`)
+    if (entry.args !== undefined && (typeof entry.args !== "object" || entry.args === null || Array.isArray(entry.args))) wrong.push('"args" must be an object, such as { "picker": "files" }')
+    if (entry.global !== undefined && typeof entry.global !== "boolean") wrong.push('"global" must be true or false')
+    return wrong
+}
+
 /**
  * Reads keybindings: a list of `{ key, command, args, when, global }`.
+ * An entry with a mistake is left out as a whole: without its condition, a key would work everywhere.
  * @param {string | any[] | null} input The text of keybindings.json, or a list already read
  * @param {string} source The name problems and entries carry
  * @returns {{ entries: Keybinding[], problems: Problem[] }}
@@ -192,17 +238,30 @@ function readKeybindings(input, source) {
             problems.push({ source, message: `${where} must be an object` })
             return
         }
-        if (typeof entry.command !== "string" || entry.command === "") {
+        if (typeof entry.command !== "string") {
             problems.push({ source, message: `${where} has no command` })
+            return
+        }
+        if (["", "-"].includes(entry.command.trim())) {
+            problems.push({ source, message: `${where}: the command ${JSON.stringify(entry.command)} names nothing; to take a key away, write "-" and the id of its command, such as "-quickOpen"` })
+            return
+        }
+        const mistakes = fieldMistakes(entry)
+        if (mistakes.length) {
+            problems.push(...mistakes.map((message) => ({ source, message: `${where} (${entry.command}) is left out: ${message}` })))
             return
         }
         const removal = entry.command.startsWith("-")
         const chord = entry.key === undefined && removal ? null : normalizeKey(entry.key)
         if (chord === null && !(removal && entry.key === undefined)) {
-            problems.push({ source, message: `${where} (${entry.command}): the key ${JSON.stringify(entry.key)} does not read` })
+            problems.push({ source, message: `${where} (${entry.command}): ${keyMistake(entry.key)}` })
             return
         }
         const [first] = chord?.split(" ") ?? []
+        if (!removal && chord === "enter") {
+            problems.push({ source, message: `${where} (${entry.command}): enter alone runs the highlighted row; add a modifier, such as cmd+enter` })
+            return
+        }
         if (!removal && isSequence(chord) && entry.global !== true) {
             problems.push({ source, message: `${where} (${entry.command}): several keys in a row need "global": true` })
             return
@@ -231,7 +290,7 @@ function readKeybindings(input, source) {
  * for that command, on its key only when it names one, and with its condition only when it has one.
  * @param {Keybinding[]} entries Every entry, oldest first
  * @returns {{ kept: Keybinding[], removed: (Keybinding & { by: string })[], idle: Keybinding[] }} `by` is where the
- *   removal was written; `idle` are the removals whose condition no key has
+ *   removal was written; `idle` are the removals that fit no key
  */
 function effectiveKeybindings(entries) {
     let kept = []
@@ -244,7 +303,7 @@ function effectiveKeybindings(entries) {
             const stays = (e) => e.command !== command || (entry.chord !== null && e.chord !== entry.chord)
                 || (entry.when !== undefined && (!e.when || plain(e.when) !== plain(entry.when)))
             const gone = kept.filter((e) => !stays(e))
-            if (entry.when !== undefined && !gone.length) idle.push(entry)
+            if (!gone.length) idle.push(entry)
             removed.push(...gone.map((e) => ({ ...e, by: entry.source })))
             kept = kept.filter(stays)
         } else {
@@ -310,6 +369,6 @@ function fileSchemas(files) {
 }
 
 module.exports = { FOR_ALL, withShared,
-    normalizeChord, normalizeKey, normalizeTap, isSequence, editsText, sharesField, readSettings, resolveSettings, readKeybindings,
+    normalizeChord, normalizeKey, normalizeTap, meant, isSequence, editsText, sharesField, readSettings, resolveSettings, readKeybindings,
     effectiveKeybindings, settingsSchema, fileSchemas, REQUIRES, REQUIRES_SUFFIX,
 }

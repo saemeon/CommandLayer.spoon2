@@ -138,7 +138,7 @@ How the window works: the plugin `settingswindow` collects what is declared and 
 | `cl.invalidate(source)` | The source's rows changed; an open picker that shows it asks again. Without a name, every source of the plugin. |
 | `cl.executeCommand(id, args)` | Runs a command; resolves with what `run` returned. |
 | `cl.alert(text)`, `cl.log(level, text)` | An alert on screen; a line in the console (`"error"` or `"info"`), with the plugin's name before the text. |
-| `cl.setContext(key, value)` | Sets a context key that has no getter. |
+| `cl.setContext(key, value)` | Sets a context key that has no getter. Set its first value when the plugin loads: a condition of a global key that names an unknown context key is shown as a mistake. |
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.theme()` | The theme of the launcher, `{ extends, colors }`: what the plugin with `theme` says, `Amber` without one, and over it the colours of `quickOpen.style` in the words of a theme (`core/theme.js`). It is the same as `view.theme`, so whoever follows it has the colours of the list. Read it when something opens. |
 | `cl.problem(message)` | Reports a mistake in a user's file; shown with the others. |
