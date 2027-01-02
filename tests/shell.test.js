@@ -188,20 +188,24 @@ describe("lists from command lines", () => {
         { title: "Branches", cmd: "branches of ${appName}", cwd: "~/x", command: "shell.run", args: { cmd: "git switch ${line}" } },
         { title: "Hosts", cmd: "hosts", command: "system.copy", args: { text: "ssh ${line}" } },
         { title: "Broken", cmd: "fail" },
+        { title: "Ask", cmd: "hosts", command: "system.copy", args: { text: "ssh ${input:As whom}@${line}", title: "${input:As whom}" } },
+        { title: "Asks", cmd: "ls ${input:Where}" },
     ]
     const OUTPUT = { Papers: "/Users/me/Papers/One Net.pdf\n/Users/me/Papers/old/\n/Users/me/Papers/gone.pdf\nhttps://example.org\n\n", branches: "\u001b[32mmain\u001b[0m\nit's\nmain\n", hosts: "box\n", fail: "" }
 
     function world() {
         const ran = []
+        const timers = []
         const system = () => ({ name: "system", commands: ["open", "copy"].map((name) => ({ id: `system.${name}`, run: (args) => { ran.push([name, args]) } })) })
         const here = () => ({ name: "here", context: { appName: () => "Brave Browser" } })
         const made = setup([plugin("workbench"), plugin("shell"), system, here], { settings: JSON.stringify({ "shell.lists": LISTS }), services: {
+            after: (seconds, fn) => { timers.push(fn) },
             expand: (path) => path.replace(/^~/, "/Users/me"), fs: { exists: (path) => !path.includes("gone"), isDirectory: (path) => path.endsWith("old") },
         } })
         made.host.answers = (command, args) => { const key = Object.keys(OUTPUT).find((name) => args[1].includes(name)); return { stdout: OUTPUT[key] ?? "", code: key === "fail" ? 1 : 0, stderr: "boom" } }
         const wait = async () => { for (let i = 0; i < 12; i++) await tick() }
         const open = async (list) => { made.kernel.executeCommand("shell.pickFromList", { list }); await wait() }
-        return Object.assign(made, { ran, wait, open })
+        return Object.assign(made, { ran, wait, open, timers })
     }
 
     it("shows each list in the first list, and its lines as rows after a pick", async () => {
@@ -254,6 +258,32 @@ describe("lists from command lines", () => {
         kernel.enter({ query: "papers " })
         await wait()
         assert.equal(host.execs.length, 2)
+    })
+
+    it("asks for what the args of its command need, once and before anything runs", async () => {
+        const { host, ran, wait, open } = world()
+        await open("Ask")
+        await host.pick("box")
+        await wait()
+        assert.deepEqual([host.view.placeholder, ran], ["As whom", []])
+        await host.type("ada")
+        await host.pick("ada")
+        await wait()
+        assert.deepEqual(ran, [["copy", { text: "ssh ada@box", title: "ada" }]])
+        await open("Ask")
+        await host.pick("box")
+        await host.escape()
+        await wait()
+        assert.deepEqual([ran.length, host.alerts], [1, []])
+    })
+
+    it("names a list whose command line asks, and leaves it out", async () => {
+        const { kernel, host, wait, timers } = world()
+        for (const fn of timers) fn()
+        assert.deepEqual(kernel.getProblems().map(({ message }) => message), ['shell.lists: "Asks" asks a question in cmd, which also runs while you type, so it was left out. A question works in args'])
+        kernel.enter()
+        await wait()
+        assert.equal(host.labels().includes("Asks"), false)
     })
 
     it("says that a command line failed, and that a list is not there", async () => {

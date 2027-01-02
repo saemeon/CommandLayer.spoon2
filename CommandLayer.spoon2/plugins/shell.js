@@ -108,8 +108,11 @@ function plugin(cl) {
         return { kind: cl.host.fs.isDirectory(path) ? "folder" : "file", id: path, path, label: path.slice(path.lastIndexOf("/") + 1) || path, description: line, icon: { file: path } }
     }
 
-    const listNamed = (list) => cl.setting("lists").find(({ title }) => title === (list?.id ?? list))
-    const listRows = () => cl.setting("lists").map(({ title }) => ({
+    // A list is read again while a person types, so its command line cannot ask.
+    const asks = ({ cmd }) => questionsOf(cmd).length > 0
+    const lists = () => cl.setting("lists").filter((entry) => !asks(entry))
+    const listNamed = (list) => lists().find(({ title }) => title === (list?.id ?? list))
+    const listRows = () => lists().map(({ title }) => ({
         kind: "shellList", id: title, label: title, description: "List of a shell command", icon: { symbol: "list.bullet" }, command: "shell.pickFromList",
     }))
 
@@ -121,7 +124,7 @@ function plugin(cl) {
 
     // The prefix of a list with a text after it: its rows with all the words, in the first list.
     async function prefixRows(query, ctx) {
-        const entry = cl.setting("lists").find(({ prefix }) => prefix && query.startsWith(prefix))
+        const entry = lists().find(({ prefix }) => prefix && query.startsWith(prefix))
         if (!entry) return []
         let last = said.get(entry.title)
         if (!last || cl.host.now() - last.at > FRESH_MS) said.set(entry.title, last = { at: cl.host.now(), lines: linesOf(entry, ctx) })
@@ -135,8 +138,19 @@ function plugin(cl) {
         const text = typeof line === "string" ? line : line.path ?? line.text
         if (!entry?.command) return cl.executeCommand(...(line.path || /^https?:/i.test(text) ? ["system.open", { target: text }] : ["system.copy", { text }]))
         const values = { line: text }
-        return cl.executeCommand(entry.command, await fillArgs(entry.command, entry.args ?? {}, values, (key) => Object.hasOwn(values, key) ? values[key] : cl.contextValue(ctx, key)))
+        const read = (key) => Object.hasOwn(values, key) ? values[key] : cl.contextValue(ctx, key)
+        try {
+            return await cl.executeCommand(entry.command, await fillArgs(entry.command, entry.args ?? {}, values, read, asker(cl, entry.title)))
+        } catch (error) {
+            if (error instanceof Left) return undefined
+            throw error
+        }
     }
+
+    cl.host.after?.(0, () => {
+        if (cl.setting("enabled") !== true) return
+        for (const entry of cl.setting("lists").filter(asks)) cl.problem(`shell.lists: "${entry.title}" asks a question in cmd, which also runs while you type, so it was left out. A question works in args`)
+    })
 
     return {
         name: "shell", displayName: "Shell Commands",
@@ -149,7 +163,7 @@ function plugin(cl) {
                 title: { type: "string", description: "The name of the list." }, cmd: { type: "string", description: "A text for zsh. Each line that it prints is a row.", editPresentation: "multilineText" }, cwd: { type: "string", description: "The folder it runs in." },
                 prefix: { type: "string", description: "Typed first, it shows the rows of the list. A word ends with a space." },
                 command: { type: "string", format: "command", description: "The command that a picked row runs. Without one, a file, folder or address opens and another text is copied." },
-                args: { type: "object", description: "What command gets. ${line} is the picked line." },
+                args: { type: "object", description: "What command gets. ${line} is the picked line, and ${input:Name} asks you for a text." },
             } }, default: [], description: "Lists of your own, each from a command line such as ls -d ~/Papers/*.pdf." },
         },
         commands: [

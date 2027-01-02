@@ -37,7 +37,7 @@ const MENU_COMMANDS = {
 }
 
 const TITLES = [
-    "Command Palette…", "Go to File…", "Toggle Terminal", "New Terminal", "Run Task…", "Toggle Sidebar", "Split Editor",
+    "Command Palette…", "Go to File…", "Toggle Terminal", "New Terminal", "Show Task Menu…", "Toggle Sidebar", "Split Editor",
     "Source Control", "Extensions", "Open in VS Code", "Open in VS Code (New Window)", "Open File at Line…",
     "Open Setting…",
 ].map((title) => `VS Code: ${title}`)

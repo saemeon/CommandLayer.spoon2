@@ -30,9 +30,12 @@ describe("requires", () => {
             name: "lamp", context: { lampColour: { title: "Lamp", command: "lamp.set", get: () => answers ? Promise.resolve(light.colour) : new Promise(() => {}) } },
             commands: [{ id: "lamp.set", title: "Set", args: { value: { options: () => ["red", "blue"].map((value) => ({ label: value, value })) } }, run: ({ value }) => { sent.push(`lamp ${value}`); light.colour = value } }],
         })
-        const made = setup([plugin("workbench"), plugin("shell"), films, lamp, plugin("states")], {
+        /** @type {any} */
+        let made
+        // What a plugin plans while it loads is not about time here.
+        made = setup([plugin("workbench"), plugin("shell"), films, lamp, plugin("states")], {
             settings: JSON.stringify({ contextKeys: keys, ...Object.fromEntries(Object.entries(requires).map(([id, clauses]) => [`${id}.requires`, clauses])) }),
-            services: { after: (seconds, fn) => { timers.push([made.host.time + seconds * 1000, fn]) } },
+            services: { after: (seconds, fn) => { if (made) timers.push([made.host.time + seconds * 1000, fn]) } },
         })
         if (!faulty) assert.deepEqual(made.problems, [])
         const does = { "vpn status": () => on.has("VPN") ? 0 : 1, "vpn up": () => { on.add("VPN"); return 0 }, "ask server": () => on.has("VPN") && on.has("Server") ? 0 : 7, ...lines }

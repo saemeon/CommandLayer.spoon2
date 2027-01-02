@@ -15,7 +15,7 @@ const MENU_COMMANDS = [
     { id: "goToFile", title: "Go to File…", symbol: "doc.text.magnifyingglass", path: ["Go", "Go to File…"] },
     { id: "toggleTerminal", title: "Toggle Terminal", symbol: "terminal", path: ["View", "Terminal"] },
     { id: "newTerminal", title: "New Terminal", symbol: "terminal", path: ["Terminal", "New Terminal"] },
-    { id: "runTask", title: "Run Task…", symbol: "play", path: ["Terminal", "Run Task…"] },
+    { id: "runTask", title: "Show Task Menu…", symbol: "play", path: ["Terminal", "Run Task…"] },
     { id: "toggleSidebar", title: "Toggle Sidebar", symbol: "sidebar.left", path: ["View", "Appearance", "Primary Side Bar"] },
     { id: "splitEditor", title: "Split Editor", symbol: "rectangle.split.2x1", path: ["View", "Editor Layout", "Split Right"] },
     { id: "sourceControl", title: "Source Control", symbol: "arrow.triangle.branch", path: ["View", "Source Control"] },

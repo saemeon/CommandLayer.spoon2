@@ -322,13 +322,18 @@ async function fillWhole(cl, ctx, text, { what, title, escape, values = {} }) {
 // These fill `cmd` and `script` themselves, each value written so that it stays one word.
 const FILLS = ["shell.run", "applescript.run"]
 
-async function filledIn(value, read) {
-    if (typeof value === "string") return fill(value, read)
-    if (Array.isArray(value)) return Promise.all(value.map((each) => filledIn(each, read)))
+function textsIn(value) {
+    if (typeof value === "string") return [value]
+    return typeof value === "object" && value !== null ? Object.values(value).flatMap(textsIn) : []
+}
+
+async function filledIn(value, read, ask) {
+    if (typeof value === "string") return fill(value, read, String, ask)
+    if (Array.isArray(value)) return Promise.all(value.map((each) => filledIn(each, read, ask)))
     if (typeof value !== "object" || value === null) return value
     const parts = []
     // A command line in another command's arguments is filled as one for the shell.
-    for (const [key, each] of Object.entries(value)) parts.push([key, key === "cmd" && typeof each === "string" ? await fillShell(each, read) : await filledIn(each, read)])
+    for (const [key, each] of Object.entries(value)) parts.push([key, key === "cmd" && typeof each === "string" ? await fillShell(each, read, ask) : await filledIn(each, read, ask)])
     return Object.fromEntries(parts)
 }
 
@@ -338,7 +343,18 @@ async function filledIn(value, read) {
  * @param {Record<string, any>} args
  * @param {Record<string, any>} values What `${key}` stands for
  * @param {(key: string) => any} read Reads one of `values`, or a context key
+ * @param {ReturnType<typeof asker>} [ask] Gets all their questions at once
  */
-const fillArgs = async (command, args, values, read) => FILLS.includes(command) ? { ...args, values } : filledIn(args, read)
+async function fillArgs(command, args, values, read, ask) {
+    if (FILLS.includes(command)) return { ...args, values }
+    const all = textsIn(args).join("\n")
+    const questions = questionsOf(all)
+    if (!questions.length) return filledIn(args, read)
+    const known = new Map()
+    for (const key of keysOf(all)) known.set(key, await read(key))
+    const answers = await ask?.(questions)
+    if (!answers) throw new Left("no answer")
+    return filledIn(args, (key) => known.get(key), async () => answers)
+}
 
 module.exports = { fillArgs, fill, fillShell, fillWhole, asker, askEach, questionsOf, keysOf, hasHoles, misplacedHole, fillPlaces, Left, shellQuote, appleScriptString }

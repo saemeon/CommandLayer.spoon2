@@ -468,8 +468,8 @@ Without a value, such as `${selectedText}` with nothing selected, nothing is ope
 | `${date}` | Today, as `2027-01-31` |
 | `${date:D MMMM YYYY}` | Today in another form |
 | `${date+7d}`, `${date-1M:MMMM}` | Another day: here in a week, and the month before |
-| `${input:Which host}` | A text that you are asked for. Not in lists; in tasks see [inputs](#your-own-tasks) |
-| `${pick:one,two}` | A choice that you are asked for. Not in lists and tasks |
+| `${input:Which host}` | A text that you are asked for. In a list only in `args`; in tasks see [inputs](#your-own-tasks) |
+| `${pick:one,two}` | A choice that you are asked for. In a list only in `args`, and not in tasks |
 
 Every other context key works as well. "Inspect Context Keys" lists them all with their value now.
 
@@ -578,7 +578,7 @@ A list from a command line: each line that it prints is a row.
 
 - Pick Papers in the launcher and its rows appear, or type `papers ` and a part of a name.
 - A row that is a file or a folder has the actions of one with `cmd+k`. Return opens a file, a folder or a web address, and copies any other text.
-- `command` and `args` run something else with the row. `${line}` is the row's line. In a `cmd` it is one quoted word.
+- `command` and `args` run something else with the row. `${line}` is the row's line. In a `cmd` it is one quoted word. `args` can also ask, with `${input:Name}`; the `cmd` of the list cannot, as it also runs while you type.
 - A key opens a list with `"command": "shell.pickFromList", "args": { "list": "Papers" }`.
 - A list has 1000 rows at most.
 
