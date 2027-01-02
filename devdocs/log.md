@@ -2128,3 +2128,9 @@ Asked by the owner: as in mkdocs, and nothing about a Spoon is kept by hand here
 551 titles on the owner's Mac were counted: after `…` the `&` is the most common sign, in 12. Added: `+` as "plus", for names such as
 Disney+, and plain quotes, dashes and spaces for the curly and fixed ones that Apple writes, as in Wi‑Fi and Don’t Allow. The
 last are folded like accents. Left out, as no title has them: `%`, `@`, `#` and `/` as words.
+
+## [2027-01-02] done | 1Password and Bitwarden in Secrets (0.162.0)
+Owner: "install 1password and bitwarden, then add them". Installed with Homebrew: `op` 2.44.0 and `bw` 2026.11.2, without their apps and without an account. 1Password's app asks the person itself. Bitwarden's vault is opened by a session key: the launcher holds it in memory for 15 minutes without use, and gives it to `bw` as a variable. The master password is typed in macOS's dialog (`host.secrets.askOnce`) and goes to `bw` through its input. NordPass waits until someone wants it. Apple Passwords is left out: only the unofficial `apw` reads it, with a browser in the background.
+
+## [2027-01-02] finding | What the tools of 1Password and Bitwarden do
+Tried while signed out: `bw` answers in about half a second, `op` faster, and both rows to connect appear. Read in the code of `bw`: `bw unlock` asks Bitwarden's app for Touch ID first, but not with `--nointeraction` or a given password; `--passwordfile /dev/stdin` reads the password from the input; `bw list items` has the values with the names; `bw` leaves it to the caller to honour "Master password re-prompt" (`reprompt: 1`). `op item list` has no values, but what it calls `additional_information` can be the beginning of a note, so only the user name of a login is shown. Not tried: a real vault of either.

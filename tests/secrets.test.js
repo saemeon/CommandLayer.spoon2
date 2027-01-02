@@ -157,6 +157,16 @@ describe("the Keychain service", () => {
         } finally { done() }
     })
 
+    it("gives what was typed for once as it is, and keeps nothing", async () => {
+        for (const [answer, expected] of /** @type {[any, any]} */ ([[{ code: 0, stdout: " two words \n", stderr: "" }, " two words "], [{ code: 0, stdout: "\n", stderr: "" }, null], [{ code: 1, stdout: "", stderr: "User canceled. (-128)" }, null]])) {
+            const { secrets, kept, done } = service({ answer })
+            try {
+                assert.equal(await secrets.askOnce("Demo: Password"), expected)
+                assert.equal(kept.size, 0)
+            } finally { done() }
+        }
+    })
+
     it("keeps nothing after Cancel or an empty text, and says when it cannot ask", async () => {
         for (const [options, expected] of /** @type {[any, any]} */ ([
             [{ answer: { code: 1, stdout: "", stderr: "execution error: User canceled. (-128)" } }, false], [{ answer: { code: 0, stdout: "\n", stderr: "" } }, false],

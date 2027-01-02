@@ -1,5 +1,5 @@
-// What Proton Pass and the Keychain print, read: the names of their entries, and the secrets of one.
-// The names are taken out at once, as Proton Pass gives the values with them.
+// What password managers print, read: the names of their entries, and the secrets of one.
+// The names are taken out at once, as Proton Pass and Bitwarden give the values with them.
 
 "use strict"
 
@@ -62,6 +62,57 @@ function protonSecrets(text) {
     ]
 }
 
+// ----- 1Password -----
+
+const CATEGORIES = { PASSWORD: "Password", API_CREDENTIAL: "API credential", SECURE_NOTE: "Note", CREDIT_CARD: "Card", SSH_KEY: "SSH key", DATABASE: "Database", SERVER: "Server" }
+// One-time codes are left out, as what is kept of one is its key.
+const CONCEALED = ["CONCEALED", "CREDIT_CARD_NUMBER", "SSHKEY"]
+
+/** @returns {{ vault: string, item: string, title: string, about: string }[]} */
+function onePasswordItems(text) {
+    return list(parse(text)).filter((item) => isText(item?.id) && item.category !== "DOCUMENT").map((item) => ({
+        vault: isText(item.vault?.id) ? item.vault.id : "", item: item.id, title: isText(item.title) ? item.title : "Untitled",
+        // Only a login has its user name there; for others it can be a part of what they hold.
+        about: [item.vault?.name, item.category === "LOGIN" ? item.additional_information : CATEGORIES[item.category]].filter(isText).join(" · "),
+    }))
+}
+
+/** @returns {{ name: string, value: string }[]} */
+function onePasswordSecrets(text) {
+    const item = parse(text)
+    const isSecret = ({ type, purpose }) => CONCEALED.includes(type) || (purpose === "NOTES" && item.category === "SECURE_NOTE")
+    return list(item?.fields).filter((field) => isText(field?.value) && isSecret(field)).map((field) => ({
+        name: [field.section?.label, field.label ?? field.id].filter(isText).join(" · ") || "Hidden", value: field.value,
+    }))
+}
+
+// ----- Bitwarden -----
+
+// The numbers that Bitwarden has for the types of entries and of fields.
+const KINDS = { 1: "Login", 2: "Note", 3: "Card", 4: "Identity", 5: "SSH key" }
+const NOTE = 2
+const HIDDEN_FIELD = 1
+
+/** @returns {{ item: string, title: string, about: string }[]} */
+function bitwardenItems(text) {
+    return list(parse(text)).filter((item) => isText(item?.id) && !item.deletedDate).map((item) => ({
+        item: item.id, title: isText(item.name) ? item.name : "Untitled", about: isText(item.login?.username) ? item.login.username : item.type === 1 ? "" : KINDS[item.type] ?? "",
+    }))
+}
+
+/** @returns {{ isGuarded: boolean, secrets: { name: string, value: string }[] }} `isGuarded`: the person wants to be asked for the master password each time */
+function bitwardenSecrets(text) {
+    const item = parse(text)
+    const own = [["Password", item?.login?.password], ["Card Number", item?.card?.number], ["Security Code", item?.card?.code], ["Private Key", item?.sshKey?.privateKey], ["Note", item?.type === NOTE && item.notes]]
+    return {
+        isGuarded: item?.reprompt === 1,
+        secrets: [
+            ...own.filter(([, value]) => isText(value)).map(([name, value]) => ({ name, value })),
+            ...list(item?.fields).filter((field) => field?.type === HIDDEN_FIELD && isText(field.value)).map((field) => ({ name: isText(field.name) ? field.name : "Hidden", value: field.value })),
+        ],
+    }
+}
+
 // ----- the Keychain -----
 
 // What apps keep for themselves, such as the key of a browser's own store.
@@ -115,4 +166,4 @@ function keychainPassword(text) {
     return value ? blob(value) || null : null
 }
 
-module.exports = { protonVaults, protonItems, protonSecrets, keychainItems, keychainPassword }
+module.exports = { protonVaults, protonItems, protonSecrets, onePasswordItems, onePasswordSecrets, bitwardenItems, bitwardenSecrets, keychainItems, keychainPassword }
