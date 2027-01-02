@@ -65,6 +65,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.1 (2027-01-02): Rename replaces no other file whose name differs in its capitals only.
  * - 0.2.0 (2027-01-02): `tab` completes a path.
  * - 0.1.2 (2027-01-02): The row for a folder that macOS guards runs `system.allowAccess`.
  * - 0.1.1 (2027-01-02): A folder that macOS does not let Hammerspoon read says so and opens the setting. It looked empty before.
@@ -292,7 +293,9 @@ function plugin(cl) {
         const given = typed.trim()
         const name = extension && /[^.]/.test(given) && !/\.[^./\s]+$/.test(given) ? given + extension : given
         // macOS finds a file under its name in other capital letters too, and may still rename it so.
-        const isSame = name !== old && name.toLowerCase() === old.toLowerCase()
+        // A disk that tells capitals apart can have both, and then the other one is not this file.
+        const isThere = cl.host.fs.list(folder).some((each) => each.normalize("NFC") === name.normalize("NFC"))
+        const isSame = name !== old && !isThere && name.toLowerCase() === old.toLowerCase()
         const mistake = isSame ? undefined : mistakeInName(name, folder)
         if (mistake) { cl.alert(mistake); return }
         const result = await cl.exec("/bin/mv", [...(isSame ? [] : ["-n"]), path, `${folder}/${name}`])
@@ -494,7 +497,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.2.0",
+        name: "files", displayName: "Files", version: "0.2.1",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },

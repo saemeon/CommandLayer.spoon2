@@ -208,6 +208,12 @@ describe("git", () => {
             ["gh", "repo", "clone", "me/x", "/Users/me/Git/x"]])
     })
 
+    it("takes no option for a repository", async () => {
+        const { kernel, host, ran } = launcher()
+        await kernel.executeCommand("git.clone", { repository: "--upload-pack=touch x://", into: "~/Git" })
+        assert.deepEqual([ran(), host.alerts], [[], ["A repository does not begin with -"]])
+    })
+
     it("opens a repository that is already there and clones nothing", async () => {
         const { kernel, host, calls, ran } = launcher({ existing: ["/Users/me/Git/wiki"] })
         await kernel.executeCommand("git.clone", { repository: "git@github.com:me/wiki.git", into: "~/Git/" })

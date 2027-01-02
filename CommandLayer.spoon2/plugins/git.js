@@ -7,6 +7,10 @@
  * press down
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): `Clone…` takes no text that begins with `-`, which git would read as an option.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `branch`, `stash`.
@@ -135,6 +139,8 @@ function plugin(cl) {
     async function clone({ repository, into }) {
         const parent = cl.host.expand(String(into)).replace(/\/+$/, "")
         const github = parseRepository(repository)
+        // Git and gh would read it as an option, and one of those runs a program.
+        if (repository.startsWith("-")) { cl.alert("A repository does not begin with -"); return undefined }
         const name = repositoryName(github ?? repository)
         const target = `${parent}/${name}`
         if (cl.host.fs.exists(target)) {
@@ -202,7 +208,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "git", displayName: "Git", version: "0.1.0",
+        name: "git", displayName: "Git", version: "0.1.1",
         description: "Runs git on a repository you pick: clone, pull, push and sync, and the work with branches and stashes. Asks before it pushes or deletes.",
         categories: ["Developer Tools"],
         privacy: "Clone, pull, push and sync talk to the server of the repository.",
