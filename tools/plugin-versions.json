@@ -67,7 +67,7 @@
   "rewrite": {"version":"0.3.0","changed":"2027-01-02","code":"852c350e9e6b"},
   "richchooser": {"version":"0.4.0","changed":"2027-01-02","code":"4e2b58d9ebb3"},
   "say": {"version":"0.1.0","changed":"2027-01-02","code":"19e4512e6764"},
-  "screenshots": {"version":"0.1.0","changed":"2027-01-02","code":"02a838248b8f"},
+  "screenshots": {"version":"0.1.1","changed":"2027-01-02","code":"eeb32b34589f"},
   "secrets": {"version":"0.2.1","changed":"2027-01-02","code":"e9afce8a19be"},
   "secureinput": {"version":"0.1.0","changed":"2027-01-02","code":"0c6134c11978"},
   "selection": {"version":"0.1.0","changed":"2027-01-02","code":"154f9a4758d7"},

@@ -68,6 +68,18 @@ describe("screenshots", () => {
         assert.equal(drawn().length, 1)
     })
 
+    it("removes the small pictures when the launcher loads again, and only if there are some", async () => {
+        const { kernel, host } = made({ location: "/me/Shots", found, small: "/tmp/small" })
+        const removed = () => host.execs.filter(({ command }) => command === "/bin/rm").map(({ args }) => args)
+        kernel.stop()
+        assert.deepEqual(removed(), [])
+        kernel.start({})
+        kernel.enter({ query: "screenshots " })
+        for (let i = 0; i < 20; i++) await tick()
+        kernel.stop()
+        assert.deepEqual(removed(), [["-r", "/tmp/small"]])
+    })
+
     it("takes one with macOS's own shortcut once the launcher has closed, or shows macOS's toolbar", async () => {
         const [calls, timers] = [[], []]
         const { kernel, host } = setup([plugin("workbench"), plugin("system"), plugin("screenshots")], { services: {

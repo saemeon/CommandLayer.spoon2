@@ -4,6 +4,10 @@
  * - While the small preview is in the corner of the screen, macOS has not saved the file yet, and the screenshot before it is pasted. To avoid the wait, switch "Show Floating Thumbnail" off in the same Options.
  * - An app that takes no files pastes the name of the file, or nothing.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Removes its small pictures when the launcher loads again.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `file`.
@@ -44,7 +48,7 @@ function plugin(cl) {
         return parseRecent(stdout, "kMDItemFSCreationDate").filter((path) => parentOf(path) === folder).slice(0, cl.setting("limit"))
     }
 
-    // The small pictures, by path. They are in a temporary folder that macOS empties.
+    // The small pictures, by path. Their folder goes when the launcher loads again.
     const small = new Map()
     let smallFolder = ""
 
@@ -81,7 +85,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "screenshots", displayName: "Screenshots", version: "0.1.0",
+        name: "screenshots", displayName: "Screenshots", version: "0.1.1",
         description: "Takes screenshots with macOS's own tools, lists those you have with their pictures, and pastes the latest one.",
         categories: ["The Mac", "Files and Folders"],
         permissions: { "Control of Other Apps": "to press macOS's own shortcuts and to paste" },
@@ -105,6 +109,7 @@ function plugin(cl) {
         ],
         sources: { "screenshots.list": { mode: "list", kinds: ["file"], pickers: ["screenshots"], rows } },
         pickers: [{ name: "screenshots", description: "The screenshots in the folder where macOS saves them, the latest first.", title: "Screenshots", presenter: "grid", placeholder: "The latest screenshots", empty: "No screenshots", order: "given" }],
+        dispose: () => { if (smallFolder) cl.exec("/bin/rm", ["-r", smallFolder]) },
     }
 }
 
