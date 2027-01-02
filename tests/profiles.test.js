@@ -148,7 +148,7 @@ describe("the commands for profiles", () => {
         const made = launcher({ form: { name: " Work ", source: "Empty", ...OWN } })
         await made.run("newProfile")
         assert.deepEqual([remembered, made.state().profile, made.host.alerts], ["Work", "Work", ["Profile: Work"]])
-        assert.deepEqual(made.asked[0].fields.map(({ placeholder }) => placeholder), ["Name", "Start from", "Look and keys of", "Icon", "Settings", "Keys", "Tasks", "Snippets", "History"])
+        assert.deepEqual(made.asked[0].fields.map(({ placeholder }) => placeholder), ["Name", "Start from", "Like", "Icon", "Settings", "Keys", "Tasks", "Snippets", "History"])
         assert.deepEqual(fs.readdirSync(path.join(dir, "profiles/Work")).sort(), ["keybindings.json", "settings.json", "snippets", "tasks.json"])
         assert.deepEqual([made.setting("quickOpen.compact"), made.kernel.getProblems()], [false, []])
     })

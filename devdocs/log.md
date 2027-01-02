@@ -2205,3 +2205,6 @@ Owner: "build icons and history per profile". Both are in `profiles/<name>/profi
 - The choice is not "the file is there", as with the other parts: `state.json` stays on one Mac, so on a second Mac the profile would take the history of Default.
 - The launcher takes another history only when the file with it changes, and writes none into the file of another profile, for example when the folder was deleted in Finder.
 - Export and import are still left out: the folder can be copied or kept in a repository of dotfiles.
+
+## [2027-01-02] decision | The field for another tool is called "Like" (0.167.1)
+It was "Look and keys of", which hid that Raycast and VS Code set the ranking too. Owner: "maybe to something like 'Like ...'". It is also the word of the table "Like Other Tools" in the settings window.

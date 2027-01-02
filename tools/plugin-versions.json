@@ -57,7 +57,7 @@
   "pdf": {"version":"0.1.0","changed":"2027-01-02","code":"b8afc5363167"},
   "perplexity": {"version":"0.1.0","changed":"2027-01-02","code":"df260574eabd"},
   "processes": {"version":"0.1.0","changed":"2027-01-02","code":"261ac0e2bcb6"},
-  "profiles": {"version":"0.3.0","changed":"2027-01-02","code":"9e12b0485190"},
+  "profiles": {"version":"0.3.1","changed":"2027-01-02","code":"9b552b46fec6"},
   "projects": {"version":"0.1.0","changed":"2027-01-02","code":"78cadb1154b7"},
   "qrcode": {"version":"0.1.0","changed":"2027-01-02","code":"30f68ddd00a5"},
   "quicklinks": {"version":"0.1.0","changed":"2027-01-02","code":"185999f94b04"},

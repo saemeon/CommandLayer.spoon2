@@ -10,15 +10,16 @@
  *
  * ## Like Raycast, Alfred, Spotlight or VS Code
  *
- * "Look and keys of" in New Profile… makes the launcher more like another tool. This goes over what you start from: with Copy of Default you keep your links, your favorites and your own keys.
+ * "Like" in New Profile… makes the launcher more like another tool: its look, its keys and, where it is known, its ranking. This goes over what you start from: with Copy of Default you keep your links, your favorites and your own keys.
  *
  * | | Opens with | Looks | Its keys and words |
  * |---|---|---|---|
- * | Raycast | `alt+space` | One line for each row | `cmd+return` Reveal in Finder, `ctrl+n` and `ctrl+p` down and up, `cmd+f` Add to Favorites, `shift+cmd+up` and `shift+cmd+down` move a favorite, `cmd+w` closes, `cmd+,` Settings. Orders like Raycast |
+ * | Raycast | `alt+space` | One line for each row | `cmd+return` Reveal in Finder, `ctrl+n` and `ctrl+p` down and up, `cmd+f` Add to Favorites, `shift+cmd+up` and `shift+cmd+down` move a favorite, `cmd+w` closes, `cmd+,` Settings |
  * | Alfred | `alt+space` | Only a large search field until you type | `cmd+return` Reveal in Finder, `cmd+y` Quick Look, `alt+cmd+c` Clipboard, `cmd+,` Settings. The words `open`, `google`, `wiki`, `amazon`, `maps`, `lock`, `sleep`, `sleepdisplays`, `screensaver`, `restart`, `shutdown`, `logout`, `emptytrash`, `eject`, `quitall`, `volup`, `voldown`, `mute` and `snip` |
  * | Spotlight | `cmd+space` | Only a large search field until you type | `cmd+1` Applications, `cmd+2` Files, `cmd+3` Commands, `cmd+4` Clipboard, `cmd+r` Reveal in Finder |
- * | VS Code | Your key | Small rows | `ctrl+r` Projects, `ctrl+w` Windows, `cmd+,` Settings. Finds and orders like the command palette |
+ * | VS Code | Your key | Small rows | `ctrl+r` Projects, `ctrl+w` Windows, `cmd+,` Settings |
  *
+ * - **Ranking.** Raycast: what you use often and lately comes first, and while you type the better match wins. VS Code: what you used last comes first, also while you type, and the letters match as in its command palette. Alfred and Spotlight do not say how they order, so the ranking stays that of the profile you start from.
  * - It comes close and is not the same. In Alfred, `cmd+1` to `cmd+9` pick a row, a space finds files and the right arrow shows the actions. Here the word `open` finds files and `cmd+k` shows the actions.
  * - The looks need the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), and the clipboard needs the app [Maccy](https://maccy.app).
  * - The other tool has to be closed or have another key, or both take the same one. For `cmd+space`, switch off "Show Spotlight search" in System Settings, Keyboard, Keyboard Shortcuts.
@@ -43,6 +44,7 @@
  *
  * ## Changelog
  *
+ * - 0.3.1 (2027-01-02): The choice of another tool is called Like.
  * - 0.3.0 (2027-01-02): A profile can have an icon, and a history of its own.
  * - 0.2.0 (2027-01-02): Makes a profile like Raycast, Alfred, Spotlight or VS Code.
  * - 0.1.0 (2027-01-02): Makes, switches and deletes profiles.
@@ -160,7 +162,7 @@ module.exports = (cl) => {
         const answers = await asker(cl, "New Profile")([
             { name: "name", placeholder: "Name" },
             { name: "source", placeholder: "Start from", options: from },
-            { name: "tool", placeholder: "Look and keys of", options: [PLAIN, ...Object.keys(TOOLS)] },
+            { name: "tool", placeholder: "Like", options: [PLAIN, ...Object.keys(TOOLS)] },
             { name: "icon", placeholder: "Icon", options: [NO_ICON, ...Object.keys(ICONS)] },
             ...Object.entries(PARTS).map(([part, { title }]) => ({ name: part, placeholder: title, options: [OWN, `From ${DEFAULT}`] })),
             { name: "history", placeholder: "History", options: [`From ${DEFAULT}`, `${OWN}, empty at first`] },
@@ -211,7 +213,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run, more = {}) => ({ id: `profiles.${id}`, title, description, category: "Profiles", icon: { symbol }, run, ...more })
 
     return {
-        name: "profiles", displayName: "Profiles", version: "0.3.0",
+        name: "profiles", displayName: "Profiles", version: "0.3.1",
         description: "Sets of settings, keys, tasks and snippets with a name, such as Work and Private, and commands to change between them, as in VS Code.",
         categories: ["The Launcher"],
         links: { "VS Code": "https://code.visualstudio.com/docs/configure/profiles" },
