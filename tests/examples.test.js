@@ -48,6 +48,12 @@ describe("the examples of the plugins", () => {
         const files = site(await drawExamples())
         assert.match(files["plugin-git.html"], /<img src="example-git-1\.svg" alt="[^"]+">/)
         assert.match(files["example-git-1.svg"], /^<svg /)
+        // All of them are together on the page of the extensions, each with the page it is from.
+        const all = Object.keys(files).filter((name) => /^example-.*\.svg$/.test(name))
+        const shown = [...files["extensions.html"].matchAll(/<a class="shot" href="([^"]+)"[^>]*><img src="([^"]+)"/g)].map(([, page, picture]) => { assert.ok(files[page].includes(`<img src="${picture}"`), picture); return picture })
+        assert.ok(all.length > 50)
+        assert.deepEqual(shown.sort(), all.sort())
+        assert.ok(files["extensions.html"].includes('data-view="pictures"') && !site()["extensions.html"].includes('data-view="pictures"'))
         // Without the pictures the steps are there as text.
         assert.match(site()["plugin-git.html"], /type checkout/)
     })

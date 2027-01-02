@@ -245,6 +245,11 @@ const CARD_STYLE = `
 .as-list .card span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .as-list .card small, .as-list .card em { display: none; }
 @media (max-width: 760px) { .as-list .card:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 26px 20px; align-items: start; }
+.shot { display: flex; flex-direction: column; gap: 3px; color: inherit; }
+.shot[hidden] { display: none; }
+.shot img { width: 100%; margin-bottom: 8px; }
+.shot span { opacity: .75; font-size: .88em; line-height: 1.4; }
 .card[target] strong::after { content: "↗"; opacity: .5; font-weight: 400; }
 .layout { max-width: 1400px; }
 .sidebar a { color: inherit; }
@@ -327,8 +332,9 @@ const adds = (names) => names.length > MOST + 1 ? `${names.slice(0, MOST).join("
 /**
  * The plugins and the Spoons that add something to the launcher, as cards: with a page here, or else with the Spoon's own on GitHub.
  * @param {Awaited<ReturnType<typeof communitySpoons>>} community
+ * @param {Record<string, { title: string }[]>} drawn From `drawExamples`
  */
-function extensions(community) {
+function extensions(community, drawn) {
     const own = entries()
     const isOurs = (each) => each.url.startsWith("https://github.com/saemeon/")
     const listed = new Map(community.filter(isOurs).map((each) => [each.name, each]))
@@ -353,19 +359,25 @@ function extensions(community) {
         .filter(({ owner }) => !places.has(owner) && places.add(owner)).slice(0, STARRED)
     const groups = { "Good to start with": first, "Spoons with the most stars": starred, "All others": all.filter((each) => !first.includes(each) && !starred.includes(each)) }
     const topics = [...Object.keys(CATEGORIES), OTHER].filter((name) => all.some(({ categories }) => categories.includes(name)))
-    return cards({ topics, groups, rest: others.length - joining.length })
+    const pictures = all.flatMap((each) => {
+        const name = each.href.replace(/^plugin-|\.html$/g, "")
+        return (drawn[name] ?? []).map(({ title }, index) => ({ each, title, picture: pictureOf(name, index) }))
+    })
+    return cards({ topics, groups, pictures, rest: others.length - joining.length })
 }
 
 // A card for each, with a search and a menu of the kinds and the topics. Without JavaScript every card is there.
-function cards({ topics, groups, rest }) {
+function cards({ topics, groups, pictures, rest }) {
     // A number of commands is the sign of the command key and the number. A pointer on it shows the words.
     const short = (fact) => /^\d+ commands?$/.test(fact) ? `<abbr title="${fact}">⌘ ${parseInt(fact)}</abbr>` : /^changed /.test(fact) ? `<time>${escape(fact)}</time>` : escape(fact)
+    // What the search and the menu look at.
+    const found = (each, ...more) => `data-kind="${KINDS[each.isSpoon ? 1 : 0]}" data-topics="${escape(each.categories.join("|"))}" data-words="${escape([each.title, each.text, ...each.categories, ...each.commands, ...factsOf(each), ...more].join(" ").toLowerCase())}"`
     const card = (each) => {
-        const { title, text, href, isOutside, categories, commands, adds: added, stars } = each
+        const { title, text, href, isOutside, categories, adds: added, stars } = each
         const facts = factsOf(each)
-        const words = [title, text, ...categories, ...commands, ...facts].join(" ").toLowerCase()
-        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-kind="${KINDS[each.isSpoon ? 1 : 0]}" data-topics="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topics.indexOf(categories[0]) * 30}" aria-hidden="true">${escape(title[0].toUpperCase())}</i>${escape(title)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${facts.map(short).join(" · ")}</small></a>`
+        return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} ${found(each)}><strong><i style="--hue: ${topics.indexOf(categories[0]) * 30}" aria-hidden="true">${escape(title[0].toUpperCase())}</i>${escape(title)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${facts.map(short).join(" · ")}</small></a>`
     }
+    const shot = ({ each, title, picture }) => `<a class="shot" href="${escape(each.href)}" ${found(each, title)}><img src="${escape(picture)}" alt="" loading="lazy"><strong>${escape(each.title)}</strong><span>${escape(title)}</span></a>`
     const options = (group, names) => `<optgroup label="${group}">
 ${names.map((name) => `<option id="${escape(anchor(name))}">${escape(name)}</option>`).join("\n")}
 </optgroup>`
@@ -382,7 +394,7 @@ ${options("Category", topics)}
 <div class="view" role="group" aria-label="View">
 <button type="button" data-view="cards" aria-pressed="true">Cards</button>
 <button type="button" data-view="list" aria-pressed="false">List</button>
-</div>
+${pictures.length ? '<button type="button" data-view="pictures" aria-pressed="false">Pictures</button>\n' : ""}</div>
 </div>
 <p class="none" hidden>No extension matches. <a href="write-plugin.html">Write one</a>.</p>
 ${Object.entries(groups).filter(([, all]) => all.length).map(([title, all]) => `<section>
@@ -391,15 +403,23 @@ ${Object.entries(groups).filter(([, all]) => all.length).map(([title, all]) => `
 ${all.map(card).join("\n")}
 </div>
 </section>`).join("\n")}
+${pictures.length ? `<section id="pictures" hidden>
+<h2>What it looks like</h2>
+<div class="shots">
+${pictures.map(shot).join("\n")}
+</div>
+</section>` : ""}
 <script>
 const find = document.querySelector(".find"), field = find.querySelector("input"), all = [...document.querySelectorAll(".card")]
+const shots = [...document.querySelectorAll(".shot")], gallery = document.querySelector("#pictures")
+let current = "cards"
 // The first choice of the menu is all of them.
 const menu = find.querySelector("select")
 function show() {
     const words = field.value.toLowerCase().split(/\\s+/).filter(Boolean)
-    for (const card of all) card.hidden = !((menu.selectedIndex === 0 || [card.dataset.kind, ...card.dataset.topics.split("|")].includes(menu.value)) && words.every((word) => card.dataset.words.includes(word)))
-    for (const section of document.querySelectorAll("main section")) section.hidden = [...section.querySelectorAll(".card")].every((card) => card.hidden)
-    document.querySelector(".none").hidden = all.some((card) => !card.hidden)
+    for (const card of [...all, ...shots]) card.hidden = !((menu.selectedIndex === 0 || [card.dataset.kind, ...card.dataset.topics.split("|")].includes(menu.value)) && words.every((word) => card.dataset.words.includes(word)))
+    for (const section of document.querySelectorAll("main section")) section.hidden = (section === gallery) !== (current === "pictures") || [...section.querySelectorAll(".card, .shot")].every((card) => card.hidden)
+    document.querySelector(".none").hidden = (current === "pictures" ? shots : all).some((card) => !card.hidden)
 }
 // The list has every extension in one place, in the order of the names. The cards go back to their sections.
 const homes = all.map((card) => card.parentElement), whole = document.createElement("section"), views = [...find.querySelectorAll("[data-view]")]
@@ -408,6 +428,7 @@ const sorted = [...all].sort((a, b) => titleOf(a).localeCompare(titleOf(b), "en"
 whole.append(Object.assign(document.createElement("h2"), { textContent: "From A to Z" }), Object.assign(document.createElement("div"), { className: "cards" }))
 document.querySelector("main section:last-of-type").after(whole)
 function view(name) {
+    current = name
     document.body.classList.toggle("as-list", name === "list")
     if (name === "list") whole.lastChild.append(...sorted)
     else all.forEach((card, index) => homes[index].append(card))
@@ -415,8 +436,8 @@ function view(name) {
     show()
 }
 views.forEach((button) => button.addEventListener("click", () => { view(button.dataset.view); try { localStorage.setItem("extensions.view", button.dataset.view) } catch {} }))
-// A link to a kind or a topic opens it. A topic has the name of its heading in the Markdown.
-function open() { menu.selectedIndex = Math.max(0, [...menu.options].findIndex((option) => option.id && option.id === location.hash.slice(1))); show() }
+// A link to a kind, a topic or the pictures opens it. A topic has the name of its heading in the Markdown.
+function open() { if (gallery && location.hash === "#pictures") view("pictures"); menu.selectedIndex = Math.max(0, [...menu.options].findIndex((option) => option.id && option.id === location.hash.slice(1))); show() }
 menu.addEventListener("change", () => {
     const { id } = menu.selectedOptions[0]
     history.replaceState(null, "", id ? "#" + id : location.pathname)
@@ -429,7 +450,7 @@ find.hidden = false
 let last = null
 try { last = localStorage.getItem("extensions.view") } catch {}
 open()
-if (last === "list") view(last)
+if (current !== "pictures" && (last === "list" || gallery && last === "pictures")) view(last)
 </script>`
 }
 
@@ -606,7 +627,7 @@ function site(drawn = {}, community = [], looks = {}, releases = []) {
     const shown = []
     const add = (page) => { files[page.to] = layout({ ...page, repository }); shown.push(page) }
     for (const { file, to, title, from } of PAGES) {
-        const body = to === EXTENSIONS ? extensions(community) : html(file, file === "README.md" ? overview(texts[file]) : texts[file], repository)
+        const body = to === EXTENSIONS ? extensions(community, drawn) : html(file, file === "README.md" ? overview(texts[file]) : texts[file], repository)
         add({ title, to, current: from ?? to, isPart: Boolean(from), body, file, isMarkdown: true })
     }
     for (const [file, text] of Object.entries(made)) {
