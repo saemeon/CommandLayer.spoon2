@@ -12,8 +12,6 @@ Version 0.1.0 · changed 2027-01-02
 
 - This plugin is off at first. [Switch it on](../using.md#plugins-that-are-off).
 
-## Your token
-
 Slack gives a token only to an app, so you make a small one for yourself:
 
 1. Open [this page of Slack](https://api.slack.com/apps?new_app=1&manifest_json=%7B%22display_information%22%3A%7B%22name%22%3A%22Command%20Layer%22%7D%2C%22oauth_config%22%3A%7B%22scopes%22%3A%7B%22user%22%3A%5B%22channels%3Aread%22%2C%22groups%3Aread%22%2C%22users%3Aread%22%2C%22search%3Aread%22%5D%7D%7D%7D). The name and the permissions are filled in. Pick your workspace and create the app.

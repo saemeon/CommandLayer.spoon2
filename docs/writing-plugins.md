@@ -58,11 +58,15 @@ A plugin is one file, and its documentation is in it, as with a Spoon: a comment
 /**
  * Type `journal ` and a part of a name.
  *
+ * ## Before you start
+ *
+ * Make the folder `~/Journal`.
+ *
  * ## Another folder
  *
  * Set `journal.folder`.
  *
- * ## Changes
+ * ## Changelog
  *
  * - 0.2.0 (2027-01-31): Finds notes in folders of the folder too.
  *
@@ -73,9 +77,18 @@ A plugin is one file, and its documentation is in it, as with a Spoon: a comment
 ```
 
 - First comes what a person needs to know to use it. The commands, lists, settings and requirements are added from the declaration, so do not repeat them.
-- `## Changes` has the versions, the latest first. The first line has the plugin's `version`.
-- The last part is for those who write a key or a plugin that uses yours.
-- All parts are optional. The launcher does not read the comment. For a plugin that comes with the launcher, `npm run reference` makes [its page](plugins/README.md) from it. Links are those of a page in `docs/plugins/`.
+- Add any section you like with `## `. The page shows it under its own title, in your order.
+- Three titles have a place of their own, and all are optional:
+
+| Section | What it is for | Where it goes |
+|---|---|---|
+| `## Before you start` | What a person does first, such as making a token | The page, after the requirements that the declaration names, and the settings window |
+| `## Changelog` | The versions, the latest first. The first line has the plugin's `version` | The page and the settings window |
+| `## For keys and plugins of your own` | What others can use in a key or a plugin | The end of the page |
+
+The settings window reads the comment of a plugin of your own too. It shows paragraphs, lists, code, bold text and links to the web. The comment has to be the first thing in the file.
+
+For a plugin that comes with the launcher, `npm run reference` makes [its page](plugins/README.md) from the comment. Links are those of a page in `docs/plugins/`, and a line of the changelog has the form above.
 
 ## Actions on items
 

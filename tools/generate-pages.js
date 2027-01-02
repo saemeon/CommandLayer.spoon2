@@ -113,16 +113,16 @@ function pluginPage(each, all, spoons) {
         ...permissionsOf(each.permissions),
     ].filter(Boolean)
     const similar = all.filter((other) => other !== each && other.categories[0] === each.categories[0])
-    const { use, changes, others } = each.source
+    const { use, setup, changes, others } = each.source
     const issue = `${REPOSITORY}/issues/new?title=${encodeURIComponent(`${each.displayName}: `)}`
     return [file, page(`Do not edit: the text is in the comment at the top of CommandLayer.spoon2/plugins/${each.name}.js.`, [
         `# ${each.displayName}`, prose(each.description),
         [`Version ${each.version}`, `changed ${each.changed}`, byOther(each.author)].filter(Boolean).join(" · "),
         `${categoriesOf(each.categories)} · [Source](../../CommandLayer.spoon2/plugins/${each.name}.js) · [Report a problem](${issue})`,
-        before.length && "## Before you start", before.length && before.join("\n"),
+        (before.length || setup) && "## Before you start", before.length && before.join("\n"), setup,
         use,
         ...partsOf(each),
-        changes.length && "## Changes",
+        changes.length && "## Changelog",
         changes.length && changes.map(({ version, date, text }) => `- ${version} (${date}): ${text}`).join("\n"),
         similar.length && "## More like this",
         similar.length && similar.map((other) => `[${other.displayName}](${other.name}.md)`).join(" · "),

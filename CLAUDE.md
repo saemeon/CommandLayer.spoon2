@@ -20,7 +20,7 @@ A keyboard launcher for Hammerspoon 2. Guiding rule: **don't fight the system, r
 - A feature dispatches to an existing tool and implements no command logic of its own.
 - A mistake in a person's file is a problem shown to them, not a log line.
 - A change that a user or a plugin author notices goes into the documentation in the same commit: what belongs to one plugin in the comment at the top of its file, what is general in `docs/using.md` and `docs/configuration.md`, and for plugin authors `docs/writing-plugins.md` and `docs/plugin-reference.md`.
-- A change to a shipped plugin's code raises its `version` and adds a line under `## Changes` in its comment; `npm run reference` refuses otherwise.
+- A change to a shipped plugin's code raises its `version` and adds a line under `## Changelog` in its comment; `npm run reference` refuses otherwise.
 - Check every `hs.*` call against `types/hammerspoon.d.ts`; Hammerspoon 2's API is not Hammerspoon 1's.
 
 ## Facts

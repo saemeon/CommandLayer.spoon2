@@ -1,6 +1,5 @@
 // What a shipped plugin says in the comment at the top of its file, and what its code is, without the comments.
-// The comment is Markdown: how to use the plugin, then `## Changes` with its versions, then what
-// others can use of it. Links are those of a page in docs/plugins/.
+// Links in the comment are those of a page in docs/plugins/.
 
 "use strict"
 
@@ -8,34 +7,25 @@ const crypto = require("node:crypto")
 const fs = require("node:fs")
 const path = require("node:path")
 const espree = require("espree")
+const { SUPPORTED, sectionsOf, supported, isSupported } = require("../../CommandLayer.spoon2/lib/plugintext.js")
 
 const FOLDER = path.join(__dirname, "..", "..", "CommandLayer.spoon2", "plugins")
-const CHANGES = "## Changes"
-const OTHERS = "## For keys and plugins of your own"
+const CHANGELOG = `## ${SUPPORTED.changelog}`
 
 /**
- * The comment at the top of a file as Markdown, in its parts.
+ * The comment at the top of a file as Markdown: the supported sections, and the others in their order as `use`.
  * @param {string} source
- * @returns {{ use: string, changes: { version: string, date: string, text: string }[], others: string }}
+ * @returns {{ use: string, setup: string, changes: { version: string, date: string, text: string }[], others: string }}
  */
 function textOf(source) {
-    const comment = /^\/\*\*\n([\s\S]*?)\n \*\/\n/.exec(source)?.[1] ?? ""
-    const lines = comment.split("\n").map((line) => line.replace(/^ \* ?/, ""))
-    /** @type {Record<string, string[]>} */
-    const parts = { use: [], [CHANGES]: [], [OTHERS]: [] }
-    let part = "use"
-    let isCode = false
-    for (const line of lines) {
-        if (line.startsWith("```")) isCode = !isCode
-        if (!isCode && line.startsWith("## ")) part = [CHANGES, OTHERS].includes(line) ? line : "use"
-        if (line !== part) parts[part].push(line)
-    }
-    const changes = parts[CHANGES].filter((line) => line.trim()).map((line) => {
+    const sections = sectionsOf(source)
+    const changes = supported(sections, "changelog").split("\n").filter((line) => line.trim()).map((line) => {
         const [, version, date, text] = /^- (\d+\.\d+\.\d+) \((\d{4}-\d{2}-\d{2})\): (.+)$/.exec(line) ?? []
-        if (!version) throw new Error(`"${line}" under ${CHANGES} must have the form "- 0.2.0 (2027-01-31): What changed."`)
+        if (!version) throw new Error(`"${line}" under ${CHANGELOG} must have the form "- 0.2.0 (2027-01-31): What changed."`)
         return { version, date, text }
     })
-    return { use: parts.use.join("\n").trim(), changes, others: parts[OTHERS].join("\n").trim() }
+    const use = sections.filter((each) => !isSupported(each)).map(({ title, text }) => [title && `## ${title}`, text].filter(Boolean).join("\n\n")).join("\n\n")
+    return { use, setup: supported(sections, "setup"), changes, others: supported(sections, "others") }
 }
 
 /** A short sum of the code, which a change to a comment or to the spaces leaves as it is. */
@@ -64,9 +54,9 @@ function versionsOf(plugins, before, today) {
         const [latest] = changes
         const old = before[name]
         if (!version) mistakes.push(`plugins/${name}.js has no version`)
-        else if (latest && latest.version !== version) mistakes.push(`plugins/${name}.js has the version ${version}, and the first line under "${CHANGES}" has ${latest.version}`)
-        else if (old && old.code !== code && old.version === version) mistakes.push(`plugins/${name}.js has changed since ${version}: raise its version, and say what changed in the first line under "${CHANGES}"`)
-        else if (old && old.version !== version && !latest) mistakes.push(`plugins/${name}.js has a new version: say what changed under "${CHANGES}"`)
+        else if (latest && latest.version !== version) mistakes.push(`plugins/${name}.js has the version ${version}, and the first line under "${CHANGELOG}" has ${latest.version}`)
+        else if (old && old.code !== code && old.version === version) mistakes.push(`plugins/${name}.js has changed since ${version}: raise its version, and say what changed in the first line under "${CHANGELOG}"`)
+        else if (old && old.version !== version && !latest) mistakes.push(`plugins/${name}.js has a new version: say what changed under "${CHANGELOG}"`)
         return [name, { version, changed: old?.version === version ? old.changed : latest?.date ?? today, code }]
     }))
     return { versions, mistakes }

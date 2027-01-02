@@ -1,5 +1,5 @@
 /**
- * ## Your token
+ * ## Before you start
  *
  * Slack gives a token only to an app, so you make a small one for yourself:
  *

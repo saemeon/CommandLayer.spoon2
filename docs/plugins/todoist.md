@@ -12,8 +12,6 @@ Version 0.1.0 · changed 2027-01-02
 
 - This plugin is off at first. [Switch it on](../using.md#plugins-that-are-off).
 
-## Your token
-
 The token is in Todoist's settings, under [Integrations](https://app.todoist.com/app/settings/integrations).
 
 Enter it with "Set Token…". It is kept in the [Keychain](../configuration.md#keys-and-tokens).

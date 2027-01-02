@@ -5,6 +5,11 @@ Decisions, done items and findings, newest last. Format:
 The Lua launcher's log is in `CommandLayer.spoon`, `devdocs/log.md`; its decisions hold here
 unless an entry below revisits them.
 
+## [2027-01-02] decision | Any section in a plugin's comment, three with a place of their own (0.160.0)
+
+- A plugin's comment can have any `## ` section; the page shows it in its order. `## Before you start`, `## Changelog` (was `## Changes`) and `## For keys and plugins of your own` are supported: the first two are in the settings window too (owner).
+- The settings window reads the file only when the page of a plugin is open, so loading the plugins costs nothing more. It works for a person's own plugin. A plugin given by a Spoon or `init.js` has no file of its own, so no text.
+
 ## [2027-01-02] decision | A plugin is one file with its text, version and changes (0.159.0)
 
 - The text of a page is the comment at the top of the plugin's file, in Markdown, with the parts use, `## Changes` and `## For keys and plugins of your own`. Before, it was on the page itself, so a plugin was in two places. Who wants a folder writes a Spoon (owner: "this already calls for a spoon").
