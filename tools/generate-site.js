@@ -248,7 +248,7 @@ const CARD_STYLE = `
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 26px 20px; align-items: start; }
 .shot { display: flex; flex-direction: column; gap: 3px; color: inherit; }
 .shot[hidden] { display: none; }
-.shot img { width: 100%; margin-bottom: 8px; }
+.shot img { width: 100%; margin-top: 7px; }
 .shot span { opacity: .75; font-size: .88em; line-height: 1.4; }
 .card[target] strong::after { content: "↗"; opacity: .5; font-weight: 400; }
 .layout { max-width: 1400px; }
@@ -377,7 +377,7 @@ function cards({ topics, groups, pictures, rest }) {
         const facts = factsOf(each)
         return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} ${found(each)}><strong><i style="--hue: ${topics.indexOf(categories[0]) * 30}" aria-hidden="true">${escape(title[0].toUpperCase())}</i>${escape(title)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${facts.map(short).join(" · ")}</small></a>`
     }
-    const shot = ({ each, title, picture }) => `<a class="shot" href="${escape(each.href)}" ${found(each, title)}><img src="${escape(picture)}" alt="" loading="lazy"><strong>${escape(each.title)}</strong><span>${escape(title)}</span></a>`
+    const shot = ({ each, title, picture }) => `<a class="shot" href="${escape(each.href)}" ${found(each, title)}><strong>${escape(each.title)}</strong><span>${escape(title)}</span><img src="${escape(picture)}" alt="" loading="lazy"></a>`
     const options = (group, names) => `<optgroup label="${group}">
 ${names.map((name) => `<option id="${escape(anchor(name))}">${escape(name)}</option>`).join("\n")}
 </optgroup>`
