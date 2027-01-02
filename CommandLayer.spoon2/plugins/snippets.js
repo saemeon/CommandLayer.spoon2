@@ -19,6 +19,7 @@
  * | Copy Snippet… | Copies it |
  * | Expand Prefix | For a [key](../configuration.md#keys) of your own. Type `reply`, press the key, and the snippet is in its place. Or select a text that is a prefix |
  * | Insert Snippet for File…, Copy Snippet for File… | On a file's row: a snippet with the name or path of a file in it |
+ * | Insert Project Snippet…, Copy Project Snippet… | On a project's row: a snippet of that project |
  *
  * - **Gaps.** The launcher asks for `$1`, `${2:name}` and `${3|a,b|}` first, all in one window, and then pastes. In VS Code you go from gap to gap with tab; that is not possible in another app. `$0` is where the cursor goes, up to 500 signs back.
  * - **Variables.** Those of VS Code, such as `${CLIPBOARD}`, `${TM_SELECTED_TEXT}`, `${CURRENT_YEAR}` and `${UUID}`. An empty one takes its default: `${CLIPBOARD:nothing}`. Changes such as `${1/(.*)/${1:/upcase}/}` work as in VS Code.
@@ -26,6 +27,7 @@
  * - `include` and `exclude` say for which files a snippet with a file's name is, for example `["*.md"]`.
  * - **What differs.** `TM_LINE_NUMBER`, `WORKSPACE_NAME` and others that only an editor knows need a default, or the snippet is left out. `scope` does not limit a snippet; its row names the language. `isFileTemplate` has no effect: see [new files](files.md#new-files-and-folders). "Show Problems" names these.
  * - Your own snippets in VS Code are there too. They are only read. `"snippets.includeVSCode": false` leaves them out.
+ * - **Of a project.** The snippets in the `.vscode` folder of a project are offered on its row, and those for a file on its files. They are only read, and are not in the first list. `${WORKSPACE_NAME}` and `${WORKSPACE_FOLDER}` work in them.
  * - A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Reply" }`.
  * - The text goes through the clipboard and stays there.
  * - Expand Prefix needs an app that tells macOS what is selected. It does not work in a terminal.
@@ -35,14 +37,15 @@
  *
  * ## Changelog
  *
+ * - 0.4.0 (2027-01-02): Offers the snippets of a project on its row and on its files.
  * - 0.3.0 (2027-01-02): The snippets that you have in VS Code are there from the start.
  * - 0.2.0 (2027-01-02): Snippets are files in the form of VS Code's, with its gaps and variables. A command copies one, and a key expands a prefix. The setting `snippets.snippets` has ended.
  *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `snippet` (without its text).
- * - Context keys: `hasSnippets`, `hasFileSnippets`.
- * - `snippets.insert` and `snippets.copy` with `{ snippet }` (an item or its name), `snippets.insertForFile` and `snippets.copyForFile` with `{ file, snippet }`, `snippets.expandPrefix`, `snippets.configure`. A second snippet with one name is `name (file)`.
+ * - Context keys: `hasSnippets`, `hasFileSnippets`, `hasProjectSnippets`.
+ * - `snippets.insert` and `snippets.copy` with `{ snippet }` (an item or its name), `snippets.insertForFile` and `snippets.copyForFile` with `{ file, snippet }`, `snippets.insertOfProject` and `snippets.copyOfProject` with `{ project, snippet }`, `snippets.expandPrefix`, `snippets.configure`. A second snippet with one name is `name (file)`.
  */
 
 // Texts of the person's own, in files as VS Code's, and those of the Spoon Snippets: pasted or
@@ -50,6 +53,7 @@
 
 "use strict"
 
+const { projectOf } = require("../lib/project.js")
 const jsonc = require("../lib/jsonc.js")
 const lib = require("../lib/snippets.js")
 const { fill, asker } = require("../lib/fill.js")
@@ -59,6 +63,7 @@ const { pressing } = require("../lib/press.js")
 const SPOON = "Snippets"
 const SHORT = 60
 const FOLDER = "snippets"
+const PROJECT_FOLDER = ".vscode"
 const VSCODE_FOLDER = "~/Library/Application Support/Code/User/snippets"
 const IS_FILE = /^[^.].*\.(?:code-snippets|json)$/
 const NEW_FILE = "my.code-snippets"
@@ -114,22 +119,24 @@ module.exports = (cl) => {
     /** @type {Map<string, { modified: number, snippets: any[] }>} Read again only when it was written */
     const files = new Map()
 
-    function readFile(path, isOwn) {
+    /** @param {string} path @param {"" | "VS Code" | "project"} [from] Whose it is: nothing is the person's own */
+    function readFile(path, from = "") {
+        const isOwn = !from
         const modified = cl.host.fs.modified?.(path) ?? 0
         const known = files.get(path)
         if (known && known.modified === modified) return known.snippets
         const file = nameOf(path)
         const { value, error } = jsonc.parse(cl.host.fs.read(path) ?? "")
-        // VS Code says its own mistakes.
+        // VS Code says the mistakes in its own files.
         const say = (message) => { if (isOwn) cl.problem(`${FOLDER}/${file}${message}`) }
         if (error) say(`, ${error}`)
-        const { snippets, mistakes } = error ? { snippets: [], mistakes: [] } : lib.readSnippets(value, file.endsWith(".json") ? file.slice(0, -5) : undefined)
+        const { snippets, mistakes } = error ? { snippets: [], mistakes: [] } : lib.readSnippets(value, file.endsWith(".json") ? file.slice(0, -5) : undefined, from === "project")
         for (const mistake of mistakes) say(` ${mistake}`)
         for (const { name, wrong, unused } of snippets) {
             if (wrong) say(`: "${name}" ${wrong}, so it was left out`)
             else if (unused.length) say(`: "${name}": ${unused.join(", ")} ${unused.length > 1 ? "have" : "has"} no effect here`)
         }
-        const read = snippets.filter(({ wrong }) => !wrong || !isOwn).map((snippet) => ({ ...snippet, file, isOwn }))
+        const read = snippets.filter(({ wrong }) => !wrong || !isOwn).map((snippet) => ({ ...snippet, file, from }))
         files.set(path, { modified, snippets: read })
         return read
     }
@@ -138,12 +145,11 @@ module.exports = (cl) => {
     const vscodeFiles = () => filesIn(cl.host.expand?.(VSCODE_FOLDER) ?? "")
     const ownFolder = () => `${cl.host.userDir?.() ?? ""}/${FOLDER}`
 
-    /** All snippets with an id: its name, or its name and file when another one has that name. */
-    function all() {
-        const found = [
-            ...filesIn(ownFolder()).flatMap((path) => readFile(path, true)),
-            ...(cl.setting("includeVSCode") ? vscodeFiles().flatMap((path) => readFile(path, false)) : []),
-        ]
+    // The other .json files there are VS Code's settings.
+    const projectFiles = (folder) => filesIn(`${folder}/${PROJECT_FOLDER}`).filter((each) => each.endsWith(".code-snippets"))
+
+    /** Snippets with an id: its name, or its name and file when another one has that name. */
+    function withIds(found) {
         const byId = new Map()
         for (const snippet of found) {
             const id = byId.has(snippet.name) ? `${snippet.name} (${snippet.file})` : snippet.name
@@ -151,12 +157,20 @@ module.exports = (cl) => {
         }
         return byId
     }
+    const everywhere = () => [
+        ...filesIn(ownFolder()).flatMap((path) => readFile(path)),
+        ...(cl.setting("includeVSCode") ? vscodeFiles().flatMap((path) => readFile(path, "VS Code")) : []),
+    ]
+    const all = () => withIds(everywhere())
+    const ofProject = (folder) => withIds(projectFiles(folder).flatMap((path) => readFile(path, "project")))
+    // A file has those of its project too.
+    const around = (path) => withIds([...everywhere(), ...projectFiles(projectOf(cl.host.fs, path)).flatMap((each) => readFile(each, "project"))])
     const spoonTexts = () => cl.host.spoons?.texts(SPOON, "snippets") ?? []
 
     // The row names the snippet and does not carry its text, so what is saved of a row does not either.
     const row = (id, label, description, more = {}) => ({ kind: "snippet", id, label, description, icon: { symbol: "text.quote" }, command: "snippets.insert", args: { snippet: id }, ...more })
-    const rowOf = ({ id, name, wrong, description, body, prefixes, language, unused, isOwn }) => row(id, name, wrong ? `It ${wrong}`
-        : [description || short(body ?? ""), prefixes.join(", "), language, !isOwn && "VS Code", unused.length && `without ${unused.join(", ")}`].filter(Boolean).join(" · "), { enabled: !wrong, keywords: prefixes })
+    const rowOf = ({ id, name, wrong, description, body, prefixes, language, unused, from }) => row(id, name, wrong ? `It ${wrong}`
+        : [description || short(body ?? ""), prefixes.join(", "), language, from === "project" ? "of the project" : from, unused.length && `without ${unused.join(", ")}`].filter(Boolean).join(" · "), { enabled: !wrong, keywords: prefixes })
 
     // Of two with one name the first is shown by its name, and `insert` takes that one too.
     const rows = () => {
@@ -167,7 +181,7 @@ module.exports = (cl) => {
     // ----- a snippet's text -----
 
     // What the variables stand for, read before the first question, which changes what is in front.
-    async function valuesOf({ nodes }, { ctx, file, isExpanding }) {
+    async function valuesOf({ nodes }, { ctx, file, folder, isExpanding }) {
         const now = new Date()
         const keys = cl.getContextKeys()
         const values = new Map()
@@ -176,6 +190,7 @@ module.exports = (cl) => {
             if (name === "date") values.set(name, await fill("${date}", () => undefined))
             else if (lib.SELECTED.includes(name)) values.set(name, isExpanding ? "" : textOf(await cl.contextValue(ctx, "wholeSelectedText")))
             else if (name === "CLIPBOARD") values.set(name, textOf(await cl.contextValue(ctx, "clipboard")))
+            else if (folder && lib.PROJECT.includes(name)) values.set(name, name === "WORKSPACE_NAME" ? nameOf(folder) : folder)
             else if (lib.KNOWN.includes(name)) values.set(name, lib.valueOf(name, { now, file }))
             else if (keys.includes(name)) values.set(name, textOf(await cl.contextValue(ctx, name)))
             else if (!lib.EDITOR.includes(name)) unknown.push(name)
@@ -211,20 +226,22 @@ module.exports = (cl) => {
     }
 
     const FAILED = { code: 1 }
+    const pathOf = (item) => item?.path ?? (typeof item === "string" ? cl.host.expand(item) : undefined)
 
-    async function use(/** @type {{ snippet: any, file?: any }} */ { snippet: given, file: target }, ctx, { isCopy = false, isExpanding = false } = {}) {
+    async function use(/** @type {{ snippet: any, file?: any, project?: any }} */ { snippet: given, file: target, project }, ctx, { isCopy = false, isExpanding = false } = {}) {
         const id = given?.id ?? given
-        const snippet = all().get(id)
-        if (!snippet && spoonTexts().some(({ name }) => name === id)) {
+        const file = pathOf(target)
+        const folder = pathOf(project)
+        const snippet = (folder ? ofProject(folder) : file ? around(file) : all()).get(id)
+        if (!snippet && !folder && spoonTexts().some(({ name }) => name === id)) {
             // As the Spoon has it: what looks like a gap is a part of its text.
             const { value, error } = cl.host.spoons.text(SPOON, "snippets", id)
             if (error) throw new Error(error)
             return cl.executeCommand(isCopy ? "system.copy" : "system.paste", { text: value })
         }
         if (!snippet || snippet.wrong) { cl.alert(snippet ? `The snippet "${id}" ${snippet.wrong}` : `There is no snippet "${id}"`); return FAILED }
-        const file = target?.path ?? (typeof target === "string" ? cl.host.expand(target) : undefined)
         if (snippet.needsFile && !file) return cl.executeCommand(isCopy ? "snippets.copyForFile" : "snippets.insertForFile", { snippet: id })
-        const made = await filled(snippet, { ctx, file, isExpanding })
+        const made = await filled(snippet, { ctx, file, folder: folder ?? (file && projectOf(cl.host.fs, file)), isExpanding })
         if (!made) return FAILED
         if (isCopy) return cl.executeCommand("system.copy", { text: made.text })
         return paste(made, ctx)
@@ -291,13 +308,20 @@ module.exports = (cl) => {
         return name === undefined ? FAILED : open(name)
     }
 
-    const path = (file) => file?.path ?? (typeof file === "string" ? cl.host.expand(file) : undefined)
-    const forFile = ({ file }) => [...all().values()].filter((snippet) => snippet.needsFile && !snippet.wrong && lib.isFor(snippet, path(file))).map((snippet) => ({ label: snippet.name, description: rowOf(snippet).description, value: snippet.id }))
+    const optionOf = (snippet) => ({ label: snippet.name, description: rowOf(snippet).description, value: snippet.id })
+    const forFile = ({ file }) => [...around(pathOf(file)).values()].filter((snippet) => snippet.needsFile && !snippet.wrong && lib.isFor(snippet, pathOf(file))).map(optionOf)
+    // One that needs a file is offered on the files of the project.
+    const forProject = (folder) => [...ofProject(folder).values()].filter((snippet) => !snippet.needsFile && !snippet.wrong)
     const SNIPPET = { kind: "snippet", pick: "snippets.list", placeholder: "Which snippet", empty: "No snippets" }
     const command = (id, title, symbol, run, more = {}) => ({ id: `snippets.${id}`, title, category: "Snippets", keywords: ["paste", "template"], icon: { symbol }, when: "hasSnippets", args: { snippet: SNIPPET }, run, ...more })
     const FOR_FILE = { args: {
         file: { kind: "file", when: "hasFileSnippets", pick: "files", current: "currentFile", preferCurrent: true, placeholder: "For which file" },
         snippet: { options: forFile, placeholder: "Which snippet", empty: "No snippet for this file" },
+    } }
+
+    const FOR_PROJECT = { when: undefined, args: {
+        project: { kind: ["project", "folder"], when: "hasProjectSnippets", pick: "projects", placeholder: "A snippet of which project" },
+        snippet: { options: ({ project }) => forProject(pathOf(project)).map(optionOf), placeholder: "Which snippet", empty: `No snippet in ${PROJECT_FOLDER} of this project` },
     } }
 
     // The setting is known only after every plugin has loaded. Mistakes are to be seen before the first use.
@@ -312,7 +336,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "snippets", displayName: "Snippets", version: "0.3.0",
+        name: "snippets", displayName: "Snippets", version: "0.4.0",
         description: "Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and those that you have in VS Code are there too. Also shows the texts of the Spoon Snippets.",
         categories: ["Text", "Your Own Entries"],
         permissions: { "Control of Other Apps": "to paste, and to read the word before the cursor" },
@@ -327,6 +351,8 @@ module.exports = (cl) => {
             command("copy", "Copy Snippet…", "doc.on.doc", (args, ctx) => use(args, ctx, { isCopy: true })),
             command("insertForFile", "Insert Snippet for File…", "text.quote", (args, ctx) => use(args, ctx), FOR_FILE),
             command("copyForFile", "Copy Snippet for File…", "doc.on.doc", (args, ctx) => use(args, ctx, { isCopy: true }), FOR_FILE),
+            command("insertOfProject", "Insert Project Snippet…", "text.quote", (args, ctx) => use(args, ctx), FOR_PROJECT),
+            command("copyOfProject", "Copy Project Snippet…", "doc.on.doc", (args, ctx) => use(args, ctx, { isCopy: true }), FOR_PROJECT),
             command("expandPrefix", "Expand Prefix", "textformat.abc", expand, { args: undefined }),
             command("configure", "Configure Snippets", "gearshape", configure, { args: undefined, when: undefined, keywords: ["edit", "file"] }),
         ],
@@ -334,6 +360,7 @@ module.exports = (cl) => {
         context: {
             hasSnippets: () => all().size > 0 || spoonTexts().length > 0,
             hasFileSnippets: { item: true, get: (ctx, item) => item?.kind === "file" && typeof item.path === "string" && forFile({ file: item }).length > 0 },
+            hasProjectSnippets: { item: true, get: (ctx, item) => ["project", "folder"].includes(item?.kind) && typeof item.path === "string" && forProject(item.path).length > 0 },
         },
         dispose() { disposed = true },
     }

@@ -63,6 +63,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.1 (2027-01-02): Finds a file's project with the same code as Snippets.
  * - 0.2.0 (2027-01-02): Each own task is a command, for the file, folder, text or link that it names. Questions, `dependsOn`, `npm` and VS Code's quoting work. `options.env` is no longer ignored. The setting `actions.own` and the plugin Your Actions have ended; their entries are tasks now.
  *
  * ## For keys and plugins of your own
@@ -78,6 +79,7 @@
 
 "use strict"
 
+const { projectOf: findProject } = require("../lib/project.js")
 const jsonc = require("../lib/jsonc.js")
 const { fill, fillArgs, asker, Left } = require("../lib/fill.js")
 const { slug, clausePattern } = require("../lib/slug.js")
@@ -155,13 +157,7 @@ function plugin(cl) {
 
     const wait = (seconds) => new Promise((resolve) => { cl.host.after(seconds, () => resolve(undefined)) })
 
-    // The folder of a file's project: the nearest one that VS Code or git knows.
-    function projectOf(path) {
-        for (let folder = parentOf(path); folder !== "/"; folder = parentOf(folder)) {
-            if ([".vscode", ".git"].some((name) => cl.host.fs.exists(`${folder}/${name}`))) return folder
-        }
-        return parentOf(path)
-    }
+    const projectOf = (path) => findProject(cl.host.fs, path)
 
     // What the variables stand for. Everything is read before the first question, which changes what is in front.
     async function valuesOf(all, { file, folder, text, url, match }, ctx, isOwn) {
@@ -503,7 +499,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "tasks", displayName: "Tasks", version: "0.2.0",
+        name: "tasks", displayName: "Tasks", version: "0.2.1",
         description: "Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. The right-click menu of other apps can offer them through a Quick Action. Also runs the tasks of a project, and asks before it runs a file that is new or has changed.",
         categories: ["Your Own Entries", "Developer Tools"],
         endedSettings: { "actions.own": "each action is a task in tasks.json now. Write its title as label, and cmd as a command of the type shell" },

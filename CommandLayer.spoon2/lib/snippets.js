@@ -13,6 +13,8 @@ const lines = (value) => [].concat(value ?? []).join("\n")
 const FILE = ["TM_FILENAME", "TM_FILENAME_BASE", "TM_DIRECTORY", "TM_DIRECTORY_BASE", "TM_FILEPATH"]
 // Only an editor knows these.
 const EDITOR = ["TM_CURRENT_LINE", "TM_CURRENT_WORD", "TM_LINE_INDEX", "TM_LINE_NUMBER", "CURSOR_INDEX", "CURSOR_NUMBER", "RELATIVE_FILEPATH", "BLOCK_COMMENT_START", "BLOCK_COMMENT_END", "LINE_COMMENT", "WORKSPACE_NAME", "WORKSPACE_FOLDER"]
+// An editor knows these, and the launcher does for a snippet of a project.
+const PROJECT = ["WORKSPACE_NAME", "WORKSPACE_FOLDER"]
 const DATES = {
     CURRENT_YEAR: "YYYY", CURRENT_YEAR_SHORT: "YY", CURRENT_MONTH: "MM", CURRENT_DATE: "DD", CURRENT_HOUR: "HH", CURRENT_MINUTE: "mm", CURRENT_SECOND: "ss",
     CURRENT_DAY_NAME: "dddd", CURRENT_DAY_NAME_SHORT: "ddd", CURRENT_MONTH_NAME: "MMMM", CURRENT_MONTH_NAME_SHORT: "MMM",
@@ -281,17 +283,18 @@ function mistakeIn(entry) {
  * Reads the value of a file of snippets.
  * @param {any} value
  * @param {string} [language] For a file that is for one language
+ * @param {boolean} [isOfProject] Whether the project it is for is known
  * @returns {{ snippets: any[], mistakes: string[] }} A snippet has `wrong`, why it cannot be used or null, and
  *   `unused`, its fields without effect
  */
-function readSnippets(value, language) {
+function readSnippets(value, language, isOfProject = false) {
     if (value === undefined || value === null) return { snippets: [], mistakes: [] }
     if (!isObject(value)) return { snippets: [], mistakes: ["is no object"] }
     const snippets = Object.entries(value).map(([name, entry]) => {
         const wrong = mistakeIn(entry)
         if (wrong) return { name, wrong, unused: [], prefixes: [], nodes: [] }
         const nodes = parse(lines(entry.body))
-        const missing = missingOf(nodes)
+        const missing = missingOf(nodes).filter((name) => !(isOfProject && PROJECT.includes(name)))
         const needsFile = namesOf(nodes).some((each) => FILE.includes(each))
         return {
             name, nodes, needsFile, body: lines(entry.body), description: lines(entry.description).trim(),
@@ -321,4 +324,4 @@ function fitsPattern(pattern, path) {
 /** Whether a snippet is for a file, by its `include` and `exclude`. */
 const isFor = ({ include, exclude }, path) => (!include.length || include.some((each) => fitsPattern(each, path))) && !exclude.some((each) => fitsPattern(each, path))
 
-module.exports = { parse, readSnippets, namesOf, questionsOf, textOf, valueOf, isFor, everyNode, KNOWN, EDITOR, SELECTED }
+module.exports = { PROJECT, parse, readSnippets, namesOf, questionsOf, textOf, valueOf, isFor, everyNode, KNOWN, EDITOR, SELECTED }

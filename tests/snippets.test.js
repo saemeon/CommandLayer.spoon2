@@ -147,7 +147,7 @@ describe("snippets of the person's own", () => {
     it("are files that are made when there is none, with no mistake in them", async () => {
         const made = own({ snippets: null })
         await openPalette(made)
-        assert.deepEqual(made.host.labels().filter((label) => /Snippet/.test(label)), ["Snippets: Configure Snippets"])
+        assert.deepEqual(made.host.labels().filter((label) => /Snippet/.test(label) && !/Project/.test(label)), ["Snippets: Configure Snippets"])
         await made.kernel.executeCommand("snippets.configure")
         assert.deepEqual([Object.keys(made.user), made.opened], [["snippets/my.code-snippets"], [OWN_FILE]])
         assert.deepEqual(own({ snippets: made.user["snippets/my.code-snippets"] }).problems(), [])
@@ -177,6 +177,51 @@ describe("snippets of the person's own", () => {
         await made.kernel.executeCommand("snippets.insert", { snippet: "Signature (python.json)" })
         await made.wait()
         assert.deepEqual(made.written, ["theirs"])
+    })
+
+    describe("of a project", () => {
+        const files = {
+            "/p/site/.vscode/team.code-snippets": JSON.stringify({ Signature: { body: "the team" }, Where: { body: "$WORKSPACE_NAME in $WORKSPACE_FOLDER" }, Line: { body: "$TM_LINE_NUMBER" }, Path: { body: "$TM_FILENAME of $WORKSPACE_NAME" } }),
+            "/p/site/.vscode/settings.json": JSON.stringify({ "editor.x": { body: "no snippet" } }), "/p/site/.vscode": "", "/p/site/src/a.txt": "",
+        }
+        const asked = async (made, id, args) => { made.kernel.executeCommand(id, args); await made.wait(); return made.host.labels() }
+
+        it("are offered for it, and not in the first list", async () => {
+            const made = own({ files })
+            const project = { kind: "project", path: "/p/site" }
+            assert.deepEqual(await asked(made, "snippets.copyOfProject", { project }), ["Signature", "Where"])
+            await made.host.pick("Where")
+            await made.wait()
+            await made.kernel.executeCommand("snippets.copyOfProject", { project, snippet: "Signature" })
+            await made.kernel.executeCommand("snippets.copy", { snippet: "Signature" })
+            assert.deepEqual(made.written, ["site in /p/site", "the team", "Kind regards\nAda"])
+            assert.ok(!(await asked(made, "snippets.insert")).includes("Where"))
+            assert.deepEqual(made.problems(), [])
+        })
+
+        it("are offered on its files when they name one, and on no others", async () => {
+            const made = own({ files })
+            assert.deepEqual(await asked(made, "snippets.copyForFile", { file: { kind: "file", path: "/p/site/src/a.txt" } }), ["Path"])
+            await made.host.pick("Path")
+            await made.wait()
+            assert.deepEqual(made.written, ["a.txt of site"])
+            assert.deepEqual(await asked(made, "snippets.copyForFile", { file: { kind: "file", path: "/p/other/a.txt" } }), ["No snippet for this file"])
+        })
+
+        it("have their actions only on a project that has some", async () => {
+            const made = own({ files })
+            made.kernel.use(() => ({ name: "rows", sources: { rows: { mode: "list", kinds: ["project"], pickers: ["root"], rows: () => ["site", "other"].map((label) => ({ kind: "project", id: label, label, path: `/p/${label}`, command: "x" })) } } }))
+            made.kernel.start({})
+            const actions = async (label) => {
+                made.kernel.enter({ query: label })
+                await made.wait()
+                made.host.view.select?.(made.host.view.rows.findIndex((row) => row.label === label))
+                made.kernel.press("cmd+k")
+                await made.wait()
+                return made.host.labels().filter((each) => /Project Snippet/.test(each)).length
+            }
+            assert.deepEqual([await actions("site"), await actions("other")], [2, 0])
+        })
     })
 
     describe("Expand Prefix", () => {

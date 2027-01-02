@@ -2152,3 +2152,6 @@ heard right. Four lines left the on-screen list and nine are shorter. Checks wit
 
 ## [2027-01-02] revisit | VS Code's snippets are there from the start (0.163.0)
 Changes "opt in" of the design. Owner: "include vscode snippets by default". `"snippets.includeVSCode": false` leaves them out.
+
+## [2027-01-02] decision | Tasks and snippets of a project, and no settings of one (0.164.0)
+Owner: "i think not, since the launcher is more global". The snippets in `.vscode` are offered on the project's row and on its files, as its tasks are. Settings of a project and profiles are not read: the launcher has no open project, and a downloaded project could change it.

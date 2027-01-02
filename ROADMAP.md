@@ -228,6 +228,7 @@ Secrets (2027-01-02):
 Snippets in VS Code's form (2027-01-02):
 - [ ] the pages Tasks and Snippets in the settings window: change an entry, add one, and look at the file
 - [ ] a snippet with two gaps asks in one window, with the defaults in the fields, and the text lands in the app in front
+- [ ] Insert Project Snippet… with `cmd+k` on a project that has `.vscode/*.code-snippets`
 - [ ] `$0` in the middle: the cursor is there after pasting, in TextEdit, Mail and a browser
 - [ ] Expand Prefix on a key: in TextEdit, Mail, VS Code and a browser; which of them does not say what is selected?
 

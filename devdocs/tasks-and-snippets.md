@@ -106,12 +106,14 @@ Nothing watches what you type. Who wants that loads the Spoon Snippets, as now.
 **On a file:** a snippet with `TM_FILENAME`, `TM_FILEPATH` or `TM_DIRECTORY` needs a file, as a task does. It is offered on a file's row and can be copied there, such as
 `[${TM_FILENAME_BASE}](${TM_FILEPATH})`. `include` and `exclude` say for which files. Any other snippet does not look at the item.
 
+**Of a project** (owner, 2027-01-02: "yess add them"): `.vscode/*.code-snippets`, on the project's row and on its files, only read. Not in the first list, as the launcher has no open project.
+
 **What differs**
 
 | | Why | What happens |
 |---|---|---|
 | tab from gap to gap | the launcher cannot follow the cursor in another app | it asks for all gaps first, in one window, then pastes |
-| `TM_LINE_NUMBER`, `WORKSPACE_NAME` and others of an editor | there is no editor | its default, or the snippet is grey |
+| `TM_LINE_NUMBER`, `WORKSPACE_NAME` (outside a project's own snippets) and others of an editor | there is no editor | its default, or the snippet is grey |
 | `scope` | it is the language in the editor | the snippet works everywhere, and its row names the language |
 | `isFileTemplate` | New File from Template… has its own folder | the field is named |
 
