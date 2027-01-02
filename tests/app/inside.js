@@ -101,7 +101,8 @@ function launchReal(editor, check, plugins, { settings = {}, runs = [], files: o
         hostModule.create = create.host
         kernelModule.create = create.kernel
     }
-    if (host.alerts.length) { spoon.stop(); throw new Error(host.alerts.join("; ")) }
+    const wrong = [...host.alerts, ...kernel.getProblems().map(({ source, message }) => `${source}: ${message}`)]
+    if (wrong.length) { spoon.stop(); throw new Error(wrong.join("; ")) }
     // The Spoon reads a changed file by itself, a moment later.
     return { host, kernel, load: () => sleep(1.5), editor, ...realHands.handsAt({ kernel }, { sleep, until, check, editor }), row: rowOf(host), stop: () => spoon.stop() }
 }
@@ -152,6 +153,12 @@ const mac = hostModule.create({ version: "test", userDir: `${ROOT}/user` })
 /** A check that cannot run on this Mac says why, and counts neither as passed nor as failed. */
 const needs = (what, isThere = mac.hasProgram(what)) => { if (!isThere) throw new Skipped(`needs ${what}`) }
 
+/** What is on screen, for the message of a check that failed. No titles, as they can be the person's own. */
+function stateOf({ host, kernel, field }) {
+    if (!kernel.isOpen() || !host.view) return "the launcher is closed"
+    return `the field has "${field()}", with ${host.view.rows.length} rows`
+}
+
 /** What the runner asks for: the word of a name, and whether with real keys. */
 const asked = JSON.parse(hs.fs.read(`${ROOT}/asked.json`))
 
@@ -174,7 +181,7 @@ async function runAll(checks, launcher) {
         } catch (thrown) {
             if (thrown instanceof realHands.Stopped) skipped = stopped = `stopped: ${thrown.message}`
             else if (thrown instanceof Skipped) skipped = thrown.message
-            else error = String(thrown?.message ?? thrown)
+            else error = `${thrown?.message ?? thrown}${open.length ? `; ${stateOf(open.at(-1))}` : ""}`
         }
         for (const each of open) each.stop()
         results.push({ name, ms: Date.now() - started, error, skipped })
@@ -192,7 +199,7 @@ async function runWithRealKeys() {
     const front = hs.application.frontmost()
     const copied = hs.pasteboard.readItems()
     const count = hs.pasteboard.changeCount
-    const editor = realHands.textEdit(`${files}/command layer checks.txt`, { sleep, until, exec: mac.exec, check })
+    const editor = realHands.textEdit(`${files}/editor/command layer checks.txt`, { sleep, until, exec: mac.exec, check })
     try {
         await editor.open()
         return await runAll({ ...require("./keys.js"), ...require("./realkeys.js") }, (...given) => launchReal(editor, check, ...given))

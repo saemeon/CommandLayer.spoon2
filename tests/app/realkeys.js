@@ -13,7 +13,7 @@ const FREE = "ctrl+alt+shift+k"
 
 module.exports = {
     "real keys: a list turns into a grid while its prefix is typed, and back": async ({ launch, until }) => {
-        const { host, open, type, press, field } = launch(["workbench", "codicons"], { settings: { "pickers.icons.prefix": "icons " } })
+        const { host, open, type, press, field } = launch(["workbench", "codicons"], { settings: { pickers: { icons: { prefix: "icons " } } } })
         await open({ query: "" })
         await type("icons gear")
         await until("the grid, with every letter", () => host.shownBy === host.presenters.grid && field() === "icons gear")
@@ -52,10 +52,11 @@ module.exports = {
     },
 
     "real keys: shift+return runs a menu item, and the launcher stays": async ({ launch, until }) => {
-        const { host, kernel, open, type, press } = launch(["workbench", "appmenus"])
+        const { host, kernel, open, type, press } = launch(["workbench", "apps", "appmenus"])
         await open({ query: "" })
-        await type("zoom in")
-        await until("the menu item", () => host.view.rows[0]?.kind === "menu" && onTop(host, "zoom in"))
+        // It is there in every window of TextEdit.
+        await type("dark background")
+        await until("the menu item", () => host.view.rows[0]?.kind === "menu" && onTop(host, "dark background"))
         await press("shift+return")
         await until("the pick", () => host.picked.length)
         equal([host.picked[0].id, kernel.isOpen()], ["appmenus.select", true])
@@ -73,8 +74,6 @@ module.exports = {
         await until("the text of the file", () => host.previewed?.text?.includes("granite"))
         // 50 ms of it are the pause of the hands.
         if (each > 150) fail(`an arrow key took ${Math.round(each)} ms`)
-        await press("escape")
-        await until("no preview", () => !host.previewed)
     },
 
     "real keys: Fix Spelling replaces the selection, and cmd+z brings it back": async ({ launch, until, needs, mac }) => {

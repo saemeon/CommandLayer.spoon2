@@ -26,6 +26,8 @@ function handsAt({ host, kernel }, sleep, until) {
             await sleep(0)
         },
         field: () => host.view.query,
+        /** What is selected in the field, which the next letter replaces. */
+        selected: () => isSelected ? host.view.query : "",
         async type(text) {
             for (const letter of text) {
                 const before = isSelected ? "" : host.view.query

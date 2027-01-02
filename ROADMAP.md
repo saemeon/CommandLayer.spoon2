@@ -135,7 +135,7 @@ The helpers and 43 checks are built (`npm run test:app`, `docs/write/reference.m
 script or a Node test shows is out of the lists below. What a script can do with real keys in the real window ends with "(keys)".
 The rest needs a person: a device, an account, a voice, a question of macOS, or an eye. Since 2027-01-02 the checks have hands and a
 voice without a keyboard or a microphone (`tests/app/hands.js`, `giveVoice` in `tests/person.js`), so "(keys)" is only what the window shows.
-- [ ] the first run of `npm run test:keys`, which asks in a dialog first; then what it shows is taken off the lists below (owner)
+`npm run test:keys` has 19 checks with real keys in TextEdit, which all pass; what is still marked "(keys)" is not written yet.
 - [ ] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
 #### New Terminal in VS Code does nothing
@@ -172,12 +172,11 @@ After the review of all plugins:
 - [ ] the page of a plugin in the settings window reads well with its new text
 
 Files, projects and git:
-- [ ] **Icons** and **Screenshots** with RichChooser 0.24: the list turns into a grid while you type the prefix and no letter is lost, deleting the prefix brings the list back, the screenshots have their small pictures, and `cmd+k` opens a list over the grid (keys)
+- [ ] **Screenshots**: the grid has their small pictures
 - [ ] a list of apps with `presenter: "grid"`: the icons of the apps are sharp; the tiles of KeyPanel have their icons as before
-- [ ] **Files**, then `tab` on three rows: each has a ✓ that can be seen, and `tab` does not leave the field, in RichChooser and in the built-in list (keys)
-- [ ] `berlin` and `shift+cmd+k`: the panel lies over the list (keys)
-- [ ] `shift shift` as a global key for `quickOpen` opens and closes the launcher; `shift+a`, shift with a click and fast typing of capitals do not (keys)
-- [ ] `rightcmd` as a global key runs on one tap of that side only, and typing is not slower while it is set (keys)
+- [ ] **Files**, then `tab` on three rows: each has a ✓ that can be seen, and `tab` does not leave the field in the built-in list
+- [ ] `berlin` and `shift+cmd+k`: the panel lies over the list
+- [ ] `shift shift` as a global key: `shift+a`, shift with a click and fast typing of capitals do not open the launcher
 - [ ] the key of `docs/configure/keys.md` with `sips.resize` and `share.airdrop`: AirDrop opens with the smaller picture
 - [ ] an entry of `share.mails` opens an email with the files selected in Finder, its address and its subject
 - [ ] **States** lists Tailscale and the Plex server with On or Off, and `watch ` starts Tailscale when it is off
@@ -233,7 +232,7 @@ Snippets in VS Code's form (2027-01-02):
 - [ ] Expand Prefix on a key: in TextEdit, Mail, VS Code and a browser; which of them does not say what is selected?
 
 Search and ranking (2026-12-30):
-- [ ] `zoom`: the one used last is first; `shift+return` runs it and the launcher stays, and VS Code or the browser zooms while it is open (keys)
+- [ ] `zoom` and `shift+return`: VS Code or the browser zooms while the launcher stays open, and the one used last is first
 - [ ] the page Search of the settings window: Use beside VS Code sets the row, and Use beside Command Layer brings it back
 - [ ] On or Off beside Toggle Microphone Mute and Toggle Full Screen is right, and changes after `shift+return`, also beside Toggle Dark Mode
 - [ ] `~/` in the first list shows the home folder; `cmd+p`, a file's name and `:12` opens the editor at line 12
@@ -253,8 +252,7 @@ Everyday commands (2026-12-29):
 - [x] **Emoji**: the grid opens fast, `lol` finds 😂, and a pick lands in the text field; typing stays quick
 - [ ] Emoji & Symbols opens in the browser, VS Code and Notes, and a pick lands in the text field
 - [ ] the settings window, a plugin's page: icons, an alias typed there, a command switched off and on
-- [ ] close the launcher with a text and open it again: the text is seen as selected, and arrow up moves in the list as before when the field is not empty (keys)
-- [ ] cmd+k on Displays and on a list, Add to Favorites: both have their icon on top of the empty launcher (keys)
+- [ ] cmd+k on Displays and on a list, Add to Favorites: both have their icon on top of the empty launcher
 - [ ] the page Applications in the settings window: an alias, a keybinding and the switch of an app
 - [ ] `quickOpen.screen` as `mouse`, with two screens
 - [ ] **Calendar** asks for access once and lists events, Show in Calendar goes to the day; Join Next Meeting; `remind tea in 20 min`
@@ -268,15 +266,13 @@ The command line tools (2026-12-29), each once its program is installed:
 - [x] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app
 - [ ] New Session… (Claude) opens one in a project
 - [ ] Welcome: the permissions are right, a button opens System Settings, a switch turns a plugin on and the page stays
-- [ ] with `"quickOpen.preview": true`: **Files** shows a text, a picture and a folder beside the list; it goes with the list; the arrow keys stay quick (keys)
-- [ ] a shell command with two questions shows a form; tab, return and escape work, and the app in front has the focus back (keys)
+- [ ] with `"quickOpen.preview": true`: **Files** shows a picture and a folder beside the list
 - [ ] qBittorrent: switched on and with the address set, `qbittorrent ` shows the downloads and their speed changes; a pick pauses one and resumes it; Set API Key… when it asks for a sign-in
 - [ ] Radarr and Sonarr: with an address set, `cmd+.` on an IMDb page opens the search with the title found
 - [ ] Show QR Code for selected text, read by a phone; Read Aloud and Stop Reading
 
 The key panels:
 - [ ] the media controls look right, drawn by the Spoon KeyPanel, with the theme of the list
-- [ ] a key sequence: `ctrl+alt+k` and then the keys of the example in `docs/configure/keys.md`; the tiles appear after a moment, and known keys act before they do (keys)
 - [ ] app icons on tiles look right (a picture made of the panel was grey with one)
 
 Apps, windows, dates and links (2027-01-01):
@@ -291,7 +287,6 @@ Apps, windows, dates and links (2027-01-01):
 - [ ] with Raycast as provider: a fourth, a sixth, Maximise Width and Restore
 - [ ] **Reminders** asks for access by a pick only, then lists; Complete Reminder on a test reminder, and on one that repeats
 - [ ] an event in the next 15 minutes is on top of the empty launcher, which opens as fast as before; return joins the call
-- [ ] a snippet of your own pastes into a real app in front, also after a question (keys)
 - [ ] `revealIfOpen` goes to the open tab in Brave and in Safari; a link with `application` opens in that app
 
 Files, PDFs and links to commands (2027-01-01):
@@ -303,8 +298,8 @@ Files, PDFs and links to commands (2027-01-01):
 - [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Plugin on a command and on a list
 
 Rewriting, translating and small text tools (2027-01-01):
-- [ ] Fix Spelling and Grammar in TextEdit, Mail and a browser field: it replaces the selection, and `cmd+z` brings the old text back (keys)
-- [ ] something else selected while it works: the answer is only copied. In a password field nothing changes, and a message says so (keys)
+- [ ] Fix Spelling and Grammar in Mail and a browser field: it replaces the selection, and `cmd+z` brings the old text back
+- [ ] Fix Spelling and Grammar in a password field: nothing changes, and a message says so
 - [ ] Generate Password pastes, and is not in Maccy's history
 
 Your own files:
@@ -324,7 +319,7 @@ done when: seen on screen (owner)
 - [ ] a key on `voice.dictate`: the words are in the app in front, held and tapped
 - [ ] Dictate with `voice.words`, `voice.replace`, `voice.cleanUp` and `voice.mute`, with your own voice: the word is written right, the filler words are gone, the sound is off while it listens and comes back after
 - [ ] **Downloads**: Copy and then `cmd+v` in Finder gives the file; Move to… moves it
-- [ ] Change Case… replaces the selected text in an editor and in a browser (keys)
+- [ ] Change Case… replaces the selected text in a browser
 
 #### Accounts with a token, on screen
 done when: seen on screen (owner)
