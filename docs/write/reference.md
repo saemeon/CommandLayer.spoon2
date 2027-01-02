@@ -301,7 +301,7 @@ command alone. `plugins/brew.js` is the model.
 | `current`, `preferCurrent` | `current` names a context key holding an item or a value. It answers when the command runs by id (a key, a call); with `preferCurrent` also when picked from a list. It marks no row: to mark the option in use, give that row a `description`. |
 | `optional` | Not asked when nothing gives it. So a command picked from a list never asks for a text that is `optional`; `run` gets `undefined`. |
 | `canPickMany` | Takes several items or answers, as in VS Code's quick pick. `run`, `confirm` and the questions after it always get a list, also for one; an `optional` one that is left out stays `undefined`. Without it, the command is not offered for several. An item with `paths`, such as a selection in Finder, is one item of the list: `lib/paths.js` gives all paths. |
-| `title`, `placeholder`, `empty` | The question's prompt, and the text when it has no rows. |
+| `title`, `placeholder`, `empty` | The question's prompt, and the text when it has no rows. If the command asks several questions, the launcher adds its title and which one this is, such as `2/3`. |
 
 ## Source
 
@@ -397,7 +397,7 @@ without `global` wins over a `global` entry of the same key. Those that act on t
 | `style` | The setting `quickOpen.style` without its mistakes, when it says something: colours as `#RRGGBB` or `#RRGGBBAA`, sizes in points (`core/style.js`). A presenter draws what it can of it. |
 | `delay` | Draw after so many seconds, but take the keys at once. |
 | `hint(index)` | For a presenter with `drawsHint`: the whole text that `tab` makes of the one in the field while that row is highlighted, or `null`. |
-| `footer(index)` | `{ text, buttons: [{ id, label, keys }] }` for the line below the rows while that row is highlighted: the name of the list or how many rows are selected, what `return` does, and the key for the commands on the row. The keys are only to be drawn, as the kernel has them already. |
+| `footer(index)` | `{ text, buttons: [{ id, label, keys }] }` for the line below the rows while that row is highlighted: the name of the list, how many rows are selected or which of several questions this is (`Create Branch 2/3`), what `return` and `cmd+return` do, and the key for the commands on the row. The keys are only to be drawn, as the kernel has them already. |
 | `over` | For the commands on a row: the view they belong to, with that row in `selected`. A presenter that can leaves it on the screen and draws the commands small above it. It is still a level of its own: `escape` goes back to the list through `show`. |
 
 A row of a view has these fields:

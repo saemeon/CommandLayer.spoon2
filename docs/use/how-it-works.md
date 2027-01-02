@@ -175,7 +175,7 @@ The settings are under [Search and ranking](../configure/search.md).
 - `cmd+k` shows the commands on the item: those for this kind of item first, then those for any item.
 - `cmd+shift+s` gives each item a checkbox, which `return` selects. `cmd+k` then shows the commands that take all of them.
 - `cmd+shift+k` shows the commands that take the text you typed.
-- The pick is remembered for the order at once, also if you then leave the question. `Run without History` remembers nothing.
+- The pick is remembered for the order once the command runs, and not if you leave its question. [A setting](../configure/search.md) changes that. `Run without History` remembers nothing.
 
 ## Running a command
 
@@ -197,7 +197,7 @@ flowchart TD
 
 ![Git: Checkout to… is picked, and the launcher asks for the repository and then for the branch](https://saemeon.github.io/CommandLayer.spoon2/example-git-1.svg)
 
-`escape` and "no" go back to the question before. If there was none, nothing runs.
+If a command asks several questions, the launcher says which one this is, such as `New File from Template 1/2`: below the rows, or in the field if there is no such line. `escape` and "no" go back to the question before. If there was none, nothing runs.
 
 **An argument** gets the first of these that there is:
 

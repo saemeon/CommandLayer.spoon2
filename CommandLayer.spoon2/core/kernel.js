@@ -1362,7 +1362,7 @@ function create(host, options = {}) {
     function footerOf(level, index) {
         const row = level.shown[index]
         const isFirst = level.spec.name === settings["quickOpen.defaultPicker"]
-        const text = isSelecting(level) || level.picked.size ? `${level.picked.size} selected` : isFirst ? "" : level.spec.title ?? ""
+        const text = isSelecting(level) || level.picked.size ? `${level.picked.size} selected` : level.spec.step ?? (isFirst ? "" : level.spec.title ?? "")
         if (!row || row.enabled === false) return { text, buttons: [] }
         if (level.answering) return { text, buttons: [
             { id: "quickOpen.accept", label: level.picked.size ? "Done" : "Choose", keys: ["↩"] },
@@ -1409,9 +1409,10 @@ function create(host, options = {}) {
         level.drawnQuery = level.query
         const drawn = styleOf(active)
         const numbers = settings["quickOpen.showRowKeys"] && active.drawsKeys ? rowChords() : []
+        const hasFooter = active.drawsFooter && drawn.footer !== false
         /** @type {PresenterView} */
         const view = {
-            placeholder: [spec.placeholder ?? spec.title ?? "", level.canPickMany && !active.keysOnly && !(active.drawsFooter && drawn.footer !== false) && tickChord() && `${symbols(tickChord())} selects several`].filter(Boolean).join(" · "),
+            placeholder: [spec.placeholder ?? spec.title ?? "", !hasFooter && spec.step, level.canPickMany && !active.keysOnly && !hasFooter && tickChord() && `${symbols(tickChord())} selects several`].filter(Boolean).join(" · "),
             query: level.query,
             selected,
             ...(spec.delay ? { delay: spec.delay } : {}),
@@ -1867,7 +1868,7 @@ function create(host, options = {}) {
     }
 
     // Asks for one argument. Returns `{ value }`, "back", "close" or `{ replace }`.
-    async function askArgument(current, command, name, spec, values, turn) {
+    async function askArgument(current, command, name, spec, values, turn, step) {
         const itemArgument = Boolean(spec.kind || spec.when)
         let names = []
         if (spec.pick) {
@@ -1883,7 +1884,7 @@ function create(host, options = {}) {
         const optionRows = (options) => drawable(list(options).map((option) => typeof option === "object" && option !== null ? option : { label: String(option), value: option }), `${command.id} ${name}`)
         const options = typeof spec.options === "function" ? spec.options(values, current.ctx) : spec.options
         const level = newLevel({
-            placeholder: spec.placeholder ?? spec.title ?? `${command.title ?? command.id}: ${name}`,
+            placeholder: spec.placeholder ?? spec.title ?? (step ? name : `${command.title ?? command.id}: ${name}`), step,
             sources: names,
             rows: isThenable(options) ? [] : optionRows(options),
             accept: itemArgument ? (row) => accepts(spec, row, current.ctx) : null,
@@ -2000,6 +2001,12 @@ function create(host, options = {}) {
         // Each fills one argument, also when a question is asked again.
         let item = how.item
         let text = how.text
+        // What is in front, where an argument takes it.
+        const inFront = async (spec) => {
+            if (!spec.current || (!spec.preferCurrent && how.via === "pick")) return undefined
+            const value = await contextValue(ctx, spec.current) ?? undefined
+            return value !== undefined && (!(spec.kind || spec.when) || accepts(spec, value, ctx)) ? value : undefined
+        }
         try { for (;;) {
             let stepped = false
             for (const name of names) {
@@ -2017,18 +2024,20 @@ function create(host, options = {}) {
                     return leave(STAY)
                 }
                 if (text && spec.text && !spec.validate?.(text, values)) { values[name] = text; text = null; continue }
-                if (spec.current && (spec.preferCurrent || how.via !== "pick")) {
-                    const value = await contextValue(ctx, spec.current)
-                    const itemArgument = Boolean(spec.kind || spec.when)
-                    if (value !== undefined && value !== null && (!itemArgument || accepts(spec, value, ctx))) {
-                        values[name] = filled(spec, value)
-                        continue
-                    }
-                }
+                const value = spec.current ? await inFront(spec) : undefined
+                if (value !== undefined) { values[name] = filled(spec, value); continue }
                 if (spec.optional) continue
                 const others = ensureSession()
                 if (others) await others
-                const answer = await askArgument(current, command, name, spec, values, turn)
+                // Which question of how many this is, such as `Create Branch 2/3`, without those that answer themselves.
+                let total = questions.length + 1
+                for (const next of names.slice(names.indexOf(name) + 1)) {
+                    const later = command.args[next]
+                    if (next in values || later.optional || (item && takes(later, item, ctx)) || (text && later.text)) continue
+                    if (!later.current || await inFront(later) === undefined) total++
+                }
+                const step = total > 1 ? `${(command.title ?? "").replace(/…$/, "").replace("${query}", "…")} ${questions.length + 1}/${total}`.trim() : undefined
+                const answer = await askArgument(current, command, name, spec, values, turn, step)
                 if (answer === CLOSE || isReplace(answer)) return leave(answer)
                 if (answer === BACK) {
                     if (!stepBack()) return leave(STAY)

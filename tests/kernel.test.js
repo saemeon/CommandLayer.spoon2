@@ -795,7 +795,7 @@ describe("pickers", () => {
         await tick()
         await host.type(">clone")
         await host.pick("Git: Clone Repository…")
-        assert.equal(host.view.placeholder, "Clone Repository…: repo")
+        assert.equal(host.view.placeholder, "repo · Clone Repository 1/2")
         await host.escape()
         assert.equal(host.view.placeholder, "Run a command")
         assert.equal(host.view.query, ">clone")
@@ -1276,13 +1276,33 @@ describe("the argument loop", () => {
         await host.pick("Git: Clone Repository…")
         await tick()
         await host.pick("me/all")
-        assert.equal(host.view.placeholder, "Clone Repository…: into")
+        assert.equal(host.view.placeholder, "into · Clone Repository 2/2")
         await host.escape()
         await tick()
-        assert.equal(host.view.placeholder, "Clone Repository…: repo")
+        assert.equal(host.view.placeholder, "repo · Clone Repository 1/2")
         await host.escape()
         assert.equal(host.view.placeholder, "Run a command")
         assert.equal(log.some((l) => l.startsWith("clone")), false)
+    })
+
+    it("says which of several questions it is, and counts none that answers itself", async () => {
+        const one = { options: ["a", "b"], placeholder: "Pick" }
+        const args = { first: one, maybe: { text: true, optional: true }, front: { kind: "file", current: "here" }, gone: { ...one, current: "nothing" }, last: { text: true, placeholder: "Name" } }
+        const asks = () => ({ name: "q", commands: [{ id: "q.make", title: "Make It…", args, run() {} }], context: { here: () => ({ kind: "file", id: "f", label: "f" }), nothing: () => undefined } })
+        const { kernel, host } = setup([asks])
+        const ask = async (given) => { kernel.executeCommand("quickOpen.hide"); kernel.executeCommand("q.make", given); await tick(); await tick() }
+        await ask({})
+        assert.equal(host.view.placeholder, "Pick · Make It 1/3")
+        await host.pick("a")
+        await tick()
+        assert.equal(host.view.placeholder, "Pick · Make It 2/3")
+        await ask({ first: "a" })
+        assert.equal(host.view.placeholder, "Pick · Make It 1/2")
+        await ask({ first: "a", gone: "b" })
+        assert.equal(host.view.placeholder, "Name", "a single question")
+        host.presenter.drawsFooter = true
+        await ask({})
+        assert.deepEqual([host.view.placeholder, host.view.footer(0).text], ["Pick", "Make It 1/3"])
     })
 
     it("uses arguments that were given and asks only for the rest", async () => {
