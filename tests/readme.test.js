@@ -218,8 +218,8 @@ describe("the documentation", () => {
         for (const [file, text] of Object.entries(made)) assert.ok(read(file) === text, `${file}: run npm run reference`)
         assert.deepEqual(leftOver(made), [])
         for (const name of names) assert.ok(made[INDEX].includes(`](${name}.md)`), name)
-        const { made } = require("../tools/generate-reference.js")
-        for (const [file, text] of Object.entries(made())) assert.equal(read(file), text, "run npm run reference")
+        const { made: tables } = require("../tools/generate-reference.js")
+        for (const [file, text] of Object.entries(tables())) assert.equal(read(file), text, "run npm run reference")
         assert.match(read("docs/lists.md"), /\n\| Context \| .* \| `context ` \| \[Context\]\(plugins\/context\.md\) \| `context` \|\n/)
     })
 
