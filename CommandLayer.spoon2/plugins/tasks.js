@@ -15,11 +15,40 @@ const TEMPLATE = `// Your own tasks, in the form of VS Code's tasks.json. Each i
 // { "label", "type": "shell", "process", "npm", "open" or "commandLayer", "command", "args", "options": { "cwd", "env" } }
 // With \${file}, \${workspaceFolder}, \${selectedText} or \${url} in it, a task is offered for such an item.
 {
+  "$schema": "./tasks.schema.json",
   "version": "2.0.0",
   "tasks": [
   ]
 }
 `
+// The fields of an own task, for the settings window and an editor. What is rare is a text there.
+const TASK = {
+    type: "object", required: ["label"],
+    properties: {
+        label: { type: "string", description: "Its name. A new name is a new command." },
+        type: { type: "string", enum: ["shell", "process", "npm", "open", "commandLayer"], enumDescriptions: ["A command line.", "A program with its args, without a shell.", "A script of package.json.", "An address or a file.", "A command of the launcher, by its id."], description: "What it runs. Without one it only runs the tasks that it depends on." },
+        command: { type: "string", editPresentation: "multilineText", description: "The command line, the program, the address or the id. ${file}, ${workspaceFolder}, ${selectedText} and ${url} say for which item it is." },
+        args: { type: ["array", "object"], description: "A list of texts; for a command of the launcher an object." },
+        script: { type: "string", description: "For npm: the name of the script." },
+        detail: { type: "string", description: "What its row says beside its name." },
+        match: { type: "string", format: "regex", description: "Only for what fits this regular expression. ${0} is what was found, ${1} its first group." },
+        when: { type: "string", format: "when", description: "Only while this holds." },
+        options: { type: "object", properties: {
+            cwd: { type: "string", title: "Folder", description: "The folder it runs in." }, env: { type: "object", title: "Variables", additionalProperties: { type: "string" }, description: "Variables for it." },
+            shell: { type: ["object"], description: "Another shell, with its executable and args." },
+        } },
+        dependsOn: { type: ["string", "array"], items: { type: "string" }, description: "The names of the tasks that run first." },
+        dependsOrder: { type: "string", enum: ["parallel", "sequence"], enumDescriptions: ["All together.", "One after the other."], description: "How those run." },
+        presentation: { type: "object", properties: {
+            reveal: { type: "string", enum: ["always", "silent", "never"], enumDescriptions: ["In a terminal.", "In the background, with a window when it fails.", "In the background."], description: "Where it runs." },
+            close: { type: "boolean", description: "Closes the terminal at the end." }, panel: { type: "string", description: "new takes a new terminal window." },
+        } },
+        isBackground: { type: "boolean", description: "It does not end by itself." },
+        hide: { type: "boolean", description: "It is in no list, and other tasks and keys can run it." },
+        group: { type: ["string", "object"], description: "build or test." },
+        icon: { type: "object", properties: { id: { type: "string", title: "Icon", description: "The name of a codicon." } } },
+    },
+}
 const PROJECT_FILE = ".vscode/tasks.json"
 const EVENT = "commandlayer-context"
 // How often the launcher looks whether a terminal has reported.
@@ -403,6 +432,7 @@ function plugin(cl) {
         description: "Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. The right-click menu of other apps can offer them through a Quick Action. Also runs the tasks of a project, and asks before it runs a file that is new or has changed.",
         endedSettings: { "actions.own": "each action is a task in tasks.json now. Write its title as label, and cmd as a command of the type shell" },
         links: { "VS Code's form": "https://code.visualstudio.com/docs/debugtest/tasks", "Quick Action": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-on-mac-mchl97ff9142/mac" },
+        files: { tasks: { title: "My Tasks", file: FILE, path: ["tasks"], schema: "tasks.schema.json", type: "array", default: [], items: TASK, description: "Each one is a command of the launcher, in VS Code's form." } },
         commands: [...fixed, ...commands],
         sources: {
             tasks: {

@@ -181,7 +181,7 @@ function create(host, options = {}) {
     /** @type {Map<string, any>} */
     const sources = new Map()
     // Every plugin with its name, its description and the pickers it declares, one that is switched off too.
-    /** @type {{ name: string, displayName: string, description: string, links: Record<string, string>, requires: string[], context: Record<string, any>, presets: { title: string, settings: Record<string, any> }[], pickers: { name: string, title: string }[] }[]} */
+    /** @type {{ name: string, displayName: string, description: string, links: Record<string, string>, requires: string[], context: Record<string, any>, presets: { title: string, settings: Record<string, any> }[], files: Record<string, any>, pickers: { name: string, title: string }[] }[]} */
     let described = []
     /** @type {Map<string, Presenter>} */
     const presenters = new Map()
@@ -612,7 +612,7 @@ function create(host, options = {}) {
         plugin.requires = wrongForm ? [] : (declaration.requires ?? []).flatMap(when.parts)
         const requiredTitles = plugin.requires.flatMap((clause) => when.keys(clause)).map((key) => declaration.context?.[key]?.title ?? key)
         if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: shipsOn, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${requiredTitles.length ? ` Requires ${requiredTitles.join(", ")}.` : ""}` }
-        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => isObject(entry))), presets: declaration.presets ?? [], pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
+        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => isObject(entry))), presets: declaration.presets ?? [], files: declaration.files ?? {}, pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) {
             const wrong = schema.secretMistake(value)
             if (wrong) problem(where, `${name}.${key}: ${wrong}`)
@@ -2124,6 +2124,7 @@ function create(host, options = {}) {
         getPickers: () => [...pickers.values()],
         getSources: () => [...sources.values()],
         getKeybindings: () => keybindings.slice(),
+        fileSchemas: () => settingsFile.fileSchemas(described.flatMap(({ files }) => Object.values(files))),
         settingsSchema: () => settingsFile.settingsSchema(Object.fromEntries(Object.entries(withChoices()).map(([key, declaration]) => [key, schema.withCommandIds(declaration, [...commands.keys()].sort())]))),
     }
 }

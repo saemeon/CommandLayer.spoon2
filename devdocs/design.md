@@ -279,6 +279,7 @@ reaches the world through `cl`. A person's own may call `hs`.
 | `configuration` | `{ "<key>": declaration }`; the setting is `"<name>.<key>"`. See "Settings of a plugin" below. |
 | `configurationDefaults` | `{ "<setting>": value }`: another default for a declared setting. With `"<name>.enabled": false` for itself, a plugin ships switched off and is not loaded until the person switches it on. |
 | `endedSettings` | `{ "<setting>": "what took its place" }`: a setting that there was. A person who still has it reads the text as a problem. |
+| `files` | `{ "<key>": { file, path, title, schema, isReadOnly, shownWith, … } }`: a list or an object that the person keeps in a file of its own, such as `tasks.json`, with the same words of JSON Schema as a setting. The settings window draws it on the plugin's page and writes it there, at `path` in `file`. `schema` names a file that the launcher writes for an editor, beside a file that there is. With `isReadOnly` it is only shown, and `file` can be anywhere; `shownWith` names a setting that has to be on. The plugin reads the file itself. |
 | `needed` | `true` for a plugin that cannot be off, as the launcher or its settings could not be opened without it. It has no `"<name>.enabled"`. |
 | `typedKind` | The kind of item that typed text is, for `quickOpen.sendText`. `workbench` says `"text"`, and the first plugin with one counts. |
 | `commands` | A list of commands. |

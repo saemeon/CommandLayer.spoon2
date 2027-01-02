@@ -230,6 +230,11 @@ function load() {
     bind()
     const schema = JSON.stringify(kernel.settingsSchema(), null, 2)
     if (host.readUserFile("settings.schema.json") !== schema) host.writeUserFile("settings.schema.json", schema)
+    // For an editor, and only beside a file that there is.
+    for (const { file, name, schema: made } of kernel.fileSchemas()) {
+        const text = JSON.stringify(made, null, 2)
+        if (host.readUserFile(file) !== null && host.readUserFile(name) !== text) host.writeUserFile(name, text)
+    }
     return problems
 }
 

@@ -647,7 +647,7 @@ Uses the text that is selected in any app: looks it up, searches the web for it,
 
 ### Settings Window
 
-A window with every setting, list and key. It writes your changes to settings.json and keybindings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.
+A window with every setting, list and key. It writes your changes to your files, such as settings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.
 
 ### Share
 

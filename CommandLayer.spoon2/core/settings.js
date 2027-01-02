@@ -271,7 +271,22 @@ function settingsSchema(declared) {
     }
 }
 
+/**
+ * Builds the schemas of the files that a plugin declares with `schema`, the name of the schema's own file.
+ * @param {any[]} files
+ * @returns {{ file: string, name: string, schema: object }[]}
+ */
+function fileSchemas(files) {
+    return files.filter(({ schema: name }) => name).map(({ schema: name, file, path, title, order, ...declaration }) => ({
+        file, name,
+        schema: {
+            $schema: "http://json-schema.org/draft-07/schema#", allowComments: true, allowTrailingCommas: true,
+            ...path.reduceRight((inner, key) => ({ type: "object", properties: { [key]: inner } }), declaration),
+        },
+    }))
+}
+
 module.exports = {
     normalizeChord, normalizeKey, normalizeTap, isSequence, editsText, readSettings, resolveSettings, readKeybindings,
-    effectiveKeybindings, settingsSchema, REQUIRES, REQUIRES_SUFFIX,
+    effectiveKeybindings, settingsSchema, fileSchemas, REQUIRES, REQUIRES_SUFFIX,
 }

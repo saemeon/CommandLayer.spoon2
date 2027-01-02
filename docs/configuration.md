@@ -37,9 +37,10 @@ The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock
 - The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
 - "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row. "Configure Command" and "Configure Plugin" open it at a command and at its plugin.
 - An entry of a list, such as a link or a shell command, is one row. Click it to edit it.
+- The pages of the plugins Tasks and Snippets show [your tasks](#your-own-tasks) and [your snippets](#snippets) as rows too, and write into their files. What is rare has no field there, and stays in the file as it is. Snippets of VS Code are shown and not changed.
 - A mistake in your files is counted at the top and shown at its setting. One in `<command>.requires` is only in the list of problems, as these settings have no field in the window yet.
 
-The window has no settings of its own. It reads what the launcher and the plugins declare, shows what `settings.json` and `keybindings.json` say, and writes your change into those files:
+The window has no settings of its own. It reads what the launcher and the plugins declare, shows what your files say, and writes your change into them:
 
 - Only the changed value is written. Your comments, order and layout stay. A value set back to its default is taken out.
 - A file with a mistake is not written. The window says so until the mistake is solved.
@@ -67,7 +68,7 @@ hs.spoons.use("CommandLayer", {
 
 - `settings.json`: settings as in VS Code, for example `"quickOpen.iconTheme": "codicons"`. `"$schema": "./settings.schema.json"` turns on completion in an editor.
 - `keybindings.json`: a list of keys.
-- `tasks.json`: [your own tasks](#your-own-tasks), in VS Code's format. "Open User Tasks" makes and opens it. Each task is a command.
+- `tasks.json`: [your own tasks](#your-own-tasks), in VS Code's format. "Open User Tasks" makes and opens it. Each task is a command. `"$schema": "./tasks.schema.json"` turns on completion.
 - `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL. `js` works in Chromium browsers only: switch on View, Developer, Allow JavaScript from Apple Events there first.
 - `snippets/`: [your snippets](#snippets), in VS Code's format.
 - `templates/`: files to [start a new file from](#new-files).
@@ -83,16 +84,17 @@ The [files](#files) can lie in a repository of your dotfiles, so that every Mac 
 |---|---|
 | `settings.json`, with your links, favorites and aliases | `state.json`: the rows you used and the texts you typed |
 | `keybindings.json` | `arrangements.json`: saved [window arrangements](using.md#all-windows-at-once), which name the displays of this Mac and the titles of its windows |
-| `tasks.json`, `snippets/`, `sites/`, `templates/` and `plugins/` | `settings.schema.json`: the launcher writes it anew when it loads |
+| `tasks.json`, `snippets/`, `sites/`, `templates/` and `plugins/` | `settings.schema.json` and `tasks.schema.json`: the launcher writes them anew when it loads |
 | | [Keys and tokens](#keys-and-tokens), in the Keychain. Set them on each Mac |
 | | The [permissions](using.md#permissions) of macOS, the right-click menu, and the folders whose tasks you allowed |
 
-The launcher writes the three files at the right into the same folder, so name them in `.gitignore`:
+The launcher writes the files at the right into the same folder, so name them in `.gitignore`:
 
 ```
 state.json
 arrangements.json
 settings.schema.json
+tasks.schema.json
 ```
 
 The programs that plugins call, and other Spoons, have to be on each Mac too. A favorite or a key for a file or a folder holds its full path, so it works only where that path exists.

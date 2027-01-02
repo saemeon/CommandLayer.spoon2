@@ -48,16 +48,30 @@ function plugin(cl) {
         return isObject(value?.pickers) ? value.pickers : {}
     }
 
+    // What a plugin keeps in a file of its own, as settings: known by the same kind of key, and written there.
+    function fileSettings() {
+        return cl.getPlugins().flatMap(({ name, files }) => Object.entries(files).map(([key, { shownWith, ...declared }]) => ({ key: `${name}.${key}`, shownWith, ...declared })))
+            .filter(({ shownWith }) => !shownWith || cl.setting(shownWith) === true)
+            .map((setting) => {
+                const { value, error } = jsonc.parse((setting.isReadOnly ? cl.host.fs?.read(cl.host.expand(setting.file)) : cl.host.readUserFile(setting.file)) ?? "")
+                const inFile = setting.path.reduce((inner, key) => inner?.[key], value)
+                const [mistake] = error ? [error] : inFile === undefined ? [] : clean(inFile, setting, setting.title ?? setting.key).mistakes
+                // What does not fit the fields would be lost or broken by a change here.
+                return { ...setting, value: inFile ?? setting.default, modified: false, ...(mistake && !setting.isReadOnly ? { isReadOnly: true, mistake: `Correct this in the file first. ${mistake}` } : {}) }
+            })
+    }
+    const fileNames = () => [...Object.values(FILES), ...new Set(cl.getPlugins().flatMap(({ files }) => Object.values(files)).filter(({ isReadOnly }) => !isReadOnly).map(({ file }) => file))]
+
     // The texts of the files that the page was drawn from, and whether a change wrote one.
     let drawnFrom = {}
     let saved = false
-    const textsNow = () => Object.fromEntries(Object.keys(FILES).map((file) => [file, cl.host.readUserFile(FILES[file])]))
+    const textsNow = () => Object.fromEntries(fileNames().map((file) => [file, cl.host.readUserFile(file)]))
 
     // A change starts from what the page shows, so it waits until the page shows the file as it is.
     function checkCurrent() {
         const now = textsNow()
-        const other = Object.keys(FILES).find((file) => now[file] !== drawnFrom[file])
-        if (other) throw new Error(`${FILES[other]} has just changed and is read again. Try once more`)
+        const other = Object.keys(now).find((file) => now[file] !== drawnFrom[file])
+        if (other) throw new Error(`${other} has just changed and is read again. Try once more`)
     }
 
     // What the launcher left out of a list or an object as wrong is not on the page; saving would lose it.
@@ -69,12 +83,13 @@ function plugin(cl) {
 
     // Changes one value in a file as it is on the disk now. A mistake in it is the person's to solve.
     function write(file, path, value) {
-        const before = cl.host.readUserFile(FILES[file])
+        const name = FILES[file] ?? file
+        const before = cl.host.readUserFile(name)
         const { text, error } = jsoncedit.set(before, path, value)
-        if (error) throw new Error(`${FILES[file]} was not changed: ${error}`)
+        if (error) throw new Error(`${name} was not changed: ${error}`)
         if (text === (before ?? "")) return
         saved = true
-        if (cl.host.writeUserFile(FILES[file], text) === false) throw new Error(`${FILES[file]} could not be written`)
+        if (cl.host.writeUserFile(name, text) === false) throw new Error(`${name} could not be written`)
     }
 
     const opens = (picker, entry) => entry.command === "quickOpen" && ((entry.args === undefined ? cl.setting("quickOpen.defaultPicker") : entry.args?.picker) === picker.name || (picker.prefix && entry.args?.query === picker.prefix))
@@ -217,7 +232,7 @@ function plugin(cl) {
                 id: command.id, plugin: command.plugin, title: command.title?.replace("${query}", "…"), label: command.title ? titleOf(command) : command.id, icon: Boolean(command.icon), keys: keysFor({ command: command.id }),
             })).sort((a, b) => a.label.localeCompare(b.label)),
             keybindings: keyTable(),
-            settings: withSecrets(cl.getConfiguration().filter(({ key }) => key !== "pickers")),
+            settings: [...withSecrets(cl.getConfiguration().filter(({ key }) => key !== "pickers")), ...fileSettings()],
             problems: cl.getProblems().map((problem) => `${problem.source}: ${problem.message}`),
             unreadable: Object.keys(FILES).filter((file) => readFile(file).error).map((file) => FILES[file]),
         }
@@ -249,6 +264,13 @@ function plugin(cl) {
     const changes = {
         /** A setting, or one property of it; without a value it goes back to its default. */
         set({ key, property, value }) {
+            const own = fileSettings().find((entry) => entry.key === key)
+            if (own) {
+                if (own.isReadOnly) throw new Error(own.mistake ?? `${own.file} is not changed here`)
+                check(own.title ?? key, own, value)
+                write(own.file, own.path, value)
+                return
+            }
             const setting = cl.getConfiguration().find((entry) => entry.key === key)
             const declared = property === undefined ? setting : Object.hasOwn(setting?.properties ?? {}, property) ? setting?.properties?.[property] : undefined
             const name = property === undefined ? key : `${key}.${property}`
@@ -350,7 +372,11 @@ function plugin(cl) {
             if (!url) throw new Error(`there is no link "${link}"`)
             return cl.executeCommand("system.open", { target: url })
         },
-        edit({ file }) { return cl.executeCommand(file === "keybindings" ? "workbench.openKeybindings" : "workbench.openSettings") },
+        edit({ file, key }) {
+            const own = fileSettings().find((entry) => entry.key === key)
+            if (own) return cl.host.open(own.isReadOnly && !own.mistake ? cl.host.expand(own.file) : `${cl.host.userDir()}/${own.file}`, { text: true })
+            return cl.executeCommand(file === "keybindings" ? "workbench.openKeybindings" : "workbench.openSettings")
+        },
     }
 
     /**
@@ -420,7 +446,7 @@ function plugin(cl) {
 
     return {
         name: "settingswindow", displayName: "Settings Window",
-        description: "A window with every setting, list and key. It writes your changes to settings.json and keybindings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
+        description: "A window with every setting, list and key. It writes your changes to your files, such as settings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
         needed: true,
         links: {
             Changelog: "https://github.com/saemeon/CommandLayer.spoon2/releases",

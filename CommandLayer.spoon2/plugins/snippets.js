@@ -25,6 +25,15 @@ const TEMPLATE = `// Your own snippets, in the form of VS Code's. "prefix" finds
   // }
 }
 `
+// The fields of a snippet, for the settings window.
+const ENTRY = {
+    type: "object", required: ["body"],
+    properties: {
+        prefix: { type: ["string", "array"], items: { type: "string" }, description: "The text that finds it, and that Expand Prefix replaces." },
+        body: { type: ["string", "array"], items: { type: "string" }, editPresentation: "multilineText", isLines: true, description: "The text. ${1:name} asks you, $0 is where the cursor goes, ${CLIPBOARD} is what you copied." },
+        description: { type: ["string", "array"], items: { type: "string" }, description: "What its row says beside its name." },
+    },
+}
 // Nothing can be selected with keys in these.
 const TERMINALS = ["com.apple.Terminal", "com.github.wez.wezterm", "com.googlecode.iterm2", "net.kovidgoyal.kitty", "com.mitchellh.ghostty", "dev.warp.Warp-Stable", "org.alacritty"]
 // A prefix such as `;sig` has signs that are no part of a word.
@@ -79,7 +88,7 @@ module.exports = (cl) => {
     }
 
     const filesIn = (folder) => (cl.host.fs?.list?.(folder) ?? []).filter((name) => IS_FILE.test(name)).sort().map((name) => `${folder}/${name}`)
-    const ownFolder = () => `${cl.host.userDir()}/${FOLDER}`
+    const ownFolder = () => `${cl.host.userDir?.() ?? ""}/${FOLDER}`
 
     /** All snippets with an id: its name, or its name and file when another one has that name. */
     function all() {
@@ -246,6 +255,14 @@ module.exports = (cl) => {
     // The setting is known only after every plugin has loaded. Mistakes are to be seen before the first use.
     cl.host.after?.(0, () => { if (!disposed && cl.setting("enabled") === true) all() })
 
+    const fileOf = (name, more) => ({ title: nameOf(name), file: name, path: [], type: "object", default: {}, additionalProperties: ENTRY, ...more })
+    // Read while it loads, as a change of a file loads the launcher again.
+    const own = filesIn(ownFolder()).map(nameOf)
+    const shown = {
+        ...Object.fromEntries((own.length ? own : [NEW_FILE]).map((name) => [name, fileOf(`${FOLDER}/${name}`, { description: "Your own snippets, in VS Code's form." })])),
+        ...Object.fromEntries(filesIn(cl.host.expand?.(VSCODE_FOLDER) ?? "").map((path) => [`vscode.${nameOf(path)}`, fileOf(path, { description: "Snippets of VS Code. They are changed there.", isReadOnly: true, shownWith: "snippets.includeVSCode" })])),
+    }
+
     return {
         name: "snippets", displayName: "Snippets",
         description: "Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and VS Code's own can be there too. Also shows the texts of the Spoon Snippets.",
@@ -254,6 +271,7 @@ module.exports = (cl) => {
         configuration: {
             includeVSCode: { type: "boolean", default: false, description: "Shows the snippets that you have in VS Code too. They are read there and never changed." },
         },
+        files: shown,
         commands: [
             command("insert", "Insert Snippet…", "text.quote", (args, ctx) => use(args, ctx)),
             command("copy", "Copy Snippet…", "doc.on.doc", (args, ctx) => use(args, ctx, { isCopy: true })),

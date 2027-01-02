@@ -77,6 +77,69 @@ describe("settings window", () => {
         assert.match(send({ do: "set", key: "quickOpen.presenter", value: "keyPanel" }).error, /must be one of/)
     })
 
+    describe("the files of a plugin", () => {
+        const TASKS = '{\n  // Mine.\n  "version": "2.0.0",\n  "tasks": [\n    { "label": "A", "type": "shell", "command": "ls", "osx": { "args": ["-G"] } } // first\n  ],\n  "inputs": []\n}\n'
+        const shown = ({ state }, key) => state().settings.find((each) => each.key === key)
+
+        it("are shown on its page and changed there, with everything else kept", () => {
+            const made = launcher({ "tasks.json": TASKS }, [plugin("tasks")])
+            const { value, title, items } = shown(made, "tasks.tasks")
+            assert.deepEqual([value, title], [[{ label: "A", type: "shell", command: "ls", osx: { args: ["-G"] } }], "My Tasks"])
+            assert.ok(items.properties.command.description)
+            const next = [{ ...value[0], command: "ls -l" }, { label: "B", type: "open", command: "https://example.com" }]
+            assert.deepEqual(made.send({ do: "set", key: "tasks.tasks", value: next }), { done: true, saved: true, name: null })
+            assert.equal(made.texts["settings.json"], null)
+            assert.ok(["// Mine.", "// first", '"osx": { "args": ["-G"] }', '"inputs": []'].every((part) => made.texts["tasks.json"].includes(part)), made.texts["tasks.json"])
+            assert.deepEqual(jsonc.parse(made.texts["tasks.json"]).value.tasks, next)
+            assert.ok(made.kernel.getCommands().some(({ id }) => id === "tasks.b"))
+        })
+
+        it("are made with the first entry, and refuse one that does not fit", () => {
+            const made = launcher({}, [plugin("tasks")])
+            assert.deepEqual(shown(made, "tasks.tasks").value, [])
+            assert.match(made.send({ do: "set", key: "tasks.tasks", value: [{ type: "shell" }] }).error, /My Tasks, entry 1: needs a label/)
+            assert.match(made.send({ do: "set", key: "tasks.tasks", value: [{ label: "A", type: "gulp" }] }).error, /must be one of/)
+            made.send({ do: "set", key: "tasks.tasks", value: [{ label: "A", type: "shell", command: "ls" }] })
+            assert.deepEqual(jsonc.parse(made.texts["tasks.json"]).value, { tasks: [{ label: "A", type: "shell", command: "ls" }] })
+        })
+
+        it("are only shown while they hold a mistake, which is named", () => {
+            for (const [text, mistake] of [['{ "tasks": [ }', /line 1, column 14/], ['{ "tasks": [{ "label": "A", "type": 3 }] }', /entry 1, type: must be string/]]) {
+                const made = launcher({ "tasks.json": text }, [plugin("tasks")])
+                assert.match(shown(made, "tasks.tasks").mistake, mistake)
+                assert.match(made.send({ do: "set", key: "tasks.tasks", value: [] }).error, /^Correct this in the file first/)
+                assert.equal(made.texts["tasks.json"], text)
+            }
+        })
+
+        it("wait when one was changed since the page was drawn", () => {
+            const made = launcher({ "tasks.json": TASKS }, [plugin("tasks")])
+            made.texts["tasks.json"] = TASKS.replace("ls", "pwd")
+            assert.match(made.page.handler(JSON.stringify({ do: "set", key: "tasks.tasks", value: [] })).error, /tasks\.json has just changed/)
+        })
+
+        it("can be several, with one of another app that is only read, while a setting shows it", () => {
+            const both = () => ({ name: "notes", configuration: { all: { type: "boolean", default: false } }, files: {
+                "a.json": { title: "a.json", file: "notes/a.json", path: [], type: "object", default: {}, additionalProperties: { type: "object", properties: { body: { type: "string" } } } },
+                other: { file: "~/other.json", path: [], type: "object", isReadOnly: true, shownWith: "notes.all" },
+            } })
+            const made = launcher({}, [both])
+            assert.equal(shown(made, "notes.other"), undefined)
+            made.send({ do: "set", key: "notes.a.json", value: { One: { body: "x" } } })
+            assert.deepEqual(jsonc.parse(made.texts["notes/a.json"]).value, { One: { body: "x" } })
+            made.host.fs = { read: (path) => path === "/me/other.json" ? '{ "T": 1 }' : null }
+            made.host.expand = (path) => path.replace("~", "/me")
+            made.send({ do: "set", key: "notes.all", value: true })
+            assert.deepEqual(shown(made, "notes.other").value, { T: 1 })
+            assert.match(made.send({ do: "set", key: "notes.other", value: {} }).error, /is not changed here/)
+        })
+
+        it("have a schema for an editor", () => {
+            const [{ file, name, schema }] = launcher({}, [plugin("tasks")]).kernel.fileSchemas()
+            assert.deepEqual([file, name, schema.properties.tasks.items.required], ["tasks.json", "tasks.schema.json", ["label"]])
+        })
+    })
+
     it("sets one property of a setting and puts it back", () => {
         const { send, settings } = launcher({ "settings.json": '{ "quickOpen.style": { "borderWidth": 2 } }' })
         send({ do: "set", key: "quickOpen.style", property: "selectionColor", value: "#FF950073" })
@@ -229,7 +292,7 @@ describe("settings window", () => {
 
     it("names and describes each plugin, one that is off too", () => {
         const { state } = launcher({ "settings.json": '{ "demo.enabled": false }' })
-        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, requires: [], presets: [], pickers: [{ name: "demo", prefix: "demo ", title: "Demo", description: "" }] })
+        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, requires: [], presets: [], files: {}, pickers: [{ name: "demo", prefix: "demo ", title: "Demo", description: "" }] })
         assert.equal(state().settings.find((each) => each.key === "demo.enabled").description, "Switches Demo Plugin on. Shows a demo.")
     })
 
