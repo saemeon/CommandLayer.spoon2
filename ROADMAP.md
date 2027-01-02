@@ -94,11 +94,9 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
 - [x] new fields: a longer text, examples, permissions, categories, and a `description` for a command
 - [x] the generator writes an index and the pages; the settings window groups by category
 - [x] pages for Spoons too, also for one without a plugin, such as ScreenEffects: from `spoon.json` and its `bindings`. A list in the repository names them, beginning with Spoons2; a Spoon by strangers only when the owner adds it, as building the pages runs its code
-- [ ] pictures, as in sphinx-gallery: an example has steps (`type`, `press`), and the host of the tests plays them with made-up data, so each is a test too. They are drawn as SVG when the site is built, and none is stored
-  - tried on 2027-01-02 (`devdocs/log.md`): RichChooser's own layers, run in Node, give the same picture as on the Mac
-  - [ ] the writer in Spoons2, beside the drawing that RichChooser and KeyPanel share: shapes to SVG, a table of letter widths, light and dark in one file, steps one after the other
-  - [ ] icons: the codicons; the few SF Symbols with a poor or no match, such as `power`, and the icons of apps
-  - [ ] first Calculator, Git and Emoji, for the owner to look at
+- [x] pictures, as in sphinx-gallery: an example in a plugin's comment has steps (`type`, `press`), and the host of the tests plays them with made-up data, so each is a test too. `svg()` of RichChooser draws them when the site is built, and none is stored (2027-01-02)
+- [ ] the owner has looked at the pictures of Calculator, Git and Emoji (owner)
+- [ ] examples for more plugins, and a still picture on the cards of the overview
 - [x] the texts about one plugin move out of the two guides
 - [x] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
 - [x] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
@@ -139,7 +137,7 @@ The rest needs a person: a device, an account, a voice, a question of macOS, or 
 
 #### A folder that macOS guards looks empty
 done when: a list says that macOS does not let Hammerspoon read a folder, and how to allow it, with a test
-- found by `npm run test:app`: **Downloads** says "No downloads" and `~/Downloads/` says "No files", while `ls` in Hammerspoon says "Operation not permitted"
+- found by `npm run test:app`, before the owner allowed the folder on 2027-01-02: **Downloads** said "No downloads" and `~/Downloads/` said "No files", while `ls` in Hammerspoon said "Operation not permitted"
 - Spotlight also leaves the folders Downloads, Documents and Desktop themselves out of what it finds for Hammerspoon; the files in Documents and Desktop are found
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
@@ -328,7 +326,7 @@ done when: seen on screen (owner)
 - [ ] "ChatGPT: Ask" and a question opens ChatGPT with the question filled in or sent; "Ask about Selected Text…" too
 - [ ] a key on `voice.dictate`: the words are in the app in front, held and tapped
 - [ ] Dictate with `voice.words`, `voice.replace`, `voice.cleanUp` and `voice.mute`, with your own voice: the word is written right, the filler words are gone, the sound is off while it listens and comes back after
-- [ ] **Downloads**: macOS does not let Hammerspoon 2 read the folder on this Mac, so the list says "No downloads". Allow it in System Settings, Privacy & Security, Files and Folders; then `npm run test:app -- downloads`; then Copy and `cmd+v` in Finder gives the file, and Move to… moves it
+- [ ] **Downloads**: Copy and then `cmd+v` in Finder gives the file; Move to… moves it
 - [ ] Change Case… and Format JSON replace the selected text in an editor and in a browser (keys)
 
 #### Accounts with a token, on screen

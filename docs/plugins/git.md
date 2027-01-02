@@ -12,6 +12,16 @@ Version 0.1.0 · changed 2027-01-02
 
 - It can use gh: `brew install gh, to find repositories to clone by name`.
 
+## How to use it
+
+```launcher
+# A command asks for the repository, then for the branch
+type checkout
+press return
+press return
+press down
+```
+
 ## Commands
 
 | Command | Id |

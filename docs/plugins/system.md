@@ -13,6 +13,8 @@ Version 0.1.0 · changed 2027-01-02
 - Allow [Control of Other Apps](../using.md#permissions) to close notifications and to start dictation.
 - Allow [Automation](../using.md#permissions) of Finder and System Events, for the trash, hidden files, dark mode, restart, shut down and log out.
 
+## How to use it
+
 These are commands: Lock Screen, Sleep, Sleep Displays, Start Screen Saver, Restart…, Shut Down…, Log Out…, Empty Trash…, Toggle Dark Mode, Toggle Hidden Files, Toggle Stage Manager and Start Dictation. The four with dots ask first.
 
 Toggle Hidden Files shows or hides the files in Finder whose names start with a dot. Finder has to start again for it, so its windows close. While Finder is busy, such as with a copy, it does not quit and nothing changes.

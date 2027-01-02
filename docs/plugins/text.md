@@ -14,6 +14,8 @@ Version 0.1.0 · changed 2027-01-02
 - It can use pandoc: `brew install pandoc`.
 - Allow [Control of Other Apps](../using.md#permissions) to read the selected text and to paste.
 
+## How to use it
+
 - "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result. The two for JSON need `jq`: `brew install jq`.
 - "Encode or Decode…" does the same for Base64 and for text in a web address. It shows each result before you pick.
 - "Copy Hash…" copies the SHA-256, SHA-512, SHA-1 or MD5 of the selected text, or of the file selected in Finder. "Paste UUID" pastes a new one.

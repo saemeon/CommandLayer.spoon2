@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - Allow [Control of Other Apps](../using.md#permissions) to read and pick the menu items.
 
+## How to use it
+
 The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick "Add to Favorites". It then works from any app, and starts its own app if that is not running. "Set Keybinding…" gives it a key.
 
 For several items of an app, name the app in `settings.json`. The launcher then lists its File menu down to the first separator. It leaves out items that cannot be chosen from another app. `sections` takes more of the menu, `menus` names other menus, and `items` names single items of the File menu, or of the menus in `menus`. Items in a submenu are not found:

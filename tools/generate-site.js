@@ -14,6 +14,7 @@ const { ROOT, readSpoon, findSpoons, repositorySlug } = require("./lib/discover"
 const { analyseSource } = require("./lib/extract")
 const { spoonPage, stylesheet } = require("./generate-docs")
 const { pages, entries, CATEGORIES, INDEX } = require("./generate-pages")
+const { shippedExamples, play, svgOf, writer } = require("./lib/examples")
 
 const NAME = "Command Layer"
 const PAGES = [
@@ -73,7 +74,22 @@ function linkFrom(file, target, repository) {
     return `${pageOf(at) ?? `${repository}/blob/main/${at}`}${hash ? `#${hash}` : ""}`
 }
 
-function html(file, text, repository) {
+/** The pictures of the examples, by plugin. None without RichChooser, and then the steps stay as text. */
+async function drawExamples() {
+    if (!writer()) { console.warn("No pictures of the examples: the repository Spoons2 is not beside this one, nor in SPOONS2."); return {} }
+    /** @type {Record<string, { title: string, svg: string }[]>} */
+    const drawn = {}
+    for (const [name, examples] of Object.entries(shippedExamples())) {
+        drawn[name] = []
+        for (const example of examples) drawn[name].push({ title: example.title, svg: svgOf(await play(name, example), example.title) })
+    }
+    return drawn
+}
+const pictureOf = (name, index) => `example-${name}-${index + 1}.svg`
+
+/** @param {{ title: string, svg: string }[]} [drawn] The pictures of the examples in the text, in their order */
+function html(file, text, repository, drawn = []) {
+    let examples = 0
     const markdown = new Marked({
         renderer: {
             heading({ tokens, depth, text: title }) { return `<h${depth} id="${anchor(title)}">${this.parser.parseInline(tokens)}</h${depth}>\n` },
@@ -81,6 +97,8 @@ function html(file, text, repository) {
             image({ href, text: alt }) { return `<img src="${escape(linkFrom(file, href, repository))}" alt="${escape(alt)}">` },
             code({ text: code, lang }) {
                 if (lang === "mermaid") return `<pre class="mermaid">${escape(code)}</pre>\n`
+                const example = lang === "launcher" ? drawn[examples++] : undefined
+                if (example) return `<figure class="example"><img src="${pictureOf(path.basename(file, ".md"), examples - 1)}" alt="${escape(example.title)}"><figcaption>${escape(example.title)}</figcaption></figure>\n`
                 const language = hljs.getLanguage(lang ?? "") ? /** @type {string} */ (lang) : "plaintext"
                 return `<pre><code class="hljs language-${language}">${hljs.highlight(code, { language }).value}</code></pre>\n`
             },
@@ -116,6 +134,9 @@ const CARD_STYLE = `
 .card i { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: hsl(var(--hue) 55% 45%); color: white; font-style: normal; font-size: .9em; }
 .card span { flex: 1; opacity: .8; font-size: .92em; line-height: 1.45; }
 .card small { opacity: .65; }
+.example { margin: 24px 0; }
+.example img { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
+.example figcaption { margin-top: 6px; font-size: .88em; opacity: .7; }
 `
 
 /** What is told of a plugin in a few words. */
@@ -212,9 +233,10 @@ function agentText(slug) {
 
 /**
  * The files of the site.
+ * @param {Record<string, { title: string, svg: string }[]>} [drawn] From `drawExamples`
  * @returns {Record<string, string>} Each page's text by its name
  */
-function site() {
+function site(drawn = {}) {
     const slug = repositorySlug() ?? "saemeon/CommandLayer.spoon2"
     const repository = `https://github.com/${slug}`
     /** @type {Record<string, string>} */
@@ -227,9 +249,11 @@ function site() {
     for (const [file, text] of Object.entries(pages())) {
         const to = /** @type {string} */ (pageOf(file))
         if (file === INDEX) continue
+        const mine = file.startsWith("docs/plugins/") ? drawn[path.basename(file, ".md")] ?? [] : []
+        mine.forEach(({ svg }, index) => { files[pictureOf(path.basename(file, ".md"), index)] = svg })
         files[to] = layout({
             title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: "plugins.html", repository,
-            body: html(file, text, repository),
+            body: html(file, text, repository, mine),
         })
     }
     files[AGENT.to] = agentText(slug)
@@ -240,12 +264,15 @@ function site() {
     return files
 }
 
-module.exports = { site }
+module.exports = { site, drawExamples }
 
-if (require.main === module) {
+async function write() {
+    const files = site(await drawExamples())
     const out = path.resolve(process.argv[2] ?? path.join(ROOT, "_site"))
     fs.rmSync(out, { recursive: true, force: true })
     fs.cpSync(path.join(ROOT, "assets"), path.join(out, "assets"), { recursive: true })
-    for (const [name, text] of Object.entries(site())) fs.writeFileSync(path.join(out, name), text)
+    for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(out, name), text)
     console.log(`Wrote the site to ${path.relative(process.cwd(), out) || "."}`)
 }
+
+if (require.main === module) write()

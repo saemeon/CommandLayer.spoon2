@@ -13,6 +13,8 @@ Version 0.1.0 · changed 2027-01-02
 - This plugin is off at first. [Switch it on](../using.md#plugins-that-are-off).
 - It needs Apple's language model: It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license.
 
+## How to use it
+
 **Do What I Say** takes a sentence that names no command, such as "make it darker". Words that several names have, such as "screen", open the search. Apple's language model on this Mac picks the command, and nothing is sent anywhere. It needs macOS 27 with Apple Intelligence. Accept its terms once with `sudo fm license`, and switch the plugin Apple's Language Model on. Then voice passes such sentences on. You can also pick "Do What I Say" and type the sentence.
 
 You see what was picked before it runs. Press return, or say it as above. `"fm.askFirst": false` runs it at once.

@@ -1,6 +1,11 @@
 /**
  * Type a sum in the first list, and the result is a row. Pick it to copy it. Percentages work as on a pocket calculator: `20% of 80` is 16, `80 + 20%` is 96 and `80 - 20%` is 64. After plus and minus, the percentage is of all that stands before it, so `50 + 30 + 20%` is 96. It has to be at the end of the sum.
  *
+ * ```launcher
+ * # A sum is worked out while you type it
+ * type 84 * 1.19 + 12
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `number`.

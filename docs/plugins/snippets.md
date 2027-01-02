@@ -12,6 +12,8 @@ Version 0.2.0 · changed 2027-01-02
 
 - Allow [Control of Other Apps](../using.md#permissions) to paste, and to read the word before the cursor.
 
+## How to use it
+
 Texts that you write often. They are files in the folder `snippets/` beside `settings.json`, in the form of [VS Code's snippets](https://code.visualstudio.com/docs/editing/userdefinedsnippets): `*.code-snippets`, or `python.json` for one language. "Configure Snippets" makes the first file, or opens one.
 
 ```jsonc

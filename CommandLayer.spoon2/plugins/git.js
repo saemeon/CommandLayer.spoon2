@@ -1,4 +1,12 @@
 /**
+ * ```launcher
+ * # A command asks for the repository, then for the branch
+ * type checkout
+ * press return
+ * press return
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `branch`, `stash`.

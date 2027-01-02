@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - It needs ffmpeg: `brew install ffmpeg`.
 
+## How to use it
+
 "Download Video" saves the video of the page in front, and "Download Audio of Video" only its sound. They are also under `cmd+k` on a tab or an address. [yt-dlp](https://github.com/yt-dlp/yt-dlp) does it in your [terminal](terminal.md), where you see its progress, and `ctrl+c` stops it. It needs ffmpeg too: `brew install yt-dlp ffmpeg`.
 
 - The file goes to `ytdlp.folder`, your Downloads at first. A sound is an M4A, or what `ytdlp.audioFormat` says.

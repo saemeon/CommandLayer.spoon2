@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - Load the Spoon [RichChooser](../spoons/RichChooser.md) first.
 
+## How to use it
+
 Once the Spoon is loaded, the launcher uses it. How it looks is on the page Appearance of the settings window, or in `settings.json`:
 
 ```json

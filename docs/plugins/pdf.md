@@ -13,6 +13,8 @@ Version 0.1.0 · changed 2027-01-02
 - It can use qpdf: `brew install qpdf`.
 - It can use pdftotext: `brew install poppler`.
 
+## How to use it
+
 These work on the PDFs selected in Finder, and with `cmd+k` on a PDF. The result is new and beside the original, which stays as it is. No file is ever replaced.
 
 - "Split into Pages" makes a folder, such as `report pages`, with a PDF for each page.

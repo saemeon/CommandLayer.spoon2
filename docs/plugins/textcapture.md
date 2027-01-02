@@ -13,6 +13,8 @@ Version 0.1.0 · changed 2027-01-02
 - Load the Spoon [TextCapture](../spoons/TextCapture.md) first.
 - Allow [Screen Recording](../using.md#permissions) to read the area that you select.
 
+## How to use it
+
 With "Copy Text from Screen" you draw an area, or press space for a window, and its text is copied, also from a picture or a video.
 
 ## Commands

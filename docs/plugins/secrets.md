@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - Allow [Control of Other Apps](../using.md#permissions) to paste.
 
+## How to use it
+
 **Secrets** lists the names of what you keep in [Proton Pass](https://proton.me/pass) and in the Keychain of this Mac, such as a token for GitLab. Return copies the secret. `cmd+k` has Insert, which pastes it into the app in front, and Show Value.
 
 - **Proton Pass** needs its command line tool, which comes with a paid plan: `brew install proton-pass-cli`. The list then has a row to sign in, in the terminal and your browser. An entry with several secrets, such as a password and a hidden field, asks which one.

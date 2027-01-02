@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - Allow [Control of Other Apps](../using.md#permissions) to move windows and go to one.
 
+## How to use it
+
 **Open Windows** lists the open windows, and a pick goes to one. "Window: Left Half" and its like move the window in front: halves, thirds, fourths (columns), sixths, corners, full height or width, full screen and the next screen. "Window: Move to Layout…" also has layouts of your own, each with its left edge, top edge, width and height as shares of the screen:
 
 ```json

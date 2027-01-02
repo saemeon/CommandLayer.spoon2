@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - It needs Zellij: `brew install zellij`.
 
+## How to use it
+
 **Zellij Sessions** lists your sessions of [Zellij](https://zellij.dev), with the running ones first and the newest of them on top. The second line says whether a terminal shows the session (Attached) or not (Detached). An exited session has ended, but Zellij can bring it back.
 
 - Pick a session to go to it. If a pane of WezTerm shows it, the launcher goes to that pane. Otherwise it attaches in your [terminal](terminal.md).

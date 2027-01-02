@@ -5,6 +5,15 @@ Decisions, done items and findings, newest last. Format:
 The Lua launcher's log is in `CommandLayer.spoon`, `devdocs/log.md`; its decisions hold here
 unless an entry below revisits them.
 
+## [2027-01-02] decision | An example in a plugin's comment is drawn as an SVG
+
+- A code block `launcher` has the steps. `tools/lib/examples.js` plays them with the kernel on the host of the tests, and `svg()` of RichChooser 0.25 writes the views. The owner asked for a helper in RichChooser in place of a Spoon.
+- The steps are in the comment, so that the plugin stays one file and GitHub shows something readable. The made-up data is code, so it is in `tools/examples/`.
+- The icons are VS Code's codicons (`tools/icons.json`, CC BY 4.0), since SF Symbols may not be given on and need a Mac. Only symbols that have a codicon in the plugin Icons are there.
+- It starts at the first letter typed: before that the list has what the host of the tests happens to have.
+- The website needs the repository Spoons2. Without it the steps stay as text, and the build says so.
+- The pictures show what a plugin does and need not be perfect and the code for them should stay small (owner). So an app is a tile with a letter, a list is cut to about five rows, and the key that is pressed stands below the panel.
+
 ## [2027-01-02] decision | The lists have a page for everyone, docs/lists.md (owner)
 
 The tables Prefixes and Lists of `docs/reference.md` are one table there, with the name for `settings.json` in the last column: read first, those names looked like old prefixes. `docs/reference.md` keeps the settings of the launcher.

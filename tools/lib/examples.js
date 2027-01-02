@@ -1,0 +1,153 @@
+// The examples in the comments of the plugins: a code block `launcher` with what a person does. It is played with
+// the real launcher on the host of the tests, and RichChooser writes what would be on the screen as an SVG.
+//
+// Each line is a step: `type <text>`, or `press <key>` with return, down, up, escape or a key of the launcher such as
+// cmd+k. The first line can be `# <what it shows>`. What the plugin reads is made up, in tools/examples/<plugin>.js:
+// `{ uses, services, answers, settings }`. `uses` has the other plugins that take part: the name of one, or one made up.
+
+"use strict"
+
+const fs = require("node:fs")
+const path = require("node:path")
+const { setup, plugin, tick } = require("../../tests/fakehost.js")
+const { CODICONS } = require("../../CommandLayer.spoon2/plugins/codicons.js")
+const { size, paths } = require("../icons.json")
+const { sectionsOf } = require("../../CommandLayer.spoon2/lib/plugintext.js")
+
+const ROOT = path.join(__dirname, "..", "..")
+const SPOONS2 = path.resolve(process.env.SPOONS2 ?? path.join(ROOT, "..", "Spoons2"))
+const BLOCK = /^```launcher\n([\s\S]*?)^```$/gm
+// Seconds: a letter, what a key leads to, and the end.
+const LETTER = 0.12
+const PAUSE = 1
+const END = 3
+
+// A key as it is printed: cmd+k is ⌘K.
+const SIGNS = { return: "↩ return", down: "↓", up: "↑", escape: "esc", cmd: "⌘", shift: "⇧", alt: "⌥", ctrl: "⌃" }
+const signs = (key) => key.split("+").map((part) => SIGNS[part] ?? part.toUpperCase()).join("")
+
+/** @param {string} text @returns {{ title: string, steps: { does: string, what: string }[] }} */
+function parse(text) {
+    const lines = text.split("\n").filter((line) => line.trim())
+    const title = /^# (.+)$/.exec(lines[0] ?? "")?.[1] ?? ""
+    const steps = lines.slice(title ? 1 : 0).map((line) => {
+        const [, does, what] = /^(type|press) (.+)$/.exec(line) ?? []
+        if (!does) throw new Error(`"${line}" in an example must be "type <text>" or "press <key>"`)
+        return { does, what }
+    })
+    if (!steps.length) throw new Error("an example needs a step")
+    return { title, steps }
+}
+
+/** The examples in a Markdown text. */
+const examplesIn = (text) => [...text.matchAll(BLOCK)].map(([, steps]) => parse(steps))
+
+// Long enough for a plugin that waits for several programs, one after the other.
+const wait = async () => { for (let i = 0; i < 40; i++) await tick() }
+
+/**
+ * Plays an example, and gives each view that a person sees, with how long it is shown.
+ * @param {string} name The plugin
+ * @param {{ steps: { does: string, what: string }[] }} example
+ * @returns {Promise<any[]>}
+ */
+async function play(name, { steps }) {
+    const file = path.join(ROOT, "tools", "examples", `${name}.js`)
+    const made = fs.existsSync(file) ? require(file) : {}
+    /** @type {any} The presenter that is open, its view and its highlighted row */
+    let open = null
+    const presenter = (layout) => {
+        /** @type {any} */
+        const own = {
+            layout, isAvailable: () => true, drawsKeys: true, onQuery: null, onPick: null, onDismiss: null, onHighlight: null, view: null, selected: 0,
+            show(view) { own.update(view); open = own }, update(view) { own.view = view; own.selected = view.selected ?? 0 },
+            hide() { if (open === own) open = null }, highlighted: () => own.selected,
+        }
+        return own
+    }
+    const list = presenter("large")
+    const uses = made.uses ?? []
+    const names = [...new Set(["ranking", "system", "help", ...uses.filter((each) => typeof each === "string"), name])]
+    const { kernel, host, problems } = setup([...["workbench", ...names].map(plugin), ...uses.filter((each) => typeof each === "function")], {
+        settings: JSON.stringify({ ...Object.fromEntries(names.map((each) => [`${each}.enabled`, true])), ...made.settings }),
+        services: { ...made.services, presenter: list, presenters: { grid: presenter("grid") } },
+    })
+    if (problems.length) throw new Error(problems.map((problem) => `${problem.source}: ${problem.message}`).join("\n"))
+    host.answers = made.answers
+    const views = []
+    const look = (seconds) => {
+        if (!open) throw new Error("the launcher is closed, so there is nothing to draw")
+        const { view, selected, layout } = open
+        views.push({ seconds, layout, selected, text: view.query ?? "", placeholder: view.placeholder ?? "", rows: view.rows.map((row, index) => ({
+            id: `${index} ${row.kind ?? ""} ${row.id ?? row.label}`, label: row.label, description: row.description, section: row.section,
+            positions: row.positions, keys: row.keybinding, enabled: row.enabled, picked: row.picked, icon: row.icon,
+        })) })
+    }
+    const keys = {
+        return: () => { const own = open; if (own.view.rows[own.selected]?.enabled) own.hide(); own.onPick(own.selected, []) },
+        down: () => { open.selected = Math.min(open.selected + 1, open.view.rows.length - 1); open.onHighlight?.(open.selected) },
+        up: () => { open.selected = Math.max(open.selected - 1, 0); open.onHighlight?.(open.selected) },
+        escape: () => { const own = open; own.hide(); own.onDismiss("escape") },
+    }
+
+    kernel.enter()
+    await wait()
+    // Before the first letter it lists what this host happens to have, which says nothing.
+    if (steps[0].does !== "type") look(PAUSE)
+    for (const { does, what } of steps) {
+        if (does === "press") {
+            if (views.length) Object.assign(views[views.length - 1], { press: signs(what), seconds: PAUSE })
+            if (keys[what]) keys[what]()
+            else if (!kernel.press(what)) throw new Error(`the key "${what}" does nothing here`)
+            await wait()
+            look(PAUSE)
+            continue
+        }
+        const before = open.view.query ?? ""
+        const letters = [...what]
+        if (!open) throw new Error(`the launcher is closed before "${what}" is typed`)
+        for (let at = 1; at <= letters.length; at++) {
+            const text = before + letters.slice(0, at).join("")
+            open.view.query = text
+            open.onQuery(text)
+            await wait()
+            look(at === letters.length ? PAUSE : LETTER)
+        }
+    }
+    views[views.length - 1].seconds = END
+    kernel.stop?.()
+    return views
+}
+
+/** The drawing of an icon: an emoji as it is, a symbol as its codicon. */
+function drawing(icon) {
+    if (icon.glyph) return { text: icon.glyph }
+    const name = icon.file && !icon.file.endsWith(".app") ? "file" : CODICONS[icon.symbol]?.[0]
+    return name && paths[name] ? { path: paths[name], size } : undefined
+}
+// About five rows, or two of tiles, so that the picture of a long list does not fill the page.
+const LAYOUTS = { large: { extends: "large", listHeight: 276 }, grid: { extends: "grid", listHeight: 240 } }
+// The Spoon takes icons of its own kinds only, and hands them to `drawing` as they are.
+const simple = (icon) => icon && (icon.symbol || icon.glyph || !icon.fallback ? icon : simple(icon.fallback))
+
+/** What writes an SVG, or nothing without the repository Spoons2 beside this one. */
+function writer() {
+    const file = path.join(SPOONS2, "RichChooser.spoon2", "lib", "svg.js")
+    return fs.existsSync(file) ? require(file) : undefined
+}
+
+/** @param {any[]} views @param {string} label */
+const svgOf = (views, label) => /** @type {any} */ (writer()).draw({
+    label, drawing, empty: "",
+    steps: views.map((view) => ({ ...view, layout: LAYOUTS[view.layout], rows: view.rows.map((row) => ({ ...row, icon: simple(row.icon) })) })),
+})
+
+/** The examples of each shipped plugin that has one, by the plugin's name. */
+function shippedExamples() {
+    const folder = path.join(ROOT, "CommandLayer.spoon2", "plugins")
+    return Object.fromEntries(fs.readdirSync(folder).filter((file) => file.endsWith(".js")).sort()
+        .map((file) => [path.basename(file, ".js"), examplesIn(sectionsOf(fs.readFileSync(path.join(folder, file), "utf8")).map(({ text }) => text).join("\n\n"))])
+        .filter(([, examples]) => examples.length))
+}
+
+module.exports = { parse, examplesIn, play, svgOf, writer, shippedExamples }

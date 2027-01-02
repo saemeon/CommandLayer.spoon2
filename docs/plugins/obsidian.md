@@ -12,6 +12,8 @@ Version 0.1.0 · changed 2027-01-02
 
 - It needs Obsidian: `brew install --cask obsidian`.
 
+## How to use it
+
 **Obsidian Notes** finds the notes of all your vaults by name, the one changed last first. Return opens the note in Obsidian. `cmd+k` has the actions of a file too, such as Reveal in Finder. A note that you find in another list has "Open in Obsidian" there.
 
 - "New Note" and a name makes a note in the folder that Obsidian has for new notes.

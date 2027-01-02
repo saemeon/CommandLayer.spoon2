@@ -13,6 +13,8 @@ Version 0.1.0 · changed 2027-01-02
 - Allow [Automation](../using.md#permissions) of the browser, for its tabs.
 - Allow [Full Disk Access](../using.md#permissions) for bookmarks and history.
 
+## How to use it
+
 - **Tabs** lists the open tabs of Safari and the Chromium browsers, and a pick goes to one.
 - **Bookmarks** and **History** find the pages of Chromium browsers. Hammerspoon needs [Full Disk Access](../using.md#permissions) for them.
 - A web address that you type in the first list is a row, and so is a web search for your text.
