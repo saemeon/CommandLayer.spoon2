@@ -335,7 +335,7 @@ it cannot take are refused as one is.
 
 The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
 `quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.sendText`, `quickOpen.toggleSelection`, `quickOpen.selectNext`,
-`quickOpen.selectPrevious`, `quickOpen.accept`, `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.showPreviousInput` and
+`quickOpen.selectPrevious`, `quickOpen.accept` (with `{ index }` the row at that place, counted from 0), `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.showPreviousInput` and
 `quickOpen.clearInputHistory`, `quickOpen.resetRanking`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
 without `global` wins over a `global` entry of the same key. Those that act on the open list work only as a key or from a row: as a step of
@@ -356,6 +356,7 @@ without `global` wins over a `global` entry of the same key. Those that act on t
 | `displayName`, `keysOnly` | Optional: its name for a person, and whether it draws keys only, so it cannot be the launcher's own. |
 | `listsOnly` | Optional: it draws only the lists that name it. Their questions go to the launcher's own presenter, and it is no choice for `quickOpen.presenter`. |
 | `drawsKeys` | Optional: `true` when it draws the key of a row itself, from `keybinding`. |
+| `drawsFooter`, `onButton(id, index)` | Optional: `true` when it has a line below the rows, and then the view has `footer`. The kernel sets `onButton`; call it with the `id` of a clicked button and the highlighted row. |
 | `picture(style, appearance, theme)` | Optional: how it looks with this style and theme in `"light"` or `"dark"`, as the address of an image. It opens nothing. The settings window shows it on Appearance and on the page of its plugin. |
 | `isAvailable()` | Optional: whether it can draw now, asked before each list. While it says no, the launcher's own presenter draws. |
 | `style()` | Optional: its own settings, put over `quickOpen.style` in the view. |
@@ -370,6 +371,8 @@ close the launcher: `"level"` leads to more rows, `"stay"` keeps these. A view w
 drawn after so many seconds, but takes its keys at once. `style` is the setting `quickOpen.style` without
 its mistakes, when it says something: colours as `#RRGGBB` or `#RRGGBBAA` and sizes in points
 (`core/style.js`). A presenter draws what it can of it; the key panel takes no text sizes.
+`footer(index)` is `{ text, buttons: [{ id, label, keys }] }` for the line below the rows while that row is highlighted: the name of the list or how many rows are selected, what
+return does, and the key for the actions. The keys are only to be drawn, as the kernel has them already.
 `over` is there for the actions of a row: the view they belong to, with that row in `selected`. A presenter that can
 leaves it on the screen and draws the actions small above it; any other ignores it and draws a level like the rest.
 It is still a level of its own: escape goes back to the list through `show`.

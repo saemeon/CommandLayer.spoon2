@@ -7,6 +7,7 @@
  * ```
  *
  * - `richchooser.layout` has the sizes and what a row shows: `large`, `standard`, `compact`, `spacious`, `plain`, or [one of your own](https://saemeon.github.io/Spoons2/RichChooser.html).
+ * - `standard` and `compact` have a line below the rows: what `return` does with the highlighted row, and `cmd+k` for its actions. A click works too.
  * - `richchooser.theme` has the colours: `Amber`, `Violet`, `Graphite`, or a theme for VS Code. The settings window offers those that VS Code and its extensions have on your Mac. Each theme goes with each layout.
  * - `richchooser.lightTheme` is another one for when macOS is in light mode. `Amber`, `Violet` and `Graphite` are light and dark, so they need none; most themes for VS Code are one of the two.
  * - `richchooser.width` and `richchooser.textSize` are in points. Without them they are those of the layout.

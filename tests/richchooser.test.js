@@ -106,6 +106,18 @@ describe("the list drawn by RichChooser", () => {
         assert.deepEqual([presenter.drawsKeys, made[0].rows[0].keys], [true, ["⌘", "T"]])
     })
 
+    it("says below the rows what the kernel says, and tells of a click there", () => {
+        const heard = []
+        presenter.show(view([row("Tea"), row("Call")], { footer: (index) => ({ text: "Drinks", buttons: [{ id: "more", label: `More ${index}`, keys: ["⌘", "K"] }] }) }))
+        presenter.onButton = (...args) => heard.push(args)
+        const { footer, onButton } = made[0].options
+        // One sign, as RichChooser would take the two as a key of its own.
+        assert.deepEqual([footer(made[0].rows[1]), footer(null)], [{ text: "Drinks", buttons: [{ id: "more", label: "More 1", keys: ["⌘K"] }] }, null])
+        onButton("more", made[0].rows[1])
+        onButton("more", null)
+        assert.deepEqual([heard, presenter.drawsFooter], [[["more", 1]], true])
+    })
+
     it("asks the kernel once for each letter, and draws its answer once", () => {
         const asked = []
         presenter.show(view([row("Tea"), row("Call")], { selected: 1 }))

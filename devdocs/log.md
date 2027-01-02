@@ -2258,3 +2258,13 @@ The owner: "generally make confirm the default more in general. and maybe give a
 
 ## [2027-01-02] decision | Blocked access leads to its setting
 macOS asks once. After a "no", a list has a row that opens the page of System Settings, and a command that failed offers the same in the launcher (`lib/access.js`). Where macOS keeps a "no" to data from other apps, which Maccy's history needs, Apple does not say; the row opens Files & Folders and names the way that should work: quit Hammerspoon 2 and open it again.
+
+## [2027-01-02] finding | Secrets listed nothing but GitHub's token since 0.1.0
+Found by the first check in the running app. `rows(ctx, signal)` in `plugins/secrets.js` left out `query`, so a program got the context in place of a signal and did not start. The Node tests had passed, because the stand-in ignores the options of `exec`. It now throws for a `signal` that is none, as Hammerspoon does.
+- The checks in `tests/app/` keep the active profile in memory (`host.activeProfile`), so they never switch the person's own.
+
+## [2027-01-02] done | cmd+1 to cmd+9, and a line below the rows (0.172.0)
+Owner: "Yes, build command 1 to command 9 to pick a row", and "the real raycast has kind of like more hints at the bottom … maybe we need to go further in this way".
+- The entry on the profiles said that there is no command for the number keys. This was wrong: `quickOpen.accept` took an `index` already. The keys are now in the plugin Launcher, counted from the top of the list and not of what is in sight.
+- `quickOpen.showRowKeys` draws them, and is off at first: they would hide the keys of commands. Like Alfred has it on.
+- The view has `footer(index)`. RichChooser draws it in the layouts that have a footer, `standard` and `compact`. Its keys go there as one sign, `⌘K`, since RichChooser takes `⌘` and `K` as a key of its own, which the launcher has already.

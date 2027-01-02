@@ -59,6 +59,8 @@ const { symbols, signs } = require("../lib/chord.js")
  * @property {string} [screen] The setting `quickOpen.screen`, when it is not the default
  * @property {Record<string, string | number>} [style] The setting `quickOpen.style` and the presenter's own, when they say something
  * @property {{ extends: any, colors?: Record<string, string> }} theme The theme of the launcher (`core/theme.js`)
+ * @property {(index: number) => { text: string, buttons: { id: string, label: string, keys: string[] }[] }} [footer] For a presenter
+ *   that `drawsFooter`: what to say below the rows while the row at this place is highlighted
  * @property {PresenterView} [over] The view this one belongs to, such as that of the row whose actions these are. A presenter
  *   that can leaves it on the screen behind this one, and draws this one small. For any other it is a level like the rest
  */
@@ -69,6 +71,8 @@ const { symbols, signs } = require("../lib/chord.js")
  * @property {boolean} [keysOnly] It draws keys and takes no text
  * @property {boolean} [listsOnly] It draws the lists that name it, and no question
  * @property {boolean} [drawsKeys] It draws the key of a row itself. Otherwise the key is in the description
+ * @property {boolean} [drawsFooter] It has a line below the rows, for the `footer` of the view
+ * @property {((id: string, index: number) => void) | null} [onButton] Set by the kernel; called with the `id` of a button of the footer that was clicked, and the highlighted row
  * @property {() => boolean} [isAvailable] Whether it can draw now. The launcher's own draws in its place when not
  * @property {() => Record<string, any>} [style] Its own settings, put over the style all presenters share
  * @property {(view: PresenterView) => void} show Opens the picker, or draws a new level in the open one
@@ -815,6 +819,17 @@ function create(host, options = {}) {
         return found?.chord
     }
 
+    /** The keys that pick a row by its place, from the first row on. One that does something else now is left out. */
+    function rowChords() {
+        /** @type {string[]} */
+        const chords = []
+        for (const entry of keybindings) {
+            const index = entry.command === "quickOpen.accept" ? entry.args?.index : undefined
+            if (Number.isInteger(index) && keybindings.findLast(({ chord }) => chord === entry.chord) === entry) chords[index] = entry.chord
+        }
+        return chords
+    }
+
     // For a command's row: whether what it switches is on now, and its key. A state that is still being read
     // is left out, and the rows are drawn again once it is there.
     function besideCommand(command, ctx) {
@@ -1227,6 +1242,28 @@ function create(host, options = {}) {
         return (row.after ?? commands.get(row.command)?.after) === STAY ? "stay" : undefined
     }
 
+    // What return does with a row, in a word or two.
+    function accepting(level, row) {
+        if (level.answering) return "Choose"
+        if (nextOf(row) === "level" || row.command?.startsWith("quickOpen")) return "Open"
+        // An action and a command are their own title, which stands in the row.
+        if (level.actions || row.kind === "command") return "Run"
+        return commands.get(row.command)?.title?.replace(/…$/, "") ?? "Open"
+    }
+
+    /** What stands below the rows: which list it is or how many are selected, and the keys that help now. */
+    function footerOf(level, index) {
+        const row = level.shown[index]
+        const isFirst = level.spec.name === settings["quickOpen.defaultPicker"]
+        const text = level.picked.size ? `${level.picked.size} selected` : isFirst ? "" : level.spec.title ?? ""
+        if (!row || row.enabled === false) return { text, buttons: [] }
+        const more = level.actions || level.answering ? undefined : firstChord("quickOpen.showActions", lookup(session?.ctx))
+        return { text, buttons: [
+            { id: "quickOpen.accept", label: accepting(level, row), keys: ["↩"] },
+            ...(more ? [{ id: "quickOpen.showActions", label: "Actions", keys: signs(more) }] : []),
+        ] }
+    }
+
     function draw(level, first) {
         // Shown again after another level, a level takes up the row it was left on.
         const before = first ? level.left : level.shown[active.highlighted()]
@@ -1253,6 +1290,7 @@ function create(host, options = {}) {
         level.text = text
         level.drawnQuery = level.query
         const drawn = styleOf(active)
+        const numbers = settings["quickOpen.showRowKeys"] ? rowChords() : []
         /** @type {PresenterView} */
         const view = {
             placeholder: spec.placeholder ?? spec.title ?? "",
@@ -1264,13 +1302,15 @@ function create(host, options = {}) {
             ...(Object.keys(drawn).length ? { style: drawn } : {}),
             theme: theme(),
             ...(level.over ? { over: level.over } : {}),
-            rows: rows.map((row) => {
-                const isText = row.keybinding && !active.drawsKeys
+            ...(active.drawsFooter ? { footer: (index) => footerOf(level, index) } : {}),
+            rows: rows.map((row, index) => {
+                const chord = numbers[index] ?? row.keybinding
+                const isText = chord && !active.drawsKeys
                 const picked = level.picked.has(rowKey(row)) || undefined
-                const shown = { label: row.label, description: isText || picked ? [picked && "✓", row.description, isText && symbols(row.keybinding)].filter(Boolean).join("  ") : row.description, icon: themed(row.icon), enabled: row.enabled !== false }
+                const shown = { label: row.label, description: isText || picked ? [picked && "✓", row.description, isText && symbols(chord)].filter(Boolean).join("  ") : row.description, icon: themed(row.icon), enabled: row.enabled !== false }
                 // Ordered by what is typed, the rows of a section are no longer together.
                 // What only a richer presenter draws is there when the row has it.
-                const more = { kind: row.kind, id: row.id, picked, section: level.headings.get(row) ?? (level.positions.has(row) ? undefined : row.section), keybinding: row.keybinding && !isText ? signs(row.keybinding) : undefined, mnemonic: row.mnemonic, repeat: row.repeat, next: nextOf(row), positions: level.positions.get(row) }
+                const more = { kind: row.kind, id: row.id, picked, section: level.headings.get(row) ?? (level.positions.has(row) ? undefined : row.section), keybinding: chord && !isText ? signs(chord) : undefined, mnemonic: row.mnemonic, repeat: row.repeat, next: nextOf(row), positions: level.positions.get(row) }
                 for (const [key, value] of Object.entries(more)) if (value !== undefined) shown[key] = value
                 return shown
             }),
@@ -1407,7 +1447,7 @@ function create(host, options = {}) {
 
     // Makes a presenter the one that draws, and the only one the kernel listens to.
     function attach(presenter) {
-        if (active !== presenter) active.onQuery = active.onPick = active.onDismiss = active.onHighlight = null
+        if (active !== presenter) active.onQuery = active.onPick = active.onDismiss = active.onHighlight = active.onButton = null
         active = presenter
         previewed = null
         active.onHighlight = (index) => {
@@ -1432,6 +1472,12 @@ function create(host, options = {}) {
             if (row.enabled === false) { settle({ type: "redraw" }); return }
             settle({ type: "pick", row, text: level.text })
         }
+        active.onButton = (id, index) => {
+            const row = session?.level?.shown[index]
+            if (!row || !session.resolve) return
+            if (id === "quickOpen.accept") acceptRow(index)
+            else settle({ type: "key", entry: { command: id }, row })
+        }
         active.onDismiss = (reason) => {
             settle({ type: reason === "away" ? CLOSE : BACK })
         }
@@ -1444,7 +1490,7 @@ function create(host, options = {}) {
         if (session === current) {
             session = null
             active.hide()
-            if (active !== host.presenter) active.onQuery = active.onPick = active.onDismiss = active.onHighlight = null
+            if (active !== host.presenter) active.onQuery = active.onPick = active.onDismiss = active.onHighlight = active.onButton = null
             host.onListKeys?.([])
             host.onOpenChange?.(false)
         }
