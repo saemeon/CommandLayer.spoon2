@@ -10,6 +10,7 @@ Requires [Node.js](https://nodejs.org) 22 or later. Hammerspoon 2 is not needed 
 npm install
 npm run lint        # spoon.json and the JavaScript
 npm test            # the kernel and the plugins against a fake host
+npm run test:app    # a few checks with the real Mac, in the running Hammerspoon 2
 npm run typecheck   # the Spoon against Hammerspoon 2's API
 npm run build       # the Spoon's init.d.ts
 npm run reference   # docs/reference.md, from the plugins
@@ -17,6 +18,8 @@ npm run docs        # the website, from the README and docs/
 ```
 
 The tests load the Spoons of [Spoons2](https://github.com/saemeon/Spoons2) into the launcher when they find a clone of it beside this one, or in the folder that `SPOONS2` names. Without one, they skip that part.
+
+`npm run test:app` starts a launcher inside Hammerspoon 2 that has no window: the programs and files are real, the screen is not. It leaves your own launcher, your files and the keyboard alone. It needs the command line tool `hs2`, which [gives programs much control](docs/events.md#the-full-way). Everything else works without it.
 
 To run a clone in Hammerspoon 2, give its folder as `path` in place of `source`:
 

@@ -18,7 +18,8 @@
     "reference": "node tools/generate-reference.js",
     "docs": "node tools/generate-site.js",
     "template-updates": "node tools/check-template-updates.js",
-    "test": "node --test \"tools/tests/*.test.js\" \"tests/*.test.js\""
+    "test": "node --test \"tools/tests/*.test.js\" \"tests/*.test.js\"",
+    "test:app": "node tests/app/run.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

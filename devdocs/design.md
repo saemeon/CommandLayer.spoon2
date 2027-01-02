@@ -861,3 +861,11 @@ args) => ({ stdout })` answers `cl.exec`; `host.execs` records the calls. A pers
 `host.labels()`, `host.view`. `host.escape()` in a question goes back one level, and
 `kernel.enter()` after it does not start afresh. Expected values come from hand calculation or a known output,
 never from the code under test, and each new test is seen failing once on broken code.
+
+What only the real Mac can show is a check in `tests/app/checks.js`, run by `npm run test:app`: a
+launcher inside Hammerspoon 2 on the real host, with the same person in front of it (`tests/person.js`)
+and no window. `launch(["workbench", "<name>"], { settings, runs })` loads only the plugins that are
+named, so nothing watches the Mac twice. A command runs only if `runs` names it; another that is
+picked is noted in `host.picked`. A check gets no secrets, and its files are in the folder `files`,
+made by `run.js`. Sources do run, so a check names only plugins whose lists read. `row(label)` and
+`until(what, read)` wait for an answer; there are no fixed pauses.

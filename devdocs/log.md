@@ -2019,3 +2019,11 @@ A hard cut without old names. The owner's settings named none of them; only the 
 Titles, setting names and ids are American; `tests/names.test.js` reads all that the plugins declare and failed on eleven names before. New ids: `windows.maximize`, `windows.maximizeHeight`, `windows.maximizeWidth` and `windows.center`, and the same names as `layout` of `windows.move`. The British words find them still, typed or spoken.
 Shown names: Say is Read Aloud, Apple's Language Model is Do What I Say, TextCapture is Text from Screen, Spaces is Desktops, which "spaces" finds too. Their ids stay. "Read Aloud" and "Do What I Say" have no category, as it would say the same twice.
 A placeholder and a message count as explanations, so they are British.
+
+## [2027-01-02] done | Checks with the real Mac and no window
+The owner asked whether the checks on screen can be automated, and for the helpers first. The kernel
+takes the Mac and the screen as separate parts, so a second launcher runs inside Hammerspoon with the
+real host and the person of the Node tests. Three checks as a trial: a calculation with `bc`, the
+emoji list, a search with ripgrep. All pass, in 320 ms together. Each was seen failing on a broken
+copy; the emoji check finds the output that Hammerspoon loses, which no Node test had found.
+Keys, looks and the real window are not covered.
