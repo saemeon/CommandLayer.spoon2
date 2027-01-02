@@ -1,68 +1,52 @@
-// JSON with comments and trailing commas, as VS Code's settings.json allows.
+// JSON with comments and trailing commas, as VS Code's settings.json allows, read by the parser
+// that VS Code uses. The parser names a mistake by a number; the words for a person are here.
 
 "use strict"
 
-/**
- * Removes comments and trailing commas, keeping every line break so a parse error still
- * names the right line.
- * @param {string} text
- * @returns {string}
- */
-function strip(text) {
-    // Pass 1: comments become white space; strings are copied as they are.
-    const parts = []
-    let i = 0
-    while (i < text.length) {
-        const c = text[i]
-        if (c === '"') {
-            let j = i + 1
-            while (j < text.length && text[j] !== '"') j += text[j] === "\\" ? 2 : 1
-            parts.push({ string: true, text: text.slice(i, j + 1) })
-            i = j + 1
-        } else if (c === "/" && text[i + 1] === "/") {
-            while (i < text.length && text[i] !== "\n") i++
-        } else if (c === "/" && text[i + 1] === "*") {
-            const end = text.indexOf("*/", i + 2)
-            const comment = text.slice(i, end < 0 ? text.length : end + 2)
-            parts.push({ string: false, text: comment.replace(/[^\n]/g, "") })
-            i += comment.length
-        } else {
-            let j = i + 1
-            while (j < text.length && text[j] !== '"' && text[j] !== "/") j++
-            parts.push({ string: false, text: text.slice(i, j) })
-            i = j
-        }
-    }
-    // Pass 2: a comma with only white space before a closing bracket goes.
-    for (let p = 0; p < parts.length; p++) {
-        if (parts[p].string) continue
-        parts[p].text = parts[p].text.replace(/,(\s*)(?=[}\]])/g, "$1")
-        // The comma and its bracket may be in two parts, with a comment between them.
-        const trailing = /,(\s*)$/.exec(parts[p].text)
-        if (!trailing) continue
-        let q = p + 1
-        while (q < parts.length && !parts[q].string && parts[q].text.trim() === "") q++
-        if (q < parts.length && !parts[q].string && /^\s*[}\]]/.test(parts[q].text)) {
-            parts[p].text = parts[p].text.slice(0, trailing.index) + trailing[1]
-        }
-    }
-    return parts.map((part) => part.text).join("")
+const parser = /** @type {any} */ (require("./jsonc-parser/parser.js"))
+
+const OPTIONS = { allowTrailingComma: true, allowEmptyContent: true }
+
+const NOT_A_VALUE = () => "this is no value. A text needs double quotes around it"
+
+// By the parser's number (`ParseErrorCode`). Each gets the text at the place of the mistake, and
+// repeats none of it: it can be a part of a password.
+/** @type {Record<number, (word: string) => string>} */
+const MESSAGES = {
+    1: NOT_A_VALUE,
+    2: () => "this is no number",
+    3: () => "a name in double quotes is missing",
+    4: (word) => word === "," ? "there is a comma too many" : "a value is missing",
+    5: () => "a colon is missing after the name",
+    6: (word) => /^[}\]]$/.test(word) ? `a closing ${word === "}" ? "]" : "}"} is missing` : "a comma is missing",
+    7: () => "a closing } is missing",
+    8: () => "a closing ] is missing",
+    9: () => "there is something after the end",
+    10: NOT_A_VALUE,
+    11: () => "a comment has no end, which is */",
+    12: () => "a text has no closing double quote on its line",
+    13: () => "this number is not complete",
+    14: () => "\\u needs four digits or letters from a to f after it",
+    15: () => "there is no such escape. Write \\\\ for a backslash",
+    16: () => "a text holds a character that has to be written as an escape, such as \\t for a tab",
 }
 
 /**
  * Parses JSON with comments.
  * @param {string} text
- * @returns {{ value: any, error: string | null }} The value, or what is wrong with the text
+ * @returns {{ value: any, error: string | null }} The value, or the first mistake with its line and
+ *   column. A text of only comments is an empty one, which is no mistake
  */
 function parse(text) {
-    const json = strip(text)
-    // A file with everything commented out is an empty one, which is no mistake.
-    if (json.trim() === "") return { value: undefined, error: null }
-    try {
-        return { value: JSON.parse(json), error: null }
-    } catch (error) {
-        return { value: undefined, error: error.message }
-    }
+    /** @type {{ error: number, offset: number, length: number }[]} */
+    const mistakes = []
+    const value = parser.parse(text, mistakes, OPTIONS)
+    // What follows is mostly a result of the first.
+    const [first] = mistakes
+    if (!first) return { value, error: null }
+    const before = text.slice(0, first.offset).split("\n")
+    const word = text.slice(first.offset, first.offset + first.length)
+    return { value: undefined, error: `line ${before.length}, column ${before[before.length - 1].length + 1}: ${MESSAGES[first.error]?.(word) ?? "this cannot be read"}` }
 }
 
-module.exports = { parse, strip }
+module.exports = { parse }

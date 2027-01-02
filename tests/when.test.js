@@ -135,9 +135,17 @@ describe("jsonc", () => {
         assert.deepEqual(jsonc.parse("  \n"), { value: undefined, error: null })
     })
 
-    it("says what is wrong with text that does not parse", () => {
-        const { value, error } = jsonc.parse('{ "a": }')
-        assert.equal(value, undefined)
-        assert.equal(typeof error, "string")
+    it("says the first mistake with its place, and repeats nothing of the text", () => {
+        for (const [text, error] of [
+            ['{ "a": }', "line 1, column 8: a value is missing"],
+            ['{\n  "a": 1 // one\n  "b": 2\n}', "line 3, column 3: a comma is missing"],
+            ['{"a": [1, 2}', "line 1, column 12: a closing ] is missing"],
+            ['{"a": 1', "line 1, column 8: a closing } is missing"],
+            ["{a: 1}", "line 1, column 2: this is no value. A text needs double quotes around it"],
+            ['{"a": "x\ny"}', "line 1, column 7: a text has no closing double quote on its line"],
+            ["[1,, 2]", "line 1, column 4: there is a comma too many"],
+            ['{"a": 1}}', "line 1, column 9: there is something after the end"],
+            ["[1 /* one", "line 1, column 4: a comment has no end, which is */"],
+        ]) assert.deepEqual(jsonc.parse(text), { value: undefined, error }, text)
     })
 })
