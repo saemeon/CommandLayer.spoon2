@@ -34,7 +34,7 @@ describe("the examples of the plugins", () => {
     })
 
     it("say what is wrong with a step", async () => {
-        await assert.rejects(play("git", parse("press cmd+9")), /the key "cmd\+9" does nothing here/)
+        await assert.rejects(play("git", parse("press cmd+0")), /the key "cmd\+0" does nothing here/)
         await assert.rejects(play("emoji", parse("type emoji & sym\npress return\ntype a")), /the launcher is closed/)
     })
 

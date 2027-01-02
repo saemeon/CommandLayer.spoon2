@@ -171,6 +171,17 @@ module.exports = {
         await until("the answer", () => host.alerts.includes("Greet Them: Ada-Bob"))
     },
 
+    "keys: cmd+2 runs the second row, and not the first": async ({ launch, until }) => {
+        const { host, open, type, press } = launch(["workbench", "text"])
+        await open({ picker: "commands" })
+        await type("copy")
+        await until("two rows", () => host.view.rows.length > 1)
+        const [, second] = host.view.rows
+        await press("cmd+2")
+        await until("the command", () => host.picked.length)
+        equal(host.picked[0].id, second.id)
+    },
+
     "keys: a snippet is pasted in place of the selected text, and can hold it": async ({ launch, until }) => {
         const { host, open, type, press, editor } = launch(["workbench", "selection", "snippets"], {
             runs: ["snippets.insert"], files: { "snippets/mine.code-snippets": JSON.stringify({ "Around It": { body: "<<${TM_SELECTED_TEXT}>>" } }) },

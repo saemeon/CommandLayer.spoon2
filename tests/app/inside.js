@@ -53,10 +53,16 @@ function launch(plugins, { settings = {}, runs = [], files: own = {} } = {}) {
     kernel.use(() => ({ name: "presenters", presenters: host.presenters }))
     for (const factory of factoriesOf(host, plugins, runs, editor)) kernel.use(factory)
     // Also for a check that has changed the settings, as the Spoon does it when a file is saved.
+    let history = host.userName("state.json")
     const load = () => {
-        const problems = kernel.start({ settings: host.readUserFile("settings.json"), keybindings: null })
+        const name = host.userName("state.json")
+        const state = name === history ? undefined : JSON.parse(host.readUserFile("state.json") ?? "{}")
+        history = name
+        const defaultSettings = host.userName("settings.json") === "settings.json" ? undefined : host.readUserFile("settings.json", "")
+        const problems = kernel.start({ state, settings: host.readUserFile("settings.json"), defaultSettings, keybindings: host.readUserFile("keybindings.json") })
         if (problems.length) throw new Error(problems.map(({ source, message }) => `${source}: ${message}`).join("; "))
     }
+    host.restart = load
     load()
 
     return { host, kernel, load, editor, ...handsAt({ host, kernel }, sleep, until), row: rowOf(host), stop: () => kernel.stop() }
@@ -128,6 +134,9 @@ const rowOf = (host) => (label) => until(`the row "${label}"`, () => host.view?.
 function harmless(host) {
     host.picked = []
     host.secrets = { get: async () => null, keys: () => [], ask: async () => false, delete: () => false }
+    // Another profile in a check is not the person's.
+    let profile = ""
+    host.activeProfile = { get: () => profile, set: (name) => { profile = name } }
     // What is trusted in a check is not trusted later.
     const trusted = new Map()
     host.trust = { has: (name, text) => trusted.get(name) === text, add: (name, text) => { trusted.set(name, text) } }

@@ -7,6 +7,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.0 (2027-01-02): `cmd+1` to `cmd+9` run one of the first nine rows.
  * - 0.1.1 (2027-01-02): Opens the files of the active profile.
  *
  * ## For keys and plugins of your own
@@ -36,7 +37,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "workbench", displayName: "Launcher", version: "0.1.1",
+        name: "workbench", displayName: "Launcher", version: "0.2.0",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
         categories: ["The Launcher"],
         needed: true,
@@ -112,6 +113,7 @@ module.exports = (cl) => {
             { key: "shift+cmd+k", command: "quickOpen.sendText", when: "hasQuery" },
             { key: "tab", command: "quickOpen.toggleSelection" },
             { key: "shift+enter", command: "quickOpen.acceptInBackground" },
+            ...Array.from({ length: 9 }, (_, index) => ({ key: `cmd+${index + 1}`, command: "quickOpen.accept", args: { index } })),
             { key: "up", command: "quickOpen.showPreviousInput", when: "hasPreviousInput" },
             { key: "down", command: "quickOpen.showRows", when: "isCompact" },
         ],

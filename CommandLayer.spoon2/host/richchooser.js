@@ -88,7 +88,10 @@ function create({ imageOf, createPane }, fixed = undefined) {
         onDismiss: null,
         /** @type {((index: number) => void) | null} */
         onHighlight: null,
+        /** @type {((id: string, index: number) => void) | null} */
+        onButton: null,
         drawsKeys: true,
+        drawsFooter: true,
         isAvailable: () => Boolean(fixed ? loaded()?.layouts[fixed] : loaded()),
         /** The names of the layouts, also those that a person added; none while the Spoon is not loaded. */
         layouts: () => Object.keys(loaded()?.layouts ?? {}),
@@ -153,6 +156,14 @@ function create({ imageOf, createPane }, fixed = undefined) {
             layout: layoutOf(styleFor(view.style, more.over)), theme: view.theme, ...more, placeholder: view.placeholder, rows: rowsFor, screen: () => screen,
             // The kernel has a row that says so. Without rows there is only the field.
             empty: "",
+            // The layout decides whether it is drawn.
+            footer: (row) => {
+                const said = row && shown?.footer?.(row.index)
+                if (!said) return null
+                // The launcher has the keys itself. As one sign they are only drawn, where several would be taken a second time.
+                return { text: said.text, buttons: said.buttons.map((button) => ({ ...button, keys: [button.keys.join("")] })) }
+            },
+            onButton: (id, row) => { if (row && list === mine) presenter.onButton?.(id, row.index) },
             onPick: (row, modifiers) => { if (row && list === mine) presenter.onPick?.(row.index, modifiers) },
             onHighlight: (row) => { if (list === mine) presenter.onHighlight?.(row?.index ?? 0) },
             // It reports escape and a click elsewhere the same way. After escape the app is still in front.

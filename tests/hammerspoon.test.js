@@ -4,7 +4,7 @@ const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { setup, tick, plugin } = require("./fakehost.js")
 
-const INFO = { id: "net.tenshu.Hammerspoon-2", name: "Hammerspoon 2", configDir: "/Users/me/.config/Hammerspoon2" }
+const INFO = { id: "net.tenshu.Hammerspoon-2", name: "Hammerspoon 2", pid: 77, configDir: "/Users/me/.config/Hammerspoon2" }
 
 function launcher({ selects = true } = {}) {
     const calls = []
@@ -42,7 +42,7 @@ describe("hammerspoon", () => {
             assert.deepEqual([made.host.view.placeholder, made.host.execs], ["Restart Hammerspoon?", []])
             made.host.pick(0)
             await running
-            assert.deepEqual([made.host.execs.map(({ command, args }) => [command, args.at(-1)]), made.calls], [[["/bin/sh", INFO.id]], wanted])
+            assert.deepEqual([made.host.execs.map(({ command, args }) => [command, ...args.slice(-2)]), made.calls], [[["/bin/sh", INFO.id, "77"]], wanted])
         }
     })
 

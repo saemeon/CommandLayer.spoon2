@@ -45,6 +45,12 @@ While the launcher is open, a key gives its command the highlighted row. If the 
 { "key": "shift+enter", "command": "-quickOpen.acceptInBackground" }
 ```
 
+`cmd+1` to `cmd+9` run one of the first nine rows, counted from the top of the list. `"quickOpen.showRowKeys": true` shows these keys on the rows. To give one of them another use, bind it in your file. This runs the tenth row with `cmd+0`:
+
+```json
+{ "key": "cmd+0", "command": "quickOpen.accept", "args": { "index": 9 } }
+```
+
 `quickOpen.acceptWithoutHistory` runs the row without remembering that you used it. It has no key at first.
 
 ## A modifier as a key

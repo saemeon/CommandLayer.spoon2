@@ -13,6 +13,7 @@ The Spoon RichChooser draws the list with headings and a theme: see [RichChooser
 - `quickOpen.preserveInput`: for how many seconds your text comes back after you close the launcher without a pick. `0` always opens the launcher empty.
 - `quickOpen.showToggled`: On or Off beside a command that switches something, such as Toggle Dark Mode. `false` leaves it out.
 - `quickOpen.showKeybindings`: `false` leaves out the key beside a command. RichChooser draws it as keys at the right.
+- `quickOpen.showRowKeys`: `true` shows `cmd+1` to `cmd+9` on the first nine rows, as in Alfred. The keys work without it.
 - `quickOpen.compact`: `true` shows only the search field until you type. Arrow down shows the list.
 
 ## Your own colours

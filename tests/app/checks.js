@@ -653,4 +653,124 @@ module.exports = {
         await until("the text in the app", () => host.picked.length)
         equal(host.picked, [{ id: "system.paste", args: { text: "Three words." } }])
     },
+
+    "profiles: a new one like another tool is a copy, and Default stays as it was": async ({ launch, until }) => {
+        const { TOOLS } = require("../../CommandLayer.spoon2/lib/liketools.js")
+        const mine = { "quickOpen.smartCase": true }
+        const { host, kernel, fillForm } = launch(
+            ["workbench", "ranking", "richchooser", "profiles", "settingswindow", "apps", "files", "projects", "windows", "favorites", "aliases", "quicklinks", "system", "media", "snippets", "maccy"],
+            { settings: mine, runs: ["profiles.newProfile", "profiles.switchProfile"] },
+        )
+        const own = Object.fromEntries(["Settings", "Keys"].map((part) => [part, "Its own"]))
+        const shared = Object.fromEntries(["Tasks", "Snippets", "History"].map((part) => [part, "From Default"]))
+        for (const [tool, { settings, keybindings }] of Object.entries(TOOLS)) {
+            kernel.executeCommand("profiles.newProfile")
+            await fillForm({ Name: `My ${tool}`, "Start from": "Copy of Default", Like: tool, Icon: "Home", ...own, ...shared })
+            await until(`the profile for ${tool}`, () => host.profiles.current() === `My ${tool}`)
+            const now = JSON.parse(host.readUserFile("settings.json"))
+            equal([now["quickOpen.smartCase"], now["richchooser.layout"]], [true, settings["richchooser.layout"]])
+            equal(JSON.parse(host.readUserFile("keybindings.json")).length, keybindings.length)
+            equal(host.fs.list(`${host.userDir()}/profiles/My ${tool}`).sort().filter((name) => !name.includes("schema")), ["keybindings.json", "profile.json", "settings.json"])
+            await kernel.executeCommand("profiles.switchProfile", { profile: "Default" })
+            equal([host.profiles.current(), JSON.parse(host.readUserFile("settings.json")), kernel.getProblems()], ["", mine, []])
+        }
+    },
+
+    "profiles: each has its icon in the list, and a folder that is put there is one too": async ({ launch, until }) => {
+        const { host, kernel } = launch(["workbench", "profiles"], {
+            runs: ["profiles.switchProfile", "profiles.changeProfileIcon"], files: { "profiles/Work/profile.json": "{ \"icon\": \"briefcase\" }" },
+        })
+        const icons = async (count) => {
+            kernel.executeCommand("profiles.switchProfile")
+            await until("the profiles", () => host.view?.rows.length === count)
+            const shown = host.view.rows.map(({ label, icon }) => [label, icon.symbol])
+            kernel.hide()
+            return shown
+        }
+        equal(await icons(2), [["Default", "gearshape"], ["Work", "briefcase"]])
+        await kernel.executeCommand("profiles.changeProfileIcon", { profile: "Work", icon: "heart" })
+        host.writeUserFile("profiles/Travel/settings.json", "{}")
+        equal(await icons(3), [["Default", "gearshape"], ["Travel", "person"], ["Work", "heart"]])
+    },
+
+    "profiles: a history of its own begins empty, and Default has its own again": async ({ launch, until }) => {
+        const { host, kernel } = launch(["workbench", "ranking", "profiles"], { runs: ["profiles.switchProfile"], files: { "profiles/Work/profile.json": "{ \"ownHistory\": true }" } })
+        const use = async (text) => {
+            kernel.enter({ query: "" })
+            await host.type(text)
+            await until("a row", () => host.labels()[0]?.toLowerCase().includes(text))
+            await host.pick(0)
+        }
+        const inputs = () => JSON.parse(host.readUserFile("state.json") ?? "{}").inputs ?? []
+        await use("reload")
+        await kernel.executeCommand("profiles.switchProfile", { profile: "Work" })
+        equal(inputs(), [])
+        await use("problems")
+        equal(inputs(), ["problems"])
+        await kernel.executeCommand("profiles.switchProfile", { profile: "Default" })
+        equal(inputs(), ["reload"])
+    },
+
+    "profiles: one that was exported is imported after a question": async ({ launch, until, files, mac }) => {
+        const { host, kernel, row, fillForm } = launch(["workbench", "profiles", "files", "snippets", "quicklinks"], {
+            runs: ["profiles.exportProfile", "profiles.importProfile"],
+            settings: { "quicklinks.links": [{ title: "Zürich", url: "https://example.org/?q=${query}" }] }, files: { "snippets/mine.code-snippets": "{ \"Hi\": { \"body\": \"Hello 👋\" } }" },
+        })
+        const running = kernel.executeCommand("profiles.exportProfile", { profile: "Default", folder: files })
+        await fillForm({ Settings: "Include", Keys: "Include", Tasks: "Include", Snippets: "Include" })
+        await running
+        const file = `${files}/Default.commandlayer-profile`
+        equal(host.picked.at(-1), { id: "system.reveal", args: { target: file } })
+        const made = JSON.parse(mac.fs.read(file))
+        equal([made.settings["quicklinks.links"][0].title, made.snippets["mine.code-snippets"].Hi.body], ["Zürich", "Hello 👋"])
+        // Found by its name, as a person finds it.
+        kernel.executeCommand("profiles.importProfile")
+        await until("the question for a file", () => host.view?.placeholder.includes("commandlayer-profile"))
+        await host.type(`${files}/Default`)
+        await row("Default.commandlayer-profile")
+        await host.pick("Default.commandlayer-profile")
+        await until("the question", () => /1 setting, 1 snippet/.test(host.view.placeholder))
+        await host.pick("Yes")
+        await until("the profile", () => host.profiles.list().includes("Default 2"))
+        equal([host.profiles.current(), JSON.parse(mac.fs.read(`${host.userDir()}/profiles/Default 2/snippets/mine.code-snippets`)).Hi.body], ["", "Hello 👋"])
+        await mac.exec("/bin/rm", ["-f", file])
+    },
+
+    "snippets: those of a project are offered with cmd+k on it, and one goes where the text goes": async ({ launch, until, root, mac }) => {
+        const folder = `${root}/files/repository`
+        await mac.exec("/bin/mkdir", ["-p", `${folder}/.vscode`])
+        hs.fs.write(`${folder}/.vscode/team.code-snippets`, "{ \"Team Greeting\": { \"body\": \"Dear team\" } }")
+        const { host, kernel, row, editor } = launch(["workbench", "projects", "snippets"], { runs: ["snippets.insertOfProject"] })
+        editor.write("")
+        kernel.executeCommand("snippets.insertOfProject", { project: itemOf(folder, "project") })
+        await row("Team Greeting")
+        await host.pick("Team Greeting")
+        await until("the text", () => editor.read() === "Dear team")
+    },
+
+    "secrets: the Keychain has names, and a tool that is not signed in says so": async ({ launch, until, mac }) => {
+        const { host, kernel } = launch(["workbench", "secrets"], { runs: [] })
+        kernel.enter({ picker: "secrets" })
+        await until("the names", () => host.view.rows.some(({ kind }) => kind === "secret"), 20)
+        // A tool that is signed in has rows, and one that is not has a row that leads there. Only the kinds are looked at: the names are the person's own.
+        const said = host.view.rows.filter(({ kind }) => kind !== "secret").map(({ label }) => label)
+        for (const label of said) if (!/^(Sign In to|Unlock|Connect|1Password|Bitwarden|Proton Pass)/.test(label)) fail(`a row that is no secret and no way to one: ${label}`)
+        if (mac.hasProgram("bw") && /"unauthenticated"/.test((await mac.exec("bw", ["status", "--nointeraction"])).stdout)) equal(said.includes("Sign In to Bitwarden"), true)
+    },
+
+    "secrets: a pick copies the token as private, and no row has it": async ({ launch, until }) => {
+        const { host, kernel } = launch(["workbench", "secrets"], { runs: ["secrets.copy"], settings: { "secrets.sources": ["github"] } })
+        const { exec } = host
+        // No real token: what the tool would print is made up.
+        host.exec = async (command, ...more) => command === "gh" ? { code: 0, stdout: "made-up-token\n", stderr: "" } : exec(command, ...more)
+        const written = []
+        host.clipboard = { ...host.clipboard, writePrivate: (text) => { written.push(text) } }
+        kernel.enter({ picker: "secrets" })
+        await until("the token", () => host.labels().includes("GitHub Token"))
+        equal(JSON.stringify(host.view).includes("made-up-token"), false)
+        await host.pick("GitHub Token")
+        await until("the copy", () => written.length)
+        equal(written, ["made-up-token"])
+    },
+
 }

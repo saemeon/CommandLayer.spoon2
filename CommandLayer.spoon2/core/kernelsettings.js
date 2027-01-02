@@ -32,6 +32,7 @@ module.exports = {
     } }, description: "Experimental. Context keys of your own, by name, for a when clause or for what a command requires." },
     "quickOpen.showToggled": { category: "Appearance", type: "boolean", default: true, description: "Shows On or Off beside a command that switches something, such as Toggle Dark Mode." },
     "quickOpen.showKeybindings": { category: "Appearance", type: "boolean", default: true, description: "Shows the key of a command beside it. Drawn as keys it takes a little longer; switch it off on a slow Mac." },
+    "quickOpen.showRowKeys": { category: "Appearance", type: "boolean", default: false, description: "Shows ⌘1 to ⌘9 on the first nine rows, in place of a key of their own. The keys pick a row also while this is off." },
     "quickOpen.compact": { category: "Appearance", type: "boolean", default: false, description: "Shows only the search field until you type. Arrow down shows the list, with your favorites." },
     "quickOpen.presenter": { category: "Appearance", order: 0, type: "string", default: "", description: "What draws the launcher. A plugin can add another." },
     "quickOpen.style": { category: "Appearance", type: "object", default: {}, properties: { ...styles.PROPERTIES, ...styles.MOVED }, additionalProperties: false, description: "How the launcher looks. A colour is #RRGGBB, or #RRGGBBAA with its opacity." },

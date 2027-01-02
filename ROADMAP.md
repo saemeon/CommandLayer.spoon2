@@ -211,13 +211,15 @@ Your own tasks, and what is filled in (2027-01-02):
 - [ ] a task of the type `open` with `dependsOn` a terminal task does not open after ctrl+c there or a closed window
 
 Profiles (2027-01-02):
-- [ ] New Profile…: the form, an empty profile and a copy, and the key that opens the launcher still works
-- [ ] Switch Profile… with a key: the launcher loads again at once, and says which one is active; the settings window shows its name at the top
-- [ ] New Profile… with "Like" Raycast, Alfred, Spotlight and VS Code, each over a copy of Default: it looks like the tool, its keys work, and nothing of Default is missing
-- [ ] Icons in Switch Profile…, and Change Profile Icon… changes one
-- [ ] A profile with a history of its own begins without your used rows, and Default has its own again after switching back
-- [ ] Export Profile… into a folder: Finder shows the file, and it can be read; Import Profile… finds it by its name, asks first, and Switch Profile… has the new one
+- [ ] New Profile…: the form, and the key that opens the launcher still works after it
+- [ ] Switch Profile… with a key: it says which one is active, and the settings window shows its name at the top
+- [ ] New Profile… with "Like" Raycast, Alfred, Spotlight and VS Code, each over a copy of Default: does it look and feel like the tool?
+- [ ] the icons in Switch Profile… are drawn
 - [ ] Delete Profile… on a test profile: it is in the Trash, and Default is active
+
+The window (2027-01-02):
+- [ ] the line below the rows in the layouts `standard` and `compact`: its look, and a click on Actions and on the action of return
+- [ ] `quickOpen.showRowKeys`: ⌘1 to ⌘9 on the rows, and a key picks the row with its number
 
 Secrets (2027-01-02):
 - [ ] the Keychain: macOS asks before it gives an entry; after Allow it is copied, and Maccy does not have it
@@ -229,7 +231,6 @@ Secrets (2027-01-02):
 
 Snippets in VS Code's form (2027-01-02):
 - [ ] the pages Tasks and Snippets in the settings window: change an entry, add one, and look at the file
-- [ ] Insert Project Snippet… with `cmd+k` on a project that has `.vscode/*.code-snippets`
 - [ ] `$0` in the middle: the cursor is there after pasting, in Mail and a browser
 - [ ] Expand Prefix on a key: in Mail, VS Code and a browser; which of them does not say what is selected?
 

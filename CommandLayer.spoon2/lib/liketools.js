@@ -26,7 +26,7 @@ const TOOLS = {
     },
     Alfred: {
         settings: {
-            "richchooser.layout": "spacious", "richchooser.theme": "Graphite", "quickOpen.compact": true,
+            "richchooser.layout": "spacious", "richchooser.theme": "Graphite", "quickOpen.compact": true, "quickOpen.showRowKeys": true,
             pickers: { files: { prefix: "open " } },
             "aliases.commands": [
                 alias("lock", "system.lockScreen"), alias("sleep", "system.sleep"), alias("sleepdisplays", "system.sleepDisplays"), alias("screensaver", "system.startScreenSaver"),
