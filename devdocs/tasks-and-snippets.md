@@ -87,7 +87,7 @@ One that fails stops the rest, as in VS Code. VS Code owns its terminal and is t
 ## Snippets
 
 Files in `snippets/` beside `settings.json`, with the names and the form of VS Code's: `*.code-snippets`, and `<language>.json`.
-With `"snippets.includeVSCode": true` (off at first) the snippets from VS Code's own folder are there too. They are only read.
+The snippets from VS Code's own folder are there too, unless `"snippets.includeVSCode": false` (owner, 2027-01-02: "include vscode snippets by default"). They are only read.
 The files take the place of the setting `snippets.snippets`, so there is one form.
 
 | Command | What it does |

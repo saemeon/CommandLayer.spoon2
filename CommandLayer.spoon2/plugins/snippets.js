@@ -25,7 +25,7 @@
  * - **Added here:** every context key, such as `${pageTitle}`, and [dates](../configuration.md#placeholders) such as `${date+7d:D MMMM}`.
  * - `include` and `exclude` say for which files a snippet with a file's name is, for example `["*.md"]`.
  * - **What differs.** `TM_LINE_NUMBER`, `WORKSPACE_NAME` and others that only an editor knows need a default, or the snippet is left out. `scope` does not limit a snippet; its row names the language. `isFileTemplate` has no effect: see [new files](files.md#new-files-and-folders). "Show Problems" names these.
- * - `"snippets.includeVSCode": true` adds the snippets that you have in VS Code. They are only read.
+ * - Your own snippets in VS Code are there too. They are only read. `"snippets.includeVSCode": false` leaves them out.
  * - A key pastes one with `"command": "snippets.insert", "args": { "snippet": "Reply" }`.
  * - The text goes through the clipboard and stays there.
  * - Expand Prefix needs an app that tells macOS what is selected. It does not work in a terminal.
@@ -35,6 +35,7 @@
  *
  * ## Changelog
  *
+ * - 0.3.0 (2027-01-02): The snippets that you have in VS Code are there from the start.
  * - 0.2.0 (2027-01-02): Snippets are files in the form of VS Code's, with its gaps and variables. A command copies one, and a key expands a prefix. The setting `snippets.snippets` has ended.
  *
  * ## For keys and plugins of your own
@@ -134,13 +135,14 @@ module.exports = (cl) => {
     }
 
     const filesIn = (folder) => (cl.host.fs?.list?.(folder) ?? []).filter((name) => IS_FILE.test(name)).sort().map((name) => `${folder}/${name}`)
+    const vscodeFiles = () => filesIn(cl.host.expand?.(VSCODE_FOLDER) ?? "")
     const ownFolder = () => `${cl.host.userDir?.() ?? ""}/${FOLDER}`
 
     /** All snippets with an id: its name, or its name and file when another one has that name. */
     function all() {
         const found = [
             ...filesIn(ownFolder()).flatMap((path) => readFile(path, true)),
-            ...(cl.setting("includeVSCode") ? filesIn(cl.host.expand(VSCODE_FOLDER)).flatMap((path) => readFile(path, false)) : []),
+            ...(cl.setting("includeVSCode") ? vscodeFiles().flatMap((path) => readFile(path, false)) : []),
         ]
         const byId = new Map()
         for (const snippet of found) {
@@ -306,18 +308,18 @@ module.exports = (cl) => {
     const own = filesIn(ownFolder()).map(nameOf)
     const shown = {
         ...Object.fromEntries((own.length ? own : [NEW_FILE]).map((name) => [name, fileOf(`${FOLDER}/${name}`, { description: "Your own snippets, in VS Code's form." })])),
-        ...Object.fromEntries(filesIn(cl.host.expand?.(VSCODE_FOLDER) ?? "").map((path) => [`vscode.${nameOf(path)}`, fileOf(path, { description: "Snippets of VS Code. They are changed there.", isReadOnly: true, shownWith: "snippets.includeVSCode" })])),
+        ...Object.fromEntries(vscodeFiles().map((path) => [`vscode.${nameOf(path)}`, fileOf(path, { description: "Snippets of VS Code. They are changed there.", isReadOnly: true, shownWith: "snippets.includeVSCode" })])),
     }
 
     return {
-        name: "snippets", displayName: "Snippets", version: "0.2.0",
-        description: "Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and VS Code's own can be there too. Also shows the texts of the Spoon Snippets.",
+        name: "snippets", displayName: "Snippets", version: "0.3.0",
+        description: "Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and those that you have in VS Code are there too. Also shows the texts of the Spoon Snippets.",
         categories: ["Text", "Your Own Entries"],
         permissions: { "Control of Other Apps": "to paste, and to read the word before the cursor" },
         links: { "VS Code's snippets": "https://code.visualstudio.com/docs/editing/userdefinedsnippets", "Spoon Snippets": "https://github.com/treyg/hs2-spoons" },
         endedSettings: { "snippets.snippets": "each snippet is an entry in a file in snippets/ now. The command Configure Snippets makes one. Write its title as the name of the entry, ${input:Name} as ${1:Name}, and ${clipboard} as ${CLIPBOARD}" },
         configuration: {
-            includeVSCode: { type: "boolean", default: false, description: "Shows the snippets that you have in VS Code too. They are read there and never changed." },
+            includeVSCode: { type: "boolean", default: true, description: "Shows the snippets that you have in VS Code too. They are read there and never changed." },
         },
         files: shown,
         commands: [

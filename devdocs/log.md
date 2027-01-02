@@ -2149,3 +2149,6 @@ The owner asked for more helpers, such as "some dummy speak input". `giveVoice` 
 and `hands.js` types and presses without a real key. 13 checks on keys and 3 on voice are new; each was seen failing on a broken copy.
 They show what the launcher does with a key or a sentence, not that macOS brings the key, how the window looks, or that speech is
 heard right. Four lines left the on-screen list and nine are shorter. Checks with real keys wait for the owner's word.
+
+## [2027-01-02] revisit | VS Code's snippets are there from the start (0.163.0)
+Changes "opt in" of the design. Owner: "include vscode snippets by default". `"snippets.includeVSCode": false` leaves them out.

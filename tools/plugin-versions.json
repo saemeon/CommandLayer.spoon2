@@ -77,7 +77,7 @@
   "sips": {"version":"0.1.0","changed":"2027-01-02","code":"d5d69a1d62e1"},
   "sites": {"version":"0.1.1","changed":"2027-01-02","code":"bcb6e66b3e17"},
   "slack": {"version":"0.1.0","changed":"2027-01-02","code":"7f47edd261a8"},
-  "snippets": {"version":"0.2.0","changed":"2027-01-02","code":"be588c56c0b6"},
+  "snippets": {"version":"0.3.0","changed":"2027-01-02","code":"cb7e50fbe63f"},
   "spaces": {"version":"0.1.0","changed":"2027-01-02","code":"01ed8a9107a1"},
   "spoons": {"version":"0.1.0","changed":"2027-01-02","code":"b818cb1fa875"},
   "ssh": {"version":"0.1.0","changed":"2027-01-02","code":"996c0787e5ff"},

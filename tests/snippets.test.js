@@ -165,11 +165,11 @@ describe("snippets of the person's own", () => {
         assert.equal(made.written.length, 1)
     })
 
-    it("have those of VS Code beside them when that is switched on", async () => {
+    it("have those of VS Code beside them, unless that is switched off", async () => {
         const files = { [`${CODE}/python.json`]: JSON.stringify({ Signature: { body: "theirs" }, Main: { body: "$TM_CURRENT_LINE" }, Def: { body: "def", isFileTemplate: true } }) }
         const shown = async (made) => { made.kernel.executeCommand("snippets.insert"); await made.wait(); return made.host.view.rows.map(({ label, description, enabled }) => [label, description, enabled !== false]) }
-        assert.equal((await shown(own({ files }))).length, 5)
-        const made = own({ files, settings: { "snippets.includeVSCode": true } })
+        assert.equal((await shown(own({ files, settings: { "snippets.includeVSCode": false } }))).length, 5)
+        const made = own({ files })
         assert.deepEqual((await shown(made)).filter(([, description]) => /VS Code|editor/.test(description)).sort(), [
             ["Def", "def · python · VS Code · without isFileTemplate", true], ["Main", "It uses TM_CURRENT_LINE, which only an editor knows", false], ["Signature", "theirs · python · VS Code", true],
         ])
