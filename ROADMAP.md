@@ -2,6 +2,7 @@
 A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. First release: v0.31.0 (2026-12-28).
 
 ## In progress
+- [ ] [The findings of the reviews](#the-findings-of-the-reviews)
 - [ ] [Settings window](#settings-window)
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
@@ -27,7 +28,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - Beside a row: tags. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
 - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
-- More under `cmd+k` for a command, as Raycast has (owner, 2026-12-29, by voice): Reset Ranking. The others are built.
 - From Raycast's settings pages (screenshots of the owner, 2026-12-29, "for completeness", to be discussed): suggested keybindings.
 - From Raycast's built-in extensions, left out: contacts (no `hs.*` call), Focus, notes, typing practice, widgets, AI, MCP.
 - Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
@@ -79,6 +79,48 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
   - proposed: the screen to open on
 - [x] a key for the highlighted row, set from the launcher: Set Keybinding… (2026-12-29)
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
+
+#### The findings of the reviews
+done when: the jobs of the three batches are on `main`, and each of their points is under Done in [devdocs/reviews-2027-01-02.md](devdocs/reviews-2027-01-02.md)
+The letters and numbers are those of that page. The owner said yes to the three batches (2027-01-02). The jobs of a batch run at the same time, each in a session with a branch, and the next batch starts from the joined state. Owner: "the fixes should be in proportion to the thing they fix".
+- [x] A1 to A16, B1 to B10: data, secrets, trust and search (0.179.0)
+- [ ] 1a, the engine: C1 to C5, C7, C8, C10, C12 to C15, D10, N2
+- [ ] 1b, mistakes in a person's files are shown: D1 to D5, D9, D12, H10
+- [ ] 1c, extensions: E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2
+- [ ] 1d, documentation and website: K1 to K23, L1 to L3, L11, L12, M2, M3, M6, M9, M10
+- [ ] 2a, the engine: G2, G3, G6, H1, H4, H5, F2, M1
+- [ ] 2b, daily use: F1, F5, F7, F9, F10
+- [ ] 2c, in place of Raycast: I6 with L6, I7, I8
+- [ ] 2d, website: L4, L5, L7, L8, M4, M5
+- [ ] 3a, a simpler core: J1 to J4, J6, J9. It comes after 1a and 2a, as it moves the code that they change
+- [ ] 3b, helpers of the extensions in place of copies: J10
+- [ ] 3c, home page and a launcher to try in the browser: L18, L9
+- [ ] 3d, a check without Hammerspoon: M7, M8 with J11 and H8
+- Not planned: C9, C11, C18 to C24, D8, E6 to E9 and B11 are rare, or only a wrong extension causes them: fix one when it happens. C16: look on screen first. C17 and C25 go away with J4 and J2. Also N7, N13 and all that the page marks as later.
+- Q: Do tasks replace `shell.commands` (N3)?
+  - why: there are two ways to write a command line of your own, with different rules for questions and quotes. Your entries would have to move; `shell.lists` stays
+  - options: yes, with a message that shows the new form | keep both
+  - proposed: yes, with a message that shows the new form
+- Q: Does a command count as used if you leave its question (N5)?
+  - why: it does today, so a question that you cancel moves the row up in the list
+  - options: only what ran | also what was left
+  - proposed: only what ran
+- Q: Do you use `shift+cmd+k`, which hands the typed text to a command (N6)?
+  - why: it is the fourth way for a text to reach a command, and about 35 lines serve it alone
+  - options: keep | remove
+  - proposed: keep, if you use it
+- Q: May "What a command requires" move into another page, and "How it works" become the last page of Use (N9, L17)?
+  - why: with recipes and help by symptom, users need the two less. You placed them on purpose
+  - options: both | leave them
+  - proposed: both, after L3 and L4
+- Q: Do you want settings for one Mac only, as a block for its name in `settings.json` (H6, N12)?
+  - why: one different setting would need no profile, but it changes how settings are read
+  - options: yes | no
+  - proposed: yes, only for the name of the Mac
+- Q: Should files learn from use (F8, N14)?
+  - why: the file of every day comes first, but the rule "a search keeps its order" gets an exception
+  - options: yes, as a setting | no
+  - proposed: yes, as a setting
 
 #### One page for each plugin
 done when: each plugin that a person uses has a generated page, and the pages in `docs/` hold nothing that belongs to one plugin

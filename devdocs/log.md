@@ -2384,3 +2384,8 @@ Owner asked for reviews by several models, and then "fix a1 to a5" and all of pa
 - Of several command prefixes the longest wins. A list's prefix still comes before a command's, as documented.
 - Built and taken out again, as each cost more than its fault (owner: "the fixes should be in proportion to the thing they fix"): a second search with fzf's signs as letters, a time limit of 10 s for a source, and a line in the log for rows with the same label and no id. A sentence in the documentation says what to do in each case.
 - Time for a key in Node with 10,000 rows and the ranker (median of 7, before and after): `r` 69 and 76 ms, `re` 28 and 39, `rep` 25 and 38, `repo` 23 and 28. Each answer of a search: 20 to 33 ms before, 0 to 2 ms after.
+
+## [2027-01-02] decision | The findings of the twelve reviews are in `devdocs/`
+Owner: "bring this document into devdocs. i.e. integrate it there". The points are in `devdocs/reviews-2027-01-02.md`; the three batches and the open questions are an item of the roadmap, as todos live only there.
+- The full reports of the reviewers stay out of the repository: they are working notes, and the page has all their points.
+- Decided with the batches: N1, N2, N4, N8, N10, N11 and N15, listed on the page.
