@@ -2257,6 +2257,14 @@ Owner asked whether a profile could be a plugin, with a core that only gets the 
 The owner: "generally make confirm the default more in general. and maybe give a hint that it can be made auto". `rewrite.confirm` and `voice.confirm` are on at first. Each step says how to switch it off: "Don't Ask Again", as in VS Code, for a rewritten text, and the line below the field for a dictated one. A command with one sure result, such as Format JSON, still does it at once.
 
 ## [2027-01-02] decision | Blocked access leads to its setting
+macOS asks once. After a "no", a list has a row that opens the page of System Settings, and a command that failed offers the same in the launcher (`lib/access.js`).
+
+## [2027-01-02] finding | No page of System Settings is known for a "no" to data from other apps
+Maccy's history needs that permission. The owner saw no switch in Files & Folders, and Apple's page does not name one. Hammerspoon 2 had run since before the "no", and a reload does not make macOS ask again. So the row in Clipboard restarts Hammerspoon 2 (`hammerspoon.restart`). That macOS then asks is not seen yet.
+
+## [2027-01-02] decision | Dictated text is confirmed in a form, not in the launcher's field
+The owner: "the chooser is just one line". The form has a field with several lines for it. Return inserts, as in the launcher, and shift+return begins a new line.
+
 macOS asks once. After a "no", a list has a row that opens the page of System Settings, and a command that failed offers the same in the launcher (`lib/access.js`). Where macOS keeps a "no" to data from other apps, which Maccy's history needs, Apple does not say; the row opens Files & Folders and names the way that should work: quit Hammerspoon 2 and open it again.
 
 ## [2027-01-02] finding | Secrets listed nothing but GitHub's token since 0.1.0

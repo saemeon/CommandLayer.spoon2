@@ -42,7 +42,7 @@
  *
  * It waits twice as long for you to go on, and stops after five minutes. The text is pasted at the end, so it stays on the clipboard.
  *
- * The text comes into the launcher's field first, where you can change it. Return writes it into the app, and escape throws it away. To write it at once, switch the setting `voice.confirm` off.
+ * The text comes into a window first, where you can change it. Return writes it into the app, shift+return begins a new line, and escape throws it away. To write it at once, switch the setting `voice.confirm` off.
  *
  * These are off at first, and need VoiceInput 0.3 or newer. They are in the settings window under Voice, or in `settings.json`:
  *
@@ -64,6 +64,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.0 (2027-01-02): What you dictated comes into a window with several lines.
  * - 0.3.0 (2027-01-02): The launcher shows what you dictated first. `"voice.confirm": false` writes it at once, as before.
  * - 0.2.0 (2027-01-02): The setting `voice.confirm`.
  *
@@ -203,11 +204,19 @@ module.exports = (cl) => {
         return { ...(words.length && { words }), ...(Object.keys(replace).length && { replace }), ...(cleanUp && { cleanUp }), ...(mute && { mute }) }
     }
 
+    /** The text as the person leaves it, or nothing. The launcher's field has one line only, so it is used just without forms. */
+    async function confirmed(text) {
+        const note = "The setting voice.confirm turns this step off."
+        if (!cl.getCommands().some(({ id }) => id === "form.open")) return cl.executeCommand("quickOpen.input", { placeholder: `Return writes it into the app. ${note}`, value: text })
+        const answers = await cl.executeCommand("form.open", { title: "Dictate", button: "Insert", note: `Return inserts the text, shift+return begins a new line. ${note}`, fields: [{ name: "text", placeholder: "Text", value: text, multiline: true }] })
+        return answers?.text
+    }
+
     const dictate = (held) => start(async (heard) => {
         const said = textOf(heard)
         if (!said) return
         if (heard.problem) cl.alert(`Not cleaned up: ${heard.problem}`)
-        const text = cl.setting("confirm") ? await cl.executeCommand("quickOpen.input", { placeholder: "Return writes it into the app. The setting voice.confirm turns this step off", value: said }) : said
+        const text = cl.setting("confirm") ? await confirmed(said) : said
         if (text) cl.executeCommand("system.paste", { text })
     }, { extra: dictationOptions(), held, quiet: DICTATION_QUIET * cl.setting("silence"), longest: DICTATION_LONGEST })
 
@@ -237,7 +246,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "voice", displayName: "Voice", version: "0.3.0",
+        name: "voice", displayName: "Voice", version: "0.4.0",
         description: "Runs a command that you say, or writes what you dictate into the app in front. Hold ctrl+alt+v, speak and let go; escape stops it. Give Dictate a key of its own. Needs the Spoon VoiceInput and the microphone. Your voice stays on this Mac.",
         categories: ["The Launcher"],
         permissions: { Microphone: "to hear you", "Control of Other Apps": "to paste what you dictate" },
@@ -257,7 +266,7 @@ module.exports = (cl) => {
             replace: { category: "Voice", type: "object", additionalProperties: { type: "string" }, default: {}, description: "What Dictate hears and what it writes for it, such as Quarto for cordo. Whole words; capitals do not matter." },
             cleanUp: { category: "Voice", type: "boolean", default: false, description: "Takes filler words out of what you dictate, and corrects spelling and punctuation with Apple's language model on this Mac. The text comes about a second later. Needs macOS 27 with Apple Intelligence." },
             mute: { category: "Voice", type: "boolean", default: false, description: "Turns the sound of the Mac off while Dictate listens." },
-            confirm: { category: "Voice", type: "boolean", default: true, description: "Shows what you dictated in the launcher first, where you can change it. Off, it is written into the app in front at once." },
+            confirm: { category: "Voice", type: "boolean", default: true, description: "Shows what you dictated in a window first, where you can change it. Off, it is written into the app in front at once." },
             matchers: { category: "Voice", type: "array", items: { type: "string", format: "command" }, default: ["voice.matchName", "voice.matchList", "voice.matchPrefix", "fm.match"], description: "The commands that find what you meant, asked in this order until one finds something: a name, a row of a list such as a project, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens." },
         },
         commands: [{
