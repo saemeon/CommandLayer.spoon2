@@ -293,6 +293,14 @@ describe("maccy's history", () => {
         }
     })
 
+    it("offers the restart after which macOS asks again", async () => {
+        const made = withHistory({ answer: { code: 1, stderr: "stat: Operation not permitted" }, plugins: ["hammerspoon"] })
+        await made.open()
+        made.host.pick(0)
+        for (let i = 0; i < 6; i++) await tick()
+        assert.equal(made.host.view.placeholder, "Restart Hammerspoon?")
+    })
+
     it("names a file that Finder gave by number from Maccy's title", () => {
         const { pathsOf } = plugin("maccy")
         const number = "file:///.file/id=6571367.51154700"

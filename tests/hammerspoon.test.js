@@ -12,7 +12,7 @@ function launcher({ selects = true } = {}) {
     const made = setup(["workbench", "apps", "appmenus", "system", "hammerspoon"].map(plugin), {
         services: {
             hammerspoon: { reload: () => calls.push(["reload"]), openConsole: () => calls.push(["console"]), info: () => INFO },
-            applications: { running: () => [], frontmost: () => null },
+            applications: { running: () => [], frontmost: () => null, quit: (id) => { calls.push(["quit", id]); return true } },
             menus: {
                 items: () => [],
                 activate: (app) => { calls.push(["activate", app]); return true },
@@ -33,13 +33,26 @@ async function pick({ kernel, host }, title) {
 }
 
 describe("hammerspoon", () => {
-    it("lists its four commands in the palette", async () => {
+    it("restarts after a question: what opens it again is there before it quits, and without it nothing quits", async () => {
+        for (const [code, wanted] of /** @type {[number, any][]} */ ([[0, [["quit", INFO.id]]], [1, []]])) {
+            const made = launcher()
+            made.host.answers = () => ({ code })
+            const running = made.kernel.executeCommand("hammerspoon.restart")
+            for (let i = 0; i < 4; i++) await tick()
+            assert.deepEqual([made.host.view.placeholder, made.host.execs], ["Restart Hammerspoon?", []])
+            made.host.pick(0)
+            await running
+            assert.deepEqual([made.host.execs.map(({ command, args }) => [command, args.at(-1)]), made.calls], [[["/bin/sh", INFO.id]], wanted])
+        }
+    })
+
+    it("lists its five commands in the palette", async () => {
         const { kernel, host, problems } = launcher()
         assert.deepEqual(problems, [])
         kernel.enter({ query: ">" })
         await tick()
         assert.deepEqual(host.labels().filter((label) => label.startsWith("Hammerspoon: ")).sort(), [
-            "Hammerspoon: Open Config Folder", "Hammerspoon: Open Console", "Hammerspoon: Open Settings", "Hammerspoon: Reload",
+            "Hammerspoon: Open Config Folder", "Hammerspoon: Open Console", "Hammerspoon: Open Settings", "Hammerspoon: Reload", "Hammerspoon: Restart",
         ])
     })
 

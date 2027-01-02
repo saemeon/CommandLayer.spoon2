@@ -73,7 +73,7 @@ const answers = await cl.executeCommand("form.open", {
 })
 ```
 
-`value` stands in a field at first. A field with `optional: true` may stay empty.
+`value` stands in a field at first. A field with `optional: true` may stay empty. One with `multiline: true` has several lines: return sends the form, and shift+return begins a new line. `note` is a line below the fields, and `button` names the button, which is "Run" otherwise.
 
 ## Preview
 

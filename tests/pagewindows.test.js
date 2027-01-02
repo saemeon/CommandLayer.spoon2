@@ -53,6 +53,15 @@ describe("form", () => {
         assert.deepEqual([host.execs[0].command, ...host.execs[0].args], ["dig", "example.com", "MX", "example.com"])
     })
 
+    it("hands the page the note, the button and a field with several lines", async () => {
+        const { kernel, form } = made()
+        const answered = kernel.executeCommand("form.open", { title: "Dictate", note: "Return", button: "Insert", fields: [{ name: "text", value: "a", multiline: true }] })
+        await wait()
+        assert.deepEqual({ ...form.state(), id: 0 }, { id: 0, title: "Dictate", note: "Return", button: "Insert", fields: [{ label: "text", value: "a", multiline: true }] })
+        form.send({ do: "submit", values: ["a\nb"] })
+        assert.deepEqual(await answered, { text: "a\nb" })
+    })
+
     it("runs nothing when the form is left, by its button or its window", async () => {
         for (const leave of [(form) => form.send({ do: "cancel" }), (form) => form.close()]) {
             const { kernel, host, form } = made()

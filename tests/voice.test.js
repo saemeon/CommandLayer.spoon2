@@ -221,6 +221,21 @@ describe("voice", () => {
         }
     })
 
+    it("shows it in a form with several lines, and writes what is left there", async () => {
+        for (const [answers, wanted] of [[{ text: "One.\nTwo." }, ["One.\nTwo."]], [undefined, []]]) {
+            const pasted = []
+            const forms = []
+            const system = () => ({ name: "system", commands: [{ id: "system.paste", run: ({ text }) => { pasted.push(text) } }] })
+            const form = () => ({ name: "form", commands: [{ id: "form.open", run: async (asked) => { forms.push(asked.fields); return answers } }] })
+            const made = world({ heard: { text: "One. Two." }, extra: [system, form] })
+            made.kernel.executeCommand("voice.dictate")
+            await wait()
+            made.kernel.executeCommand("voice.dictate")
+            await wait()
+            assert.deepEqual([forms, pasted], [[[{ name: "text", placeholder: "Text", value: "One. Two.", multiline: true }]], wanted])
+        }
+    })
+
     it("gives Dictate the words, the replacements, the clean-up and the muting that are set, and Speak a Command none", async () => {
         async function use(id, settings, error = "") {
             const given = []

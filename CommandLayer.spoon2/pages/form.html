@@ -10,8 +10,11 @@
 body { margin: 0; padding: 20px 22px; font: 13px/1.45 -apple-system, sans-serif; background: var(--page); cursor: default; }
 h1 { margin: 0 0 14px; font-size: 17px; }
 label { display: block; margin-bottom: 12px; color: var(--soft); }
-input, select, button { font: inherit; }
-input, select { display: block; width: 100%; margin-top: 3px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: CanvasText; }
+input, select, textarea, button { font: inherit; }
+input, select, textarea { display: block; width: 100%; margin-top: 3px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: CanvasText; }
+textarea { height: 125px; resize: vertical; line-height: 1.5; }
+#note { color: var(--soft); margin: 0; }
+#note:empty { display: none; }
 footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 button { border: 1px solid var(--line); background: var(--card); color: CanvasText; border-radius: 6px; padding: 4px 14px; }
 button.main { background: var(--accent); border-color: transparent; color: light-dark(#fff, #10131a); }
@@ -23,6 +26,7 @@ button.main { background: var(--accent); border-color: transparent; color: light
 <form>
 <h1></h1>
 <div id="fields"></div>
+<p id="note"></p>
 <p id="message" role="status"></p>
 <footer><button type="button" id="cancel">Cancel</button><button class="main">Run</button></footer>
 </form>
@@ -40,23 +44,30 @@ async function refresh() {
     // The same form drawn again would lose what was typed.
     if (!answer?.state || answer.state === asked) return
     asked = answer.state
-    const { title, fields } = JSON.parse(answer.state)
+    const { title, note, button, fields } = JSON.parse(answer.state)
     document.querySelector("h1").textContent = title
-    document.getElementById("fields").replaceChildren(...fields.map(({ label, options, value, optional }) => {
+    document.getElementById("note").textContent = note ?? ""
+    document.querySelector("button.main").textContent = button ?? "Run"
+    document.getElementById("fields").replaceChildren(...fields.map(({ label, options, value, optional, multiline }) => {
         const line = document.createElement("label")
-        const input = document.createElement(options ? "select" : "input")
+        const input = document.createElement(options ? "select" : multiline ? "textarea" : "input")
         input.required = !optional
         if (options) input.append(...options.map((option, index) => new Option(option, String(index))))
         else { input.autocomplete = "off"; input.value = value ?? "" }
+        if (multiline) input.onkeydown = (event) => {
+            if (event.key !== "Enter" || event.shiftKey || event.isComposing) return
+            event.preventDefault()
+            form.requestSubmit()
+        }
         line.append(label, input)
         return line
     }))
-    form.querySelector("input, select")?.focus()
+    form.querySelector("input, select, textarea")?.focus()
 }
 window.refresh = refresh
 form.onsubmit = (event) => {
     event.preventDefault()
-    ask({ do: "submit", values: [...form.querySelectorAll("input, select")].map((input) => input.value) })
+    ask({ do: "submit", values: [...form.querySelectorAll("input, select, textarea")].map((input) => input.value) })
 }
 document.getElementById("cancel").onclick = () => ask({ do: "cancel" })
 window.addEventListener("keydown", (event) => { if (event.key === "Escape" && !event.isComposing) ask({ do: "cancel" }) })
