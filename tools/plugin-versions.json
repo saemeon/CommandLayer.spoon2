@@ -87,7 +87,7 @@
   "systemsettings": {"version":"0.1.1","changed":"2027-01-02","code":"b5c23f79353c"},
   "tailscale": {"version":"0.1.0","changed":"2027-01-02","code":"af0876383b78"},
   "tasks": {"version":"0.2.4","changed":"2027-01-02","code":"a48f89255580"},
-  "terminal": {"version":"0.2.1","changed":"2027-01-02","code":"1928e9472b3a"},
+  "terminal": {"version":"0.2.2","changed":"2027-01-02","code":"8e3bfb5a0a80"},
   "text": {"version":"0.1.0","changed":"2027-01-02","code":"423730919f94"},
   "textcapture": {"version":"0.1.0","changed":"2027-01-02","code":"ce7f22f3541f"},
   "tldr": {"version":"0.1.0","changed":"2027-01-02","code":"b7208fde1442"},
