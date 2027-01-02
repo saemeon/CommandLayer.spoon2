@@ -2692,3 +2692,18 @@ From the review of 2 January: M7, M8, J11, H8.
 
 ## [2027-01-02] done | The findings of the reviews: batch 3 is joined (0.183.0)
 The three batches are on `main`. What is left of the reviews is in `ROADMAP.md`: four small points under "Open decisions", and the rare faults under "Fix".
+
+## [2027-01-02] decision | The four open questions after the reviews
+The owner answered them one by one.
+- Three of the four leftovers are built (0.184.0): H3, H9 and F12. The import from Raycast (I9) is not.
+- RichChooser is the default: "yes, now". It was so already, as soon as its Spoon is loaded (`plugins/richchooser.js`, with a test). The question in the roadmap was out of date, so nothing changed.
+- `check.js` loads the plugins of another folder only with `--plugins`, as it was built.
+- The launcher to try stays on the home page.
+
+## [2027-01-02] done | Show Problems in the settings window, a reload without your own extensions, and a result that is copied (0.184.0)
+- `Show Problems` opens the page Problems of the settings window. Where the window cannot open, the mistakes are in an alert, as before.
+- `Reload without Your Own Extensions` leaves out what is not shipped: the plugins in the folder, in `init.js` and of other Spoons. The mistakes that follow from that are not in an alert. A change in the settings window keeps it so, and `Reload` ends it.
+- `shell.run` takes `"output": "copy"` and `"paste"`. A task uses it with the type `commandLayer`, so `tasks.json` has no field that VS Code does not know.
+
+## [2027-01-02] done | Old branches and worktrees are gone
+67 branches and 5 worktrees, all of them on `main` already. The list with their commits is in `tmp/cleanup-2027-01-02/`, which is not in git.

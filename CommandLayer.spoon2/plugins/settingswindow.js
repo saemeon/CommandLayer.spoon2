@@ -1,6 +1,7 @@
 /**
  * ## Changelog
  *
+ * - 0.6.0 (2027-01-02): `Show Problems` opens the window at its page Problems.
  * - 0.5.2 (2027-01-02): The changelog is a section of its own, no longer folded.
  * - 0.5.1 (2027-01-02): The changelog is at the bottom of the page of a plugin.
  * - 0.5.0 (2027-01-02): Shows a picture of each theme and layout, and a click chooses it.
@@ -12,7 +13,7 @@
  * ## For keys and plugins of your own
  *
  * - Context keys: `canHaveKeybinding`, `canConfigureCommand`, `canConfigurePlugin`.
- * - `settingswindow.open`, `settingswindow.setKeybinding`, `settingswindow.configureCommand` and `settingswindow.configurePlugin` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own, which gives `true` once it is written; it alone writes the person's files, through `lib/jsoncedit.js`.
+ * - `settingswindow.open` with `{ page }`, such as `"problems"`, `"keys"` or `"set:files"`, which gives `true` once the window is open; `settingswindow.setKeybinding`, `settingswindow.configureCommand` and `settingswindow.configurePlugin` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own, which gives `true` once it is written; it alone writes the person's files, through `lib/jsoncedit.js`.
  */
 
 // The settings window: the lists of the launcher and every declared setting, changed in the person's
@@ -472,7 +473,9 @@ function plugin(cl) {
     }
 
     function open() {
-        if (!cl.host.settingsWindow.open()) cl.alert("The settings window needs macOS 26 or later")
+        const isOpen = Boolean(cl.host.settingsWindow.open())
+        if (!isOpen) cl.alert("The settings window needs macOS 26 or later")
+        return isOpen
     }
 
     // The settings are known only after every plugin has loaded.
@@ -483,7 +486,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "settingswindow", displayName: "Settings Window", version: "0.5.2",
+        name: "settingswindow", displayName: "Settings Window", version: "0.6.0",
         description: "A window with every setting, list and key. It writes your changes to your files, such as settings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
         categories: ["The Launcher"],
         needed: true,
@@ -494,7 +497,10 @@ function plugin(cl) {
         },
         commands: [{
             id: "settingswindow.open", title: "Open Settings", category: "Preferences", icon: { symbol: "gearshape" },
-            run: open,
+            run: ({ page }) => {
+                if (page) opening = { page }
+                return open()
+            },
         }, {
             id: "settingswindow.setKeybinding", title: "Set Keybinding…", description: "Opens the settings window at the keys of the row.", category: "Preferences", icon: { symbol: "keyboard" }, palette: false,
             args: { row: { when: "canHaveKeybinding" } },

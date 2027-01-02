@@ -11,7 +11,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Wh
 
 ## In progress
 ## Todo
-- [ ] [Open decisions](#open-decisions) (owner)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
 - [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
 ## Review
@@ -88,24 +87,7 @@ Nobody works on these. They are rare, or only a wrong extension causes them: fix
 
 ### Decide
 
-#### Open decisions
-done when: each question has an answer (owner)
-- Q: Which of the small leftovers of the reviews do we build?
-  - why: the reviewers say yes to them, and they are in no batch. H3: `Show Problems` opens the page in the settings window. H9: a reload without your own extensions, to see if one is at fault. F12: the result of a command line is copied or pasted. I9: import of quicklinks and snippets from Raycast
-  - options: H3, H9 and F12 | all four | none
-  - proposed: H3, H9 and F12. I9 only if you have many entries in Raycast
-- Q: Does RichChooser become the default for the list?
-  - why: it has the themes, the picture beside a row and the highlighted letters, and it is one more Spoon to install
-  - options: yes | no | later
-  - proposed: later, after some days of use
-- Q: Does `check.js` need `--plugins` to load plugins from another folder, such as your dotfiles?
-  - why: loading a plugin runs its code. Without it, commands of these plugins are warnings
-  - options: yes, as it is built | no, load them always
-  - proposed: yes, as it is built
-- Q: Does the launcher to try stay on the home page of the website?
-  - why: it works with made-up data and loads 205 KB on a click. Try it first
-  - options: stays | goes
-  - proposed: stays
+Nothing is open. Questions come here as `- Q:`, each with a proposal.
 
 ### Check
 
@@ -147,6 +129,8 @@ All of this is built and tested by script. What a script can see is not in this 
 - [ ] `cmd+k` on a menu item, Add to Favorites: it works from another app, and with its app closed
 
 **The settings window and profiles**
+- [ ] with a mistake in a file, `Show Problems` opens the settings window at its page Problems, also when the window is open already
+- [ ] `Reload without Your Own Extensions`: a message says that they are off, and `Command Layer: Reload` brings them back
 - [ ] the settings window opens in front and takes typing; a list changed, a key recorded, a plugin switched off and on
 - [ ] the page of a plugin in the settings window reads well with its new text
 - [ ] the settings window, a plugin's page: icons, an alias typed there, a command switched off and on
@@ -165,6 +149,7 @@ All of this is built and tested by script. What a script can see is not in this 
 - [ ] Import Profile…, and Run Project Task… in a project with a new `tasks.json`: below Yes and No is what can run, and it reads well
 
 **Your own entries: tasks, snippets, lists, scripts**
+- [ ] a task of the type `commandLayer` with `shell.run` and `"output": "paste"` writes what the command prints into the app in front
 - [ ] in VS Code, `settings.json` completes the commands in `quickOpen.fallbacks`; with the entry in `json.schemas` from `docs/configure/keys.md`, `keybindings.json` completes `command` and marks a wrong field
 - [ ] a task in a terminal with another one after it runs both
 - [ ] the message about `shell.commands` is readable, and the page Shell Commands is enough to move the owner's entries

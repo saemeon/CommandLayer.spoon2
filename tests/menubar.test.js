@@ -33,12 +33,13 @@ describe("menubar", () => {
         assert.equal(kernel.isOpen(), true)
     })
 
-    it("has another sign and a first entry when a file has a mistake", () => {
+    it("has another sign and a first entry when a file has a mistake", async () => {
         const { settle, bar, titles, host } = launcher('{ "nothing.here": 1 }')
         settle()
         assert.equal(bar.shown.symbol, "exclamationmark.triangle")
         assert.deepEqual(titles().slice(0, 3), ["1 Problem in Your Files…", "-", "Open Launcher"])
         bar.shown.entries()[0].run()
+        await tick()
         assert.match(host.alerts.at(-1), /nothing\.here/)
     })
 

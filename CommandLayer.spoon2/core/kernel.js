@@ -705,8 +705,8 @@ function create(host, options = {}) {
 
     /**
      * Reads the files and loads every plugin, from nothing. Call it again after a file changed.
-     * @param {{ settings?: string | null, defaultSettings?: string | null, keybindings?: string | null, state?: any, plugins?: ((cl: object) => any)[] }} [files]
-     *   The files' texts, with the default profile's settings when another one is active, another history in place of the one so far, and plugins for this start only, loaded after those of `use`
+     * @param {{ settings?: string | null, defaultSettings?: string | null, keybindings?: string | null, state?: any, plugins?: ((cl: object) => any)[], without?: ((cl: object) => any)[] }} [files]
+     *   The files' texts, with the default profile's settings when another one is active, another history in place of the one so far, and plugins for this start only, loaded after those of `use`. `without` are those of `use` to leave out this time
      * @returns {settingsFile.Problem[]} The problems found
      */
     function start(files = {}) {
@@ -726,7 +726,7 @@ function create(host, options = {}) {
             read.values = settingsFile.withShared(read.values, ofDefault.values)
         }
         registerControls()
-        for (const factory of [...factories, ...(files.plugins ?? [])]) {
+        for (const factory of [...factories.filter((each) => !files.without?.includes(each)), ...(files.plugins ?? [])]) {
             try {
                 loadPlugin(factory, read.values)
             } catch (error) {

@@ -74,6 +74,19 @@ describe("shell", () => {
         assert.deepEqual(host.alerts, ["last line"])
     })
 
+    it("copies or pastes all that was printed, and says so when that is nothing", async () => {
+        const { kernel, host } = launcher(["shell", "system"])
+        const got = []
+        host.clipboard = { write: (text) => { got.push(text) } }
+        await kernel.executeCommand("shell.run", { cmd: "uuidgen", output: "copy" })
+        assert.deepEqual([got, host.alerts], [["first\nlast line"], ["Copied"]])
+        await kernel.executeCommand("shell.run", { cmd: "uuidgen", output: "paste" })
+        assert.deepEqual(got, ["first\nlast line", "first\nlast line"])
+        host.alerts.length = 0
+        await kernel.executeCommand("shell.run", { cmd: "quiet", output: "copy" })
+        assert.deepEqual([got.length, host.alerts], [2, ["quiet printed nothing"]])
+    })
+
     it("says nothing when nothing was printed, and one alert when it failed or there is no command", async () => {
         const { kernel, host, ran } = launcher(["shell"])
         await kernel.executeCommand("shell.run", { cmd: "quiet" })

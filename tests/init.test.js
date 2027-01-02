@@ -18,7 +18,7 @@ function started(config, spoons = {}) {
     const [init, kernel, host] = FILES
     const stub = (file, exports) => { require.cache[file] = /** @type {any} */ ({ id: file, filename: file, loaded: true, exports }) }
     delete require.cache[init]
-    stub(kernel, { create: (host, options) => (Object.assign(given, { host, options }), { use: (factory) => given.push(factory), start: ({ plugins, ...files }) => { given.loads.push(plugins); given.files = files; return given.loads.length === 1 ? config.mistakes ?? [] : [] }, isOpen: () => false, enter: () => {}, stop: () => {}, chords: () => config.chords ?? { global: [], open: [], taps: [], field: [] }, settingsSchema: () => ({}), fileSchemas: () => [], getPlugins: () => [], getProblems: () => [], ...config.kernel }) })
+    stub(kernel, { create: (host, options) => (Object.assign(given, { host, options }), { use: (factory) => given.push(factory), start: ({ plugins, without, ...files }) => { given.loads.push(plugins); given.without = without; given.files = files; return given.loads.length === 1 ? config.mistakes ?? [] : [] }, isOpen: () => false, enter: () => {}, stop: () => {}, chords: () => config.chords ?? { global: [], open: [], taps: [], field: [] }, settingsSchema: () => ({}), fileSchemas: () => [], getPlugins: () => [], getProblems: () => [], ...config.kernel }) })
     stub(host, { create: () => ({ ...spoonsService(), fs: { list: () => [] }, userDir: () => "/user", userName: (name) => name, userFiles: () => "", readUserFile: () => null, writeUserFile: () => {}, ...config.host, alert: (text) => given.alerts.push(text), log: () => {} }) })
     const quiet = { enable: () => true, disable() {}, destroy() {}, start() {}, stop() {}, setCallback() {} }
     globalThis.hs = /** @type {any} */ ({ spoons, timer: { doAfter: (seconds, run) => { timers.push(run); return quiet } }, fs: { isDirectory: () => true, createPathWatcher: () => quiet }, hotkey: { create: (mods, key) => config.keys?.(mods, key) === null ? null : quiet } })
@@ -148,6 +148,33 @@ describe("the plugin of another Spoon", () => {
         spoons.Lamp = { commandLayer: lamp }
         later()
         assert.equal(loads.length, 1)
+    })
+})
+
+describe("a reload without the person's own plugins", () => {
+    it("leaves out those of the folder, of init.js and of other Spoons, until the next plain reload", () => {
+        const Lamp = { commandLayer: { name: "lamp" } }
+        const given = started({ mistakes: [], plugins: [{ name: "mine" }] }, { Lamp })
+        const [mine] = given
+        assert.deepEqual([given.without, given.loads[0].length], [[], 1])
+        given.host.restart(true)
+        assert.deepEqual([given.without, given.loads[1]], [[mine], []])
+        assert.deepEqual(given.alerts, ["Command Layer: your own extensions are off. Reload brings them back"])
+        given.host.restart()
+        assert.deepEqual(given.without, [mine], "a change in the settings window leaves it so")
+        given.host.restart(false)
+        assert.deepEqual([given.without, given.loads[3].length], [[], 1])
+    })
+
+    it("keeps the shipped ones in the kernel", () => {
+        const say = (name) => () => ({ name, commands: [{ id: `${name}.say`, title: "Say", run() {} }] })
+        const mine = say("mine")
+        const { kernel } = setup([say("lamp"), mine])
+        const ids = () => kernel.getCommands().map(({ id }) => id).filter((id) => id.endsWith(".say"))
+        kernel.start({ without: [mine] })
+        assert.deepEqual(ids(), ["lamp.say"])
+        kernel.start({})
+        assert.deepEqual(ids(), ["lamp.say", "mine.say"])
     })
 })
 

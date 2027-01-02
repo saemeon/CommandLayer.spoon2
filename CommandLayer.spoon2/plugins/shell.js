@@ -100,10 +100,17 @@
  * { "label": "Disk Usage", "type": "commandLayer", "command": "shell.run", "args": { "cmd": "du -sh ~/Documents/*", "title": "Disk Usage", "output": "window" } }
  * ```
  *
+ * With `"output": "copy"` all that the command prints is copied, and with `"paste"` it goes into the app in front:
+ *
+ * ```jsonc
+ * { "label": "Paste a New ID", "type": "commandLayer", "command": "shell.run", "args": { "cmd": "uuidgen", "output": "paste" } }
+ * ```
+ *
  * `shell.run` also works with a key. Its `cmd` can be a text or a list: a program and its arguments, which no shell reads. In a list a placeholder is put in as it is. So never put one into code, as in `["python3", "-c", "…"]`, `["osascript", "-e", "…"]` or the line for `ssh`: its text could run there. Give it as one more argument, which the code reads. When the command asks more than one question, they are together in a small window. `"form.enabled": false` asks one after the other in the launcher.
  *
  * ## Changelog
  *
+ * - 0.5.0 (2027-01-02): `shell.run` copies or pastes what the command prints, with `"output": "copy"` or `"paste"`.
  * - 0.4.1 (2027-01-02): No change for you: shared code.
  * - 0.4.0 (2027-01-02): The setting `shell.commands` has ended. Its entries are tasks now, and this page says how to move one.
  * - 0.3.1 (2027-01-02): A line of a list also has the commands for a text, such as Copy.
@@ -114,7 +121,7 @@
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `shellList`, `shellLine` (with `text`, and the JSON of the row as `fields`).
- * - `shell.pickFromList` with `{ list, line, from }`, a list of `shell.lists` by its title, and the row of the list before; `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it.
+ * - `shell.pickFromList` with `{ list, line, from }`, a list of `shell.lists` by its title, and the row of the list before; `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it, `"copy"` copies it and `"paste"` pastes it.
  */
 
 // Runs a command line given as data: in a setting, in a keybinding's args, or by another plugin.
@@ -143,7 +150,7 @@ const pageOf = (text) => page(`<pre>${escapeHtml(text.replace(COLOUR, ""))}</pre
 
 function plugin(cl) {
     /**
-     * @param {{ cmd: string | string[], title?: string, cwd?: string, output?: "alert" | "window", values?: Record<string, any> }} args
+     * @param {{ cmd: string | string[], title?: string, cwd?: string, output?: "alert" | "window" | "copy" | "paste", values?: Record<string, any> }} args
      *   A list runs as it is, with no shell; a text runs through `zsh -lc`. `${key}` is one of
      *   `values` or a context key, and `${input:…}` an answer: one element of a list as it is,
      *   one quoted word of a text and of the line after `zsh -c`.
@@ -191,6 +198,12 @@ function plugin(cl) {
         }
         if (output === "window") {
             await cl.executeCommand("webview.open", { html: pageOf(result.stdout.trim() || "It said nothing."), title: name })
+            return result
+        }
+        if (output === "copy" || output === "paste") {
+            const text = result.stdout.replace(COLOUR, "").trimEnd()
+            if (text) await cl.executeCommand(`system.${output}`, { text })
+            else cl.alert(`${name} printed nothing`)
             return result
         }
         const said = lastLine(result.stdout)
@@ -311,7 +324,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "shell", displayName: "Shell Commands", version: "0.4.1",
+        name: "shell", displayName: "Shell Commands", version: "0.5.0",
         description: "Makes lists of your own, each from what a command line prints. Also runs a command line in the background for a key or another entry, without a terminal window. A command line that is a row of its own is a task.",
         categories: ["Your Own Entries"],
         endedSettings: { "shell.commands": "each entry is a task in tasks.json now. Write its title as label, cmd as a command of the type shell, and cwd in options. The page of Shell Commands shows how, also for output and questions" },

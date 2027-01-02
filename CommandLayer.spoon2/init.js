@@ -43,6 +43,9 @@ let lastRead = ""
 let entryKey = ""
 // The Spoons that were loaded when the launcher last read them.
 let lastSpoons = ""
+/** @type {any[]} The plugins that are not shipped, and whether they are left out until the next Reload */
+let ownFactories = []
+let isWithoutOwn = false
 
 const spoon = module.exports = {
     /**
@@ -151,11 +154,19 @@ function start() {
     }
     historyName = host.userName("state.json")
     kernel = kernelModule.create(host, { state: readState() })
-    host.restart = () => show(load())
+    // Without a word on the person's own plugins, as after a change in the settings window, they stay as they are.
+    host.restart = (withoutOwn = isWithoutOwn) => {
+        isWithoutOwn = withoutOwn
+        const problems = load()
+        // What names a command or a setting of theirs is a mistake now, which says nothing.
+        if (isWithoutOwn) host.alert("Command Layer: your own extensions are off. Reload brings them back")
+        else show(problems)
+    }
     // A profile whose folder went away must not write over the history of another one.
     const saveState = host.saveState
     host.saveState = (state) => { if (host.userName("state.json") === historyName) saveState?.(state) }
     host.entryKeys = () => entryKey ? [entryKey] : []
+    isWithoutOwn = false
     for (const factory of pluginFactories()) kernel.use(factory)
     const problems = load()
     watch()
@@ -214,8 +225,10 @@ function readState() {
 // those that `init.js` gives.
 function pluginFactories() {
     const factories = []
+    let shipped = 0
     const folders = [`${__dirname}/plugins`, `${host.userDir()}/plugins`]
     for (const folder of folders) {
+        shipped = factories.length
         for (const name of host.fs.list(folder).filter((file) => file.endsWith(".js")).sort()) {
             try {
                 const factory = requireFile(`${folder}/${name}`)
@@ -229,6 +242,7 @@ function pluginFactories() {
     }
     const given = /** @type {any[]} */ ([]).concat(spoon.plugins ?? [])
     for (const plugin of given) factories.push(typeof plugin === "function" ? plugin : () => plugin)
+    ownFactories = factories.slice(shipped)
     return factories
 }
 
@@ -246,7 +260,7 @@ function load() {
     const defaultSettings = isOfProfile ? host.readUserFile("settings.json", "") : undefined
     const keybindings = host.readUserFile("keybindings.json")
     lastSpoons = loadedSpoons()
-    const problems = kernel.start({ state, settings, defaultSettings, keybindings, plugins: host.spoons.withPlugin().map(({ plugin }) => plugin) })
+    const problems = kernel.start({ state, settings, defaultSettings, keybindings, without: isWithoutOwn ? ownFactories : [], plugins: isWithoutOwn ? [] : host.spoons.withPlugin().map(({ plugin }) => plugin) })
     bind()
     const schema = JSON.stringify(kernel.settingsSchema(), null, 2)
     // Beside the file that it is for, as that names it. Always in the person's folder too: without it there, this is the first start.

@@ -2,8 +2,9 @@
  * The launcher's own lists and commands. You can find each command by its name:
  *
  * - `Open Settings (JSON)` and `Open Keyboard Shortcuts (JSON)` open [your files](../configure/settings.md#files), and make them if they are not there. `Open Settings` opens the settings window.
- * - `Show Problems` lists the mistakes in your files and plugins.
+ * - `Show Problems` opens the list of the mistakes in your files and plugins, in the settings window.
  * - `Command Layer: Reload` reads your files again. For a change to a plugin or to `init.js`, run `Hammerspoon: Reload`.
+ * - `Command Layer: Reload without Your Own Extensions` leaves out the plugins in your folder, in `init.js` and of other Spoons. If a fault is gone then, one of them causes it. `Command Layer: Reload` brings them back.
  * - `Clear Search History` forgets the texts that you typed.
  * - `Show Home` opens **Home**, a list that leads to other lists. [You choose its rows](../configure/lists.md#home).
  *
@@ -17,6 +18,7 @@
  *
  * ## Changelog
  *
+ * - 0.7.0 (2027-01-02): `Show Problems` opens the settings window. `Reload without Your Own Extensions` shows if one of them is at fault.
  * - 0.6.2 (2027-01-02): Show Running Commands… lists what still runs, and stops one.
  * - 0.6.1 (2027-01-02): `cmd+shift+a` selects every row that is shown.
  * - 0.6.0 (2027-01-02): The prefix of Recent is `<`. It was `recent `.
@@ -30,7 +32,7 @@
  *
  * ## For keys and plugins of your own
  *
- * - The lists `root`, `commands`, `recent` and `home`, and `workbench.showHome`, `workbench.openSettings`, `workbench.openKeybindings`, `workbench.reload`, `workbench.showProblems`, `workbench.clearSearchHistory`.
+ * - The lists `root`, `commands`, `recent` and `home`, and `workbench.showHome`, `workbench.openSettings`, `workbench.openKeybindings`, `workbench.reload`, `workbench.reloadWithoutOwn`, `workbench.showProblems`, `workbench.clearSearchHistory`.
  */
 
 // The launcher's own pickers and keys, and the way to its files.
@@ -61,7 +63,7 @@ module.exports = (cl) => {
     })
 
     return {
-        name: "workbench", displayName: "Launcher", version: "0.6.2",
+        name: "workbench", displayName: "Launcher", version: "0.7.0",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
         categories: ["The Launcher"],
         needed: true,
@@ -82,7 +84,11 @@ module.exports = (cl) => {
             },
             {
                 id: "workbench.reload", title: "Reload", category: "Command Layer", icon: { symbol: "arrow.clockwise" },
-                run: () => cl.host.restart(),
+                run: () => cl.host.restart(false),
+            },
+            {
+                id: "workbench.reloadWithoutOwn", title: "Reload without Your Own Extensions", description: "Shows if one of them causes a fault. Reload brings them back.", category: "Command Layer", keywords: ["safe mode", "troubleshoot"], icon: { symbol: "arrow.clockwise.circle" },
+                run: () => cl.host.restart(true),
             },
             {
                 id: "workbench.clearSearchHistory", title: "Clear Search History", description: "Forgets the texts you typed.", category: "Command Layer", icon: { symbol: "trash" },
@@ -94,12 +100,12 @@ module.exports = (cl) => {
                 run: ({ entry }) => entry.cancel?.(),
             },
             {
-                id: "workbench.showProblems", title: "Show Problems", description: "Lists the mistakes in your files.", category: "Command Layer", keywords: ["errors", "warnings"], icon: { symbol: "exclamationmark.triangle" },
-                run: () => {
+                id: "workbench.showProblems", title: "Show Problems", description: "Shows the mistakes in your files and extensions, in the settings window.", category: "Command Layer", keywords: ["errors", "warnings"], icon: { symbol: "exclamationmark.triangle" },
+                run: async () => {
                     const problems = cl.getProblems()
-                    cl.alert(problems.length
-                        ? problems.map((problem) => `${problem.source}: ${problem.message}`).join("\n")
-                        : "No problems")
+                    if (!problems.length) { cl.alert("No problems"); return }
+                    // Where the window cannot open, they are still shown.
+                    if (!await cl.executeCommand("settingswindow.open", { page: "problems" })) cl.alert(problems.map((problem) => `${problem.source}: ${problem.message}`).join("\n"))
                 },
             },
         ],

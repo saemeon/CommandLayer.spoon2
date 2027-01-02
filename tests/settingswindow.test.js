@@ -60,6 +60,18 @@ describe("settings window", () => {
         assert.deepEqual(state().settings.find((entry) => entry.key === "demo.way").enum, ["a", "b"])
     })
 
+    it("opens at the problems, which are an alert where there is no window or no problem", async () => {
+        const { kernel, host, state } = launcher({ "settings.json": '{ "demo.size": "big" }' })
+        await kernel.executeCommand("workbench.showProblems")
+        assert.deepEqual([state().page, state().page, host.alerts], ["problems", undefined, []])
+        host.settingsWindow.open = () => false
+        await kernel.executeCommand("workbench.showProblems")
+        assert.match(host.alerts.at(-1), /^settings\.json: demo\.size/)
+        const clean = launcher()
+        await clean.kernel.executeCommand("workbench.showProblems")
+        assert.deepEqual([clean.state().page, clean.host.alerts], [undefined, ["No problems"]])
+    })
+
     it("shows the launcher's own key at the list it opens, and does not offer to change it", () => {
         const { list, send, texts } = launcher()
         assert.deepEqual(list("root").keys, [{ key: "cmd+space", global: true, fixed: true }])

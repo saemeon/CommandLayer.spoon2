@@ -1,6 +1,8 @@
 # Something does not work
 
-Look for what you see. The causes are in the order in which to check them. `Show Problems` comes first in any case: it lists every mistake in your files and plugins. It is also in the launcher's menu in the menu bar.
+Look for what you see. The causes are in the order in which to check them. `Show Problems` comes first in any case: it opens the list of every mistake in your files and plugins. It is also in the launcher's menu in the menu bar.
+
+If you have plugins of your own, run `Reload without Your Own Extensions`. If the fault is gone then, one of them causes it. `Command Layer: Reload` brings them back.
 
 ## Nothing happens on alt+space
 
