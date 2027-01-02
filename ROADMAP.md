@@ -221,6 +221,12 @@ Your own tasks, and what is filled in (2027-01-02):
 - [ ] a task of the type `open` with `dependsOn` a terminal task opens when the terminal is done, and not after ctrl+c there or a closed window
 - [ ] the form of an input with a default has the default in its field
 
+Secrets (2027-01-02):
+- [ ] the Keychain: macOS asks before it gives an entry; after Allow it is copied, and Maccy does not have it
+- [ ] Insert pastes the token into a text field, and the copy from before is back; in a password field it says that it is copied, and `cmd+v` works
+- [ ] Show Value, for a long value too: it can be read, and goes away
+- [ ] Proton Pass, with `proton-pass-cli` installed: sign in from the row, the list, an entry with several secrets; how long the list takes, and what it says when the session is locked
+
 Snippets in VS Code's form (2027-01-02):
 - [ ] the pages Tasks and Snippets in the settings window: change an entry, add one, and look at the file
 - [ ] a snippet with two gaps asks in one window, with the defaults in the fields, and the text lands in the app in front

@@ -2063,3 +2063,12 @@ Owner: "this would bring Your actions and Tasks closer together ? or unify them 
 ## [2027-01-02] finding | How VS Code quotes, orders and fills, read in the code of 1.151.1
 An argument is quoted only when a space outside quotes would take it apart. A dependency that fails stops the task. A variable of a snippet that VS Code does not know becomes a gap with its name in it. `/kebabcase` also takes `myHTTPFile2` apart.
 A terminal does not say when a program ends. The script therefore writes its exit code from a trap, also after ctrl+c and when the window is closed (`SIGHUP`); tried with zsh in the tests, not yet in Terminal and WezTerm.
+
+## [2027-01-02] revisit | Secrets of a password manager can be copied from the launcher
+Changes "they do not belong in a launcher" in `devdocs/features.md`. Owner: "if i have a github token or gitlab token, i sometimes need to copy it or paste it somewhere", "some people use keychain and some protonpass. we could support both", "cmd+k could offer show value". The password manager keeps the secrets and the launcher asks for one, so the rule to route to a tool holds. Not built: a store of our own, one-time codes, filling in a login.
+
+## [2027-01-02] done | The plugin Secrets (0.160.0)
+Proton Pass through `pass-cli`, the login keychain through `security`, and the token of `gh`. The rows have names only; a value is read after the pick, and is in no row, log or saved state. Insert lends the value to the clipboard (`host.clipboard.lend`) and puts back all forms of the copy from before.
+
+## [2027-01-02] finding | What the tools for secrets give
+`pass-cli item list --output json` has the passwords with the names, as the tests of Raycast's extension show; `lib/vaults.js` drops them while it reads. Its identifiers can begin with `-`, so they are given as `--item-id=…`. `security dump-keychain` without `-d` has names and no values. `find-generic-password -w` prints a password that is not ASCII as bare hexadecimal digits, which cannot be told from a password of such digits; `-g` marks it with `0x`. `hs.keychain` sees only what Hammerspoon stored itself. Not tried: `pass-cli` itself, which is not installed here, and a real password from the Keychain, as macOS asks the owner.

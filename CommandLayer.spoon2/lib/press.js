@@ -13,14 +13,16 @@ const RELEASE_TRIES = 40
  * while the plugin `secureinput` is on. `blocked` says what did not happen.
  * Bound to a key of its own, a command starts with that key's modifiers still down, and some
  * apps add them to the key: it waits for up to two seconds.
+ * `done` is told whether the key was pressed.
  * @param {any} cl
  */
 const pressing = (cl) => {
-    const press = (modifiers, key, blocked, ctx, seconds = 0.1, tries = RELEASE_TRIES) => cl.host.after(seconds, () => {
-        if (tries > 0 && cl.host.heldModifiers?.().length) { press(modifiers, key, blocked, ctx, RELEASE_SECONDS, tries - 1); return }
+    const press = (modifiers, key, blocked, ctx, done = (/** @type {boolean} */ _isPressed) => {}, seconds = 0.1, tries = RELEASE_TRIES) => cl.host.after(seconds, () => {
+        if (tries > 0 && cl.host.heldModifiers?.().length) { press(modifiers, key, blocked, ctx, done, RELEASE_SECONDS, tries - 1); return }
         const held = "secureInput" in ctx ? cl.host.secureInput() : null
         if (held) cl.alert(`${blocked}: Secure Input is on${held.app ? ` in ${held.app}` : ""}`)
         else cl.host.keyStroke(modifiers, key)
+        done(!held)
     })
     return press
 }

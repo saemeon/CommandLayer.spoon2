@@ -27,7 +27,7 @@ Nothing. The text is read on this Mac.
 
 ## More like this
 
-[Emoji](emoji.md) · [Large Type](largetype.md) · [Maccy](maccy.md) · [QR Code](qrcode.md) · [Read Aloud](say.md) · [Rewrite](rewrite.md) · [Selected Text](selection.md) · [Snippets](snippets.md) · [Text](text.md) · [Translate](translate.md)
+[Emoji](emoji.md) · [Large Type](largetype.md) · [Maccy](maccy.md) · [QR Code](qrcode.md) · [Read Aloud](say.md) · [Rewrite](rewrite.md) · [Secrets](secrets.md) · [Selected Text](selection.md) · [Snippets](snippets.md) · [Text](text.md) · [Translate](translate.md)
 
 ## For keys and plugins of your own
 

@@ -67,6 +67,7 @@
   "richchooser": {"version":"0.1.0","changed":"2027-01-02","code":"8b15631e5ccc"},
   "say": {"version":"0.1.0","changed":"2027-01-02","code":"19e4512e6764"},
   "screenshots": {"version":"0.1.0","changed":"2027-01-02","code":"02a838248b8f"},
+  "secrets": {"version":"0.1.0","changed":"2027-01-02","code":"310ebea5e588"},
   "secureinput": {"version":"0.1.0","changed":"2027-01-02","code":"0c6134c11978"},
   "selection": {"version":"0.1.0","changed":"2027-01-02","code":"154f9a4758d7"},
   "settingswindow": {"version":"0.2.0","changed":"2027-01-02","code":"0d23cd2de6a4"},

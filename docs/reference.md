@@ -61,6 +61,7 @@ The name is for `pickers` in `settings.json`.
 | Recent | `recent` | What you used last: projects, tabs, windows and apps. | [Launcher](plugins/workbench.md) |
 | Reminders | `reminders` | Your reminders that are not completed. A pick offers to complete one. | [Calendar](plugins/calendar.md) |
 | Screenshots | `screenshots` | The screenshots in the folder where macOS saves them, the latest first. | [Screenshots](plugins/screenshots.md) |
+| Secrets | `secrets` | The names of your secrets in Proton Pass and the Keychain | [Secrets](plugins/secrets.md) |
 | Shortcuts | `shortcuts` | The shortcuts of Apple's Shortcuts app. | [Shortcuts](plugins/shortcuts.md) |
 | Slack | `slack` | Your channels and the people of your Slack workspace. | [Slack](plugins/slack.md) |
 | Slack Messages | `slackMessages` | Searches the messages in Slack, the latest first. | [Slack](plugins/slack.md) |
