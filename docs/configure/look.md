@@ -34,6 +34,25 @@ This opens the launcher on the screen with the mouse, and always empty:
 - `quickOpen.showRowKeys`: `true` shows `cmd+1` to `cmd+0` on the first ten rows, in place of their own keys. The keys work also with `false` (default).
 - `quickOpen.compact`: `true` shows only the search field until you type, and `down` shows the list. `false` is the default.
 
+## The line below the rows
+
+With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), a line below the rows says what `return` does, and shows the key for the commands on the row. You can choose which commands it shows, and what it calls them:
+
+```json
+"quickOpen.footerCommands": [
+    "quickOpen.accept",
+    { "command": "files.revealInFinder", "title": "Show" },
+    { "command": "quickOpen.showActions", "title": "More" }
+]
+```
+
+- **An entry** is the id of a command, or an object with `command`, and with `title` and `args` if you want them. The page Keybindings of the settings window shows the id of each command.
+- **Its key** comes from [your keys](keys.md). A command without a key shows only its title. A click runs each of them.
+- **A command that cannot be used** on the highlighted row is left out, such as `files.revealInFinder` on an app.
+- **Without a title**, `quickOpen.accept` says what `return` does with the row, such as Open or Run.
+
+If the list is empty (default), the line stays as it is. A question, and the checkboxes of `Select Several`, always have their own line. `"richchooser.footer": false` leaves the line out. As with each setting, every [profile](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) can have its own.
+
 ## Your own colours
 
 `quickOpen.style` replaces parts of the theme, in lists, in tiles and in the display of Voice. All fields are optional.

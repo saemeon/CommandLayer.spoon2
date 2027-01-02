@@ -47,10 +47,10 @@ While the launcher is open, a key gives its command the highlighted row. If the 
 { "key": "shift+enter", "command": "-quickOpen.acceptInBackground" }
 ```
 
-`cmd+1` to `cmd+9` run one of the first nine rows, counted from the top of the list. `"quickOpen.showRowKeys": true` shows these keys on the rows. To give one of them another use, bind it in your file. This runs the tenth row with `cmd+0`:
+`cmd+1` to `cmd+9`, and `cmd+0`, pick one of the first ten rows, counted from the top of the list. `"quickOpen.showRowKeys": true` shows these keys on the rows. To give one of them another use, bind it in your file. This lists files with `cmd+0`:
 
 ```json
-{ "key": "cmd+0", "command": "quickOpen.accept", "args": { "index": 9 } }
+{ "key": "cmd+0", "command": "quickOpen", "args": { "picker": "files" } }
 ```
 
 Most keys that edit your text, such as `delete`, stay with the search field. Four can also have a command, which they run only when the field has no use for them:

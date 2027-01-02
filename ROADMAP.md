@@ -218,11 +218,12 @@ Profiles (2027-01-02):
 - [ ] Delete Profile… on a test profile: it is in the Trash, and Default is active
 
 The window (2027-01-02):
-- [ ] the line below the rows, in `large` and the other layouts: its look, and a click on Actions and on the action of return
+- [ ] the line below the rows, in `large` and the other layouts: its look, and a click on Commands and on what return does
 - [ ] grey letters after `~/Doc`, in line with the text, and `tab` adds them; no message about tab in the console
-- [ ] the right arrow with a real keyboard: at the end of the text it opens the actions, in the middle and held down it moves the cursor
+- [ ] the right arrow with a real keyboard: at the end of the text it opens the commands on the row, in the middle and held down it moves the cursor
 - [ ] the selection mode with a real keyboard and RichChooser 0.27: `cmd+shift+s`, return and a click tick without a flicker, typing in between, `cmd+k`, escape; "Quit" asks with checkboxes and `cmd+return` is the answer
-- [ ] `quickOpen.showRowKeys`: ⌘1 to ⌘9 on the rows, and a key picks the row with its number
+- [ ] `quickOpen.showRowKeys`: ⌘1 to ⌘0 on the rows, and a key picks the row with its number, also in a chooser of your own with `rowKeys` (RichChooser 0.28), where it ticks a checkbox
+- [ ] `quickOpen.footerCommands` with two commands and a title: the line, a click, and the setting in the settings window
 
 Secrets (2027-01-02):
 - [ ] the Keychain: macOS asks before it gives an entry; after Allow it is copied, and Maccy does not have it

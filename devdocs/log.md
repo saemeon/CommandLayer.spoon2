@@ -2314,3 +2314,10 @@ Owner: "maybe not with tab selects, but rather with that one can maybe change in
 - The button for escape says "Cancel" and not "Done", as the ticks are forgotten.
 - The checkbox is RichChooser's (0.27.0), as any list can use it; what is ticked is the kernel's. Return leaves the list open through `onInvalid` of Hammerspoon's chooser.
 - A panel of keys takes one answer, as it has no key to end with.
+
+## [2027-01-02] done | cmd+0 for the tenth row, and commands of your own in the line below the rows (0.175.0)
+Owner: "we could make it an option also in RichChooser ?", then "Build it"; "Make the words and keys in the hint line a setting too? -> yes".
+- RichChooser 0.28.0 has `rowKeys` for a chooser of your own. The launcher keeps `quickOpen.showRowKeys`, as its keys are in `keybindings.json`.
+- `quickOpen.footerCommands` belongs to the launcher and not to RichChooser, as it names commands, and the keys come from `keybindings.json`. So a changed key is right in the line too, and nobody writes a key twice.
+- A command that does not take the highlighted row is left out. A question and the selection mode keep their own line, since it says how to end them.
+- A click on a button now goes the way of a key (`perform()`), so each command of the launcher works there.

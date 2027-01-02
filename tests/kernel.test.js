@@ -98,7 +98,7 @@ describe("the keywords of a command", () => {
     })
 })
 
-describe("the keys cmd+1 to cmd+9", () => {
+describe("the keys cmd+1 to cmd+0", () => {
     const ran = []
     const list = () => ({
         name: "list", commands: [{ id: "list.go", title: "Go To…", args: { place: { kind: "place" } }, run: ({ place }) => { ran.push(place.label) } }, { id: "list.mark", title: "Mark", args: { place: { kind: "place", canPickMany: true } }, run: () => {} }],
@@ -126,12 +126,17 @@ describe("the keys cmd+1 to cmd+9", () => {
         kernel.press("cmd+9")
         await tick()
         assert.deepEqual([host.visible, ran], [false, ["Place 09"]])
+        kernel.enter({ picker: "places" })
+        await tick()
+        kernel.press("cmd+0")
+        await tick()
+        assert.deepEqual([host.visible, ran], [false, ["Place 09", "Place 10"]])
     })
 
     it("are shown on the rows when a person wants it, without one that has another use", async () => {
         const keys = ({ host }) => host.view.rows.map(({ keybinding }) => keybinding?.join(""))
         assert.deepEqual(keys(await opened()), Array(11).fill(undefined))
-        const mine = JSON.stringify([{ key: "cmd+2", command: "list.mark" }, { key: "cmd+0", command: "quickOpen.accept", args: { index: 9 } }])
+        const mine = JSON.stringify([{ key: "cmd+2", command: "list.mark" }])
         assert.deepEqual(keys(await opened({ "quickOpen.showRowKeys": true }, mine)), ["⌘1", undefined, "⌘3", "⌘4", "⌘5", "⌘6", "⌘7", "⌘8", "⌘9", "⌘0", undefined])
     })
 
@@ -154,6 +159,62 @@ describe("the keys cmd+1 to cmd+9", () => {
         host.presenter.onButton("quickOpen.accept", 0)
         await tick()
         assert.equal(host.visible, false)
+    })
+})
+
+describe("the setting quickOpen.footerCommands", () => {
+    const ran = []
+    const list = () => ({
+        name: "list", commands: [
+            { id: "list.go", title: "Go To…", args: { place: { kind: "place" } }, run: ({ place }) => { ran.push(place.label) } },
+            { id: "list.mark", title: "Mark…", args: { place: { kind: "place", when: "label != 'Rome'" } }, run: ({ place }) => { ran.push(`mark ${place.label}`) } },
+            { id: "list.say", title: "Say", args: { word: {} }, run: ({ word }) => { ran.push(word) } },
+            { id: "list.never", title: "Never", when: "config.list.x", run: () => {} },
+        ],
+        sources: { "list.places": { mode: "list", kinds: ["place"], rows: () => ["Oslo", "Rome"].map((label) => ({ kind: "place", id: label, label, command: "list.go", enabled: true })) } },
+        pickers: [{ name: "places", title: "Places", sources: ["list.places"] }],
+    })
+    const opened = async (footer, keybindings = []) => {
+        ran.length = 0
+        const made = setup([plugin("workbench"), list], { settings: JSON.stringify({ "quickOpen.footerCommands": footer }), keybindings: JSON.stringify(keybindings) })
+        made.host.presenter.drawsFooter = true
+        made.kernel.enter({ picker: "places" })
+        await tick()
+        return { ...made, said: (index = 0) => made.host.view.footer(index).buttons.map(({ label, keys }) => [label, ...keys].join(" ")) }
+    }
+
+    it("gives the commands, their titles and the keys they have now", async () => {
+        const { said, problems } = await opened(["quickOpen.accept", { command: "list.mark" }, { command: "list.say", title: "Hi", args: { word: "hi" } }, { command: "quickOpen.showActions", title: "More" }],
+            [{ key: "cmd+m", command: "list.mark" }, { key: "cmd+j", command: "list.say", args: { word: "hi" } }, { key: "cmd+i", command: "list.say", args: { word: "no" } }])
+        assert.deepEqual([said(), problems], [["Go To ↩", "Mark ⌘ M", "Hi ⌘ J", "More ⌘ K"], []])
+    })
+    it("leaves out what cannot be used on the row or now", async () => {
+        const { said } = await opened(["quickOpen.accept", "list.mark", "list.never"])
+        assert.deepEqual([said(0), said(1)], [["Go To ↩", "Mark"], ["Go To ↩"]])
+    })
+    it("runs the command of a clicked button, with its arguments or for the row", async () => {
+        const { host, kernel, said } = await opened([{ command: "quickOpen.accept", title: "Travel" }, "list.mark", { command: "list.say", args: { word: "hi" } }, "quickOpen.selectNext", "quickOpen.showActions"])
+        const click = async (place) => { host.presenter.onButton(host.view.footer(0).buttons[place].id, 0); await tick() }
+        assert.equal(said()[0], "Travel ↩")
+        await click(3)
+        assert.equal(host.selected, 1, "a control of the launcher works too")
+        for (const place of [0, 1, 2]) {
+            await click(place)
+            if (!host.visible) { kernel.enter({ picker: "places" }); await tick() }
+        }
+        assert.deepEqual(ran, ["Oslo", "mark Oslo", "hi"])
+        await click(4)
+        assert.ok(!said().some((label) => label.startsWith("Commands")), "the commands on a row have none of their own here")
+    })
+    it("keeps the line of the selection mode, which says how to end it", async () => {
+        const { said, kernel } = await opened(["list.mark"])
+        kernel.press("shift+cmd+s")
+        assert.deepEqual(said(), ["Select ↩", "Commands ⌘ K", "Cancel esc"])
+    })
+    it("names a command that does not exist, and leaves it out", async () => {
+        const { said, problems } = await opened(["quickOpen.accept", { command: "list.gone", title: "Gone" }])
+        assert.deepEqual(said(), ["Go To ↩"])
+        assert.deepEqual(problems.map(({ message }) => message), ['quickOpen.footerCommands, entry 2: there is no command "list.gone"'])
     })
 })
 

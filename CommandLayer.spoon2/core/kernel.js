@@ -821,10 +821,10 @@ function create(host, options = {}) {
 
     // The newest key of a command that works now. What a condition asks of the row or the list
     // is not known here, so such a key is shown.
-    function firstChord(id, test) {
+    function firstChord(id, test, args = undefined) {
         const ofRow = (key) => ["viewItem", "activePicker", "hasQuery"].includes(key) || contextKeys.get(key)?.item
         const works = (clause) => when.evaluate(clause, test) || when.keys(clause).some(ofRow)
-        const found = keybindings.findLast((entry) => entry.command === id && entry.args === undefined && works(entry.when))
+        const found = keybindings.findLast((entry) => entry.command === id && JSON.stringify(entry.args) === JSON.stringify(args) && works(entry.when))
         return found?.chord
     }
 
@@ -1272,12 +1272,37 @@ function create(host, options = {}) {
     // Whether its rows have a checkbox, and return ticks one. A panel of keys has no way to say that one is done.
     const isSelecting = (level) => Boolean(level?.selecting) && !active.keysOnly
 
+    /** The commands that the person wants below the rows, each with the `id` of its button. */
+    const footerCommands = () => settings["quickOpen.footerCommands"]
+        .map((entry) => typeof entry === "string" ? { command: entry } : entry)
+        .filter(({ command }) => commands.has(command))
+        .map((entry) => ({ ...entry, id: entry.args ? `${entry.command} ${JSON.stringify(entry.args)}` : entry.command }))
+
+    // Whether a command below the rows can do something now: one that takes an item has to take this one.
+    function worksOn({ command: id, args = {} }, level, row) {
+        if (id === "quickOpen.showActions" && level.actions) return false
+        const command = commands.get(id)
+        const ctx = session?.ctx
+        const items = Object.entries(command.args ?? {}).filter(([name, spec]) => (spec.kind || spec.when) && !(name in args))
+        return when.evaluate(command.when, lookup(ctx, row)) && (!items.length || items.some(([, spec]) => accepts(spec, row, ctx)))
+    }
+
+    function footerButton({ id, command, title, args }, level, row) {
+        const isAccept = id === "quickOpen.accept"
+        const chord = isAccept ? "enter" : firstChord(command, lookup(session?.ctx, row), args)
+        const own = isAccept ? accepting(level, row) : command === "quickOpen.showActions" ? "Commands" : commands.get(command).title.replace(/…$/, "")
+        return { id, label: title ?? own, keys: chord ? signs(chord) : [] }
+    }
+
     /** What stands below the rows: which list it is or how many are selected, and the keys that help now. */
     function footerOf(level, index) {
         const row = level.shown[index]
         const isFirst = level.spec.name === settings["quickOpen.defaultPicker"]
         const text = isSelecting(level) || level.picked.size ? `${level.picked.size} selected` : isFirst ? "" : level.spec.title ?? ""
         if (!row || row.enabled === false) return { text, buttons: [] }
+        // A question and the selection mode keep their own line, as it says how to end them.
+        const wanted = level.answering || isSelecting(level) ? [] : footerCommands()
+        if (wanted.length) return { text, buttons: wanted.filter((entry) => worksOn(entry, level, row)).map((entry) => footerButton(entry, level, row)) }
         const more = level.actions || level.answering ? undefined : firstChord("quickOpen.showActions", lookup(session?.ctx))
         const actions = more ? [{ id: "quickOpen.showActions", label: "Commands", keys: signs(more) }] : []
         if (isSelecting(level)) return { text, buttons: [
@@ -1507,7 +1532,7 @@ function create(host, options = {}) {
             if (!row || !session.resolve) return
             if (id === "quickOpen.accept") acceptRow(index)
             else if (id === ACCEPT_SELECTED) settle({ type: "pick", row, text: session?.level?.text })
-            else settle({ type: "key", entry: { command: id }, row })
+            else perform(footerCommands().find((entry) => entry.id === id) ?? { command: id }, row)
         }
         active.onDismiss = (reason) => {
             if (reason !== "away" && leaveSelection(session?.level)) { settle({ type: "redraw" }); return }
@@ -2152,6 +2177,47 @@ function create(host, options = {}) {
         }
     }
 
+    /** Runs the command of a key or of a button in the open launcher, for the highlighted row. */
+    function perform(entry, row) {
+        const level = session.level
+        const step = { "quickOpen.selectNext": 1, "quickOpen.selectPrevious": -1 }[entry.command]
+        const highlight = (index) => { level.view = { ...level.view, selected: index }; active.update(level.view) }
+        if (step && level?.view && session.resolve) {
+            const count = level.view.rows.length
+            highlight(count ? (active.highlighted() + step + count) % count : 0)
+        } else if (entry.command === "quickOpen.toggleSelection") {
+            if (!session.resolve || !row || row.enabled === false || active.keysOnly) return
+            const index = active.highlighted()
+            if (!togglePicked(level, row)) { if (!level.actions) host.alert(`No command takes several of these: ${row.label}`); return }
+            level.selecting = true
+            draw(level, false)
+            highlight(Math.min(index + 1, level.shown.length - 1))
+        } else if (entry.command === SELECTION_MODE && session.resolve && !level.actions) {
+            toggleSelectionMode(level)
+            draw(level, false)
+        } else if (entry.command === "quickOpen.showPreviousInput") {
+            const text = session.resolve ? previousInput(level) : null
+            if (text !== null) {
+                level.query = level.recalled = text
+                draw(level, true)
+            }
+        } else if (entry.command === "quickOpen.complete") {
+            const text = session.resolve ? completionOf(level, row) : null
+            if (text !== null) {
+                level.query = text
+                draw(level, true)
+            }
+        } else if (entry.command === "quickOpen.showRows") {
+            level.expanded = true
+            redraw()
+        } else if (entry.command === "quickOpen.accept") {
+            acceptRow(entry.args?.index)
+        } else if (!step) {
+            // While a question's command runs, the launcher takes no key.
+            settle({ type: "key", entry, row })
+        }
+    }
+
     /**
      * Handles a pressed chord.
      * @param {string} key The chord, in any spelling
@@ -2175,43 +2241,7 @@ function create(host, options = {}) {
             return true
         }
         if (session) {
-            const level = session.level
-            const step = { "quickOpen.selectNext": 1, "quickOpen.selectPrevious": -1 }[entry.command]
-            const highlight = (index) => { level.view = { ...level.view, selected: index }; active.update(level.view) }
-            if (step && level?.view && session.resolve) {
-                const count = level.view.rows.length
-                highlight(count ? (active.highlighted() + step + count) % count : 0)
-            } else if (entry.command === "quickOpen.toggleSelection") {
-                if (!session.resolve || !row || row.enabled === false || active.keysOnly) return true
-                const index = active.highlighted()
-                if (!togglePicked(level, row)) { if (!level.actions) host.alert(`No command takes several of these: ${row.label}`); return true }
-                level.selecting = true
-                draw(level, false)
-                highlight(Math.min(index + 1, level.shown.length - 1))
-            } else if (entry.command === SELECTION_MODE && session.resolve && !level.actions) {
-                toggleSelectionMode(level)
-                draw(level, false)
-            } else if (entry.command === "quickOpen.showPreviousInput") {
-                const text = session.resolve ? previousInput(level) : null
-                if (text !== null) {
-                    level.query = level.recalled = text
-                    draw(level, true)
-                }
-            } else if (entry.command === "quickOpen.complete") {
-                const text = session.resolve ? completionOf(level, row) : null
-                if (text !== null) {
-                    level.query = text
-                    draw(level, true)
-                }
-            } else if (entry.command === "quickOpen.showRows") {
-                level.expanded = true
-                redraw()
-            } else if (entry.command === "quickOpen.accept") {
-                acceptRow(entry.args?.index)
-            } else if (!step) {
-                // While a question's command runs, the launcher takes no key.
-                settle({ type: "key", entry, row })
-            }
+            perform(entry, row)
             return true
         }
         if (entry.command === "quickOpen") enter(entry.args ?? {})
