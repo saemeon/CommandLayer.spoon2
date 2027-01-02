@@ -1,13 +1,43 @@
 # AGENTS.md
 
-This repository holds Spoons (plugins) for Hammerspoon 2, a macOS automation app scripted in JavaScript, plus tooling that lints them and generates the reference and the website.
+This repository has Command Layer, a keyboard launcher for macOS. It is one Spoon for Hammerspoon 2, `CommandLayer.spoon2`, with its plugins, its tests and the tools that make its website. A **plugin** here is a file in `CommandLayer.spoon2/plugins/` that runs inside the launcher. A **Spoon** is a package for Hammerspoon.
 
-Before working on a Spoon or the tooling, read the skill in [`.agents/skills/hammerspoon2-spoons/SKILL.md`](.agents/skills/hammerspoon2-spoons/SKILL.md). It points to the Hammerspoon 2 Spoons guide, which explains how Spoons work, and describes the conventions this repository's tooling expects on top of it.
+## Where things are
 
-The short version:
+| Path | What it has |
+|---|---|
+| `CommandLayer.spoon2/core/` | the kernel, without Hammerspoon |
+| `CommandLayer.spoon2/host/` | everything that calls Hammerspoon's `hs` |
+| `CommandLayer.spoon2/plugins/`, `lib/` | one file for each plugin, and helpers that they share |
+| `docs/write/reference.md` | the contract between the kernel and its plugins. Search it, as it is long |
+| `docs/write/contributing.md` | how to work here, how to write a test, and which page has what |
+| `docs/write/style.md` | the style of the documentation and of the comments in plugins |
+| `devdocs/design.md`, `devdocs/log.md` | the reasons, and the decisions by date |
 
-- Each Spoon is a `Name.spoon2` directory with a `spoon.json` and an `init.js`, plus an `init.d.ts` built by `npm run build`. A Spoon written in TypeScript has an `init.ts`, and its `init.js` is built from it: edit `init.ts`, never its `init.js`. `Example.spoon2` shows the expected layout, and `TypeScriptExample.spoon2` the layout of one written in TypeScript. If they've been deleted, the template's copies are at https://github.com/Hammerspoon/Spoons2Template/tree/main/Example.spoon2 and https://github.com/Hammerspoon/Spoons2Template/tree/main/TypeScriptExample.spoon2.
-- `init.js` starts with a `/** */` overview comment with an `@example`, and every export has its own `/** */` comment. The website's page on the options is generated from them.
-- After changing a Spoon, bump its `version`, then run `npm run build`, `npm run lint`, `npm run typecheck` and `npm run versions`, and commit the files that `npm run build` and `npm run versions` changed.
-- Update the documentation in the same commit as the change it describes. `docs/write/contributing.md` says which file holds what.
-- Check every `hs.*` API you use against `types/hammerspoon.d.ts` (`npm run types` downloads it). Hammerspoon 2's API is not Hammerspoon 1's.
+## Rules
+
+- `core/` never touches `hs`. What does is in `host/`.
+- The kernel names no plugin, list or kind of item.
+- A plugin contributes only through its declaration, and everything it does is a command run by id. It calls a tool that does the work.
+- A mistake in a user's file is shown to the user, and not only logged.
+- Check every `hs.*` call against `types/hammerspoon.d.ts`, which `npm run types` downloads. Hammerspoon 2's API is not Hammerspoon 1's.
+- A bug fix has a test that fails without it.
+- What a user or a plugin author notices goes into the documentation in the same commit. `docs/write/contributing.md` says on which page.
+- A change to the code of a shipped plugin raises its `version` and adds a line under `## Changelog` in the comment at the top of its file. A change to the Spoon raises `version` in `CommandLayer.spoon2/spoon.json`.
+- Text is in British English. Titles, settings and ids are American, as in VS Code.
+
+## After a change
+
+```sh
+npm run build      # makes init.d.ts
+npm run versions   # notes the versions of the plugins
+npm run lint
+npm run typecheck
+npm test           # the kernel and all plugins on a fake host; no Mac is needed
+```
+
+Commit the files that `build` and `versions` change. The tests load the Spoons of Spoons2 from a clone beside this one, or from the folder in the variable `SPOONS2`.
+
+`npm run test:app` and `npm run test:keys` need the running Hammerspoon 2 of a user, and the second one takes the keyboard. Run them only if the user asks you to. Never run `hs2` otherwise. What has to be seen on the screen, only the user can check: say what that is.
+
+If you change `init.js`, `spoon.json` or the tools that came with the Spoon template, read [the skill for Spoons](.agents/skills/hammerspoon2-spoons/SKILL.md) first.
