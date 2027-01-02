@@ -6,6 +6,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): When Spotlight cannot search for the screenshots, a row says why.
  * - 0.1.1 (2027-01-02): Removes its small pictures when the launcher loads again.
  *
  * ## For keys and plugins of your own
@@ -22,6 +23,7 @@
 const { nameOf, parentOf, withoutSlash } = require("../lib/paths.js")
 const { pressing } = require("../lib/press.js")
 const { parseRecent } = require("../lib/spotlight.js")
+const { failedRow, reasonOf } = require("../lib/failed.js")
 
 // By bundle id: the app has lived in more than one folder.
 const BUNDLE = "com.apple.screenshot.launcher"
@@ -40,12 +42,13 @@ function plugin(cl) {
         return withoutSlash(cl.host.expand(code === 0 && stdout.trim() || "~/Desktop"))
     }
 
+    /** @returns {Promise<{ paths: string[], failed?: any }>} `failed` is what mdfind ended with when it could not search */
     async function latest(signal) {
         const folder = await folderOf()
-        const { code, stdout, stderr } = await cl.exec("/usr/bin/mdfind", ["-onlyin", folder, "-attr", "kMDItemFSCreationDate", QUERY], { signal })
-        if (signal?.aborted) return []
-        if (code !== 0) { cl.log("error", `mdfind: ${stderr}`); return [] }
-        return parseRecent(stdout, "kMDItemFSCreationDate").filter((path) => parentOf(path) === folder).slice(0, cl.setting("limit"))
+        const result = await cl.exec("/usr/bin/mdfind", ["-onlyin", folder, "-attr", "kMDItemFSCreationDate", QUERY], { signal })
+        if (signal?.aborted) return { paths: [] }
+        if (result.code !== 0) { cl.log("error", `mdfind: ${result.stderr}`); return { paths: [], failed: result } }
+        return { paths: parseRecent(result.stdout, "kMDItemFSCreationDate").filter((path) => parentOf(path) === folder).slice(0, cl.setting("limit")) }
     }
 
     // The small pictures, by path. Their folder goes when the launcher loads again.
@@ -63,7 +66,8 @@ function plugin(cl) {
     }
 
     async function rows(query, ctx, signal) {
-        const paths = await latest(signal)
+        const { paths, failed } = await latest(signal)
+        if (failed) return [failedRow("The screenshots could not be searched", failed)]
         const missing = paths.filter((path) => !small.has(path))
         if (missing.length) drawSmall(missing)
         return paths.map((path) => ({
@@ -73,8 +77,8 @@ function plugin(cl) {
     }
 
     async function pasteLatest() {
-        const [path] = await latest()
-        if (!path) { cl.alert(`No screenshot found in ${short(await folderOf())}`); return undefined }
+        const { paths: [path], failed } = await latest()
+        if (!path) { cl.alert(failed ? `The screenshots could not be searched\n${reasonOf(failed)}` : `No screenshot found in ${short(await folderOf())}`); return undefined }
         return cl.executeCommand("system.paste", { paths: [path] })
     }
 
@@ -85,7 +89,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "screenshots", displayName: "Screenshots", version: "0.1.1",
+        name: "screenshots", displayName: "Screenshots", version: "0.1.2",
         description: "Takes screenshots with macOS's own tools, lists those you have with their pictures, and pastes the latest one.",
         categories: ["The Mac", "Files and Folders"],
         permissions: { "Control of Other Apps": "to press macOS's own shortcuts and to paste" },
