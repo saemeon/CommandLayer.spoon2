@@ -44,7 +44,6 @@ const TOOLS = {
         keybindings: [
             ALT_SPACE, OPEN_SETTINGS, ...reveal("cmd+enter"),
             { key: "space", command: "quickOpen", args: { picker: "files" }, when: "activePicker == 'root'" },
-            { key: "cmd+y", command: "files.quickLook", when: isFile },
             { key: "alt+cmd+c", command: "quickOpen", args: { picker: "maccy.history" }, global: true },
         ],
     },

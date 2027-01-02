@@ -21,6 +21,8 @@ These work while the launcher is open:
 | `up`, in the empty field | Brings back a text from before |
 | `cmd+shift+p`, `cmd+o` | Lists the commands |
 | `cmd+p` | Lists the files |
+| `cmd+down`, `cmd+up` | On a folder or a file: goes into the folder, and up again |
+| `cmd+y` | Quick Look of a file or a folder |
 | `cmd+r` | Lists recent projects, tabs, windows and apps |
 | `cmd+.` | Shows commands for the page, the selected text, the open document and the window in front |
 | `cmd+shift+k` | Sends the text you typed to a command |

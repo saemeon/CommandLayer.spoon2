@@ -9,6 +9,16 @@
  * press down
  * ```
  *
+ * These keys are those of Finder:
+ *
+ * | Key | On a row |
+ * |---|---|
+ * | `cmd+down` | Lists what is in the folder |
+ * | `cmd+up` | Goes one folder up. On a file that you found by its name, lists the folder that it is in |
+ * | `cmd+y` | `Quick Look` |
+ *
+ * They work in every list with files or folders, such as Recent. What is in the folder is then shown in **Files**.
+ *
  * Files and folders that you opened with the launcher come first among those found, in the order of `ranking.usage`: by default, the one you used last. The others follow in Spotlight's order. `"files.usedFirst": false` switches this off.
  *
  * For this, the launcher keeps the path of what you pick in `state.json`, as it does for every row. The file stays on your Mac and has the last 3000 uses at most. `Reset Ranking`, with `cmd+k` on a file, forgets it, and `Run without History` does not keep it. Files that you open in Finder or another app do not count.
@@ -69,6 +79,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.0 (2027-01-02): `cmd+down` goes into a folder, `cmd+up` out of it, and `cmd+y` is Quick Look. An empty folder says so.
  * - 0.3.0 (2027-01-02): Files that you opened with the launcher come first in the search.
  * - 0.2.3 (2027-01-02): Copying says "Copied".
  * - 0.2.2 (2027-01-02): When Spotlight cannot search, a row says why.
@@ -81,7 +92,7 @@
  *
  * - Kinds of rows: `file`, `folder` (with `path`; `paths` when several), `template`.
  * - Context keys: `finderSelection`, `finderFolder` (Finder's front window), `openDocument` (the file in the window in front, not in Finder), `currentFile` (the first of `finderSelection` and `openDocument`, for a command that leaves the file as it is).
- * - With `{ target }`, a file or a folder: `files.open`, `files.quickLook`, `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.compress`.
+ * - With `{ target }`, a file or a folder: `files.open`, `files.quickLook`, `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.compress`, `files.goIntoFolder`, `files.goUp`.
  * - `files.rename` with `{ target, name }`, `files.moveTo` with `{ target, folder }`, `files.newFolder` and `files.newFile` with `{ folder, name }`.
  * - `files.newFileFromTemplate` with `{ template, folder, name }`, where `template` is an item or the name of a file in the folder of templates.
  * - `files.showNewest` with `{ folder }` opens the list `files.newest`. `files.openTemplates` and `files.openLatestDownload` take nothing.
@@ -96,6 +107,8 @@ const { fillWhole } = require("../lib/fill.js")
 const { nameOf, parentOf, pathsOf, withoutSlash } = require("../lib/paths.js")
 const { parseRecent } = require("../lib/spotlight.js")
 const { failedRow } = require("../lib/failed.js")
+
+const IS_FILE = "viewItem == 'file' || viewItem == 'folder' || viewItem == 'project'"
 
 // The folders that macOS has a switch for, by app. What else it guards needs Full Disk Access.
 const ASKED_FOR = ["~/Desktop", "~/Documents", "~/Downloads", "~/Library/Mobile Documents", "~/Library/CloudStorage", "/Volumes"]
@@ -453,21 +466,26 @@ function plugin(cl) {
         const fits = (each) => each.toLowerCase().startsWith(start.toLowerCase()) && (start.startsWith(".") || !each.startsWith("."))
         const exactFirst = (a, b) => Number(b === start) - Number(a === start)
         // The path as it was typed, so that ~ stays. A folder ends in a slash, as what is in it comes next.
-        const completed = (found) => start ? { ...found, completion: `${name.slice(0, name.length - start.length)}${nameOf(found.path)}${found.kind === "folder" ? "/" : ""}` } : found
+        // `inFolder` says that a row stands for a place in this folder, for the way up.
+        const completed = (found) => ({ ...withCompletion(found), inFolder: withoutSlash(folder) })
+        const withCompletion = (found) => start ? { ...found, completion: `${name.slice(0, name.length - start.length)}${nameOf(found.path)}${found.kind === "folder" ? "/" : ""}` } : found
         const limit = cl.setting("searchLimit")
+        // An empty folder is a row too, so that the keys work from there.
+        const orEmpty = (rows) => rows.length || start || !cl.host.fs.isDirectory(withoutSlash(folder)) ? rows : [completed({ ...row(withoutSlash(folder), "folder"), description: "Nothing in this folder" })]
         if (order === "name" && !onlyFolders) {
             const names = cl.host.fs.list(folder)
-            if (!names.length) return refusedRows(withoutSlash(folder), signal)
-            return names.filter(fits).sort((a, b) => exactFirst(a, b) || a.localeCompare(b)).slice(0, limit).map((each) => completed(rowAt(folder + each, line)))
+            if (!names.length) return refusedRows(withoutSlash(folder), signal).then(orEmpty)
+            return orEmpty(names.filter(fits).sort((a, b) => exactFirst(a, b) || a.localeCompare(b)).slice(0, limit).map((each) => completed(rowAt(folder + each, line))))
         }
-        return listed(folder, signal).then((entries) => !entries.length && !signal?.aborted ? refusedRows(withoutSlash(folder), signal) : entries.filter((each) => fits(each.name) && (!onlyFolders || each.kind === "folder"))
+        return listed(folder, signal).then((entries) => !entries.length && !signal?.aborted ? refusedRows(withoutSlash(folder), signal).then(orEmpty) : orEmpty(entries.filter((each) => fits(each.name) && (!onlyFolders || each.kind === "folder"))
             .sort((a, b) => exactFirst(a.name, b.name) || (order === "name" ? a.name.localeCompare(b.name) : 0))
-            .slice(0, limit).map((each) => completed(each.kind === "folder" ? row(folder + each.name, "folder") : rowAt(folder + each.name, line))))
+            .slice(0, limit).map((each) => completed(each.kind === "folder" ? row(folder + each.name, "folder") : rowAt(folder + each.name, line)))))
     }
 
+    const showFolder = (path, picker = "files") => cl.executeCommand("quickOpen", { picker, query: path === "/" ? path : short(`${path}/`) })
+
     function showNewest({ folder }) {
-        const path = withoutSlash(folder.path ?? cl.host.expand(folder))
-        return cl.executeCommand("quickOpen", { picker: "files.newest", query: path === "/" ? path : `${short(path)}/` })
+        return showFolder(withoutSlash(folder.path ?? cl.host.expand(folder)), "files.newest")
     }
 
     async function finderSelection() {
@@ -518,7 +536,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.3.0",
+        name: "files", displayName: "Files", version: "0.4.0",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },
@@ -556,6 +574,14 @@ function plugin(cl) {
                 id: "files.showNewest", title: "Show Newest in Folder", category: "File", keywords: ["latest", "recent", "date", "sort"], icon: { symbol: "clock" },
                 args: { folder: { ...inFolder, kind: ["folder", "project"], pick: "files.folders", placeholder: "Which folder" } },
                 run: showNewest,
+            },
+            {
+                id: "files.goIntoFolder", title: "Go into Folder", category: "File", icon: { symbol: "arrow.down" }, palette: false,
+                args: { target: { kind: ["folder", "project"], pick: "files.folders", placeholder: "Which folder" } }, run: ({ target: item }) => showFolder(withoutSlash(item.path)),
+            },
+            {
+                id: "files.goUp", title: "Go to Enclosing Folder", category: "File", icon: { symbol: "arrow.up" }, palette: false,
+                args: { target: { kind: ["file", "folder", "project"], pick: "files", placeholder: "The folder of what" } }, run: ({ target: item }) => showFolder(parentOf(item.inFolder ?? item.path)),
             },
             {
                 id: "files.newFolder", title: "New Folder…", category: "File", keywords: ["directory", "make"], icon: { symbol: "folder.badge.plus" },
@@ -599,7 +625,12 @@ function plugin(cl) {
             { name: "files.newest", palette: false, description: "What is in a folder, the one changed last first. Show Newest in Folder opens it.", title: "Newest in Folder", placeholder: "Path of a folder", empty: "Nothing in this folder" },
             { name: "files.downloads", description: "What came into your Downloads folder, the latest first.", title: "Downloads", placeholder: "The latest downloads", empty: "No downloads", order: "given" },
         ],
-        keybindings: [{ key: "cmd+p", command: "quickOpen", args: { picker: "files", query: "" } }],
+        keybindings: [
+            { key: "cmd+p", command: "quickOpen", args: { picker: "files", query: "" } },
+            { key: "cmd+down", command: "files.goIntoFolder", when: "viewItem == 'folder' || viewItem == 'project'" },
+            { key: "cmd+up", command: "files.goUp", when: IS_FILE },
+            { key: "cmd+y", command: "files.quickLook", when: IS_FILE },
+        ],
         context: {
             // What is selected in Finder, or its front folder; only while Finder is in front.
             finderSelection: { when: "frontmostAppID == 'com.apple.finder'", get: finderSelection },
