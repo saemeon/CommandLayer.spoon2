@@ -239,7 +239,8 @@ All of this is built and tested by script. What a script can see is not in this 
 - [ ] **Colors** after a pick with the Spoon ColorPicker
 - [ ] Read Aloud and Stop Reading
 - [ ] Start Dictation with the cursor in a text field
-- [ ] a key on `voice.dictate`: the words are in the app in front, held and tapped; with `voice.confirm`, in the launcher first
+- [ ] a key on `voice.dictate`, held and tapped
+- [ ] the list Clipboard: macOS asks for the permission or the list offers Maccy's window; then the copies are there, and `return` pastes one (owner: later)
 - [ ] Dictate with `voice.words`, `voice.replace`, `voice.cleanUp` and `voice.mute`, with your own voice: the word is written right, the filler words are gone, the sound is off while it listens and comes back after
 - [ ] Speak a Command with your own voice, also "two" for the second row
 - [ ] Speak a Command shows its display in the theme of the list, light and dark (VoiceInput 0.2)
