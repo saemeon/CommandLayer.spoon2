@@ -32,6 +32,8 @@ let watcher = null
 /** @type {HSTimer | null} */
 let settle = null
 // What the files said when they were last read, so a save that changes nothing loads nothing.
+// The file with what was used that the kernel has now.
+let historyName = ""
 let lastRead = ""
 // The key that `hotkeys` gave the action `enter`, as `cmd+space`. The default key is left out then.
 let entryKey = ""
@@ -141,8 +143,12 @@ function start() {
             else if (!key.isEnabled()) key.enable()
         }
     }
+    historyName = host.userName("state.json")
     kernel = kernelModule.create(host, { state: readState() })
     host.restart = () => show(load())
+    // A profile whose folder went away must not write over the history of another one.
+    const saveState = host.saveState
+    host.saveState = (state) => { if (host.userName("state.json") === historyName) saveState?.(state) }
     host.entryKeys = () => entryKey ? [entryKey] : []
     for (const factory of pluginFactories()) kernel.use(factory)
     const problems = load()
@@ -225,12 +231,16 @@ function load() {
     // First, so a save while the files are read loads them once more.
     lastRead = host.userFiles()
     const settings = host.readUserFile("settings.json")
+    // Another profile can have another history.
+    const history = host.userName("state.json")
+    const state = history === historyName ? undefined : readState() ?? {}
+    historyName = history
     // A profile with settings of its own takes some from the default one.
     const isOfProfile = host.userName("settings.json") !== "settings.json"
     const defaultSettings = isOfProfile ? host.readUserFile("settings.json", "") : undefined
     const keybindings = host.readUserFile("keybindings.json")
     lastSpoons = loadedSpoons()
-    const problems = kernel.start({ settings, defaultSettings, keybindings, plugins: host.spoons.withPlugin().map(({ plugin }) => plugin) })
+    const problems = kernel.start({ state, settings, defaultSettings, keybindings, plugins: host.spoons.withPlugin().map(({ plugin }) => plugin) })
     bind()
     const schema = JSON.stringify(kernel.settingsSchema(), null, 2)
     // Beside the file that it is for, as that names it. Always in the person's folder too: without it there, this is the first start.

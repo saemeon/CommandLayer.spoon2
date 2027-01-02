@@ -223,10 +223,13 @@ function create(host, options = {}) {
     let removedKeybindings = []
     /** @type {settingsFile.Problem[]} */
     let problems = []
+    // What was used before, as `saveState` gave it to the host.
+    let saved = options.state
+    const textsOf = (state) => list(state?.inputs).filter((text) => typeof text === "string")
     /** @type {Record<string, any>} What each ranker keeps, by its name */
-    const rankings = { ...options.state?.rankings }
+    let rankings = { ...options.state?.rankings }
     /** @type {string[]} The texts something was picked with, the latest last */
-    let inputs = list(options.state?.inputs).filter((text) => typeof text === "string")
+    let inputs = textsOf(options.state)
     /** @type {{ picker: string, query: string, at: number } | null} What was typed when the launcher was closed without a pick */
     let abandoned = null
     const performance = performanceStore.create()
@@ -709,12 +712,18 @@ function create(host, options = {}) {
 
     /**
      * Reads the files and loads every plugin, from nothing. Call it again after a file changed.
-     * @param {{ settings?: string | null, defaultSettings?: string | null, keybindings?: string | null, plugins?: ((cl: object) => any)[] }} [files]
-     *   The files' texts, with the default profile's settings when another one is active, and plugins for this start only, loaded after those of `use`
+     * @param {{ settings?: string | null, defaultSettings?: string | null, keybindings?: string | null, state?: any, plugins?: ((cl: object) => any)[] }} [files]
+     *   The files' texts, with the default profile's settings when another one is active, another history in place of the one so far, and plugins for this start only, loaded after those of `use`
      * @returns {settingsFile.Problem[]} The problems found
      */
     function start(files = {}) {
         unloadAll()
+        if (files.state !== undefined) {
+            saved = files.state
+            rankings = { ...saved?.rankings }
+            inputs = textsOf(saved)
+            abandoned = null
+        }
         declared = { ...kernelSettings }
         const read = settingsFile.readSettings(files.settings ?? null)
         problems.push(...read.problems)
@@ -775,7 +784,7 @@ function create(host, options = {}) {
         const effective = settingsFile.effectiveKeybindings(entries)
         ;({ kept: keybindings, removed: removedKeybindings } = effective)
         // Up to 0.70 the kernel kept the use itself: a ranker that knows that form takes it over.
-        withRanker((ranker, name) => ranker.load?.(options.state && !options.state.rankings && !(name in rankings) ? options.state : rankings[name]))
+        withRanker((ranker, name) => ranker.load?.(saved && !saved.rankings && !(name in rankings) ? saved : rankings[name]))
         style = settings["quickOpen.style"]
         check({
             commands, sources, pickers, presenters, contextKeys, staticContext, plugins, described, declared, settings, written, keybindings, ownRequires,

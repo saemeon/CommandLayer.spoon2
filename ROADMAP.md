@@ -221,6 +221,8 @@ Profiles (2027-01-02):
 - [ ] New Profile…: the form, an empty profile and a copy, and the key that opens the launcher still works
 - [ ] Switch Profile… with a key: the launcher loads again at once, and says which one is active; the settings window shows its name at the top
 - [ ] New Profile… with "Look and keys of" Raycast, Alfred, Spotlight and VS Code, each over a copy of Default: it looks like the tool, its keys work, and nothing of Default is missing
+- [ ] Icons in Switch Profile…, and Change Profile Icon… changes one
+- [ ] A profile with a history of its own begins without your used rows, and Default has its own again after switching back
 - [ ] Delete Profile… on a test profile: it is in the Trash, and Default is active
 
 Secrets (2027-01-02):

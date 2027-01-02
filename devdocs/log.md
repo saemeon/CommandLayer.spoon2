@@ -2198,3 +2198,10 @@ Owner: "build for me 2 profiles, one Alfred and one Raycast. Maybe there's even 
 - It goes over what the profile starts from and does not replace it, so a person's links, folders and keys stay. That is also why a copy of Default is now the first choice.
 - `space` for files and the right arrow for actions, as in Alfred, are not possible: the kernel keeps both keys for the search field. Picking a row with `cmd+1` to `cmd+9` has no command yet.
 - LaunchBar is left out: its public pages do not name its default keys.
+
+## [2027-01-02] done | An icon and a history of its own for a profile (0.167.0)
+Owner: "build icons and history per profile". Both are in `profiles/<name>/profile.json`, as `icon` and `ownHistory`.
+- The history is a choice and is shared by default: a profile like Raycast would otherwise begin without knowing what the person uses. One of its own begins empty, also in a copy, since its purpose is to keep things apart.
+- The choice is not "the file is there", as with the other parts: `state.json` stays on one Mac, so on a second Mac the profile would take the history of Default.
+- The launcher takes another history only when the file with it changes, and writes none into the file of another profile, for example when the folder was deleted in Finder.
+- Export and import are still left out: the folder can be copied or kept in a repository of dotfiles.

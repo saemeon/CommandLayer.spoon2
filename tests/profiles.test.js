@@ -48,18 +48,23 @@ function launcher({ form } = /** @type {any} */ ({})) {
     const page = /** @type {any} */ ({})
     const opened = []
     let load = () => /** @type {any[]} */ ([])
+    let history = real.userName("state.json")
+    const stateNow = () => JSON.parse(real.readUserFile("state.json") ?? "{}")
     const own = Object.fromEntries(["userDir", "userName", "userPath", "readUserFile", "writeUserFile", "fs"].map((name) => [name, real[name]]))
     const asked = []
     const formPlugin = () => ({ name: "form", commands: [{ id: "form.open", run: (args) => { asked.push(args); return form } }] })
-    const made = setup([...["workbench", "profiles", "settingswindow", "tasks", "snippets"].map(plugin), formPlugin], { services: {
-        ...own, expand: (file) => file.replace(/^~/, "/Users/me"), home: "/Users/me", after: (_seconds, run) => { timers.push(run) }, restart: () => load(),
+    const made = setup([...["workbench", "ranking", "profiles", "settingswindow", "tasks", "snippets"].map(plugin), formPlugin], { state: stateNow(), services: {
+        saveState: real.saveState, ...own, expand: (file) => file.replace(/^~/, "/Users/me"), home: "/Users/me", after: (_seconds, run) => { timers.push(run) }, restart: () => load(),
         profiles: { ...real.profiles, trash: async (name) => { trashed.push(name); fs.renameSync(path.join(dir, "profiles", name), path.join(dir, `trashed-${name}`)); return { code: 0 } } },
         open: async (file) => { opened.push(path.relative(dir, file)); return { code: 0 } },
         settingsWindow: { connect: (handler) => { page.handler = handler }, disconnect() {}, open: () => true },
     } })
     load = () => {
         const isOfProfile = real.userName("settings.json") !== "settings.json"
-        const problems = made.kernel.start({ settings: real.readUserFile("settings.json"), keybindings: real.readUserFile("keybindings.json"), defaultSettings: isOfProfile ? real.readUserFile("settings.json", "") : undefined })
+        const name = real.userName("state.json")
+        const state = name === history ? undefined : stateNow()
+        history = name
+        const problems = made.kernel.start({ state, settings: real.readUserFile("settings.json"), keybindings: real.readUserFile("keybindings.json"), defaultSettings: isOfProfile ? real.readUserFile("settings.json", "") : undefined })
         for (const run of timers.splice(0)) run()
         return problems
     }
@@ -143,7 +148,7 @@ describe("the commands for profiles", () => {
         const made = launcher({ form: { name: " Work ", source: "Empty", ...OWN } })
         await made.run("newProfile")
         assert.deepEqual([remembered, made.state().profile, made.host.alerts], ["Work", "Work", ["Profile: Work"]])
-        assert.deepEqual(made.asked[0].fields.map(({ placeholder }) => placeholder), ["Name", "Start from", "Look and keys of", "Settings", "Keys", "Tasks", "Snippets"])
+        assert.deepEqual(made.asked[0].fields.map(({ placeholder }) => placeholder), ["Name", "Start from", "Look and keys of", "Icon", "Settings", "Keys", "Tasks", "Snippets", "History"])
         assert.deepEqual(fs.readdirSync(path.join(dir, "profiles/Work")).sort(), ["keybindings.json", "settings.json", "snippets", "tasks.json"])
         assert.deepEqual([made.setting("quickOpen.compact"), made.kernel.getProblems()], [false, []])
     })
@@ -306,5 +311,70 @@ describe("a profile like another tool", () => {
             const preset = presets.find((each) => each.title === title).settings
             for (const key of Object.keys(preset)) assert.equal(TOOLS[name].settings[key], preset[key], `${name}: ${key}`)
         }
+    })
+})
+
+describe("profile.json", () => {
+    const SHARED = { "settings.json": "From Default", "keybindings.json": "From Default", "tasks.json": "From Default", snippets: "From Default" }
+
+    it("has the icon and the history that New Profile… asked for, and is not written for nothing", async () => {
+        await launcher({ form: { name: "Work", source: "Empty", icon: "Graduation Cap", ...SHARED, history: "Its own, empty at first" } }).run("newProfile")
+        assert.deepEqual([json("profiles/Work/profile.json"), fs.readdirSync(path.join(dir, "profiles/Work"))], [{ icon: "mortar-board", ownHistory: true }, ["profile.json"]])
+        await launcher({ form: { name: "Plain", source: "Empty", icon: "None", ...SHARED, snippets: "Its own", history: "From Default" } }).run("newProfile")
+        assert.deepEqual(fs.readdirSync(path.join(dir, "profiles/Plain")), ["snippets"])
+    })
+
+    it("gives the lists their icon, and a command changes it and keeps the rest", async () => {
+        put("profiles/Work/profile.json", "// mine\n{ \"icon\": \"briefcase\", \"ownHistory\": true }")
+        put("profiles/Play/settings.json", "{}")
+        const made = launcher()
+        const icons = async () => {
+            made.run("switchProfile")
+            await made.settle()
+            const shown = Object.fromEntries(made.host.view.rows.map(({ label, icon }) => [label, icon.symbol]))
+            made.kernel.hide()
+            return shown
+        }
+        assert.deepEqual(await icons(), { Default: "gearshape", Play: "person", Work: "briefcase" })
+        await made.run("changeProfileIcon", { profile: "Work", icon: "heart" })
+        assert.equal(text("profiles/Work/profile.json"), "// mine\n{ \"icon\": \"heart\", \"ownHistory\": true }")
+        await made.run("changeProfileIcon", { profile: "Play", icon: "coffee" })
+        assert.deepEqual(await icons(), { Default: "gearshape", Play: "cup.and.saucer", Work: "heart" })
+        await made.run("changeProfileIcon", { profile: "Work", icon: "" })
+        assert.deepEqual(json("profiles/Work/profile.json"), { ownHistory: true })
+        assert.deepEqual(await made.run("changeProfileIcon", { profile: "Gone", icon: "" }), { code: 1 })
+    })
+
+    it("has its mistakes shown", () => {
+        put("profiles/A/profile.json", { icon: "nothing", ownHistory: "yes", color: 1 })
+        put("profiles/B/profile.json", "{ ")
+        put("profiles/C/profile.json", [])
+        const said = launcher().problems.map(({ message }) => message)
+        assert.deepEqual(said.filter((each) => !each.startsWith("profiles/B")), [
+            'profiles/A/profile.json: "icon" needs the name of a codicon, such as briefcase', 'profiles/A/profile.json: "ownHistory" needs true or false', 'profiles/A/profile.json: "color" has no effect here',
+            "profiles/C/profile.json: needs { } around what it says",
+        ])
+        assert.equal(said.length, 5)
+    })
+
+    it("keeps what was used apart only where it says so", async () => {
+        put("state.json", { rankings: {}, inputs: ["of default"] })
+        put("profiles/Work/profile.json", { ownHistory: true })
+        put("profiles/Play/settings.json", "{}")
+        const made = launcher()
+        const use = async (words) => { made.kernel.enter({ query: words }); await made.settle(); await made.host.pick(made.host.view.rows[0].label); await made.settle() }
+        const inputsIn = (name) => json(name)?.inputs
+        await made.run("switchProfile", { profile: "Work" })
+        await use("show problems")
+        assert.deepEqual([inputsIn("profiles/Work/state.json"), inputsIn("state.json")], [["show problems"], ["of default"]])
+        await made.run("switchProfile", { profile: "Play" })
+        await use("open settings")
+        assert.deepEqual([inputsIn("state.json"), text("profiles/Play/state.json")], [["of default", "open settings"], null])
+        await made.run("switchProfile", { profile: "Work" })
+        await use("new profile")
+        assert.deepEqual(inputsIn("profiles/Work/state.json"), ["show problems", "new profile"])
+        // Each has the texts of its own picks only, and the use without a text.
+        const textsIn = (name) => [...new Set(Object.keys(json(name).rankings.ranking.used).map((key) => key.split("\n")[0]))].sort()
+        assert.deepEqual([textsIn("profiles/Work/state.json"), textsIn("state.json")], [["", "new profile", "show problems"], ["", "open settings"]])
     })
 })

@@ -21,7 +21,7 @@ With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has
 
 The table "Like Other Tools" on that page has settings that come close to VS Code, Albert, zoxide, rofi, Raycast, Flow Launcher, PowerToys Run, fzf and dmenu. Use sets a whole row. It is not exact: a tool can have scores of its own, and Spotlight, Alfred and LaunchBar do not say how they order.
 
-The actions of `cmd+k` keep their place. What you used is kept in `state.json`.
+The actions of `cmd+k` keep their place. What you used is kept in `state.json`, and is the same in all [profiles](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) unless one has a history of its own.
 
 ## Aliases, favorites and fallbacks
 

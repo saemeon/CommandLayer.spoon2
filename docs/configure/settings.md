@@ -69,7 +69,7 @@ The [files](#files) can lie in a repository of your dotfiles, so that every Mac 
 
 | Goes with the files | Stays on each Mac |
 |---|---|
-| `settings.json`, with your links, favorites and aliases | `state.json`: the rows you used and the texts you typed |
+| `settings.json`, with your links, favorites and aliases | `state.json`: the rows you used and the texts you typed, also in the folder of a profile |
 | `keybindings.json` | `arrangements.json`: saved [window arrangements](https://saemeon.github.io/CommandLayer.spoon2/plugin-windows.html#all-windows-at-once), which name the displays of this Mac and the titles of its windows |
 | `tasks.json`, `snippets/`, `profiles/`, `sites/`, `templates/` and `plugins/` | `settings.schema.json` and `tasks.schema.json`: the launcher writes them anew when it loads |
 | | Which [profile](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) is active |
