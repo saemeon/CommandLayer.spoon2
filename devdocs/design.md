@@ -1,249 +1,120 @@
 # Design
 
-The contract between the kernel (`core/`, which the README calls the core) and its plugins. Reasons and
-rejected options are in [log.md](log.md). Where this page
-and `core/kernel.js` differ, the code wins and this page is corrected. The field lists are in
-[Reference](#reference) at the end.
+Why the launcher is built as it is. This page has reasons only. What each part does is elsewhere:
+
+- [How it works](../docs/use/how-it-works.md): the words, the parts and the rules, for everyone.
+- [Plugin reference](../docs/write/reference.md): the contract between the kernel and its plugins, with every field.
+- [log.md](log.md): each decision with its date, and what was rejected.
+
+Where a page and the code differ, the code is right.
 
 ## Goal
 
-A keyboard launcher for macOS on Hammerspoon 2. It keeps VS Code's vocabulary: commands run
-by id, `when` clauses over context keys, `settings.json` and `keybindings.json`, pickers with
-prefixes. It dispatches to tools that exist; a plugin has code of its own where no tool does the job.
+A keyboard launcher for macOS on Hammerspoon 2, which dispatches to tools that exist. A plugin has code of its own only where no tool does the job.
 
-It replaces the Lua launcher `CommandLayer.spoon` (Hammerspoon 1). Nothing of that code is
-ported line by line.
+It keeps VS Code's vocabulary: commands run by id, `when` clauses over context keys, `settings.json`, `keybindings.json`, `tasks.json`, snippets and profiles. A person who knows VS Code knows the files, and an author has names that are known. Where a name means something else here, the reference says so.
+
+It replaces the Lua launcher `CommandLayer.spoon` for Hammerspoon 1. No code of that was ported line by line.
 
 ## Layout
 
 ```
 CommandLayer.spoon2/        the Spoon; only this folder is installed
-  init.js  spoon.json
-  core/                     the kernel; never touches `hs`: declaration.js reads a plugin, kernelsettings.js has the
-                            launcher's own settings, checks.js looks for mistakes at the start, kernel.js does the rest
-  host/                     everything that touches `hs`: chooser, hotkeys, tasks, files
-  lib/                      helpers plugins import: the panel helper, the vendored fzf and jsonc-parser
-  pages/                    the pages of the settings window and the start page
-  plugins/                  one file per plugin
-tests/                      Node tests of core/ and of plugins against a fake host
-devdocs/                    this page, log.md, the list of features, and plans
+  core/                     the kernel; never touches `hs`
+  host/                     everything that touches `hs`
+  lib/                      helpers that plugins import
+  pages/                    the settings window and the start page
+  plugins/                  one file for each plugin
+tests/                      Node tests of core/ and the plugins on a fake host; app/ has checks on the real Mac
+tools/                      the build, the lint and the website
+docs/                       the documentation by hand
+devdocs/                    this page, the log and plans
 ```
 
-A person's files are in `~/.config/Hammerspoon2/commandlayer/`: `settings.json`,
-`keybindings.json`, `plugins/` and `sites/`. The Spoon has two properties of its own: `userDir`, and `plugins`,
-a list of declarations or `(cl) => declaration` that `init.js` gives. They load after the files.
-
-## Concepts
-
-| Concept | Meaning |
-|---|---|
-| Catalog | All items that the sources give. A word for the pages; the code has no object for it. |
-| Item | A thing with a `kind`: app, folder, window, number, command. Every row is an item. |
-| Condition | A `when` clause: a test of the context that decides if something is offered. |
-| Requirement | A clause in `requires`: it must hold before a command runs, and some can be made true. |
-| Kind | What sort of item it is: a word that the plugin chooses, and that an argument accepts. |
-| Command | Something the launcher can do, run by id, with declared arguments. |
-| Action | A command offered for an item, because an argument accepts it. Not a type of its own. What Hammerspoon calls an action, an entry of a Spoon's `bindings`, is a row here that runs `spoons.run`. |
-| Method | A function that code calls: on `cl`, on a Spoon, on `hs`. |
-| Source | One function that returns rows. |
-| Picker | A list you open, called a list in the pages for users: a title, a prefix, the sources that feed it, sections. Pure data. |
-| Context | What is in front when the launcher opens, as keys. |
-| Plugin | One file that declares the above. |
-
-## Plugin
-
-One file whose export is a declaration with VS Code's field names, plus `sources`. Code is
-only in `run`, in source functions and in context getters.
-
-```js
-module.exports = (cl) => ({
-  name: "git",
-  configuration: { cloneRoots: { type: "array", default: [], description: "..." } },
-  commands: [{
-    id: "git.clone", title: "Clone Repository…", category: "Git",
-    args: { repo: { pick: "github.repos" }, into: { kind: "folder" } },
-    run: ({ repo, into }) => cl.exec("gh", ["repo", "clone", repo.id], { cwd: into.path }),
-  }],
-  sources: { "github.repos": { mode: "search", rows: searchRepos } },
-  pickers: [],
-  keybindings: [],
-  context: {},
-})
-```
+- **The kernel never touches `hs`,** so it and every plugin run in Node. The tests need no Mac and take seconds. What only a Mac can show is small, and is in `host/`.
+- **The kernel names no plugin, list or kind.** What it knew by name could not be replaced, and every new kind would change it.
+- **A plugin is a declaration.** The kernel can check it, show it in the settings window, document it and leave it out without running it. Code is only in `run`, in sources and in getters.
 
 ## Commands on items
 
-A command argument says which items it accepts: a `kind`, or a `when` clause such as
-`viewItem == 'folder' && gitRepository`. From that one declaration the kernel derives both
-ways in:
+An argument says which items it accepts. From this one declaration come both ways in: `cmd+k` on a row offers the command, and the command picked by name asks for an item. So any plugin can add commands for the kinds of another one, and neither names the other. "Action" is no type of its own for the same reason.
 
-- `cmd+k` on a matching row offers the command, with the row given. Commands that name the kind come before those
-  that take any row, such as Set Keybinding. This also holds for a row
-  of a question; a plain answer has no actions.
-- Picked from the palette, the command asks for the item.
+Everything that runs is a command with an id. So a key, an alias, a script, the voice and a favourite all work for it without more code.
 
-Any plugin can add commands for another plugin's kinds, and add kinds.
+**The highlighted row is never replaced.** If a key is pressed on a row of the right kind that the command cannot take, the command is refused. Taking what is in front in its place would act on something that the person does not look at.
 
-## The argument loop
+**An error is an alert, and nothing runs.** This holds for each step before `run` too.
 
-For each missing argument the kernel tries, in order:
+## `when` and `requires`
 
-1. A value that was given: a keybinding's `args`, or the row `cmd+k` was pressed on. A key in the
-   open launcher gives the highlighted row. When the argument takes its kind but not this row, the
-   command is refused: the current item is never taken in its place.
-2. The typed text, if the argument takes it.
-3. The current item from context (`current`), when the command runs by id. Picked from a list, only with `preferCurrent`.
-4. Nothing, if the argument is `optional`.
-5. A picker that asks.
+`when` decides what is offered, and `requires` what can run. They are apart because they fail differently: what makes no sense here is left out without a word, and what is missing is made true or named.
 
-Escape steps back one argument and leaves from the first. A command may ask for
-confirmation as a last step. In code this is one `async` loop. The picked row and the typed text
-fill one argument each, also when a question is asked again after No.
-
-An error in `options` or `confirm` is an alert, as one in `run` is, and nothing runs. An error in
-`validate` is the reason that stands under the field.
+- A context key reports and a command acts, as in VS Code. So a key has no setter: it names the command that changes it.
+- The setting `<command>.requires` takes the place of what the plugin says, as each person has a network and devices of their own. The program that a plugin needs is no matter of taste, so no setting takes it away.
+- What holds or does not hold at once is checked before the first question. Nobody should answer three questions and then read that a program is missing.
 
 ## Sources
 
-```js
-rows(query, ctx, signal, given)  // returns an array, or a promise of one
-```
+The launcher waits for no slow source. `list` is for what is there, `search` for what another program finds better, `actions` for what only the item itself knows, such as the actions that Maccy gives for a copy. For all else a command that takes the kind is enough.
 
-- `mode: "list"`: asked once for each level; the kernel filters the rows as you type.
-- `mode: "search"`: asked on each keystroke; the earlier call is cancelled through `signal`.
-- `mode: "actions"`: asked, without a wait, for the actions of one item (`given.item`); they come
-  before the commands that take it. No shipped plugin has one now: a command with `first: true` is enough.
-- `cl.invalidate(name)`: the rows changed. If an open picker shows the source, the kernel
-  asks again and redraws, and keeps the highlighted row.
+`cl.invalidate` is one mechanism for late rows, live rows and the state of a panel.
 
-`invalidate` covers late rows (calculator, app menus), live rows (processes) and panel state.
+## Several rows at once
 
-## Pickers
+Selected rows take the place of the highlighted one, and no other rule changes: a command has to accept each of them. It has to say `canPickMany`, as one written for a single item would else act on the first only. Selecting is a mode, as `return` cannot both run a row and mark it.
 
-A picker is data, accepted in the same shape from a plugin's `pickers` and from
-`settings.json`. A plugin ships its own; settings change one (prefix, sections, off) or add
-one. Rows join a picker by naming it.
+## Results
 
-## Context
+What `run` returns is also how commands work together. `runCommands` gives an item that one command returns to the next, as if the person had picked it. So a sequence needs no language of its own. If the next command cannot use the item, the sequence stops: to take what is in front would send the wrong file.
 
-A plugin declares keys, each with a getter that returns a value or a promise, and an optional
-`when`. Each open has its own context. A key is computed when a `when` or a source
-first reads it, which can be after the chooser shows, and is then kept for that open. A key that resolves late invalidates
-the sources that use it.
+## Files of a person
 
-## `when`
+- Only the settings window and a few commands write the JSON files, and only when the person changes something. Comments and layout stay. A file with a mistake is not written.
+- A wrong value is left out, and the rest counts. A mistake is shown to the person, as nobody reads a log.
+- Settings, keys, tasks and snippets are files, so they fit into a repository of dotfiles. What belongs to one Mac is in `state.json` and in Hammerspoon's own settings.
 
-VS Code's syntax over context keys: `==`, `!=`, `=~`, `!`, `&&`, `||`, parentheses, a bare
-key, `in`, `not in`, and numeric comparison. A word after `==` or `!=` is a text, with or without quotes. `=~` takes a JavaScript regular expression.
+**Profiles.** A profile is a folder with the same files, and not a layer over the usual ones. Each file is there as a whole or comes from Default, so a person can see which one counts. Which profile is active stays on each Mac. Plugins are the same in every profile, as they are code, and a profile switches them by its settings.
 
-## Settings and keybindings
+**Secrets.** A secret is in the Keychain and in no file, as the files are shared. It is entered in macOS's dialog, and goes through no argument of a program, where others could read it. This hides it from other apps and not from plugins: all code in Hammerspoon can read the same. Passwords of a password manager stay there. The launcher has their names, and reads a value only when it is picked.
 
-- `settings.json` and `keybindings.json` are JSON with comments, in VS Code's shape:
-  flat `"<plugin>.<key>"` settings, and `{ key, command, args, when }` bindings.
-- The launcher reads them, reports mistakes in one alert, and reloads on save. Only the
-  settings window writes them, when a person changes something in it: comments and layout stay, and a file with a mistake is not written. A generated JSON Schema gives completion in an editor.
-- `global: true` marks a chord that works while the launcher is closed. Chords inside a
-  picker are active while one is open.
-- A key can be a chord and the letters or digits pressed after it, `"ctrl+alt+k m p"`, always
-  with `global: true`. Only the first chord is bound. It opens the guide: the keys that can
-  follow, drawn by the presenter that `quickOpen.guidePresenter` names (`keyPanel`). A key with
-  more keys behind it leads to those, and back comes to the keys before. No letter is a hotkey
-  until the guide is open. `quickOpen.keyGroups` names a key that more keys follow, and
-  `quickOpen.guideDelay` is the wait before the guide is drawn. A chord that runs a command itself cannot start a sequence.
-- A key can be a modifier by itself: `shift shift` for a double tap, as VS Code writes it, and `cmd` or `rightcmd` for one
-  tap, which VS Code does not have. `core/taps.js` finds it in the modifiers that are held, and `host/taps.js` listens for them, only
-  while such a key is set. `kernel.chords()` gives these as `taps`, with and without `global`. It is known once the
-  modifier is let go, so a command with `released` hears that at once.
-- The key of the launcher is a keybinding, `quickOpen` with `global`; `alt+space` ships. The Spoon also exports one action, `enter`; a hotkey for it in `init.js` replaces the shipped key.
+## Keys
+
+- No letter is a hotkey until the first key of a sequence was pressed. So only the first chord is taken from other apps.
+- A modifier by itself needs every key press to be watched. So this is on only while such a key is set.
+- A tap is known only once the modifier is let go, as until then it can become part of another key.
 
 ## Matching and ranking
 
-Matching is the kernel's (`core/match.js`): the vendored JavaScript port of fzf, synchronous, and `words` after VS Code. Both sides are prepared in the same way first (`plainOf`): capitals, accents and curly signs go, and ß, æ and œ become two letters. The place of each letter in the title is kept for the highlight. Marks that make another letter stay, as in й, ブ and 한. When a list finds nothing and no source is still busy, `guess` allows typing mistakes; the text commands follow those rows. A title is also found by the words that mean the same as one in it (`core/synonyms.js`, `quickOpen.synonyms`), for every row of every plugin. fzf gives only its best place in the title and the hidden words together. Where that is in the hidden part, the title is matched by itself too, and the better of the two scores counts: the title's own, or 0.6 of the other. Of equal matches the one that starts earlier in its title comes first, then the shorter title, then the one given first. Rows that only their hidden words find, and lists with `order: "given"` or sections of their own, keep the order given. The order is a ranker's. It is worked out once for a text: when a search answers, only its own rows change, and the ranked ones are taken as they were.
-A plugin brings one with `rankers`, and `quickOpen.ranker` chooses it; empty, or without the plugin, the better match comes first.
+Matching is the kernel's, as every list needs it, and it runs for each letter: fzf in JavaScript, called directly. Both the text and the title are prepared in the same way first, or a title would not match itself.
 
-What a ranker has is in [the plugin reference](../docs/write/reference.md#ranker).
-The shipped one is `plugins/ranking.js`: for each row, and for each short text and row, a count, a faded sum and the number of the last pick.
+The order is a matter of taste, so a ranker from a plugin decides it. The kernel keeps what the ranker stores and never reads it.
+
+fzf gives only its best place in the title and the hidden words together. So the title is matched by itself too, and the better of the two counts.
 
 ## From a text to what runs
 
-| Step | Typed | Spoken |
-|---|---|---|
-| Input | the presenter's field | the Spoon VoiceInput gives a text and its other guesses |
-| Match | `core/match.js`, for each key typed | the commands in `voice.matchers`, in their order, once |
-| Order | the ranker | the matcher itself, best row first |
-| Decide | always the list | one row with `certain` runs, anything else is a list |
-| Pick | return, `cmd+1` | the same rows by their number; `quickOpen.accept` with `{ index }`, from 0 |
+The search orders what a person looks at. A spoken sentence has to say which single row may run unseen. These are two questions, so each has a matcher of its own. Only a row that is certain runs; anything else is a list. `lib/sentence.js` has the way of a sentence, and knows neither where the text came from nor how a matcher works.
 
-A matcher for a sentence is a command that gets `{ text, guesses }` and returns `{ rows, certain }` or nothing; the first that finds rows ends the search. It gets the sentence as it was said and prepares it itself: the name match leaves small words out, and the language model needs all of them. Only "continue" at the end is taken off before, as it says what comes afterwards. `lib/sentence.js` has this flow and knows neither where the text came from nor how a matcher works; `lib/spoken.js` has the matchers for names and prefixes. When none finds a row, the search opens, for spoken text without the small words.
+## Presenters
 
-The two sides have a matcher each, since they answer different questions: the search orders what a person looks at, and the name match says which single row may run unseen (`devdocs/log.md`, 2026-12-30).
+The kernel decides which rows there are, in which order, and which level leads where. A presenter draws exactly that. So a list, a grid and a panel of keys show the same lists, and a plugin does not know how its rows are drawn. If the chosen presenter fails, Hammerspoon's chooser takes over: without a list nobody could repair the settings.
 
-## Panels
+Theme and icon themes are data from plugins too. The theme has one place, so what a plugin draws fits the list.
 
-A plugin describes a state that is shown and changed in its field `panel`, with items of the
-types `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` and `from`. The
-kernel lets `lib/panel.js` turn it into ordinary commands, sources and pickers beside the
-plugin's own, and knows nothing more of it. So a plugin that cannot load our files, such as one
-that a Spoon brings, has panels too.
+A panel is turned into ordinary commands, sources and lists by `lib/panel.js`. The kernel knows nothing more of it. So a Spoon, which cannot load our files, can bring one.
 
-## The presenter
-
-What draws the picker is replaceable. One presenter is active for the whole launcher, chosen
-by the setting `quickOpen.presenter`; `richChooser` is the default, set by its plugin. The host's chooser takes over
-while the chosen one is not available, and, with a problem shown, when it is missing or fails. A plugin that supplies rows
-does not know how they are drawn. Every presenter comes with a plugin,
-the shipped ones too: `chooser`, `richchooser` and `keypanel`; what is drawn stays in `host/`. The kernel decides which rows there are and in what order;
-a presenter draws exactly those rows.
-
-A plugin that wants its own surface needs no presenter. A command can open another picker
-(a row with `picker`, or a question). A command with the default `after: "close"` runs after
-the launcher has closed, so its `run` can open a window of its own through a host service;
-the app in front gets the focus back a moment later, which is why `plugins/system.js` waits
-0.1 seconds before it presses keys.
+A plugin that wants a surface of its own needs no presenter: its command runs after the launcher has closed and opens a window through the host. The app in front gets the focus back a moment later, so a command that presses keys waits 0.1 seconds.
 
 ## Other Spoons
 
-`plugins/spoons.js` reads the `bindings` of every loaded Spoon and offers each action as a
-row, in the forms `hs.spoons` takes: a plain function, or an object with `pressed` or
-`released`. An action without a `message` is shown by its name as words. Its
-`icon` and `keywords` are read too; Hammerspoon ignores them. `spoons.call` runs
-any method of a Spoon by name. What either returns is waited for, so a promise that fails
-gives an alert.
+A Spoon should have to do nothing to be in the launcher. So its `bindings`, which Hammerspoon knows already, become commands. With `commandLayer` it brings a whole plugin. Its other methods are not listed, as nothing says what they are for.
 
-A Spoon without `bindings` gets rows through the setting `spoons.methods`. An entry is one of:
+**Plugin or Spoon.** Before a plugin is written, look for a Spoon that does the job, in the log under "Spoons worth using" and in [awesome-hs2](https://github.com/hugoh/awesome-hs2).
 
-| Entry | Row |
-|---|---|
-| `{ title, spoon, method, args }` | Calls the method with `args`. |
-| the same with `${query}` in `args`, also inside a list or an object | Asks for text first. An argument that is only `${query}` is the text, or a number with `type: "number"`. |
-| `{ title, spoon, list, pick, args }` | Calls `list()`, shows what it returns, and calls `pick` with the value picked, then `args`. An element is a text, a number, or an object with `text`, `subText`, `value` (the chooser's shape) or `name`, `doc`; without `value` the element itself is the value. |
+- Use a Spoon when it saves real work: state that it keeps, a window that it draws, a protocol that it speaks. That logic is not written again.
+- Dispatch is a plugin here, also at 100 lines or more. One more Spoon is one more thing to install, to update and to trust.
+- What would be of use on a hotkey without the launcher is written without `cl`, so that it can become a Spoon.
 
-A Spoon can bring a whole plugin in its field `commandLayer`: a declaration, or a function that
-gets `cl`. A list of these brings several, each with its own name, `cl`, settings and switch, and
-a mistake in one does not reach the others. `init.js` hands these to `kernel.start()` at each load, after all other plugins, and
-loads again when a Spoon was loaded later. Nothing replaces anything: a name that is used twice
-is a problem shown, and the first one keeps it.
-
-| How far | What the Spoon does for it |
-|---|---|
-| Its actions are rows | Nothing: Hammerspoon's `bindings` |
-| with an icon and other words | `icon` and `keywords` in a binding |
-| Lists, prefixes, settings, keys, rankers | `commandLayer` |
-| One method as a row | Nothing: the person's setting `spoons.methods` |
-| Its texts, numbers and switches are settings | Nothing: `spoons.<Spoon>.<property>`, for each property that can be written. A name like a password, a token or a key is left out, as defaults are written into the schema |
-
-Its other methods are not read, as nothing says what they are for.
-
-A part that would be of use on a hotkey, without the launcher, is written without `cl`, in a new plugin
-and in an old one when it is changed (`docs/write/plugin.md`, "From a plugin to a Spoon").
-
-Before a plugin is written, look for a Spoon that does the job: `devdocs/log.md`, "Spoons
-worth using", and https://github.com/hugoh/awesome-hs2. Route to a Spoon when it saves real work: state it
-keeps, a window it draws, a protocol it speaks. Dispatch is written as a plugin here, also at 100 lines or more, since it can then fit this
-setup and another Spoon is one more thing to install, to keep up to date and to trust. What
-is not written again is logic that a Spoon already has. A specific plugin is written only
-where rows or state are wanted.
-
-## Not in v2
+## Left out
 
 Matchers for typed text that a plugin brings.
