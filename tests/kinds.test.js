@@ -91,3 +91,110 @@ describe("a kind that counts as another", () => {
         }
     })
 })
+
+/** Places to pick, with the keys given, and a presenter that draws the line below the rows. */
+async function places(keybindings, { settings = {}, query = "", enter = { picker: "places" }, declare = {} } = {}) {
+    const ran = []
+    const run = (name) => (args) => { ran.push([name, ...Object.values(args).flat().map((each) => each.label ?? each)].join(" ")) }
+    const list = () => ({
+        name: "list",
+        commands: [
+            { id: "list.go", title: "Go To…", args: { place: { kind: "place" } }, run: run("go") },
+            { id: "list.show", title: "Show on Map", args: { place: { kind: ["place", "river"] } }, run: run("show") },
+            { id: "list.ask", title: "Write Down", args: { place: { kind: "place", canPickMany: true }, word: { text: true } }, run: run("write") },
+            { id: "list.which", title: "Which Place", args: { place: { pick: "list.places", kind: "place" } }, run: run("which") },
+        ],
+        sources: { "list.places": { mode: "list", kinds: ["place", "river"], rows: () => [...["Oslo", "Rome"].map((label) => ({ kind: "place", id: label, label, command: "list.go" })), { kind: "river", id: "Po", label: "Po" }] } },
+        pickers: [{ name: "places", title: "Places", sources: ["list.places"], order: "given" }], ...declare,
+    })
+    const made = setup([plugin("workbench"), list], { settings: JSON.stringify(settings), keybindings: JSON.stringify(keybindings) })
+    made.host.presenter.drawsFooter = true
+    made.kernel.enter({ ...enter, query })
+    await wait()
+    const said = (index = made.host.selected) => made.host.view.footer(index).buttons.map(({ label, keys }) => [label, ...keys].join(" "))
+    return { ...made, ran, said, pick: async (label, modifiers) => { await made.host.pick(label, modifiers); await wait() } }
+}
+
+describe("a key entry for return alone", () => {
+    const SHOW = { key: "enter", command: "list.show", when: "viewItem == 'place'" }
+
+    it("says what return does with a kind of row, also by a click and by its place", async () => {
+        const { said, pick, ran, kernel, problems } = await places([SHOW])
+        assert.deepEqual(problems, [])
+        assert.equal(said(0)[0], "Show on Map ↩")
+        await pick("Oslo")
+        kernel.enter({ picker: "places" })
+        await wait()
+        kernel.press("cmd+2")
+        await wait()
+        assert.deepEqual(ran, ["show Oslo", "show Rome"])
+    })
+
+    it("holds under its whole condition, and for no other kind", async () => {
+        const { said, pick, ran } = await places([{ ...SHOW, when: "viewItem == 'place' && label != 'Rome'" }])
+        assert.deepEqual([0, 1, 2].map((index) => said(index)[0]), ["Show on Map ↩", "Go To ↩", "Open ↩"])
+        await pick("Rome")
+        assert.deepEqual(ran, ["go Rome"])
+    })
+
+    it("counts as a use of the row, and shift+return keeps the launcher open with it", async () => {
+        const { host, pick, ran } = await places([SHOW], { settings: { "quickOpen.ranker": "" }, query: "ro" })
+        await pick("Rome", ["shift"])
+        assert.deepEqual([ran, host.visible], [["show Rome"], true])
+        // What was typed is kept with a pick only, and not with a key of a command.
+        assert.deepEqual(host.saved.inputs, ["ro"])
+    })
+
+    it("leaves return to a question, to the commands on a row, and to the selection", async () => {
+        const { host, kernel, pick, ran } = await places([SHOW])
+        kernel.press("cmd+k")
+        await wait()
+        await pick("Go To…")
+        assert.deepEqual(ran, ["go Oslo"])
+        kernel.executeCommand("list.which")
+        await wait()
+        await pick("Rome")
+        assert.deepEqual(ran, ["go Oslo", "which Rome"])
+        kernel.enter({ picker: "places" })
+        await wait()
+        kernel.press("shift+cmd+s")
+        await pick("Oslo")
+        assert.deepEqual([ran.length, host.view.rows[0].description], [2, "✓"])
+    })
+
+    it("can keep the launcher open, forget the row, show the commands, or be the row's own again", async () => {
+        const open = await places([{ ...SHOW, command: "quickOpen.acceptInBackground" }])
+        await open.pick("Oslo")
+        assert.deepEqual([open.ran, open.host.visible], [["go Oslo"], true])
+        const quiet = await places([{ ...SHOW, command: "quickOpen.acceptWithoutHistory" }])
+        await quiet.pick("Oslo")
+        assert.deepEqual([quiet.ran, quiet.host.saved], [["go Oslo"], null])
+        const actions = await places([{ ...SHOW, command: "quickOpen.showActions" }])
+        assert.equal(actions.said(0)[0], "Commands ↩")
+        await actions.pick("Oslo")
+        assert.equal(actions.host.view.placeholder, "Commands for Oslo")
+        const own = await places([SHOW, { ...SHOW, command: "quickOpen.accept" }])
+        assert.equal(own.said(0)[0], "Go To ↩")
+        await own.pick("Oslo")
+        assert.deepEqual(own.ran, ["go Oslo"])
+    })
+
+    it("is refused when it does not name the kind, or as a global key", async () => {
+        const messages = async (entry) => (await places([{ key: "return", command: "list.show", ...entry }])).problems.map(({ message }) => message)
+        for (const condition of [undefined, "hasQuery", "viewItem", "viewItem != 'file'", "viewItem == 'place' || hasQuery"]) {
+            const found = await messages({ when: condition })
+            assert.equal(found.length, 1, condition)
+            assert.match(found[0], /for one kind of row name the kind/)
+        }
+        assert.match((await messages({ when: "viewItem == 'place'", global: true }))[0], /cannot be global/)
+        assert.match((await messages({ when: "viewItem ==" }))[0], /when: /)
+    })
+
+    it("is no hotkey, and no key beside the command", async () => {
+        const { kernel, host } = await places([SHOW, { key: "cmd+j", command: "list.show" }, SHOW], { enter: {}, query: "" })
+        assert.deepEqual(kernel.chords().open.filter((chord) => chord.includes("enter")), [])
+        await host.type(">show on map")
+        await wait()
+        assert.match(host.view.rows[0].description, /⌘J/)
+    })
+})

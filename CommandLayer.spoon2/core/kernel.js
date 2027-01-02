@@ -130,6 +130,7 @@ const ROWS_SECONDS = 1
 const OLD_ROWS_SECONDS = 0.5
 // Picks a row and keeps nothing of it.
 const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
+const IN_BACKGROUND = "quickOpen.acceptInBackground"
 const SELECTION_MODE = "quickOpen.toggleSelectionMode"
 
 const CLOSE = "close"
@@ -836,7 +837,8 @@ function create(host, options = {}) {
     function firstChord(id, test, args = undefined) {
         const ofRow = (key) => ["viewItem", "activePicker", "hasQuery"].includes(key) || contextKeys.get(key)?.item
         const works = (clause) => when.evaluate(clause, test) || when.keys(clause).some(ofRow)
-        const found = keybindings.filter((entry) => entry.command === id && JSON.stringify(entry.args) === JSON.stringify(args) && works(entry.when)).map(({ chord }) => chord)
+        // On the row of a command, return runs the command, and nothing for one kind of row.
+        const found = keybindings.filter((entry) => entry.command === id && entry.chord !== "enter" && JSON.stringify(entry.args) === JSON.stringify(args) && works(entry.when)).map(({ chord }) => chord)
         // F13 to F20 come from a remote or a remapped key, as most keyboards do not have them.
         return found.findLast((chord) => !/\bf(1[3-9]|20)\b/.test(chord)) ?? found.at(-1)
     }
@@ -1307,12 +1309,22 @@ function create(host, options = {}) {
         return whole && whole.length > level.query.length && whole.toLowerCase().startsWith(level.query.toLowerCase()) ? whole : null
     }
 
+    /** The key entry that says what return does with a row, if there is one. In a question return is the answer, and an action is run. */
+    function returnEntry(level, row) {
+        const entry = level.answering || level.actions ? null : resolveKey("enter", row)
+        return entry?.command === "quickOpen.accept" ? null : entry
+    }
+
+    const shortTitle = (id) => id === "quickOpen.showActions" ? "Commands" : id === "quickOpen" ? "Open" : commands.get(id)?.title?.replace(/…$/, "")
+
     // What return does with a row, in a word or two.
     function accepting(level, row) {
+        const entry = returnEntry(level, row)
+        if (entry && ![IN_BACKGROUND, WITHOUT_HISTORY].includes(entry.command)) return shortTitle(entry.command) ?? "Run"
         if (nextOf(row) === "level" || row.command?.startsWith("quickOpen")) return "Open"
         // An action and a command are their own title, which stands in the row.
         if (level.actions || row.kind === "command") return "Run"
-        return commands.get(row.command)?.title?.replace(/…$/, "") ?? "Open"
+        return shortTitle(row.command) ?? "Open"
     }
 
     // Whether its rows have a checkbox. Return ticks one, and in a question it is the answer. A panel of keys has no way to say that one is done.
@@ -1336,7 +1348,7 @@ function create(host, options = {}) {
     function footerButton({ id, command, title, args }, level, row) {
         const isAccept = id === "quickOpen.accept"
         const chord = isAccept ? "enter" : firstChord(command, lookup(session?.ctx, row), args)
-        const own = isAccept ? accepting(level, row) : command === "quickOpen.showActions" ? "Commands" : commands.get(command).title.replace(/…$/, "")
+        const own = isAccept ? accepting(level, row) : shortTitle(command)
         return { id, label: title ?? own, keys: chord ? signs(chord) : [] }
     }
 
@@ -1598,7 +1610,7 @@ function create(host, options = {}) {
                 const chord = settingsFile.normalizeChord([...modifiers, "enter"].join("+"))
                 const entry = resolveKey(chord, row)
                 // A question takes its answer as with return alone.
-                if (entry && !(level.answering && ["quickOpen.acceptInBackground", WITHOUT_HISTORY].includes(entry.command))) { settle({ type: "key", entry, row }); return }
+                if (entry && !(level.answering && [IN_BACKGROUND, WITHOUT_HISTORY].includes(entry.command))) { settle({ type: "key", entry, row }); return }
             }
             // In a question, what was selected is the answer, whichever row is highlighted.
             if (row.enabled === false && !(level.answering && level.picked.size)) { settle({ type: "redraw" }); return }
@@ -1683,7 +1695,14 @@ function create(host, options = {}) {
         if (level.picked.size) return showActions(current, row)
         if (row.command === WITHOUT_HISTORY) return activate(current, level, row.args.row, row.args.text, after, true)
         const typed = (text ?? "").trim()
+        const entry = returnEntry(level, row)
+        if (entry?.command === WITHOUT_HISTORY) quiet = true
         if (!quiet) remember(level, row, typed)
+        if (entry?.command === IN_BACKGROUND) after ??= STAY
+        else if (entry && entry.command !== WITHOUT_HISTORY) {
+            return entry.command.startsWith("quickOpen") ? handleKey(current, level, { entry, row, picked: true })
+                : runCommand(current, entry.command, entry.args, { item: row, via: "id", after, quiet, level })
+        }
         if (row.picker) {
             const spec = pickers.get(row.picker)
             if (!spec) { host.alert(`There is no picker "${row.picker}".`); return STAY }
@@ -1832,7 +1851,7 @@ function create(host, options = {}) {
         if (level.answering) return STAY
         if (entry.command === "quickOpen.sendText") return sendText(current, level)
         if (entry.command === WITHOUT_HISTORY) return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, undefined, true)
-        if (entry.command === "quickOpen.acceptInBackground") return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, STAY)
+        if (entry.command === IN_BACKGROUND) return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, STAY)
         return runCommand(current, entry.command, entry.args, { item: chosen(level, row), via: "id", level })
     }
 
@@ -2177,7 +2196,7 @@ function create(host, options = {}) {
         control("quickOpen.selectNext", "Highlight the next row")
         control("quickOpen.selectPrevious", "Highlight the row before")
         control("quickOpen.accept", "Pick the highlighted row")
-        control("quickOpen.acceptInBackground", "Pick the highlighted row and keep the launcher open")
+        control(IN_BACKGROUND, "Pick the highlighted row and keep the launcher open")
         control(WITHOUT_HISTORY, "Run without History")
         control("quickOpen.showRows", "Show the list of a compact launcher")
         control("quickOpen.complete", "Complete the typed text")
@@ -2382,7 +2401,7 @@ function create(host, options = {}) {
             else if (settingsFile.sharesField(chord)) field.add(chord)
             else (everywhere ? global : open).add(chord.split(" ")[0])
         }
-        return { taps: [...taps], field: [...field], global: [...global], open: [...open].filter((chord) => !chord.endsWith("+enter")) }
+        return { taps: [...taps], field: [...field], global: [...global], open: [...open].filter((chord) => !/(^|\+)enter$/.test(chord)) }
     }
 
     /**

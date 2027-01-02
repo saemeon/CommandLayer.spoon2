@@ -620,7 +620,7 @@ describe("keybindings", () => {
         assert.deepEqual(of("cmd+k cmd+s"), wrong('the key "cmd+k cmd+s" does not read: after the first key only single letters or digits can follow, such as "cmd+k s"'))
         assert.deepEqual(of(undefined), wrong('there is no "key"'))
         assert.deepEqual(of(5), wrong("the key 5 does not read: it must be text"))
-        for (const key of ["enter", "Return"]) assert.deepEqual(of(key), wrong("enter alone runs the highlighted row; add a modifier, such as cmd+enter"))
+        for (const key of ["enter", "Return"]) assert.deepEqual(of(key), wrong(`enter alone runs the highlighted row; for one kind of row name the kind, such as "when": "viewItem == 'file'", or add a modifier, such as cmd+enter`))
         for (const key of ["cmd+enter", "cmd+backspace", "cmd+forwarddelete", "cmd+pad1", "f20", "cmd+comma", "cmd+é", "cmd+لا", "cmd+§", "cmd++", "hyper+volup"]) assert.deepEqual(of(key), [[], 1], key)
     })
 

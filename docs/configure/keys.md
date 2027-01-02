@@ -11,7 +11,7 @@ You can also write keys into `keybindings.json`. `Open Keyboard Shortcuts (JSON)
 
 | Field | What it is |
 |---|---|
-| `key` | The key, such as `ctrl+alt+w`. The return key is `enter`; alone it runs the highlighted row, so it needs a modifier |
+| `key` | The key, such as `ctrl+alt+w`. The return key is `enter`. Alone it is for [one kind of row](#what-return-does) |
 | `command` | The id of the command. The page Keybindings of the settings window shows it. A `-` before it takes a default key away |
 | `args` | What the command needs to know, such as which list to open |
 | `global` | `true`: the key works in every app. Without it, only while the launcher is open |
@@ -49,11 +49,26 @@ While the launcher is open, a key gives its command the highlighted row. If the 
 { "key": "shift+enter", "command": "-quickOpen.acceptInBackground" }
 ```
 
+### What return does
+
+`return` runs what the row itself is made for, such as `Open` for a file. An entry with the key `enter` gives one kind of row another command. Here `return` shows a file in Finder, and opens a terminal in a project:
+
+```json
+{ "key": "enter", "command": "files.revealInFinder", "when": "viewItem == 'file'" },
+{ "key": "enter", "command": "files.openInTerminal", "when": "viewItem == 'project'" }
+```
+
+The condition has to name the kind of row with `viewItem ==`, as `return` would else do the same on every row. It can ask for more, such as `viewItem == 'file' && activePicker == 'files.downloads'`. The line below the rows says what `return` does now. In a question `return` is still the answer, and under `cmd+k` it runs the command.
+
+### The first ten rows
+
 `cmd+1` to `cmd+9`, and `cmd+0`, pick one of the first ten rows, counted from the top of the list. The rows show these keys; `"quickOpen.showRowKeys": false` hides them. To give one of them another use, bind it in your file. This lists files with `cmd+0`:
 
 ```json
 { "key": "cmd+0", "command": "quickOpen", "args": { "picker": "files" } }
 ```
+
+### Keys of the search field
 
 Most keys that edit your text, such as `delete`, stay with the search field. Four can also have a command, which they run only when the field has no use for them:
 
