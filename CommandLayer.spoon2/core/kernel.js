@@ -129,6 +129,8 @@ const HELD = Symbol("held")
 const ROWS_SECONDS = 1
 // For how long the rows of the text before stay while a search works: without them the list would flicker.
 const OLD_ROWS_SECONDS = 0.5
+// For how long the launcher waits for a source. Its rows still come if it answers later.
+const ANSWER_SECONDS = 10
 // Picks a row and keeps nothing of it.
 const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 const SELECTION_MODE = "quickOpen.toggleSelectionMode"
@@ -1122,6 +1124,10 @@ function create(host, options = {}) {
                 return
             }
             if (search && state.rows.length && state.of !== text) unlessAnswered(OLD_ROWS_SECONDS, () => { state.rows = [] })
+            unlessAnswered(ANSWER_SECONDS, () => {
+                state.pending = false
+                log("error", `source ${name}: no answer after ${ANSWER_SECONDS} seconds`)
+            })
             Promise.resolve(result).catch((error) => {
                 log("error", `source ${name}: ${error.message}`)
                 return []
@@ -2345,4 +2351,4 @@ function create(host, options = {}) {
     }
 }
 
-module.exports = { create, template, rowKey }
+module.exports = { create, template, rowKey, ANSWER_SECONDS }
