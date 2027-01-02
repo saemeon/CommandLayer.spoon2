@@ -2027,3 +2027,14 @@ real host and the person of the Node tests. Three checks as a trial: a calculati
 emoji list, a search with ripgrep. All pass, in 320 ms together. Each was seen failing on a broken
 copy; the emoji check finds the output that Hammerspoon loses, which no Node test had found.
 Keys, looks and the real window are not covered.
+
+## [2027-01-02] done | The open checks sorted, and 26 of them by script
+17 lines of the lists in the roadmap are gone: 9 are shown by `npm run test:app` now, and 8 by a Node test that was there already.
+10 are shorter, and 23 are marked as possible with real keys. A check may change files in the folder that the runner makes, and
+nothing else. Each new check was seen failing on a broken copy.
+Found on the way, which no Node test had shown:
+- `20 usd to chf` gave nothing where the Mac's region writes the currency first: qalc says "CHF 16.64". Fixed.
+- Two pages of System Settings had the names of their programs, "PowerPreferences" for Battery and "HeadphoneSettingsExtension".
+  The second also matched `settigns` by its letters, so the search for typing mistakes did not start. They are named after their ids now.
+- A folder that macOS guards looks empty: a roadmap item.
+- Zotero does not find a PDF without a parent item by its title, in its own API. Nothing to do here.

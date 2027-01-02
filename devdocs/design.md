@@ -866,6 +866,8 @@ What only the real Mac can show is a check in `tests/app/checks.js`, run by `npm
 launcher inside Hammerspoon 2 on the real host, with the same person in front of it (`tests/person.js`)
 and no window. `launch(["workbench", "<name>"], { settings, runs })` loads only the plugins that are
 named, so nothing watches the Mac twice. A command runs only if `runs` names it; another that is
-picked is noted in `host.picked`. A check gets no secrets, and its files are in the folder `files`,
-made by `run.js`. Sources do run, so a check names only plugins whose lists read. `row(label)` and
+picked is noted in `host.picked`, and so is what leaves the launcher, such as `system.copy` or `editor.open`,
+while its plugin is not loaded. A check gets no secrets. It may change only the files in the folder `files`, made by
+`run.js`. `needs(what, isThere)` skips a check where a program or a permission is missing. Titles of the person's own
+items stay out of its messages. Sources do run, so a check names only plugins whose lists read. `row(label)` and
 `until(what, read)` wait for an answer; there are no fixed pauses.
