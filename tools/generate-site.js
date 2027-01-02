@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Builds the documentation website from the README, the pages in docs/ and the comments in init.js.
-// Nothing is written for the site alone: change those files. The pages of the plugins and Spoons are made
+// Nothing is written for the site alone: change those files. The home page is made from the chapters of the README
+// (generate-home.js), and the launcher to try on it from the code (demo/bundle.js). The pages of the plugins and Spoons are made
 // from their code (generate-pages.js), and the Spoons of others come from GitHub (lib/spoons.js).
 //
 // Usage: node tools/generate-site.js [output directory, default _site]
@@ -14,10 +15,12 @@ const hljs = require("highlight.js")
 const { ROOT, readSpoon, findSpoons, repositorySlug, docsURL } = require("./lib/discover")
 const { analyseSource } = require("./lib/extract")
 const { spoonPage, stylesheet } = require("./generate-docs")
-const { communityFile, communityPage, pages, entries, CATEGORIES, INDEX } = require("./generate-pages")
+const { newest, communityFile, communityPage, pages, entries, CATEGORIES, INDEX } = require("./generate-pages")
 const { FOLDER, fromGitHub, communitySpoons } = require("./lib/spoons")
 const { releasesOf } = require("./generate-news")
 const { index } = require("./generate-index")
+const { home } = require("./generate-home")
+const { bundle } = require("./demo/bundle")
 const { shippedExamples, spoonExamples, play, svgOf, writer, drawLooks } = require("./lib/examples")
 
 const NAME = "Command Layer"
@@ -217,9 +220,6 @@ mermaid.initialize({ theme: matchMedia("(prefers-color-scheme: dark)").matches ?
 </script>
 `
 
-// The sidebar has the list of the pages.
-const overview = (text) => text.split(/^(?=## )/m).filter((chapter) => !/^## Documentation\n/.test(chapter)).join("")
-
 const CARD_STYLE = `
 .find { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
 .find input { font: inherit; padding: 10px 14px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 10px; background: transparent; color: inherit; }
@@ -366,6 +366,17 @@ function extensions(community, drawn) {
         return (drawn[name] ?? []).map(({ title }, index) => ({ each, title, picture: pictureOf(name, index) }))
     })
     return cards({ topics, groups, pictures, rest: others.length - joining.length })
+}
+
+/** The home page: the extensions to start with, each with its first picture, and the chapters of the README. */
+function homePage(readme, drawn, repository) {
+    const own = entries()
+    const cards = FIRST.flatMap((name) => {
+        const each = own.find(({ file }) => pageOf(file) === `${name}.html`)
+        const key = name.replace(/^plugin-/, "")
+        return each ? [{ title: each.title, text: each.text, href: `${name}.html`, picture: drawn[key]?.length ? pictureOf(key, 0) : undefined }] : []
+    })
+    return home(readme, { cards, news: newest(3), links: [["Something does not work", "docs/start/problems.md"], ["Source on GitHub", repository]] })
 }
 
 // A card for each, with a search and a menu of the kinds and the topics. Without JavaScript every card is there.
@@ -621,7 +632,7 @@ function site(drawn = {}, community = [], looks = {}, releases = []) {
     const slug = SLUG
     const repository = `https://github.com/${slug}`
     /** @type {Record<string, string>} */
-    const files = { ".nojekyll": "", ...looks, "site.js": fs.readFileSync(path.join(__dirname, "site", "site.js"), "utf8"), "style.css": `${stylesheet()}\nmain img { max-width: 100%; height: auto; border-radius: 8px; }\n${CARD_STYLE}` }
+    const files = { ".nojekyll": "", ...looks, "site.js": fs.readFileSync(path.join(__dirname, "site", "site.js"), "utf8"), "demo.js": bundle(), "style.css": `${stylesheet()}\nmain img { max-width: 100%; height: auto; border-radius: 8px; }\n${CARD_STYLE}\n${fs.readFileSync(path.join(__dirname, "site", "home.css"), "utf8")}` }
     const made = pages(releases)
     const written = PAGES.filter(({ file }) => fs.existsSync(path.join(ROOT, file))).map(({ file }) => [file, fs.readFileSync(path.join(ROOT, file), "utf8")])
     const texts = { ...Object.fromEntries(written), ...made }
@@ -629,7 +640,7 @@ function site(drawn = {}, community = [], looks = {}, releases = []) {
     const shown = []
     const add = (page) => { files[page.to] = layout({ ...page, repository }); shown.push(page) }
     for (const { file, to, title, from } of PAGES) {
-        const body = to === EXTENSIONS ? extensions(community, drawn) : html(file, file === "README.md" ? overview(texts[file]) : texts[file], repository)
+        const body = to === EXTENSIONS ? extensions(community, drawn) : html(file, file === "README.md" ? homePage(texts[file], drawn, repository) : texts[file], repository)
         add({ title, to, current: from ?? to, isPart: Boolean(from), body, file, isMarkdown: true })
     }
     for (const [file, text] of Object.entries(made)) {

@@ -47,6 +47,19 @@ ${shown.join("\n\n")}
 }
 
 /**
+ * The newest changes to the plugins as a list, for the home page. Of one day, those that bring something new are first:
+ * a version such as 1.3.0.
+ * @param {Parameters<typeof news>[0]} plugins
+ * @param {number} count
+ */
+function latest(plugins, count) {
+    const isNew = ({ version }) => Number(version.endsWith(".0"))
+    return plugins.flatMap((each) => each.source.changes.map((change) => ({ ...change, each })))
+        .sort((a, b) => b.date.localeCompare(a.date) || isNew(b) - isNew(a) || a.each.displayName.localeCompare(b.each.displayName, "en")).slice(0, count)
+        .map(({ date, text, each }) => `- **[${prose(each.displayName)}](plugins/${each.name}.md)**, ${dayName(date)}: ${fromHere(text)}`).join("\n")
+}
+
+/**
  * The releases on GitHub, the newest first.
  * @param {(url: string) => Promise<string>} get
  */
@@ -55,4 +68,4 @@ async function releasesOf(get) {
         .map(({ tag_name, published_at, html_url, body }) => ({ version: tag_name.replace(/^v/, ""), date: published_at.slice(0, 10), url: html_url, body: body ?? "" }))
 }
 
-module.exports = { news, releasesOf, CHANGES, DAYS }
+module.exports = { news, latest, releasesOf, CHANGES, DAYS }
