@@ -49,11 +49,10 @@ function createHost(services = {}) {
 /**
  * Creates a kernel on a fake host with the given plugins loaded.
  * @param {((cl: object) => object)[]} plugins
- * @param {{ settings?: string, keybindings?: string, state?: object, services?: object, hasLimit?: boolean }} [options] `hasLimit` keeps the timer for a source that does not answer
+ * @param {{ settings?: string, keybindings?: string, state?: object, services?: object }} [options]
  */
 function setup(plugins, options = {}) {
     const host = createHost(options.services)
-    if (host.after && !options.hasLimit) host.after = withoutLimit(host.after)
     const kernel = kernelModule.create(host, { state: options.state })
     // A presenter comes with a plugin; the tests need its presenter, not the plugin's settings.
     if (Object.keys(host.presenters).length) kernel.use(() => ({ name: "presenters", presenters: host.presenters }))
@@ -61,12 +60,6 @@ function setup(plugins, options = {}) {
     const problems = kernel.start({ settings: options.settings ?? null, keybindings: options.keybindings ?? null })
     return { host, kernel, problems }
 }
-
-/**
- * Timers for a test that runs or counts those of a plugin: without the kernel's limit for a source
- * that does not answer, which would else end at once.
- */
-const withoutLimit = (after) => (seconds, fn) => seconds === kernelModule.ANSWER_SECONDS ? undefined : after(seconds, fn)
 
 const plugin = (name) => require(path.join(PLUGINS, `${name}.js`))
 

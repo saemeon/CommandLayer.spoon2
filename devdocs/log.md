@@ -2370,9 +2370,8 @@ Owner, after trying the keys: "please make the hints default". `quickOpen.showRo
 - Matching: both sides are prepared by `plainOf`, in every script, with the place of each letter kept. ß, æ and œ are two letters. й, ブ and 한 stay whole.
 - A title counts by its own match, or by 0.6 of the match with the hidden words, whichever is better. Before, a better place in the hidden words took the match away from the title. With the real titles `vsc` now gives the commands "VS Code: …" first and Visual Studio Code after them (place 15 of 438 rows, before place 3): fzf gives three letters that start words, two of them side by side, more than three far apart.
 - Equal matches: the earlier place in the title, then the shorter title, then the order given. Lists with `order: "given"` or sections keep their order, as the reference says, and so do rows that only their hidden words find. Use decides before all of this.
-- The signs of fzf are letters when nothing is found with their meaning. `!important` still finds every row without "important" where there is one.
 - The one line proposed for slow searches was not enough: the ranking, not the list, is the cost. The ranked rows of a text are now kept while searches answer.
-- Old rows of a search stay 0.5 s after the source is asked. In that time they can still be picked. A source without an answer counts as busy for 10 s, as rewriting a text takes up to 6.
+- Old rows of a search stay 0.5 s after the source is asked. In that time they can still be picked.
 - Of several command prefixes the longest wins. A list's prefix still comes before a command's, as documented.
-- Two rows of the same label without `id` and `key`: one line in the log for each source. They are still shown as one.
+- Built and taken out again, as each cost more than its fault (owner: "the fixes should be in proportion to the thing they fix"): a second search with fzf's signs as letters, a time limit of 10 s for a source, and a line in the log for rows with the same label and no id. A sentence in the documentation says what to do in each case.
 - Time for a key in Node with 10,000 rows and the ranker (median of 7, before and after): `r` 69 and 76 ms, `re` 28 and 39, `rep` 25 and 38, `repo` 23 and 28. Each answer of a search: 20 to 33 ms before, 0 to 2 ms after.

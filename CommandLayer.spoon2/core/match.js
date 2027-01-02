@@ -17,8 +17,6 @@ const LETTERS_PER_GAP = 3
 // The score of a text in the middle of a word.
 const INSIDE = 0.6
 const SHORT_LENGTH = 4
-// Where fzf reads a sign as more than a letter.
-const OPERATORS = /(^|\s)['^!|]|\$(\s|$)/
 
 // Signs that a keyboard has in a plain form only: Apple writes Don’t Allow and Wi‑Fi with these.
 const SIGNS = { "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2010": "-", "\u2011": "-", "\u2013": "-", "\u2014": "-", "\u00a0": " " }
@@ -61,9 +59,6 @@ function fold(text, keepCase = false) {
     const plain = plainOf(text).text
     return keepCase ? plain : plain.toLowerCase()
 }
-
-// fzf's signs as letters that no text has, for when they are meant as they are typed.
-const withoutOperators = (text) => text.replace(/['^!|$]/g, (sign) => String.fromCharCode(0xe000 + sign.charCodeAt(0)))
 
 const isLetter = (letter) => letter !== undefined && /[\p{L}\p{N}]/u.test(letter)
 // Whether a word starts here; in `openFile` two do.
@@ -191,8 +186,6 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
     const texts = new WeakMap()
     // One finder per list of rows, since a list stays while you type; for no capitals and for capitals.
     const finders = { false: new WeakMap(), true: new WeakMap() }
-    // The same with fzf's signs as plain letters.
-    const plainFinders = { false: new WeakMap(), true: new WeakMap() }
 
     // What a row is matched by: its label, and `all`, with its keywords and the words that mean the same.
     function textsOf(row) {
@@ -247,24 +240,18 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
      */
     function find(rows, query, positions = undefined, isOrdered = false) {
         const trimmed = query.trim()
-        const found = search(rows, trimmed, positions, isOrdered, false)
-        return found.length || type === "words" || !OPERATORS.test(fold(trimmed)) ? found : search(rows, trimmed, positions, isOrdered, true)
-    }
-
-    // As `find`. With `isPlain`, the signs of fzf are letters like any other.
-    function search(rows, trimmed, positions, isOrdered, isPlain) {
         if (trimmed === "") return rows.map((row) => ({ row, score: 0 }))
         const keepCase = smartCase && /\p{Lu}/u.test(trimmed)
         const typed = fold(trimmed, keepCase)
         const cased = (text) => keepCase ? text : text.toLowerCase()
-        const known = (isPlain ? plainFinders : finders)[`${keepCase}`]
+        const known = finders[`${keepCase}`]
         let finder = known.get(rows)
         // A found row, and what decides between equal scores: where the match starts in the label, and
         // how long that is. Neither says anything where only the keywords match.
         const foundRow = (row, index, score, at) => {
             if (at) positions?.set(row, drawn(textsOf(row), at))
             const isByLabel = Boolean(at?.length) && !isOrdered
-            return { row, index, score, start: isByLabel ? at[0] : Infinity, length: isByLabel ? row.label.length : 0 }
+            return { row, index, score, start: isByLabel ? at[0] : isOrdered ? 0 : Infinity, length: isByLabel ? row.label.length : 0 }
         }
         if (type === "words") {
             if (!finder) known.set(rows, finder = rows.map((row) => ({ row, label: cased(textsOf(row).label), folded: cased(textsOf(row).all) })))
@@ -277,20 +264,19 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
             return best(matched)
         }
         if (!finder) {
-            const finderOf = (textIn) => new Fzf(rows, { selector: (row) => isPlain ? withoutOperators(textIn(row)) : textIn(row), match: extendedMatch, casing: keepCase ? "case-sensitive" : "case-insensitive", ...(type === "fuzzy" ? {} : { fuzzy: false }) })
+            const finderOf = (selector) => new Fzf(rows, { selector, match: extendedMatch, casing: keepCase ? "case-sensitive" : "case-insensitive", ...(type === "fuzzy" ? {} : { fuzzy: false }) })
             known.set(rows, finder = { all: finderOf((row) => textsOf(row).all), label: finderOf((row) => textsOf(row).label), order: new Map(rows.map((row, index) => [row, index])) })
         }
         const { order } = finder
         // A text with fzf's signs is left to fzf.
-        const hasSigns = !isPlain && OPERATORS.test(typed)
-        const pattern = isPlain ? withoutOperators(typed) : typed
+        const hasSigns = /(^|\s)['^!|]|\$(\s|$)/.test(typed)
         const isTooLoose = (label, text, places) => !hasSigns && type === "fuzzy" && strictness !== "low" && isScattered(label, text, typed, places)
         const placesOf = (entry) => [...entry.positions].sort((a, b) => a - b)
         // fzf gives only the best place in a text. Where that is in the keywords, the label is asked by itself.
         /** @type {Map<any, any> | null} */
         let byLabel = null
-        const inLabelOf = (row) => (byLabel ??= new Map(finder.label.find(pattern).map((entry) => [entry.item, entry]))).get(row)
-        return best(finder.all.find(pattern).flatMap((entry) => {
+        const inLabelOf = (row) => (byLabel ??= new Map(finder.label.find(typed).map((entry) => [entry.item, entry]))).get(row)
+        return best(finder.all.find(typed).flatMap((entry) => {
             const row = entry.item
             const own = textsOf(row)
             const label = cased(own.label)

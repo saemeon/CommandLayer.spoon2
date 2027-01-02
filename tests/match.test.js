@@ -141,20 +141,6 @@ describe("match", () => {
         }
     })
 
-    it("takes the signs of fzf as letters when nothing is found with their meaning", () => {
-        const all = ["US$ rates", "!important", "^caret", "'quoted", "a | b", "Maps"].map((label) => ({ label }))
-        for (const type of /** @type {const} */ (["fuzzy", "contiguous", "words"])) {
-            const at = new Map()
-            const found = (text, rows = all) => match.find(rows, text, at, type).map(({ row }) => [row.label, at.get(row).map((place) => row.label[place]).join("").replace(" ", "")])
-            assert.deepEqual([found("us$"), found("US$ ra"), found("^caret")], [[["US$ rates", "US$"]], [["US$ rates", "US$ra"]], [["^caret", "^caret"]]], type)
-            assert.deepEqual(found("!important", [all[1]]), [["!important", "!important"]], type)
-            assert.deepEqual(found("!nothing", [all[1]]).length, type === "words" ? 0 : 1, type)
-        }
-        // With a meaning that finds something they keep it.
-        assert.deepEqual([labels(match.find(all, "^ma")), labels(match.find(all, "ps$")), labels(match.find(all, "!a"))], [["Maps"], ["Maps"], ["'quoted"]])
-        assert.deepEqual(labels(match.find([{ label: "Total US$" }, { label: "Bus" }], "us$")), ["Bus"])
-    })
-
     it("finds a keyword below a label, and only by the parts of its words", () => {
         const all = [{ label: "Toggle Dark Mode", keywords: ["theme", "system.toggleDarkMode"] }, { label: "Theme Park" }, { label: "Show Problems", keywords: ["errors", "warnings"] }]
         const found = (text) => match.find(all, text).map(({ row }) => row.label)

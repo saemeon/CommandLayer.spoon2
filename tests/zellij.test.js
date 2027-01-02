@@ -93,7 +93,7 @@ describe("zellij", () => {
         const made = launcher()
         const answer = made.host.exec
         made.host.exec = (command, args, options) => args[0] === "--session=-dash" ? new Promise(() => {}) : answer(command, args, options)
-        made.host.after = (seconds, fn) => { if (seconds === 2) setImmediate(fn) }
+        made.host.after = (seconds, fn) => { assert.equal(seconds, 2); setImmediate(fn) }
         await made.open("zellij ")
         assert.equal(made.host.view.rows.find(({ label }) => label === "-dash")?.description, "Running · created 2m 2s ago")
     })

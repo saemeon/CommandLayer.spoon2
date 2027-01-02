@@ -222,7 +222,7 @@ Every row is an item. `label` is required.
 | Field | Meaning |
 |---|---|
 | `label`, `description` | The two lines of the row. |
-| `kind`, `id` | What the item is and which one. History is kept under `kind:id`; `key` replaces that. Without both, the label takes the place of `id`: two rows with the same label are shown as one, and a line in the log names their source. |
+| `kind`, `id` | What the item is and which one. History is kept under `kind:id`; `key` replaces that. Rows without both are told apart by their label, so two with the same label are shown as one. |
 | `command`, `args` | What picking the row runs. The row itself is given to the first argument of the command that takes its kind. |
 | `picker` | A picker that picking the row opens, with the row as its item. |
 | `keywords` | Texts matched beside the label (the first 400 characters in all). The description is never matched. |
@@ -297,7 +297,7 @@ command alone. `plugins/brew.js` is the model.
 | Field | Meaning |
 |---|---|
 | `mode` | `"list"`: asked once for each level with `""`, filtered by the kernel. `"search"`: asked on each keystroke with the text; its rows are shown as given, after the list rows. `"actions"`: asked for the actions of `given.item`, only of the `kinds` it names if it names any; it returns an array, joins no list, and a row may have a `when`. |
-| `rows(query, ctx, signal, given)` | `given` is what is known where the rows are asked for: in a question, the answers before it by name (`given.repository`); in a picker a row opened, that row as `given.item`; else `{}`. Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. After 10 seconds without an answer the launcher goes on without it, and a line in the log names the source; its rows still come if it answers later. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
+| `rows(query, ctx, signal, given)` | `given` is what is known where the rows are asked for: in a question, the answers before it by name (`given.repository`); in a picker a row opened, that row as `given.item`; else `{}`. Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. Give a call that may hang a time limit of its own: until every source has answered, the list does not look for typing mistakes. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
 | `kinds` | The item kinds its rows carry, so a question for that kind asks this source. |
 | `pickers` | The pickers it joins, by name. |
 | `inFirstList` | `true`: it joins the list that the plugins set as `quickOpen.defaultPicker`, whatever its name. |
