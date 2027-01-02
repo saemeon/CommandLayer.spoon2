@@ -80,6 +80,35 @@ describe("match", () => {
         assert.deepEqual(at.get(all[0]), [7, 8, 9])
     })
 
+    it("finds a title in any script as it is written, also in the parts that some file names have", () => {
+        const titles = ["Мой файл", "Настройки", "プログラム", "ブック", "がくせい", "한글 메모", "Ρυθμίσεις", "Ёлка", "שלום", "设置"]
+        for (const type of /** @type {const} */ (["fuzzy", "contiguous", "words"])) {
+            for (const title of titles) for (const form of ["NFC", "NFD"]) {
+                const all = [{ label: title.normalize(form) }]
+                for (const text of [title, title.normalize("NFD")]) assert.equal(match.find(all, text, undefined, type).length, 1, `${type}: ${title} ${form}`)
+            }
+            // An accent does not count, but й, ブ and 한 are not и, フ and 하.
+            const found = (text) => labels(match.find(titles.map((label) => ({ label })), text, undefined, type))
+            assert.deepEqual([found("ρυθμισεις"), found("елка"), found("мои"), found("フック"), found("하글")], [["Ρυθμίσεις"], ["Ёлка"], [], [], []], type)
+        }
+        const at = new Map()
+        const folder = { label: "한글 mail".normalize("NFD") }
+        match.find([folder], "mail", at)
+        assert.equal(at.get(folder).map((place) => folder.label[place]).join(""), "mail")
+    })
+
+    it("finds ß, æ and œ by two letters, and marks the letter itself", () => {
+        const all = ["Lange Straße 12", "Œuvre", "Ærø", "Strasse"].map((label) => ({ label }))
+        for (const type of /** @type {const} */ (["fuzzy", "contiguous", "words"])) {
+            const at = new Map()
+            const found = (text) => match.find(all, text, at, type).map(({ row }) => [row.label, at.get(row).map((place) => row.label[place]).join("")])
+            assert.deepEqual(found("strasse").sort(), [["Lange Straße 12", "Straße"], ["Strasse", "Strasse"]], type)
+            assert.deepEqual(found("straße").sort(), [["Lange Straße 12", "Straße"], ["Strasse", "Strasse"]], type)
+            assert.deepEqual([found("12"), found("oeuvre"), found("œuvre"), found("aero")], [[["Lange Straße 12", "12"]], [["Œuvre", "Œuvre"]], [["Œuvre", "Œuvre"]], [["Ærø", "Ærø"]]], type)
+        }
+        assert.deepEqual(labels(create().guess(all, "strassse")), ["Lange Straße 12", "Strasse"])
+    })
+
     it("finds a keyword below a label, and only by the parts of its words", () => {
         const all = [{ label: "Toggle Dark Mode", keywords: ["theme", "system.toggleDarkMode"] }, { label: "Theme Park" }, { label: "Show Problems", keywords: ["errors", "warnings"] }]
         const found = (text) => match.find(all, text).map(({ row }) => row.label)

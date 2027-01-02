@@ -20,22 +20,44 @@ const SHORT_LENGTH = 4
 
 // Signs that a keyboard has in a plain form only: Apple writes Don’t Allow and Wi‑Fi with these.
 const SIGNS = { "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2010": "-", "\u2011": "-", "\u2013": "-", "\u2014": "-", "\u00a0": " " }
-const withPlainSigns = (text) => text.replace(/[\u2018\u2019\u201c\u201d\u2010\u2011\u2013\u2014\u00a0]/g, (sign) => SIGNS[sign])
 // The letters that Unicode does not take apart into a letter and an accent.
-const PLAIN = { ...SIGNS, ł: "l", Ł: "L", ø: "o", Ø: "O", đ: "d", Đ: "D", ı: "i", ß: "s" }
+const PLAIN = { ...SIGNS, ł: "l", Ł: "L", ø: "o", Ø: "O", đ: "d", Đ: "D", ı: "i", ß: "ss", ẞ: "SS", æ: "ae", Æ: "Ae", œ: "oe", Œ: "Oe" }
+// A letter with its accents, or a Korean syllable in its parts, as some file names have them.
+const LETTERS = /[\u1100-\u115f][\u1160-\u11a7][\u11a8-\u11ff]?|[^]\p{M}*/gu
+// In other scripts a mark makes another letter, as in Japanese.
+const HAS_ACCENTS = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]/u
 
 /**
- * The text without accents, and in lower case unless `keepCase`. Each letter keeps its place.
+ * The text as it is matched: without accents, with plain signs, and with ß, æ and œ as two letters.
+ * @param {string} text
+ * @returns {{ text: string, places: number[] | null }} `places` has the place of each letter in the given text, and is null where none moved
+ */
+function plainOf(text) {
+    if (!/[^ -~]/.test(text)) return { text, places: null }
+    let plain = ""
+    let start = 0
+    const places = []
+    for (const given of text.match(LETTERS) ?? []) {
+        const whole = given.normalize("NFC")
+        // й is a letter of its own, not an и with an accent.
+        const letter = HAS_ACCENTS.test(whole) && whole.toLowerCase() !== "й" ? String.fromCodePoint(whole.normalize("NFD").codePointAt(0) ?? 0) : whole
+        const written = PLAIN[letter] ?? letter
+        for (let index = 0; index < written.length; index++) places.push(start + Math.min(index, given.length - 1))
+        plain += written
+        start += given.length
+    }
+    return { text: plain, places }
+}
+
+/**
+ * The text as it is matched, in lower case unless `keepCase`.
  * @param {string} text
  * @param {boolean} [keepCase]
  * @returns {string}
  */
 function fold(text, keepCase = false) {
-    if (!/[^ -~]/.test(text)) return keepCase ? text : text.toLowerCase()
-    return text.split("").map((letter) => {
-        const plain = PLAIN[letter] ?? letter.normalize("NFD")[0]
-        return keepCase ? plain : plain.toLowerCase()[0]
-    }).join("")
+    const plain = plainOf(text).text
+    return keepCase ? plain : plain.toLowerCase()
 }
 
 const isLetter = (letter) => letter !== undefined && /[\p{L}\p{N}]/u.test(letter)
@@ -46,7 +68,7 @@ const run = (start, length) => Array.from({ length }, (_, index) => start + inde
 /**
  * Matches as VS Code's command palette does: the text as it is, or the starts of words in their order,
  * so that `gp` and `git pu` find "Git: Pull". Words in another order match less well.
- * @param {string} label
+ * @param {string} label As it is matched
  * @param {string} text The label, folded
  * @param {string} query Folded as the label is
  * @returns {{ score: number, at: number[] } | null}
@@ -160,21 +182,25 @@ function synonymsOf(groups) {
  */
 function create({ type = "fuzzy", smartCase = false, strictness = "low", synonyms = [], typos = 1 } = {}) {
     const synonymsIn = synonymsOf(synonyms)
-    /** @type {WeakMap<object, string>} */
+    /** @type {WeakMap<object, { label: string, places: number[] | null, all: string }>} */
     const texts = new WeakMap()
     // One finder per list of rows, since a list stays while you type; for no capitals and for capitals.
     const finders = { false: new WeakMap(), true: new WeakMap() }
 
-    // The text a row is matched by: its label, its keywords, and the words that mean the same.
-    function textOf(row) {
-        let text = texts.get(row)
-        if (text === undefined) {
+    // What a row is matched by: its label, and `all`, with its keywords and the words that mean the same.
+    function textsOf(row) {
+        let found = texts.get(row)
+        if (!found) {
             const keywords = row.keywords?.length ? " " + row.keywords.join(" ").slice(0, KEYWORDS_LENGTH) : ""
-            text = withPlainSigns([row.label + keywords, ...synonymsIn(row.label)].join(" "))
-            texts.set(row, text)
+            const { text: label, places } = plainOf(row.label)
+            found = { label, places, all: label + plainOf([keywords, ...synonymsIn(row.label)].join(" ")).text }
+            texts.set(row, found)
         }
-        return text
+        return found
     }
+
+    // The places in the label as it is drawn, for those in the text that is matched.
+    const drawn = ({ places }, at) => places ? [...new Set(at.map((place) => places[place]))] : at
 
     // In the keywords, a short text counts only at the start of a word: `end` is not in "agenda".
     const isInKeywords = (all, folded, typed) => { const found = matchWords(all, folded, typed); return Boolean(found) && (typed.length >= SHORT_LENGTH || !/^\w/.test(typed) || found?.score !== INSIDE) }
@@ -194,11 +220,11 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
      * @returns {{ row: any, score: number }[]} All with the score 1, in the order of the rows
      */
     function guess(rows, query) {
-        const words = fold(query.trim().normalize("NFC")).split(/\s+/)
+        const words = fold(query.trim()).split(/\s+/)
         if (!words.some(mistakesIn)) return []
         return rows.filter((row) => {
-            const all = textOf(row)
-            const text = fold(all)
+            const { all } = textsOf(row)
+            const text = all.toLowerCase()
             const starts = run(0, all.length).filter((at) => startsWord(all, at)).map((at) => text.slice(at, at + 40))
             return words.every((word) => starts.some((start) => start[0] === word[0] && startsNearly(start, word, mistakesIn(word))))
         }).map((row) => ({ row, score: 1 }))
@@ -212,39 +238,43 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
      * @returns {{ row: any, score: number }[]} `score` is 1 for the best match, and 0 for every row with an empty query
      */
     function find(rows, query, positions = undefined) {
-        const trimmed = query.trim().normalize("NFC")
+        const trimmed = query.trim()
         if (trimmed === "") return rows.map((row) => ({ row, score: 0 }))
         const keepCase = smartCase && /\p{Lu}/u.test(trimmed)
         const typed = fold(trimmed, keepCase)
+        const cased = (text) => keepCase ? text : text.toLowerCase()
         const known = finders[`${keepCase}`]
         let finder = known.get(rows)
         if (type === "words") {
-            if (!finder) known.set(rows, finder = rows.map((row) => ({ row, label: fold(row.label, keepCase), all: textOf(row), folded: fold(textOf(row), keepCase) })))
-            const matched = finder.flatMap(({ row, label, all, folded }, index) => {
-                const inLabel = matchWords(row.label, label, typed)
-                if (inLabel && positions) positions.set(row, inLabel.at)
-                const score = inLabel ? inLabel.score : isInKeywords(all, folded, typed) ? 0.4 : 0
+            if (!finder) known.set(rows, finder = rows.map((row) => ({ row, label: cased(textsOf(row).label), folded: cased(textsOf(row).all) })))
+            const matched = finder.flatMap(({ row, label, folded }, index) => {
+                const own = textsOf(row)
+                const inLabel = matchWords(own.label, label, typed)
+                if (inLabel && positions) positions.set(row, drawn(own, inLabel.at))
+                const score = inLabel ? inLabel.score : isInKeywords(own.all, folded, typed) ? 0.4 : 0
                 return score ? [{ row, index, score: label === typed ? score * WHOLE_WEIGHT : score }] : []
             })
             return best(matched)
         }
         if (!finder) {
-            finder = new Fzf(rows, { selector: textOf, match: extendedMatch, casing: keepCase ? "case-sensitive" : "case-insensitive", ...(type === "fuzzy" ? {} : { fuzzy: false }) })
+            finder = new Fzf(rows, { selector: (row) => textsOf(row).all, match: extendedMatch, casing: keepCase ? "case-sensitive" : "case-insensitive", ...(type === "fuzzy" ? {} : { fuzzy: false }) })
             known.set(rows, finder)
         }
         // A text with fzf's signs is left to fzf.
         const hasSigns = /(^|\s)['^!|]|\$(\s|$)/.test(typed)
         return best(finder.find(typed).flatMap((entry, index) => {
             const row = entry.item
+            const own = textsOf(row)
+            const label = cased(own.label)
             const places = [...entry.positions].sort((a, b) => a - b)
-            const inLabel = places.filter((at) => at < row.label.length)
+            const inLabel = places.filter((at) => at < own.label.length)
             // The keywords are not on the screen, so a match there counts less, and its letters are
             // not scattered over them.
             const isHidden = inLabel.length < places.length
-            if (isHidden && !hasSigns && !isInKeywords(textOf(row), fold(textOf(row), keepCase), typed)) return []
-            if (!isHidden && !hasSigns && type === "fuzzy" && strictness !== "low" && isScattered(row.label, fold(row.label, keepCase), typed, places)) return []
-            positions?.set(row, inLabel)
-            return [{ row, index, score: entry.score * (isHidden ? KEYWORDS_WEIGHT : fold(row.label, keepCase) === typed ? WHOLE_WEIGHT : 1) }]
+            if (isHidden && !hasSigns && !isInKeywords(own.all, cased(own.all), typed)) return []
+            if (!isHidden && !hasSigns && type === "fuzzy" && strictness !== "low" && isScattered(own.label, label, typed, places)) return []
+            positions?.set(row, drawn(own, inLabel))
+            return [{ row, index, score: entry.score * (isHidden ? KEYWORDS_WEIGHT : label === typed ? WHOLE_WEIGHT : 1) }]
         }))
     }
 
