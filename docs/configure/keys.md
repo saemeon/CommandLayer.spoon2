@@ -47,7 +47,7 @@ While the launcher is open, a key gives its command the highlighted row. If the 
 { "key": "shift+enter", "command": "-quickOpen.acceptInBackground" }
 ```
 
-`cmd+1` to `cmd+9`, and `cmd+0`, pick one of the first ten rows, counted from the top of the list. `"quickOpen.showRowKeys": true` shows these keys on the rows. To give one of them another use, bind it in your file. This lists files with `cmd+0`:
+`cmd+1` to `cmd+9`, and `cmd+0`, pick one of the first ten rows, counted from the top of the list. The rows show these keys; `"quickOpen.showRowKeys": false` hides them. To give one of them another use, bind it in your file. This lists files with `cmd+0`:
 
 ```json
 { "key": "cmd+0", "command": "quickOpen", "args": { "picker": "files" } }

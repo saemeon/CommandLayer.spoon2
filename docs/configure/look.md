@@ -65,7 +65,7 @@ This opens the launcher on the screen with the mouse, and always empty:
 - `quickOpen.preserveInput`: for how many seconds your text comes back after you close the launcher without a pick (default `90`).
 - `quickOpen.showToggled`: `true` (default) shows On or Off beside a command that switches something, such as `Toggle Dark Mode`.
 - `quickOpen.showKeybindings`: `true` (default) shows the key beside a command. With more than one key you see the newest, and one of `f13` to `f20` only if there is no other.
-- `quickOpen.showRowKeys`: `true` shows `cmd+1` to `cmd+0` on the first ten rows, in place of their own keys. The keys work also with `false` (default).
+- `quickOpen.showRowKeys`: `true` (default) shows `cmd+1` to `cmd+0` on the first ten rows, in place of their own keys. The keys work also with `false`.
 - `quickOpen.compact`: `true` shows only the search field until you type, and `down` shows the list. `false` is the default.
 
 ## The line below the rows

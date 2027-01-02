@@ -2360,3 +2360,8 @@ Owner: "should we also in the readme switch to a generated svg", then "maybe kee
 
 ## [2027-01-02] done | The examples on the website show cmd+k as a panel over the list
 Owner: "yes add the cmd+k panel". Nine examples drew the commands on a row as a whole list, which is not what a person sees. The kernel says in `view.over` which list is below, and `svg()` of RichChooser 0.31 draws both. An older clone of Spoons2 refuses the option, so Spoons2 has to be pushed first.
+
+## [2027-01-02] revisit | The rows show ⌘1 to ⌘0 by default (owner, 0.178.0)
+Owner, after trying the keys: "please make the hints default". `quickOpen.showRowKeys` was off at first, as the numbers take the place of the commands' own keys on the first ten rows. That is still so.
+- Only a presenter with `drawsKeys` shows them: another one would have them as text in the description of every row.
+- The profiles like Raycast, Spotlight and VS Code have them off, as these tools show none.

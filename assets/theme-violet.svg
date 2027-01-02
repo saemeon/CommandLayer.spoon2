@@ -8,18 +8,38 @@
 <text x="53" y="437.85" font-size="11" font-weight="600" textLength="49.58" fill="#6E6E75">Windows</text>
 <rect x="43" y="132" width="544" height="52" rx="12" fill="#5A54A6"/>
 <use href="#i2" transform="translate(53 142) scale(0.3200)"/>
+<rect x="535.89" y="149" width="20.11" height="18" rx="4" fill="#000000" fill-opacity="0.07"/>
+<text x="540.89" y="161.85" font-size="11" textLength="10.11" fill="#FFFFFF">⌘</text>
+<rect x="559" y="149" width="18" height="18" rx="4" fill="#000000" fill-opacity="0.07"/>
+<text x="565.45" y="161.85" font-size="11" textLength="5.1" fill="#FFFFFF">1</text>
 <text x="97" y="155.4" font-size="14" font-weight="500" textLength="86.7" fill="#FFFFFF">weather-app</text>
 <text x="97" y="170.88" font-size="12.5" textLength="139.44" fill="#DEDCF5">~/Projects/weather-app</text>
 <use href="#i3" transform="translate(53 194) scale(0.3200)"/>
+<rect x="535.89" y="201" width="20.11" height="18" rx="4" fill="#000000" fill-opacity="0.07"/>
+<text x="540.89" y="213.85" font-size="11" textLength="10.11" fill="#1D1D1F">⌘</text>
+<rect x="559" y="201" width="18" height="18" rx="4" fill="#000000" fill-opacity="0.07"/>
+<text x="564.68" y="213.85" font-size="11" textLength="6.64" fill="#1D1D1F">2</text>
 <text x="97" y="207.4" font-size="14" font-weight="500" textLength="69.06" fill="#1D1D1F">notes-site</text>
 <text x="97" y="222.88" font-size="12.5" textLength="123.99" fill="#6E6E75">~/Projects/notes-site</text>
 <use href="#i3" transform="translate(53 246) scale(0.3200)"/>
+<rect x="535.89" y="253" width="20.11" height="18" rx="4" fill="#000000" fill-opacity="0.07"/>
+<text x="540.89" y="265.85" font-size="11" textLength="10.11" fill="#1D1D1F">⌘</text>
+<rect x="559" y="253" width="18" height="18" rx="4" fill="#000000" fill-opacity="0.07"/>
+<text x="564.55" y="265.85" font-size="11" textLength="6.9" fill="#1D1D1F">3</text>
 <text x="97" y="259.4" font-size="14" font-weight="500" textLength="49.71" fill="#1D1D1F">recipes</text>
 <text x="97" y="274.88" font-size="12.5" textLength="107.18" fill="#6E6E75">~/Projects/recipes</text>
 <use href="#i4" transform="translate(53 326) scale(0.3200)"/>
+<rect x="535.89" y="333" width="20.11" height="18" rx="4" fill="#000000" fill-opacity="0.07"/>
+<text x="540.89" y="345.85" font-size="11" textLength="10.11" fill="#1D1D1F">⌘</text>
+<rect x="559" y="333" width="18" height="18" rx="4" fill="#000000" fill-opacity="0.07"/>
+<text x="564.46" y="345.85" font-size="11" textLength="7.08" fill="#1D1D1F">4</text>
 <text x="97" y="339.4" font-size="14" font-weight="500" textLength="111.06" fill="#1D1D1F">Hammerspoon 2</text>
 <text x="97" y="354.88" font-size="12.5" textLength="107.61" fill="#6E6E75">hammerspoon.org</text>
 <use href="#i4" transform="translate(53 378) scale(0.3200)"/>
+<rect x="535.89" y="385" width="20.11" height="18" rx="4" fill="#000000" fill-opacity="0.07"/>
+<text x="540.89" y="397.85" font-size="11" textLength="10.11" fill="#1D1D1F">⌘</text>
+<rect x="559" y="385" width="18" height="18" rx="4" fill="#000000" fill-opacity="0.07"/>
+<text x="564.6" y="397.85" font-size="11" textLength="6.8" fill="#1D1D1F">5</text>
 <text x="97" y="391.4" font-size="14" font-weight="500" textLength="199.25" fill="#1D1D1F">Weather forecast – Wikipedia</text>
 <text x="97" y="406.88" font-size="12.5" textLength="96.69" fill="#6E6E75">en.wikipedia.org</text>
 <rect x="590" y="98" width="3" height="234.7" rx="1.5" fill="#000000" fill-opacity="0.25"/>

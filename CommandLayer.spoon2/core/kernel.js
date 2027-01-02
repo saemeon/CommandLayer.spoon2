@@ -1339,7 +1339,7 @@ function create(host, options = {}) {
         level.text = text
         level.drawnQuery = level.query
         const drawn = styleOf(active)
-        const numbers = settings["quickOpen.showRowKeys"] ? rowChords() : []
+        const numbers = settings["quickOpen.showRowKeys"] && active.drawsKeys ? rowChords() : []
         /** @type {PresenterView} */
         const view = {
             placeholder: [spec.placeholder ?? spec.title ?? "", isSelecting(level) && level.answering && !(active.drawsFooter && drawn.footer !== false) && "⌘↩ when done"].filter(Boolean).join(" · "),

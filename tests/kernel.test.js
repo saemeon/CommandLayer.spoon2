@@ -133,11 +133,13 @@ describe("the keys cmd+1 to cmd+0", () => {
         assert.deepEqual([host.visible, ran], [false, ["Place 09", "Place 10"]])
     })
 
-    it("are shown on the rows when a person wants it, without one that has another use", async () => {
+    it("are shown on the rows, without one that has another use, until a person switches them off", async () => {
         const keys = ({ host }) => host.view.rows.map(({ keybinding }) => keybinding?.join(""))
-        assert.deepEqual(keys(await opened()), Array(11).fill(undefined))
+        assert.deepEqual(keys(await opened({ "quickOpen.showRowKeys": false })), Array(11).fill(undefined))
         const mine = JSON.stringify([{ key: "cmd+2", command: "list.mark" }])
-        assert.deepEqual(keys(await opened({ "quickOpen.showRowKeys": true }, mine)), ["⌘1", undefined, "⌘3", "⌘4", "⌘5", "⌘6", "⌘7", "⌘8", "⌘9", "⌘0", undefined])
+        assert.deepEqual(keys(await opened({}, mine)), ["⌘1", undefined, "⌘3", "⌘4", "⌘5", "⌘6", "⌘7", "⌘8", "⌘9", "⌘0", undefined])
+        // One that draws no keys would have them in the description of every row.
+        assert.ok((await opened({}, "[]", { drawsKeys: false })).host.view.rows.every(({ keybinding, description = "" }) => !keybinding && !description.includes("⌘")))
     })
 
     it("are shown on the line below the rows as a key that is on the keyboard, and as F19 when there is no other", async () => {
