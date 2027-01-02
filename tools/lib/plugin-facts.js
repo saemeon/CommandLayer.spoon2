@@ -29,7 +29,7 @@ const titled = (command) => String(command.title).replace(/ ?\$\{query\}/, "…"
  * Plugins with what belongs to each, in the order of their names.
  * @param {((cl: any) => any)[]} modules
  * @param {Record<string, any>} [services] Of the stand-in for the host
- * @returns {{ plugins: any[], settings: [string, any][], pickers: any[] }}
+ * @returns {{ plugins: any[], settings: [string, any][], pickers: any[], commands: any[], keybindings: any[] }}
  */
 function read(modules, services = {}) {
     /** @type {any} */
@@ -67,7 +67,7 @@ function read(modules, services = {}) {
             settings: settings.filter(([key]) => key.startsWith(`${each.name}.`) && key !== `${each.name}.enabled`),
         }
     })
-    return { plugins, settings, pickers: kernel.getPickers() }
+    return { plugins, settings, pickers: kernel.getPickers(), commands, keybindings }
 }
 
 const shipped = () => read(fs.readdirSync(path.join(ROOT, "CommandLayer.spoon2", "plugins")).map((file) => plugin(file.replace(/\.js$/, ""))))

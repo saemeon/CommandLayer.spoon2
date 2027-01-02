@@ -67,6 +67,7 @@ const GROUPS = {
         { file: "docs/write/contributing.md", to: "write-contributing.html", title: "Contributing", about: "to change the launcher itself: commands, rules, and what belongs on which page" },
     ],
     "Reference": [
+        { file: "docs/keys.md", to: "keys.html", title: "All default keys", about: "every key that the launcher comes with" },
         { file: "docs/lists.md", to: "lists.html", title: "All lists and prefixes", about: "every list, with its prefix and its name in `pickers`" },
         { file: "docs/commands.md", to: "commands.html", title: "All commands", about: "every command of the plugins, with its id" },
         { file: "docs/reference.md", to: "reference.html", title: "Settings of the launcher", about: "each setting with its default" },
@@ -280,6 +281,19 @@ const CARD_STYLE = `
 @media (hover: none) { .copy { opacity: .85; } }
 main footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
 main footer p { margin: 6px 0; }
+@media print {
+  @page { margin: 12mm; }
+  .site-header, .sidebar, .chapters, .neighbours, main footer, .copy { display: none !important; }
+  main { padding: 0; }
+  .page-keys { font-size: 10.5px; line-height: 1.3; }
+  .page-keys main { columns: 2; column-gap: 8mm; }
+  .page-keys h1 { font-size: 20px; }
+  .page-keys h2 { font-size: 13px; margin: 10px 0 5px; padding: 0; border: none; break-after: avoid; }
+  .page-keys p { margin: 5px 0; }
+  .page-keys table { display: table; }
+  .page-keys tr { break-inside: avoid; }
+  .page-keys :is(th, td) { padding: 2px 6px; }
+}
 .example { margin: 24px 0; }
 main img:is([src^="example-"], [src^="look-"]) { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
 .example figcaption { margin-top: 6px; font-size: .88em; opacity: .7; }
@@ -516,7 +530,7 @@ function layout({ title, to, current, body, repository, isPart = false, file, is
 <link rel="stylesheet" href="style.css">
 ${isMarkdown ? `<link rel="alternate" type="text/markdown" href="${file}">\n` : ""}<script src="site.js" defer></script>
 </head>
-<body>
+<body class="page-${to.replace(/\.html$/, "")}">
 <header class="site-header">
   <a class="site-title" href="index.html">${NAME}</a>
   <span class="site-subtitle">A keyboard launcher for macOS, built on Hammerspoon 2</span>

@@ -145,7 +145,7 @@ The [website](https://saemeon.github.io/CommandLayer.spoon2/) has all of it, wit
 - **Configure:** [settings window and files](docs/configure/settings.md), [keys](docs/configure/keys.md), [lists](docs/configure/lists.md), [search and ranking](docs/configure/search.md), [look](docs/configure/look.md), [your own entries](docs/configure/entries.md)
 - **Automate:** [events and scripts](docs/automate/events.md), [command line and agents](docs/automate/command-line.md), [for AI agents](docs/automate/agents.md)
 - **Write your own:** [a plugin](docs/write/plugin.md), [more for your plugin](docs/write/more.md), [a Spoon](docs/write/spoon.md), [every field](docs/write/reference.md), [contributing](docs/write/contributing.md)
-- **Reference:** [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html), [all commands](https://saemeon.github.io/CommandLayer.spoon2/commands.html), [the settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html), [the options in `init.js`](https://saemeon.github.io/CommandLayer.spoon2/CommandLayer.html)
+- **Reference:** [all default keys](https://saemeon.github.io/CommandLayer.spoon2/keys.html), [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html), [all commands](https://saemeon.github.io/CommandLayer.spoon2/commands.html), [the settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html), [the options in `init.js`](https://saemeon.github.io/CommandLayer.spoon2/CommandLayer.html)
 
 ## About
 

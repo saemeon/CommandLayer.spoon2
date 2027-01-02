@@ -360,7 +360,7 @@ describe("the documentation", () => {
         assert.ok(files["index.html"].includes("<h2>Get started</h2>"))
         // The overview for a coding agent links every page and the contract, and stays short.
         const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\((.+?)\): /gm)].map(([, file, address]) => { assert.equal(address, SITE + file); assert.ok(file in files, file); return file })
-        assert.deepEqual(linked.sort(), [...WRITTEN.filter((file) => file !== "docs/write/style.md"), INDEX, "docs/lists.md", "docs/commands.md", "docs/reference.md"].sort())
+        assert.deepEqual(linked.sort(), [...WRITTEN.filter((file) => file !== "docs/write/style.md"), INDEX, "docs/keys.md", "docs/lists.md", "docs/commands.md", "docs/reference.md"].sort())
         // It begins with the page for agents, whose links are addresses there.
         assert.ok(files["llms.txt"].includes("## What runs code"))
         assert.deepEqual([...files["llms.txt"].matchAll(/\]\((?!https:\/\/)([^)]+)\)/g)], [])
@@ -416,6 +416,24 @@ describe("the documentation", () => {
             assert.ok(files[name].includes(`describes version ${version} of`), name)
         }
         assert.ok(!files["index.html"].includes("flowchart"))
+    })
+})
+
+describe("the page of all default keys", () => {
+    const page = MADE["docs/keys.md"]
+
+    it("has the keys as the other pages write them, with what each does and when", () => {
+        for (const row of ["| `alt+space` | Open the launcher |", "| `cmd+p` | Open the list Files |  |", "| `cmd+shift+k` | Send the typed text to a command | something is typed |",
+            "| `shift+return` | Pick the highlighted row and keep the launcher open |  |", "| `cmd+1` to `cmd+0` | Pick one of the first 10 rows |  |", "| `m` | Maximize |"]) assert.ok(page.includes(`\n${row}\n`), row)
+    })
+
+    it("has every condition in words", () => { assert.doesNotMatch(page, /&&|isActions|viewItem|has[A-Z]/) })
+
+    it("has each key that the page Search and lists names", () => {
+        const table = /## Keys\n[\s\S]*?\n## /.exec(read("docs/use/search.md"))?.[0] ?? ""
+        const named = [...table.matchAll(/^\| ([^|]+) \|/gm)].flatMap(([, cell]) => [...cell.matchAll(/`([^`]+)`/g)].map(([, key]) => key)).filter((key) => key !== "cmd+9")
+        assert.ok(named.length > 12)
+        for (const key of named) assert.ok(page.includes(`\`${key}\``), key)
     })
 })
 
