@@ -10,8 +10,8 @@ const CONTEXT_TYPES = { title: "string", hint: "string", command: "string", args
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "endedSettings", "files", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "needed", "typedKind", "dispose"],
-    command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "first", "run", "released"],
+    plugin: ["name", "displayName", "description", "categories", "permissions", "privacy", "author", "version", "links", "requires", "configuration", "configurationDefaults", "endedSettings", "files", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "needed", "typedKind", "dispose"],
+    command: ["id", "title", "description", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "first", "run", "released"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "canPickMany", "title", "placeholder", "empty"],
     panel: ["title", "description", "prefix", "placeholder", "root", "icon", "value", "refresh", "every", "presenter", "items"],
     source: ["mode", "rows", "kinds", "pickers", "inFirstList", "uses", "delay"],
@@ -23,7 +23,7 @@ const FIELDS = {
 
 // The parts of a declaration that hold more than one thing, and how.
 const LISTS = ["commands", "pickers", "presets"]
-const OBJECTS = ["links", "configuration", "configurationDefaults", "endedSettings", "files", "sources", "presenters", "rankers", "previews", "iconThemes", "context", "panel"]
+const OBJECTS = ["links", "permissions", "configuration", "configurationDefaults", "endedSettings", "files", "sources", "presenters", "rankers", "previews", "iconThemes", "context", "panel"]
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
 
 /**
@@ -48,10 +48,21 @@ function readable(declaration, report) {
         for (const name of wrong) report(`${part}, ${isList ? `entry ${Number(name) + 1}` : name}: must be an object`)
         read[part] = isList ? value.filter((entry) => isEntry(part, entry)) : Object.fromEntries(Object.entries(value).filter(([name]) => !wrong.includes(name)))
     }
+    // What is told of the plugin. A mistake here costs only that text.
+    const isText = (value) => typeof value === "string"
+    for (const [field, fits, form] of /** @type {[string, (value: any) => boolean, string][]} */ ([
+        ["categories", (value) => Array.isArray(value) && value.every(isText), "a list of texts"],
+        ["permissions", (value) => Object.values(value).every(isText), "an object of texts"],
+        ...["privacy", "author", "version"].map((name) => [name, isText, "a text"]),
+    ])) {
+        if (read[field] === undefined || fits(read[field])) continue
+        report(`"${field}" must be ${form}`)
+        delete read[field]
+    }
     // The names a person reads and types.
     for (const part of LISTS) {
         read[part] = read[part]?.map((entry) => {
-            const wrong = ["title", "category", "prefix"].filter((field) => entry[field] !== undefined && typeof entry[field] !== "string")
+            const wrong = ["title", "description", "category", "prefix"].filter((field) => entry[field] !== undefined && typeof entry[field] !== "string")
             for (const field of wrong) report(`${entry.id ?? entry.name}: "${field}" must be a text`)
             return wrong.length ? Object.fromEntries(Object.entries(entry).filter(([field]) => !wrong.includes(field))) : entry
         })

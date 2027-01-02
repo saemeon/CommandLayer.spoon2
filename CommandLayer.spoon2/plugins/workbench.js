@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - The lists `root`, `commands`, `recent` and `home`, and `workbench.showHome`, `workbench.openSettings`, `workbench.openKeybindings`, `workbench.reload`, `workbench.showProblems`, `workbench.clearSearchHistory`.
+ */
+
 // The launcher's own pickers and keys, and the way to its files.
 
 "use strict"
@@ -20,8 +26,9 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "workbench", displayName: "Launcher",
+        name: "workbench", displayName: "Launcher", version: "0.1.0",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
+        categories: ["The Launcher"],
         needed: true,
         typedKind: "text",
         configurationDefaults: { "quickOpen.defaultPicker": "root" },
@@ -43,11 +50,11 @@ module.exports = (cl) => {
                 run: () => cl.host.restart(),
             },
             {
-                id: "workbench.clearSearchHistory", title: "Clear Search History", category: "Command Layer", icon: { symbol: "trash" },
+                id: "workbench.clearSearchHistory", title: "Clear Search History", description: "Forgets the texts you typed.", category: "Command Layer", icon: { symbol: "trash" },
                 run: () => cl.executeCommand("quickOpen.clearInputHistory"),
             },
             {
-                id: "workbench.showProblems", title: "Show Problems", category: "Command Layer", keywords: ["errors", "warnings"], icon: { symbol: "exclamationmark.triangle" },
+                id: "workbench.showProblems", title: "Show Problems", description: "Lists the mistakes in your files.", category: "Command Layer", keywords: ["errors", "warnings"], icon: { symbol: "exclamationmark.triangle" },
                 run: () => {
                     const problems = cl.getProblems()
                     cl.alert(problems.length

@@ -1,3 +1,11 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `branch`, `stash`.
+ * - Context keys: item key `gitRepository`.
+ * - Sources `git.repositories` (`owner/name`), `git.branches`, `git.stashes` for a question after `repository`.
+ */
+
 // Git commands on a repository: pull and push in the terminal, the rest in a task, and clone.
 
 "use strict"
@@ -186,8 +194,10 @@ function plugin(cl) {
     })
 
     return {
-        name: "git", displayName: "Git",
+        name: "git", displayName: "Git", version: "0.1.0",
         description: "Runs git on a repository you pick: clone, pull, push and sync, and the work with branches and stashes. Asks before it pushes or deletes.",
+        categories: ["Developer Tools"],
+        privacy: "Clone, pull, push and sync talk to the server of the repository.",
         links: { git: "https://git-scm.com", gh: "https://cli.github.com" },
         configuration: {
             cloneRoots: { type: "array", items: { type: "string" }, default: [], description: "Folders offered to clone into; ~ is your home folder." },

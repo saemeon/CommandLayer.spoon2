@@ -1,3 +1,12 @@
+/**
+ * **Ports** lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `process` (with `pid`, and `port` in the list of ports).
+ * - `processes.quit`, `processes.forceQuit` with `{ process }`.
+ */
+
 // The running processes, busiest first, read again every few seconds while the launcher shows them.
 
 "use strict"
@@ -153,8 +162,9 @@ function plugin(cl) {
     const args = { process: { kind: "process", canPickMany: true, placeholder: "Which process" } }
 
     return {
-        name: "processes", displayName: "Processes",
+        name: "processes", displayName: "Processes", version: "0.1.0",
         description: "Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list shows which program listens on which port.",
+        categories: ["Developer Tools", "The Mac"],
         configuration: {
             refreshSeconds: { type: "number", minimum: 1, default: 2, description: "Seconds between two reads while the processes are shown." },
             limit: { type: "integer", minimum: 1, default: 50, description: "At most this many processes, the busiest." },

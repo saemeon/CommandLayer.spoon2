@@ -5,6 +5,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - [ ] [Settings window](#settings-window)
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
+- [ ] [Checks by script in place of by eye](#checks-by-script-in-place-of-by-eye)
 - [ ] [One page for each plugin](#one-page-for-each-plugin)
 - [ ] [WiiM through its Spoon](#wiim-through-its-spoon)
 - [ ] [The media stack through its Spoon](#the-media-stack-through-its-spoon)
@@ -13,7 +14,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
-- **Plugins that could come next.** The owner picks. What is built is in `docs/reference.md`. Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
+- **Plugins that could come next.** The owner picks. What is built is in `docs/plugins/README.md`. Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
   - Small: add the selected text to what is copied.
   - Small to medium: Jira, with a token.
   - "VS Code: Run Project Task…", set aside by the owner (2027-01-02, "lets get back to this"). VS Code gives the task to the window used last, so our extension has to check the folder (`devdocs/tasks-and-snippets.md`).
@@ -39,7 +40,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Rows for VPN connections (`scutil --nc`) and for menu bar extras (`AXExtrasMenuBar`; an app that does not answer costs 1.5 s).
 - The connection type (USB, Bluetooth) beside each audio device.
 - A context key for "in a meeting", as WatchForMeeting has.
-- A console script for the on-screen checks, like AppLauncher.spoon2's `smoke.js`: it sets up each check and says what should be seen.
 - `cl.lib(name)` for a private plugin, which now has to name `lib/` by the repository's full path, so it loads only where that path is the same. Panel items with `icon`, `confirm`, `after` and `palette`. Both came up with the private media control plugin.
 - A view for the private media control plugin: plain commands in a key panel, with the owner's choice of keys.
 - Key panels: `shift` and a letter as a second key, such as `shift+s` for what is rarer or cannot be undone (MenuHammer); a key such as `/` that opens the same rows in the list, to search them (vscode-which-key).
@@ -60,7 +60,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Topics
 
 ### Core
-The contract is `devdocs/design.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`.
+The contract is `docs/plugin-reference.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`.
 
 #### Settings window
 done when: a list's prefix, sources, first rows and order are changed in the window, `settings.json` keeps its comments, and the owner has seen it on screen (owner)
@@ -90,17 +90,19 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
   - author, version and how to get it: a shipped plugin has those of the launcher, a Spoon those of its `spoon.json` and its `hs.spoons.use` line, a file by someone else the optional fields `author` and `version`
   - "Before you start": each requirement with its install line to copy
   - not taken: installs, which nothing counts, and a version history for each shipped plugin
-- [ ] new fields: a longer text, examples, permissions, categories, and a `description` for a command
-- [ ] the generator writes an index and the pages; the settings window groups by category
-- [ ] pages for Spoons too, also for one without a plugin, such as ScreenEffects: from `spoon.json` and its `bindings`. A list in the repository names them, beginning with Spoons2; a Spoon by strangers only when the owner adds it, as building the pages runs its code
+- [x] new fields: a longer text, examples, permissions, categories, and a `description` for a command
+- [x] the generator writes an index and the pages; the settings window groups by category
+- [x] pages for Spoons too, also for one without a plugin, such as ScreenEffects: from `spoon.json` and its `bindings`. A list in the repository names them, beginning with Spoons2; a Spoon by strangers only when the owner adds it, as building the pages runs its code
 - [ ] pictures, as in sphinx-gallery: an example has steps (`type`, `press`), and the host of the tests plays them with made-up data, so each is a test too. They are drawn as SVG when the site is built, and none is stored
   - tried on 2027-01-02 (`devdocs/log.md`): RichChooser's own layers, run in Node, give the same picture as on the Mac
   - [ ] the writer in Spoons2, beside the drawing that RichChooser and KeyPanel share: shapes to SVG, a table of letter widths, light and dark in one file, steps one after the other
   - [ ] icons: the codicons; the few SF Symbols with a poor or no match, such as `power`, and the icons of apps
   - [ ] first Calculator, Git and Emoji, for the owner to look at
-- [ ] the texts about one plugin move out of the two guides
-- [ ] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
-- [ ] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
+- [x] the texts about one plugin move out of the two guides
+- [x] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
+- [x] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
+- [ ] the owner has looked at the overview on the website and at some pages (owner)
+- [ ] the settings window, seen on screen: the plugins under their categories, and the permissions on a plugin's page (owner)
 
 #### WiiM through its Spoon
 done when: the WiiM Spoon brings the plugin in `commandLayer`, `plugins/wiim.js` is gone, and the keys and settings of `wiim` still work
@@ -125,6 +127,14 @@ done when: the README and the documentation describe the launcher as it is now, 
 - [x] the examples in the README's Configuration still fit the settings
 - [x] once the five extensions of the core are in `main`: review the README and every page in `docs/` again, for correctness against the code, clarity and structure (owner, 2027-01-01)
 - [ ] the owner has read the short README and the pages in `docs/` (owner)
+
+#### Checks by script in place of by eye
+done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
+The helpers and three checks are built (`npm run test:app`, `docs/plugin-reference.md`, "Tests").
+- [ ] sort the open checks: a Node test covers it already, `npm run test:app`, real keys, or the owner only
+- [ ] the checks that only read and need no window
+- [ ] the checks with real keys in the real window, at a time that the owner chooses
+- [ ] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
@@ -312,7 +322,7 @@ Your own files:
   - options: done | later | drop
 
 ### Plugins
-One item per plugin that is not built yet. The rules are in `CONTRIBUTING.md` and the Reference section of `devdocs/design.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.
+One item per plugin that is not built yet. The rules are in `CONTRIBUTING.md` and `docs/plugin-reference.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.
 
 #### The first round from the Raycast list, on screen
 done when: seen on screen (owner)

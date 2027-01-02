@@ -1,3 +1,19 @@
+/**
+ * **Obsidian Notes** finds the notes of all your vaults by name, the one changed last first. Return opens the note in Obsidian. `cmd+k` has the actions of a file too, such as Reveal in Finder. A note that you find in another list has "Open in Obsidian" there.
+ *
+ * - "New Note" and a name makes a note in the folder that Obsidian has for new notes.
+ * - "Open Daily Note" opens the note of today, or makes it.
+ * - "Append to Daily Note" asks for a text, adds it to the end of the daily note, and shows the note.
+ *
+ * These three use the vault that you opened last. `obsidian.vault` names another one. For the daily note, Obsidian's core plugin Daily notes has to be on.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `file` (a note, with `path`).
+ * - Context keys: item key `obsidianNote`.
+ * - `obsidian.open` with `{ note }`, `obsidian.newNote` and `obsidian.appendToDailyNote` with `{ query }`, `obsidian.openDailyNote`.
+ */
+
 // The notes in Obsidian's vaults, opened and written through its own links (https://obsidian.md/help/uri).
 
 "use strict"
@@ -51,8 +67,9 @@ function plugin(cl) {
     }
 
     return {
-        name: "obsidian", displayName: TITLE,
+        name: "obsidian", displayName: TITLE, version: "0.1.0",
         description: "Finds the notes of your Obsidian vaults by name and opens one, the one changed last first. Makes a new note, opens the daily note and adds a text to it. For the daily note, Obsidian's core plugin Daily notes has to be on.",
+        categories: ["Notes and Papers"],
         links: { Obsidian: "https://obsidian.md" },
         requires: ["obsidianInstalled"],
         configuration: { vault: { type: "string", default: "", description: "The name of the vault for new notes and the daily note. Empty takes the one that you opened last." } },

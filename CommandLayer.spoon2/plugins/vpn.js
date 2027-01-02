@@ -1,3 +1,21 @@
+/**
+ * **VPN Connections** lists the VPN connections of this Mac, with the connected ones first. Pick one to connect it, or to disconnect it when it is connected. The launcher then waits and tells you what came of it.
+ *
+ * | Connection | In the list |
+ * | --- | --- |
+ * | L2TP and Cisco IPSec, made in System Settings | yes |
+ * | Of an app, such as Proton VPN | yes, but the app decides whether another program can connect it |
+ * | IKEv2, made in System Settings | no: macOS's tool `scutil` does not know it. Use System Settings > VPN |
+ * | Tailscale | no: it has [a plugin of its own](tailscale.md). It is here only when that plugin is off or the command `tailscale` is missing |
+ *
+ * If a connection of an app does not connect, connect it in the app: `cmd+k` has Open Its App. Proton VPN describes no way for other programs to connect it. An app can also connect again by itself after you disconnect. Turn that off in the app.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `vpnConnection` (with `connected`, `application`).
+ * - `vpn.toggle`, `vpn.connect`, `vpn.disconnect` with `{ connection }` (an item or its id in `scutil --nc list`), `vpn.openApp` with an item.
+ */
+
 // The VPN connections that macOS lists for programs, with `scutil --nc`: a pick connects one, or
 // disconnects it.
 
@@ -111,8 +129,9 @@ function plugin(cl) {
     })
 
     return {
-        name: "vpn", displayName: TITLE,
+        name: "vpn", displayName: TITLE, version: "0.1.0",
         description: "Connects and disconnects the VPNs of this Mac, those of apps too. IKEv2 connections made in System Settings are missing, as macOS does not let other programs control them.",
+        categories: ["The Mac"],
         commands: [
             command("toggle", "Connect or Disconnect…", "network", (connection) => change(connection)),
             command("connect", "Connect…", "network", (connection) => change(connection, true), { when: "!connected" }),

@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `largetype.show` with `{ item }`, `largetype.showTyped` with `{ query }`.
+ */
+
 // Shows a text in letters as large as the screen allows, for someone across the room.
 
 "use strict"
@@ -13,8 +19,10 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "largetype", displayName: "Large Type",
+        name: "largetype", displayName: "Large Type", version: "0.1.0",
         description: "Shows the selected text, or what you type, in large letters across the screen, such as a phone number or a code. A click or escape takes it away.",
+        categories: ["Text"],
+        permissions: { "Control of Other Apps": "to read the selected text" },
         commands: [
             {
                 id: "largetype.show", title: "Show in Large Type", category: "Large Type", keywords: ["big", "zoom"], icon: { symbol: "textformat.size" },

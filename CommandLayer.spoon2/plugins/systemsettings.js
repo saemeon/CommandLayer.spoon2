@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `systemSettingsPane` (with `url`).
+ * - `systemsettings.openPane`, `systemsettings.copyUrl` with `{ pane }`.
+ */
+
 // The panes of System Settings, read off the machine: Apple renames them between releases.
 
 "use strict"
@@ -152,8 +159,9 @@ function plugin(cl) {
     }
 
     return {
-        name: "systemsettings", displayName: "System Settings",
+        name: "systemsettings", displayName: "System Settings", version: "0.1.0",
         description: "Opens a page of macOS System Settings, or copies its link.",
+        categories: ["The Mac"],
         commands: [
             {
                 id: "systemsettings.openPane", title: "Open Pane", category: "System Settings", icon: { symbol: "gear" }, palette: false, args: { pane },

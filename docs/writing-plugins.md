@@ -48,6 +48,35 @@ module.exports = (cl) => {
 - `"journal.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 
+For the settings window, a plugin can also say what it is about and what it needs: `categories: ["Text"]`, `permissions: { Automation: "of Notes" }`, `privacy: "The text goes to example.com."`, and its `author` and `version`. All are optional.
+
+## Describe it in the file
+
+A plugin is one file, and its documentation is in it, as with a Spoon: a comment at the top, in Markdown. What needs several files is better as [a Spoon](#if-you-write-a-spoon).
+
+```js
+/**
+ * Type `journal ` and a part of a name.
+ *
+ * ## Another folder
+ *
+ * Set `journal.folder`.
+ *
+ * ## Changes
+ *
+ * - 0.2.0 (2027-01-31): Finds notes in folders of the folder too.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `journal.openFolder` opens the folder.
+ */
+```
+
+- First comes what a person needs to know to use it. The commands, lists, settings and requirements are added from the declaration, so do not repeat them.
+- `## Changes` has the versions, the latest first. The first line has the plugin's `version`.
+- The last part is for those who write a key or a plugin that uses yours.
+- All parts are optional. The launcher does not read the comment. For a plugin that comes with the launcher, `npm run reference` makes [its page](plugins/README.md) from it. Links are those of a page in `docs/plugins/`.
+
 ## Actions on items
 
 A command becomes an action of an item when one of its arguments accepts the kind of the item. This one is under `cmd+k` on every file, whichever plugin found the file:
@@ -114,7 +143,7 @@ module.exports = (cl) => ({
 
 1. Save the file and run "Reload".
 2. A mistake in the declaration is in an alert, and later under "Show Problems".
-3. Errors while it runs are in Hammerspoon's console. The commands of the plugin [Developer Tools](reference.md#developer-tools) show the log, the value of each context key, and which source is slow.
+3. Errors while it runs are in Hammerspoon's console. The commands of the plugin [Developer Tools](plugins/developer.md) show the log, the value of each context key, and which source is slow.
 
 To test a plugin without Hammerspoon, work in a clone of the repository: `tests/fakehost.js` stands in for the Mac, and each file in `tests/` is an example.
 
@@ -145,7 +174,7 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 
 In your own plugin, call Hammerspoon as you do in `init.js`, such as `hs.application.frontmost()`. `cl` is for the launcher. The shipped plugins use `cl.host` in place of `hs`, only so that they can be tested without Hammerspoon.
 
-All of them, and most of `cl.host`, are in [`devdocs/design.md`](../devdocs/design.md#cl).
+All of them, and most of `cl.host`, are in [`devdocs/design.md`](plugin-reference.md#cl).
 
 ## Settings of a plugin
 
@@ -170,7 +199,10 @@ configuration: {
 },
 ```
 
-This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in [`devdocs/design.md`](../devdocs/design.md#settings-of-a-plugin).
+This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in [`devdocs/design.md`](plugin-reference.md#settings-of-a-plugin).
+
+- **A list in a file of its own.** `files: { entries: { file: "journal.json", path: ["entries"], type: "array", items: { … } } }` gives the same rows on the page of your plugin, and the window writes them into `journal.json` beside `settings.json`. Your plugin reads the file itself. Tasks and Snippets work this way.
+- **A setting that you take out.** `endedSettings: { "journal.path": "the folder is journal.folder now" }` tells a person who still has it what to do.
 
 - **A list in a file of its own.** `files: { entries: { file: "journal.json", path: ["entries"], type: "array", items: { … } } }` gives the same rows on the page of your plugin, and the window writes them into `journal.json` beside `settings.json`. Your plugin reads the file itself. Tasks and Snippets work this way.
 - **A setting that you take out.** `endedSettings: { "journal.path": "the folder is journal.folder now" }` tells a person who still has it what to do.
@@ -198,7 +230,7 @@ All plugins share the names of context keys, so start yours with the name of the
 - `instant: true` is for a `get` that answers at once, without a promise. While such a key is false, the command says what it needs and comes last in the list.
 - For a value, write `"speakerSource == 'HDMI'"`. The key's command gets `HDMI` as its argument `value`.
 
-More is in [`devdocs/design.md`](../devdocs/design.md#what-a-command-requires).
+More is in [`devdocs/design.md`](plugin-reference.md#what-a-command-requires).
 
 ## What `run` gives back
 
@@ -232,6 +264,7 @@ hs.spoons.use("CommandLayer", {
 - The ids start with the plugin's name.
 - A title is shown after its category, as in "Journal: Open Folder". Leave the category out when it would repeat the title. The shipped plugins spell titles, settings and ids as VS Code does: Color, Center, Maximize.
 - `first: true` puts a command before the others with `cmd+k`. Use it only for what the person wrote themself.
+- `first: true` puts a command before the others with `cmd+k`. Use it only for what the person wrote themself.
 - A command whose title starts with "New", or with `"new"` in its `keywords`, is also in the list **New**.
 - A plugin that needs `cl` is a function, as in a file: `const mine = (cl) => ({ name: "mine", … })`.
 - `plugins: [require("./journal.js")]` takes one from a file of your own choice.
@@ -259,7 +292,7 @@ module.exports = (cl) => {
 
 - `get` answers at once. To read the state from outside, such as from a device, give the panel a function `refresh`, and `every` for how many seconds until it reads again.
 - When the state changes by itself, call `cl.invalidate()`, and an open list shows it.
-- `type` is `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` or `from`. What each one takes is in [`devdocs/design.md`](../devdocs/design.md#panel).
+- `type` is `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` or `from`. What each one takes is in [`devdocs/design.md`](plugin-reference.md#panel).
 
 ## Asking for several values
 
@@ -271,6 +304,8 @@ const answers = await cl.executeCommand("form.open", {
     fields: [{ name: "title", placeholder: "Title" }, { name: "kind", placeholder: "Kind", options: ["Idea", "Task"] }],
 })
 ```
+
+`value` stands in a field at first. A field with `optional: true` may stay empty.
 
 `value` stands in a field at first. A field with `optional: true` may stay empty.
 
@@ -293,7 +328,7 @@ run: () => { hs.spoons.KeyPanel.create({ title: "Tea", rows, theme: cl.theme() }
 - Ask for it each time you open something, so a change in the settings shows at once.
 - It is `{ extends, colors }`. `extends` is the name of a theme, a theme itself, or `{ dark, light }`. `colors` has only the colours that the person set.
 - The Spoon finds the theme by its name, and picks dark or light. A name that it does not know makes it throw: catch that, tell the person with `cl.alert`, and go on without `theme`.
-- A [presenter](../devdocs/design.md#presenter) gets the same as `view.theme`.
+- A [presenter](plugin-reference.md#presenter) gets the same as `view.theme`.
 - It is there without RichChooser, the Spoon that draws the list, too.
 
 ## A matcher for what you say
@@ -469,4 +504,4 @@ An agent can also run the commands of the launcher: see [From the command line a
 
 ## More
 
-The fields are described in [`devdocs/design.md`](../devdocs/design.md#reference). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.
+The fields are described in [`devdocs/design.md`](plugin-reference.md). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.

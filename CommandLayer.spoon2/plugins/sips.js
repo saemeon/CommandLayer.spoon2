@@ -1,3 +1,16 @@
+/**
+ * "Resize Image…", "Convert Image…" and "Rotate Image…" change the pictures selected in Finder. They are also under `cmd+k` on a picture. The result is a new file beside the original, such as `photo 1280px.jpg`. No file is ever replaced.
+ *
+ * - The size is that of the longer side in pixels. Pick one, or type a number. A smaller picture is made larger.
+ * - A picture becomes PNG, JPEG, HEIC or TIFF. macOS can read WebP but not write it, so convert such a picture before you resize or rotate it.
+ * - One key can make a picture smaller and send the new one: see [Keys](../configuration.md#keys).
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `isPicture` of a row.
+ * - `sips.resize` with `{ picture, size }`, `sips.convert` with `{ picture, format }`, `sips.rotate` with `{ picture, degrees }`.
+ */
+
 // Resizes, converts and rotates pictures with sips, which macOS brings. The result is a new file
 // beside the original.
 
@@ -80,15 +93,16 @@ function plugin(cl) {
     const picture = { kind: "file", when: "isPicture", current: "finderSelection", preferCurrent: true, canPickMany: true, placeholder: "Which picture" }
 
     return {
-        name: "sips", displayName: "Images",
+        name: "sips", displayName: "Images", version: "0.1.0",
         description: "Resizes, converts and rotates images with macOS's sips. Select them in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
+        categories: ["Files and Folders"],
         links: { sips: "https://ss64.com/mac/sips.html" },
         configuration: {
             sizes: { type: "array", items: { type: "integer", minimum: 1, maximum: LARGEST }, default: [640, 1280, 1920, 2560], description: "The sizes that Resize Image offers, in pixels of the longer side. You can type any other." },
         },
         commands: [
             {
-                id: "sips.resize", title: "Resize Image…", category: "Images", keywords: ["picture", "photo", "scale", "smaller"], icon: { symbol: "arrow.down.right.and.arrow.up.left" },
+                id: "sips.resize", title: "Resize Image…", description: "Makes a new file with the longer side you choose.", category: "Images", keywords: ["picture", "photo", "scale", "smaller"], icon: { symbol: "arrow.down.right.and.arrow.up.left" },
                 args: {
                     picture,
                     size: {

@@ -1,3 +1,13 @@
+/**
+ * ## Changes
+ *
+ * - 0.2.0 (2027-01-02): A command that could not start says so to the command that ran it.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `terminal.open` with `{ target }`, `terminal.run` with `{ cmd, target, keepOpen, title }`; without `target` the home folder; a `cmd` list whose program the login shell does not find gives an alert and no window.
+ */
+
 // Opens a folder, or runs a command line in a folder, in the terminal the setting names.
 
 "use strict"
@@ -131,8 +141,10 @@ function plugin(cl) {
     }
 
     return {
-        name: "terminal", displayName: "Terminal",
+        name: "terminal", displayName: "Terminal", version: "0.2.0",
         description: "Opens folders and runs commands in the terminal app that you choose here: Terminal, WezTerm, kitty or Alacritty.",
+        categories: ["Developer Tools"],
+        permissions: { Automation: "of Terminal, when it is the terminal you choose" },
         links: { Terminal: "https://support.apple.com/guide/terminal/welcome/mac" },
         configuration: {
             application: {

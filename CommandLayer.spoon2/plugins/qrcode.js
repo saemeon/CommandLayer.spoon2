@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `qrcode.show` with `{ item }`.
+ */
+
 // The selected text or an address as a QR code, to scan with a phone. macOS draws it.
 
 "use strict"
@@ -35,8 +41,10 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "qrcode", displayName: "QR Code",
+        name: "qrcode", displayName: "QR Code", version: "0.1.0",
         description: "Shows the selected text, or the address of a page or link, as a QR code, for example to open it on your phone. macOS draws it; nothing leaves this Mac.",
+        categories: ["Text"],
+        privacy: "Nothing. macOS draws the code.",
         configurationDefaults: { "qrcode.enabled": false },
         commands: [{
             id: "qrcode.show", title: "Show QR Code", category: "QR Code", icon: { symbol: "qrcode" },

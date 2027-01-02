@@ -1,3 +1,20 @@
+/**
+ * - **Tabs** lists the open tabs of Safari and the Chromium browsers, and a pick goes to one.
+ * - **Bookmarks** and **History** find the pages of Chromium browsers. Hammerspoon needs [Full Disk Access](../using.md#permissions) for them.
+ * - A web address that you type in the first list is a row, and so is a web search for your text.
+ * - "Copy URL" and "Copy as Markdown Link" take the page in front, or a tab under `cmd+k`.
+ *
+ * New Tab, New Window and New Private Window work from any app. They use the browser in front, or else your default browser, for Safari and Chromium browsers. In Safari, New Private Window is found by its English name in the menu.
+ *
+ * "Search Google Scholar" asks for a text and searches for it. GitHub, npm, MDN and Stack Overflow have a search too, and you can [change these links or add your own](quicklinks.md#your-own-links). A link can go to its tab when the page is open already, or open in an app that you choose.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `tab`, `url` (with `url`).
+ * - Context keys: `activeTab`, `url`, `pageTitle`.
+ * - `browser.open` with `{ page, application, revealIfOpen }` (a bundle id in place of the browser; go to the tab that shows the page), `browser.searchWeb`; the **History** picker is not in the entry picker, and its rows save no URL.
+ */
+
 // The tabs of Safari and Chromium browsers, the bookmarks and history of Chromium browsers,
 // typed URLs and web search.
 
@@ -430,8 +447,11 @@ function plugin(cl) {
     const page = { kind: ["tab", "url"], pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, canPickMany: true, placeholder: "Which page" }
 
     return {
-        name: "browser", displayName: "Browser",
+        name: "browser", displayName: "Browser", version: "0.1.0",
         description: "Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Tabs: Safari and Chromium browsers, such as Chrome, Edge and Arc. Bookmarks and history: Chromium browsers only, and Hammerspoon needs Full Disk Access.",
+        categories: ["Web"],
+        permissions: { Automation: "of the browser, for its tabs", "Full Disk Access": "for bookmarks and history" },
+        privacy: "What you search for goes to the search engine in `browser.searchUrl`.",
         configuration: {
             application: { type: "string", default: "", description: "The bundle id of the browser a URL opens in; empty for the default browser." },
             profile: { type: "string", default: "Default", description: "The browser profile bookmarks and history are read from." },

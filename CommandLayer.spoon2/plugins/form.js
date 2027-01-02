@@ -1,3 +1,13 @@
+/**
+ * ## Changes
+ *
+ * - 0.2.0 (2027-01-02): A field can have a value at first, and can be optional.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `form.open` with `{ title, fields: [{ name, placeholder, options, value, optional }] }` gives the answers by name, or nothing when it was left. `value` stands in the field at first, and an `optional` field may stay empty. `lib/fill.js` uses it for more than one question, and for one with either of these.
+ */
+
 // Several questions in one window, for a command that needs more than one answer.
 
 "use strict"
@@ -78,8 +88,9 @@ function plugin(cl) {
     cl.host.formWindow?.connect(handle)
 
     return {
-        name: "form", displayName: "Forms",
+        name: "form", displayName: "Forms", version: "0.2.0",
         description: "Asks for several values in one window, when a command, link, script or task of yours needs more than one. When this is off, the launcher asks one after the other.",
+        categories: ["The Launcher"],
         commands: [{ id: "form.open", run: open }],
         dispose() {
             shown?.finish()

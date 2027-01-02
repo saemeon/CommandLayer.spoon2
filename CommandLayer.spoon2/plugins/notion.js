@@ -1,3 +1,23 @@
+/**
+ * ## Your token
+ *
+ * Make a connection at [app.notion.com/developers/connections](https://app.notion.com/developers/connections), with "API token" as its authentication method. Its token is on the tab Configuration. Then choose under "Content access" which pages it may see: it finds no others. Only an owner of the workspace can make a connection.
+ *
+ * Enter it with "Set Token…". It is kept in the [Keychain](../configuration.md#keys-and-tokens).
+ *
+ * ## Use it
+ *
+ * - **Notion** with a text finds pages and databases by title. Without a text it lists what was edited last. Pick one to open it.
+ * - A new page takes a while until Notion's search finds it.
+ * - `"notion.openIn": "app"` opens pages in Notion's app. Notion does not document the addresses for this, so it could stop working.
+ * - The launcher changes nothing in Notion.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `notionPage` (with `url`).
+ * - `notion.open` with `{ page }`; the source `notion.pages`, a search; off as shipped. Read only, through `lib/account.js`.
+ */
+
 // Notion through its API, version 2026-12-01 (https://developers.notion.com/reference/post-search):
 // finds pages and databases by title. It changes nothing there.
 
@@ -47,8 +67,10 @@ function plugin(cl) {
     const openPage = ({ page: { url } }) => cl.executeCommand("system.open", { target: cl.setting("openIn") === "app" ? url.replace(/^https:/, "notion:") : url })
 
     return {
-        name: "notion", displayName: "Notion",
+        name: "notion", displayName: "Notion", version: "0.1.0",
         description: "Finds the pages and databases of your Notion by title and opens them. Without a text it lists what was edited last. Needs a token that you make in Notion, sees only the pages that you share with it there, and changes nothing.",
+        categories: ["Work with Others"],
+        privacy: "Your token and what you search for go to Notion.",
         links: { Notion: "https://www.notion.com" },
         configurationDefaults: { "notion.enabled": false },
         configuration: {

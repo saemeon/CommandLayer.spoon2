@@ -1,68 +1,22 @@
 #!/usr/bin/env node
-// Writes docs/reference.md: every shipped plugin with what it needs, its prefixes and its settings,
-// from what the plugins declare. It is run by `npm run reference`; --check only compares.
+// Writes docs/reference.md: all prefixes, all lists and the settings of the launcher itself, from what
+// the plugins declare. The plugins have pages of their own, from generate-pages.js. It is run by `npm run reference`; --check only compares.
 
 "use strict"
 
 const fs = require("node:fs")
 const path = require("node:path")
-const { setup, plugin } = require("../tests/fakehost.js")
+const { ROOT, prose, code, table, settingsTable, shipped } = require("./lib/plugin-facts.js")
 
-const ROOT = path.join(__dirname, "..")
 const FILE = path.join(ROOT, "docs", "reference.md")
 
-// Declared text is plain text: `<id>` would be a tag, and a | ends a cell.
-const prose = (text) => String(text).split(/(\$\{[^}]*\})/)
-    .map((part, index) => index % 2 ? `\`${part}\`` : part.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\*/g, "\\*"))
-    .join("").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ")
-const code = (text) => `\`${String(text).replace(/\|/g, "\\|")}\``
-const anchor = (title) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-")
-const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => " --- |").join("")}`, ...rows.map((cells) => `| ${cells.join(" | ")} |`)].join("\n")
-
-function shownDefault(value) {
-    if (value === undefined || value === "" || JSON.stringify(value) === "[]" || JSON.stringify(value) === "{}") return ""
-    const text = JSON.stringify(value)
-    return text.length > 60 ? "a list" : code(text)
-}
-
 function reference() {
-    const names = fs.readdirSync(path.join(ROOT, "CommandLayer.spoon2", "plugins")).map((file) => file.replace(/\.js$/, ""))
-    /** @type {any} */
-    let cl
-    const { kernel } = setup([...names.map(plugin), (given) => { cl = given; return { name: "reference" } }], {
-        settings: JSON.stringify(Object.fromEntries(names.map((name) => [`${name}.enabled`, true]))),
-        // As on a Mac: a plugin sets a default only for a presenter that is there.
-        services: { presenters: Object.fromEntries(["richChooser", "grid", "keyPanel"].map((name) => [name, { isAvailable: () => true, show() {}, update() {}, hide() {}, highlighted: () => 0 }])) },
-    })
-    const settings = Object.entries(kernel.settingsSchema().properties)
-    const commands = kernel.getCommands()
-    const off = new Set(settings.filter(([key, declared]) => key.endsWith(".enabled") && declared.default === false).map(([key]) => key.replace(/\.enabled$/, "")))
-    const titled = (command) => String(command.title).replace(/ ?\$\{query\}/, "…")
-
-    const all = cl.getPlugins().filter((each) => names.includes(each.name))
-        .sort((a, b) => a.displayName.localeCompare(b.displayName, "en"))
-        .map((each) => {
-            const prefixes = [
-                ...each.pickers.filter((picker) => picker.prefix).map((picker) => ({ prefix: picker.prefix, opens: picker.title })),
-                ...commands.filter((command) => command.prefix && command.id.startsWith(`${each.name}.`)).map((command) => ({ prefix: command.prefix, opens: `${command.category}: ${titled(command)}` })),
-            ]
-            return { ...each, prefixes, settings: settings.filter(([key]) => key.startsWith(`${each.name}.`) && key !== `${each.name}.enabled`) }
-        })
+    const { plugins, settings, pickers } = shipped()
     const own = settings.filter(([key]) => key.startsWith("quickOpen.") || ["pickers", "contextKeys"].includes(key))
-    const settingsTable = (list) => table(["Setting", "Default", "What it does"], list.map(([key, declared]) => [code(key), shownDefault(declared.default), prose(declared.description ?? "")]))
-
-    const section = (each) => [
-        `### ${each.displayName}`,
-        prose(each.description),
-        off.has(each.name) && "Off as shipped.",
-        ...each.requires.map(({ title, hint, optional }) => `${optional ? "Can use" : "Needs"} ${prose(title)}${hint ? `: ${prose(hint)}` : ""}.`.replace(/\.\.$/, ".")),
-        each.prefixes.length && `Prefix: ${each.prefixes.map(({ prefix }) => code(prefix)).join(", ")}`,
-        each.settings.length && settingsTable(each.settings),
-    ].filter(Boolean).join("\n\n")
-
-    const lists = cl.getPickers().filter((picker) => picker.prefix || picker.palette !== false)
-        .map((picker) => ({ ...picker, each: all.find(({ name }) => name === picker.plugin) })).sort((a, b) => a.title.localeCompare(b.title, "en"))
-    const prefixes = all.flatMap((each) => each.prefixes.map((row) => ({ ...row, each }))).sort((a, b) => a.prefix.localeCompare(b.prefix, "en"))
+    const link = (each) => `[${each.displayName}](plugins/${each.name}.md)`
+    const lists = pickers.filter((picker) => picker.prefix || picker.palette !== false)
+        .map((picker) => ({ ...picker, each: plugins.find(({ name }) => name === picker.plugin) })).sort((a, b) => a.title.localeCompare(b.title, "en"))
+    const prefixes = plugins.flatMap((each) => each.prefixes.map((row) => ({ ...row, each }))).sort((a, b) => a.prefix.localeCompare(b.prefix, "en"))
     return `<!-- Generated by tools/generate-reference.js (npm run reference) from the plugins; do not edit. -->
 
 # Reference
@@ -70,29 +24,24 @@ function reference() {
 - [Prefixes](#prefixes)
 - [Lists](#lists)
 - [Settings of the launcher](#settings-of-the-launcher)
-- [Plugins](#plugins)
+
+The commands and settings of a plugin are on [its own page](plugins/README.md).
 
 ## Prefixes
 
 A prefix of a word ends with a space. The other lists have none: type the name and press Return, or [give one a prefix](configuration.md#lists-and-their-order).
 
-${table(["Prefix", "Opens", "Plugin"], prefixes.map(({ prefix, opens, each }) => [code(prefix), prose(opens), `[${each.displayName}](#${anchor(each.displayName)})`]))}
+${table(["Prefix", "Opens", "Plugin"], prefixes.map(({ prefix, opens, each }) => [code(prefix), prose(opens), link(each)]))}
 
 ## Lists
 
 The name is for \`pickers\` in \`settings.json\`.
 
-${table(["List", "Name", "What it shows", "Plugin"], lists.map(({ title, name, description, each }) => [prose(title), code(name), prose(description ?? ""), `[${each.displayName}](#${anchor(each.displayName)})`]))}
+${table(["List", "Name", "What it shows", "Plugin"], lists.map(({ title, name, description, each }) => [prose(title), code(name), prose(description ?? ""), link(each)]))}
 
 ## Settings of the launcher
 
 ${settingsTable(own)}
-
-## Plugins
-
-Each plugin has a switch in the settings window, or \`"<name>.enabled"\` in the file. Commands of a plugin whose program is missing come last in the lists and say what to install.
-
-${all.map(section).join("\n\n")}
 `
 }
 

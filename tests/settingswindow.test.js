@@ -292,7 +292,7 @@ describe("settings window", () => {
 
     it("names and describes each plugin, one that is off too", () => {
         const { state } = launcher({ "settings.json": '{ "demo.enabled": false }' })
-        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", links: {}, requires: [], presets: [], files: {}, pickers: [{ name: "demo", prefix: "demo ", title: "Demo", description: "" }] })
+        assert.deepEqual(state().plugins.find((each) => each.name === "demo"), { name: "demo", displayName: "Demo Plugin", description: "Shows a demo.", categories: [], permissions: {}, privacy: "", author: "", version: "", links: {}, requires: [], presets: [], files: {}, pickers: [{ name: "demo", prefix: "demo ", title: "Demo", description: "" }] })
         assert.equal(state().settings.find((each) => each.key === "demo.enabled").description, "Switches Demo Plugin on. Shows a demo.")
     })
 
@@ -361,6 +361,21 @@ describe("settings window", () => {
         }
         const page = [{ page: "set:Voice", title: "Voice", group: { id: "voice", plugin: true } }]
         assert.deepEqual([pages("{}", true), pages('{ "voice.enabled": false }', true), pages("{}", false)], [page, page, []])
+    })
+
+    it("groups the plugins by the first of their categories, those without one last", () => {
+        const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const { state } = launcher({}, [plugin("voice"), plugin("quicklinks"), plugin("sites"), () => ({ name: "mine" })])
+        const entries = state().plugins.filter(({ name }) => ["voice", "quicklinks", "sites", "mine"].includes(name)).map(({ name, categories }) => ({ category: categories[0] ?? "", button: name }))
+        const group = new Function(`${/function byCategory\([\s\S]*?\n}\n/.exec(html)?.[0]}; return byCategory`)()
+        assert.deepEqual(group([...entries, { category: "Text", button: null }]), [["The Launcher", ["voice"]], ["Web", ["quicklinks", "sites"]], ["", ["mine"]]])
+    })
+
+    it("says the version and the author of a plugin that names them", () => {
+        const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const { state } = launcher({}, [() => ({ name: "mine", version: "1.2.0", author: "Ada" }), () => ({ name: "plain" })])
+        const versionOf = new Function(`${/const versionOf = .*\n/.exec(html)?.[0]}; return versionOf`)()
+        assert.deepEqual(["mine", "plain"].map((name) => versionOf(state().plugins.find((each) => each.name === name))), ["Version 1.2.0 · by Ada", ""])
     })
 
     it("lists the keys that a person starts with on the page General", () => {

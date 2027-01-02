@@ -1,3 +1,11 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `url`.
+ * - Context keys: item key `githubRepository`.
+ * - `github.openIssue`, `github.openPullRequest` with `{ repository }`, `github.cloneRepository` with a `url` or `tab` item; sources `github.myRepositories`, `github.myPullRequests`, `github.myIssues`.
+ */
+
 // GitHub through gh: your repositories, pull requests and issues, and the issues and pull
 // requests of a repository you choose, opened in the browser.
 
@@ -145,8 +153,10 @@ function plugin(cl) {
     }
 
     return {
-        name: "github", displayName: "GitHub",
+        name: "github", displayName: "GitHub", version: "0.1.0",
         description: "Lists your GitHub repositories, pull requests and issues, and those of a repository you choose. Opens them in the browser and clones repositories. Sign in once with gh auth login.",
+        categories: ["Developer Tools"],
+        privacy: "`gh` asks GitHub with your account.",
         links: { gh: "https://cli.github.com" },
         requires: ["ghInstalled"],
         configuration: {

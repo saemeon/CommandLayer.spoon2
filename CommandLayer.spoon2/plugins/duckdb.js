@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `isDataFile` of a row.
+ * - `duckdb.describe` with `{ file }`.
+ */
+
 // What is in a data file: its columns, their types and values, and the first rows, read by DuckDB.
 
 "use strict"
@@ -40,12 +47,13 @@ function plugin(cl) {
     }
 
     return {
-        name: "duckdb", displayName: "DuckDB",
+        name: "duckdb", displayName: "DuckDB", version: "0.1.0",
         description: "Shows what is in a CSV, TSV, Parquet or JSON file: each column with its type, smallest and largest value and empty cells, and the first rows. DuckDB reads the file on this Mac.",
+        categories: ["Developer Tools"],
         links: { DuckDB: "https://duckdb.org" },
         requires: ["duckdbInstalled"],
         commands: [{
-            id: "duckdb.describe", title: "Describe Data…", category: "DuckDB", icon: { symbol: "tablecells" },
+            id: "duckdb.describe", title: "Describe Data…", description: "Shows the columns and the first rows of a data file.", category: "DuckDB", icon: { symbol: "tablecells" },
             args: { file: { kind: "file", when: "isDataFile", placeholder: "Which CSV, Parquet or JSON file" } }, run: describe,
         }],
         context: {

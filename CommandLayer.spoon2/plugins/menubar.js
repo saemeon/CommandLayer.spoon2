@@ -1,3 +1,11 @@
+/**
+ * An item in the menu bar opens the launcher, its settings and your files, shows problems and reloads. Its sign changes when one of your files has a mistake. `"menubar.enabled": false` removes it; `menubar.commands` sets its entries: a command's id, `{ "command", "title", "args" }`, or `"-"` for a line.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - The item in the menu bar; the setting `menubar.commands` names its commands.
+ */
+
 // The launcher in the menu bar: a menu of commands, and a sign when one of the person's files has a mistake.
 
 "use strict"
@@ -46,8 +54,9 @@ module.exports = (cl) => {
     })
 
     return {
-        name: "menubar", displayName: "Menu Bar",
+        name: "menubar", displayName: "Menu Bar", version: "0.1.0",
         description: "Puts the launcher in the menu bar, with a menu of commands you choose. Its icon changes when one of your files has a mistake.",
+        categories: ["The Launcher"],
         configuration: {
             commands: {
                 type: "array", default: COMMANDS,

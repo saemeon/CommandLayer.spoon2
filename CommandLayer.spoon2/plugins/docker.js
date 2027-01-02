@@ -1,3 +1,14 @@
+/**
+ * **Docker Containers** lists your containers, the running ones first. Pick one to start, stop or restart it, to read its logs or to open a shell in it. The logs and the shell open in your [terminal](terminal.md). One with a published port can also be opened in the browser. Remove asks first, and is there only for a stopped container.
+ *
+ * It works with OrbStack, Docker Desktop and any other app that brings the `docker` command. That app has to run.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `container` (with `state`, `addresses`).
+ * - `docker.start`, `docker.stop`, `docker.restart`, `docker.remove`, `docker.showLogs`, `docker.openShell`, `docker.openInBrowser`, `docker.copyId` with `{ container }`; on a row only, not in the palette.
+ */
+
 // Docker's containers through its command line tool, whichever app runs Docker: OrbStack, Docker
 // Desktop, Colima or another.
 
@@ -83,8 +94,9 @@ function plugin(cl) {
     const DOWN = "state =~ /^(created|exited|dead)$/"
 
     return {
-        name: "docker", displayName: TITLE,
+        name: "docker", displayName: TITLE, version: "0.1.0",
         description: "Lists your Docker containers, the running ones first. Starts, stops and removes one, shows its logs, opens a shell in it or its page in the browser.",
+        categories: ["Developer Tools"],
         links: { Docker: "https://docs.docker.com" },
         requires: ["dockerInstalled"],
         commands: [

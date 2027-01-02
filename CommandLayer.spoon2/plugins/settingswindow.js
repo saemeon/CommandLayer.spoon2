@@ -1,3 +1,14 @@
+/**
+ * ## Changes
+ *
+ * - 0.2.0 (2027-01-02): Shows and changes what a plugin keeps in a file of its own, such as your tasks and snippets.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `canHaveKeybinding`, `canConfigureCommand`, `canConfigurePlugin`.
+ * - `settingswindow.open`, `settingswindow.setKeybinding`, `settingswindow.configureCommand` and `settingswindow.configurePlugin` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own, which gives `true` once it is written; it alone writes the person's files, through `lib/jsoncedit.js`.
+ */
+
 // The settings window: the lists of the launcher and every declared setting, changed in the person's
 // own files. The page only shows; what it may change is decided here.
 
@@ -445,8 +456,9 @@ function plugin(cl) {
     })
 
     return {
-        name: "settingswindow", displayName: "Settings Window",
+        name: "settingswindow", displayName: "Settings Window", version: "0.2.0",
         description: "A window with every setting, list and key. It writes your changes to your files, such as settings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
+        categories: ["The Launcher"],
         needed: true,
         links: {
             Changelog: "https://github.com/saemeon/CommandLayer.spoon2/releases",
@@ -457,7 +469,7 @@ function plugin(cl) {
             id: "settingswindow.open", title: "Open Settings", category: "Preferences", icon: { symbol: "gearshape" },
             run: open,
         }, {
-            id: "settingswindow.setKeybinding", title: "Set Keybinding…", category: "Preferences", icon: { symbol: "keyboard" }, palette: false,
+            id: "settingswindow.setKeybinding", title: "Set Keybinding…", description: "Opens the settings window at the keys of the row.", category: "Preferences", icon: { symbol: "keyboard" }, palette: false,
             args: { row: { when: "canHaveKeybinding" } },
             run: ({ row }) => {
                 target = { what: whatRuns(cl, row), label: row.label }

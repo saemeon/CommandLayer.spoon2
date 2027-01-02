@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `tldrPage`.
+ * - `tldr.copyExample`, `tldr.pasteExample` with `{ page, example }`, `tldr.update`.
+ */
+
 // Short examples for a command line tool, from the tldr pages. tealdeer keeps the pages on this
 // Mac and gives them as Markdown; only its update uses the network.
 
@@ -42,8 +49,11 @@ function plugin(cl) {
     })
 
     return {
-        name: "tldr", displayName: "tldr",
+        name: "tldr", displayName: "tldr", version: "0.1.0",
         description: "Shows short examples for a command line tool, such as tar or git commit, and copies or pastes the one you pick. The program tealdeer keeps the pages on this Mac.",
+        categories: ["Developer Tools"],
+        permissions: { "Control of Other Apps": "to paste" },
+        privacy: "Nothing but a request to download the pages when you update them.",
         links: { tealdeer: "https://tealdeer-rs.github.io/tealdeer/", examples: "https://tldr.sh" },
         requires: ["tldrInstalled"],
         context: { tldrInstalled: { title: "tealdeer", instant: true, get: () => cl.host.hasProgram("tldr"), hint: "brew install tealdeer" } },

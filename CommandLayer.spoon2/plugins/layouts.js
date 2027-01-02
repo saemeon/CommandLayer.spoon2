@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `layouts.select` with `{ layout }` (its name), `layouts.next`.
+ */
+
 // The keyboard layouts and input methods of this Mac: a pick switches to one.
 
 "use strict"
@@ -18,8 +24,9 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "layouts", displayName: "Keyboard Layouts",
+        name: "layouts", displayName: "Keyboard Layouts", version: "0.1.0",
         description: "Switches the keyboard layout or the input method. Lists those that are switched on in System Settings, Keyboard.",
+        categories: ["The Mac"],
         commands: [
             {
                 id: "layouts.select", title: "Change Keyboard Layout…", category: "Keyboard", keywords: ["input source", "language"], icon: { symbol: "keyboard" },

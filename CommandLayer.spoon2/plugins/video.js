@@ -1,3 +1,27 @@
+/**
+ * "Download Video" saves the video of the page in front, and "Download Audio of Video" only its sound. They are also under `cmd+k` on a tab or an address. [yt-dlp](https://github.com/yt-dlp/yt-dlp) does it in your [terminal](terminal.md), where you see its progress, and `ctrl+c` stops it. It needs ffmpeg too: `brew install yt-dlp ffmpeg`.
+ *
+ * - The file goes to `ytdlp.folder`, your Downloads at first. A sound is an M4A, or what `ytdlp.audioFormat` says.
+ * - Of a playlist, it takes only the video on the page.
+ * - Many sites change often. When a download stops working, run `brew upgrade yt-dlp`.
+ * - Download only what you may.
+ *
+ * ## Change a video
+ *
+ * "Make GIF…" and "Make Smaller…" work on the videos selected in Finder, and with `cmd+k` on a video. They need [ffmpeg](https://ffmpeg.org): `brew install ffmpeg`. The result is a new file beside the original. No file is ever replaced.
+ *
+ * - "Make GIF…" makes `clip.gif`. The size is that of the longer side in pixels. Pick one, or type a number. A smaller video is not made larger. A GIF has no sound and is large for its length, so it suits clips of some seconds.
+ * - "Make Smaller…" makes `clip small.mp4` and says both sizes. It plays in every browser and on phones and televisions. 1080p, 720p and 480p limit the shorter side, and Same Size keeps the picture as large as it is. When the file does not get smaller, it says so and makes none.
+ * - A long video takes minutes. An alert says that the work started, and another that it is done or failed. You can use the launcher meanwhile. To stop it, end `ffmpeg` in the list **Processes**.
+ *
+ * [Settings](video.md) change the sizes and the frame rate of a GIF.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `isVideo` of a row, `ffmpegInstalled`.
+ * - `video.makeGif` with `{ video, size }` (pixels), `video.makeSmaller` with `{ video, size }` (`Same Size`, `1080p`, `720p` or `480p`).
+ */
+
 // Makes a GIF of a video and makes a video smaller with ffmpeg. The result is a new file beside the
 // original. avconvert of macOS makes larger files of the same quality and reads no WebM or MKV.
 
@@ -135,8 +159,9 @@ function plugin(cl) {
     const video = { kind: "file", when: "isVideo", current: "finderSelection", preferCurrent: true, canPickMany: true, placeholder: "Which video" }
 
     return {
-        name: "video", displayName: "Video",
+        name: "video", displayName: "Video", version: "0.1.0",
         description: "Makes a GIF of a video, or makes a video smaller. Select videos in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
+        categories: ["Files and Folders"],
         links: { ffmpeg: "https://ffmpeg.org" },
         requires: ["ffmpegInstalled"],
         configuration: {
