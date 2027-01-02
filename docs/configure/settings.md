@@ -73,7 +73,7 @@ The launcher reloads the files when they are saved and shows mistakes in one ale
 
 A profile is a set of settings, keys, tasks and snippets with a name, such as Work, as in VS Code. What you have at the start is the profile Default.
 
-- `New Profile…` makes one and changes to it. It asks what to start from, and can make the launcher more like Raycast, Alfred, Spotlight or VS Code: its look, its keys and its order of the rows.
+- `New Profile…` makes one and changes to it. It asks what to start from, and can make the launcher more like Raycast, Alfred, Spotlight or VS Code: its look, its keys and its order of the rows. [What changes for each](../start/coming-from.md#make-the-launcher-feel-like-the-other-tool).
 - `Switch Profile…` changes to another one. You can also give a profile [a key](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html#more-about-profiles).
 - The files of Work are in `profiles/Work/`. While it is active, the settings window and `Open Settings (JSON)` change those.
 

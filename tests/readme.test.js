@@ -239,6 +239,23 @@ describe("the documentation", () => {
         }
     })
 
+    it("names each key and word of the sets like other tools, and no others", () => {
+        const rows = read("docs/start/coming-from.md").split("| Like |")[1].split("\n\n")[0].split("\n").slice(2).map((row) => row.split(" | "))
+        const { TOOLS } = require("../CommandLayer.spoon2/lib/liketools.js")
+        assert.deepEqual(rows.map(([tool]) => tool.slice(2)), Object.keys(TOOLS))
+        // Written as a person knows the key. `right` and the keys on the rows are there without the set.
+        const shown = (key) => key.replace("enter", "return")
+        for (const [name, opens, looks, more] of rows) {
+            const { settings, keybindings } = TOOLS[name.slice(2)]
+            const named = [...`${opens} ${more}`.matchAll(/`([^`]+)`/g)].map(([, text]) => text).filter((text) => text !== "right")
+            const words = [...(settings["aliases.commands"] ?? []).map(({ alias }) => alias), ...[...settings["quicklinks.links"] ?? [], ...Object.values(settings.pickers ?? {})].flatMap(({ prefix }) => prefix?.trim() ?? [])]
+            const keys = [...new Set(keybindings.map(({ key }) => shown(key)))].filter((key) => key !== "space")
+            assert.deepEqual(named.sort(), [...keys, ...words].sort(), name)
+            assert.equal(more.includes("A space in the empty field"), keybindings.some(({ key }) => key === "space"), name)
+            assert.equal(looks.includes("`cmd+1` to `cmd+9`"), settings["quickOpen.showRowKeys"] === true, name)
+        }
+    })
+
     it("has sets of keys like those of other tools that are read without a mistake", () => {
         for (const [tool, { settings, keybindings }] of Object.entries(require("../CommandLayer.spoon2/lib/liketools.js").TOOLS)) {
             const { problems } = setup(names.map(plugin), { settings: JSON.stringify(settings), keybindings: JSON.stringify(keybindings) })

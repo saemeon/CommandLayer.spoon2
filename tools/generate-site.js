@@ -34,6 +34,7 @@ const GROUPS = {
     "Get started": [
         { file: "README.md", to: "index.html", title: "Overview", about: "what it does, and how to install it" },
         { file: "docs/start/install.md", to: "start-install.html", title: "Install and permissions", about: "the lines for `init.js`, what macOS asks for, and missing programs" },
+        { file: "docs/start/coming-from.md", to: "start-coming-from.html", title: "Coming from another tool", about: "for users of Raycast, Alfred, Spotlight or VS Code: what to use here, and what is missing" },
         { file: "docs/start/problems.md", to: "start-problems.html", title: "Something does not work", about: "what to check, by what you see" },
     ],
     "Use": [
