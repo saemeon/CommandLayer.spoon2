@@ -1,4 +1,14 @@
 /**
+ * The launcher's own lists and commands. You can find each command by its name:
+ *
+ * - `Open Settings (JSON)` and `Open Keyboard Shortcuts (JSON)` open [your files](../configure/settings.md#files), and make them if they are not there. `Open Settings` opens the settings window.
+ * - `Show Problems` lists the mistakes in your files and plugins.
+ * - `Command Layer: Reload` reads your files again. For a change to a plugin or to `init.js`, run `Hammerspoon: Reload`.
+ * - `Clear Search History` forgets the texts that you typed.
+ * - `Show Home` opens **Home**, a list that leads to other lists. [You choose its rows](../configure/lists.md#home).
+ *
+ * **Recent** lists the projects, tabs, windows and apps that you used last. `cmd+r` opens it.
+ *
  * ```launcher
  * # What you used last, each kind in its own group
  * type recent 
@@ -7,6 +17,7 @@
  *
  * ## Changelog
  *
+ * - 0.5.1 (2027-01-02): A new `settings.json` names the page for AI agents.
  * - 0.5.0 (2027-01-02): `cmd+0` picks the tenth row.
  * - 0.4.0 (2027-01-02): `cmd+shift+s` gives each row a checkbox, to select several. `tab` no longer selects a row, and only completes the text.
  * - 0.3.0 (2027-01-02): The right arrow shows the commands on a row, and `tab` completes a path or the word of a list.
@@ -23,6 +34,7 @@
 "use strict"
 
 const SETTINGS = `// Command Layer settings. Every key is listed in settings.schema.json beside this file.
+// For an AI agent: https://saemeon.github.io/CommandLayer.spoon2/llms.txt
 {
   "$schema": "./settings.schema.json"
 }
@@ -40,7 +52,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "workbench", displayName: "Launcher", version: "0.5.0",
+        name: "workbench", displayName: "Launcher", version: "0.5.1",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
         categories: ["The Launcher"],
         needed: true,

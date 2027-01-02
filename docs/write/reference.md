@@ -74,6 +74,7 @@ The words are those of JSON Schema with VS Code's additions. Only `type` is need
 |---|---|
 | `type: "boolean"` | a switch |
 | `type: "string"` | a text field; with `editPresentation: "multilineText"` a larger one |
+| `type: ["string", "array"]` with `isLines: true` | a text field, where a text with several lines is written as a list with one text for each |
 | `type: "string"` with `secret: true` | whether it is set, with buttons to set and remove it. See [Secret settings](#secret-settings) |
 | `type: "number"` or `"integer"` | a number field; with `null` in a list of types it can be empty |
 | `enum` | a menu; `enumItemLabels` name the choices, `enumDescriptions` say what each does. With `enumPicture(choice, appearance)` the settings window shows each as a picture: return the address of an image for `"light"` or `"dark"`, or `null` |
@@ -142,7 +143,7 @@ How the window works: the plugin `settingswindow` collects what is declared and 
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.theme()` | The theme of the launcher, `{ extends, colors }`: what the plugin with `theme` says, `Amber` without one, and over it the colours of `quickOpen.style` in the words of a theme (`core/theme.js`). It is the same as `view.theme`, so whoever follows it has the colours of the list. Read it when something opens. |
 | `cl.problem(message)` | Reports a mistake in a user's file; shown with the others. |
-| `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getPluginSource()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the user's settings applied. `getPluginSource(name)` gives the text of a plugin's file, or `""`. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (a list of `{ title, hint, met, optional }` for its instant keys, looked up at the call) and the names and titles of its `pickers`, also when the plugin or a picker is off. |
+| `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getPluginSource()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the user's settings applied. `getPluginSource(name)` gives the text of a plugin's file, or `""`. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (a list of `{ title, hint, met, optional }` for its instant keys, looked up at the call) its `pickers` as `{ name, prefix, title, description }`, and its `categories`, `permissions`, `privacy`, `author`, `version`, `presets` and `files` as declared, also when the plugin or a picker is off. |
 | `cl.getStates()`, `cl.readStates()`, `cl.ensure(clauses)` | Experimental. The context keys with a `command` or a `hint`: `{ key, title, command, args, hint, value, isChanging }`, where `value` is what was read last; reads them all; and makes conditions true, resolving with whether they are. |
 | `cl.getConfiguration()` | Every setting by key, those of plugins that are off too: `{ key, value, modified, type, default, enum, description }`. `modified`: `settings.json` sets it. |
 | `cl.getPresenters()` | What can draw a list: `{ name, plugin, isActive, picture(appearance) }`, `picture` only where the presenter has it. |
@@ -164,8 +165,12 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.exec`, `host.alert`, `host.log`, `host.now()` | As on `cl`. |
 | `host.home`, `host.expand(path)` | The home folder; `~` expanded. |
 | `host.version` | The version of the Spoon. |
+| `host.entryKeys()` | The keys that `init.js` gives the launcher, as a list. It is empty if the key is in the keybindings. |
+| `host.presenter`, `host.presenters` | The chooser of Hammerspoon, and by name what else can draw a list: `richChooser`, `grid` and `keyPanel`. The plugins of the same names bring them as [presenters](#presenter). |
 | `host.fs.read(path)`, `.exists`, `.isDirectory`, `.list`, `.modified` | Files, synchronous. `read` gives `null` for a missing file. A symbolic link is followed. |
 | `host.userDir()`, `host.readUserFile(name)`, `host.writeUserFile(name, text)`, `host.userPath(name)` | The user's folder. `settings.json`, `keybindings.json`, `tasks.json` and `snippets/` are those of the active profile; `userPath` gives the full path. With `""` as a last argument, `readUserFile` and `writeUserFile` use the default profile. |
+| `host.userName(name, profile)` | Where a file is, from the user's folder: `profiles/Work/settings.json`, or `settings.json` if the profile has none of its own. Without `profile` it is the active one. |
+| `host.profiles.list()`, `.current()`, `.has(name, part)`, `.about(name)`, `.set(name)`, `.exists(name)`, `.write(name, file, text)`, `.trash(name)` | The profiles by name; `""` is the default one. `has` says whether one has a file such as `tasks.json` of its own, and `about` gives its `profile.json` as `{ value, error }`. `set` takes effect at the next load. |
 | `host.open(target, { bundle, application, reveal, text })` | `/usr/bin/open`; `target` is a path, a URL or a list. Resolves with `{ code, stdout, stderr }`. |
 | `host.hasProgram(name)` | Whether a program of this name is there, also in Homebrew's folders. It answers at once, so it fits a context key with `instant: true`. |
 | `host.calendar.events(from, to)`, `.remind(title, due)`, `.reminders()`, `.complete(id)` | Events and reminders. Times are in milliseconds. All throw without the permission. |
@@ -181,6 +186,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.env(name)`, `host.keyStroke(modifiers, key)`, `host.lockScreen()` | An environment variable of the app; a key pressed in the app that has focus; the lock. |
 | `host.windows.list(source)`, `.focused()` | `{ id, title, app, appId, minimized, frame, screen, display }`; `screen` is the usable area of the window's screen, and `display` its `{ id, name }`. The source `recent` (default) has minimised windows and other Spaces, last used first. `focused` is null for Finder's desktop. |
 | `host.windows.get(id)` | The same for one window as it is now, `null` when it is gone. |
+| `host.windows.isFullScreen(id)` | Whether a window is in full screen. |
 | `host.windows.displays()` | The connected displays as `{ id, name, screen }`. |
 | `host.windows.remember(id, place)`, `.remembered(id)` | Where a window was, for Restore: the last 200, in memory, kept over a reload of the files. |
 | `host.windows.observe()`, `.unobserve()` | Lets `recent` know who gets focus. |
@@ -188,8 +194,8 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.heldModifiers()` | The modifier keys that are down now. |
 | `host.windows.focus(id)`, `.close`, `.minimize`, `.unminimize`, `.toggleFullScreen`, `.setFrame(id, frame, seconds)`, `.moveToNextScreen` | By window id. |
 | `host.menus.items(id)`, `.activate(id)`, `.select(id, path)` | An app's menu tree as `{ title, enabled, shortcut, items }`, without separators; `items` blocks while the app answers. |
-| `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. `.texts(name, property)` gives the texts a Spoon holds by name as `{ name, text }`, without `text` for one that a function gives; `.text(name, property, key)` answers like `call` and calls that function. |
-| `host.permissions.list()`, `.request(id)` | What macOS lets Hammerspoon do, as `{ id, title, description, granted }`; no `granted` where macOS does not tell. The title of `accessibility` is the name that this version of macOS gives it. |
+| `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. `.texts(name, property)` gives the texts a Spoon holds by name as `{ name, text }`, without `text` for one that a function gives; `.text(name, property, key)` answers like `call` and calls that function. `.properties()` gives the texts, numbers and switches of each Spoon, and `.setProperty(name, property, value)` changes one. |
+| `host.permissions.list()`, `.granted(id)`, `.request(id)` | What macOS lets Hammerspoon do, as `{ id, title, description, granted }`; no `granted` where macOS does not tell. `granted(id)` answers for one, with `undefined` there. The title of `accessibility` is the name that this version of macOS gives it. |
 | `host.settingsWindow`, `host.welcomeWindow`, `host.formWindow` | A window with a page of `pages/`: `connect(handler)`, `disconnect(handler)`, `open(closed)`, `close()`. The page sends JSON to the handler. |
 | `host.secrets.get(key)`, `.keys()`, `.ask(key, title, description)`, `.askOnce(title, description)`, `.delete(key)` | Secret settings by `<plugin>.<key>`. `get` is a promise, `keys` names those that are set, `ask` shows the dialog and resolves with whether one was saved. `askOnce` shows it for something that is kept nowhere, and resolves with what was typed, or `null`. A plugin uses `cl.secrets`; this is for the kernel and the settings window. |
 | `host.openers(target)` | The apps that open a path or URL as `{ path, name, isDefault }`. |
@@ -231,6 +237,9 @@ Every row is an item. `label` is required.
 | `completion` | What the text typed for its source can be completed to, such as `~/Documents/` for `~/Doc`. Tab does it, if the text begins the same. |
 | `first` | On a row of a `search` source: above the matching rows, for a row the user asked for by its prefix. |
 | `enabled: false` | Shown faded; picking it does nothing, and the key of a command does not take it. |
+| `after` | In place of the `after` of its command, for this row. |
+| `mnemonic`, `repeat` | For a presenter with keys: the letter that picks the row, and `true` if a held key picks it again. |
+| `keys` | The first keys of a [key sequence](../configure/keys.md#key-sequences). Picking the row shows what can follow them. |
 | `when` | The row is shown only while the clause holds. |
 | `section` | A heading for this row and those after it with the same one. The sections keep the order the source gives them, and the ranker orders the rows inside one. Ordered by what is typed, the rows have none. A picker's `sections` set it too. The chooser draws no headings and names the section on its first row; another presenter can draw them. |
 | `value` | In a question: the answer, in place of the row. |
@@ -286,9 +295,9 @@ command alone. `plugins/brew.js` is the model.
 | `when` | A clause over the item: `viewItem` is its kind, its fields are keys, item context keys are computed for it. |
 | `pick` | Where the question's rows come from: a source name, a picker name, or a list. Without it, an item argument asks every source whose `kinds` it takes. |
 | `options` | Choices: values, rows, or `(values, ctx) => rows` or a promise of them. `values` holds the answers given before. Use `pick` when a source already has the rows. Rows with the same label and no `key` or `id` are one row, so give rows that can share a name a `key`. |
-| `text: true` | Takes typed text. `validate(text, values)` returns a reason to refuse it. |
+| `text: true` | Takes typed text. `validate(text, values)` returns a reason to refuse it. It has to answer at once: a promise counts as a reason. |
 | `current`, `preferCurrent` | `current` names a context key holding an item or a value. It answers when the command runs by id (a key, a call); with `preferCurrent` also when picked from a list. It marks no row: to mark the option in use, give that row a `description`. |
-| `optional` | Not asked when nothing gives it. |
+| `optional` | Not asked when nothing gives it. So a command picked from a list never asks for a text that is `optional`; `run` gets `undefined`. |
 | `canPickMany` | Takes several items or answers, as in VS Code's quick pick. `run`, `confirm` and the questions after it always get a list, also for one; an `optional` one that is left out stays `undefined`. Without it, the command is not offered for several. An item with `paths`, such as a selection in Finder, is one item of the list: `lib/paths.js` gives all paths. |
 | `title`, `placeholder`, `empty` | The question's prompt, and the text when it has no rows. |
 
@@ -543,6 +552,15 @@ Live rows, in one place:
 `lib/panel.js` can be called too, by a plugin that changes what comes out:
 `panel(cl, { name, ...the fields above })` returns `{ commands, sources, pickers, changed }`, and
 `panel.toggle({ … })` and its like write the `type`.
+
+## Unlike in VS Code
+
+Most names are those of VS Code and mean the same. These differ:
+
+- `when` on a command decides only whether it is offered. A key or a call still runs it. In VS Code this is `enablement`, and it stops a key too.
+- `description` of a row is its second line. In VS Code that is `detail`, and `description` stands beside the label.
+- `validate` has to answer at once. `validateInput` of VS Code may return a promise.
+- `quickOpen.preserveInput` is a number of seconds. In VS Code it is on or off.
 
 ## Tests
 

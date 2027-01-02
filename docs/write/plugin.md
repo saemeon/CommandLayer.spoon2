@@ -43,7 +43,7 @@ module.exports = (cl) => {
 - `pickers` declares a list and its prefix. A source gives the rows, and names the lists that show them.
 - With `mode: "list"` the source is asked once when the list opens, and the launcher filters its rows. With `"search"` it is asked again for each letter typed.
 - `command` is what runs when the row is picked. `files.open` comes from the plugin Files.
-- The rows have the kind `file`, so `cmd+k` offers the commands on a file, such as `Copy Path` and `Reveal in Finder`.
+- The rows have the [kind](../use/how-it-works.md#the-parts) `file`, so `cmd+k` offers the commands on a file, such as `Copy Path` and `Reveal in Finder`.
 - `presenter: "grid"` in the entry of `pickers` draws the list as a grid, if the Spoon RichChooser is loaded.
 - `"journal.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
@@ -56,7 +56,7 @@ For the settings window, a plugin can also say what it is about and what it need
 2. A mistake in the declaration is in an alert, and later under `Show Problems`.
 3. Errors while it runs are in Hammerspoon's console. The commands of the plugin [Developer Tools](https://saemeon.github.io/CommandLayer.spoon2/plugin-developer.html) show the log, the value of each context key, and which source is slow.
 
-To test a plugin without Hammerspoon, work in a clone of the repository: `tests/fakehost.js` stands in for the Mac, and each file in `tests/` is an example.
+You can also [test a plugin without Hammerspoon](contributing.md#a-plugin-of-your-own), in a clone of the repository. `tests/fakehost.js` stands in for the Mac there, and each file in `tests/` is an example.
 
 ## Commands on a row
 
@@ -120,6 +120,37 @@ module.exports = (cl) => ({
 - The ids of commands and sources start with the name of the plugin.
 - With `mode: "search"`, `signal` ends the program when the user types on. Give it to `cl.exec`.
 
+## A command that opens a list
+
+This command asks for the beginning of a word, and opens a list with the words that it finds:
+
+```js
+module.exports = (cl) => ({
+    name: "words",
+    commands: [{
+        id: "words.find", title: "Find Words…", category: "Words",
+        args: { start: { text: true, placeholder: "How does the word begin" } },
+        run: ({ start }) => cl.executeCommand("quickOpen", { picker: "words", query: start }),
+    }],
+    pickers: [{ name: "words", title: "Words", placeholder: "Type the beginning of a word" }],
+    sources: {
+        "words.found": {
+            mode: "search",
+            pickers: ["words"],
+            rows: async (query, ctx, signal) => {
+                if (!query.trim()) return []
+                const { stdout } = await cl.exec("/usr/bin/look", [query.trim()], { signal })
+                return stdout.split("\n").filter(Boolean).slice(0, 50).map((word) => ({ label: word, command: "system.copy", args: { text: word } }))
+            },
+        },
+    },
+})
+```
+
+- `quickOpen` opens the list that `picker` names, with `query` as its text. The source gets this text and finds the rows.
+- The text stays in the field, so the user can go on typing there.
+- A pick copies the word, with a command of the plugin System.
+
 ## Names and titles
 
 - A title is shown after its category, as in `Journal: Open Folder`. Leave the category out when it would repeat the title. The shipped plugins spell titles, settings and ids as VS Code does: Color, Center, Maximize.
@@ -179,7 +210,7 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 | `cl.theme()` | Gives the [theme of the launcher](more.md#follow-the-theme), for something that you draw. |
 | `cl.problem(message)` | Adds a mistake in the user's settings to the list of problems. Found while the plugins load, it is in an alert; later, only `Show Problems` shows it. |
 
-In your own plugin, call Hammerspoon as you do in `init.js`, such as `hs.application.frontmost()`. `cl` is for the launcher. The shipped plugins use `cl.host` in place of `hs`, only so that they can be tested without Hammerspoon.
+Your own plugin can use both `cl.host` and Hammerspoon's own `hs`, as you do in `init.js`, such as `hs.application.frontmost()`. With `cl.host` you can test the plugin without Hammerspoon. So the shipped plugins use only that.
 
 All of them, and most of `cl.host`, are in the [plugin reference](reference.md#cl).
 
@@ -249,7 +280,7 @@ hs.spoons.use("CommandLayer", {
 
 ## With a coding agent
 
-There is a short overview for a coding agent, which says what each page is for: <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. The agent then reads only the page that it needs. Start Claude Code in the folder of your configuration and ask, for example:
+There is a short page [for AI agents](../automate/agents.md). As plain text, with a list of what each page is for, it is <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. The agent then reads only the page that it needs. Start Claude Code in the folder of your configuration and ask, for example:
 
 ```text
 Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin that lists my notes.
@@ -257,7 +288,7 @@ Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin t
 
 Your own plugins need no clone. To change Command Layer itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone. It finds the rules in `CLAUDE.md` and `AGENTS.md`, and the tests run without Hammerspoon. See [Contributing](contributing.md).
 
-An agent can also run the commands of the launcher: see [Command line and agents](../automate/command-line.md).
+An agent can also run the commands of the launcher: see [Command line](../automate/command-line.md).
 
 ## Further pages
 

@@ -1,6 +1,6 @@
 # Events and scripts
 
-You can run a command of the launcher from Apple's Shortcuts, a script or another Spoon, or when something happens on your Mac. For a terminal or a coding agent, see [Command line and agents](command-line.md).
+You can run a command of the launcher from Apple's Shortcuts, a script or another Spoon, or when something happens on your Mac. For a terminal or a coding agent, see [Command line](command-line.md).
 
 ## Before you start
 

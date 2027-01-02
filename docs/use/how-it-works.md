@@ -111,6 +111,8 @@ Plugins load in this order:
 
 Then your settings are checked, and your keys come after those of the plugins.
 
+The active [profile](../configure/settings.md#profiles) decides which files are read: its own `settings.json`, `keybindings.json`, `tasks.json` and `snippets/`. What it does not have comes from the profile Default. Your plugins are the same in every profile.
+
 - The ids of commands and the names of sources start with the name of their plugin, so two plugins do not clash.
 - If two plugins have the same name, the first counts and you see a problem. The same holds for context keys and the theme.
 - If two lists, rankers or presenters have the same name, the last one counts and you see a problem. A plugin that replaces one on purpose says `replaces: true`, and then you see no problem.

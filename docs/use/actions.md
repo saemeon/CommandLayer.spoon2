@@ -12,7 +12,7 @@ With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugi
 
 1. Press `cmd+shift+s`, or pick `Select Several` under `cmd+k`. Each row gets a checkbox.
 2. `return` or a click selects a row, and does nothing else. The same again takes it out. You can type something else in between: what you selected stays.
-3. `cmd+k` shows the commands that take all of them, such as `Copy`, `Move to…` and `Compress` for files, `Quit` for apps, or `Close Tab` for tabs. Nothing runs before you pick one.
+3. `cmd+k` shows the commands that take all of them, such as `Copy`, `Move to…` and `Compress` for files, `Quit` for apps, or `Close Tab` for tabs. Nothing runs before you pick one. `Compress` takes only files that are in the same folder.
 
 `escape`, or `cmd+shift+s` again, takes the checkboxes away and forgets what you selected.
 

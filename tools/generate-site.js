@@ -19,9 +19,12 @@ const { FOLDER, communitySpoons } = require("./lib/spoons")
 const { shippedExamples, spoonExamples, play, svgOf, writer, drawLooks } = require("./lib/examples")
 
 const NAME = "Command Layer"
+const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, "CommandLayer.spoon2", "spoon.json"), "utf8")).version
 const SLUG = repositorySlug() ?? "saemeon/CommandLayer.spoon2"
 const SITE = docsURL("saemeon/CommandLayer.spoon2") ?? ""
 const EXTENSIONS = "extensions.html"
+// What an agent reads first. The overview for agents begins with it.
+const AGENTS = "docs/automate/agents.md"
 /**
  * The pages by their group in the sidebar, in the order in which someone reads them: first who uses the launcher, then
  * who writes for it. `about` tells a coding agent what is on the page, in llms.txt.
@@ -31,6 +34,7 @@ const GROUPS = {
     "Get started": [
         { file: "README.md", to: "index.html", title: "Overview", about: "what it does, and how to install it" },
         { file: "docs/start/install.md", to: "start-install.html", title: "Install and permissions", about: "the lines for `init.js`, what macOS asks for, and missing programs" },
+        { file: "docs/start/problems.md", to: "start-problems.html", title: "Something does not work", about: "what to check, by what you see" },
     ],
     "Use": [
         { file: "docs/use/search.md", to: "use-search.html", title: "Search and lists", about: "keys, lists, prefixes and the order of the rows" },
@@ -53,7 +57,8 @@ const GROUPS = {
     ],
     "Automate": [
         { file: "docs/automate/events.md", to: "automate-events.html", title: "Events and scripts", about: "addresses of commands, events and widgets" },
-        { file: "docs/automate/command-line.md", to: "automate-command-line.html", title: "Command line and agents", about: "start here to run a command from a terminal or as an agent" },
+        { file: "docs/automate/command-line.md", to: "automate-command-line.html", title: "Command line", about: "start here to run a command from a terminal or as an agent" },
+        { file: AGENTS, to: "automate-agents.html", title: "For AI agents", about: "the text above" },
     ],
     "Write your own": [
         { file: "docs/write/plugin.md", to: "write-plugin.html", title: "Write a plugin", about: "start here: an example, then lists, commands and settings" },
@@ -107,6 +112,34 @@ function linkFrom(file, target, repository) {
     const at = path.posix.normalize(path.posix.join(path.posix.dirname(file), place))
     if (at.startsWith("assets/")) return at
     return `${pageOf(at) ?? `${repository}/blob/main/${at}`}${hash ? `#${hash}` : ""}`
+}
+
+/** The Markdown file of a page of the site, of those that have one. */
+const fileOf = (to, texts) => Object.keys(texts).find((file) => pageOf(file) === to)
+
+/**
+ * The Markdown of a page as the site gives it: its links lead to the Markdown of other pages, and to GitHub for a
+ * file that the site has not.
+ * @param {string} file
+ * @param {Record<string, string>} texts The Markdown of all pages by file
+ * @param {(at: string) => string} [address] How another file of the site is named, from `file` by default
+ */
+function markdownOf(file, texts, repository, address = (at) => path.posix.relative(path.posix.dirname(file), at)) {
+    const lead = (target) => {
+        const isOurs = target.startsWith(SITE)
+        if (!isOurs && /^([a-z]+:|#)/i.test(target)) return target
+        const [place, hash] = (isOurs ? target.slice(SITE.length) : target).split("#")
+        const at = isOurs ? fileOf(place || "index.html", texts) : path.posix.normalize(path.posix.join(path.posix.dirname(file), place))
+        if (!at) return target
+        return `${at in texts || at.startsWith("assets/") ? address(at) : `${repository}/blob/main/${at}`}${hash ? `#${hash}` : ""}`
+    }
+    // An example is as it is.
+    let fence = ""
+    return texts[file].split("\n").map((line) => {
+        const [, ticks] = /^\s*(`{3,})/.exec(line) ?? []
+        if (ticks && (!fence || ticks.length >= fence.length)) { fence = fence ? "" : ticks; return line }
+        return fence ? line : line.replace(/\]\(([^)\s]+)\)/g, (_, target) => `](${lead(target)})`)
+    }).join("\n")
 }
 
 /** The pictures of the examples, by plugin, and by `spoon-<name>` for a Spoon. None without RichChooser, and then the steps stay as text. */
@@ -222,6 +255,26 @@ const CARD_STYLE = `
 .to-pages { display: none; margin-left: auto; }
 @media (max-width: 1100px) { .chapters { display: none; } }
 @media (max-width: 760px) { .to-pages { display: inline; } .sidebar { order: 1; border-bottom: none; border-top: 1px solid var(--border); } }
+.search { position: relative; flex: 0 1 300px; margin-left: auto; align-self: center; }
+.search[hidden] { display: none; }
+.search input { box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: inherit; }
+.search ul, .search p { position: absolute; z-index: 5; right: 0; width: min(460px, 92vw); max-height: min(70vh, 560px); overflow-y: auto; margin: 6px 0 0; padding: 6px; box-sizing: border-box; list-style: none; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+.search p { padding: 12px 14px; font-size: 14px; }
+.search :is(ul, p)[hidden] { display: none; }
+.search li a { display: block; padding: 7px 10px; border-radius: 6px; color: inherit; text-decoration: none; }
+.search li a:hover { background: var(--code-bg); }
+.search li[aria-selected=true] a { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.search strong, .search small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search strong { font-size: 14px; font-weight: 600; }
+.search small { color: var(--muted); font-size: 12.5px; }
+.site-header .to-pages { margin-left: 0; }
+@media (max-width: 760px) { .search { order: 1; flex: 1 1 100%; } .search ul, .search p { left: 0; right: auto; width: 100%; } .site-header .to-pages { margin-left: auto; } }
+.code { position: relative; }
+.copy { position: absolute; top: 7px; right: 7px; font: 12px/1 -apple-system, BlinkMacSystemFont, sans-serif; padding: 6px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); cursor: pointer; opacity: 0; }
+.code:hover .copy, .copy:focus-visible { opacity: 1; }
+@media (hover: none) { .copy { opacity: .85; } }
+main footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+main footer p { margin: 6px 0; }
 .example { margin: 24px 0; }
 main img:is([src^="example-"], [src^="look-"]) { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
 .example figcaption { margin-top: 6px; font-size: .88em; opacity: .7; }
@@ -350,7 +403,7 @@ menu.addEventListener("change", () => {
 })
 field.addEventListener("input", show)
 addEventListener("hashchange", open)
-addEventListener("keydown", (event) => { if (document.activeElement !== field && (event.key === "/" || (event.key === "k" && event.metaKey))) { event.preventDefault(); field.focus() } })
+addEventListener("keydown", (event) => { if (document.activeElement !== field && event.key === "/") { event.preventDefault(); field.focus() } })
 find.hidden = false
 let last = null
 try { last = localStorage.getItem("extensions.view") } catch {}
@@ -377,8 +430,68 @@ function neighbours(current) {
     return `<nav class="neighbours" aria-label="Previous and next page">${link(ALL[at - 1], "Previous")}${link(ALL[at + 1], "Next")}</nav>`
 }
 
-/** `current` is the page that the sidebar marks: for a page of a plugin, the one that lists them all. */
-function layout({ title, current, body, repository, isPart = false }) {
+/** Where the text of a page is changed. Nothing for one that is made from the code of many files. */
+function sourceOf(file, repository) {
+    const [, kind, name] = /^docs\/(plugin|spoon)s\/(\w+)\.md$/.exec(file) ?? []
+    if (kind === "spoon") return `https://github.com/saemeon/Spoons2/tree/main/${name}.spoon2`
+    const at = kind && file !== INDEX ? `CommandLayer.spoon2/plugins/${name}.js` : file
+    return fs.existsSync(path.join(ROOT, at)) ? `${repository}/edit/main/${at}` : undefined
+}
+
+/** The end of each page: the ways to change or report it, and which version it is about. */
+function foot({ title, file, isMarkdown, repository }) {
+    const edit = file && sourceOf(file, repository)
+    const links = [
+        edit && [edit, "Edit this page"], isMarkdown && [file, "This page as Markdown"],
+        [`${repository}/issues/new?title=${encodeURIComponent(`${title}: `)}`, "Report a problem"],
+    ].filter((each) => each)
+    return `<footer>
+<p>${links.map(([href, label]) => `<a href="${escape(href)}">${label}</a>`).join(" · ")}</p>
+<p>This site describes version ${VERSION} of the launcher. The page About of the settings window says which one you have. <a href="start-install.html#update-or-remove">How to update</a></p>
+</footer>`
+}
+
+const textIn = (markup) => markup.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()
+
+/** What a page is about, for a link to it that is shared: its first paragraph. It is escaped already. */
+function aboutIn(body) {
+    const first = [...body.matchAll(/<p(?: class="lead")?>([\s\S]*?)<\/p>/g)].map(([, text]) => textIn(text)).find((text) => text.length > 30) ?? ""
+    return (first.length > 200 ? `${first.slice(0, 200).replace(/\s\S*$/, "")}…` : first).replace(/"/g, "&quot;")
+}
+
+/**
+ * What the search of the site finds: each page, its chapters, and each row of a table that begins with a name in
+ * code, or is a command or a list. An entry is its name, the number of its page, the chapter and more words.
+ * @param {{ to: string, title: string, body: string }[]} shown
+ */
+function searchIndex(shown) {
+    const decoded = (text) => textIn(text).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+    const entries = shown.flatMap(({ title, body }, page) => {
+        let chapter = ""
+        const inside = [...body.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>|<tr[^>]*>([\s\S]*?)<\/tr>/g)].flatMap(([, , id, heading, row]) => {
+            if (id) { chapter = id; return [[decoded(heading), page, id]] }
+            const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(([, cell]) => cell.trim())
+            if (!cells.length || !(cells[0].startsWith("<code>") || ["commands", "lists"].includes(chapter))) return []
+            const id_ = cells.length > 1 && /^<code>[^<]*<\/code>$/.test(cells[cells.length - 1]) ? `${chapter === "lists" ? "list " : ""}${decoded(cells[cells.length - 1])}` : ""
+            return [[decoded(cells[0]), page, chapter, ...(id_ ? [id_] : [])]]
+        })
+        const known = new Set()
+        return [[title, page, "", decoded(aboutIn(body))], ...inside.filter((entry) => !known.has(entry.join()) && known.add(entry.join()))]
+    })
+    // A chapter that many pages have, such as Changelog, leads nowhere in particular.
+    const times = Map.groupBy(entries, ([name]) => name)
+    const found = entries.filter(([name, , chapter, more]) => !chapter || more || name.length < 80 && (times.get(name)?.length ?? 0) <= 5)
+    return `globalThis.SEARCH = ${JSON.stringify({ pages: shown.map(({ to, title }) => [to, title]), entries: found })}\n`
+}
+
+/**
+ * `current` is the page that the sidebar marks: for a page of a plugin, the one that lists them all. `file` is where
+ * its text comes from, and `isMarkdown` whether the site has that as Markdown.
+ * @param {{ title: string, to: string, current: string, body: string, repository: string, isPart?: boolean, file?: string, isMarkdown?: boolean }} page
+ */
+function layout({ title, to, current, body, repository, isPart = false, file, isMarkdown = false }) {
+    const about = aboutIn(body)
+    const name = escape(title === "Overview" ? NAME : `${title} · ${NAME}`)
     const item = (href, label) => `    <li><a href="${href}"${href === current ? ' aria-current="page"' : ""}>${escape(label)}</a></li>`
     // The topics of the extensions, only where someone looks at extensions: the sidebar is long enough.
     const topics = current === EXTENSIONS ? `\n    <li><ul class="topics">\n${Object.keys(CATEGORIES).map((name) => item(`${EXTENSIONS}#${anchor(name)}`, name)).join("\n")}\n    </ul></li>` : ""
@@ -388,13 +501,25 @@ function layout({ title, current, body, repository, isPart = false }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(title === "Overview" ? NAME : `${title} · ${NAME}`)}</title>
+<title>${name}</title>
+<meta name="description" content="${about}">
+<meta property="og:title" content="${name}">
+<meta property="og:description" content="${about}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${SITE}${to === "index.html" ? "" : to}">
+<meta property="og:image" content="${SITE}assets/settings.png">
 <link rel="stylesheet" href="style.css">
+${isMarkdown ? `<link rel="alternate" type="text/markdown" href="${file}">\n` : ""}<script src="site.js" defer></script>
 </head>
 <body>
 <header class="site-header">
   <a class="site-title" href="index.html">${NAME}</a>
   <span class="site-subtitle">A keyboard launcher for macOS, built on Hammerspoon 2</span>
+  <div class="search" role="search" hidden>
+    <input type="search" placeholder="Search all pages… (⌘K)" aria-label="Search all pages" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+    <ul id="found" role="listbox" aria-label="Results" hidden></ul>
+    <p role="status" hidden></p>
+  </div>
   <a class="to-pages" href="#pages">All pages</a>
 </header>
 <div class="layout">
@@ -411,6 +536,7 @@ ${[
 <main>
 ${body}
 ${isPart ? "" : neighbours(current)}
+${foot({ title, file, isMarkdown, repository })}
 </main>
 ${aside}
 </div>
@@ -428,13 +554,14 @@ function movedPage(files, [first, ...others]) {
 }
 
 /** @param {Record<string, string>} texts The Markdown of the pages by file */
-function agentText(texts) {
+function agentText(texts, repository) {
     const words = (file) => Math.round(texts[file].split(/\s+/).length / 100) * 100
     const line = ({ file, about }) => `- [${file}](${SITE}${file}): ${about} (${words(file)} words)`
     // Who writes a plugin is the one who asks an agent most often.
     const groups = Object.entries(GROUPS).sort(([a], [b]) => Number(b === "Write your own") - Number(a === "Write your own"))
     const parts = groups.map(([title, all]) => `## ${title}\n\n${all.filter(({ file }) => file).map(line).join("\n")}\n`)
-    return `# ${NAME}\n\n> A keyboard launcher for macOS, built on Hammerspoon 2. A plugin is a JavaScript file that lists rows and commands.\n\nRead only the page that you need.\n\n${parts.join("\n")}`
+    const start = markdownOf(AGENTS, texts, repository, (at) => `${SITE}${at}`).replace(/^# .*\n\n/, "")
+    return `# ${NAME}\n\n> A keyboard launcher for macOS, built on Hammerspoon 2. Everything is a command with an id. A user changes it with JSON files, as in VS Code, and a plugin is one JavaScript file.\n\nThis text is about version ${VERSION}.\n\n${start}\n# All pages\n\n${parts.join("\n")}`
 }
 
 /**
@@ -448,13 +575,16 @@ function site(drawn = {}, community = [], looks = {}) {
     const slug = SLUG
     const repository = `https://github.com/${slug}`
     /** @type {Record<string, string>} */
-    const files = { ".nojekyll": "", ...looks, "style.css": `${stylesheet()}\nmain img { max-width: 100%; height: auto; border-radius: 8px; }\n${CARD_STYLE}` }
+    const files = { ".nojekyll": "", ...looks, "site.js": fs.readFileSync(path.join(__dirname, "site", "site.js"), "utf8"), "style.css": `${stylesheet()}\nmain img { max-width: 100%; height: auto; border-radius: 8px; }\n${CARD_STYLE}` }
     const made = pages()
     const written = PAGES.filter(({ file }) => fs.existsSync(path.join(ROOT, file))).map(({ file }) => [file, fs.readFileSync(path.join(ROOT, file), "utf8")])
     const texts = { ...Object.fromEntries(written), ...made }
+    /** @type {{ to: string, title: string, body: string }[]} */
+    const shown = []
+    const add = (page) => { files[page.to] = layout({ ...page, repository }); shown.push(page) }
     for (const { file, to, title } of PAGES) {
         const body = to === EXTENSIONS ? extensions(community) : html(file, file === "README.md" ? overview(texts[file]) : texts[file], repository)
-        files[to] = layout({ title, current: to, repository, body })
+        add({ title, to, current: to, body, file, isMarkdown: true })
     }
     for (const [file, text] of Object.entries(made)) {
         const to = /** @type {string} */ (pageOf(file))
@@ -463,22 +593,20 @@ function site(drawn = {}, community = [], looks = {}) {
         mine.forEach(({ svg }, index) => { files[pictureOf(drawnName(file), index)] = svg })
         // The pictures that a Spoon of ours has in its folder.
         for (const [, name, picture] of text.matchAll(/\]\(https:\/\/[\w./-]+?\/spoon-(\w+)\/([\w./-]+)\)/g)) files[`spoon-${name}/${picture}`] = fs.readFileSync(path.join(FOLDER, `${name}.spoon2`, picture))
-        files[to] = layout({
-            title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: EXTENSIONS, isPart: true, repository,
-            body: html(file, text, repository, mine),
-        })
+        add({ title: /^# (.+)$/m.exec(text)?.[1] ?? "", to, current: EXTENSIONS, isPart: true, body: html(file, text, repository, mine), file, isMarkdown: true })
     }
     for (const each of community.filter(({ hasPlugin, url }) => hasPlugin && !url.startsWith("https://github.com/saemeon/"))) {
         const file = communityFile(each)
-        files[/** @type {string} */ (pageOf(file))] = layout({ title: each.name, current: EXTENSIONS, isPart: true, repository, body: html(file, communityPage(each), repository, [], each) })
+        add({ title: each.name, to: pageOf(file), current: EXTENSIONS, isPart: true, body: html(file, communityPage(each), repository, [], each) })
     }
     for (const [old, now] of Object.entries(MOVED)) files[old] = movedPage(files, now)
-    Object.assign(files, texts)
-    files[AGENT] = agentText(texts)
+    for (const file of Object.keys(texts)) files[file] = markdownOf(file, texts, repository)
+    files[AGENT] = agentText(texts, repository)
     const spoons = findSpoons().map(readSpoon)
     const spoon = spoons[0]
     const page = spoonPage({ spoon, analysis: analyseSource(spoon.source), spoons, repoName: NAME, slug })
-    files[OPTIONS.to] = layout({ title: OPTIONS.title, current: OPTIONS.to, repository, body: /<main>\n([\s\S]*)\n<\/main>/.exec(page)?.[1] ?? "" })
+    add({ title: OPTIONS.title, to: OPTIONS.to, current: OPTIONS.to, body: /<main>\n([\s\S]*)\n<\/main>/.exec(page)?.[1] ?? "", file: "CommandLayer.spoon2/init.js" })
+    files["search-index.js"] = searchIndex(shown)
     return files
 }
 

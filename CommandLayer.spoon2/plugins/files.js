@@ -28,7 +28,7 @@
  * These work on the files selected in Finder, and with `cmd+k` on any file:
  * - `Quick Look` shows a file without opening it.
  * - `Rename…` takes the new name. A name without an ending keeps the old ending. It never replaces another file.
- * - `Compress` makes a zip file beside the files. Several files become `Archive.zip`.
+ * - `Compress` makes a zip file beside the files. Several files become `Archive.zip`, and have to be in the same folder.
  *
  * ## New files and folders
  *
@@ -74,7 +74,10 @@
  *
  * - Kinds of rows: `file`, `folder` (with `path`; `paths` when several), `template`.
  * - Context keys: `finderSelection`, `finderFolder` (Finder's front window), `openDocument` (the file in the window in front, not in Finder), `currentFile` (the first of `finderSelection` and `openDocument`, for a command that leaves the file as it is).
- * - `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` and `files.newFile` with `{ folder, name }`, `files.newFileFromTemplate` with `{ template, folder, name }` (an item or the name of a file in the folder of templates), `files.openTemplates`, `files.showNewest` with `{ folder }` (opens the list `files.newest`), `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload`.
+ * - With `{ target }`, a file or a folder: `files.open`, `files.quickLook`, `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.compress`.
+ * - `files.rename` with `{ target, name }`, `files.moveTo` with `{ target, folder }`, `files.newFolder` and `files.newFile` with `{ folder, name }`.
+ * - `files.newFileFromTemplate` with `{ template, folder, name }`, where `template` is an item or the name of a file in the folder of templates.
+ * - `files.showNewest` with `{ folder }` opens the list `files.newest`. `files.openTemplates` and `files.openLatestDownload` take nothing.
  */
 
 // Recent files and file search through Spotlight, and what can be done with a file, a

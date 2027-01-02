@@ -8,9 +8,12 @@
  * type git
  * ```
  *
- * - **Proton Pass** needs its command line tool, which comes with a paid plan: `brew install proton-pass-cli`. The list then has a row to sign in, in the terminal and your browser. An entry with several secrets, such as a password and a hidden field, asks which one.
- * - **1Password** needs its app and its command line tool: `brew install 1password-cli`. In the app, turn on **Integrate with 1Password CLI** under Settings, Developer, and Touch ID under Settings, Security. The app then asks you, and not the launcher.
- * - **Bitwarden** needs its command line tool: `brew install bitwarden-cli`. The list has a row to sign in, in the terminal, and a row to unlock. It unlocks with Touch ID if Bitwarden's app allows that, and else asks for the master password. The tool shows what it last fetched, which it does after each unlock.
+ * > [!NOTE]
+ * > Proton Pass, 1Password and Bitwarden are experimental: nobody has used them yet with a real account. Please [report](https://github.com/saemeon/CommandLayer.spoon2/issues) what does not work.
+ *
+ * - **Proton Pass** (experimental) needs its command line tool, which comes with a paid plan: `brew install proton-pass-cli`. The list then has a row to sign in, in the terminal and your browser. An entry with several secrets, such as a password and a hidden field, asks which one.
+ * - **1Password** (experimental) needs its app and its command line tool: `brew install 1password-cli`. In the app, turn on **Integrate with 1Password CLI** under Settings, Developer, and Touch ID under Settings, Security. The app then asks you, and not the launcher.
+ * - **Bitwarden** (experimental) needs its command line tool: `brew install bitwarden-cli`. The list has a row to sign in, in the terminal, and a row to unlock. It unlocks with Touch ID if Bitwarden's app allows that, and else asks for the master password. The tool shows what it last fetched, which it does after each unlock.
  * - **Keychain** has the passwords of the login keychain, as the app Keychain Access shows them. What apps made for themselves is left out. macOS asks before it gives one. Choose Allow: after "Always Allow", every program can read that one without a question. The passwords of Apple's app Passwords are not there, as Apple has no way for other programs to ask for them.
  * - **GitHub** has the token that [GitHub's command line tool](https://cli.github.com) signed in with.
  *
