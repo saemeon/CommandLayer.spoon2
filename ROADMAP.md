@@ -195,6 +195,7 @@ After batch 1 of the reviews (0.180.0):
 - [ ] Close two tabs with `shift+return` under `cmd+k`, then `escape`: the line says "0 selected"
 - [ ] Escape while a picked command still asks the Mac for something: the launcher closes, and nothing opens later
 - [ ] an entry with `"wehn"` in `keybindings.json`: the alert that names the field is easy to read
+- [ ] the list Clipboard: macOS asks for the permission or the list offers Maccy's window; then the copies are there, and `return` pastes one (owner: later)
 - [ ] "Copied" appears once on a row of Maccy and a menu path
 - [ ] A list with `${query}` in `shell.lists`: the rows follow the typing without a flicker, and the icon of a row with an image is sharp
 - [ ] after the next publication: `cmd+k` on the website finds a setting, and a copy button copies, in the owner's browser
@@ -347,7 +348,8 @@ One item per plugin that is not built yet. The rules are in `docs/write/contribu
 #### The first round from the Raycast list, on screen
 done when: seen on screen (owner)
 - [ ] "ChatGPT: Ask" and a question opens ChatGPT with the question filled in or sent; "Ask about Selected Text…" too
-- [ ] a key on `voice.dictate`: the words are in the app in front, held and tapped; with `voice.confirm`, in the launcher first
+- [x] Dictate, picked in the launcher: the text comes into a window, `return` writes it into the app, `escape` throws it away
+- [ ] a key on `voice.dictate`, held and tapped
 - [ ] Dictate with `voice.words`, `voice.replace`, `voice.cleanUp` and `voice.mute`, with your own voice: the word is written right, the filler words are gone, the sound is off while it listens and comes back after
 - [ ] **Downloads**: Copy and then `cmd+v` in Finder gives the file; Move to… moves it
 - [ ] Change Case… replaces the selected text in a browser
