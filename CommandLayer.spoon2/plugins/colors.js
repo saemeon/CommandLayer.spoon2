@@ -12,6 +12,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): `cmd+return` pastes the colour.
  * - 0.1.1 (2027-01-02): `Paste`, under `cmd+k` on a colour, writes it into the app in front.
  *
  * ## For keys and plugins of your own
@@ -162,7 +163,7 @@ function plugin(cl) {
     const listRows = (query, ctx) => rows(query.trim() ? query : String(ctx.clipboard ?? ""))
 
     return {
-        name: "colors", displayName: "Colors", version: "0.1.1",
+        name: "colors", displayName: "Colors", version: "0.1.2",
         description: "Writes a colour that you type, such as #ff8800 or rgb(255, 136, 0), as HEX, RGB, HSL and OKLCH, and copies the one you pick. Also takes the colour you copied, and gives the contrast of two colours.",
         categories: ["Answers and Dates"],
         permissions: { "Control of Other Apps": "to paste" },
@@ -173,6 +174,7 @@ function plugin(cl) {
             id: "colors.paste", title: "Paste", category: "Colors", icon: { symbol: "doc.on.clipboard" }, palette: false, args: { color: { kind: "color" } },
             run: ({ color }) => cl.executeCommand("system.paste", { text: color.id ?? color }),
         }],
+        keybindings: [{ key: "cmd+enter", command: "colors.paste", when: "viewItem == 'color'" }],
         sources: {
             "colors.answer": { mode: "search", kinds: ["color"], pickers: ["root"], rows },
             "colors.list": { mode: "search", pickers: ["colors"], rows: listRows },

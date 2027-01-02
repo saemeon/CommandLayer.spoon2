@@ -8,6 +8,18 @@ The commands for this kind of row come first. Some rows also have the commands o
 
 With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.23 or newer, they open in a small panel beside the row. The search field is at the bottom of the panel, and `escape` goes back to the list. Without it, they take the place of the list.
 
+## The second action
+
+`cmd+return` does the second thing with some rows, without `cmd+k`. The line below the rows says what it is.
+
+| Row | `return` | `cmd+return` |
+|---|---|---|
+| A file, a folder, a project or an app | Opens it | Shows it in Finder |
+| A number from a sum, a unit or a date, a colour, a secret | Copies it | Puts it into the app in front |
+| An emoji, a snippet | Puts it into the app in front | Copies it |
+
+On other rows, and in a question, it is the same as `return`. You can [choose another command](../configure/keys.md#what-return-does) for it.
+
 ## Several rows at once
 
 1. Press `cmd+shift+s`, or pick `Select Several` under `cmd+k`. Each row gets a checkbox.

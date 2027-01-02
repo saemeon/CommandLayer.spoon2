@@ -131,6 +131,8 @@ const OLD_ROWS_SECONDS = 0.5
 // Picks a row and keeps nothing of it.
 const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
 const IN_BACKGROUND = "quickOpen.acceptInBackground"
+/** The key of the second thing to do with a row, which stands below the rows. */
+const SECOND = "cmd+enter"
 const SELECTION_MODE = "quickOpen.toggleSelectionMode"
 
 const CLOSE = "close"
@@ -1374,7 +1376,9 @@ function create(host, options = {}) {
             { id: "quickOpen.accept", label: level.picked.has(rowKey(row)) ? "Deselect" : "Select", keys: ["↩"] }, ...actions,
             { id: "quickOpen.back", label: "Cancel", keys: ["esc"] },
         ] }
-        return { text, buttons: [{ id: "quickOpen.accept", label: accepting(level, row), keys: ["↩"] }, ...actions] }
+        const entry = level.actions ? null : resolveKey(SECOND, row)
+        const second = entry && commands.has(entry.command) && worksOn(entry, level, row) ? [{ id: SECOND, label: shortTitle(entry.command) ?? "Run", keys: signs(SECOND) }] : []
+        return { text, buttons: [{ id: "quickOpen.accept", label: accepting(level, row), keys: ["↩"] }, ...second, ...actions] }
     }
 
     function draw(level, first) {
@@ -1609,8 +1613,9 @@ function create(host, options = {}) {
             if (modifiers.length) {
                 const chord = settingsFile.normalizeChord([...modifiers, "enter"].join("+"))
                 const entry = resolveKey(chord, row)
-                // A question takes its answer as with return alone.
-                if (entry && !(level.answering && [IN_BACKGROUND, WITHOUT_HISTORY].includes(entry.command))) { settle({ type: "key", entry, row }); return }
+                // A question takes its answer as with return alone, whatever the key does with such a row in a list.
+                const isAnswer = level.answering && (!entry?.command.startsWith("quickOpen") || [IN_BACKGROUND, WITHOUT_HISTORY].includes(entry.command))
+                if (entry && !isAnswer) { perform(entry, row); return }
             }
             // In a question, what was selected is the answer, whichever row is highlighted.
             if (row.enabled === false && !(level.answering && level.picked.size)) { settle({ type: "redraw" }); return }
@@ -1620,6 +1625,7 @@ function create(host, options = {}) {
             const row = session?.level?.shown[index]
             if (!row || !session.resolve) return
             if (id === "quickOpen.accept") acceptRow(index)
+            else if (id === SECOND) active.onPick(index, ["cmd"])
             else perform(footerCommands().find((entry) => entry.id === id) ?? { command: id }, row)
         }
         active.onDismiss = (reason) => {

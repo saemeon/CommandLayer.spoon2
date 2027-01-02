@@ -30,6 +30,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.3 (2027-01-02): `cmd+return` types or pastes a secret into the app in front.
  * - 0.2.2 (2027-01-02): A copied secret is taken off the clipboard after 90 seconds.
  * - 0.2.1 (2027-01-02): Lists the secrets of the Keychain, Proton Pass, 1Password and Bitwarden; only GitHub's token was there.
  * - 0.2.0 (2027-01-02): Has 1Password and Bitwarden.
@@ -274,7 +275,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run) => ({ id: `secrets.${id}`, title, description, category: "Secrets", keywords: ["token", "password", "key"], icon: { symbol }, args: { secret: SECRET }, run })
 
     return {
-        name: "secrets", displayName: "Secrets", version: "0.2.2",
+        name: "secrets", displayName: "Secrets", version: "0.2.3",
         description: "Copies or pastes a token or a password from Proton Pass, 1Password, Bitwarden or the Keychain, or the token of GitHub's command line tool. The list has only their names.",
         categories: ["Text", "Developer Tools"],
         permissions: { "Control of Other Apps": "to paste" },
@@ -293,6 +294,7 @@ module.exports = (cl) => {
             command("show", "Show Value…", "Shows the secret on the screen for ten seconds.", "eye", show),
             { id: "secrets.unlockBitwarden", title: "Unlock Bitwarden", description: "Opens the vault for 15 minutes without use, with Touch ID or the master password.", category: "Secrets", requires: ["bitwardenCliInstalled"], icon: { symbol: "lock.open" }, run: unlockBitwarden },
         ],
+        keybindings: [{ key: "cmd+enter", command: "secrets.insert", when: "viewItem == 'secret'" }],
         sources: { secrets: { mode: "list", kinds: ["secret"], pickers: ["secrets"], rows } },
         pickers: [{ name: "secrets", title: "Secrets", placeholder: "Find a secret", description: "The names of your secrets in password managers and the Keychain" }],
     }

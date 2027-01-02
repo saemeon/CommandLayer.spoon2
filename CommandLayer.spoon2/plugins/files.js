@@ -65,6 +65,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.5 (2027-01-02): `cmd+return` shows a file, a folder or a project in Finder.
  * - 0.2.4 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.2.3 (2027-01-02): Copying says "Copied".
  * - 0.2.2 (2027-01-02): When Spotlight cannot search, a row says why.
@@ -506,7 +507,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.2.4",
+        name: "files", displayName: "Files", version: "0.2.5",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },
@@ -586,7 +587,10 @@ function plugin(cl) {
             { name: "files.newest", palette: false, description: "What is in a folder, the one changed last first. Show Newest in Folder opens it.", title: "Newest in Folder", placeholder: "Path of a folder", empty: "Nothing in this folder" },
             { name: "files.downloads", description: "What came into your Downloads folder, the latest first.", title: "Downloads", placeholder: "The latest downloads", empty: "No downloads", order: "given" },
         ],
-        keybindings: [{ key: "cmd+p", command: "quickOpen", args: { picker: "files", query: "" } }],
+        keybindings: [
+            { key: "cmd+p", command: "quickOpen", args: { picker: "files", query: "" } },
+            { key: "cmd+enter", command: "files.revealInFinder", when: "viewItem == 'file' || viewItem == 'folder' || viewItem == 'project'" },
+        ],
         context: {
             // What is selected in Finder, or its front folder; only while Finder is in front.
             finderSelection: { when: "frontmostAppID == 'com.apple.finder'", get: finderSelection },

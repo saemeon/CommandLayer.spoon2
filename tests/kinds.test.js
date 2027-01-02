@@ -198,3 +198,42 @@ describe("a key entry for return alone", () => {
         assert.match(host.view.rows[0].description, /⌘J/)
     })
 })
+
+describe("the second action of a row", () => {
+    const SECOND = { key: "cmd+enter", command: "list.show", when: "viewItem == 'place'" }
+
+    it("stands below the rows, and runs by its key and by a click", async () => {
+        const { said, pick, ran, host, kernel } = await places([SECOND])
+        assert.deepEqual([said(0), said(2)], [["Go To ↩", "Show on Map ⌘ ↩", "Commands ⌘ K"], ["Open ↩", "Commands ⌘ K"]])
+        await pick("Oslo", ["cmd"])
+        kernel.enter({ picker: "places" })
+        await wait()
+        host.presenter.onButton(host.view.footer(1).buttons[1].id, 1)
+        await wait()
+        assert.deepEqual(ran, ["show Oslo", "show Rome"])
+    })
+
+    it("is left out where its command does not take the row, and with quickOpen.accept return alone counts", async () => {
+        const { said, pick, ran } = await places([{ key: "cmd+enter", command: "list.show" }, { ...SECOND, command: "quickOpen.accept" }, { key: "cmd+enter", command: "list.go", when: "viewItem == 'river'" }])
+        assert.deepEqual(said(2), ["Open ↩", "Commands ⌘ K"])
+        await pick("Oslo", ["cmd"])
+        assert.deepEqual(ran, ["go Oslo"])
+    })
+
+    it("is the answer in a question, whatever the key does with such a row in a list", async () => {
+        const { kernel, pick, ran, said } = await places([SECOND])
+        kernel.executeCommand("list.which")
+        await wait()
+        assert.deepEqual(said(0), ["Choose ↩"])
+        await pick("Rome", ["cmd"])
+        assert.deepEqual(ran, ["which Rome"])
+    })
+
+    it("comes with the plugins: files, apps, numbers, colours, emoji, snippets and secrets", () => {
+        const names = ["workbench", "files", "apps", "calculator", "colors", "emoji", "snippets", "secrets"]
+        const { kernel, problems } = setup(names.map(plugin))
+        assert.deepEqual(problems, [])
+        const second = kernel.getKeybindings().filter(({ chord }) => chord === "cmd+enter").map(({ command }) => command)
+        assert.deepEqual(second, ["files.revealInFinder", "apps.revealInFinder", "calculator.paste", "colors.paste", "emoji.copy", "snippets.copy", "secrets.insert"])
+    })
+})

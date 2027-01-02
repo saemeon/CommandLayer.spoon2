@@ -60,6 +60,12 @@ While the launcher is open, a key gives its command the highlighted row. If the 
 
 The condition has to name the kind of row with `viewItem ==`, as `return` would else do the same on every row. It can ask for more, such as `viewItem == 'file' && activePicker == 'files.downloads'`. The line below the rows says what `return` does now. In a question `return` is still the answer, and under `cmd+k` it runs the command.
 
+`cmd+return` is the [second action](../use/actions.md#the-second-action) of a row, and an entry for it is written the same way. It can also hold for every row. This one opens a terminal in a folder:
+
+```json
+{ "key": "cmd+enter", "command": "files.openInTerminal", "when": "viewItem == 'folder'" }
+```
+
 ### The first ten rows
 
 `cmd+1` to `cmd+9`, and `cmd+0`, pick one of the first ten rows, counted from the top of the list. The rows show these keys; `"quickOpen.showRowKeys": false` hides them. To give one of them another use, bind it in your file. This lists files with `cmd+0`:

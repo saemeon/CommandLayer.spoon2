@@ -42,6 +42,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.3 (2027-01-02): `cmd+return` copies a snippet.
  * - 0.4.2 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.4.1 (2027-01-02): Uses the snippets of the active profile.
  * - 0.4.0 (2027-01-02): Offers the snippets of a project on its row and on its files.
@@ -343,7 +344,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "snippets", displayName: "Snippets", version: "0.4.2",
+        name: "snippets", displayName: "Snippets", version: "0.4.3",
         description: "Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and those that you have in VS Code are there too. Also shows the texts of the Spoon Snippets.",
         categories: ["Text", "Your Own Entries"],
         permissions: { "Control of Other Apps": "to paste, and to read the word before the cursor" },
@@ -363,6 +364,7 @@ module.exports = (cl) => {
             command("expandPrefix", "Expand Prefix", "textformat.abc", expand, { args: undefined }),
             command("configure", "Configure Snippets", "gearshape", configure, { args: undefined, when: undefined, keywords: ["edit", "file"] }),
         ],
+        keybindings: [{ key: "cmd+enter", command: "snippets.copy", when: "viewItem == 'snippet'" }],
         sources: { "snippets.list": { mode: "list", kinds: ["snippet"], pickers: ["root"], rows } },
         context: {
             hasSnippets: () => all().size > 0 || spoonTexts().length > 0,
