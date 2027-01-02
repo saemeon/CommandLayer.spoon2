@@ -149,7 +149,7 @@ The rest needs a person: a device, an account, a voice, a question of macOS, or 
 
 #### A folder that macOS guards looks empty
 done when: a list says that macOS does not let Hammerspoon read a folder, and how to allow it, with a test
-- found by `npm run test:app`: **Downloads** says "No downloads" and `~/Downloads/` says "No files", while `ls` in Hammerspoon says "Operation not permitted"
+- found by `npm run test:app`, before the owner allowed the folder on 2027-01-02: **Downloads** said "No downloads" and `~/Downloads/` said "No files", while `ls` in Hammerspoon said "Operation not permitted"
 - Spotlight also leaves the folders Downloads, Documents and Desktop themselves out of what it finds for Hammerspoon; the files in Documents and Desktop are found
 
 #### Questions in own actions and lists
@@ -329,7 +329,7 @@ done when: seen on screen (owner)
 - [ ] "ChatGPT: Ask" and a question opens ChatGPT with the question filled in or sent; "Ask about Selected Text…" too
 - [ ] a key on `voice.dictate`: the words are in the app in front, held and tapped
 - [ ] Dictate with `voice.words`, `voice.replace`, `voice.cleanUp` and `voice.mute`, with your own voice: the word is written right, the filler words are gone, the sound is off while it listens and comes back after
-- [ ] **Downloads**: macOS does not let Hammerspoon 2 read the folder on this Mac, so the list says "No downloads". Allow it in System Settings, Privacy & Security, Files and Folders; then `npm run test:app -- downloads`; then Copy and `cmd+v` in Finder gives the file, and Move to… moves it
+- [ ] **Downloads**: Copy and then `cmd+v` in Finder gives the file; Move to… moves it
 - [ ] Change Case… and Format JSON replace the selected text in an editor and in a browser (keys)
 
 #### Accounts with a token, on screen
