@@ -365,7 +365,8 @@ The picker's own controls are commands, for keybindings and for rows: `quickOpen
 `quickOpen.clearInputHistory`, `quickOpen.resetRanking`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
 without `global` wins over a `global` entry of the same key. Those that act on the open list work only as a key or from a row: as a step of
-`runCommands` they say so, and the steps after them do not run.
+`runCommands` they say so, and the steps after them do not run. `cl.executeCommand` does with one what its key does, and gives
+true. While no list waits for a key it does nothing and gives false, such as before the `run` of a picked command has returned: to go back after that, say `after: "back"`.
 
 ## Presenter
 
@@ -453,9 +454,9 @@ fails is shown as a problem. It is not asked about an untyped list with `order: 
 ## Context
 
 A getter is `(ctx) => value` or a promise of one, computed at most once per open and only
-when read. With `when`, it is computed only while the clause holds. With `item: true` the
+when read. With `when`, it is computed only while the clause holds. A clause that leads back to its own key finds no value there. With `item: true` the
 getter is `(ctx, item) => value`, computed per item for a clause about a row. Keys the kernel
-sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `hasCompletion` (Tab can complete the text), `isCompact`, `isActions` (the list is the actions of a row), `isSelecting` (each row has a checkbox), `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
+sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `hasCompletion` (Tab can complete the text), `isCompact`, `isActions` (the list is the actions of a row), `isSelecting` (each row has a checkbox), `config.<plugin>.<key>`. All of them work for a key, a row and a section. Keys of `plugins/apps.js`:
 `frontmostApp` (an app item), `frontmostAppID`, `frontmostAppName`, and the item key `appRunning`.
 
 A getter that returns a promise gives `undefined` to another getter that reads it through

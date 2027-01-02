@@ -11,12 +11,14 @@ const performanceStore = require("./performance.js")
 const settingsFile = require("./settings.js")
 const kernelSettings = require("./kernelsettings.js")
 const declarations = require("./declaration.js")
-const { check, OF_LAUNCHER } = require("./checks.js")
+const { check, explain, OF_LAUNCHER } = require("./checks.js")
 const { themeOf } = require("./theme.js")
 const schema = require("./schema.js")
 const pickerFields = require("./pickers.js")
 const requiresStore = require("./requires.js")
-const { symbols, signs } = require("../lib/chord.js")
+const runningStore = require("./running.js")
+const views = require("./view.js")
+const { symbols } = require("../lib/chord.js")
 
 /**
  * @typedef {object} Row A row of a picker. Every row is an item: a thing with a `kind`.
@@ -46,27 +48,7 @@ const { symbols, signs } = require("../lib/chord.js")
  * @property {boolean} [textCommand] Set by the kernel on a row that runs a command with the typed text
  */
 
-/**
- * @typedef {object} PresenterView
- * @property {string} placeholder
- * @property {string} query
- * @property {{ label: string, description?: string, icon?: any, enabled: boolean, kind?: string,
- *   id?: string, section?: string, positions?: number[], keybinding?: string[] }[]} rows What to draw,
- *   all of it and in this order. `positions` are the places in `label` of the letters the query
- *   matched, `keybinding` the signs of its keys for a presenter that `drawsKeys`.
- * @property {number} selected The row to highlight
- * @property {number} [delay] Seconds to wait before it is drawn, for the guide to keys
- * @property {boolean} [selectQuery] The query is from last time: typing replaces it
- * @property {string} [screen] The setting `quickOpen.screen`, when it is not the default
- * @property {Record<string, string | number>} [style] The setting `quickOpen.style` and the presenter's own, when they say something
- * @property {{ extends: any, colors?: Record<string, string> }} theme The theme of the launcher (`core/theme.js`)
- * @property {(index: number) => { text: string, buttons: { id: string, label: string, keys: string[] }[] }} [footer] For a presenter
- *   that `drawsFooter`: what to say below the rows while the row at this place is highlighted
- * @property {(index: number) => string | null} [hint] For a presenter that `drawsHint`: the whole text that the one in the field
- *   can be completed to while the row at this place is highlighted
- * @property {PresenterView} [over] The view this one belongs to, such as that of the row whose actions these are. A presenter
- *   that can leaves it on the screen behind this one, and draws this one small. For any other it is a level like the rest
- */
+/** @typedef {import("./view.js").PresenterView} PresenterView */
 
 /**
  * @typedef {object} Presenter What draws the picker. One is active for the whole launcher.
@@ -123,18 +105,13 @@ const { symbols, signs } = require("../lib/chord.js")
  * @property {(seconds: number, fn: () => void) => void} [after] A timer; without one a search source's `delay` is not waited
  */
 
+const { rowKey, SELECTION_MODE, IN_BACKGROUND, WITHOUT_HISTORY, SECOND } = views
 // The result of a command whose conditions in `requires` cannot be met.
 const HELD = Symbol("held")
 // For how long rows that are listed outside the launcher wait for slow context keys.
 const ROWS_SECONDS = 1
 // For how long the rows of the text before stay while a search works: without them the list would flicker.
 const OLD_ROWS_SECONDS = 0.5
-// Picks a row and keeps nothing of it.
-const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
-const IN_BACKGROUND = "quickOpen.acceptInBackground"
-/** The key of the second thing to do with a row, which stands below the rows. */
-const SECOND = "cmd+enter"
-const SELECTION_MODE = "quickOpen.toggleSelectionMode"
 
 const CLOSE = "close"
 const STAY = "stay"
@@ -174,15 +151,6 @@ function template(text, values) {
         for (const part of path.split(".")) value = value?.[part]
         return value === undefined || value === null ? "" : String(value)
     })
-}
-
-/**
- * The key a row's history is kept under.
- * @param {Row} row
- * @returns {string}
- */
-function rowKey(row) {
-    return row.key ?? `${row.kind ?? "row"}:${row.id ?? row.label}`
 }
 
 /**
@@ -330,10 +298,9 @@ function create(host, options = {}) {
                     reading?.add(key)
                     if (state.values.has(key)) return state.values.get(key)
                     if (state.pending.has(key)) return undefined
-                    if (declaration.when && !when.evaluate(declaration.when, lookup(ctx))) {
-                        state.values.set(key, undefined)
-                        return undefined
-                    }
+                    // Not known while its own condition is read, which may lead back to it.
+                    state.values.set(key, undefined)
+                    if (declaration.when && !when.evaluate(declaration.when, lookup(ctx))) return undefined
                     let value
                     const started = host.now()
                     const taken = () => performance.add(`context key ${key}`, host.now() - started)
@@ -358,6 +325,7 @@ function create(host, options = {}) {
                         contextResolved(ctx, key)
                         return late
                     })
+                    state.values.delete(key)
                     state.pending.set(key, mine)
                     return undefined
                 },
@@ -475,9 +443,12 @@ function create(host, options = {}) {
             })),
             getKeybindings: () => keybindings.slice(),
             getRemovedKeybindings: () => removedKeybindings.slice(),
-            explainKey,
+            explainKey: async (key, ctx) => {
+                const chord = chordOf(key)
+                return chord && explain(chord, [...removedKeybindings, ...keybindings], { contextKeys, staticContext, test: lookup(ctx), valueOf: (name) => contextValue(ctx, name) })
+            },
             getProblems: () => problems.slice(),
-            getRunning: () => [...running],
+            getRunning: () => running.list(),
             isOpen: () => session !== null,
             getConfiguration: () => Object.entries(withChoices()).sort(([a], [b]) => a.localeCompare(b))
                 .map(([key, declaration]) => ({ ...declaration, key, value: settings[key], modified: key in written })),
@@ -490,10 +461,7 @@ function create(host, options = {}) {
         }
     }
 
-    // Instant context keys, such as whether a program is there, are read once for each open launcher.
-    /** @type {Map<string, any>} */
-    const instants = new Map()
-
+    // An instant key of any plugin, such as whether a program is there. One of a plugin that is off is in no context.
     function readInstantly(key, entry) {
         try {
             const value = entry.get({})
@@ -504,11 +472,6 @@ function create(host, options = {}) {
         }
     }
 
-    function instantValue(key) {
-        if (!instants.has(key)) instants.set(key, readInstantly(key, contextKeys.get(key)))
-        return instants.get(key)
-    }
-
     // Whether a condition can be judged while a list is drawn. One that a command can make true is not judged then.
     function isInstant(clause, entryOf = (key) => contextKeys.get(key)) {
         const keys = when.keys(clause)
@@ -517,7 +480,7 @@ function create(host, options = {}) {
     const holdsWith = (clause, valueOf) => when.keys(clause).every((key) => valueOf(key) !== undefined) && when.evaluate(clause, valueOf)
 
     // The first condition that does not hold now, of a plugin and of its command.
-    const lacking = (clauses) => clauses.find((clause) => isInstant(clause) && !holdsWith(clause, instantValue))
+    const lacking = (clauses, ctx) => clauses.find((clause) => isInstant(clause) && !holdsWith(clause, (key) => ctx[key]))
     const requiredByPlugin = (name) => plugins.get(name)?.requires ?? []
     const conditionsOf = (command) => [...requiredByPlugin(command.plugin), ...requiredBy(command)].flatMap(when.parts)
 
@@ -722,7 +685,6 @@ function create(host, options = {}) {
         sources.clear()
         described = []
         sourceTexts.clear()
-        instants.clear()
         pickers.clear()
         presenters.clear()
         rankers.clear()
@@ -837,11 +799,11 @@ function create(host, options = {}) {
 
     const titleOf = (command) => command.category ? `${command.category}: ${command.title}` : command.title
 
-    // The newest key of a command that works now. What a condition asks of the row or the list
-    // is not known here, so such a key is shown.
+    // The newest key of a command that works now. On the row of a command it is not known what a condition
+    // asks of the highlighted row or the open list, so such a key is shown.
     function firstChord(id, test, args = undefined) {
-        const ofRow = (key) => ["viewItem", "activePicker", "hasQuery"].includes(key) || contextKeys.get(key)?.item
-        const works = (clause) => when.evaluate(clause, test) || when.keys(clause).some(ofRow)
+        const isUnknown = (key) => (OF_LAUNCHER.includes(key) || contextKeys.get(key)?.item) && test(key) === undefined
+        const works = (clause) => when.evaluate(clause, test) || when.keys(clause).some(isUnknown)
         // On the row of a command, return runs the command, and nothing for one kind of row.
         const found = keybindings.filter((entry) => entry.command === id && entry.chord !== "enter" && JSON.stringify(entry.args) === JSON.stringify(args) && works(entry.when)).map(({ chord }) => chord)
         // F13 to F20 come from a remote or a remapped key, as most keyboards do not have them.
@@ -1003,7 +965,7 @@ function create(host, options = {}) {
 
     function needOf(row) {
         const command = commands.get(row.command)
-        return lacking(command ? conditionsOf(command) : requiredByPlugin(pickers.get(row.picker)?.plugin))
+        return lacking(command ? conditionsOf(command) : requiredByPlugin(pickers.get(row.picker)?.plugin), session.ctx)
     }
 
     // What cannot work yet says so and comes last, whatever was typed. A list of named commands keeps its order.
@@ -1209,12 +1171,13 @@ function create(host, options = {}) {
             level.combined = null
             level.shownSpec = spec
         }
+        level.text = text
+        level.compact = settings["quickOpen.compact"] && Boolean(level.switches) && !level.expanded && level.query === "" && !spec.presenter && spec.name === settings["quickOpen.defaultPicker"]
         const names = sourcesOf(spec)
         for (const name of names) ask(level, name, text, ctx)
 
-        const local = { activePicker: spec.name, hasQuery: text.trim() !== "" }
         const without = list(spec.without)
-        const visible = (row) => !without.includes(row.command) && !(row.kind === "command" && isOff(row.command)) && !without.includes(row.picker) && (!row.when || when.evaluate(row.when, lookup(ctx, row, local)))
+        const visible = (row) => !without.includes(row.command) && !(row.kind === "command" && isOff(row.command)) && !without.includes(row.picker) && (!row.when || when.evaluate(row.when, testOf(level, row)))
             && (!spec.accept || spec.accept(row))
         const listNames = names.filter((name) => level.lists.has(name))
         if (!level.combined) {
@@ -1249,7 +1212,7 @@ function create(host, options = {}) {
             add(textCommandRow(commands.get(spec.command), text.trim()))
         } else if (text.trim() === "") {
             for (const section of list(spec.sections)) {
-                if (!when.evaluate(section.when, lookup(ctx, null, local))) continue
+                if (!when.evaluate(section.when, testOf(level))) continue
                 let count = 0
                 for (const row of level.lists.get(section.source)?.rows ?? []) {
                     if (count >= (section.limit ?? 3)) break
@@ -1279,115 +1242,22 @@ function create(host, options = {}) {
         }
         if (rows.length === 0 && pending) rows.push({ label: "Searching…", enabled: false, key: "busy" })
         if (rows.length === 0 && spec.empty) rows.push({ label: spec.empty, enabled: false, key: "empty" })
-        return { spec, text, rows }
-    }
-
-    // What the chosen icon theme draws for an icon; the icon itself where the theme has nothing.
-    // The icon it replaces goes along, for a host that cannot draw the theme's.
-    function themed(icon) {
-        const name = settings["quickOpen.iconTheme"]
-        if (!icon || !name) return icon
-        const once = (message) => { if (!problems.some((entry) => entry.message === message)) problem("settings.json", message) }
-        const theme = iconThemes.get(name)
-        if (!theme) return icon
-        try {
-            const own = theme(icon)
-            return own ? { ...own, fallback: icon } : icon
-        } catch (error) {
-            once(`the icon theme "${name}" failed: ${messageOf(error)}`)
-            return icon
-        }
-    }
-
-    // What a pick does to the launcher when it does not close it: it leads to more rows, or stays.
-    function nextOf(row) {
-        if (row.picker || row.keys || row.command === "quickOpen") return "level"
-        return (row.after ?? commands.get(row.command)?.after) === STAY ? "stay" : undefined
-    }
-
-    /** The whole text that Tab makes of the one in the field, or null: to the prefix of a list or a command, or what the row's source says. */
-    function completionOf(level, row) {
-        if (!row || !level?.query.trim()) return null
-        const ofCommand = row.kind === "command" && !isOff(row.command) ? commands.get(row.command)?.prefix : undefined
-        const whole = row.completion !== undefined ? level.query.slice(0, level.query.length - (level.text ?? "").length) + row.completion
-            : !level.switches ? undefined : row.command === "quickOpen" ? row.args?.query : pickers.get(row.picker)?.prefix ?? ofCommand
-        return whole && whole.length > level.query.length && whole.toLowerCase().startsWith(level.query.toLowerCase()) ? whole : null
-    }
-
-    /** The key entry that says what return does with a row, if there is one. In a question return is the answer, and an action is run. */
-    function returnEntry(level, row) {
-        const entry = level.answering || level.actions ? null : resolveKey("enter", row)
-        return entry?.command === "quickOpen.accept" ? null : entry
-    }
-
-    const shortTitle = (id) => id === "quickOpen.showActions" ? "Commands" : id === "quickOpen" ? "Open" : commands.get(id)?.title?.replace(/…$/, "")
-
-    // What return does with a row, in a word or two.
-    function accepting(level, row) {
-        const entry = returnEntry(level, row)
-        if (entry && ![IN_BACKGROUND, WITHOUT_HISTORY].includes(entry.command)) return shortTitle(entry.command) ?? "Run"
-        if (nextOf(row) === "level" || row.command?.startsWith("quickOpen")) return "Open"
-        // An action and a command are their own title, which stands in the row.
-        if (level.actions || row.kind === "command") return "Run"
-        return shortTitle(row.command) ?? "Open"
+        return { spec, rows }
     }
 
     // Whether its rows have a checkbox. Return ticks one, and in a question it is the answer. A panel of keys has no way to say that one is done.
     const isSelecting = (level) => Boolean(level?.selecting) && !active.keysOnly
 
-    /** The commands that the person wants below the rows, each with the `id` of its button. */
-    const footerCommands = () => settings["quickOpen.footerCommands"]
-        .map((entry) => typeof entry === "string" ? { command: entry } : entry)
-        .filter(({ command }) => commands.has(command))
-        .map((entry) => ({ ...entry, id: entry.args ? `${entry.command} ${JSON.stringify(entry.args)}` : entry.command }))
-
-    // Whether a command below the rows can do something now: one that takes an item has to take this one.
-    function worksOn({ command: id, args = {} }, level, row) {
-        if (id === "quickOpen.showActions" && level.actions) return false
-        const command = commands.get(id)
-        const ctx = session?.ctx
-        const items = Object.entries(command.args ?? {}).filter(([name, spec]) => (spec.kind || spec.when) && !(name in args))
-        return when.evaluate(command.when, lookup(ctx, row)) && (!items.length || items.some(([, spec]) => accepts(spec, row, ctx)))
-    }
-
-    function footerButton({ id, command, title, args }, level, row) {
-        const isAccept = id === "quickOpen.accept"
-        const chord = isAccept ? "enter" : firstChord(command, lookup(session?.ctx, row), args)
-        const own = isAccept ? accepting(level, row) : shortTitle(command)
-        return { id, label: title ?? own, keys: chord ? signs(chord) : [] }
-    }
-
-    /** The key that begins the selection mode, and selects a row in a question for several answers. */
-    const tickChord = () => firstChord(SELECTION_MODE, lookup(session?.ctx))
-
-    /** What stands below the rows: which list it is or how many are selected, and the keys that help now. */
-    function footerOf(level, index) {
-        const row = level.shown[index]
-        const isFirst = level.spec.name === settings["quickOpen.defaultPicker"]
-        const text = isSelecting(level) || level.picked.size ? `${level.picked.size} selected` : level.spec.step ?? (isFirst ? "" : level.spec.title ?? "")
-        if (!row || row.enabled === false) return { text, buttons: [] }
-        if (level.answering) return { text, buttons: [
-            { id: "quickOpen.accept", label: level.picked.size ? "Done" : "Choose", keys: ["↩"] },
-            ...(level.canPickMany ? [{ id: SELECTION_MODE, label: level.picked.has(rowKey(row)) ? "Deselect" : "Select", keys: signs(tickChord() ?? "") }] : []),
-        ] }
-        // The selection mode keeps its own line, as it says how to end it.
-        const wanted = isSelecting(level) ? [] : footerCommands()
-        if (wanted.length) return { text, buttons: wanted.filter((entry) => worksOn(entry, level, row)).map((entry) => footerButton(entry, level, row)) }
-        const more = level.actions ? undefined : firstChord("quickOpen.showActions", lookup(session?.ctx))
-        const actions = more ? [{ id: "quickOpen.showActions", label: "Commands", keys: signs(more) }] : []
-        if (isSelecting(level)) return { text, buttons: [
-            { id: "quickOpen.accept", label: level.picked.has(rowKey(row)) ? "Deselect" : "Select", keys: ["↩"] }, ...actions,
-            { id: "quickOpen.back", label: "Cancel", keys: ["esc"] },
-        ] }
-        const entry = level.actions ? null : resolveKey(SECOND, row)
-        const second = entry && commands.has(entry.command) && worksOn(entry, level, row) ? [{ id: SECOND, label: shortTitle(entry.command) ?? "Run", keys: signs(SECOND) }] : []
-        return { text, buttons: [{ id: "quickOpen.accept", label: accepting(level, row), keys: ["↩"] }, ...second, ...actions] }
-    }
+    const { completionOf, returnEntry, footerCommands, tickChord, viewOf } = views.create({
+        setting, commands, pickers, iconThemes, isOff, isSelecting, firstChord, rowChords, resolveKey, testOf,
+        accepts: (spec, row) => accepts(spec, row, session?.ctx),
+        problem: (message) => { if (!problems.some((entry) => entry.message === message)) problem("settings.json", message) },
+    })
 
     function draw(level, first) {
         // Shown again after another level, a level takes up the row it was left on.
         const before = first ? level.left : level.shown[active.highlighted()]
-        const { spec, text, rows: composed } = compose(level)
+        const { spec, rows: composed } = compose(level)
         // A list that is reached by its prefix is drawn by its own presenter too, if one can type in it.
         const own = presenterOf(spec.presenter)
         const isOwn = Boolean(own && (spec === level.spec || !own.keysOnly))
@@ -1398,7 +1268,6 @@ function create(host, options = {}) {
             hidePresenter()
             attach(presenter)
         }
-        level.compact = settings["quickOpen.compact"] && Boolean(level.switches) && !level.expanded && level.query === "" && !spec.presenter && spec.name === settings["quickOpen.defaultPicker"]
         const rows = level.compact ? [] : withMissingLast(composed, spec, level.positions)
         let selected = 0
         // The same text drawn again (rows landing late, an invalidate, a return) keeps the highlight.
@@ -1407,36 +1276,15 @@ function create(host, options = {}) {
             if (index >= 0) selected = index
         }
         level.shown = rows
-        level.text = text
         level.drawnQuery = level.query
         const drawn = styleOf(active)
-        const numbers = settings["quickOpen.showRowKeys"] && active.drawsKeys ? rowChords() : []
-        const hasFooter = active.drawsFooter && drawn.footer !== false
         /** @type {PresenterView} */
         const view = {
-            placeholder: [spec.placeholder ?? spec.title ?? "", !hasFooter && spec.step, level.canPickMany && !active.keysOnly && !hasFooter && tickChord() && `${symbols(tickChord())} selects several`].filter(Boolean).join(" · "),
-            query: level.query,
+            ...viewOf(level, spec, active, drawn),
             selected,
-            ...(spec.delay ? { delay: spec.delay } : {}),
             ...(first && level.selectQuery ? { selectQuery: true } : {}),
-            ...(settings["quickOpen.screen"] !== kernelSettings["quickOpen.screen"].default ? { screen: settings["quickOpen.screen"] } : {}),
-            ...(Object.keys(drawn).length ? { style: drawn } : {}),
             theme: theme(),
             ...(level.over ? { over: level.over } : {}),
-            ...(active.drawsHint ? { hint: (index) => completionOf(level, level.shown[index]) } : {}),
-            ...(active.drawsFooter ? { footer: (index) => footerOf(level, index) } : {}),
-            rows: rows.map((row, index) => {
-                const chord = numbers[index] ?? row.keybinding
-                const isText = chord && !active.drawsKeys
-                const picked = isSelecting(level) && row.enabled !== false ? level.picked.has(rowKey(row)) : undefined
-                const isMarked = picked && !active.drawsChecks
-                const shown = { label: row.label, description: isText || isMarked ? [isMarked && "✓", row.description, isText && symbols(chord)].filter(Boolean).join("  ") : row.description, icon: themed(row.icon), enabled: row.enabled !== false }
-                // Ordered by what is typed, the rows of a section are no longer together.
-                // What only a richer presenter draws is there when the row has it.
-                const more = { kind: row.kind, id: row.id, picked, section: level.headings.get(row) ?? (level.positions.has(row) ? undefined : row.section), keybinding: chord && !isText ? signs(chord) : undefined, mnemonic: row.mnemonic, repeat: row.repeat, next: nextOf(row), positions: level.positions.get(row) }
-                for (const [key, value] of Object.entries(more)) if (value !== undefined) shown[key] = value
-                return shown
-            }),
         }
         level.view = view
         level.selectQuery = false
@@ -1513,7 +1361,6 @@ function create(host, options = {}) {
     }
 
     function openSession(ctx) {
-        instants.clear()
         session = { ctx: ctx ?? makeContext(), first: null, level: null, levels: new Set(), resolve: null, closed: false, isOwn: false, invalidated: new Map(), resolved: [], running: 0, asking: null }
         attach(defaultPresenter())
         host.onOpenChange?.(true)
@@ -1671,19 +1518,18 @@ function create(host, options = {}) {
         closeSession(session)
     }
 
-    // Shows a level until it is left. Returns "back", "close" or `{ replace }`.
-    async function navigate(current, level) {
+    // Shows a level until it is left. Returns "back", "close" or `{ replace }`. In a question `onPick` gives
+    // `{ value }` for an answer, which is returned too, and nothing when it goes on.
+    async function navigate(current, level, onPick = (row, text) => activate(current, level, row, text)) {
         if (level.switches) current.first = level
         for (;;) {
             const outcome = await show(current, level)
-            if (outcome.type === BACK) { abortLevel(level); return BACK }
             if (outcome.type === CLOSE) return CLOSE
             if (outcome.type === "redraw") continue
-            const result = outcome.type === "key"
-                ? await handleKey(current, level, outcome)
-                : await activate(current, level, outcome.row, outcome.text)
-            if (result === CLOSE || isReplace(result)) return result
+            const result = outcome.type === BACK ? POP
+                : outcome.type === "key" ? await handleKey(current, level, outcome) : await onPick(outcome.row, outcome.text)
             if (result === POP) { abortLevel(level); return BACK }
+            if (result === CLOSE || typeof result === "object") return result
         }
     }
 
@@ -1809,7 +1655,7 @@ function create(host, options = {}) {
         }
         const from = current.level
         if (!Array.isArray(row) && rows.length && from && !from.actions && !from.answering && !isSelecting(from) && actionRows([row], current.ctx).length) {
-            const chord = settings["quickOpen.showKeybindings"] && tickChord()
+            const chord = settings["quickOpen.showKeybindings"] && tickChord(from)
             rows.push({ key: `action:${SELECTION_MODE}`, label: commands.get(SELECTION_MODE).title, icon: { symbol: "checklist" }, command: SELECTION_MODE, ...(chord ? { keybinding: chord } : {}) })
         }
         const spec = { placeholder: `Commands for ${Array.isArray(row) ? `${row.length} items` : row.label}`, rows, empty: Array.isArray(row) ? "No command takes all of these" : "No commands for this row", presenter: current.level?.actions ? presenterFor(current.level) : current.level?.presenter, order: "given" }
@@ -1841,31 +1687,10 @@ function create(host, options = {}) {
 
     // A key pressed while a level is shown, or a picked row that runs one of the picker's controls.
     async function handleKey(current, level, outcome) {
-        const { entry, row, picked } = outcome
-        const args = entry.args ?? {}
-        if (entry.command === "quickOpen") {
-            // What was being searched for comes along after the new prefix of a key. The text
-            // before a picked row was only typed to find that row.
-            const carried = !picked && level.switches && typeof args.query === "string" ? (level.text ?? "") : ""
-            return { replace: { ...args, query: (args.query ?? "") + carried } }
-        }
-        if (entry.command === SELECTION_MODE) {
-            toggleSelectionMode(level.of ?? level)
-            return level.of ? POP : STAY
-        }
-        if (entry.command === "quickOpen.back") return leaveSelection(level) ? STAY : POP
-        if (entry.command === "quickOpen.hide") return CLOSE
-        if (entry.command === "quickOpen.showActions") {
-            const item = chosen(level, row)
-            if (!item || item.enabled === false) return STAY
-            // An item in a question has its actions too; an answer such as Yes has none.
-            if (level.answering && !actionRows(item, current.ctx).length) return STAY
-            return showActions(current, row)
-        }
-        if (level.answering) return STAY
-        if (entry.command === "quickOpen.sendText") return sendText(current, level)
-        if (entry.command === WITHOUT_HISTORY) return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, undefined, true)
-        if (entry.command === IN_BACKGROUND) return !row || row.enabled === false ? STAY : activate(current, level, row, level.text, STAY)
+        const { entry, row } = outcome
+        const own = controls[entry.command]
+        if (level.answering && !own?.inQuestion) return STAY
+        if (own?.leads) return own.leads(current, level, outcome)
         return runCommand(current, entry.command, entry.args, { item: chosen(level, row), via: "id", level })
     }
 
@@ -1910,26 +1735,13 @@ function create(host, options = {}) {
                 if (session?.level === level) redraw()
             })
         }
-        for (;;) {
-            const outcome = await show(current, level)
-            if (outcome.type === CLOSE) return CLOSE
-            if (outcome.type === BACK) { abortLevel(level); return BACK }
-            if (outcome.type === "key") {
-                const result = await handleKey(current, level, outcome)
-                if (result === CLOSE || isReplace(result)) return result
-                if (result === POP) { abortLevel(level); return BACK }
-                continue
-            }
-            if (outcome.type !== "pick") continue
-            const row = outcome.row
-            if (row.typed) {
-                const reason = level.spec.validate?.(row.value)
-                if (reason) { host.alert(reason); continue }
-            }
+        return navigate(current, level, (row) => {
+            const reason = row.typed && level.spec.validate?.(row.value)
+            if (reason) { host.alert(reason); return STAY }
             abortLevel(level)
             const answers = (level.picked.size ? [...level.picked.values()] : [row]).map((each) => "value" in each ? each.value : each)
             return { value: spec.canPickMany ? answers : answers[0] }
-        }
+        })
     }
 
     /**
@@ -1954,10 +1766,10 @@ function create(host, options = {}) {
             if (!how.changing) host.alert(text)
         }
         // Said before any question is asked, and looked at again, as a program can come and go.
-        instants.clear()
-        const need = lacking(conditionsOf(command))
-        if (need) { refuse(requires.refusal(need)); return STAY }
         const ctx = current?.ctx ?? how.ctx ?? makeContext()
+        forgetKeys(ctx, [...contextKeys].filter(([, entry]) => entry.instant).map(([key]) => key))
+        const need = lacking(conditionsOf(command), ctx)
+        if (need) { refuse(requires.refusal(need)); return STAY }
         const names = Object.keys(command.args ?? {})
         const values = { ...(given ?? {}) }
         const questions = []
@@ -2060,16 +1872,9 @@ function create(host, options = {}) {
             const others = ensureSession()
             if (others) await others
             const level = newLevel({ placeholder: question, presenter: presenterFor(current.level), rows: [{ label: "Yes", value: true, key: "yes" }, { label: "No", value: false, key: "no" }] }, { answering: true, turn })
-            let outcome = await show(current, level)
-            // A key is no answer: it leaves the question, or does nothing and the question stays.
-            while (outcome.type === "key") {
-                const result = await handleKey(current, level, outcome)
-                if (result === CLOSE || isReplace(result)) return leave(result)
-                if (result === POP) break
-                outcome = await show(current, level)
-            }
-            if (outcome.type === CLOSE) return leave(CLOSE)
-            if (outcome.type === "pick" && outcome.row.value === true) break
+            const answer = await navigate(current, level, (row) => ({ value: row.value }))
+            if (answer === CLOSE || isReplace(answer)) return leave(answer)
+            if (answer.value === true) break
             // No, and escape, step back one argument and leave from the first.
             if (!stepBack()) return leave(STAY)
         } } catch (error) {
@@ -2090,7 +1895,7 @@ function create(host, options = {}) {
             if (!how.quiet && (how.via === "id" || (how.via === "pick" && how.row?.kind === "command" && rowKey(how.row) !== key))) withRanker((ranker) => ranker.picked?.(key, ""))
             if (how.via === "pick" && !how.quiet) tell("picked", { command: id, args: { ...values }, row: how.row })
             const result = command.run(values, ctx, stopper.signal)
-            if (command.title && isThenable(result)) track(command, stopper, result)
+            if (command.title && isThenable(result)) running.track(command, stopper, result)
             // What was selected is done with, once a command got it.
             const selected = (how.level?.of ?? how.level)?.picked
             if (selected?.size && Object.values(values).flat().some((value) => [...selected.values()].includes(value))) selected.clear()
@@ -2138,17 +1943,7 @@ function create(host, options = {}) {
         return after === BACK ? POP : STAY
     }
 
-    /** The commands that run now, the newest last. One is here while its promise is pending. */
-    const running = new Set()
-
-    function track({ id, title, cancellable }, stopper, result) {
-        const cancel = () => { stopper.abort(); host.alert(`Stopped: ${title.replace(/…$/, "")}`) }
-        const entry = { id, title, since: host.now(), ...(cancellable ? { cancel } : {}) }
-        const ended = () => { running.delete(entry); tell("running", running.size) }
-        running.add(entry)
-        tell("running", running.size)
-        result.then(ended, ended)
-    }
+    const running = runningStore.create({ now: () => host.now(), alert: (text) => host.alert(text), changed: (count) => tell("running", count) })
 
     // Tells the plugins what a pick runs, before it runs, as a reload would unload them, and how many commands run.
     function tell(field, value) {
@@ -2168,10 +1963,13 @@ function create(host, options = {}) {
      * @returns {Promise<any>} What the command's `run` returned
      */
     async function executeCommand(id, args) {
-        if (id === "quickOpen") { enter(args); return undefined }
-        if (id === "quickOpen.hide") { hide(); return undefined }
-        if (id === "quickOpen.accept") return acceptRow(args?.index)
-        return (await call(id === "quickOpen.input" ? question(args ?? {}) : id, args)).result
+        const own = controls[id]
+        if (own?.call) return own.call(args)
+        if (!own) return (await call(id, args)).result
+        // It is for the list that is open and waits for a key.
+        if (session?.resolve) { perform({ command: id, args }, highlightedRow()); return true }
+        log("error", `"${id}" did nothing, as no list waits for a key`)
+        return false
     }
 
     // How a command ended: `done` is false when it failed or a question was left. Each call has its
@@ -2220,27 +2018,95 @@ function create(host, options = {}) {
         return true
     }
 
-    // The picker's own controls are commands, so a key reaches them like any other.
+    const canPick = (row) => Boolean(row) && row.enabled !== false
+    const highlight = (level, index) => { level.view = { ...level.view, selected: index }; active.update(level.view) }
+    const highlightedRow = () => session?.level?.shown[active.highlighted()] ?? null
+
+    function step(level, by) {
+        const count = level.view.rows.length
+        highlight(level, count ? (active.highlighted() + by + count) % count : 0)
+    }
+
+    /** Selects the highlighted row, or takes it out again, and highlights the next one. */
+    function selectHighlighted(level, row) {
+        if (!canPick(row) || active.keysOnly) return
+        const index = active.highlighted()
+        if (!togglePicked(level, row)) { if (!level.actions) host.alert(`No command takes several of these: ${row.label}`); return }
+        level.selecting = true
+        draw(level, false)
+        highlight(level, Math.min(index + 1, level.shown.length - 1))
+    }
+
+    function selectAll(level) {
+        if (active.keysOnly || level.actions) return
+        for (const each of level.shown) if (each.enabled !== false && !level.picked.has(rowKey(each))) togglePicked(level, each)
+        if (!level.picked.size) { host.alert("No command takes several of these"); return }
+        level.selecting = true
+        draw(level, false)
+    }
+
+    /** Puts a text into the field. Without one, nothing happens. */
+    function write(level, text) {
+        if (text === null) return
+        level.query = text
+        draw(level, true)
+    }
+
+    /**
+     * The launcher's own commands, so that a key reaches them like any other. Each has one or more of these:
+     * `inPlace(level, row, args)` changes the open list, which goes on waiting. False when it has to lead on here.
+     * `leads(current, level, outcome)` ends the wait, and gives what a command gives: "stay", "pop", "close" or `{ replace }`.
+     * `inQuestion` says that it leads on in a question too. `call(args)` is for who calls it by its id, in place of pressing it.
+     * @type {Record<string, { title: string, keyOnly?: false, inQuestion?: true, inPlace?: (level: any, row: any, args?: any) => any, leads?: (current: any, level: any, outcome: any) => any, call?: (args?: any) => any }>}
+     */
+    const controls = {
+        "quickOpen.input": { title: "Ask for a text or a choice", keyOnly: false, call: async (args) => (await call(question(args ?? {}), args)).result },
+        "quickOpen": {
+            title: "Open the launcher", keyOnly: false, inQuestion: true, call: (args) => { enter(args) },
+            // What was being searched for comes along after the new prefix of a key. The text
+            // before a picked row was only typed to find that row.
+            leads: (_, level, { entry: { args = {} }, picked }) => {
+                const carried = !picked && level.switches && typeof args.query === "string" ? level.text ?? "" : ""
+                return { replace: { ...args, query: (args.query ?? "") + carried } }
+            },
+        },
+        "quickOpen.back": { title: "Go back one level", inQuestion: true, leads: (_, level) => leaveSelection(level) ? STAY : POP },
+        "quickOpen.hide": { title: "Close the launcher", keyOnly: false, inQuestion: true, call: () => hide(), leads: () => CLOSE },
+        "quickOpen.showActions": {
+            title: "Show the commands for the highlighted row", inQuestion: true,
+            leads: (current, level, { row }) => {
+                const item = chosen(level, row)
+                // An item in a question has its actions too; an answer such as Yes has none.
+                return !canPick(item) || (level.answering && !actionRows(item, current.ctx).length) ? STAY : showActions(current, row)
+            },
+        },
+        "quickOpen.sendText": { title: "Send the typed text to a command", leads: sendText },
+        "quickOpen.toggleSelection": { title: "Select the highlighted row, to act on several", inPlace: selectHighlighted },
+        [SELECTION_MODE]: {
+            title: "Select Several", inQuestion: true,
+            // In a question return is the answer, so it selects the row itself. Among the actions of a row it goes back to the list.
+            inPlace: (level, row) => {
+                if (level.canPickMany) return selectHighlighted(level, row)
+                if (level.actions) return false
+                toggleSelectionMode(level)
+                draw(level, false)
+            },
+            leads: (_, level) => { toggleSelectionMode(level.of ?? level); return level.of ? POP : STAY },
+        },
+        "quickOpen.selectAll": { title: "Select every row that is shown", inPlace: selectAll },
+        "quickOpen.selectNext": { title: "Highlight the next row", inPlace: (level) => step(level, 1) },
+        "quickOpen.selectPrevious": { title: "Highlight the row before", inPlace: (level) => step(level, -1) },
+        "quickOpen.accept": { title: "Pick the highlighted row", inPlace: (_, row, args) => { acceptRow(args?.index) }, call: (args) => acceptRow(args?.index) },
+        [IN_BACKGROUND]: { title: "Pick the highlighted row and keep the launcher open", leads: (current, level, { row }) => canPick(row) ? activate(current, level, row, level.text, STAY) : STAY },
+        [WITHOUT_HISTORY]: { title: "Run without History", leads: (current, level, { row }) => canPick(row) ? activate(current, level, row, level.text, undefined, true) : STAY },
+        "quickOpen.showRows": { title: "Show the list of a compact launcher", inPlace: (level) => { level.expanded = true; draw(level, false) } },
+        "quickOpen.complete": { title: "Complete the typed text", inPlace: (level, row) => write(level, completionOf(level, row)) },
+        "quickOpen.showPreviousInput": { title: "Bring back the text typed before", inPlace: (level) => { const text = previousInput(level); level.recalled = text ?? level.recalled; write(level, text) } },
+    }
+
     function registerControls() {
-        const control = (id, title, keyOnly = true) => commands.set(id, { id, title, keyOnly, palette: false, plugin: "", after: STAY, run: () => {} })
+        for (const [id, { title, keyOnly = true }] of Object.entries(controls)) commands.set(id, { id, title, keyOnly, palette: false, plugin: "", after: STAY, run: () => {} })
         commands.set("runCommands", { id: "runCommands", title: "Run Several Commands", palette: false, plugin: "", run: runCommands })
-        control("quickOpen.input", "Ask for a text or a choice", false)
-        control("quickOpen", "Open the launcher", false)
-        control("quickOpen.back", "Go back one level")
-        control("quickOpen.hide", "Close the launcher", false)
-        control("quickOpen.showActions", "Show the commands for the highlighted row")
-        control("quickOpen.sendText", "Send the typed text to a command")
-        control("quickOpen.toggleSelection", "Select the highlighted row, to act on several")
-        control(SELECTION_MODE, "Select Several")
-        control("quickOpen.selectAll", "Select every row that is shown")
-        control("quickOpen.selectNext", "Highlight the next row")
-        control("quickOpen.selectPrevious", "Highlight the row before")
-        control("quickOpen.accept", "Pick the highlighted row")
-        control(IN_BACKGROUND, "Pick the highlighted row and keep the launcher open")
-        control(WITHOUT_HISTORY, "Run without History")
-        control("quickOpen.showRows", "Show the list of a compact launcher")
-        control("quickOpen.complete", "Complete the typed text")
-        control("quickOpen.showPreviousInput", "Bring back the text typed before")
         commands.set("quickOpen.clearInputHistory", {
             id: "quickOpen.clearInputHistory", title: "Forget the texts typed before", palette: false, plugin: "",
             run: () => { inputs = []; saveState() },
@@ -2298,9 +2164,27 @@ function create(host, options = {}) {
 
     // ----- keys ----------------------------------------------------------------------
 
+    /** What a condition can ask of a list and its highlighted row (`OF_LAUNCHER`). Each is worked out when it is read. */
+    function localsOf(level, row, highlighted = undefined) {
+        return {
+            get activePicker() { return level.shownSpec?.name },
+            get hasQuery() { return (level.text ?? "").trim() !== "" },
+            get hasPreviousInput() { return previousInput(level, highlighted) !== null },
+            get isCompact() { return Boolean(level.compact) },
+            get isActions() { return Boolean(level.actions) },
+            get isSelecting() { return isSelecting(level) },
+            get hasCompletion() { return completionOf(level, row) !== null },
+        }
+    }
+
+    /** What a condition on a row of a list, or on the list alone, reads its keys through. */
+    function testOf(level, row = null) {
+        return lookup(session?.ctx, row, localsOf(level, row))
+    }
+
     function resolveKey(chord, row, highlighted = undefined) {
         const level = session?.level
-        const local = level ? { activePicker: effective(level).spec.name, hasQuery: (level.text ?? "").trim() !== "", hasPreviousInput: previousInput(level, highlighted) !== null, isCompact: Boolean(level.compact), isActions: Boolean(level.actions), isSelecting: isSelecting(level), hasCompletion: completionOf(level, row) !== null } : {}
+        const local = level && localsOf(level, row, highlighted)
         let ctx = session?.ctx
         // While the launcher is open, an entry for the open launcher wins over a global one.
         for (const global of session ? [false, true] : [true]) {
@@ -2318,25 +2202,6 @@ function create(host, options = {}) {
     }
 
     const chordOf = (key) => settingsFile.normalizeTap(key) ?? settingsFile.normalizeChord(key)
-
-    /**
-     * The entries of a key, and of the sequences that begin with it, the one that counts first. `fails` are the conditions
-     * that do not hold now, `by` the file that took the entry away, `depends` those on a row or the open list, which cannot be told here. Null for what is no key.
-     * @param {string} key The chord, in any spelling
-     * @param {Record<string, any>} ctx
-     */
-    async function explainKey(key, ctx) {
-        const chord = chordOf(key)
-        if (!chord) return null
-        const isOfList = (name) => OF_LAUNCHER.includes(name) || contextKeys.get(name)?.item || !(contextKeys.has(name) || staticContext.has(name) || name.startsWith("config."))
-        const found = [...removedKeybindings, ...keybindings].filter((entry) => entry.chord === chord || entry.chord.startsWith(`${chord} `)).reverse()
-        return Promise.all(found.map(async (entry) => {
-            const clauses = entry.when ? when.parts(entry.when) : []
-            await Promise.all(clauses.flatMap(when.keys).map((name) => contextValue(ctx, name)))
-            const depends = clauses.filter((clause) => when.keys(clause).some(isOfList))
-            return { ...entry, depends, fails: clauses.filter((clause) => !depends.includes(clause) && !when.evaluate(clause, lookup(ctx))) }
-        }))
-    }
 
     // The commands that a key held down has run, by the chord.
     const held = new Map()
@@ -2359,50 +2224,10 @@ function create(host, options = {}) {
 
     /** Runs the command of a key or of a button in the open launcher, for the highlighted row. */
     function perform(entry, row) {
-        const level = session.level
-        const step = { "quickOpen.selectNext": 1, "quickOpen.selectPrevious": -1 }[entry.command]
-        const highlight = (index) => { level.view = { ...level.view, selected: index }; active.update(level.view) }
-        if (step && level?.view && session.resolve) {
-            const count = level.view.rows.length
-            highlight(count ? (active.highlighted() + step + count) % count : 0)
-        } else if (entry.command === "quickOpen.toggleSelection" || (entry.command === SELECTION_MODE && level.canPickMany)) {
-            // In a question return is the answer, so the key of the selection mode selects the row itself.
-            if (!session.resolve || !row || row.enabled === false || active.keysOnly) return
-            const index = active.highlighted()
-            if (!togglePicked(level, row)) { if (!level.actions) host.alert(`No command takes several of these: ${row.label}`); return }
-            level.selecting = true
-            draw(level, false)
-            highlight(Math.min(index + 1, level.shown.length - 1))
-        } else if (entry.command === "quickOpen.selectAll") {
-            if (!session.resolve || active.keysOnly || level.actions) return
-            for (const each of level.shown) if (each.enabled !== false && !level.picked.has(rowKey(each))) togglePicked(level, each)
-            if (!level.picked.size) { host.alert("No command takes several of these"); return }
-            level.selecting = true
-            draw(level, false)
-        } else if (entry.command === SELECTION_MODE && session.resolve && !level.actions) {
-            toggleSelectionMode(level)
-            draw(level, false)
-        } else if (entry.command === "quickOpen.showPreviousInput") {
-            const text = session.resolve ? previousInput(level) : null
-            if (text !== null) {
-                level.query = level.recalled = text
-                draw(level, true)
-            }
-        } else if (entry.command === "quickOpen.complete") {
-            const text = session.resolve ? completionOf(level, row) : null
-            if (text !== null) {
-                level.query = text
-                draw(level, true)
-            }
-        } else if (entry.command === "quickOpen.showRows") {
-            level.expanded = true
-            redraw()
-        } else if (entry.command === "quickOpen.accept") {
-            acceptRow(entry.args?.index)
-        } else if (!step) {
-            // While a question's command runs, the launcher takes no key.
-            settle({ type: "key", entry, row })
-        }
+        // While a question's command runs, the launcher takes no key.
+        if (!session.resolve) return
+        const own = controls[entry.command]
+        if (!own?.inPlace || own.inPlace(session.level, row, entry.args) === false) settle({ type: "key", entry, row })
     }
 
     /**
@@ -2413,7 +2238,7 @@ function create(host, options = {}) {
     function press(key) {
         const chord = chordOf(key)
         if (!chord) return false
-        const row = session?.level ? session.level.shown[active.highlighted()] ?? null : null
+        const row = highlightedRow()
         const entry = resolveKey(chord, row)
         if (!entry) {
             if (!keybindings.some((each) => settingsFile.isSequence(each.chord) && each.chord.startsWith(`${chord} `))) return false

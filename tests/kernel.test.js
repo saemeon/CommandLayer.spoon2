@@ -172,6 +172,75 @@ describe("the keys cmd+1 to cmd+0", () => {
     })
 })
 
+describe("a context key whose condition leads back to itself", () => {
+    it("has no value, and leaves the commands in the list", async () => {
+        const loop = () => ({
+            name: "loop", context: { one: { when: "!two", get: () => true }, two: { when: "one", get: () => true }, self: { get: (ctx) => ctx.self === undefined } },
+            commands: [{ id: "loop.go", title: "Go", when: "!one || self", run: () => {} }, { id: "loop.two", title: "Two", when: "two", run: () => {} }],
+        })
+        const { host, kernel } = setup([plugin("workbench"), loop])
+        kernel.enter({ picker: "commands" })
+        await tick()
+        assert.deepEqual([host.labels().includes("Go"), host.logs], [true, []])
+    })
+})
+
+describe("what a condition asks of the open list", () => {
+    const conditions = ["isSelecting", "!isSelecting", "isActions", "!isActions", "hasCompletion", "isCompact", "hasQuery"]
+    const list = () => ({
+        name: "list", commands: [{ id: "list.go", title: "Go", args: { place: { kind: "place", canPickMany: true } }, run: () => {} }, { id: "list.quiet", run: () => {} }],
+        sources: { "list.places": { mode: "list", rows: () => [{ kind: "place", id: "a", label: "a", completion: "abc" }, ...conditions.map((when) => ({ kind: "place", id: when, label: `a ${when}`, completion: "abc", when }))] } },
+        pickers: [{ name: "places", title: "Places", sources: ["list.places"] }],
+    })
+    const opened = async (given, picker) => {
+        const made = setup([plugin("workbench"), list], given)
+        Object.assign(made.host.presenter, { drawsFooter: true, drawsKeys: true })
+        made.kernel.enter({ picker })
+        await tick()
+        return made
+    }
+
+    it("is known for a row too", async () => {
+        const { host, kernel } = await opened({}, "places")
+        const holds = () => host.labels().filter((label) => label !== "a").map((label) => label.slice(2)).sort()
+        assert.deepEqual(holds(), ["!isActions", "!isSelecting"])
+        kernel.press("shift+cmd+s")
+        assert.deepEqual(holds(), ["!isActions", "isSelecting"])
+        await host.type("a")
+        assert.deepEqual(holds(), ["!isActions", "hasCompletion", "hasQuery", "isSelecting"])
+    })
+
+    it("does not hide a key beside its command, and below the rows only one that does nothing now", async () => {
+        for (const when of conditions) {
+            const made = await opened({ settings: JSON.stringify({ "quickOpen.footerCommands": ["list.go"], "quickOpen.showRowKeys": false }), keybindings: JSON.stringify([{ key: "cmd+j", command: "list.go", when }]) }, "commands")
+            assert.deepEqual(made.host.view.rows.find(({ id }) => id === "list.go").keybinding, ["⌘", "J"], when)
+            made.kernel.hide()
+            made.kernel.enter({ picker: "places" })
+            await tick()
+            assert.deepEqual(made.host.view.footer(0).buttons[0].keys, when.startsWith("!") ? ["⌘", "J"] : [], when)
+        }
+    })
+
+    it("is changed by an extension that calls a key of the launcher, which hears if no list was open", async () => {
+        const { host, kernel } = await opened({}, "places")
+        assert.equal(await kernel.executeCommand("quickOpen.toggleSelectionMode"), true)
+        assert.equal(host.view.footer(0).text, "0 selected")
+        assert.equal(await kernel.executeCommand("quickOpen.back"), true)
+        await tick()
+        assert.deepEqual([kernel.isOpen(), host.view.footer(0).text], [true, "Places"], "it ends the selection first, as the key does")
+        assert.equal(await kernel.executeCommand("quickOpen.back"), true)
+        await tick()
+        assert.equal(kernel.isOpen(), false)
+        assert.equal(await kernel.executeCommand("quickOpen.back"), false)
+        assert.match(host.logs.at(-1), /"quickOpen.back" did nothing/)
+    })
+
+    it("names a command without a title below the rows by its id", async () => {
+        const { host } = await opened({ settings: JSON.stringify({ "quickOpen.footerCommands": ["list.quiet"] }) }, "places")
+        assert.deepEqual(host.view.footer(0).buttons.map(({ label }) => label), ["list.quiet"])
+    })
+})
+
 describe("the setting quickOpen.footerCommands", () => {
     const ran = []
     const list = () => ({
