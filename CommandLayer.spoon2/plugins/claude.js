@@ -3,7 +3,7 @@
 
 "use strict"
 
-const { askCommands, prompts } = require("../lib/ask.js")
+const { askCommand } = require("../lib/ask.js")
 
 // Of a link's text the app keeps this many characters.
 const LINK_MAX = 14000
@@ -75,11 +75,10 @@ function plugin(cl) {
 
     return {
         name: "claude", displayName: "Claude",
-        description: "Asks Claude about the selected text, or what you type: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.",
+        description: "Asks Claude what you type, or what AI asks about a selected text: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.",
         links: { "Claude Code": "https://code.claude.com/docs" },
         requires: ["claudeInstalled"],
         configuration: {
-            prompts,
             openIn: {
                 type: "string", enum: ["app", "terminal"], enumItemLabels: ["Claude's app", "Terminal"], default: "app",
                 enumDescriptions: ["The question is filled in, and you send it.", "Claude Code starts with the question. It gets no tools there, so it only answers."],
@@ -96,7 +95,7 @@ function plugin(cl) {
                 args: { place: { kind: ["project", "folder"], pick: "projects", placeholder: "In which project" } },
                 run: ({ place }) => cl.executeCommand("system.open", { target: `claude://code/new?folder=${encodeURIComponent(cl.host.expand(place.path ?? place))}`, title: "New Claude Session" }),
             },
-            ...askCommands(cl, { name: "claude", displayName: "Claude", ask }),
+            askCommand({ name: "claude", displayName: "Claude", ask }),
         ],
         sources: { "claude.sessions": { mode: "list", kinds: ["claudeSession"], pickers: ["claude.sessions"], rows: sessionRows } },
         pickers: [{ name: "claude.sessions", title: "Claude Sessions", placeholder: "Go to a session", empty: "No session is running", order: "given", description: "The running sessions of Claude Code: those that wait for you first, then those that are ready, then those that work." }],

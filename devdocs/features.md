@@ -86,13 +86,13 @@ On 2027-01-01: 172 features, 137 built or done by a Spoon, 1 being built or plan
 
 | # | Feature | Also in | Done by | Plugin | Kind | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-|  | Find files and folders, recent files, downloads, screenshots | Raycast, Alfred | Spotlight | `files` | bridge | built |
+|  | Find files and folders, recent files, downloads, screenshots | Raycast, Alfred | Spotlight | `files`, `screenshots` | bridge | built |
 | 45 | Sort a folder by date, and folders only | Raycast | Spotlight | `files` | bridge | built |
 |  | Quick Look, rename, compress, move | Alfred, LaunchBar | macOS | `files` | bridge | built |
 | 46 | New file, also from a template | Alfred, PowerToys | macOS | `files` | bridge | built |
 | 18 | Collect files from several places, then act on all | Alfred | Command Layer | `collection` | own logic | built |
 | 19 | Go to a folder in an Open or Save dialog | Alfred, Flow Launcher, Listary | macOS | `filedialog` | bridge | built, experimental |
-| 20 | Paste the latest screenshot | Raycast | macOS | `files` | bridge | built |
+| 20 | Paste the latest screenshot | Raycast | macOS | `screenshots` | bridge | built |
 |  | Search the text of files | - | ripgrep | `grep` | bridge | built |
 |  | Folders that you visit most | - | zoxide | `zoxide` | bridge | built |
 | 21 | PDF: split, take the text out, make smaller | Alfred | `qpdf`, `pdftotext`, macOS | `pdf` | bridge | built |
@@ -175,7 +175,7 @@ On 2027-01-01: 172 features, 137 built or done by a Spoon, 1 being built or plan
 | 15 | Links of your own, in the app or the tab that you choose | Raycast, Alfred | the browser | `quicklinks` | bridge | built |
 | 16 | Web searches, with Google Scholar | Alfred | the browser | `quicklinks` | bridge | built |
 |  | IMDb | - | the browser | `imdb` | bridge | built |
-|  | Ask Claude, ChatGPT, Gemini or Perplexity | Raycast | their app or page | `claude`, `chatgpt`, `gemini`, `perplexity` | bridge | built |
+|  | Ask Claude, ChatGPT, Gemini or Perplexity | Raycast | their app or page | `ai`, `claude`, `chatgpt`, `gemini`, `perplexity` | bridge | built |
 |  | Go to a running session of Claude Code | - | Claude Code | `claude` | bridge | built |
 | 28 | Send the window in front to Claude | Raycast | Claude | - | bridge | open: how Claude's app takes a picture is not known · M |
 | 52 | A chat with an AI of our own, with memory and agents | Raycast | Claude and others | - | Spoon first | not here: a Spoon or an app could, and the launcher would open it · L |

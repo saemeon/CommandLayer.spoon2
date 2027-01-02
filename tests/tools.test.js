@@ -12,7 +12,7 @@ const { table, page } = require("../CommandLayer.spoon2/lib/html.js")
 
 const wait = async (times = 8) => { for (let i = 0; i < times; i++) await tick() }
 
-function launcher(name, answers, { context = {}, settings, exists = () => true, rows = [], services = {} } = {}) {
+function launcher(name, answers, { context = {}, settings, exists = () => true, rows = [], services = {}, more = [] } = {}) {
     const calls = []
     const record = (id) => ({ id, run: (args) => { calls.push([id, args]) } })
     const targets = Object.entries({ terminal: ["run"], webview: ["open"], system: ["open", "copy", "paste"], browser: ["open"], calculator: ["copy"] })
@@ -21,7 +21,7 @@ function launcher(name, answers, { context = {}, settings, exists = () => true, 
         name: "others", context,
         sources: { others: { mode: "list", pickers: ["root"], kinds: [...new Set(rows.map((row) => row.kind))], rows: () => rows } },
     })
-    const made = setup([plugin("workbench"), ...targets, others, plugin(name)], {
+    const made = setup([plugin("workbench"), ...targets, others, ...more, plugin(name)], {
         settings: JSON.stringify({ [`${name}.enabled`]: true, ...settings }),
         services: { home: "/me", expand: (path) => path.replace(/^~/, "/me"), fs: { exists, read: () => null, modified: () => 0 }, hasProgram: () => true, ...services },
     })
@@ -169,19 +169,65 @@ describe("units", () => {
     })
 })
 
-describe("claude", () => {
-    const text = { kind: "text", id: "t", label: "Selected text", text: "a & b\nc" }
-    const about = async (options) => {
-        const made = launcher("claude", () => ({}), { context: { wholeSelectedText: () => text }, ...options })
-        assert.deepEqual(made.problems, [])
-        made.kernel.executeCommand("claude.askAboutText")
+describe("ai", () => {
+    const text = { kind: "text", id: "t", label: "Selected text", text: "a & b" }
+    const PROMPT = "Explain this\n\n<text>\na & b\n</text>"
+    function world(settings, { names = ["claude", "gemini"] } = {}) {
+        const asked = []
+        const more = names.map((name) => () => ({ name, commands: [{ id: `${name}.ask`, run: ({ query }) => { asked.push([name, query]) } }] }))
+        const made = launcher("ai", () => ({}), { context: { wholeSelectedText: () => text }, settings, more })
+        return Object.assign(made, { asked })
+    }
+
+    it("sends a typed question, and one about the selected text, to the service of the setting", async () => {
+        for (const [settings, service] of [[undefined, "claude"], [{ "ai.service": "gemini" }, "gemini"]]) {
+            const made = world(settings)
+            assert.deepEqual(made.problems, [])
+            await made.open("ask why & how?")
+            await made.pick("AI: Ask why & how?")
+            made.kernel.executeCommand("ai.askAboutText")
+            await wait()
+            await made.pick("Explain this")
+            assert.deepEqual(made.asked, [[service, "why & how?"], [service, PROMPT]])
+        }
+    })
+
+    it("asks a question of one's own about the text", async () => {
+        const made = world({ "ai.prompts": ["Shorter"] })
+        made.kernel.executeCommand("ai.askAboutText")
         await wait()
-        assert.ok(made.host.labels().includes("Other question…"))
-        await made.pick("Explain this")
+        assert.deepEqual(made.host.labels(), ["Shorter", "Other question…"])
+        await made.pick("Other question…")
+        await made.host.type("Who wrote this?")
+        await made.pick("Who wrote this?")
+        assert.deepEqual(made.asked, [["claude", "Who wrote this?\n\n<text>\na & b\n</text>"]])
+    })
+
+    it("lets a key name another service, also one of the person's own", async () => {
+        const made = world(undefined, { names: ["claude", "mine"] })
+        await made.kernel.executeCommand("ai.ask", { query: "why", service: "mine" })
+        await made.kernel.executeCommand("ai.askAboutText", { item: text, prompt: "Explain this", service: "mine" })
+        assert.deepEqual(made.asked, [["mine", "why"], ["mine", PROMPT]])
+    })
+
+    it("says so when the service is not there or no text is selected, and asks nothing", async () => {
+        const made = world({ "ai.service": "perplexity" })
+        await made.kernel.executeCommand("ai.ask", { query: "why" })
+        await made.kernel.executeCommand("ai.askAboutText", { item: "  ", prompt: "Explain this" })
+        assert.deepEqual([made.asked, made.alerts], [[], ["Perplexity cannot be asked: its plugin is switched off or not there", "No text selected"]])
+    })
+})
+
+describe("claude", () => {
+    const question = "Explain this\n\n<text>\na & b\nc\n</text>"
+    const about = async (options) => {
+        const made = launcher("claude", () => ({}), options)
+        assert.deepEqual(made.problems, [])
+        await made.kernel.executeCommand("claude.ask", { query: question })
         return made
     }
 
-    it("opens a question about the selected text in the app, for the person to send", async () => {
+    it("opens a question in the app, for the person to send", async () => {
         const { calls: [[id, { target }]], host } = await about({ exists: (path) => path === "/Applications/Claude.app" })
         assert.equal(id, "system.open")
         assert.ok(target.startsWith("claude://claude.ai/new?q="))
@@ -503,22 +549,19 @@ describe("imdb", () => {
 })
 
 const asking = (name) => {
-    const made = launcher(name, () => ({}), { context: { wholeSelectedText: () => ({ kind: "text", id: "t", label: "Selected text", text: "a & b" }) } })
+    const made = launcher(name, () => ({}))
     return Object.assign(made, { opened: () => made.calls.filter(([id]) => id === "browser.open").map(([, { page: { url } }]) => url) })
 }
 
 describe("chatgpt", () => {
     const world = () => asking("chatgpt")
 
-    it("opens a typed question, and one about the selected text, in the browser", async () => {
+    it("opens a typed question in the browser", async () => {
         const made = world()
         await made.open("chatgpt why & how?")
         await made.pick("ChatGPT: Ask why & how?")
-        made.kernel.executeCommand("chatgpt.askAboutText")
-        await wait()
-        await made.pick("Explain this")
         assert.deepEqual(made.problems, [])
-        assert.deepEqual(made.opened().map((url) => [url.split("?")[0], new URL(url).searchParams.get("q")]), [["https://chatgpt.com/", "why & how?"], ["https://chatgpt.com/", "Explain this\n\n<text>\na & b\n</text>"]])
+        assert.deepEqual(made.opened().map((url) => [url.split("?")[0], new URL(url).searchParams.get("q")]), [["https://chatgpt.com/", "why & how?"]])
     })
 
     it("copies a question that is too long for a link, and says so", async () => {
@@ -531,15 +574,12 @@ describe("chatgpt", () => {
 })
 
 describe("perplexity", () => {
-    it("opens a typed question, and one about the selected text, in the browser", async () => {
+    it("opens a typed question in the browser", async () => {
         const made = asking("perplexity")
         await made.open("perplexity why & how?")
         await made.pick("Perplexity: Ask why & how?")
-        made.kernel.executeCommand("perplexity.askAboutText")
-        await wait()
-        await made.pick("Explain this")
         assert.deepEqual(made.problems, [])
-        assert.deepEqual(made.opened(), ["https://www.perplexity.ai/search?q=why%20%26%20how%3F", "https://www.perplexity.ai/search?q=Explain%20this%0A%0A%3Ctext%3E%0Aa%20%26%20b%0A%3C%2Ftext%3E"])
+        assert.deepEqual(made.opened(), ["https://www.perplexity.ai/search?q=why%20%26%20how%3F"])
     })
 })
 
@@ -551,10 +591,6 @@ describe("gemini", () => {
         assert.deepEqual(made.problems, [])
         assert.deepEqual([made.calls[0], made.opened()], [["system.copy", { text: "why & how?" }], ["https://gemini.google.com/app"]])
         assert.deepEqual(made.alerts, ["The question is copied. Paste it into Gemini"])
-        made.kernel.executeCommand("gemini.askAboutText")
-        await wait()
-        await made.pick("Explain this")
-        assert.deepEqual(made.calls[2], ["system.copy", { text: "Explain this\n\n<text>\na & b\n</text>" }])
     })
 })
 

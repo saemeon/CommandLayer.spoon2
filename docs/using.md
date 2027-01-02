@@ -348,7 +348,7 @@ It needs macOS 27 with Apple Intelligence. Accept the model's terms once with `s
 
 ### Asking an AI
 
-"Claude: Ask", "ChatGPT: Ask", "Gemini: Ask" and "Perplexity: Ask" ask for a question and pass it on. Typed text that finds nothing can go to one of them too. "Ask about Selected Text…" asks about the selected text. Its questions are a list that [you can change](configuration.md#questions-for-an-ai-app).
+"AI: Ask" asks for a question and passes it on. "Ask about Selected Text…" asks about the selected text, with one of the questions on a list or your own. Typed text that finds nothing can go to an AI too. Both ask Claude, until you [choose another service](configuration.md#questions-for-an-ai-app) or change the list of questions. "Claude: Ask", "ChatGPT: Ask", "Gemini: Ask" and "Perplexity: Ask" each ask that one.
 
 - **Claude** opens in its app with the question filled in, and you send it. Without the app, or with `"claude.openIn": "terminal"`, Claude Code answers in your terminal. **Claude Sessions** lists the sessions of Claude Code that run.
 - **ChatGPT** and **Perplexity** open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. A question too long for an address is copied, and you paste it.

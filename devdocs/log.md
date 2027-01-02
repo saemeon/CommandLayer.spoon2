@@ -2007,3 +2007,10 @@ This is not the copy in HTML that was removed on 2026-12-29: the layout, the the
 
 ## [2027-01-02] decision | Spoons and plugins by others have pages too, with author and version
 Owner: "ScreenEffects should also be shown in the docs. and it would be kind of have a version and an author". It takes back a part of the entry above on Raycast's store, which left authors out.
+
+## [2027-01-02] done | Commands in the right plugin (0.156.0)
+- `ai` is new: `ai.ask` and `ai.askAboutText` send a question to the service in `ai.service`, by running `<service>.ask`. A plugin with such a command is a service, so there is no list to join. The four `askAboutText` and `prompts` of the services are gone; each keeps its own Ask.
+- `screenshots` is new: `system.screenshotToolbar` is `screenshots.showToolbar`; `system.captureScreen`, `captureSelection`, `copyScreen` and `copySelection` have `screenshots.` in front; `files.pasteLatestScreenshot` is `screenshots.pasteLatest`, and the list `files.screenshots` is `screenshots`. Its length is `screenshots.limit`, no longer `files.recentLimit`.
+- `snippets.open` is gone: Raycast's search is a row of `raycast.commands`, which someone with a list of their own there has to add.
+- VS Code's Clone Repository… shows with `vscode.showCloneRepository`.
+A hard cut without old names. The owner's settings named none of them; only the use counted in `state.json` begins anew for these commands.

@@ -39,7 +39,7 @@ const MENU_COMMANDS = {
 const TITLES = [
     "Command Palette…", "Go to File…", "Toggle Terminal", "New Terminal", "Run Task…", "Toggle Sidebar", "Split Editor",
     "Source Control", "Extensions", "Open in VS Code", "Open in VS Code (New Window)", "Open File at Line…",
-    "Clone Repository…", "Open Setting…",
+    "Open Setting…",
 ].map((title) => `VS Code: ${title}`)
 
 const FILES = [
@@ -47,11 +47,12 @@ const FILES = [
     { kind: "folder", id: "/a/src", path: "/a/src", label: "src" },
 ]
 
-function launcher({ frontmost = VSCODE, running = [VSCODE], menus = MENUS, installed = [CODE] } = {}) {
+function launcher({ frontmost = VSCODE, running = [VSCODE], menus = MENUS, installed = [CODE], settings = undefined } = {}) {
     const calls = []
     const timers = []
     const things = () => ({ name: "things", sources: { things: { mode: "list", kinds: ["file", "folder"], pickers: ["root"], rows: () => FILES } } })
     const made = setup([plugin("workbench"), plugin("apps"), plugin("appmenus"), plugin("system"), plugin("vscode"), things], {
+        settings,
         services: {
             expand: (path) => path.replace(/^~/, "/Users/me"),
             fs: { exists: (path) => installed.includes(path) },
@@ -92,7 +93,7 @@ describe("vscode", () => {
     })
 
     it("offers while another app is in front only what brings something to VS Code", async () => {
-        const anywhere = ["Clone Repository…", "Open File at Line…", "Open Setting…", "Open in VS Code"].map((title) => `VS Code: ${title}`)
+        const anywhere = ["Open File at Line…", "Open Setting…", "Open in VS Code"].map((title) => `VS Code: ${title}`)
         assert.deepEqual((await paletteRows(launcher({ frontmost: FINDER }))).sort(), anywhere)
         assert.deepEqual(await paletteRows(launcher({ frontmost: FINDER, installed: [] })), [])
     })
@@ -205,5 +206,14 @@ describe("vscode", () => {
             ["open", "vscode://vscode.git/clone?url=https%3A%2F%2Fexample.com%2Fa%3Fb%3Dc%26d"],
             ["open", "vscode://settings/editor.fontSize"],
         ])
+    })
+
+    it("offers its clone only when a setting says so", async () => {
+        for (const [settings, shown] of [[undefined, false], ['{ "vscode.showCloneRepository": true }', true]]) {
+            const { kernel, host } = launcher({ settings })
+            kernel.enter({ query: ">" })
+            await tick()
+            assert.equal(host.labels().includes("VS Code: Clone Repository…"), shown)
+        }
     })
 })

@@ -1,12 +1,10 @@
-// Texts of the person's own, pasted with their placeholders filled in, those of the Spoon Snippets,
-// and Raycast's snippet search for the snippets that Raycast keeps.
+// Texts of the person's own, pasted with their placeholders filled in, and those of
+// the Spoon Snippets.
 
 "use strict"
 
 const { fillWhole } = require("../lib/fill.js")
 
-const RAYCAST = "/Applications/Raycast.app"
-const SEARCH_SNIPPETS = "raycast://extensions/raycast/snippets/search-snippets"
 // https://github.com/treyg/hs2-spoons: it replaces a trigger while you type, and holds its texts by trigger.
 const SPOON = "Snippets"
 const SHORT = 60
@@ -19,10 +17,6 @@ function short(text) {
 }
 
 module.exports = (cl) => {
-    const installed = () => cl.host.fs.exists(RAYCAST)
-
-    const open = () => cl.executeCommand("system.open", { target: SEARCH_SNIPPETS, title: "Raycast's snippet search" })
-
     // The row names the snippet and does not carry its text, so what is saved of a row does not either.
     const row = (title, description) => ({ kind: "snippet", id: title, label: title, description, icon: { symbol: "text.quote" }, command: "snippets.insert", args: { snippet: title } })
 
@@ -53,8 +47,8 @@ module.exports = (cl) => {
 
     return {
         name: "snippets", displayName: "Snippets",
-        description: "Pastes texts that you keep in the settings, with the date, the copied text or your answers filled in, and the texts of the Spoon Snippets. Can open Raycast's search for snippets.",
-        links: { "search for snippets": "https://manual.raycast.com/snippets", Raycast: "https://www.raycast.com", "Spoon Snippets": "https://github.com/treyg/hs2-spoons" },
+        description: "Pastes texts that you keep in the settings, with the date, the copied text or your answers filled in, and the texts of the Spoon Snippets.",
+        links: { "Spoon Snippets": "https://github.com/treyg/hs2-spoons" },
         configuration: {
             snippets: {
                 type: "array", default: [],
@@ -72,15 +66,10 @@ module.exports = (cl) => {
                 args: { snippet: { kind: "snippet", pick: "snippets.list", placeholder: "Which snippet", empty: "No snippets in snippets.snippets" } },
                 run: insert,
             },
-            {
-                id: "snippets.open", title: "Search Snippets", category: "Raycast", icon: { symbol: "text.quote" },
-                when: "snippetsInstalled", requires: ["snippetsInstalled"], run: open,
-            },
         ],
         sources: { "snippets.list": { mode: "list", kinds: ["snippet"], pickers: ["root"], rows } },
         context: {
             hasSnippets: () => cl.setting("snippets").length > 0 || spoonTexts().length > 0,
-            snippetsInstalled: { title: "Raycast", instant: true, get: installed, hint: "brew install --cask raycast" },
         },
     }
 }

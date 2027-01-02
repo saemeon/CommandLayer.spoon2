@@ -2,14 +2,13 @@
 
 "use strict"
 
-const { askCommands, askInBrowser, prompts } = require("../lib/ask.js")
+const { askCommand, askInBrowser } = require("../lib/ask.js")
 
 const PAGE = "https://www.perplexity.ai/"
 
 module.exports = (cl) => ({
     name: "perplexity", displayName: "Perplexity",
-    description: "Asks Perplexity about the selected text, or what you type. The question opens in the browser, and stays in the browser's history.",
+    description: "Asks Perplexity what you type, or what AI asks about a selected text. The question opens in the browser, and stays in the browser's history.",
     links: { Perplexity: PAGE },
-    configuration: { prompts },
-    commands: askCommands(cl, { name: "perplexity", displayName: "Perplexity", ask: askInBrowser(cl, { displayName: "Perplexity", page: PAGE, address: `${PAGE}search?q=` }) }),
+    commands: [askCommand({ name: "perplexity", displayName: "Perplexity", ask: askInBrowser(cl, { displayName: "Perplexity", page: PAGE, address: `${PAGE}search?q=` }) })],
 })

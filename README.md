@@ -118,7 +118,7 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 - [QR Code](docs/reference.md#qr-code): a text or a link to scan with a phone
 - [Maccy](docs/reference.md#maccy): find and paste what you copied before, from the app Maccy
 - [Emoji](docs/reference.md#emoji): find one by its name or by what you mean
-- [Snippets](docs/reference.md#snippets): paste texts of your own, or open Raycast's search for snippets
+- [Snippets](docs/reference.md#snippets): paste texts of your own
 
 </details>
 
@@ -137,10 +137,11 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 <details>
 <summary>AI</summary>
 
-- [Claude](docs/reference.md#claude): ask it about a text; go to a session of Claude Code
-- [ChatGPT](docs/reference.md#chatgpt): ask it about a text
-- [Gemini](docs/reference.md#gemini): ask it about a text
-- [Perplexity](docs/reference.md#perplexity): ask it about a text
+- [AI](docs/reference.md#ai): ask about the selected text, or what you type, with the service you choose
+- [Claude](docs/reference.md#claude): ask it, go to a session of Claude Code
+- [ChatGPT](docs/reference.md#chatgpt): ask it
+- [Gemini](docs/reference.md#gemini): ask it
+- [Perplexity](docs/reference.md#perplexity): ask it
 - [Apple's Language Model](docs/reference.md#apples-language-model): describe a command in your own words
 
 </details>
@@ -181,7 +182,8 @@ Some need their tool, an account or [a Spoon](docs/configuration.md#other-spoons
 <details>
 <summary>The Mac</summary>
 
-- [System](docs/reference.md#system): lock, restart, empty the trash, eject disks, screenshots
+- [System](docs/reference.md#system): lock, restart, empty the trash, eject disks
+- [Screenshots](docs/reference.md#screenshots): take one, find one by its picture, paste the latest
 - [System Settings](docs/reference.md#system-settings): open any page
 - [Media](docs/reference.md#media): play, pause, skip and volume
 - [Audio Devices](docs/reference.md#audio-devices): choose speaker and microphone, mute all microphones

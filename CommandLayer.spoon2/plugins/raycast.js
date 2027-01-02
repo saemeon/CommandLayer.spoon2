@@ -9,6 +9,7 @@ const ICON = { app: "com.raycast.macos" }
 const COMMANDS = [
     { title: "Raycast: Clipboard History", url: "raycast://extensions/raycast/clipboard-history/clipboard-history" },
     { title: "Raycast: Search Files", url: "raycast://extensions/raycast/file-search/search-files" },
+    { title: "Raycast: Search Snippets", url: "raycast://extensions/raycast/snippets/search-snippets" },
 ]
 
 // Raycast reads a script's header from its first lines.

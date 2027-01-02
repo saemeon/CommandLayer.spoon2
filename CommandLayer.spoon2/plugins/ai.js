@@ -1,0 +1,53 @@
+// AI: a question, typed or about a selected text, goes to the service that the person chose. Each
+// service is a plugin of its own, whose command `<name>.ask` takes the question.
+
+"use strict"
+
+const OTHER = "Other question…"
+const SERVICES = { claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity" }
+
+module.exports = (cl) => {
+    // `service` is given by a key that asks another service than the one in the settings.
+    function ask(question, service = cl.setting("service")) {
+        const command = `${service}.ask`
+        if (!cl.getCommands().some(({ id }) => id === command)) { cl.alert(`${SERVICES[service] ?? service} cannot be asked: its plugin is switched off or not there`); return undefined }
+        return cl.executeCommand(command, { query: question })
+    }
+
+    async function askAboutText({ item, prompt, service }) {
+        const text = item?.text ?? (typeof item === "string" ? item : "")
+        if (!text.trim()) { cl.alert("No text selected"); return undefined }
+        const question = prompt === OTHER ? await cl.executeCommand("quickOpen.input", { placeholder: "What about this text" }) : prompt
+        return question ? ask(`${question}\n\n<text>\n${text}\n</text>`, service) : undefined
+    }
+
+    return {
+        name: "ai", displayName: "AI",
+        description: "Asks an AI about the selected text, or what you type. You choose the service: Claude, ChatGPT, Gemini or Perplexity.",
+        configuration: {
+            service: {
+                type: "string", default: "claude", enum: Object.keys(SERVICES), enumItemLabels: Object.values(SERVICES),
+                description: "The service that gets your questions. Each has its own way to take one, which its plugin describes.",
+            },
+            prompts: {
+                type: "array", items: { type: "string" },
+                default: ["Explain this", "Summarise this in three sentences", "Correct the spelling and grammar, and give only the corrected text", "Translate this into English"],
+                description: "The questions that are offered for a selected text.",
+            },
+        },
+        commands: [
+            {
+                id: "ai.askAboutText", title: "Ask about Selected Text…", category: "AI", icon: { symbol: "sparkles" },
+                args: {
+                    item: { kind: "text", current: "wholeSelectedText", preferCurrent: true, optional: true },
+                    prompt: { options: () => [...cl.setting("prompts"), OTHER], placeholder: "What about this text" },
+                },
+                run: askAboutText,
+            },
+            {
+                id: "ai.ask", title: "Ask ${query}", category: "AI", icon: { symbol: "sparkles" },
+                args: { query: { text: true, placeholder: "Ask an AI" } }, run: ({ query, service }) => ask(query, service),
+            },
+        ],
+    }
+}
