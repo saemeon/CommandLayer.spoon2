@@ -1999,3 +1999,11 @@ Owner: "we could allow some generic way for plugins to define a workflow or comm
 The kernel and the panel helper name no part of a plugin: `chooser`, `ranking` and `keypanel` set the defaults of the settings that chose them, `workbench` says what kind typed text is (`typedKind`), and a panel joins the first list with `inFirstList`. A test looks for the names.
 Two lists, rankers or presenters with one name are a problem, unless the later says `replaces: true`. The check found one in our own tests: a plugin `home` with a panel had replaced the list `home`.
 A control of the launcher as a step of `runCommands` says that it works only as a key. The collection stays when a setting changes. `tools/generate-readme.js`, which nothing ran, is removed.
+
+## [2027-01-02] finding | The launcher can be drawn as an SVG without Hammerspoon
+Owner: "we dont have to save a png or screen shot every time, but could have like a dynamic svg". RichChooser works out a list of shapes (`compose` in `lib/layers/index.js`) before it draws, and that part needs Hammerspoon only for the width of a text and for icons. In a trial a script in Node ran it with a table of widths and the codicons, fed it the rows of the real kernel on the host of the tests, and wrote the shapes as SVG.
+Against `picture()` in Hammerspoon, with the same two views: the same size (750 x 199 and 750 x 511 points), colours and places. Different: the icons, and the typed text is a little wider. One view has 4 to 13 KB with light and dark in one file; 15 steps of typing a sum have 47 KB, 7 KB compressed. The GIF of the README has 1 MB.
+This is not the copy in HTML that was removed on 2026-12-29: the layout, the themes and the sizes are RichChooser's own. Not tried: a grid, the panel of actions, GitHub's page, a computer without Apple's font.
+
+## [2027-01-02] decision | Spoons and plugins by others have pages too, with author and version
+Owner: "ScreenEffects should also be shown in the docs. and it would be kind of have a version and an author". It takes back a part of the entry above on Raycast's store, which left authors out.

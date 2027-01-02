@@ -90,10 +90,17 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
   - head: icon, name, one sentence. Then the pictures, the longer text with its setup, the settings as a table (setting, needed, value), the commands each with a sentence, what it needs and its permissions, and what leaves the Mac
   - at the side: categories, requirements, the source file, report a bug, plugins of the same category
   - the index: a card for each plugin, by category, with a search
-  - not taken: installs, authors, and a version history for each plugin, as all ship with the launcher in one version
+  - author, version and how to get it: a shipped plugin has those of the launcher, a Spoon those of its `spoon.json` and its `hs.spoons.use` line, a file by someone else the optional fields `author` and `version`
+  - "Before you start": each requirement with its install line to copy
+  - not taken: installs, which nothing counts, and a version history for each shipped plugin
 - [ ] new fields: a longer text, examples, permissions, categories, and a `description` for a command
 - [ ] the generator writes an index and the pages; the settings window groups by category
-- [ ] pictures, as in sphinx-gallery: an example has steps (`type`, `press`); the host of the tests plays them with made-up data, so each is a test too, and RichChooser's `picture()` draws them. Stills as a rule, a GIF where movement explains something, at most six. First Calculator, Git and Emoji, for the owner to look at
+- [ ] pages for Spoons too, also for one without a plugin, such as ScreenEffects: from `spoon.json` and its `bindings`. A list in the repository names them, beginning with Spoons2; a Spoon by strangers only when the owner adds it, as building the pages runs its code
+- [ ] pictures, as in sphinx-gallery: an example has steps (`type`, `press`), and the host of the tests plays them with made-up data, so each is a test too. They are drawn as SVG when the site is built, and none is stored
+  - tried on 2027-01-02 (`devdocs/log.md`): RichChooser's own layers, run in Node, give the same picture as on the Mac
+  - [ ] the writer in Spoons2, beside the drawing that RichChooser and KeyPanel share: shapes to SVG, a table of letter widths, light and dark in one file, steps one after the other
+  - [ ] icons: the codicons; the few SF Symbols with a poor or no match, such as `power`, and the icons of apps
+  - [ ] first Calculator, Git and Emoji, for the owner to look at
 - [ ] the texts about one plugin move out of the two guides
 - [ ] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
 - [ ] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
