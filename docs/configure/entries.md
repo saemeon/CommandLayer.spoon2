@@ -24,7 +24,7 @@ If a placeholder has no value, such as `${selectedText}` with nothing selected, 
 
 | Placeholder | What it becomes |
 |---|---|
-| `${query}` | The text you type. Only in links and in [`spoons.methods`](https://saemeon.github.io/CommandLayer.spoon2/plugin-spoons.html) |
+| `${query}` | The text you type. Only in links, in the `cmd` of a [list from a command line](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) and in [`spoons.methods`](https://saemeon.github.io/CommandLayer.spoon2/plugin-spoons.html) |
 | `${selectedText}` | The selected text |
 | `${clipboard}` | The text you copied. A copy from a password manager is left out |
 | `${url}`, `${pageTitle}` | The page in front, in a browser |

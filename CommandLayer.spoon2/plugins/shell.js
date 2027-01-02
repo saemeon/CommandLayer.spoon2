@@ -40,15 +40,55 @@
  * - A key opens a list with `"command": "shell.pickFromList", "args": { "list": "Papers" }`.
  * - A list has 1000 rows at most.
  *
+ * ### Rows with a title and an icon
+ *
+ * A program can also print JSON, with the names of Alfred's [script filters](https://www.alfredapp.com/help/workflows/inputs/script-filter/json/): an object with `items`, or one object on each line.
+ *
+ * ```text
+ * {"title": "Fix the login", "subtitle": "#12, open", "arg": "https://example.com/issues/12"}
+ * ```
+ *
+ * | Name | What it is |
+ * |---|---|
+ * | `title` | The name of the row. It is needed |
+ * | `subtitle` | What stands beside the name |
+ * | `arg` | What `${line}` stands for. Without one it is the title |
+ * | `icon` | `{ "path": "…" }`, an image, from the folder `cwd`. With `"type": "fileicon"` it is the icon of that file |
+ * | `match` | More words that find the row |
+ * | `valid` | `false` for a row that cannot be picked |
+ * | `uid` | What the launcher remembers the row by, if its title changes |
+ * | `type` | `"file"` if `arg` is the path of a file. The row then has the commands on a file |
+ *
+ * `${line.subtitle}` and any other name of the row work in `args` too. What a picked row runs is only in your settings: a command in the JSON has no effect, as the program can pass on what comes from the web.
+ *
+ * ### Search while you type
+ *
+ * With `${query}` in `cmd`, the program gets the text that you type and finds the rows itself. It runs at each pause in your typing. These two lists find issues of GitHub, and then show the comments of the one you pick:
+ *
+ * ```json
+ * "shell.lists": [
+ *     { "title": "Issues", "prefix": "issues ", "cwd": "~/Code/site",
+ *       "cmd": "gh issue list --search ${query} --json number,title --jq '.[] | {title, arg: .number}'",
+ *       "command": "shell.pickFromList", "args": { "list": "Comments" } },
+ *     { "title": "Comments", "cwd": "~/Code/site",
+ *       "cmd": "gh issue view ${from} --json comments --jq '.comments[] | {title: .author.login, subtitle: .body, arg: .url}'" }
+ * ]
+ * ```
+ *
+ * ### A list that leads to another
+ *
+ * With `shell.pickFromList` as its `command`, a picked row opens the list that `args` names. There `${from}` is that row, in `cmd` and in `args`, and `${from.subtitle}` is a part of it. A list with `${from}` is not in the first list, as it needs that row.
+ *
  * ## Changelog
  *
+ * - 0.3.0 (2027-01-02): A list can have rows from JSON, search while you type with `${query}`, and lead to another list. One that fails says so in its place. `${line}` in the `cmd` of a list is a problem that is shown.
  * - 0.2.1 (2027-01-02): When a command line fails, the message has the last line of the error.
  * - 0.2.0 (2027-01-02): The `args` of a list can ask a question. One in its `cmd` is a problem that is shown.
  *
  * ## For keys and plugins of your own
  *
- * - Kinds of rows: `shellCommand`, `shellList`, `shellLine` (with `text`).
- * - `shell.pickFromList` with `{ list, line }`, a list of `shell.lists` by its title; `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it.
+ * - Kinds of rows: `shellCommand`, `shellList`, `shellLine` (with `text`, and the JSON of the row as `fields`).
+ * - `shell.pickFromList` with `{ list, line, from }`, a list of `shell.lists` by its title, and the row of the list before; `shell.run` with `{ cmd, title, cwd, output, values }`: a list runs as it is, a text through `zsh -lc`; `output: "window"` shows all of it.
  */
 
 // Runs a command line given as data: in a setting, in a keybinding's args, or by another plugin.
@@ -57,7 +97,8 @@
 
 const { fill, fillArgs, fillShell, asker, keysOf, questionsOf, Left } = require("../lib/fill.js")
 const { page, escapeHtml } = require("../lib/html.js")
-const { reasonOf } = require("../lib/failed.js")
+const { reasonOf, failedRow } = require("../lib/failed.js")
+const { jsonRows } = require("../lib/jsonrows.js")
 
 // The element after `zsh -c` is a command line too, so a value in it is one quoted word.
 const isLine = (cmd, index) => index > 1 && /(^|\/)(ba|da|k|z)?sh$/.test(String(cmd[0])) && /^-[a-z]*c$/.test(String(cmd[index - 1]))
@@ -70,6 +111,8 @@ const COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[\\d;?]*[A-Za-z]`, "g")
 const MOST_LINES = 1000
 // How long what a command line said is used again while a person types after a prefix.
 const FRESH_MS = 5000
+// How long the typing has to pause before a list with `${query}` runs again.
+const SEARCH_SECONDS = 0.2
 const pageOf = (text) => page(`<pre>${escapeHtml(text.replace(COLOUR, ""))}</pre>`)
 
 function plugin(cl) {
@@ -139,20 +182,23 @@ function plugin(cl) {
 
     // ----- lists: each line that a command line prints is a row -----
 
-    /** @type {Map<string, { at: number, lines: Promise<string[]> }>} */
+    /** @type {Map<string, { at: number, rows: Promise<any[]> }>} */
     const said = new Map()
 
-    async function linesOf({ title, cmd, cwd }, ctx, signal) {
-        const line = await fillShell(cmd, (key) => cl.contextValue(ctx, key), () => { throw new Error("the command line of a list cannot ask a question") })
+    /** @param {any} entry @param {Record<string, any>} values The typed text as `query`, and the row of the list before as `from` */
+    async function printedRows({ title, cmd, cwd }, values, ctx, signal = undefined) {
+        const line = await fillShell(cmd, (key) => Object.hasOwn(values, key) ? values[key] : cl.contextValue(ctx, key), () => { throw new Error("the command line of a list cannot ask a question") })
         const { code, stdout, stderr } = await cl.exec("/bin/zsh", ["-lc", line], { signal, ...(cwd ? { cwd: cl.host.expand(cwd) } : {}) })
         if (signal?.aborted) return []
-        const lines = [...new Set(stdout.replace(COLOUR, "").split("\n").map((each) => each.trim()).filter(Boolean))].slice(0, MOST_LINES)
+        const printed = stdout.replace(COLOUR, "")
+        const found = jsonRows(printed)?.map((fields) => jsonRow(fields, cwd)) ?? [...new Set(printed.split("\n").map((each) => each.trim()).filter(Boolean))].map(lineRow)
+        const rows = [...new Map(found.map((row) => /** @type {[string, any]} */ ([row.id, row]))).values()].slice(0, MOST_LINES)
         // `ls` with one missing file still lists the others.
-        if (code !== 0 && !lines.length) {
-            cl.alert(`Failed: ${title}`)
+        if (code !== 0 && !rows.length) {
             cl.log("error", `${title}: ${stderr}`)
+            return [failedRow(`${title} could not be read`, { code, stdout, stderr })]
         }
-        return lines
+        return rows
     }
 
     // A path is a file or folder with its actions, anything else a text.
@@ -162,39 +208,76 @@ function plugin(cl) {
         return { kind: cl.host.fs.isDirectory(path) ? "folder" : "file", id: path, path, label: path.slice(path.lastIndexOf("/") + 1) || path, description: line, icon: { file: path } }
     }
 
-    // A list is read again while a person types, so its command line cannot ask.
-    const asks = ({ cmd }) => questionsOf(cmd).length > 0
-    const lists = () => cl.setting("lists").filter((entry) => !asks(entry))
+    /** A row that the program describes itself. Each part is taken by its name, so that it cannot say what the row runs. */
+    function jsonRow(fields, cwd) {
+        const { title, subtitle, text, icon, match, valid, uid, type } = fields
+        /** @type {any} */
+        const row = type === "file" ? lineRow(text) : { kind: "shellLine", text }
+        const image = typeof icon?.path === "string" && icon.type !== "filetype" ? cl.host.expand(/^[/~]/.test(icon.path) ? icon.path : `${cwd ?? "~"}/${icon.path}`) : undefined
+        return {
+            ...row, id: typeof uid === "string" ? uid : `${title}\n${text}`, label: title, fields, enabled: valid !== false,
+            // A title can say anything, so a file always shows where it is.
+            description: [subtitle, row.path ?? (!subtitle && text !== title ? text : undefined)].filter(Boolean).join(" · "),
+            ...(typeof match === "string" ? { keywords: [match] } : {}),
+            ...(image ? { icon: icon.type === "fileicon" ? { file: image } : { path: image } } : {}),
+        }
+    }
+
+    const uses = (entry, key) => keysOf(entry.cmd).includes(key)
+    // Why a list cannot be read. It is read again while a person types, so its command line cannot ask.
+    const wrongIn = (entry) => questionsOf(entry.cmd).length ? "asks a question in cmd, which also runs while you type, so it was left out. A question works in args"
+        : uses(entry, "line") ? "has ${line} in cmd, which runs before there is a row, so it was left out. Write ${from} for the row of the list before, or use ${line} in args" : null
+    const lists = () => cl.setting("lists").filter((entry) => !wrongIn(entry))
     const listNamed = (list) => lists().find(({ title }) => title === (list?.id ?? list))
-    const listRows = () => lists().map(({ title }) => ({
+    // One that needs the row of another list is opened from there only.
+    const first = () => lists().filter((entry) => !uses(entry, "from"))
+    const listRows = () => first().map(({ title }) => ({
         kind: "shellList", id: title, label: title, description: "List of a shell command", icon: { symbol: "list.bullet" }, command: "shell.pickFromList",
     }))
 
-    async function rowsOfList(query, ctx, signal, { list }) {
+    async function rowsOfList(query, ctx, signal, { list, from }) {
         const entry = listNamed(list)
         if (!entry) { cl.alert(`There is no list "${list?.id ?? list ?? ""}" in shell.lists`); return [] }
-        return (await linesOf(entry, ctx, signal)).map(lineRow)
+        if (uses(entry, "from") && from === undefined) { cl.alert(`"${entry.title}" opens from a row of another list only`); return [] }
+        return uses(entry, "query") ? [] : printedRows(entry, { from }, ctx, signal)
+    }
+
+    /** A list with `${query}` finds its rows itself, for each text. @param {string} query @param {any} ctx @param {any} signal @param {{ list: any, from?: any }} given */
+    async function searchList(query, ctx, signal, { list, from }) {
+        const entry = listNamed(list)
+        if (!entry || !uses(entry, "query") || (from === undefined && uses(entry, "from"))) return []
+        return !query.trim() ? [{ key: "shell:search", label: "Type what to look for", enabled: false }] : printedRows(entry, { query: query.trim(), from }, ctx, signal)
+    }
+
+    const byPrefix = (query, isSearch) => first().find((entry) => entry.prefix && query.startsWith(entry.prefix) && uses(entry, "query") === isSearch)
+    const picked = (entry, row) => ({ ...row, first: true, command: "shell.pickFromList", args: { list: entry.title, line: row } })
+
+    async function prefixSearch(query, ctx, signal) {
+        const entry = byPrefix(query, true)
+        return entry ? (await searchList(query.slice(entry.prefix.length), ctx, signal, { list: entry.title })).map((row) => picked(entry, row)) : []
     }
 
     // The prefix of a list with a text after it: its rows with all the words, in the first list.
     async function prefixRows(query, ctx) {
-        const entry = lists().find(({ prefix }) => prefix && query.startsWith(prefix))
+        const entry = byPrefix(query, false)
         if (!entry) return []
         let last = said.get(entry.title)
-        if (!last || cl.host.now() - last.at > FRESH_MS) said.set(entry.title, last = { at: cl.host.now(), lines: linesOf(entry, ctx) })
+        if (!last || cl.host.now() - last.at > FRESH_MS) said.set(entry.title, last = { at: cl.host.now(), rows: printedRows(entry, {}, ctx) })
         const typed = query.slice(entry.prefix.length).toLowerCase().split(/\s+/)
-        return (await last.lines).filter((line) => typed.every((word) => line.toLowerCase().includes(word)))
-            .map((line) => { const row = lineRow(line); return { ...row, first: true, command: "shell.pickFromList", args: { list: entry.title, line: row } } })
+        const holds = ({ id, label, description, keywords = [], alwaysShow }) => alwaysShow || typed.every((word) => [id, label, description, ...keywords].join("\n").toLowerCase().includes(word))
+        return (await last.rows).filter(holds).map((row) => picked(entry, row))
     }
 
-    async function pickFromList({ list, line }, ctx) {
+    async function pickFromList({ list, line, from }, ctx) {
         const entry = listNamed(list)
         const text = typeof line === "string" ? line : line.path ?? line.text
         if (!entry?.command) return cl.executeCommand(...(line.path || /^https?:/i.test(text) ? ["system.open", { target: text }] : ["system.copy", { text }]))
-        const values = { line: text }
+        // What the program said about the row comes along, as in \${line.subtitle}.
+        const values = { line: { ...line.fields, text }, ...(from === undefined ? {} : { from }) }
         const read = (key) => Object.hasOwn(values, key) ? values[key] : cl.contextValue(ctx, key)
         try {
-            return await cl.executeCommand(entry.command, await fillArgs(entry.command, entry.args ?? {}, values, read, asker(cl, entry.title)))
+            const args = await fillArgs(entry.command, entry.args ?? {}, values, read, asker(cl, entry.title))
+            return await cl.executeCommand(entry.command, entry.command === "shell.pickFromList" ? { ...args, from: values.line } : args)
         } catch (error) {
             if (error instanceof Left) return undefined
             throw error
@@ -203,11 +286,14 @@ function plugin(cl) {
 
     cl.host.after?.(0, () => {
         if (cl.setting("enabled") !== true) return
-        for (const entry of cl.setting("lists").filter(asks)) cl.problem(`shell.lists: "${entry.title}" asks a question in cmd, which also runs while you type, so it was left out. A question works in args`)
+        for (const entry of cl.setting("lists")) {
+            const wrong = wrongIn(entry)
+            if (wrong) cl.problem(`shell.lists: "${entry.title}" ${wrong}`)
+        }
     })
 
     return {
-        name: "shell", displayName: "Shell Commands", version: "0.2.1",
+        name: "shell", displayName: "Shell Commands", version: "0.3.0",
         description: "Puts your own command lines into the launcher. Each one that you name in the settings is a row that runs, or a list of the lines it prints. They run in the background, without a terminal window.",
         categories: ["Your Own Entries"],
         configuration: {
@@ -215,21 +301,23 @@ function plugin(cl) {
                 output: { type: "string", enum: ["alert", "window"], default: "alert", enumDescriptions: ["Its last line, for a moment.", "All of it, in a window."], description: "How what it says is shown." },
             } }, default: [], description: "Your own commands. ${key} in cmd is a context key, such as ${selectedText} or ${clipboard}, and is one quoted word, so put no quotes around it; ${date} is today; ${input:Which branch} asks you for a text and ${pick:one,two} for a choice." },
             lists: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "cmd"], properties: {
-                title: { type: "string", description: "The name of the list." }, cmd: { type: "string", description: "A text for zsh. Each line that it prints is a row.", editPresentation: "multilineText" }, cwd: { type: "string", description: "The folder it runs in." },
+                title: { type: "string", description: "The name of the list." }, cmd: { type: "string", description: "A text for zsh. Each line that it prints is a row, or each item of its JSON. With ${query}, it runs for each text that you type.", editPresentation: "multilineText" }, cwd: { type: "string", description: "The folder it runs in." },
                 prefix: { type: "string", description: "Typed first, it shows the rows of the list. A word ends with a space." },
                 command: { type: "string", format: "command", description: "The command that a picked row runs. Without one, a file, folder or address opens and another text is copied." },
-                args: { type: "object", description: "What command gets. ${line} is the picked line, and ${input:Name} asks you for a text." },
+                args: { type: "object", description: "What command gets. ${line} is the picked row, ${line.subtitle} a part of its JSON, and ${input:Name} asks you for a text." },
             } }, default: [], description: "Lists of your own, each from a command line such as ls -d ~/Papers/*.pdf." },
         },
         commands: [
             { id: "shell.run", run },
-            { id: "shell.pickFromList", run: pickFromList, args: { list: { kind: "shellList", pick: "shell.lists" }, line: { kind: ["shellLine", "file", "folder"], pick: "shell.list", placeholder: "Pick a row", empty: "The command printed nothing" } } },
+            { id: "shell.pickFromList", run: pickFromList, args: { list: { kind: "shellList", pick: "shell.lists" }, line: { pick: ["shell.list", "shell.search"], placeholder: "Pick a row", empty: "No rows" } } },
         ],
         sources: {
             "shell.commands": { mode: "list", pickers: ["root"], rows },
             "shell.lists": { mode: "list", pickers: ["root"], rows: listRows },
             "shell.list": { mode: "list", rows: rowsOfList },
+            "shell.search": { mode: "search", delay: SEARCH_SECONDS, rows: searchList },
             "shell.prefix": { mode: "search", pickers: ["root"], rows: prefixRows },
+            "shell.prefixSearch": { mode: "search", delay: SEARCH_SECONDS, pickers: ["root"], rows: prefixSearch },
         },
     }
 }
