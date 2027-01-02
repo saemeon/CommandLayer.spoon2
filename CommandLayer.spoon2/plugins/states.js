@@ -1,6 +1,12 @@
 /**
  * **States** lists what can be switched on or set, such as Tailscale or the source of a WiiM speaker, and how it is now. A pick changes it, or asks for the value. The same list has the programs that the plugins need, and whether each is there.
  *
+ * ```launcher
+ * # What commands need, and how it is now
+ * type states
+ * press return
+ * ```
+ *
  * A command can require a state: "Watch" can need Tailscale on and the speaker on HDMI. The launcher then sees to that first. When it does not work, the command does not run and you are told why. You say which command requires what in the [settings](../configuration.md#what-a-command-requires).
  *
  * ## For keys and plugins of your own

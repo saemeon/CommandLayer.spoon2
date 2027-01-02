@@ -2149,3 +2149,6 @@ The owner asked for more helpers, such as "some dummy speak input". `giveVoice` 
 and `hands.js` types and presses without a real key. 13 checks on keys and 3 on voice are new; each was seen failing on a broken copy.
 They show what the launcher does with a key or a sentence, not that macOS brings the key, how the window looks, or that speech is
 heard right. Four lines left the on-screen list and nine are shorter. Checks with real keys wait for the owner's word.
+
+## [2027-01-02] done | Examples for 78 plugins, and an order for the page Extensions
+Each plugin that shows something in the launcher's list has an example, with made-up data in `tools/examples/`. Left out are those without a list or with one dull row: terminal, tailscale, rerun, hammerspoon, selection, imdb, qrcode, media, screenshots, voice, textcapture, largetype, say, menubar. The page Extensions shows first the six to start with (`FIRST` in `tools/generate-site.js`, the owner's choice: short, with Screen Effects), then the six Spoons with the most stars, one for each author, then all others.

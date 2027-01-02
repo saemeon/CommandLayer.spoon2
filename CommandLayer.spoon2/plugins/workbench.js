@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # What you used last, each kind in its own group
+ * type recent 
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - The lists `root`, `commands`, `recent` and `home`, and `workbench.showHome`, `workbench.openSettings`, `workbench.openKeybindings`, `workbench.reload`, `workbench.showProblems`, `workbench.clearSearchHistory`.

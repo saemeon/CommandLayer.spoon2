@@ -1,6 +1,13 @@
 /**
  * The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and **Spoons** lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](../writing-plugins.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
  *
+ * ```launcher
+ * # The actions of the Spoons that are loaded
+ * type spoons
+ * press return
+ * type tea
+ * ```
+ *
  * ```json
  * "spoons.methods": [
  *     { "title": "Countdown 25 min", "spoon": "hs_countdown-gt", "method": "countdownStart", "args": [25] },

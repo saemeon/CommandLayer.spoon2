@@ -178,8 +178,8 @@ const TOPICS = {
     "Windows & Displays": "Apps and Windows", "Launchers & Hotkeys": "Apps and Windows", "Clipboard & Text": "Text", "Audio & Meetings": "The Mac", "App Integrations": "Apps and Windows",
     "Screen & Pointer": "The Mac", "System & Monitoring": "The Mac", "Accessibility": "The Mac", "Building Blocks": "The Launcher",
 }
-// The plugins that a person should see first, in this order.
-const FIRST = ["windows", "files", "browser", "maccy", "calendar", "calculator", "units", "snippets", "emoji", "rewrite", "translate", "git"]
+// The pages that a person should see first, in this order.
+const FIRST = ["plugin-windows", "plugin-files", "plugin-maccy", "plugin-calculator", "plugin-snippets", "spoon-ScreenEffects"]
 // After them so many Spoons with the most stars.
 const STARRED = 6
 const MOST = 6
@@ -195,25 +195,25 @@ function extensions(community) {
     const own = entries()
     const isOurs = (each) => each.url.startsWith("https://github.com/saemeon/")
     const listed = new Map(community.filter(isOurs).map((each) => [each.name, each]))
-    const repositoryOf = ({ url }) => url.split("/").slice(3, 5).join("/")
+    const ownerOf = ({ url }) => url.split("/")[3]
     const topicOf = (each) => TOPICS[each?.topic] ?? OTHER
     const others = community.filter((each) => !isOurs(each))
     const joining = others.filter((each) => each.hasPlugin || each.actions.length)
     const all = [
         ...own.map((each) => ({
             ...each, href: pageOf(each.file),
-            ...(each.isSpoon ? { categories: [topicOf(listed.get(each.title))], adds: adds(each.commands), stars: listed.get(each.title)?.stars, repository: listed.get(each.title) && repositoryOf(listed.get(each.title)) } : {}),
+            ...(each.isSpoon ? { categories: [topicOf(listed.get(each.title))], adds: adds(each.commands), stars: listed.get(each.title)?.stars, owner: listed.get(each.title) && ownerOf(listed.get(each.title)) } : {}),
         })),
         ...joining.map((each) => ({
-            title: each.name, text: each.description, stars: each.stars, repository: repositoryOf(each), version: each.version, by: `by ${each.author}`, isSpoon: true, isForeign: true, categories: [topicOf(each)],
+            title: each.name, text: each.description, stars: each.stars, owner: ownerOf(each), version: each.version, by: `by ${each.author}`, isSpoon: true, isForeign: true, categories: [topicOf(each)],
             commands: namesOf(each), adds: adds(namesOf(each)) || "its own commands and lists", ...(each.hasPlugin ? { href: pageOf(communityFile(each)) } : { href: each.url, isOutside: true }),
         })),
     ].sort((a, b) => a.title.localeCompare(b.title, "en"))
-    const first = FIRST.map((name) => all.find(({ href }) => href === `plugin-${name}.html`)).filter((each) => each !== undefined)
-    // The Spoons of a collection share its stars, so each repository has one place.
+    const first = FIRST.map((name) => all.find(({ href }) => href === `${name}.html`)).filter((each) => each !== undefined)
+    // The Spoons of a collection share its stars, and some people wrote many, so each person has one place.
     const places = new Set()
     const starred = all.filter(({ stars }) => stars).sort((a, b) => b.stars - a.stars)
-        .filter(({ repository }) => !places.has(repository) && places.add(repository)).slice(0, STARRED)
+        .filter(({ owner }) => !places.has(owner) && places.add(owner)).slice(0, STARRED)
     const groups = { "Good to start with": first, "Spoons with the most stars": starred, "All others": all.filter((each) => !first.includes(each) && !starred.includes(each)) }
     const topics = [...Object.keys(CATEGORIES), OTHER].filter((name) => all.some(({ categories }) => categories.includes(name)))
     return cards({ topics, groups, rest: others.length - joining.length })

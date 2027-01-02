@@ -1,6 +1,14 @@
 /**
  * "Download Video" saves the video of the page in front, and "Download Audio of Video" only its sound. They are also under `cmd+k` on a tab or an address. [yt-dlp](https://github.com/yt-dlp/yt-dlp) does it in your [terminal](terminal.md), where you see its progress, and `ctrl+c` stops it. It needs ffmpeg too: `brew install yt-dlp ffmpeg`.
  *
+ * ```launcher
+ * # A video is picked, then the size of the GIF
+ * type make gif
+ * press return
+ * press return
+ * press down
+ * ```
+ *
  * - The file goes to `ytdlp.folder`, your Downloads at first. A sound is an M4A, or what `ytdlp.audioFormat` says.
  * - Of a playlist, it takes only the video on the page.
  * - Many sites change often. When a download stops working, run `brew upgrade yt-dlp`.

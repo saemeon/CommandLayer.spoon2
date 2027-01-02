@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # An open pane of WezTerm is found by its title or its folder
+ * type website
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `weztermPane`.

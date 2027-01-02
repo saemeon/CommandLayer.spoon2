@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # The name of a package is enough to install it or to look it up
+ * type wget
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - `brew.install`, `brew.search`, `brew.info` with `{ query }`.

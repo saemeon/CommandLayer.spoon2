@@ -1,4 +1,12 @@
 /**
+ * ```launcher
+ * # The Mac stays awake for a time that you pick
+ * type keep awake
+ * press return
+ * type for
+ * press return
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Context keys: `keepAwake`.

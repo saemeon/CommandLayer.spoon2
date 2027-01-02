@@ -1,6 +1,14 @@
 /**
  * **Displays** lists the connected displays. Pick one to change its resolution or brightness, or to make it the main display. A new resolution goes back after 15 seconds unless you pick "Keep". macOS cannot change the brightness of most external displays; with [BetterDisplay](https://betterdisplay.pro) and its command line tool the launcher can.
  *
+ * ```launcher
+ * # A display gets another resolution
+ * type displays
+ * press return
+ * press return
+ * press return
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Context keys: `onlyDisplay`.

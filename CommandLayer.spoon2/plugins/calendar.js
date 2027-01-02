@@ -7,6 +7,13 @@
  * - **Reminders** lists the reminders that are not completed: what is overdue first, then today, later and those without a date. A pick, or `cmd+k`, shows "Complete Reminder", so that return alone completes nothing. To undo it, use the Reminders app.
  * - "Add Reminder" asks for a text and adds a reminder. A time at the end sets when: `in 20 min`, `at 15:30`, `tomorrow`, `tomorrow at 9`.
  *
+ * ```launcher
+ * # The next events, and one found by a word
+ * type calendar
+ * press return
+ * type anna
+ * ```
+ *
  * ## A new event
  *
  * "New Event…" opens the field. It is the list **Event**. Type a title, and the day and the time at the end. The row shows the title, the day and the time as the launcher understood them. Look at it before you pick it: a pick opens the event in your calendar app, which asks for the calendar and saves it. The launcher itself adds nothing, and needs no permission for this.

@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # The desktops, each with its apps
+ * type desktops
+ * press return
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `desktop`, `fullscreenSpace`.

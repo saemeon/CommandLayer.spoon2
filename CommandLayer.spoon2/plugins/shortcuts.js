@@ -1,6 +1,13 @@
 /**
  * ## Start a Focus
  *
+ * ```launcher
+ * # A Focus is started with a shortcut of your own
+ * type start focus
+ * press return
+ * press down
+ * ```
+ *
  * macOS lets no other program switch a Focus, but a shortcut of yours in Apple's **Shortcuts** can. "Start Focus…" runs it, and tells it when the Focus ends. Make one shortcut for each Focus:
  *
  * 1. Open Shortcuts and press `+`. Name the shortcut `Focus` and a word of yours, such as `Focus Work`.

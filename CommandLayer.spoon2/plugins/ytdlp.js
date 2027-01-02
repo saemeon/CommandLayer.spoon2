@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # The video of a tab can be downloaded, or only its sound
+ * type rose
+ * press cmd+k
+ * type download
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Context keys: `ytdlpInstalled`.

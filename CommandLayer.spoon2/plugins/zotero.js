@@ -1,6 +1,13 @@
 /**
  * **Zotero Library** shows the latest items of your library. Type a title, an author, a year or a citation key to search all of it. Return shows the item in Zotero. `cmd+k` opens its PDF, or copies its citation key, DOI, link or reference. `zotero.style` sets the style of the reference, `apa` at first.
  *
+ * ```launcher
+ * # An item of the library is found by its author
+ * type zotero
+ * press return
+ * type brown
+ * ```
+ *
  * Zotero has to run, and has to allow it: Settings, Advanced, "Allow other applications on this computer to communicate with Zotero". The launcher only reads your library. Group libraries are not searched.
  *
  * ## For keys and plugins of your own

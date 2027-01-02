@@ -1,6 +1,13 @@
 /**
  * **Zellij Sessions** lists your sessions of [Zellij](https://zellij.dev), with the running ones first and the newest of them on top. The second line says whether a terminal shows the session (Attached) or not (Detached). An exited session has ended, but Zellij can bring it back.
  *
+ * ```launcher
+ * # The sessions of Zellij, the running ones first
+ * type zellij sessions
+ * press return
+ * press down
+ * ```
+ *
  * - Pick a session to go to it. If a pane of WezTerm shows it, the launcher goes to that pane. Otherwise it attaches in your [terminal](terminal.md).
  * - "New Session…" asks for a name. It is in the list **New** too.
  * - `cmd+k` has Kill Session for a running one and Delete Session for an exited one. Both ask first. What runs in a session ends when you kill it, and a deleted session cannot be brought back.

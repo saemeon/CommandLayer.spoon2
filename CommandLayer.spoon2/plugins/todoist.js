@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # The tasks that are overdue and those of today
+ * type todoist
+ * press return
+ * press down
+ * ```
+ *
  * ## Before you start
  *
  * The token is in Todoist's settings, under [Integrations](https://app.todoist.com/app/settings/integrations).

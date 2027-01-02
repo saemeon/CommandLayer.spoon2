@@ -1,4 +1,12 @@
 /**
+ * ```launcher
+ * # Pick what is in front of you, and see what can be done with it
+ * type context
+ * press return
+ * press down
+ * press return
+ * ```
+ *
  * ## The open document
  *
  * `cmd+.` also lists the file that is open in the window in front, such as a PDF in Preview. All actions of a file work on it, without a way through Finder: copy its path, show it in Finder, send it, or open it with another app.
