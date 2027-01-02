@@ -2492,6 +2492,8 @@ function create(host, options = {}) {
         else active.onDismiss?.("escape")
     }
 
+    const commandIds = () => [...commands.keys()].sort()
+
     return {
         use, start, stop: unloadAll, enter, hide, escape, press, pressInField, release, chords, invalidate, executeCommand, setting,
         isOpen: () => session !== null,
@@ -2501,8 +2503,12 @@ function create(host, options = {}) {
         getPickers: () => [...pickers.values()],
         getSources: () => [...sources.values()],
         getKeybindings: () => keybindings.slice(),
-        fileSchemas: () => settingsFile.fileSchemas(described.flatMap(({ files }) => Object.values(files))),
-        settingsSchema: () => settingsFile.settingsSchema(Object.fromEntries(Object.entries(withChoices()).map(([key, declaration]) => [key, schema.withCommandIds(declaration, [...commands.keys()].sort())]))),
+        // For an editor: a schema for each file that the person writes.
+        settingsSchema: () => settingsFile.settingsSchema(withChoices(), commandIds()),
+        fileSchemas: () => [{ file: "keybindings.json", name: "keybindings.schema.json", schema: schema.keybindingsSchema({
+            ids: commandIds(), withKeys: [...new Set([...plugins.values()].flatMap((plugin) => (plugin.keybindings ?? []).map(({ command }) => command)))].sort(),
+            contextKeys: [...OF_LAUNCHER, ...[...contextKeys.keys(), ...staticContext.keys()].sort()],
+        }) }, ...settingsFile.fileSchemas(described.flatMap(({ files }) => Object.values(files)))],
     }
 }
 

@@ -199,7 +199,7 @@ function resolveSettings(values, declared, source = "settings.json", ended = {})
     return { values: resolved, problems }
 }
 
-const KEY_FIELDS = ["key", "command", "args", "when", "global"]
+const KEY_FIELDS = Object.keys(schema.KEYBINDING.properties)
 
 /**
  * What is wrong with the fields of an entry, but for its key and its condition.
@@ -321,11 +321,12 @@ const REQUIRES = { type: "array", items: { type: "string", format: "when" }, des
 /**
  * Builds a JSON Schema for settings.json, for completion in an editor.
  * @param {Record<string, SettingDeclaration>} declared
+ * @param {string[]} [ids] Every command
  * @returns {object}
  */
-function settingsSchema(declared) {
+function settingsSchema(declared, ids = []) {
     const properties = { $schema: { type: "string" } }
-    const definitions = {}
+    const definitions = { command: schema.commandIds(ids) }
     for (const [key, declaration] of Object.entries(declared).sort(([a], [b]) => a.localeCompare(b))) {
         if (declaration.secret) {
             const { description = "" } = declaration
@@ -333,7 +334,7 @@ function settingsSchema(declared) {
             properties[key] = { description: `${description} It is kept in the macOS Keychain; enter it with the command "Set ${schema.words(key.split(".").pop() ?? "")}…".`.trim(), not: {}, errorMessage: "A secret does not belong in this file", doNotSuggest: true }
             continue
         }
-        properties[key] = { ...declaration }
+        properties[key] = { ...schema.withCommandIds(declaration) }
         // What every entry of an object looks like is written once, for the entries there are and new ones.
         if (typeof declaration.additionalProperties === "object") {
             definitions[key] = declaration.additionalProperties

@@ -3,6 +3,8 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { FORMATS, checkValue, clean } = require("../CommandLayer.spoon2/core/schema.js")
+const Ajv = require("ajv")
+const { setup } = require("./fakehost.js")
 const { settingsSchema } = require("../CommandLayer.spoon2/core/settings.js")
 const { partsOf } = require("../CommandLayer.spoon2/core/style.js")
 
@@ -76,5 +78,44 @@ describe("a declared value", () => {
     it("reads a short colour as its long form", () => {
         assert.deepEqual(partsOf("#F008"), partsOf("#FF000088"))
         assert.deepEqual(partsOf("#0F0"), { red: 0, green: 1, blue: 0, alpha: 1 })
+    })
+})
+
+describe("the schemas for an editor", () => {
+    const TWO = (cl) => ({
+        name: "lamp", commands: [{ id: "lamp.on", title: "On", run() {} }, { id: "lamp.off", title: "Off", run() {} }],
+        keybindings: [{ key: "ctrl+alt+l", command: "lamp.on", global: true }], context: { lampOn: () => cl !== null },
+        // No name at all is no choice for the checker.
+        pickers: [{ name: "lamps", title: "Lamps", sources: ["lamp.all"] }], sources: { "lamp.all": { mode: "list", rows: () => [] } },
+        presenters: { glow: { show() {}, update() {}, hide() {}, highlighted: () => 0 } }, rankers: { own: { rank: (found) => found } },
+        configuration: {
+            one: { type: "string", format: "command" }, more: { type: "array", items: { type: "string", format: "command" } },
+            bar: { type: "array", items: { type: ["string", "object"], format: "command", lines: true, properties: { title: { type: "string" } } } },
+        },
+    })
+    const { kernel } = setup([TWO])
+    const fits = (schema) => { const check = new Ajv({ strict: false, logger: false, validateFormats: false, validateSchema: false }).compile(schema); return (value) => check(value) }
+
+    it("have the ids of the commands once, and still check each", () => {
+        const schema = kernel.settingsSchema()
+        assert.equal(JSON.stringify(schema).split('"lamp.off"').length - 1, 1)
+        const right = fits(schema)
+        for (const value of [{ "lamp.one": "lamp.on" }, { "lamp.more": ["lamp.on", "lamp.off"] }, { "lamp.bar": ["lamp.on", "-", { command: "lamp.off", title: "x" }] }]) assert.ok(right(value), JSON.stringify(value))
+        for (const value of [{ "lamp.one": "lamp.no" }, { "lamp.more": ["-"] }, { "lamp.bar": ["lamp.no"] }, { "lamp.bar": [{ title: "x" }] }, { "lamp.bar": [{ command: "lamp.no" }] }]) assert.ok(!right(value), JSON.stringify(value))
+    })
+
+    it("have one for keybindings.json, with the fields that the launcher takes", () => {
+        const { name, schema } = kernel.fileSchemas().find(({ file }) => file === "keybindings.json")
+        assert.equal(name, "keybindings.schema.json")
+        const right = fits(schema)
+        const rightOnes = [{ key: "cmd+j", command: "lamp.on", args: { a: 1 }, when: "lampOn", global: true }, { command: "-lamp.on" }, { key: "cmd+j", command: "-not.loaded" }]
+        const wrongOnes = [{ key: "cmd+j" }, { key: "cmd+j", command: "lamp.no" }, { key: "cmd+j", command: "lamp.on", systemWide: true }, { key: "cmd+j", command: "lamp.on", global: "yes" }, { key: "cmd+j", command: "lamp.on", args: [] }]
+        for (const entry of rightOnes) assert.ok(right([entry]), JSON.stringify(entry))
+        for (const entry of wrongOnes) {
+            assert.ok(!right([entry]), JSON.stringify(entry))
+            assert.equal(setup([TWO], { keybindings: JSON.stringify([entry]) }).problems.length, 1, JSON.stringify(entry))
+        }
+        assert.deepEqual(schema.items.properties.command.anyOf[1].enum, ["-lamp.on"])
+        assert.match(schema.items.properties.when.description, /viewItem.*lampOn/)
     })
 })

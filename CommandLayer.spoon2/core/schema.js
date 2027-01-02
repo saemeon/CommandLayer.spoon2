@@ -203,19 +203,56 @@ function commandMistakes(key, value, declaration, exists) {
     return value.flatMap((entry, index) => entry === LINE && declaration.items.lines ? [] : mistake(entry, `${key}, entry ${index + 1}`))
 }
 
+// Where a schema for an editor has the ids of all commands, once.
+const COMMAND = { $ref: "#/definitions/command" }
+
+/** @param {string[]} ids */
+const commandIds = (ids) => ({ type: "string", enum: ids })
+
 /**
- * A declaration for an editor, with the ids where it takes a command.
+ * A declaration for an editor, which leads to the ids of the commands where it takes one. The ids are in
+ * `definitions.command` of the schema: see `commandIds`.
  * @param {Declaration} declaration
- * @param {string[]} ids
- * @returns {Declaration}
+ * @returns {any}
  */
-function withCommandIds(declaration, ids) {
-    if (isCommand(declaration)) return { ...declaration, enum: ids }
+function withCommandIds(declaration) {
+    if (isCommand(declaration)) return { ...declaration, ...COMMAND }
     if (!isCommand(declaration.items)) return declaration
     const { properties, lines, additionalProperties = false } = declaration.items
-    const id = { type: "string", enum: lines ? [LINE, ...ids] : ids }
-    const object = { type: "object", required: ["command"], additionalProperties, properties: { ...properties, command: { type: "string", enum: ids } } }
-    return { ...declaration, items: properties ? { anyOf: [id, object] } : id }
+    const object = { type: "object", required: ["command"], additionalProperties, properties: { ...properties, command: COMMAND } }
+    const forms = [COMMAND, ...(lines ? [{ type: "string", enum: [LINE] }] : []), ...(properties ? [object] : [])]
+    return { ...declaration, items: forms.length > 1 ? { anyOf: forms } : COMMAND }
 }
 
-module.exports = { FORMATS, words, secretMistake, checkValue, clean, commandMistakes, withCommandIds }
+// One entry of keybindings.json. `readKeybindings` takes its fields from here.
+const KEYBINDING = {
+    type: "object", required: ["command"], additionalProperties: false,
+    properties: {
+        key: { type: "string", description: "The key, such as ctrl+alt+w, or several in a row, such as ctrl+alt+k m. The return key is enter." },
+        command: { type: "string", description: "The command that the key runs. With - before it, the command loses this key, or all its keys if there is no key." },
+        args: { type: "object", description: "The arguments of the command, such as { \"picker\": \"files\" }." },
+        when: { type: "string", description: "The key works only while this is true, such as viewItem == 'file'." },
+        global: { type: "boolean", default: false, description: "Whether the key works in every app, and not only while the launcher is open." },
+    },
+}
+
+/**
+ * Builds a JSON Schema for keybindings.json, for completion in an editor.
+ * @param {{ ids: string[], withKeys: string[], contextKeys: string[] }} known The commands, those of them that
+ *   have a key which can be taken away, and the names that a condition can ask for
+ */
+function keybindingsSchema({ ids, withKeys, contextKeys }) {
+    const { command, when: clause } = KEYBINDING.properties
+    const properties = {
+        ...KEYBINDING.properties,
+        // The pattern takes each removal, as the keys of a plugin that is off are not known here.
+        command: { description: command.description, anyOf: [COMMAND, { type: "string", enum: withKeys.map((id) => `-${id}`) }, { type: "string", pattern: "^-." }] },
+        when: { ...clause, description: `${clause.description} It can ask for ${contextKeys.join(", ")}, and for a setting, such as config.quickOpen.compact.` },
+    }
+    return {
+        $schema: "http://json-schema.org/draft-07/schema#", allowComments: true, allowTrailingCommas: true,
+        type: "array", items: { ...KEYBINDING, properties }, definitions: { command: commandIds(ids) },
+    }
+}
+
+module.exports = { FORMATS, KEYBINDING, words, secretMistake, checkValue, clean, commandMistakes, commandIds, withCommandIds, keybindingsSchema }
