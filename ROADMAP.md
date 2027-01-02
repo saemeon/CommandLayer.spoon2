@@ -88,39 +88,15 @@ The letters and numbers are those of that page. The owner said yes to the three 
 - [ ] 1b, mistakes in a person's files are shown: D1 to D5, D9, D12, H10
 - [ ] 1c, extensions: E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2
 - [ ] 1d, documentation and website: K1 to K23, L1 to L3, L11, L12, M2, M3, M6, M9, M10
-- [ ] 2a, the engine: G2, G3, G6, H1, H4, H5, F2, M1
-- [ ] 2b, daily use: F1, F5, F7, F9, F10
+- [ ] 2a, the engine: G2, G3, G6, H1, H4, H5, F2, M1, N5
+- [ ] 2b, daily use: F1, F5, F7, F8, F9, F10, N3
 - [ ] 2c, in place of Raycast: I6 with L6, I7, I8
-- [ ] 2d, website: L4, L5, L7, L8, M4, M5
+- [ ] 2d, website: L4, L5, L7, L8, L17, M4, M5
 - [ ] 3a, a simpler core: J1 to J4, J6, J9. It comes after 1a and 2a, as it moves the code that they change
 - [ ] 3b, helpers of the extensions in place of copies: J10
 - [ ] 3c, home page and a launcher to try in the browser: L18, L9
 - [ ] 3d, a check without Hammerspoon: M7, M8 with J11 and H8
-- Not planned: C9, C11, C18 to C24, D8, E6 to E9 and B11 are rare, or only a wrong extension causes them: fix one when it happens. C16: look on screen first. C17 and C25 go away with J4 and J2. Also N7, N13 and all that the page marks as later.
-- Q: Do tasks replace `shell.commands` (N3)?
-  - why: there are two ways to write a command line of your own, with different rules for questions and quotes. Your entries would have to move; `shell.lists` stays
-  - options: yes, with a message that shows the new form | keep both
-  - proposed: yes, with a message that shows the new form
-- Q: Does a command count as used if you leave its question (N5)?
-  - why: it does today, so a question that you cancel moves the row up in the list
-  - options: only what ran | also what was left
-  - proposed: only what ran
-- Q: Do you use `shift+cmd+k`, which hands the typed text to a command (N6)?
-  - why: it is the fourth way for a text to reach a command, and about 35 lines serve it alone
-  - options: keep | remove
-  - proposed: keep, if you use it
-- Q: May "What a command requires" move into another page, and "How it works" become the last page of Use (N9, L17)?
-  - why: with recipes and help by symptom, users need the two less. You placed them on purpose
-  - options: both | leave them
-  - proposed: both, after L3 and L4
-- Q: Do you want settings for one Mac only, as a block for its name in `settings.json` (H6, N12)?
-  - why: one different setting would need no profile, but it changes how settings are read
-  - options: yes | no
-  - proposed: yes, only for the name of the Mac
-- Q: Should files learn from use (F8, N14)?
-  - why: the file of every day comes first, but the rule "a search keeps its order" gets an exception
-  - options: yes, as a setting | no
-  - proposed: yes, as a setting
+- Not planned: C9, C11, C18 to C24, D8, E6 to E9 and B11 are rare, or only a wrong extension causes them: fix one when it happens. C16: look on screen first. C17 and C25 go away with J4 and J2. Also N7, N13, H6 and all that the page marks as later.
 
 #### One page for each plugin
 done when: each plugin that a person uses has a generated page, and the pages in `docs/` hold nothing that belongs to one plugin

@@ -2417,3 +2417,11 @@ Owner asked for reviews by several models, and then "fix a1 to a5" and all of pa
 Owner: "bring this document into devdocs. i.e. integrate it there". The points are in `devdocs/reviews-2027-01-02.md`; the three batches and the open questions are an item of the roadmap, as todos live only there.
 - The full reports of the reviewers stay out of the repository: they are working notes, and the page has all their points.
 - Decided with the batches: N1, N2, N4, N8, N10, N11 and N15, listed on the page.
+
+## [2027-01-02] decision | The six open questions of the reviews (owner)
+- Tasks replace `shell.commands` (N3), with a message that shows the new form of an old entry. One way to write a command line, and it is VS Code's.
+- A command counts as used only when it ran (N5): "only what ran. but make it configurable if cheap".
+- `shift+cmd+k` stays (N6).
+- Files learn from use, as a setting (N14). It is an exception to the rule that a search keeps its order.
+- "What a command requires" and "How it works" move to less prominent places (N9).
+- No settings for one Mac only (N12).
