@@ -45,7 +45,7 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
 
     it("loads what each of them brings, without a problem", () => {
         const { problems, service } = launcher()
-        assert.deepEqual([...new Set(service.withPlugin().map(({ name }) => name))], ["MediaStack", "Timers", "WiiM"])
+        assert.deepEqual([...new Set(service.withPlugin().map(({ name }) => name))], ["MediaStack", "ScreenEffects", "Timers", "WiiM"])
         assert.deepEqual(problems, [])
     })
 
@@ -93,6 +93,36 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
         await settle()
         spoons.Timers.startTimer = startTimer
         assert.deepEqual(given, ["4 min tea"])
+    })
+
+    it("asks for the text of a banner from the action of the Spoon, and takes a typed text or a preset", async () => {
+        const { kernel, host, problems } = launcher({ "screeneffects.banners": ["Cheers", "Ship it"] })
+        const given = []
+        const { play } = spoons.ScreenEffects
+        spoons.ScreenEffects.play = (...args) => { given.push(args) }
+        const ask = async () => {
+            kernel.enter({ picker: "spoons" })
+            await settle()
+            await host.type("banner")
+            await settle()
+            assert.equal(host.labels()[0], "ScreenEffects: Banner…")
+            await host.pick(0)
+            await settle()
+            assert.deepEqual([host.visible, host.labels()], [true, ["Cheers", "Ship it"]])
+        }
+        try {
+            await ask()
+            await host.pick(1)
+            await settle()
+            assert.equal(host.visible, false)
+            await ask()
+            await host.type("Bye Anna")
+            await settle()
+            await host.pick(0)
+            await settle()
+        } finally { spoons.ScreenEffects.play = play }
+        assert.deepEqual(given, [["banner", { text: "Ship it" }], ["banner", { text: "Bye Anna" }]])
+        assert.deepEqual([problems, host.alerts], [[], []])
     })
 
     it("draws the launcher's list with RichChooser, in each of its layouts and with each of its own themes", () => {

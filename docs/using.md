@@ -745,6 +745,14 @@ Confetti, fireworks, weather and more come from the Spoon [ScreenEffects](https:
 ] } }
 ```
 
+**ScreenEffects: Banner…** asks what the banner says. Type a text, or pick a preset. The presets are the setting `screeneffects.banners`:
+
+```json
+"screeneffects.banners": ["Happy Birthday", "Well done", "Ship it"]
+```
+
+For a key that always shows the same text, give it: `{ "command": "screeneffects.banner", "args": { "text": "Ship it" } }`.
+
 ### More Spoons
 
 **Find Spoons** lists the Spoons that others have made. A pick opens the page of one. [Read its code before you load it](configuration.md#find-a-spoon).
