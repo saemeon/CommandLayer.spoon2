@@ -2192,3 +2192,9 @@ Changes "Dropped: profiles (one was in use)" of 2026-12-28. Owner: "people can s
 - `host/profiles.js` decides which file counts, behind `readUserFile`, `writeUserFile` and `userPath`. Plugins do not see it.
 - Which one is active is in `hs.userdefaults`, so that each Mac has its own and no file has to be ignored by git.
 - Left out: a profile for a folder (the launcher has no open one), export, icons, and a history of what was used for each profile.
+
+## [2027-01-02] done | Profiles like Raycast, Alfred, Spotlight and VS Code (0.166.0)
+Owner: "build for me 2 profiles, one Alfred and one Raycast. Maybe there's even more". New Profile… has a field "Look and keys of". What it changes is in `lib/liketools.js`, from the manuals of the tools.
+- It goes over what the profile starts from and does not replace it, so a person's links, folders and keys stay. That is also why a copy of Default is now the first choice.
+- `space` for files and the right arrow for actions, as in Alfred, are not possible: the kernel keeps both keys for the search field. Picking a row with `cmd+1` to `cmd+9` has no command yet.
+- LaunchBar is left out: its public pages do not name its default keys.
