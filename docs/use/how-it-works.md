@@ -131,7 +131,7 @@ All of this happens again when you save one of your JSON files. A changed plugin
 - The launcher opens with the first list, which is `quickOpen.defaultPicker`.
 - In the first list, a text that starts with a prefix shows the list of that prefix. If several lists fit, the longest prefix wins. A command can have a prefix too. It counts only if no list fits, and the longest wins there too.
 - A list that an item opens, the commands on an item and a question are each one level. `escape` goes back one level. A click on another app closes everything.
-- If you close the first list without a pick, your text is there again for 90 seconds (`quickOpen.preserveInput`).
+- If you close the first list without a pick, your text is there again for 90 seconds (`quickOpen.preserveInput`). This is also so if you click on another app from the commands on an item.
 - While the launcher is open, it keeps what it knows about your Mac. It reads a context key when it first needs it, and again only when a command changes or requires it. It reads a fact about an item for each item.
 
 ## Finding
@@ -208,7 +208,9 @@ flowchart TD
 
 **The launcher closes before the command runs.** A command or an item can keep it open with `after`: `stay`, or `back` for one level up.
 
-**If something fails**, while it asks or while it runs, you read why in an alert. Closing the launcher does not stop a command that runs or waits.
+**If something fails**, while it asks or while it runs, you read why in an alert. Closing the launcher does not stop a command that runs or waits. A command that still finds out what it works on, or what to ask you, does not run then.
+
+**If two commands ask at the same time**, the second question comes after the first is answered or left.
 
 A command can run others. `runCommands` runs several, one after the other, and stops at the first that fails. An item that one gives back, such as a new file, goes to the next one if that takes such an item. If the next one cannot use it, the sequence stops.
 

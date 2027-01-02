@@ -177,7 +177,7 @@ describe("the list of the real RichChooser", { skip: skip || (fs.existsSync(FAKE
         } finally { delete /** @type {any} */ (globalThis).hs }
     })
 
-    it("ticks rows with return and stays open, in a list and in a question, which cmd+return answers", async () => {
+    it("ticks rows with return and stays open, in a list, and in a question with a key, where return answers", async () => {
         const world = require(FAKE).install()
         world.modifiers = []
         try {
@@ -208,9 +208,9 @@ describe("the list of the real RichChooser", { skip: skip || (fs.existsSync(FAKE
             kernel.executeCommand("s.copy")
             await tick()
             await press("down")
-            await press("return")
-            assert.equal(ticks(), 1)
-            world.modifiers = ["cmd"]
+            kernel.press("shift+cmd+s")
+            await tick()
+            assert.deepEqual([ticks(), world.native.isVisible], [1, true])
             await press("return")
             assert.deepEqual([ran, kernel.isOpen(), problems, world.errors], [[["b"]], false, [], []])
             spoon.shutdown()

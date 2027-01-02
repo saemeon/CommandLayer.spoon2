@@ -16,7 +16,9 @@ With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugi
 
 `escape`, or `cmd+shift+s` again, takes the checkboxes away and forgets what you selected.
 
-A question that takes several answers, such as which apps to quit, has the checkboxes from the start. There `cmd+return` is the answer: all that you selected, or the highlighted row if you selected none.
+After a command ran on the rows that you selected, they are no longer selected.
+
+In a question that takes several answers, such as which apps to quit, `return` answers with the highlighted row. To answer with several, press `cmd+shift+s` on each. The checkboxes appear with the first one, and `return` or a click then answers with all that you selected.
 
 The checkboxes need the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.27 or newer. Without it, a selected row has a ✓, and the list closes and opens again at each one.
 

@@ -126,6 +126,7 @@ describe("snippets of the person's own", () => {
             return made.host.labels()
         }
         assert.deepEqual(await labels("/x/a.js"), ["No snippet for this file"])
+        await made.host.escape()
         assert.deepEqual(await labels("/x/a b.md"), ["Link"])
         await made.host.pick("Link")
         await made.wait()

@@ -230,7 +230,7 @@ Every row is an item. `label` is required.
 | `alwaysShow` | Kept whatever is typed, after the matching rows. |
 | `completion` | What the text typed for its source can be completed to, such as `~/Documents/` for `~/Doc`. Tab does it, if the text begins the same. |
 | `first` | On a row of a `search` source: above the matching rows, for a row the user asked for by its prefix. |
-| `enabled: false` | Shown faded; picking it does nothing. |
+| `enabled: false` | Shown faded; picking it does nothing, and the key of a command does not take it. |
 | `when` | The row is shown only while the clause holds. |
 | `section` | A heading for this row and those after it with the same one. The sections keep the order the source gives them, and the ranker orders the rows inside one. Ordered by what is typed, the rows have none. A picker's `sections` set it too. The chooser draws no headings and names the section on its first row; another presenter can draw them. |
 | `value` | In a question: the answer, in place of the row. |
@@ -335,10 +335,10 @@ A picked row runs its `command` or opens its `picker`. A row with neither opens 
 when a command takes its kind; otherwise the pick does nothing.
 
 `quickOpen.toggleSelectionMode` begins the selection mode of a list, or ends it and forgets what was selected. In it a pick selects the row or takes it out, and runs nothing. `escape` ends it too.
-A question with `canPickMany` begins in this mode and stays in it, unless it takes a `text`; there return with any modifier is the answer: what was selected, or the highlighted row.
+In a question with `canPickMany`, it selects the highlighted row and goes on to the next, as `quickOpen.toggleSelection` does. A pick is the answer there: what was selected, or the picked row. A question that takes a `text` has one answer.
 `quickOpen.toggleSelection` selects the highlighted row, goes on to the next, and begins the mode. The context key `isSelecting` is true in it. A presenter with `keysOnly` has no such mode, and a question in it takes one answer.
 
-Selected rows belong to the level and go with it. They stay while the text changes, and
+Selected rows belong to the level and go with it. They stay while the text changes, until a command got them, and
 they stand in the place of the highlighted row for `quickOpen.showActions`, for a key and for return with a modifier, which opens the
 commands on them if it has no command of its own. A command has to take each of them, by its `when` too. A source with the mode `actions` is for one item and is not asked.
 A row can be selected when a command takes several of it, or when the question does. In a command with `current`, several items that
@@ -468,7 +468,7 @@ and the value could run. `fillWhole` is for a text that is of no use half filled
 each; a question that is left runs nothing. A plugin asks in the middle of its work the same way:
 `cl.executeCommand("quickOpen.input", { placeholder, options, value })` resolves with the answer, or
 with undefined. `options` may be a function that gives them later. Without `options` it takes a text, and `value` is the one that stands in the field at first. Asked while a list stays open (`after: "stay"`, `shift+return`), it stands over the
-list, and the list comes back.
+list, and the list comes back. While another command asks, it waits until that one has its answers.
 
 ### Several commands
 
