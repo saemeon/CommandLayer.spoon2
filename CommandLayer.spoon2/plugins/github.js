@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # Your open pull requests, narrowed to one repository
+ * type pull requests
+ * press return
+ * type launcher
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `url`.

@@ -1,6 +1,13 @@
 /**
  * A task is a command that you write yourself, in `tasks.json`. The file has the form of [VS Code's](https://code.visualstudio.com/docs/debugtest/tasks), so a task from there works here.
  *
+ * ```launcher
+ * # Your own tasks are commands, here found by a word
+ * type run my task
+ * press return
+ * type site
+ * ```
+ *
  * ```jsonc
  * {
  *   "version": "2.0.0",

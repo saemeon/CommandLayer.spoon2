@@ -1,6 +1,13 @@
 /**
  * **Secrets** lists the names of what you keep in [Proton Pass](https://proton.me/pass), [1Password](https://1password.com), [Bitwarden](https://bitwarden.com) and the Keychain of this Mac, such as a token for GitLab. Return copies the secret. `cmd+k` has Insert, which pastes it into the app in front, and Show Value.
  *
+ * ```launcher
+ * # A secret is found by its name, and is never shown in the list
+ * type secrets
+ * press return
+ * type git
+ * ```
+ *
  * - **Proton Pass** needs its command line tool, which comes with a paid plan: `brew install proton-pass-cli`. The list then has a row to sign in, in the terminal and your browser. An entry with several secrets, such as a password and a hidden field, asks which one.
  * - **1Password** needs its app and its command line tool: `brew install 1password-cli`. In the app, turn on **Integrate with 1Password CLI** under Settings, Developer, and Touch ID under Settings, Security. The app then asks you, and not the launcher.
  * - **Bitwarden** needs its command line tool: `brew install bitwarden-cli`. The list has a row to sign in, in the terminal, and a row to unlock. It unlocks with Touch ID if Bitwarden's app allows that, and else asks for the master password. The tool shows what it last fetched, which it does after each unlock.

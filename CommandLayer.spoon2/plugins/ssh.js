@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # Connect asks for a host of your ssh config
+ * type ssh connect
+ * press return
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `sshHost` (with `host`).

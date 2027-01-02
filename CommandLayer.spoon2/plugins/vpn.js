@@ -1,6 +1,13 @@
 /**
  * **VPN Connections** lists the VPN connections of this Mac, with the connected ones first. Pick one to connect it, or to disconnect it when it is connected. The launcher then waits and tells you what came of it.
  *
+ * ```launcher
+ * # A VPN is connected from a list
+ * type vpn
+ * press return
+ * press down
+ * ```
+ *
  * | Connection | In the list |
  * | --- | --- |
  * | L2TP and Cisco IPSec, made in System Settings | yes |

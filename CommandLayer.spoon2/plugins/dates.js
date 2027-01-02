@@ -1,6 +1,11 @@
 /**
  * Type a question about dates in the first list, and the answer is a row. Type the whole phrase; capitals do not matter.
  *
+ * ```launcher
+ * # A question about dates has its answer as a row
+ * type days until 24 december
+ * ```
+ *
  * | Type | Answer |
  * | --- | --- |
  * | `today + 30 days`, `1 march 2027 - 2 weeks`, `now + 90 min` | The date, or the date and time. Days, weeks, months and years, also several: `today + 1 month - 3 days` |

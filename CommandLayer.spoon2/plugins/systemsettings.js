@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # A page of System Settings is found by its name
+ * type system settings
+ * press return
+ * type screen
+ * ```
+ *
  * ## Changelog
  *
  * - 0.1.1 (2027-01-02): The pages for the battery and for headphones have names that people know.

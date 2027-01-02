@@ -1,4 +1,12 @@
 /**
+ * ```launcher
+ * # A paired device is connected from a list
+ * type bluetooth
+ * press return
+ * press down
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `bluetoothDevice` (with `connected`).

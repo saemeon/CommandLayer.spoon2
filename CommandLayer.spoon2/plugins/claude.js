@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # The running sessions of Claude Code, those that wait for you first
+ * type claude sessions
+ * press return
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `claudeSession` (with `path`, `app`).

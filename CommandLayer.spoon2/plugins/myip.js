@@ -1,6 +1,11 @@
 /**
  * "Copy Local IP Address" copies the address of this Mac in your own network. "Copy Public IP Address" copies the one that websites see. For that it asks [ipify](https://www.ipify.org), and only when you pick it. `myip.service` names another website.
  *
+ * ```launcher
+ * # The address of this Mac is copied with a command
+ * type ip address
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - `myip.copyLocal`, `myip.copyPublic`, which asks `myip.service`.

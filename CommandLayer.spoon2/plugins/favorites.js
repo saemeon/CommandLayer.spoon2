@@ -1,4 +1,9 @@
 /**
+ * ```launcher
+ * # The favorites are at the top of the first list
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Context keys: `isFavorite`, `canBeFavorite`.

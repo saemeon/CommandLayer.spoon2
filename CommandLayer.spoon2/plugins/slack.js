@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # A channel or a person is found by name
+ * type slack
+ * press return
+ * type da
+ * ```
+ *
  * ## Before you start
  *
  * Slack gives a token only to an app, so you make a small one for yourself:

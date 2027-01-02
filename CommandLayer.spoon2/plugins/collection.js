@@ -1,6 +1,13 @@
 /**
  * "Add to Collection" is under `cmd+k` on any file or folder, and the list stays open for the next one. In Finder it takes what is selected. **Collection** shows what you collected, from as many folders as you like.
  *
+ * ```launcher
+ * # One action runs on files from three folders
+ * type collection
+ * press return
+ * press return
+ * ```
+ *
  * - Pick "All 3 Items" and then an action, such as Copy, Compress, Move to…, Send by Email or Make Smaller. It runs on all of them, as on a selection of several files in Finder. An action that is for one file, such as Open in Terminal, takes the first. Compress takes files of one folder only.
  * - "Remove from Collection" takes one out, and "Clear Collection" all. The files stay where they are.
  * - A file that was moved or deleted leaves the collection. So after Move to… it is empty.

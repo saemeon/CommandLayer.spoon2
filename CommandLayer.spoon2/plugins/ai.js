@@ -1,6 +1,13 @@
 /**
  * "AI: Ask" asks for a question and passes it on. "Ask about Selected Text…" asks about the selected text, with one of the questions on a list or your own. Typed text that finds nothing can go to an AI too. Both ask Claude, until you [choose another service](#the-service-and-the-questions) or change the list of questions. "Claude: Ask", "ChatGPT: Ask", "Gemini: Ask" and "Perplexity: Ask" each ask that one.
  *
+ * ```launcher
+ * # A question about the selected text is picked from a list
+ * type ask about
+ * press return
+ * press down
+ * ```
+ *
  * - **Claude** opens in its app with the question filled in, and you send it. Without the app, or with `"claude.openIn": "terminal"`, Claude Code answers in your terminal. **Claude Sessions** lists the sessions of Claude Code that run.
  * - **ChatGPT** and **Perplexity** open in the browser. The question is part of the address, so the browser's history keeps it, and the page decides whether it waits for you to send it. A question too long for an address is copied, and you paste it.
  * - **Gemini** takes no question in its address: the question is copied, and you paste it into the page.

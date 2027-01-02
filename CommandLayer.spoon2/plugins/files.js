@@ -1,6 +1,14 @@
 /**
  * `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
  *
+ * ```launcher
+ * # Files are found by name
+ * type files
+ * press return
+ * type report
+ * press down
+ * ```
+ *
  * **Folders** finds folders only, by name or by a path. The folder with that very name comes first, and one near your home folder before one deep down.
  *
  * "Show Newest in Folder" lists what is in a folder by date: what was changed last comes first. It takes the folder in front in Finder, and it is under `cmd+k` on any folder. To see every typed path in this order, set `"files.folderOrder": "date"`.

@@ -7,7 +7,7 @@ const hostModule = require("../../CommandLayer.spoon2/host/index.js")
 const kernelModule = require("../../CommandLayer.spoon2/core/kernel.js")
 const { seat, giveVoice } = require("../person.js")
 const { handsAt, editor: makeEditor } = require("./hands.js")
-const checks = { ...require("./checks.js"), ...require("./keys.js") }
+const realHands = require("./realhands.js")
 
 // What leaves the launcher: another app, the clipboard, a window. Where a check does not load the
 // plugin, these only note what they were given.
@@ -59,7 +59,64 @@ function launch(plugins, { settings = {}, runs = [], files: own = {} } = {}) {
     }
     load()
 
-    return { host, kernel, load, editor, ...handsAt({ host, kernel }, sleep), row: rowOf(host) }
+    return { host, kernel, load, editor, ...handsAt({ host, kernel }, sleep, until), row: rowOf(host), stop: () => kernel.stop() }
+}
+
+/**
+ * The same with its window and real keys: the Spoon as `init.js` starts it, with its hotkeys, a
+ * folder of its own and only the named plugins. What is pasted goes to the file in TextEdit.
+ * @param {any} editor
+ * @param {() => void} check Throws when the person has stopped the run
+ * @param {string[]} plugins
+ * @param {{ settings?: Record<string, any>, runs?: string[], files?: Record<string, string>, keybindings?: any[] }} [options]
+ */
+function launchReal(editor, check, plugins, { settings = {}, runs = [], files: own = {}, keybindings = [] } = {}) {
+    const spoon = require("../../CommandLayer.spoon2/init.js")
+    /** @type {any} */
+    let host = null
+    /** @type {any} */
+    let kernel = null
+    const create = { host: hostModule.create, kernel: kernelModule.create }
+    hostModule.create = (given) => {
+        host = harmless(create.host(given))
+        // Alt+space belongs to the person's own launcher.
+        const written = { "settings.json": JSON.stringify(settings), "keybindings.json": JSON.stringify([{ key: "alt+space", command: "-quickOpen" }, ...keybindings]), ...own }
+        for (const [name, text] of Object.entries(written)) host.writeUserFile(name, text)
+        host.alerts = []
+        host.alert = (text) => { host.alerts.push(text) }
+        host.labels = () => host.view.rows.map(({ label }) => label)
+        // No plugin comes by itself: neither those of the Spoon's folder nor those of other Spoons.
+        host.spoons = { ...host.spoons, withPlugin: () => [] }
+        const { list } = host.fs
+        host.fs = { ...host.fs, list: (path) => path.endsWith("/CommandLayer.spoon2/plugins") ? [] : list(path) }
+        for (const presenter of [host.presenter, ...Object.values(host.presenters)]) watchPresenter(host, presenter)
+        spoon.plugins = factoriesOf(host, [...new Set([...plugins, "richchooser", "keypanel", "system"])], [...runs, "system.paste"], editor)
+        return host
+    }
+    kernelModule.create = (...given) => kernel = create.kernel(...given)
+    spoon.userDir = `${ROOT}/user-${++launches}`
+    try {
+        spoon.start()
+    } finally {
+        hostModule.create = create.host
+        kernelModule.create = create.kernel
+    }
+    if (host.alerts.length) { spoon.stop(); throw new Error(host.alerts.join("; ")) }
+    // The Spoon reads a changed file by itself, a moment later.
+    return { host, kernel, load: () => sleep(1.5), editor, ...realHands.handsAt({ kernel }, { sleep, until, check, editor }), row: rowOf(host), stop: () => spoon.stop() }
+}
+
+/** Notes what a window is given, and lets it draw. */
+function watchPresenter(host, presenter) {
+    const notes = {
+        show: (view) => { host.view = view; host.shownBy = presenter },
+        update: (view) => { host.view = view },
+        preview: (content) => { host.previewed = content },
+    }
+    for (const [name, note] of Object.entries(notes)) {
+        const does = presenter[name]
+        if (does) presenter[name] = (...given) => { note(...given); return does.apply(presenter, given) }
+    }
 }
 
 /** Waits for a row by its label. */
@@ -95,23 +152,63 @@ const mac = hostModule.create({ version: "test", userDir: `${ROOT}/user` })
 /** A check that cannot run on this Mac says why, and counts neither as passed nor as failed. */
 const needs = (what, isThere = mac.hasProgram(what)) => { if (!isThere) throw new Skipped(`needs ${what}`) }
 
-async function run() {
-    const only = JSON.parse(hs.fs.read(`${ROOT}/only.json`))
+/** What the runner asks for: the word of a name, and whether with real keys. */
+const asked = JSON.parse(hs.fs.read(`${ROOT}/asked.json`))
+
+/**
+ * Runs the checks that are asked for, one after the other.
+ * @param {Record<string, (tools: any) => Promise<void>>} checks
+ * @param {(...given: any[]) => any} launcher
+ */
+async function runAll(checks, launcher) {
     const results = []
-    for (const [name, check] of Object.entries(checks).filter(([each]) => each.includes(only))) {
+    let stopped = ""
+    for (const [name, check] of Object.entries(checks).filter(([each]) => each.includes(asked.only))) {
         const started = Date.now()
+        /** @type {{ stop: () => void }[]} */
         const open = []
         let error = ""
-        let skipped = ""
+        let skipped = stopped
         try {
-            await check({ launch: (...given) => { const made = launch(...given); open.push(made.kernel); return made }, until, needs, mac, files, root: ROOT })
+            if (!stopped) await check({ launch: (...given) => { const made = launcher(...given); open.push(made); return made }, until, needs, mac, files, root: ROOT })
         } catch (thrown) {
-            if (thrown instanceof Skipped) skipped = thrown.message
+            if (thrown instanceof realHands.Stopped) skipped = stopped = `stopped: ${thrown.message}`
+            else if (thrown instanceof Skipped) skipped = thrown.message
             else error = String(thrown?.message ?? thrown)
         }
-        for (const kernel of open) kernel.stop()
+        for (const each of open) each.stop()
         results.push({ name, ms: Date.now() - started, error, skipped })
     }
+    return results
+}
+
+/** Runs the checks on keys with real ones, if the person at this Mac allows it now. */
+async function runWithRealKeys() {
+    if (!mac.permissions.granted("accessibility")) throw new Error("macOS does not let Hammerspoon press keys")
+    if (!await realHands.mayTakeKeyboard()) throw new Error("not allowed in the dialog, so no key was pressed")
+    let isStopped = false
+    const check = () => { if (isStopped || hs.fs.exists(`${ROOT}/stop`)) throw new realHands.Stopped("by the person") }
+    const stopKey = hs.hotkey.bind(["ctrl", "alt"], "escape", () => { isStopped = true })
+    const front = hs.application.frontmost()
+    const copied = hs.pasteboard.readItems()
+    const count = hs.pasteboard.changeCount
+    const editor = realHands.textEdit(`${files}/command layer checks.txt`, { sleep, until, exec: mac.exec, check })
+    try {
+        await editor.open()
+        return await runAll({ ...require("./keys.js"), ...require("./realkeys.js") }, (...given) => launchReal(editor, check, ...given))
+    } finally {
+        await editor.close()
+        // What cannot be written back is not cleared either.
+        if (copied.length && hs.pasteboard.changeCount !== count) hs.pasteboard.writeItems(copied)
+        stopKey?.destroy()
+        if (front?.pid !== hs.appinfo.pid) front?.activate()
+        hs.ui.alert("The checks of Command Layer are done. The keyboard is yours.").duration(3).show()
+    }
+}
+
+async function run() {
+    const results = await (asked.keys ? runWithRealKeys() : runAll({ ...require("./checks.js"), ...require("./keys.js") }, launch))
+        .catch((error) => [{ name: "the run", ms: 0, error: String(error?.message ?? error), skipped: "" }])
     hs.fs.write(`${ROOT}/part.json`, JSON.stringify(results))
     // The runner looks for the file, so it is there only once it is whole.
     hs.fs.move(`${ROOT}/part.json`, `${ROOT}/result.json`)

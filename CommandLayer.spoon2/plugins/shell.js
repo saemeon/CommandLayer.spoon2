@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # After a word of your own, here papers, the lines that a command prints are rows
+ * type papers bees
+ * press down
+ * ```
+ *
  * ```json
  * "shell.commands": [
  *     { "title": "Flush DNS", "cmd": "dscacheutil -flushcache" },

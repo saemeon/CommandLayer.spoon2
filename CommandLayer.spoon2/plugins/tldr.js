@@ -1,4 +1,12 @@
 /**
+ * ```launcher
+ * # Examples for a command line tool, ready to copy
+ * type tldr
+ * press return
+ * type tar
+ * press return
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `tldrPage`.

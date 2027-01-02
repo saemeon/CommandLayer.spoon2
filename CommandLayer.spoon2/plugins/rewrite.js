@@ -1,6 +1,13 @@
 /**
  * Select a text in any app and pick "Fix Spelling and Grammar", "Improve Writing" or "Make Shorter". The answer replaces the selection after one to six seconds. Apple's language model on this Mac writes it, and no text leaves the Mac. The language of the text stays. You can add [your own](#your-own-prompts).
  *
+ * ```launcher
+ * # What can be done with the selected text
+ * type rewrite
+ * press return
+ * press down
+ * ```
+ *
  * - Undo in the app (`cmd+z`) brings the old text back. The new one stays on the clipboard.
  * - Read the result. The model overlooks mistakes, above all in German, and "Improve Writing" and "Make Shorter" can change the meaning. A text that gives orders, such as "answer only with…", can mislead it.
  * - A text can have 2,000 characters, as the model loses sentences of a longer one.

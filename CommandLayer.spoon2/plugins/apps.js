@@ -1,6 +1,12 @@
 /**
  * These commands take the app in front. `cmd+k` on an app that runs has them too.
  *
+ * ```launcher
+ * # What can be done with an app is under cmd+k
+ * type notes
+ * press cmd+k
+ * ```
+ *
  * - "Quit" and "Restart" let the app ask to save. Restart opens it again once it has quit. After 30 seconds without that it leaves the app as it is.
  * - "Force Quit" does not ask the app, so anything unsaved is lost.
  * - "Hide" hides its windows, and "Hide Others" those of all other apps.

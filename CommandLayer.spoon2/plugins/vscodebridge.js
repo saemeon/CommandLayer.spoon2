@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # A typed text is looked for in VS Code, in its files or as the name of one
+ * type readme
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Context keys: `vscodeBridge`.

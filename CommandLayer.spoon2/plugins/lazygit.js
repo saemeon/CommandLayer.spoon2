@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # Open in lazygit asks for a project
+ * type lazygit
+ * press return
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - `lazygit.open` with `{ folder }` (an item with `path`).

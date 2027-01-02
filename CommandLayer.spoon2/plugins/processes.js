@@ -1,6 +1,13 @@
 /**
  * **Ports** lists the ports that your programs listen on. Pick one to quit its program or to open it in the browser.
  *
+ * ```launcher
+ * # The programs that use a port are found by its number
+ * type ports
+ * press return
+ * type 300
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `process` (with `pid`, and `port` in the list of ports).

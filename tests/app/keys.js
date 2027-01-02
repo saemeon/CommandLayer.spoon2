@@ -1,5 +1,5 @@
-// What the keys do in the launcher with the real Mac behind it, each by its name. The hands
-// (`hands.js`) press no real key, so how the window looks and where the focus is stays for the eye.
+// What the keys do in the launcher with the real Mac behind it, each by its name. In
+// `npm run test:app` the hands (`hands.js`) press no real key; in `npm run test:keys` they do.
 
 "use strict"
 
@@ -28,7 +28,7 @@ module.exports = {
 
     "keys: Copy takes all of a long selected text": async ({ launch, until }) => {
         const { host, open, type, press, editor } = launch(["workbench", "selection"], { runs: ["selection.copy"] })
-        editor.write("0123456789".repeat(150))
+        await editor.write("0123456789".repeat(150))
         await open({ query: "" })
         await type("selection: copy")
         await until("the command", () => onTop(host, "copy"))
@@ -101,7 +101,7 @@ module.exports = {
         await until("the action", () => onTop(host, "add to favorites"))
         await press("return")
         await until("the setting", () => host.readUserFile("settings.json").includes("text.count"))
-        load()
+        await load()
         await open({ query: "" })
         await until("the favorite on top", () => onTop(host, "count words"))
     },
@@ -119,7 +119,7 @@ module.exports = {
         await type("zebra")
         await press("return")
         await until("the setting", () => host.readUserFile("settings.json").includes("zebra"))
-        load()
+        await load()
         await open({ query: "" })
         await type("zebra")
         await until("the command by its word", () => onTop(host, "count words"))
@@ -160,18 +160,14 @@ module.exports = {
     },
 
     "keys: a command with two questions gets both answers": async ({ launch, until }) => {
-        const { host, open, type, press } = launch(["workbench", "shell", "form"], {
+        const { host, open, type, press, fillForm } = launch(["workbench", "shell", "form"], {
             runs: ["shell.run", "form.open"], settings: { "shell.commands": [{ title: "Greet Them", cmd: "echo ${input:First}-${input:Second}" }] },
         })
         await open({ query: "" })
         await type("greet")
         await until("the command", () => onTop(host, "greet them"))
         await press("return")
-        for (const [question, answer] of [["First", "Ada"], ["Second", "Bob"]]) {
-            await until(`the question ${question}`, () => host.view.placeholder.includes(question))
-            await type(answer)
-            await press("return")
-        }
+        await fillForm({ First: "Ada", Second: "Bob" })
         await until("the answer", () => host.alerts.includes("Greet Them: Ada-Bob"))
     },
 
@@ -179,7 +175,7 @@ module.exports = {
         const { host, open, type, press, editor } = launch(["workbench", "selection", "snippets"], {
             runs: ["snippets.insert"], files: { "snippets/mine.code-snippets": JSON.stringify({ "Around It": { body: "<<${TM_SELECTED_TEXT}>>" } }) },
         })
-        editor.write("one two three", [4, 7])
+        await editor.write("one two three", [4, 7])
         await open({ query: "" })
         await type("around it")
         await until("the snippet", () => onTop(host, "around it"))
@@ -200,13 +196,13 @@ module.exports = {
             await until(form, () => onTop(host, form))
             await press("return")
         }
-        editor.write("one two three", [4, 7])
+        await editor.write("one two three", [4, 7])
         await run("change case", "upper")
         await until("TWO", () => editor.read() === "one TWO three")
-        editor.write("a b")
+        await editor.write("a b")
         await run("encode or decode", "base64")
         await until("the Base64", () => editor.read() === "YSBi")
-        editor.write("id: ", [4, 4])
+        await editor.write("id: ", [4, 4])
         await run("paste uuid")
         await until("the id", () => /^id: [0-9a-f]{8}-[0-9a-f-]{27}$/.test(editor.read()))
     },
@@ -214,7 +210,7 @@ module.exports = {
     "keys: Format JSON changes the selected text": async ({ launch, until, needs }) => {
         needs("jq")
         const { host, open, type, press, editor } = launch(["workbench", "selection", "text"], { runs: ["text.formatJson"] })
-        editor.write('{"a":1}')
+        await editor.write('{"a":1}')
         await open({ query: "" })
         await type("format json")
         await until("the command", () => onTop(host, "format json"))

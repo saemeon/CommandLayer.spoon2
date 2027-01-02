@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # A question mark shows every list, with its prefix if it has one
+ * type ?
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `picker`.

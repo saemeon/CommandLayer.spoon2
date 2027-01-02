@@ -98,7 +98,8 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
 - [x] the pages are made for the website and not stored, a Spoon brings its own text, and a page lists the Spoons of awesome-hs2 with what each brings to the launcher
 - [ ] the owner has looked at the pictures of Calculator, Git and Emoji (owner)
 - [ ] the owner has looked at the page Extensions, and at the website after the push: Spoons2 first, then this one (owner)
-- [ ] examples for more plugins, and a still picture on the cards of the overview
+- [x] examples for the plugins that have something to show in the list
+- [ ] a still picture on the cards of the overview
 - [x] the texts about one plugin move out of the two guides
 - [x] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
 - [x] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
@@ -135,7 +136,7 @@ The helpers and 43 checks are built (`npm run test:app`, `docs/plugin-reference.
 script or a Node test shows is out of the lists below. What a script can do with real keys in the real window ends with "(keys)".
 The rest needs a person: a device, an account, a voice, a question of macOS, or an eye. Since 2027-01-02 the checks have hands and a
 voice without a keyboard or a microphone (`tests/app/hands.js`, `giveVoice` in `tests/person.js`), so "(keys)" is only what the window shows.
-- [ ] the checks marked "(keys)", at a time that the owner chooses
+- [ ] the first run of `npm run test:keys`, which asks in a dialog first; then what it shows is taken off the lists below (owner)
 - [ ] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
 #### New Terminal in VS Code does nothing

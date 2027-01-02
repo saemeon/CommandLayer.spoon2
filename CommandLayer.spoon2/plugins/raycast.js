@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # Commands of Raycast are in the first list
+ * type raycast
+ * press down
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `raycastCommand`.

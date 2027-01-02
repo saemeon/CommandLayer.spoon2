@@ -1,4 +1,10 @@
 /**
+ * ```launcher
+ * # The tools and Pythons that uv has installed, with a newer version where there is one
+ * type uv
+ * press return
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `uvTool`, `uvPython`, `pythonPackage`.

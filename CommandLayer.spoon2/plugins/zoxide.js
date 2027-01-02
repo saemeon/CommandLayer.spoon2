@@ -1,4 +1,11 @@
 /**
+ * ```launcher
+ * # The folders that you visit most, narrowed by a word
+ * type zoxide
+ * press return
+ * type thesis
+ * ```
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `folder`.

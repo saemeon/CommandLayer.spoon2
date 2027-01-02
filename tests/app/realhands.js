@@ -1,0 +1,151 @@
+// Hands that press real keys in the launcher's real window, with the same functions as those of
+// `hands.js`. Only `npm run test:keys` uses them, after a person has allowed it in a dialog on this
+// Mac. There is no way around the dialog, and nothing of this is in the Spoon.
+//
+// What keeps the keys from going elsewhere: a file of the checks in TextEdit is in front for the
+// whole run, and before every letter it is looked up that it still is, and that the launcher has
+// the keyboard. If not, the run stops.
+/* global hs */
+
+"use strict"
+
+const TEXTEDIT = "com.apple.TextEdit"
+const ANSWER_SECONDS = 60
+const PAUSE = 0.05
+
+/** The run ends here, and no more keys are pressed. */
+class Stopped extends Error {}
+
+const own = () => hs.application.fromPID(hs.appinfo.pid)
+const focusedIn = (app) => app ? hs.ax.applicationElement(app)?.attributeValue("AXFocusedUIElement") ?? null : null
+const partsOf = (chord) => { const parts = chord.split("+"); return { key: /** @type {string} */ (parts.pop()), modifiers: parts } }
+
+/**
+ * Asks the person at this Mac. Return, escape and no answer all mean no.
+ * @returns {Promise<boolean>}
+ */
+function mayTakeKeyboard() {
+    return new Promise((resolve) => {
+        /** @type {HSUIDialog | null} */
+        let dialog = null
+        const timer = hs.timer.doAfter(ANSWER_SECONDS, () => { dialog?.close(); resolve(false) })
+        dialog = hs.ui.dialog("May the checks of Command Layer take the keyboard?")
+            .informativeText("They press real keys for about a minute. They write in a file of their own in TextEdit, and use the clipboard; what you copied last comes back, and a clipboard history keeps their texts.\n\nPlease do not type meanwhile. ctrl+alt+escape stops them, and so does a click on another app.")
+            .style("warning")
+            .buttons(["No", "Take the Keyboard"])
+            .onButton((index) => { timer.stop(); resolve(index === 1) })
+            .show()
+    })
+}
+
+/**
+ * The file in TextEdit, which the launcher reads the selection of and pastes into.
+ * @param {string} path
+ * @param {{ sleep: (seconds: number) => Promise<void>, until: Function, exec: Function, check: () => void }} tools
+ *   `check` throws when the person has stopped the run
+ */
+function textEdit(path, { sleep, until, exec, check }) {
+    const name = path.slice(path.lastIndexOf("/") + 1)
+    const isFront = () => {
+        const app = hs.application.frontmost()
+        return app?.bundleID === TEXTEDIT && Boolean(app.focusedWindow?.title?.startsWith(name.replace(/\.txt$/, "")))
+    }
+    const text = () => isFront() ? focusedIn(hs.application.frontmost()) : null
+    let isOpen = false
+    const press = async (modifiers, key) => {
+        check()
+        if (!isFront()) throw new Stopped("the file in TextEdit is not in front")
+        hs.eventtap.keyStroke(modifiers, key)
+        await sleep(0.3)
+    }
+    return {
+        isFront, press,
+        async open() {
+            await exec("/usr/bin/open", ["-b", TEXTEDIT, path])
+            await until("the file in TextEdit", text, 10)
+            isOpen = true
+        },
+        async write(given, [from, to] = [0, given.length]) {
+            check()
+            const field = text()
+            if (!field) throw new Stopped("the file in TextEdit is not in front")
+            field.setAttributeValue("AXValue", given)
+            field.setAttributeValue("AXSelectedTextRange", { location: from, length: to - from })
+            await until("the text in TextEdit", () => (field.attributeValue("AXSelectedText") ?? "") === given.slice(from, to))
+        },
+        read: () => text()?.attributeValue("AXValue") ?? "",
+        /** Closes the window of the file, and no other. TextEdit itself stays open. */
+        async close() {
+            if (!isOpen || !isFront()) return
+            // Saved first, so that TextEdit does not ask.
+            hs.eventtap.keyStroke(["cmd"], "s")
+            await sleep(0.5)
+            if (isFront()) hs.eventtap.keyStroke(["cmd"], "w")
+            await sleep(0.3)
+        },
+    }
+}
+
+/**
+ * @param {{ kernel: any }} launcher
+ * @param {{ sleep: (seconds: number) => Promise<void>, until: Function, check: () => void, editor: ReturnType<typeof textEdit> }} tools
+ */
+function handsAt({ kernel }, { sleep, until, check, editor }) {
+    const isReady = () => { check(); return kernel.isOpen() && editor.isFront() && focusedIn(own()) }
+    async function look() {
+        check()
+        if (!editor.isFront()) throw new Stopped("another app came in front")
+        await until("the keyboard in the launcher", isReady, 2)
+    }
+    const stroke = async (chord) => {
+        const { key, modifiers } = partsOf(chord)
+        hs.eventtap.keyStroke(modifiers, key)
+        await sleep(PAUSE)
+    }
+    return {
+        async open(request) {
+            if (kernel.isOpen()) kernel.hide()
+            kernel.enter(request)
+            await look()
+        },
+        field: () => focusedIn(own())?.attributeValue("AXValue"),
+        async type(text) {
+            for (const letter of text) {
+                await look()
+                hs.eventtap.keyStrokes(letter)
+            }
+            await sleep(PAUSE)
+        },
+        async press(chord) { await look(); await stroke(chord) },
+        /** A key that works everywhere. If nothing takes it, it ends in the file in TextEdit. */
+        async pressGlobal(chord) {
+            check()
+            if (!editor.isFront()) throw new Stopped("another app came in front")
+            await stroke(chord)
+        },
+        /** A modifier alone, by its key code. */
+        async tap(code, name) {
+            check()
+            hs.eventtap.makeKeyEventWithCode(code, true, [name])?.post()
+            await sleep(0.04)
+            hs.eventtap.makeKeyEventWithCode(code, false, [])?.post()
+            await sleep(0.06)
+        },
+        /** Fills the form of the launcher, a window of Hammerspoon. */
+        async fillForm(answers) {
+            const isForm = () => { check(); const app = hs.application.frontmost(); return app?.pid === hs.appinfo.pid && app.focusedWindow?.title === "Command Layer Form" }
+            const texts = Object.values(answers)
+            for (const [index, answer] of texts.entries()) {
+                await until("the form", isForm, 3)
+                // The page has its field a moment after its window.
+                await sleep(0.4)
+                if (!isForm()) throw new Stopped("the form lost the keyboard")
+                hs.eventtap.keyStrokes(answer)
+                await stroke(index === texts.length - 1 ? "return" : "tab")
+            }
+            await until("the focus back in TextEdit", editor.isFront, 3)
+        },
+    }
+}
+
+module.exports = { Stopped, mayTakeKeyboard, textEdit, handsAt }

@@ -1,4 +1,9 @@
 /**
+ * ```launcher
+ * # A page that is open in the browser has commands of its own
+ * type player
+ * ```
+ *
  * ## Changelog
  *
  * - 0.1.1 (2027-01-02): The code that makes an id from a name is shared with Tasks; nothing changes for you.

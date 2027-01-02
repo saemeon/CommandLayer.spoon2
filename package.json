@@ -19,7 +19,8 @@
     "docs": "node tools/generate-site.js",
     "template-updates": "node tools/check-template-updates.js",
     "test": "node --test \"tools/tests/*.test.js\" \"tests/*.test.js\"",
-    "test:app": "node tests/app/run.js"
+    "test:app": "node tests/app/run.js",
+    "test:keys": "node tests/app/run.js --keys"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
