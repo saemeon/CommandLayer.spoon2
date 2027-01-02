@@ -342,8 +342,7 @@ The key panels:
 - [ ] app icons on tiles look right (a picture made of the panel was grey with one)
 
 Apps, windows, dates and links (2027-01-01):
-- [ ] Restart on an app with unsaved work: the app asks first
-- [ ] Quit All but This: an app with unsaved work can still ask to save; Hide Others
+- [ ] Hide Others
 - [ ] Sleep Displays: they stay asleep. Toggle Hidden Files: Finder comes back with the change. Toggle Stage Manager works at once
 - [ ] Set Volume to…, also on a display whose volume macOS cannot change
 - [ ] after the update to macOS 27.3: the page that "Allow…" on the start page opens
@@ -364,7 +363,6 @@ Files, PDFs and links to commands (2027-01-01):
 - [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Extension on a command and on a list
 
 Rewriting, translating and small text tools (2027-01-01):
-- [ ] Fix Spelling and Grammar in Mail and a browser field: the suggestion is easy to read, return replaces the selection, and `cmd+z` brings the old text back
 - [ ] Fix Spelling and Grammar in a password field: nothing changes, and a message says so
 
 Your own files:
