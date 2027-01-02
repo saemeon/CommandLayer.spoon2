@@ -12,7 +12,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Wh
 ## In progress
 ## Todo
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
-- [ ] [Switch over from Hammerspoon 1](#switch-over-from-hammerspoon-1) (owner)
+- [ ] [Clean up after Hammerspoon 1](#clean-up-after-hammerspoon-1) (owner)
 ## Review
 - [ ] [Read the documentation and the website](#read-the-documentation-and-the-website) (owner)
 - [ ] [See it on screen](#see-it-on-screen) (owner)
@@ -308,16 +308,9 @@ All of this is built and tested by script. What a script can see is not in this 
 - [ ] Website: try two or three recipes with your own files. Each has to do what its page says.
 - [ ] after the next publication: `cmd+k` on the website finds a setting, and a copy button copies, in the owner's browser
 
-#### Switch over from Hammerspoon 1
-done when: Hammerspoon 1 is off for some days and nothing is missed (owner)
-Its scripts are ported to private files beside the launcher's, kept in the dotfiles, and on since 2026-12-28 on this Mac. Two
-apps must not hold the same keys, so the ported parts go off before Hammerspoon 1 runs again.
-- [ ] the keyboard layer: symbols with option, function keys with hyper, window mode, F3 for the display, control twice
-- [ ] `media ` shows the right states of the speaker, the TV and the server; then one harmless action of each
-- [ ] the volume keys, held too; the remote's keys, in the launcher, in YouTube and on another web page
-- [ ] the menu bar: keep awake with the lid closed, Volume Keys, Reload
-- [ ] on the Mac with the home server: the look for updates, an update, a restart and Plex at login, each once for real
-- [ ] the volume display over a full-screen app; it may need Hammerspoon 2 set to "Menu bar only" in its settings
+#### Clean up after Hammerspoon 1
+done when: Hammerspoon 1 is off every Mac (owner)
+The switch worked on this Mac (owner, 2027-01-02). Two apps must not hold the same keys, so the ported parts go off before Hammerspoon 1 runs again.
 - [ ] switch the other Mac over too; its Hammerspoon 1 uses the same dotfiles. The media control names the launcher's folder by this Mac's full path
 - [ ] when the launcher is finished: `hs2` off, by taking `hs.ipc.start()` out of the `init.js`
 - [ ] afterwards, on every Mac: the old scripts out of the dotfiles, and the app removed

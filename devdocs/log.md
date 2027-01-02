@@ -2707,3 +2707,7 @@ The owner answered them one by one.
 
 ## [2027-01-02] done | Old branches and worktrees are gone
 67 branches and 5 worktrees, all of them on `main` already. The list with their commits is in `tmp/cleanup-2027-01-02/`, which is not in git.
+
+## [2027-01-02] decision | The switch from Hammerspoon 1 is done on this Mac (owner)
+
+Hammerspoon 2 has replaced it here. The owner typed the symbols of the keyboard layer, and takes small faults as they come. The window mode, `F3`, the media keys, the menu bar and the home server were not gone through one by one, so a fault there can be an old one. What is left is in `ROADMAP.md`, "Clean up after Hammerspoon 1".
