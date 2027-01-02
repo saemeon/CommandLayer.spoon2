@@ -1,3 +1,21 @@
+/**
+ * These commands take the app in front. `cmd+k` on an app that runs has them too.
+ *
+ * - "Quit" and "Restart" let the app ask to save. Restart opens it again once it has quit. After 30 seconds without that it leaves the app as it is.
+ * - "Force Quit" does not ask the app, so anything unsaved is lost.
+ * - "Hide" hides its windows, and "Hide Others" those of all other apps.
+ *
+ * Quit and Restart ask first, unless you switch `apps.confirmQuit` off. Force Quit always asks.
+ *
+ * "Quit All Apps…" quits every app that has an icon in the Dock, and "Quit All but This…" all but the one you picked. Both always ask first. They leave Finder and Hammerspoon running, and each app can still ask to save.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `app`.
+ * - Context keys: `frontmostApp`, `frontmostAppID`, `frontmostAppName`, item key `appRunning`.
+ * - `apps.open`, `apps.toggle`, `apps.quit`, `apps.restart`, `apps.forceQuit`, `apps.hideOthers`, `apps.quitAllButThis` with `{ app }`, `apps.quitAll`.
+ */
+
 // Every installed application, as Spotlight lists them: launch, focus, hide, quit, restart.
 
 "use strict"
@@ -151,8 +169,9 @@ function plugin(cl) {
     const current = { kind: "app", when: "viewItem == 'app' && appRunning", current: "frontmostApp", preferCurrent: true }
 
     return {
-        name: "apps", displayName: "Applications",
+        name: "apps", displayName: "Applications", version: "0.1.0",
         description: "Finds your installed applications with Spotlight, and opens one or switches to it. Press cmd+k to hide, quit, force quit or restart one, or to show it in Finder.",
+        categories: ["Apps and Windows"],
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             searchPaths: {
@@ -176,7 +195,7 @@ function plugin(cl) {
                 run: ({ app: apps }) => { for (const app of apps) cl.host.applications.hide(app.id) },
             },
             {
-                id: "apps.toggle", title: "Toggle", category: "App", icon: { symbol: "app" }, palette: false, args: { app: { kind: "app" } },
+                id: "apps.toggle", title: "Toggle", description: "Opens the app, or hides it when it is in front.", category: "App", icon: { symbol: "app" }, palette: false, args: { app: { kind: "app" } },
                 run: (args, ctx) => {
                     const { app } = args
                     if (!isRunning(ctx, app)) return open(args)
@@ -185,12 +204,12 @@ function plugin(cl) {
                 },
             },
             {
-                id: "apps.restart", title: "Restart", category: "App", icon: { symbol: "arrow.clockwise" }, args: { app: current },
+                id: "apps.restart", title: "Restart", description: "Quits the app and opens it again.", category: "App", icon: { symbol: "arrow.clockwise" }, args: { app: current },
                 confirm: ({ app }) => cl.setting("confirmQuit") ? `Restart ${app.label}?` : null,
                 run: restart,
             },
             {
-                id: "apps.forceQuit", title: "Force Quit", category: "App", icon: { symbol: "xmark.octagon" }, args: { app: { ...current, canPickMany: true } },
+                id: "apps.forceQuit", title: "Force Quit", description: "Ends the app without asking it. What is not saved is lost.", category: "App", icon: { symbol: "xmark.octagon" }, args: { app: { ...current, canPickMany: true } },
                 confirm: ({ app: apps }) => `Force quit ${several(apps)}? Anything unsaved in ${apps.length > 1 ? "them" : "it"} is lost.`,
                 run: ({ app: apps }) => { for (const app of apps) if (!cl.host.applications.forceQuit(app.id)) cl.alert(`Could not force ${app.label} to quit`) },
             },

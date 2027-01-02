@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - The ranker, and `ranking.reset` for one row and `ranking.resetAll`.
+ */
+
 // The order of the rows: how well a row matches, and how it was used.
 
 "use strict"
@@ -109,8 +115,9 @@ module.exports = (cl) => {
     })
 
     return {
-        name: "ranking", displayName: "Ranking", configurationDefaults: { "quickOpen.ranker": "ranking" },
+        name: "ranking", displayName: "Ranking", version: "0.1.0", configurationDefaults: { "quickOpen.ranker": "ranking" },
         description: "Orders the rows by how well they match and by what you used. Press cmd+k on a row and pick Reset Ranking to forget its use.",
+        categories: ["The Launcher"],
         configuration: {
             usage: {
                 category: "Search", order: 3, type: "string", default: "recency", enum: ["recency", "frecency", "frequency"], enumItemLabels: ["Last used", "Last and often used", "Most used"],
@@ -147,8 +154,8 @@ module.exports = (cl) => {
         ],
         rankers: { ranking: { displayName: "By match and use", load, save: () => ({ used, picks }), picked, rank, forget } },
         commands: [
-            { id: "ranking.reset", title: "Reset Ranking", category: "Ranking", icon: { symbol: "arrow.counterclockwise" }, palette: false, args: { row: { when: "isRanked" } }, run: async ({ row }) => { await cl.executeCommand("quickOpen.resetRanking", { row }); cl.alert(`Its use is forgotten: ${row.label}`) } },
-            { id: "ranking.resetAll", title: "Reset Ranking of Everything", category: "Ranking", icon: { symbol: "arrow.counterclockwise" }, confirm: "Forget what you used, for every row?", run: () => cl.executeCommand("quickOpen.resetRanking") },
+            { id: "ranking.reset", title: "Reset Ranking", description: "Forgets the use of one row.", category: "Ranking", icon: { symbol: "arrow.counterclockwise" }, palette: false, args: { row: { when: "isRanked" } }, run: async ({ row }) => { await cl.executeCommand("quickOpen.resetRanking", { row }); cl.alert(`Its use is forgotten: ${row.label}`) } },
+            { id: "ranking.resetAll", title: "Reset Ranking of Everything", description: "Forgets the use of every row.", category: "Ranking", icon: { symbol: "arrow.counterclockwise" }, confirm: "Forget what you used, for every row?", run: () => cl.executeCommand("quickOpen.resetRanking") },
         ],
         context: { isRanked: { item: true, get: (ctx, row) => keyOf(rowKey(row), "") in used } },
     }

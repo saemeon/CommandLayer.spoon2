@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `picker`.
+ * - The `?` picker; its rows run `quickOpen` with `{ query }`; the entry picker shows the pickers among them once something is typed.
+ */
+
 // `?`: every list there is, with its prefix when it has one, as VS Code's Quick Open has it. Built
 // from what is registered, so a picker of settings.json is listed too. The entry picker shows the
 // pickers as well once something is typed, so that "wind" finds the windows.
@@ -37,8 +44,9 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "help", displayName: "Help",
+        name: "help", displayName: "Help", version: "0.1.0",
         description: "Shows every list of the launcher, with its prefix if it has one. Type ? to open it.",
+        categories: ["The Launcher"],
         sources: {
             help: {
                 mode: "list",

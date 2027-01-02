@@ -1,3 +1,70 @@
+/**
+ * Say a command instead of typing it. This is an experiment. The Spoon [VoiceInput](https://github.com/saemeon/Spoons2#voiceinput) listens: [load it](../configuration.md#other-spoons) in your `init.js` first. It needs macOS 26 and Apple's command line tools (`xcode-select --install`). Your voice stays on this Mac. The key is `ctrl+alt+v`, in every app. Change it, and everything else about voice, in the settings window under **Voice**, which is there once the Spoon is loaded.
+ *
+ * Tap the key and speak: it sends when you stop. Or hold it, speak and let go. Escape stops it. The first time it builds a small program, which takes some seconds, and macOS asks for the microphone.
+ *
+ * | You say | What happens |
+ * | --- | --- |
+ * | "dark mode", "open Safari, please" | The command or app with that name runs. |
+ * | "project wiki", "open the wiki project" | The project wiki opens. The word says which list is meant, first or last. |
+ * | "Reddit tab", "music folder", "Notes app" | The same for an open tab, a folder zoxide knows, and an app. |
+ * | "close Spotify", "hide Safari" | The command for the app that you named. Quit asks first. |
+ * | "put this window on the left" | Window: Left Half runs. "It" and "this" are the window in front. |
+ * | "open Safari and continue" | Safari opens, and it listens for the next command. |
+ * | "watch House" | A command with a prefix gets the rest, here the one of Plex. `voice.prefixes` lists the prefixes that you can say. |
+ *
+ * When several rows of that list fit, they are shown. `voice.lists` has these words, each with its list, so you can add one: `"bookmark": "browser.bookmarks"`. It replaces the shipped words, so keep those you use.
+ *
+ * A word that is heard wrongly again and again becomes a search word of the right command or app: `cmd+k`, "Add Search Words…". For a row of a list, such as a project, it helps only when you type. When nothing fits, the search opens with what you said, without words such as "could you please".
+ *
+ * While a list is open after you spoke, it listens for your pick for some seconds:
+ *
+ * | You say | What happens |
+ * | --- | --- |
+ * | "two", "number two", "the second one" | The second row runs. |
+ * | "yes" | The highlighted row runs. |
+ * | "continue" | The highlighted row runs, and it listens for the next command. |
+ * | "stop", "cancel", "wrong" | The list closes. |
+ * | "no" | Nothing, because "go" is often heard as "no". It listens again. |
+ * | anything else | It is taken as the next command. |
+ *
+ * What you mean is found by matchers, one after the other: a name, a row of a list, a prefix with a text, then Apple's language model. `voice.matchers` has their order. A [plugin](../writing-plugins.md#a-matcher-for-what-you-say) can add one.
+ *
+ * `voice.languages` has the languages you speak, `en_US` at first. Each must be a language of Dictation in System Settings, Keyboard. `voice.silence` is how long you are quiet until it sends.
+ *
+ * ## Dictate
+ *
+ * "Dictate" writes what you say into the app in front, in place of running it. Give it a key, which works like that of "Speak a Command":
+ *
+ * ```json
+ * { "key": "ctrl+alt+d", "global": true, "command": "voice.dictate" }
+ * ```
+ *
+ * It waits twice as long for you to go on, and stops after five minutes. The text is pasted at the end, so it stays on the clipboard.
+ *
+ * These are off at first, and need VoiceInput 0.3 or newer. They are in the settings window under Voice, or in `settings.json`:
+ *
+ * ```json
+ * "voice.words": ["Zotero", "Typst"],
+ * "voice.replace": { "cordo": "Quarto" },
+ * "voice.cleanUp": true,
+ * "voice.mute": true
+ * ```
+ *
+ * - `voice.words`: names and terms that it should know, 100 at most. Short ones work best.
+ * - `voice.replace`: what it hears and what it writes for it. It looks for whole words, and capitals do not matter.
+ * - `voice.cleanUp`: filler words go, and Apple's language model on this Mac corrects spelling and punctuation. The text comes about a second later. It needs macOS 27 with Apple Intelligence, and its terms accepted once with `sudo fm license`. If the model fails, only the filler words go, and you read why. Read the result: a model can make mistakes.
+ * - `voice.mute`: the sound of the Mac is off while it listens.
+ *
+ * After an update of VoiceInput, the first press of the key builds its small program again.
+ *
+ * macOS has a dictation of its own, "Start Dictation", which shows the words while you speak.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `voice.search`, `voice.dictate`; the matchers `voice.matchName`, `voice.matchList`, `voice.matchPrefix` with `{ text, guesses }`.
+ */
+
 // Speak a command: hold a key, say it and let the key go. The command or app that was named runs.
 // Or dictate: the text goes into the app in front. The Spoon VoiceInput listens and gives the text; what
 // a command means is found by the matchers in a setting.
@@ -162,8 +229,11 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "voice", displayName: "Voice",
+        name: "voice", displayName: "Voice", version: "0.1.0",
         description: "Runs a command that you say, or writes what you dictate into the app in front. Hold ctrl+alt+v, speak and let go; escape stops it. Give Dictate a key of its own. Needs the Spoon VoiceInput and the microphone. Your voice stays on this Mac.",
+        categories: ["The Launcher"],
+        permissions: { Microphone: "to hear you", "Control of Other Apps": "to paste what you dictate" },
+        privacy: "Nothing. Your voice stays on this Mac.",
         links: { VoiceInput: "https://github.com/saemeon/Spoons2#voiceinput" },
         requires: ["voiceInputLoaded"],
         context: { voiceInputLoaded: {
@@ -182,11 +252,11 @@ module.exports = (cl) => {
             matchers: { category: "Voice", type: "array", items: { type: "string", format: "command" }, default: ["voice.matchName", "voice.matchList", "voice.matchPrefix", "fm.match"], description: "The commands that find what you meant, asked in this order until one finds something: a name, a row of a list such as a project, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens." },
         },
         commands: [{
-            id: "voice.search", title: "Speak a Command", category: "Voice", keywords: ["speech", "microphone"], icon: { symbol: "mic" },
+            id: "voice.search", title: "Speak a Command", description: "Listens, and runs what you say.", category: "Voice", keywords: ["speech", "microphone"], icon: { symbol: "mic" },
             run: press(listen), released: release,
         },
         {
-            id: "voice.dictate", title: "Dictate", category: "Voice", keywords: ["speech", "microphone", "write"], icon: { symbol: "mic" },
+            id: "voice.dictate", title: "Dictate", description: "Writes what you say into the app in front.", category: "Voice", keywords: ["speech", "microphone", "write"], icon: { symbol: "mic" },
             run: press(dictate), released: release,
         },
         { id: "voice.matchName", title: "Find a Name in What Was Said", palette: false, after: "stay", run: (said, ctx) => spoken.matchName(cl, said, ctx) },

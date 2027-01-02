@@ -1,3 +1,17 @@
+/**
+ * - "Format JSON", "Minify JSON" and "Change Case…" change the selected text in its place. Without a selection they take the text that you copied, and copy the result. The two for JSON need `jq`: `brew install jq`.
+ * - "Encode or Decode…" does the same for Base64 and for text in a web address. It shows each result before you pick.
+ * - "Copy Hash…" copies the SHA-256, SHA-512, SHA-1 or MD5 of the selected text, or of the file selected in Finder. "Paste UUID" pastes a new one.
+ * - "Count Words" shows the words, characters and lines of the selected text, or of the text that you copied.
+ * - "Generate Password" copies a new password of 20 characters. It is not shown. It is marked as private, as password managers do it, so a clipboard history such as Maccy leaves it out. `text.passwordLength` and `text.passwordSigns` change what it is made of.
+ * - "Paste as Plain Text" pastes what you copied without its formatting. "Paste as Markdown" keeps headings, links and lists as Markdown. It needs [pandoc](https://pandoc.org): `brew install pandoc`. After both, the clipboard holds the pasted form.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `jqInstalled`, `pandocInstalled`.
+ * - `text.formatJson`, `text.minifyJson` with `{ item }`, `text.changeCase`, `text.encode`, `text.copyHash` with `{ item, form }`, `text.pastePlain`, `text.pasteMarkdown`, `text.pasteUuid`, `text.count` with `{ item }`, `text.generatePassword`.
+ */
+
 // Changes the selected text in its place: JSON through jq, upper and lower case, Base64 and web
 // addresses. Pastes what was copied without its formatting or as Markdown, counts words, and makes hashes,
 // UUIDs and passwords.
@@ -165,8 +179,10 @@ function plugin(cl) {
     }
 
     return {
-        name: "text", displayName: "Text",
+        name: "text", displayName: "Text", version: "0.1.0",
         description: "Changes the selected or copied text: upper and lower case, JSON (with jq), Base64 and web addresses. Pastes a copy without its formatting, or as Markdown (with pandoc). Counts words, and makes hashes, UUIDs and passwords.",
+        categories: ["Text"],
+        permissions: { "Control of Other Apps": "to read the selected text and to paste" },
         links: { jq: "https://jqlang.org", pandoc: "https://pandoc.org" },
         configuration: {
             indent: { type: "integer", minimum: 1, maximum: 7, default: 2, description: "How many spaces each level of formatted JSON is indented." },
@@ -191,7 +207,7 @@ function plugin(cl) {
                 },
             },
             {
-                id: "text.encode", title: "Encode or Decode…", category: "Text", keywords: ["base64", "url", "percent", "escape"], icon: { symbol: "arrow.left.arrow.right" },
+                id: "text.encode", title: "Encode or Decode…", description: "Turns a text into Base64 or a web address, or back.", category: "Text", keywords: ["base64", "url", "percent", "escape"], icon: { symbol: "arrow.left.arrow.right" },
                 args: { ...HANDED, form: { placeholder: "Into which form", options: codeRows, empty: NOTHING } },
                 run: async ({ item, form }, ctx) => {
                     if (!Object.hasOwn(codes, form)) { cl.alert(`There is no form "${form}"`); return undefined }
@@ -210,9 +226,9 @@ function plugin(cl) {
                 run: async () => cl.executeCommand("system.paste", { text: (await cl.exec("/usr/bin/uuidgen", [])).stdout.trim().toLowerCase() }),
             },
             { id: "text.count", title: "Count Words", category: "Text", keywords: ["word count", "characters", "length"], icon: { symbol: "number" }, args: HANDED, run: count },
-            { id: "text.generatePassword", title: "Generate Password", category: "Text", keywords: ["random", "secure", "secret"], icon: { symbol: "key" }, run: generatePassword },
-            { id: "text.pastePlain", title: "Paste as Plain Text", category: "Text", keywords: ["formatting", "unformatted"], icon: { symbol: "doc.plaintext" }, run: (args, ctx) => pasteAs(false, ctx) },
-            { id: "text.pasteMarkdown", title: "Paste as Markdown", category: "Text", keywords: ["pandoc", "html"], icon: { symbol: "doc.text" }, requires: ["pandocInstalled"], run: (args, ctx) => pasteAs(true, ctx) },
+            { id: "text.generatePassword", title: "Generate Password", description: "Copies a new password, without showing it.", category: "Text", keywords: ["random", "secure", "secret"], icon: { symbol: "key" }, run: generatePassword },
+            { id: "text.pastePlain", title: "Paste as Plain Text", description: "Pastes what you copied without its formatting.", category: "Text", keywords: ["formatting", "unformatted"], icon: { symbol: "doc.plaintext" }, run: (args, ctx) => pasteAs(false, ctx) },
+            { id: "text.pasteMarkdown", title: "Paste as Markdown", description: "Pastes what you copied as Markdown.", category: "Text", keywords: ["pandoc", "html"], icon: { symbol: "doc.text" }, requires: ["pandocInstalled"], run: (args, ctx) => pasteAs(true, ctx) },
         ],
     }
 }

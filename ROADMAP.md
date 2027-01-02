@@ -17,7 +17,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Review
 - [ ] [See it on screen](#see-it-on-screen) (owner)
 ## Ideas
-- **Plugins that could come next.** The owner picks. What is built is in `docs/reference.md`. Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
+- **Plugins that could come next.** The owner picks. What is built is in `docs/plugins/README.md`. Spoons are planned in the [roadmap of Spoons2](https://github.com/saemeon/Spoons2/blob/main/ROADMAP.md).
   - Small: add the selected text to what is copied.
   - Small to medium: Jira, with a token.
 - **Changes to the core or to the way of working.** No plugins: each changes how every list, command or key behaves. So each needs a design that the owner agrees to, and is built alone.
@@ -62,7 +62,7 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Topics
 
 ### Core
-The contract is `devdocs/design.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`.
+The contract is `docs/plugin-reference.md`, frozen at the git tag `contract-3`; since then only the optional row field `first`, the hook `picked` and the reading members of `cl` (settings, context keys, timings, log level) were added. Finished work is in `devdocs/log.md`.
 
 #### Settings window
 done when: a list's prefix, sources, first rows and order are changed in the window, `settings.json` keeps its comments, and the owner has seen it on screen (owner)
@@ -92,17 +92,19 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
   - author, version and how to get it: a shipped plugin has those of the launcher, a Spoon those of its `spoon.json` and its `hs.spoons.use` line, a file by someone else the optional fields `author` and `version`
   - "Before you start": each requirement with its install line to copy
   - not taken: installs, which nothing counts, and a version history for each shipped plugin
-- [ ] new fields: a longer text, examples, permissions, categories, and a `description` for a command
-- [ ] the generator writes an index and the pages; the settings window groups by category
-- [ ] pages for Spoons too, also for one without a plugin, such as ScreenEffects: from `spoon.json` and its `bindings`. A list in the repository names them, beginning with Spoons2; a Spoon by strangers only when the owner adds it, as building the pages runs its code
+- [x] new fields: a longer text, examples, permissions, categories, and a `description` for a command
+- [x] the generator writes an index and the pages; the settings window groups by category
+- [x] pages for Spoons too, also for one without a plugin, such as ScreenEffects: from `spoon.json` and its `bindings`. A list in the repository names them, beginning with Spoons2; a Spoon by strangers only when the owner adds it, as building the pages runs its code
 - [ ] pictures, as in sphinx-gallery: an example has steps (`type`, `press`), and the host of the tests plays them with made-up data, so each is a test too. They are drawn as SVG when the site is built, and none is stored
   - tried on 2027-01-02 (`devdocs/log.md`): RichChooser's own layers, run in Node, give the same picture as on the Mac
   - [ ] the writer in Spoons2, beside the drawing that RichChooser and KeyPanel share: shapes to SVG, a table of letter widths, light and dark in one file, steps one after the other
   - [ ] icons: the codicons; the few SF Symbols with a poor or no match, such as `power`, and the icons of apps
   - [ ] first Calculator, Git and Emoji, for the owner to look at
-- [ ] the texts about one plugin move out of the two guides
-- [ ] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
-- [ ] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
+- [x] the texts about one plugin move out of the two guides
+- [x] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
+- [x] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
+- [ ] the owner has looked at the overview on the website and at some pages (owner)
+- [ ] the settings window, seen on screen: the plugins under their categories, and the permissions on a plugin's page (owner)
 
 #### Tasks and snippets in VS Code's shape
 done when: the owner has agreed to a design in `devdocs/tasks-and-snippets.md`, and it is built with tests
@@ -139,7 +141,7 @@ done when: the README and the documentation describe the launcher as it is now, 
 
 #### Checks by script in place of by eye
 done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
-The helpers and 26 checks are built (`npm run test:app`, `devdocs/design.md`, "Tests"), and the open checks are sorted. What a
+The helpers and 26 checks are built (`npm run test:app`, `docs/plugin-reference.md`, "Tests"), and the open checks are sorted. What a
 script or a Node test shows is out of the lists below. What a script can do with real keys in the real window ends with "(keys)".
 The rest needs a person: a device, an account, a voice, a question of macOS, or an eye.
 - [ ] the checks marked "(keys)", at a time that the owner chooses
@@ -320,7 +322,7 @@ Your own files:
   - options: done | later | drop
 
 ### Plugins
-One item per plugin that is not built yet. The rules are in `CONTRIBUTING.md` and the Reference section of `devdocs/design.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.
+One item per plugin that is not built yet. The rules are in `CONTRIBUTING.md` and `docs/plugin-reference.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.
 
 #### The first round from the Raycast list, on screen
 done when: seen on screen (owner)

@@ -1,3 +1,32 @@
+/**
+ * The actions that a loaded Spoon exports in `bindings` are in the first list by themselves, and **Spoons** lists only them. `spoons.skip` leaves a Spoon out. A Spoon can also bring lists, prefixes and settings of its own, as [a plugin](../writing-plugins.md#if-you-write-a-spoon). For anything else a Spoon can do, use the setting `spoons.methods`:
+ *
+ * ```json
+ * "spoons.methods": [
+ *     { "title": "Countdown 25 min", "spoon": "hs_countdown-gt", "method": "countdownStart", "args": [25] },
+ *     { "title": "Emoji Rain…", "spoon": "ScreenEffects", "method": "play", "args": ["emoji", { "text": "${query}" }] }
+ * ]
+ * ```
+ *
+ * The first starts a countdown of 25 minutes. The second asks for a text first and puts it where `${query}` is: type 🎈, and balloons fall.
+ *
+ * A property of a Spoon that is a text, a number or on and off is a setting too, on the page Other Spoons of the settings window:
+ *
+ * ```jsonc
+ * "spoons.ScreenEffects.concert": "The Otters"
+ * ```
+ *
+ * - It wins over the `config` that `init.js` gives the Spoon. Without it, the Spoon has its own value again.
+ * - What the property is for is in the Spoon's documentation, since Hammerspoon does not tell.
+ * - Some Spoons read a property only when they start. Give those their value in `init.js`.
+ * - A property whose name looks like a password, a token or a key is left out. The values of the others are written into `settings.schema.json`, as every default is.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `spoonAction`, `spoonMethod`, `spoonTextMethod`, `spoonList`.
+ * - `spoons.run` with `{ spoon, action }`, `spoons.call` with `{ spoon, method, args, fallback }`; `spoons.callWithText` and `spoons.pickFrom` take a row of `spoons.methods`.
+ */
+
 // The other Spoons that are loaded: each action a Spoon exports in `bindings` is a row that
 // runs it, any plugin or key can call a Spoon's method by name, and `spoons.methods` makes rows
 // of the methods a person names.
@@ -143,8 +172,9 @@ function plugin(cl) {
     }
 
     return {
-        name: "spoons", displayName: "Other Spoons",
+        name: "spoons", displayName: "Other Spoons", version: "0.1.0",
         description: "Runs the actions of the other Hammerspoon Spoons you have loaded. In the settings you can add more of what a Spoon can do, and change how it is set up.",
+        categories: ["The Launcher"],
         configuration: {
             skip: { type: "array", items: { type: "string" }, default: ["CommandLayer", "TextCapture"], description: "Spoons whose actions are not offered, such as one that has a plugin of its own." },
             methods: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "spoon"], properties: {

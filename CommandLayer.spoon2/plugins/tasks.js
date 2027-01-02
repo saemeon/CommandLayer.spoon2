@@ -1,3 +1,12 @@
+/**
+ * "Run Task…", in the actions of a project, lists the tasks in its `.vscode/tasks.json`. The first time, it asks whether you trust the file, and again when the file has changed.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `task`.
+ * - `tasks.runTask` with `{ task }` (an item or its label), `tasks.runProjectTask` with `{ project, task }`, `tasks.openUserTasks`; the shell and process tasks of `tasks.json` in the person's folder, run through `terminal.run`.
+ */
+
 // The tasks of tasks.json in the person's folder, in VS Code's shape, each run in the terminal.
 
 "use strict"
@@ -167,8 +176,9 @@ function plugin(cl) {
     }))
 
     return {
-        name: "tasks", displayName: "Tasks",
+        name: "tasks", displayName: "Tasks", version: "0.1.0",
         description: "Runs tasks in the terminal: your own, from the file tasks.json beside settings.json, and those of a project, from its .vscode/tasks.json. The files have the same form as in VS Code. It asks before it runs a project's file that is new or has changed.",
+        categories: ["Developer Tools", "Your Own Entries"],
         links: { "VS Code": "https://code.visualstudio.com/docs/debugtest/tasks" },
         commands: [
             {

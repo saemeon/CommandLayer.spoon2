@@ -10,12 +10,12 @@ const { execFileSync, spawnSync } = require("node:child_process")
 const { setup, plugin, tick } = require("./fakehost.js")
 
 const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8")
-const PAGES = ["README.md", ...fs.readdirSync(path.join(__dirname, "..", "docs")).map((file) => `docs/${file}`)]
+const PAGES = ["README.md", .../** @type {string[]} */ (fs.readdirSync(path.join(__dirname, "..", "docs"), { recursive: true })).filter((file) => file.endsWith(".md")).map((file) => `docs/${file}`)]
 const CONFIGURATION = read("docs/configuration.md")
 const settle = async () => { for (let i = 0; i < 10; i++) await tick() }
 
 function example() {
-    const code = /# Writing a plugin[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/plugins.md"))?.[1]
+    const code = /# Writing a plugin[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/writing-plugins.md"))?.[1]
     assert.ok(code, "the page has a plugin example")
     const module = { exports: null }
     new Function("module", code)(module)
@@ -68,7 +68,7 @@ describe("the plugin in the documentation", () => {
 
 describe("the second plugin in the documentation", () => {
     it("loads, asks for a text and a choice, and finds rows for what is typed", async () => {
-        const code = /## Questions, keys and a search[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/plugins.md"))?.[1]
+        const code = /## Questions, keys and a search[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/writing-plugins.md"))?.[1]
         const made = { exports: /** @type {any} */ ({}) }
         new Function("module", code)(made)
         const { kernel, host, problems } = setup([made.exports])
@@ -152,7 +152,7 @@ describe("the lists in the documentation", () => {
 describe("the declared settings in the documentation", () => {
     const controls = (made) => made.kernel.settingsSchema().properties
 
-    for (const [file, after] of [["docs/plugins.md", "## Settings of a plugin"], ["devdocs/design.md", "### Settings of a plugin"]]) {
+    for (const [file, after] of [["docs/writing-plugins.md", "## Settings of a plugin"], ["docs/plugin-reference.md", "## Settings of a plugin"]]) {
         it(`${file} declares settings that load and are checked`, () => {
             const text = fs.readFileSync(path.join(__dirname, "..", file), "utf8")
             const code = /```js\n([\s\S]*?)```/.exec(text.slice(text.indexOf(after)))?.[1]
@@ -171,8 +171,9 @@ describe("the documentation", () => {
     const names = fs.readdirSync(path.join(__dirname, "../CommandLayer.spoon2/plugins")).map((file) => file.replace(/\.js$/, ""))
 
     it("has examples that load with the shipped plugins, each alone", () => {
-        const blocks = [...CONFIGURATION.matchAll(/```json\n([\s\S]*?)```/g)].map(([, text]) => text)
-        assert.ok(blocks.length >= 12, `only ${blocks.length} examples`)
+        // A Spoon's settings are known only while it is loaded.
+        const blocks = PAGES.filter((page) => !page.startsWith("docs/spoons/")).flatMap((page) => [...read(page).matchAll(/```json\n([\s\S]*?)```/g)].map(([, text]) => text))
+        assert.ok(blocks.length >= 40, `only ${blocks.length} examples`)
         // Two examples go on from another one: a key for the list "sound", and a name for some keys.
         const sound = JSON.parse(`{ ${blocks.find((text) => text.includes('"sound": {'))} }`)
         const media = blocks.find((text) => text.includes('"ctrl+alt+k m p"'))
@@ -210,18 +211,31 @@ describe("the documentation", () => {
         }
     })
 
-    it("lists every shipped plugin in the README, once", () => {
-        const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8")
-        const names = [...read("docs/reference.md").split("\n## Plugins")[1].matchAll(/^### (.+)$/gm)].map(([, name]) => name)
-        const listed = [...read("README.md").matchAll(/^ *- \[(.+?)\]\(docs\/reference\.md#/gm)].map(([, name]) => name)
-        assert.ok(names.length > 50)
-        assert.deepEqual(listed.sort(), names.sort())
+    it("has a page for every shipped plugin and every Spoon of the list, as they are now", () => {
+        const { pages, leftOver, INDEX } = require("../tools/generate-pages.js")
+        const made = pages()
+        for (const name of names) assert.ok(made[`docs/plugins/${name}.md`], name)
+        for (const [file, text] of Object.entries(made)) assert.ok(read(file) === text, `${file}: run npm run reference`)
+        assert.deepEqual(leftOver(made), [])
+        for (const name of names) assert.ok(made[INDEX].includes(`](${name}.md)`), name)
+        const { made: tables } = require("../tools/generate-reference.js")
+        for (const [file, text] of Object.entries(tables())) assert.equal(read(file), text, "run npm run reference")
+        assert.match(read("docs/lists.md"), /\n\| Context \| .* \| `context ` \| \[Context\]\(plugins\/context\.md\) \| `context` \|\n/)
     })
 
-    it("names every shipped plugin and setting in the reference, as they are now", () => {
-        const { reference } = require("../tools/generate-reference.js")
-        assert.equal(read("docs/reference.md"), reference(), "run npm run reference")
-        assert.ok(reference().includes("| `context ` | Context | [Context](#context) |"))
+    it("has the version of every plugin as it is now", () => {
+        const { versions, VERSIONS } = require("../tools/generate-pages.js")
+        const { versions: now, mistakes } = versions()
+        assert.deepEqual(mistakes, [])
+        assert.deepEqual(JSON.parse(read(VERSIONS)), now, "run npm run reference")
+    })
+
+    it("knows the categories and the permissions that the plugins name", () => {
+        const { CATEGORIES, PERMISSIONS } = require("../tools/generate-pages.js")
+        for (const { name, categories, permissions } of require("../tools/lib/plugin-facts.js").shipped().plugins) {
+            assert.ok(categories.length && categories.every((each) => each in CATEGORIES), `${name}: ${categories}`)
+            for (const each of Object.keys(permissions)) assert.ok(PERMISSIONS.includes(each), `${name}: ${each}`)
+        }
     })
 
     it("makes a website whose links lead to its own pages, headings and pictures", () => {
@@ -238,7 +252,8 @@ describe("the documentation", () => {
         assert.ok(files["index.html"].includes("Learn more"))
         // The overview for a coding agent links every page and the contract, and stays short.
         const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\(https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/main\/(.+?)\): /gm)].map(([, , file]) => file)
-        assert.deepEqual(linked.sort(), ["README.md", ...fs.readdirSync(path.join(__dirname, "../docs")).filter((file) => file.endsWith(".md")).map((file) => `docs/${file}`), "devdocs/design.md"].sort())
+        assert.deepEqual(linked.sort(), ["README.md", "docs/plugins/README.md", ...fs.readdirSync(path.join(__dirname, "../docs")).filter((file) => file.endsWith(".md")).map((file) => `docs/${file}`)].sort())
+        assert.equal([...files["plugins.html"].matchAll(/class="card"/g)].length, Object.keys(files).filter((name) => /^(plugin|spoon)-(?!reference)/.test(name)).length, "a card for each page")
         assert.ok(files["llms.txt"].split(/\s+/).length < 300)
         assert.ok(!files["index.html"].includes("flowchart"))
     })
@@ -288,7 +303,7 @@ describe("the command line in the documentation", () => {
 
 describe("the example of a Spoon", () => {
     it("works without the launcher, and as a panel in it", async () => {
-        const [, core, layer] = /## From a plugin to a Spoon[\s\S]*?```js\n([\s\S]*?)```[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/plugins.md")) ?? []
+        const [, core, layer] = /## From a plugin to a Spoon[\s\S]*?```js\n([\s\S]*?)```[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/writing-plugins.md")) ?? []
         const load = (code, values) => { const module = { exports: /** @type {any} */ (null) }; new Function("module", ...Object.keys(values), code)(module, ...Object.values(values)); return module.exports }
         const awake = new Set()
         let ends = null

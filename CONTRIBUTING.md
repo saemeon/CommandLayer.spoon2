@@ -1,6 +1,6 @@
 # Contributing
 
-Bug reports and pull requests are welcome, above all new plugins: a plugin connects the launcher to a tool that already exists. [Writing a plugin](docs/plugins.md) shows how. For a larger change, open an issue first.
+Bug reports and pull requests are welcome, above all new plugins: a plugin connects the launcher to a tool that already exists. [Writing a plugin](docs/writing-plugins.md) shows how. For a larger change, open an issue first.
 
 ## Setup
 
@@ -13,7 +13,7 @@ npm test            # the kernel and the plugins against a fake host
 npm run test:app    # a few checks with the real Mac, in the running Hammerspoon 2
 npm run typecheck   # the Spoon against Hammerspoon 2's API
 npm run build       # the Spoon's init.d.ts
-npm run reference   # docs/reference.md, from the plugins
+npm run reference   # docs/lists.md, docs/reference.md and the pages in docs/plugins/ and docs/spoons/, from the plugins
 npm run docs        # the website, from the README and docs/
 ```
 
@@ -36,17 +36,18 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 - A mistake in a person's file is shown to them, not only logged.
 - A plugin comes with a test in `tests/`. A bug fix comes with a test that fails without it.
 - The documentation changes in the same commit as the code:
-  - what a user sees or types: `docs/using.md`
-  - settings and files: `docs/configuration.md`
+  - what belongs to one plugin: the comment at the top of its file, [in this form](docs/writing-plugins.md#describe-it-in-the-file). `npm run reference` makes its page in `docs/plugins/` from it
+  - what a user sees or types in the launcher itself: `docs/using.md`
+  - its settings and files: `docs/configuration.md`
   - events, widgets, scripts and agents that use the launcher: `docs/events.md`
   - how the core works, its parts and rules: `docs/how-it-works.md`
-  - how a plugin is written: `docs/plugins.md`, and the contract in `devdocs/design.md`
+  - how a plugin is written: `docs/writing-plugins.md`, and the contract in `docs/plugin-reference.md`
   - a plugin's description, prefixes and settings: its declaration, then `npm run reference`
 - After a change to the Spoon, raise `version` in `spoon.json` and commit the files that `npm run build` and `npm run reference` change.
 
 ## Where things are
 
-- [`devdocs/design.md`](devdocs/design.md): the contract between the kernel and its plugins.
+- [`docs/plugin-reference.md`](docs/plugin-reference.md): the contract between the kernel and its plugins. [`devdocs/design.md`](devdocs/design.md): how it is built, and why.
 - [`devdocs/log.md`](devdocs/log.md): decisions and findings.
 - [`ROADMAP.md`](ROADMAP.md): open work.
 - [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md): instructions for coding agents such as Claude Code, which reads them by itself in a clone.

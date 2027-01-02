@@ -1,10 +1,17 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `fortune.show`.
+ */
+
 // A short saying of the old Unix program fortune.
 
 "use strict"
 
 module.exports = (cl) => ({
-    name: "fortune", displayName: "Fortune",
+    name: "fortune", displayName: "Fortune", version: "0.1.0",
     description: "Shows a short random saying from the program fortune.",
+    categories: ["Your Own Entries"],
     links: { fortune: "https://github.com/shlomif/fortune-mod" },
     requires: ["fortuneInstalled"],
     context: { fortuneInstalled: { title: "fortune", instant: true, get: () => cl.host.hasProgram("fortune"), hint: "brew install fortune" } },

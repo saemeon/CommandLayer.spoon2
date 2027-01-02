@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - A command per entry of `sites/*.jsonc`, `sites.<site>.<title>`, offered while `url` matches; it presses the site's keys or runs its JavaScript.
+ */
+
 // Commands for one web page: the site's own keys, or JavaScript run in the page. They are
 // data in the person's folder, `sites/*.jsonc`: a file holds one site or a list of them.
 //
@@ -190,8 +196,10 @@ function plugin(cl) {
     }
 
     return {
-        name: "sites", displayName: "Site Commands",
+        name: "sites", displayName: "Site Commands", version: "0.1.0",
         description: "Adds commands for one web page: a key of the page, or a script to run in it, for which the browser has to be a Chromium one. You write them in files in the folder sites, beside settings.json.",
+        categories: ["Web", "Your Own Entries"],
+        permissions: { "Control of Other Apps": "to press a key of the page", Automation: "of the browser, to run a script in the page" },
         commands: readCommands(),
     }
 }

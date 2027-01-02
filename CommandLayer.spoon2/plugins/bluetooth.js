@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `bluetoothDevice` (with `connected`).
+ * - `bluetooth.toggle`, `bluetooth.connect`, `bluetooth.disconnect` with `{ device }` (an item or its address).
+ */
+
 // The Bluetooth devices that are paired with this Mac: a pick connects one, or disconnects it.
 
 "use strict"
@@ -38,8 +45,9 @@ module.exports = (cl) => {
     })
 
     return {
-        name: "bluetooth", displayName: "Bluetooth",
+        name: "bluetooth", displayName: "Bluetooth", version: "0.1.0",
         description: "Lists the Bluetooth devices that are paired with this Mac, such as headphones. Pick one to connect it, or to disconnect it when it is connected. Pair new devices in System Settings.",
+        categories: ["The Mac"],
         commands: [
             command("toggle", "Connect or Disconnect…", "antenna.radiowaves.left.and.right", (device) => change(device, !isConnected(device))),
             command("connect", "Connect…", "antenna.radiowaves.left.and.right", (device) => change(device, true), { when: "!connected" }),

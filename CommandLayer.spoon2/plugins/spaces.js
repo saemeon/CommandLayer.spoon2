@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `desktop`, `fullscreenSpace`.
+ * - `spaces.goTo` with `{ space }` (an item or a desktop's number), `spaces.next`, `spaces.previous`, `spaces.add`, `spaces.remove`, `spaces.missionControl`, `spaces.appExpose`, `spaces.showDesktop`.
+ */
+
 // The desktops of macOS: a list to go to one, and Mission Control's other actions.
 
 "use strict"
@@ -50,8 +57,10 @@ function plugin(cl) {
     const space = (kind) => ({ space: { kind, pick: "spaces", placeholder: "Which desktop", empty: "No desktops" } })
 
     return {
-        name: "spaces", displayName: "Desktops",
+        name: "spaces", displayName: "Desktops", version: "0.1.0",
         description: "Lists the desktops and fullscreen apps of each screen, which macOS calls Spaces, and goes to the one you pick. Adds and removes desktops. Mission Control opens for a moment, as macOS has no other way.",
+        categories: ["Apps and Windows"],
+        permissions: { "Control of Other Apps": "to go to a desktop through Mission Control" },
         commands: [
             { id: "spaces.goTo", title: "Go to Desktop…", category: "Desktops", icon: { symbol: "rectangle.3.group" }, args: space(["desktop", "fullscreenSpace"]), run: goTo },
             { id: "spaces.next", title: "Next Desktop", category: "Desktops", icon: { symbol: "chevron.right" }, run: () => step(1) },
@@ -59,7 +68,7 @@ function plugin(cl) {
             { id: "spaces.add", title: "Add Desktop", category: "Desktops", icon: { symbol: "plus" }, run: () => attempt("add a desktop", () => cl.host.spaces.add()) },
             { id: "spaces.remove", title: "Remove Desktop…", category: "Desktops", icon: { symbol: "trash" }, args: space("desktop"), run: ({ space: row }) => attempt(`remove ${row.label}`, () => cl.host.spaces.remove(row.space)) },
             { id: "spaces.missionControl", title: "Mission Control", category: "Desktops", icon: { symbol: "macwindow.on.rectangle" }, run: () => cl.host.spaces.missionControl() },
-            { id: "spaces.appExpose", title: "App Exposé", category: "Desktops", icon: { symbol: "macwindow.on.rectangle" }, run: () => cl.host.spaces.appExpose() },
+            { id: "spaces.appExpose", title: "App Exposé", description: "Shows all windows of the app in front.", category: "Desktops", icon: { symbol: "macwindow.on.rectangle" }, run: () => cl.host.spaces.appExpose() },
             { id: "spaces.showDesktop", title: "Show Desktop", category: "Desktops", icon: { symbol: "macwindow" }, run: () => cl.host.spaces.showDesktop() },
         ],
         sources: {

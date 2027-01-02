@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `clipboard` (unset for a private copy), `hostName`, `online`.
+ */
+
 // What is on the clipboard, this Mac's name and whether it is online, as context keys.
 
 "use strict"
@@ -13,8 +19,9 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "ambient", displayName: "Ambient Context",
+        name: "ambient", displayName: "Ambient Context", version: "0.1.0",
         description: "Lets your keys and commands depend on what you copied, on this Mac's name and on whether it is online. You use these in the condition of a key. It adds no rows of its own.",
+        categories: ["The Launcher"],
         configuration: {
             privateTypes: {
                 type: "array", items: { type: "string" }, default: [],

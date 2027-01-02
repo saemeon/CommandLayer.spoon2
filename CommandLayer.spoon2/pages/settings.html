@@ -51,6 +51,7 @@ table.commands-of th:nth-child(6) { width: 80px; }
 .icon { flex: none; width: 18px; height: 18px; }
 kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
 nav button.inside { padding-left: 24px; }
+nav .category { padding: 10px 10px 2px 24px; font-size: 11px; color: var(--soft); }
 .info { position: relative; margin-left: 4px; color: var(--soft); cursor: default; }
 .tip { display: none; position: absolute; z-index: 2; top: 22px; left: -60px; width: 230px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: Canvas; color: CanvasText; box-shadow: 0 4px 16px rgb(0 0 0 / .3); font-weight: 400; white-space: normal; }
 .info:hover .tip, .info:focus .tip { display: block; }
@@ -61,7 +62,7 @@ table.presets td, table.presets th { padding-left: 6px; padding-right: 6px; }
 table.presets td:not(:first-child) { color: var(--soft); }
 details { margin: 10px 0 14px; }
 summary { cursor: default; padding-left: 17px; }
-details > p { padding-left: 17px; }
+details > p, details > pre { padding-left: 17px; }
 nav { overflow: auto; border-right: 1px solid var(--line); padding: 8px; }
 nav button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 6px 10px; border-radius: 6px; text-align: left; }
 nav button[aria-current=true] { background: var(--accent); color: white; }
@@ -181,6 +182,8 @@ let found = {}
 // What a plugin lists and has a table on its page: where the rows come from and the setting with the names that are off.
 const THINGS = { apps: { title: "Apps", source: "apps", off: "apps.ignore" } }
 let things = {}
+// What the comments of the plugins say, by plugin: `{ setup, changelog }`
+let texts = {}
 let read = new Set()
 let searched = ""
 
@@ -298,6 +301,14 @@ async function loadThings(source) {
     const before = JSON.stringify(things[source])
     things[source] = answer.things ? JSON.parse(answer.things) : things[source] ?? []
     if (JSON.stringify(things[source]) !== before) draw()
+}
+
+async function loadText(plugin) {
+    if (read.has(`text:${plugin}`)) return
+    read.add(`text:${plugin}`)
+    const before = JSON.stringify(texts[plugin])
+    texts[plugin] = JSON.parse((await ask({ do: "text", plugin })).text ?? "{}")
+    if (JSON.stringify(texts[plugin]) !== before) draw()
 }
 
 // The pictures of the commands' icons, asked for once and together for a page.
@@ -865,6 +876,13 @@ function withRelated(group, groups) {
 
 const settingsOf = (group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), ...group.items.map(settingItem)]
 
+// The entries of the plugins under the first of their categories, each with a heading. Your own plugins may name none.
+function byCategory(entries) {
+    const categories = new Map()
+    for (const { category, button } of entries.filter(({ button }) => button)) categories.set(category, [...(categories.get(category) ?? []), button])
+    return [...categories].sort(([a], [b]) => Number(a === "") - Number(b === "") || a.localeCompare(b))
+}
+
 // The page of a plugin: what it is and its switch on top, then its settings, lists and keys.
 // A text with the names that the plugin has an address for as links, each where it is first.
 function linked(text, { name, links }) {
@@ -896,13 +914,44 @@ const presetsFor = (group) => state.plugins.filter((plugin) => plugin.presets.le
 
 const requirement = (about, { title, met, hint, optional }) => el("p", { className: "about" }, optional ? "Can use " : "Requires ", el("b", {}, ...linked(title, about)), met ? " · Ready" : " · Not ready", ...(!met && hint ? [": ", el("code", {}, hint)] : []))
 
+// Simple Markdown: paragraphs, lists, code, bold and links. A link that is not to the web is its text.
+const inline = (plugin, text) => text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/).filter(Boolean).map((part) => {
+    if (/^`.+`$/.test(part)) return el("code", {}, part.slice(1, -1))
+    if (/^\*\*.+\*\*$/.test(part)) return el("b", {}, part.slice(2, -2))
+    const [, label, url] = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part) ?? []
+    if (!label) return part
+    return /^https?:/.test(url) ? el("a", { href: url, title: url, onclick: (event) => { event.preventDefault(); change({ do: "openInText", plugin, url }) } }, label) : label
+})
+function markdown(plugin, text) {
+    return text.split(/(^```[\s\S]*?^```$)/m).flatMap((part) => {
+        if (part.startsWith("```")) return [el("pre", {}, part.split("\n").slice(1, -1).join("\n"))]
+        // A line that begins nothing new belongs to the one before.
+        const blocks = part.split(/\n\s*\n|\n(?=(?:[-*]|\d+\.) )/).map((block) => block.trim().replace(/\s*\n\s*/g, " ")).filter(Boolean)
+        return blocks.map((block) => el("p", {}, ...inline(plugin, block.replace(/^[-*] /, "• "))))
+    })
+}
+const openTexts = new Set()
+function textsOf(plugin) {
+    loadText(plugin)
+    return Object.entries({ "Before You Start": texts[plugin]?.setup, Changelog: texts[plugin]?.changelog }).filter(([, text]) => text).map(([title, text]) => {
+        const id = `${plugin} ${title}`
+        return el("details", { open: openTexts.has(id), ontoggle: (event) => { openTexts[event.target.open ? "add" : "delete"](id) } }, el("summary", {}, title), ...markdown(plugin, text))
+    })
+}
+
+// Both are texts that the plugin may leave out.
+const versionOf = (about) => [about?.version && `Version ${about.version}`, about?.author && `by ${about.author}`].filter(Boolean).join(" · ")
+
 function pluginPage(group) {
     const toggle = state.settings.find((setting) => setting.key === `${group.id}.enabled`)
     const about = state.plugins.find((plugin) => plugin.name === group.id)
     const lists = state.lists.filter((list) => list.plugin === group.id && !list.parent)
     const set = (value) => change({ do: "set", key: toggle.key, value: value === toggle.default ? null : value })
     return [el("div", { className: "inset" }, ...pageHead(group.title, about && linked(about.description, about), toggle ? control(toggle, set) : null),
-        ...(about?.requires ?? []).map((each) => requirement(about, each))),
+        ...(versionOf(about) ? [el("p", { className: "about" }, versionOf(about))] : []),
+        ...(about?.requires ?? []).map((each) => requirement(about, each)),
+        ...Object.entries(about?.permissions ?? {}).map(([name, what]) => el("p", { className: "about" }, "Needs ", el("b", {}, name), ` ${what}`)),
+        ...(about?.privacy ? [el("p", { className: "about" }, el("b", {}, "What leaves this Mac: "), about.privacy.replace(/`/g, ""))] : []), ...(about ? textsOf(about.name) : [])),
         ...group.items.filter((item) => item.key !== toggle?.key && item.key !== THINGS[group.id]?.off).map(settingItem),
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
             ...(list.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
@@ -988,21 +1037,22 @@ function draw() {
     const count = [...changed, ...changedLists].flatMap((each) => each.items).length + changedKeys.length
     const entry = (id, text, note = "", off = false) => hits.has(id) || matches(text, note, id) ? el("button", { className: off ? "off" : "", "aria-current": String(!typed.length && current === id), onclick: () => show(id) }, text, note ? el("small", {}, note) : null) : null
     // A click on its title folds a group; it then says how many it has. What is searched for is always shown.
-    const section = (title, entries) => {
+    const section = (title, entries, drawn = (found) => found) => {
         const found = entries.filter(Boolean)
         if (!found.length) return []
         const isOpen = typed.length > 0 || !folded.has(title)
         for (const each of found) each.classList.add("inside")
-        return [el("button", { className: "group", "aria-expanded": String(isOpen), onclick: () => { if (folded.has(title)) folded.delete(title); else folded.add(title); draw() } }, title, isOpen ? null : el("small", {}, String(found.length))), ...(isOpen ? found : [])]
+        return [el("button", { className: "group", "aria-expanded": String(isOpen), onclick: () => { if (folded.has(title)) folded.delete(title); else folded.add(title); draw() } }, title, isOpen ? null : el("small", {}, String(found.length))), ...(isOpen ? drawn(found) : [])]
     }
     const groupEntries = (plugin) => groups.filter((each) => each.plugin === plugin && each.id !== "Keybindings").map((each) => entry(`set:${each.id}`, each.title, "", each.off))
+    const pluginEntries = groups.filter((each) => each.plugin).map((each) => ({ category: state.plugins.find(({ name }) => name === each.id)?.categories[0] ?? "", button: entry(`set:${each.id}`, each.title, "", each.off) }))
     const nameOfList = (each) => each.title || each.name
     const lists = state.lists.filter((each) => !each.parent).sort((a, b) => isStart(b) - isStart(a) || nameOfList(a).localeCompare(nameOfList(b)))
     const shared = (each) => lists.filter((other) => nameOfList(other) === nameOfList(each)).length > 1
     nav.replaceChildren(...[
         ...[entry("changed", "Changed", String(count)), ...groupEntries(false), ...mains.map((each) => entry(each.page, each.title, "", each.group.off)), entry("keys", "Keybindings")],
         ...section("Lists", [...lists.map((each) => entry(`list:${each.name}`, nameOfList(each), shownPrefix(each.prefix ?? "") || (shared(each) ? each.name : ""), !each.enabled)), entry("+", "New List…")]),
-        ...section("Plugins", groupEntries(true)),
+        ...section("Plugins", pluginEntries.map(({ button }) => button), () => byCategory(pluginEntries).flatMap(([name, found]) => [el("div", { className: "category" }, name || "Without a Category"), ...found])),
         entry("about", "About"),
     ].filter(Boolean))
 

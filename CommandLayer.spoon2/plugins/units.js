@@ -1,3 +1,16 @@
+/**
+ * Type `5 miles to km` or `20 usd to chf`, and the result is a row. "Update Exchange Rates" gets the rates of today.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Shows a converted currency also where the Mac's region writes its name first, as in `CHF 16.64`.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `number`.
+ * - The source `units.answer` in the root; `units.updateRates`.
+ */
+
 // Units and currencies typed into the launcher, answered by qalc as one row that can be copied.
 
 "use strict"
@@ -37,13 +50,15 @@ function plugin(cl) {
     }
 
     return {
-        name: "units", displayName: "Units and Currencies",
+        name: "units", displayName: "Units and Currencies", version: "0.1.1",
         description: "Converts what you type in the launcher, such as 5 miles to km or 20 usd to chf. Pick the row to copy the result. The command line tool qalc works it out on this Mac, with the exchange rates of its last update.",
+        categories: ["Answers and Dates"],
+        privacy: "Nothing but a request for the exchange rates when you update them.",
         links: { qalc: "https://qalculate.github.io" },
         requires: ["qalcInstalled"],
         context: { qalcInstalled: { title: "Qalculate", instant: true, get: () => cl.host.hasProgram("qalc"), hint: "brew install libqalculate" } },
         commands: [{
-            id: "units.updateRates", title: "Update Exchange Rates", category: "Units", keywords: ["currency", "money"], icon: { symbol: "arrow.triangle.2.circlepath" },
+            id: "units.updateRates", title: "Update Exchange Rates", description: "Downloads the exchange rates of today.", category: "Units", keywords: ["currency", "money"], icon: { symbol: "arrow.triangle.2.circlepath" },
             run: async () => {
                 const { code } = await cl.exec("qalc", ["-e", "-t", "1 EUR to USD"])
                 cl.alert(code === 0 ? "The exchange rates are up to date" : "The exchange rates could not be updated; is qalc installed?")

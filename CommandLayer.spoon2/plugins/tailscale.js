@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `tailscaleOn`.
+ * - `tailscale.up`, `tailscale.down`.
+ */
+
 // Tailscale's private network, switched with its command line tool.
 
 "use strict"
@@ -15,8 +22,9 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "tailscale", displayName: TITLE,
+        name: "tailscale", displayName: TITLE, version: "0.1.0",
         description: "Connects this Mac to your Tailscale network and disconnects it. Another command can require that it is on.",
+        categories: ["The Mac"],
         links: { Tailscale: "https://tailscale.com" },
         requires: ["tailscaleInstalled"],
         commands: [

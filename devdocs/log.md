@@ -5,6 +5,34 @@ Decisions, done items and findings, newest last. Format:
 The Lua launcher's log is in `CommandLayer.spoon`, `devdocs/log.md`; its decisions hold here
 unless an entry below revisits them.
 
+## [2027-01-02] decision | The lists have a page for everyone, docs/lists.md (owner)
+
+The tables Prefixes and Lists of `docs/reference.md` are one table there, with the name for `settings.json` in the last column: read first, those names looked like old prefixes. `docs/reference.md` keeps the settings of the launcher.
+
+## [2027-01-02] decision | Any section in a plugin's comment, three with a place of their own (0.160.0)
+
+- A plugin's comment can have any `## ` section; the page shows it in its order. `## Before you start`, `## Changelog` (was `## Changes`) and `## For keys and plugins of your own` are supported: the first two are in the settings window too (owner).
+- The settings window reads the file only when the page of a plugin is open, so loading the plugins costs nothing more. It works for a person's own plugin. A plugin given by a Spoon or `init.js` has no file of its own, so no text.
+
+## [2027-01-02] decision | A plugin is one file with its text, version and changes (0.159.0)
+
+- The text of a page is the comment at the top of the plugin's file, in Markdown, with the parts use, `## Changes` and `## For keys and plugins of your own`. Before, it was on the page itself, so a plugin was in two places. Who wants a folder writes a Spoon (owner: "this already calls for a spoon").
+- Each shipped plugin has a `version` of its own, all from 0.1.0, and a line for each change. `npm run reference` keeps a sum of the code without its comments in `tools/plugin-versions.json` and refuses changed code without a new version. It compares with the last commit, so one version is enough for all edits up to a commit. A change in `lib/` does not count.
+- The cards and pages show the version and the day of the last change, the settings window the version and the author. The first days are from git, without the three commits that touched more than 40 plugins at once.
+- Shipped plugins name no author (owner).
+- The texts of the ten Spoons are still on their pages: what they say is about the Spoon in the launcher.
+
+## [2027-01-02] done | A page for each plugin (0.158.0)
+
+- `docs/plugins/<name>.md` for the 111 shipped plugins and `docs/spoons/<name>.md` for ten Spoons. `tools/generate-pages.js` makes them, and keeps what is between two marks: how to use a plugin, and at the end what it gives to keys and other plugins.
+- The longer text and the examples are this part of the page and not fields of the plugin, which the plan had: a text of several paragraphs with tables is easier to write in Markdown, and the launcher does not need it.
+- New fields: `categories`, `permissions`, `privacy`, `author`, `version`, and a `description` for a command. Only a command whose title does not say enough has one.
+- What the Spoons say about themselves is kept in `tools/spoons.json`, written by `npm run reference` when Spoons2 is beside this repository. So the website is built without it, and a new version there breaks no test here.
+- The website has an overview with a card for each plugin and Spoon, after Raycast's store: what it does, version, number of commands, what it needs, with a search and the categories as buttons. Not taken: downloads and Install, and the author, unless it is someone else (owner, 2027-01-02: "too much promotion").
+- No sorting of plugins into "gives access" and "about a topic" (owner: "Without the split").
+- The texts about one plugin left `docs/using.md` and `docs/configuration.md`. The contract left `devdocs/design.md` for `docs/plugin-reference.md`, and `docs/plugins.md` is `docs/writing-plugins.md`.
+- The examples in the documents outside the two guides are now loaded by the tests too.
+
 ## [2026-12-28] decision | A new kernel for Hammerspoon 2, not a port
 Hammerspoon 2 is JavaScript on JavaScriptCore and loads no Lua. The Lua launcher had about
 8,000 lines of kernel; 1,845 of them were settings, schema, JSONC writing and profiles, and

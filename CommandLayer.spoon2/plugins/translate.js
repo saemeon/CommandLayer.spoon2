@@ -1,3 +1,14 @@
+/**
+ * - Type a text and its language, such as `good morning in german` or `guten Morgen auf Englisch`. When you stop typing, the translation is a row. Pick it to copy it. The name of the language has to be the last word. A text that starts with a number is left to [units and dates](units.md).
+ * - "Translate" translates the selected text into the first of your languages, `translate.languages`, and a text in that language into the next. "Translate Into…" asks which of these languages it is. The result is shown and copied; the selected text stays.
+ *
+ * macOS translates on this Mac. Download the languages first: System Settings, General, Language & Region, Translation Languages.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `translate.text` with `{ item }`, `translate.into` with `{ item, language }`; the source `translate.answer` in the root, a `text` with the id `translation`. It waits for a pause in the typing itself, as a `delay` would hold up every other text.
+ */
+
 // Translates the selected text, and a text typed with its language behind it ("good morning in german"),
 // with macOS's own translation, which works on this Mac.
 
@@ -110,8 +121,11 @@ function plugin(cl) {
     const item = { kind: "text", current: "wholeSelectedText", preferCurrent: true, optional: true }
 
     return {
-        name: "translate", displayName: "Translate",
+        name: "translate", displayName: "Translate", version: "0.1.0",
         description: "Translates the selected text, or what you type with a language after it, such as “good morning in german”, and copies the result. Download the languages in System Settings first. No text leaves this Mac.",
+        categories: ["Text", "AI"],
+        permissions: { "Control of Other Apps": "to read the selected text" },
+        privacy: "Nothing. macOS translates on this Mac.",
         configuration: {
             languages: {
                 type: "array", items: { type: "string", pattern: "^[a-z]{2,3}(-[A-Z]{2})?$", patternErrorMessage: "a language code such as en or de-CH" }, default: ["en", "de"], uniqueItems: true,

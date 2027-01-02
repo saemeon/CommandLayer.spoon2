@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `webview.open` with `{ target, html, file, title, width, height }`: one window, closed with escape.
+ */
+
 // A page in a window of its own: a destination for other commands, as `system.open` is.
 
 "use strict"
@@ -47,8 +53,9 @@ function plugin(cl) {
     }
 
     return {
-        name: "webview", displayName: "Web View",
+        name: "webview", displayName: "Web View", version: "0.1.0",
         description: "The small window in which the launcher shows a web page, a file or a result. Its size is a setting.",
+        categories: ["Web", "The Launcher"],
         configuration: {
             width: { type: "number", default: 60, description: "The window's width, as a percentage of the screen." },
             height: { type: "number", default: 70, description: "The window's height, as a percentage of the screen." },

@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - `media.playPause`, `media.nextTrack`, `media.previousTrack`, `media.volumeUp`, `media.volumeDown`, `media.mute` (through `host.systemKeyStroke(key)`), `media.showControls`: the view `media.controls` in the key panel.
+ */
+
 // Play, pause and skip in whatever is playing, and the volume. macOS hands the media keys to the
 // app that is playing, so no player is scripted.
 
@@ -19,8 +25,9 @@ module.exports = (cl) => {
     })
 
     return {
-        name: "media", displayName: "Media",
+        name: "media", displayName: "Media", version: "0.1.0",
         description: "Plays, pauses and skips in the app that is playing, and changes or mutes the volume. Show Controls puts these on one panel.",
+        categories: ["The Mac"],
         commands: [
             command("playPause", "Play/Pause", "play", "PLAY"),
             command("nextTrack", "Next Track", "arrowtriangle.right.fill", "NEXT"),

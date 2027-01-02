@@ -1,3 +1,18 @@
+/**
+ * **Zellij Sessions** lists your sessions of [Zellij](https://zellij.dev), with the running ones first and the newest of them on top. The second line says whether a terminal shows the session (Attached) or not (Detached). An exited session has ended, but Zellij can bring it back.
+ *
+ * - Pick a session to go to it. If a pane of WezTerm shows it, the launcher goes to that pane. Otherwise it attaches in your [terminal](terminal.md).
+ * - "New Session…" asks for a name. It is in the list **New** too.
+ * - `cmd+k` has Kill Session for a running one and Delete Session for an exited one. Both ask first. What runs in a session ends when you kill it, and a deleted session cannot be brought back.
+ *
+ * Zellij itself cannot bring back an exited session whose name starts with a dash.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `zellijSession` (with `exited`).
+ * - `zellij.openSession`, `zellij.killSession`, `zellij.deleteSession` with `{ session }` (an item or its name), `zellij.newSession` with `{ query }`.
+ */
+
 // Zellij's sessions: a pick goes to the window that shows one, or attaches in the terminal.
 
 "use strict"
@@ -152,8 +167,9 @@ function plugin(cl) {
     const SESSION = { kind: "zellijSession", placeholder: "Which session", empty: "No sessions" }
 
     return {
-        name: "zellij", displayName: TITLE,
+        name: "zellij", displayName: TITLE, version: "0.1.0",
         description: "Lists the sessions of Zellij, which splits a terminal into panes and keeps them when you leave. Goes to a session or makes a new one, ends a running one (Kill) or removes one that has ended (Delete).",
+        categories: ["Developer Tools"],
         links: { Zellij: "https://zellij.dev" },
         requires: ["zellijInstalled"],
         context: { zellijInstalled: { title: "Zellij", instant: true, get: () => cl.host.hasProgram("zellij"), hint: "brew install zellij" } },

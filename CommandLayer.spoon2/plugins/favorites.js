@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `isFavorite`, `canBeFavorite`.
+ * - `favorites.add`, `favorites.remove`, `favorites.moveUp` and `favorites.moveDown` with `{ row }`, through `settingswindow.set`. A write loads the settings again and closes the launcher, so a move is written once the launcher has closed, or when the plugin is unloaded; what a row runs is worked out in `lib/whatruns.js`. A row can be a favorite, and have a keybinding, when it has a `path` or names its item in `args`, as `args: { pane: { kind, id, url, label } }`; a row that is gone tomorrow, such as a window, does neither.
+ */
+
 // Rows the person keeps at the top of the first list.
 
 "use strict"
@@ -68,8 +75,9 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "favorites", displayName: "Favorites",
+        name: "favorites", displayName: "Favorites", version: "0.1.0",
         description: "Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites. Move Favorite Up and Move Favorite Down change their order.",
+        categories: ["The Launcher"],
         configuration: {
             commands: {
                 category: "Search", type: "array", default: [], description: "Your favorites, from top to bottom.",

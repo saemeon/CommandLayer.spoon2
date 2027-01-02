@@ -1,3 +1,11 @@
+/**
+ * "Set Volume to…" asks for a number from 0 to 100. macOS cannot change the volume of some devices, such as many external displays. A key can name the number: `{ "key": "ctrl+alt+0", "global": true, "command": "audio.setVolume", "args": { "percent": 30 } }`.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `audio.setOutputDevice`, `audio.setInputDevice` with `{ device }` (a UID), `audio.setVolume` with `{ percent }` (0 to 100), `audio.toggleMicrophoneMute` with `{ muted }`.
+ */
+
 // Sound: which device plays it and how loud, which one listens, and muting the microphones.
 
 "use strict"
@@ -55,8 +63,9 @@ function plugin(cl) {
     }
 
     return {
-        name: "audio", displayName: "Audio Devices",
+        name: "audio", displayName: "Audio Devices", version: "0.1.0",
         description: "Chooses the device that plays sound and the one that records it. Sets the volume to a number. Mutes and unmutes all microphones.",
+        categories: ["The Mac"],
         commands: [
             {
                 id: "audio.setOutputDevice", title: "Set Output Device…", category: "Audio", keywords: ["sound", "speakers", "headphones"], icon: { symbol: "speaker.wave.2" },

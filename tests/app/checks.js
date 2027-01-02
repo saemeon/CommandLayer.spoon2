@@ -281,7 +281,7 @@ module.exports = {
         equal([mac.fs.list(folder.path), mac.fs.exists(`${files}/notes.txt.zip`), host.picked.at(-1)?.id], [["notes.txt"], true, "open"])
     },
 
-    "git: merges a branch that is only on the remote, and asks before it pushes": async ({ launch, until, mac, files }) => {
+    "git: merges a branch that is only on the remote, and asks before it pushes": async ({ launch, mac, files }) => {
         const { host, kernel, row } = launch(["workbench", "git"], { runs: ["git.merge", "git.sync", "git.publish"] })
         const repository = itemOf(`${files}/repository`, "folder")
         const merge = kernel.executeCommand("git.merge", { repository })

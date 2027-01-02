@@ -1,3 +1,24 @@
+/**
+ * These work on the PDFs selected in Finder, and with `cmd+k` on a PDF. The result is new and beside the original, which stays as it is. No file is ever replaced.
+ *
+ * - "Split into Pages" makes a folder, such as `report pages`, with a PDF for each page.
+ * - "Extract Text" makes a text file, `report.txt`. A scan is only a picture and has no text, and then no file is made.
+ * - "Make Smaller" makes `report small.pdf` and says both sizes.
+ *
+ * What to expect of Make Smaller:
+ * - It helps most with scans and photos in a high resolution. In tests, an A4-size scan page with 300 dots per inch became a quarter of its size, and one with 600 a twentieth. macOS's filter Reduce File Size draws the pictures anew with 144 dots per inch. That is good on a screen and soft on paper, so keep the original for printing.
+ * - A PDF of text gets a little smaller, about a tenth, and looks the same. Only qpdf packs it anew.
+ * - Pictures with a low resolution do not get smaller. When nothing helps, it says so and makes no file.
+ * - A protected PDF keeps its protection, so its pictures stay as they are. One that needs a password to open cannot be read.
+ *
+ * Split and Make Smaller need [qpdf](https://qpdf.readthedocs.io): `brew install qpdf`. Extract Text needs pdftotext: `brew install poppler`.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: item key `isPdf`, `qpdfInstalled`, `pdftotextInstalled`.
+ * - `pdf.splitPages`, `pdf.extractText`, `pdf.makeSmaller` with `{ pdf }` (an item or a path).
+ */
+
 // Splits a PDF into its pages, takes its text out and makes it smaller. qpdf, poppler's pdftotext
 // and a Quartz filter of macOS do the work. The result is always new and beside the original.
 
@@ -116,8 +137,9 @@ function plugin(cl) {
     const command = (id, title, symbol, needed, keywords, work) => ({ id: `pdf.${id}`, title, category: "PDF", keywords, icon: { symbol }, requires: [needed], args: { pdf }, run: onEach(work) })
 
     return {
-        name: "pdf", displayName: "PDF",
+        name: "pdf", displayName: "PDF", version: "0.1.0",
         description: "Splits a PDF into its pages, takes its text out or makes it smaller. Select PDFs in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
+        categories: ["Files and Folders", "Notes and Papers"],
         links: { qpdf: "https://qpdf.readthedocs.io", pdftotext: "https://poppler.freedesktop.org" },
         commands: [
             command("splitPages", "Split into Pages", "rectangle.split.2x1", "qpdfInstalled", ["separate", "extract"], split),

@@ -1,3 +1,14 @@
+/**
+ * ## Changelog
+ *
+ * - 0.2.0 (2027-01-02): Shows what to do first and the changelog on the page of a plugin.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - Context keys: `canHaveKeybinding`, `canConfigureCommand`, `canConfigurePlugin`.
+ * - `settingswindow.open`, `settingswindow.setKeybinding`, `settingswindow.configureCommand` and `settingswindow.configurePlugin` with `{ row }`, `settingswindow.set` with `{ key, value }` for a plugin with a switch of its own, which gives `true` once it is written; it alone writes the person's files, through `lib/jsoncedit.js`.
+ */
+
 // The settings window: the lists of the launcher and every declared setting, changed in the person's
 // own files. The page only shows; what it may change is decided here.
 
@@ -7,6 +18,7 @@ const jsoncedit = require("../lib/jsoncedit.js")
 const jsonc = require("../lib/jsonc.js")
 const { clean, words } = require("../core/schema.js")
 const { whatRuns } = require("../lib/whatruns.js")
+const { sectionsOf, supported } = require("../lib/plugintext.js")
 const { normalizeKey, isSequence, editsText } = require("../core/settings.js")
 
 const FILES = { settings: "settings.json", keybindings: "keybindings.json" }
@@ -350,6 +362,11 @@ function plugin(cl) {
             if (!url) throw new Error(`there is no link "${link}"`)
             return cl.executeCommand("system.open", { target: url })
         },
+        // A link in the comment of a plugin. Only one that is there, and only to the web.
+        openInText({ plugin: name, url }) {
+            if (!/^https?:\/\//.test(url) || !cl.getPluginSource(name).includes(`](${url})`)) throw new Error(`there is no link to "${url}"`)
+            return cl.executeCommand("system.open", { target: url })
+        },
         edit({ file }) { return cl.executeCommand(file === "keybindings" ? "workbench.openKeybindings" : "workbench.openSettings") },
     }
 
@@ -371,6 +388,10 @@ function plugin(cl) {
                     for (const row of list(rows)) thingIcons.set(`${message.source}:${row.id}`, row.icon)
                     return { things: JSON.stringify(things.filter(({ what }) => what)) }
                 }, (error) => ({ error: error.message }))
+            }
+            if (message?.do === "text") {
+                const sections = sectionsOf(cl.getPluginSource(message.plugin))
+                return { text: JSON.stringify({ setup: supported(sections, "setup"), changelog: supported(sections, "changelog") }) }
             }
             if (message?.do === "picture") return { picture: cl.getPresenters().find(({ name }) => name === message.presenter)?.picture?.(message.appearance) ?? null }
             if (message?.do === "icons") {
@@ -419,8 +440,9 @@ function plugin(cl) {
     })
 
     return {
-        name: "settingswindow", displayName: "Settings Window",
+        name: "settingswindow", displayName: "Settings Window", version: "0.2.0",
         description: "A window with every setting, list and key. It writes your changes to settings.json and keybindings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
+        categories: ["The Launcher"],
         needed: true,
         links: {
             Changelog: "https://github.com/saemeon/CommandLayer.spoon2/releases",
@@ -431,7 +453,7 @@ function plugin(cl) {
             id: "settingswindow.open", title: "Open Settings", category: "Preferences", icon: { symbol: "gearshape" },
             run: open,
         }, {
-            id: "settingswindow.setKeybinding", title: "Set Keybinding…", category: "Preferences", icon: { symbol: "keyboard" }, palette: false,
+            id: "settingswindow.setKeybinding", title: "Set Keybinding…", description: "Opens the settings window at the keys of the row.", category: "Preferences", icon: { symbol: "keyboard" }, palette: false,
             args: { row: { when: "canHaveKeybinding" } },
             run: ({ row }) => {
                 target = { what: whatRuns(cl, row), label: row.label }

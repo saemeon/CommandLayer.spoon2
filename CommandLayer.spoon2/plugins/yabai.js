@@ -1,3 +1,10 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - Kinds of rows: `yabaiSpace`.
+ * - `yabai.focusSpace` with `{ space }` (an item, a number or a label); no rows without its socket.
+ */
+
 // yabai's spaces, each focused when picked.
 
 "use strict"
@@ -83,13 +90,14 @@ function plugin(cl) {
     }
 
     return {
-        name: "yabai", displayName: "yabai",
+        name: "yabai", displayName: "yabai", version: "0.1.0",
         description: "Lists the spaces of the window manager yabai and goes to the one you pick. yabai gives the list and does the switch.",
+        categories: ["Apps and Windows"],
         links: { yabai: "https://github.com/asmvik/yabai" },
         requires: ["yabaiInstalled"],
         context: { yabaiInstalled: { title: "yabai", instant: true, get: () => cl.host.hasProgram("yabai"), hint: "see github.com/asmvik/yabai" } },
         commands: [{
-            id: "yabai.focusSpace", title: "Focus Space", category: "yabai", icon: { symbol: "macwindow" }, palette: false,
+            id: "yabai.focusSpace", title: "Focus Space", description: "Goes to the space.", category: "yabai", icon: { symbol: "macwindow" }, palette: false,
             args: { space: { kind: "yabaiSpace", pick: "yabai.spaces", placeholder: "Which space", empty: "No spaces" } },
             run: focusSpace,
         }],

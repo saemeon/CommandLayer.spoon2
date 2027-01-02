@@ -1,3 +1,9 @@
+/**
+ * ## For keys and plugins of your own
+ *
+ * - The setting `aliases.commands`, `[{ alias, command, args }]`.
+ */
+
 // A short text of the person's own for a command or an app: typed as it is, that is the first row.
 
 "use strict"
@@ -30,8 +36,9 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "aliases", displayName: "Aliases",
+        name: "aliases", displayName: "Aliases", version: "0.1.0",
         description: "Gives an app or a command a short name of yours, such as ff for Firefox. Type it, and that row comes first. You can also add more words that a row is found by.",
+        categories: ["The Launcher"],
         configuration: {
             commands: {
                 category: "Search", type: "array", default: [], description: "Your aliases, such as lh for Left Half.",
@@ -46,7 +53,7 @@ module.exports = (cl) => {
             },
         },
         commands: [{
-            id: "aliases.addSearchWords", title: "Add Search Words…", category: "Search", icon: { symbol: "text.magnifyingglass" }, palette: false,
+            id: "aliases.addSearchWords", title: "Add Search Words…", description: "Adds words that a row is found by, beside its name.", category: "Search", icon: { symbol: "text.magnifyingglass" }, palette: false,
             args: { row: { when: "hasTitle" }, words: { text: true, placeholder: "Words that find it, such as task manager, cpu" } }, run: addWords,
         }],
         context: { hasTitle: { item: true, get: (ctx, item) => typeof item.label === "string" && item.label !== "" && Boolean(item.command || item.picker) } },
