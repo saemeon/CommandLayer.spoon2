@@ -202,8 +202,11 @@ const pictures = {}
 let drawnPictures = new Set()
 let pictureFor = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 
-// The pictures of choices, such as themes. They stay the same while the window is open.
+// The pictures of choices, such as themes. The one from before stays until the new one is there, as it can depend on another setting.
 const choicePictures = {}
+let drawnChoices = new Set()
+// The form of each picture, so that the page does not jump while they load.
+const choiceForms = {}
 let drawnChoice = Promise.resolve()
 const FEW = 6
 const openGalleries = new Set()
@@ -283,6 +286,7 @@ window.refresh = async function refresh() {
     found = {}
     read = new Set()
     drawnPictures = new Set()
+    drawnChoices = new Set()
     say(unreadable())
     openAsked()
     draw()
@@ -376,13 +380,20 @@ function pictureOf(presenter) {
 // Puts the picture of a choice into its place, one after the other, since the first one of a theme reads its file.
 function paintChoice(image, key, choice) {
     const id = JSON.stringify([key, choice, pictureFor])
-    const show = () => { image.src = choicePictures[id] || ""; image.hidden = !choicePictures[id] }
-    if (id in choicePictures) { show(); return }
+    const show = () => { if (choicePictures[id] && image.src !== choicePictures[id]) image.src = choicePictures[id]; image.hidden = !choicePictures[id] }
+    if (choiceForms[id]) image.style.aspectRatio = choiceForms[id]
+    image.onload = () => { image.style.aspectRatio = choiceForms[id] = `${image.naturalWidth} / ${image.naturalHeight}` }
+    if (id in choicePictures) show()
+    if (drawnChoices.has(id)) return
     const appearance = pictureFor
     drawnChoice = drawnChoice.then(async () => {
         // The page was drawn anew meanwhile, and has asked again.
         if (!image.isConnected) return
-        if (!(id in choicePictures)) choicePictures[id] = (await ask({ do: "choice", key, choice, appearance })).picture
+        const drawn = drawnChoices
+        if (!drawn.has(id)) {
+            choicePictures[id] = (await ask({ do: "choice", key, choice, appearance })).picture
+            drawn.add(id)
+        }
         show()
     }).catch(() => {})
 }

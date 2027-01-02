@@ -20,7 +20,7 @@ The theme and the layout need the Spoon [RichChooser](https://saemeon.github.io/
 
 ### The themes
 
-These three have light and dark colours, and follow macOS. Most themes of VS Code, such as `Dark Modern`, are only light or only dark. The page Appearance of the settings window shows a picture of every theme on your Mac, and a click chooses it. For a theme that is only light or only dark, `richchooser.lightTheme` is the theme in light mode.
+These three have light and dark colours, and follow macOS. Most themes of VS Code, such as `Dark Modern`, are only light or only dark. The page Appearance of the settings window shows a picture of each layout and of every theme on your Mac, and a click chooses it. For a theme that is only light or only dark, `richchooser.lightTheme` is the theme in light mode.
 
 | Theme | Light | Dark |
 |---|---|---|

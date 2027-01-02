@@ -461,6 +461,33 @@ describe("settings window", () => {
         assert.deepEqual([ask("looks.look", "b"), ask("looks.look", "c"), ask("demo.way", "a"), ask("gone", "a")], Array(4).fill({ picture: null }))
     })
 
+    it("fills the place of a picture also when the page is drawn again meanwhile, and asks anew after a change", async () => {
+        const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
+        const source = /function paintChoice\([\s\S]*?\n}\n/.exec(html)?.[0]
+        const waiting = []
+        const made = new Function("ask", `let pictureFor = "dark", drawnChoice = Promise.resolve(), drawnChoices = new Set()
+            const choicePictures = {}, choiceForms = {}
+            ${source}; return { paintChoice, change() { drawnChoices = new Set() } }`)(() => new Promise((done) => { waiting.push(done) }))
+        const image = () => ({ isConnected: true, hidden: true, src: "", style: {} })
+        const first = image()
+        made.paintChoice(first, "k", "a")
+        await tick()
+        first.isConnected = false
+        const second = image()
+        made.paintChoice(second, "k", "a")
+        waiting[0]({ picture: "data:1" })
+        await tick()
+        assert.deepEqual([second.src, second.hidden, waiting.length], ["data:1", false, 1])
+        made.change()
+        const third = image()
+        made.paintChoice(third, "k", "a")
+        assert.equal(third.src, "data:1", "the one from before stays")
+        await tick()
+        waiting[1]({ picture: "data:2" })
+        await tick()
+        assert.equal(third.src, "data:2")
+    })
+
     it("shows the first choices as pictures, and the chosen one among them", () => {
         const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
         const source = /const fewOf = .*/.exec(html)?.[0]

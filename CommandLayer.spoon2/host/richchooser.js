@@ -31,6 +31,10 @@ const SAMPLE = {
     layout: { extends: "standard", width: 300, headerHeight: 0, footerHeight: 0, headingHeight: 0, fieldHeight: 40, fieldSize: 16, rowHeight: 30, iconSize: 0, rowPadding: 14, listPadding: 6, radius: 10, borderWidth: 1, layers: ["panel", "fieldSlots", "divider", "rows"] },
     rows: [{ label: "Safari", description: "App", positions: [0], keys: ["⌘S"] }, { label: "Notes", description: "App", positions: [4] }, { label: "Lock Screen", description: "System", positions: [5] }],
 }
+// A layout among others, each as wide and as high, so that the sizes can be compared.
+const LAYOUT_SAMPLE = { width: 360, height: 250 }
+// That of a layout that says nothing about it.
+const FIELD_HEIGHT = 54
 // For a layout that has no line below its rows.
 const FOOTER_HEIGHT = 36
 // The Spoon puts the caret behind a text it opens with, by a key it sends. This comes after it.
@@ -137,6 +141,13 @@ function create({ imageOf, createPane }, fixed = undefined) {
         layouts: () => Object.keys(loaded()?.layouts ?? {}),
         /** Its themes and those of VS Code on this Mac: `{ name, type }`. The type is dark, light or both. */
         themes: () => loaded()?.themes?.() ?? [],
+        /** A small picture of a layout in this theme, as the address of an image. Null while the Spoon is not loaded or older than 0.30. */
+        pictureOfLayout(/** @type {string} */ name, /** @type {"light" | "dark"} */ appearance, /** @type {any} */ theme) {
+            if (!isAtLeast(30)) return null
+            const { width, height } = LAYOUT_SAMPLE
+            const layout = { extends: name, width, listHeight: height - (partOf(loaded().layouts, name, "fieldHeight") ?? FIELD_HEIGHT) }
+            return addressOf(loaded().svg({ ...PICTURE, footer: null, layout, theme, appearance, realIcons: true, caret: false }))
+        },
         /** A small picture of a theme, as the address of an image. Null while the Spoon is not loaded or older than 0.30. */
         pictureOfTheme: (/** @type {string} */ theme, /** @type {"light" | "dark"} */ appearance) => isAtLeast(30) ? addressOf(loaded().svg({ ...SAMPLE, theme, appearance })) : null,
         resolved, show, update, hide, escape, preview, picture, highlighted: () => list?.selected?.index ?? 0,

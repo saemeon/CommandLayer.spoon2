@@ -157,7 +157,7 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
 const FAKE = path.join(FOLDER, "tests/richchooser/fake-hs.js")
 
 describe("the list of the real RichChooser", { skip: skip || (fs.existsSync(FAKE) ? false : `no ${FAKE}`) }, () => {
-    it("draws a small picture of each of its own themes, in light and dark", () => {
+    it("draws a small picture of each of its own themes, in light and dark, and of each layout", () => {
         require(FAKE).install()
         try {
             const spoon = require(path.join(FOLDER, "RichChooser.spoon2/init.js"))
@@ -167,6 +167,9 @@ describe("the list of the real RichChooser", { skip: skip || (fs.existsSync(FAKE
             const pictures = ["Amber", "Violet", "Graphite"].flatMap((theme) => ["light", "dark"].map((appearance) => decodeURIComponent(presenter.pictureOfTheme(theme, appearance))))
             assert.equal(new Set(pictures).size, 6)
             assert.ok(pictures.every((svg) => svg.includes(">afari<") && svg.includes('viewBox="0 0 302 144"') && !svg.includes('class="caret"')), pictures[0])
+            const layouts = presenter.layouts().map((name) => decodeURIComponent(presenter.pictureOfLayout(name, "dark", "Amber")))
+            assert.equal(new Set(layouts).size, Object.keys(spoon.layouts).length)
+            assert.ok(layouts.length >= 5 && layouts.every((svg) => svg.startsWith("<svg") && !svg.includes('class="caret"')))
         } finally { delete /** @type {any} */ (globalThis).hs }
     })
 

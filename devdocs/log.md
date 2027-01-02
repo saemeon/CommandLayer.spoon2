@@ -2338,3 +2338,8 @@ Owner: "Maybe now we should also have a theme gallery in the settings.?".
 - Each picture is asked for by itself, one after the other, as the first use of a theme reads its file: about 5 ms each in Node for the 22 themes on this Mac. Not measured in Hammerspoon.
 - Six are shown at first, with the chosen one always among them. They keep their place until Show All, so that the settings below stay near.
 - The light theme has only its menu: the same pictures twice would make the page long.
+
+## [2027-01-02] done | The layouts as pictures too (0.177.0)
+Owner: "does it also show the layout gallery ?", then "yes build it".
+- Each is 360 points wide and 250 high, in the sizes of the layout itself, so that they can be compared. The large preview shows the true width.
+- They are in the chosen theme, so after each change the page asks for all pictures again, and shows the old ones until the new ones are there.

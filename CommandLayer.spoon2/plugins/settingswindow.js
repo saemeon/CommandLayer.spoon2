@@ -1,7 +1,7 @@
 /**
  * ## Changelog
  *
- * - 0.5.0 (2027-01-02): Shows a picture of each theme, and a click chooses it.
+ * - 0.5.0 (2027-01-02): Shows a picture of each theme and layout, and a click chooses it.
  * - 0.4.1 (2027-01-02): The section Plugins is called Extensions, and `Configure Plugin` is `Configure Extension`. Its id stays.
  * - 0.4.0 (2027-01-02): Shows the active profile, and writes your changes into it.
  * - 0.3.0 (2027-01-02): Shows and changes what a plugin keeps in a file of its own, such as your tasks and snippets.

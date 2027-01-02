@@ -247,6 +247,17 @@ describe("the list drawn by RichChooser", () => {
         assert.deepEqual([given, made.length], [[["Violet", "light", false]], 0])
     })
 
+    it("gives a small picture of a layout in the chosen theme, each of the same height", () => {
+        const given = []
+        spoons.RichChooser.layouts = { standard: {}, compact: { fieldHeight: 38 }, mine: { extends: "compact" } }
+        spoons.RichChooser.svg = ({ layout, theme, appearance, caret }) => { given.push([layout.extends, layout.listHeight, theme, appearance, caret]); return "<svg/>" }
+        spoons.RichChooser.version = "0.29.0"
+        assert.equal(presenter.pictureOfLayout("compact", "dark", "Violet"), null)
+        spoons.RichChooser.version = "0.30.0"
+        for (const name of ["standard", "compact", "mine"]) presenter.pictureOfLayout(name, "dark", "Violet")
+        assert.deepEqual([given, made.length], [[["standard", 196, "Violet", "dark", false], ["compact", 212, "Violet", "dark", false], ["mine", 212, "Violet", "dark", false]], 0])
+    })
+
     it("tells a pick with the keys held, and which row is highlighted", () => {
         const heard = []
         presenter.onPick = (index, modifiers) => heard.push(["pick", index, modifiers])
@@ -339,6 +350,9 @@ describe("the setting for what draws the list", () => {
         assert.equal(enumPicture("Amber", "dark"), null)
         Object.assign(richChooser, { pictureOfTheme: (theme, appearance) => `data:${theme} ${appearance}` })
         assert.equal(enumPicture("Amber", "dark"), "data:Amber dark")
+        // That of a layout is in the theme that is chosen.
+        Object.assign(richChooser, { pictureOfLayout: (layout, appearance, theme) => `data:${layout} ${appearance} ${theme}` })
+        assert.equal(getConfiguration().find(({ key }) => key === "richchooser.layout").enumPicture("compact", "light"), "data:compact light Dark Modern")
         // Each layout says what it is like, and comes before the colours.
         assert.deepEqual(properties["richchooser.layout"].enumDescriptions.map((text) => text.split(" ")[0]), ["Rows", "Small"])
         assert.ok(properties["richchooser.layout"].order < properties["richchooser.theme"].order)
