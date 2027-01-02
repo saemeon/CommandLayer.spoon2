@@ -4,7 +4,7 @@ const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { setup, tick, plugin } = require("./fakehost.js")
 
-const { parseExpression, parseAnswer } = plugin("calculator")
+const { plainNumbers, inBase, parseExpression, parseAnswer } = plugin("calculator")
 
 // What /usr/bin/bc -l (7.0.3) printed for each input.
 const BC = {
@@ -17,7 +17,7 @@ const BC = {
 // The launcher with the calculator and a stand-in for system.copy, which records its text.
 function launcher(answers = BC) {
     const copied = []
-    const system = () => ({ name: "system", commands: [{ id: "system.copy", run: ({ text }) => { copied.push(text) } }] })
+    const system = () => ({ name: "system", commands: [{ id: "system.copy", run: ({ text }) => { copied.push(text) } }, { id: "system.paste", run: ({ text }) => { copied.push(`pasted ${text}`) } }] })
     const made = setup([plugin("workbench"), plugin("calculator"), system])
     made.host.answers = (command, args, options) => answers[options.input]
     return Object.assign(made, { copied })
@@ -143,11 +143,56 @@ describe("calculator", () => {
         made.host.highlight("14")
         made.kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(made.host.labels(), ["Copy", "Run without History"])
+        assert.deepEqual(made.host.labels(), ["Copy", "Paste", "Run without History"])
         await made.host.pick("Copy")
         assert.deepEqual(made.copied, ["14"])
         await type(made, ">Calculator")
         assert.equal(made.host.labels().some((label) => label.includes("Copy")), false)
+    })
+
+    it("pastes the result, also one of another plugin", async () => {
+        const made = launcher()
+        await type(made, "2+3*4")
+        made.host.highlight("14")
+        made.kernel.press("cmd+k")
+        await tick()
+        await made.host.pick("Paste")
+        await made.kernel.executeCommand("calculator.paste", { number: { kind: "number", id: "8.05 km", label: "8.05 km" } })
+        assert.deepEqual(made.copied, ["pasted 14", "pasted 8.05 km"])
+    })
+
+    it("reads numbers with the decimal sign of the region, and thousands only in groups of three", () => {
+        const point = { "1,000 + 5": "1000 + 5", "1,234,567.5": "1234567.5", "1'000 + 1’000 + 1 000": "1000 + 1000 + 1000", "1,00 + 5": "1,00 + 5", "0,500 * 2": "0,500 * 2", "1,0000": "1,0000", "1,000,5": "1,000,5", "1.000 + 5": "1.000 + 5" }
+        const comma = { "1.000,5 + 5": "1000.5 + 5", "1.000 + 5": "1000 + 5", "1,5 + 1.5": "1.5 + 1.5", "0.500": "0.500", "1.3.2027": "1.3.2027" }
+        for (const [text, expected] of Object.entries(point)) assert.equal(plainNumbers(text, "."), expected, text)
+        for (const [text, expected] of Object.entries(comma)) assert.equal(plainNumbers(text, ","), expected, text)
+    })
+
+    it("writes the answer with the decimal sign of the region", async () => {
+        const real = Intl.NumberFormat
+        Intl.NumberFormat = /** @type {any} */ (function () { return new real("de-DE") })
+        try {
+            const made = launcher({ "1000.5 + 5\n": { stdout: "1005.5\n" } })
+            await type(made, "1.000,5 + 5")
+            assert.deepEqual(made.host.view.rows.map(({ label, description }) => [label, description]), [["1005,5", "1000.5 + 5 ="]])
+        } finally { Intl.NumberFormat = real }
+    })
+
+    it("reads k, pi, a hexadecimal number and the signs for times and divided", () => {
+        const cases = {
+            "10k * 3": "10000 * 3", "1.005K+1": "1005+1", "3 x 4": "3*4", "3x4": "3*4", "10k x 3": "10000*3", "(1+2) × 3": "(1+2)*3", "12 ÷ 4": "12 / 4", "0x1f + 1": "31 + 1", "2 x 0x10": "2*16",
+            "2pi": "2*3.14159265358979323846", "2 π": "2*3.14159265358979323846", "sin(pi/2)": "s(3.14159265358979323846/2)", "10k + 20%": "(10000)*(1+20/100)",
+            "401k": null, "0x10": null, "pi": null, "pi-hole": null, "pi2+1": null, "3x": null, "x 4": null, "5 km + 2": null,
+        }
+        for (const [text, expected] of Object.entries(cases)) assert.equal(parseExpression(text), expected, text)
+    })
+
+    it("writes a whole number in another base, without bc", async () => {
+        const cases = { "255 to hex": "0xFF", "10 in Binary": "0b1010", "8 as octal": "0o10", "0xff to dec": "255", "0b101 to hex": "0x5", "12 to dec": null, "3.5 to hex": null, "10 to december": null, "-1 to hex": null }
+        for (const [text, expected] of Object.entries(cases)) assert.equal(inBase(text), expected, text)
+        const made = launcher()
+        await type(made, "255 to hex")
+        assert.deepEqual([made.host.view.rows.map(({ label, description }) => [label, description]), made.host.execs], [[["0xFF", "255 to hex ="]], []])
     })
 
     it("asks for a sum when Copy runs by id, and copies a number it is given", async () => {

@@ -129,7 +129,9 @@ describe("the names in the documentation", () => {
         for (const page of PAGES) {
             const text = read(page)
             const own = [...text.matchAll(/"([\w.]+)": \{\n\s+"title"|\bname: "([\w.]+)"/g)].map(([, inSettings, inPlugin]) => inSettings ?? inPlugin)
-            for (const [, name] of text.matchAll(/"?\bpicker"?: "([^"]+)"/g)) assert.ok([...lists, ...own].includes(name), `${page}: ${name}`)
+            // An input of a task asks with any source, as a question does.
+            const sources = /"type": "command"/.test(text) ? kernel.getSources().map(({ name }) => name) : []
+            for (const [, name] of text.matchAll(/"?\bpicker"?: "([^"]+)"/g)) assert.ok([...lists, ...own, ...sources].includes(name), `${page}: ${name}`)
         }
     })
 

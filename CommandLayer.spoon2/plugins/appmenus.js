@@ -29,6 +29,10 @@
  * - an app without that submenu in its File menu, such as Finder, which has Recent Folders under Go.
  * - an app in a language other than English, German, French, Spanish, Italian, Portuguese or Dutch, as the submenu is found by its name.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Copying says "Copied".
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `menu`.
@@ -178,7 +182,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "appmenus", displayName: "App Menus", version: "0.1.0",
+        name: "appmenus", displayName: "App Menus", version: "0.1.1",
         description: "Finds a menu item of the app in front by its name and picks it, or copies its path. Opens a recent document of an app that has such a menu. Needs the permission to control other apps.",
         categories: ["Apps and Windows"],
         permissions: { "Control of Other Apps": "to read and pick the menu items" },
@@ -213,7 +217,7 @@ function plugin(cl) {
             },
             {
                 id: "appmenus.copyMenuPath", title: "Copy Menu Path", category: "App Menus", icon: { symbol: "doc.on.doc" }, palette: false, args: { menu: { kind: "menu" } },
-                run: ({ menu }) => cl.host.clipboard.write(menu.path.join(" > ")),
+                run: ({ menu }) => cl.executeCommand("system.copy", { text: menu.path.join(" > ") }),
             },
         ],
         sources: {

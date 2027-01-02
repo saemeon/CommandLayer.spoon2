@@ -59,7 +59,32 @@ describe("run without history", () => {
     })
 })
 
+describe("the right arrow", () => {
+    it("adds the grey letters first, and opens the commands on a row when there are none", async () => {
+        const paths = () => ({ name: "paths", commands: [{ id: "paths.open", title: "Open Path", args: { path: { kind: "path" } }, run: () => {} }], sources: { paths: { mode: "search", pickers: ["root"],
+            rows: (query) => query ? [{ kind: "path", id: "1", label: "Documents", completion: "~/Documents/" }] : [] } } })
+        const { host, kernel } = setup([plugin("workbench"), paths])
+        kernel.enter()
+        await host.type("~/Doc")
+        const right = async (text) => { const isTaken = kernel.pressInField("right", { text, from: text.length, length: 0 }); await tick(); return isTaken }
+        assert.deepEqual([await right("~/Doc"), host.view.query], [true, "~/Documents/"])
+        assert.deepEqual([await right("~/Documents/"), host.view.placeholder], [true, "Commands for Documents"])
+    })
+})
+
 describe("aliases", () => {
+    it("offers Add Search Words on a row, and not for a text that finds nothing", async () => {
+        const { host, kernel } = setup([plugin("workbench"), plugin("aliases"), demo([])])
+        kernel.enter()
+        await tick()
+        await host.type("zzqqy")
+        assert.equal(host.labels().some((label) => label.includes("Add Search Words")), false)
+        await host.type("mail")
+        kernel.press("cmd+k")
+        await tick()
+        assert.equal(host.labels().some((label) => label.includes("Add Search Words…")), true)
+    })
+
     it("adds words that a row is found by, to those it has", async () => {
         const written = []
         const window = () => ({ name: "settingswindow", commands: [{ id: "settingswindow.set", run: (args) => { written.push(args) } }] })

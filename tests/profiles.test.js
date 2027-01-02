@@ -317,6 +317,17 @@ describe("a profile like another tool", () => {
         assert.deepEqual([json("profiles/B/settings.json"), json("profiles/B/keybindings.json")], [settings, keys])
     })
 
+    it("keeps the web searches that the launcher comes with, when the person has none of their own", async () => {
+        for (const source of ["Copy of Default", "Empty"]) {
+            await launcher({ form: { name: source, source, tool: "Alfred", ...OWN } }).run("newProfile")
+            const titles = json(`profiles/${source}/settings.json`)["quicklinks.links"].map(({ title }) => title)
+            assert.deepEqual([titles.length, titles[0], titles.at(-1)], [10, "Search Google Scholar", "Search Google Maps"])
+        }
+        put("settings.json", { "quicklinks.links": [] })
+        await launcher({ form: { name: "None", source: "Copy of Default", tool: "Alfred", ...OWN } }).run("newProfile")
+        assert.equal(json("profiles/None/settings.json")["quicklinks.links"].length, 4)
+    })
+
     it("has settings and keys of its own even when Default's were chosen, and begins with those", async () => {
         put("settings.json", { "quickOpen.smartCase": true })
         await launcher({ form: { name: "R", source: "Empty", tool: "Raycast", ...OWN, "settings.json": "From Default", "keybindings.json": "From Default", "tasks.json": "Its own" } }).run("newProfile")

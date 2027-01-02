@@ -81,10 +81,10 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 done when: the jobs of the three batches are on `main`, and each of their points is in `devdocs/log.md` and no longer in [devdocs/reviews-2027-01-02.md](devdocs/reviews-2027-01-02.md)
 The letters and numbers are those of that page. The owner said yes to the three batches (2027-01-02). The jobs of a batch run at the same time, each in a session with a branch, and the next batch starts from the joined state. Owner: "the fixes should be in proportion to the thing they fix".
 - [x] A1 to A16, B1 to B10: data, secrets, trust and search (0.179.0)
-- [ ] 1a, the engine: C1 to C5, C7, C8, C10, C12 to C15, D10, N2
-- [ ] 1b, mistakes in a person's files are shown: D1 to D5, D9, D12, H10
-- [ ] 1c, extensions: E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2
-- [ ] 1d, documentation and website: K1 to K23, L1 to L3, L11, L12, M2, M3, M6, M9, M10
+- [x] 1a, the engine: C1 to C5, C7, C8, C10, C12 to C15, D10, N2
+- [x] 1b, mistakes in a person's files are shown: D1 to D5, D9, D12, H10
+- [x] 1c, extensions: E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2
+- [x] 1d, documentation and website: K1 to K23, L1 to L3, L11, L12, M2, M3, M6, M9, M10
 - [ ] 2a, the engine: G2, G3, G6, H1, H4, H5, F2, M1, N5
 - [ ] 2b, daily use: F1, F5, F7, F8, F9, F10, N3; the screen to open on; all recent folders of VS Code in Projects, from `~/.vscode-shared/sharedStorage/state.vscdb`, with its menu as the fallback
 - [ ] 2c, in place of Raycast: I6 with L6, I7, I8
@@ -179,6 +179,21 @@ From outside (`docs/automate/events.md`):
 - [ ] the script with "Which branch" shows the list and prints the choice
 - [ ] "Create Apple Shortcut" on a command opens Shortcuts, and after Add the shortcut runs the command
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
+
+After batch 1 of the reviews (0.180.0):
+- [ ] `Quit` from the list of commands: return on an app asks to quit that one. `cmd+shift+s` on two apps gives checkboxes and "2 selected", and return asks for both
+- [ ] Close two tabs with `shift+return` under `cmd+k`, then `escape`: the line says "0 selected"
+- [ ] Escape while a picked command still asks the Mac for something: the launcher closes, and nothing opens later
+- [ ] an entry with `"wehn"` in `keybindings.json` shows an alert that names the field, and its key does nothing
+- [ ] `cmd+backspace` on a command, set in the settings window, runs it in the open launcher
+- [ ] "Copied" appears once after `cmd+c`-like commands: on a sum, a file, a row of Maccy and a menu path
+- [ ] `Paste` on a sum writes it into the app that was in front
+- [ ] The right arrow adds the grey letters when the cursor is at the end, and moves the cursor when there are none
+- [ ] A list with `${query}` in `shell.lists`: the rows follow the typing without a flicker, and the icon of a row with an image is sharp
+- [ ] A list that leads to another: the second opens in the same window, and `escape` closes it
+- [ ] A branch list with git missing or a broken repository shows the grey row with the reason
+- [ ] with a new profile, `Open Settings (JSON)` makes a file whose second line leads to the page for AI agents
+- [ ] after the next publication: `cmd+k` on the website finds a setting, and a copy button copies, in the owner's browser
 
 After the review of all plugins:
 - [ ] the page of a plugin in the settings window reads well with its new text

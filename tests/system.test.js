@@ -49,6 +49,18 @@ describe("system", () => {
         assert.deepEqual(calls, [["copy", "word"]])
     })
 
+    it("says that something was copied, also files and what is on the clipboard already, and never what", async () => {
+        const { kernel, host, calls } = launcher()
+        let isWritten = true
+        host.clipboard.writeFiles = (paths) => { calls.push(["files", paths]); return isWritten }
+        host.clipboard.writePrivate = () => { calls.push(["private"]) }
+        for (const args of [{ text: "word" }, { text: "s3cret", isPrivate: true }, { paths: ["/a"] }, { copied: true }]) await kernel.executeCommand("system.copy", args)
+        assert.deepEqual([calls, host.alerts], [[["copy", "word"], ["private"], ["files", ["/a"]]], ["Copied", "Copied", "Copied", "Copied"]])
+        isWritten = false
+        await kernel.executeCommand("system.copy", { paths: ["/b"] })
+        assert.equal(host.alerts.at(-1), "Could not copy the file")
+    })
+
     it("opens several targets in one app by bundle id", async () => {
         const { kernel, calls } = launcher()
         await kernel.executeCommand("system.open", { target: ["/a", "/b"], bundle: "com.apple.Preview", application: "Preview" })

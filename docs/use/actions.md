@@ -1,6 +1,6 @@
 # Commands on a row
 
-Highlight a row and press `cmd+k`, or `right` at the end of your text, to see what you can do with it, such as `Reveal in Finder` for a file, or `Quit` for an app. Each of these is a command, so you can also find it by name or [give it a key](../configure/keys.md). It then takes what is in front of you, or asks.
+Highlight a row and press `cmd+k`, or `right` at the end of your text if no grey letters follow it, to see what you can do with it, such as `Reveal in Finder` for a file, or `Quit` for an app. Each of these is a command, so you can also find it by name or [give it a key](../configure/keys.md). It then takes what is in front of you, or asks.
 
 The commands for this kind of row come first. Those for any row are last, such as `Set Keybinding…`, which gives the row a key of its own.
 

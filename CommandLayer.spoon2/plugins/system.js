@@ -18,13 +18,14 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): Copying says "Copied".
  * - 0.1.1 (2027-01-02): The command `system.allowAccess` opens the page of System Settings for a permission.
  *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `disk` (with `path`).
  * - Context keys: `isDark`, `showsHiddenFiles`, `stageManager`.
- * - `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy` with `{ text, isPrivate }`, where `isPrivate` keeps it out of clipboard histories, `system.paste` with `{ text }`, for files `{ paths }`, or `{ copied: true }` for what is on the clipboard already, `system.allowAccess` with `{ id }`, which opens the page of System Settings for a permission, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager`, `system.dismissNotifications`.
+ * - `system.eject` with `{ disk }`, the source `system.disks`; `system.open` and `system.reveal` with `{ target, bundle, application, title }` (a path or URL; an alert when it fails, so prefer them to `cl.host.open`), `system.openWith` with `{ target, app: { path, name } }`, `system.copy` with `{ text, isPrivate }`, where `isPrivate` keeps it out of clipboard histories, and `system.paste` with `{ text }`. Both take `{ paths }` for files, and `{ copied: true }` for what is on the clipboard already. `system.copy` says "Copied", so a message of your own comes after it and takes its place; `system.allowAccess` with `{ id }`, which opens the page of System Settings for a permission, `system.sleepDisplays`, `system.toggleHiddenFiles`, `system.toggleStageManager`, `system.dismissNotifications`.
  */
 
 // macOS itself: opening and revealing things, the clipboard, sleep, restart and the lock, the trash,
@@ -208,7 +209,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "system", displayName: "System", version: "0.1.1",
+        name: "system", displayName: "System", version: "0.1.2",
         description: "Locks, sleeps, restarts and shuts down the Mac, and logs out. Switches dark mode, hidden files and Stage Manager. Empties the trash, ejects disks, closes notifications and starts dictation. Opens an item with an app you choose.",
         categories: ["The Mac"],
         permissions: { "Control of Other Apps": "to close notifications and to start dictation", Automation: "of Finder and System Events, for the trash, hidden files, dark mode, restart, shut down and log out" },
@@ -228,7 +229,16 @@ function plugin(cl) {
                 },
                 run: openWith,
             },
-            { id: "system.copy", run: ({ text, isPrivate }) => isPrivate ? cl.host.clipboard.writePrivate(String(text ?? "")) : cl.host.clipboard.write(String(text ?? "")) },
+            {
+                // The one place that says so. A caller that has more to say does it after this, in its place.
+                id: "system.copy",
+                run: ({ text, isPrivate, paths, copied }) => {
+                    if (paths?.length) {
+                        if (!cl.host.clipboard.writeFiles(paths)) { cl.alert("Could not copy the file"); return }
+                    } else if (!copied) cl.host.clipboard[isPrivate ? "writePrivate" : "write"](String(text ?? ""))
+                    cl.alert("Copied")
+                },
+            },
             {
                 // Through the clipboard: typed keys drop characters on long text. What was pasted stays there.
                 // `paths` pastes files themselves, as copied in Finder; `copied` what is on the clipboard already.

@@ -52,7 +52,7 @@ describe("colours in the launcher", () => {
     function start(clipboard) {
         const copied = []
         const written = []
-        const system = () => ({ name: "system", commands: [{ id: "system.copy", run: ({ text }) => { copied.push(text) } }] })
+        const system = () => ({ name: "system", commands: [{ id: "system.copy", run: ({ text }) => { copied.push(text) } }, { id: "system.paste", run: ({ text }) => { copied.push(`pasted ${text}`) } }] })
         const ambient = () => ({ name: "ambient", context: { clipboard: () => clipboard } })
         const made = setup([plugin("workbench"), system, ambient, plugin("colors")], { services: { pages: { write: (name, text) => { written.push([name, text]); return `/tmp/${name}` } } } })
         return { ...made, copied, written }
@@ -69,7 +69,8 @@ describe("colours in the launcher", () => {
         assert.equal(written.length, 1)
         assert.match(written[0][1], /fill="rgb\(255,136,0\)" fill-opacity="1"/)
         await host.pick("hsl(32, 100%, 50%)")
-        assert.deepEqual(copied, ["hsl(32, 100%, 50%)"])
+        await kernel.executeCommand("colors.paste", { color: { kind: "color", id: "#FF8800", label: "#FF8800" } })
+        assert.deepEqual(copied, ["hsl(32, 100%, 50%)", "pasted #FF8800"])
     })
 
     it("leaves other texts alone, and the copied colour out of the first list", async () => {

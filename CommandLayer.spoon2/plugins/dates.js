@@ -1,5 +1,5 @@
 /**
- * Type a question about dates in the first list, and the answer is a row. Type the whole phrase; capitals do not matter.
+ * Type a question about dates in the first list, and the answer is a row. Type the whole phrase; capitals do not matter. `Paste` under `cmd+k` writes the result into the app in front; the plugin Calculator brings that command.
  *
  * ```launcher
  * # A question about dates has its answer as a row

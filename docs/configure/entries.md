@@ -54,7 +54,7 @@ If a placeholder has no value, such as `${selectedText}` with nothing selected, 
 
 | Placeholder | What it becomes |
 |---|---|
-| `${query}` | The text you type. Only in links and in [`spoons.methods`](https://saemeon.github.io/CommandLayer.spoon2/plugin-spoons.html) |
+| `${query}` | The text you type. Only in links, in the `cmd` of a [list from a command line](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) and in [`spoons.methods`](https://saemeon.github.io/CommandLayer.spoon2/plugin-spoons.html) |
 | `${selectedText}` | The selected text |
 | `${clipboard}` | The text you copied. A copy from a password manager is left out |
 | `${url}`, `${pageTitle}` | The page in front, in a browser |
@@ -85,3 +85,6 @@ Steps are in `y`, `M`, `w`, `d`, `h` and `m`: years, months, weeks, days, hours 
 - `${selectedText:/upcase}`, `/downcase`, and `/capitalize` for the first letter.
 - `${clipboard:/trim}` without spaces at its start and end.
 - Several, one after the other: `${clipboard:/trim:/downcase}`.
+- `${clipboard:/raw}` in a link takes the text as it is. Without it, signs such as `/` and `?` are encoded, so that the text stays one part of the address. With `owner/repo` copied, `https://github.com/${clipboard:/raw}` opens `https://github.com/owner/repo`.
+
+**With `/raw` the text can change where a link leads and what it asks the website for.** Use it only after the name of the website and a `/`, and only for a text that you know.

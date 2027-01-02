@@ -418,12 +418,12 @@ describe("files", () => {
 
     it("copies the files themselves", async () => {
         const copied = []
-        const { kernel } = setup([plugin("workbench"), plugin("apps"), plugin("files")], { services: {
+        const { kernel, host } = setup([plugin("workbench"), plugin("apps"), plugin("files"), plugin("system")], { services: {
             home: "/me", expand: (path) => path, clipboard: { writeFiles: (paths) => { copied.push(paths); return true } }, applications: { running: () => [], frontmost: () => ({ id: "x", name: "X" }) },
         } })
         await kernel.executeCommand("files.copy", { target: { kind: "file", path: "/a", paths: ["/a", "/b"] } })
         // Rows that were selected in the launcher, one of them a selection in Finder.
         await kernel.executeCommand("files.copy", { target: [{ kind: "file", path: "/c" }, { kind: "file", path: "/a", paths: ["/a", "/b"] }] })
-        assert.deepEqual(copied, [["/a", "/b"], ["/c", "/a", "/b"]])
+        assert.deepEqual([copied, host.alerts], [[["/a", "/b"], ["/c", "/a", "/b"]], ["Copied", "Copied"]])
     })
 })

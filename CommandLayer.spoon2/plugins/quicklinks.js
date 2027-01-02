@@ -39,6 +39,16 @@
  *
  * `${query}` is what you type. With the example above, `gh hammerspoon` searches at once. The other [placeholders](../configure/entries.md#placeholders) work too.
  *
+ * What you type or copy is encoded, so that it stays one part of the address: `owner/repo` becomes `owner%2Frepo`. If a link needs the text as it is, add `:/raw`:
+ *
+ * ```json
+ * "quicklinks.links": [
+ *     { "title": "Open Repository", "url": "https://github.com/${query:/raw}", "prefix": "repo " }
+ * ]
+ * ```
+ *
+ * With `/raw` the text can change where the link leads and what it asks the website for. Use it only after the name of the website and a `/`, and only for a text that you know.
+ *
  * Two more fields say how a link opens:
  *
  * ```json
@@ -50,6 +60,10 @@
  *
  * - `revealIfOpen` goes to the tab that shows the page, when there is one. It looks in Safari and in the Chromium browsers that run. The address has to be the same. A `/` at the end does not count, and a part after `#` counts only when your link has one. A page that sends you on to another address is not found.
  * - `application` is the bundle id of the app that opens the link, in place of your browser. `osascript -e 'id of app "Firefox"'` prints the one of Firefox. With both fields, only the tabs of that app are looked at.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): `:/raw` in a placeholder leaves the text as it is, such as `owner/repo`.
  *
  * ## For keys and plugins of your own
  *
@@ -130,7 +144,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "quicklinks", displayName: "Quicklinks", version: "0.1.0",
+        name: "quicklinks", displayName: "Quicklinks", version: "0.1.1",
         description: "Searches websites such as Google Scholar and GitHub for the text you type, and opens links that you name in the settings.",
         categories: ["Web", "Your Own Entries"],
         privacy: "The text that you type goes to the website of the link.",
@@ -140,7 +154,7 @@ function plugin(cl) {
                 prefix: { type: "string", description: "Typed first, it fills the text at once. A word ends with a space." },
                 application: { type: "string", description: "The bundle id of the app that opens it, such as org.mozilla.firefox; empty for your browser." },
                 revealIfOpen: { type: "boolean", default: false, description: "Go to the tab that shows the page, when it is open in Safari or a Chromium browser." },
-            } }, default: SEARCHES, description: "Your own links, in place of the web searches that are here at first. A ${query} in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as ${selectedText} or ${clipboard}, is filled from what is in front, and ${date} with the date. ${query:/downcase} and the like change a value." },
+            } }, default: SEARCHES, description: "Your own links, in place of the web searches that are here at first. A ${query} in the url takes typed text; typing the prefix and the text fills it at once. A context key, such as ${selectedText} or ${clipboard}, is filled from what is in front, and ${date} with the date. ${query:/downcase} and the like change a value, and ${query:/raw} leaves it as it is." },
         },
         commands: [
             { id: "quicklinks.open", run: open },

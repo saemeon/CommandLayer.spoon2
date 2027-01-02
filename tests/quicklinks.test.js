@@ -154,6 +154,14 @@ describe("quicklinks", () => {
         assert.deepEqual(made.kernel.getProblems(), [])
     })
 
+    it("leaves a text as it is with /raw, and encodes the one beside it", async () => {
+        const made = launcher([{ title: "Repository", url: "https://github.com/${query:/raw}?tab=${query}", prefix: "repo " }])
+        await open(made, "repo me/wiki")
+        await made.host.pick("Repository for “me/wiki”")
+        await tick()
+        assert.deepEqual(made.calls, [["browser.open", "https://github.com/me/wiki?tab=me%2Fwiki"]])
+    })
+
     it("says so when a key names no link", async () => {
         const made = launcher([SEARCH])
         await made.kernel.executeCommand("quicklinks.openWithText", { link: "Search Code", query: "x" })

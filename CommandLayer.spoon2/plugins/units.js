@@ -1,5 +1,5 @@
 /**
- * Type `5 miles to km` or `20 usd to chf`, and the result is a row. `Update Exchange Rates` gets the rates of today.
+ * Type `5 miles to km` or `20 usd to chf`, and the result is a row. `Update Exchange Rates` gets the rates of today. `Paste` under `cmd+k` writes the result into the app in front; the plugin Calculator brings that command.
  *
  * ```launcher
  * # A length in another unit

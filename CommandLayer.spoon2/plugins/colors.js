@@ -1,5 +1,5 @@
 /**
- * Type a colour in the first list, and its other formats are rows: HEX, RGB, HSL and OKLCH. Each row shows the colour. Pick one to copy it.
+ * Type a colour in the first list, and its other formats are rows: HEX, RGB, HSL and OKLCH. Each row shows the colour. Pick one to copy it. `Paste` under `cmd+k` writes it into the app in front.
  *
  * ```launcher
  * # A colour in its other formats
@@ -10,10 +10,14 @@
  * - `#777777 on #ffffff` gives the contrast of the two by WCAG, and the level it reaches for text: AA or AAA.
  * - **Colors** with nothing typed takes the colour that you copied, for example with the Spoon [ColorPicker](https://github.com/treyg/hs2-spoons), which picks one from the screen.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): `Paste`, under `cmd+k` on a colour, writes it into the app in front.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `color`.
- * - `colors.copy` with `{ color }` (an item or a text); the source `colors.answer` in the root, and the **Colors** picker, which reads the context key `clipboard` while nothing is typed. The icon of a row is an SVG written with `host.pages.write`.
+ * - `colors.copy` and `colors.paste` with `{ color }` (an item or a text); the source `colors.answer` in the root, and the **Colors** picker, which reads the context key `clipboard` while nothing is typed. The icon of a row is an SVG written with `host.pages.write`.
  */
 
 // A colour typed into the launcher, or copied, in the other ways of writing it, and the contrast
@@ -158,12 +162,16 @@ function plugin(cl) {
     const listRows = (query, ctx) => rows(query.trim() ? query : String(ctx.clipboard ?? ""))
 
     return {
-        name: "colors", displayName: "Colors", version: "0.1.0",
+        name: "colors", displayName: "Colors", version: "0.1.1",
         description: "Writes a colour that you type, such as #ff8800 or rgb(255, 136, 0), as HEX, RGB, HSL and OKLCH, and copies the one you pick. Also takes the colour you copied, and gives the contrast of two colours.",
         categories: ["Answers and Dates"],
+        permissions: { "Control of Other Apps": "to paste" },
         commands: [{
             id: "colors.copy", title: "Copy", category: "Colors", icon: { symbol: "doc.on.doc" }, palette: false, args: { color: { kind: "color" } },
             run: ({ color }) => cl.executeCommand("system.copy", { text: color.id ?? color }),
+        }, {
+            id: "colors.paste", title: "Paste", category: "Colors", icon: { symbol: "doc.on.clipboard" }, palette: false, args: { color: { kind: "color" } },
+            run: ({ color }) => cl.executeCommand("system.paste", { text: color.id ?? color }),
         }],
         sources: {
             "colors.answer": { mode: "search", kinds: ["color"], pickers: ["root"], rows },

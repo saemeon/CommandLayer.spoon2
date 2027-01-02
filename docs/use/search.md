@@ -13,7 +13,7 @@ These work while the launcher is open:
 | `return` | Opens or runs the highlighted row |
 | `shift+return` | The same, and keeps the launcher open |
 | `cmd+k` | Shows the [commands on the row](actions.md) |
-| `right`, at the end of the text | The same as `cmd+k`. `left` goes back from the commands |
+| `right`, at the end of the text | Adds the grey letters, if there are some. Otherwise the same as `cmd+k`. `left` goes back from the commands |
 | `cmd+1` to `cmd+9`, `cmd+0` | Picks one of the first ten rows |
 | `cmd+shift+s` | Gives each row a checkbox, to [select several](actions.md#several-rows-at-once) |
 | `tab` | Adds the grey letters that follow your text |
@@ -37,7 +37,7 @@ Four lists open as soon as you type their prefix: `>` the commands, `?` the help
 
 ## Grey letters after your text
 
-With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.26 or newer, grey letters show how your text could go on. `tab` adds them. They come for a path, such as `~/Doc` for `~/Documents/`, and for a list or a command that has a prefix. Without that Spoon `tab` does the same, and you do not see it before.
+With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.26 or newer, grey letters show how your text could go on. `tab` adds them, and so does `right` at the end of the text. They come for a path, such as `~/Doc` for `~/Documents/`, and for a list or a command that has a prefix. Without that Spoon `tab` does the same, and you do not see it before.
 
 ## Your last text
 

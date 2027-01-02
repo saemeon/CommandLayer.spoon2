@@ -65,7 +65,7 @@ describe("modifiers", () => {
     })
 
     it("are named when there is no such one", async () => {
-        await assert.rejects(fill("${name:/upper}", none), /no \/upper for \$\{name:\/upper\}; there are \/upcase, \/downcase, \/capitalize, \/trim/)
+        await assert.rejects(fill("${name:/upper}", none), /no \/upper for \$\{name:\/upper\}; there are \/upcase, \/downcase, \/capitalize, \/trim, \/raw/)
     })
 
     it("come before the value is quoted or encoded", async () => {

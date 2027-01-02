@@ -216,7 +216,7 @@ describe("maccy's history", () => {
         made.kernel.press("cmd+k")
         await made.settle()
         await made.pick("Copy")
-        assert.deepEqual(made.done, [["data", "iVBORw0K", "public.png"]])
+        assert.deepEqual([made.done, made.host.alerts], [[["data", "iVBORw0K", "public.png"]], ["Copied"]])
     })
 
     it("keeps nothing of a copy, nor of what was typed to find it", async () => {

@@ -65,6 +65,8 @@
  *
  * ## Changelog
  *
+ * - 0.2.3 (2027-01-02): Copying says "Copied".
+ * - 0.2.2 (2027-01-02): When Spotlight cannot search, a row says why.
  * - 0.2.1 (2027-01-02): Rename replaces no other file whose name differs in its capitals only.
  * - 0.2.0 (2027-01-02): `tab` completes a path.
  * - 0.1.2 (2027-01-02): The row for a folder that macOS guards runs `system.allowAccess`.
@@ -88,6 +90,7 @@
 const { fillWhole } = require("../lib/fill.js")
 const { nameOf, parentOf, pathsOf, withoutSlash } = require("../lib/paths.js")
 const { parseRecent } = require("../lib/spotlight.js")
+const { failedRow } = require("../lib/failed.js")
 
 // The folders that macOS has a switch for, by app. What else it guards needs Full Disk Access.
 const ASKED_FOR = ["~/Desktop", "~/Documents", "~/Downloads", "~/Library/Mobile Documents", "~/Library/CloudStorage", "/Volumes"]
@@ -401,7 +404,8 @@ function plugin(cl) {
         if (name.length < 2 || isPath(name)) return []
         const args = searchArgs(name, cl.host.expand(cl.setting("searchRoot")))
         const result = await cl.exec("/usr/bin/mdfind", args, { signal })
-        if (signal?.aborted || result.code !== 0) return []
+        if (signal?.aborted) return []
+        if (result.code !== 0) return [failedRow("The files could not be searched", result)]
         return result.stdout.split("\n").filter(Boolean).slice(0, cl.setting("searchLimit"))
             .map((path) => rowAt(path, line))
     }
@@ -412,7 +416,8 @@ function plugin(cl) {
         if (name.length < 2) return []
         const predicate = `kMDItemContentType == "public.folder" && ${namePredicate(name.split(/\s+/))}`
         const result = await cl.exec("/usr/bin/mdfind", ["-onlyin", cl.host.expand(cl.setting("searchRoot")), predicate], { signal })
-        if (signal?.aborted || result.code !== 0) return []
+        if (signal?.aborted) return []
+        if (result.code !== 0) return [failedRow("The folders could not be searched", result)]
         return nearestFirst(result.stdout.split("\n").filter(Boolean), name).slice(0, cl.setting("searchLimit")).map((path) => row(path, "folder"))
     }
 
@@ -500,7 +505,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.2.1",
+        name: "files", displayName: "Files", version: "0.2.3",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },
@@ -526,7 +531,7 @@ function plugin(cl) {
                 run: ({ target: item }) => cl.executeCommand("terminal.open", { target: item.kind === "file" ? parentOf(item.path) : item.path }),
             },
             command("revealInFinder", "Reveal in Finder", (items) => cl.executeCommand("system.reveal", { target: pathsOf(items) }), readTargets),
-            command("copy", "Copy", (items) => { if (!cl.host.clipboard.writeFiles(pathsOf(items))) cl.alert(`Could not copy ${pathsOf(items).map(nameOf).join(", ")}`) }, readTargets),
+            command("copy", "Copy", (items) => cl.executeCommand("system.copy", { paths: pathsOf(items) }), readTargets),
             { ...command("quickLook", "Quick Look", showQuickLook, readTargets), keywords: ["preview", "show"] },
             {
                 ...command("rename", "Rename…", undefined), run: rename,

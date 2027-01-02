@@ -2431,3 +2431,101 @@ Owner: "bring this document into devdocs. i.e. integrate it there". The points a
 - In a question for several answers with selected rows, a click on another row answers with the selected ones. That is fine for now: RichChooser reports a click and return in the same way.
 - `CLAUDE.md` keeps only what `AGENTS.md`, which it includes, does not say.
 - Projects gets all recent folders of VS Code. Finding: VS Code 1.151 keeps 40 folders in `~/.vscode-shared/sharedStorage/state.vscdb`, and its menu, which the plugin reads, has ten. `globalStorage/state.vscdb` no longer has the list.
+
+## [2027-01-02] done | The engine at its edges, and return answers a question for several answers
+From the review of 2 January (C1 to C5, C7, C8, C10, C12 to C15, D10), and N2, which the owner accepted.
+- In a question for several answers return answers at once, with the selected rows or the highlighted one. This changes the decision of 0.174.0: one answer took `cmd+return` there. `cmd+shift+s` selects the highlighted row itself and goes on to the next, as return can no longer do it. The checkboxes appear with the first selected row. The line below the rows says "Choose", or "Done" once something is selected.
+- A return with a modifier is no longer special in such a question. If it is the key of a command, it does nothing there, as in every other question.
+- Questions take turns. The command that asks has the turn until it has all its answers, and another one waits. What is opened inside a question has the turn of that question, or its commands could not ask.
+- A command that is started by a call (a link, the voice, another command) while a question is open waits too. Before, it closed that question.
+- Closing the launcher while a picked command still works out what it needs ends that command.
+- The text of the first list comes back unless it was used, which is decided when the launcher closes. So a question that was left keeps the text too.
+- Each point of the reviews, and its result:
+  - C1: Escape or a click elsewhere closes the launcher while a picked command works out a value or its question. That command then does not run. Typed text is kept in the list
+  - C2: A row that cannot be picked is no answer. With rows selected, return answers with them, also on such a row
+  - C3: The key of a command does not take a disabled row, and says so where the command is for that kind
+  - C4: Questions take turns (`takeTurn()`), in one launcher or in one that a command opened for itself. Questions nested in a question still work
+  - C5: The selection is emptied when a command got the selected rows. The selection mode stays on. Kept if the command is left at a question, or takes no row
+  - C7: One text as `keywords` counts as a list of one
+  - C8: The command is left out, with a problem that names it and its argument
+  - C10: One helper, `messageOf()`. An option without a title is left out, with the command in the log
+  - C12: `hidePresenter()`: a plugin's presenter that fails is dropped with a problem; the launcher's own is a log line
+  - C13: The session knows all its levels and ends the sources of each
+  - C14: The list opens
+  - C15: Decided when the launcher closes: the text comes back unless a command ran with it
+  - D10: The empty text is a choice only while no plugin brings a default, so it is not offered for a presenter in the shipped set-up
+  - N2: See the log entry
+
+## [2027-01-02] done | Mistakes in keys, settings and conditions are shown with what to write
+- An entry of `keybindings.json` with an unknown field is left out as a whole: without its condition a key would work everywhere. `systemWide` gets a message and is no second name for `global`, as one thing has one name and VS Code's ignores `when`.
+- The names of keys are a fixed list from Hammerspoon 2.0.1 (`NAMES` in `lib/chord.js`). Single characters are not checked, as they depend on the keyboard layout; one that cannot be bound is an alert.
+- Names in conditions are checked for global keys only, and not when the condition asks for the launcher or a row: the fields of a row are not known when the files are read.
+- A removal that removes nothing is reported, but not for a plugin that is off.
+- `enter` alone is refused with a message, until return can be chosen for a type of row.
+- hs.hotkey calls the backspace key `delete`. `backspace` is translated now; before, `cmd+backspace` was never bound.
+- `===` and `!==` are read as `==` and `!=`, and `<` and `>` compare texts that are numbers by size, as in VS Code.
+- Each point of the reviews, and its result:
+  - D1: An entry with an unknown field is left out as a whole, and the message says so. Without its condition a key would work everywhere, so no key is safer. `systemWide` "is called "global" here". The same rule holds for the keys of plugins
+  - D2: A name that hs.hotkey does not know is reported, with the likely name (`pagdown`, `[Slash]`, `numpad1`). The list `NAMES` in `lib/chord.js` comes from `hs.keycodes.map` in the types and `KeyboardLayout.swift` of Hammerspoon 2.0.1. Single characters are not refused, as they depend on the layout: a key that Hammerspoon cannot bind is now an alert also for the open launcher, where it was a log line
+  - D3: The condition of a global key that names no known context key or setting is reported, with the likely name, or with the plugin that is off. A condition that asks for the launcher or a row (`viewItem`, `hasQuery` ...) is not looked at, as the fields of a row are not known
+  - D4: `enter` alone is refused, also with `global`. For G3, take out the one `if (!removal && chord === "enter")` in `readKeybindings`, its test, and the words in the `key` row of `docs/configure/keys.md`
+  - D5: A removal that removes nothing is reported, but not for a plugin that is off. `args` must be an object, `global` true or false
+  - D9: `Object.hasOwn` in `resolveSettings` and twice in `checks.js`
+  - D12: `""` and `-` say how to take a key away. `cmd+k cmd+s` says what can follow the first key
+  - H10: `===` and `!==`; `<` and `>` read texts that are numbers as numbers
+
+## [2027-01-02] done | Extensions say why they failed, and lists and tasks can do more
+From the review of 2 January (E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2).
+- A list whose program failed has a grey row with the reason, in place of an empty list.
+- "Copied" is said by `system.copy` only, so that there is one message, also for a secret, whose text it never shows.
+- The calculator follows the region: with a decimal comma, `1.000` is a thousand.
+- Rows of `shell.lists` can be JSON with Alfred's names. What a row runs comes from the settings only, as a program can pass on what comes from the web.
+- A list that needs the row of another is opened from there only. Its row is `${from}`, as `${line}` is the row that was picked in the list itself.
+- An input of a task can ask with a command in the person's own file only. In a project's file it would run before the task does, and the question whether to trust the file does not show it.
+- The answer of such an input is quoted, unlike a typed one: it can come from elsewhere.
+- Each point of the reviews, and its result:
+  - E1: `lib/failed.js`: a grey row says what could not be read, with the last line of the error. Used for the sessions of Claude, branches, stashes and repositories, files and folders, screenshots, and lists of `shell.lists`
+  - E2: A profile of Alfred's web searches starts from the shipped searches, which it replaced before
+  - E3: `Add Search Words…` is offered on a row only
+  - E4: `${query:/raw}` in a link leaves the text as it is. In a command line or a script it is refused. `docs/configure/entries.md` says what it risks
+  - E5: "Failed: name", and below it the last line of the error, 120 characters at most
+  - C6: The right arrow adds the grey letters, as Tab does
+  - D7, D11: A type with wrong capitals is named with the right one. `${pick:…}` in a task is a mistake that points to `pickString`
+  - F3: `Paste` under `cmd+k` on a sum, a unit, a date and a colour
+  - F4: `system.copy` says "Copied", in one place. No setting
+  - F6: `1,000 + 5`, `1'000`, `20k`, `2pi`, `0xff`, `255 to hex`, × and ÷. Numbers are read and written with the decimal sign of the region. Left out: the result back in the field, which was not in the task
+  - H2: An input `"type": "command"`. With `quickOpen` and `"args": { "picker": "git.branches" }` it asks with a list
+  - G1: Rows from JSON with Alfred's names, `${query}`, and a second list with `${from}`
+  - D6: `${line}` in the `cmd` of a list is a problem that says what to write
+
+## [2027-01-02] done | The website has a search, a page for problems and one for AI agents
+- The search is a script and an index of our own, made by the build: pages, chapters, and rows of tables with a name. A chapter that more than five pages have, such as Changelog, is left out, as it leads nowhere in particular. The index is a script and not JSON, so that it can be read when the site is opened as files.
+- "Something does not work" goes by what a user sees, not by part of the launcher.
+- "For AI agents" is short and at the start of `llms.txt`, as an agent reads that first. It lists the entries that run code, which an agent has to show before it writes them.
+- The foot of each page names the version that the site describes, as the site follows `main` and an installed launcher may be older.
+- The three password managers among the sources of secrets are called experimental until each was used once with a real account.
+- `devdocs/design.md` has only reasons that still hold; what the code or the reference says is gone from it.
+- `AGENTS.md` and the skill for Spoons differ from the template: this repository is one Spoon with plugins, and the template's text led agents wrong.
+- Finding: the seven fields that seemed to be missing for `quickOpen.style` are old names that moved to `chooser.*`.
+- Each point of the reviews, and its result:
+  - K1: The example of Profiles names the list `tabs`. A test checks each name of a list in the examples
+  - K2, K3, K4, K8, K9, K11, K12, K13, K15, K19, K20, K21: Corrected on their pages and in the comments of `codicons`, `uv`, `files`, `workbench`. New tests: the plugin examples load, and the ids under "For keys and plugins of your own" exist
+  - K5: `devdocs/design.md` has only reasons: 2778 words became 1608. The heading "From a text to what runs" stays, as ROADMAP names it
+  - K6, K7: `docs/write/reference.md`
+  - K10: not a fault. The seven "missing" fields of `quickOpen.style` are old names that moved to `chooser.*` (`MOVED` in `core/style.js`). `look.md` has a sentence that leads to the settings in use
+  - K14: The README names Tasks, Snippets, Secrets and Profiles
+  - K16: Chapter "Profiles" in `settings.md`
+  - K17: "A command of your own" and "A text to paste" in `entries.md`. A test loads both examples
+  - K18: "A command that opens a list" in `plugin.md`
+  - K22: Chapter "Unlike in VS Code" in `reference.md`
+  - K23: done elsewhere. The line on Reset Ranking is already gone from ROADMAP on `main`
+  - L1: Copy buttons; a foot with edit, Markdown and report; a description and picture for shared links. The picture is `assets/settings.png`, as shared links show no SVG
+  - L2: One search in the header of every page, no library. `tools/site/site.js` (browser) and `searchIndex` in `generate-site.js`. The index is 85 KB (25 KB zipped) and loads with the first use. `cmd+k` on every page, `/` too, but on Extensions `/` stays with the search there
+  - L3: `docs/start/problems.md`, seven symptoms
+  - L11: The foot names the version in `spoon.json` when the site was built
+  - L12: Proton Pass, 1Password and Bitwarden are marked as experimental in the comment of `secrets`
+  - M2: `docs/automate/agents.md`, and `llms.txt` begins with it. A new `settings.json` has one line that leads there
+  - M3: Chapter "What runs code" on that page, from `RUN_ARGUMENTS` in `urlhandler.js`
+  - M6: `AGENTS.md` and the skill say what holds here. They differ from the template on purpose (owner)
+  - M9: Each page names its Markdown copy, and links in Markdown stay in Markdown
+  - M10: "Off by default." in the Markdown list of extensions. "Off at first." was there already
