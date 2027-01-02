@@ -109,7 +109,7 @@ describe("the person's own tasks for an item", () => {
         assert.deepEqual(made.calls, [["things.go", { a: ["see ABC-12 & more", 3], b: { place: "here" }, cmd: "echo 'see ABC-12 & more'" }]])
     })
 
-    it("give a command line each value as a text, whatever it holds and in whichever quotes", async () => {
+    it("give a command line each value as a text, whatever it holds and in whichever quotes", { skip: !fs.existsSync("/bin/zsh") && "there is no /bin/zsh here" }, async () => {
         const made = launcher([
             { label: "Bare", type: "shell", command: "printf %s ${selectedText}", ...BACKGROUND }, { label: "Double", type: "shell", command: "printf %s \"<${selectedText}>\"", ...BACKGROUND },
             { label: "Single", type: "shell", command: "printf %s '<${selectedText}>'", ...BACKGROUND }, { label: "Word", type: "shell", command: "printf", args: ["%s", { value: "<${selectedText}>", quoting: "weak" }], ...BACKGROUND },

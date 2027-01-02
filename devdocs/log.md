@@ -2141,6 +2141,9 @@ Asked by the owner. VS Code's word, for the website only: in the guides, the set
 - Only Spoons that add something to the launcher are listed. The page says how many others awesome-hs2 has.
 - `plugins.html` and `spoons.html` lead to it, with the topic.
 
+## [2027-01-02] finding | The tests on GitHub hung without zsh
+GitHub's Ubuntu has no `/bin/zsh`. The new tests that run a task for real waited for it without end, so the Lint run never finished. Eight tests are now skipped there, with the reason shown, as in `tests/fill.test.js`. Found by running the tests in a copy in which the path of zsh leads nowhere.
+
 ## [2027-01-02] done | Hands and a voice for the checks
 The owner asked for more helpers, such as "some dummy speak input". `giveVoice` takes the place of VoiceInput and the microphone,
 and `hands.js` types and presses without a real key. 13 checks on keys and 3 on voice are new; each was seen failing on a broken copy.
