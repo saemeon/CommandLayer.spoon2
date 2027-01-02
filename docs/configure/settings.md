@@ -67,7 +67,7 @@ The two commands make the file if it is not there. The examples in this document
 - Put a comma between two entries.
 - Write each setting only once. If `"pickers"` is there already, add only what is inside it. If a setting is there twice, the last one counts, and no message says so.
 
-The launcher reloads the files when they are saved and shows mistakes in one alert. If one value is wrong, only that value is ignored. If a whole file cannot be read, for example because a comma is missing, the launcher uses the defaults in its place until you correct it. `Show Problems` lists every mistake. A change to a plugin needs `Hammerspoon: Reload`.
+The launcher reloads the files when they are saved and shows mistakes in one alert. If one value is wrong, only that value is ignored. If a whole file cannot be read, for example because a comma is missing, the launcher uses the defaults in its place until you correct it. `Show Problems` lists every mistake. To check the files without the launcher, for example in a repository of dotfiles, run [`check.js`](../automate/agents.md#without-the-launcher). A change to a plugin needs `Hammerspoon: Reload`.
 
 ## Profiles
 
@@ -87,7 +87,7 @@ The [files](#files) can lie in a repository of your dotfiles, so that every Mac 
 |---|---|
 | `settings.json`, with your links, favourites and aliases | `state.json`: the rows you used and the texts you typed, also in the folder of a profile |
 | `keybindings.json` | `arrangements.json`: saved [window arrangements](https://saemeon.github.io/CommandLayer.spoon2/plugin-windows.html#all-windows-at-once), which name the displays of this Mac and the titles of its windows |
-| `tasks.json`, `snippets/`, `profiles/`, `sites/`, `templates/` and `plugins/` | `settings.schema.json`, `tasks.schema.json` and `status.json`: the launcher writes them anew when it loads |
+| `tasks.json`, `snippets/`, `profiles/`, `sites/`, `templates/` and `plugins/` | `settings.schema.json`, `keybindings.schema.json`, `tasks.schema.json` and `status.json`: the launcher writes them anew when it loads |
 | | Which [profile](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) is active |
 | | [Keys and tokens](#keys-and-tokens), in the Keychain. Set them on each Mac |
 | | The [permissions](../start/install.md#permissions) of macOS, the right-click menu, and the folders whose tasks you allowed |
@@ -99,6 +99,7 @@ state.json
 status.json
 arrangements.json
 settings.schema.json
+keybindings.schema.json
 tasks.schema.json
 ```
 

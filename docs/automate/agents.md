@@ -24,7 +24,7 @@ The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder that `
 **Where the names are**
 
 - All names of commands, lists, sources, context keys and settings: [`index.json`](https://saemeon.github.io/CommandLayer.spoon2/index.json), with one on each line. Search it for a word. It is about the latest version, and the user may have an older one.
-- Every setting, and the sources of lists: `settings.schema.json` beside the file. It is large, so search it and do not read it whole.
+- Every setting, and the sources of lists: `settings.schema.json` beside the file. It is large, so search it and do not read it whole. `keybindings.schema.json` is for the keys.
 - What a command, a list or a kind of row is for: the page of each [plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), and [all lists](https://saemeon.github.io/CommandLayer.spoon2/lists.html). Plugins that are off by default are marked there.
 - Placeholders such as `${selectedText}`: [Your own entries](../configure/entries.md#placeholders).
 
@@ -33,7 +33,7 @@ The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder that `
 1. Compare each name and value with the schema and the pages.
 2. Save. The launcher reads the JSON files again by itself. A changed plugin needs `Hammerspoon: Reload`, which the user runs.
 3. Wait a second, then read `status.json` in the same folder. The launcher writes it each time it loads. If `loadedAt` is later than your change, the launcher has read it, and `problems` has to be empty.
-4. If `loadedAt` is older, Hammerspoon does not run, or you changed a plugin and nobody reloaded. Ask the user.
+4. If `loadedAt` is older, Hammerspoon does not run, or you changed a plugin and nobody reloaded. Ask the user, or use `check.js`.
 5. Say what you changed, and that you have not seen how it looks or what a command does.
 
 ```
@@ -47,6 +47,18 @@ The files are in `~/.config/Hammerspoon2/commandlayer/`, or in the folder that `
 ```
 
 `loadedAt` is in UTC. `plugins` has the version of each plugin. A command of a plugin under `off` is in no list. The problems are those that `Show Problems` shows; they can quote a name or a value from the files. Passwords, and what the user typed into the launcher, are not in it. Never commit the file: in a repository it belongs [in `.gitignore`](../configure/settings.md#several-macs).
+
+### Without the launcher
+
+With Node:
+
+```sh
+node ~/.config/Hammerspoon2/Spoons/CommandLayer.spoon2/check.js <folder> --json
+```
+
+It writes nothing and runs no command. `problems` is as in `status.json`, and the exit code is 1 if there are any. It does not know the user's Spoons, programs and permissions: a name that a Spoon could bring is in `warnings`.
+
+Loading a plugin runs its code. Those in `notLoaded` are loaded only with `--plugins`: ask the user first.
 
 If something is missing or does nothing, see [Something does not work](../start/problems.md).
 
@@ -76,6 +88,7 @@ Never run `hs2`. Never change `urlhandler.commands` so that you can run a comman
 - A plugin calls a tool that does the work, and does not do it itself.
 - `cl.host` has only what the table [Host services](../write/reference.md#host-services) names. `cl.host.fs` reads, and does not write.
 - In a Spoon, check each `hs.*` call in [Hammerspoon 2's documentation](https://www.hammerspoon.org/2/main/js/). Hammerspoon 2 is not Hammerspoon 1.
+- `check.js --plugin <file>` [checks a plugin's declaration](../write/plugin.md#try-it).
 - In a clone of the repository you can [test a plugin without Hammerspoon](../write/contributing.md#tests). The fake host there accepts what a test gives it, so a test does not prove that a service of `cl.host` exists.
 - Only the user can see how it looks. Say so.
 

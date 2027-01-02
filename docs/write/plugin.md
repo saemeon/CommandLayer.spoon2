@@ -56,6 +56,14 @@ For the settings window, a plugin can also say what it is about and what it need
 2. A mistake in the declaration is in an alert, and later under `Show Problems`.
 3. Errors while it runs are in Hammerspoon's console. The commands of the plugin [Developer Tools](https://saemeon.github.io/CommandLayer.spoon2/plugin-developer.html) show the log, the value of each context key, and which source is slow.
 
+You can check the declaration before you load it, with [Node](https://nodejs.org) and without Hammerspoon:
+
+```sh
+node ~/.config/Hammerspoon2/Spoons/CommandLayer.spoon2/check.js --plugin journal.js
+```
+
+This runs the code of the file, but none of its commands, and says what the launcher would say. If the plugin asks for a part of `cl.host` while it loads, the check ends with a warning, as most of `cl.host` is there only in Hammerspoon.
+
 You can also [test a plugin without Hammerspoon](contributing.md#a-plugin-of-your-own), in a clone of the repository. `tests/fakehost.js` stands in for the Mac there, and each file in `tests/` is an example.
 
 ## Commands on a row

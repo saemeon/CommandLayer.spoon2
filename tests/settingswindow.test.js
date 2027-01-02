@@ -135,7 +135,7 @@ describe("settings window", () => {
         })
 
         it("have a schema for an editor", () => {
-            const [{ file, name, schema }] = launcher({}, [plugin("tasks")]).kernel.fileSchemas()
+            const { file, name, schema } = launcher({}, [plugin("tasks")]).kernel.fileSchemas().find((each) => each.file === "tasks.json")
             assert.deepEqual([file, name, schema.properties.tasks.items.required], ["tasks.json", "tasks.schema.json", ["label"]])
         })
     })
@@ -557,11 +557,12 @@ describe("settings window", () => {
         })
 
         it("offers the ids to an editor of the file", () => {
-            const { properties } = launcher({}, [holder]).kernel.settingsSchema()
-            assert.ok(properties["holder.many"].items.anyOf[0].enum.includes("-"))
-            assert.ok(properties["holder.many"].items.anyOf[1].properties.command.enum.includes("holder.loud"))
-            assert.ok(!properties["holder.many"].items.anyOf[1].properties.command.enum.includes("-"))
-            assert.deepEqual(properties["holder.many"].items.anyOf[1].required, ["command"])
+            const { properties, definitions } = launcher({}, [holder]).kernel.settingsSchema()
+            const [id, line, object] = properties["holder.many"].items.anyOf
+            assert.ok(definitions.command.enum.includes("holder.loud"))
+            assert.ok(!definitions.command.enum.includes("-"))
+            assert.deepEqual([id, object.properties.command], [{ $ref: "#/definitions/command" }, id])
+            assert.deepEqual([line.enum, object.required], [["-"], ["command"]])
         })
 
         it("is written with its lines, titles and args, and gives the page every command with a name", () => {
