@@ -251,7 +251,7 @@ What happens with a requirement depends on its context key:
 | `key in other`, `key not in other` | the other value is a list that has it, or does not |
 | `!a`, `a && b`, `a \|\| b`, `( )` | as you expect |
 
-A name stands for the first of these that exists: a fact about the open list (`hasQuery`, `activePicker`), the kind of the item (`viewItem`), a setting (`config.<setting>`), a context key, or a field of the item. You can [add context keys of your own](../configure/entries.md#what-a-command-requires).
+A name stands for the first of these that exists: a fact about the open list (`hasQuery`, `activePicker`), the kind of the item (`viewItem`), a setting (`config.<setting>`), a context key, or a field of the item. You can [add context keys of your own](../configure/requirements.md).
 
 ## Keys
 
@@ -289,4 +289,4 @@ Plugins declare the settings, the core checks them, and you or the settings wind
 
 What you use and your last 100 texts are in `state.json`. Passwords are in the Keychain.
 
-[Write a plugin](plugin.md) shows how to declare each part, and the [plugin reference](reference.md) has every field.
+[Write a plugin](../write/plugin.md) shows how to declare each part, and the [plugin reference](../write/reference.md) has every field.

@@ -2,11 +2,11 @@
 
 A plugin is a bridge: it connects a tool that can already do the job, such as an app, a command line program, a website or Hammerspoon itself, to the launcher. What no tool does yet is better as a [Spoon](spoon.md#from-a-plugin-to-a-spoon).
 
-[How it works](how-it-works.md) explains the parts and how they fit together. A plugin can have three things:
+[How it works](../use/how-it-works.md) explains the parts and how they fit together. A plugin can have three things:
 
 - A **command** for one thing to do. It is found by name and can have a key.
 - A **source** with a list for things to choose from, such as files. Commands act on them.
-- A [panel](#a-panel-show-a-state-and-change-it) to show a state and change it, such as a volume. What it does is not found by name, so add a command for that.
+- A [panel](more.md#a-panel-show-a-state-and-change-it) to show a state and change it, such as a volume. What it does is not found by name, so add a command for that.
 
 On the screen and in the code, an item of a list is a row. The code calls a list a picker.
 
@@ -49,46 +49,6 @@ module.exports = (cl) => {
 - A mistake in the plugin is shown in an alert.
 
 For the settings window, a plugin can also say what it is about and what it needs: `categories: ["Text"]`, `permissions: { Automation: "of Notes" }`, `privacy: "The text goes to example.com."`, and its `author` and `version`. All are optional.
-
-## Describe it in the file
-
-A plugin is one file, and its documentation is in it, as with a Spoon: a comment at the top, in Markdown. What needs several files is better as [a Spoon](spoon.md#if-you-write-a-spoon).
-
-```js
-/**
- * Type `journal ` and a part of a name.
- *
- * ## Before you start
- *
- * Make the folder `~/Journal`.
- *
- * ## Another folder
- *
- * Set `journal.folder`.
- *
- * ## Changelog
- *
- * - 0.2.0 (2027-01-31): Finds notes in folders of the folder too.
- *
- * ## For keys and plugins of your own
- *
- * - `journal.openFolder` opens the folder.
- */
-```
-
-- First comes what a person needs to know to use it. The commands, lists, settings and requirements are added from the declaration, so do not repeat them.
-- Add any section you like with `## `. The page shows it under its own title, in your order.
-- Three titles have a place of their own, and all are optional:
-
-| Section | What it is for | Where it goes |
-|---|---|---|
-| `## Before you start` | What a person does first, such as making a token | The page, after the requirements that the declaration names, and the settings window |
-| `## Changelog` | The versions, the latest first. The first line has the plugin's `version` | The page and the settings window |
-| `## For keys and plugins of your own` | What others can use in a key or a plugin | The end of the page |
-
-The settings window reads the comment of a plugin of your own too. It shows paragraphs, lists, code, bold text and links to the web. The comment has to be the first thing in the file.
-
-The website makes a page from the comment of each plugin that comes with the launcher: see [Contributing](contributing.md#the-page-of-a-shipped-plugin). A Spoon can have [such a page](spoon.md#a-page-for-your-spoon) too.
 
 ## Actions on items
 
@@ -166,35 +126,6 @@ module.exports = (cl) => ({
 
 To test a plugin without Hammerspoon, work in a clone of the repository: `tests/fakehost.js` stands in for the Mac, and each file in `tests/` is an example.
 
-## What `cl` offers
-
-A plugin is a function that gets `cl`, its way to the launcher. These are the parts that most plugins need.
-
-**Properties**
-
-| Property | What it is |
-| --- | --- |
-| `cl.host` | What the Mac offers: `cl.host.fs` for files, `cl.host.clipboard`, `cl.host.applications`, `cl.host.windows`, `cl.host.open(target)` and more. |
-
-**Methods**
-
-| Method | What it does |
-| --- | --- |
-| `cl.setting(key)` | Gives a setting of the plugin. Call it when you need the value, not while the plugin loads. |
-| `cl.secrets.get(key)` | Gives a promise of a [secret setting](#keys-and-passwords), or of nothing while it is not set. |
-| `cl.exec(command, args, options)` | Runs a program. Gives a promise of `{ code, stdout, stderr }`. It does not throw when the program fails, so check `code`. `options` can have `cwd`, `input`, `env` and `signal`. |
-| `cl.executeCommand(id, args)` | Runs a command, of any plugin. Gives a promise of its result, or of nothing when it failed, which the person has read in an alert by then. |
-| `cl.alert(text)` | Shows a text on the screen for a moment. |
-| `cl.log(level, text)` | Writes a line to Hammerspoon's console. `level` is `"info"` or `"error"`. |
-| `cl.invalidate(source)` | Says that the rows of a source have changed, so that an open list asks again. Without a source, all of the plugin. |
-| `cl.contextValue(ctx, key)` | Gives a promise of the value of a [context key](#what-a-command-needs), a named fact such as the selected text. `ctx` is the second argument of `run` and of `rows`. |
-| `cl.theme()` | Gives the [theme of the launcher](#follow-the-theme), for something that you draw. |
-| `cl.problem(message)` | Adds a mistake in the person's settings to the list of problems. Found while the plugins load, it is in an alert; later, only "Show Problems" shows it. |
-
-In your own plugin, call Hammerspoon as you do in `init.js`, such as `hs.application.frontmost()`. `cl` is for the launcher. The shipped plugins use `cl.host` in place of `hs`, only so that they can be tested without Hammerspoon.
-
-All of them, and most of `cl.host`, are in the [plugin reference](reference.md#cl).
-
 ## Settings of a plugin
 
 `configuration` declares the settings of a plugin. The setting `folder` of the plugin `journal` is `"journal.folder"` in `settings.json`, and `cl.setting("folder")` reads it. The declaration also gives the control in the settings window, the check of the file and the completion in an editor:
@@ -223,38 +154,74 @@ This gives a text field, a switch, a number field, a menu, and a list of entries
 - **A list in a file of its own.** `files: { entries: { file: "journal.json", path: ["entries"], type: "array", items: { … } } }` gives the same rows on the page of your plugin, and the window writes them into `journal.json` beside `settings.json`. Your plugin reads the file itself. Tasks and Snippets work this way.
 - **A setting that you take out.** `endedSettings: { "journal.path": "the folder is journal.folder now" }` tells a person who still has it what to do.
 
-## What a command needs
+## What `cl` offers
 
-`context` declares what is true on this Mac, and `requires` what has to be true before a command runs. This plugin needs the program `pandoc`, and one of its commands needs the VPN:
+A plugin is a function that gets `cl`, its way to the launcher. These are the parts that most plugins need.
+
+**Properties**
+
+| Property | What it is |
+| --- | --- |
+| `cl.host` | What the Mac offers: `cl.host.fs` for files, `cl.host.clipboard`, `cl.host.applications`, `cl.host.windows`, `cl.host.open(target)` and more. |
+
+**Methods**
+
+| Method | What it does |
+| --- | --- |
+| `cl.setting(key)` | Gives a setting of the plugin. Call it when you need the value, not while the plugin loads. |
+| `cl.secrets.get(key)` | Gives a promise of a [secret setting](more.md#keys-and-passwords), or of nothing while it is not set. |
+| `cl.exec(command, args, options)` | Runs a program. Gives a promise of `{ code, stdout, stderr }`. It does not throw when the program fails, so check `code`. `options` can have `cwd`, `input`, `env` and `signal`. |
+| `cl.executeCommand(id, args)` | Runs a command, of any plugin. Gives a promise of its result, or of nothing when it failed, which the person has read in an alert by then. |
+| `cl.alert(text)` | Shows a text on the screen for a moment. |
+| `cl.log(level, text)` | Writes a line to Hammerspoon's console. `level` is `"info"` or `"error"`. |
+| `cl.invalidate(source)` | Says that the rows of a source have changed, so that an open list asks again. Without a source, all of the plugin. |
+| `cl.contextValue(ctx, key)` | Gives a promise of the value of a [context key](more.md#what-a-command-needs), a named fact such as the selected text. `ctx` is the second argument of `run` and of `rows`. |
+| `cl.theme()` | Gives the [theme of the launcher](more.md#follow-the-theme), for something that you draw. |
+| `cl.problem(message)` | Adds a mistake in the person's settings to the list of problems. Found while the plugins load, it is in an alert; later, only "Show Problems" shows it. |
+
+In your own plugin, call Hammerspoon as you do in `init.js`, such as `hs.application.frontmost()`. `cl` is for the launcher. The shipped plugins use `cl.host` in place of `hs`, only so that they can be tested without Hammerspoon.
+
+All of them, and most of `cl.host`, are in the [plugin reference](reference.md#cl).
+
+## Describe it in the file
+
+A plugin is one file, and its documentation is in it, as with a Spoon: a comment at the top, in Markdown. What needs several files is better as [a Spoon](spoon.md#if-you-write-a-spoon).
 
 ```js
-context: {
-    journalPandocInstalled: { title: "pandoc", instant: true, get: () => cl.host.hasProgram("pandoc"), hint: "brew install pandoc" },
-    journalVpnOn: { title: "VPN", get: async () => (await cl.exec("vpn", ["status"])).code === 0, command: "journal.connect", hint: "open the VPN's app" },
-},
-requires: ["journalPandocInstalled"],
-commands: [
-    { id: "journal.connect", title: "Connect", category: "Journal", run: () => cl.exec("vpn", ["up"]) },
-    { id: "journal.publish", title: "Publish", category: "Journal", requires: ["journalVpnOn"], run: () => { /* … */ } },
-],
+/**
+ * Type `journal ` and a part of a name.
+ *
+ * ## Before you start
+ *
+ * Make the folder `~/Journal`.
+ *
+ * ## Another folder
+ *
+ * Set `journal.folder`.
+ *
+ * ## Changelog
+ *
+ * - 0.2.0 (2027-01-31): Finds notes in folders of the folder too.
+ *
+ * ## For keys and plugins of your own
+ *
+ * - `journal.openFolder` opens the folder.
+ */
 ```
 
-All plugins share the names of context keys, so start yours with the name of the plugin.
+- First comes what a person needs to know to use it. The commands, lists, settings and requirements are added from the declaration, so do not repeat them.
+- Add any section you like with `## `. The page shows it under its own title, in your order.
+- Three titles have a place of their own, and all are optional:
 
-- `requires` of the plugin holds for all its commands, and `requires` of a command for that one.
-- `command` names the command that makes it true. The launcher runs it, waits, and then runs yours. Without one, the person reads the `hint`.
-- `instant: true` is for a `get` that answers at once, without a promise. While such a key is false, the command says what it needs and comes last in the list.
-- For a value, write `"speakerSource == 'HDMI'"`. The key's command gets `HDMI` as its argument `value`.
+| Section | What it is for | Where it goes |
+|---|---|---|
+| `## Before you start` | What a person does first, such as making a token | The page, after the requirements that the declaration names, and the settings window |
+| `## Changelog` | The versions, the latest first. The first line has the plugin's `version` | The page and the settings window |
+| `## For keys and plugins of your own` | What others can use in a key or a plugin | The end of the page |
 
-More is in the [plugin reference](reference.md#what-a-command-requires).
+The settings window reads the comment of a plugin of your own too. It shows paragraphs, lists, code, bold text and links to the web. The comment has to be the first thing in the file.
 
-## What `run` gives back
-
-Most commands give back nothing. These three things mean something to the launcher:
-
-- **An error that it throws** is shown in an alert.
-- **`{ code }` with a number other than 0** says that it failed, as `cl.exec` does. `runCommands` stops there. Nothing is shown, so call `cl.alert` yourself.
-- **An object with a `kind`**, such as the file that it made, goes to the next command of `runCommands`.
+The website makes a page from the comment of each plugin that comes with the launcher: see [Contributing](contributing.md#the-page-of-a-shipped-plugin). A Spoon can have [such a page](spoon.md#a-page-for-your-spoon) too.
 
 ## In your `init.js`
 
@@ -280,117 +247,6 @@ hs.spoons.use("CommandLayer", {
 - A plugin that needs `cl` is a function, as in a file: `const mine = (cl) => ({ name: "mine", … })`.
 - `plugins: [require("./journal.js")]` takes one from a file of your own choice.
 
-## A panel: show a state and change it
-
-A panel is a list whose rows show how something is and change it, such as the volume of a speaker. Describe it in the field `panel`; the launcher makes the list, its rows and the commands behind them:
-
-```js
-module.exports = (cl) => {
-    const lamp = { on: false, level: 50 }
-    return {
-        name: "lamp",
-        panel: {
-            title: "Lamp", prefix: "lamp ",
-            items: [
-                { type: "toggle", id: "power", label: "Power", get: () => lamp.on, set: (on) => { lamp.on = on } },
-                { type: "stepper", id: "level", label: "Level", step: 10, min: 0, max: 100, get: () => lamp.level, set: (level) => { lamp.level = level } },
-                { type: "action", id: "reset", label: "Reset", run: () => { lamp.level = 50 } },
-            ],
-        },
-    }
-}
-```
-
-![The panel Keep Awake opens, and a time is picked](https://saemeon.github.io/CommandLayer.spoon2/example-keepawake-1.svg)
-
-- `get` answers at once. To read the state from outside, such as from a device, give the panel a function `refresh`, and `every` for how many seconds until it reads again.
-- When the state changes by itself, call `cl.invalidate()`, and an open list shows it.
-- `type` is `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` or `from`. What each one takes is in the [plugin reference](reference.md#panel).
-
-## Asking for several values
-
-`form.open` shows one window with a field for each question. It gives the answers by name, or nothing when the form was left:
-
-```js
-const answers = await cl.executeCommand("form.open", {
-    title: "New Note",
-    fields: [{ name: "title", placeholder: "Title" }, { name: "kind", placeholder: "Kind", options: ["Idea", "Task"] }],
-})
-```
-
-`value` stands in a field at first. A field with `optional: true` may stay empty.
-
-## Preview
-
-`previews` gives what is shown beside the list for a kind of row: `{ text }`, `{ image: path }` or `{ icon }`. The person switches it on with `quickOpen.preview`. All plugins share the names of kinds, and the last preview for a kind counts, so give your rows a kind of their own.
-
-```js
-previews: { journalNote: ({ path }) => ({ text: cl.host.fs.read(path) }) },
-```
-
-## Follow the theme
-
-What you draw can have the colours of the launcher's list. `cl.theme()` gives the theme that the person chose, with the colours of their `quickOpen.style` over it. Hand it to a Spoon that has an option `theme`, as those of [Spoons2](https://github.com/saemeon/Spoons2) do:
-
-```js
-run: () => { hs.spoons.KeyPanel.create({ title: "Tea", rows, theme: cl.theme() }).show() },
-```
-
-- Ask for it each time you open something, so a change in the settings shows at once.
-- It is `{ extends, colors }`. `extends` is the name of a theme, a theme itself, or `{ dark, light }`. `colors` has only the colours that the person set.
-- The Spoon finds the theme by its name, and picks dark or light. A name that it does not know makes it throw: catch that, tell the person with `cl.alert`, and go on without `theme`.
-- A [presenter](reference.md#presenter) gets the same as `view.theme`.
-- It is there without RichChooser, the Spoon that draws the list, too.
-
-## A matcher for what you say
-
-A matcher finds rows for a spoken sentence. It is a command that gets `{ text, guesses }`: the sentence as it was heard, and what else it may have been. It returns `{ rows, certain }`, the best row first, or nothing. With `certain: true` a single row runs at once; otherwise the person sees the list and picks. Each matcher prepares the sentence as it needs it.
-
-```js
-commands: [{
-    id: "journal.match", title: "Find a Note in What Was Said", palette: false, after: "stay",
-    run: ({ text }) => {
-        const name = /^note (.+)/i.exec(text)?.[1]
-        return name && { rows: [{ label: `New note: ${name}`, command: "journal.create", args: { name } }], certain: true }
-    },
-}, {
-    id: "journal.create", title: "New Note", category: "Journal", args: { name: { text: true } },
-    run: ({ name }) => { /* … */ },
-}],
-```
-
-Add it to the order: `"voice.matchers": ["voice.matchName", "voice.matchList", "journal.match", "voice.matchPrefix"]`. Put `"fm.match"` last if the plugin Do What I Say is on.
-
-## Keys and passwords
-
-A key, a token or a password does not belong in `settings.json`. Declare it as a setting with `secret: true`, and read it with `cl.secrets.get`:
-
-```js
-module.exports = (cl) => ({
-    name: "weather", displayName: "Weather",
-    configuration: {
-        token: { type: "string", secret: true, description: "The token from your account's page." },
-    },
-    commands: [{
-        id: "weather.show", title: "Show Weather",
-        run: async () => {
-            const token = await cl.secrets.get("token")
-            if (!token) return cl.executeCommand("weather.setToken")
-            const input = `header = "Authorization: Bearer ${token}"\nurl = "https://example.com/today"\nmax-time = 10\n`
-            const { stdout } = await cl.exec("/usr/bin/curl", ["--silent", "--config", "-"], { input })
-            cl.alert(stdout)
-        },
-    }],
-})
-```
-
-- The launcher adds two commands, here "Set Token…" (`weather.setToken`) and "Remove Token" (`weather.removeToken`), and buttons for both in the settings window. macOS asks for the value in a dialog that hides it.
-- The value is in macOS's Keychain. It is in no file, and `cl.setting` does not give it. If a person writes it into `settings.json`, they see a mistake that does not repeat it.
-- A secret is a setting of its own, with `type: "string"` and no `default`. It cannot be a part of a list or an object.
-- Read it when you need it, and do not keep it, show it or log it. [`plugins/todoist.js`](../../CommandLayer.spoon2/plugins/todoist.js) is a real example.
-- Do not put it into the arguments of a program, where other programs see it. Give it to `curl` as input, with `--config -`, as here.
-- **Every Spoon and every plugin that you load can read what Hammerspoon keeps in the Keychain.** Load only those that you trust. Other apps cannot read it.
-
 ## With a coding agent
 
 There is a short overview for a coding agent, which says what each page is for: <https://saemeon.github.io/CommandLayer.spoon2/llms.txt>. The agent then reads only the page that it needs. Start Claude Code in the folder of your configuration and ask, for example:
@@ -405,4 +261,4 @@ An agent can also run the commands of the launcher: see [Command line and agents
 
 ## More
 
-The fields are described in the [plugin reference](reference.md). The plugins in [`CommandLayer.spoon2/plugins`](../../CommandLayer.spoon2/plugins) are further examples.
+[More for your plugin](more.md) has panels, forms, previews, passwords and what a command needs. Every field is in the [plugin reference](reference.md). The plugins in [`CommandLayer.spoon2/plugins`](../../CommandLayer.spoon2/plugins) are further examples.

@@ -28,7 +28,7 @@
  * | "no" | Nothing, because "go" is often heard as "no". It listens again. |
  * | anything else | It is taken as the next command. |
  *
- * What you mean is found by matchers, one after the other: a name, a row of a list, a prefix with a text, then Apple's language model. `voice.matchers` has their order. A [plugin](../write/plugin.md#a-matcher-for-what-you-say) can add one.
+ * What you mean is found by matchers, one after the other: a name, a row of a list, a prefix with a text, then Apple's language model. `voice.matchers` has their order. A [plugin](../write/more.md#a-matcher-for-what-you-say) can add one.
  *
  * `voice.languages` has the languages you speak, `en_US` at first. Each must be a language of Dictation in System Settings, Keyboard. `voice.silence` is how long you are quiet until it sends.
  *

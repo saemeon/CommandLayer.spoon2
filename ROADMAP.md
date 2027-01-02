@@ -101,7 +101,7 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
 - [ ] a still picture on the cards of the overview
 - [x] the texts about one plugin move out of the two guides
 - [x] `devdocs/design.md` split: the contract to `docs/write/reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/write/plugin.md`
-- [x] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
+- [x] the README has a few highlights and a link to the index; it says that the goal is a launcher with almost no restrictions (owner)
 - [ ] the owner has looked at the overview on the website and at some pages (owner)
 - [ ] the settings window, seen on screen: the plugins under their categories, and the permissions on a plugin's page (owner)
 

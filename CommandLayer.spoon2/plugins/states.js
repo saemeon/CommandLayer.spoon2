@@ -7,7 +7,7 @@
  * press return
  * ```
  *
- * A command can require a state: "Watch" can need Tailscale on and the speaker on HDMI. The launcher then sees to that first. When it does not work, the command does not run and you are told why. You say which command requires what in the [settings](../configure/entries.md#what-a-command-requires).
+ * A command can require a state: "Watch" can need Tailscale on and the speaker on HDMI. The launcher then sees to that first. When it does not work, the command does not run and you are told why. You say which command requires what in the [settings](../configure/requirements.md).
  *
  * ## For keys and plugins of your own
  *

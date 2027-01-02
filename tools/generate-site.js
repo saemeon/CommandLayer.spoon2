@@ -36,6 +36,7 @@ const GROUPS = {
         { file: "docs/use/search.md", to: "use-search.html", title: "Search and lists", about: "keys, lists, prefixes and the order of the rows" },
         { file: "docs/use/actions.md", to: "use-actions.html", title: "Actions", about: "what can be done with a row, with several, or with a text" },
         { file: "docs/lists.md", to: "lists.html", title: "All lists and prefixes", about: "every list, with its prefix and its name in `pickers`" },
+        { file: "docs/use/how-it-works.md", to: "use-how-it-works.html", title: "How it works", about: "the model: the parts, the way of a command, `when` and `requires`" },
     ],
     "Extensions": [
         { file: INDEX, to: EXTENSIONS, title: "All extensions", about: "every plugin, by topic. Each has a page with what it needs, its commands and its settings" },
@@ -47,16 +48,17 @@ const GROUPS = {
         { file: "docs/configure/lists.md", to: "configure-lists.html", title: "Lists", about: "the setting `pickers`: order, prefixes, lists of your own, grids" },
         { file: "docs/configure/search.md", to: "configure-search.html", title: "Search and ranking", about: "matching, order, aliases, favorites and fallbacks" },
         { file: "docs/configure/look.md", to: "configure-look.html", title: "Look", about: "place, colours and preview" },
-        { file: "docs/configure/entries.md", to: "configure-entries.html", title: "Your own entries", about: "links, texts, scripts, placeholders, and what a command requires" },
+        { file: "docs/configure/entries.md", to: "configure-entries.html", title: "Your own entries", about: "links, texts, scripts and placeholders" },
+        { file: "docs/configure/requirements.md", to: "configure-requirements.html", title: "What a command requires", about: "`requires`, and context keys of your own" },
     ],
     "Automate": [
         { file: "docs/automate/events.md", to: "automate-events.html", title: "Events and scripts", about: "addresses of commands, events and widgets" },
         { file: "docs/automate/command-line.md", to: "automate-command-line.html", title: "Command line and agents", about: "start here to run a command from a terminal or as an agent" },
     ],
     "Write your own": [
-        { file: "docs/write/plugin.md", to: "write-plugin.html", title: "Write a plugin", about: "start here: an example, then lists, commands, settings and forms" },
+        { file: "docs/write/plugin.md", to: "write-plugin.html", title: "Write a plugin", about: "start here: an example, then lists, commands and settings" },
+        { file: "docs/write/more.md", to: "write-more.html", title: "More for your plugin", about: "panels, forms, previews, themes, passwords, voice, and what a command needs" },
         { file: "docs/write/spoon.md", to: "write-spoon.html", title: "Write a Spoon", about: "a Spoon that brings its own lists" },
-        { file: "docs/write/how-it-works.md", to: "write-how-it-works.html", title: "How it works", about: "the model: the parts, the way of a command, `when` and `requires`" },
         { file: "docs/write/reference.md", to: "write-reference.html", title: "Plugin reference", about: "the full contract. Search it for the field or the member of `cl` you need" },
         { file: "docs/write/contributing.md", to: "write-contributing.html", title: "Contributing", about: "to change the launcher itself: commands, rules, and what belongs on which page" },
     ],
@@ -78,10 +80,10 @@ const ENDED = {
 const MOVED = {
     "plugins.html": [EXTENSIONS], "spoons.html": [EXTENSIONS],
     "using.html": ["use-search.html", "use-actions.html", "start-install.html", "extensions-spoons.html"],
-    "configuration.html": ["configure-settings.html", "configure-keys.html", "configure-lists.html", "configure-search.html", "configure-look.html", "configure-entries.html", "extensions-spoons.html"],
+    "configuration.html": ["configure-settings.html", "configure-keys.html", "configure-lists.html", "configure-search.html", "configure-look.html", "configure-entries.html", "configure-requirements.html", "extensions-spoons.html"],
     "events.html": ["automate-events.html", "automate-command-line.html"],
-    "writing-plugins.html": ["write-plugin.html", "write-spoon.html", "write-contributing.html"],
-    "how-it-works.html": ["write-how-it-works.html"], "plugin-reference.html": ["write-reference.html", "write-contributing.html"],
+    "writing-plugins.html": ["write-plugin.html", "write-more.html", "write-spoon.html", "write-contributing.html"],
+    "how-it-works.html": ["use-how-it-works.html"], "write-how-it-works.html": ["use-how-it-works.html"], "plugin-reference.html": ["write-reference.html", "write-contributing.html"],
 }
 
 // An overview for a coding agent, in the form of https://llmstxt.org. The site has each page as Markdown too,
@@ -158,8 +160,8 @@ mermaid.initialize({ theme: matchMedia("(prefers-color-scheme: dark)").matches ?
 </script>
 `
 
-// What is about the inside has a page of its own here, and the sidebar has the list of the pages.
-const overview = (text) => text.split(/^(?=## )/m).filter((chapter) => !/^## (Under the hood|Documentation)\n/.test(chapter)).join("")
+// The sidebar has the list of the pages.
+const overview = (text) => text.split(/^(?=## )/m).filter((chapter) => !/^## Documentation\n/.test(chapter)).join("")
 
 const CARD_STYLE = `
 .find { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }

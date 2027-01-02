@@ -4,39 +4,50 @@ A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hamme
 
 ![Command shift P lists the commands, command R what is recent and command P the files; command K opens the actions of a file in a small panel; then a sum, and a command that throws confetti](assets/launcher.gif)
 
-I wanted a launcher that is easy to configure and extend, for me and for others. It should do what other launchers do, and more.
+The goal is a launcher with almost no restrictions. You can change its keys, its lists, its look and the order of the rows, and replace the parts that draw and order them. What is missing, you add with a plugin of your own, for whatever tool you like.
 
-The launcher finds commands and runs them. Plugins provide these commands, and macOS, your apps, command line tools and Spoons, the add-ons for Hammerspoon, do the work. You can connect whatever tool you like. [Contributions are very welcome](docs/write/contributing.md).
+The launcher finds commands and runs them. Plugins provide these commands, and macOS, your apps, command line tools and Spoons, the add-ons for Hammerspoon, do the work. [Contributions are very welcome](docs/write/contributing.md).
 
-## How it works
+## Quick start
 
-**Everything you do is a command**: opening an app, going to a window, opening a file or doing a sum. Most commands act on an **item**, such as an app, a window, a file or a browser tab. Plugins and Spoons provide both. Together they are the **catalog**.
+This is an early version.
 
-```text
-              plugins and Spoons
-                      │
-                      ▼
-                   catalog
-                      │
-                      ▼
- type or speak ─▶ filter and rank ─▶ pick ─┐
-                                           ├─▶ ask and check ─▶ run ─▶ the tool does it
- press a command's own key ────────────────┘
-```
+You need macOS 26 or later. [Install and permissions](docs/start/install.md) has each step in detail.
 
-1. **Input.** You type or speak. A command can also have a key of its own, which goes straight to step 4.
-2. **Filter and rank.** What fits your input stays. It is shown as a list, the best one first.
-3. **Pick.** You choose one. `return` opens an app or a file, and runs a command. `cmd+k` shows what else you can do with it. If you speak and clearly name one thing, this step is skipped.
-4. **Ask and check.** If something is missing, such as a repository, the launcher asks. If something has to be true first, such as a VPN that is on, it makes it true or says what is needed.
-5. **Run.** The command is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
+1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2) and open it once
+2. Put this into `~/.config/Hammerspoon2/init.js`, and reload Hammerspoon:
+    - Minimal setup
+        ```js
+        hs.spoons.use("CommandLayer", {
+            source: "saemeon/CommandLayer.spoon2",
+            start: true,
+        })
+        ```
+    - Recommended setup
+        ```js
+        hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }) // nicer looking chooser
+        hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }) // control the launcher by voice: ctrl+alt+v (experimental)
+        hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" }) // screen effects like confetti and fireworks
+        hs.spoons.use("CommandLayer", {
+            source: "saemeon/CommandLayer.spoon2",
+            start: true,
+        })
+        ```
+3. Press `alt+space`, type a few letters, and press return.
 
-For example, you type `pull`. The list shows "Git: Pull" first. You pick it and choose a repository, and `git pull` runs in your terminal.
+Keys while the launcher is open, most of them as in VS Code:
 
-A new tool needs only a small plugin: about half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
+- `cmd+shift+p`: commands by name, such as Lock Screen
+- `cmd+p`: files
+- `cmd+r`: what is recent
+- `cmd+k`: what you can do with the highlighted row
+- `tab`: select several rows
+- `?`: all lists. Type the name of a list and press return to open it, such as `tabs`.
 
-The launcher stays a launcher. It has no AI chat, clipboard history or notes of its own: a Spoon or an app does that, and the launcher opens it or lists what it keeps. [Where the limits are](docs/write/how-it-works.md#where-the-limits-are)
+[More](docs/use/search.md)
 
-[How it works in detail](docs/write/how-it-works.md)
+> [!WARNING]
+> Hammerspoon needs the permission to control other apps, which macOS calls [System & App Protection Override](docs/start/install.md#permissions) (Device Control and Data Access in macOS 27.0 to 27.2, and Accessibility before that). With it, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents. There is [a limited way](docs/automate/command-line.md) for them to run the commands you choose.
 
 ## What it does
 
@@ -91,104 +102,47 @@ A list can also be [a grid](docs/configure/lists.md#a-grid), for what you find b
 
 [Spoons2](https://github.com/saemeon/Spoons2) has Spoons that go well with the launcher: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
 
-## Quick start
+## How it works
 
-This is an early version.
+**Everything you do is a command**: opening an app, going to a window, opening a file or doing a sum. Most commands act on an **item**, such as an app, a window, a file or a browser tab. Plugins and Spoons provide both. Together they are the **catalog**.
 
-You need macOS 26 or later. [Install and permissions](docs/start/install.md) has each step in detail.
+```text
+              plugins and Spoons
+                      │
+                      ▼
+                   catalog
+                      │
+                      ▼
+ type or speak ─▶ filter and rank ─▶ pick ─┐
+                                           ├─▶ ask and check ─▶ run ─▶ the tool does it
+ press a command's own key ────────────────┘
+```
 
-1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2) and open it once
-2. Put this into `~/.config/Hammerspoon2/init.js`, and reload Hammerspoon:
-    - Minimal setup
-        ```js
-        hs.spoons.use("CommandLayer", {
-            source: "saemeon/CommandLayer.spoon2",
-            start: true,
-        })
-        ```
-    - Recommended setup
-        ```js
-        hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }) // nicer looking chooser
-        hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }) // control the launcher by voice: ctrl+alt+v (experimental)
-        hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" }) // screen effects like confetti and fireworks
-        hs.spoons.use("CommandLayer", {
-            source: "saemeon/CommandLayer.spoon2",
-            start: true,
-        })
-        ```
-3. Press `alt+space`, type a few letters, and press return.
+1. **Input.** You type or speak. A command can also have a key of its own, which goes straight to step 4.
+2. **Filter and rank.** What fits your input stays. It is shown as a list, the best one first.
+3. **Pick.** You choose one. `return` opens an app or a file, and runs a command. `cmd+k` shows what else you can do with it. If you speak and clearly name one thing, this step is skipped.
+4. **Ask and check.** If something is missing, such as a repository, the launcher asks. If something has to be true first, such as a VPN that is on, it makes it true or says what is needed.
+5. **Run.** The command is passed on to the tool that does the work: macOS, an app, a command line tool or a Spoon. Git goes to `git`, a text search to ripgrep, a sum to `bc`.
 
-Keys while the launcher is open, most of them as in VS Code:
+For example, you type `pull`. The list shows "Git: Pull" first. You pick it and choose a repository, and `git pull` runs in your terminal.
 
-- `cmd+shift+p`: commands by name, such as Lock Screen
-- `cmd+p`: files
-- `cmd+r`: what is recent
-- `cmd+k`: what you can do with the highlighted row
-- `tab`: select several rows
-- `?`: all lists. Type the name of a list and press return to open it, such as `tabs`.
+A new tool needs only a small plugin: about half have fewer than 100 lines. And because everything is a command, a key or a script can run it too.
 
-[More](docs/use/search.md)
+The launcher stays a launcher. It has no AI chat, clipboard history or notes of its own: a Spoon or an app does that, and the launcher opens it or lists what it keeps. [Where the limits are](docs/use/how-it-works.md#where-the-limits-are)
 
-> [!WARNING]
-> Hammerspoon needs the permission to control other apps, which macOS calls [System & App Protection Override](docs/start/install.md#permissions) (Device Control and Data Access in macOS 27.0 to 27.2, and Accessibility before that). With it, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents. There is [a limited way](docs/automate/command-line.md) for them to run the commands you choose.
+[How it works in detail](docs/use/how-it-works.md)
 
 ## Documentation
 
 The [website](https://saemeon.github.io/CommandLayer.spoon2/) has all of it, with a search for extensions. The same pages on GitHub:
 
 - **Get started:** [install and permissions](docs/start/install.md)
-- **Use:** [search and lists](docs/use/search.md), [actions](docs/use/actions.md), [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html)
+- **Use:** [search and lists](docs/use/search.md), [actions](docs/use/actions.md), [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html), [how it works](docs/use/how-it-works.md)
 - **Extensions:** [all plugins and Spoons](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), [plugins and Spoons](docs/extensions/spoons.md)
-- **Configure:** [settings window and files](docs/configure/settings.md), [keys](docs/configure/keys.md), [lists](docs/configure/lists.md), [search and ranking](docs/configure/search.md), [look](docs/configure/look.md), [your own entries](docs/configure/entries.md)
+- **Configure:** [settings window and files](docs/configure/settings.md), [keys](docs/configure/keys.md), [lists](docs/configure/lists.md), [search and ranking](docs/configure/search.md), [look](docs/configure/look.md), [your own entries](docs/configure/entries.md), [what a command requires](docs/configure/requirements.md)
 - **Automate:** [events and scripts](docs/automate/events.md), [command line and agents](docs/automate/command-line.md)
-- **Write your own:** [a plugin](docs/write/plugin.md), [a Spoon](docs/write/spoon.md), [how it works](docs/write/how-it-works.md), [every field](docs/write/reference.md), [contributing](docs/write/contributing.md)
+- **Write your own:** [a plugin](docs/write/plugin.md), [more for your plugin](docs/write/more.md), [a Spoon](docs/write/spoon.md), [every field](docs/write/reference.md), [contributing](docs/write/contributing.md)
 - **Reference:** [the settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html), each with its default
-
-## Under the hood
-
-<details>
-<summary><b>How a text finds its command</b></summary>
-
-- **Typed text** has the search, which also puts the rows in order. It always shows the list.
-- **A spoken sentence** is matched by name first, then by the rows of a list and by a prefix, and by Apple's language model if you switch it on. When several rows fit, the list opens, and you pick with return, or by saying "yes" or "two".
-- **Picking a row** usually runs a command with an id. A key or a script can run that command too. Some rows open another list.
-- **Some plugins add to the catalog while you type**, such as files and sums.
-
-</details>
-
-<details>
-<summary><b>The parts</b></summary>
-
-```mermaid
-%%{init: {"flowchart": {"rankSpacing": 30, "nodeSpacing": 18, "padding": 10}}}%%
-flowchart LR
-    you(["You"])
-    presenter["<b>Presenter</b><br>how it looks<br><br>Searchable list<br>Interactive panel<br>Actions for an item"]
-    core["<b>Core</b><br>matches, ranks,<br>runs your choice"]
-    plugins["<b>Plugins</b><br>define the commands<br><br>Windows → macOS<br>Tabs → your browser<br>Search In… → ripgrep<br>Git → git, lazygit<br>Help → own code<br>...<br>Presenter, ranker, icon theme"]
-    tools["<b>External tools</b><br>do the work<br><br>macOS<br>Apps<br>Command line tools<br>Other Spoons"]
-
-    you -- "search and<br>choose" --> presenter
-    presenter -- "search text,<br>your choice" --> core
-    core -- "run the<br>chosen command" --> plugins
-    plugins -- "dispatch" --> tools
-    presenter <-- "opens it with<br>a ranked list" --> core
-    core <-- "available commands<br>and items" --> plugins
-    presenter <-- "configure" --> plugins
-
-    %% Real arrows back would reorder the boxes, so the last three hide their front heads.
-    linkStyle 4,5,6 marker-end:none
-```
-
-- The **core** asks the plugins for rows, matches them with your text, has the ranker put them in order, and runs the command you pick.
-- The **ranker** decides the order, by match and by what you use. It is a plugin and can be replaced.
-- A **plugin** is one JavaScript file that declares commands, sources, lists and keys. Where no tool does the job, it has its own code. Window halves are an example.
-- The **presenter** draws the rows and reports the pick. It is a plugin and can be replaced.
-- **Settings** are declared by the plugins and kept in your files, which the core reads and checks. The settings window is a plugin too: it draws what is declared and writes your files.
-
-[How it works](docs/write/how-it-works.md) has the rules, and the [plugin reference](docs/write/reference.md) every field.
-
-</details>
 
 ## About
 

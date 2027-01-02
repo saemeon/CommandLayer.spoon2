@@ -53,18 +53,20 @@ Each page has one topic and covers it, so it can be read alone and rewritten alo
 | [`start/install.md`](../start/install.md) | how to install the launcher, the permissions of macOS, and missing programs |
 | [`use/search.md`](../use/search.md) | how typing, lists and the keys of the open launcher behave |
 | [`use/actions.md`](../use/actions.md) | what can be done with rows and texts |
+| [`use/how-it-works.md`](../use/how-it-works.md) | the words, the parts of the core and its rules |
 | [`extensions/spoons.md`](../extensions/spoons.md) | how to switch on a plugin and load a Spoon, and the apps that plugins use |
 | [`configure/settings.md`](../configure/settings.md) | the settings window, the files and where they are |
 | [`configure/keys.md`](../configure/keys.md) | `keybindings.json` and `when` |
 | [`configure/lists.md`](../configure/lists.md) | the setting `pickers` |
 | [`configure/search.md`](../configure/search.md) | the settings for matching and order, aliases, favorites and fallbacks |
 | [`configure/look.md`](../configure/look.md) | the settings for place and look |
-| [`configure/entries.md`](../configure/entries.md) | which plugin takes which entries, placeholders, and `requires` |
+| [`configure/entries.md`](../configure/entries.md) | which plugin takes which entries, and placeholders |
+| [`configure/requirements.md`](../configure/requirements.md) | `requires` and context keys of your own |
 | [`automate/events.md`](../automate/events.md) | addresses of commands, events and widgets |
 | [`automate/command-line.md`](../automate/command-line.md) | scripts and agents that run commands |
 | [`write/plugin.md`](plugin.md) | how a plugin is written, step by step |
+| [`write/more.md`](more.md) | what a plugin can also do, one chapter for each |
 | [`write/spoon.md`](spoon.md) | how a Spoon joins the launcher |
-| [`write/how-it-works.md`](how-it-works.md) | the parts of the core and its rules |
 | [`write/contributing.md`](contributing.md) | how to change the launcher itself, its tests, the pages of shipped plugins, and this table |
 | [`write/reference.md`](reference.md) | the contract between the kernel and its plugins: every field |
 

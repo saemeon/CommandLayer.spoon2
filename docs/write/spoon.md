@@ -21,7 +21,7 @@ bindings: {
 - `icon`: `{ symbol }`, `{ app }`, `{ file }` or `{ path }`, as in a row of a plugin.
 - `keywords`: other words that find it.
 
-For a list, a [panel](plugin.md#a-panel-show-a-state-and-change-it), a prefix, a ranker (what orders the rows) or a question of its own, let the Spoon bring a plugin in the field `commandLayer`. It is the same declaration as in a file, and the launcher loads it when the Spoon is loaded:
+For a list, a [panel](more.md#a-panel-show-a-state-and-change-it), a prefix, a ranker (what orders the rows) or a question of its own, let the Spoon bring a plugin in the field `commandLayer`. It is the same declaration as in a file, and the launcher loads it when the Spoon is loaded:
 
 ```js
 module.exports = {
@@ -42,7 +42,7 @@ module.exports = {
 - A Spoon for several services can bring a plugin for each: `commandLayer: [(cl) => plex(cl), (cl) => radarr(cl)]`.
 - The actions in `bindings` stay in the list too, and the texts, numbers and switches of the Spoon are [settings](../extensions/spoons.md#other-spoons) also without a plugin.
 - It does not matter whether the Spoon is loaded before or after the launcher.
-- A name is used once. The first plugin with a name keeps it, in [the order of loading](how-it-works.md#loading), and a second one is shown as a problem.
+- A name is used once. The first plugin with a name keeps it, in [the order of loading](../use/how-it-works.md#loading), and a second one is shown as a problem.
 
 ## From a plugin to a Spoon
 

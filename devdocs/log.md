@@ -2247,3 +2247,8 @@ Owner asked whether a profile could be a plugin, with a core that only gets the 
 - The choice of the file cannot be in a plugin: `settings.json` is read before any plugin, and says which plugins are on.
 - A profile is not a plugin: it is plain files, which a person and the settings window can change.
 - The core knows of profiles in one place, `workbench.settings.applyToAllProfiles`, since it reads two settings files and names the one with a mistake.
+
+## [2027-01-02] decision | The README says the goal, and begins with the quick start (owner)
+- In place of "It should do what other launchers do, and more": the goal is a launcher with almost no restrictions ("openly configurable and extensible").
+- The quick start is directly after the picture. "Under the hood" is gone, as "How it works" has the same.
+- "How it works" is in the group Use, since it explains the words that users meet. "What a command requires" has a page of its own. "Write a plugin" is in two pages: what a first plugin needs, and `docs/write/more.md`.
