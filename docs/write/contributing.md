@@ -38,6 +38,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 - A plugin comes with a test in `tests/`. A bug fix comes with a test that fails without it.
 - The documentation changes in the same commit as the code:
   - what belongs to one plugin: the comment at the top of its file, [in this form](plugin.md#describe-it-in-the-file). The website makes its page from it
+  - a change to what the [plugin reference](reference.md) says is a `decision` in [`devdocs/log.md`](../../devdocs/log.md)
   - everything else: [the page of its topic](#the-documentation)
   - a plugin's description, prefixes and settings: its declaration
 - After a change to the Spoon, raise `version` in `spoon.json` and commit the files that `npm run build` and `npm run versions` change.
@@ -64,12 +65,70 @@ Each page has one topic and covers it, so it can be read alone and rewritten alo
 | [`write/plugin.md`](plugin.md) | how a plugin is written, step by step |
 | [`write/spoon.md`](spoon.md) | how a Spoon joins the launcher |
 | [`write/how-it-works.md`](how-it-works.md) | the parts of the core and its rules |
-| [`write/contributing.md`](contributing.md) | how to change the launcher itself, and this table |
+| [`write/contributing.md`](contributing.md) | how to change the launcher itself, its tests, the pages of shipped plugins, and this table |
 | [`write/reference.md`](reference.md) | the contract between the kernel and its plugins: every field |
 
 - A new page needs an entry in `GROUPS` in `tools/generate-site.js`, which makes the sidebar, and a line here. The tests check both, and every link.
 - A page or a chapter that gets another name: add the old page to `MOVED` there, so that links from elsewhere still lead to it. Keep the headings where you can, as links name them.
 - The pages of the plugins and Spoons, the lists and the settings are made from the code. Change them there.
+
+## The page of a shipped plugin
+
+[The page of a plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) is made from [the comment at the top of its file](plugin.md#describe-it-in-the-file) when the website is built. Links are those of a page in `docs/plugins/`, such as `windows.md` or `../configure/keys.md`, and a line of the changelog has the form `- 0.2.0 (2027-01-31): What is new.`. `npm run versions` refuses changed code without a new version.
+
+### An example that is drawn
+
+A code block `launcher` has what a person does, one step in each line. On the website it is a moving picture of the launcher, and elsewhere the steps can be read:
+
+````
+```launcher
+# A sum is worked out while you type it
+type 84 * 1.19 + 12
+```
+````
+
+![84 * 1.19 + 12 is typed, and the result is a row](https://saemeon.github.io/CommandLayer.spoon2/example-calculator-1.svg)
+
+- The line with `#` says what the picture shows.
+- `type <text>` types letter by letter. `press <key>` takes `return`, `down`, `up`, `escape` or a key of the launcher such as `cmd+k`. The picture shows the key below the launcher.
+- The real launcher plays it, without a Mac. So an example that no longer works is a failing test, and no picture is stored.
+- The website keeps the picture as `example-<plugin>-<number>.svg`. So another page, also on GitHub, can show it like any picture.
+- What the plugin reads from the Mac is made up, in `tools/examples/<plugin>.js`. [The one of Git](../../tools/examples/git.js) shows how.
+
+## Tests
+
+`tests/<name>.test.js` uses `setup([plugin("workbench"), plugin("<name>")], { services, settings })`
+from `tests/fakehost.js`. It returns `{ kernel, host, problems }`. `host.answers = (command,
+args) => ({ stdout })` answers `cl.exec`; `host.execs` records the calls. A person's actions:
+`kernel.enter({ query })`, `await tick()`, `await host.type(text)`, `await host.pick(label)`,
+`host.highlight(label)`, `kernel.press("cmd+k")`, `await host.escape()`. What is on screen:
+`host.labels()`, `host.view`. `host.escape()` in a question goes back one level, and
+`kernel.enter()` after it does not start afresh. Expected values come from hand calculation or a known output,
+never from the code under test, and each new test is seen failing once on broken code.
+
+What only the real Mac can show is a check in `tests/app/checks.js`, run by `npm run test:app`: a
+launcher inside Hammerspoon 2 on the real host, with the same person in front of it (`tests/person.js`)
+and no window. `launch(["workbench", "<name>"], { settings, runs })` loads only the plugins that are
+named, so nothing watches the Mac twice. A command runs only if `runs` names it; another that is
+picked is noted in `host.picked`, and so is what leaves the launcher, such as `system.copy` or `editor.open`,
+while its plugin is not loaded. A check gets no secrets. It may change only the files in the folder `files`, made by
+`run.js`. `needs(what, isThere)` skips a check where a program or a permission is missing. Titles of the person's own
+items stay out of its messages. Sources do run, so a check names only plugins whose lists read. `row(label)` and
+`until(what, read)` wait for an answer; there are no fixed pauses.
+
+`launch` also gives hands: `await open(request)`, `await type(text)`, `await press("cmd+k")` and `field()`, the text in
+the field. They press no real key; `tests/app/keys.js` has the checks that are about keys. `editor` stands for the app in
+front: `editor.write(text, [from, to])` selects a part of a text, `system.paste` replaces it, and `editor.read()` gives the
+result. With the plugin `voice` loaded, `host.say("open Safari")` is what the Spoon VoiceInput would have heard, and
+`host.listening` has the options it was given, or null while nothing listens. `files` in the options of `launch` writes
+files of the person, such as a snippet, and `await load()` reads the settings again after a check has changed them.
+
+`npm run test:keys` runs the checks of `tests/app/keys.js` with real keys in the real window, and those of
+`tests/app/realkeys.js`, which need it. So a check in `keys.js` has to work with both, and awaits `editor.write`. It takes
+the keyboard for a minute or two, moves the window of its file, and a dialog on the Mac asks for that each time. `-- "zellij,vpn"` runs only the checks with one of these words in
+their names. Nothing skips the dialog, and no answer
+means no. An agent never answers it: only the person at the Mac does. A file of the checks in TextEdit stays in front; the
+run stops when another app or document comes there, at `ctrl+alt+escape`, and at ctrl+c in the terminal.
 
 ## Where things are
 

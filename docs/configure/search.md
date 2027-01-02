@@ -2,26 +2,33 @@
 
 These settings are on the page Search of the settings window.
 
+## How a text finds a row
+
 | Setting | Values |
 |---|---|
-| `quickOpen.matchType`: how a text finds a row | `fuzzy` (default): other letters may stand between the typed ones, so `stdio` finds Visual Studio Code. `words`: the letters stand together, or each part starts a word, so `vsc` finds it. `contiguous`: the letters stand together, so `stud` finds it |
-| `quickOpen.smartCase` | `false` (default): capitals make no difference. `true`: once you type a capital, capitals and small letters must all be as in the title. Accents never count: `zurich` finds Zürich |
-| `quickOpen.matchStrictness`: how loose a fuzzy match can be | `medium` (default): most letters stand together or start words. `low`: they can be anywhere in the title, in their order |
-| `quickOpen.typoTolerance` | From `0` to `4` (default `2`): when nothing is found, so many mistakes in a word are allowed, one for every four letters. `settigns` finds System Settings |
-| `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. The launcher has many already, such as `restart, reboot`, `settings, preferences`, `and, &` and `plus, +` ([the list](../../CommandLayer.spoon2/core/synonyms.js)) |
-| `ranking.usage`: which of the rows you used come first | `recency` (default): used last. `frequency`: used most. `frecency`: used often, where older use counts less |
-| `ranking.history` | How many of the rows you used come first (`50`), with nothing typed or where your use decides first |
-| `ranking.unused`: the order of the rows you did not use | `given` (default): as the list gives them, commands and apps by name. `alphabetical`: all by name |
-| `ranking.sections` | `true` (default) says where the rows you used begin, and where the others do. While you type it does so with `"ranking.whenTyped": "first"`, as in VS Code; otherwise the used rows are among the others |
-| `ranking.whenTyped`: what your use does once you type | `ignore`: nothing. `tiebreak`: decides between equal matches. `bonus` (default): counts beside the match. `first`: used rows come before all others that match |
-| `ranking.learn`: puts first what you picked for the same text before | `true` (default), `false` |
-| `quickOpen.ranker`: what orders the rows | `ranking` (default), a ranker of a [plugin](../write/plugin.md), or empty for the match alone |
+| `quickOpen.matchType` | `fuzzy` (default): other letters may stand between yours, so `stdio` finds Visual Studio Code<br>`words`: your letters stand together, or each part starts a word, so `vsc` finds it<br>`contiguous`: your letters stand together, so `stud` finds it |
+| `quickOpen.matchStrictness`: how loose a fuzzy match can be | `medium` (default): most letters stand together or start words<br>`low`: they can be anywhere in the title, in their order |
+| `quickOpen.smartCase` | `false` (default): capitals make no difference<br>`true`: once you type a capital, capitals and small letters must be as in the title<br>Accents never count: `zurich` finds Zürich |
+| `quickOpen.typoTolerance` | From `0` to `4` (default `2`). When nothing is found, the launcher allows this many typing mistakes in a word, but at most one for every four letters. `settigns` finds System Settings |
+| `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. Many are there already, such as `restart, reboot` and `settings, preferences` ([the list](../../CommandLayer.spoon2/core/synonyms.js)) |
 
 With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has these letters together, `^map` starts with them, `git !push` is without push, and `maps | mail` is either.
 
-The table "Like Other Tools" on that page has settings that come close to VS Code, Albert, zoxide, rofi, Raycast, Flow Launcher, PowerToys Run, fzf and dmenu. Use sets a whole row. It is not exact: a tool can have scores of its own, and Spotlight, Alfred and LaunchBar do not say how they order.
+## The order of the rows
 
-The actions of `cmd+k` keep their place. What you used is kept in `state.json`, and is the same in all [profiles](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) unless one has a history of its own.
+| Setting | Values |
+|---|---|
+| `ranking.usage`: which of the rows you used come first | `recency` (default): those you used last<br>`frequency`: those you used most<br>`frecency`: those you use often, where older use counts less |
+| `ranking.history` | How many of the rows you used come first (default `50`) |
+| `ranking.unused`: the order of the rows you did not use | `given` (default): as the list gives them, commands and apps by name<br>`alphabetical`: all by name |
+| `ranking.sections` | `true` (default): headings such as "Recently used" and "Other" separate the rows you used from the rest. While you type, they are there only with `"ranking.whenTyped": "first"` |
+| `ranking.whenTyped`: what your use does once you type | `bonus` (default): it counts beside the match<br>`tiebreak`: it decides between equal matches<br>`first`: the rows you used come before all others that match, as in VS Code<br>`ignore`: nothing |
+| `ranking.learn` | `true` (default): what you picked for the same text before comes first<br>`false`: it does not |
+| `quickOpen.ranker`: what orders the rows | `ranking` (default), a ranker of a [plugin](../write/plugin.md), or empty for the match alone |
+
+The page Search of the settings window also has the table "Like Other Tools". Each of its rows has the settings that come close to one tool: VS Code, Albert, zoxide, rofi, Raycast, Flow Launcher, PowerToys Run, fzf or dmenu. The button Use sets them all. It is not exact, as a tool can have scores of its own. Spotlight, Alfred and LaunchBar do not say how they order.
+
+The actions under `cmd+k` always keep the same order. What you used is kept in `state.json`, and is the same in all [profiles](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) unless one has a history of its own.
 
 ## Aliases, favorites and fallbacks
 
@@ -33,7 +40,7 @@ The actions of `cmd+k` keep their place. What you used is kept in `state.json`, 
 ```
 
 - An alias puts its command first when it is typed as it is.
-- Favorites come first in the first list while nothing is typed. `cmd+k` adds, moves and removes them. A list is `quickOpen` with its name as `picker`, or with the `keys` that lead to a group of keybindings; `icon` changes its icon.
+- Favorites come first in the first list while nothing is typed. `cmd+k` adds, moves and removes them. To make a list a favorite, use the command `quickOpen` with the name of the list as `picker`, as above. With `keys` in place of `picker` it opens a group of [key sequences](keys.md#key-sequences). `icon` changes the icon.
 - Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
 - `quickOpen.without` switches commands off: no list shows them and [Voice](https://saemeon.github.io/CommandLayer.spoon2/plugin-voice.html) does not find them. Their keys still run them. The switch of a command in the settings window writes it.
 

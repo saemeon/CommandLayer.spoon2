@@ -8,7 +8,7 @@ A plugin is a bridge: it connects a tool that can already do the job, such as an
 - A **source** with a list for things to choose from, such as files. Commands act on them.
 - A [panel](#a-panel-show-a-state-and-change-it) to show a state and change it, such as a volume. What it does is not found by name, so add a command for that.
 
-In the code, an item of a list is called a row, and a list a picker.
+On the screen and in the code, an item of a list is a row. The code calls a list a picker.
 
 A plugin is one JavaScript file in the `plugins/` folder of your configuration. This one lists the Markdown files of a folder under the prefix `journal ` and opens the one you pick. Save it as `~/.config/Hammerspoon2/commandlayer/plugins/journal.js` and reload Hammerspoon.
 
@@ -88,30 +88,7 @@ A plugin is one file, and its documentation is in it, as with a Spoon: a comment
 
 The settings window reads the comment of a plugin of your own too. It shows paragraphs, lists, code, bold text and links to the web. The comment has to be the first thing in the file.
 
-### An example that is drawn
-
-A code block `launcher` has what a person does, one step in each line. On the website it is a moving picture of the launcher, and elsewhere the steps can be read:
-
-````
-```launcher
-# A sum is worked out while you type it
-type 84 * 1.19 + 12
-```
-````
-
-![84 * 1.19 + 12 is typed, and the result is a row](https://saemeon.github.io/CommandLayer.spoon2/example-calculator-1.svg)
-
-- The line with `#` says what the picture shows.
-- `type <text>` types letter by letter. `press <key>` takes `return`, `down`, `up`, `escape` or a key of the launcher such as `cmd+k`. The picture shows the key below the launcher.
-- The real launcher plays it, without a Mac. So an example that no longer works is a failing test, and no picture is stored.
-- The website keeps the picture as `example-<plugin>-<number>.svg`. So another page, also on GitHub, can show it like any picture.
-- What the plugin reads from the Mac is made up, in `tools/examples/<plugin>.js`. [The one of Git](../../tools/examples/git.js) shows how.
-
-This is for the plugins that come with the launcher, as their pages are made from this repository.
-
-For a plugin that comes with the launcher, [its page](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) is made from the comment when the website is built. Links are those of a page in `docs/plugins/`, such as `windows.md` or `../configuration.md`, and a line of the changelog has the form above. `npm run versions` refuses changed code without a new version.
-
-A Spoon can have [such a page](spoon.md#a-page-for-your-spoon) too.
+The website makes a page from the comment of each plugin that comes with the launcher: see [Contributing](contributing.md#the-page-of-a-shipped-plugin). A Spoon can have [such a page](spoon.md#a-page-for-your-spoon) too.
 
 ## Actions on items
 
@@ -175,9 +152,15 @@ module.exports = (cl) => ({
 - The ids of commands and sources start with the name of the plugin.
 - With `mode: "search"`, `signal` ends the program when the person types on. Give it to `cl.exec`.
 
+## Names and titles
+
+- A title is shown after its category, as in "Journal: Open Folder". Leave the category out when it would repeat the title. The shipped plugins spell titles, settings and ids as VS Code does: Color, Center, Maximize.
+- `first: true` puts a command before the others with `cmd+k`. Use it only for what the person wrote themself.
+- A command whose title starts with "New", or with `"new"` in its `keywords`, is also in the list **New**.
+
 ## Try it
 
-1. Save the file and run "Reload".
+1. Save the file and run "Hammerspoon: Reload". "Command Layer: Reload" reads only your settings again.
 2. A mistake in the declaration is in an alert, and later under "Show Problems".
 3. Errors while it runs are in Hammerspoon's console. The commands of the plugin [Developer Tools](https://saemeon.github.io/CommandLayer.spoon2/plugin-developer.html) show the log, the value of each context key, and which source is slow.
 
@@ -240,9 +223,6 @@ This gives a text field, a switch, a number field, a menu, and a list of entries
 - **A list in a file of its own.** `files: { entries: { file: "journal.json", path: ["entries"], type: "array", items: { … } } }` gives the same rows on the page of your plugin, and the window writes them into `journal.json` beside `settings.json`. Your plugin reads the file itself. Tasks and Snippets work this way.
 - **A setting that you take out.** `endedSettings: { "journal.path": "the folder is journal.folder now" }` tells a person who still has it what to do.
 
-- **A list in a file of its own.** `files: { entries: { file: "journal.json", path: ["entries"], type: "array", items: { … } } }` gives the same rows on the page of your plugin, and the window writes them into `journal.json` beside `settings.json`. Your plugin reads the file itself. Tasks and Snippets work this way.
-- **A setting that you take out.** `endedSettings: { "journal.path": "the folder is journal.folder now" }` tells a person who still has it what to do.
-
 ## What a command needs
 
 `context` declares what is true on this Mac, and `requires` what has to be true before a command runs. This plugin needs the program `pandoc`, and one of its commands needs the VPN:
@@ -297,11 +277,6 @@ hs.spoons.use("CommandLayer", {
 
 - The command is found like any other, and can have a key, an alias and a place in the favorites.
 - `run` can use everything that your `init.js` has loaded, such as another Spoon.
-- The ids start with the plugin's name.
-- A title is shown after its category, as in "Journal: Open Folder". Leave the category out when it would repeat the title. The shipped plugins spell titles, settings and ids as VS Code does: Color, Center, Maximize.
-- `first: true` puts a command before the others with `cmd+k`. Use it only for what the person wrote themself.
-- `first: true` puts a command before the others with `cmd+k`. Use it only for what the person wrote themself.
-- A command whose title starts with "New", or with `"new"` in its `keywords`, is also in the list **New**.
 - A plugin that needs `cl` is a function, as in a file: `const mine = (cl) => ({ name: "mine", … })`.
 - `plugins: [require("./journal.js")]` takes one from a file of your own choice.
 
@@ -342,8 +317,6 @@ const answers = await cl.executeCommand("form.open", {
     fields: [{ name: "title", placeholder: "Title" }, { name: "kind", placeholder: "Kind", options: ["Idea", "Task"] }],
 })
 ```
-
-`value` stands in a field at first. A field with `optional: true` may stay empty.
 
 `value` stands in a field at first. A field with `optional: true` may stay empty.
 
@@ -426,9 +399,9 @@ There is a short overview for a coding agent, which says what each page is for: 
 Read https://saemeon.github.io/CommandLayer.spoon2/llms.txt and write a plugin that lists my notes.
 ```
 
-Your own plugins need no clone. To change Command Layer itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone. It finds the rules in `CLAUDE.md` and `AGENTS.md`, and the tests run without Hammerspoon. See [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
+Your own plugins need no clone. To change Command Layer itself, clone the repository, give `path` instead of `source` in `init.js`, and let the agent work in the clone. It finds the rules in `CLAUDE.md` and `AGENTS.md`, and the tests run without Hammerspoon. See [Contributing](contributing.md).
 
-An agent can also run the commands of the launcher: see [From the command line and with an agent](../automate/command-line.md).
+An agent can also run the commands of the launcher: see [Command line and agents](../automate/command-line.md).
 
 ## More
 

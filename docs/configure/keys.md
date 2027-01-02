@@ -1,26 +1,51 @@
 # Keys
 
-An entry of `keybindings.json` is `{ "key", "command", "args", "when" }`. An entry whose command starts with `-` removes a default key; with a `when`, only a key with that same condition. With `"global": true` the key works everywhere, without it only while the launcher is open. When several entries have the same key, the last one whose condition holds runs. The settings window shows the id of each command under Keybindings.
+The quickest way to give something a key: highlight it in the launcher, press `cmd+k` and pick "Set Keybinding…". The settings window opens, and you add the key there. Its page Keybindings lists every key, with what it runs.
 
-`when` is a condition over context keys, written as in VS Code: `==`, `!=`, `=~ /pattern/`, `<`, `>`, `in`, `!`, `&&`, `||` and parentheses. Common keys are `frontmostAppName`, `frontmostAppID`, `viewItem` (the kind of the row) and `hasQuery`.
-
-Another key for the launcher:
+You can also write keys into `keybindings.json`, in [the launcher's folder](settings.md#files). This opens the launcher with `cmd+space` in place of `alt+space`:
 
 ```json
 { "key": "cmd+space", "command": "quickOpen", "global": true },
 { "key": "alt+space", "command": "-quickOpen" }
 ```
 
-`shift+return` runs the highlighted row and keeps the launcher open, for example to zoom in several times. Another key for it:
+| Field | What it is |
+|---|---|
+| `key` | The key, such as `ctrl+alt+w`. The return key is `enter` |
+| `command` | The id of the command. The page Keybindings of the settings window shows it. A `-` before it takes a default key away |
+| `args` | What the command needs to know, such as which list to open |
+| `global` | `true`: the key works in every app. Without it, only while the launcher is open |
+| `when` | A condition. The key runs the command only while it is true |
+
+If several entries have the same key, the last one whose condition is true runs.
+
+The key that opens the launcher can also be set in `init.js`, with `hotkeys: { enter: [["cmd"], "space"] }`. It replaces the default.
+
+## A key for one list, or in one app
+
+The first key opens the list of windows. The second opens your tabs, and only works in Safari:
+
+```json
+{ "key": "ctrl+alt+w", "command": "quickOpen", "args": { "picker": "windows" }, "global": true },
+{ "key": "ctrl+alt+t", "command": "quickOpen", "args": { "picker": "tabs" }, "global": true, "when": "frontmostAppName == 'Safari'" }
+```
+
+A global key is taken from every app, also where its condition is false. It does nothing there, so choose one that no other app needs.
+
+A condition compares **context keys**: facts that the launcher knows, such as `frontmostAppName`, the name of the app in front. Other common ones are `frontmostAppID`, `viewItem` (the kind of the highlighted row) and `hasQuery` (something is typed). "Inspect Context Keys" lists them all with their value now. Conditions are written as in VS Code, with `==`, `!=`, `=~ /pattern/`, `<`, `>`, `in`, `!`, `&&`, `||` and parentheses.
+
+## Keys in the open launcher
+
+While the launcher is open, a key gives its command the highlighted row. If the row is of the right kind but cannot be used, such as Hide on an app that does not run, a message says so and nothing happens.
+
+`shift+return` runs the highlighted row and keeps the launcher open, for example to zoom in several times. A row that opens an app still closes it, since the app comes to the front. Another key for the same:
 
 ```json
 { "key": "ctrl+enter", "command": "quickOpen.acceptInBackground" },
 { "key": "shift+enter", "command": "-quickOpen.acceptInBackground" }
 ```
 
-`quickOpen.acceptWithoutHistory` runs the row and keeps nothing of it. It has no key at first.
-
-A row that opens an app still closes the launcher, since the app comes to the front.
+`quickOpen.acceptWithoutHistory` runs the row without remembering that you used it. It has no key at first.
 
 ## A modifier as a key
 
@@ -31,20 +56,9 @@ A row that opens an app still closes the launcher, since the app comes to the fr
 { "key": "rightcmd", "command": "quickOpen", "args": { "picker": "windows" }, "global": true }
 ```
 
-It runs when you let go, and only if you pressed nothing else meanwhile, so `cmd+c` still copies. A tap is shorter than 0.3 seconds, and so is the time between two. macOS has no hotkey for this. So while `keybindings.json` has such a key, Hammerspoon is told of every key press and click, and has to be allowed to control other apps. The launcher looks only at the modifiers, changes nothing and keeps nothing. A tap does nothing while Secure Input is on, as in a password field.
+The command runs when you let go, and only if you pressed nothing else in between, so `cmd+c` still copies. A tap is shorter than 0.3 seconds, and so is the time between two taps. In a password field, where macOS protects what you type, a tap does nothing.
 
-A key given as `hotkeys: { enter: [["cmd"], "space"] }` in `init.js` works too and replaces the default.
-
-A key that opens one list, and a key that works in one app only:
-
-```json
-{ "key": "ctrl+alt+w", "command": "quickOpen", "args": { "picker": "windows" }, "global": true },
-{ "key": "ctrl+alt+t", "command": "quickOpen", "args": { "picker": "tabs" }, "global": true, "when": "frontmostAppName == 'Safari'" }
-```
-
-The launcher takes a key with `"global": true` in every app. Where its condition is false, the key does nothing, so choose one that no other app needs.
-
-While the launcher is open, a key gives its command the highlighted row. If the row is of the right kind but cannot be used, such as Hide on an app that does not run, you read so and nothing happens.
+macOS has no hotkey for this. So while `keybindings.json` has such a key, macOS tells Hammerspoon of every key press and click, and Hammerspoon needs [the permission to control other apps](../start/install.md#permissions). The launcher looks only at the modifiers, and stores nothing.
 
 ## Several commands with one key
 
@@ -54,9 +68,9 @@ While the launcher is open, a key gives its command the highlighted row. If the 
 { "key": "ctrl+alt+l", "command": "runCommands", "args": { "commands": ["media.playPause", "system.lockScreen"] }, "global": true }
 ```
 
-The launcher's own keys, such as `quickOpen.accept` and `quickOpen.back`, cannot be steps: you read so, and the rest does not run.
+The launcher's own keys, such as `quickOpen.accept` and `quickOpen.back`, cannot be steps. A message says so, and the rest does not run.
 
-What one command makes, the next one gets. This key makes the picture selected in Finder smaller and sends the new one with AirDrop:
+The next command gets what the one before it made. This key makes the picture selected in Finder smaller and sends the new one with AirDrop:
 
 ```json
 { "key": "ctrl+alt+r", "global": true, "when": "frontmostAppID == 'com.apple.finder'", "command": "runCommands", "args": { "commands": [

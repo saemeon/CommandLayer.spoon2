@@ -1,6 +1,27 @@
-# Lists and their order
+# Lists
 
-A list has a name, and can have a prefix. In the settings a list is called a picker: `pickers` in `settings.json` changes a list or adds one:
+You can give a list a prefix, change what it shows, and make lists of your own. The page Lists of the settings window does most of this. In `settings.json` the setting is `pickers`, since a list is called a picker there.
+
+## A prefix of your own
+
+Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix at first. Give one to the lists that you open most, in the settings window or here. The names are in the last column of [All lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html):
+
+```json
+"pickers": {
+    "windows": { "prefix": "w " },
+    "files": { "prefix": "f " },
+    "tabs": { "prefix": "t " }
+}
+```
+
+- Type the prefix, and the list opens at once. End a word with a space, or it takes every text that starts with its letters.
+- A prefix takes the texts that start with it out of the first list. With the prefix `color ` for **Colors**, `color pick` no longer finds a command of that name. So choose one that you do not start a search with.
+- `"prefix": ""` takes a prefix away, also a shipped one.
+- A [link](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html#your-own-links) can have a prefix too. You cannot give a command one in the settings; give it [a key](keys.md) or an alias.
+
+## What the first list shows before you type
+
+The first list is `root`. Its `sections` say what comes first while nothing is typed; the rest follows:
 
 ```json
 "pickers": {
@@ -11,7 +32,20 @@ A list has a name, and can have a prefix. In the settings a list is called a pic
             { "source": "projects", "limit": 3, "title": "Projects" },
             { "source": "browser.tabs", "limit": 3, "title": "Tabs" }
         ]
-    },
+    }
+}
+```
+
+- A source is where rows come from, such as your projects or the tabs of your browser. Here it has to be a part of the list.
+- Each shows 3 rows, unless `limit` says another number.
+- Your sections replace the shipped ones, which are Next Event and Favorites. Keep those that you want.
+
+## A list of your own
+
+This one has the rows of two sources:
+
+```json
+"pickers": {
     "work": {
         "title": "Work",
         "prefix": "work ",
@@ -21,36 +55,27 @@ A list has a name, and can have a prefix. In the settings a list is called a pic
 }
 ```
 
-- `root` is the first list. `sections`: what comes first while nothing is typed; the rest follows. Yours replace the shipped ones, which are Next Event and Favorites, so keep those that you want. A source has to be part of the list, and shows 3 rows unless `limit` says more.
-- `"without": ["appmenus", "git.init"]` leaves a source, a command or another list out of a list. In the settings window these are switches.
-- `"enabled": false` switches a list off.
-- `work` is a new list with the rows of two sources. With `"order": "given"` they stay in the order of `sources` while nothing is typed; without it, the rows you used come first.
-- Once you type, `order` has no effect. [Search and ranking](search.md) decides.
+With `"order": "given"` the rows stay in the order of `sources` until you type. Without it, those you used come first. Once you type, [search and ranking](search.md) decides.
 
-`projects` has the recent folders of VS Code and the ones zoxide counts. Name the folders where you keep your git repositories, and those are always in it, last:
+Sources you can name include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. An editor completes the others, if `settings.json` starts with [`"$schema"`](settings.md#files). New kinds of rows come from a [plugin](../write/plugin.md).
+
+`projects` has the recent folders of VS Code and those that zoxide counts. Name the folders where you keep your git repositories, and those are in it too:
 
 ```json
 "projects.folders": ["~/Git", "~/dotfiles"]
 ```
 
-Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmarks`, `commands`, `files.recent`, `projects`, `ssh`, `windows` and `zoxide`. New kinds of rows come from a [plugin](../write/plugin.md). An editor completes the other names, if `settings.json` starts with [`"$schema"`](settings.md#files).
-
-## A prefix of your own
-
-Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix at first. Give one to the lists that you open most, in the settings window or here. The names are in the last column of [Lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html):
+## Leave something out
 
 ```json
 "pickers": {
-    "windows": { "prefix": "w " },
-    "files": { "prefix": "f " },
-    "tabs": { "prefix": "t " }
+    "root": { "without": ["appmenus", "git.init"] },
+    "bluetooth": { "enabled": false }
 }
 ```
 
-- Type the prefix and the list opens at once. A word needs the space after it, else it takes every text that starts with its letters.
-- A prefix takes the texts that start with it out of the first list. With the prefix `color ` for **Colors**, `color pick` no longer finds a command of that name. Short ones get in the way less.
-- `"prefix": ""` takes a prefix away, also a shipped one.
-- A [link](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html#your-own-links) can have a prefix too. A command cannot get one; give it [a key](keys.md) or an alias.
+- `without` leaves sources, commands or other lists out of a list. In the settings window these are switches.
+- `"enabled": false` switches a list off.
 
 ## Lists of commands
 
@@ -80,7 +105,7 @@ A key for it in `keybindings.json`:
 - `"after": "stay"`: the list stays open. Otherwise the command runs when you let the key go.
 - `"repeat"`: the command repeats while its key is held.
 
-Two such lists are included: Media: Show Controls, drawn as tiles, and Window: Show Controls, with a search field. `"presenter": "keyPanel"` turns the second into tiles too, and `"presenter": ""` turns the first into a list with a search field:
+Two such lists come with the launcher. "Media: Show Controls" (`media.controls`) has tiles, and "Window: Show Controls" (`windows.controls`) has a search field. `"presenter": "keyPanel"` gives a list tiles, and `"presenter": ""` a search field:
 
 ```json
 "pickers": { "windows.controls": { "presenter": "keyPanel" } }
@@ -88,7 +113,7 @@ Two such lists are included: Media: Show Controls, drawn as tiles, and Window: S
 
 ## A grid
 
-`"presenter": "grid"` shows a list as a grid, with the search field above it. This is for rows that you find by their picture, and needs the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.24 or newer; without it you get the plain list. **Emoji**, **Icons** and **Screenshots** are grids. The arrow keys move in the grid, so left and right do not move in the text. `""` makes a grid a list again:
+`"presenter": "grid"` shows a list as a grid, with the search field above it. This is for rows that you find by their picture, and needs the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.24 or newer; without it you get the plain list. **Emoji**, **Icons** and **Screenshots** are grids. The arrow keys move between the tiles, not in the text you typed. `""` makes a grid a list again:
 
 ```json
 "pickers": { "files.downloads": { "presenter": "grid" }, "icons": { "presenter": "" } }
