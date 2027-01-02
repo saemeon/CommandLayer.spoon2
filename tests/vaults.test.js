@@ -59,7 +59,7 @@ function world({ settings = {}, answers = /** @type {(...call: any[]) => any} */
         after: (seconds, fn) => { if (seconds < 60) setImmediate(fn); else events.push(["later", seconds, fn]) },
         alert: (text, seconds) => { events.push(["alert", text, seconds]) },
         keyStroke: (modifiers, key) => { events.push(["key", `${modifiers.join("+")}+${key}`]) },
-        clipboard: { read: () => null, writePrivate: (text) => { events.push(["private", text]) }, lend: (text) => { events.push(["lend", text]); return () => { events.push(["back"]) } } },
+        clipboard: { read: () => null, writePrivate: (text) => { events.push(["private", text]) }, lend: (text, { isPutBack = true } = {}) => { events.push([isPutBack ? "lend" : "private", text]); return () => { events.push(["back"]) } } },
         answers: (command, args, options) => answers(command, args, options) ?? (command === "pass-cli"
             ? { stdout: JSON.stringify(args[0] === "vault" ? { vaults: [{ name: "Work", share_id: "S1" }] } : args[1] === "list" ? { items: ITEMS, folders: [] } : { item: ITEMS.find(({ id }) => args.includes(`--item-id=${id}`)), attachments: [] }) }
             : command === "gh" ? { stdout: `${GITHUB}\n` }
@@ -124,7 +124,10 @@ describe("a picked secret", () => {
         await made.host.pick("GitLab Token")
         await made.settle()
         assert.deepEqual(made.host.execs.map(({ args }) => args), [["item", "view", "--share-id=S1", "--item-id=-a==", "--output", "json"]])
-        assert.deepEqual(made.events, [["private", TOKEN], ["alert", "Copied", undefined]])
+        assert.deepEqual(made.events.map(([what, value]) => [what, value]), [["private", TOKEN], ["later", 90], ["alert", "Copied"]])
+        // Then it is off the clipboard.
+        made.events[1][2]()
+        assert.deepEqual(made.events.at(-1), ["back"])
         assert.ok(!JSON.stringify([made.host.saved, made.host.logs]).includes("value"))
     })
 
@@ -302,13 +305,14 @@ describe("Bitwarden", () => {
         const copy = () => made.kernel.executeCommand("secrets.copy", { secret: 'bitwarden ["w3"]' })
         const unlocks = () => made.host.execs.filter(({ args }) => args[0] === "unlock").length
         await copy()
-        const first = made.events.filter(([what]) => what === "later")
-        assert.equal(first[0][1], 900)
+        const forgets = () => made.events.filter(([what, seconds]) => what === "later" && seconds === 900)
+        const first = forgets()
+        assert.ok(first.length)
         await copy()
         for (const [, , fn] of first) fn()
         await copy()
         assert.equal(unlocks(), 1)
-        made.events.filter(([what]) => what === "later").at(-1)[2]()
+        forgets().at(-1)?.[2]()
         await copy()
         assert.equal(unlocks(), 2)
         made.state.isOpen = false

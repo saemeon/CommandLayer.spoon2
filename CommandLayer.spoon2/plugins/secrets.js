@@ -18,15 +18,16 @@
  *
  * ## What is private
  *
- * - A secret is read when you pick it, and then only that entry. The launcher writes it nowhere, and keeps only which row you picked. Proton Pass and Bitwarden give the values together with the names; the launcher drops them at once.
- * - A copy is marked as private, as password managers do it, so a clipboard history such as Maccy leaves it out. It stays on the clipboard until you copy something else.
+ * - A secret is read when you pick it, and then only that entry. The launcher writes it nowhere. To put what you use first, it keeps which row you picked, with the name of the entry or its account, in `state.json`. Proton Pass and Bitwarden give the values together with the names; the launcher drops them at once.
+ * - A copy is marked as private, as password managers do it, so a clipboard history such as Maccy leaves it out. After 90 seconds it is taken off the clipboard, unless you copied something else or the launcher loaded again meanwhile.
  * - Insert puts back what you had copied before. It cannot paste into a password field, as macOS keeps other programs out of it: the secret is then copied, and you press `cmd+v`.
  * - Show Value shows it for ten seconds, to anyone who sees your screen.
  * - While Proton Pass's tool is signed in, other programs of yours can ask it too. `pass-cli session create-lock` locks it after some minutes without use, and `pass-cli logout` signs out.
- * - Bitwarden's tool gives a key that opens the vault. The launcher keeps it in memory only, and forgets it after 15 minutes without use and when it loads again. The master password goes to that tool and is kept nowhere. An entry with "Master password re-prompt" asks for it each time.
+ * - Bitwarden's tool gives a key that opens the vault. The launcher keeps it in memory only, and forgets it after 15 minutes without use and when it loads again. The tool takes the key as a variable, which other programs of yours could read while the tool runs. The master password goes to that tool and is kept nowhere. An entry with "Master password re-prompt" asks for it each time.
  *
  * ## Changelog
  *
+ * - 0.2.2 (2027-01-02): A copied secret is taken off the clipboard after 90 seconds.
  * - 0.2.1 (2027-01-02): Lists the secrets of the Keychain, Proton Pass, 1Password and Bitwarden; only GitHub's token was there.
  * - 0.2.0 (2027-01-02): Has 1Password and Bitwarden.
  * - 0.1.0 (2027-01-02): Copies, inserts and shows secrets of Proton Pass, the Keychain and GitHub's tool.
@@ -53,6 +54,7 @@ const BITWARDEN_SECONDS = 15 * 60
 const KEYCHAIN = "~/Library/Keychains/login.keychain-db"
 const SECURITY = "/usr/bin/security"
 const SHOWN_SECONDS = 10
+const COPIED_SECONDS = 90
 // An app takes a pasted text a moment after the key.
 const PASTE_SECONDS = 0.6
 
@@ -242,7 +244,7 @@ module.exports = (cl) => {
     async function copy({ secret }) {
         const value = await read(secret)
         if (value === undefined) return FAILED
-        cl.host.clipboard.writePrivate(value)
+        cl.host.after(COPIED_SECONDS, cl.host.clipboard.lend(value, { isPutBack: false }))
         cl.alert("Copied")
         return undefined
     }
@@ -269,7 +271,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run) => ({ id: `secrets.${id}`, title, description, category: "Secrets", keywords: ["token", "password", "key"], icon: { symbol }, args: { secret: SECRET }, run })
 
     return {
-        name: "secrets", displayName: "Secrets", version: "0.2.1",
+        name: "secrets", displayName: "Secrets", version: "0.2.2",
         description: "Copies or pastes a token or a password from Proton Pass, 1Password, Bitwarden or the Keychain, or the token of GitHub's command line tool. The list has only their names.",
         categories: ["Text", "Developer Tools"],
         permissions: { "Control of Other Apps": "to paste" },
