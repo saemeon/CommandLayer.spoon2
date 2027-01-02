@@ -253,6 +253,11 @@ Search and ranking (2026-12-30):
 - [ ] Send with AirDrop: a file, a page and a selected text reach the phone; the window opens in front, and closing it says nothing
 - [ ] **Displays**: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back
 
+Search after the review (2027-01-02, 0.179.0):
+- [ ] the first rows for texts you type often are the ones you expect; `vsc` has the commands of VS Code before the app, until you pick the app once
+- [ ] `strasse` finds a title with Straße, with ß highlighted
+- [ ] **Search Text in Files** and Notion: while you type, the old rows do not flicker, and they go when an answer takes long
+
 Everyday commands (2026-12-29):
 - [ ] Sleep, Start Screen Saver, Toggle Dark Mode; Empty Trash asks first; Restart, Shut Down and Log Out ask first
 - [ ] Start Dictation with the cursor in a text field
