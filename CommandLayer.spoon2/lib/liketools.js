@@ -20,6 +20,7 @@ const TOOLS = {
         keybindings: [
             ALT_SPACE, OPEN_SETTINGS,
             { key: "ctrl+n", command: "quickOpen.selectNext" }, { key: "ctrl+p", command: "quickOpen.selectPrevious" },
+            { key: "backspace", command: "quickOpen.back", when: "activePicker != 'root'" },
             { key: "cmd+w", command: "quickOpen.hide" }, { key: "cmd+f", command: "favorites.add" },
             { key: "shift+cmd+up", command: "favorites.moveUp" }, { key: "shift+cmd+down", command: "favorites.moveDown" },
         ],
@@ -43,7 +44,6 @@ const TOOLS = {
         keybindings: [
             ALT_SPACE, OPEN_SETTINGS,
             { key: "space", command: "quickOpen", args: { picker: "files" }, when: "activePicker == 'root'" },
-            { key: "cmd+y", command: "files.quickLook", when: isFile },
             { key: "alt+cmd+c", command: "quickOpen", args: { picker: "maccy.history" }, global: true },
         ],
     },

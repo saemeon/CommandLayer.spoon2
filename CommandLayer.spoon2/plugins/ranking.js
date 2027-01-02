@@ -1,7 +1,12 @@
 /**
+ * ## Changelog
+ *
+ * - 0.2.0 (2027-01-02): Tells other plugins which rows were used, for a search that finds its rows itself.
+ *
  * ## For keys and plugins of your own
  *
  * - The ranker, and `ranking.reset` for one row and `ranking.resetAll`.
+ * - `ranking.getUsed` with `{ kinds }` gives the ids of the used rows of these kinds, in the order of `ranking.usage`, `ranking.history` at most. It gives none if use does not count while you type.
  */
 
 // The order of the rows: how well a row matches, and how it was used.
@@ -95,6 +100,14 @@ module.exports = (cl) => {
         return scored.map((each) => ({ ...each.entry, section: isUsed(each) ? HEADINGS[cl.setting("usage")] : "Other" }))
     }
 
+    /** @param {{ kinds: string[] }} what @returns {string[]} */
+    function getUsed({ kinds }) {
+        if (cl.setting("quickOpen.ranker") !== "ranking" || cl.setting("whenTyped") === "ignore") return []
+        const value = values[cl.setting("usage")]
+        const found = Object.keys(used).filter((key) => kinds.some((kind) => key.startsWith(`\n${kind}:`))).sort((a, b) => value(used[b]) - value(used[a]))
+        return found.slice(0, cl.setting("history")).map((key) => key.slice(key.indexOf(":") + 1))
+    }
+
     function forget(key) {
         for (const each of Object.keys(used)) if (key === undefined || each.endsWith(`\n${key}`)) delete used[each]
     }
@@ -115,7 +128,7 @@ module.exports = (cl) => {
     })
 
     return {
-        name: "ranking", displayName: "Ranking", version: "0.1.0", configurationDefaults: { "quickOpen.ranker": "ranking" },
+        name: "ranking", displayName: "Ranking", version: "0.2.0", configurationDefaults: { "quickOpen.ranker": "ranking" },
         description: "Orders the rows by how well they match and by what you used. Press cmd+k on a row and pick Reset Ranking to forget its use.",
         categories: ["The Launcher"],
         configuration: {
@@ -154,6 +167,7 @@ module.exports = (cl) => {
         ],
         rankers: { ranking: { displayName: "By match and use", load, save: () => ({ used, picks }), picked, rank, forget } },
         commands: [
+            { id: "ranking.getUsed", after: "stay", run: getUsed },
             { id: "ranking.reset", title: "Reset Ranking", description: "Forgets the use of one row.", category: "Ranking", icon: { symbol: "arrow.counterclockwise" }, palette: false, args: { row: { when: "isRanked" } }, run: async ({ row }) => { await cl.executeCommand("quickOpen.resetRanking", { row }); cl.alert(`Its use is forgotten: ${row.label}`) } },
             { id: "ranking.resetAll", title: "Reset Ranking of Everything", description: "Forgets the use of every row.", category: "Ranking", icon: { symbol: "arrow.counterclockwise" }, confirm: "Forget what you used, for every row?", run: () => cl.executeCommand("quickOpen.resetRanking") },
         ],

@@ -23,6 +23,8 @@ These work while the launcher is open:
 | `up`, in the empty field | Brings back a text from before |
 | `cmd+shift+p`, `cmd+o` | Lists the commands |
 | `cmd+p` | Lists the files |
+| `cmd+down`, `cmd+up` | On a folder or a file: goes into the folder, and up again |
+| `cmd+y` | Quick Look of a file or a folder |
 | `cmd+r` | Lists recent projects, tabs, windows and apps |
 | `cmd+.` | Shows commands for the page, the selected text, the open document and the window in front |
 | `cmd+shift+k` | Sends the text you typed to a command |
@@ -53,7 +55,7 @@ Before you type, [the next event](https://saemeon.github.io/CommandLayer.spoon2/
 
 Once you type, the rows that match best come first. Among similar matches, what you used last is higher. What you picked for the same letters before counts most: if you pick Terminal for `t`, it comes first for `t`.
 
-Some results come from a separate search, such as files found by name. They follow after the other rows, in the order that the search gives them.
+Some results come from a separate search, such as files found by name. They follow after the other rows, in the order that the search gives them. Only among files do those that you opened before [come first](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html).
 
 You can change the order:
 
@@ -64,7 +66,7 @@ You can change the order:
 
 ## Aliases
 
-An alias is a short text of your own, such as `ff` for Firefox. Type it, and that app or command is the first row. To set one for a command, press `cmd+k` on it and pick `Configure Command`. For an app, open the page Applications of the settings window.
+An alias is a short text of your own, such as `ff` for Firefox. Type it, and that app or command is the first row. If the command takes a text, type the text after the alias. To set one for a command, press `cmd+k` on it and pick `Configure Command`. For an app, open the page Applications of the settings window.
 
 ![The alias ff is typed, and Firefox is the first row](https://saemeon.github.io/CommandLayer.spoon2/example-aliases-1.svg)
 

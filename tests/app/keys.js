@@ -165,8 +165,11 @@ module.exports = {
     },
 
     "keys: a command with two questions gets both answers": async ({ launch, until }) => {
-        const { host, open, type, press, fillForm } = launch(["workbench", "shell", "form"], {
-            runs: ["shell.run", "form.open"], settings: { "shell.commands": [{ title: "Greet Them", cmd: "echo ${input:First}-${input:Second}" }] },
+        const { host, open, type, press, fillForm } = launch(["workbench", "tasks", "form"], {
+            runs: ["tasks.greetThem", "form.open"], files: { "tasks.json": JSON.stringify({
+                version: "2.0.0", tasks: [{ label: "Greet Them", type: "shell", command: "echo ${input:First}-${input:Second}", presentation: { reveal: "never" } }],
+                inputs: ["First", "Second"].map((id) => ({ id, type: "promptString", description: id })),
+            }) },
         })
         await open({ query: "" })
         await type("greet")

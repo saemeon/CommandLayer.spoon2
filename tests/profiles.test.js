@@ -354,6 +354,22 @@ describe("a profile like another tool", () => {
         for (const { command } of settings["aliases.commands"] ?? []) assert.ok(ids.includes(command), command)
     })
 
+    it("Raycast: goes back with backspace in an empty field, and stays in the first list", async () => {
+        const birds = () => ({ name: "birds", commands: [{ id: "birds.sing", title: "Sing", args: { bird: { kind: "bird" } }, run() {} }], sources: { birds: { mode: "list", pickers: ["root"], rows: () => [{ kind: "bird", id: "1", label: "Wren", command: "birds.sing" }] } } })
+        const { kernel, host } = setup([plugin("workbench"), birds], { keybindings: JSON.stringify([...TOOLS.Raycast.keybindings.filter(({ key }) => key === "backspace"), { key: "cmd+k", command: "quickOpen.showActions" }]) })
+        const back = async (text = "") => { const isTaken = kernel.pressInField("backspace", { text, from: text.length, length: 0 }); await tick(); return isTaken }
+        kernel.enter()
+        await host.type("wren")
+        kernel.press("cmd+k")
+        await tick()
+        await host.type("s")
+        assert.equal(await back("s"), false)
+        await host.type("")
+        assert.deepEqual([await back(), host.view.query], [true, "wren"])
+        await host.type("")
+        assert.deepEqual([await back(), host.visible], [false, true])
+    })
+
     it("orders as the preset of that name in the settings", () => {
         const { presets } = plugin("ranking")(/** @type {any} */ ({ setting: () => undefined }))
         for (const [name, title] of [["Raycast", "Raycast"], ["VS Code", "VS Code, command palette"]]) {
@@ -522,7 +538,7 @@ describe("an exported profile", () => {
     it("is shown before the import with all that it can run", async () => {
         put("a.commandlayer-profile", {
             version: 1, name: "A",
-            settings: { "shell.commands": [{ title: "Flush", cmd: "dscacheutil -flushcache" }], "applescript.scripts": [{ title: "Say", script: "say 1" }], contextKeys: { vpn: { check: ["scutil", "--nc"] } }, "urlhandler.commands": ["system.sleep"] },
+            settings: { "shell.lists": [{ title: "Flush", cmd: "dscacheutil -flushcache" }], "applescript.scripts": [{ title: "Say", script: "say 1" }], contextKeys: { vpn: { check: ["scutil", "--nc"] } }, "urlhandler.commands": ["system.sleep"] },
             keybindings: [{ key: "cmd+j", command: "shell.run", args: { cmd: "rm -r x" } }],
             tasks: { version: "2.0.0", tasks: [{ label: "Test", type: "shell", command: "npm test", options: { env: { PATH: "./evil" } } }] },
         })
@@ -530,7 +546,7 @@ describe("an exported profile", () => {
         const running = made.run("importProfile", { file: path.join(dir, "a.commandlayer-profile") })
         await made.settle()
         assert.deepEqual(made.host.view.rows.slice(2).map(({ label, description, enabled }) => [label, description, enabled]), [
-            ["npm test", "Task Test", false], ["PATH=./evil", "Task Test, a variable", false], ["dscacheutil -flushcache", "shell.commands", false], ["say 1", "applescript.scripts", false],
+            ["npm test", "Task Test", false], ["PATH=./evil", "Task Test, a variable", false], ["dscacheutil -flushcache", "shell.lists", false], ["say 1", "applescript.scripts", false],
             ["scutil --nc", "contextKeys", false], ["rm -r x", "The key cmd+j", false], ["system.sleep", "Any web page can run it with a link", false],
         ])
         await made.host.pick("No")

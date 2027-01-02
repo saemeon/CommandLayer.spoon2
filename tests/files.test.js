@@ -98,6 +98,57 @@ describe("files", () => {
         assert.equal(host.labels().includes("mid.md"), false)
     })
 
+    it("puts files that were opened before first, also one beyond the limit, and keeps the order of the others", async () => {
+        const search = async (settings, more = [plugin("ranking")]) => {
+            const made = setup([plugin("workbench"), plugin("files"), ...more, () => ({ name: "system", commands: [{ id: "system.open", run() {} }] })], {
+                settings: JSON.stringify({ "files.searchLimit": 3, ...settings }),
+                services: { home: "/me", expand: (path) => path, fs: { isDirectory: (path) => path === "/me/d1", list: () => [] } },
+            })
+            let found = "/me/a1\n/me/b1\n/me/c1\n/me/d1\n/me/e1\n"
+            made.host.answers = (command, args) => ({ stdout: args.includes("-name") ? found : "" })
+            const wait = async () => { for (let i = 0; i < 6; i++) await tick() }
+            const type = async () => { made.kernel.enter({ query: "files " }); await made.host.type("files 1x"); await wait(); return made.host.labels() }
+            const before = await type()
+            // Two are opened, the later one a folder.
+            for (const name of ["e1", "d1"]) { made.kernel.hide(); found = `/me/${name}\n`; await type(); await made.host.pick(name); await wait() }
+            found = "/me/a1\n/me/b1\n/me/c1\n/me/d1\n/me/e1\n"
+            return [before, await type()]
+        }
+        assert.deepEqual(await search({}), [["a1", "b1", "c1"], ["d1", "e1", "a1"]])
+        for (const settings of [{ "files.usedFirst": false }, { "ranking.whenTyped": "ignore" }, { "quickOpen.ranker": "" }]) assert.deepEqual((await search(settings))[1], ["a1", "b1", "c1"], JSON.stringify(settings))
+        assert.deepEqual((await search({}, []))[1], ["a1", "b1", "c1"])
+    })
+
+    it("goes into a folder and up again with keys, also from an empty one and from a file that was found", async () => {
+        const inside = { "/Users/me": ["Documents", "a.txt"], "/Users/me/Documents": ["Work"], "/Users/me/Documents/Work": [], "/": ["Users"] }
+        const { kernel, host } = withCommands({ folders: Object.fromEntries(Object.entries(inside).flatMap(([path, names]) => [[path, names], [`${path}/`, names]])) })
+        const wait = async () => { for (let i = 0; i < 6; i++) await tick() }
+        const press = async (key) => { const isTaken = kernel.press(key); await wait(); return [isTaken, host.view.query, host.labels()] }
+        kernel.enter({ picker: "files", query: "~/Doc" })
+        await wait()
+        assert.deepEqual(await press("cmd+down"), [true, "~/Documents/", ["Work"]])
+        assert.deepEqual(await press("cmd+down"), [true, "~/Documents/Work/", ["Work"]])
+        assert.equal(host.view.rows[0].description, "Nothing in this folder")
+        assert.deepEqual(await press("cmd+up"), [true, "~/Documents/", ["Work"]])
+        assert.deepEqual(await press("cmd+up"), [true, "~/", ["a.txt", "Documents"]])
+        // A file has nothing in it.
+        assert.equal(kernel.press("cmd+down"), false)
+        for (const query of ["/Users/", "/"]) assert.deepEqual((await press("cmd+up")).slice(1, 2), [query])
+        assert.deepEqual((await press("cmd+up"))[1], "/")
+        await host.type("wiki")
+        await wait()
+        assert.deepEqual((await press("cmd+up"))[1], "~/Git/")
+    })
+
+    it("shows Quick Look of the highlighted file with cmd+y", async () => {
+        const { kernel, host } = withCommands()
+        kernel.enter({ picker: "files" })
+        for (let i = 0; i < 6; i++) await tick()
+        assert.equal(kernel.press("cmd+y"), true)
+        for (let i = 0; i < 6; i++) await tick()
+        assert.deepEqual(host.execs.at(-1).args, ["-p", "/Users/me/Documents/new report.pdf"])
+    })
+
     it("searches by name from two characters on, at most files.searchLimit", async () => {
         const { kernel, host } = withCommands({ settings: '{ "files.searchLimit": 2, "files.searchRoot": "~/Git" }' })
         kernel.enter({ query: "files " })
@@ -253,7 +304,7 @@ describe("files", () => {
         host.highlight("wiki")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History", "Select Several", "Show Newest in Folder"])
+        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Go into Folder", "Go to Enclosing Folder", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History", "Select Several", "Show Newest in Folder"])
         await host.pick("Open in Terminal")
         assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/Git/wiki" }]])
     })

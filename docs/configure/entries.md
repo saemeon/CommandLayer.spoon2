@@ -6,16 +6,18 @@ You can add your own links, texts, command lines and scripts without writing a p
 |---|---|
 | A link, or a search of a website | [Quicklinks](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html) |
 | A text to paste | [Snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) |
-| A command line, or a list made from what it prints | [Shell Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) |
+| A command line, or a command for a text, a file, a folder or a link, in VS Code's format | [Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) |
+| A list made from what a command line prints | [Shell Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) |
 | A script | [Script Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-scriptcommands.html), [AppleScript](https://saemeon.github.io/CommandLayer.spoon2/plugin-applescript.html), [Shortcuts](https://saemeon.github.io/CommandLayer.spoon2/plugin-shortcuts.html) |
 | A command of Raycast | [Raycast](https://saemeon.github.io/CommandLayer.spoon2/plugin-raycast.html) |
-| A command for a text, a file, a folder or a link, in VS Code's format | [Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) |
 | A command for one web page | [Site Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-sites.html) |
 | An email that you send often | [Share](https://saemeon.github.io/CommandLayer.spoon2/plugin-share.html#emails-you-send-often) |
 | A file to start from | [Files](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#new-files-and-folders) |
 | A question for an AI, or a way to rewrite a text | [AI](https://saemeon.github.io/CommandLayer.spoon2/plugin-ai.html), [Rewrite](https://saemeon.github.io/CommandLayer.spoon2/plugin-rewrite.html) |
 
 ![The text papers bees is typed, and the lines that a shell command prints are rows](https://saemeon.github.io/CommandLayer.spoon2/example-shell-1.svg)
+
+Two commands add an entry without a file. `Add Quicklink…` keeps the page in front, a file, or an address that you selected, copied or type. `Add Snippet…` keeps the selected or the copied text. Each asks for a name.
 
 ## A command of your own
 
@@ -51,7 +53,7 @@ Type `reply` in the launcher and press `return`. It asks for the name, pastes th
 
 They work in links, [templates for new files](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#settings-for-new-files), shell commands, [lists from a command line](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) and AppleScripts. [Your own tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) and [snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) have those of VS Code. In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
 
-If a placeholder has no value, such as `${selectedText}` with nothing selected, nothing is opened, pasted or made. Only a shell command still runs, with an empty text in that place.
+If a placeholder has no value, such as `${selectedText}` with nothing selected, nothing is opened, pasted or made. Only `shell.run` still runs, with an empty text in that place.
 
 | Placeholder | What it becomes |
 |---|---|

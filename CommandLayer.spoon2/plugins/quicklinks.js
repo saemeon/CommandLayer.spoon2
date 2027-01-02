@@ -25,7 +25,9 @@
  *
  * ## Your own links
  *
- * Add them in the settings window, or in `settings.json`:
+ * `Add Quicklink…` makes a link of the page in front, the file or folder that is selected in Finder or open, or an address that you selected, copied or type. It asks for a name. It is also under `cmd+k` on a tab, a link, a file and a folder.
+ *
+ * You can also add them in the settings window, or in `settings.json`:
  *
  * ```json
  * "quicklinks.links": [
@@ -63,13 +65,14 @@
  *
  * ## Changelog
  *
+ * - 0.2.0 (2027-01-02): `Add Quicklink…`. A link to a file opens in the app of that file.
  * - 0.1.1 (2027-01-02): `:/raw` in a placeholder leaves the text as it is, such as `owner/repo`.
  *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `quicklink` (with `url`).
  * - Context keys: `hasTextQuicklinks`.
- * - `quicklinks.open` with `{ url, query, application, revealIfOpen }`, `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl`.
+ * - `quicklinks.open` with `{ url, query, application, revealIfOpen }`, `quicklinks.openWithText` with `{ link, query }`, `quicklinks.copyUrl`, `quicklinks.add` with `{ item }`, which has a `url` or a `path`.
  */
 
 // Links a person names in a setting. A link with `${query}` in its URL takes typed text.
@@ -89,6 +92,17 @@ const SEARCHES = [
     { title: "Search MDN", url: "https://developer.mozilla.org/en-US/search?q=${query}" },
     { title: "Search Stack Overflow", url: "https://stackoverflow.com/search?q=${query}" },
 ]
+
+// What a link can be made from, as the context keys have it.
+const SUBJECTS = [["activeTab", "Page in front"], ["finderSelection", "In Finder"], ["openDocument", "Open document"], ["selectedText", "Selected address"], ["clipboard", "Copied address"]]
+const IS_ADDRESS = /^https?:\/\/\S+$/i
+// What opens a link: a file has an app of its own, and any other address goes to the browser.
+/** @param {string} url @param {{ application?: string, revealIfOpen?: boolean }} way */
+const opening = (url, { application, ...way }) => /^file:/i.test(url)
+    ? { command: "system.open", args: { target: url, ...(application ? { bundle: application } : {}) } }
+    : { command: "browser.open", args: { page: { url }, ...(application ? { application } : {}), ...way } }
+// A `${` in an address is a part of it, and no placeholder.
+const urlOf = (item) => (item.url ?? `file://${item.path.split("/").map(encodeURIComponent).join("/")}`).replaceAll("${", "$%7B")
 
 // The replacement is a function: in a text, `$&` and `$'` would mean something.
 const fillHole = (text, value) => text.replaceAll(HOLE, () => value)
@@ -118,7 +132,7 @@ function plugin(cl) {
 
     const rows = () => cl.setting("links").map((link) => takesText(link) ? textRow(link, "") : {
         kind: "quicklink", id: link.title, url: link.url, label: link.title, description: contextOf(link.url).length ? `Quicklink with ${contextOf(link.url).join(" and ")}` : "Quicklink",
-        icon: { symbol: "link" }, ...(hasHoles(link.url) ? { command: "quicklinks.open", args: { url: link.url, ...wayOf(link) } } : { command: "browser.open", args: { page: { url: link.url }, ...wayOf(link) } }),
+        icon: { symbol: "link" }, ...(hasHoles(link.url) ? { command: "quicklinks.open", args: { url: link.url, ...wayOf(link) } } : opening(link.url, wayOf(link))),
     })
 
     // What the link takes from what is in front, beside typed text.
@@ -128,7 +142,25 @@ function plugin(cl) {
     async function open({ url, query, ...way }, ctx) {
         const filled = await fillWhole(cl, ctx, url, { what: "link", title: "Open Link", escape: encodeURIComponent, values: { query } })
         if (filled === undefined) return undefined
-        return cl.executeCommand("browser.open", { page: { url: filled }, ...wayOf(way) })
+        const { command, args } = opening(filled, wayOf(way))
+        return cl.executeCommand(command, args)
+    }
+
+    /** What is there to make a link from. */
+    async function subjectRows(query, ctx) {
+        const found = await Promise.all(SUBJECTS.map(([key]) => cl.contextValue(ctx, key)))
+        return found.flatMap((value, index) => {
+            const text = value?.text ?? value
+            const item = typeof text !== "string" ? value : IS_ADDRESS.test(text.trim()) ? { kind: "url", id: text.trim(), url: text.trim(), label: text.trim(), icon: { symbol: "link" } } : null
+            return item ? [{ ...item, icon: item.icon ?? (item.path ? { file: item.path } : undefined), description: SUBJECTS[index][1] }] : []
+        })
+    }
+
+    async function add({ item }) {
+        const title = (await cl.executeCommand("quickOpen.input", { placeholder: "Name of the link", value: item.label }))?.trim()
+        if (!title) return
+        if (cl.setting("links").some((link) => link.title === title)) { cl.alert(`There is a link "${title}" already`); return }
+        if (await cl.executeCommand("settingswindow.set", { key: "quicklinks.links", value: [...cl.setting("links"), { title, url: urlOf(item) }] })) cl.alert(`Added to Quicklinks: ${title}`)
     }
 
     // A link's own prefix with text after it: one pick opens the filled URL.
@@ -144,7 +176,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "quicklinks", displayName: "Quicklinks", version: "0.1.1",
+        name: "quicklinks", displayName: "Quicklinks", version: "0.2.0",
         description: "Searches websites such as Google Scholar and GitHub for the text you type, and opens links that you name in the settings.",
         categories: ["Web", "Your Own Entries"],
         privacy: "The text that you type goes to the website of the link.",
@@ -171,6 +203,14 @@ function plugin(cl) {
                 },
             },
             {
+                id: "quicklinks.add", title: "Add Quicklink…", description: "Adds a page, a file, a folder or an address to your links.", category: "Quicklinks", keywords: ["new", "create", "bookmark"], icon: { symbol: "plus" },
+                args: { item: {
+                    kind: ["tab", "url", "file", "folder"], pick: ["quicklinks.subjects", "browser.typedUrl"], current: "activeTab", placeholder: "A link to what, or type an address",
+                    empty: "No page, file or address is in front or copied. Type an address",
+                } },
+                run: add,
+            },
+            {
                 id: "quicklinks.copyUrl", title: "Copy URL", category: "Quicklinks", icon: { symbol: "link" },
                 args: { link: { kind: "quicklink", pick: "quicklinks.links", placeholder: "Which link", empty: "No links in quicklinks.links" } },
                 run: ({ link }) => cl.executeCommand("system.copy", { text: link.url }),
@@ -178,6 +218,7 @@ function plugin(cl) {
         ],
         sources: {
             "quicklinks.links": { mode: "list", kinds: ["quicklink"], pickers: ["root"], rows },
+            "quicklinks.subjects": { mode: "list", rows: subjectRows },
             "quicklinks.prefix": { mode: "search", pickers: ["root"], rows: prefixRows },
         },
         context: { hasTextQuicklinks: () => cl.setting("links").some(takesText) },

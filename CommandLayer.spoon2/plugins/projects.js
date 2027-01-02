@@ -12,8 +12,11 @@
  * type we
  * ```
  *
+ * The list has all the recent folders and workspaces that VS Code remembers, the latest first. If it cannot read them, it has those of VS Code's menu Open Recent.
+ *
  * ## Changelog
  *
+ * - 0.2.0 (2027-01-02): All of VS Code's recent folders, and not only those of its menu.
  * - 0.1.1 (2027-01-02): A project also has the commands for a folder, such as New File….
  *
  * ## For keys and plugins of your own
@@ -30,6 +33,9 @@
 const zoxide = require("../lib/zoxide.js")
 
 const STORAGE = "~/Library/Application Support/Code/User/globalStorage/storage.json"
+// All of VS Code's recent folders. The menu in STORAGE has only the latest.
+const HISTORY = "~/.vscode-shared/sharedStorage/state.vscdb"
+const HISTORY_QUERY = "select value from ItemTable where key = 'history.recentlyOpenedPathsList'"
 
 /**
  * Reads a host as Remote - SSH writes it: plain, or JSON with `hostName` and `user` in hex.
@@ -47,11 +53,31 @@ function remoteHost(host) {
     }
 }
 
+/** @typedef {{ path: string, name: string, host?: string, authority?: string }} Project A folder on an SSH host has `host` and `authority` */
+
+/**
+ * Makes projects of the places that VS Code names, each once. What is neither here nor on an SSH host is left out.
+ * @param {{ scheme: string, authority?: string, path: string }[]} places
+ * @returns {Project[]}
+ */
+function projectsOf(places) {
+    const found = new Map()
+    for (const { scheme, authority, path: given } of places) {
+        const host = typeof authority === "string" ? /^ssh-remote\+(.+)$/.exec(authority)?.[1] : undefined
+        if (scheme !== "file" && !host) continue
+        const path = given.length > 1 ? given.replace(/\/$/, "") : given
+        // The same path on two hosts, or here and on a host, is two projects.
+        const key = `${host ? authority : ""}\0${path}`
+        if (found.has(key)) continue
+        const name = path.slice(path.lastIndexOf("/") + 1).replace(/\.code-workspace$/, "") || path
+        found.set(key, host ? { path, name, host: remoteHost(host), authority } : { path, name })
+    }
+    return [...found.values()]
+}
+
 /**
  * Reads the folders and workspaces of VS Code's Open Recent menu, in its order.
  * @param {string | null} text The text of VS Code's storage.json
- * @returns {{ path: string, name: string, host?: string, authority?: string }[]} A folder on
- *   an SSH host has `host` and `authority`
  */
 function parseRecent(text) {
     let data
@@ -60,41 +86,69 @@ function parseRecent(text) {
     } catch {
         return []
     }
-    const found = []
-    const seen = new Set()
+    const places = []
     const walk = (node) => {
         if (!node || typeof node !== "object") return
-        if (Array.isArray(node)) { node.forEach(walk); return }
-        const uri = node.uri
-        if ((node.id === "openRecentFolder" || node.id === "openRecentWorkspace") && typeof uri?.path === "string") {
-            const host = typeof uri.authority === "string" ? /^ssh-remote\+(.+)$/.exec(uri.authority)?.[1] : undefined
-            const local = uri.scheme === "file"
-            const path = uri.path.length > 1 ? uri.path.replace(/\/$/, "") : uri.path
-            // The same path on two hosts, or here and on a host, is two projects.
-            const key = `${host ? uri.authority : ""}\0${path}`
-            if ((local || host) && !seen.has(key)) {
-                seen.add(key)
-                const name = path.slice(path.lastIndexOf("/") + 1).replace(/\.code-workspace$/, "") || path
-                found.push(host ? { path, name, host: remoteHost(host), authority: uri.authority } : { path, name })
-            }
-        }
-        for (const value of Object.values(node)) walk(value)
+        if (!Array.isArray(node) && (node.id === "openRecentFolder" || node.id === "openRecentWorkspace") && typeof node.uri?.path === "string") places.push(node.uri)
+        Object.values(node).forEach(walk)
     }
     walk(data?.lastKnownMenubarData?.menus)
-    return found
+    return projectsOf(places)
+}
+
+/**
+ * Reads all the folders and workspaces that VS Code remembers, the latest first.
+ * @param {string} text The value of `history.recentlyOpenedPathsList`
+ * @returns {Project[] | null} Null when it has another form
+ */
+function parseHistory(text) {
+    let entries
+    try {
+        entries = JSON.parse(text)?.entries
+    } catch {
+        return null
+    }
+    if (!Array.isArray(entries)) return null
+    return projectsOf(entries.flatMap((entry) => {
+        const [, scheme, authority, path] = /^([\w+.-]+):\/\/([^/?#]*)(\/[^?#]*)/.exec(entry?.folderUri ?? entry?.workspace?.configPath ?? "") ?? []
+        try {
+            return path ? [{ scheme, authority: decodeURIComponent(authority), path: decodeURIComponent(path) }] : []
+        } catch {
+            return []
+        }
+    }))
 }
 
 function plugin(cl) {
-    /** @type {{ path: string, name: string, host?: string, authority?: string }[]} */
+    /** @type {Project[]} */
     let recent = []
     let recentRead = -1
+    /** @type {Project[] | null} Null while it is not read, and when it cannot be */
+    let history = null
+    let historyRead = 0
     // zoxide's folders, most used first. Kept, and read again behind each open.
     const visited = zoxide.reader(cl, ({ folders }) => { if (folders.length) cl.invalidate("projects") })
 
     const short = (path) => path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
 
+    // Behind the list, which shows what was read before, or at first the menu.
+    async function readHistory(written) {
+        historyRead = written
+        const before = JSON.stringify(history)
+        // While VS Code writes, the file is locked for a moment.
+        const { code, stdout, stderr } = written ? await cl.exec("/usr/bin/sqlite3", ["-readonly", "-cmd", ".timeout 1000", cl.host.expand(HISTORY), HISTORY_QUERY]) : { code: 0, stdout: "", stderr: "" }
+        // A later reading has begun.
+        if (written !== historyRead) return
+        history = code === 0 ? parseHistory(stdout) : null
+        if (written && !history) cl.log("error", `VS Code's recent folders could not be read, so the list has those of its menu: ${code === 0 ? "they have another form" : stderr}`)
+        if (JSON.stringify(history) !== before) cl.invalidate("projects")
+    }
+
     // VS Code rewrites the file when a folder opens; it is read again only when it was written.
     function editorRecents() {
+        const changed = cl.host.fs.modified(HISTORY)
+        if (changed !== historyRead) readHistory(changed)
+        if (history) return history
         const written = cl.host.fs.modified(STORAGE)
         if (written !== recentRead) {
             recentRead = written
@@ -144,12 +198,12 @@ function plugin(cl) {
     }
 
     return {
-        name: "projects", displayName: "Projects", version: "0.1.1",
+        name: "projects", displayName: "Projects", version: "0.2.0",
         description: "Lists the folders you work in, and opens one in the editor or with another command. They are the recent folders of VS Code, the folders that zoxide counts, and the git repositories in folders you name.",
         categories: ["Files and Folders"],
         links: { "VS Code": "https://code.visualstudio.com", zoxide: "https://github.com/ajeetdsouza/zoxide" },
         configuration: {
-            useEditorRecents: { type: "boolean", default: true, description: "VS Code's own recent folders ahead of the rest." },
+            useEditorRecents: { type: "boolean", default: true, description: "All of VS Code's recent folders, ahead of the rest." },
             remoteProjects: { type: "boolean", default: true, description: "VS Code's recent folders on SSH hosts, opened in a remote window." },
             onlyGitRepos: { type: "boolean", default: true, description: "Of zoxide's folders, only those that are git repositories." },
             folders: { type: "array", items: { type: "string" }, default: [], description: "Folders whose git repositories are always in the list, such as ~/Git, or a repository itself." },
@@ -167,4 +221,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { parseRecent, remoteHost })
+module.exports = Object.assign(plugin, { parseRecent, parseHistory, remoteHost })

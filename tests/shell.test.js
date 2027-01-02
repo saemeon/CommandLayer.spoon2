@@ -87,22 +87,41 @@ describe("shell", () => {
         assert.match(host.logs.join("\n"), /fail now: boom/)
     })
 
-    it("offers the commands of the setting as rows, and shows a wrong entry as a problem once", async () => {
-        const settings = JSON.stringify({ "shell.commands": [{ title: "Deploy", cmd: "make deploy", cwd: "~/site" }, { title: "Bad" }, { cmd: "x" }, { title: "List", cmd: ["ls", "-la"] }] })
-        const { kernel, host, ran } = launcher(["shell"], settings)
-        kernel.enter()
-        await tick()
-        assert.deepEqual(host.view.rows.filter((row) => row.description === "Shell command").map((row) => row.label).sort(), ["Deploy", "List"])
-        await host.pick("Deploy")
-        await tick()
-        assert.deepEqual(ran(), [["/bin/zsh", "-lc", "make deploy"]])
-        assert.deepEqual(host.execs[0].options, { cwd: "/Users/me/site" })
-        assert.equal(host.alerts[0], "Deploy: last line")
-        kernel.enter()
-        await tick()
-        assert.deepEqual(kernel.getProblems().map((entry) => entry.message), [
-            "shell.commands, entry 2: needs a cmd", "shell.commands, entry 3: needs a title",
+    it("says how an entry of the setting shell.commands is written now", () => {
+        const { problems } = launcher(["shell"], JSON.stringify({ "shell.commands": [{ title: "Deploy", cmd: "make deploy" }] }))
+        assert.equal(problems.length, 1)
+        assert.match(problems[0].message, /^"shell\.commands" has ended: each entry is a task in tasks\.json now\. Write its title as label/)
+    })
+
+    it("is replaced by tasks that run the same, as its page says", async () => {
+        const tasks = [
+            { label: "Deploy", type: "shell", command: "make ${appName}", options: { cwd: "~/site" }, presentation: { reveal: "never" } },
+            { label: "List", type: "process", command: "ls", args: ["-l", "${appName}"], presentation: { reveal: "never" } },
+            { label: "Look Up", type: "shell", command: "dig '${input:host}' ${input:kind}", presentation: { reveal: "never" } },
+            { label: "Usage", type: "commandLayer", command: "shell.run", args: { cmd: "du ${appName}", title: "Usage", output: "window" } },
+        ]
+        const inputs = [{ id: "host", type: "promptString", description: "Which host" }, { id: "kind", type: "pickString", description: "Which one", options: ["MX", "A"] }]
+        const pages = []
+        const webview = () => ({ name: "webview", commands: [{ id: "webview.open", run: (args) => { pages.push(args.title) } }] })
+        const { kernel, host, problems } = setup([plugin("workbench"), world, plugin("shell"), plugin("tasks"), webview], { services: {
+            home: "/Users/me", expand: (path) => path.replace(/^~/, "/Users/me"), readUserFile: (name) => name === "tasks.json" ? JSON.stringify({ version: "2.0.0", tasks, inputs }) : null,
+        } })
+        assert.deepEqual(problems, [])
+        host.answers = () => ({ stdout: "first\nlast\n" })
+        for (const id of ["deploy", "list", "usage"]) await kernel.executeCommand(`tasks.${id}`)
+        const asking = kernel.executeCommand("tasks.lookUp")
+        for (let i = 0; i < 6; i++) await tick()
+        assert.equal(host.view.placeholder, "Which host")
+        await host.type("a b")
+        await host.pick("a b")
+        for (let i = 0; i < 6; i++) await tick()
+        await host.pick("MX")
+        await asking
+        assert.deepEqual(host.execs.map(({ command, args, options }) => [command, args, options.cwd]), [
+            ["/bin/zsh", ["-lc", "make 'Brave Browser'"], "/Users/me/site"], ["ls", ["-l", "Brave Browser"], "/Users/me"],
+            ["/bin/zsh", ["-lc", "du 'Brave Browser'"], undefined], ["/bin/zsh", ["-lc", "dig 'a b' MX"], "/Users/me"],
         ])
+        assert.deepEqual([host.alerts, pages], [["Deploy: last", "List: last", "Look Up: last"], ["Usage"]])
     })
 })
 

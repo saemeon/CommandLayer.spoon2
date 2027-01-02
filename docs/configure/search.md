@@ -44,7 +44,7 @@ The commands under `cmd+k` always keep the same order. What you used is kept in 
 "quickOpen.without": ["system.shutDown"]
 ```
 
-- An alias puts its command first when it is typed as it is.
+- An alias puts its command first when it is typed as it is. Text after it goes to the command: with the alias `tr` for a command that translates, type `tr hello`. The beginning of an alias finds the command too.
 - Favourites come first in the first list while nothing is typed. `cmd+k` adds, moves and removes them. To make a list a favorite, use the command `quickOpen` with the name of the list as `picker`, as above. With `keys` in place of `picker` it opens a group of [key sequences](keys.md#key-sequences). `icon` changes the icon.
 - Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
 - `quickOpen.without` switches commands off: no list shows them and [Voice](https://saemeon.github.io/CommandLayer.spoon2/plugin-voice.html) does not find them. Their keys still run them. The switch of a command in the settings window writes it.

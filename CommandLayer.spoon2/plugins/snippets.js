@@ -20,6 +20,7 @@
  *
  * | Command | What it does |
  * |---|---|
+ * | Add Snippet… | Makes one of the selected or the copied text, and asks for its name. It is written into your file `my.code-snippets`, or your first one. Also under `cmd+k` on a text |
  * | Insert Snippet… | Pastes it into the app in front. Each snippet is also in the first list |
  * | Copy Snippet… | Copies it |
  * | Expand Prefix | For a [key](../configure/keys.md) of your own. Type `reply`, press the key, and the snippet is in its place. Or select a text that is a prefix |
@@ -42,6 +43,7 @@
  *
  * ## Changelog
  *
+ * - 0.5.0 (2027-01-02): `Add Snippet…`.
  * - 0.4.3 (2027-01-02): `cmd+return` copies a snippet.
  * - 0.4.2 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.4.1 (2027-01-02): Uses the snippets of the active profile.
@@ -53,7 +55,7 @@
  *
  * - Kinds of rows: `snippet` (without its text).
  * - Context keys: `hasSnippets`, `hasFileSnippets`, `hasProjectSnippets`.
- * - `snippets.insert` and `snippets.copy` with `{ snippet }` (an item or its name), `snippets.insertForFile` and `snippets.copyForFile` with `{ file, snippet }`, `snippets.insertOfProject` and `snippets.copyOfProject` with `{ project, snippet }`, `snippets.expandPrefix`, `snippets.configure`. A second snippet with one name is `name (file)`.
+ * - `snippets.insert` and `snippets.copy` with `{ snippet }` (an item or its name), `snippets.insertForFile` and `snippets.copyForFile` with `{ file, snippet }`, `snippets.insertOfProject` and `snippets.copyOfProject` with `{ project, snippet }`, `snippets.expandPrefix`, `snippets.configure`, `snippets.add` with `{ item }`, which has a `text`. A second snippet with one name is `name (file)`.
  */
 
 // Texts of the person's own, in files as VS Code's, and those of the Spoon Snippets: pasted or
@@ -316,6 +318,32 @@ module.exports = (cl) => {
         return name === undefined ? FAILED : open(name)
     }
 
+    // ----- a new one -----
+
+    /** What is there to make a snippet from. */
+    async function textRows(query, ctx) {
+        const selected = textOf(await cl.contextValue(ctx, "wholeSelectedText"))
+        const copied = await cl.contextValue(ctx, "clipboard")
+        return [["selectedText", "Selected text", selected], ["copiedText", "Copied text", copied]]
+            .flatMap(([id, description, text]) => typeof text === "string" && text.trim() ? [{ kind: "text", id, text, label: short(text), description, icon: { symbol: "text.quote" } }] : [])
+    }
+
+    async function add({ item }) {
+        const name = (await cl.executeCommand("quickOpen.input", { placeholder: `Name of the snippet “${short(item.text)}”` }))?.trim()
+        if (!name) return undefined
+        if (all().has(name)) { cl.alert(`There is a snippet "${name}" already`); return FAILED }
+        const names = filesIn(ownFolder()).map(nameOf)
+        const file = [NEW_FILE, ...names].find((each) => names.includes(each)) ?? NEW_FILE
+        // A sign that means something in a snippet is a part of this text.
+        const lines = item.text.replace(/[\\$]/g, "\\$&").split(/\r?\n/)
+        const { value } = jsonc.parse(cl.host.readUserFile(`${FOLDER}/${file}`) ?? "")
+        // It writes the file, and refuses when there is a mistake in it.
+        const isWritten = await cl.executeCommand("settingswindow.set", { key: `snippets.${file}`, value: { ...value, [name]: { body: lines.length > 1 ? lines : lines[0] } } })
+        if (!isWritten) return FAILED
+        cl.alert(`Added to Snippets: ${name}`)
+        return undefined
+    }
+
     const optionOf = (snippet) => ({ label: snippet.name, description: rowOf(snippet).description, value: snippet.id })
     const forFile = ({ file }) => [...around(pathOf(file)).values()].filter((snippet) => snippet.needsFile && !snippet.wrong && lib.isFor(snippet, pathOf(file))).map(optionOf)
     // One that needs a file is offered on the files of the project.
@@ -344,7 +372,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "snippets", displayName: "Snippets", version: "0.4.3",
+        name: "snippets", displayName: "Snippets", version: "0.5.0",
         description: "Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and those that you have in VS Code are there too. Also shows the texts of the Spoon Snippets.",
         categories: ["Text", "Your Own Entries"],
         permissions: { "Control of Other Apps": "to paste, and to read the word before the cursor" },
@@ -362,10 +390,14 @@ module.exports = (cl) => {
             command("insertOfProject", "Insert Project Snippet…", "text.quote", (args, ctx) => use(args, ctx), FOR_PROJECT),
             command("copyOfProject", "Copy Project Snippet…", "doc.on.doc", (args, ctx) => use(args, ctx, { isCopy: true }), FOR_PROJECT),
             command("expandPrefix", "Expand Prefix", "textformat.abc", expand, { args: undefined }),
+            command("add", "Add Snippet…", "plus", add, {
+                when: undefined, keywords: ["new", "create"], description: "Keeps the selected or the copied text as a snippet.",
+                args: { item: { kind: "text", pick: "snippets.texts", current: "wholeSelectedText", placeholder: "A snippet of which text", empty: "No text is selected or copied" } },
+            }),
             command("configure", "Configure Snippets", "gearshape", configure, { args: undefined, when: undefined, keywords: ["edit", "file"] }),
         ],
         keybindings: [{ key: "cmd+enter", command: "snippets.copy", when: "viewItem == 'snippet'" }],
-        sources: { "snippets.list": { mode: "list", kinds: ["snippet"], pickers: ["root"], rows } },
+        sources: { "snippets.list": { mode: "list", kinds: ["snippet"], pickers: ["root"], rows }, "snippets.texts": { mode: "list", rows: textRows } },
         context: {
             hasSnippets: () => all().size > 0 || spoonTexts().length > 0,
             hasFileSnippets: { item: true, get: (ctx, item) => item?.kind === "file" && typeof item.path === "string" && forFile({ file: item }).length > 0 },

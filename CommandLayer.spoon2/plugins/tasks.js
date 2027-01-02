@@ -48,7 +48,7 @@
  *
  * `open` and `commandLayer` are additions of the launcher. VS Code does not know them, so they work in your own file only.
  *
- * **Where it runs.** A task runs in a terminal window. With `"presentation": { "reveal": "never" }` it runs in the background, and its last line is shown for a moment. With `"reveal": "silent"` a window shows all it said when it fails. `"close": true` closes the terminal at the end, and `"panel": "new"` takes a new one.
+ * **Where it runs.** A task runs in a terminal window. With `"presentation": { "reveal": "never" }` it runs in the background, and its last line is shown for a moment, or that of its error. With `"reveal": "silent"` a window shows all it said when it fails. `"close": true` closes the terminal at the end, and `"panel": "new"` takes a new one.
  *
  * **Several in order.** `dependsOn` runs other tasks first: all together, or one after the other with `"dependsOrder": "sequence"`. One that fails stops the rest.
  *
@@ -87,6 +87,7 @@
  *
  * ## Changelog
  *
+ * - 0.3.2 (2027-01-02): When a task in the background fails, the message has the last line of the error.
  * - 0.3.1 (2027-01-02): Also takes rows that count as a folder, a link or a text.
  * - 0.3.0 (2027-01-02): An input of your own task can ask with a command or a list of the launcher.
  * - 0.2.5 (2027-01-02): Says how a type is written when its capitals are wrong, and that `${pick:…}` does not work in a task.
@@ -114,6 +115,7 @@ const jsonc = require("../lib/jsonc.js")
 const { fill, fillArgs, asker, Left } = require("../lib/fill.js")
 const { slug, clausePattern } = require("../lib/slug.js")
 const { page, escapeHtml } = require("../lib/html.js")
+const { reasonOf } = require("../lib/failed.js")
 const { symbolFor } = require("./codicons.js")
 const { textRows } = require("../lib/textrows.js")
 const lib = require("../lib/tasks.js")
@@ -296,7 +298,7 @@ function plugin(cl) {
                 if (said) cl.alert(`${each.label}: ${said}`)
                 return true
             }
-            cl.alert(`Failed: ${each.label}`)
+            cl.alert(`Failed: ${each.label}\n${reasonOf(result)}`)
             cl.log("error", `${each.label}: ${result.stderr}`)
             if (each.reveal === "silent") await cl.executeCommand("webview.open", { html: page(`<pre>${escapeHtml(`${result.stdout}${result.stderr}`.trim() || "It said nothing.")}</pre>`), title: each.label })
             return false
@@ -569,7 +571,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "tasks", displayName: "Tasks", version: "0.3.1",
+        name: "tasks", displayName: "Tasks", version: "0.3.2",
         description: "Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. The right-click menu of other apps can offer them through a Quick Action. Also runs the tasks of a project, and asks before it runs a file that is new or has changed.",
         categories: ["Your Own Entries", "Developer Tools"],
         endedSettings: { "actions.own": "each action is a task in tasks.json now. Write its title as label, and cmd as a command of the type shell" },

@@ -36,7 +36,7 @@ describe("quicklinks", () => {
         const { kernel, problems } = launcher([WIKI, SEARCH])
         assert.deepEqual(problems, [])
         const commands = kernel.getCommands().filter((command) => command.id.startsWith("quicklinks.") && command.title)
-        assert.equal(commands.length, 2)
+        assert.equal(commands.length, 3)
         for (const command of commands) assert.equal(typeof command.icon?.symbol, "string", command.id)
     })
 

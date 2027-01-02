@@ -80,7 +80,7 @@ Keys while the launcher is open, most of them as in VS Code:
 <summary><b>Write</b> your own plugin or Spoon to extend it.</summary>
 
 - **Write a plugin**: a JavaScript file that lists rows and commands, and calls the tool that does the work. [The guide](docs/write/plugin.md) starts with a complete example. A coding agent can write one from a sentence such as "write a plugin that lists my notes".
-- **Add your own entries in the settings**, without a plugin: [links](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html#your-own-links) such as a web search, [shell commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) and scripts, and [lists](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) made from what a command line prints.
+- **Add your own entries in the settings**, without a plugin: [links](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html#your-own-links) such as a web search, [command lines](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) and scripts, and [lists](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) made from what a command line prints.
 - **Write a Spoon**: what it offers for keys becomes commands in the launcher. It can also [bring its own lists and settings](docs/write/spoon.md#if-you-write-a-spoon).
 
 </details>
