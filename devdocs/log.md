@@ -2102,6 +2102,17 @@ Proton Pass through `pass-cli`, the login keychain through `security`, and the t
 ## [2027-01-02] finding | What the tools for secrets give
 `pass-cli item list --output json` has the passwords with the names, as the tests of Raycast's extension show; `lib/vaults.js` drops them while it reads. Its identifiers can begin with `-`, so they are given as `--item-id=…`. `security dump-keychain` without `-d` has names and no values. `find-generic-password -w` prints a password that is not ASCII as bare hexadecimal digits, which cannot be told from a password of such digits; `-g` marks it with `0x`. `hs.keychain` sees only what Hammerspoon stored itself. Not tried: `pass-cli` itself, which is not installed here, and a real password from the Keychain, as macOS asks the owner.
 
+## [2027-01-02] done | A folder that macOS guards says so
+Downloads and a typed path looked empty when macOS did not let Hammerspoon read the folder. When a folder gives nothing, `ls` is
+asked why: "Operation not permitted" is macOS's guard, "Permission denied" is another user's folder and stays as it was. The row
+opens the page of System Settings (owner: "offer to open the system setting at the right place"): Files & Folders for the folders
+that have a switch there, else Full Disk Access. Spotlight still leaves the folders Downloads, Documents and Desktop themselves
+out of what it finds for Hammerspoon; their files are found.
+
+## [2027-01-02] done | "and" finds "&"
+The owner typed "privacy and security" and did not find Privacy & Security. The two are a group in `core/synonyms.js`, for every
+list and both ways, and `&` counts as a word in a title. So nobody needs an alias for it.
+
 ## [2027-01-02] done | 1Password and Bitwarden in Secrets (0.162.0)
 Owner: "install 1password and bitwarden, then add them". Installed with Homebrew: `op` 2.44.0 and `bw` 2026.11.2, without their apps and without an account. 1Password's app asks the person itself. Bitwarden's vault is opened by a session key: the launcher holds it in memory for 15 minutes without use, and gives it to `bw` as a variable. The master password is typed in macOS's dialog (`host.secrets.askOnce`) and goes to `bw` through its input. NordPass waits until someone wants it. Apple Passwords is left out: only the unofficial `apw` reads it, with a browser in the background.
 

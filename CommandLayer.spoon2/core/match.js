@@ -129,7 +129,8 @@ function gapsOf(label, text, word) {
 function synonymsOf(groups) {
     /** @type {Map<string, Set<string>>} */
     const others = new Map()
-    const wordsOf = (text) => fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+    // "&" is a word too, as people type "and" for it.
+    const wordsOf = (text) => fold(text).match(/[\p{L}\p{N}]+|&/gu) ?? []
     const all = groups.map((group) => group.split(",").map((word) => wordsOf(word).join(" ")).filter(Boolean))
     for (const words of all) for (const word of words) {
         const known = others.get(word) ?? new Set()

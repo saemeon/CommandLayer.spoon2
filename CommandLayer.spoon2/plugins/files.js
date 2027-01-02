@@ -41,6 +41,14 @@
  * - In a text, the [placeholders](../configuration.md#placeholders) are filled in. One that the launcher does not know stays, such as `${HOME}` in a script. One that it knows is always filled in, such as `${url}`. If it has no value, such as `${selectedText}` with nothing selected, you read so and no file is made.
  * - A key can make a file from one template: `"command": "files.newFileFromTemplate", "args": { "template": "Letter.docx" }`. It asks for the rest.
  *
+ * ## When macOS guards a folder
+ *
+ * macOS guards some folders, such as Downloads, Documents and Desktop, and gives each app its own permission. Without it, a list says that macOS does not let Hammerspoon read the folder. Pick that row to open **Files & Folders** in System Settings. Switch the folder on under Hammerspoon 2, then quit Hammerspoon 2 and open it again.
+ *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): A folder that macOS does not let Hammerspoon read says so and opens the setting. It looked empty before.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `file`, `folder` (with `path`; `paths` when several), `template`.
@@ -56,6 +64,9 @@
 const { fillWhole } = require("../lib/fill.js")
 const { nameOf, parentOf, pathsOf, withoutSlash } = require("../lib/paths.js")
 const { parseRecent } = require("../lib/spotlight.js")
+
+// The folders that macOS has a switch for, by app. What else it guards needs Full Disk Access.
+const ASKED_FOR = ["~/Desktop", "~/Documents", "~/Downloads", "~/Library/Mobile Documents", "~/Library/CloudStorage", "/Volumes"]
 
 // One path a line: every item selected in Finder, or the front window's folder when nothing is.
 // Each item is made an alias by itself, as Finder often refuses to make an `alias list` of them.
@@ -187,20 +198,45 @@ function plugin(cl) {
         return build(recent)
     }
 
+    /**
+     * A row for a folder that macOS does not let Hammerspoon read, as it looks like an empty one: the
+     * launcher asks for it when a folder gave nothing. For any other folder there is none.
+     * @param {string} folder
+     * @param {AbortSignal} [signal]
+     */
+    async function refusedRows(folder, signal) {
+        if (!cl.host.fs.isDirectory(folder)) return []
+        const { stderr } = await cl.exec("/bin/ls", ["-1", folder], { signal, env: { LC_ALL: "C" } })
+        // A folder of another user says "Permission denied": no setting of macOS changes that.
+        if (signal?.aborted || !/Operation not permitted/.test(stderr)) return []
+        const id = ASKED_FOR.some((each) => `${folder}/`.startsWith(`${cl.host.expand(each)}/`)) ? "filesAndFolders" : "fullDiskAccess"
+        return [{
+            key: "files:refused", label: `macOS does not let Hammerspoon read ${nameOf(folder)}`, icon: { symbol: "lock" }, alwaysShow: true,
+            description: id === "filesAndFolders" ? "Open Files & Folders in System Settings. Allow it there, then restart Hammerspoon 2" : "It needs Full Disk Access, which opens far more than this folder. Open it in System Settings",
+            command: "files.allowAccess", args: { id },
+        }]
+    }
+
     // By the date a file came into the folder: its own dates can be those of the server or an archive.
+    const downloadsFolder = () => withoutSlash(cl.host.expand(cl.setting("downloadsFolder")))
     async function downloads(signal) {
-        const folder = withoutSlash(cl.host.expand(cl.setting("downloadsFolder")))
+        const folder = downloadsFolder()
         const { code, stdout, stderr } = await cl.exec("/usr/bin/mdfind", ["-onlyin", folder, "-attr", "kMDItemDateAdded", `kMDItemDateAdded >= $time.today(-${DOWNLOADED_DAYS})`], { signal })
         if (signal?.aborted) return []
         if (code !== 0) { cl.log("error", `mdfind: ${stderr}`); return [] }
         return parseRecent(stdout, "kMDItemDateAdded").filter((path) => parentOf(path) === folder && !UNFINISHED.test(path)).slice(0, cl.setting("recentLimit"))
     }
 
+    async function downloadRows(query, ctx, signal) {
+        const paths = await downloads(signal)
+        return paths.length || signal?.aborted ? paths.map((path) => row(path, kindOf(path))) : refusedRows(downloadsFolder(), signal)
+    }
+
     const kindOf = (path) => cl.host.fs.isDirectory(path) ? "folder" : "file"
 
     async function openLatestDownload() {
         const [path] = await downloads()
-        if (!path) { cl.alert("No download found"); return undefined }
+        if (!path) { cl.alert((await refusedRows(downloadsFolder()))[0]?.label ?? "No download found"); return undefined }
         return cl.executeCommand("system.open", { target: [path] })
     }
 
@@ -374,9 +410,11 @@ function plugin(cl) {
         const exactFirst = (a, b) => Number(b === start) - Number(a === start)
         const limit = cl.setting("searchLimit")
         if (order === "name" && !onlyFolders) {
-            return cl.host.fs.list(folder).filter(fits).sort((a, b) => exactFirst(a, b) || a.localeCompare(b)).slice(0, limit).map((each) => rowAt(folder + each, line))
+            const names = cl.host.fs.list(folder)
+            if (!names.length) return refusedRows(withoutSlash(folder), signal)
+            return names.filter(fits).sort((a, b) => exactFirst(a, b) || a.localeCompare(b)).slice(0, limit).map((each) => rowAt(folder + each, line))
         }
-        return listed(folder, signal).then((entries) => entries.filter((each) => fits(each.name) && (!onlyFolders || each.kind === "folder"))
+        return listed(folder, signal).then((entries) => !entries.length && !signal?.aborted ? refusedRows(withoutSlash(folder), signal) : entries.filter((each) => fits(each.name) && (!onlyFolders || each.kind === "folder"))
             .sort((a, b) => exactFirst(a.name, b.name) || (order === "name" ? a.name.localeCompare(b.name) : 0))
             .slice(0, limit).map((each) => each.kind === "folder" ? row(folder + each.name, "folder") : rowAt(folder + each.name, line)))
     }
@@ -434,7 +472,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.1.0",
+        name: "files", displayName: "Files", version: "0.1.1",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },
@@ -497,10 +535,11 @@ function plugin(cl) {
                 args: { target: targets, folder: { kind: "folder", pick: "files", placeholder: "Type the name or path of a folder" } }, run: moveTo,
             },
             { id: "files.openLatestDownload", title: "Open Latest Download", category: "File", icon: { symbol: "arrow.down.circle" }, run: openLatestDownload },
+            { id: "files.allowAccess", run: ({ id }) => cl.host.permissions.request(id) },
         ],
         sources: {
             "files.recent": { mode: "list", kinds: ["file"], pickers: ["files"], rows: recentRows },
-            "files.downloads": { mode: "list", kinds: ["file", "folder"], pickers: ["files.downloads"], rows: async (query, ctx, signal) => (await downloads(signal)).map((path) => row(path, kindOf(path))) },
+            "files.downloads": { mode: "list", kinds: ["file", "folder"], pickers: ["files.downloads"], rows: downloadRows },
             "files.templates": { mode: "list", kinds: ["template"], pickers: ["new"], rows: templateRows },
             "files.path": { mode: "search", kinds: ["file", "folder"], pickers: ["files", "root"], rows: (query, ctx, signal) => pathRows(query, { order: cl.setting("folderOrder"), signal }) },
             "files.newest": { mode: "search", kinds: ["file", "folder"], pickers: ["files.newest"], rows: (query, ctx, signal) => pathRows(query, { order: "date", signal }) },

@@ -4,7 +4,7 @@
 
 Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.
 
-Version 0.1.0 · changed 2027-01-02
+Version 0.1.1 · changed 2027-01-02
 
 [Files and Folders](../plugins/README.md#files-and-folders) · [Source](../../CommandLayer.spoon2/plugins/files.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Files%3A%20)
 
@@ -56,6 +56,10 @@ The settings `files.templatesFolder` and `files.afterNew` change [where the temp
 - In a text, the [placeholders](../configuration.md#placeholders) are filled in. One that the launcher does not know stays, such as `${HOME}` in a script. One that it knows is always filled in, such as `${url}`. If it has no value, such as `${selectedText}` with nothing selected, you read so and no file is made.
 - A key can make a file from one template: `"command": "files.newFileFromTemplate", "args": { "template": "Letter.docx" }`. It asks for the rest.
 
+## When macOS guards a folder
+
+macOS guards some folders, such as Downloads, Documents and Desktop, and gives each app its own permission. Without it, a list says that macOS does not let Hammerspoon read the folder. Pick that row to open **Files & Folders** in System Settings. Switch the folder on under Hammerspoon 2, then quit Hammerspoon 2 and open it again.
+
 ## Commands
 
 | Command | Id |
@@ -97,6 +101,10 @@ The settings `files.templatesFolder` and `files.afterNew` change [where the temp
 | `files.searchLimit` | `200` | At most this many files found by typing. |
 | `files.searchRoot` | `"~"` | The folder file search looks in. |
 | `files.templatesFolder` |  | The folder of your templates for new files. Empty for templates in the launcher's own folder. |
+
+## Changelog
+
+- 0.1.1 (2027-01-02): A folder that macOS does not let Hammerspoon read says so and opens the setting. It looked empty before.
 
 ## More like this
 

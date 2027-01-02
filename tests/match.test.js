@@ -127,6 +127,13 @@ describe("match", () => {
             assert.deepEqual(found("create"), [], type)
             assert.deepEqual(labels(guess(all, "reboto")), ["Restart…", "Reboot Guide"])
         }
+        const pages = [{ label: "Privacy & Security" }, { label: "Privacy" }, { label: "Spelling and Grammar" }]
+        for (const type of ["fuzzy", "contiguous", "words"]) {
+            const { find } = create({ type, synonyms: shipped })
+            // Also half typed, so that the row does not go away for a moment.
+            for (const text of ["privacy an", "privacy and", "privacy and security", "privacy & security"]) assert.deepEqual(labels(find(pages, text)), ["Privacy & Security"], `${type}: ${text}`)
+            assert.deepEqual(labels(find(pages, "spelling & grammar")), ["Spelling and Grammar"], type)
+        }
         assert.deepEqual(labels(create({ synonyms: ["Newsletter, Bulletin"] }).find(all, "bulletin")), ["Newsletter"])
     })
 

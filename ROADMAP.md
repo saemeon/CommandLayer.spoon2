@@ -6,7 +6,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [Checks by script in place of by eye](#checks-by-script-in-place-of-by-eye)
-- [ ] [A folder that macOS guards looks empty](#a-folder-that-macos-guards-looks-empty)
 - [ ] [One page for each plugin](#one-page-for-each-plugin)
 - [ ] [WiiM through its Spoon](#wiim-through-its-spoon)
 - [ ] [The media stack through its Spoon](#the-media-stack-through-its-spoon)
@@ -129,16 +128,12 @@ done when: the README and the documentation describe the launcher as it is now, 
 
 #### Checks by script in place of by eye
 done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
-The helpers and 26 checks are built (`npm run test:app`, `docs/plugin-reference.md`, "Tests"), and the open checks are sorted. What a
+The helpers and 27 checks are built (`npm run test:app`, `docs/plugin-reference.md`, "Tests"), and the open checks are sorted. What a
 script or a Node test shows is out of the lists below. What a script can do with real keys in the real window ends with "(keys)".
 The rest needs a person: a device, an account, a voice, a question of macOS, or an eye.
 - [ ] the checks marked "(keys)", at a time that the owner chooses
 - [ ] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
-#### A folder that macOS guards looks empty
-done when: a list says that macOS does not let Hammerspoon read a folder, and how to allow it, with a test
-- found by `npm run test:app`, before the owner allowed the folder on 2027-01-02: **Downloads** said "No downloads" and `~/Downloads/` said "No files", while `ls` in Hammerspoon said "Operation not permitted"
-- Spotlight also leaves the folders Downloads, Documents and Desktop themselves out of what it finds for Hammerspoon; the files in Documents and Desktop are found
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
 - the menu item is enabled and the click answers true, but no shell starts. The wait added in 0.15.0 is not the cause (`devdocs/log.md`)
