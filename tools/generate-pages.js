@@ -100,11 +100,11 @@ function pluginPage(each, all, spoons) {
         // Else it would stand under the heading above.
         (before.length || setup) && use && !use.startsWith("## ") && "## How to use it", use,
         ...partsOf(each),
-        changes.length && "## Changelog",
-        changes.length && changes.map(({ version, date, text }) => `- ${version} (${date}): ${text}`).join("\n"),
         similar.length && "## More like this",
         similar.length && similar.map((other) => `[${other.displayName}](${other.name}.md)`).join(" · "),
         others && "## For keys and plugins of your own", others,
+        changes.length && "## Changelog",
+        changes.length && changes.map(({ version, date, text }) => `- ${version} (${date}): ${text}`).join("\n"),
     ])]
 }
 

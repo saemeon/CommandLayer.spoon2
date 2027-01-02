@@ -17,7 +17,7 @@ How we write and review the README, the pages, and the texts in extensions. Brea
 |---|---|
 | README | What it is, a picture, how to install it, what it does, how it works in short, links to the pages |
 | For users | What you can do and the quickest way. Then one chapter for each task, the most common first |
-| Of an extension | Its description: one sentence on what you get, and what you type for it. A small extension needs no more. Then an example, and one chapter for each task, and for a setting only if its description is not enough. `Changelog` and `For keys and plugins of your own` last |
+| Of an extension | Its description: one sentence on what you get, and what you type for it. A small extension needs no more. Then an example, and one chapter for each task, and for a setting only if its description is not enough. `For keys and plugins of your own` and `Changelog` last |
 | For authors | What you will make. A small, complete example that works. Its parts explained. Then one chapter for each addition |
 | How it works | The terms, one example followed through, then the rules |
 | Reference | One line on what it covers. Tables for fields: meaning, values, default. Short paragraphs for what involves several fields |

@@ -997,12 +997,12 @@ function markdown(plugin, text) {
     })
 }
 const openTexts = new Set()
-function textsOf(plugin) {
+function textOf(plugin, title, part) {
     loadText(plugin)
-    return Object.entries({ "Before You Start": texts[plugin]?.setup, Changelog: texts[plugin]?.changelog }).filter(([, text]) => text).map(([title, text]) => {
-        const id = `${plugin} ${title}`
-        return el("details", { open: openTexts.has(id), ontoggle: (event) => { openTexts[event.target.open ? "add" : "delete"](id) } }, el("summary", {}, title), ...markdown(plugin, text))
-    })
+    const text = texts[plugin]?.[part]
+    if (!text) return []
+    const id = `${plugin} ${title}`
+    return [el("details", { open: openTexts.has(id), ontoggle: (event) => { openTexts[event.target.open ? "add" : "delete"](id) } }, el("summary", {}, title), ...markdown(plugin, text))]
 }
 
 // Both are texts that the plugin may leave out.
@@ -1017,12 +1017,13 @@ function pluginPage(group) {
         ...(versionOf(about) ? [el("p", { className: "about" }, versionOf(about))] : []),
         ...(about?.requires ?? []).map((each) => requirement(about, each)),
         ...Object.entries(about?.permissions ?? {}).map(([name, what]) => el("p", { className: "about" }, "Needs ", el("b", {}, name), ` ${what}`)),
-        ...(about?.privacy ? [el("p", { className: "about" }, el("b", {}, "What leaves this Mac: "), about.privacy.replace(/`/g, ""))] : []), ...(about ? textsOf(about.name) : [])),
+        ...(about?.privacy ? [el("p", { className: "about" }, el("b", {}, "What leaves this Mac: "), about.privacy.replace(/`/g, ""))] : []), ...(about ? textOf(about.name, "Before You Start", "setup") : [])),
         ...group.items.filter((item) => item.key !== toggle?.key && item.key !== THINGS[group.id]?.off).map(settingItem),
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
             ...(list.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
         ...commandsOf(state.keybindings.filter((each) => each.plugin === group.id && each.what.command && !(THINGS[group.id] && each.what.args))),
-        ...(THINGS[group.id] && !group.off ? thingsOf(THINGS[group.id]) : []), ...presetsFor(group)]
+        ...(THINGS[group.id] && !group.off ? thingsOf(THINGS[group.id]) : []), ...presetsFor(group),
+        ...(about ? [el("div", { className: "inset" }, ...textOf(about.name, "Changelog", "changelog"))] : [])]
 }
 // Few people set these, so they are folded above the keys.
 let guideOpen = false

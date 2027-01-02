@@ -247,8 +247,8 @@ A plugin is one file, and its documentation is in it, as with a Spoon: a comment
 | Section | What it is for | Where it goes |
 |---|---|---|
 | `## Before you start` | What a user does first, such as making a token | The page, after the requirements that the declaration names, and the settings window |
-| `## Changelog` | The versions, the latest first. The first line has the plugin's `version` | The page and the settings window |
-| `## For keys and plugins of your own` | What others can use in a key or a plugin | The end of the page |
+| `## Changelog` | The versions, the latest first. The first line has the plugin's `version` | The end of the page, also in the settings window |
+| `## For keys and plugins of your own` | What others can use in a key or a plugin | The page, before the changelog |
 
 The settings window reads the comment of a plugin of your own too. It shows paragraphs, lists, code, bold text and links to the web. The comment has to be the first thing in the file.
 

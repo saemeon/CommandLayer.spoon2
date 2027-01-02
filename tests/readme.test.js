@@ -426,6 +426,14 @@ describe("the search of the website", () => {
         assert.deepEqual(where("Changelog"), [], "a chapter that every page has")
     })
 
+    it("ends the page of each plugin with its changelog", () => {
+        for (const [name, html] of Object.entries(files).filter(([name]) => /^plugin-.*\.html$/.test(name))) {
+            const chapters = [...html.matchAll(/<h2 id="([^"]+)"/g)].map(([, id]) => id)
+            if (chapters.includes("changelog")) assert.equal(chapters.at(-1), "changelog", name)
+        }
+        assert.match(files["plugin-workbench.html"], /<h2 id="changelog"/)
+    })
+
     it("leads only to chapters that are there", () => {
         for (const [name, page, chapter] of entries) assert.ok(!chapter || files[shown[page][0]].includes(`id="${chapter}"`), `${name}: ${shown[page][0]}#${chapter}`)
     })
