@@ -463,7 +463,7 @@ Item kinds, context keys and the arguments of the commands are on [the page of e
 
 ### Commands as data
 
-The settings `shell.commands` and `applescript.scripts` hold a user's own
+The setting `applescript.scripts` and the file `tasks.json` hold a user's own
 commands, and a keybinding can name `shell.run` or `applescript.run` with its `args`. `${key}`
 in them is a context key, filled by `lib/fill.js`: one quoted word in a shell text, a string
 with its quotes in a script. An item stands for its `text`, `url` or `path`. `${date}`,
@@ -485,7 +485,7 @@ list, and the list comes back. While another command asks, it waits until that o
 `runCommands` with `{ commands: [id or { command, args }] }` runs several, one
 after the other, and stops at one that fails, is left at a question, or returns a `code` other than 0. An item that
 one returns goes to the next: `sips.resize`, `sips.convert`, `sips.rotate` and `files.compress` give the new file. A plugin whose rows come from a setting or a file follows
-`plugins/shell.js`: one command, and each row carries its `args`.
+`plugins/applescript.js`: one command, and each row carries its `args`.
 
 ## Icons
 

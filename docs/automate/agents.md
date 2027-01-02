@@ -42,7 +42,7 @@ These entries run programs or JavaScript with all that Hammerspoon may do. **Sho
 
 - a file in `plugins/`, and `init.js`
 - a task in `tasks.json`
-- `shell.commands`, `shell.lists` and `applescript.scripts`
+- `shell.lists` and `applescript.scripts`
 - `check` in `contextKeys`, which runs without a pick
 - `spoons.methods`, which calls any method of a Spoon
 - `js` in a file of `sites/`, which runs in a web page

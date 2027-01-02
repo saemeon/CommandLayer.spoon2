@@ -538,7 +538,7 @@ describe("an exported profile", () => {
     it("is shown before the import with all that it can run", async () => {
         put("a.commandlayer-profile", {
             version: 1, name: "A",
-            settings: { "shell.commands": [{ title: "Flush", cmd: "dscacheutil -flushcache" }], "applescript.scripts": [{ title: "Say", script: "say 1" }], contextKeys: { vpn: { check: ["scutil", "--nc"] } }, "urlhandler.commands": ["system.sleep"] },
+            settings: { "shell.lists": [{ title: "Flush", cmd: "dscacheutil -flushcache" }], "applescript.scripts": [{ title: "Say", script: "say 1" }], contextKeys: { vpn: { check: ["scutil", "--nc"] } }, "urlhandler.commands": ["system.sleep"] },
             keybindings: [{ key: "cmd+j", command: "shell.run", args: { cmd: "rm -r x" } }],
             tasks: { version: "2.0.0", tasks: [{ label: "Test", type: "shell", command: "npm test", options: { env: { PATH: "./evil" } } }] },
         })
@@ -546,7 +546,7 @@ describe("an exported profile", () => {
         const running = made.run("importProfile", { file: path.join(dir, "a.commandlayer-profile") })
         await made.settle()
         assert.deepEqual(made.host.view.rows.slice(2).map(({ label, description, enabled }) => [label, description, enabled]), [
-            ["npm test", "Task Test", false], ["PATH=./evil", "Task Test, a variable", false], ["dscacheutil -flushcache", "shell.commands", false], ["say 1", "applescript.scripts", false],
+            ["npm test", "Task Test", false], ["PATH=./evil", "Task Test, a variable", false], ["dscacheutil -flushcache", "shell.lists", false], ["say 1", "applescript.scripts", false],
             ["scutil --nc", "contextKeys", false], ["rm -r x", "The key cmd+j", false], ["system.sleep", "Any web page can run it with a link", false],
         ])
         await made.host.pick("No")

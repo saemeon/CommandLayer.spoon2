@@ -259,7 +259,7 @@ describe("the order of tasks", () => {
     it("stops at one that fails, wherever it runs", { skip: noZsh }, async () => {
         for (const [first, alerts] of [
             [say("A", { command: "exit 3" }), ['"Note" did not run to its end']],
-            [say("A", { command: "exit 3", presentation: { reveal: "never" } }), ["Failed: A", '"Note" did not run to its end']],
+            [say("A", { command: "echo no such host >&2; exit 3", presentation: { reveal: "never" } }), ["Failed: A\nno such host", '"Note" did not run to its end']],
             [{ label: "A", type: "commandLayer", command: "others.fail" }, ['"Note" did not run to its end']],
         ]) {
             const made = launcher({ tasks: [first, note({ dependsOn: "A" })] }, { real: true })
