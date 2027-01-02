@@ -776,7 +776,7 @@ The first starts a countdown of 25 minutes. The second asks for a text first and
 A property of a Spoon that is a text, a number or on and off is a setting too, on the page Other Spoons of the settings window:
 
 ```jsonc
-"spoons.ScreenEffects.banner": "Well done"
+"spoons.ScreenEffects.concert": "The Otters"
 ```
 
 - It wins over the `config` that `init.js` gives the Spoon. Without it, the Spoon has its own value again.
