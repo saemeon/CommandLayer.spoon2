@@ -59,7 +59,7 @@ const messageOf = (error) => String(error?.message || error || "no reason was gi
  * @param {() => string[]} using.rowChords
  * @param {(chord: string, row: any) => any} using.resolveKey
  * @param {(spec: any, row: any) => boolean} using.accepts Whether an argument takes a row
- * @param {(row?: any) => (key: string) => any} using.testOf What a condition reads its keys through
+ * @param {(level: any, row?: any) => (key: string) => any} using.testOf What a condition on a row of a level, or on the level, reads its keys through
  * @param {(message: string) => void} using.problem
  */
 function create({ setting, commands, pickers, iconThemes, isOff, isSelecting, firstChord, rowChords, resolveKey, accepts, testOf, problem }) {
@@ -123,18 +123,18 @@ function create({ setting, commands, pickers, iconThemes, isOff, isSelecting, fi
         if (id === "quickOpen.showActions" && level.actions) return false
         const command = commands.get(id)
         const items = Object.entries(command.args ?? {}).filter(([name, spec]) => (spec.kind || spec.when) && !(name in args))
-        return when.evaluate(command.when, testOf(row)) && (!items.length || items.some(([, spec]) => accepts(spec, row)))
+        return when.evaluate(command.when, testOf(level, row)) && (!items.length || items.some(([, spec]) => accepts(spec, row)))
     }
 
     function footerButton({ id, command, title, args }, level, row) {
         const isAccept = id === "quickOpen.accept"
-        const chord = isAccept ? "enter" : firstChord(command, testOf(row), args)
-        const own = isAccept ? accepting(level, row) : shortTitle(command)
+        const chord = isAccept ? "enter" : firstChord(command, testOf(level, row), args)
+        const own = isAccept ? accepting(level, row) : shortTitle(command) ?? command
         return { id, label: title ?? own, keys: chord ? signs(chord) : [] }
     }
 
     /** The key that begins the selection mode, and selects a row in a question for several answers. */
-    const tickChord = () => firstChord(SELECTION_MODE, testOf())
+    const tickChord = (level) => firstChord(SELECTION_MODE, testOf(level))
 
     /** What stands below the rows: which list it is or how many are selected, and the keys that help now. */
     function footerOf(level, index) {
@@ -144,12 +144,12 @@ function create({ setting, commands, pickers, iconThemes, isOff, isSelecting, fi
         if (!row || row.enabled === false) return { text, buttons: [] }
         if (level.answering) return { text, buttons: [
             { id: "quickOpen.accept", label: level.picked.size ? "Done" : "Choose", keys: ["↩"] },
-            ...(level.canPickMany ? [{ id: SELECTION_MODE, label: level.picked.has(rowKey(row)) ? "Deselect" : "Select", keys: signs(tickChord() ?? "") }] : []),
+            ...(level.canPickMany ? [{ id: SELECTION_MODE, label: level.picked.has(rowKey(row)) ? "Deselect" : "Select", keys: signs(tickChord(level) ?? "") }] : []),
         ] }
         // The selection mode keeps its own line, as it says how to end it.
         const wanted = isSelecting(level) ? [] : footerCommands()
         if (wanted.length) return { text, buttons: wanted.filter((entry) => worksOn(entry, level, row)).map((entry) => footerButton(entry, level, row)) }
-        const more = level.actions ? undefined : firstChord("quickOpen.showActions", testOf())
+        const more = level.actions ? undefined : firstChord("quickOpen.showActions", testOf(level, row))
         const actions = more ? [{ id: "quickOpen.showActions", label: "Commands", keys: signs(more) }] : []
         if (isSelecting(level)) return { text, buttons: [
             { id: "quickOpen.accept", label: level.picked.has(rowKey(row)) ? "Deselect" : "Select", keys: ["↩"] }, ...actions,
@@ -172,7 +172,7 @@ function create({ setting, commands, pickers, iconThemes, isOff, isSelecting, fi
         const hasFooter = presenter.drawsFooter && style.footer !== false
         const screen = setting("quickOpen.screen")
         return {
-            placeholder: [spec.placeholder ?? spec.title ?? "", !hasFooter && spec.step, level.canPickMany && !presenter.keysOnly && !hasFooter && tickChord() && `${symbols(tickChord())} selects several`].filter(Boolean).join(" · "),
+            placeholder: [spec.placeholder ?? spec.title ?? "", !hasFooter && spec.step, level.canPickMany && !presenter.keysOnly && !hasFooter && tickChord(level) && `${symbols(tickChord(level))} selects several`].filter(Boolean).join(" · "),
             query: level.query,
             ...(spec.delay ? { delay: spec.delay } : {}),
             ...(screen !== kernelSettings["quickOpen.screen"].default ? { screen } : {}),

@@ -81,7 +81,7 @@ With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugi
 ```
 
 - **An entry** is the id of a command, or an object with `command`, and with `title` and `args` if you want them. The page Keybindings of the settings window shows the id of each command.
-- **Its key** comes from [your keys](keys.md). A command without a key shows only its title. A click runs each of them.
+- **Its key** comes from [your keys](keys.md). A command without a key, or whose key does nothing now, shows only its title. A click runs each of them.
 - **A command that cannot be used** on the highlighted row is left out, such as `files.revealInFinder` on an app.
 - **Without a title**, `quickOpen.accept` says what `return` does with the row, such as Open or Run.
 
