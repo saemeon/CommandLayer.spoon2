@@ -337,6 +337,51 @@ describe("files", () => {
         })
     })
 
+    describe("a folder that macOS guards", () => {
+        const refused = (error = "Operation not permitted") => {
+            const asked = []
+            const system = () => ({ name: "system", commands: [{ id: "system.open", run() {} }] })
+            const made = setup([plugin("workbench"), plugin("apps"), plugin("files"), system], { services: {
+                home: "/Users/me", expand: (path) => path.replace(/^~/, "/Users/me"), fs: { isDirectory: () => true, list: () => [] },
+                applications: { running: () => [], frontmost: () => ({ id: "x", name: "X" }) }, permissions: { request: async (id) => { asked.push(id) } },
+            } })
+            made.host.answers = (command, args) => command === "/bin/ls" ? { code: error ? 1 : 0, stderr: error && `ls: ${args.at(-1)}: ${error}\n` } : { stdout: "" }
+            const open = async (query) => { made.kernel.enter({ query }); for (let i = 0; i < 6; i++) await tick(); return made.host.labels() }
+            return { ...made, asked, open }
+        }
+
+        it("says so in Downloads and under its path, and a pick opens the setting", async () => {
+            for (const query of ["downloads ", "files ~/Downloads/", "folders ~/Downloads/"]) {
+                const { host, open, asked } = refused()
+                assert.deepEqual(await open(query), ["macOS does not let Hammerspoon read Downloads"], query)
+                await host.pick(0)
+                assert.deepEqual(asked, ["filesAndFolders"])
+            }
+        })
+
+        it("names Full Disk Access where no other switch helps", async () => {
+            const { host, open, asked } = refused()
+            await open("files ~/Library/Safari/")
+            assert.match(host.view.rows[0].description, /^It needs Full Disk Access/)
+            await host.pick(0)
+            assert.deepEqual(asked, ["fullDiskAccess"])
+        })
+
+        it("says nothing of an empty folder and one of another user", async () => {
+            for (const error of ["", "Permission denied"]) {
+                const { host, open } = refused(error)
+                await open("downloads ")
+                assert.ok(!host.view.rows.some(({ enabled }) => enabled), error)
+            }
+        })
+
+        it("is the reason when there is no latest download", async () => {
+            const { kernel, host } = refused()
+            await kernel.executeCommand("files.openLatestDownload")
+            assert.deepEqual(host.alerts, ["macOS does not let Hammerspoon read Downloads"])
+        })
+    })
+
     it("moves the files into a folder, and never over one that is there", async () => {
         const there = new Set(["/t/b.txt"])
         const moves = []

@@ -24,6 +24,10 @@ const PERMISSIONS = {
         request: () => hs.permissions.checkAccessibility() ? hs.permissions.requestEventPosting() : hs.permissions.requestAccessibility(),
     },
     automation: { title: "Automation", description: "The browser's tabs, Finder, Terminal, Notes, Calendar and System Events. macOS asks for each app when it is first used.", pane: "Privacy_Automation" },
+    filesAndFolders: {
+        title: "Files & Folders", description: "Downloads, Documents, Desktop and other disks. macOS asks for each when it is first used.",
+        url: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_FilesAndFolders",
+    },
     fullDiskAccess: { title: "Full Disk Access", description: "Only for the browser's bookmarks and history. macOS does not ask for it.", pane: "Privacy_AllFiles" },
     calendars: {
         title: "Calendars", description: "Only for the list of your events.", pane: "Privacy_Calendars",
@@ -48,7 +52,7 @@ module.exports = () => ({
             if (!permission) return
             // Only some of them say what the person answered.
             if (await permission.request?.() === true) return
-            hs.urlevent.openURL(PANE + permission.pane)
+            hs.urlevent.openURL(permission.url ?? PANE + permission.pane)
         },
     },
 })
