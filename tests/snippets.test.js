@@ -234,7 +234,7 @@ describe("the snippets of the Spoon Snippets", () => {
             const written = []
             try {
                 const launcher = setup([plugin("workbench"), plugin("system"), plugin("snippets")], {
-                    services: { ...spoonsService(), userDir: () => "/me/user", fs: { exists: () => false, list: () => ["my.code-snippets"], read: () => '{ "Mine": { "body": "mine" } }' }, clipboard: { write: (text) => { written.push(text) } }, after() {} },
+                    services: { ...spoonsService(), userDir: () => "/me/user", fs: { exists: () => false, list: (folder) => folder === "/me/user/snippets" ? ["my.code-snippets"] : [], read: () => '{ "Mine": { "body": "mine" } }' }, clipboard: { write: (text) => { written.push(text) } }, after() {} },
                 })
                 launcher.kernel.enter()
                 await tick()
