@@ -1,4 +1,21 @@
 /**
+ * Commands of your own for a web page, offered while that page is in front. They are in files `sites/*.jsonc`, beside `settings.json`:
+ *
+ * ```jsonc
+ * {
+ *   "name": "Player",
+ *   "match": "player\\.example/watch",
+ *   "commands": [
+ *     { "title": "Mute", "keys": "m" },
+ *     { "title": "Go to Top", "js": "scrollTo(0, 0)" }
+ *   ]
+ * }
+ * ```
+ *
+ * - `match` is a regular expression on the address of the page.
+ * - `keys` presses a key of the site, and `js` runs JavaScript in the page.
+ * - `js` works in Chromium browsers only. Switch on View, Developer, Allow JavaScript from Apple Events there first.
+ *
  * ```launcher
  * # A page that is open in the browser has commands of its own
  * type player

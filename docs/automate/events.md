@@ -4,12 +4,12 @@ Your shortcuts, scripts and other Spoons can use the launcher too. For a termina
 
 ## Before you start
 
-A command from outside runs by its id, as with a key.
+Each command has an id, such as `system.lockScreen`. Whatever runs a command from outside names this id, as a key does.
 
 - **Give every argument.** For a missing one the command takes what is in front, such as the window, or the launcher opens and asks. A command that asks if you are sure does so here too.
 - What a command [requires](../configure/entries.md#what-a-command-requires) is checked as always, and made true if it can be.
 - The `when` of a command is not looked at. Put your own condition around the call.
-- You find the id with "Copy Link" under `cmd+k`: it is in the address after `command=`. This needs the plugin of the next section.
+- The page Keybindings of the settings window shows the id of each command.
 
 ## The address of a command
 
@@ -24,7 +24,10 @@ The arguments are `{"arrangement":"Desk"}`, encoded as an address needs it.
 1. Switch on the plugin URL Handler, which is [off at first](../extensions/spoons.md#plugins-that-are-off).
 2. Press `cmd+k` on a command and choose "Copy Link". If the command is not allowed yet, the launcher asks, and adds it to the list `urlhandler.commands`.
 
-Only the commands in this list run. Any web page can open such an address too, so allow only what may do no harm.
+Only the commands in this list run.
+
+> [!WARNING]
+> Any web page can open such an address too, with arguments of its own. So never allow a command that runs what its arguments say, such as `shell.run`. Allow others only if they do no harm with any argument.
 
 ## Commands on an event
 
@@ -53,7 +56,7 @@ Which events there are:
 ### With Shortcuts
 
 1. Switch on the plugin URL Handler, which is [off at first](../extensions/spoons.md#plugins-that-are-off).
-2. Press `cmd+k` on a command and choose "Create Apple Shortcut". The launcher asks, allows [the address of the command](#the-address-of-a-command), and opens the Shortcuts app with a shortcut that runs it.
+2. Press `cmd+k` on a command and choose "Create Apple Shortcut". The launcher asks if [the address of the command](#the-address-of-a-command) may run it. Then it opens the Shortcuts app with a shortcut that runs it.
 3. Click Add.
 4. Open the shortcut and add an automation, such as a display that is connected.
 

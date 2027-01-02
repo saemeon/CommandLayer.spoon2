@@ -8,8 +8,6 @@ Change everything in a window, or in the files that it writes. Both are the same
 
 "Open Settings", in the launcher or the menu bar, opens it.
 
-The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock. A click on that icon opens Hammerspoon's console. To open these settings instead, choose "Call hs.onRelaunch" for "When launched while running" in Hammerspoon's own settings, on the page Advanced.
-
 | Page | What is on it |
 |---|---|
 | Changed | Everything you have changed |
@@ -24,13 +22,15 @@ The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock
 - "Set Keybinding…", in the actions of a row (`cmd+k`), opens the window at that row. "Configure Command" and "Configure Plugin" open it at a command and at its plugin.
 - An entry of a list, such as a link or a shell command, is one row. Click it to edit it.
 - The pages of the plugins [Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) and [Snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) show your entries as rows too, and write into their files.
-- A mistake in your files is counted at the top and shown at its setting. One in `<command>.requires` is only in the list of problems, as these settings have no field in the window yet.
+- A mistake in your files is counted at the top and shown at its setting. A mistake in [what a command requires](entries.md#what-a-command-requires) is only under "Show Problems", as the window has no field for that yet.
 
-The window has no settings of its own. It reads what the launcher and the plugins declare, shows what your files say, and writes your change into them:
+When you change something, the window writes it into your files:
 
 - Only the changed value is written. Your comments, order and layout stay. A value set back to its default is taken out.
 - A file with a mistake is not written. The window says so until the mistake is solved.
 - You can edit the files by hand at any time; the window shows it.
+
+The window belongs to Hammerspoon, so it is under Hammerspoon's icon in the Dock. A click on that icon opens Hammerspoon's console. To open these settings instead, choose "Call hs.onRelaunch" for "When launched while running" in Hammerspoon's own settings, on the page Advanced.
 
 Your own plugins get a page too. See [Settings of a plugin](../write/plugin.md#settings-of-a-plugin).
 
@@ -56,12 +56,12 @@ hs.spoons.use("CommandLayer", {
 - `keybindings.json`: a list of keys.
 - `tasks.json`: [your own tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html), in VS Code's format. "Open User Tasks" makes and opens it. Each task is a command.
 - `snippets/`: [your snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html), in VS Code's format.
-- `sites/*.jsonc`: commands for one web page, `{ "name", "match", "commands": [{ "title", "keys" or "js" }] }`; `match` is a regular expression on the URL. `js` works in Chromium browsers only: switch on View, Developer, Allow JavaScript from Apple Events there first.
+- `sites/*.jsonc`: [commands for one web page](https://saemeon.github.io/CommandLayer.spoon2/plugin-sites.html).
 - `templates/`: files to [start a new file from](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#settings-for-new-files).
 - `profiles/`: [more sets](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) of settings, keys, tasks and snippets, such as one for work, as in VS Code. "New Profile…" makes one.
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](../write/plugin.md#in-your-initjs).
 
-The launcher reloads the files when they are saved and shows mistakes in one alert. A wrong value is left out, and the rest counts. A file that cannot be read, for example because of a missing comma, does not count at all until you correct it: all settings are the defaults, or your own keys are gone and the default ones are back. "Show Problems" lists every mistake. A change to a plugin needs a reload of Hammerspoon.
+The launcher reloads the files when they are saved and shows mistakes in one alert. If one value is wrong, only that value is ignored. If a whole file cannot be read, for example because a comma is missing, the launcher uses the defaults in its place until you correct it. "Show Problems" lists every mistake. A change to a plugin needs a reload of Hammerspoon.
 
 ## Several Macs
 
@@ -76,7 +76,7 @@ The [files](#files) can lie in a repository of your dotfiles, so that every Mac 
 | | [Keys and tokens](#keys-and-tokens), in the Keychain. Set them on each Mac |
 | | The [permissions](../start/install.md#permissions) of macOS, the right-click menu, and the folders whose tasks you allowed |
 
-The launcher writes the files at the right into the same folder, so name them in `.gitignore`:
+The launcher writes the files in the right column into the same folder, so name them in `.gitignore`:
 
 ```
 state.json

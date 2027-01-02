@@ -88,6 +88,10 @@ describe("the files of a profile", () => {
         put("profiles/Work/sites/a.jsonc", "not read")
         const host = realHost()
         assert.deepEqual([host.profiles.list(), host.profiles.current(), host.readUserFile("settings.json")], [["Work"], "", "default"])
+        // A folder that a person puts there is one too, at once.
+        put("profiles/Travel/keybindings.json", "[]")
+        put("profiles/.DS_Store", "")
+        assert.deepEqual(host.profiles.list(), ["Travel", "Work"])
         host.profiles.set("Work")
         assert.deepEqual(["settings.json", "keybindings.json", "sites/a.jsonc", "tasks.json"].map((name) => host.readUserFile(name)), ["work", "default keys", "site", null])
         assert.equal(host.readUserFile("settings.json", ""), "default")

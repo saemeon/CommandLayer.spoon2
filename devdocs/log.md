@@ -2218,6 +2218,22 @@ Owner: "build icons and history per profile". Both are in `profiles/<name>/profi
 ## [2027-01-02] decision | The field for another tool is called "Like" (0.167.1)
 It was "Look and keys of", which hid that Raycast and VS Code set the ranking too. Owner: "maybe to something like 'Like ...'". It is also the word of the table "Like Other Tools" in the settings window.
 
+## [2027-01-02] done | Four models reviewed the documentation as readers
+Fable, Opus, Sonnet and Haiku each read it without knowing of the others (owner: "clear, concise, coherent, well-structured, and user-facing"). Corrected is what was checked against the code or the page:
+- Keys and Lists began with the format of the file. Now the easy way comes first, and each example has a heading.
+- "Search and lists" had five subjects under one heading. Each has its own.
+- Wrong: the README's name of the permission on macOS 26, "Reload" for a changed plugin (it has to be Hammerspoon's), the list "Event", paragraphs that were there twice, and references to a chapter on rankers that only `devdocs/design.md` had.
+- A page has one name in the sidebar and in its heading, and no page says a sentence twice: two new tests.
+- How a shipped plugin is tested and drawn moved from the pages for plugin authors to Contributing.
+
+Not followed: "It should do what other launchers do, and more" stays (owner, before). The moving pictures do move, and "about half have fewer than 100 lines" holds without the comments.
+
+## [2027-01-02] decision | A rewritten text is a suggestion first
+The owner asked for it. The launcher stays open while the model writes, shows the whole answer in rows, and return pastes it. "Copy Instead" copies it, and escape stops the model and changes nothing. It is the question of `quickOpen.input` with options that come later, so the kernel stays as it is. A list that opened only with the answer would take the keyboard from someone who types by then.
+
+## [2027-01-02] decision | Dictated text can be confirmed in the launcher
+The owner asked for it, as a setting: `voice.confirm`, off at first. The text stands in the launcher's field, where it can be changed, and return pastes it. For this `quickOpen.input` takes `value`, the name VS Code has for the text of an input box at first. It changes nothing for a plugin that does not give it.
+
 ## [2027-01-02] done | Export and import of profiles (0.168.0)
 Owner: "build export and import of profiles too". `lib/profilefile.js` has the format, with a version and a golden file in `tests/fixtures/`.
 - The file has the settings as readable JSON and without comments. VS Code puts each file in as one line of text. Here a person is to look through the file, both before giving it away and before taking it.

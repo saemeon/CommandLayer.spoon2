@@ -113,7 +113,7 @@ Then your settings are checked, and your keys come after those of the plugins.
 
 - The ids of commands and the names of sources start with the name of their plugin, so two plugins do not clash.
 - If two plugins have the same name, the first counts and you see a problem. The same holds for context keys and the theme.
-- If two lists, rankers or presenters have the same name, the last one counts and you see a problem. A plugin that means it says `replaces: true`, and then there is none.
+- If two lists, rankers or presenters have the same name, the last one counts and you see a problem. A plugin that replaces one on purpose says `replaces: true`, and then you see no problem.
 - Of a plugin that is switched off, only its settings are known.
 - A Spoon without a plugin takes part too. Each of its actions becomes an item.
 
@@ -172,7 +172,7 @@ The settings are under [Search and ranking](../configure/search.md).
 - `shift+return` does the same and keeps the launcher open.
 - `cmd+k` shows the actions: those for this kind of item first, then those for any item.
 - `tab` selects several items. Return then shows the actions that take several.
-- `shift+cmd+k` shows the commands that take the text you typed.
+- `cmd+shift+k` shows the commands that take the text you typed.
 - The pick is remembered for the order at once, also if you then leave the question. "Run without History" remembers nothing.
 
 ## Running a command
@@ -200,7 +200,7 @@ Escape and "no" go back to the question before. If there was none, nothing runs.
 **An argument** gets the first of these that there is:
 
 1. a value that the key, the item or the call gives
-2. the item that you picked, or the highlighted one if you pressed a key. If the highlighted item has the right kind but cannot be used, you read so and nothing runs. An item of another kind is ignored: with Mail highlighted, a key for "Close Window" closes the window in front
+2. the item that you picked, or the highlighted one if you pressed a key. If the highlighted item has the right kind but cannot be used, a message says so and nothing runs. An item of another kind is ignored: with Mail highlighted, a key for "Close Window" closes the window in front
 3. the text you typed, if the command was offered for that text
 4. what is in front of you (`current`), such as the window. After a pick, only if the command prefers it
 5. nothing, if the argument is optional
@@ -283,10 +283,10 @@ Plugins declare the settings, the core checks them, and you or the settings wind
 | a value in `settings.json` | the default | an alert, and "Show Problems" |
 | an entry of a list, or a key | the other entries | the same |
 | a file that cannot be read | the defaults, or no keys of yours | the same |
-| a ranker or presenter that fails | the best fit alone, or the simple list | "Show Problems" |
+| a ranker or presenter that fails | the best fit alone, or the plain list | "Show Problems" |
 | a command that fails or cannot run | | an alert. A program that ends with an error is silent, unless the command says so |
 | a source that fails | no items | Hammerspoon's console |
 
 What you use and your last 100 texts are in `state.json`. Passwords are in the Keychain.
 
-[Writing a plugin](plugin.md) shows how to declare each part, and the [plugin reference](reference.md) has every field.
+[Write a plugin](plugin.md) shows how to declare each part, and the [plugin reference](reference.md) has every field.

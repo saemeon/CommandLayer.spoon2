@@ -1,15 +1,11 @@
 # Plugin reference
 
-A plugin is written against this section. Where it differs from `core/kernel.js`, the code is right and this page has a
-mistake. A plugin that needs Hammerspoon adds its own `host/services/<name>.js`. A change to this section is a `decision`
-entry in `devdocs/log.md`.
-
-What `core/kernel.js` accepts. `plugins/apps.js` with `tests/apps.test.js` is the model plugin.
+This page lists every field of a plugin and every member of `cl`. To learn how to write a plugin, start with [Write a plugin](plugin.md). `plugins/apps.js`, with its test `tests/apps.test.js`, is a good one to read beside this page. Where this page and `core/kernel.js` differ, the code is right and this page has a mistake: please [report it](https://github.com/saemeon/CommandLayer.spoon2/issues).
 
 ## Plugin file
 
 `plugins/<name>.js` exports `(cl) => declaration`. A field the kernel does not know, in the
-declaration or in a command, an argument, a source or a picker, is a problem shown: put the
+declaration or in a command, an argument, a source or a picker, is shown as a problem: put the
 parts of a helper's result in by name, not with `...`. A helper the tests need is added with
 `module.exports = Object.assign(plugin, { helper })`. A shipped plugin never touches `hs`; it
 reaches the world through `cl`. A person's own may call `hs`.
@@ -37,12 +33,12 @@ reaches the world through `cl`. A person's own may call `hs`.
 | `context` | `{ key: getter }` or `{ key: { get, when, item, title, command, args, hint, instant } }`. The last five are for `requires`: what to call the key, the command that changes what it reports, its arguments, what the person can do themself, and `instant: true` when `get` answers at once, without a promise. |
 | `links` | `{ "<word>": "https://…" }`: the pages of the tools its texts name. The settings window makes the word a link where it is first. |
 | `requires` | A list of conditions that every command of the plugin has, such as `["ripgrepInstalled"]`. See [What a command requires](#what-a-command-requires). |
-| `presenters` | `{ "<name>": presenter }`, see "Presenter" below. A second one with the same name takes the place of the first and is a problem shown, unless it has `replaces: true`; the same holds for a ranker and a picker. The plugin of the one the kernel falls back on has no switch. |
-| `rankers` | `{ "<name>": ranker }`, see "Matching and ranking" above. Experimental. |
+| `presenters` | `{ "<name>": presenter }`, see "Presenter" below. A second one with the same name takes the place of the first and is shown as a problem, unless it has `replaces: true`; the same holds for a ranker and a picker. The plugin of the one the kernel falls back on has no switch. |
+| `rankers` | `{ "<name>": ranker }`, see [Ranker](#ranker). Experimental. |
 | `presets` | `[{ title, settings: { "<key>": value } }]`: settings that go together. The settings window shows them as a table, where a button sets a row. |
 | `previews` | `{ "<kind>": (row) => content }`: what is in a row of that kind, or a promise of it: `{ text }`, `{ image: path }` or `{ icon }`; nothing for no preview. Experimental, asked for only while `quickOpen.preview` is on. |
-| `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see the icons paragraph below. |
-| `theme` | `() => theme`: which theme the launcher has, as a name, `{ dark, light }` or `{ extends, colors }`. `richchooser` brings it from its settings. The first plugin with one keeps it, and a second is a problem shown. |
+| `iconThemes` | `{ "<name>": (icon) => icon or undefined }`, see [Icons](#icons). |
+| `theme` | `() => theme`: which theme the launcher has, as a name, `{ dark, light }` or `{ extends, colors }`. `richchooser` brings it from its settings. The first plugin with one keeps it, and a second is shown as a problem. |
 | `picked` | `({ command, args, row }) => {}`: called when a picked row runs a command, with every argument known, just before it runs. Not for keys, nor for `cl.executeCommand`. |
 | `dispose` | Called when the plugin is unloaded (a reload, a stop). |
 
@@ -104,9 +100,9 @@ What says more to a person: `description`, one or two sentences on what the sett
 
 **Secret settings.** `token: { type: "string", secret: true, description: "…" }` is a setting whose value is in the macOS Keychain and in no file. `plugins/todoist.js` uses one, through `lib/account.js`.
 
-- The kernel adds the commands `<plugin>.setToken`, "Set Token…", and `<plugin>.removeToken`, "Remove Token", named after the key. A plugin that has a command with such an id is a problem shown.
+- The kernel adds the commands `<plugin>.setToken`, "Set Token…", and `<plugin>.removeToken`, "Remove Token", named after the key. A plugin that has a command with such an id is shown as a problem.
 - The plugin reads it with `await cl.secrets.get("token")` when it needs it, and gets `undefined` while it is not set. `cl.setting` never gives it.
-- A value in `settings.json` is a problem shown that does not repeat it, and the schema for an editor allows none. A file that does not parse is reported without the text at which it stopped.
+- A value in `settings.json` is shown as a problem that does not repeat it, and the schema for an editor allows none. A file that does not parse is reported without the text at which it stopped.
 - It is a setting of its own: a secret inside a list or an object, with another type or with a `default`, is a problem of the plugin.
 - `host.secrets` keeps it with `hs.keychain`, under the service `CommandLayer` and the account `<plugin>.<key>`. macOS's own dialog asks for it (`display dialog … with hidden answer`), and the value comes back as the output of `osascript`, never as an argument.
 - This hides it from other apps, from files and from the screen, not from code: every Spoon and plugin that is loaded can read what Hammerspoon keeps in the Keychain. `cl.secrets` gives a plugin its own settings only, which is order and not protection.
@@ -395,6 +391,21 @@ reach the kernel through the host's hotkeys, whichever presenter is active. A pr
 filters nothing, orders nothing and adds no rows. `tests/kernel.test.js` ("presenters") has
 the smallest one.
 
+## Ranker
+
+A ranker puts the rows in order. A plugin brings one with `rankers`, and the setting `quickOpen.ranker` chooses it. Without one, the better match comes first.
+
+| Member of a ranker | Meaning |
+|---|---|
+| `rank(found, text)` | Returns the entries `{ row, key, score }` in order. They come with the best match first; `score` is 1 for the best, and 0 for all with no text. An entry may have a `section`, the heading of its row, as long as the rows of a section are together; a list whose rows have sections of their own keeps those. Called for every key typed, so it has to be quick. |
+| `picked(key, text)` | Optional: a row was picked. `text` is empty when the row was not found by it. |
+| `forget(key)` | Optional: forgets a row, or every row without a key. |
+| `save()`, `load(saved)` | Optional: what the ranker keeps, as JSON. The kernel writes it to `state.json` under the ranker's name and never reads it. `load` gets `undefined` at first. |
+| `displayName` | Optional: its name for a person. |
+
+A ranker keeps its own numbers and has to bound them. It draws nothing and adds no rows: a row it leaves out comes last. One that
+fails is shown as a problem. It is not asked about an untyped list with `order: "given"`, a view, or the rows that a search source returns.
+
 ## Context
 
 A getter is `(ctx) => value` or a promise of one, computed at most once per open and only
@@ -403,25 +414,41 @@ getter is `(ctx, item) => value`, computed per item for a clause about a row. Ke
 sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
 `frontmostApp` (an app item), `frontmostAppID`, `frontmostAppName`, and the item key `appRunning`.
 
+A getter that returns a promise gives `undefined` to another getter that reads it through
+`ctx`. Two keys from one slow read share the promise in the plugin (`activeTab` in
+`plugins/browser.js`).
+
 ## How a plugin gives to others
 
 Item kinds, context keys and the arguments of the commands are on [the page of each plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), under "For keys and plugins of your own".
 
-Commands as data: the settings `shell.commands` and `applescript.scripts` hold a person's own
+### Commands as data
+
+The settings `shell.commands` and `applescript.scripts` hold a person's own
 commands, and a keybinding can name `shell.run` or `applescript.run` with its `args`. `${key}`
 in them is a context key, filled by `lib/fill.js`: one quoted word in a shell text, a string
 with its quotes in a script. An item stands for its `text`, `url` or `path`. `${date}`,
 `${date+7d:DD.MM.YYYY}` and the modifiers `${key:/trim:/upcase}` are filled there too; a modifier
 runs before the value is quoted or encoded. In a shell text a hole inside quotes, backticks, a
 comment, a sum or a here-document is refused (`misplacedHole`), as the quoted word would end there
-and the value could run. `fillWhole` is for a text that is of no use half filled: it says which key has no value. `${input:Question}` and `${pick:one,two}` ask in the launcher, once
+and the value could run. `fillWhole` is for a text that is of no use half filled: it says which key has no value.
+
+### Questions
+
+`${input:Question}` and `${pick:one,two}` ask in the launcher, once
 each; a question that is left runs nothing. A plugin asks in the middle of its work the same way:
-`cl.executeCommand("quickOpen.input", { placeholder, options })` resolves with the answer, or
-with undefined. Asked while a list stays open (`after: "stay"`, `shift+return`), it stands over the
-list, and the list comes back. `runCommands` with `{ commands: [id or { command, args }] }` runs several, one
+`cl.executeCommand("quickOpen.input", { placeholder, options, value })` resolves with the answer, or
+with undefined. `options` may be a function that gives them later. Without `options` it takes a text, and `value` is the one that stands in the field at first. Asked while a list stays open (`after: "stay"`, `shift+return`), it stands over the
+list, and the list comes back.
+
+### Several commands
+
+`runCommands` with `{ commands: [id or { command, args }] }` runs several, one
 after the other, and stops at one that fails, is left at a question, or returns a `code` other than 0. An item that
 one returns goes to the next: `sips.resize`, `sips.convert`, `sips.rotate` and `files.compress` give the new file. A plugin whose rows come from a setting or a file follows
 `plugins/shell.js`: one command, and each row carries its `args`.
+
+## Icons
 
 A row's `icon` is `{ app: bundleID }`, `{ file: path }`, `{ fileType: uti }`,
 `{ symbol: name }` (an SF Symbol), `{ path: imageFile }` or `{ font: name, glyph: text }`
@@ -433,12 +460,8 @@ an icon it does not replace: `iconThemes: { "<name>": (icon) => icon or undefine
 setting `quickOpen.iconTheme` names the one in use; with none, icons are drawn as they are.
 The kernel puts the replaced icon into the new one as `fallback`, and the host draws the
 fallback when it cannot draw the theme's (a kind it does not know, a font that is not
-installed). A theme that is missing or throws is a problem shown, and the icons stay.
+installed). A theme that is missing or throws is shown as a problem, and the icons stay.
 `plugins/codicons.js` is the model: VS Code's codicons from the font `codicon.ttf`.
-
-A getter that returns a promise gives `undefined` to another getter that reads it through
-`ctx`. Two keys from one slow read share the promise in the plugin (`activeTab` in
-`plugins/browser.js`).
 
 ## Panel
 
@@ -446,7 +469,7 @@ A getter that returns a promise gives `undefined` to another getter that reads i
 in a declaration. `title` is the plugin's `displayName` when it is left out; `root: true` puts a
 row for the panel into the first list, with `value()` beside it. `get` answers at once, so the
 plugin holds the state. Each item's command is `<name>.<id>`, stays open and is not in the
-palette. `cl.invalidate()` draws an open panel again. A mistake in a panel is a problem shown,
+palette. `cl.invalidate()` draws an open panel again. A mistake in a panel is shown as a problem,
 and leaves out the panel only.
 
 | `type` | Fields | Rows |
@@ -494,35 +517,4 @@ Live rows, in one place:
 
 ## Tests
 
-`tests/<name>.test.js` uses `setup([plugin("workbench"), plugin("<name>")], { services, settings })`
-from `tests/fakehost.js`. It returns `{ kernel, host, problems }`. `host.answers = (command,
-args) => ({ stdout })` answers `cl.exec`; `host.execs` records the calls. A person's actions:
-`kernel.enter({ query })`, `await tick()`, `await host.type(text)`, `await host.pick(label)`,
-`host.highlight(label)`, `kernel.press("cmd+k")`, `await host.escape()`. What is on screen:
-`host.labels()`, `host.view`. `host.escape()` in a question goes back one level, and
-`kernel.enter()` after it does not start afresh. Expected values come from hand calculation or a known output,
-never from the code under test, and each new test is seen failing once on broken code.
-
-What only the real Mac can show is a check in `tests/app/checks.js`, run by `npm run test:app`: a
-launcher inside Hammerspoon 2 on the real host, with the same person in front of it (`tests/person.js`)
-and no window. `launch(["workbench", "<name>"], { settings, runs })` loads only the plugins that are
-named, so nothing watches the Mac twice. A command runs only if `runs` names it; another that is
-picked is noted in `host.picked`, and so is what leaves the launcher, such as `system.copy` or `editor.open`,
-while its plugin is not loaded. A check gets no secrets. It may change only the files in the folder `files`, made by
-`run.js`. `needs(what, isThere)` skips a check where a program or a permission is missing. Titles of the person's own
-items stay out of its messages. Sources do run, so a check names only plugins whose lists read. `row(label)` and
-`until(what, read)` wait for an answer; there are no fixed pauses.
-
-`launch` also gives hands: `await open(request)`, `await type(text)`, `await press("cmd+k")` and `field()`, the text in
-the field. They press no real key; `tests/app/keys.js` has the checks that are about keys. `editor` stands for the app in
-front: `editor.write(text, [from, to])` selects a part of a text, `system.paste` replaces it, and `editor.read()` gives the
-result. With the plugin `voice` loaded, `host.say("open Safari")` is what the Spoon VoiceInput would have heard, and
-`host.listening` has the options it was given, or null while nothing listens. `files` in the options of `launch` writes
-files of the person, such as a snippet, and `await load()` reads the settings again after a check has changed them.
-
-`npm run test:keys` runs the checks of `tests/app/keys.js` with real keys in the real window, and those of
-`tests/app/realkeys.js`, which need it. So a check in `keys.js` has to work with both, and awaits `editor.write`. It takes
-the keyboard for a minute or two, moves the window of its file, and a dialog on the Mac asks for that each time. `-- "zellij,vpn"` runs only the checks with one of these words in
-their names. Nothing skips the dialog, and no answer
-means no. An agent never answers it: only the person at the Mac does. A file of the checks in TextEdit stays in front; the
-run stops when another app or document comes there, at `ctrl+alt+escape`, and at ctrl+c in the terminal.
+How to test a plugin is in [Contributing](contributing.md#tests).

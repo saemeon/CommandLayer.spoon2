@@ -1650,7 +1650,7 @@ function create(host, options = {}) {
             empty: spec.empty,
             // A few answers fit where the question was asked; a search or typed text needs a field.
             presenter: names.length || spec.text ? undefined : presenterFor(current.level),
-        }, { answering: true, canPickMany: spec.canPickMany, given: { ...values }, waiting: isThenable(options) })
+        }, { answering: true, canPickMany: spec.canPickMany, given: { ...values }, waiting: isThenable(options), query: spec.text ? spec.value ?? "" : "" })
         if (isThenable(options)) {
             Promise.resolve(options).catch((error) => { log("error", `${command.id} ${name}: ${error.message}`); host.alert(`Could not run ${command.title ?? command.id}: ${error.message}`) }).then((late) => {
                 level.spec.rows = optionRows(late)
@@ -1894,9 +1894,10 @@ function create(host, options = {}) {
     }
 
     // One question for a command that finds out while it runs: some text, or one of some options.
+    // `value` is a text that stands in the field at first, to be changed or accepted.
     // Its result is the answer, or nothing when the question was left.
-    function question({ placeholder = "", options = undefined }) {
-        return { id: "quickOpen.input", after: STAY, args: { answer: options ? { options, placeholder } : { text: true, placeholder } }, run: ({ answer }) => answer }
+    function question({ placeholder = "", options = undefined, value = undefined }) {
+        return { id: "quickOpen.input", after: STAY, args: { answer: options ? { options, placeholder } : { text: true, placeholder, value } }, run: ({ answer }) => answer }
     }
 
     // VS Code's `runCommands`: one after the other, until one fails. A program that ends with

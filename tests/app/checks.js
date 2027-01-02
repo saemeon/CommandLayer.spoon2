@@ -639,4 +639,17 @@ module.exports = {
         await until("the editor", () => host.picked.length)
         equal([host.picked[0].id, JSON.stringify(host.picked[0].args).includes("12")], ["files.openInEditor", true])
     },
+
+    "voice: what is dictated can be changed in the launcher first": async ({ launch, until }) => {
+        const { host, kernel } = launch(["workbench", "voice"], { runs: ["voice.dictate"], settings: { "voice.confirm": true } })
+        kernel.executeCommand("voice.dictate")
+        await until("the listener", () => host.listening)
+        await host.say("Two words.")
+        await until("the text in the field", () => host.view?.query === "Two words.")
+        equal(host.picked, [])
+        await host.type("Three words.")
+        await host.pick(0)
+        await until("the text in the app", () => host.picked.length)
+        equal(host.picked, [{ id: "system.paste", args: { text: "Three words." } }])
+    },
 }

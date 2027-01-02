@@ -124,14 +124,15 @@ describe("several Macs in the documentation", () => {
 })
 
 describe("the lists in the documentation", () => {
-    const code = /```json\n([\s\S]*?)```/.exec(read("docs/configure/lists.md"))?.[1]
-    const settings = `{ ${code} }`
+    const page = read("docs/configure/lists.md")
+    const example = (chapter) => JSON.parse(`{ ${page.split(`## ${chapter}\n`)[1]?.match(/```json\n([\s\S]*?)```/)?.[1]} }`).pickers
+    const settings = JSON.stringify({ pickers: { ...example("What the first list shows before you type"), ...example("A list of your own") } })
 
     it("name sources that exist", () => {
         const { kernel, problems } = setup(["workbench", "calendar", "favorites", "apps", "browser", "files", "projects", "ssh", "windows", "zoxide"].map(plugin), { settings })
         assert.deepEqual(problems, [])
         const known = kernel.getSources().map((source) => source.name)
-        const named = /Sources for this include ([^\n]*?)\. New/.exec(read("docs/configure/lists.md"))?.[1].match(/`[^`]+`/g).map((name) => name.slice(1, -1)) ?? []
+        const named = /Sources you can name include ([^\n]*?)\. An editor/.exec(page)?.[1].match(/`[^`]+`/g).map((name) => name.slice(1, -1)) ?? []
         assert.ok(named.length > 5)
         for (const name of [...named, "projects", "browser.tabs"]) assert.ok(known.includes(name), name)
     })
@@ -226,6 +227,18 @@ describe("the documentation", () => {
         const setups = (page) => [...read(page).matchAll(/^( *)```js\n([\s\S]*?)^ *```/gm)].map(([, indent, code]) => code.replaceAll(new RegExp(`^${indent}`, "gm"), "")).filter((code) => code.includes('source: "saemeon/CommandLayer.spoon2"'))
         assert.equal(setups("README.md").length, 2)
         assert.deepEqual(setups("docs/start/install.md"), setups("README.md"))
+    })
+
+    it("calls a page by the same name in the sidebar and in its heading", () => {
+        const { PAGES: sidebar } = require("../tools/generate-site.js")
+        for (const { file, title } of sidebar.filter(({ file }) => file !== "README.md" && file !== INDEX)) assert.equal(/^# (.+)$/m.exec(read(file))?.[1], title, file)
+    })
+
+    it("says nothing twice on one page", () => {
+        for (const page of PAGES) {
+            const lines = read(page).replace(/^ *```[\s\S]*?^ *```/gm, "").split("\n").filter((line) => line.length > 60 && !line.startsWith("|") && !line.startsWith("1. Switch on the plugin"))
+            assert.deepEqual(lines.filter((line, index) => lines.indexOf(line) !== index), [], page)
+        }
     })
 
     it("has one line in Contributing for each page on what belongs there", () => {

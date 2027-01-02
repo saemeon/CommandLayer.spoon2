@@ -131,4 +131,4 @@ The website lists the [Spoons](https://saemeon.github.io/CommandLayer.spoon2/ext
 - The page has this text, then the actions, commands, lists and settings of the Spoon.
 - The website reads your files and does not run them. So it shows only what is written out: a `title: "Keep Awake"`, but not a title that a function makes. It finds the file by the `require` in your `init.js`.
 - HTML is shown as text. A picture has to be in the folder of your Spoon, and a link has to start with `https://`.
-- The website is built once a week, so a change takes some days to show.
+- The website is built once a week, so a change can take a week to show.
