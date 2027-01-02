@@ -33,6 +33,7 @@
 
 const { nameOf, pathsOf } = require("../lib/paths.js")
 const { firstLine } = require("../lib/failed.js")
+const { inTempFolder } = require("../lib/tempfolder.js")
 
 const PDF = /\.pdf$/i
 // Below this share of what qpdf makes, the pictures are worth drawing anew in a lower resolution.
@@ -118,9 +119,7 @@ function plugin(cl) {
     }
 
     async function makeSmaller(path) {
-        const folder = (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-pdf"])).stdout.trim()
-        if (!folder) throw new Error("there is no place for a temporary file")
-        try {
+        return inTempFolder(cl, "pdf", async (folder) => {
             const [packed, reduced] = [`${folder}/packed.pdf`, `${folder}/reduced.pdf`]
             const result = await cl.exec("qpdf", ["--object-streams=generate", "--recompress-flate", "--compression-level=9", path, packed])
             if (!isDone(result)) failure(result)
@@ -135,9 +134,7 @@ function plugin(cl) {
                 if (moved.code !== 0) failure(moved)
                 return `Made ${nameOf(to)}: ${size(sizes[best])}, was ${size(sizes[path])}`
             })
-        } finally {
-            await cl.exec("/bin/rm", ["-r", folder])
-        }
+        })
     }
 
     const pdf = { kind: "file", when: "isPdf", current: "finderSelection", preferCurrent: true, canPickMany: true, placeholder: "Which PDF" }

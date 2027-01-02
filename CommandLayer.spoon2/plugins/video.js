@@ -41,6 +41,7 @@
 
 const { nameOf, parentOf, pathsOf } = require("../lib/paths.js")
 const { firstLine } = require("../lib/failed.js")
+const { inTempFolder } = require("../lib/tempfolder.js")
 
 // Not ".ts", which is TypeScript more often than a video.
 const VIDEO = /\.(mp4|m4v|mov|mkv|webm|avi|mpe?g|m2ts|mts|wmv|flv|3gp|ogv)$/i
@@ -134,13 +135,11 @@ function plugin(cl) {
     }
 
     // Everything is written in a temporary folder, so that nothing half made is ever beside the video.
-    async function inTemporaryFolder(path, work) {
+    async function inOwnFolder(path, work) {
         const place = parentOf(path)
         // Said now, and not after a long job.
         if ((await cl.exec("/bin/test", ["-w", place])).code !== 0) throw new Error(`nothing can be saved in ${nameOf(place)}`)
-        const folder = (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-video"])).stdout.trim()
-        if (!folder) throw new Error("there is no place for a temporary file")
-        try { return await work(path, folder) } finally { await cl.exec("/bin/rm", ["-r", folder]) }
+        return inTempFolder(cl, "video", (folder) => work(path, folder))
     }
 
     const ownPaths = (items) => pathsOf(items).map((path) => cl.host.expand(path)).filter((path) => VIDEO.test(path))
@@ -152,7 +151,7 @@ function plugin(cl) {
         cl.alert(started(paths.length > 1 ? `${paths.length} videos` : nameOf(paths[0])))
         const said = []
         for (const path of paths) {
-            try { said.push(await inTemporaryFolder(path, work)) } catch (error) { said.push(`${nameOf(path)}: ${error.message}`) }
+            try { said.push(await inOwnFolder(path, work)) } catch (error) { said.push(`${nameOf(path)}: ${error.message}`) }
             if (signal?.aborted) return
         }
         cl.alert(said.join("\n"))

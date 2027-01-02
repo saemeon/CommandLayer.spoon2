@@ -123,6 +123,7 @@ const { textRows } = require("../lib/textrows.js")
 const lib = require("../lib/tasks.js")
 const { nameOf, parentOf } = require("../lib/paths.js")
 const { waiting } = require("../lib/wait.js")
+const { makeTempFolder, removeTempFolder } = require("../lib/tempfolder.js")
 
 const FILE = "tasks.json"
 const TEMPLATE = `// Your own tasks, in the form of VS Code's tasks.json. Each is a command of Command Layer:
@@ -273,11 +274,14 @@ function plugin(cl) {
                 const isPlain = !run.shell && !Object.keys(run.env).length
                 return (await cl.executeCommand("terminal.run", { cmd: isPlain ? run.cmd : lib.programOf(run), target, title, ...how }))?.code ? false : true
             }
-            const place = isLast ? "" : (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-task"])).stdout.trim()
+            const place = isLast ? "" : await makeTempFolder(cl, "task")
             if (!isLast && !place) throw new Refusal("there is no temporary folder")
             const report = `${place}/code`
             const begun = await cl.executeCommand("terminal.run", { cmd: ["/bin/zsh", "-lc", lib.scriptOf(steps, isLast ? undefined : report)], target: steps[0].folder, title, ...how })
-            if (begun?.code) return false
+            if (begun?.code) {
+                if (place) await removeTempFolder(cl, place)
+                return false
+            }
             if (isLast) return true
             // A terminal does not say when a program has ended, so the program writes it down.
             let code = null
@@ -286,7 +290,7 @@ function plugin(cl) {
                 code = cl.host.fs.read(report)?.trim()
             }
             if (disposed) return false
-            await cl.exec("/bin/rm", ["-r", place])
+            await removeTempFolder(cl, place)
             return code === "0"
         }
 

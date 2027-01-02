@@ -24,6 +24,7 @@ const { nameOf, parentOf, shortPath, withoutSlash } = require("../lib/paths.js")
 const { pressing } = require("../lib/press.js")
 const { parseRecent } = require("../lib/spotlight.js")
 const { failedRow, reasonOf } = require("../lib/failed.js")
+const { makeTempFolder, removeTempFolder } = require("../lib/tempfolder.js")
 
 // By bundle id: the app has lived in more than one folder.
 const BUNDLE = "com.apple.screenshot.launcher"
@@ -53,13 +54,16 @@ function plugin(cl) {
 
     // The small pictures, by path. Their folder goes when the launcher loads again.
     const small = new Map()
+    /** @type {Promise<string> | undefined} */
+    let making
     let smallFolder = ""
 
     // macOS's own program draws them, as the pictures themselves are too large to keep 25 of them.
     async function drawSmall(paths) {
-        smallFolder ||= (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-screenshots"])).stdout.trim()
-        if (!smallFolder) return
+        // Before the folder is there, so that a list that opens meanwhile does not draw them too.
         for (const path of paths) small.set(path, null)
+        smallFolder = await (making ??= makeTempFolder(cl, "screenshots"))
+        if (!smallFolder) return
         await cl.exec("/usr/bin/qlmanage", ["-t", "-s", String(SMALL), "-o", smallFolder, ...paths])
         for (const path of paths) small.set(path, `${smallFolder}/${nameOf(path)}.png`)
         cl.invalidate("screenshots.list")
@@ -113,7 +117,7 @@ function plugin(cl) {
         ],
         sources: { "screenshots.list": { mode: "list", kinds: ["file"], pickers: ["screenshots"], rows } },
         pickers: [{ name: "screenshots", description: "The screenshots in the folder where macOS saves them, the latest first.", title: "Screenshots", presenter: "grid", placeholder: "The latest screenshots", empty: "No screenshots", order: "given" }],
-        dispose: () => { if (smallFolder) cl.exec("/bin/rm", ["-r", smallFolder]) },
+        dispose: () => { if (smallFolder) removeTempFolder(cl, smallFolder) },
     }
 }
 

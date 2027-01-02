@@ -257,6 +257,15 @@ describe("the order of tasks", () => {
         assert.deepEqual(made.calls.map(([id]) => id), ["terminal.run", "others.note"])
     })
 
+    it("leaves no folder behind when the terminal did not open", async () => {
+        const made = setup([plugin("workbench"), () => ({ name: "terminal", commands: [{ id: "terminal.run", run: () => ({ code: 1 }) }] }), () => ({ name: "others", commands: [{ id: "others.note", run: () => {} }] }), plugin("tasks")], {
+            services: { userDir: () => "/me/user", home: "/me", expand: (each) => each, readUserFile: (name) => name === "tasks.json" ? JSON.stringify({ tasks: [say("A"), note({ dependsOn: "A" })] }) : null, fs: { exists: () => false, read: () => null } },
+        })
+        made.host.answers = (command) => command === "/usr/bin/mktemp" ? { stdout: "/tmp/t\n" } : null
+        await made.kernel.executeCommand("tasks.runTask", { task: "Note" })
+        assert.deepEqual(made.host.execs.map(({ command, args }) => [command, args.at(-1)]), [["/usr/bin/mktemp", "commandlayer-task"], ["/bin/rm", "/tmp/t"]])
+    })
+
     it("stops at one that fails, wherever it runs", { skip: noZsh }, async () => {
         for (const [first, alerts] of [
             [say("A", { command: "exit 3" }), ['"Note" did not run to its end']],
