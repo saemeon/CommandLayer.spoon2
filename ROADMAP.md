@@ -81,7 +81,7 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
 
 #### The findings of the reviews
-done when: the jobs of the three batches are on `main`, and each of their points is under Done in [devdocs/reviews-2027-01-02.md](devdocs/reviews-2027-01-02.md)
+done when: the jobs of the three batches are on `main`, and each of their points is in `devdocs/log.md` and no longer in [devdocs/reviews-2027-01-02.md](devdocs/reviews-2027-01-02.md)
 The letters and numbers are those of that page. The owner said yes to the three batches (2027-01-02). The jobs of a batch run at the same time, each in a session with a branch, and the next batch starts from the joined state. Owner: "the fixes should be in proportion to the thing they fix".
 - [x] A1 to A16, B1 to B10: data, secrets, trust and search (0.179.0)
 - [ ] 1a, the engine: C1 to C5, C7, C8, C10, C12 to C15, D10, N2

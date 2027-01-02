@@ -2374,6 +2374,23 @@ Owner asked for reviews by several models, and then "fix a1 to a5" and all of pa
 - Only a sentence in the documentation: a placeholder in the code for `python3 -c`, `osascript -e` or `ssh`, the name of a used secret in `state.json`, Bitwarden's key in a variable, and links to VS Code's extension.
 - Left as it is: a value in a `case` inside `"$(…)"` of a task can run as code. A person has to write such a task first, and the fix was longer than the risk is large.
 - Not tried in Terminal.app: that a control character runs the rest of a line. It does in zsh.
+- Each point of the reviews, and its result:
+  - A1, `New Profile…` overwrites a profile whose name has an umlaut: fixed
+  - A2, An exported profile can contain tokens: fixed for settings; for the variables of tasks the text and a message tell you
+  - A3, The question before a project's task runs hides a part: fixed: all that runs is listed below Yes and No
+  - A4, `Copy Link` can open `shell.run` to every web page: fixed: refused, with the advice to make a task
+  - A5, A failure in the middle leaves half a profile: fixed
+  - A6, Import of a profile lists no command lines: fixed: listed below Yes and No
+  - A7, Invisible control characters in a file name could run a command in Terminal.app: fixed: refused with a message
+  - A8, Values are not quoted in scripts that are not `sh -c`: a sentence in the documentation
+  - A9, A value can run as code in a `case` inside `"$(…)"`: left as it is: very unlikely, and the fix was too large
+  - A10, The history keeps the service and account name of a secret: a sentence in the documentation
+  - A11, A copied secret stays on the clipboard: fixed: after 90 seconds
+  - A12, Bitwarden's session key is a variable: a sentence in the documentation
+  - A13, The VS Code extension for our bridge runs any command from any `vscode://` link: a warning in the documentation
+  - A14, A rename that changes only capitals can overwrite another file: fixed
+  - A15, `Git: Clone…` reads a text such as `--upload-pack=…` as an option: fixed
+  - A16, Small copies of your screenshots stay in a temporary folder: fixed
 
 ## [2027-01-02] done | Search and the order of rows after the review (owner: yes to all, 0.179.0)
 - Matching: both sides are prepared by `plainOf`, in every script, with the place of each letter kept. ß, æ and œ are two letters. й, ブ and 한 stay whole.
@@ -2384,6 +2401,17 @@ Owner asked for reviews by several models, and then "fix a1 to a5" and all of pa
 - Of several command prefixes the longest wins. A list's prefix still comes before a command's, as documented.
 - Built and taken out again, as each cost more than its fault (owner: "the fixes should be in proportion to the thing they fix"): a second search with fzf's signs as letters, a time limit of 10 s for a source, and a line in the log for rows with the same label and no id. A sentence in the documentation says what to do in each case.
 - Time for a key in Node with 10,000 rows and the ranker (median of 7, before and after): `r` 69 and 76 ms, `re` 28 and 39, `rep` 25 and 38, `repo` 23 and 28. Each answer of a search: 20 to 33 ms before, 0 to 2 ms after.
+- Each point of the reviews, and its result:
+  - B1, Hidden search words push a title down: fixed. `vsc` now has the "VS Code: …" commands before the app, until you pick the app once
+  - B2, The default search does not find titles in some scripts: fixed
+  - B3, `strasse` does not find "Straße": fixed
+  - B4, Nothing decides between equal matches: fixed
+  - B5, Every answer of a slow search sorts the whole list again: fixed: 0 to 2 ms for each answer
+  - B6, Rows of the last search stay if the new one does not answer: fixed: old rows go after half a second
+  - B7, One list that never answers switches the search for typing mistakes off: a sentence for authors in the documentation
+  - B8, `us$`, `!important` and `^caret` find nothing: a sentence in the documentation
+  - B9, Of two prefixes of commands the first one wins: fixed
+  - B10, Two rows with the same title and no id become one: a sentence in the documentation
 
 ## [2027-01-02] decision | The findings of the twelve reviews are in `devdocs/`
 Owner: "bring this document into devdocs. i.e. integrate it there". The points are in `devdocs/reviews-2027-01-02.md`; the three batches and the open questions are an item of the roadmap, as todos live only there.
