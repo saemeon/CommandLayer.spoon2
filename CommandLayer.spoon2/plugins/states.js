@@ -34,6 +34,7 @@ module.exports = (cl) => {
     return {
         name: "states", displayName: "States",
         description: "Shows what is on or off on this Mac as far as commands need it, such as a VPN or the source of a speaker, and switches it. Also shows which programs are there.",
+        categories: ["The Launcher"],
         panel,
     }
 }

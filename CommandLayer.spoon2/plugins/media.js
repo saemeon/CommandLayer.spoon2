@@ -21,6 +21,7 @@ module.exports = (cl) => {
     return {
         name: "media", displayName: "Media",
         description: "Plays, pauses and skips in the app that is playing, and changes or mutes the volume. Show Controls puts these on one panel.",
+        categories: ["The Mac"],
         commands: [
             command("playPause", "Play/Pause", "play", "PLAY"),
             command("nextTrack", "Next Track", "arrowtriangle.right.fill", "NEXT"),

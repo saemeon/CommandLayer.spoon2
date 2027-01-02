@@ -50,6 +50,7 @@ function plugin(cl) {
     return {
         name: "editor", displayName: "Editor",
         description: "Opens files and folders in the code editor that you choose, such as VS Code, Cursor, Zed or Sublime Text.",
+        categories: ["Developer Tools"],
         links: { "VS Code": "https://code.visualstudio.com", Cursor: "https://cursor.com", Zed: "https://zed.dev", "Sublime Text": "https://www.sublimetext.com" },
         configuration: {
             application: {

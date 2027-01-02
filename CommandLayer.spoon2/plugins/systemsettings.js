@@ -154,6 +154,7 @@ function plugin(cl) {
     return {
         name: "systemsettings", displayName: "System Settings",
         description: "Opens a page of macOS System Settings, or copies its link.",
+        categories: ["The Mac"],
         commands: [
             {
                 id: "systemsettings.openPane", title: "Open Pane", category: "System Settings", icon: { symbol: "gear" }, palette: false, args: { pane },

@@ -103,12 +103,13 @@ function plugin(cl) {
     return {
         name: "shortcuts", displayName: "Shortcuts",
         description: "Lists the shortcuts of Apple's Shortcuts app and runs the one you pick. Starts a Focus of macOS for a time, through a shortcut that you make and whose name starts with Focus, such as Focus Work.",
+        categories: ["Your Own Entries"],
         links: { Shortcuts: "https://support.apple.com/guide/shortcuts-mac/welcome/mac" },
         commands: [{
             id: "shortcuts.run", title: "Run", category: "Shortcuts", icon: { symbol: "play" },
             args: { shortcut: { kind: "shortcut", placeholder: "Run which shortcut?", empty: "No shortcuts" } }, run,
         }, {
-            id: "shortcuts.startFocus", title: "Start Focus…", category: "Shortcuts", keywords: ["do not disturb", "concentrate", "silence"], icon: { symbol: "moon" },
+            id: "shortcuts.startFocus", title: "Start Focus…", description: "Runs your shortcut for a Focus, for as long as you say.", category: "Shortcuts", keywords: ["do not disturb", "concentrate", "silence"], icon: { symbol: "moon" },
             args: {
                 focus: { pick: "shortcuts.focuses", placeholder: "Which Focus", empty: "Make a shortcut named “Focus Work” first, with the action Set Focus" },
                 length: { text: true, placeholder: "For how long, such as 45 or 1h 30m", validate: (text) => parseLength(text) === null ? NO_LENGTH : null },

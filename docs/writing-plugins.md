@@ -48,6 +48,8 @@ module.exports = (cl) => {
 - `"journal.folder"` in `settings.json` sets another folder.
 - A mistake in the plugin is shown in an alert.
 
+For the settings window, a plugin can also say what it is about and what it needs: `categories: ["Text"]`, `permissions: { Automation: "of Notes" }`, `privacy: "The text goes to example.com."`, and its `author` and `version`. All are optional.
+
 ## Actions on items
 
 A command becomes an action of an item when one of its arguments accepts the kind of the item. This one is under `cmd+k` on every file, whichever plugin found the file:
@@ -114,7 +116,7 @@ module.exports = (cl) => ({
 
 1. Save the file and run "Reload".
 2. A mistake in the declaration is in an alert, and later under "Show Problems".
-3. Errors while it runs are in Hammerspoon's console. The commands of the plugin [Developer Tools](reference.md#developer-tools) show the log, the value of each context key, and which source is slow.
+3. Errors while it runs are in Hammerspoon's console. The commands of the plugin [Developer Tools](plugins/developer.md) show the log, the value of each context key, and which source is slow.
 
 To test a plugin without Hammerspoon, work in a clone of the repository: `tests/fakehost.js` stands in for the Mac, and each file in `tests/` is an example.
 
@@ -145,7 +147,7 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 
 In your own plugin, call Hammerspoon as you do in `init.js`, such as `hs.application.frontmost()`. `cl` is for the launcher. The shipped plugins use `cl.host` in place of `hs`, only so that they can be tested without Hammerspoon.
 
-All of them, and most of `cl.host`, are in [`devdocs/design.md`](../devdocs/design.md#cl).
+All of them, and most of `cl.host`, are in [`devdocs/design.md`](plugin-reference.md#cl).
 
 ## Settings of a plugin
 
@@ -170,7 +172,7 @@ configuration: {
 },
 ```
 
-This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in [`devdocs/design.md`](../devdocs/design.md#settings-of-a-plugin).
+This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in [`devdocs/design.md`](plugin-reference.md#settings-of-a-plugin).
 
 ## What a command needs
 
@@ -195,7 +197,7 @@ All plugins share the names of context keys, so start yours with the name of the
 - `instant: true` is for a `get` that answers at once, without a promise. While such a key is false, the command says what it needs and comes last in the list.
 - For a value, write `"speakerSource == 'HDMI'"`. The key's command gets `HDMI` as its argument `value`.
 
-More is in [`devdocs/design.md`](../devdocs/design.md#what-a-command-requires).
+More is in [`devdocs/design.md`](plugin-reference.md#what-a-command-requires).
 
 ## What `run` gives back
 
@@ -255,7 +257,7 @@ module.exports = (cl) => {
 
 - `get` answers at once. To read the state from outside, such as from a device, give the panel a function `refresh`, and `every` for how many seconds until it reads again.
 - When the state changes by itself, call `cl.invalidate()`, and an open list shows it.
-- `type` is `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` or `from`. What each one takes is in [`devdocs/design.md`](../devdocs/design.md#panel).
+- `type` is `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` or `from`. What each one takes is in [`devdocs/design.md`](plugin-reference.md#panel).
 
 ## Asking for several values
 
@@ -287,7 +289,7 @@ run: () => { hs.spoons.KeyPanel.create({ title: "Tea", rows, theme: cl.theme() }
 - Ask for it each time you open something, so a change in the settings shows at once.
 - It is `{ extends, colors }`. `extends` is the name of a theme, a theme itself, or `{ dark, light }`. `colors` has only the colours that the person set.
 - The Spoon finds the theme by its name, and picks dark or light. A name that it does not know makes it throw: catch that, tell the person with `cl.alert`, and go on without `theme`.
-- A [presenter](../devdocs/design.md#presenter) gets the same as `view.theme`.
+- A [presenter](plugin-reference.md#presenter) gets the same as `view.theme`.
 - It is there without RichChooser, the Spoon that draws the list, too.
 
 ## A matcher for what you say
@@ -463,4 +465,4 @@ An agent can also run the commands of the launcher: see [From the command line a
 
 ## More
 
-The fields are described in [`devdocs/design.md`](../devdocs/design.md#reference). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.
+The fields are described in [`devdocs/design.md`](plugin-reference.md). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.

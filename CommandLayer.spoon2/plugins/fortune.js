@@ -5,6 +5,7 @@
 module.exports = (cl) => ({
     name: "fortune", displayName: "Fortune",
     description: "Shows a short random saying from the program fortune.",
+    categories: ["Your Own Entries"],
     links: { fortune: "https://github.com/shlomif/fortune-mod" },
     requires: ["fortuneInstalled"],
     context: { fortuneInstalled: { title: "fortune", instant: true, get: () => cl.host.hasProgram("fortune"), hint: "brew install fortune" } },

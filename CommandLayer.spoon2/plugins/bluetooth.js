@@ -40,6 +40,7 @@ module.exports = (cl) => {
     return {
         name: "bluetooth", displayName: "Bluetooth",
         description: "Lists the Bluetooth devices that are paired with this Mac, such as headphones. Pick one to connect it, or to disconnect it when it is connected. Pair new devices in System Settings.",
+        categories: ["The Mac"],
         commands: [
             command("toggle", "Connect or Disconnect…", "antenna.radiowaves.left.and.right", (device) => change(device, !isConnected(device))),
             command("connect", "Connect…", "antenna.radiowaves.left.and.right", (device) => change(device, true), { when: "!connected" }),

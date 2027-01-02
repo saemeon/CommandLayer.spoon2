@@ -24,6 +24,9 @@ module.exports = (cl) => {
     return {
         name: "ai", displayName: "AI",
         description: "Asks an AI about the selected text, or what you type. You choose the service: Claude, ChatGPT, Gemini or Perplexity.",
+        categories: ["AI"],
+        permissions: { "Control of Other Apps": "to read the selected text" },
+        privacy: "Your question and the selected text go to the service that you choose.",
         configuration: {
             service: {
                 type: "string", default: "claude", enum: Object.keys(SERVICES), enumItemLabels: Object.values(SERVICES),
@@ -37,7 +40,7 @@ module.exports = (cl) => {
         },
         commands: [
             {
-                id: "ai.askAboutText", title: "Ask about Selected Text…", category: "AI", icon: { symbol: "sparkles" },
+                id: "ai.askAboutText", title: "Ask about Selected Text…", description: "Asks about the selected text, with one of your questions or a new one.", category: "AI", icon: { symbol: "sparkles" },
                 args: {
                     item: { kind: "text", current: "wholeSelectedText", preferCurrent: true, optional: true },
                     prompt: { options: () => [...cl.setting("prompts"), OTHER], placeholder: "What about this text" },
@@ -45,7 +48,7 @@ module.exports = (cl) => {
                 run: askAboutText,
             },
             {
-                id: "ai.ask", title: "Ask ${query}", category: "AI", icon: { symbol: "sparkles" },
+                id: "ai.ask", title: "Ask ${query}", description: "Asks the service that you chose.", category: "AI", icon: { symbol: "sparkles" },
                 args: { query: { text: true, placeholder: "Ask an AI" } }, run: ({ query, service }) => ask(query, service),
             },
         ],

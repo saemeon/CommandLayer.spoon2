@@ -5,6 +5,17 @@ Decisions, done items and findings, newest last. Format:
 The Lua launcher's log is in `CommandLayer.spoon`, `devdocs/log.md`; its decisions hold here
 unless an entry below revisits them.
 
+## [2027-01-02] done | A page for each plugin (0.158.0)
+
+- `docs/plugins/<name>.md` for the 111 shipped plugins and `docs/spoons/<name>.md` for ten Spoons. `tools/generate-pages.js` makes them, and keeps what is between two marks: how to use a plugin, and at the end what it gives to keys and other plugins.
+- The longer text and the examples are this part of the page and not fields of the plugin, which the plan had: a text of several paragraphs with tables is easier to write in Markdown, and the launcher does not need it.
+- New fields: `categories`, `permissions`, `privacy`, `author`, `version`, and a `description` for a command. Only a command whose title does not say enough has one.
+- What the Spoons say about themselves is kept in `tools/spoons.json`, written by `npm run reference` when Spoons2 is beside this repository. So the website is built without it, and a new version there breaks no test here.
+- The website has an overview with a card for each plugin and Spoon, after Raycast's store: what it does, author, version, number of commands, what it needs, with a search and the categories as buttons. Not taken: downloads and Install (owner, 2027-01-02).
+- No sorting of plugins into "gives access" and "about a topic" (owner: "Without the split").
+- The texts about one plugin left `docs/using.md` and `docs/configuration.md`. The contract left `devdocs/design.md` for `docs/plugin-reference.md`, and `docs/plugins.md` is `docs/writing-plugins.md`.
+- The examples in the documents outside the two guides are now loaded by the tests too.
+
 ## [2026-12-28] decision | A new kernel for Hammerspoon 2, not a port
 Hammerspoon 2 is JavaScript on JavaScriptCore and loads no Lua. The Lua launcher had about
 8,000 lines of kernel; 1,845 of them were settings, schema, JSONC writing and profiles, and

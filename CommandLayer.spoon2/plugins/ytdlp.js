@@ -19,6 +19,8 @@ module.exports = (cl) => {
     return {
         name: "ytdlp", displayName: "yt-dlp",
         description: "Downloads the video of the page in front, or only its sound. yt-dlp does it in the terminal and knows thousands of sites. Your own yt-dlp settings apply too.",
+        categories: ["Web"],
+        privacy: "yt-dlp asks the website of the video.",
         links: { "yt-dlp": "https://github.com/yt-dlp/yt-dlp" },
         requires: ["ytdlpInstalled"],
         configuration: {

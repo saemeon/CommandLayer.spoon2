@@ -54,6 +54,7 @@ module.exports = (cl) => {
     return {
         name: "collection", displayName: "Collection",
         description: "Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads.",
+        categories: ["Files and Folders"],
         commands: [
             {
                 // Back to the list, to take the next one.

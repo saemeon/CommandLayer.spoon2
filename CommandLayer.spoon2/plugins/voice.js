@@ -164,6 +164,9 @@ module.exports = (cl) => {
     return {
         name: "voice", displayName: "Voice",
         description: "Runs a command that you say, or writes what you dictate into the app in front. Hold ctrl+alt+v, speak and let go; escape stops it. Give Dictate a key of its own. Needs the Spoon VoiceInput and the microphone. Your voice stays on this Mac.",
+        categories: ["The Launcher"],
+        permissions: { Microphone: "to hear you", "Control of Other Apps": "to paste what you dictate" },
+        privacy: "Nothing. Your voice stays on this Mac.",
         links: { VoiceInput: "https://github.com/saemeon/Spoons2#voiceinput" },
         requires: ["voiceInputLoaded"],
         context: { voiceInputLoaded: {
@@ -182,11 +185,11 @@ module.exports = (cl) => {
             matchers: { category: "Voice", type: "array", items: { type: "string", format: "command" }, default: ["voice.matchName", "voice.matchList", "voice.matchPrefix", "fm.match"], description: "The commands that find what you meant, asked in this order until one finds something: a name, a row of a list such as a project, a prefix with a text, and Apple's language model if it is switched on. When none does, the search opens." },
         },
         commands: [{
-            id: "voice.search", title: "Speak a Command", category: "Voice", keywords: ["speech", "microphone"], icon: { symbol: "mic" },
+            id: "voice.search", title: "Speak a Command", description: "Listens, and runs what you say.", category: "Voice", keywords: ["speech", "microphone"], icon: { symbol: "mic" },
             run: press(listen), released: release,
         },
         {
-            id: "voice.dictate", title: "Dictate", category: "Voice", keywords: ["speech", "microphone", "write"], icon: { symbol: "mic" },
+            id: "voice.dictate", title: "Dictate", description: "Writes what you say into the app in front.", category: "Voice", keywords: ["speech", "microphone", "write"], icon: { symbol: "mic" },
             run: press(dictate), released: release,
         },
         { id: "voice.matchName", title: "Find a Name in What Was Said", palette: false, after: "stay", run: (said, ctx) => spoken.matchName(cl, said, ctx) },

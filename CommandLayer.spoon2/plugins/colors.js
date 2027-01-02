@@ -142,6 +142,7 @@ function plugin(cl) {
     return {
         name: "colors", displayName: "Colors",
         description: "Writes a colour that you type, such as #ff8800 or rgb(255, 136, 0), as HEX, RGB, HSL and OKLCH, and copies the one you pick. Also takes the colour you copied, and gives the contrast of two colours.",
+        categories: ["Answers and Dates"],
         commands: [{
             id: "colors.copy", title: "Copy", category: "Colors", icon: { symbol: "doc.on.doc" }, palette: false, args: { color: { kind: "color" } },
             run: ({ color }) => cl.executeCommand("system.copy", { text: color.id ?? color }),

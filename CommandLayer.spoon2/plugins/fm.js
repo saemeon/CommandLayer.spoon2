@@ -55,6 +55,8 @@ module.exports = Object.assign((cl) => {
     return {
         name: "fm", displayName: "Do What I Say",
         description: "Runs the command that you describe in your own words, such as make it darker. Apple's language model on this Mac finds it. You see the command before it runs. Nothing leaves this Mac.",
+        categories: ["AI", "The Launcher"],
+        privacy: "Nothing. Apple's language model on this Mac does the work.",
         links: { "Apple's language model": "https://developer.apple.com/documentation/foundationmodels" },
         requires: ["fmInstalled"],
         context: { fmInstalled: { title: "Apple's language model", instant: true, get: () => cl.host.hasProgram("fm"), hint: "It comes with macOS 27 and needs Apple Intelligence. Accept its terms once with sudo fm license." } },

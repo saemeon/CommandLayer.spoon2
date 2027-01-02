@@ -188,6 +188,8 @@ function plugin(cl) {
     return {
         name: "git", displayName: "Git",
         description: "Runs git on a repository you pick: clone, pull, push and sync, and the work with branches and stashes. Asks before it pushes or deletes.",
+        categories: ["Developer Tools"],
+        privacy: "Clone, pull, push and sync talk to the server of the repository.",
         links: { git: "https://git-scm.com", gh: "https://cli.github.com" },
         configuration: {
             cloneRoots: { type: "array", items: { type: "string" }, default: [], description: "Folders offered to clone into; ~ is your home folder." },

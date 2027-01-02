@@ -378,6 +378,8 @@ function plugin(cl) {
     return {
         name: "windows", displayName: "Windows",
         description: "Goes to an open window. Moves and resizes the window in front: halves, thirds, fourths, sixths, full screen, next screen or your own layouts, and puts it back. Saves where all windows are, and restores it. Needs the permission to control other apps.",
+        categories: ["Apps and Windows"],
+        permissions: { "Control of Other Apps": "to move windows and go to one" },
         configuration: {
             source: {
                 type: "string", default: "recent", enum: ["recent", "ordered", "visible", "all"],
@@ -416,13 +418,13 @@ function plugin(cl) {
             command("moveToNextScreen", "Move to Next Screen", moveToNextScreen, { symbol: "display.2" }),
             command("restore", "Restore", restore, { symbol: "arrow.uturn.backward", keywords: ["undo", "previous", "size"] }),
             {
-                id: "windows.saveArrangement", title: "Save Arrangement ${query}", category: "Window", keywords: ["layout", "all windows"], icon: { symbol: "square.and.arrow.down" },
+                id: "windows.saveArrangement", title: "Save Arrangement ${query}", description: "Saves where all windows are, under a name.", category: "Window", keywords: ["layout", "all windows"], icon: { symbol: "square.and.arrow.down" },
                 args: { name: { text: true, placeholder: "Name for the windows as they are now", validate: (text) => text.trim() ? undefined : "Type a name" } },
                 confirm: ({ name }) => findArrangement(name) ? `Replace the arrangement ${findArrangement(name).name}?` : null,
                 run: ({ name }) => saveArrangement(name),
             },
             {
-                id: "windows.restoreArrangement", title: "Restore Arrangement…", category: "Window", keywords: ["layout", "all windows"], icon: { symbol: "rectangle.3.group" },
+                id: "windows.restoreArrangement", title: "Restore Arrangement…", description: "Puts all windows back.", category: "Window", keywords: ["layout", "all windows"], icon: { symbol: "rectangle.3.group" },
                 args: { arrangement: whichArrangement }, run: ({ arrangement }) => restoreArrangement(nameOf(arrangement)),
             },
             {

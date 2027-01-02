@@ -32,6 +32,8 @@ module.exports = (cl) => {
     return {
         name: "context", displayName: "Context",
         description: "Lists what you can do with what is in front of you: the files selected in Finder, the web page, the selected text, the open document and the window. Press cmd+. in the launcher to open it.",
+        categories: ["The Launcher"],
+        permissions: { "Control of Other Apps": "to read the selected text and the open document" },
         sources: { context: { mode: "list", pickers: ["context"], rows } },
         pickers: [{ name: "context", description: "What you are working on now: the Finder selection, the web page, the selected text, the open document and the window, with the actions for each.", title: "Context", prefix: "context ", placeholder: "Actions for what is in front", empty: "Nothing in front", order: "given" }],
         keybindings: [{ key: "cmd+.", command: "quickOpen", args: { query: "context " } }],

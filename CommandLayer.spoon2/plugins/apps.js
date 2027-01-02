@@ -153,6 +153,7 @@ function plugin(cl) {
     return {
         name: "apps", displayName: "Applications",
         description: "Finds your installed applications with Spotlight, and opens one or switches to it. Press cmd+k to hide, quit, force quit or restart one, or to show it in Finder.",
+        categories: ["Apps and Windows"],
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             searchPaths: {
@@ -176,7 +177,7 @@ function plugin(cl) {
                 run: ({ app: apps }) => { for (const app of apps) cl.host.applications.hide(app.id) },
             },
             {
-                id: "apps.toggle", title: "Toggle", category: "App", icon: { symbol: "app" }, palette: false, args: { app: { kind: "app" } },
+                id: "apps.toggle", title: "Toggle", description: "Opens the app, or hides it when it is in front.", category: "App", icon: { symbol: "app" }, palette: false, args: { app: { kind: "app" } },
                 run: (args, ctx) => {
                     const { app } = args
                     if (!isRunning(ctx, app)) return open(args)
@@ -185,12 +186,12 @@ function plugin(cl) {
                 },
             },
             {
-                id: "apps.restart", title: "Restart", category: "App", icon: { symbol: "arrow.clockwise" }, args: { app: current },
+                id: "apps.restart", title: "Restart", description: "Quits the app and opens it again.", category: "App", icon: { symbol: "arrow.clockwise" }, args: { app: current },
                 confirm: ({ app }) => cl.setting("confirmQuit") ? `Restart ${app.label}?` : null,
                 run: restart,
             },
             {
-                id: "apps.forceQuit", title: "Force Quit", category: "App", icon: { symbol: "xmark.octagon" }, args: { app: { ...current, canPickMany: true } },
+                id: "apps.forceQuit", title: "Force Quit", description: "Ends the app without asking it. What is not saved is lost.", category: "App", icon: { symbol: "xmark.octagon" }, args: { app: { ...current, canPickMany: true } },
                 confirm: ({ app: apps }) => `Force quit ${several(apps)}? Anything unsaved in ${apps.length > 1 ? "them" : "it"} is lost.`,
                 run: ({ app: apps }) => { for (const app of apps) if (!cl.host.applications.forceQuit(app.id)) cl.alert(`Could not force ${app.label} to quit`) },
             },

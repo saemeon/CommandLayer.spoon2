@@ -113,6 +113,7 @@ function plugin(cl) {
     return {
         name: "vpn", displayName: TITLE,
         description: "Connects and disconnects the VPNs of this Mac, those of apps too. IKEv2 connections made in System Settings are missing, as macOS does not let other programs control them.",
+        categories: ["The Mac"],
         commands: [
             command("toggle", "Connect or Disconnect…", "network", (connection) => change(connection)),
             command("connect", "Connect…", "network", (connection) => change(connection, true), { when: "!connected" }),

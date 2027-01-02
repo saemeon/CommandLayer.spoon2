@@ -33,6 +33,7 @@ module.exports = (cl) => {
     return {
         name: "richchooser", displayName: "RichChooser",
         description: "Draws the list with headings, the letters that match, and the colours of a theme. Needs the Spoon RichChooser; without it the list is plain. Here you also choose the sizes and what a row shows.",
+        categories: ["The Launcher"],
         links: { RichChooser: "https://github.com/saemeon/Spoons2#richchooser" },
         requires: ["richChooserLoaded"],
         context: {

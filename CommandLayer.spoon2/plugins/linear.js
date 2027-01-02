@@ -50,6 +50,8 @@ module.exports = (cl) => {
     return {
         name: "linear", displayName: "Linear",
         description: "Lists the open issues that are assigned to you in Linear, and finds any issue by its text. Opens one, or copies its ID, link or branch name. Needs an API key that you make in Linear, and changes nothing there.",
+        categories: ["Work with Others"],
+        privacy: "Your token and what you search for go to Linear.",
         links: { Linear: "https://linear.app" },
         configurationDefaults: { "linear.enabled": false },
         configuration: { token: { type: "string", secret: true, description: "Your personal API key, with the permission Read. Make one at linear.app/settings/account/security." } },

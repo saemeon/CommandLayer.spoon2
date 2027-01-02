@@ -245,6 +245,9 @@ function plugin(cl) {
     return {
         name: "maccy", displayName: "Maccy",
         description: "Lists what you copied before, and pastes it again. The app Maccy keeps the copies, and the launcher only reads them: macOS asks whether Hammerspoon may read Maccy's data. Opens Maccy's own window too.",
+        categories: ["Text"],
+        permissions: { "Control of Other Apps": "to paste", "Data from Other Apps": "to read what Maccy keeps" },
+        privacy: "Nothing.",
         links: { Maccy: "https://maccy.app" },
         requires: ["maccyInstalled"],
         configuration: {

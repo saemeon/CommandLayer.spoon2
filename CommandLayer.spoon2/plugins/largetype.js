@@ -15,6 +15,8 @@ module.exports = (cl) => {
     return {
         name: "largetype", displayName: "Large Type",
         description: "Shows the selected text, or what you type, in large letters across the screen, such as a phone number or a code. A click or escape takes it away.",
+        categories: ["Text"],
+        permissions: { "Control of Other Apps": "to read the selected text" },
         commands: [
             {
                 id: "largetype.show", title: "Show in Large Type", category: "Large Type", keywords: ["big", "zoom"], icon: { symbol: "textformat.size" },

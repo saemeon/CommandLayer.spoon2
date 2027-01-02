@@ -137,6 +137,7 @@ function plugin(cl) {
     return {
         name: "video", displayName: "Video",
         description: "Makes a GIF of a video, or makes a video smaller. Select videos in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
+        categories: ["Files and Folders"],
         links: { ffmpeg: "https://ffmpeg.org" },
         requires: ["ffmpegInstalled"],
         configuration: {

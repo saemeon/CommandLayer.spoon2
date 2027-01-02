@@ -35,6 +35,8 @@ module.exports = (cl) => {
     return {
         name: "myip", displayName: "My IP",
         description: "Copies the IP address of this Mac: the one in your own network, or the public one. For the public one it asks the website ipify, and only when you pick that command.",
+        categories: ["The Mac"],
+        privacy: "Nothing, but for the public address: then the website in `myip.service` is asked, and it sees that address.",
         links: { ipify: "https://www.ipify.org" },
         configuration: {
             service: { type: "string", format: "uri", pattern: "^https://", patternErrorMessage: "starts with https://", default: "https://api.ipify.org", description: "The address that is asked for the public IP address. It has to answer with the IP address and nothing else." },

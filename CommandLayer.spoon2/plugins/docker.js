@@ -85,6 +85,7 @@ function plugin(cl) {
     return {
         name: "docker", displayName: TITLE,
         description: "Lists your Docker containers, the running ones first. Starts, stops and removes one, shows its logs, opens a shell in it or its page in the browser.",
+        categories: ["Developer Tools"],
         links: { Docker: "https://docs.docker.com" },
         requires: ["dockerInstalled"],
         commands: [

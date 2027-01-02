@@ -36,6 +36,8 @@ module.exports = (cl) => {
     return {
         name: "filedialog", displayName: "Open and Save Dialogs",
         description: "Experimental. With an Open or Save dialog in front, pick a folder in the launcher, and the dialog goes there. Needs the permission to control other apps.",
+        categories: ["Files and Folders"],
+        permissions: { "Control of Other Apps": "to lead the dialog to a folder" },
         configurationDefaults: { "filedialog.enabled": false },
         commands: [{
             id: "filedialog.goTo", title: "Go to Folder in Dialog…", category: "File", keywords: ["open", "save", "panel", "choose"], icon: { symbol: "folder" },

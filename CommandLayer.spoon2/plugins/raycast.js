@@ -95,6 +95,7 @@ function plugin(cl) {
     return {
         name: "raycast", displayName: "Raycast",
         description: "Runs the Raycast commands that you list in the settings, and the script commands in your folders.",
+        categories: ["Your Own Entries"],
         links: { Raycast: "https://www.raycast.com" },
         requires: ["raycastInstalled"],
         configuration: {

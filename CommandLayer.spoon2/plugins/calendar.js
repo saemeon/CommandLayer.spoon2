@@ -212,6 +212,9 @@ function plugin(cl) {
     return {
         name: "calendar", displayName: "Calendar",
         description: "Lists your next events and joins the video call of one. The event about to start is on top of the first list. Makes an event or a reminder from one line, lists and completes reminders, and copies when you are free. macOS asks you to allow it.",
+        categories: ["Answers and Dates"],
+        permissions: { Calendars: "for your events", Reminders: "to list, add and complete reminders", Automation: "of Calendar, to show an event there" },
+        privacy: "Nothing. Your calendar's own account syncs as always.",
         configuration: {
             days: { type: "integer", default: 2, minimum: 1, maximum: MOST_DAYS, description: "How many days are listed, today included." },
             showNext: { type: "boolean", default: true, description: "Shows an event that runs or starts in the next 15 minutes on top of the first list, while nothing is typed." },
@@ -230,12 +233,12 @@ function plugin(cl) {
                     title: "Show in Calendar", script: `tell application "Calendar"\nactivate\nview calendar at ((current date) + (${Math.round((event.start - cl.host.now()) / 1000)}))\nend tell`,
                 }),
             },
-            { id: "calendar.joinNext", title: "Join Next Meeting", category: "Calendar", keywords: ["video", "call"], icon: { symbol: "video.fill" }, run: joinNext },
+            { id: "calendar.joinNext", title: "Join Next Meeting", description: "Opens the video call whose start is nearest.", category: "Calendar", keywords: ["video", "call"], icon: { symbol: "video.fill" }, run: joinNext },
             { id: "calendar.addReminder", title: "Add Reminder ${query}", category: "Calendar", keywords: ["new"], icon: { symbol: "checklist" }, args: { text: { text: true, placeholder: "Call Anna at 15:30" } }, run: remind },
             // The list shows what was understood, which a question for a text cannot.
-            { id: "calendar.newEvent", title: "New Event…", category: "Calendar", keywords: ["new"], icon: { symbol: "plus.circle" }, run: () => cl.executeCommand("quickOpen", { picker: "newEvent" }) },
+            { id: "calendar.newEvent", title: "New Event…", description: "Makes an event from one line.", category: "Calendar", keywords: ["new"], icon: { symbol: "plus.circle" }, run: () => cl.executeCommand("quickOpen", { picker: "newEvent" }) },
             { id: "calendar.addEvent", run: addEvent },
-            { id: "calendar.copyFreeTimes", title: "Copy When I Am Free", category: "Calendar", keywords: ["availability", "free times", "slots"], icon: { symbol: "calendar.badge.clock" }, run: copyFreeTimes },
+            { id: "calendar.copyFreeTimes", title: "Copy When I Am Free", description: "Copies your free times of the next days as text for an email.", category: "Calendar", keywords: ["availability", "free times", "slots"], icon: { symbol: "calendar.badge.clock" }, run: copyFreeTimes },
             { id: "calendar.completeReminder", title: "Complete Reminder", category: "Calendar", icon: { symbol: "checkmark.circle" }, palette: false, after: "back", args: { reminder: { kind: "reminder", pick: "calendar.reminders" } }, run: complete },
             { id: "calendar.allowReminders", run: () => cl.host.permissions.request("reminders") },
             { id: "calendar.allowAccess", run: () => cl.host.permissions.request("calendars") },

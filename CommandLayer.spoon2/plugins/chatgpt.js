@@ -9,6 +9,8 @@ const PAGE = "https://chatgpt.com/"
 module.exports = (cl) => ({
     name: "chatgpt", displayName: "ChatGPT",
     description: "Asks ChatGPT what you type, or what AI asks about a selected text. The question opens in the browser, and stays in the browser's history.",
+    categories: ["AI"],
+    privacy: "Your question goes to OpenAI, in the address of the page.",
     links: { ChatGPT: PAGE },
     commands: [askCommand({ name: "chatgpt", displayName: "ChatGPT", ask: askInBrowser(cl, { displayName: "ChatGPT", page: PAGE, address: `${PAGE}?q=` }) })],
 })

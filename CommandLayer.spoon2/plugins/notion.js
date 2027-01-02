@@ -49,6 +49,8 @@ function plugin(cl) {
     return {
         name: "notion", displayName: "Notion",
         description: "Finds the pages and databases of your Notion by title and opens them. Without a text it lists what was edited last. Needs a token that you make in Notion, sees only the pages that you share with it there, and changes nothing.",
+        categories: ["Work with Others"],
+        privacy: "Your token and what you search for go to Notion.",
         links: { Notion: "https://www.notion.com" },
         configurationDefaults: { "notion.enabled": false },
         configuration: {

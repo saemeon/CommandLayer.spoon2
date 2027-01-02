@@ -5,6 +5,7 @@
 module.exports = (cl) => ({
     name: "hammerspoon", displayName: "Hammerspoon",
     description: "Reloads Hammerspoon, and opens its console, its settings and the folder with its files.",
+    categories: ["Your Own Entries"],
     links: { Hammerspoon: "https://github.com/Hammerspoon/hammerspoon2" },
     commands: [
         {

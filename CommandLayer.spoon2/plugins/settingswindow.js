@@ -421,6 +421,7 @@ function plugin(cl) {
     return {
         name: "settingswindow", displayName: "Settings Window",
         description: "A window with every setting, list and key. It writes your changes to settings.json and keybindings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
+        categories: ["The Launcher"],
         needed: true,
         links: {
             Changelog: "https://github.com/saemeon/CommandLayer.spoon2/releases",
@@ -431,7 +432,7 @@ function plugin(cl) {
             id: "settingswindow.open", title: "Open Settings", category: "Preferences", icon: { symbol: "gearshape" },
             run: open,
         }, {
-            id: "settingswindow.setKeybinding", title: "Set Keybinding…", category: "Preferences", icon: { symbol: "keyboard" }, palette: false,
+            id: "settingswindow.setKeybinding", title: "Set Keybinding…", description: "Opens the settings window at the keys of the row.", category: "Preferences", icon: { symbol: "keyboard" }, palette: false,
             args: { row: { when: "canHaveKeybinding" } },
             run: ({ row }) => {
                 target = { what: whatRuns(cl, row), label: row.label }

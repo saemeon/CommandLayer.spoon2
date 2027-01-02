@@ -66,6 +66,7 @@ function plugin(cl) {
     return {
         name: "welcome", displayName: "Welcome",
         description: "The start page. Shows the permissions macOS has given, the programs that are missing and the plugins you can switch on. It opens by itself once, on the very first start.",
+        categories: ["The Launcher"],
         commands: [{ id: "welcome.open", title: "Welcome", category: "Help", icon: { symbol: "house" }, run: open }],
         dispose() {
             disposed = true

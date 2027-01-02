@@ -48,6 +48,8 @@ module.exports = (cl) => {
     return {
         name: "snippets", displayName: "Snippets",
         description: "Pastes texts that you keep in the settings, with the date, the copied text or your answers filled in, and the texts of the Spoon Snippets.",
+        categories: ["Text", "Your Own Entries"],
+        permissions: { "Control of Other Apps": "to paste" },
         links: { "Spoon Snippets": "https://github.com/treyg/hs2-spoons" },
         configuration: {
             snippets: {

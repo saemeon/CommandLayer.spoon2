@@ -22,6 +22,7 @@ module.exports = (cl) => {
     return {
         name: "workbench", displayName: "Launcher",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
+        categories: ["The Launcher"],
         needed: true,
         typedKind: "text",
         configurationDefaults: { "quickOpen.defaultPicker": "root" },
@@ -43,11 +44,11 @@ module.exports = (cl) => {
                 run: () => cl.host.restart(),
             },
             {
-                id: "workbench.clearSearchHistory", title: "Clear Search History", category: "Command Layer", icon: { symbol: "trash" },
+                id: "workbench.clearSearchHistory", title: "Clear Search History", description: "Forgets the texts you typed.", category: "Command Layer", icon: { symbol: "trash" },
                 run: () => cl.executeCommand("quickOpen.clearInputHistory"),
             },
             {
-                id: "workbench.showProblems", title: "Show Problems", category: "Command Layer", keywords: ["errors", "warnings"], icon: { symbol: "exclamationmark.triangle" },
+                id: "workbench.showProblems", title: "Show Problems", description: "Lists the mistakes in your files.", category: "Command Layer", keywords: ["errors", "warnings"], icon: { symbol: "exclamationmark.triangle" },
                 run: () => {
                     const problems = cl.getProblems()
                     cl.alert(problems.length

@@ -75,6 +75,7 @@ function plugin(cl) {
     return {
         name: "calculator", displayName: "Calculator",
         description: "Works out a sum as you type it, such as 12*7, 80 + 20%, 20% of 80, sqrt(2), ln(10) or sin(1), with angles in radians. The sum is done by bc. Pick the row to copy the result.",
+        categories: ["Answers and Dates"],
         links: { bc: "https://github.com/gavinhoward/bc" },
         commands: [{
             id: "calculator.copy", title: "Copy", category: "Calculator", icon: { symbol: "doc.on.doc" }, palette: false,

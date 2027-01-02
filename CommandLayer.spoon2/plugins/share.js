@@ -38,6 +38,8 @@ module.exports = (cl) => {
     return {
         name: "share", displayName: "Share",
         description: "Sends the files selected in Finder, a link or the selected text, with AirDrop or as a new email. macOS's own window opens, and you check it there and send it.",
+        categories: ["Work with Others"],
+        privacy: "What you share goes to the person or device that you choose in macOS's window.",
         configuration: {
             mails: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "to"], properties: {
                 title: { type: "string", description: "The name of the row, such as Send Mail to Work." },

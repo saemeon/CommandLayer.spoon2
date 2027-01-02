@@ -54,6 +54,9 @@ module.exports = (cl) => {
     return {
         name: "selection", displayName: "Selected Text",
         description: "Uses the text that is selected in any app: looks it up, searches the web for it, copies it or adds it to what you copied. Look Up opens the Dictionary app.",
+        categories: ["Text"],
+        permissions: { "Control of Other Apps": "to read the selected text" },
+        privacy: "Search the Web sends the selected text to your search engine. The other commands send nothing.",
         links: { Dictionary: "https://support.apple.com/guide/dictionary/welcome/mac" },
         configuration: {
             appendSeparator: { type: "string", default: "\n\n", editPresentation: "multilineText", description: "What Append to Clipboard puts between two texts. A blank line at first." },
@@ -65,7 +68,7 @@ module.exports = (cl) => {
                 cl.executeCommand("browser.searchWeb", { query: text.trim() })),
             command("copy", "Copy", "doc.on.doc", (text) => cl.executeCommand("system.copy", { text }), "wholeSelectedText"),
             {
-                id: "selection.appendToClipboard", title: "Append to Clipboard", category: "Selection", keywords: ["add", "collect", "quote", "copy"], icon: { symbol: "doc.on.clipboard" },
+                id: "selection.appendToClipboard", title: "Append to Clipboard", description: "Adds the selected text to what you copied.", category: "Selection", keywords: ["add", "collect", "quote", "copy"], icon: { symbol: "doc.on.clipboard" },
                 // Only the selection: the text of another row can be a part of what it stands for.
                 args: { item: { kind: "text", when: "id == 'selectedText'", current: "wholeSelectedText", preferCurrent: true, optional: true } },
                 run: append,

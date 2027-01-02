@@ -82,13 +82,14 @@ function plugin(cl) {
     return {
         name: "sips", displayName: "Images",
         description: "Resizes, converts and rotates images with macOS's sips. Select them in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
+        categories: ["Files and Folders"],
         links: { sips: "https://ss64.com/mac/sips.html" },
         configuration: {
             sizes: { type: "array", items: { type: "integer", minimum: 1, maximum: LARGEST }, default: [640, 1280, 1920, 2560], description: "The sizes that Resize Image offers, in pixels of the longer side. You can type any other." },
         },
         commands: [
             {
-                id: "sips.resize", title: "Resize Image…", category: "Images", keywords: ["picture", "photo", "scale", "smaller"], icon: { symbol: "arrow.down.right.and.arrow.up.left" },
+                id: "sips.resize", title: "Resize Image…", description: "Makes a new file with the longer side you choose.", category: "Images", keywords: ["picture", "photo", "scale", "smaller"], icon: { symbol: "arrow.down.right.and.arrow.up.left" },
                 args: {
                     picture,
                     size: {

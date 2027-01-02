@@ -51,6 +51,7 @@ table.commands-of th:nth-child(6) { width: 80px; }
 .icon { flex: none; width: 18px; height: 18px; }
 kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
 nav button.inside { padding-left: 24px; }
+nav .category { padding: 10px 10px 2px 24px; font-size: 11px; color: var(--soft); }
 .info { position: relative; margin-left: 4px; color: var(--soft); cursor: default; }
 .tip { display: none; position: absolute; z-index: 2; top: 22px; left: -60px; width: 230px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: Canvas; color: CanvasText; box-shadow: 0 4px 16px rgb(0 0 0 / .3); font-weight: 400; white-space: normal; }
 .info:hover .tip, .info:focus .tip { display: block; }
@@ -865,6 +866,13 @@ function withRelated(group, groups) {
 
 const settingsOf = (group) => [el("h2", { style: "margin:14px 0 4px 17px" }, group.title), ...group.items.map(settingItem)]
 
+// The entries of the plugins under the first of their categories, each with a heading. Your own plugins may name none.
+function byCategory(entries) {
+    const categories = new Map()
+    for (const { category, button } of entries.filter(({ button }) => button)) categories.set(category, [...(categories.get(category) ?? []), button])
+    return [...categories].sort(([a], [b]) => Number(a === "") - Number(b === "") || a.localeCompare(b))
+}
+
 // The page of a plugin: what it is and its switch on top, then its settings, lists and keys.
 // A text with the names that the plugin has an address for as links, each where it is first.
 function linked(text, { name, links }) {
@@ -902,7 +910,9 @@ function pluginPage(group) {
     const lists = state.lists.filter((list) => list.plugin === group.id && !list.parent)
     const set = (value) => change({ do: "set", key: toggle.key, value: value === toggle.default ? null : value })
     return [el("div", { className: "inset" }, ...pageHead(group.title, about && linked(about.description, about), toggle ? control(toggle, set) : null),
-        ...(about?.requires ?? []).map((each) => requirement(about, each))),
+        ...(about?.requires ?? []).map((each) => requirement(about, each)),
+        ...Object.entries(about?.permissions ?? {}).map(([name, what]) => el("p", { className: "about" }, "Needs ", el("b", {}, name), ` ${what}`)),
+        ...(about?.privacy ? [el("p", { className: "about" }, el("b", {}, "What leaves this Mac: "), about.privacy.replace(/`/g, ""))] : [])),
         ...group.items.filter((item) => item.key !== toggle?.key && item.key !== THINGS[group.id]?.off).map(settingItem),
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
             ...(list.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
@@ -988,21 +998,22 @@ function draw() {
     const count = [...changed, ...changedLists].flatMap((each) => each.items).length + changedKeys.length
     const entry = (id, text, note = "", off = false) => hits.has(id) || matches(text, note, id) ? el("button", { className: off ? "off" : "", "aria-current": String(!typed.length && current === id), onclick: () => show(id) }, text, note ? el("small", {}, note) : null) : null
     // A click on its title folds a group; it then says how many it has. What is searched for is always shown.
-    const section = (title, entries) => {
+    const section = (title, entries, drawn = (found) => found) => {
         const found = entries.filter(Boolean)
         if (!found.length) return []
         const isOpen = typed.length > 0 || !folded.has(title)
         for (const each of found) each.classList.add("inside")
-        return [el("button", { className: "group", "aria-expanded": String(isOpen), onclick: () => { if (folded.has(title)) folded.delete(title); else folded.add(title); draw() } }, title, isOpen ? null : el("small", {}, String(found.length))), ...(isOpen ? found : [])]
+        return [el("button", { className: "group", "aria-expanded": String(isOpen), onclick: () => { if (folded.has(title)) folded.delete(title); else folded.add(title); draw() } }, title, isOpen ? null : el("small", {}, String(found.length))), ...(isOpen ? drawn(found) : [])]
     }
     const groupEntries = (plugin) => groups.filter((each) => each.plugin === plugin && each.id !== "Keybindings").map((each) => entry(`set:${each.id}`, each.title, "", each.off))
+    const pluginEntries = groups.filter((each) => each.plugin).map((each) => ({ category: state.plugins.find(({ name }) => name === each.id)?.categories[0] ?? "", button: entry(`set:${each.id}`, each.title, "", each.off) }))
     const nameOfList = (each) => each.title || each.name
     const lists = state.lists.filter((each) => !each.parent).sort((a, b) => isStart(b) - isStart(a) || nameOfList(a).localeCompare(nameOfList(b)))
     const shared = (each) => lists.filter((other) => nameOfList(other) === nameOfList(each)).length > 1
     nav.replaceChildren(...[
         ...[entry("changed", "Changed", String(count)), ...groupEntries(false), ...mains.map((each) => entry(each.page, each.title, "", each.group.off)), entry("keys", "Keybindings")],
         ...section("Lists", [...lists.map((each) => entry(`list:${each.name}`, nameOfList(each), shownPrefix(each.prefix ?? "") || (shared(each) ? each.name : ""), !each.enabled)), entry("+", "New List…")]),
-        ...section("Plugins", groupEntries(true)),
+        ...section("Plugins", pluginEntries.map(({ button }) => button), () => byCategory(pluginEntries).flatMap(([name, found]) => [el("div", { className: "category" }, name || "Without a Category"), ...found])),
         entry("about", "About"),
     ].filter(Boolean))
 

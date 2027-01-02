@@ -71,6 +71,8 @@ function plugin(cl) {
     return {
         name: "uv", displayName: "uv",
         description: "Lists the Python tools and Python versions that uv has installed, to upgrade or remove them, and the packages in the environment of a project. uv does the work, in the terminal.",
+        categories: ["Developer Tools"],
+        privacy: "uv downloads Python and packages from their servers.",
         links: { uv: "https://docs.astral.sh/uv/" },
         requires: ["uvInstalled"],
         context: { uvInstalled: { title: "uv", instant: true, get: () => cl.host.hasProgram("uv"), hint: "brew install uv" } },

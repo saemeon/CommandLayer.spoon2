@@ -66,6 +66,8 @@ function plugin(cl) {
     return {
         name: "todoist", displayName: "Todoist",
         description: "Lists your tasks of today and those that are overdue, and completes or opens them. Adds a task from a text with its date, project and priority, such as “Pay the rent tomorrow #Home p1”. It uses your Todoist account, with a token that you make there.",
+        categories: ["Answers and Dates", "Work with Others"],
+        privacy: "Your token and the tasks that you add go to Todoist.",
         links: { Todoist: "https://www.todoist.com" },
         configurationDefaults: { "todoist.enabled": false },
         configuration: {

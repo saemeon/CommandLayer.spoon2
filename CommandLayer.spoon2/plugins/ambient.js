@@ -15,6 +15,7 @@ module.exports = (cl) => {
     return {
         name: "ambient", displayName: "Ambient Context",
         description: "Lets your keys and commands depend on what you copied, on this Mac's name and on whether it is online. You use these in the condition of a key. It adds no rows of its own.",
+        categories: ["The Launcher"],
         configuration: {
             privateTypes: {
                 type: "array", items: { type: "string" }, default: [],

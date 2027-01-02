@@ -6,6 +6,8 @@
 const plugin = (cl) => ({
     name: "imdb", displayName: "IMDb",
     description: "Searches IMDb in the browser for the film, series or person you type.",
+    categories: ["Web"],
+    privacy: "The text that you type goes to IMDb.",
     links: { IMDb: "https://www.imdb.com" },
     configurationDefaults: { "imdb.enabled": false },
     commands: [{

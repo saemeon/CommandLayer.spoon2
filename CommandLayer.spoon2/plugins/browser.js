@@ -432,6 +432,9 @@ function plugin(cl) {
     return {
         name: "browser", displayName: "Browser",
         description: "Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Tabs: Safari and Chromium browsers, such as Chrome, Edge and Arc. Bookmarks and history: Chromium browsers only, and Hammerspoon needs Full Disk Access.",
+        categories: ["Web"],
+        permissions: { Automation: "of the browser, for its tabs", "Full Disk Access": "for bookmarks and history" },
+        privacy: "What you search for goes to the search engine in `browser.searchUrl`.",
         configuration: {
             application: { type: "string", default: "", description: "The bundle id of the browser a URL opens in; empty for the default browser." },
             profile: { type: "string", default: "Default", description: "The browser profile bookmarks and history are read from." },

@@ -155,6 +155,7 @@ function plugin(cl) {
     return {
         name: "processes", displayName: "Processes",
         description: "Lists the running processes, the busiest first, and keeps the list up to date. Quits a process or forces it to quit. A second list shows which program listens on which port.",
+        categories: ["Developer Tools", "The Mac"],
         configuration: {
             refreshSeconds: { type: "number", minimum: 1, default: 2, description: "Seconds between two reads while the processes are shown." },
             limit: { type: "integer", minimum: 1, default: 50, description: "At most this many processes, the busiest." },

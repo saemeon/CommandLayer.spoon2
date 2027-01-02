@@ -143,6 +143,8 @@ function plugin(cl) {
     return {
         name: "appmenus", displayName: "App Menus",
         description: "Finds a menu item of the app in front by its name and picks it, or copies its path. Opens a recent document of an app that has such a menu. Needs the permission to control other apps.",
+        categories: ["Apps and Windows"],
+        permissions: { "Control of Other Apps": "to read and pick the menu items" },
         configuration: {
             maxDepth: { type: "number", default: 3, description: "How deep submenus are followed." },
             skipMenus: { type: "array", items: { type: "string" }, default: ["Apple", "Services"], description: "Menus that are not listed, by title." },
@@ -165,7 +167,7 @@ function plugin(cl) {
             // By id with `app` and `path`, for a key; or with a menu row.
             { id: "appmenus.select", title: "Select Menu Item", category: "App Menus", icon: { symbol: "filemenu.and.selection" }, args: { menu: { kind: "menu", pick: "appmenus", optional: true } }, run: select },
             {
-                id: "appmenus.openRecent", title: "Open Recent…", category: "App Menus", keywords: ["documents", "files", "last"], icon: { symbol: "clock.arrow.circlepath" },
+                id: "appmenus.openRecent", title: "Open Recent…", description: "Lists the documents that an app opened last.", category: "App Menus", keywords: ["documents", "files", "last"], icon: { symbol: "clock.arrow.circlepath" },
                 args: {
                     app: { kind: "app", when: "viewItem == 'app' && appRunning", current: "frontmostApp", preferCurrent: true },
                     document: { options: recentRows, placeholder: "Which document", empty: "No recent documents in the File menu of this app" },

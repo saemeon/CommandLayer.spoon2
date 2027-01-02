@@ -72,6 +72,8 @@ function plugin(cl) {
     return {
         name: "quicklinks", displayName: "Quicklinks",
         description: "Searches websites such as Google Scholar and GitHub for the text you type, and opens links that you name in the settings.",
+        categories: ["Web", "Your Own Entries"],
+        privacy: "The text that you type goes to the website of the link.",
         configuration: {
             links: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: {
                 title: { type: "string", description: "The name of the row." }, url: { type: "string", description: "Its address; ${query} is the text you type, ${selectedText} the text that is selected, ${clipboard} the text that is copied, ${date} today." },

@@ -115,6 +115,8 @@ function plugin(cl) {
     return {
         name: "slack", displayName: "Slack",
         description: "Lists the channels and people of your Slack workspace, and opens one in Slack's app. A second list searches messages. It only reads, with the token of a small app of your own.",
+        categories: ["Work with Others"],
+        privacy: "Your token and what you search for go to Slack.",
         links: { Slack: "https://slack.com", "app of your own": NEW_APP },
         configurationDefaults: { "slack.enabled": false },
         configuration: { token: { type: "string", secret: true, description: "The User OAuth Token of your own Slack app. It begins with xoxp-." } },

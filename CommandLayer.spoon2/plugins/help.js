@@ -39,6 +39,7 @@ module.exports = (cl) => {
     return {
         name: "help", displayName: "Help",
         description: "Shows every list of the launcher, with its prefix if it has one. Type ? to open it.",
+        categories: ["The Launcher"],
         sources: {
             help: {
                 mode: "list",

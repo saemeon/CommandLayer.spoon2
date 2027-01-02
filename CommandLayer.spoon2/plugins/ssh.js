@@ -132,6 +132,8 @@ function plugin(cl) {
     return {
         name: "ssh", displayName: "SSH Hosts",
         description: "Lists the hosts in ~/.ssh/config. Connects to one with ssh in the terminal, or opens it as a remote window in the editor.",
+        categories: ["Developer Tools"],
+        privacy: "ssh connects to the host that you pick.",
         links: { ssh: "https://www.openssh.com" },
         commands: [
             {

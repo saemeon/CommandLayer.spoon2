@@ -192,6 +192,8 @@ function plugin(cl) {
     return {
         name: "sites", displayName: "Site Commands",
         description: "Adds commands for one web page: a key of the page, or a script to run in it, for which the browser has to be a Chromium one. You write them in files in the folder sites, beside settings.json.",
+        categories: ["Web", "Your Own Entries"],
+        permissions: { "Control of Other Apps": "to press a key of the page", Automation: "of the browser, to run a script in the page" },
         commands: readCommands(),
     }
 }

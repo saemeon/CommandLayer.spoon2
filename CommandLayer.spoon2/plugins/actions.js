@@ -69,6 +69,7 @@ function plugin(cl) {
     return {
         name: "actions", displayName: "Your Actions",
         description: "Adds actions of your own for a text, a file or a link: open an address, run a command line or run a command. They come first when you press cmd+k on a row. One command puts them in the right-click menu of other apps, as a macOS Quick Action.",
+        categories: ["Your Own Entries"],
         links: { "Quick Action": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-on-mac-mchl97ff9142/mac" },
         configuration: {
             own: {

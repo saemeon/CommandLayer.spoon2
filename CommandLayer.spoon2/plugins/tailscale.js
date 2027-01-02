@@ -17,6 +17,7 @@ module.exports = (cl) => {
     return {
         name: "tailscale", displayName: TITLE,
         description: "Connects this Mac to your Tailscale network and disconnects it. Another command can require that it is on.",
+        categories: ["The Mac"],
         links: { Tailscale: "https://tailscale.com" },
         requires: ["tailscaleInstalled"],
         commands: [

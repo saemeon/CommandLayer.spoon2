@@ -70,6 +70,7 @@ module.exports = (cl) => {
     return {
         name: "favorites", displayName: "Favorites",
         description: "Keeps the rows you choose at the top of the first list. Press cmd+k on a row, such as an app, a file, a command, a list or a settings pane, and pick Add to Favorites. Move Favorite Up and Move Favorite Down change their order.",
+        categories: ["The Launcher"],
         configuration: {
             commands: {
                 category: "Search", type: "array", default: [], description: "Your favorites, from top to bottom.",

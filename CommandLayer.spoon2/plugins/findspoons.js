@@ -99,10 +99,12 @@ function plugin(cl) {
     return {
         name: "findspoons", displayName: "Find Spoons",
         description: "Lists the Spoons for Hammerspoon 2 that are on GitHub, and marks the ones you have loaded. Opens the page of one, or copies the line that loads it. Installs nothing. The list is that of awesome-hs2, by the topic hammerspoon2-spoon.",
+        categories: ["The Launcher"],
+        privacy: "The list is fetched from GitHub when you open it. Nothing about you is sent with the request.",
         links: { "awesome-hs2": "https://github.com/hugoh/awesome-hs2", "hammerspoon2-spoon": "https://github.com/topics/hammerspoon2-spoon" },
         commands: [
             { id: "findspoons.openPage", title: "Open Page", category, icon: { symbol: "safari" }, palette: false, args: { spoon: { kind: "communitySpoon" } }, run: ({ spoon }) => cl.executeCommand("system.open", { target: spoon.url, title: spoon.label }) },
-            { id: "findspoons.copyLine", title: "Copy Line for init.js", category, icon: { symbol: "doc.on.doc" }, palette: false, args: { spoon: { when: "viewItem == 'communitySpoon' && line" } }, run: copyLine },
+            { id: "findspoons.copyLine", title: "Copy Line for init.js", description: "Copies the line that installs and loads the Spoon.", category, icon: { symbol: "doc.on.doc" }, palette: false, args: { spoon: { when: "viewItem == 'communitySpoon' && line" } }, run: copyLine },
         ],
         sources: { "findspoons.list": { mode: "list", pickers: ["findspoons"], rows } },
         pickers: [{

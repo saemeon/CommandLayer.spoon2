@@ -259,6 +259,7 @@ function plugin(cl) {
     return {
         name: "dates", displayName: "Dates and Times",
         description: "Answers a question about dates as you type it, such as today + 30 days, days until 24 December, time in Tokyo, week number or unix 1700000000. Pick the row to copy the answer.",
+        categories: ["Answers and Dates"],
         sources: { "dates.answer": { mode: "search", kinds: ["number"], pickers: ["root"], rows } },
     }
 }

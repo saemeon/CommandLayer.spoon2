@@ -13,15 +13,18 @@ const hljs = require("highlight.js")
 const { ROOT, readSpoon, findSpoons, repositorySlug } = require("./lib/discover")
 const { analyseSource } = require("./lib/extract")
 const { spoonPage, stylesheet } = require("./generate-docs")
+const { pages, entries, CATEGORIES, INDEX } = require("./generate-pages")
 
 const NAME = "Command Layer"
 const PAGES = [
     { file: "README.md", to: "index.html", title: "Overview" },
     { file: "docs/how-it-works.md", to: "how-it-works.html", title: "How it works" },
     { file: "docs/using.md", to: "using.html", title: "Using the launcher" },
+    { file: INDEX, to: "plugins.html", title: "Plugins" },
     { file: "docs/configuration.md", to: "configuration.html", title: "Configuration" },
     { file: "docs/events.md", to: "events.html", title: "Using the launcher from outside" },
-    { file: "docs/plugins.md", to: "plugins.html", title: "Writing a plugin" },
+    { file: "docs/writing-plugins.md", to: "writing-plugins.html", title: "Writing a plugin" },
+    { file: "docs/plugin-reference.md", to: "plugin-reference.html", title: "Plugin reference" },
     { file: "docs/reference.md", to: "reference.html", title: "Reference" },
 ]
 // The options of hs.spoons.use, from the comments in init.js. The name is the one the page always had.
@@ -33,13 +36,14 @@ const AGENT = {
     to: "llms.txt",
     parts: {
         "To write a plugin": {
-            "docs/plugins.md": "start here: an example, then lists, commands, settings, forms, previews and themes",
+            "docs/writing-plugins.md": "start here: an example, then lists, commands, settings, forms, previews and themes",
             "docs/how-it-works.md": "the model: the parts, the way of a command, `when` and `requires`",
-            "devdocs/design.md": "the full contract: every field of a plugin and every member of `cl`. Search it for the one you need",
+            "docs/plugin-reference.md": "the full contract: every field of a plugin and every member of `cl`. Search it for the one you need",
         },
         "To configure it": {
             "docs/configuration.md": "the settings and key files, with examples",
-            "docs/reference.md": "every plugin with what it needs and its settings, and every list and prefix",
+            "docs/plugins/README.md": "every plugin, by topic. Each has a page with what it needs, its commands and its settings",
+            "docs/reference.md": "every list and prefix, and the settings of the launcher itself",
         },
         "To run its commands from outside": {
             "docs/events.md": "start here to run a command from the command line or as an agent, and for events, widgets and scripts",
@@ -55,14 +59,16 @@ const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;
 // As GitHub names a heading, so the links of the Markdown files work here too.
 const anchor = (text) => text.trim().toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-")
 
+/** The page of the site that a Markdown file becomes. One of a plugin or a Spoon is `plugin-<name>.html` or `spoon-<name>.html`. */
+const pageOf = (file) => PAGES.find((each) => each.file === file)?.to ?? /^docs\/(plugin|spoon)s\/([\w-]+)\.md$/.exec(file)?.slice(1).join("-").concat(".html")
+
 /** Where a link of a Markdown file leads on the site: a page of the site, a picture, or the repository on GitHub. */
 function linkFrom(file, target, repository) {
     if (/^([a-z]+:|#)/i.test(target)) return target
     const [place, hash] = target.split("#")
     const at = path.posix.normalize(path.posix.join(path.posix.dirname(file), place))
     if (at.startsWith("assets/")) return at
-    const page = PAGES.find((each) => each.file === at)
-    return `${page ? page.to : `${repository}/blob/main/${at}`}${hash ? `#${hash}` : ""}`
+    return `${pageOf(at) ?? `${repository}/blob/main/${at}`}${hash ? `#${hash}` : ""}`
 }
 
 function html(file, text, repository) {
@@ -93,6 +99,71 @@ const overview = (text) => {
     const from = text.indexOf("\n## Under the hood")
     const to = text.indexOf("\n## ", from + 1)
     return from === -1 ? text : text.slice(0, from) + (to === -1 ? "" : text.slice(to))
+}
+
+const CARD_STYLE = `
+.find { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.find input { flex: 1 1 100%; font: inherit; padding: 10px 14px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 10px; background: transparent; color: inherit; }
+.find button { font: inherit; font-size: .85em; padding: 4px 12px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 99px; background: transparent; color: inherit; cursor: pointer; }
+.find button[aria-pressed=true] { background: color-mix(in srgb, currentColor 16%, transparent); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 12px; color: inherit; text-decoration: none; }
+.card:hover, .card:focus-visible { border-color: color-mix(in srgb, currentColor 45%, transparent); }
+.card[hidden] { display: none; }
+.card strong { display: flex; align-items: center; gap: 10px; font-size: 1.05em; }
+.card i { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: hsl(var(--hue) 55% 45%); color: white; font-style: normal; font-size: .9em; }
+.card span { flex: 1; opacity: .8; font-size: .92em; line-height: 1.45; }
+.card small, .facts { opacity: .65; }
+`
+
+/** What is told of a plugin in a few words. A shipped one has the author and the version of the launcher. */
+function factsOf(each) {
+    const launcher = JSON.parse(fs.readFileSync(path.join(ROOT, "CommandLayer.spoon2", "spoon.json"), "utf8"))
+    return [
+        each.isSpoon ? "Spoon" : "", `by ${each.author || launcher.author}`, each.version || !each.isSpoon ? `version ${each.version || launcher.version}` : "",
+        each.commands.length ? `${each.commands.length} ${each.commands.length === 1 ? "command" : "commands"}` : "",
+        each.isOff ? "off at first" : "", each.needs.length ? `needs ${each.needs.join(", ")}` : "",
+    ].filter(Boolean)
+}
+
+// The overview of the plugins: a card for each, with a search and a button for each category. Without
+// JavaScript every card is there.
+function cards() {
+    const names = Object.keys(CATEGORIES)
+    const all = entries()
+    const card = (each) => {
+        const facts = factsOf(each)
+        const words = [each.title, each.text, ...each.categories, ...each.commands, ...facts].join(" ").toLowerCase()
+        return `<a class="card" href="${pageOf(each.file)}" data-categories="${escape([...each.categories, ...(each.isSpoon ? ["Spoons"] : [])].join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${names.indexOf(each.categories[0]) * 30}" aria-hidden="true">${escape(each.title[0].toUpperCase())}</i>${escape(each.title)}</strong><span>${escape(each.text)}</span><small>${escape(facts.join(" · "))}</small></a>`
+    }
+    return `<h1>Plugins</h1>
+<p>Everything in the launcher comes from a plugin. They all come with it, and you can switch each one on or off. A <a href="configuration.html#other-spoons">Spoon</a> is loaded by itself.</p>
+<div class="find" hidden>
+<input type="search" placeholder="Search plugins and their commands… (press /)" aria-label="Search plugins">
+${["All", ...names, "Spoons"].map((name, index) => `<button type="button" id="${anchor(name)}" aria-pressed="${index === 0}">${escape(name)}</button>`).join("\n")}
+</div>
+<p class="none" hidden>No plugin matches. <a href="writing-plugins.html">Write one</a>.</p>
+<div class="cards">
+${all.map(card).join("\n")}
+</div>
+<script>
+const find = document.querySelector(".find"), field = find.querySelector("input"), buttons = [...find.querySelectorAll("button")], all = [...document.querySelectorAll(".card")]
+// A link to a category opens it, and its name is the one of the heading in the repository.
+let chosen = buttons[0]
+function show() {
+    const words = field.value.toLowerCase().split(/\\s+/).filter(Boolean)
+    for (const card of all) card.hidden = !((chosen === buttons[0] || card.dataset.categories.split("|").includes(chosen.textContent)) && words.every((word) => card.dataset.words.includes(word)))
+    for (const button of buttons) button.setAttribute("aria-pressed", String(button === chosen))
+    document.querySelector(".none").hidden = all.some((card) => !card.hidden)
+}
+function open() { chosen = buttons.find((button) => button.id === location.hash.slice(1)) ?? buttons[0]; show() }
+for (const button of buttons) button.addEventListener("click", () => { chosen = button; history.replaceState(null, "", button === buttons[0] ? location.pathname : "#" + button.id); show() })
+field.addEventListener("input", show)
+addEventListener("hashchange", open)
+addEventListener("keydown", (event) => { if (document.activeElement !== field && (event.key === "/" || (event.key === "k" && event.metaKey))) { event.preventDefault(); field.focus() } })
+find.hidden = false
+open()
+</script>`
 }
 
 function layout({ title, current, body, repository }) {
@@ -148,10 +219,22 @@ function site() {
     const slug = repositorySlug() ?? "saemeon/CommandLayer.spoon2"
     const repository = `https://github.com/${slug}`
     /** @type {Record<string, string>} */
-    const files = { ".nojekyll": "", "style.css": `${stylesheet()}\nmain img { max-width: 100%; height: auto; border-radius: 8px; }\n` }
+    const files = { ".nojekyll": "", "style.css": `${stylesheet()}\nmain img { max-width: 100%; height: auto; border-radius: 8px; }\n${CARD_STYLE}` }
     for (const { file, to, title } of PAGES) {
+        if (file === INDEX) { files[to] = layout({ title, current: to, repository, body: cards() }); continue }
         const text = fs.readFileSync(path.join(ROOT, file), "utf8")
         files[to] = layout({ title, current: to, repository, body: html(file, file === "README.md" ? overview(text) : text, repository) })
+    }
+    const known = entries()
+    for (const [file, text] of Object.entries(pages())) {
+        const to = /** @type {string} */ (pageOf(file))
+        if (file === INDEX) continue
+        const each = known.find((entry) => entry.file === file)
+        const body = html(file, text, repository)
+        files[to] = layout({
+            title: /^# (.+)$/m.exec(text)?.[1] ?? "", current: "plugins.html", repository,
+            body: each && !each.isSpoon ? body.replace("</h1>", `</h1>\n<p class="facts">${escape(factsOf(each).join(" · "))}</p>`) : body,
+        })
     }
     files[AGENT.to] = agentText(slug)
     const spoons = findSpoons().map(readSpoon)

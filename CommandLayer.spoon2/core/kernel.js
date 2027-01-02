@@ -1,6 +1,6 @@
 // The kernel: registries for what plugins declare, the picker session and the argument
 // loop. It never touches `hs`; everything it needs from the world comes through `host`.
-// The contract is devdocs/design.md.
+// The contract is docs/plugin-reference.md.
 
 "use strict"
 
@@ -181,7 +181,7 @@ function create(host, options = {}) {
     /** @type {Map<string, any>} */
     const sources = new Map()
     // Every plugin with its name, its description and the pickers it declares, one that is switched off too.
-    /** @type {{ name: string, displayName: string, description: string, links: Record<string, string>, requires: string[], context: Record<string, any>, presets: { title: string, settings: Record<string, any> }[], pickers: { name: string, title: string }[] }[]} */
+    /** @type {{ name: string, displayName: string, description: string, categories: string[], permissions: Record<string, string>, privacy: string, author: string, version: string, links: Record<string, string>, requires: string[], context: Record<string, any>, presets: { title: string, settings: Record<string, any> }[], pickers: { name: string, title: string }[] }[]} */
     let described = []
     /** @type {Map<string, Presenter>} */
     const presenters = new Map()
@@ -610,7 +610,7 @@ function create(host, options = {}) {
         plugin.requires = wrongForm ? [] : (declaration.requires ?? []).flatMap(when.parts)
         const requiredTitles = plugin.requires.flatMap((clause) => when.keys(clause)).map((key) => declaration.context?.[key]?.title ?? key)
         if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: shipsOn, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${requiredTitles.length ? ` Requires ${requiredTitles.join(", ")}.` : ""}` }
-        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => isObject(entry))), presets: declaration.presets ?? [], pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
+        described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", categories: declaration.categories ?? [], permissions: declaration.permissions ?? {}, privacy: declaration.privacy ?? "", author: declaration.author ?? "", version: declaration.version ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => isObject(entry))), presets: declaration.presets ?? [], pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) {
             const wrong = schema.secretMistake(value)
             if (wrong) problem(where, `${name}.${key}: ${wrong}`)

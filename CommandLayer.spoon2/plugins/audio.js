@@ -57,6 +57,7 @@ function plugin(cl) {
     return {
         name: "audio", displayName: "Audio Devices",
         description: "Chooses the device that plays sound and the one that records it. Sets the volume to a number. Mutes and unmutes all microphones.",
+        categories: ["The Mac"],
         commands: [
             {
                 id: "audio.setOutputDevice", title: "Set Output Device…", category: "Audio", keywords: ["sound", "speakers", "headphones"], icon: { symbol: "speaker.wave.2" },

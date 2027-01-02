@@ -15,6 +15,7 @@ function plugin(cl) {
     return {
         name: "lazygit", displayName: "lazygit",
         description: "Opens a folder or project in lazygit, a git program for the terminal. Pick Open in lazygit, or press cmd+k on a folder.",
+        categories: ["Developer Tools"],
         links: { lazygit: "https://github.com/jesseduffield/lazygit" },
         requires: ["lazygitInstalled"],
         context: { lazygitInstalled: { title: "lazygit", instant: true, get: () => cl.host.hasProgram("lazygit"), hint: "brew install lazygit" } },

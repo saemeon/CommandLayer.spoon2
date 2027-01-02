@@ -101,6 +101,7 @@ function plugin(cl) {
     return {
         name: "grep", displayName: "Text Search",
         description: "Pick Search In… and a folder, and search the text of its files as you type, from three letters on. A line you pick opens in the editor. Hidden files and those that .gitignore names are left out.",
+        categories: ["Files and Folders"],
         links: { ripgrep: "https://github.com/BurntSushi/ripgrep" },
         requires: ["ripgrepInstalled"],
         context: { ripgrepInstalled: { title: "ripgrep", instant: true, get: () => cl.host.hasProgram("rg"), hint: "brew install ripgrep" } },

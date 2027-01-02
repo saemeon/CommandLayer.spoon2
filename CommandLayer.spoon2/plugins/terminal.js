@@ -130,6 +130,8 @@ function plugin(cl) {
     return {
         name: "terminal", displayName: "Terminal",
         description: "Opens folders and runs commands in the terminal app that you choose here: Terminal, WezTerm, kitty or Alacritty.",
+        categories: ["Developer Tools"],
+        permissions: { Automation: "of Terminal, when it is the terminal you choose" },
         links: { Terminal: "https://support.apple.com/guide/terminal/welcome/mac" },
         configuration: {
             application: {

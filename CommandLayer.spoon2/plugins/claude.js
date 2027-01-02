@@ -76,6 +76,8 @@ function plugin(cl) {
     return {
         name: "claude", displayName: "Claude",
         description: "Asks Claude what you type, or what AI asks about a selected text: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.",
+        categories: ["AI"],
+        privacy: "Your question goes to Anthropic, through Claude's app or Claude Code.",
         links: { "Claude Code": "https://code.claude.com/docs" },
         requires: ["claudeInstalled"],
         configuration: {

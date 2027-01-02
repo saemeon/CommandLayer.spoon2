@@ -112,6 +112,7 @@ function plugin(cl) {
     return {
         name: "displays", displayName: "Displays",
         description: "Changes the resolution and brightness of a display, and which one is the main display. A new resolution goes back after 15 seconds unless you keep it. The brightness of most external displays needs BetterDisplay.",
+        categories: ["Apps and Windows"],
         links: { BetterDisplay: "https://betterdisplay.pro" },
         panel,
         context: { onlyDisplay: () => { const all = displays(); return all.length === 1 ? all[0].id : undefined } },

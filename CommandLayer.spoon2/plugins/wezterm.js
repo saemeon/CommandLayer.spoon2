@@ -103,6 +103,7 @@ function plugin(cl) {
     return {
         name: "wezterm", displayName: "WezTerm",
         description: "Lists the open panes of the terminal app WezTerm and goes to the one you pick. Asks WezTerm's command line tool.",
+        categories: ["Developer Tools"],
         links: { WezTerm: "https://wezterm.org" },
         requires: ["weztermInstalled"],
         context: { weztermInstalled: { title: "WezTerm", instant: true, get: () => Boolean(program()), hint: "brew install --cask wezterm" } },

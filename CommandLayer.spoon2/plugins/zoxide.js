@@ -56,6 +56,7 @@ function plugin(cl) {
     return {
         name: "zoxide", displayName: "zoxide",
         description: "Lists the folders you visit most, as the command line tool zoxide counts them, and opens one. Folders you pick here count too.",
+        categories: ["Files and Folders"],
         links: { zoxide: "https://github.com/ajeetdsouza/zoxide" },
         requires: ["zoxideInstalled"],
         context: { zoxideInstalled: { title: "zoxide", instant: true, get: () => cl.host.hasProgram("zoxide"), hint: "brew install zoxide" } },

@@ -118,6 +118,7 @@ function plugin(cl) {
     return {
         name: "pdf", displayName: "PDF",
         description: "Splits a PDF into its pages, takes its text out or makes it smaller. Select PDFs in Finder first, or pick one in the launcher. The result is a new file beside the original, which stays as it is.",
+        categories: ["Files and Folders", "Notes and Papers"],
         links: { qpdf: "https://qpdf.readthedocs.io", pdftotext: "https://poppler.freedesktop.org" },
         commands: [
             command("splitPages", "Split into Pages", "rectangle.split.2x1", "qpdfInstalled", ["separate", "extract"], split),

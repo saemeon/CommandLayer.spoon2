@@ -9,6 +9,8 @@ const PAGE = "https://www.perplexity.ai/"
 module.exports = (cl) => ({
     name: "perplexity", displayName: "Perplexity",
     description: "Asks Perplexity what you type, or what AI asks about a selected text. The question opens in the browser, and stays in the browser's history.",
+    categories: ["AI"],
+    privacy: "Your question goes to Perplexity, in the address of the page.",
     links: { Perplexity: PAGE },
     commands: [askCommand({ name: "perplexity", displayName: "Perplexity", ask: askInBrowser(cl, { displayName: "Perplexity", page: PAGE, address: `${PAGE}search?q=` }) })],
 })

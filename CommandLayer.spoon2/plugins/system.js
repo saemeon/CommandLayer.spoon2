@@ -181,11 +181,13 @@ function plugin(cl) {
     return {
         name: "system", displayName: "System",
         description: "Locks, sleeps, restarts and shuts down the Mac, and logs out. Switches dark mode, hidden files and Stage Manager. Empties the trash, ejects disks, closes notifications and starts dictation. Opens an item with an app you choose.",
+        categories: ["The Mac"],
+        permissions: { "Control of Other Apps": "to close notifications and to start dictation", Automation: "of Finder and System Events, for the trash, hidden files, dark mode, restart, shut down and log out" },
         commands: [
             { id: "system.open", run: (args) => open(args, "open", false) },
             { id: "system.reveal", run: (args) => open(args, "reveal", true) },
             {
-                id: "system.openWith", title: "Open With…", category: "File", icon: { symbol: "arrow.up.forward.app" },
+                id: "system.openWith", title: "Open With…", description: "Opens the item with an app that you pick.", category: "File", icon: { symbol: "arrow.up.forward.app" },
                 args: {
                     // By name: some sources of links need an earlier answer, such as a repository.
                     target: {

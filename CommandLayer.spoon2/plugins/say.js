@@ -27,6 +27,8 @@ module.exports = (cl) => {
     return {
         name: "say", displayName: "Read Aloud",
         description: "Reads the selected text aloud with a voice of macOS.",
+        categories: ["Text"],
+        permissions: { "Control of Other Apps": "to read the selected text" },
         links: { voice: "https://support.apple.com/guide/mac-help/change-the-voice-your-mac-uses-to-speak-text-mchlp2290/mac" },
         configuration: { voice: { type: "string", default: "", description: "The name of the voice, such as Samantha. Empty takes the one of macOS's settings." } },
         commands: [

@@ -148,6 +148,7 @@ function plugin(cl) {
     return {
         name: "urlhandler", displayName: "URL Handler",
         description: "Lets a link run a command, so that a Stream Deck, Karabiner or a shortcut can use the launcher. A web page can open such a link too, so only the commands that you list run.",
+        categories: ["Your Own Entries"],
         links: { Karabiner: "https://karabiner-elements.pqrs.org" },
         configurationDefaults: { "urlhandler.enabled": false },
         configuration: {
@@ -159,12 +160,12 @@ function plugin(cl) {
             },
         },
         commands: [{
-            id: "urlhandler.copyLink", title: "Copy Link", category: "URL Handler", icon: { symbol: "link" }, palette: false,
+            id: "urlhandler.copyLink", title: "Copy Link", description: "Copies an address that runs the command.", category: "URL Handler", icon: { symbol: "link" }, palette: false,
             args: { row: { when: "canHaveLink" } },
             confirm: ({ row }) => allowing(row),
             run: copyLink,
         }, {
-            id: "urlhandler.createShortcut", title: "Create Apple Shortcut", category: "URL Handler", icon: { symbol: "square.2.layers.3d" }, palette: false,
+            id: "urlhandler.createShortcut", title: "Create Apple Shortcut", description: "Makes a shortcut of Apple's app with this address.", category: "URL Handler", icon: { symbol: "square.2.layers.3d" }, palette: false,
             args: { row: { when: "canHaveLink" } },
             confirm: ({ row }) => [allowing(row), "The shortcut is signed with your contact details, and Apple gets a copy. Create it?"].filter(Boolean).join(" "),
             run: createShortcut,

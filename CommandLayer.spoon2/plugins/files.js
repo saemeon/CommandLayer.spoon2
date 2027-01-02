@@ -386,6 +386,8 @@ function plugin(cl) {
     return {
         name: "files", displayName: "Files",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
+        categories: ["Files and Folders"],
+        permissions: { Automation: "of Finder, for the files selected there" },
         links: { Spotlight: "https://support.apple.com/guide/mac-help/mchlp1008/mac" },
         configuration: {
             recentDays: { type: "integer", minimum: 1, default: 7, description: "How many days back a file counts as recently used." },

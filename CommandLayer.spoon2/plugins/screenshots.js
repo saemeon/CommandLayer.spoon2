@@ -71,13 +71,15 @@ function plugin(cl) {
     return {
         name: "screenshots", displayName: "Screenshots",
         description: "Takes screenshots with macOS's own tools, lists those you have with their pictures, and pastes the latest one.",
+        categories: ["The Mac", "Files and Folders"],
+        permissions: { "Control of Other Apps": "to press macOS's own shortcuts and to paste" },
         links: { "macOS's own tools": "https://support.apple.com/guide/mac-help/mh26782/mac" },
         configuration: {
             limit: { type: "integer", minimum: 1, default: 25, description: "How many screenshots are listed." },
         },
         commands: [
             {
-                id: "screenshots.showToolbar", title: "Show Toolbar", category: "Screenshot", keywords: ["recording", "capture"], icon: { symbol: "camera.viewfinder" },
+                id: "screenshots.showToolbar", title: "Show Toolbar", description: "Opens macOS's own tools for screenshots and recordings.", category: "Screenshot", keywords: ["recording", "capture"], icon: { symbol: "camera.viewfinder" },
                 run: () => cl.executeCommand("system.open", { bundle: BUNDLE, title: "Screenshot" }),
             },
             capture("captureScreen", "Capture Entire Screen", ["cmd", "shift"], "3"),
@@ -85,7 +87,7 @@ function plugin(cl) {
             capture("copyScreen", "Copy Entire Screen", ["ctrl", "cmd", "shift"], "3"),
             capture("copySelection", "Copy Selected Portion", ["ctrl", "cmd", "shift"], "4"),
             {
-                id: "screenshots.pasteLatest", title: "Paste Latest Screenshot", category: "Screenshot", keywords: ["insert", "picture", "capture"], icon: { symbol: "photo" },
+                id: "screenshots.pasteLatest", title: "Paste Latest Screenshot", description: "Pastes the newest screenshot as a file.", category: "Screenshot", keywords: ["insert", "picture", "capture"], icon: { symbol: "photo" },
                 run: pasteLatest,
             },
         ],
