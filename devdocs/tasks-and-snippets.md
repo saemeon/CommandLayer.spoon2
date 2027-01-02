@@ -1,6 +1,6 @@
 # Tasks and snippets, as in VS Code
 
-Agreed with the owner and built on 2027-01-02 (0.158.0). How a person uses it is in [the page of Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html), and the contract is in [design.md](design.md). Nothing was seen on screen yet but the settings window, in a browser.
+Agreed with the owner and built on 2027-01-02 (0.158.0). How a person uses it is in [the page of Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html), and the contract is in [the reference](../docs/write/reference.md). What is still to be seen on screen is in the [roadmap](../ROADMAP.md#see-it-on-screen).
 
 **The rule:** both files mean what they mean in VS Code. A file from VS Code works here unchanged. This page lists only where we add something, and what cannot work.
 A field that cannot work is never ignored silently: you read which one and why.
@@ -164,4 +164,3 @@ Open: "VS Code: Run Project Task…". VS Code gives the task to the window that 
 - Checked on VS Code's pages on 2027-01-02: [tasks](https://code.visualstudio.com/docs/debugtest/tasks), [schema](https://code.visualstudio.com/docs/reference/tasks-appendix), [variables](https://code.visualstudio.com/docs/reference/variables-reference), [snippets](https://code.visualstudio.com/docs/editing/userdefinedsnippets).
   Read in the code of VS Code 1.151.1, as the pages do not say it: a failed task stops the rest; the quoting; `npm`'s `path`; `close`, `detail`, `icon`; which window gets an address. Not tried in a window: the last one.
 - A quoted value has to fit its place: VS Code's files often have `"python \"${file}\""`. So `lib/fill.js` writes a value inside quotes for these quotes, where it refuses it now. It still refuses backticks, `$(…)` and a here-document.
-- Order of work: `env` with its regression test; the one reader; tasks; tasks on an item, and the end of `actions.own`; titles; snippets; the settings window last, as it only draws what is there.

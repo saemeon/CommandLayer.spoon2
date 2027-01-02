@@ -2631,3 +2631,9 @@ Ticked lines are gone from `ROADMAP.md`, ideas are grouped, and an item that wai
 - Left out from Raycast's built-in extensions: contacts (Hammerspoon 2 has no call for them), typing practice, MCP. What Raycast has and the launcher does not is in `docs/start/coming-from.md`.
 - The pages of the plugins follow Raycast's store (owner: "maybe we should go a similar route"), but show no number of installs, as nothing counts them.
 - `hs_interactive-gt` is a command registry whose `commands()` would fit a `{ list, pick }` entry of `spoons.methods`. Read, and not run.
+
+## [2027-01-02] decision | The roadmap is sorted by kind of work (owner: "i dont have an overview anymore about what are checks, what are buildouts / extensions / fixes")
+- The topics of `ROADMAP.md` are now Build, Fix, Decide and Check, with a table at the top. They were Core and Plugins. Each open question of the owner is a question there, with a proposal.
+- "See it on screen" is one list by topic. Before, it was by date and in seven items. A line that was seen is deleted, as the log has what was built.
+- "Checks by script in place of by eye" is done: what a script can see is in `tests/app/`, and the list has the rest.
+- `devdocs/README.md` says what each page is for. `core-extensions.md` is gone, as its five parts are built: the reasons are in `design.md`, the rules in `docs/write/reference.md`, and the plan is in git.

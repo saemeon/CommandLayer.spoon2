@@ -15,5 +15,5 @@ A keyboard launcher for Hammerspoon 2. Guiding rule: **don't fight the system, r
 - The documentation follows `docs/write/style.md`, not ASD-STE100, also in the comments of plugins.
 
 ## Facts
-- The harness proves the pure logic only. What has to be seen on screen is a ROADMAP item with `done when: seen on screen (owner)`.
+- The harness proves the pure logic only. What has to be seen on screen is a line in `ROADMAP.md`, under "See it on screen".
 - Commit as you go on `main`, one dry sentence each. Never push.

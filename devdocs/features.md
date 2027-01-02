@@ -16,7 +16,7 @@ As a rule, Command Layer does none of the work itself: it opens, asks or runs a 
 - **Also in:** other launchers or tools where we saw it, and not a full list. "-" means that we saw it in none or did not look. The products are changing; this is as of 2027-01-01.
 - **Status:** built means tested with a fake Hammerspoon; what is still to be seen on screen is in `ROADMAP.md`. Behind what is not built is the effort: S up to about 100 lines, M a new plugin or Spoon, L work for ever.
 
-On 2027-01-01: 172 features, 137 built or done by a Spoon, 1 being built or planned, 13 open, 21 not built on purpose.
+On 2027-01-02: 176 features, 143 built or done by a Spoon, 13 open, 20 not built on purpose.
 
 [The launcher itself](#the-launcher-itself) · [Voice](#voice) · [Apps, windows and displays](#apps-windows-and-displays) · [Files, folders and media files](#files-folders-and-media-files) · [Text and clipboard](#text-and-clipboard) · [Sums, dates and colours](#sums-dates-and-colours) · [Calendar, tasks and notes](#calendar-tasks-and-notes) · [Research](#research) · [Web and questions](#web-and-questions) · [Messages, people and sharing](#messages-people-and-sharing) · [Development](#development) · [System, sound and network](#system-sound-and-network) · [Scripts, automation and Hammerspoon](#scripts-automation-and-hammerspoon)
 
@@ -39,6 +39,9 @@ On 2027-01-01: 172 features, 137 built or done by a Spoon, 1 being built or plan
 |  | Find a fault: log, context keys, times, blocked keys | - | Command Layer | `developer`, `secureinput` | launcher | built |
 | 12 | Placeholders in links, commands and tasks: date, clipboard, upper case, trim | Raycast, Alfred | Command Layer | `workbench` | launcher | built |
 |  | One list of all that makes something new | - | Command Layer | `new` | launcher | built |
+|  | Sets of settings with a name, and export and import of one | VS Code | Command Layer | `profiles` | launcher | built |
+|  | A second command on return with `cmd`, and your choice of what return does | Alfred | Command Layer | - | launcher | built |
+|  | What runs now, and stopping it | VS Code | Command Layer | `menubar` | launcher | built |
 | 24 | The same settings on several Macs | Raycast | your dotfiles | - | launcher | built, a description |
 | 25 | The names of the permissions in macOS 27.3 | Raycast, Alfred | Command Layer | `welcome` | launcher | built |
 | 63 | Send the typed text elsewhere, also when rows match | LaunchBar | Command Layer | - | launcher | built |
@@ -120,7 +123,7 @@ On 2027-01-01: 172 features, 137 built or done by a Spoon, 1 being built or plan
 |  | Large Type | Alfred | Command Layer | `largetype` | own logic | built |
 |  | QR code of a text or a link | Raycast | macOS | `qrcode` | bridge | built |
 |  | Text from an area of the screen | Raycast, PowerToys | Spoon TextCapture | `textcapture` | bridge | built |
-|  | Emoji and symbols | Raycast, Wox | macOS's panel | `system` | bridge | built |
+|  | Emoji and symbols | Raycast, Wox | a grid of our own, macOS's panel | `emoji`, `system` | bridge | built |
 | 73 | Add the selected text to what is copied | Alfred, LaunchBar | macOS | `selection` | bridge | built |
 | 38 | Paste several copies in order | Raycast | nothing yet | - | Spoon first | open: it has to follow every copy · S–M |
 | 53 | A clipboard history of our own | Raycast, Alfred | Maccy | - | not wanted | no: Maccy does it |
@@ -245,7 +248,8 @@ On 2027-01-01: 172 features, 137 built or done by a Spoon, 1 being built or plan
 |  | Command lines as rows, and scripts that give a list | Raycast, Alfred | your shell | `shell` | bridge | built |
 |  | AppleScripts | Raycast, Alfred | `osascript` | `applescript` | bridge | built |
 |  | Apple's Shortcuts, and a shortcut that runs a command | Raycast | Shortcuts | `shortcuts`, `urlhandler` | bridge | built |
-|  | Commands and scripts of Raycast | Raycast, Vicinae | Raycast | `raycast` | bridge | built |
+|  | Commands of Raycast | Raycast, Vicinae | Raycast | `raycast` | bridge | built |
+|  | Raycast's script files, without Raycast | Raycast, Vicinae | your scripts | `scriptcommands` | bridge | built |
 |  | A link that runs a command | Raycast, Alfred | macOS | `urlhandler` | bridge | built |
 | 26 | Commands from the command line, for an agent such as Claude Code | Raycast, as an MCP server | `hs2` | - | bridge | built, a description; no server of our own |
 | 65 | Run a command when something happens: a display, an app, a time | Quicksilver | Shortcuts, Spoon MacWatcher, `init.js` | - | bridge | built, a description; no engine of our own |

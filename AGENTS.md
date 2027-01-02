@@ -12,7 +12,8 @@ This repository has Command Layer, a keyboard launcher for macOS. It is one Spoo
 | `docs/write/reference.md` | the contract between the kernel and its plugins. Search it, as it is long |
 | `docs/write/contributing.md` | how to work here, how to write a test, and which page has what |
 | `docs/write/style.md` | the style of the documentation and of the comments in plugins |
-| `devdocs/design.md`, `devdocs/log.md` | the reasons, and the decisions by date |
+| `ROADMAP.md` | what is open, by kind: build, fix, decide, check |
+| `devdocs/` | the reasons (`design.md`), the decisions by date (`log.md`), and the other notes. Its `README.md` says what each page is for |
 
 ## Rules
 
