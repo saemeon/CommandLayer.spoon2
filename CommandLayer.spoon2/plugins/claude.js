@@ -8,6 +8,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.1.1 (2027-01-02): When Claude Code cannot list its sessions, a row says why.
  *
  * ## For keys and plugins of your own
@@ -97,7 +98,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "claude", displayName: "Claude", version: "0.1.1",
+        name: "claude", displayName: "Claude", version: "0.1.2",
         description: "Asks Claude what you type, or what AI asks about a selected text: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.",
         categories: ["AI"],
         privacy: "Your question goes to Anthropic, through Claude's app or Claude Code.",
@@ -117,7 +118,7 @@ function plugin(cl) {
             },
             {
                 id: "claude.newSession", title: "New Session…", category: "Claude", icon: { symbol: "plus" }, when: "claudeDesktop",
-                args: { place: { kind: ["project", "folder"], pick: "projects", placeholder: "In which project" } },
+                args: { place: { kind: "folder", pick: "projects", placeholder: "In which project" } },
                 run: ({ place }) => cl.executeCommand("system.open", { target: `claude://code/new?folder=${encodeURIComponent(cl.host.expand(place.path ?? place))}`, title: "New Claude Session" }),
             },
             askCommand({ name: "claude", displayName: "Claude", ask }),

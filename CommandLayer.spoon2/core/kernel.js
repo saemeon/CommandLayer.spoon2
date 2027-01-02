@@ -233,6 +233,8 @@ function create(host, options = {}) {
     let themeFrom = null
     /** What a typed text is as an item, as a plugin says. */
     let typedKind = ""
+    /** @type {Map<string, string>} The other kind that an item of a kind counts as too */
+    const otherKinds = new Map()
     /** @type {settingsFile.Keybinding[]} */
     let keybindings = []
     let removedKeybindings = []
@@ -662,6 +664,10 @@ function create(host, options = {}) {
         }
         for (const [sourceName, source] of parts.sources) sources.set(sourceName, { ...source, name: sourceName, plugin: name })
         typedKind ||= declaration.typedKind ?? ""
+        for (const [kind, other] of parts.kinds) {
+            if (otherKinds.has(kind) && otherKinds.get(kind) !== other) problem(where, `the kind "${kind}" counts as "${otherKinds.get(kind)}" already, by another plugin`)
+            else otherKinds.set(kind, other)
+        }
         // The last one counts, so that a plugin can take the place of a shipped one. It has to say so.
         const taken = (registry, what, id, entry) => { if (registry.has(id) && registry.get(id) !== entry && !entry.replaces) problem(where, `there is a ${what} "${id}" already; "replaces: true" takes its place`) }
         for (const [presenterName, presenter] of parts.presenters) {
@@ -718,6 +724,7 @@ function create(host, options = {}) {
         iconThemes.clear()
         themeFrom = null
         typedKind = ""
+        otherKinds.clear()
         contextKeys.clear()
         staticContext.clear()
         declared = {}
@@ -908,6 +915,10 @@ function create(host, options = {}) {
     /** @returns {string[] | null} The kinds an argument takes, or null for any */
     const kindsOf = (spec) => spec.kind ? list(spec.kind) : when.viewItems(spec.when)
 
+    // By its field `kind` an argument takes an item that counts as this kind too. `viewItem` is always the item's own.
+    const isNamed = (spec, kind) => Boolean(kindsOf(spec)?.includes(kind))
+    const fitsKind = (spec, kind) => isNamed(spec, kind) || (Boolean(spec.kind) && isNamed(spec, otherKinds.get(kind)))
+
     /**
      * Says whether an argument takes an item.
      * @param {any} spec The argument's declaration
@@ -918,7 +929,7 @@ function create(host, options = {}) {
     function accepts(spec, item, ctx) {
         if (!spec.kind && !spec.when) return false
         if (item === null || typeof item !== "object" || typeof item.kind !== "string") return false
-        if (spec.kind && !list(spec.kind).includes(item.kind)) return false
+        if (spec.kind && !fitsKind(spec, item.kind)) return false
         return when.evaluate(spec.when, lookup(ctx, item))
     }
 
@@ -941,20 +952,25 @@ function create(host, options = {}) {
                 log("error", `source ${source.name}: ${messageOf(error)}`)
             }
         }
-        // Then what is for its kind, and last what takes a row of any kind, such as giving it a key.
-        const forAny = []
-        // A person's own come before the others.
-        for (const command of [...commands.values()].sort((a, b) => Number(b.first === true) - Number(a.first === true))) {
+        // Then a person's own for its kind, the others for its kind, and those for the kind that it counts as too.
+        // Last what takes a row of any kind, such as giving it a key, again with a person's own before the others.
+        /** @type {any[][]} */
+        const places = [[], [], [], [], []]
+        for (const command of commands.values()) {
             if (!command.title) continue
             const name = Object.keys(command.args ?? {}).find((n) => takes(command.args[n], item, ctx))
             if (!name || !list(item).every((each) => when.evaluate(command.when, lookup(ctx, each)))) continue
-            const { kind, when: condition } = command.args[name]
-            ;(kind || when.viewItems(condition) ? rows : forAny).push({
+            const spec = command.args[name]
+            const place = !kindsOf(spec) ? command.first ? 3 : 4 : command.first ? 0 : list(item).every((each) => isNamed(spec, each.kind)) ? 1 : 2
+            places[place].push({
                 kind: "command", id: command.id, key: `action:${list(item)[0].kind}:${command.id}`, label: command.title.replace("${query}", "…"),
                 keywords: list(command.category), command: command.id, args: { [name]: item }, icon: command.icon,
             })
         }
-        return ofKind ? rows : [...rows, ...forAny]
+        const [own, forKind, forOther, ...forAny] = places
+        // Its own Copy is in place of the one of the other kind.
+        rows.push(...own, ...forKind, ...forOther.filter(({ label }) => !forKind.some((each) => each.label === label)))
+        return ofKind ? rows : rows.concat(...forAny)
     }
 
     // Whether a row runs a command that still needs a text and does not refuse this one. A check that fails, as
@@ -1830,9 +1846,8 @@ function create(host, options = {}) {
                 else if (pickers.has(pick)) names.push(...sourcesOf(pickers.get(pick)))
             }
         } else if (itemArgument) {
-            const kinds = kindsOf(spec)
             names = [...sources.values()]
-                .filter((source) => source.kinds && (!kinds || source.kinds.some((kind) => kinds.includes(kind))))
+                .filter((source) => source.kinds && (!kindsOf(spec) || source.kinds.some((kind) => fitsKind(spec, kind))))
                 .map((source) => source.name)
         }
         const optionRows = (options) => drawable(list(options).map((option) => typeof option === "object" && option !== null ? option : { label: String(option), value: option }), `${command.id} ${name}`)
@@ -1967,7 +1982,7 @@ function create(host, options = {}) {
                 if (item && takes(spec, item, ctx)) { values[name] = filled(spec, item); item = null; continue }
                 // A key means the highlighted row, and a step of `runCommands` what the one before made: when it
                 // cannot be used, nothing else is taken in its place.
-                if (item && how.via !== "pick" && list(item).some((each) => kindsOf(spec)?.includes(each.kind))) {
+                if (item && how.via !== "pick" && list(item).some((each) => fitsKind(spec, each.kind))) {
                     refuse(`${command.title ?? id} does not work on ${Array.isArray(item) ? "all of these" : item.label ?? "this row"} now`)
                     return leave(STAY)
                 }

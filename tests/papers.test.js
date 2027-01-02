@@ -93,7 +93,7 @@ describe("papers", () => {
         const record = (id) => ({ id, run: (args) => { calls.push([id, args.target ?? args.text]) } })
         const made = setup([
             plugin("workbench"), () => ({ name: "system", commands: ["open", "copy"].map((id) => record(`system.${id}`)) }),
-            () => ({ name: "others", context, sources: { others: { mode: "list", pickers: ["root"], kinds: ["text", "tab"], rows: () => [
+            () => ({ name: "others", kinds: { tab: "url" }, context, sources: { others: { mode: "list", pickers: ["root"], kinds: ["text", "tab"], rows: () => [
                 { kind: "text", id: "ref", label: "A reference", text: "AER 110(9). https://doi.org/10.1257/aer.20181169" }, { kind: "text", id: "words", label: "Some words", text: "no paper, 2301.01234" },
                 { kind: "tab", id: "tab", label: "A page", url: "https://arxiv.org/abs/2301.01234v2" },
             ] } } }),

@@ -52,7 +52,7 @@ flowchart LR
 
 A **plugin** brings such parts along. The plugin Applications brings the item, the commands, the source and the context key above. It has no list of its own: it adds its items to Root, as many plugins do.
 
-**Plugins fit together without knowing each other.** Mail says "I am an `app`", and Quit says "I take an `app`". That is enough for `cmd+k` to offer it. In the same way `Send with AirDrop` is offered on every file, whichever plugin found the file. If you write a command that takes an `app`, it is under `cmd+k` on Mail too. A source also says which kinds it gives (`kinds`). Only then is it asked when a command needs such an item.
+**Plugins fit together without knowing each other.** Mail says "I am an `app`", and Quit says "I take an `app`". That is enough for `cmd+k` to offer it. In the same way `Send with AirDrop` is offered on every file, whichever plugin found the file. If you write a command that takes an `app`, it is under `cmd+k` on Mail too. A kind can also count as another: a project is a `folder` too, so what takes a folder takes a project. A source also says which kinds it gives (`kinds`). Only then is it asked when a command needs such an item.
 
 The other words you meet build on these parts:
 

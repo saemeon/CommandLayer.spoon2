@@ -211,7 +211,7 @@ describe("snippets of the person's own", () => {
 
         it("have their actions only on a project that has some", async () => {
             const made = own({ files })
-            made.kernel.use(() => ({ name: "rows", sources: { rows: { mode: "list", kinds: ["project"], pickers: ["root"], rows: () => ["site", "other"].map((label) => ({ kind: "project", id: label, label, path: `/p/${label}`, command: "x" })) } } }))
+            made.kernel.use(() => ({ name: "rows", kinds: { project: "folder" }, sources: { rows: { mode: "list", kinds: ["project"], pickers: ["root"], rows: () => ["site", "other"].map((label) => ({ kind: "project", id: label, label, path: `/p/${label}`, command: "x" })) } } }))
             made.kernel.start({})
             const actions = async (label) => {
                 made.kernel.enter({ query: label })

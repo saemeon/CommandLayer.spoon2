@@ -17,6 +17,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.3 (2027-01-02): A tab also has the commands for a link, such as Open With….
  * - 0.1.2 (2027-01-02): Copying says "Copied".
  * - 0.1.1 (2027-01-02): When macOS does not allow it, a row in Tabs, Bookmarks or History opens the right page of System Settings.
  *
@@ -466,10 +467,10 @@ function plugin(cl) {
         return url ? tabRow(browser, { url, title: title.join(" ") }) : undefined
     }
 
-    const page = { kind: ["tab", "url"], pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, canPickMany: true, placeholder: "Which page" }
+    const page = { kind: "url", pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, canPickMany: true, placeholder: "Which page" }
 
     return {
-        name: "browser", displayName: "Browser", version: "0.1.2",
+        name: "browser", displayName: "Browser", version: "0.1.3",
         description: "Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Tabs: Safari and Chromium browsers, such as Chrome, Edge and Arc. Bookmarks and history: Chromium browsers only, and Hammerspoon needs Full Disk Access.",
         categories: ["Web"],
         permissions: { Automation: "of the browser, for its tabs", "Full Disk Access": "for bookmarks and history" },
@@ -480,6 +481,7 @@ function plugin(cl) {
             historyLimit: { type: "integer", minimum: 0, default: 300, description: "How many pages of history are read from each browser, the latest first." },
             searchUrl: { type: "string", default: "https://duckduckgo.com/?q=%s", description: "The address of a web search; %s is the text." },
         },
+        kinds: { tab: "url" },
         commands: [
             { id: "browser.newTab", title: "New Tab", category: "Browser", icon: { symbol: "plus" }, run: (args, ctx) => openNew("tab", ctx) },
             { id: "browser.newWindow", title: "New Window", category: "Browser", icon: { symbol: "macwindow.badge.plus" }, run: (args, ctx) => openNew("window", ctx) },

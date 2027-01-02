@@ -9,7 +9,7 @@ function launcher() {
     const calls = []
     const terminal = () => ({ name: "terminal", commands: [{ id: "terminal.run", run: (args) => { calls.push(args) } }] })
     const places = () => ({
-        name: "places",
+        name: "places", kinds: { project: "folder" },
         sources: { places: { mode: "list", kinds: ["folder", "project", "file", "remoteProject"], pickers: ["root"], rows: () => [
             { kind: "folder", id: "/r/docs", label: "docs", path: "/r/docs" },
             { kind: "project", id: "/r/repo", label: "repo", path: "/r/repo" },

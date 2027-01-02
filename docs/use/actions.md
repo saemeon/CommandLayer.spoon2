@@ -2,7 +2,7 @@
 
 Highlight a row and press `cmd+k`, or `right` at the end of your text if no grey letters follow it, to see what you can do with it, such as `Reveal in Finder` for a file, or `Quit` for an app. Each of these is a command, so you can also find it by name or [give it a key](../configure/keys.md). It then takes what is in front of you, or asks.
 
-The commands for this kind of row come first. Those for any row are last, such as `Set Keybinding…`, which gives the row a key of its own.
+The commands for this kind of row come first. Some rows also have the commands of another kind: a number those of a text, a project those of a folder, and a tab those of a link. So `cmd+k` on a sum can also show it in large letters or translate it. Those for any row are last, such as `Set Keybinding…`, which gives the row a key of its own.
 
 ![The app Notes is found, and command K shows what can be done with it](https://saemeon.github.io/CommandLayer.spoon2/example-apps-1.svg)
 

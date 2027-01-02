@@ -87,6 +87,7 @@
  *
  * ## Changelog
  *
+ * - 0.3.1 (2027-01-02): Also takes rows that count as a folder, a link or a text.
  * - 0.3.0 (2027-01-02): An input of your own task can ask with a command or a list of the launcher.
  * - 0.2.5 (2027-01-02): Says how a type is written when its capitals are wrong, and that `${pick:…}` does not work in a task.
  * - 0.2.4 (2027-01-02): Lists what a task runs with the same code as Import Profile.
@@ -180,9 +181,9 @@ class Refusal extends Error {}
 // What an item is to a task, by what the task needs.
 const ITEMS = {
     file: { spec: { kind: "file", pick: "files", current: "currentFile", preferCurrent: true, placeholder: "Which file" }, field: "path" },
-    folder: { spec: { kind: ["project", "folder"], pick: "projects", current: "finderSelection", preferCurrent: true, placeholder: "Which project or folder" }, field: "path" },
-    link: { spec: { kind: ["tab", "url"], pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, placeholder: "Which page" }, field: "url" },
-    text: { spec: { kind: ["text", "shellLine"], current: "wholeSelectedText", preferCurrent: true, optional: true }, field: "text" },
+    folder: { spec: { kind: "folder", pick: "projects", current: "finderSelection", preferCurrent: true, placeholder: "Which project or folder" }, field: "path" },
+    link: { spec: { kind: "url", pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, placeholder: "Which page" }, field: "url" },
+    text: { spec: { kind: "text", current: "wholeSelectedText", preferCurrent: true, optional: true }, field: "text" },
 }
 
 function plugin(cl) {
@@ -496,7 +497,7 @@ function plugin(cl) {
             return label === undefined ? { code: 1 } : cl.executeCommand("tasks.runProjectTask", { project, task: label })
         },
     })
-    const PROJECT = { kind: ["project", "folder"], pick: "projects", placeholder: "A task of which project" }
+    const PROJECT = { kind: "folder", pick: "projects", placeholder: "A task of which project" }
 
     const openOwn = () => {
         if (cl.host.readUserFile(FILE) === null) cl.host.writeUserFile(FILE, TEMPLATE)
@@ -568,7 +569,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "tasks", displayName: "Tasks", version: "0.3.0",
+        name: "tasks", displayName: "Tasks", version: "0.3.1",
         description: "Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. The right-click menu of other apps can offer them through a Quick Action. Also runs the tasks of a project, and asks before it runs a file that is new or has changed.",
         categories: ["Your Own Entries", "Developer Tools"],
         endedSettings: { "actions.own": "each action is a task in tasks.json now. Write its title as label, and cmd as a command of the type shell" },

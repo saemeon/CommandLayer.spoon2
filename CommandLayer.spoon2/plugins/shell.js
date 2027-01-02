@@ -81,6 +81,7 @@
  *
  * ## Changelog
  *
+ * - 0.3.1 (2027-01-02): A line of a list also has the commands for a text, such as Copy.
  * - 0.3.0 (2027-01-02): A list can have rows from JSON, search while you type with `${query}`, and lead to another list. One that fails says so in its place. `${line}` in the `cmd` of a list is a problem that is shown.
  * - 0.2.1 (2027-01-02): When a command line fails, the message has the last line of the error.
  * - 0.2.0 (2027-01-02): The `args` of a list can ask a question. One in its `cmd` is a problem that is shown.
@@ -293,7 +294,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "shell", displayName: "Shell Commands", version: "0.3.0",
+        name: "shell", displayName: "Shell Commands", version: "0.3.1",
         description: "Puts your own command lines into the launcher. Each one that you name in the settings is a row that runs, or a list of the lines it prints. They run in the background, without a terminal window.",
         categories: ["Your Own Entries"],
         configuration: {
@@ -307,6 +308,7 @@ function plugin(cl) {
                 args: { type: "object", description: "What command gets. ${line} is the picked row, ${line.subtitle} a part of its JSON, and ${input:Name} asks you for a text." },
             } }, default: [], description: "Lists of your own, each from a command line such as ls -d ~/Papers/*.pdf." },
         },
+        kinds: { shellLine: "text" },
         commands: [
             { id: "shell.run", run },
             { id: "shell.pickFromList", run: pickFromList, args: { list: { kind: "shellList", pick: "shell.lists" }, line: { pick: ["shell.list", "shell.search"], placeholder: "Pick a row", empty: "No rows" } } },

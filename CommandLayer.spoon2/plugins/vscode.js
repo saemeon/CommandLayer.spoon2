@@ -7,6 +7,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.1 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.2.0 (2027-01-02): `Show Task Menu…` is the name of the command that opens VS Code's own list of tasks.
  *
  * ## For keys and plugins of your own
@@ -106,10 +107,10 @@ function plugin(cl) {
     })
     // What brings something to VS Code is of use from any app.
     const anywhere = (id, title, symbol, run, args) => command(id, title, symbol, run, args, "vscodeInstalled")
-    const anything = { target: { kind: ["file", "folder", "project"], placeholder: "Which file or project" } }
+    const anything = { target: { kind: ["file", "folder"], placeholder: "Which file or project" } }
 
     return {
-        name: "vscode", displayName: "VS Code", version: "0.2.0",
+        name: "vscode", displayName: "VS Code", version: "0.2.1",
         description: "Opens files, folders and settings in VS Code from any app. While VS Code is in front, it also runs its commands, such as Command Palette, Go to File and New Terminal.",
         categories: ["Developer Tools"],
         permissions: { "Control of Other Apps": "to pick menu items of VS Code" },

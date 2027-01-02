@@ -65,6 +65,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.4 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.2.3 (2027-01-02): Copying says "Copied".
  * - 0.2.2 (2027-01-02): When Spotlight cannot search, a row says why.
  * - 0.2.1 (2027-01-02): Rename replaces no other file whose name differs in its capitals only.
@@ -493,7 +494,7 @@ function plugin(cl) {
     }
 
     const target = {
-        kind: ["file", "folder", "project"], pick: "files", current: "finderSelection", preferCurrent: true,
+        kind: ["file", "folder"], pick: "files", current: "finderSelection", preferCurrent: true,
         placeholder: "Search files by name",
     }
     const targets = { ...target, canPickMany: true }
@@ -505,7 +506,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.2.3",
+        name: "files", displayName: "Files", version: "0.2.4",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },
@@ -540,7 +541,7 @@ function plugin(cl) {
             { ...command("compress", "Compress", compress), keywords: ["zip", "archive"] },
             {
                 id: "files.showNewest", title: "Show Newest in Folder", category: "File", keywords: ["latest", "recent", "date", "sort"], icon: { symbol: "clock" },
-                args: { folder: { ...inFolder, kind: ["folder", "project"], pick: "files.folders", placeholder: "Which folder" } },
+                args: { folder: { ...inFolder, pick: "files.folders", placeholder: "Which folder" } },
                 run: showNewest,
             },
             {

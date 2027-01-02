@@ -180,7 +180,7 @@ describe("the switches of macOS", () => {
 
 // Rows of each kind Open With takes, and one it does not take.
 const things = () => ({
-    name: "projects",
+    name: "projects", kinds: { project: "folder" },
     sources: {
         projects: {
             mode: "list", kinds: ["project"], pickers: ["root"],

@@ -42,6 +42,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.2 (2027-01-02): Also takes rows of other plugins that count as a folder.
  * - 0.4.1 (2027-01-02): Uses the snippets of the active profile.
  * - 0.4.0 (2027-01-02): Offers the snippets of a project on its row and on its files.
  * - 0.3.0 (2027-01-02): The snippets that you have in VS Code are there from the start.
@@ -326,7 +327,7 @@ module.exports = (cl) => {
     } }
 
     const FOR_PROJECT = { when: undefined, args: {
-        project: { kind: ["project", "folder"], when: "hasProjectSnippets", pick: "projects", placeholder: "A snippet of which project" },
+        project: { kind: "folder", when: "hasProjectSnippets", pick: "projects", placeholder: "A snippet of which project" },
         snippet: { options: ({ project }) => forProject(pathOf(project)).map(optionOf), placeholder: "Which snippet", empty: `No snippet in ${PROJECT_FOLDER} of this project` },
     } }
 
@@ -342,7 +343,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "snippets", displayName: "Snippets", version: "0.4.1",
+        name: "snippets", displayName: "Snippets", version: "0.4.2",
         description: "Pastes or copies texts that you write often, with the date, the copied text or your answers filled in. They are files in the form of VS Code's snippets, and those that you have in VS Code are there too. Also shows the texts of the Spoon Snippets.",
         categories: ["Text", "Your Own Entries"],
         permissions: { "Control of Other Apps": "to paste, and to read the word before the cursor" },
