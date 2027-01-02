@@ -2276,3 +2276,6 @@ Owner: "Yes, build command 1 to command 9 to pick a row", and "the real raycast 
 - The entry on the profiles said that there is no command for the number keys. This was wrong: `quickOpen.accept` took an `index` already. The keys are now in the plugin Launcher, counted from the top of the list and not of what is in sight.
 - `quickOpen.showRowKeys` draws them, and is off at first: they would hide the keys of commands. Like Alfred has it on.
 - The view has `footer(index)`. RichChooser draws it in the layouts that have a footer, `standard` and `compact`. Its keys go there as one sign, `⌘K`, since RichChooser takes `⌘` and `K` as a key of its own, which the launcher has already.
+
+## [2027-01-02] finding | A restart does not make macOS ask for data from other apps
+Hammerspoon 2 was started again, and macOS refused Maccy's history at once: `open` says "Operation not permitted", and no question and no request shows in the log of the permissions. So the list offers Maccy's own window, and the page Full Disk Access for who wants that. The restart itself opened the app too early: the host runs each program below a shell of its own, so `$PPID` was that shell. It now waits for the process id of Hammerspoon 2.

@@ -1,8 +1,9 @@
 /**
- * "Restart" quits Hammerspoon 2 and opens it again. macOS asks again for some permissions only after that.
+ * "Restart" quits Hammerspoon 2 and opens it again.
  *
  * ## Changelog
  *
+ * - 0.2.1 (2027-01-02): "Restart" waits until Hammerspoon 2 has quit before it opens it again.
  * - 0.2.0 (2027-01-02): "Restart" quits Hammerspoon 2 and opens it again.
  *
  * ## For keys and plugins of your own
@@ -15,10 +16,10 @@
 "use strict"
 
 // It outlives Hammerspoon 2, waits until that has quit, and opens it. When it does not quit, nothing happens.
-const OPEN_AGAIN = '( for i in $(seq 60); do kill -0 $PPID 2>/dev/null || { /usr/bin/open -b "$1"; exit; }; sleep 0.5; done ) </dev/null >/dev/null 2>&1 &'
+const OPEN_AGAIN = '( for i in $(seq 60); do kill -0 "$2" 2>/dev/null || { sleep 1; /usr/bin/open -b "$1"; exit; }; sleep 0.5; done ) </dev/null >/dev/null 2>&1 &'
 
 module.exports = (cl) => ({
-    name: "hammerspoon", displayName: "Hammerspoon", version: "0.2.0",
+    name: "hammerspoon", displayName: "Hammerspoon", version: "0.2.1",
     description: "Reloads or restarts Hammerspoon, and opens its console, its settings and the folder with its files.",
     categories: ["Your Own Entries"],
     links: { Hammerspoon: "https://github.com/Hammerspoon/hammerspoon2" },
@@ -32,8 +33,8 @@ module.exports = (cl) => ({
             id: "hammerspoon.restart", title: "Restart", description: "Quits Hammerspoon and opens it again.", category: "Hammerspoon", icon: { symbol: "arrow.clockwise.circle" },
             confirm: "Restart Hammerspoon?",
             run: async () => {
-                const { id } = cl.host.hammerspoon.info()
-                const { code } = await cl.host.exec("/bin/sh", ["-c", OPEN_AGAIN, "sh", id])
+                const { id, pid } = cl.host.hammerspoon.info()
+                const { code } = await cl.host.exec("/bin/sh", ["-c", OPEN_AGAIN, "sh", id, String(pid)])
                 if (code !== 0 || !cl.host.applications.quit(id)) cl.alert("Could not restart Hammerspoon")
             },
         },
