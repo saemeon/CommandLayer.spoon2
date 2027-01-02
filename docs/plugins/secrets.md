@@ -52,7 +52,7 @@ Version 0.1.0 · changed 2027-01-02
 
 Proton Pass's tool gets the names and the secret that you pick from Proton's servers. The launcher sends nothing.
 
-## Changes
+## Changelog
 
 - 0.1.0 (2027-01-02): Copies, inserts and shows secrets of Proton Pass, the Keychain and GitHub's tool.
 

@@ -13,7 +13,7 @@
 - [What a command requires](#what-a-command-requires)
 - [Other Spoons](#other-spoons)
 
-This page is about the launcher as a whole. The settings of a plugin, with examples, are on [its own page](plugins/README.md), and those of the launcher are in the [reference](reference.md).
+This page is about the launcher as a whole. The settings of a plugin, with examples, are on [its own page](plugins/README.md), and those of the launcher are in [Settings of the launcher](reference.md).
 
 ## Settings window
 
@@ -128,7 +128,7 @@ A plugin is switched on or off in the settings window, or in `settings.json` wit
 - `browser.application`: the bundle id of the browser that opens addresses. Empty, it is your default browser.
 - `browser.searchUrl`: where "Search the Web" goes. `%s` is your text.
 
-The names of the plugins are in the [reference](plugins/README.md).
+The names of the plugins are on the page [Plugins](plugins/README.md).
 
 ## Keys
 
@@ -267,7 +267,7 @@ Sources for this include `apps`, `apps.recent`, `browser.tabs`, `browser.bookmar
 
 ### A prefix of your own
 
-Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix at first. Give one to the lists that you open most, in the settings window or here. The names are in the [reference](reference.md#lists):
+Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix at first. Give one to the lists that you open most, in the settings window or here. The names are in the last column of [Lists and prefixes](lists.md):
 
 ```json
 "pickers": {

@@ -371,6 +371,19 @@ describe("settings window", () => {
         assert.deepEqual(group([...entries, { category: "Text", button: null }]), [["The Launcher", ["voice"]], ["Web", ["quicklinks", "sites"]], ["", ["mine"]]])
     })
 
+    it("gives the page what to do first and the changelog from the plugin's file, and opens only a link that is there", async () => {
+        const mine = Object.assign(() => ({ name: "mine" }), { readSource: () => "/**\n * Use it.\n *\n * ## Before you start\n *\n * Get a [token](https://x.test/t).\n *\n * ## Anything\n *\n * More.\n *\n * ## Changelog\n *\n * - Better.\n */\n" })
+        const opened = []
+        const { page, send } = launcher({}, [mine, () => ({ name: "system", commands: [{ id: "system.open", args: { target: {} }, run: ({ target }) => { opened.push(target) } }] })])
+        const text = (plugin) => JSON.parse(page.handler(JSON.stringify({ do: "text", plugin })).text)
+        assert.deepEqual(text("mine"), { setup: "Get a [token](https://x.test/t).", changelog: "- Better." })
+        assert.deepEqual(text("demo"), { setup: "", changelog: "" })
+        send({ do: "openInText", plugin: "mine", url: "https://x.test/t" })
+        await tick()
+        assert.match(JSON.stringify(send({ do: "openInText", plugin: "mine", url: "https://other.test" })), /there is no link/)
+        assert.deepEqual(opened, ["https://x.test/t"])
+    })
+
     it("says the version and the author of a plugin that names them", () => {
         const html = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/pages/settings.html"), "utf8")
         const { state } = launcher({}, [() => ({ name: "mine", version: "1.2.0", author: "Ada" }), () => ({ name: "plain" })])

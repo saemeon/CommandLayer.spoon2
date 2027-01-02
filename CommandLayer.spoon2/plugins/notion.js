@@ -1,5 +1,5 @@
 /**
- * ## Your token
+ * ## Before you start
  *
  * Make a connection at [app.notion.com/developers/connections](https://app.notion.com/developers/connections), with "API token" as its authentication method. Its token is on the tab Configuration. Then choose under "Content access" which pages it may see: it finds no others. Only an owner of the workspace can make a connection.
  *

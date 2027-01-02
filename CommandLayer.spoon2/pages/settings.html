@@ -62,7 +62,7 @@ table.presets td, table.presets th { padding-left: 6px; padding-right: 6px; }
 table.presets td:not(:first-child) { color: var(--soft); }
 details { margin: 10px 0 14px; }
 summary { cursor: default; padding-left: 17px; }
-details > p { padding-left: 17px; }
+details > p, details > pre { padding-left: 17px; }
 nav { overflow: auto; border-right: 1px solid var(--line); padding: 8px; }
 nav button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 6px 10px; border-radius: 6px; text-align: left; }
 nav button[aria-current=true] { background: var(--accent); color: white; }
@@ -183,6 +183,8 @@ let found = {}
 // What a plugin lists and has a table on its page: where the rows come from and the setting with the names that are off.
 const THINGS = { apps: { title: "Apps", source: "apps", off: "apps.ignore" } }
 let things = {}
+// What the comments of the plugins say, by plugin: `{ setup, changelog }`
+let texts = {}
 let read = new Set()
 let searched = ""
 
@@ -300,6 +302,14 @@ async function loadThings(source) {
     const before = JSON.stringify(things[source])
     things[source] = answer.things ? JSON.parse(answer.things) : things[source] ?? []
     if (JSON.stringify(things[source]) !== before) draw()
+}
+
+async function loadText(plugin) {
+    if (read.has(`text:${plugin}`)) return
+    read.add(`text:${plugin}`)
+    const before = JSON.stringify(texts[plugin])
+    texts[plugin] = JSON.parse((await ask({ do: "text", plugin })).text ?? "{}")
+    if (JSON.stringify(texts[plugin]) !== before) draw()
 }
 
 // The pictures of the commands' icons, asked for once and together for a page.
@@ -913,6 +923,31 @@ const presetsFor = (group) => state.plugins.filter((plugin) => plugin.presets.le
 
 const requirement = (about, { title, met, hint, optional }) => el("p", { className: "about" }, optional ? "Can use " : "Requires ", el("b", {}, ...linked(title, about)), met ? " · Ready" : " · Not ready", ...(!met && hint ? [": ", el("code", {}, hint)] : []))
 
+// Simple Markdown: paragraphs, lists, code, bold and links. A link that is not to the web is its text.
+const inline = (plugin, text) => text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/).filter(Boolean).map((part) => {
+    if (/^`.+`$/.test(part)) return el("code", {}, part.slice(1, -1))
+    if (/^\*\*.+\*\*$/.test(part)) return el("b", {}, part.slice(2, -2))
+    const [, label, url] = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part) ?? []
+    if (!label) return part
+    return /^https?:/.test(url) ? el("a", { href: url, title: url, onclick: (event) => { event.preventDefault(); change({ do: "openInText", plugin, url }) } }, label) : label
+})
+function markdown(plugin, text) {
+    return text.split(/(^```[\s\S]*?^```$)/m).flatMap((part) => {
+        if (part.startsWith("```")) return [el("pre", {}, part.split("\n").slice(1, -1).join("\n"))]
+        // A line that begins nothing new belongs to the one before.
+        const blocks = part.split(/\n\s*\n|\n(?=(?:[-*]|\d+\.) )/).map((block) => block.trim().replace(/\s*\n\s*/g, " ")).filter(Boolean)
+        return blocks.map((block) => el("p", {}, ...inline(plugin, block.replace(/^[-*] /, "• "))))
+    })
+}
+const openTexts = new Set()
+function textsOf(plugin) {
+    loadText(plugin)
+    return Object.entries({ "Before You Start": texts[plugin]?.setup, Changelog: texts[plugin]?.changelog }).filter(([, text]) => text).map(([title, text]) => {
+        const id = `${plugin} ${title}`
+        return el("details", { open: openTexts.has(id), ontoggle: (event) => { openTexts[event.target.open ? "add" : "delete"](id) } }, el("summary", {}, title), ...markdown(plugin, text))
+    })
+}
+
 // Both are texts that the plugin may leave out.
 const versionOf = (about) => [about?.version && `Version ${about.version}`, about?.author && `by ${about.author}`].filter(Boolean).join(" · ")
 
@@ -925,7 +960,7 @@ function pluginPage(group) {
         ...(versionOf(about) ? [el("p", { className: "about" }, versionOf(about))] : []),
         ...(about?.requires ?? []).map((each) => requirement(about, each)),
         ...Object.entries(about?.permissions ?? {}).map(([name, what]) => el("p", { className: "about" }, "Needs ", el("b", {}, name), ` ${what}`)),
-        ...(about?.privacy ? [el("p", { className: "about" }, el("b", {}, "What leaves this Mac: "), about.privacy.replace(/`/g, ""))] : [])),
+        ...(about?.privacy ? [el("p", { className: "about" }, el("b", {}, "What leaves this Mac: "), about.privacy.replace(/`/g, ""))] : []), ...(about ? textsOf(about.name) : [])),
         ...group.items.filter((item) => item.key !== toggle?.key && item.key !== THINGS[group.id]?.off).map(settingItem),
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
             ...(list.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),

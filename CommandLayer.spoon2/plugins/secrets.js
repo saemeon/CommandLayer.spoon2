@@ -15,7 +15,7 @@
  * - Show Value shows it for ten seconds, to anyone who sees your screen.
  * - While Proton Pass's tool is signed in, other programs of yours can ask it too. `pass-cli session create-lock` locks it after some minutes without use, and `pass-cli logout` signs out.
  *
- * ## Changes
+ * ## Changelog
  *
  * - 0.1.0 (2027-01-02): Copies, inserts and shows secrets of Proton Pass, the Keychain and GitHub's tool.
  *

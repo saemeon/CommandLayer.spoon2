@@ -47,7 +47,7 @@ Each line that the command prints is a row.
 | `shell.commands` |  | Your own commands. `${key}` in cmd is a context key, such as `${selectedText}` or `${clipboard}`, and is one quoted word, so put no quotes around it; `${date}` is today; `${input:Which branch}` asks you for a text and `${pick:one,two}` for a choice. |
 | `shell.lists` |  | Lists of your own, each from a command line such as ls -d ~/Papers/\*.pdf. |
 
-## Changes
+## Changelog
 
 - 0.2.0 (2027-01-02): The `args` of a list can ask a question. One in its `cmd` is a problem that is shown.
 

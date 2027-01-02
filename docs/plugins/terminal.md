@@ -19,7 +19,7 @@ Version 0.2.0 · changed 2027-01-02
 | `terminal.application` | `"terminal"` | The terminal a folder opens in and a command runs in. |
 | `terminal.shell` |  | The shell a command runs in, as a login shell; empty for $SHELL. |
 
-## Changes
+## Changelog
 
 - 0.2.0 (2027-01-02): A command that could not start says so to the command that ran it.
 

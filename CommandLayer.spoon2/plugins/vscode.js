@@ -1,5 +1,5 @@
 /**
- * ## Changes
+ * ## Changelog
  *
  * - 0.2.0 (2027-01-02): "Show Task Menu…" is the name of the command that opens VS Code's own list of tasks.
  *

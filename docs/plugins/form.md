@@ -8,7 +8,7 @@ Version 0.2.0 · changed 2027-01-02
 
 [The Launcher](../plugins/README.md#the-launcher) · [Source](../../CommandLayer.spoon2/plugins/form.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Forms%3A%20)
 
-## Changes
+## Changelog
 
 - 0.2.0 (2027-01-02): A field can have a value at first, and can be optional.
 

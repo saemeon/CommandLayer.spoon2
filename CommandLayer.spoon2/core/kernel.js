@@ -183,6 +183,8 @@ function create(host, options = {}) {
     // Every plugin with its name, its description and the pickers it declares, one that is switched off too.
     /** @type {{ name: string, displayName: string, description: string, categories: string[], permissions: Record<string, string>, privacy: string, author: string, version: string, links: Record<string, string>, requires: string[], context: Record<string, any>, presets: { title: string, settings: Record<string, any> }[], files: Record<string, any>, pickers: { name: string, title: string }[] }[]} */
     let described = []
+    /** @type {Map<string, () => string | null>} What reads the file of a plugin, by the plugin's name */
+    const sourceTexts = new Map()
     /** @type {Map<string, Presenter>} */
     const presenters = new Map()
     /** @type {Map<string, string>} The plugin that brought each presenter */
@@ -432,6 +434,8 @@ function create(host, options = {}) {
             getPickers: () => [...pickers.values()],
             getSources: () => [...sources.values()],
             getPlugins: () => described.map(({ context, ...each }) => ({ ...each, requires: needsOf({ ...each, context }) })),
+            // The file of a plugin as text, if the host gives it, for what its comment says.
+            getPluginSource: (name) => sourceTexts.get(name)?.() ?? "",
             // The context keys that say how to change what they report, with what each said last.
             getStates: () => changeable().map(([key, { title, command, args, hint }]) => ({ key, title: title ?? key, command, args, hint, value: requires.last(key), isChanging: requires.isChanging(key) })),
             readStates: async () => { await Promise.all(changeable().map(([key]) => requires.read(key))) },
@@ -612,6 +616,7 @@ function create(host, options = {}) {
         plugin.requires = wrongForm ? [] : (declaration.requires ?? []).flatMap(when.parts)
         const requiredTitles = plugin.requires.flatMap((clause) => when.keys(clause)).map((key) => declaration.context?.[key]?.title ?? key)
         if (!needed) declared[`${name}.enabled`] = { type: "boolean", default: shipsOn, description: `Switches ${declaration.displayName ?? name} on.${declaration.description ? ` ${declaration.description}` : ""}${requiredTitles.length ? ` Requires ${requiredTitles.join(", ")}.` : ""}` }
+        if (typeof factory.readSource === "function") sourceTexts.set(name, factory.readSource)
         described.push({ name, displayName: declaration.displayName ?? name, description: declaration.description ?? "", categories: declaration.categories ?? [], permissions: declaration.permissions ?? {}, privacy: declaration.privacy ?? "", author: declaration.author ?? "", version: declaration.version ?? "", links: declaration.links ?? {}, requires: plugin.requires, context: Object.fromEntries(Object.entries(declaration.context ?? {}).filter(([, entry]) => isObject(entry))), presets: declaration.presets ?? [], files: declaration.files ?? {}, pickers: (declaration.pickers ?? []).map((picker) => ({ name: picker.name, prefix: picker.prefix, title: picker.title ?? picker.name, description: picker.description ?? "" })) })
         for (const [key, value] of Object.entries(declaration.configuration ?? {})) {
             const wrong = schema.secretMistake(value)
@@ -683,6 +688,7 @@ function create(host, options = {}) {
         commands.clear()
         sources.clear()
         described = []
+        sourceTexts.clear()
         instants.clear()
         pickers.clear()
         presenters.clear()

@@ -134,11 +134,12 @@ Keys while the launcher is open, most of them as in VS Code:
 
 - [How it works](docs/how-it-works.md): the parts, and the way from a key to a finished command
 - [Using the launcher](docs/using.md): permissions, keys, lists and actions
+- [Lists and prefixes](docs/lists.md): everything you can open, and how
 - [Configuration](docs/configuration.md): the settings window, the files, and examples
 - [Using the launcher from outside](docs/events.md): commands on an event, a button on the desktop, [the command line and agents](docs/events.md#from-the-command-line-and-with-an-agent), and questions from a script
 - [Writing a plugin](docs/writing-plugins.md): an example, its settings, and working with a coding agent. [Every field](docs/plugin-reference.md)
 - [Plugins](docs/plugins/README.md): a page for each, with its commands and settings
-- [Reference](docs/reference.md): every prefix and list, and the settings of the launcher
+- [Settings of the launcher](docs/reference.md): each one with its default
 
 The same pages are on the [website](https://saemeon.github.io/CommandLayer.spoon2/).
 

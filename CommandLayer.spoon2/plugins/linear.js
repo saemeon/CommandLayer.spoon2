@@ -1,5 +1,5 @@
 /**
- * ## Your token
+ * ## Before you start
  *
  * Make a personal API key in Linear's settings, under [Security & Access](https://linear.app/settings/account/security). The permission "Read" is enough. If you cannot make one, an admin of the workspace has to allow keys of members.
  *

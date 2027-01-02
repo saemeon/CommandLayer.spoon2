@@ -61,7 +61,7 @@
  * - "Run Build Task…" and "Run Test Task…" run the default task of that `group`.
  * - A task that cannot run here is grey and says why.
  *
- * ## Changes
+ * ## Changelog
  *
  * - 0.2.0 (2027-01-02): Each own task is a command, for the file, folder, text or link that it names. Questions, `dependsOn`, `npm` and VS Code's quoting work. `options.env` is no longer ignored. The setting `actions.own` and the plugin Your Actions have ended; their entries are tasks now.
  *

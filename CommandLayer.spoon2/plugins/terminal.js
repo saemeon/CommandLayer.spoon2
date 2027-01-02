@@ -1,5 +1,5 @@
 /**
- * ## Changes
+ * ## Changelog
  *
  * - 0.2.0 (2027-01-02): A command that could not start says so to the command that ran it.
  *

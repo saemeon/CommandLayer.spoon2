@@ -144,7 +144,7 @@ How the window works: the plugin `settingswindow` collects what is declared and 
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.theme()` | The theme of the launcher, `{ extends, colors }`: what the plugin with `theme` says, `Amber` without one, and over it the colours of `quickOpen.style` in the words of a theme (`core/theme.js`). It is the same as `view.theme`, so whoever follows it has the colours of the list. Read it when something opens. |
 | `cl.problem(message)` | Reports a mistake in a person's file; shown with the others. |
-| `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (a list of `{ title, hint, met, optional }` for its instant keys, looked up at the call) and the names and titles of its `pickers`, also when the plugin or a picker is off. |
+| `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getPluginSource()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the person's settings applied. `getPluginSource(name)` gives the text of a plugin's file, or `""`. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (a list of `{ title, hint, met, optional }` for its instant keys, looked up at the call) and the names and titles of its `pickers`, also when the plugin or a picker is off. |
 | `cl.getStates()`, `cl.readStates()`, `cl.ensure(clauses)` | Experimental. The context keys with a `command` or a `hint`: `{ key, title, command, args, hint, value, isChanging }`, where `value` is what was read last; reads them all; and makes conditions true, resolving with whether they are. |
 | `cl.getConfiguration()` | Every setting by key, those of plugins that are off too: `{ key, value, modified, type, default, enum, description }`. `modified`: `settings.json` sets it. |
 | `cl.getPresenters()` | What can draw a list: `{ name, plugin, isActive, picture(appearance) }`, `picture` only where the presenter has it. |
@@ -507,6 +507,8 @@ What only the real Mac can show is a check in `tests/app/checks.js`, run by `npm
 launcher inside Hammerspoon 2 on the real host, with the same person in front of it (`tests/person.js`)
 and no window. `launch(["workbench", "<name>"], { settings, runs })` loads only the plugins that are
 named, so nothing watches the Mac twice. A command runs only if `runs` names it; another that is
-picked is noted in `host.picked`. A check gets no secrets, and its files are in the folder `files`,
-made by `run.js`. Sources do run, so a check names only plugins whose lists read. `row(label)` and
+picked is noted in `host.picked`, and so is what leaves the launcher, such as `system.copy` or `editor.open`,
+while its plugin is not loaded. A check gets no secrets. It may change only the files in the folder `files`, made by
+`run.js`. `needs(what, isThere)` skips a check where a program or a permission is missing. Titles of the person's own
+items stay out of its messages. Sources do run, so a check names only plugins whose lists read. `row(label)` and
 `until(what, read)` wait for an answer; there are no fixed pauses.

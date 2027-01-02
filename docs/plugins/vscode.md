@@ -38,7 +38,7 @@ Version 0.2.0 · changed 2027-01-02
 | --- | --- | --- |
 | `vscode.showCloneRepository` | `false` | Show "Clone Repository…", which clones with VS Code. Git's "Clone…" does it without. |
 
-## Changes
+## Changelog
 
 - 0.2.0 (2027-01-02): "Show Task Menu…" is the name of the command that opens VS Code's own list of tasks.
 

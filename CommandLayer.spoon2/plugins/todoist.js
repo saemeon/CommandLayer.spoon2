@@ -1,5 +1,5 @@
 /**
- * ## Your token
+ * ## Before you start
  *
  * The token is in Todoist's settings, under [Integrations](https://app.todoist.com/app/settings/integrations).
  *

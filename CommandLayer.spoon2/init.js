@@ -208,6 +208,7 @@ function pluginFactories() {
             try {
                 const factory = requireFile(`${folder}/${name}`)
                 if (typeof factory !== "function") throw new Error("it must export a function")
+                factory.readSource = () => host.fs.read(`${folder}/${name}`)
                 factories.push(factory)
             } catch (error) {
                 factories.push(() => { throw new Error(`${name}: ${error.message}`) })

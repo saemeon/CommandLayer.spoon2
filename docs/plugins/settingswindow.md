@@ -4,7 +4,7 @@
 
 A window with every setting, list and key. It writes your changes to your files, such as settings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.
 
-Version 0.2.0 · changed 2027-01-02
+Version 0.3.0 · changed 2027-01-02
 
 [The Launcher](../plugins/README.md#the-launcher) · [Source](../../CommandLayer.spoon2/plugins/settingswindow.js) · [Report a problem](https://github.com/saemeon/CommandLayer.spoon2/issues/new?title=Settings%20Window%3A%20)
 
@@ -17,9 +17,10 @@ Version 0.2.0 · changed 2027-01-02
 | Open Settings |  | `settingswindow.open` |
 | Set Keybinding… | Opens the settings window at the keys of the row. | `settingswindow.setKeybinding` |
 
-## Changes
+## Changelog
 
-- 0.2.0 (2027-01-02): Shows and changes what a plugin keeps in a file of its own, such as your tasks and snippets.
+- 0.3.0 (2027-01-02): Shows and changes what a plugin keeps in a file of its own, such as your tasks and snippets.
+- 0.2.0 (2027-01-02): Shows what to do first and the changelog on the page of a plugin.
 
 ## More like this
 

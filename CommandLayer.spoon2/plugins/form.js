@@ -1,5 +1,5 @@
 /**
- * ## Changes
+ * ## Changelog
  *
  * - 0.2.0 (2027-01-02): A field can have a value at first, and can be optional.
  *

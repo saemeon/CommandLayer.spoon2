@@ -63,7 +63,7 @@ Texts that you write often. They are files in the folder `snippets/` beside `set
 | --- | --- | --- |
 | `snippets.includeVSCode` | `false` | Shows the snippets that you have in VS Code too. They are read there and never changed. |
 
-## Changes
+## Changelog
 
 - 0.2.0 (2027-01-02): Snippets are files in the form of VS Code's, with its gaps and variables. A command copies one, and a key expands a prefix. The setting `snippets.snippets` has ended.
 

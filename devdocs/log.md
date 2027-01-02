@@ -5,6 +5,15 @@ Decisions, done items and findings, newest last. Format:
 The Lua launcher's log is in `CommandLayer.spoon`, `devdocs/log.md`; its decisions hold here
 unless an entry below revisits them.
 
+## [2027-01-02] decision | The lists have a page for everyone, docs/lists.md (owner)
+
+The tables Prefixes and Lists of `docs/reference.md` are one table there, with the name for `settings.json` in the last column: read first, those names looked like old prefixes. `docs/reference.md` keeps the settings of the launcher.
+
+## [2027-01-02] decision | Any section in a plugin's comment, three with a place of their own (0.160.0)
+
+- A plugin's comment can have any `## ` section; the page shows it in its order. `## Before you start`, `## Changelog` (was `## Changes`) and `## For keys and plugins of your own` are supported: the first two are in the settings window too (owner).
+- The settings window reads the file only when the page of a plugin is open, so loading the plugins costs nothing more. It works for a person's own plugin. A plugin given by a Spoon or `init.js` has no file of its own, so no text.
+
 ## [2027-01-02] decision | A plugin is one file with its text, version and changes (0.159.0)
 
 - The text of a page is the comment at the top of the plugin's file, in Markdown, with the parts use, `## Changes` and `## For keys and plugins of your own`. Before, it was on the page itself, so a plugin was in two places. Who wants a folder writes a Spoon (owner: "this already calls for a spoon").
@@ -2046,6 +2055,17 @@ real host and the person of the Node tests. Three checks as a trial: a calculati
 emoji list, a search with ripgrep. All pass, in 320 ms together. Each was seen failing on a broken
 copy; the emoji check finds the output that Hammerspoon loses, which no Node test had found.
 Keys, looks and the real window are not covered.
+
+## [2027-01-02] done | The open checks sorted, and 26 of them by script
+17 lines of the lists in the roadmap are gone: 9 are shown by `npm run test:app` now, and 8 by a Node test that was there already.
+10 are shorter, and 23 are marked as possible with real keys. A check may change files in the folder that the runner makes, and
+nothing else. Each new check was seen failing on a broken copy.
+Found on the way, which no Node test had shown:
+- `20 usd to chf` gave nothing where the Mac's region writes the currency first: qalc says "CHF 16.64". Fixed.
+- Two pages of System Settings had the names of their programs, "PowerPreferences" for Battery and "HeadphoneSettingsExtension".
+  The second also matched `settigns` by its letters, so the search for typing mistakes did not start. They are named after their ids now.
+- A folder that macOS guards looks empty: a roadmap item.
+- Zotero does not find a PDF without a parent item by its title, in its own API. Nothing to do here.
 
 ## [2027-01-02] revisit | Snippets have VS Code's files and syntax here, and expansion while typing stays with the Spoon
 Changes "Full integrations belong in Spoons or apps" (2027-01-01) for one part. Owner: "should we not fully align with vscode", and on expansion: "i dont think we should make the launcher too dynamic". So the launcher reads `*.code-snippets`, asks for the gaps and pastes; a key expands the word before the cursor; nothing watches what is typed. The design is in `devdocs/tasks-and-snippets.md`.

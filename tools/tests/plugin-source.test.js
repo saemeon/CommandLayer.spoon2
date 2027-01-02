@@ -7,13 +7,17 @@ const { textOf, sumOf, versionsOf } = require("../lib/plugin-source.js")
 const SOURCE = `/**
  * Pick one.
  *
+ * ## Before You Start
+ *
+ * Get a token.
+ *
  * ## A key
  *
  * \`\`\`json
- * ## Changes
+ * ## Changelog
  * \`\`\`
  *
- * ## Changes
+ * ## Changelog
  *
  * - 0.2.0 (2027-01-31): Picks two.
  *
@@ -28,14 +32,14 @@ module.exports = 1
 describe("the comment at the top of a plugin", () => {
     it("is read in its parts, and code in it is no heading", () => {
         assert.deepEqual(textOf(SOURCE), {
-            use: "Pick one.\n\n## A key\n\n```json\n## Changes\n```",
+            setup: "Get a token.", use: "Pick one.\n\n## A key\n\n```json\n## Changelog\n```",
             changes: [{ version: "0.2.0", date: "2027-01-31", text: "Picks two." }], others: "- `demo.pick`.",
         })
-        assert.deepEqual(textOf("// Only for developers.\n"), { use: "", changes: [], others: "" })
+        assert.deepEqual(textOf("// Only for developers.\n"), { use: "", setup: "", changes: [], others: "" })
     })
 
     it("names a line of the changes in another form", () => {
-        assert.throws(() => textOf("/**\n * ## Changes\n * - Better\n */\n"), /"- Better" under ## Changes must have the form/)
+        assert.throws(() => textOf("/**\n * ## Changelog\n * - Better\n */\n"), /"- Better" under ## Changelog must have the form/)
     })
 
     it("does not count for the sum of the code, and neither do spaces", () => {

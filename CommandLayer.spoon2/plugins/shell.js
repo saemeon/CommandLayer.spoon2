@@ -31,7 +31,7 @@
  * - A key opens a list with `"command": "shell.pickFromList", "args": { "list": "Papers" }`.
  * - A list has 1000 rows at most.
  *
- * ## Changes
+ * ## Changelog
  *
  * - 0.2.0 (2027-01-02): The `args` of a list can ask a question. One in its `cmd` is a problem that is shown.
  *

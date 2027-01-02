@@ -1,7 +1,8 @@
 /**
- * ## Changes
+ * ## Changelog
  *
- * - 0.2.0 (2027-01-02): Shows and changes what a plugin keeps in a file of its own, such as your tasks and snippets.
+ * - 0.3.0 (2027-01-02): Shows and changes what a plugin keeps in a file of its own, such as your tasks and snippets.
+ * - 0.2.0 (2027-01-02): Shows what to do first and the changelog on the page of a plugin.
  *
  * ## For keys and plugins of your own
  *
@@ -18,6 +19,7 @@ const jsoncedit = require("../lib/jsoncedit.js")
 const jsonc = require("../lib/jsonc.js")
 const { clean, words } = require("../core/schema.js")
 const { whatRuns } = require("../lib/whatruns.js")
+const { sectionsOf, supported } = require("../lib/plugintext.js")
 const { normalizeKey, isSequence, editsText } = require("../core/settings.js")
 
 const FILES = { settings: "settings.json", keybindings: "keybindings.json" }
@@ -388,6 +390,11 @@ function plugin(cl) {
             if (own) return cl.host.open(own.isReadOnly && !own.mistake ? cl.host.expand(own.file) : `${cl.host.userDir()}/${own.file}`, { text: true })
             return cl.executeCommand(file === "keybindings" ? "workbench.openKeybindings" : "workbench.openSettings")
         },
+        // A link in the comment of a plugin. Only one that is there, and only to the web.
+        openInText({ plugin: name, url }) {
+            if (!/^https?:\/\//.test(url) || !cl.getPluginSource(name).includes(`](${url})`)) throw new Error(`there is no link to "${url}"`)
+            return cl.executeCommand("system.open", { target: url })
+        },
     }
 
     /**
@@ -408,6 +415,10 @@ function plugin(cl) {
                     for (const row of list(rows)) thingIcons.set(`${message.source}:${row.id}`, row.icon)
                     return { things: JSON.stringify(things.filter(({ what }) => what)) }
                 }, (error) => ({ error: error.message }))
+            }
+            if (message?.do === "text") {
+                const sections = sectionsOf(cl.getPluginSource(message.plugin))
+                return { text: JSON.stringify({ setup: supported(sections, "setup"), changelog: supported(sections, "changelog") }) }
             }
             if (message?.do === "picture") return { picture: cl.getPresenters().find(({ name }) => name === message.presenter)?.picture?.(message.appearance) ?? null }
             if (message?.do === "icons") {
@@ -456,7 +467,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "settingswindow", displayName: "Settings Window", version: "0.2.0",
+        name: "settingswindow", displayName: "Settings Window", version: "0.3.0",
         description: "A window with every setting, list and key. It writes your changes to your files, such as settings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
         categories: ["The Launcher"],
         needed: true,

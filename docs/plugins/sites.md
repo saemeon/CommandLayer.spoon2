@@ -13,7 +13,7 @@ Version 0.1.1 · changed 2027-01-02
 - Allow [Control of Other Apps](../using.md#permissions) to press a key of the page.
 - Allow [Automation](../using.md#permissions) of the browser, to run a script in the page.
 
-## Changes
+## Changelog
 
 - 0.1.1 (2027-01-02): The code that makes an id from a name is shared with Tasks; nothing changes for you.
 

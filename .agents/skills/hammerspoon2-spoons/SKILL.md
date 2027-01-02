@@ -37,7 +37,7 @@ The guide covers Spoons in general. On top of that, this repository's tooling ex
 
 `Example.spoon2/init.js` follows all of these: copy it when starting a new Spoon. Most repositories delete it once they have Spoons of their own, so if it isn't here, use the template's copy at https://github.com/Hammerspoon/Spoons2Template/tree/main/Example.spoon2.
 
-The page "Options in init.js" of the docs site is generated from these comments and `spoon.json`. `docs/reference.md` is generated from the plugins: change the plugin and run `npm run reference`.
+The page "Options in init.js" of the docs site is generated from these comments and `spoon.json`. `docs/lists.md` and `docs/reference.md` are generated from the plugins: change the plugin and run `npm run reference`.
 
 ## Commands
 
@@ -48,7 +48,7 @@ Run `npm install` once, then:
 | `npm run lint` | Checks every `spoon.json` (`tools/validate-spoons.js`) and lints the JavaScript with ESLint, including the Spoon rules in `tools/eslint-plugin-spoon.js` |
 | `npm run build` | Builds every Spoon's `init.d.ts`, and compiles Spoons written in TypeScript to `init.js`. `npm run build:check` fails if any built file is out of date, as the Lint workflow does |
 | `npm run typecheck` | Type-checks the Spoons against `types/hammerspoon.d.ts` with TypeScript. Advisory: it can flag code that works, so judge each error, but a misspelled `hs.*` name is always a real bug |
-| `npm run reference` | Regenerates docs/reference.md from the plugins |
+| `npm run reference` | Regenerates docs/lists.md, docs/reference.md and the pages of the plugins and Spoons |
 | `npm run docs` | Builds the docs site into `_site/` |
 | `npm test` | Tests the tooling itself |
 

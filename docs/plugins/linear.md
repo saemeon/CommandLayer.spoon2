@@ -12,8 +12,6 @@ Version 0.1.0 · changed 2027-01-02
 
 - This plugin is off at first. [Switch it on](../using.md#plugins-that-are-off).
 
-## Your token
-
 Make a personal API key in Linear's settings, under [Security & Access](https://linear.app/settings/account/security). The permission "Read" is enough. If you cannot make one, an admin of the workspace has to allow keys of members.
 
 Enter it with "Set Token…". It is kept in the [Keychain](../configuration.md#keys-and-tokens).

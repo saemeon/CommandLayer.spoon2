@@ -24,7 +24,7 @@ Version 0.2.0 · changed 2027-01-02
 | --- | --- | --- | --- |
 | Icons |  | The icons a plugin or a list can use. Return copies the name. | `icons` |
 
-## Changes
+## Changelog
 
 - 0.2.0 (2027-01-02): Other plugins can use its symbols for an icon that is given by its name in VS Code.
 

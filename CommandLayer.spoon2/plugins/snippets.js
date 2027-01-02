@@ -33,7 +33,7 @@
  * - If [Raycast](https://www.raycast.com) keeps your snippets, the row "Raycast: Search Snippets" of the plugin Raycast opens its search.
  * - The settings window shows your snippets on the page of this plugin, where you can change one or add one. Those of VS Code are only shown.
  *
- * ## Changes
+ * ## Changelog
  *
  * - 0.2.0 (2027-01-02): Snippets are files in the form of VS Code's, with its gaps and variables. A command copies one, and a key expands a prefix. The setting `snippets.snippets` has ended.
  *

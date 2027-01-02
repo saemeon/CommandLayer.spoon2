@@ -58,11 +58,15 @@ A plugin is one file, and its documentation is in it, as with a Spoon: a comment
 /**
  * Type `journal ` and a part of a name.
  *
+ * ## Before you start
+ *
+ * Make the folder `~/Journal`.
+ *
  * ## Another folder
  *
  * Set `journal.folder`.
  *
- * ## Changes
+ * ## Changelog
  *
  * - 0.2.0 (2027-01-31): Finds notes in folders of the folder too.
  *
@@ -73,9 +77,18 @@ A plugin is one file, and its documentation is in it, as with a Spoon: a comment
 ```
 
 - First comes what a person needs to know to use it. The commands, lists, settings and requirements are added from the declaration, so do not repeat them.
-- `## Changes` has the versions, the latest first. The first line has the plugin's `version`.
-- The last part is for those who write a key or a plugin that uses yours.
-- All parts are optional. The launcher does not read the comment. For a plugin that comes with the launcher, `npm run reference` makes [its page](plugins/README.md) from it. Links are those of a page in `docs/plugins/`.
+- Add any section you like with `## `. The page shows it under its own title, in your order.
+- Three titles have a place of their own, and all are optional:
+
+| Section | What it is for | Where it goes |
+|---|---|---|
+| `## Before you start` | What a person does first, such as making a token | The page, after the requirements that the declaration names, and the settings window |
+| `## Changelog` | The versions, the latest first. The first line has the plugin's `version` | The page and the settings window |
+| `## For keys and plugins of your own` | What others can use in a key or a plugin | The end of the page |
+
+The settings window reads the comment of a plugin of your own too. It shows paragraphs, lists, code, bold text and links to the web. The comment has to be the first thing in the file.
+
+For a plugin that comes with the launcher, `npm run reference` makes [its page](plugins/README.md) from the comment. Links are those of a page in `docs/plugins/`, and a line of the changelog has the form above.
 
 ## Actions on items
 
@@ -174,7 +187,7 @@ A plugin is a function that gets `cl`, its way to the launcher. These are the pa
 
 In your own plugin, call Hammerspoon as you do in `init.js`, such as `hs.application.frontmost()`. `cl` is for the launcher. The shipped plugins use `cl.host` in place of `hs`, only so that they can be tested without Hammerspoon.
 
-All of them, and most of `cl.host`, are in [`devdocs/design.md`](plugin-reference.md#cl).
+All of them, and most of `cl.host`, are in the [plugin reference](plugin-reference.md#cl).
 
 ## Settings of a plugin
 
@@ -199,7 +212,7 @@ configuration: {
 },
 ```
 
-This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in [`devdocs/design.md`](plugin-reference.md#settings-of-a-plugin).
+This gives a text field, a switch, a number field, a menu, and a list of entries with a form for each. The words are those of VS Code's settings (JSON Schema). Only `type` is required; a list or an object that does not say what it holds is shown, and changed in the file. All forms are in the [plugin reference](plugin-reference.md#settings-of-a-plugin).
 
 - **A list in a file of its own.** `files: { entries: { file: "journal.json", path: ["entries"], type: "array", items: { … } } }` gives the same rows on the page of your plugin, and the window writes them into `journal.json` beside `settings.json`. Your plugin reads the file itself. Tasks and Snippets work this way.
 - **A setting that you take out.** `endedSettings: { "journal.path": "the folder is journal.folder now" }` tells a person who still has it what to do.
@@ -230,7 +243,7 @@ All plugins share the names of context keys, so start yours with the name of the
 - `instant: true` is for a `get` that answers at once, without a promise. While such a key is false, the command says what it needs and comes last in the list.
 - For a value, write `"speakerSource == 'HDMI'"`. The key's command gets `HDMI` as its argument `value`.
 
-More is in [`devdocs/design.md`](plugin-reference.md#what-a-command-requires).
+More is in the [plugin reference](plugin-reference.md#what-a-command-requires).
 
 ## What `run` gives back
 
@@ -292,7 +305,7 @@ module.exports = (cl) => {
 
 - `get` answers at once. To read the state from outside, such as from a device, give the panel a function `refresh`, and `every` for how many seconds until it reads again.
 - When the state changes by itself, call `cl.invalidate()`, and an open list shows it.
-- `type` is `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` or `from`. What each one takes is in [`devdocs/design.md`](plugin-reference.md#panel).
+- `type` is `status`, `toggle`, `choice`, `stepper`, `action`, `sub`, `each`, `group` or `from`. What each one takes is in the [plugin reference](plugin-reference.md#panel).
 
 ## Asking for several values
 
@@ -504,4 +517,4 @@ An agent can also run the commands of the launcher: see [From the command line a
 
 ## More
 
-The fields are described in [`devdocs/design.md`](plugin-reference.md). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.
+The fields are described in the [plugin reference](plugin-reference.md). The plugins in [`CommandLayer.spoon2/plugins`](../CommandLayer.spoon2/plugins) are further examples.
