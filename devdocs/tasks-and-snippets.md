@@ -43,8 +43,17 @@ So **Your Actions become tasks**, and the setting `actions.own` ends. There is o
 
 With `match`, `${0}` is what was found and `${1}` its first group, as in `actions.own` today. Without a variable that says more, `match` is about a text.
 
-**The words.** "Your Actions" goes as a name, for the plugin and in the settings. "Actions" stays for one thing: the list that `cmd+k` opens on a row.
-A **command** is what the launcher or a plugin brings, a **task** is your own, and the **actions** of a row are the commands and tasks that fit it.
+### A task is a command
+
+Each task in your own `tasks.json` **becomes a command** of the launcher, as the entries of `sites/` already do. `tasks.json` is the place where you write your own commands, in VS Code's form.
+
+- "Count Lines" gets the id `tasks.count-lines`. What a command can have, it has: a key, an alias, a switch, the palette, a place in `runCommands`, an address, being said by voice.
+- `${file}` is then an argument of the kind file. The launcher already offers a command on the rows that fit its argument, and asks for the one that is missing. So the plugin needs no list of actions of its own.
+- `tasks.runTask` with a label stays, as VS Code's keybindings are written that way.
+- A new label is a new id, so a key on the old one is shown as a problem.
+- A project's tasks do not become commands: they change with the project and need your trust. They stay a list, behind Run Project Task….
+
+**The words.** Everything that runs is a **command**. A **task** is a command that you or a project wrote in a `tasks.json`. The **actions** of a row are the commands that fit it (`cmd+k`). "Your Actions" goes as a name.
 
 ### What cannot work
 
