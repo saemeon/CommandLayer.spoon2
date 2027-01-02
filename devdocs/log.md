@@ -2615,3 +2615,11 @@ From the review of 2 January (I6, I7, I8, L6, L14).
 - Without the screen: the question of Quit All but This and which apps it asks, the number of events, a reminder added and completed (and removed again), the newest screenshot, the notes. The last two were skipped on this Mac: no screenshot in the folder, and Hammerspoon may not control Notes.
 - With real windows, after the dialog: Restart and Force Quit on Calculator, `cmd+.` with a PDF in Preview, a minimised window picked in Open Windows, an arrangement on one display, a screenshot pasted as a file.
 - Once, Calculator was not in front 10 s after Restart. It did not happen again in seven tries, so nothing was changed.
+
+## [2027-01-02] done | 38 more checks by script
+
+- 13 without the screen, 16 on keys that run with real keys too, and 9 more with real keys or windows. 30 lines of "See it on screen" are gone, and 14 are shorter. Of the 60 that were guessed, the others need the settings window, a second app or an account.
+- `Quit` picked from the commands asks for the app in front and shows no list of apps. The line to check said something else.
+- Quick Look (`cmd+y`) was in front only after about six seconds in the checks. The program `qlmanage` takes that time.
+- A check on a PDF selected in Finder ran on a file of the owner once: the plugin Applications was not loaded, so the launcher asked, and the list of recent files was open. The file was not changed. Now the command runs only when the launcher has the file of the check, and qpdf takes no other.
+- The guard of the real keys waits a second for the window in TextEdit before it stops the run.

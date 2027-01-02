@@ -269,4 +269,170 @@ module.exports = {
         // A plain text takes a file as its path.
         await until("the paste", () => editor.read().includes("picture.png"))
     },
+
+    "real keys: cmd+y shows Quick Look, and the launcher opens again after it": async ({ launch, until, mac, files }) => {
+        const { host, open, type, press, editor } = launch(["workbench", "files"], { runs: ["files.quickLook"] })
+        // Not by its path alone: the shell around the program has that too.
+        const panel = () => { const app = hs.application.frontmost(); return app?.name === "qlmanage" ? app : null }
+        await open({ picker: "files", query: "" })
+        await type(`${files}/stones`)
+        await until("the file", () => onTop(host, "stones.txt"))
+        await press("cmd+y")
+        try {
+            await until("its panel in front", panel, 10).catch((error) => {
+                const app = hs.application.runningApplications().find(({ name }) => name === "qlmanage")
+                fail(`${error.message}; ${app ? `it runs as ${app.kind}, with ${app.allWindows.length} windows` : "it does not run"}, in front is ${hs.application.frontmost()?.name}`)
+            })
+        } finally {
+            await mac.exec("/usr/bin/pkill", ["-f", `qlmanage -p ${files}/stones.txt`])
+            await until("the panel is gone", () => !panel(), 3)
+            await editor.open()
+        }
+        await open({ picker: "files", query: "" })
+        await type(`${files}/stones`)
+        await until("the file again", () => onTop(host, "stones.txt"))
+    },
+
+    "real keys: a sum is pasted with cmd+return, and a copy says so once": async ({ launch, until, files }) => {
+        const { host, open, type, press, editor } = launch(["workbench", "calculator", "files"], { runs: ["calculator.copy", "calculator.paste", "files.copyPath", "system.copy"] })
+        await editor.write("")
+        await open({ query: "" })
+        await type("80 + 20%")
+        await until("the sum", () => onTop(host, "96"))
+        await press("cmd+return")
+        await until("it in the text", () => editor.read() === "96")
+        const copies = async (key, text) => {
+            host.alerts.length = 0
+            await press(key)
+            await until(text, () => hs.pasteboard.readString() === text && host.alerts.length)
+            await editor.write("")
+            equal(host.alerts.filter((each) => /copied/i.test(each)).length, 1)
+        }
+        await open({ query: "" })
+        await type("80 + 30%")
+        await until("the sum", () => onTop(host, "104"))
+        await copies("return", "104")
+        await open({ picker: "files", query: "" })
+        await type(`${files}/stones`)
+        await until("the file", () => onTop(host, "stones.txt"))
+        await press("cmd+k")
+        await type("copy path")
+        await until("the command", () => onTop(host, "copy path"))
+        await copies("return", `${files}/stones.txt`)
+    },
+
+    "real keys: shift with a click, twice, is no shift shift": async ({ launch, until }) => {
+        const { kernel, editor, tap } = launch(["workbench"], { keybindings: [{ key: "shift shift", command: "quickOpen", global: true }] })
+        await editor.write("one two three")
+        const { x, y, w, h } = editor.frame()
+        for (let count = 0; count < 2; count++) await tap(56, "leftShift", "", () => hs.eventtap.leftClick(x + w / 2, y + h / 2))
+        equal(kernel.isOpen(), false)
+        await tap(56, "leftShift")
+        await tap(56, "leftShift")
+        await until("it opens without a click", () => kernel.isOpen())
+    },
+
+    "real keys: a copied secret is gone when its time is over, and another copy stays": async ({ launch, until }) => {
+        const { host, kernel, editor } = launch(["workbench", "secrets"], { runs: ["secrets.copy"], settings: { "secrets.sources": ["github"] } })
+        const { exec, after } = host
+        host.exec = async (command, ...more) => command === "gh" ? { code: 0, stdout: "made-up-token\n", stderr: "" } : exec(command, ...more)
+        // One second in place of the 90.
+        host.after = (seconds, fn) => after(seconds === 90 ? 1 : seconds, fn)
+        await kernel.executeCommand("secrets.copy", { secret: "github" })
+        equal([hs.pasteboard.readString(), hs.pasteboard.types().includes("org.nspasteboard.ConcealedType")], ["made-up-token", true])
+        await until("the empty clipboard", () => hs.pasteboard.readString() !== "made-up-token", 3)
+        await editor.write("")
+        await editor.press(["cmd"], "v")
+        equal(editor.read().includes("made-up"), false)
+        await kernel.executeCommand("secrets.copy", { secret: "github" })
+        hs.pasteboard.writeString("something else")
+        await new Promise((resolve) => { hs.timer.doAfter(1.5, () => resolve(undefined)) })
+        equal(hs.pasteboard.readString(), "something else")
+    },
+
+    "real windows: a PDF selected in Finder is split into its pages": async ({ launch, until, needs, mac, root, files }) => {
+        needs("qpdf")
+        const { host, kernel, editor } = launch(["workbench", "apps", "context", "files", "pdf"], { runs: ["pdf.splitPages"] })
+        const pdf = `${root}/finder/selected.pdf`
+        await mac.exec("/bin/mkdir", ["-p", `${root}/finder`])
+        await mac.exec("/bin/cp", [`${files}/two pages.pdf`, pdf])
+        // Whatever else is selected or picked, no file of the person is touched.
+        const { exec } = host
+        host.exec = (program, args, ...more) => program === "qpdf" && !args.includes(pdf) ? Promise.resolve({ code: 1, stdout: "", stderr: "not the file of the check" }) : exec(program, args, ...more)
+        const isOurs = () => { const window = hs.window.focusedWindow(); return window?.title === "finder" && window.application?.bundleID === "com.apple.finder" ? window : null }
+        try {
+            await mac.exec("/usr/bin/open", ["-R", pdf])
+            await until("the folder in Finder", isOurs, 10)
+            // Finder selects the file a moment after its window is there. The command runs only once the launcher has this very file.
+            const isSeen = () => host.view?.rows.some(({ label, description }) => label === "selected.pdf" && /Finder/.test(description ?? ""))
+            for (let tries = 0; !isSeen(); tries++) {
+                if (tries > 5) fail("the launcher does not see what Finder selects")
+                kernel.hide()
+                await until("the folder in front again", isOurs)
+                kernel.enter({ picker: "context" })
+                await until("the file", isSeen, 1).catch(() => {})
+            }
+            kernel.hide()
+            await until("the folder in front again", isOurs)
+            await kernel.executeCommand("pdf.splitPages")
+            equal([host.alerts, mac.fs.list(`${root}/finder/selected pages`).length], [["Made 2 pages in selected pages"], 2])
+        } finally {
+            isOurs()?.close()
+            await editor.open()
+        }
+    },
+
+    "real windows: a layout of your own in points, also with some of them left out": async ({ launch, until }) => {
+        const { kernel, editor } = launch(["workbench", "windows"], { runs: ["windows.move"], settings: { "windows.layouts": [{ title: "Corner", x: 40, y: 50, width: 640, height: 420 }, { title: "Wider", width: 700 }] } })
+        const before = editor.frame()
+        const { x, y } = hs.screen.main().frame
+        const isAt = (...place) => { const now = editor.frame(); return [now.x, now.y, now.w, now.h].every((each, index) => Math.abs(each - place[index]) <= 2) }
+        await kernel.executeCommand("windows.move", { layout: "Corner" })
+        await until(`Corner, and not ${JSON.stringify(editor.frame())}`, () => isAt(x + 40, y + 50, 640, 420), 2)
+        await kernel.executeCommand("windows.move", { layout: "Wider" })
+        await until("only the width", () => isAt(x + 40, y + 50, 700, 420), 2)
+        const window = hs.application.frontmost()?.focusedWindow
+        if (window) window.frame = new HSRect(before.x, before.y, before.w, before.h)
+    },
+
+    "real windows: an arrangement brings a minimised window back": async ({ launch, until }) => {
+        const { host, kernel, editor } = launch(["workbench", "windows"], { runs: ["windows.saveArrangement", "windows.restoreArrangement"] })
+        const ours = hs.window.focusedWindow()?.id
+        const { list } = host.windows
+        host.windows = { ...host.windows, list: (source) => list(source).filter(({ id }) => id === ours) }
+        try {
+            await kernel.executeCommand("windows.saveArrangement", { name: "check" })
+            hs.window.forID(ours)?.minimize()
+            await until("it in the Dock", () => hs.window.forID(ours)?.isMinimized)
+            await kernel.executeCommand("windows.restoreArrangement", { arrangement: "check" })
+            await until("it is out", () => hs.window.forID(ours) && !hs.window.forID(ours).isMinimized)
+        } finally {
+            await editor.open()
+        }
+    },
+
+    "real files: a change in the settings loads the launcher once, and status.json says when": async ({ launch, until }) => {
+        const { host } = launch(["workbench", "text"])
+        const loaded = () => JSON.parse(host.readUserFile("status.json") ?? "{}").loadedAt
+        const first = await until("the first status", loaded)
+        await new Promise((resolve) => { hs.timer.doAfter(1.5, () => resolve(undefined)) })
+        equal(loaded(), first)
+        host.writeUserFile("settings.json", JSON.stringify({ "quickOpen.compact": true }))
+        const second = await until("a new status", () => loaded() !== first && loaded(), 2)
+        await new Promise((resolve) => { hs.timer.doAfter(2, () => resolve(undefined)) })
+        equal(loaded(), second)
+    },
+
+    "real keys: a key changes the profile and says so, and the key of the launcher still works": async ({ launch, until }) => {
+        const { host, kernel, pressGlobal } = launch(["workbench", "profiles"], {
+            runs: ["profiles.switchProfile"], files: { "profiles/Check/settings.json": "{}" },
+            keybindings: [{ key: FREE, command: "quickOpen", global: true }, { key: "ctrl+alt+shift+j", command: "profiles.switchProfile", args: { profile: "Check" }, global: true }],
+        })
+        await pressGlobal("ctrl+alt+shift+j")
+        await until("the word on it", () => host.alerts.includes("Profile: Check"))
+        equal(host.activeProfile.get(), "Check")
+        await new Promise((resolve) => { hs.timer.doAfter(0.5, () => resolve(undefined)) })
+        await pressGlobal(FREE)
+        await until("the launcher", () => kernel.isOpen())
+    },
 }

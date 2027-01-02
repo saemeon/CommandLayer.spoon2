@@ -40,6 +40,7 @@ function handsAt({ host, kernel }, sleep, until) {
             const key = parts.pop()
             const step = { down: 1, up: -1 }[chord]
             if (chord === "escape") await host.escape()
+            else if (key === "backspace" && parts.length === 0 && host.view.query) { isSelected = false; await host.type(host.view.query.slice(0, -1)) }
             else if (key === "return") await host.pick(host.selected, parts)
             else if (step && !taken.includes(chord)) host.selected = Math.min(Math.max(host.selected + step, 0), host.view.rows.length - 1)
             // These four edit the text, unless the launcher has a use for them.

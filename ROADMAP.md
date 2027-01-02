@@ -147,7 +147,7 @@ done when: the README and the documentation describe the launcher as it is now, 
 done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
 The helpers and the checks are built (`npm run test:app`, `docs/write/reference.md`, "Tests"), and the open checks are sorted. What a
 script or a Node test shows is out of the lists below. The rest needs a person: a device, an account, a voice, a question of
-macOS, or an eye. `npm run test:keys` has 32 checks with real keys and windows, all seen passing on 2027-01-02.
+macOS, or an eye. `npm run test:keys` also runs with real keys and windows, and each of its checks was seen passing on 2027-01-02.
 - [x] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
 #### New Terminal in VS Code does nothing
@@ -180,43 +180,24 @@ From outside (`docs/automate/events.md`):
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
 
 After batch 2 of the reviews (0.182.0):
-- [ ] `cmd+k` on a project: `Open Project` is first, and New File and New Folder are there. On a sum: Copy and Paste first, then the commands for a text
 - [ ] The line below the rows with three buttons (`Open ↩`, `Reveal in Finder ⌘↩`, `Commands ⌘K`) fits the width in each layout, also in `compact`. A click on the second one works
-- [ ] `cmd+return` on a file shows it in Finder, on a sum pastes it into the app in front, on an emoji copies it
-- [ ] `cmd+shift+a` in Files selects all rows, and the line says how many
-- [ ] A command with two questions, such as `Letter.md` in the list `new ` (a template), shows "New File from Template 1/2" below the rows
 - [ ] `Explain Key…` with `cmd+enter`: the descriptions can be read and are not cut off too early
-- [ ] `Make GIF…` on a long video: the hourglass appears in the menu bar after a second, `Running…` opens the list, a pick stops it, ffmpeg is gone from Processes, and the sign goes away
-- [ ] A change in `settings.json` gives `status.json` a new `loadedAt` within a second, and the launcher does not load twice
-- [ ] an alias, a space and a text: the row shows the text, and return gives it to the command
-- [ ] `Add Quicklink…` with a page in front asks for a name, and the link is then in the first list
-- [ ] `Add Snippet…` with a selected text: the snippet is found and pasted
-- [ ] with a profile like Raycast, backspace in an empty field goes back, and in a field with text it only deletes
-- [ ] in Files, `cmd+down` on a folder shows what is in it and `cmd+up` goes back up, without a flicker
-- [ ] in Files, `cmd+y` shows Quick Look, and the launcher is as expected afterwards
-- [ ] a file opened with the launcher twice is first when its name is typed again
+- [ ] `Make GIF…` on a long video: the hourglass appears in the menu bar after a second, `Running…` opens the list, and the sign goes away
+- [ ] `Add Quicklink…` with a page in front offers that page
+- [ ] in Files, `cmd+down` and `cmd+up` go in and out without a flicker
+- [ ] in Files, `cmd+y`: how long Quick Look takes to appear. In the checks it was in front only after about six seconds
 - [ ] the message about `shell.commands` is readable, and the page Shell Commands is enough to move the owner's entries
 - [ ] `quickOpen.screen` as `mouse` and as `primary`, with two screens
-- [ ] Projects has the older folders of VS Code too
 - [ ] with Raycast: `Raycast: AI Chat` asks for a text, and Raycast opens with it in the field
-- [ ] a folder in `scriptcommands.directories`: a script with an emoji as its icon, one with `fullOutput`, one with a password, one with three arguments in the form
 - [ ] Website: print All default keys on paper. It has to fit on one sheet and be easy to read.
 - [ ] Website: try two or three recipes with your own files. Each has to do what its page says.
-- [ ] a task of your own in the background, such as `sleep 60`: `Show Running Commands…` stops it
 
 After batch 1 of the reviews (0.180.0):
-- [ ] `Quit` from the list of commands: return on an app asks to quit that one. `cmd+shift+s` on two apps gives checkboxes and "2 selected", and return asks for both
 - [ ] Close two tabs with `shift+return` under `cmd+k`, then `escape`: the line says "0 selected"
 - [ ] Escape while a picked command still asks the Mac for something: the launcher closes, and nothing opens later
-- [ ] an entry with `"wehn"` in `keybindings.json` shows an alert that names the field, and its key does nothing
-- [ ] `cmd+backspace` on a command, set in the settings window, runs it in the open launcher
-- [ ] "Copied" appears once after `cmd+c`-like commands: on a sum, a file, a row of Maccy and a menu path
-- [ ] `Paste` on a sum writes it into the app that was in front
-- [ ] The right arrow adds the grey letters when the cursor is at the end, and moves the cursor when there are none
+- [ ] an entry with `"wehn"` in `keybindings.json`: the alert that names the field is easy to read
+- [ ] "Copied" appears once on a row of Maccy and a menu path
 - [ ] A list with `${query}` in `shell.lists`: the rows follow the typing without a flicker, and the icon of a row with an image is sharp
-- [ ] A list that leads to another: the second opens in the same window, and `escape` closes it
-- [ ] A branch list with git missing or a broken repository shows the grey row with the reason
-- [ ] with a new profile, `Open Settings (JSON)` makes a file whose second line leads to the page for AI agents
 - [ ] after the next publication: `cmd+k` on the website finds a setting, and a copy button copies, in the owner's browser
 
 After the review of all plugins:
@@ -224,9 +205,6 @@ After the review of all plugins:
 
 Files, projects and git:
 - [ ] a list of apps with `presenter: "grid"`: the icons of the apps are sharp; the tiles of KeyPanel have their icons as before
-- [ ] **Files**, then `tab` on three rows: each has a ✓ that can be seen, and `tab` does not leave the field in the built-in list
-- [ ] `berlin` and `shift+cmd+k`: the panel lies over the list
-- [ ] `shift shift` as a global key: shift with a click does not open the launcher
 - [ ] the key of `docs/configure/keys.md` with `sips.resize` and `share.airdrop`: AirDrop opens with the smaller picture
 - [ ] an entry of `share.mails` opens an email with the files selected in Finder, its address and its subject
 - [ ] **States** lists Tailscale and the Plex server with On or Off, and `watch ` starts Tailscale when it is off
@@ -236,7 +214,6 @@ Files, projects and git:
 - [ ] "command layer project" shows the projects with that name, and a number opens one; "Reddit tab" goes to the tab
 - [ ] **States**: a pick on WiiM Source changes the source of the speaker
 - [ ] `watch ` and a series opens its next episode in Plex in the browser, with the real server and token
-- [ ] Open With… for a URL (once with Safari)
 - [ ] `cmd+k` on a repository clones it; the same with `cmd+.` and a repository's page in front of the browser
 
 Windows and other apps:
@@ -265,13 +242,11 @@ Your own tasks, and what is filled in (2027-01-02):
 - [ ] a task of the type `open` with `dependsOn` a terminal task does not open after ctrl+c there or a closed window
 
 Profiles (2027-01-02):
-- [ ] New Profile…: the form, and the key that opens the launcher still works after it
-- [ ] Switch Profile… with a key: it says which one is active, and the settings window shows its name at the top
+- [ ] New Profile…: the form
 - [ ] New Profile… with "Like" Raycast, Alfred, Spotlight and VS Code, each over a copy of Default: does it look and feel like the tool?
 - [ ] the icons in Switch Profile… are drawn
 - [ ] Delete Profile… on a test profile: it is in the Trash, and Default is active
 - [ ] Import Profile…, and Run Project Task… in a project with a new `tasks.json`: below Yes and No is what can run, and it reads well
-- [ ] Copy Secret…: after 90 seconds `cmd+v` pastes nothing
 
 The window (2027-01-02):
 - [ ] the line below the rows, in `large` and the other layouts: its look, and a click on Commands and on what return does
@@ -303,15 +278,13 @@ Search and ranking (2026-12-30):
 - [ ] `cmd+k` on a menu item, Add to Favorites: it works from another app, and with its app closed
 - [ ] with "Call hs.onRelaunch" in Hammerspoon's Advanced settings, a click on its Dock icon opens the settings, not the console
 - [ ] WiiM: `wiim ` lists both speakers with what they play; volume, source, preset, equaliser, repeat, output and sleep timer; Media Control shows the same rows
-- [ ] `cmd+k`, Add Search Words… on an app: the word finds it
-- [ ] `appmenus.apps`: the items of the named apps are in the first list from another app, and a pick runs them
+- [ ] `appmenus.apps`: a pick of an item runs it in the named app
 - [ ] Send by Email: two files selected in Finder become the attachments of one new message
 - [ ] Send with AirDrop: a file, a page and a selected text reach the phone; the window opens in front, and closing it says nothing
 - [ ] **Displays**: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back
 
 Search after the review (2027-01-02, 0.179.0):
 - [ ] the first rows for texts you type often are the ones you expect; `vsc` has the commands of VS Code before the app, until you pick the app once
-- [ ] `strasse` finds a title with Straße, with ß highlighted
 - [ ] **Search Text in Files** and Notion: while you type, the old rows do not flicker, and they go when an answer takes long
 
 Everyday commands (2026-12-29):
@@ -320,10 +293,10 @@ Everyday commands (2026-12-29):
 - [x] **Emoji**: the grid opens fast, `lol` finds 😂, and a pick lands in the text field; typing stays quick
 - [ ] Emoji & Symbols opens in the browser, VS Code and Notes, and a pick lands in the text field
 - [ ] the settings window, a plugin's page: icons, an alias typed there, a command switched off and on
-- [ ] cmd+k on Displays and on a list, Add to Favorites: both have their icon on top of the empty launcher
+- [ ] cmd+k on Displays, Add to Favorites: it has its icon on top of the empty launcher
 - [ ] the page Applications in the settings window: an alias, a keybinding and the switch of an app
 - [ ] `quickOpen.screen` as `mouse`, with two screens
-- [ ] **Calendar**: Show in Calendar goes to the day; Join Next Meeting; `remind tea in 20 min`
+- [ ] **Calendar**: Show in Calendar goes to the day; Join Next Meeting
 
 The command line tools (2026-12-29), each once its program is installed:
 - [ ] **tldr**: a command, its examples, one copied; Fortune
@@ -336,7 +309,7 @@ The command line tools (2026-12-29), each once its program is installed:
 - [ ] Welcome: the permissions are right, a button opens System Settings, a switch turns a plugin on and the page stays
 - [ ] qBittorrent: switched on and with the address set, `qbittorrent ` shows the downloads and their speed changes; a pick pauses one and resumes it; Set API Key… when it asks for a sign-in
 - [ ] Radarr and Sonarr: with an address set, `cmd+.` on an IMDb page opens the search with the title found
-- [ ] Show QR Code for selected text, read by a phone; Read Aloud and Stop Reading
+- [ ] Read Aloud and Stop Reading
 
 The key panels:
 - [ ] the media controls look right, drawn by the Spoon KeyPanel, with the theme of the list
@@ -347,18 +320,15 @@ Apps, windows, dates and links (2027-01-01):
 - [ ] Sleep Displays: they stay asleep. Toggle Hidden Files: Finder comes back with the change. Toggle Stage Manager works at once
 - [ ] Set Volume to…, also on a display whose volume macOS cannot change
 - [ ] after the update to macOS 27.3: the page that "Allow…" on the start page opens
-- [ ] a layout of your own in points, added in the settings window with some fields empty
 - [ ] Restore after Move to Next Screen, and for a terminal
-- [ ] Save Arrangement…, move the windows, put them back: with two displays, with one unplugged, with a minimised window, and with one on another desktop
+- [ ] Save Arrangement…, move the windows, put them back: with two displays, with one unplugged, and with a window on another desktop
 - [ ] with Raycast as provider: a fourth, a sixth, Maximise Width and Restore
-- [ ] **Reminders** asks for access by a pick only, then lists; Complete Reminder on a test reminder, and on one that repeats
-- [ ] an event in the next 15 minutes is on top of the empty launcher, which opens as fast as before; return joins the call
+- [ ] **Reminders** asks for access by a pick only; Complete Reminder on one that repeats
 - [ ] `revealIfOpen` goes to the open tab in Brave and in Safari; a link with `application` opens in that app
 
 Files, PDFs and links to commands (2027-01-01):
 - [ ] the commands of the plugin Screenshots: the four pictures and the toolbar, as before in System
 - [ ] Paste Latest Screenshot in Mail, Slack, a browser and a text editor; a new screenshot is found soon after its thumbnail is gone
-- [ ] Split into Pages, Extract Text and Make Smaller, on PDFs selected in Finder, also on the Desktop
 - [ ] with `"filedialog.enabled": true`: Go to Folder in Dialog in an Open and a Save dialog, as a window and as a sheet, also in TextEdit
 - [ ] with URL Handler on: Copy Link on a command, its question is readable in full, and the copied link runs the command with its arguments
 - [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Extension on a command and on a list

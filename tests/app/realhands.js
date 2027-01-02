@@ -22,9 +22,15 @@ const WITH_FN = ["up", "down", "left", "right"]
 /** The run ends here, and no more keys are pressed. */
 class Stopped extends Error {}
 
+const inFront = () => {
+    const app = hs.application.frontmost()
+    const title = app?.focusedWindow?.title
+    // Only whether it has a title, as that can be the person's own.
+    return `${app?.name ?? "no app"}, ${app?.focusedWindow ? title ? "with another window" : "with a window without a title" : "without a window"}`
+}
 const own = () => hs.application.fromPID(hs.appinfo.pid)
 const focusedIn = (app) => app ? hs.ax.applicationElement(app)?.attributeValue("AXFocusedUIElement") ?? null : null
-const partsOf = (chord) => { const parts = chord.split("+"); const key = /** @type {string} */ (parts.pop()); return { key, modifiers: WITH_FN.includes(key) ? [...parts, "fn"] : parts } }
+const partsOf = (chord) => { const parts = chord.split("+"); const last = /** @type {string} */ (parts.pop()); const key = last === "backspace" ? "delete" : last; return { key, modifiers: WITH_FN.includes(key) ? [...parts, "fn"] : parts } }
 
 /**
  * Asks the person at this Mac. Return, escape and no answer all mean no.
@@ -58,14 +64,19 @@ function textEdit(path, { sleep, until, exec, check }) {
     }
     const text = () => isFront() ? focusedIn(hs.application.frontmost()) : null
     let isOpen = false
-    const press = async (modifiers, key) => {
+    // The window of the launcher gives the keyboard back a moment after it closes.
+    const mustBeFront = async (read = isFront) => {
         check()
-        if (!isFront()) throw new Stopped("the file in TextEdit is not in front")
+        await until("the file", read, 1).catch(() => { throw new Stopped(`the file in TextEdit is not in front, but ${inFront()}`) })
+        check()
+    }
+    const press = async (modifiers, key) => {
+        await mustBeFront()
         hs.eventtap.keyStroke(modifiers, key)
         await sleep(0.3)
     }
     return {
-        isFront, press,
+        isFront, mustBeFront, press,
         async open() {
             const { code, stderr } = await exec("/usr/bin/open", ["-b", TEXTEDIT, path])
             if (code !== 0) throw new Error(`TextEdit did not open the file: ${stderr.trim()}`)
@@ -73,9 +84,8 @@ function textEdit(path, { sleep, until, exec, check }) {
             isOpen = true
         },
         async write(given, [from, to] = [0, given.length]) {
-            check()
+            await mustBeFront(text)
             const field = text()
-            if (!field) throw new Stopped("the file in TextEdit is not in front")
             field.setAttributeValue("AXValue", given)
             field.setAttributeValue("AXSelectedTextRange", { location: from, length: to - from })
             await until("the text in TextEdit", () => (field.attributeValue("AXSelectedText") ?? "") === given.slice(from, to))
@@ -107,8 +117,7 @@ function textEdit(path, { sleep, until, exec, check }) {
 function handsAt({ kernel }, { sleep, until, check, editor }) {
     const isReady = () => { check(); return kernel.isOpen() && editor.isFront() && focusedIn(own()) }
     async function look() {
-        check()
-        if (!editor.isFront()) throw new Stopped("another app came in front")
+        await editor.mustBeFront()
         await until("the keyboard in the launcher", isReady, 2)
     }
     const stroke = async (chord) => {
@@ -136,21 +145,21 @@ function handsAt({ kernel }, { sleep, until, check, editor }) {
         async press(chord) { await look(); await stroke(chord) },
         /** A key that works everywhere. If nothing takes it, it ends in the file in TextEdit. */
         async pressGlobal(chord) {
-            check()
-            if (!editor.isFront()) throw new Stopped("another app came in front")
+            await editor.mustBeFront()
             await stroke(chord)
             // Let go, as a command waits for that before it presses a key itself.
             hs.eventtap.makeKeyEventWithCode(56, false, [])?.post()
         },
-        /** A modifier by its key code, alone or with a letter that is pressed while it is held. */
-        async tap(code, name, letter = "") {
+        /** A modifier by its key code, alone, or with a letter or a click while it is held. */
+        async tap(code, name, letter = "", meanwhile = () => {}) {
             check()
             hs.eventtap.makeKeyEventWithCode(code, true, [name])?.post()
             await sleep(0.04)
             if (letter) {
-                if (!editor.isFront()) throw new Stopped("another app came in front")
+                if (!editor.isFront()) throw new Stopped(`another app came in front: ${inFront()}`)
                 hs.eventtap.keyStroke(["shift"], letter)
             }
+            meanwhile()
             hs.eventtap.makeKeyEventWithCode(code, false, [])?.post()
             await sleep(0.06)
         },
