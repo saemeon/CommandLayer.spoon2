@@ -134,7 +134,19 @@ describe("match", () => {
             for (const text of ["privacy an", "privacy and", "privacy and security", "privacy & security"]) assert.deepEqual(labels(find(pages, text)), ["Privacy & Security"], `${type}: ${text}`)
             assert.deepEqual(labels(find(pages, "spelling & grammar")), ["Spelling and Grammar"], type)
         }
+        for (const type of ["fuzzy", "contiguous", "words"]) assert.deepEqual(labels(create({ type, synonyms: shipped }).find([{ label: "Disney+" }, { label: "Disney" }], "disney plus")), ["Disney+"], type)
         assert.deepEqual(labels(create({ synonyms: ["Newsletter, Bulletin"] }).find(all, "bulletin")), ["Newsletter"])
+    })
+
+    it("finds a title with curly quotes, long dashes and fixed spaces by the plain signs, and marks the same letters", () => {
+        const all = [{ label: "Don\u2019t Allow" }, { label: "Wi\u2011Fi" }, { label: "Apple\u00a0Pay" }, { label: "Notes \u2013 Work" }]
+        for (const type of /** @type {const} */ (["fuzzy", "contiguous", "words"])) {
+            const { find } = create({ type })
+            for (const [text, label] of [["don't", all[0].label], ["wi-fi", all[1].label], ["apple pay", all[2].label], ["notes - w", all[3].label], ["don\u2019t", all[0].label]]) assert.deepEqual(labels(find(all, text)), [label], `${type}: ${text}`)
+            const positions = new Map()
+            find(all, "wi-fi", positions)
+            assert.deepEqual(positions.get(all[1]), [0, 1, 2, 3, 4], type)
+        }
     })
 
     it("finds a performance app as a task manager", () => {

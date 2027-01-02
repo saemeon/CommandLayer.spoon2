@@ -158,6 +158,7 @@ module.exports = [
     "welcome, getting started, tutorial",
     // Spelling
     "and, &",
+    "plus, +",
     "colour, color",
     "grey, gray",
 ]

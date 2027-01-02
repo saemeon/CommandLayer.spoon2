@@ -4,7 +4,7 @@
 
 37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.
 
-Version 0.22.0 · [The Mac](../plugins/README.md#the-mac) · [Source and documentation](https://github.com/saemeon/Spoons2#screeneffects)
+Version 0.22.1 · [The Mac](../plugins/README.md#the-mac) · [Source and documentation](https://github.com/saemeon/Spoons2#screeneffects)
 
 ## Before you start
 

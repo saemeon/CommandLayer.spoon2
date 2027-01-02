@@ -4,7 +4,7 @@
 
 Finds WiiM network speakers and streamers, reads what they play and steers them.
 
-Version 0.3.0 · [The Mac](../plugins/README.md#the-mac) · [Source and documentation](https://github.com/saemeon/Spoons2#wiim)
+Version 0.3.1 · [The Mac](../plugins/README.md#the-mac) · [Source and documentation](https://github.com/saemeon/Spoons2#wiim)
 
 ## Before you start
 

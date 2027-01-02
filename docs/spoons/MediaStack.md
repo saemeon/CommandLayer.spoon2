@@ -4,7 +4,7 @@
 
 Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next.
 
-Version 0.2.0 · [Web](../plugins/README.md#web) · [Source and documentation](https://github.com/saemeon/Spoons2#mediastack)
+Version 0.2.1 · [Web](../plugins/README.md#web) · [Source and documentation](https://github.com/saemeon/Spoons2#mediastack)
 
 ## Before you start
 

@@ -18,8 +18,11 @@ const LETTERS_PER_GAP = 3
 const INSIDE = 0.6
 const SHORT_LENGTH = 4
 
+// Signs that a keyboard has in a plain form only: Apple writes Don’t Allow and Wi‑Fi with these.
+const SIGNS = { "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2010": "-", "\u2011": "-", "\u2013": "-", "\u2014": "-", "\u00a0": " " }
+const withPlainSigns = (text) => text.replace(/[\u2018\u2019\u201c\u201d\u2010\u2011\u2013\u2014\u00a0]/g, (sign) => SIGNS[sign])
 // The letters that Unicode does not take apart into a letter and an accent.
-const PLAIN = { ł: "l", Ł: "L", ø: "o", Ø: "O", đ: "d", Đ: "D", ı: "i", ß: "s" }
+const PLAIN = { ...SIGNS, ł: "l", Ł: "L", ø: "o", Ø: "O", đ: "d", Đ: "D", ı: "i", ß: "s" }
 
 /**
  * The text without accents, and in lower case unless `keepCase`. Each letter keeps its place.
@@ -129,8 +132,8 @@ function gapsOf(label, text, word) {
 function synonymsOf(groups) {
     /** @type {Map<string, Set<string>>} */
     const others = new Map()
-    // "&" is a word too, as people type "and" for it.
-    const wordsOf = (text) => fold(text).match(/[\p{L}\p{N}]+|&/gu) ?? []
+    // "&" and "+" are words too, as people type "and" and "plus" for them.
+    const wordsOf = (text) => fold(text).match(/[\p{L}\p{N}]+|[&+]/gu) ?? []
     const all = groups.map((group) => group.split(",").map((word) => wordsOf(word).join(" ")).filter(Boolean))
     for (const words of all) for (const word of words) {
         const known = others.get(word) ?? new Set()
@@ -167,7 +170,7 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
         let text = texts.get(row)
         if (text === undefined) {
             const keywords = row.keywords?.length ? " " + row.keywords.join(" ").slice(0, KEYWORDS_LENGTH) : ""
-            text = [row.label + keywords, ...synonymsIn(row.label)].join(" ")
+            text = withPlainSigns([row.label + keywords, ...synonymsIn(row.label)].join(" "))
             texts.set(row, text)
         }
         return text

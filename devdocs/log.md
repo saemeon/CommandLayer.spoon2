@@ -2112,3 +2112,8 @@ out of what it finds for Hammerspoon; their files are found.
 ## [2027-01-02] done | "and" finds "&"
 The owner typed "privacy and security" and did not find Privacy & Security. The two are a group in `core/synonyms.js`, for every
 list and both ways, and `&` counts as a word in a title. So nobody needs an alias for it.
+
+## [2027-01-02] done | Which other signs people type as words
+551 titles on the owner's Mac were counted: after `…` the `&` is the most common sign, in 12. Added: `+` as "plus", for names such as
+Disney+, and plain quotes, dashes and spaces for the curly and fixed ones that Apple writes, as in Wi‑Fi and Don’t Allow. The
+last are folded like accents. Left out, as no title has them: `%`, `@`, `#` and `/` as words.

@@ -26,7 +26,7 @@
     "plugins": []
   },
   "MediaStack": {
-    "version": "0.2.0",
+    "version": "0.2.1",
     "author": "Simon Niederberger",
     "description": "Asks Plex, qBittorrent, Radarr and Sonarr what is there, what is downloading and what comes next.",
     "actions": [],
@@ -365,7 +365,7 @@
     "plugins": []
   },
   "ScreenEffects": {
-    "version": "0.22.0",
+    "version": "0.22.1",
     "author": "Simon Niederberger",
     "description": "37 effects over the screen: confetti, weather, animals, a disco, broken glass, beer, a banner with your text.",
     "actions": [
@@ -448,7 +448,7 @@
     ]
   },
   "Timers": {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "author": "Simon Niederberger",
     "description": "Countdown timers with names, several at once, and Pomodoro rounds, in the menu bar.",
     "actions": [
@@ -535,7 +535,7 @@
     "plugins": []
   },
   "WiiM": {
-    "version": "0.3.0",
+    "version": "0.3.1",
     "author": "Simon Niederberger",
     "description": "Finds WiiM network speakers and streamers, reads what they play and steers them.",
     "actions": [],
