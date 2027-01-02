@@ -24,7 +24,7 @@ function launcher({ settings, answer = { stdout: FOLDERS }, add, more } = {}) {
         settings,
         services: {
             home: "/Users/me",
-            fs: { read: () => null, modified: () => 1, exists: () => true, isDirectory: () => true },
+            fs: { read: () => null, modified: () => 0, exists: () => true, isDirectory: () => true },
             applications: { running: () => [], frontmost: () => ({ id: "com.example.app", name: "Front" }) },
         },
     })

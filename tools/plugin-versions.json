@@ -58,7 +58,7 @@
   "perplexity": {"version":"0.1.0","changed":"2027-01-02","code":"df260574eabd"},
   "processes": {"version":"0.1.0","changed":"2027-01-02","code":"261ac0e2bcb6"},
   "profiles": {"version":"0.4.5","changed":"2027-01-02","code":"5d2b31f5dca8"},
-  "projects": {"version":"0.1.0","changed":"2027-01-02","code":"78cadb1154b7"},
+  "projects": {"version":"0.2.0","changed":"2027-01-02","code":"75bfe95c9636"},
   "qrcode": {"version":"0.1.0","changed":"2027-01-02","code":"30f68ddd00a5"},
   "quicklinks": {"version":"0.2.0","changed":"2027-01-02","code":"8dd12874b99e"},
   "ranking": {"version":"0.2.0","changed":"2027-01-02","code":"17b45881dd8b"},
