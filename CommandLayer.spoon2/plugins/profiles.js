@@ -6,6 +6,8 @@
  * | New Profile… | Asks for a name and what to start from: a copy of a profile, or nothing. Then it is active |
  * | Switch Profile… | Changes to another one |
  * | Change Profile Icon… | Gives it another icon in these lists |
+ * | Export Profile… | Writes it into one file, which you can give away |
+ * | Import Profile… | Makes a profile from such a file |
  * | Delete Profile… | Puts it in the Trash |
  *
  * ## Like Raycast, Alfred, Spotlight or VS Code
@@ -24,6 +26,15 @@
  * - The looks need the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), and the clipboard needs the app [Maccy](https://maccy.app).
  * - The other tool has to be closed or have another key, or both take the same one. For `cmd+space`, switch off "Show Spotlight search" in System Settings, Keyboard, Keyboard Shortcuts.
  * - It is a start: everything is in the files of the profile, where you can change it.
+ *
+ * ## Give a profile away
+ *
+ * - **Export Profile…** asks for the profile, for a folder and for the parts that go along. The file is `Work.commandlayer-profile`. What the profile takes from Default is in it too.
+ * - **Look through the file before you give it away.** Any editor opens it. Your links, folders, addresses and commands are in it as they are. Comments, passwords, tokens and what you used are not.
+ * - **Import Profile…** finds the file by its name. It is also under `cmd+k` on the file. First it says what is in the profile. A profile can run programs, so take one only from someone you trust.
+ * - The new profile is not active at once, so you can read its files in `profiles/` first. If you have one of that name, it is called Work 2. A part that is not in the file comes from your Default.
+ * - Plugins of your own, in `plugins/`, do not go along. Settings of a plugin that the other Mac does not have are shown there as problems.
+ * - VS Code's exported profiles are another kind of file, and cannot be imported.
  *
  * ## More about profiles
  *
@@ -44,6 +55,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.0 (2027-01-02): Exports a profile into one file, and imports it.
  * - 0.3.1 (2027-01-02): The choice of another tool is called Like.
  * - 0.3.0 (2027-01-02): A profile can have an icon, and a history of its own.
  * - 0.2.0 (2027-01-02): Makes a profile like Raycast, Alfred, Spotlight or VS Code.
@@ -51,7 +63,8 @@
  *
  * ## For keys and plugins of your own
  *
- * - Context keys: `currentProfile` (its name, or `Default`), `hasProfiles`.
+ * - Context keys: `currentProfile` (its name, or `Default`), `hasProfiles`; of a row `isProfileFile`.
+ * - `profiles.exportProfile` with `{ profile, folder }`, `profiles.importProfile` with `{ file }` (an item or a path).
  * - `profiles.changeProfileIcon` with `{ profile, icon }`. `profiles.switchProfile` and `profiles.deleteProfile` with `{ profile }`, `profiles.newProfile`.
  */
 
@@ -64,6 +77,8 @@ const { symbolFor } = require("./codicons.js")
 const jsonc = require("../lib/jsonc.js")
 const jsoncedit = require("../lib/jsoncedit.js")
 const { TOOLS, laidOver, has } = require("../lib/liketools.js")
+const profilefile = require("../lib/profilefile.js")
+const { FOR_ALL, withShared } = require("../core/settings.js")
 
 const DEFAULT = "Default"
 const OWN = "Its own"
@@ -87,6 +102,11 @@ const PARTS = {
     "tasks.json": { title: "Tasks", empty: "{\n  \"version\": \"2.0.0\",\n  \"tasks\": []\n}\n" },
     [SNIPPETS]: { title: "Snippets", empty: undefined },
 }
+
+const INCLUDE = "Include"
+const LEAVE_OUT = "Leave out"
+// `-C` refuses a file that is there already.
+const WRITE_NEW = 'set -C; cat > "$1"'
 
 // What another tool changes.
 const CHANGED = ["settings.json", "keybindings.json"]
@@ -152,7 +172,7 @@ module.exports = (cl) => {
             return { [part]: tool && CHANGED.includes(part) ? withTool(text, part, tool) : text }
         }
         if (source === null) return {}
-        const found = cl.host.fs.list(`${cl.host.userDir()}/${cl.host.userName(SNIPPETS, source)}`).filter((file) => /\.(?:code-snippets|json)$/.test(file))
+        const found = cl.host.fs.list(`${cl.host.userDir()}/${cl.host.userName(SNIPPETS, source)}`).filter(profilefile.isSnippetFile)
         return Object.fromEntries(found.map((file) => [`${part}/${file}`, cl.host.readUserFile(`${part}/${file}`, source) ?? ""]))
     }
 
@@ -200,6 +220,90 @@ module.exports = (cl) => {
         return profiles().write(profile, ABOUT, text) === false ? fail(`${file} could not be written`) : undefined
     }
 
+    // The first name that is free: Work, Work 2, Work 3.
+    function freeName(name, isFree) {
+        for (let number = 1; ; number++) {
+            const tried = number === 1 ? name : `${name} ${number}`
+            if (isFree(tried)) return tried
+        }
+    }
+
+    // What a file of a profile says, or nothing when there is none.
+    function valueOf(file, source) {
+        const text = cl.host.readUserFile(file, source)
+        const { value, error } = jsonc.parse(text ?? "")
+        if (error) throw new Error(`${file}: ${error}`)
+        return value
+    }
+
+    // With what the profile takes from Default, since the other person has another one.
+    function contentOf(source, parts) {
+        const made = {}
+        for (const [part, file] of Object.entries(profilefile.PARTS)) if (parts.includes(file)) made[part] = valueOf(file, source)
+        if (made.settings) {
+            if (profiles().has(source, "settings.json")) made.settings = withShared(made.settings, valueOf("settings.json", "") ?? {})
+            delete made.settings[FOR_ALL]
+        }
+        const files = parts.includes(SNIPPETS) ? Object.keys(filesOf(SNIPPETS, source)).map((file) => [file.slice(SNIPPETS.length + 1), valueOf(file, source)]) : []
+        return { ...made, ...(files.length ? { snippets: Object.fromEntries(files) } : {}) }
+    }
+
+    async function exportProfile({ profile, folder }) {
+        if (profile !== DEFAULT && !names().includes(profile)) return fail(`There is no profile "${profile}"`)
+        const answers = await asker(cl, `Export ${profile}`)(Object.entries(PARTS).map(([part, { title }]) => ({ name: part, placeholder: title, options: [INCLUDE, LEAVE_OUT] })))
+        if (!answers) return FAILED
+        const source = profile === DEFAULT ? "" : profile
+        let text
+        try {
+            const content = contentOf(source, Object.keys(PARTS).filter((part) => answers[part] === INCLUDE))
+            if (Object.values(content).every((part) => part === undefined)) return fail("There is nothing to export")
+            const icon = aboutOf(source).value?.icon
+            text = profilefile.written({ name: profile, ...(symbolFor(icon) ? { icon } : {}), ...content })
+        } catch (error) {
+            return fail(error.message)
+        }
+        const parent = cl.host.expand(folder.path ?? folder).replace(/(.)\/$/, "$1")
+        const path = `${parent}/${freeName(profile, (name) => !cl.host.fs.exists(`${parent}/${name}${profilefile.EXTENSION}`))}${profilefile.EXTENSION}`
+        const { code } = await cl.exec("/bin/sh", ["-c", WRITE_NEW, "sh", path], { input: text })
+        if (code !== 0) return fail(`${path} could not be written`)
+        await cl.executeCommand("system.reveal", { target: path })
+        cl.alert("Look through the file before you give it away: your links, folders and commands are in it")
+        return undefined
+    }
+
+    const readFrom = (file) => profilefile.read(cl.host.fs.read(cl.host.expand(file.path ?? file)))
+
+    // A profile of someone else can run programs, so the person hears what is in it first.
+    function questionOf({ file }) {
+        let found
+        // `importProfile` says what is wrong with the file.
+        try { found = readFrom(file) } catch { return null }
+        const count = (number, one, many = `${one}s`) => number ? [`${number} ${number === 1 ? one : many}`] : []
+        const has = [
+            ...count(Object.keys(found.settings ?? {}).filter((key) => key !== "$schema").length, "setting"), ...count(found.keybindings?.length, "key"),
+            ...count(found.tasks?.tasks?.length, "task"), ...count(Object.values(found.snippets ?? {}).flatMap(Object.keys).length, "snippet"),
+        ]
+        return `Import "${found.name}" with ${has.join(", ") || "nothing in it"}? A profile can run programs on this Mac, so take one only from someone you trust.`
+    }
+
+    // It is not made active, so that the person can read its files before anything in them counts.
+    function importProfile({ file }) {
+        let found
+        try { found = readFrom(file) } catch (error) { return fail(`The profile was not imported: ${error.message}`) }
+        const wanted = found.name.trim()
+        const mistake = [DEFAULT, ...names()].some((name) => name.toLowerCase() === wanted.toLowerCase()) ? null : mistakeIn(wanted)
+        if (mistake) return fail(mistake)
+        const name = freeName(wanted, (tried) => !mistakeIn(tried))
+        const files = {
+            ...(symbolFor(found.icon) ? { [ABOUT]: { icon: found.icon } } : {}),
+            ...Object.fromEntries(Object.entries(profilefile.PARTS).filter(([part]) => found[part] !== undefined).map(([part, own]) => [own, found[part]])),
+            ...Object.fromEntries(Object.entries(found.snippets ?? {}).map(([own, value]) => [`${SNIPPETS}/${own}`, value])),
+        }
+        for (const [own, value] of Object.entries(files)) if (profiles().write(name, own, `${JSON.stringify(value, null, 2)}\n`) === false) return fail(`The profile "${name}" could not be written`)
+        cl.alert(`Imported the profile "${name}". It counts once you pick it in Switch Profile…`)
+        return undefined
+    }
+
     async function deleteProfile({ profile }) {
         if (!names().includes(profile)) return fail(`There is no profile "${profile}"`)
         const wasActive = profiles().current() === profile
@@ -213,7 +317,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run, more = {}) => ({ id: `profiles.${id}`, title, description, category: "Profiles", icon: { symbol }, run, ...more })
 
     return {
-        name: "profiles", displayName: "Profiles", version: "0.3.1",
+        name: "profiles", displayName: "Profiles", version: "0.4.0",
         description: "Sets of settings, keys, tasks and snippets with a name, such as Work and Private, and commands to change between them, as in VS Code.",
         categories: ["The Launcher"],
         links: { "VS Code": "https://code.visualstudio.com/docs/configure/profiles" },
@@ -228,6 +332,16 @@ module.exports = (cl) => {
                     icon: { options: [...Object.entries(ICONS).map(([label, value]) => ({ label, value, icon: { symbol: symbolFor(value) } })), { label: NO_ICON, value: "", icon: { symbol: "person" } }], placeholder: "Which icon" },
                 },
             }),
+            command("exportProfile", "Export Profile…", "Writes a profile into one file, to give away or to use on another Mac.", "square.and.arrow.up", exportProfile, {
+                args: {
+                    profile: { options: () => optionsOf([DEFAULT, ...names()]), placeholder: "Which profile" },
+                    folder: { kind: ["folder", "project"], pick: "files.folders", placeholder: "Into which folder" },
+                },
+            }),
+            command("importProfile", "Import Profile…", "Makes a profile from a file that Export Profile wrote.", "square.and.arrow.down", importProfile, {
+                args: { file: { kind: "file", when: "isProfileFile", pick: "files", placeholder: `Type the name of the file, which ends in ${profilefile.EXTENSION}` } },
+                confirm: questionOf,
+            }),
             command("deleteProfile", "Delete Profile…", "Puts its files in the Trash.", "trash", deleteProfile, {
                 when: "hasProfiles", args: { profile: { options: () => optionsOf(names()), placeholder: "Delete which profile" } },
                 confirm: ({ profile }) => `Put the profile "${profile}" in the Trash?`,
@@ -236,6 +350,7 @@ module.exports = (cl) => {
         context: {
             currentProfile: () => nameOf(profiles()?.current() ?? ""),
             hasProfiles: () => names().length > 0,
+            isProfileFile: { item: true, get: (ctx, item) => String(item.path ?? "").endsWith(profilefile.EXTENSION) },
         },
     }
 }

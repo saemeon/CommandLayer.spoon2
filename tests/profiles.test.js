@@ -7,9 +7,11 @@ const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const os = require("node:os")
 const path = require("node:path")
+const { spawnSync } = require("node:child_process")
 const { setup, plugin, tick } = require("./fakehost.js")
 const { withShared } = require("../CommandLayer.spoon2/core/settings.js")
 const jsonc = require("../CommandLayer.spoon2/lib/jsonc.js")
+const profilefile = require("../CommandLayer.spoon2/lib/profilefile.js")
 const { TOOLS } = require("../CommandLayer.spoon2/lib/liketools.js")
 
 const ALL = "workbench.settings.applyToAllProfiles"
@@ -53,7 +55,7 @@ function launcher({ form } = /** @type {any} */ ({})) {
     const own = Object.fromEntries(["userDir", "userName", "userPath", "readUserFile", "writeUserFile", "fs"].map((name) => [name, real[name]]))
     const asked = []
     const formPlugin = () => ({ name: "form", commands: [{ id: "form.open", run: (args) => { asked.push(args); return form } }] })
-    const made = setup([...["workbench", "ranking", "profiles", "settingswindow", "tasks", "snippets"].map(plugin), formPlugin], { state: stateNow(), services: {
+    const made = setup([...["workbench", "ranking", "profiles", "settingswindow", "tasks", "snippets", "quicklinks"].map(plugin), formPlugin], { state: stateNow(), services: {
         saveState: real.saveState, ...own, expand: (file) => file.replace(/^~/, "/Users/me"), home: "/Users/me", after: (_seconds, run) => { timers.push(run) }, restart: () => load(),
         profiles: { ...real.profiles, trash: async (name) => { trashed.push(name); fs.renameSync(path.join(dir, "profiles", name), path.join(dir, `trashed-${name}`)); return { code: 0 } } },
         open: async (file) => { opened.push(path.relative(dir, file)); return { code: 0 } },
@@ -197,11 +199,11 @@ describe("the commands for profiles", () => {
         assert.equal(made.host.alerts.at(-1), 'There is no profile "Gone"')
     })
 
-    it("are not offered while there is only Default, apart from New Profile", async () => {
+    it("are not offered while there is only Default, apart from those that need no other one", async () => {
         const made = launcher()
         made.kernel.enter({ query: ">profile" })
         await made.settle()
-        assert.deepEqual(made.host.labels().filter((label) => /^Profiles/.test(label)), ["Profiles: New Profile…"])
+        assert.deepEqual(made.host.labels().filter((label) => /^Profiles/.test(label)), ["Profiles: Export Profile…", "Profiles: Import Profile…", "Profiles: New Profile…"])
     })
 
     it("put one in the Trash after a question, and go back to Default", async () => {
@@ -376,5 +378,95 @@ describe("profile.json", () => {
         // Each has the texts of its own picks only, and the use without a text.
         const textsIn = (name) => [...new Set(Object.keys(json(name).rankings.ranking.used).map((key) => key.split("\n")[0]))].sort()
         assert.deepEqual([textsIn("profiles/Work/state.json"), textsIn("state.json")], [["", "new profile", "show problems"], ["", "open settings"]])
+    })
+})
+
+describe("an exported profile", () => {
+    const ALL_PARTS = { "settings.json": "Include", "keybindings.json": "Include", "tasks.json": "Include", snippets: "Include" }
+    const FIXTURE = path.join(__dirname, "fixtures/profile-1.commandlayer-profile")
+    const exported = (made) => JSON.parse(made.host.execs.at(-1).options.input)
+    const settled = async (made, running) => {
+        await made.settle()
+        const question = JSON.stringify(made.host.view)
+        await made.host.pick(made.host.view.rows.find(({ enabled }) => enabled !== false).label)
+        await made.settle()
+        return { question, result: await running }
+    }
+
+    it("has what counts in the profile, also from Default, and no comments", async () => {
+        put("settings.json", { "quickOpen.compact": true, "quickOpen.preview": true, [ALL]: ["quickOpen.compact"] })
+        put("keybindings.json", [{ key: "cmd+j", command: "quickOpen" }])
+        put("profiles/Work/settings.json", "{\n // private\n \"quickOpen.compact\": false, \"quickOpen.smartCase\": true }")
+        put("profiles/Work/profile.json", { icon: "briefcase", ownHistory: true })
+        put("profiles/Work/state.json", { inputs: ["private"] })
+        put("profiles/Work/snippets/a.code-snippets", { A: { body: "a" } })
+        const made = launcher({ form: ALL_PARTS })
+        fs.writeFileSync(path.join(dir, "Work.commandlayer-profile"), "there already")
+        await made.run("exportProfile", { profile: "Work", folder: { path: `${dir}/` } })
+        const { command, args } = made.host.execs.at(-1)
+        assert.deepEqual([command, args.at(-1)], ["/bin/sh", `${dir}/Work 2.commandlayer-profile`])
+        assert.deepEqual(exported(made), {
+            version: 1, name: "Work", icon: "briefcase", settings: { "quickOpen.compact": true, "quickOpen.smartCase": true },
+            keybindings: [{ key: "cmd+j", command: "quickOpen" }], snippets: { "a.code-snippets": { A: { body: "a" } } },
+        })
+        assert.match(made.host.alerts.at(-1), /^Look through the file/)
+    })
+
+    it("leaves out what was not asked for, and is not written for nothing or with a mistake in a file", async () => {
+        put("settings.json", { "quickOpen.compact": true, [ALL]: ["quickOpen.compact"] })
+        put("keybindings.json", "[ {")
+        const made = launcher({ form: { ...ALL_PARTS, "keybindings.json": "Leave out" } })
+        await made.run("exportProfile", { profile: "Default", folder: dir })
+        assert.deepEqual(exported(made), { version: 1, name: "Default", settings: { "quickOpen.compact": true } })
+        for (const form of [ALL_PARTS, Object.fromEntries(Object.keys(ALL_PARTS).map((part) => [part, "Leave out"]))]) {
+            const other = launcher({ form })
+            assert.deepEqual([await other.run("exportProfile", { profile: "Default", folder: dir }), other.host.execs.length], [{ code: 1 }, 0])
+        }
+    })
+
+    it("is written by the real shell, and never over a file", () => {
+        const source = fs.readFileSync(path.join(__dirname, "../CommandLayer.spoon2/plugins/profiles.js"), "utf8")
+        const script = /const WRITE_NEW = '(.*)'/.exec(source)?.[1] ?? ""
+        const write = (input) => spawnSync("/bin/sh", ["-c", script, "sh", path.join(dir, "a b")], { input }).status
+        assert.equal(write("one"), 0)
+        assert.notEqual(write("two"), 0)
+        assert.equal(text("a b"), "one")
+    })
+
+    // The file of version 1 stays readable: people have such files.
+    it("is imported after a question, and is not active", async () => {
+        put("profiles/work/settings.json", "{}")
+        const made = launcher()
+        const { question } = await settled(made, made.run("importProfile", { file: FIXTURE }))
+        assert.match(question, /Import .*Work.* with 2 settings, 1 key, 1 task, 1 snippet\? A profile can run programs/)
+        const given = JSON.parse(fs.readFileSync(FIXTURE, "utf8"))
+        assert.deepEqual(["settings.json", "keybindings.json", "tasks.json", "snippets/work.code-snippets", "profile.json"].map((name) => json(`profiles/Work 2/${name}`)), [
+            given.settings, given.keybindings, given.tasks, given.snippets["work.code-snippets"], { icon: "briefcase" },
+        ])
+        assert.equal(remembered, null)
+        assert.deepEqual(await made.run("switchProfile", { profile: "Work 2" }), undefined)
+        assert.deepEqual(made.kernel.getProblems(), [])
+    })
+
+    it("is refused when it is none, is newer, or has a file name that leads elsewhere", () => {
+        const good = { version: 1, name: "A", settings: {} }
+        for (const [given, said] of /** @type {[any, RegExp][]} */ ([
+            ["no", /not an exported profile/], [{ name: "VS Code", settings: "{}" }, /not an exported profile/], [{ ...good, version: 2 }, /newer version/], [{ ...good, name: 1 }, /"name"/],
+            [{ ...good, settings: "text" }, /"settings"/], [{ ...good, keybindings: {} }, /"keybindings"/], [{ version: 1, name: "A" }, /no settings/],
+            ...["../../init.js", "../a.json", ".a.json", "a/b.json", "a.js"].map((file) => [{ ...good, snippets: { [file]: {} } }, /cannot be a file of snippets/]),
+        ])) assert.throws(() => profilefile.read(typeof given === "string" ? given : JSON.stringify(given)), said)
+        assert.equal(profilefile.read(JSON.stringify(good)).name, "A")
+    })
+
+    it("says what is wrong with a file and writes nothing, also for a name that is no folder", async () => {
+        for (const given of ["no", { version: 1, name: "../x", settings: {} }]) {
+            put("a.commandlayer-profile", given)
+            const made = launcher()
+            const running = made.run("importProfile", { file: path.join(dir, "a.commandlayer-profile") })
+            await made.settle()
+            if (given !== "no") { await made.host.pick(made.host.view.rows.find(({ enabled }) => enabled !== false).label); await made.settle() }
+            assert.deepEqual(await running, { code: 1 })
+            assert.deepEqual([made.host.alerts.length, fs.existsSync(path.join(dir, "profiles"))], [1, false])
+        }
     })
 })

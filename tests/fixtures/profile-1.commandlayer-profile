@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "Work",
+  "icon": "briefcase",
+  "settings": {
+    "$schema": "./settings.schema.json",
+    "quickOpen.compact": true,
+    "quicklinks.links": [{ "title": "Wiki", "url": "https://wiki.example.org" }]
+  },
+  "keybindings": [{ "key": "cmd+j", "command": "workbench.openSettings" }],
+  "tasks": { "version": "2.0.0", "tasks": [{ "label": "List", "type": "shell", "command": "ls" }] },
+  "snippets": { "work.code-snippets": { "Greeting": { "prefix": "hi", "body": "Hello" } } }
+}

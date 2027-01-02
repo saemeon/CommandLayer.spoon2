@@ -216,6 +216,7 @@ Profiles (2027-01-02):
 - [ ] New Profile… with "Like" Raycast, Alfred, Spotlight and VS Code, each over a copy of Default: it looks like the tool, its keys work, and nothing of Default is missing
 - [ ] Icons in Switch Profile…, and Change Profile Icon… changes one
 - [ ] A profile with a history of its own begins without your used rows, and Default has its own again after switching back
+- [ ] Export Profile… into a folder: Finder shows the file, and it can be read; Import Profile… finds it by its name, asks first, and Switch Profile… has the new one
 - [ ] Delete Profile… on a test profile: it is in the Trash, and Default is active
 
 Secrets (2027-01-02):

@@ -2217,3 +2217,17 @@ Owner: "build icons and history per profile". Both are in `profiles/<name>/profi
 
 ## [2027-01-02] decision | The field for another tool is called "Like" (0.167.1)
 It was "Look and keys of", which hid that Raycast and VS Code set the ranking too. Owner: "maybe to something like 'Like ...'". It is also the word of the table "Like Other Tools" in the settings window.
+
+## [2027-01-02] done | Export and import of profiles (0.168.0)
+Owner: "build export and import of profiles too". `lib/profilefile.js` has the format, with a version and a golden file in `tests/fixtures/`.
+- The file has the settings as readable JSON and without comments. VS Code puts each file in as one line of text. Here a person is to look through the file, both before giving it away and before taking it.
+- What a profile takes from Default goes along, also what `workbench.settings.applyToAllProfiles` names. The history does not.
+- An imported profile is not made active, and the question before it says that it can run programs: `contextKeys` runs command lines as soon as the settings are loaded.
+- Left out: an address in place of a file, and GitHub gists, as VS Code has them.
+
+## [2027-01-02] decision | Where profiles live
+Owner asked whether a profile could be a plugin, with a core that only gets the paths of the files. It is nearly so already, and stays:
+- `core/` gets texts and no paths, as it never touches the disk. `host/profiles.js` decides which file a name leads to. `plugins/profiles.js` has the commands.
+- The choice of the file cannot be in a plugin: `settings.json` is read before any plugin, and says which plugins are on.
+- A profile is not a plugin: it is plain files, which a person and the settings window can change.
+- The core knows of profiles in one place, `workbench.settings.applyToAllProfiles`, since it reads two settings files and names the one with a mistake.
