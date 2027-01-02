@@ -1998,7 +1998,7 @@ describe("presenters", () => {
         missing.kernel.enter()
         await tick()
         assert.equal(missing.host.visible, true)
-        assert.match(missing.kernel.getProblems()[0].message, /^quickOpen.presenter: must be one of "plain"/)
+        assert.match(missing.kernel.getProblems()[0].message, /^quickOpen.presenter: must be one of "", "plain"/)
 
         const broken = setup([plugin(second({}, true))], { settings: '{ "quickOpen.presenter": "plain" }' })
         broken.kernel.enter()
@@ -2680,7 +2680,9 @@ describe("selecting several rows", () => {
                 { id: "s.print", title: "Print", args: { target: { ...many, kind: "file" } }, run: take("print") },
                 { id: "s.whole", title: "Whole", when: "!broken", args: { target: many }, run: take("whole") },
                 { id: "s.move", title: "Move", args: { target: many, to: { options: ["x", "y"] } }, confirm: ({ target }) => `Move ${target.length}?`, run: take("move") },
-                { id: "s.tag", title: "Tag", args: { target: { ...many, current: "here" }, tags: { options: ["red", "blue", "green"], canPickMany: true } }, run: take("tag") },
+                { id: "s.tag", title: "Tag", args: { target: { ...many, current: "here" }, tags: { options: ["red", "blue", "green"], canPickMany: true, empty: "None" } }, run: take("tag") },
+                { id: "s.stay", after: "stay", args: { target: many }, run: take("stay") },
+                { id: "s.ping", after: "stay", run: take("ping") },
                 { id: "s.maybe", title: "Maybe", args: { target: { ...many, optional: true } }, run: take("maybe") },
             ],
             sources: { "s.rows": { mode: "list", pickers: ["root"], kinds: ["file", "folder"], rows: () => [
@@ -2871,9 +2873,9 @@ describe("selecting several rows", () => {
         assert.deepEqual(ran, [["move", { target: ["a", "b"], to: "y" }]])
         kernel.executeCommand("s.tag")
         await tick()
-        assert.ok(host.view.placeholder.endsWith("⌘↩ when done"))
-        await mark("green", "red")
-        await host.pick("blue", ["cmd"])
+        assert.ok(host.view.placeholder.endsWith("⇧⌘S selects several"))
+        for (const label of ["green", "red"]) { host.highlight(label); await press("shift+cmd+s") }
+        await host.pick("blue")
         assert.deepEqual(ran[1], ["tag", { target: ["here"], tags: ["green", "red"] }])
     })
 
@@ -2895,21 +2897,69 @@ describe("selecting several rows", () => {
     })
 
     it("leaves a question for several answers with escape at once", async () => {
-        const { host, kernel, mark } = await world()
+        const { host, kernel, press, marked } = await world()
         kernel.hide()
         kernel.executeCommand("s.tag")
         await tick()
-        await mark("red")
+        await press("shift+cmd+s")
+        assert.equal(marked().length, 1)
         await host.escape()
         assert.equal(kernel.isOpen(), false)
     })
 
-    it("answers with return and a modifier also where that is the key of a command", async () => {
-        const { host, ran, kernel } = await world({ keybindings: [{ key: "cmd+enter", command: "s.copy" }] })
+    it("takes one answer in a question for several with return at once, and has no checkboxes before one is selected", async () => {
+        const { host, ran, kernel } = await world()
+        for (const modifiers of [[], ["cmd"]]) {
+            kernel.executeCommand("s.tag")
+            await tick()
+            assert.ok(host.view.rows.every(({ picked }) => picked === undefined))
+            await host.pick("blue", modifiers)
+            assert.deepEqual(ran.splice(0), [["tag", { target: ["here"], tags: ["blue"] }]])
+        }
+    })
+
+    it("selects in a question with the key, goes on to the next row, and takes a row out with it again", async () => {
+        const { host, ran, kernel, press, marked } = await world()
         kernel.executeCommand("s.tag")
         await tick()
-        await host.pick("blue", ["cmd"])
-        assert.deepEqual(ran, [["tag", { target: ["here"], tags: ["blue"] }]])
+        const [first, second, third] = host.labels()
+        for (let i = 0; i < 2; i++) await press("shift+cmd+s")
+        assert.deepEqual([marked(), host.labels()[host.selected]], [[first, second], third])
+        host.highlight(first)
+        await press("shift+cmd+s")
+        assert.deepEqual(marked(), [second])
+        // What is selected is the answer, also where nothing is found.
+        await host.type("zzz")
+        await host.pick("None")
+        assert.deepEqual(ran, [["tag", { target: ["here"], tags: [second] }]])
+    })
+
+    it("takes no row that says why there is none as an answer", async () => {
+        const { host, ran, kernel } = await world()
+        kernel.executeCommand("s.tag")
+        await tick()
+        await host.type("zzz")
+        for (const modifiers of [[], ["cmd"], ["shift"]]) await host.pick("None", modifiers)
+        assert.deepEqual([ran, kernel.isOpen(), host.view.placeholder.startsWith("Tag")], [[], true, true])
+    })
+
+    it("forgets what was selected once a command got it, and keeps it when the command is left or does something else", async () => {
+        const { host, ran, mark, marked, press } = await world({ keybindings: [{ key: "ctrl+c", command: "s.stay" }, { key: "ctrl+p", command: "s.ping" }] })
+        await mark("Alpha", "Beta")
+        await press("cmd+k")
+        await host.pick("Move")
+        await host.escape()
+        await host.escape()
+        assert.deepEqual(marked().sort(), ["Alpha", "Beta"])
+        await press("ctrl+p")
+        assert.deepEqual(marked().sort(), ["Alpha", "Beta"])
+        await press("cmd+k")
+        await host.pick("Copy", ["shift"])
+        await host.escape()
+        assert.deepEqual(marked(), [])
+        await mark("Gamma")
+        await press("ctrl+c")
+        assert.deepEqual([marked(), ran], [[], [["ping", {}], ["copy", { target: ["a", "b"] }], ["stay", { target: ["c"] }]]])
     })
 
     it("has no checkboxes in a question for a text, nor in a panel of keys", async () => {
@@ -2937,16 +2987,22 @@ describe("selecting several rows", () => {
         assert.deepEqual(got, [["hello"], ["b"]])
     })
 
-    it("takes one answer with return and a modifier, and the button Done does the same", async () => {
+    it("says below a question what return and the key do, and its buttons do the same", async () => {
         const { host, ran, kernel } = await world()
         Object.assign(host.presenter, { drawsFooter: true })
         kernel.executeCommand("s.tag")
         await tick()
-        assert.deepEqual(host.view.footer(0).buttons.map(({ label, keys }) => `${label} ${keys.join("")}`), ["Select ↩", "Done ⌘↩"])
-        assert.ok(!host.view.placeholder.includes("when done"), "the line below the rows says it")
-        host.presenter.onButton("quickOpen.acceptSelected", 1)
+        const buttons = (index) => host.view.footer(index).buttons.map(({ label, keys }) => `${label} ${keys.join("")}`)
+        assert.deepEqual(buttons(0), ["Choose ↩", "Select ⇧⌘S"])
+        assert.ok(!host.view.placeholder.includes("selects several"), "the line below the rows says it")
+        const label = host.labels()[1]
+        host.highlight(label)
+        host.presenter.onButton("quickOpen.toggleSelectionMode", 1)
         await tick()
-        assert.deepEqual(ran, [["tag", { target: ["here"], tags: ["blue"] }]])
+        assert.deepEqual([host.view.footer(1).text, buttons(1), buttons(0)], ["1 selected", ["Done ↩", "Deselect ⇧⌘S"], ["Done ↩", "Select ⇧⌘S"]])
+        host.presenter.onButton("quickOpen.accept", 0)
+        await tick()
+        assert.deepEqual(ran, [["tag", { target: ["here"], tags: [label] }]])
     })
 })
 

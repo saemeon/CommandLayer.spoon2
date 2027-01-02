@@ -191,7 +191,8 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
     function textsOf(row) {
         let found = texts.get(row)
         if (!found) {
-            const keywords = row.keywords?.length ? " " + row.keywords.join(" ").slice(0, KEYWORDS_LENGTH) : ""
+            // One text is as good as a list of one.
+            const keywords = row.keywords?.length ? " " + [row.keywords].flat().join(" ").slice(0, KEYWORDS_LENGTH) : ""
             const { text: label, places } = plainOf(row.label)
             found = { label, places, all: label + plainOf([keywords, ...synonymsIn(row.label)].join(" ")).text }
             texts.set(row, found)
