@@ -140,6 +140,14 @@ describe("the keys cmd+1 to cmd+0", () => {
         assert.deepEqual(keys(await opened({ "quickOpen.showRowKeys": true }, mine)), ["⌘1", undefined, "⌘3", "⌘4", "⌘5", "⌘6", "⌘7", "⌘8", "⌘9", "⌘0", undefined])
     })
 
+    it("are shown on the line below the rows as a key that is on the keyboard, and as F19 when there is no other", async () => {
+        const commands = async (keys) => (await opened({}, JSON.stringify(keys), { drawsFooter: true })).host.view.footer(0).buttons[1].keys.join("")
+        const remote = { key: "f19", command: "quickOpen.showActions" }
+        assert.equal(await commands([remote]), "⌘K")
+        assert.equal(await commands([remote, { key: "cmd+j", command: "quickOpen.showActions" }, { key: "shift+f13", command: "quickOpen.showActions" }]), "⌘J")
+        assert.equal(await commands([remote, { key: "cmd+k", command: "-quickOpen.showActions" }, { key: "right", command: "-quickOpen.showActions" }]), "F19")
+    })
+
     it("leave the line below the rows to say what return does, and the key for more", async () => {
         const { host, kernel } = await opened({}, "[]", { drawsFooter: true })
         const said = (index = host.selected) => { const { text, buttons } = host.view.footer(index); return [text, ...buttons.map(({ label, keys }) => `${label} ${keys.join("")}`)] }

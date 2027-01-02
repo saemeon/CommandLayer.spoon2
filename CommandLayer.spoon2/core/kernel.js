@@ -824,8 +824,9 @@ function create(host, options = {}) {
     function firstChord(id, test, args = undefined) {
         const ofRow = (key) => ["viewItem", "activePicker", "hasQuery"].includes(key) || contextKeys.get(key)?.item
         const works = (clause) => when.evaluate(clause, test) || when.keys(clause).some(ofRow)
-        const found = keybindings.findLast((entry) => entry.command === id && JSON.stringify(entry.args) === JSON.stringify(args) && works(entry.when))
-        return found?.chord
+        const found = keybindings.filter((entry) => entry.command === id && JSON.stringify(entry.args) === JSON.stringify(args) && works(entry.when)).map(({ chord }) => chord)
+        // F13 to F20 come from a remote or a remapped key, as most keyboards do not have them.
+        return found.findLast((chord) => !/\bf(1[3-9]|20)\b/.test(chord)) ?? found.at(-1)
     }
 
     /** The keys that pick a row by its place, from the first row on. One that does something else now is left out. */
