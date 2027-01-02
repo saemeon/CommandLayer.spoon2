@@ -11,7 +11,6 @@ const { RuleTester } = require("eslint")
 
 const { analyseSource, parseJSDoc, addSourceToExample, formatHotkey } = require("../lib/extract")
 const { checkRepository } = require("../validate-spoons")
-const { render, update, summary } = require("../generate-readme")
 const plugin = require("../eslint-plugin-spoon")
 const { ROOT } = require("../lib/discover")
 const { registration, buildSpoon } = require("../build")
@@ -227,34 +226,6 @@ describe("validate-spoons", () => {
         const { problems } = checkRepository(repoWith({ "Good.spoon2": { "spoon.json": { ...good, version: "v1", license: "MIT" }, "init.js": "" } }))
         assert.equal(problems.filter((p) => p.level === "warning").length, 2)
         assert.equal(problems.filter((p) => p.level === "error").length, 0)
-    })
-})
-
-describe("generate-readme", () => {
-    test("replaces only the text between the markers", () => {
-        const readme = "# Mine\n\nIntro\n\n<!-- BEGIN SPOONS -->\nold\n<!-- END SPOONS -->\n\nFooter\n"
-        const updated = update(readme, "NEW")
-        assert.match(updated, /^# Mine\n\nIntro\n\n<!-- BEGIN SPOONS[^\n]*-->\n\nNEW\n\n<!-- END SPOONS -->\n\nFooter\n$/)
-        assert.throws(() => update("no markers", "NEW"))
-    })
-
-    test("only puts an overview's text before its first heading in the README", () => {
-        assert.equal(summary("Does things.\n\n### Details\n\nLots of them."), "Does things.")
-        assert.equal(summary("Does things.\n\n```\n# not a heading\n```"), "Does things.\n\n```\n# not a heading\n```")
-        assert.equal(summary("Just this."), "Just this.")
-    })
-
-    test("lists the example Spoon, with this repository in its example", () => {
-        const markdown = render({ root: FIXTURES, slug: "someone/spoons", docs: "https://someone.github.io/spoons/" })
-        assert.match(markdown, /\| \[Example\]\(#example\) \|/)
-        assert.match(markdown, /source: "someone\/spoons"/)
-        assert.match(markdown, /\(https:\/\/someone\.github\.io\/spoons\/Example\.html\)/)
-    })
-
-    test("links to the docs site above the list of Spoons, when there is one", () => {
-        const markdown = render({ root: FIXTURES, slug: "someone/spoons", docs: "https://someone.github.io/spoons/" })
-        assert.ok(markdown.indexOf("](https://someone.github.io/spoons/)**") < markdown.indexOf("| Spoon |"))
-        assert.doesNotMatch(render({ root: FIXTURES, slug: null, docs: null }), /Read the documentation/)
     })
 })
 

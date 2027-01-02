@@ -113,7 +113,7 @@ Then your settings are checked, and your keys come after those of the plugins.
 
 - The ids of commands and the names of sources start with the name of their plugin, so two plugins do not clash.
 - If two plugins have the same name, the first counts and you see a problem. The same holds for context keys and the theme.
-- If two lists, rankers or presenters have the same name, the last one replaces the other, without a message.
+- If two lists, rankers or presenters have the same name, the last one counts and you see a problem. A plugin that means it says `replaces: true`, and then there is none.
 - Of a plugin that is switched off, only its settings are known.
 - A Spoon without a plugin takes part too. Each of its actions becomes an item.
 

@@ -1993,3 +1993,9 @@ Tasks grow towards VS Code's and take Command Layer commands too, in a design of
 
 ## [2027-01-02] decision | The plugin pages follow Raycast's store, with pictures made from examples
 Owner: "we could allow some generic way for plugins to define a workflow or commandsequence that generates a screenshot or gif", and, with pictures of an extension's page in Raycast's store, "maybe we should go a similar route". Read for it: Raycast's [rules for an extension](https://developers.raycast.com/basics/prepare-an-extension-for-store) and its [manifest](https://developers.raycast.com/information/manifest). Taken: one sentence for the description, a sentence for each command, categories from a fixed list, at most six pictures of one size and look, no private data. Raycast's authors take the pictures by hand; ours are drawn from steps that run as tests, so they cannot go out of date.
+
+## [2027-01-02] done | Kernel cuts and small changes (0.155.0)
+`core/kernel.js` went from 2,351 lines to about 2,130: reading a declaration is in `core/declaration.js`, the checks at the start in `core/checks.js`, the launcher's settings in `core/kernelsettings.js`. The suite passed on the cuts alone, before anything else changed.
+The kernel and the panel helper name no part of a plugin: `chooser`, `ranking` and `keypanel` set the defaults of the settings that chose them, `workbench` says what kind typed text is (`typedKind`), and a panel joins the first list with `inFirstList`. A test looks for the names.
+Two lists, rankers or presenters with one name are a problem, unless the later says `replaces: true`. The check found one in our own tests: a plugin `home` with a panel had replaced the list `home`.
+A control of the launcher as a step of `runCommands` says that it works only as a key. The collection stays when a setting changes. `tools/generate-readme.js`, which nothing ran, is removed.

@@ -6,7 +6,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [Questions in own actions and lists](#questions-in-own-actions-and-lists)
-- [ ] [Kernel cuts and small changes](#kernel-cuts-and-small-changes)
 - [ ] [One page for each plugin](#one-page-for-each-plugin)
 - [ ] [Commands in the right plugin](#commands-in-the-right-plugin)
 - [ ] [Names and spelling](#names-and-spelling)
@@ -83,16 +82,6 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
   - proposed: the screen to open on
 - [x] a key for the highlighted row, set from the launcher: Set Keybinding… (2026-12-29)
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
-
-#### Kernel cuts and small changes
-done when: the three files exist, the four changes have tests, and the suite passes
-Decided with the owner (`devdocs/log.md`, 2027-01-02).
-- [ ] out of `core/kernel.js`: reading a declaration (`core/declaration.js`), the checks at the start (`core/checks.js`), the launcher's own settings (`core/kernelsettings.js`)
-- [ ] the kernel and the panel helper no longer name `text`, `root`, `ranking` and `keyPanel`
-- [ ] two lists, rankers or presenters with one name are a problem, unless the plugin says that it replaces the other
-- [ ] a control that works only as a key, such as `quickOpen.accept`, says so as a step of `runCommands`
-- [ ] the collection stays when a setting changes
-- [ ] `tools/generate-readme.js` and its tests are removed
 
 #### One page for each plugin
 done when: each plugin that a person uses has a generated page, and `docs/using.md` and `docs/configuration.md` hold nothing that belongs to one plugin

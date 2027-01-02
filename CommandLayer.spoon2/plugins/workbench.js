@@ -23,6 +23,7 @@ module.exports = (cl) => {
         name: "workbench", displayName: "Launcher",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
         needed: true,
+        typedKind: "text",
         configurationDefaults: { "quickOpen.defaultPicker": "root" },
         commands: [
             {

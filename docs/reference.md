@@ -232,7 +232,7 @@ Can use the Codicon font: brew install --cask font-codicon.
 
 ### Collection
 
-Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads or a setting changes.
+Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads.
 
 ### Colours
 

@@ -54,7 +54,11 @@ function check(loaded) {
             const off = described.find((each) => !plugins.has(each.name) && owns(each.name, entry.command))
             problem(entry.source, `${entry.chord}: ${off ? `the plugin ${off.displayName}, with the command "${entry.command}", is off` : `there is no command "${entry.command}"`}`)
         }
-        if (entry.command === "runCommands") for (const inner of list(entry.args?.commands)) if (!commands.has(inner?.command ?? inner)) problem(entry.source, `${entry.chord}: there is no command "${inner?.command ?? inner}"`)
+        if (entry.command === "runCommands") for (const inner of list(entry.args?.commands)) {
+            const id = inner?.command ?? inner
+            if (!commands.has(id)) problem(entry.source, `${entry.chord}: there is no command "${id}"`)
+            else if (commands.get(id).keyOnly) problem(entry.source, `${entry.chord}: "${id}" works only as a key, not as a step of runCommands`)
+        }
         const shorter = keybindings.find((other) => other.global && !other.when && entry.chord.startsWith(`${other.chord} `))
         if (shorter) problem(entry.source, `${entry.chord}: ${shorter.chord} already runs ${shorter.command}`)
     }

@@ -2,6 +2,8 @@
 
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
+const path = require("node:path")
+const fs = require("node:fs")
 const { setup, tick, plugin } = require("./fakehost.js")
 
 // A plugin with a root picker, a palette, apps and folders, and commands on them.
@@ -1941,7 +1943,7 @@ describe("a key made of several keys", () => {
     function guide(entries = KEYS, settings = {}) {
         const log = []
         const made = setup([(cl) => ({
-            name: "m",
+            name: "m", configurationDefaults: { "quickOpen.guidePresenter": "keyPanel" },
             commands: [
                 { id: "m.play", title: "Play/Pause", icon: { symbol: "play" }, run: () => { log.push("play") } },
                 { id: "m.next", title: "Next", run: () => { log.push("next") } },
@@ -2737,5 +2739,57 @@ describe("a command that fails later", () => {
     it("is a problem at the start when it has nothing to run, as is a source without rows", () => {
         const { problems } = setup([() => ({ name: "a", commands: [{ id: "a.go", title: "Go" }], sources: { a: { mode: "list", pickers: ["root"] } } })])
         assert.deepEqual(problems.map(({ message }) => message), ['the command "a.go" has no function "run"', 'the source "a" has no function "rows"'])
+    })
+})
+
+describe("two parts with one name", () => {
+    const parts = (label, more = {}) => ({
+        pickers: [{ name: "shared", title: label, prefix: "s ", ...more }], rankers: { shared: { displayName: label, rank: (found) => found, ...more } },
+        presenters: { shared: { displayName: label, show() {}, update() {}, hide() {}, highlighted: () => 0, ...more } },
+    })
+    const start = (more) => setup([() => ({ name: "one", ...parts("One") }), () => ({ name: "two", ...parts("Two", more) })])
+
+    it("are a problem for each, and the last one counts", () => {
+        const { kernel, problems } = start({})
+        assert.deepEqual(problems, ["presenter", "ranker", "list"].map((what) => ({ source: "plugin two", message: `there is a ${what} "shared" already; "replaces: true" takes its place` })))
+        assert.equal(kernel.getPickers().find((each) => each.name === "shared").title, "Two")
+    })
+
+    it("are none when the later one says that it replaces the other", () => {
+        const { kernel, problems } = start({ replaces: true })
+        assert.deepEqual(problems, [])
+        assert.equal(kernel.getPickers().find((each) => each.name === "shared").title, "Two")
+    })
+})
+
+describe("the launcher's controls as steps of runCommands", () => {
+    const demo = () => ({ name: "demo", commands: [{ id: "demo.go", title: "Go", run: () => { demo.runs++ } }] })
+
+    it("say that they work only as a key, and nothing after them runs", async () => {
+        demo.runs = 0
+        const { kernel, host } = setup([demo])
+        for (const id of ["quickOpen.accept", "quickOpen.back", "quickOpen.showActions"]) {
+            await kernel.executeCommand("runCommands", { commands: ["demo.go", id, "demo.go"] })
+            assert.equal(host.alerts.pop(), `"${id}" works only as a key, not as a step of runCommands.`)
+        }
+        assert.equal(demo.runs, 3)
+        await kernel.executeCommand("runCommands", { commands: ["quickOpen.hide", "demo.go"] })
+        assert.deepEqual([host.alerts, demo.runs], [[], 4])
+    })
+
+    it("are a problem in keybindings.json", () => {
+        const { problems } = setup([demo], { keybindings: '[{ "key": "ctrl+alt+g", "command": "runCommands", "args": { "commands": ["demo.go", "quickOpen.back"] }, "global": true }]' })
+        assert.deepEqual(problems.map(({ message }) => message), ['ctrl+alt+g: "quickOpen.back" works only as a key, not as a step of runCommands'])
+    })
+})
+
+describe("the kernel", () => {
+    it("names no presenter, ranker, first list or kind of a plugin", () => {
+        const folder = path.join(__dirname, "..", "CommandLayer.spoon2")
+        const files = [...fs.readdirSync(path.join(folder, "core")).map((name) => `core/${name}`), "lib/panel.js"]
+        for (const file of files) {
+            const text = fs.readFileSync(path.join(folder, file), "utf8")
+            assert.doesNotMatch(text, /"(chooser|richChooser|keyPanel|ranking)"|pickers: \["|kind: "text"/, file)
+        }
     })
 })

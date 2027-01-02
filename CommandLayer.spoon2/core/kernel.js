@@ -212,6 +212,8 @@ function create(host, options = {}) {
     let style = {}
     /** @type {{ plugin: string, get: () => any } | null} The plugin that says which theme the launcher has */
     let themeFrom = null
+    /** What a typed text is as an item, as a plugin says. */
+    let typedKind = ""
     /** @type {settingsFile.Keybinding[]} */
     let keybindings = []
     let removedKeybindings = []
@@ -630,18 +632,28 @@ function create(host, options = {}) {
             commands.set(command.id, { ...command, plugin: name })
         }
         for (const [sourceName, source] of parts.sources) sources.set(sourceName, { ...source, name: sourceName, plugin: name })
+        typedKind ||= declaration.typedKind ?? ""
+        // The last one counts, so that a plugin can take the place of a shipped one. It has to say so.
+        const taken = (registry, what, id, entry) => { if (registry.has(id) && registry.get(id) !== entry && !entry.replaces) problem(where, `there is a ${what} "${id}" already; "replaces: true" takes its place`) }
         for (const [presenterName, presenter] of parts.presenters) {
+            taken(presenters, "presenter", presenterName, presenter)
             presenters.set(presenterName, presenter)
             presenterPlugins.set(presenterName, name)
         }
-        for (const [rankerName, ranker] of parts.rankers) rankers.set(rankerName, ranker)
+        for (const [rankerName, ranker] of parts.rankers) {
+            taken(rankers, "ranker", rankerName, ranker)
+            rankers.set(rankerName, ranker)
+        }
         for (const [kind, preview] of parts.previews) previews.set(kind, preview)
         for (const [themeName, iconTheme] of Object.entries(declaration.iconThemes ?? {})) iconThemes.set(themeName, iconTheme)
         if (parts.theme) {
             if (themeFrom) problem(where, `the plugin ${themeFrom.plugin} brings the theme already`)
             else themeFrom = { plugin: name, get: parts.theme }
         }
-        for (const picker of parts.pickers) pickers.set(picker.name, { ...picker, plugin: name })
+        for (const picker of parts.pickers) {
+            taken(pickers, "list", picker.name, picker)
+            pickers.set(picker.name, { ...picker, plugin: name })
+        }
         for (const [key, entry] of parts.context) {
             if (contextKeys.has(key)) problem(where, `there is a context key "${key}" already, of the plugin ${contextKeys.get(key).plugin}`)
             else contextKeys.set(key, { ...entry, plugin: name })
@@ -675,6 +687,7 @@ function create(host, options = {}) {
         previews.clear()
         iconThemes.clear()
         themeFrom = null
+        typedKind = ""
         contextKeys.clear()
         staticContext.clear()
         declared = {}
@@ -711,6 +724,9 @@ function create(host, options = {}) {
             if (wrong) problem("plugin", `configurationDefaults: ${wrong}`)
             else declared[key] = { ...declared[key], default: value }
         }
+        // The shipped first list, also when the person opens the launcher with another one.
+        const first = list(declared["quickOpen.defaultPicker"].default)
+        for (const source of sources.values()) if (source.inFirstList) source.pickers = [...new Set([...list(source.pickers), ...first])]
         // A default that does not fit would reach the plugin and the settings window.
         for (const [key, declaration] of Object.entries(declared)) {
             if (declaration.default === undefined || (typeof declaration.default === "string" && declaration.default === "")) continue
@@ -1537,7 +1553,7 @@ function create(host, options = {}) {
         const sent = (level.text ?? "").trim()
         // The field of actions and of this list searches them.
         if (!sent || level.actions) return STAY
-        const rows = actionRows({ kind: "text", id: "typed", label: sent, text: sent }, current.ctx, true)
+        const rows = actionRows({ kind: typedKind, id: "typed", label: sent, text: sent }, current.ctx, true)
         const first = pickers.get(settings["quickOpen.defaultPicker"]) ?? level.spec
         const behind = level.view
         if (behind) behind.selected = active.highlighted()
@@ -1866,6 +1882,7 @@ function create(host, options = {}) {
         for (const step of steps) {
             const id = step?.command ?? step
             if (!commands.has(id)) { host.alert(`There is no command "${id}".`); return }
+            if (commands.get(id).keyOnly) { host.alert(`"${id}" works only as a key, not as a step of runCommands.`); return }
             if (id === "quickOpen" || id === "quickOpen.hide") { executeCommand(id, step.args); continue }
             const { done, result } = await call(id, step.args, item)
             if (!done || (typeof result?.code === "number" && result.code !== 0)) return
@@ -1882,12 +1899,12 @@ function create(host, options = {}) {
 
     // The picker's own controls are commands, so a key reaches them like any other.
     function registerControls() {
-        const control = (id, title) => commands.set(id, { id, title, palette: false, plugin: "", after: STAY, run: () => {} })
+        const control = (id, title, keyOnly = true) => commands.set(id, { id, title, keyOnly, palette: false, plugin: "", after: STAY, run: () => {} })
         commands.set("runCommands", { id: "runCommands", title: "Run Several Commands", palette: false, plugin: "", run: runCommands })
-        control("quickOpen.input", "Ask for a text or a choice")
-        control("quickOpen", "Open the launcher")
+        control("quickOpen.input", "Ask for a text or a choice", false)
+        control("quickOpen", "Open the launcher", false)
         control("quickOpen.back", "Go back one level")
-        control("quickOpen.hide", "Close the launcher")
+        control("quickOpen.hide", "Close the launcher", false)
         control("quickOpen.showActions", "Show the actions for the highlighted row")
         control("quickOpen.sendText", "Send the typed text to a command")
         control("quickOpen.toggleSelection", "Select the highlighted row, to act on several")

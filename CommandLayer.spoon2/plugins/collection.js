@@ -7,19 +7,26 @@ const { pathsOf } = require("../lib/paths.js")
 const withoutSlash = (path) => path.length > 1 ? path.replace(/\/$/, "") : path
 const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 
+/**
+ * In memory only: a collection is for now, and a path says what someone works on. By the host, as the plugin is
+ * made anew when a setting changes.
+ * @type {WeakMap<object, string[]>}
+ */
+const kept = new WeakMap()
+
 module.exports = (cl) => {
-    /** @type {string[]} In memory only: a collection is for now, and a path says what someone works on. */
-    let collected = []
+    let collected = kept.get(cl.host) ?? []
 
     // One that was moved or deleted since is gone from the collection too.
-    const paths = () => collected = collected.filter((path) => cl.host.fs.exists(path))
+    const keep = (next) => { kept.set(cl.host, collected = next); return collected }
+    const paths = () => keep(collected.filter((path) => cl.host.fs.exists(path)))
     const ownPaths = (items) => pathsOf(items).map((path) => withoutSlash(cl.host.expand(path)))
     const isIn = (item) => { const own = ownPaths(item); return own.length > 0 && own.every((path) => collected.includes(path)) }
     const short = (path) => path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
     const count = (number) => `${number} ${number === 1 ? "item" : "items"}`
 
     function change(next) {
-        collected = next
+        keep(next)
         cl.invalidate("collection")
     }
 
@@ -46,7 +53,7 @@ module.exports = (cl) => {
 
     return {
         name: "collection", displayName: "Collection",
-        description: "Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads or a setting changes.",
+        description: "Collects files and folders from different places, and runs one action on all of them, such as Compress, Move to… or Send by Email. The files stay where they are. The collection is empty again when Hammerspoon reloads.",
         commands: [
             {
                 // Back to the list, to take the next one.

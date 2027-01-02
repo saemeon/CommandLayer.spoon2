@@ -10,12 +10,12 @@ const CONTEXT_TYPES = { title: "string", hint: "string", command: "string", args
 
 // The fields each part of a declaration may have. Another one is a mistake that is shown.
 const FIELDS = {
-    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "needed", "dispose"],
+    plugin: ["name", "displayName", "description", "links", "requires", "configuration", "configurationDefaults", "commands", "sources", "pickers", "panel", "keybindings", "context", "presenters", "rankers", "presets", "previews", "iconThemes", "theme", "picked", "needed", "typedKind", "dispose"],
     command: ["id", "title", "category", "icon", "palette", "when", "args", "confirm", "after", "prefix", "toggled", "requires", "keywords", "run", "released"],
     argument: ["kind", "when", "pick", "options", "text", "validate", "current", "preferCurrent", "optional", "canPickMany", "title", "placeholder", "empty"],
     panel: ["title", "description", "prefix", "placeholder", "root", "icon", "value", "refresh", "every", "presenter", "items"],
-    source: ["mode", "rows", "kinds", "pickers", "uses", "delay"],
-    picker: ["name", "keywords", "palette", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
+    source: ["mode", "rows", "kinds", "pickers", "inFirstList", "uses", "delay"],
+    picker: ["name", "keywords", "palette", "replaces", ...Object.keys(pickerFields.PROPERTIES).filter((field) => field !== "enabled")],
     contextKey: ["get", "when", "item", "title", "command", "args", "hint", "instant"],
     preset: ["title", "settings"],
     entry: ["command", "picker", "args", "title", "icon", "mnemonic", "after", "repeat", "when"],
