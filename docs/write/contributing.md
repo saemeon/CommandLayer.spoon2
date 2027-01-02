@@ -54,6 +54,7 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 |---|---|
 | [`README.md`](../../README.md) | what the launcher is, for someone who sees it for the first time, and the shortest way to install it |
 | [`start/install.md`](../start/install.md) | how to install the launcher, the permissions of macOS, and missing programs |
+| [`start/problems.md`](../start/problems.md) | what to check when something does not work, by what you see. At most eight, and a new one only after someone had the problem |
 | [`use/search.md`](../use/search.md) | how typing, lists and the keys of the open launcher behave |
 | [`use/actions.md`](../use/actions.md) | what can be done with rows and texts |
 | [`use/how-it-works.md`](../use/how-it-works.md) | the words, the parts of the core and its rules |
@@ -67,6 +68,7 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 | [`configure/requirements.md`](../configure/requirements.md) | `requires` and context keys of your own |
 | [`automate/events.md`](../automate/events.md) | addresses of commands, events and widgets |
 | [`automate/command-line.md`](../automate/command-line.md) | scripts and agents that run commands |
+| [`automate/agents.md`](../automate/agents.md) | what an agent has to know to change the files of a user or to write a plugin, in short, with links. `llms.txt` begins with it |
 | [`write/plugin.md`](plugin.md) | how a plugin is written, step by step |
 | [`write/more.md`](more.md) | what a plugin can also do, one chapter for each |
 | [`write/spoon.md`](spoon.md) | how a Spoon joins the launcher |
@@ -130,6 +132,16 @@ it("says how many lines there are", async () => {
 - What the user does: `kernel.enter({ query })`, `await tick()`, `await host.type(text)`, `await host.pick(label)`, `host.highlight(label)`, `kernel.press("cmd+k")`, `await host.escape()`. In a question, `host.escape()` goes back one level, and `kernel.enter()` after it does not start afresh.
 - What is on the screen: `host.labels()` and `host.view`.
 - Expected values come from hand calculation or a known output, never from the code under test. See each new test fail once on broken code.
+
+### A plugin of your own
+
+A plugin that is not in this repository needs the clone for its test, and not Hammerspoon. `plugin("…")` finds only the shipped ones, so load your file with `require`:
+
+```js
+const { kernel, host, problems } = setup([plugin("workbench"), require("/Users/me/.config/Hammerspoon2/commandlayer/plugins/journal.js")])
+```
+
+Save the test in the folder `tests/` of the clone, and run it alone: `node --test tests/journal.test.js`.
 
 ### Checks on the real Mac
 

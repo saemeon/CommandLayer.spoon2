@@ -170,7 +170,7 @@ ${names.map((name) => `- [${name}](#${anchor(name)}): ${CATEGORIES[name]}`).join
 
 The [Spoons](#spoons) at the end are programs of their own. All lists in one place are in [All lists and prefixes](../lists.md).
 
-${names.map((name) => `## ${name}\n\n${table(["Plugin", "What it does"], entries.filter((each) => each.categories.includes(name)).map((each) => [`[${each.title}](${path.posix.relative(PLUGINS, each.file)})`, `${prose(summary(each.text))}${each.isOff ? " Off at first." : ""}`]))}`).join("\n\n")}
+${names.map((name) => `## ${name}\n\n${table(["Plugin", "What it does"], entries.filter((each) => each.categories.includes(name)).map((each) => [`[${each.title}](${path.posix.relative(PLUGINS, each.file)})`, `${prose(summary(each.text))}${each.isOff ? " Off by default." : ""}`]))}`).join("\n\n")}
 
 ## Spoons
 

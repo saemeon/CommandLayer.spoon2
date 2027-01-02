@@ -15,7 +15,7 @@ Most plugins are on by default. Use the section Extensions of the settings windo
 "slack.enabled": true
 ```
 
-To find the plugins that are off, search [all extensions](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) for `off by default`. The start page, `Welcome`, can switch them on too.
+To find the plugins that are off, search [all extensions](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) for `off by default`, which each of them says. The start page, `Welcome`, can switch them on too.
 
 ## Load a Spoon
 
