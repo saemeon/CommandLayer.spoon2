@@ -12,7 +12,7 @@ You can change how your text finds a row, and in which order the rows come. Thes
 | `quickOpen.typoTolerance` | From `0` to `4` (default `2`). When nothing is found, the launcher allows this many typing mistakes in a word, but at most one for every four letters. `settigns` finds System Settings. The first letter has to be right |
 | `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. Many are there already, such as `restart, reboot` and `settings, preferences` ([the list](../../CommandLayer.spoon2/core/synonyms.js)) |
 
-With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has these letters together, `^map` starts with them, `git !push` is without push, and `maps | mail` is either.
+With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has these letters together, `^map` starts with them, `git !push` is without push, and `maps | mail` is either. If nothing is found that way, they are letters like any other: `us$` finds "US$ rates".
 
 ## The order of the rows
 
