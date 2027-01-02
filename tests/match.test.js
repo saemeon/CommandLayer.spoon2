@@ -109,6 +109,26 @@ describe("match", () => {
         assert.deepEqual(labels(create().guess(all, "strassse")), ["Lange Straße 12", "Strasse"])
     })
 
+    it("counts the match in the title, also where the keywords match better", () => {
+        const all = [
+            { label: "Voice: Speak a Command", keywords: ["voice.speak"] }, { label: "VS Code: Show Task Menu…", keywords: ["vscode.showTaskMenu"] },
+            { label: "Visual Studio Code", keywords: ["com.microsoft.VSCode"] }, { label: "Screenshot: Show Toolbar", keywords: ["screenshots.toolbar", "shot"] },
+            { label: "Unrelated", keywords: ["vsc"] },
+        ]
+        const { find } = create({ strictness: "medium", synonyms: shipped })
+        const at = new Map()
+        const found = labels(find(all, "vsc", at))
+        assert.ok(found.indexOf("Visual Studio Code") < found.indexOf("Voice: Speak a Command"), found.join(", "))
+        assert.deepEqual(at.get(all[2]), [0, 7, 14])
+        assert.equal(found.at(-1), "Unrelated")
+        assert.equal(labels(find(all, "shot"))[0], "Screenshot: Show Toolbar")
+        // The same score with the keywords as without them.
+        const score = (row) => find([row, { label: "vsc vsc" }], "vsc").find((entry) => entry.row === row)?.score
+        assert.equal(score(all[2]), score({ label: "Visual Studio Code" }))
+        // What the whole text does not have is not found by the title.
+        assert.deepEqual(labels(find([{ label: "Git: Pull", keywords: ["push"] }], "git !push")), [])
+    })
+
     it("finds a keyword below a label, and only by the parts of its words", () => {
         const all = [{ label: "Toggle Dark Mode", keywords: ["theme", "system.toggleDarkMode"] }, { label: "Theme Park" }, { label: "Show Problems", keywords: ["errors", "warnings"] }]
         const found = (text) => match.find(all, text).map(({ row }) => row.label)

@@ -16,6 +16,8 @@ With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has
 
 ## The order of the rows
 
+The better match comes first, and what you used counts too. A row is also found by words that you do not see, such as its keywords and words that mean the same. A match there counts less than one in the title.
+
 | Setting | Values |
 |---|---|
 | `ranking.usage`: which of the rows you used come first | `recency` (default): those you used last<br>`frequency`: those you used most<br>`frecency`: those you use often, where older use counts less |

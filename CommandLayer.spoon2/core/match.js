@@ -257,24 +257,37 @@ function create({ type = "fuzzy", smartCase = false, strictness = "low", synonym
             return best(matched)
         }
         if (!finder) {
-            finder = new Fzf(rows, { selector: (row) => textsOf(row).all, match: extendedMatch, casing: keepCase ? "case-sensitive" : "case-insensitive", ...(type === "fuzzy" ? {} : { fuzzy: false }) })
-            known.set(rows, finder)
+            const finderOf = (selector) => new Fzf(rows, { selector, match: extendedMatch, casing: keepCase ? "case-sensitive" : "case-insensitive", ...(type === "fuzzy" ? {} : { fuzzy: false }) })
+            known.set(rows, finder = { all: finderOf((row) => textsOf(row).all), label: finderOf((row) => textsOf(row).label) })
         }
         // A text with fzf's signs is left to fzf.
         const hasSigns = /(^|\s)['^!|]|\$(\s|$)/.test(typed)
-        return best(finder.find(typed).flatMap((entry, index) => {
+        const isTooLoose = (label, text, places) => !hasSigns && type === "fuzzy" && strictness !== "low" && isScattered(label, text, typed, places)
+        const placesOf = (entry) => [...entry.positions].sort((a, b) => a - b)
+        // fzf gives only the best place in a text. Where that is in the keywords, the label is asked by itself.
+        /** @type {Map<any, any> | null} */
+        let byLabel = null
+        const inLabelOf = (row) => (byLabel ??= new Map(finder.label.find(typed).map((entry) => [entry.item, entry]))).get(row)
+        return best(finder.all.find(typed).flatMap((entry, index) => {
             const row = entry.item
             const own = textsOf(row)
             const label = cased(own.label)
-            const places = [...entry.positions].sort((a, b) => a - b)
+            const places = placesOf(entry)
             const inLabel = places.filter((at) => at < own.label.length)
+            const weight = label === typed ? WHOLE_WEIGHT : 1
+            if (inLabel.length === places.length) {
+                if (isTooLoose(own.label, label, places)) return []
+                positions?.set(row, drawn(own, places))
+                return [{ row, index, score: entry.score * weight }]
+            }
+            const alone = inLabelOf(row)
+            const title = alone && !isTooLoose(own.label, label, placesOf(alone)) ? alone : null
             // The keywords are not on the screen, so a match there counts less, and its letters are
             // not scattered over them.
-            const isHidden = inLabel.length < places.length
-            if (isHidden && !hasSigns && !isInKeywords(own.all, cased(own.all), typed)) return []
-            if (!isHidden && !hasSigns && type === "fuzzy" && strictness !== "low" && isScattered(own.label, label, typed, places)) return []
-            positions?.set(row, drawn(own, inLabel))
-            return [{ row, index, score: entry.score * (isHidden ? KEYWORDS_WEIGHT : label === typed ? WHOLE_WEIGHT : 1) }]
+            const isInHidden = hasSigns || isInKeywords(own.all, cased(own.all), typed)
+            if (!title && !isInHidden) return []
+            positions?.set(row, drawn(own, title ? placesOf(title) : inLabel))
+            return [{ row, index, score: Math.max(title ? title.score * weight : 0, isInHidden ? entry.score * KEYWORDS_WEIGHT : 0) }]
         }))
     }
 
