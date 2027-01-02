@@ -70,6 +70,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.5 (2027-01-02): Says how a type is written when its capitals are wrong, and that `${pick:…}` does not work in a task.
  * - 0.2.4 (2027-01-02): Lists what a task runs with the same code as Import Profile.
  * - 0.2.3 (2027-01-02): The question before a project's task shows its variables, its shell and its folder too, and says that Yes counts for all tasks of the file.
  * - 0.2.2 (2027-01-02): Uses the tasks of the active profile.
@@ -513,7 +514,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "tasks", displayName: "Tasks", version: "0.2.4",
+        name: "tasks", displayName: "Tasks", version: "0.2.5",
         description: "Adds commands of your own, written in tasks.json in VS Code's form, also for a file, a folder, a text or a link. The right-click menu of other apps can offer them through a Quick Action. Also runs the tasks of a project, and asks before it runs a file that is new or has changed.",
         categories: ["Your Own Entries", "Developer Tools"],
         endedSettings: { "actions.own": "each action is a task in tasks.json now. Write its title as label, and cmd as a command of the type shell" },

@@ -70,6 +70,8 @@ function mistakeIn(task, { isOwn }) {
     if (inPresentation) return `has the field "presentation.${inPresentation}", which is not known here`
     if (!isText(task.label)) return "has no label"
     if (type !== undefined && !TYPES.includes(type)) {
+        const meant = [...TYPES, ...(isOwn ? OWN_TYPES : [])].find((each) => each.toLowerCase() === String(type).toLowerCase())
+        if (meant && meant !== type) return `has the type ${JSON.stringify(type)}, which is written "${meant}"`
         if (!OWN_TYPES.includes(type)) return `has the type ${JSON.stringify(type)}, which only VS Code runs`
         if (!isOwn) return `has the type "${type}", which only your own tasks can have`
     }
@@ -203,6 +205,7 @@ function readTasks(value, { isOwn }) {
 
 function wrongVariable(entry, inputs) {
     for (const name of textsOf(entry).flatMap(holesIn)) {
+        if (name.startsWith("pick:")) return `uses \${${name}}, which does not work in tasks. Use an input of the type pickString`
         if (EDITOR.test(name)) return `uses \${${name}}, which only an editor knows`
         const [, id] = /^input:(.*)$/.exec(name) ?? []
         if (id === undefined) continue

@@ -122,6 +122,16 @@ describe("the person's own tasks", () => {
         assert.match(made.host.alerts[0], /^"B" did not run: Hammerspoon has no variable NOPE/)
     })
 
+    it("say how a type is written, and that a choice is an input here", () => {
+        const made = launcher({ tasks: [
+            { label: "A", type: "commandlayer", command: "x" }, { label: "B", type: "Shell", command: "x" }, { label: "C", type: "shell", command: "echo ${pick:a,b}" },
+        ] })
+        assert.deepEqual(made.mistakes(), [
+            'tasks.json: task 1 "A" has the type "commandlayer", which is written "commandLayer", so it was left out', 'tasks.json: task 2 "B" has the type "Shell", which is written "shell", so it was left out',
+            'tasks.json: task 3 "C" uses ${pick:a,b}, which does not work in tasks. Use an input of the type pickString, so it was left out',
+        ])
+    })
+
     it("are left out when they cannot run, and each mistake is said once", async () => {
         const task = (more) => ({ label: "x", ...SHELL, ...more })
         const made = launcher({ problemMatcher: "$tsc", tasks: [
