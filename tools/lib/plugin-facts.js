@@ -63,6 +63,8 @@ function read(modules, services = {}) {
                 ...pickers.filter((picker) => picker.prefix).map((picker) => ({ prefix: picker.prefix, opens: picker.title })),
                 ...own.filter((command) => command.prefix).map((command) => ({ prefix: command.prefix, opens: `${command.category}: ${titled(command)}` })),
             ],
+            // Those that a list can name. One for `cmd+k` is asked for a row, and the kernel's own has no plugin.
+            sources: kernel.getSources().filter((source) => source.plugin === each.name && source.mode !== "actions").map(({ name, kinds = [], mode, pickers: shownIn = [] }) => ({ name, kinds, mode, lists: kernel.getPickers().filter((picker) => (picker.sources?.includes(name) || shownIn.includes(picker.name)) && !picker.without?.includes(name)).map((picker) => picker.title) })).sort((a, b) => a.name.localeCompare(b.name, "en")),
             isOff: settings.some(([key, declared]) => key === `${each.name}.enabled` && declared.default === false),
             settings: settings.filter(([key]) => key.startsWith(`${each.name}.`) && key !== `${each.name}.enabled`),
         }

@@ -309,6 +309,14 @@ describe("the documentation", () => {
         assert.match(MADE["docs/lists.md"], /\n\| Context \| .* \| `context ` \| \[Context\]\(plugins\/context\.md\) \| `context` \|\n/)
     })
 
+    it("names every source that a list can have on the page of its plugin", () => {
+        const { kernel } = setup(names.map(plugin), { settings: JSON.stringify(Object.fromEntries(names.map((name) => [`${name}.enabled`, true]))) })
+        const sources = kernel.getSources().filter(({ plugin: from, mode }) => from && mode !== "actions")
+        assert.ok(sources.length > 90)
+        for (const { name, plugin: from } of sources) assert.ok(MADE[`docs/plugins/${from}.md`].includes(`\n| \`${name}\` | `), name)
+        for (const row of ["| `browser.tabs` | `tab` | Tabs, Root, Recent |", "| `files.templates` | `template` | New |", "| `git.stashes` |  |  |"]) assert.ok(Object.values(MADE).some((text) => text.includes(`\n${row}\n`)), row)
+    })
+
     it("has a page for every Spoon that joins the launcher, with the text of the Spoon", { skip: noSpoons }, () => {
         const page = (name) => MADE[`docs/spoons/${name}.md`]
         for (const name of ["AutoQuit", "KeyboardLock", "KeyPanel", "MediaStack", "RichChooser", "ScreenEffects", "Timers", "VoiceInput", "WiiM"]) assert.ok(page(name), name)

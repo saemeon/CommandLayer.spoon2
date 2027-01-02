@@ -76,6 +76,9 @@ const partsOf = (each, depth = "##") => [
     each.privacy && prose(each.privacy),
 ]
 
+/** The end of a page, for who writes a list, a key or a plugin: the names of the sources, which nobody writes down, and what the plugin says. */
+const forOthers = (sources, says = "") => (sources.length || says) ? ["## For keys and plugins of your own", sources.length && `Where its rows come from. [A list of your own](../configure/lists.md#a-list-of-your-own) can name such a source. One that no list shows is for a question, and may need an answer from before.\n\n${table(["Source", "Kinds of rows", "Lists that show it"], sources.map(({ name, kinds, lists }) => [code(name), kinds.map(code).join(", "), lists.map(prose).join(", ")]))}`, says] : []
+
 /** The Spoon that a plugin needs, from the title "Spoon KeyPanel" of what it requires. */
 const spoonIn = (title) => /^Spoon (\w+)$/.exec(title)?.[1]
 
@@ -105,7 +108,7 @@ function pluginPage(each, all, spoons) {
         changes.length && changes.map(({ version, date, text }) => `- ${version} (${date}): ${text}`).join("\n"),
         similar.length && "## More like this",
         similar.length && similar.map((other) => `[${other.displayName}](${other.name}.md)`).join(" · "),
-        others && "## For keys and plugins of your own", others,
+        ...forOthers(each.sources, others),
     ])]
 }
 
@@ -125,6 +128,7 @@ function spoonPage(name, facts, plugins) {
         facts.actions.length && `## ${facts.plugins.some(({ commands }) => commands.length) ? "More commands" : "Commands"}`,
         facts.actions.length && `They are in the first list, as \`${name}: ${facts.actions[0]}\`. ${facts.actions.length > 1 ? `The others: ${facts.actions.slice(1).map(prose).join(", ")}.` : ""}`.trim(),
         ...facts.plugins.flatMap((each) => facts.plugins.length > 1 ? [`## ${each.displayName}`, prose(each.description), ...partsOf(each, "###")] : partsOf(each)),
+        ...forOthers(facts.plugins.flatMap(({ sources }) => sources)),
     ])]
 }
 
@@ -145,6 +149,7 @@ function communityPage(each) {
         each.use && !each.use.startsWith("## ") && "## How to use it", each.use,
         each.actions.length && `## ${plugins.some(({ commands }) => commands.length) ? "More commands" : "Commands"}`, each.actions.length && each.actions.map((action) => `- ${prose(`${name}: ${action}`)}`).join("\n"),
         ...plugins.flatMap((made) => plugins.length > 1 ? [`## ${prose(made.displayName)}`, prose(made.description), ...partsOf(made, "###")] : partsOf(made)),
+        ...forOthers(plugins.flatMap(({ sources }) => sources)),
     ])
 }
 
