@@ -6,6 +6,11 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [Questions in own actions and lists](#questions-in-own-actions-and-lists)
+- [ ] [Kernel cuts and small changes](#kernel-cuts-and-small-changes)
+- [ ] [One page for each plugin](#one-page-for-each-plugin)
+- [ ] [Commands in the right plugin](#commands-in-the-right-plugin)
+- [ ] [Names and spelling](#names-and-spelling)
+- [ ] [Tasks and snippets in VS Code's shape](#tasks-and-snippets-in-vs-codes-shape)
 - [ ] [WiiM through its Spoon](#wiim-through-its-spoon)
 - [ ] [The media stack through its Spoon](#the-media-stack-through-its-spoon)
 - [ ] [New Terminal in VS Code does nothing](#new-terminal-in-vs-code-does-nothing) (owner)
@@ -78,6 +83,46 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
   - proposed: the screen to open on
 - [x] a key for the highlighted row, set from the launcher: Set Keybinding… (2026-12-29)
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
+
+#### Kernel cuts and small changes
+done when: the three files exist, the four changes have tests, and the suite passes
+Decided with the owner (`devdocs/log.md`, 2027-01-02).
+- [ ] out of `core/kernel.js`: reading a declaration (`core/declaration.js`), the checks at the start (`core/checks.js`), the launcher's own settings (`core/kernelsettings.js`)
+- [ ] the kernel and the panel helper no longer name `text`, `root`, `ranking` and `keyPanel`
+- [ ] two lists, rankers or presenters with one name are a problem, unless the plugin says that it replaces the other
+- [ ] a control that works only as a key, such as `quickOpen.accept`, says so as a step of `runCommands`
+- [ ] the collection stays when a setting changes
+- [ ] `tools/generate-readme.js` and its tests are removed
+
+#### One page for each plugin
+done when: each plugin that a person uses has a generated page, and `docs/using.md` and `docs/configuration.md` hold nothing that belongs to one plugin
+What belongs to a plugin goes to the plugin, what is general stays general (owner, 2027-01-02).
+- [ ] new fields: a longer text, examples, permissions, categories
+- [ ] the generator writes an index and the pages; the settings window groups by category
+- [ ] the texts about one plugin move out of the two guides
+- [ ] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
+- [ ] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
+
+#### Commands in the right plugin
+done when: the commands below are where the decision says, each with a test, and the documentation names the new ids
+- [ ] a generic plugin AI: `ai.prompts`, `ai.service`, Ask and Ask about Selected Text…; Claude, ChatGPT, Gemini and Perplexity keep their own Ask and say how a question reaches them
+- [ ] a plugin Screenshots: taking them (now in System), listing and pasting them (now in Files)
+- [ ] Raycast's snippet search is a link in `raycast.commands`, and the plugin Snippets no longer names Raycast
+- [ ] "VS Code: Clone Repository…" is off at first, with a setting that turns it on; Git's Clone… stays
+
+#### Names and spelling
+done when: titles, setting names and ids are American as in VS Code, a test keeps it so, and the rule is in `CLAUDE.md`
+- [ ] Colors, Maximize, Minimize, Center, Summarize in titles; descriptions and documentation stay British
+- [ ] shown names: Say is Read Aloud, Apple's Language Model is Do What I Say, TextCapture is Text from Screen, Spaces is Desktops. The ids stay
+
+#### Tasks and snippets in VS Code's shape
+done when: the owner has agreed to a design in `devdocs/tasks-and-snippets.md`, and it is built with tests
+Owner: "we really want to evolve this and pin it down. so we are powerful", "we have kind of everything configurable that vscode allows". Worked on in a session of its own.
+- [ ] the design: what of VS Code's `tasks.json` and snippet files is taken, and what is not
+- [ ] tasks: `env` (ignored without a word now), `npm`, questions in the person's own tasks, `dependsOn`, and a type for Command Layer commands in the person's own file only
+- [ ] titles by source: Run My Task…, Run Project Task…, VS Code: Show Task Menu…; and "VS Code: Run Project Task…", once it is known which window gets the task
+- [ ] snippets: whether the launcher gets an engine of its own, with VS Code's syntax, beside the Spoon Snippets
+- [ ] one reader for JSON with comments, for all files in VS Code's form
 
 #### WiiM through its Spoon
 done when: the WiiM Spoon brings the plugin in `commandLayer`, `plugins/wiim.js` is gone, and the keys and settings of `wiim` still work

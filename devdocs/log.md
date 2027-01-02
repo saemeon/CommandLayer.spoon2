@@ -1982,3 +1982,11 @@ Two findings were wrong: "Keep Awake: Keep Awake" and "States: States" are not i
 
 ## [2027-01-02] done | The findings of the last reviewer
 A command whose `run` fails after a while is said once, and no longer a second time by the command that called it. A command without `run` and a source without `rows` are problems at the start. `exec` resolves also when Hammerspoon throws. Left for the owner: the kernel names the kind `text`, the panel helper names `root`, and most `quickOpen.*` controls do nothing as a step of `runCommands`.
+
+## [2027-01-02] decision | What the review left open
+The owner went through the open points one by one; the work is in `ROADMAP.md`, under five items.
+Documentation: one generated page for each plugin, with a longer text, examples, permissions and categories. Owner: "what belongs to a plugin goes to the plugin, what is general stays general". `devdocs/design.md` is split in three.
+Commands: one generic AI plugin above the four services; a plugin Screenshots; Raycast out of Snippets; VS Code's clone off at first. Two overlaps of the review were none: Selection's Search the Web and GitHub's clone each run the other plugin's command.
+Names: American in titles, setting names and ids, as in VS Code; British in explanations. Four plugins are named after what they do.
+Core: three cuts in `kernel.js`, and the middle stays together; no names of plugins in the kernel; two parts with one name are a problem; controls say that they are keys; the collection outlives a change of the settings.
+Tasks grow towards VS Code's and take Command Layer commands too, in a design of its own. That session also looks again at an engine for snippets, which was left to the Spoon Snippets on 2027-01-01.
