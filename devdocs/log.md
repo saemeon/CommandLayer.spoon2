@@ -2198,3 +2198,6 @@ Owner: "build for me 2 profiles, one Alfred and one Raycast. Maybe there's even 
 - It goes over what the profile starts from and does not replace it, so a person's links, folders and keys stay. That is also why a copy of Default is now the first choice.
 - `space` for files and the right arrow for actions, as in Alfred, are not possible: the kernel keeps both keys for the search field. Picking a row with `cmd+1` to `cmd+9` has no command yet.
 - LaunchBar is left out: its public pages do not name its default keys.
+
+## [2027-01-02] revisit | A page can be read alone, and repeats what it needs for that
+"One place per fact" went too far: the page Install only linked to the lines for `init.js` (owner). Now a page repeats the few lines that its reader needs, and only the details have one place. The setup is in the README and on the page Install, and a test compares the two.

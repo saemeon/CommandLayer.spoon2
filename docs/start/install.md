@@ -1,6 +1,37 @@
 # Install and permissions
 
-[Quick start](../../README.md#quick-start) has the lines for your `init.js`. The launcher needs macOS 26.
+The launcher runs in Hammerspoon 2 and needs macOS 26. This is an early version.
+
+## Install
+
+1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2).
+2. Put this into `~/.config/Hammerspoon2/init.js`:
+
+    ```js
+    hs.spoons.use("CommandLayer", {
+        source: "saemeon/CommandLayer.spoon2",
+        start: true,
+    })
+    ```
+
+3. Reload Hammerspoon.
+4. Press `alt+space`, type a few letters, and press return.
+
+That is all the launcher needs. Three other Spoons are recommended with it, for a nicer list, voice and screen effects. With them, `init.js` has this instead:
+
+```js
+hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }) // nicer looking chooser
+hs.spoons.use("VoiceInput", { source: "saemeon/Spoons2" }) // control the launcher by voice: ctrl+alt+v (experimental)
+hs.spoons.use("ScreenEffects", { source: "saemeon/Spoons2" }) // screen effects like confetti and fireworks
+hs.spoons.use("CommandLayer", {
+    source: "saemeon/CommandLayer.spoon2",
+    start: true,
+})
+```
+
+[More Spoons](../extensions/spoons.md#other-spoons) can be added in the same way, at any time.
+
+## The start page
 
 The start page opens by itself once, on the very first start. It shows the permissions, the programs that are missing and the plugins you can switch on. "Welcome" opens it again.
 
