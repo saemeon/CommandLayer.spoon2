@@ -15,12 +15,7 @@
 "use strict"
 
 const { sayRefused, NOT_ALLOWED } = require("../lib/access.js")
-// Single quotes take everything as it is but a single quote, which closes, is written
-// escaped, and opens again.
-const quote = (value) => `'${String(value).replace(/'/g, "'\\''")}'`
-
-// Inside an AppleScript string only a backslash and a double quote are special.
-const appleScriptString = (text) => `"${String(text).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`
+const { shellQuote, appleScriptString } = require("../lib/fill.js")
 
 // What a command gives back that did not start.
 const FAILED = { code: 1 }
@@ -60,7 +55,7 @@ const TERMINALS = {
  */
 // All but a new line and a tab, which a script of several lines has.
 const CONTROL = /[^\P{Cc}\n\t]/u
-const commandLine = (cmd) => Array.isArray(cmd) ? cmd.map(quote).join(" ") : typeof cmd === "string" ? cmd : ""
+const commandLine = (cmd) => Array.isArray(cmd) ? cmd.map(shellQuote).join(" ") : typeof cmd === "string" ? cmd : ""
 
 function plugin(cl) {
     /**
@@ -127,14 +122,14 @@ function plugin(cl) {
         // is the one the command gets. A text can be anything the shell reads, so only a
         // list names its program.
         if (Array.isArray(cmd)) {
-            const there = await cl.exec(shell(), ["-lc", `command -v ${quote(cmd[0])}`])
+            const there = await cl.exec(shell(), ["-lc", `command -v ${shellQuote(cmd[0])}`])
             if (there.code !== 0) { cl.alert(`${cmd[0]} is not installed`); return FAILED }
         }
         const dir = folder(target)
         if (!found.bin) {
             // Terminal gets it as keys: a control character would end the line or the quotes, and run the rest.
             if (CONTROL.test(line + dir)) { cl.alert(`${what} did not run: a name or a text in it has a control character`); return FAILED }
-            const typed = `cd ${quote(dir)} && ${line}${keepOpen === false ? "\nexit" : ""}`
+            const typed = `cd ${shellQuote(dir)} && ${line}${keepOpen === false ? "\nexit" : ""}`
             const script = `tell application "Terminal"\n  activate\n  do script ${appleScriptString(typed)}\nend tell`
             const result = await cl.exec("/usr/bin/osascript", ["-e", script])
             // -1743 and -1744: macOS did not let the app control Terminal.
@@ -143,7 +138,7 @@ function plugin(cl) {
             return result.code === 0 ? undefined : FAILED
         }
         const sh = shell()
-        if (keepOpen !== false) line += `\nexec ${quote(sh)} -l`
+        if (keepOpen !== false) line += `\nexec ${shellQuote(sh)} -l`
         return inTerminal(what, found, dir, newWindow, (args) => withCommand(args, sh, line, found.terminal.separator))
     }
 
@@ -167,4 +162,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { quote, appleScriptString, commandLine })
+module.exports = Object.assign(plugin, { commandLine })

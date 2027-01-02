@@ -48,6 +48,7 @@ const BROWSERS = [
 const SAFARI = { id: "com.apple.Safari", name: "Safari" }
 const WITH_TABS = [...BROWSERS, SAFARI]
 const { refusedRow, NOT_ALLOWED } = require("../lib/access.js")
+const { appleScriptString } = require("../lib/fill.js")
 
 const AUTOMATION = "macOS does not let Hammerspoon 2 control the browser. The list Tabs leads to the setting"
 const MAX_URL_LENGTH = 2048
@@ -62,8 +63,6 @@ rm -f "$2"
 /bin/cp -c "$1" "$2" && /usr/bin/sqlite3 -readonly -json "file:$2?immutable=1" "$3"`
 const historyQuery = (limit) => `select id, url, title, last_visit_time as visited from urls where title <> '' order by last_visit_time desc limit ${limit}`
 
-// Inside an AppleScript string only a backslash and a double quote are special.
-const appleScriptString = (text) => `"${String(text).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`
 
 // One line a tab: window, tab, whether it is the window's active tab, URL, title. The URLs
 // and titles of a window are asked for as two lists, which is two Apple Events a window.
@@ -536,4 +535,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { parseTabs, parseUrl, isSamePage, parseBookmarks, appleScriptString })
+module.exports = Object.assign(plugin, { parseTabs, parseUrl, isSamePage, parseBookmarks })

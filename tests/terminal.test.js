@@ -26,14 +26,10 @@ function launcher({ settings, installed = [WEZTERM], running = [] } = {}) {
 
 describe("terminal", () => {
     it("quotes a word for the shell", () => {
-        const { quote, commandLine } = plugin("terminal")
-        assert.equal(quote("it's"), "'it'\\''s'")
+        const { commandLine } = plugin("terminal")
+        assert.equal(commandLine(["it's"]), "'it'\\''s'")
         assert.equal(commandLine(["git", "commit", "-m", "a b"]), "'git' 'commit' '-m' 'a b'")
         assert.equal(commandLine("ls | wc -l"), "ls | wc -l")
-    })
-
-    it("escapes a backslash and a quote for AppleScript", () => {
-        assert.equal(plugin("terminal").appleScriptString('a "b" \\ c'), '"a \\"b\\" \\\\ c"')
     })
 
     it("opens a folder in Terminal through open", async () => {
