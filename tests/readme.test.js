@@ -286,7 +286,7 @@ describe("the documentation", () => {
         const { site } = require("../tools/generate-site.js")
         const files = site()
         // The pictures are not drawn here, but each has its example.
-        const drawn = new Set(Object.entries(require("../tools/lib/examples.js").shippedExamples()).flatMap(([name, examples]) => examples.map((_, index) => `example-${name}-${index + 1}.svg`)))
+        const drawn = new Set(Object.entries(require("../tools/lib/examples.js").shippedExamples()).flatMap(([name, examples]) => examples.map((_, index) => `example-${name}-${index + 1}.svg`)).concat(Object.keys(require("../tools/lib/examples.js").LOOKS)))
         const isThere = (target) => target in files || drawn.has(target) || noSpoons && target.startsWith("spoon-")
         // A written page names the address of one that only the website has.
         for (const page of [...WRITTEN, "CONTRIBUTING.md"]) for (const [, target] of read(page).matchAll(/\]\(([^)]+)\)/g)) {

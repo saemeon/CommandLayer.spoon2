@@ -228,10 +228,13 @@ describe("the list drawn by RichChooser", () => {
 
     it("gives a picture of the list for the settings, and opens nothing for it", () => {
         const given = []
-        spoons.RichChooser.picture = ({ layout, theme, appearance, title }) => { given.push([layout, theme, appearance, title]); return { size: { w: 700, h: 500 }, toDataURL(type) { return `data:${type} ${this.size.w}x${this.size.h}` } } }
-        /** @type {any} */ (globalThis).HSSize = class { constructor(w, h) { Object.assign(this, { w, h }) } }
-        assert.equal(presenter.picture({ layout: "compact", borderWidth: 3 }, "dark", { extends: "Amber" }), "data:png 420x300")
-        assert.deepEqual([given, made.length], [[[{ extends: "compact", borderWidth: 3 }, { extends: "Amber" }, "dark", ""]], 0])
+        spoons.RichChooser.svg = ({ layout, theme, appearance, title, realIcons, shadow }) => { given.push([layout, theme, appearance, title, realIcons, shadow]); return "<svg id=\"#1\"/>" }
+        spoons.RichChooser.version = "0.28.0"
+        assert.equal(presenter.picture({ layout: "compact" }, "dark", { extends: "Amber" }), null, "an older one has no icons in it")
+        spoons.RichChooser.version = "0.29.0"
+        const address = presenter.picture({ layout: "compact", borderWidth: 3 }, "dark", { extends: "Amber" })
+        assert.deepEqual([address.startsWith("data:image/svg+xml,"), address.includes("#"), decodeURIComponent(address.split(",")[1])], [true, false, "<svg id=\"#1\"/>"])
+        assert.deepEqual([given, made.length], [[[{ extends: "compact", borderWidth: 3 }, { extends: "Amber" }, "dark", "", true, true]], 0])
     })
 
     it("tells a pick with the keys held, and which row is highlighted", () => {

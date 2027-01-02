@@ -11,12 +11,13 @@
  * - `richchooser.theme` has the colours: `Amber`, `Violet`, `Graphite`, or a theme for VS Code. The settings window offers those that VS Code and its extensions have on your Mac. Each theme goes with each layout.
  * - `richchooser.lightTheme` is another one for when macOS is in light mode. `Amber`, `Violet` and `Graphite` are light and dark, so they need none; most themes for VS Code are one of the two.
  * - `richchooser.width` and `richchooser.textSize` are in points. Without them they are those of the layout.
- * - The settings window shows a picture of the list on the pages Appearance and RichChooser, in light or dark mode. It follows each change.
+ * - The settings window shows a picture of the list on the pages Appearance and RichChooser, in light or dark mode. It follows each change, and needs version 0.29 of the Spoon.
  * - On a slow Mac: `plain` draws in about a third of the time of the other layouts, and `"quickOpen.showKeybindings": false` saves up to a third in those. Themes and headings cost next to nothing.
  * - `"quickOpen.presenter": "chooser"` goes back to the launcher's own simple list. While the Spoon is not loaded, or is older than version 0.22, the launcher draws the list itself.
  *
  * ## Changelog
  *
+ * - 0.2.2 (2027-01-02): The picture in the settings window is sharper and follows a change faster. It needs RichChooser 0.29.
  * - 0.2.1 (2027-01-02): The line below the rows says Commands for `cmd+k`.
  * - 0.2.0 (2027-01-02): `richchooser.footer` puts a line with the keys below the rows, in every layout.
  *
@@ -59,7 +60,7 @@ module.exports = (cl) => {
         textSize: { order: 6, type: "number", exclusiveMinimum: 0, description: "The size of the name in each row, in points. By default it is that of the layout." },
     }
     return {
-        name: "richchooser", displayName: "RichChooser", version: "0.2.1",
+        name: "richchooser", displayName: "RichChooser", version: "0.2.2",
         description: "Draws the list with headings, the letters that match, and the colours of a theme. Needs the Spoon RichChooser; without it the list is plain. Here you also choose the sizes and what a row shows.",
         categories: ["The Launcher"],
         links: { RichChooser: "https://github.com/saemeon/Spoons2#richchooser" },

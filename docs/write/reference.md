@@ -371,7 +371,7 @@ without `global` wins over a `global` entry of the same key. Those that act on t
 | `drawsHint` | Optional: `true` when it can draw how the text goes on, and then the view has `hint`. |
 | `ownsArrows` | Optional: `true` when the left and right arrow keys go through its rows, so the launcher does not take them. |
 | `drawsFooter`, `onButton(id, index)` | Optional: `true` when it has a line below the rows, and then the view has `footer`. The kernel sets `onButton`; call it with the `id` of a clicked button and the highlighted row. |
-| `picture(style, appearance, theme)` | Optional: how it looks with this style and theme in `"light"` or `"dark"`, as the address of an image. It opens nothing. The settings window shows it on Appearance and on the page of its plugin. |
+| `picture(style, appearance, theme)` | Optional: how it looks with this style and theme in `"light"` or `"dark"`, as the address of an image, such as an SVG. It opens nothing. The settings window shows it on Appearance and on the page of its plugin. |
 | `isAvailable()` | Optional: whether it can draw now, asked before each list. While it says no, the launcher's own presenter draws. |
 | `style()` | Optional: its own settings, put over `quickOpen.style` in the view. |
 

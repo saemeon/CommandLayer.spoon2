@@ -18,6 +18,40 @@ This chooses small rows, a grey theme and the icons of VS Code:
 
 The theme and the layout need the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html). Without it you get [the plain list](https://saemeon.github.io/CommandLayer.spoon2/plugin-chooser.html).
 
+### The themes
+
+Each theme has light and dark colours, and follows macOS. A theme of VS Code, such as `Dark Modern` or one that you installed, looks as it does there.
+
+| Theme | Light | Dark |
+|---|---|---|
+| Amber | ![The theme Amber in light mode](https://saemeon.github.io/CommandLayer.spoon2/look-amber-light.svg) | ![The theme Amber in dark mode](https://saemeon.github.io/CommandLayer.spoon2/look-amber-dark.svg) |
+| Violet | ![The theme Violet in light mode](https://saemeon.github.io/CommandLayer.spoon2/look-violet-light.svg) | ![The theme Violet in dark mode](https://saemeon.github.io/CommandLayer.spoon2/look-violet-dark.svg) |
+| Graphite | ![The theme Graphite in light mode](https://saemeon.github.io/CommandLayer.spoon2/look-graphite-light.svg) | ![The theme Graphite in dark mode](https://saemeon.github.io/CommandLayer.spoon2/look-graphite-dark.svg) |
+
+### The layouts
+
+Each layout goes with each theme.
+
+**`large`**: default, high rows with the description on a second line.
+
+![The layout large](https://saemeon.github.io/CommandLayer.spoon2/look-large.svg)
+
+**`standard`**: lower rows, with the description beside the title.
+
+![The layout standard](https://saemeon.github.io/CommandLayer.spoon2/look-standard.svg)
+
+**`compact`**: the smallest rows, without icons. The name of a group is at the right.
+
+![The layout compact](https://saemeon.github.io/CommandLayer.spoon2/look-compact.svg)
+
+**`spacious`**: a large search field and large titles, without headings.
+
+![The layout spacious](https://saemeon.github.io/CommandLayer.spoon2/look-spacious.svg)
+
+**`plain`**: only the titles. It is the fastest to draw.
+
+![The layout plain](https://saemeon.github.io/CommandLayer.spoon2/look-plain.svg)
+
 ## Opening
 
 This opens the launcher on the screen with the mouse, and always empty:

@@ -468,6 +468,18 @@ module.exports = {
         await until("the order in Newest", () => host.view.placeholder !== "Search files by name" && JSON.stringify(host.labels()) === JSON.stringify(wanted))
     },
 
+    "richchooser: the picture for the settings has the Mac's icons, and a change takes little time": async ({ needs, mac, root }) => {
+        const file = `${root}/RichChooser.spoon2/init.js`
+        needs("the repository Spoons2", mac.fs.exists(file))
+        const spoon = require(file)
+        const draw = (theme) => spoon.svg({ theme, text: "s", appearance: "dark", realIcons: true, shadow: true })
+        const first = draw("Amber")
+        if (!/<image [^>]*href="data:image\/png;base64,iVBOR/.test(first) || !first.includes("feGaussianBlur")) fail(`no icons or no shadow in ${first.slice(0, 300)}`)
+        const started = Date.now()
+        for (let i = 0; i < 10; i++) draw(i % 2 ? "Violet" : "Graphite")
+        if (Date.now() - started > 200) fail(`ten pictures took ${Date.now() - started} ms`)
+    },
+
     "files: the preview of a text, a picture and a folder": async ({ launch, until, needs, mac, files }) => {
         needs("ffmpeg")
         const { host, kernel } = launch(["workbench", "files"], { settings: { "quickOpen.preview": true } })

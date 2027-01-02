@@ -16,7 +16,7 @@ const { analyseSource } = require("./lib/extract")
 const { spoonPage, stylesheet } = require("./generate-docs")
 const { communityFile, communityPage, pages, entries, CATEGORIES, INDEX } = require("./generate-pages")
 const { communitySpoons } = require("./lib/spoons")
-const { shippedExamples, play, svgOf, writer } = require("./lib/examples")
+const { shippedExamples, play, svgOf, writer, drawLooks } = require("./lib/examples")
 
 const NAME = "Command Layer"
 const SLUG = repositorySlug() ?? "saemeon/CommandLayer.spoon2"
@@ -217,7 +217,7 @@ const CARD_STYLE = `
 @media (max-width: 1100px) { .chapters { display: none; } }
 @media (max-width: 760px) { .to-pages { display: inline; } .sidebar { order: 1; border-bottom: none; border-top: 1px solid var(--border); } }
 .example { margin: 24px 0; }
-main img[src^="example-"] { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
+main img:is([src^="example-"], [src^="look-"]) { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
 .example figcaption { margin-top: 6px; font-size: .88em; opacity: .7; }
 `
 
@@ -435,13 +435,14 @@ function agentText(texts) {
  * The files of the site.
  * @param {Record<string, { title: string, svg: string }[]>} [drawn] From `drawExamples`
  * @param {Awaited<ReturnType<typeof communitySpoons>>} [community] The Spoons of others
+ * @param {Record<string, string>} [looks] From `drawLooks`
  * @returns {Record<string, string>} Each page's text by its name
  */
-function site(drawn = {}, community = []) {
+function site(drawn = {}, community = [], looks = {}) {
     const slug = SLUG
     const repository = `https://github.com/${slug}`
     /** @type {Record<string, string>} */
-    const files = { ".nojekyll": "", "style.css": `${stylesheet()}\nmain img { max-width: 100%; height: auto; border-radius: 8px; }\n${CARD_STYLE}` }
+    const files = { ".nojekyll": "", ...looks, "style.css": `${stylesheet()}\nmain img { max-width: 100%; height: auto; border-radius: 8px; }\n${CARD_STYLE}` }
     const made = pages()
     const written = PAGES.filter(({ file }) => fs.existsSync(path.join(ROOT, file))).map(({ file }) => [file, fs.readFileSync(path.join(ROOT, file), "utf8")])
     const texts = { ...Object.fromEntries(written), ...made }
@@ -477,7 +478,7 @@ module.exports = { site, drawExamples, PAGES }
 
 async function write() {
     const community = await communitySpoons().catch((error) => { console.warn(`Without the Spoons of others: ${error.message}`); return [] })
-    const files = site(await drawExamples(), community)
+    const files = site(await drawExamples(), community, writer() ? await drawLooks() : {})
     const out = path.resolve(process.argv[2] ?? path.join(ROOT, "_site"))
     fs.rmSync(out, { recursive: true, force: true })
     fs.cpSync(path.join(ROOT, "assets"), path.join(out, "assets"), { recursive: true })

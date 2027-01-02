@@ -144,6 +144,30 @@ const svgOf = (views, label) => /** @type {any} */ (writer()).draw({
     steps: views.map((view) => ({ ...view, layout: LAYOUTS[view.layout], rows: view.rows.map((row) => ({ ...row, icon: simple(row.icon) })) })),
 })
 
+// What the page Look shows: each theme of RichChooser in light and dark, and each layout. Its example has icons, headings and descriptions.
+const LOOK = { plugin: "workbench", theme: "Amber", layout: "standard" }
+const THEMES = ["Amber", "Violet", "Graphite"]
+const LOOK_LAYOUTS = ["large", "standard", "compact", "spacious", "plain"]
+/** The pictures of the page Look, by the name of their file: what is put over the example. */
+const LOOKS = Object.fromEntries([
+    ...THEMES.flatMap((theme) => ["light", "dark"].map((appearance) => [`look-${theme.toLowerCase()}-${appearance}.svg`, { label: `The theme ${theme} in ${appearance} mode`, theme, appearance, layout: LOOK.layout }])),
+    ...LOOK_LAYOUTS.map((layout) => [`look-${layout}.svg`, { label: `The layout ${layout}`, theme: LOOK.theme, layout }]),
+])
+
+/** A layout with the line below the rows, as the launcher has it in each. */
+function withFooter(name) {
+    const { layers } = require(path.join(SPOONS2, "RichChooser.spoon2", "lib", "layouts.js")).layouts[name]
+    return !layers || layers.includes("footer") ? name : { extends: name, footerHeight: 36, layers: [...layers, "footer"] }
+}
+
+/** Draws them, with the last view of the example. */
+async function drawLooks() {
+    const view = (await play(LOOK.plugin, shippedExamples()[LOOK.plugin][0])).at(-1)
+    const footer = { text: "", buttons: [{ id: "open", label: "Open", keys: ["↩"] }, { id: "actions", label: "Commands", keys: ["⌘K"] }] }
+    const given = { drawing, empty: "", text: view.text, selected: view.selected, rows: view.rows.slice(0, 6).map((row) => ({ ...row, icon: simple(row.icon) })), footer }
+    return Object.fromEntries(Object.entries(LOOKS).map(([file, look]) => [file, /** @type {any} */ (writer()).draw({ ...given, ...look, layout: withFooter(look.layout) })]))
+}
+
 /** The examples of each shipped plugin that has one, by the plugin's name. */
 function shippedExamples() {
     const folder = path.join(ROOT, "CommandLayer.spoon2", "plugins")
@@ -152,4 +176,4 @@ function shippedExamples() {
         .filter(([, examples]) => examples.length))
 }
 
-module.exports = { parse, examplesIn, play, svgOf, writer, shippedExamples }
+module.exports = { parse, examplesIn, play, svgOf, writer, shippedExamples, LOOKS, drawLooks }

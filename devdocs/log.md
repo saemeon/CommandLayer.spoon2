@@ -2324,3 +2324,10 @@ Owner: "we could make it an option also in RichChooser ?", then "Build it"; "Mak
 - `quickOpen.footerCommands` belongs to the launcher and not to RichChooser, as it names commands, and the keys come from `keybindings.json`. So a changed key is right in the line too, and nobody writes a key twice.
 - A command that does not take the highlighted row is left out. A question and the selection mode keep their own line, since it says how to end them.
 - A click on a button now goes the way of a key (`perform()`), so each command of the launcher works there.
+
+## [2027-01-02] done | The picture in the settings window is an SVG, and the page Look shows the themes (0.176.0)
+Owner: "should the settings preview of the theme and style switch to SVG?", "maybe even drop the picture", then "Build it".
+- `picture()` of the presenter keeps its name and gives the address of an SVG, with the Mac's icons and the shadow. Measured in Hammerspoon: about 1 ms for a change, against about 40 ms for the PNG. With RichChooser before 0.29 there is no picture.
+- Looked at in a WKWebView with the content rules of the settings page, not yet in the window itself.
+- The page Look has each theme in light and dark and each layout: `drawLooks()` in `tools/lib/examples.js`, drawn at each build of the website from the example of the workbench. About 5 to 8 KB each.
+- Themes of VS Code are not in the gallery: the website is also built where VS Code is not installed.

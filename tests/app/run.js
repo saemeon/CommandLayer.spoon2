@@ -97,6 +97,9 @@ for (const [name, text] of Object.entries(FILES)) {
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(file, text)
 }
+// The Spoon from its repository, as the one that is loaded can be older. Without it, its check is skipped.
+const richChooser = path.resolve(process.env.SPOONS2 ?? path.join(root, "../Spoons2"), "RichChooser.spoon2")
+if (fs.existsSync(richChooser)) fs.cpSync(richChooser, path.join(dir, "RichChooser.spoon2"), { recursive: true })
 makeRepository(path.join(dir, "files/repository"))
 makePictures(path.join(dir, "files"))
 // A program that listens on a port, for a check to find and to quit. It ends by itself after the run.

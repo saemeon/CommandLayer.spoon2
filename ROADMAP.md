@@ -337,7 +337,7 @@ done when: used for some days, and the owner says whether it becomes the default
 - [x] tried with real keys: open, type, arrows, `cmd+k`, escape, the text from last time (2026-12-31)
 - [ ] it looks right with your colours, in light and dark, and in the layout you like
 - [ ] a theme for VS Code, and another for light mode, look right in the list
-- [ ] the settings window shows the list on Appearance, and the picture follows each change
+- [ ] the settings window shows the list on Appearance, and the picture follows each change. It is an SVG since 0.176.0 (RichChooser 0.29): real icons, the shadow, sharp in a wide window
 - [ ] the preview is beside it, and the list is on the right screen with two screens
 - [ ] the mouse, the wheel, and a click on another app
 

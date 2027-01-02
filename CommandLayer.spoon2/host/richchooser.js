@@ -11,11 +11,12 @@ function loaded() {
     return spoon?.layouts ? spoon : undefined
 }
 
-/** Whether the Spoon is at least 0.27, which has checkboxes. */
-const hasChecks = () => {
+/** Whether the Spoon is at least 0.`wanted`. */
+const isAtLeast = (wanted) => {
     const [major, minor] = String(loaded()?.version ?? "0.0").split(".").map(Number)
-    return major > 0 || minor >= 27
+    return major > 0 || minor >= wanted
 }
+const hasChecks = () => isAtLeast(27)
 
 const LAYOUT = "large"
 // The Spoon draws rows of its own into a picture. What the launcher does not have is left out.
@@ -23,8 +24,6 @@ const PICTURE = { text: "s", title: "", hint: undefined, chips: undefined, foote
 const PICTURE_FOOTER = { text: "", buttons: [{ id: "open", label: "Open", keys: ["↩"] }, { id: "actions", label: "Commands", keys: ["⌘K"] }] }
 // For a layout that has no line below its rows.
 const FOOTER_HEIGHT = 36
-// A picture is shown small, and most of its time goes into its pixels.
-const PICTURE_SCALE = 0.6
 // The Spoon puts the caret behind a text it opens with, by a key it sends. This comes after it.
 const SELECT_SECONDS = 0.06
 
@@ -248,10 +247,9 @@ function create({ imageOf, createPane }, fixed = undefined) {
 
     // It opens nothing.
     function picture(style, appearance, theme) {
-        const image = loaded()?.picture({ ...PICTURE, footer: style?.footer === false ? undefined : PICTURE_FOOTER, layout: layoutOf(styleFor(style)), theme, appearance })
-        if (!image) return null
-        image.size = new HSSize(image.size.w * PICTURE_SCALE, image.size.h * PICTURE_SCALE)
-        return image.toDataURL("png")
+        // An older Spoon has no icons in its SVG.
+        if (!isAtLeast(29)) return null
+        return `data:image/svg+xml,${encodeURIComponent(loaded().svg({ ...PICTURE, footer: style?.footer === false ? undefined : PICTURE_FOOTER, layout: layoutOf(styleFor(style)), theme, appearance, realIcons: true, shadow: true }))}`
     }
 
     function hide() {
