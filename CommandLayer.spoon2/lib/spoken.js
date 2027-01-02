@@ -19,8 +19,8 @@ const PUT = new Set("put move bring place make send snap".split(" "))
 const AROUND = new Set("on at into of onto corner side position".split(" "))
 const IT = new Set(["it", "this", "that"])
 // What some commands are called in such a sentence, after the title they have.
-const SAID = ["Left Half, window left", "Right Half, window right", "Maximise, maximise window, window maximised, window maximum",
-    "Centre, window centre, window center, window middle, centre window, center window", "Toggle Full Screen, window full screen, window fullscreen",
+const SAID = ["Left Half, window left", "Right Half, window right", "Maximize, maximize window, window maximised, window maximum",
+    "Center, window centre, window center, window middle, centre window, center window", "Toggle Full Screen, window full screen, window fullscreen",
     "Move to Next Screen, window next screen, window next display, window next monitor, window other screen, window other display, window other monitor"]
 
 /** The words after "put" and its like without the small ones, or nothing when too few are left. */

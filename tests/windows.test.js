@@ -43,7 +43,7 @@ describe("windows", () => {
         const builtin = (id) => layoutFrame(SCREEN, LAYOUTS.find((layout) => layout.id === id), now)
         const expected = {
             rightHalf: [2232, 25, 720, 875], middleThird: [1992, 25, 480, 875], bottomRight: [2232, 463, 720, 438],
-            maximiseHeight: [2500, 25, 600, 875], maximiseWidth: [1512, 300, 1440, 400],
+            maximizeHeight: [2500, 25, 600, 875], maximizeWidth: [1512, 300, 1440, 400],
             firstFourth: [1512, 25, 360, 875], secondFourth: [1872, 25, 360, 875], thirdFourth: [2232, 25, 360, 875], lastFourth: [2592, 25, 360, 875],
             topLeftSixth: [1512, 25, 480, 438], topMiddleSixth: [1992, 25, 480, 438], topRightSixth: [2472, 25, 480, 438],
             bottomLeftSixth: [1512, 463, 480, 438], bottomMiddleSixth: [1992, 463, 480, 438], bottomRightSixth: [2472, 463, 480, 438],
@@ -130,7 +130,7 @@ describe("windows", () => {
         await tick()
         assert.deepEqual(panel.view.rows.map((row) => `${row.mnemonic} ${row.label}`), [
             "s Left Half", "f Right Half", "e Top Half", "d Bottom Half", "j Left Third", "k Middle Third", "l Right Third", "u Left Two Thirds",
-            "m Maximise", "c Centre", "r Restore", "n Move to Next Screen", "t Toggle Full Screen",
+            "m Maximize", "c Center", "r Restore", "n Move to Next Screen", "t Toggle Full Screen",
         ])
         kernel.hide()
         await press("f")
@@ -178,8 +178,8 @@ describe("windows", () => {
         assert.deepEqual(actions(), [["setFrame", 11, { x: 1872, y: 25, w: 720, h: 875 }, 0]])
         kernel.executeCommand("windows.move")
         await tick()
-        assert.deepEqual(host.labels().slice(0, 3), ["Reading", "Maximise", "Left Half"])
-        await host.pick("Maximise")
+        assert.deepEqual(host.labels().slice(0, 3), ["Reading", "Maximize", "Left Half"])
+        await host.pick("Maximize")
         assert.deepEqual(actions()[1], ["setFrame", 11, SCREEN, 0])
         assert.match(kernel.getProblems().map((problem) => problem.message).join("\n"), /windows.layouts, entry 2, unit: needs 4 values/)
     })
@@ -190,7 +190,7 @@ describe("windows", () => {
         const { kernel, host, timers, actions } = launcher({ settings, windows: moved })
         for (const fn of timers.splice(0)) fn()
         await kernel.executeCommand("windows.move", { layout: "wide" })
-        await kernel.executeCommand("windows.maximiseHeight")
+        await kernel.executeCommand("windows.maximizeHeight")
         assert.deepEqual(actions().filter(([name]) => name === "setFrame"),
             [["setFrame", 11, { x: 1600, y: 100, w: 900, h: 300 }, 0], ["setFrame", 11, { x: 1600, y: 25, w: 500, h: 875 }, 0]])
         await kernel.executeCommand("windows.move", { layout: "empty" })
@@ -497,7 +497,7 @@ describe("windows.provider", () => {
         const { kernel, log } = provided("yabai", { installed: [YABAI], focused: 12 })
         const window = { kind: "window", id: "14", window: 14, label: "Old" }
         await kernel.executeCommand("windows.rightThird", { window })
-        await kernel.executeCommand("windows.move", { window, layout: "centre" })
+        await kernel.executeCommand("windows.move", { window, layout: "center" })
         await kernel.executeCommand("windows.moveToNextScreen", { window })
         await kernel.executeCommand("windows.toggleFullScreen", { window })
         assert.deepEqual(log, [
@@ -509,19 +509,19 @@ describe("windows.provider", () => {
     })
 
     it("sends fourths and sixths to each tool that has them, and says who lacks full height or width", async () => {
-        const ids = ["firstFourth", "secondFourth", "thirdFourth", "lastFourth", "topLeftSixth", "topMiddleSixth", "topRightSixth", "bottomLeftSixth", "bottomMiddleSixth", "bottomRightSixth", "maximiseHeight", "restore", "maximiseWidth"]
+        const ids = ["firstFourth", "secondFourth", "thirdFourth", "lastFourth", "topLeftSixth", "topMiddleSixth", "topRightSixth", "bottomLeftSixth", "bottomMiddleSixth", "bottomRightSixth", "maximizeHeight", "restore", "maximizeWidth"]
         const names = ["first-fourth", "second-fourth", "third-fourth", "last-fourth", "top-left-sixth", "top-center-sixth", "top-right-sixth", "bottom-left-sixth", "bottom-center-sixth", "bottom-right-sixth", "maximize-height", "restore", "maximize-width"]
         const all = async (made) => { for (const id of ids) await made.kernel.executeCommand(`windows.${id}`); return made }
         const raycast = await all(provided("raycast", { installed: [RAYCAST] }))
         assert.deepEqual([raycast.log.map((call) => call[2].split("/").pop()), raycast.host.alerts], [names, []])
         const rectangle = await all(provided("rectangle", { installed: [RECTANGLE] }))
-        assert.deepEqual([rectangle.log.map((call) => call[2].split("=").pop()), rectangle.host.alerts], [names.slice(0, -1), ['Rectangle has no "Maximise Width"']])
+        assert.deepEqual([rectangle.log.map((call) => call[2].split("=").pop()), rectangle.host.alerts], [names.slice(0, -1), ['Rectangle has no "Maximize Width"']])
         const yabai = await all(provided("yabai", { installed: [YABAI] }))
         assert.deepEqual(yabai.log.map((call) => call[5]), [
             "1:4:0:0:1:1", "1:4:1:0:1:1", "1:4:2:0:1:1", "1:4:3:0:1:1",
             "2:3:0:0:1:1", "2:3:1:0:1:1", "2:3:2:0:1:1", "2:3:0:1:1:1", "2:3:1:1:1:1", "2:3:2:1:1:1",
         ])
-        assert.deepEqual(yabai.host.alerts, ['yabai has no "Maximise Height"', 'yabai has no "Restore"', 'yabai has no "Maximise Width"'])
+        assert.deepEqual(yabai.host.alerts, ['yabai has no "Maximize Height"', 'yabai has no "Restore"', 'yabai has no "Maximize Width"'])
     })
 
     it("sends the next screen and full screen to AeroSpace, and says it has no layouts", async () => {
@@ -555,10 +555,10 @@ describe("windows.provider", () => {
     it("says so when the tool does not have the layout, one of your own included", async () => {
         const settings = { "windows.layouts": [{ title: "Reading", unit: [0.25, 0, 0.5, 1] }] }
         const { kernel, host, log } = provided("rectangle", { installed: [RECTANGLE], settings })
-        await kernel.executeCommand("windows.centre")
+        await kernel.executeCommand("windows.center")
         await kernel.executeCommand("windows.toggleFullScreen")
         await kernel.executeCommand("windows.move", { layout: "reading" })
-        assert.deepEqual(host.alerts, ['Rectangle has no "Centre"', 'Rectangle has no "Toggle Full Screen"', 'Rectangle has no "Reading"'])
+        assert.deepEqual(host.alerts, ['Rectangle has no "Center"', 'Rectangle has no "Toggle Full Screen"', 'Rectangle has no "Reading"'])
         assert.deepEqual(log, [])
     })
 

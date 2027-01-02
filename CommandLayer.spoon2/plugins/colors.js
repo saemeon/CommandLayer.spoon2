@@ -140,10 +140,10 @@ function plugin(cl) {
     const listRows = (query, ctx) => rows(query.trim() ? query : String(ctx.clipboard ?? ""))
 
     return {
-        name: "colors", displayName: "Colours",
+        name: "colors", displayName: "Colors",
         description: "Writes a colour that you type, such as #ff8800 or rgb(255, 136, 0), as HEX, RGB, HSL and OKLCH, and copies the one you pick. Also takes the colour you copied, and gives the contrast of two colours.",
         commands: [{
-            id: "colors.copy", title: "Copy", category: "Colours", icon: { symbol: "doc.on.doc" }, palette: false, args: { color: { kind: "color" } },
+            id: "colors.copy", title: "Copy", category: "Colors", icon: { symbol: "doc.on.doc" }, palette: false, args: { color: { kind: "color" } },
             run: ({ color }) => cl.executeCommand("system.copy", { text: color.id ?? color }),
         }],
         sources: {
@@ -151,7 +151,7 @@ function plugin(cl) {
             "colors.list": { mode: "search", pickers: ["colors"], rows: listRows },
         },
         pickers: [{
-            name: "colors", title: "Colours", description: "The other ways to write a colour that you type. With nothing typed, those of the colour you copied.",
+            name: "colors", title: "Colors", description: "The other ways to write a colour that you type. With nothing typed, those of the colour you copied.",
             placeholder: "#ff8800, or #ffffff on #0a84ff", empty: "Type a colour, or copy one",
         }],
     }

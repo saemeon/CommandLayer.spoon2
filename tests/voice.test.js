@@ -79,14 +79,14 @@ describe("spoken names", () => {
 
 describe("a sentence about a window", () => {
     const cl = { setting: () => [], getSources: () => [], getRows: async (source) => source === "apps" ? [{ label: "Safari", kind: "app", command: "apps.open" }]
-        : ["Window: Left Half", "Window: Left Third", "Window: Top Left", "Window: Top Right", "Window: Maximise", "Window: Centre", "Window: Move to Next Screen", "Spaces: Next Desktop", "System: Sleep"].map((label) => ({ label, command: label })) }
+        : ["Window: Left Half", "Window: Left Third", "Window: Top Left", "Window: Top Right", "Window: Maximize", "Window: Center", "Window: Move to Next Screen", "Desktops: Next Desktop", "System: Sleep"].map((label) => ({ label, command: label })) }
 
     it("finds the command, with it for the window", async () => {
         const { clearMatch, rowsToSay } = require("../CommandLayer.spoon2/lib/spoken.js")
         const rows = await rowsToSay(cl, [])
         const label = (said) => clearMatch(said, rows)?.label ?? null
         for (const [said, wanted] of [["put window in top right", "Top Right"], ["Please move this window to the top left corner.", "Top Left"], ["put it on the left", "Left Half"],
-            ["maximise this window", "Maximise"], ["center the window", "Centre"], ["move it to the next display", "Move to Next Screen"]]) assert.equal(label(said), `Window: ${wanted}`, said)
+            ["maximise this window", "Maximize"], ["center the window", "Center"], ["move it to the next display", "Move to Next Screen"]]) assert.equal(label(said), `Window: ${wanted}`, said)
         // Too little, or another thing than a window.
         for (const said of ["put it down", "move left", "put Safari on the left", "put the Mac to sleep", "move this file to the trash"]) assert.equal(label(said), null, said)
     })

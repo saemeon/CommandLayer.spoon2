@@ -6,7 +6,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
 - [ ] [One page for each plugin](#one-page-for-each-plugin)
-- [ ] [Names and spelling](#names-and-spelling)
 - [ ] [Tasks and snippets in VS Code's shape](#tasks-and-snippets-in-vs-codes-shape)
 - [ ] [WiiM through its Spoon](#wiim-through-its-spoon)
 - [ ] [The media stack through its Spoon](#the-media-stack-through-its-spoon)
@@ -103,11 +102,6 @@ The page follows Raycast's store (owner, 2027-01-02: "maybe we should go a simil
 - [ ] `devdocs/design.md` split: the contract to `docs/plugin-reference.md`, the table of plugins into the pages; layout, boundaries and reasons stay. `docs/plugins.md` becomes `docs/writing-plugins.md`
 - [ ] the README has a few highlights and a link to the index; "It should do what other launchers do, and more" stays
 
-#### Names and spelling
-done when: titles, setting names and ids are American as in VS Code, a test keeps it so, and the rule is in `CLAUDE.md`
-- [ ] Colors, Maximize, Minimize, Center, Summarize in titles; descriptions and documentation stay British
-- [ ] shown names: Say is Read Aloud, Apple's Language Model is Do What I Say, TextCapture is Text from Screen, Spaces is Desktops. The ids stay
-
 #### Tasks and snippets in VS Code's shape
 done when: the owner has agreed to a design in `devdocs/tasks-and-snippets.md`, and it is built with tests
 Owner: "we really want to evolve this and pin it down. so we are powerful", "we have kind of everything configurable that vscode allows". Worked on in a session of its own.
@@ -198,7 +192,7 @@ Files, projects and git:
 - [ ] `cmd+k` on a repository clones it; the same with `cmd+.` and a repository's page in front of the browser
 
 Windows and other apps:
-- [ ] **Spaces**: Add Desktop, go to it and back, Remove Desktop; Mission Control opens for a moment each time and closes again
+- [ ] **Desktops**: Add Desktop, go to it and back, Remove Desktop; Mission Control opens for a moment each time and closes again
 - [ ] **Open Windows**: the window used before is first, a minimised one says so and comes out of the Dock when picked, one on another Space is reached
 - [ ] with `"windows.provider": "raycast"`: Left Half through `cmd+k` on another window, Move to Next Screen. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
@@ -392,7 +386,7 @@ done when: seen on screen (owner)
 - [ ] Open Recent… with `cmd+k` on Preview, TextEdit and VS Code while another app is in front: the documents come, without the entry that clears the list
 - [ ] `event Lunch with Anna tomorrow 12:30`: the row shows the right day and time, and a pick opens the event in Calendar, which asks for the calendar; the same for a whole day
 - [ ] Copy When I Am Free, pasted into an email: the language, the format and the times agree with the calendar; a whole day shown as busy is missing, a holiday is not
-- [ ] `#ff8800` in the first list: four rows with the colour as their icon; **Colours** after a pick with the Spoon ColorPicker
+- [ ] `#ff8800` in the first list: four rows with the colour as their icon; **Colors** after a pick with the Spoon ColorPicker
 - [ ] **Find Spoons** lists the Spoons and marks the loaded ones; the copied line loads one
 - [ ] `folders git`; `~/Downloads/` with `files.folderOrder` on `date`; Show Newest in Folder from Finder and with `cmd+k`
 - [ ] Make GIF… and Make Smaller… on one video and on several selected in Finder, also an HDR video from an iPhone; the launcher works during a long one

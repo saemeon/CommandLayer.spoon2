@@ -2,7 +2,7 @@
 
 hub: toolkit
 A JavaScript Spoon, not Python: no kind or stage labels.
-naming: one spelling per concept, VS Code's.
+naming: one spelling per concept, VS Code's. Titles, setting names and ids are American, as there (`tests/names.test.js`); descriptions and documentation are British.
 
 A keyboard launcher for Hammerspoon 2. Guiding rule: **don't fight the system, ride it.** The layer is a dispatcher: if macOS, a Spoon or a CLI already does something, route to it.
 - The contract between kernel and plugins: `devdocs/design.md`. Decisions and findings: `devdocs/log.md`. Todos: `ROADMAP.md`.

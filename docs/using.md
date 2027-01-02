@@ -38,7 +38,7 @@ Some plugins call a program, such as ripgrep or `gh`. While it is missing, their
 
 ### Plugins that are off
 
-A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Apple's Language Model, Open and Save Dialogs, Todoist, Notion, Linear, Slack, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
+A few plugins that not many people need are switched off at first: IMDb, QR Code, Fortune, Do What I Say, Open and Save Dialogs, Todoist, Notion, Linear, Slack, VS Code Bridge and URL Handler. Switch one on in the start page ("Welcome") or in the settings window, under Plugins.
 
 ## The launcher
 
@@ -416,7 +416,7 @@ Type a colour in the first list, and its other formats are rows: HEX, RGB, HSL a
 
 - A colour is written as in CSS: `#ff8800`, `#f80`, `rgb(255, 136, 0)` or `hsl(32, 100%, 50%)`, also with transparency, as `#ff880080` or `rgb(255 136 0 / 50%)`. `ff8800` and `#123` are no colours, as they can be a word and the number of an issue.
 - `#777777 on #ffffff` gives the contrast of the two by WCAG, and the level it reaches for text: AA or AAA.
-- **Colours** with nothing typed takes the colour that you copied, for example with the Spoon [ColorPicker](https://github.com/treyg/hs2-spoons), which picks one from the screen.
+- **Colors** with nothing typed takes the colour that you copied, for example with the Spoon [ColorPicker](https://github.com/treyg/hs2-spoons), which picks one from the screen.
 
 ### Papers by DOI
 
@@ -622,7 +622,7 @@ These need no explanation. The [reference](reference.md) has all of them.
 
 | For | What there is |
 | --- | --- |
-| The Mac | **Keep Awake** keeps it awake, **Bluetooth** connects devices, **Spaces** goes to a desktop, **System Settings** opens a page of System Settings. "Set Output Device…", "Set Input Device…" and "Toggle Microphone Mute" for sound, "Media: Show Controls" for music, "Emoji & Symbols", and the commands of Screenshot |
+| The Mac | **Keep Awake** keeps it awake, **Bluetooth** connects devices, **Desktops** goes to a desktop, **System Settings** opens a page of System Settings. "Set Output Device…", "Set Input Device…" and "Toggle Microphone Mute" for sound, "Media: Show Controls" for music, "Emoji & Symbols", and the commands of Screenshot |
 | Lists | **App Menus** for the menu items of the app in front, **Shortcuts** for Apple's Shortcuts, **Projects** and **zoxide** for folders, **Icons** for the icons of the launcher |
 | Git | Pull, Push, Stash, Checkout to… and more, and lazygit. **Your Repositories**, **Your Pull Requests** and **Your Issues** for GitHub |
 | Programs | Homebrew ("Brew: Install"), uv (**uv**), SSH, tldr (**tldr**), DuckDB, and the commands and tasks of VS Code |

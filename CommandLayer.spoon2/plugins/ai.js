@@ -31,7 +31,7 @@ module.exports = (cl) => {
             },
             prompts: {
                 type: "array", items: { type: "string" },
-                default: ["Explain this", "Summarise this in three sentences", "Correct the spelling and grammar, and give only the corrected text", "Translate this into English"],
+                default: ["Explain this", "Summarize this in three sentences", "Correct the spelling and grammar, and give only the corrected text", "Translate this into English"],
                 description: "The questions that are offered for a selected text.",
             },
         },

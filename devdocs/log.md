@@ -2014,3 +2014,8 @@ Owner: "ScreenEffects should also be shown in the docs. and it would be kind of 
 - `snippets.open` is gone: Raycast's search is a row of `raycast.commands`, which someone with a list of their own there has to add.
 - VS Code's Clone Repository… shows with `vscode.showCloneRepository`.
 A hard cut without old names. The owner's settings named none of them; only the use counted in `state.json` begins anew for these commands.
+
+## [2027-01-02] done | Names and spelling (0.157.0)
+Titles, setting names and ids are American; `tests/names.test.js` reads all that the plugins declare and failed on eleven names before. New ids: `windows.maximize`, `windows.maximizeHeight`, `windows.maximizeWidth` and `windows.center`, and the same names as `layout` of `windows.move`. The British words find them still, typed or spoken.
+Shown names: Say is Read Aloud, Apple's Language Model is Do What I Say, TextCapture is Text from Screen, Spaces is Desktops, which "spaces" finds too. Their ids stay. "Read Aloud" and "Do What I Say" have no category, as it would say the same twice.
+A placeholder and a message count as explanations, so they are British.

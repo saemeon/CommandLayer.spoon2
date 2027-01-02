@@ -5,13 +5,13 @@
 // A layout is a title and a unit: x, y, width and height in fractions of the screen. Null keeps
 // what the window has. A person's own can have `x`, `y`, `width` and `height` in points as well.
 const LAYOUTS = [
-    { id: "maximise", title: "Maximise", symbol: "rectangle.inset.filled", unit: [0, 0, 1, 1] },
+    { id: "maximize", title: "Maximize", symbol: "rectangle.inset.filled", unit: [0, 0, 1, 1] },
     { id: "leftHalf", title: "Left Half", symbol: "rectangle.lefthalf.filled", unit: [0, 0, 0.5, 1] },
     { id: "rightHalf", title: "Right Half", symbol: "rectangle.righthalf.filled", unit: [0.5, 0, 0.5, 1] },
     { id: "topHalf", title: "Top Half", symbol: "rectangle.tophalf.filled", unit: [0, 0, 1, 0.5] },
     { id: "bottomHalf", title: "Bottom Half", symbol: "rectangle.bottomhalf.filled", unit: [0, 0.5, 1, 0.5] },
-    { id: "maximiseHeight", title: "Maximise Height", symbol: "arrow.up.and.down", unit: [null, 0, null, 1] },
-    { id: "maximiseWidth", title: "Maximise Width", symbol: "arrow.left.and.right", unit: [0, null, 1, null] },
+    { id: "maximizeHeight", title: "Maximize Height", symbol: "arrow.up.and.down", unit: [null, 0, null, 1] },
+    { id: "maximizeWidth", title: "Maximize Width", symbol: "arrow.left.and.right", unit: [0, null, 1, null] },
     { id: "leftThird", title: "Left Third", symbol: "rectangle.leftthird.inset.filled", unit: [0, 0, 1 / 3, 1] },
     { id: "middleThird", title: "Middle Third", symbol: "rectangle.center.inset.filled", unit: [1 / 3, 0, 1 / 3, 1] },
     { id: "rightThird", title: "Right Third", symbol: "rectangle.rightthird.inset.filled", unit: [2 / 3, 0, 1 / 3, 1] },
@@ -30,17 +30,17 @@ const LAYOUTS = [
     { id: "bottomLeftSixth", title: "Bottom Left Sixth", symbol: "rectangle.grid.3x2", unit: [0, 0.5, 1 / 3, 0.5] },
     { id: "bottomMiddleSixth", title: "Bottom Middle Sixth", symbol: "rectangle.grid.3x2", unit: [1 / 3, 0.5, 1 / 3, 0.5] },
     { id: "bottomRightSixth", title: "Bottom Right Sixth", symbol: "rectangle.grid.3x2", unit: [2 / 3, 0.5, 1 / 3, 0.5] },
-    { id: "centre", title: "Centre", symbol: "rectangle.center.inset.filled", unit: [0.15, 0.1, 0.7, 0.8] },
+    { id: "center", title: "Center", symbol: "rectangle.center.inset.filled", unit: [0.15, 0.1, 0.7, 0.8] },
 ]
 
-// Raycast and Rectangle name these alike. Neither has Centre: theirs keeps the window's size.
+// Raycast and Rectangle name these alike. Neither has Center: theirs keeps the window's size.
 const SHARED = {
-    maximise: "maximize", leftHalf: "left-half", rightHalf: "right-half", topHalf: "top-half", bottomHalf: "bottom-half",
+    maximize: "maximize", leftHalf: "left-half", rightHalf: "right-half", topHalf: "top-half", bottomHalf: "bottom-half",
     leftThird: "first-third", middleThird: "center-third", rightThird: "last-third", leftTwoThirds: "first-two-thirds",
     firstFourth: "first-fourth", secondFourth: "second-fourth", thirdFourth: "third-fourth", lastFourth: "last-fourth",
     topLeftSixth: "top-left-sixth", topMiddleSixth: "top-center-sixth", topRightSixth: "top-right-sixth",
     bottomLeftSixth: "bottom-left-sixth", bottomMiddleSixth: "bottom-center-sixth", bottomRightSixth: "bottom-right-sixth",
-    maximiseHeight: "maximize-height", restore: "restore", moveToNextScreen: "next-display",
+    maximizeHeight: "maximize-height", restore: "restore", moveToNextScreen: "next-display",
 }
 
 // -g: the app that is opened stays behind, so the window to move keeps the focus.
@@ -54,15 +54,15 @@ const grid = (cells) => ["--grid", cells]
 // and its arguments. `focusedOnly`: the tool moves the window that has focus and takes no id.
 const PROVIDERS = {
     rectangle: {
-        title: "Rectangle", lacks: "Has no Centre, no Maximise Width, no full screen and not your own layouts.", focusedOnly: true,
+        title: "Rectangle", lacks: "Has no Center, no Maximize Width, no full screen and not your own layouts.", focusedOnly: true,
         paths: ["/Applications/Rectangle.app", "~/Applications/Rectangle.app"],
         actions: { ...SHARED, topLeft: "top-left", topRight: "top-right", bottomLeft: "bottom-left", bottomRight: "bottom-right" },
         call: (path, action) => openUrl(`rectangle://execute-action?name=${action}`),
     },
     yabai: {
-        title: "yabai", lacks: "Has no Maximise Height, no Maximise Width, no Restore and not your own layouts.", paths: ["/opt/homebrew/bin/yabai", "/usr/local/bin/yabai"],
+        title: "yabai", lacks: "Has no Maximize Height, no Maximize Width, no Restore and not your own layouts.", paths: ["/opt/homebrew/bin/yabai", "/usr/local/bin/yabai"],
         actions: {
-            maximise: grid("1:1:0:0:1:1"), leftHalf: grid("1:2:0:0:1:1"), rightHalf: grid("1:2:1:0:1:1"),
+            maximize: grid("1:1:0:0:1:1"), leftHalf: grid("1:2:0:0:1:1"), rightHalf: grid("1:2:1:0:1:1"),
             topHalf: grid("2:1:0:0:1:1"), bottomHalf: grid("2:1:0:1:1:1"),
             leftThird: grid("1:3:0:0:1:1"), middleThird: grid("1:3:1:0:1:1"), rightThird: grid("1:3:2:0:1:1"),
             leftTwoThirds: grid("1:3:0:0:2:1"),
@@ -70,7 +70,7 @@ const PROVIDERS = {
             topLeftSixth: grid("2:3:0:0:1:1"), topMiddleSixth: grid("2:3:1:0:1:1"), topRightSixth: grid("2:3:2:0:1:1"),
             bottomLeftSixth: grid("2:3:0:1:1:1"), bottomMiddleSixth: grid("2:3:1:1:1:1"), bottomRightSixth: grid("2:3:2:1:1:1"),
             topLeft: grid("2:2:0:0:1:1"), topRight: grid("2:2:1:0:1:1"), bottomLeft: grid("2:2:0:1:1:1"), bottomRight: grid("2:2:1:1:1:1"),
-            centre: grid("10:20:3:1:14:8"),
+            center: grid("10:20:3:1:14:8"),
             moveToNextScreen: ["--display", "next"], toggleFullScreen: ["--toggle", "native-fullscreen"],
         },
         call: (path, action, id) => [path, ["-m", "window", String(id), ...action]],
@@ -82,10 +82,10 @@ const PROVIDERS = {
         call: (path, [subcommand, ...rest], id) => [path, [subcommand, "--window-id", String(id), ...rest]],
     },
     raycast: {
-        title: "Raycast", lacks: "Has no Centre and not your own layouts.", focusedOnly: true, paths: ["/Applications/Raycast.app"],
+        title: "Raycast", lacks: "Has no Center and not your own layouts.", focusedOnly: true, paths: ["/Applications/Raycast.app"],
         actions: {
             ...SHARED, topLeft: "top-left-quarter", topRight: "top-right-quarter", bottomLeft: "bottom-left-quarter",
-            bottomRight: "bottom-right-quarter", maximiseWidth: "maximize-width", toggleFullScreen: "toggle-fullscreen",
+            bottomRight: "bottom-right-quarter", maximizeWidth: "maximize-width", toggleFullScreen: "toggle-fullscreen",
         },
         call: (path, action) => openUrl(`raycast://extensions/raycast/window-management/${action}`),
     },
@@ -94,12 +94,12 @@ const PROVIDERS = {
 // The keys of the panel. E, S, D and F lie as the halves do; J, K and L are the thirds.
 const KEYS = {
     leftHalf: "s", rightHalf: "f", topHalf: "e", bottomHalf: "d", leftThird: "j", middleThird: "k", rightThird: "l", leftTwoThirds: "u",
-    maximise: "m", centre: "c", restore: "r", moveToNextScreen: "n", toggleFullScreen: "t",
+    maximize: "m", center: "c", restore: "r", moveToNextScreen: "n", toggleFullScreen: "t",
 }
 
 // Other words for a layout that is no part of a grid, and for a fourth.
 const KEYWORDS = {
-    maximise: ["maximize", "zoom"], maximiseHeight: ["maximize", "vertical"], maximiseWidth: ["maximize", "horizontal"],
+    maximize: ["maximise", "zoom"], maximizeHeight: ["maximise", "vertical"], maximizeWidth: ["maximise", "horizontal"], center: ["centre"],
     ...Object.fromEntries(["firstFourth", "secondFourth", "thirdFourth", "lastFourth"].map((id) => [id, ["snap", "tile", "quarter", "column"]])),
 }
 
@@ -410,7 +410,7 @@ function plugin(cl) {
                 run: () => cl.executeCommand("quickOpen", { picker: "windows.controls" }),
             },
             command("close", "Close", (win) => cl.host.windows.close(win.window), { symbol: "xmark" }),
-            command("minimize", "Minimise", (win) => cl.host.windows.minimize(win.window), { symbol: "minus" }),
+            command("minimize", "Minimize", (win) => cl.host.windows.minimize(win.window), { symbol: "minus" }),
             command("toggleFullScreen", "Toggle Full Screen", (win) => dispatch(win, { id: "toggleFullScreen", title: "Toggle Full Screen" },
                 () => cl.host.windows.toggleFullScreen(win.window)), { symbol: "arrow.up.left.and.arrow.down.right", toggled: "isFullScreen" }),
             command("moveToNextScreen", "Move to Next Screen", moveToNextScreen, { symbol: "display.2" }),

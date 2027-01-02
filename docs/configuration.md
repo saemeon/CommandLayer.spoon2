@@ -279,7 +279,7 @@ Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix 
 ```
 
 - Type the prefix and the list opens at once. A word needs the space after it, else it takes every text that starts with its letters.
-- A prefix takes the texts that start with it out of the first list. With **Colours** for Colours, `color pick` no longer finds a command of that name. Short ones get in the way less.
+- A prefix takes the texts that start with it out of the first list. With the prefix `color ` for **Colors**, `color pick` no longer finds a command of that name. Short ones get in the way less.
 - `"prefix": ""` takes a prefix away, also a shipped one.
 - A [link](#links) can have a prefix too. A command cannot get one; give it [a key](#keys) or an alias.
 

@@ -50,22 +50,22 @@ function plugin(cl) {
     const space = (kind) => ({ space: { kind, pick: "spaces", placeholder: "Which desktop", empty: "No desktops" } })
 
     return {
-        name: "spaces", displayName: "Spaces",
+        name: "spaces", displayName: "Desktops",
         description: "Lists the desktops and fullscreen apps of each screen, which macOS calls Spaces, and goes to the one you pick. Adds and removes desktops. Mission Control opens for a moment, as macOS has no other way.",
         commands: [
-            { id: "spaces.goTo", title: "Go to Desktop…", category: "Spaces", icon: { symbol: "rectangle.3.group" }, args: space(["desktop", "fullscreenSpace"]), run: goTo },
-            { id: "spaces.next", title: "Next Desktop", category: "Spaces", icon: { symbol: "chevron.right" }, run: () => step(1) },
-            { id: "spaces.previous", title: "Previous Desktop", category: "Spaces", icon: { symbol: "chevron.left" }, run: () => step(-1) },
-            { id: "spaces.add", title: "Add Desktop", category: "Spaces", icon: { symbol: "plus" }, run: () => attempt("add a desktop", () => cl.host.spaces.add()) },
-            { id: "spaces.remove", title: "Remove Desktop…", category: "Spaces", icon: { symbol: "trash" }, args: space("desktop"), run: ({ space: row }) => attempt(`remove ${row.label}`, () => cl.host.spaces.remove(row.space)) },
-            { id: "spaces.missionControl", title: "Mission Control", category: "Spaces", icon: { symbol: "macwindow.on.rectangle" }, run: () => cl.host.spaces.missionControl() },
-            { id: "spaces.appExpose", title: "App Exposé", category: "Spaces", icon: { symbol: "macwindow.on.rectangle" }, run: () => cl.host.spaces.appExpose() },
-            { id: "spaces.showDesktop", title: "Show Desktop", category: "Spaces", icon: { symbol: "macwindow" }, run: () => cl.host.spaces.showDesktop() },
+            { id: "spaces.goTo", title: "Go to Desktop…", category: "Desktops", icon: { symbol: "rectangle.3.group" }, args: space(["desktop", "fullscreenSpace"]), run: goTo },
+            { id: "spaces.next", title: "Next Desktop", category: "Desktops", icon: { symbol: "chevron.right" }, run: () => step(1) },
+            { id: "spaces.previous", title: "Previous Desktop", category: "Desktops", icon: { symbol: "chevron.left" }, run: () => step(-1) },
+            { id: "spaces.add", title: "Add Desktop", category: "Desktops", icon: { symbol: "plus" }, run: () => attempt("add a desktop", () => cl.host.spaces.add()) },
+            { id: "spaces.remove", title: "Remove Desktop…", category: "Desktops", icon: { symbol: "trash" }, args: space("desktop"), run: ({ space: row }) => attempt(`remove ${row.label}`, () => cl.host.spaces.remove(row.space)) },
+            { id: "spaces.missionControl", title: "Mission Control", category: "Desktops", icon: { symbol: "macwindow.on.rectangle" }, run: () => cl.host.spaces.missionControl() },
+            { id: "spaces.appExpose", title: "App Exposé", category: "Desktops", icon: { symbol: "macwindow.on.rectangle" }, run: () => cl.host.spaces.appExpose() },
+            { id: "spaces.showDesktop", title: "Show Desktop", category: "Desktops", icon: { symbol: "macwindow" }, run: () => cl.host.spaces.showDesktop() },
         ],
         sources: {
             spaces: { mode: "list", kinds: ["desktop", "fullscreenSpace"], pickers: ["spaces"], rows },
         },
-        pickers: [{ name: "spaces", description: "The desktops and fullscreen apps of every screen, to go to one.", title: "Spaces", placeholder: "Desktops", empty: "No desktops", order: "given" }],
+        pickers: [{ name: "spaces", description: "The desktops and fullscreen apps of every screen, to go to one.", title: "Desktops", keywords: ["spaces"], placeholder: "Desktops", empty: "No desktops", order: "given" }],
     }
 }
 
