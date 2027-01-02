@@ -522,6 +522,7 @@ files of the person, such as a snippet, and `await load()` reads the settings ag
 
 `npm run test:keys` runs the checks of `tests/app/keys.js` with real keys in the real window, and those of
 `tests/app/realkeys.js`, which need it. So a check in `keys.js` has to work with both, and awaits `editor.write`. It takes
-the keyboard for about a minute, and a dialog on the Mac asks for that each time. Nothing skips the dialog, and no answer
+the keyboard for a minute or two, moves the window of its file, and a dialog on the Mac asks for that each time. `-- "zellij,vpn"` runs only the checks with one of these words in
+their names. Nothing skips the dialog, and no answer
 means no. An agent never answers it: only the person at the Mac does. A file of the checks in TextEdit stays in front; the
 run stops when another app or document comes there, at `ctrl+alt+escape`, and at ctrl+c in the terminal.

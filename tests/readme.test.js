@@ -222,6 +222,12 @@ describe("the documentation", () => {
         }
     })
 
+    it("installs the launcher in the same way in the README and on the page Install", () => {
+        const setups = (page) => [...read(page).matchAll(/^( *)```js\n([\s\S]*?)^ *```/gm)].map(([, indent, code]) => code.replaceAll(new RegExp(`^${indent}`, "gm"), "")).filter((code) => code.includes('source: "saemeon/CommandLayer.spoon2"'))
+        assert.equal(setups("README.md").length, 2)
+        assert.deepEqual(setups("docs/start/install.md"), setups("README.md"))
+    })
+
     it("has one line in Contributing for each page on what belongs there", () => {
         const named = [...read("docs/write/contributing.md").matchAll(/^\| \[`[^`]+`\]\(([^)]+)\) \| /gm)].map(([, file]) => path.posix.join("docs/write", file))
         assert.deepEqual(named.sort(), [...WRITTEN].sort())

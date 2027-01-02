@@ -131,11 +131,9 @@ done when: the README and the documentation describe the launcher as it is now, 
 
 #### Checks by script in place of by eye
 done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
-The helpers and 43 checks are built (`npm run test:app`, `docs/write/reference.md`, "Tests"), and the open checks are sorted. What a
-script or a Node test shows is out of the lists below. What a script can do with real keys in the real window ends with "(keys)".
-The rest needs a person: a device, an account, a voice, a question of macOS, or an eye. Since 2027-01-02 the checks have hands and a
-voice without a keyboard or a microphone (`tests/app/hands.js`, `giveVoice` in `tests/person.js`), so "(keys)" is only what the window shows.
-`npm run test:keys` has 19 checks with real keys in TextEdit, which all pass; what is still marked "(keys)" is not written yet.
+The helpers and 62 checks are built (`npm run test:app`, `docs/write/reference.md`, "Tests"), and the open checks are sorted. What a
+script or a Node test shows is out of the lists below. The rest needs a person: a device, an account, a voice, a question of
+macOS, or an eye. `npm run test:keys` has 26 checks with real keys in TextEdit; "Copy Hash" has run only without keys so far.
 - [ ] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
 #### New Terminal in VS Code does nothing
@@ -164,7 +162,6 @@ done when: seen on screen: each line below is ticked, or its fault is an item of
 
 From outside (`docs/automate/events.md`):
 - [ ] the script with "Which branch" shows the list and prints the choice
-- [ ] `color pick` finds ColorPicker's action (keys)
 - [ ] "Create Apple Shortcut" on a command opens Shortcuts, and after Add the shortcut runs the command
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
 
@@ -172,11 +169,10 @@ After the review of all plugins:
 - [ ] the page of a plugin in the settings window reads well with its new text
 
 Files, projects and git:
-- [ ] **Screenshots**: the grid has their small pictures
 - [ ] a list of apps with `presenter: "grid"`: the icons of the apps are sharp; the tiles of KeyPanel have their icons as before
 - [ ] **Files**, then `tab` on three rows: each has a ✓ that can be seen, and `tab` does not leave the field in the built-in list
 - [ ] `berlin` and `shift+cmd+k`: the panel lies over the list
-- [ ] `shift shift` as a global key: `shift+a`, shift with a click and fast typing of capitals do not open the launcher
+- [ ] `shift shift` as a global key: shift with a click does not open the launcher
 - [ ] the key of `docs/configure/keys.md` with `sips.resize` and `share.airdrop`: AirDrop opens with the smaller picture
 - [ ] an entry of `share.mails` opens an email with the files selected in Finder, its address and its subject
 - [ ] **States** lists Tailscale and the Plex server with On or Off, and `watch ` starts Tailscale when it is off
@@ -195,10 +191,9 @@ Windows and other apps:
 - [ ] with `"windows.provider": "raycast"`: Left Half through `cmd+k` on another window, Move to Next Screen. Rectangle, yabai and AeroSpace are not on this Mac
 - [ ] with WezTerm open its panes are rows and a pick focuses one; with WezTerm closed there are none
 - [ ] a shortcut of the Shortcuts app runs (you have none yet)
-- [ ] a task in `tasks.json` (Open User Tasks makes the file) runs in the terminal
+- [ ] a task in `tasks.json` runs in the terminal
 - [ ] with `"vscodebridge.enabled": true`: Find in Files and Go to File open in VS Code, which asks once
-- [ ] Run Last Command Again and Run Recent Command…; a folder opened with `cmd+k` moves up in **zoxide**
-- [ ] Developer: Inspect Context Keys, Show Performance, Set Log Level…
+- [ ] a folder opened with `cmd+k` moves up in **zoxide**
 - [ ] an SSH host connects in the terminal and in the editor
 
 Browser and web:
@@ -210,12 +205,10 @@ Text, sound and calculation:
 - [ ] with the cursor in a password field: Emoji & Symbols and a screen capture press no key and an alert names the app; Play/Pause gives an alert, and does the music react?
 
 Your own tasks, and what is filled in (2027-01-02):
-- [ ] a task with `${file}` or `${selectedText}` is first with `cmd+k` on a file and with `cmd+.` on selected text
 - [ ] Add to the Right-Click Menu, then a right-click on selected text and on a file in Finder opens `context `, with the text or the file still found
 - [ ] Set Keybinding… on a row opens the settings window at that row, and the next key pressed there is taken
-- [ ] Run Project Task… on a project asks for trust once and runs in the terminal
-- [ ] a task of the type `open` with `dependsOn` a terminal task opens when the terminal is done, and not after ctrl+c there or a closed window
-- [ ] the form of an input with a default has the default in its field
+- [ ] Run Project Task… on a project runs in the terminal
+- [ ] a task of the type `open` with `dependsOn` a terminal task does not open after ctrl+c there or a closed window
 
 Profiles (2027-01-02):
 - [ ] New Profile…: the form, an empty profile and a copy, and the key that opens the launcher still works
@@ -235,16 +228,14 @@ Secrets (2027-01-02):
 
 Snippets in VS Code's form (2027-01-02):
 - [ ] the pages Tasks and Snippets in the settings window: change an entry, add one, and look at the file
-- [ ] a snippet with two gaps asks in one window, with the defaults in the fields, and the text lands in the app in front
 - [ ] Insert Project Snippet… with `cmd+k` on a project that has `.vscode/*.code-snippets`
-- [ ] `$0` in the middle: the cursor is there after pasting, in TextEdit, Mail and a browser
-- [ ] Expand Prefix on a key: in TextEdit, Mail, VS Code and a browser; which of them does not say what is selected?
+- [ ] `$0` in the middle: the cursor is there after pasting, in Mail and a browser
+- [ ] Expand Prefix on a key: in Mail, VS Code and a browser; which of them does not say what is selected?
 
 Search and ranking (2026-12-30):
 - [ ] `zoom` and `shift+return`: VS Code or the browser zooms while the launcher stays open, and the one used last is first
 - [ ] the page Search of the settings window: Use beside VS Code sets the row, and Use beside Command Layer brings it back
 - [ ] On or Off beside Toggle Microphone Mute and Toggle Full Screen is right, and changes after `shift+return`, also beside Toggle Dark Mode
-- [ ] `~/` in the first list shows the home folder; `cmd+p`, a file's name and `:12` opens the editor at line 12
 - [ ] Browser: New Tab, New Window and New Private Window from another app
 - [ ] `cmd+k` on a menu item, Add to Favorites: it works from another app, and with its app closed
 - [ ] with "Call hs.onRelaunch" in Hammerspoon's Advanced settings, a click on its Dock icon opens the settings, not the console
@@ -275,7 +266,6 @@ The command line tools (2026-12-29), each once its program is installed:
 - [x] Claude sessions: `sessions ` lists them, and a pick opens that session in the Claude app
 - [ ] New Session… (Claude) opens one in a project
 - [ ] Welcome: the permissions are right, a button opens System Settings, a switch turns a plugin on and the page stays
-- [ ] with `"quickOpen.preview": true`: **Files** shows a picture and a folder beside the list
 - [ ] qBittorrent: switched on and with the address set, `qbittorrent ` shows the downloads and their speed changes; a pick pauses one and resumes it; Set API Key… when it asks for a sign-in
 - [ ] Radarr and Sonarr: with an address set, `cmd+.` on an IMDb page opens the search with the title found
 - [ ] Show QR Code for selected text, read by a phone; Read Aloud and Stop Reading
@@ -290,8 +280,8 @@ Apps, windows, dates and links (2027-01-01):
 - [ ] Sleep Displays: they stay asleep. Toggle Hidden Files: Finder comes back with the change. Toggle Stage Manager works at once
 - [ ] Set Volume to…, also on a display whose volume macOS cannot change
 - [ ] after the update to macOS 27.3: the page that "Allow…" on the start page opens
-- [ ] Maximise Height and Width, a fourth, a sixth, and a layout of your own in points, also added in the settings window with some fields empty
-- [ ] Restore after Left Half and after Move to Next Screen, also with a terminal
+- [ ] a layout of your own in points, added in the settings window with some fields empty
+- [ ] Restore after Move to Next Screen, and for a terminal
 - [ ] Save Arrangement…, move the windows, put them back: with two displays, with one unplugged, with a minimised window, and with one on another desktop
 - [ ] with Raycast as provider: a fourth, a sixth, Maximise Width and Restore
 - [ ] **Reminders** asks for access by a pick only, then lists; Complete Reminder on a test reminder, and on one that repeats
@@ -309,10 +299,8 @@ Files, PDFs and links to commands (2027-01-01):
 Rewriting, translating and small text tools (2027-01-01):
 - [ ] Fix Spelling and Grammar in Mail and a browser field: it replaces the selection, and `cmd+z` brings the old text back
 - [ ] Fix Spelling and Grammar in a password field: nothing changes, and a message says so
-- [ ] Generate Password pastes, and is not in Maccy's history
 
 Your own files:
-- [ ] a row from `spoons.methods` runs with a real Spoon
 - [ ] a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager
 
 - Q: Will you allow Hammerspoon 2 to control Terminal when macOS asks?
@@ -351,10 +339,7 @@ done when: used for some days, and the owner says whether it becomes the default
 done when: seen on screen (owner)
 - [ ] "Quick Look" on a file selected in Finder: the panel is in front, and closes with escape or its button
 - [ ] "Rename…", "Compress" and "New Folder…" on files selected in Finder
-- [ ] "Paste as Plain Text" and, with pandoc, "Paste as Markdown" of a part of a web page (keys)
-- [ ] "Copy Hash…" of a selected text (keys)
-- [ ] "Eject…" lists a stick or a disk image and ejects it, and says why when a file on it is open
-- [ ] "Show in Large Type" and "Show … in Large Type": a short and a long text fill the screen, and a click or escape takes them away (keys)
+- [ ] "Show in Large Type" and "Show … in Large Type": a short and a long text fill the screen, and a click or escape takes them away
 
 #### Video, Linear and Slack, on screen
 done when: seen on screen (owner)
@@ -379,26 +364,25 @@ done when: seen on screen (owner)
 - [ ] "Perplexity: Ask" and a question opens Perplexity with its answer; "Gemini: Ask" opens Gemini, an alert says that the question is copied, and `cmd+v` puts it there
 - [ ] "New Note" and a text, and New Note from Selected Text with several lines: the note opens with its first line as the title
 - [ ] New File… with Finder in front: `notes.txt` and `Makefile` both open; Open Templates Folder makes the folder the first time
-- [ ] New File from Template…: a `.docx` opens in its app; a text with `${date}` and `${input:Name}` asks and is filled in
 - [ ] Open Recent… with `cmd+k` on Preview, TextEdit and VS Code while another app is in front: the documents come, without the entry that clears the list
 - [ ] `event Lunch with Anna tomorrow 12:30`: a pick opens the event in Calendar, which asks for the calendar; the same for a whole day
 - [ ] Copy When I Am Free, pasted into an email: the language, the format and the times agree with the calendar; a whole day shown as busy is missing, a holiday is not
-- [ ] `#ff8800` in the first list: four rows with the colour as their icon; **Colors** after a pick with the Spoon ColorPicker
-- [ ] `folders git`; `~/Downloads/` with `files.folderOrder` on `date`; Show Newest in Folder from Finder and with `cmd+k`
+- [ ] **Colors** after a pick with the Spoon ColorPicker
+- [ ] Show Newest in Folder from Finder
 - [ ] Make GIF… and Make Smaller… on one video and on several selected in Finder, also an HDR video from an iPhone; the launcher works during a long one
 - [ ] The first example of `docs/automate/events.md` for the command line adds the reminder with its `&`; a command that is not in `urlhandler.commands` is refused with a message
 - [ ] Start Focus…: without a shortcut it says what to make; with `Focus Work`, made by the steps in the docs, a Focus of 2 minutes starts and ends; one that ends after midnight
 - [ ] Dismiss Notifications on a banner, on an alert with buttons such as Reply, on a stack, and with nothing there
 - [ ] **Clipboard** for the first time: macOS asks for access to data from other apps, and the list is there after Allow; after Don't Allow a message says what to do; whether macOS asks again after Hammerspoon 2 was quit
 - [ ] **Clipboard**: paste a formatted text, a link, two files from Finder and a picture; a file shows its name; a password copied from the password manager is not there
-- [ ] a pasted DOI: its row is there at once, and the row from Zotero joins without moving the highlight
-- [ ] **Papers**: finds the selected text, the page in front and the copied text; `cmd+.` on a selected reference offers the paper actions
+- [ ] a pasted DOI: the row from Zotero joins without moving the highlight
+- [ ] **Papers**: finds the page in front and the copied text
 - [ ] Copy Reference: the alert with a long reference is readable; Find in Zotero selects the item; without Wi-Fi, Copy BibTeX says that doi.org could not be reached
 - [ ] `cmd+.` with a PDF in Preview: the file is a row with its actions; then VS Code, Word, Skim, Zotero and a PDF in the browser; no such row for a new document, a web page, a terminal or Finder
-- [ ] Copy Path on a key of its own, in Preview and in Finder
-- [ ] Append to Clipboard on a key: two quotes from Preview, the browser and Word, then pasted; refused after copying a file, a screenshot or a password, with the clipboard unchanged
+- [ ] Copy Path on a key of its own, in Preview and in Finder; in TextEdit it works
+- [ ] Append to Clipboard on a key: two quotes from Preview, the browser and Word; refused after copying a file or a screenshot
 - [ ] **Zellij Sessions**: the states are right, a pick goes to the WezTerm pane with the session, a detached one attaches, an exited one comes back with its tabs; New Session from **New**; Kill and Delete ask first
-- [ ] **VPN Connections**: Proton VPN is there and Tailscale is not; a pick connects it or says what to do; after disconnecting it stays off
+- [ ] **VPN Connections**: Tailscale is not there; a pick connects one or says what to do; after disconnecting it stays off
 
 #### Plugin: browser session files and favicons
 done when: `tests/browser.test.js` covers tabs read from Chromium's `Sessions/Session_*` file (format versions 1 and 3; any other is one problem) with no Automation permission, and a row's icon from the `Favicons` database

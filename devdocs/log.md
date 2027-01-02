@@ -2199,6 +2199,15 @@ Owner: "build for me 2 profiles, one Alfred and one Raycast. Maybe there's even 
 - `space` for files and the right arrow for actions, as in Alfred, are not possible: the kernel keeps both keys for the search field. Picking a row with `cmd+1` to `cmd+9` has no command yet.
 - LaunchBar is left out: its public pages do not name its default keys.
 
+## [2027-01-02] revisit | A page can be read alone, and repeats what it needs for that
+"One place per fact" went too far: the page Install only linked to the lines for `init.js` (owner). Now a page repeats the few lines that its reader needs, and only the details have one place. The setup is in the README and on the page Install, and a test compares the two.
+
+## [2027-01-02] done | More checks by script
+25 new checks: 19 without a window or keys, and 6 with real keys. They found no fault in the launcher. Of those without keys, each but "files: ~/" was seen failing on broken code. Some things to know:
+- A key sent by a script with modifiers leaves them held for Hammerspoon. A command that waits for them to be let go took five seconds, so the hands let go of them.
+- A session of Zellij that is killed within a minute leaves nothing to bring back, so Delete is not in a check.
+- The sizes of the small pictures of screenshots are checked with a picture of the run, as macOS guards the person's desktop.
+
 ## [2027-01-02] done | An icon and a history of its own for a profile (0.167.0)
 Owner: "build icons and history per profile". Both are in `profiles/<name>/profile.json`, as `icon` and `ownHistory`.
 - The history is a choice and is shared by default: a profile like Raycast would otherwise begin without knowing what the person uses. One of its own begins empty, also in a copy, since its purpose is to keep things apart.

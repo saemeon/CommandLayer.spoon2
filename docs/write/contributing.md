@@ -44,12 +44,12 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 
 ## The documentation
 
-Each page has one topic and is the only place for it, so it can be rewritten alone. Another page that needs a fact from it links to it and does not repeat it. What belongs to one plugin is in its file, and what belongs to one Spoon in the Spoon.
+Each page has one topic and covers it, so it can be read alone and rewritten alone. A reader can do what the title promises without opening another page: repeat the few lines they need for that, and link to the rest. Explain the details in one place only. Where code is repeated, a test compares the copies. What belongs to one plugin is in its file, and what belongs to one Spoon in the Spoon.
 
 | Page | What belongs there |
 |---|---|
-| [`README.md`](../../README.md) | what the launcher is, for someone who sees it for the first time, and how to install it |
-| [`start/install.md`](../start/install.md) | the permissions of macOS, and missing programs |
+| [`README.md`](../../README.md) | what the launcher is, for someone who sees it for the first time, and the shortest way to install it |
+| [`start/install.md`](../start/install.md) | how to install the launcher, the permissions of macOS, and missing programs |
 | [`use/search.md`](../use/search.md) | how typing, lists and the keys of the open launcher behave |
 | [`use/actions.md`](../use/actions.md) | what can be done with rows and texts |
 | [`extensions/spoons.md`](../extensions/spoons.md) | how to switch on a plugin and load a Spoon, and the apps that plugins use |

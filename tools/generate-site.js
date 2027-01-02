@@ -30,7 +30,7 @@ const EXTENSIONS = "extensions.html"
 const GROUPS = {
     "Get started": [
         { file: "README.md", to: "index.html", title: "Overview", about: "what it does, and how to install it" },
-        { file: "docs/start/install.md", to: "start-install.html", title: "Install and permissions", about: "what macOS asks for, and missing programs" },
+        { file: "docs/start/install.md", to: "start-install.html", title: "Install and permissions", about: "the lines for `init.js`, what macOS asks for, and missing programs" },
     ],
     "Use": [
         { file: "docs/use/search.md", to: "use-search.html", title: "Search and lists", about: "keys, lists, prefixes and the order of the rows" },

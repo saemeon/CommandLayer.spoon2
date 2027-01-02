@@ -217,4 +217,20 @@ module.exports = {
         await press("return")
         await until("the JSON", () => editor.read().trim() === '{\n  "a": 1\n}')
     },
+
+    "keys: Copy Hash makes the hash of the selected text": async ({ launch, until }) => {
+        const { host, open, type, press, editor } = launch(["workbench", "selection", "text"], { runs: ["text.copyHash"] })
+        await editor.write("abc")
+        await open({ query: "" })
+        await type("copy hash")
+        await until("the command", () => onTop(host, "copy hash"))
+        await press("return")
+        await until("the kinds", () => host.labels().some((label) => label.includes("SHA-256")))
+        await type("sha-256")
+        await until("SHA-256 first", () => onTop(host, "sha-256"))
+        await press("return")
+        await until("the copy", () => host.picked.length)
+        // The example of the standard, FIPS 180-2.
+        equal(host.picked.at(-1).args.text, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+    },
 }

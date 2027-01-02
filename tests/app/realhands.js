@@ -36,7 +36,7 @@ function mayTakeKeyboard() {
         let dialog = null
         const timer = hs.timer.doAfter(ANSWER_SECONDS, () => { dialog?.close(); resolve(false) })
         dialog = hs.ui.dialog("May the checks of Command Layer take the keyboard?")
-            .informativeText("They press real keys for about a minute. They write in a file of their own in TextEdit, and use the clipboard; what you copied last comes back, and a clipboard history keeps their texts.\n\nPlease do not type meanwhile. ctrl+alt+escape stops them, and so does a click on another app.")
+            .informativeText("They press real keys for a minute or two. They write in a file of their own in TextEdit, and move its window, and use the clipboard; what you copied last comes back, and a clipboard history keeps their texts.\n\nPlease do not type meanwhile. ctrl+alt+escape stops them, and so does a click on another app.")
             .style("warning")
             .buttons(["No", "Take the Keyboard"])
             .onButton((index) => { timer.stop(); resolve(index === 1) })
@@ -81,6 +81,13 @@ function textEdit(path, { sleep, until, exec, check }) {
             await until("the text in TextEdit", () => (field.attributeValue("AXSelectedText") ?? "") === given.slice(from, to))
         },
         read: () => text()?.attributeValue("AXValue") ?? "",
+        /** Where the cursor is, or the selection starts. */
+        cursor: () => text()?.attributeValue("AXSelectedTextRange")?.location,
+        /** Where its window is on the screen. */
+        frame() {
+            const { x, y, w, h } = (isFront() && hs.application.frontmost()?.focusedWindow?.frame) || { x: 0, y: 0, w: 0, h: 0 }
+            return { x, y, w, h }
+        },
         /** Closes the window of the file, and no other. TextEdit itself stays open. */
         async close() {
             if (!isOpen || !isFront()) return
@@ -132,12 +139,18 @@ function handsAt({ kernel }, { sleep, until, check, editor }) {
             check()
             if (!editor.isFront()) throw new Stopped("another app came in front")
             await stroke(chord)
+            // Let go, as a command waits for that before it presses a key itself.
+            hs.eventtap.makeKeyEventWithCode(56, false, [])?.post()
         },
-        /** A modifier alone, by its key code. */
-        async tap(code, name) {
+        /** A modifier by its key code, alone or with a letter that is pressed while it is held. */
+        async tap(code, name, letter = "") {
             check()
             hs.eventtap.makeKeyEventWithCode(code, true, [name])?.post()
             await sleep(0.04)
+            if (letter) {
+                if (!editor.isFront()) throw new Stopped("another app came in front")
+                hs.eventtap.keyStroke(["shift"], letter)
+            }
             hs.eventtap.makeKeyEventWithCode(code, false, [])?.post()
             await sleep(0.06)
         },
