@@ -20,7 +20,7 @@ npm run docs        # the website in _site/, with a page for each plugin and Spo
 
 The tests load the Spoons of [Spoons2](https://github.com/saemeon/Spoons2) into the launcher when they find a clone of it beside this one, or in the folder that `SPOONS2` names. Without one, they skip that part, and the website you build has no pages of the Spoons and no pictures of the examples.
 
-`npm run test:app` starts a launcher inside Hammerspoon 2 that has no window: the programs and files are real, the screen is not. It leaves your own launcher, your files and the keyboard alone. It needs the command line tool `hs2`, which [gives programs much control](../automate/command-line.md#the-full-way). Everything else works without it.
+`npm run test:app` starts a launcher inside Hammerspoon 2 that has no window: the programs and files are real, the screen is not. It leaves your own launcher, your files and the keyboard alone. The command line tool `hs2` starts the checks, but it [gives programs much control](../automate/command-line.md#the-full-way). Without `hs2` you get a line to paste into the console of Hammerspoon 2, which starts them too.
 
 To run a clone in Hammerspoon 2, give its folder as `path` in place of `source`:
 

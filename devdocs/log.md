@@ -2294,3 +2294,6 @@ Each read all pages, and a quarter of the texts of the plugins. About 160 findin
 - Missing, so that a reader got stuck: how to open and fill `settings.json` and `keybindings.json`, how to choose a theme, what an agent needs before an address works, how to update or remove the launcher, and a folder for the first example of a plugin.
 - Wrong: a key sequence without the Spoon KeyPanel, two links, `Window: Close`, and the code for `categories`.
 - Not followed: a page of its own for several Macs, and moving the rules of the core out of "How it works", which the owner has just placed.
+
+## [2027-01-02] done | The checks start without `hs2` too
+Where `hs2` does not answer, `npm run test:app` and `test:keys` give a line to paste into the console of Hammerspoon 2, and wait for the result. So nothing else needs control over Hammerspoon for them.

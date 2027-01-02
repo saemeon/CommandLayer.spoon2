@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Runs the checks of `checks.js` in the running Hammerspoon 2: a launcher with the real Mac behind
 // it and no window. It takes neither the keyboard nor the screen, and leaves the person's launcher
-// and files alone. It needs `hs2`, Hammerspoon 2's command line tool.
+// and files alone. It starts them with `hs2`, Hammerspoon 2's command line tool, or gives a
+// line for the console of Hammerspoon 2 where `hs2` is off.
 //
 // With `--keys` it runs the checks on keys with real keys, in the real window. A dialog asks the
 // person at this Mac first, each time, and no answer means no. ctrl+c here ends it early.
@@ -104,7 +105,10 @@ fs.writeFileSync(path.join(dir, "asked.json"), JSON.stringify({ keys, only: word
 
 const result = path.join(dir, "result.json")
 const started = Date.now()
-execFileSync("hs2", ["--no-prompt"], { input: `require(${JSON.stringify(path.join(dir, "tests/app/inside.js"))})\n`, stdio: ["pipe", "ignore", "inherit"], timeout: 10_000 })
+const line = `require(${JSON.stringify(path.join(dir, "tests/app/inside.js"))})`
+const { status, error } = spawnSync("hs2", ["--no-prompt"], { input: `${line}\n`, stdio: ["pipe", "ignore", "ignore"], timeout: 10_000 })
+// Without hs2 the person starts the checks, so that no other program needs control over Hammerspoon.
+if (error || status !== 0) console.log(`hs2 does not answer. Paste this into the console of Hammerspoon 2 within four minutes:\n\n${line}\n`)
 if (keys) {
     console.log("A dialog on this Mac asks whether the checks may take the keyboard.")
     // Hammerspoon sees the file before its next key, and closes its own things first.
