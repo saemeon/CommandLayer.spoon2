@@ -631,12 +631,12 @@ describe("text", () => {
     it("takes the copied text without a selection, and only copies the result", async () => {
         const made = world(undefined, "copied text")
         await made.kernel.executeCommand("text.changeCase", { form: "UPPER CASE" })
-        assert.deepEqual([made.calls, made.alerts], [[["system.copy", { text: "COPIED TEXT" }]], ["Copied"]])
+        assert.deepEqual([made.calls, made.alerts], [[["system.copy", { text: "COPIED TEXT" }]], []])
         // A text from elsewhere, and a launcher without the plugin that reads the clipboard.
         const given = launcher("text", () => ({}))
         await given.kernel.executeCommand("text.changeCase", { item: { kind: "text", id: "x", text: "a" }, form: "UPPER CASE" })
         await given.kernel.executeCommand("text.changeCase", { form: "UPPER CASE" })
-        assert.deepEqual([given.calls, given.alerts], [[["system.copy", { text: "A" }]], ["Copied", "No text selected or copied"]])
+        assert.deepEqual([given.calls, given.alerts], [[["system.copy", { text: "A" }]], ["No text selected or copied"]])
         const long = launcher("text", () => undefined, { context: { wholeSelectedText: () => undefined, selectionTooLong: () => true, clipboard: () => "copied" } })
         await long.kernel.executeCommand("text.changeCase", { form: "UPPER CASE" })
         assert.deepEqual([long.calls, long.alerts], [[], ["The selected text is too long"]])

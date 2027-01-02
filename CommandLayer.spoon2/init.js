@@ -27,6 +27,10 @@ let openKeys = []
 const listKeys = new Map()
 /** @type {{ stop: () => void } | null} What watches for a modifier that is a key by itself */
 let taps = null
+/** @type {string[]} Keys that the search field has too, such as space */
+let sharedKeys = []
+/** @type {{ stop: () => void } | null} What watches for them while the launcher is open */
+let fieldKeys = null
 /** @type {HSPathWatcher | null} */
 let watcher = null
 /** @type {HSTimer | null} */
@@ -136,6 +140,8 @@ function start() {
         }
         // No other app may be left without its arrow keys.
         if (!open) for (const key of listKeys.values()) key.disable()
+        fieldKeys?.stop()
+        fieldKeys = open && sharedKeys.length ? host.watchFieldKeys(sharedKeys, kernel.pressInField) : null
     }
     host.onListKeys = (chords) => {
         for (const [chord, key] of listKeys) {
@@ -274,18 +280,24 @@ function unbind() {
     listKeys.clear()
     taps?.stop()
     taps = null
+    fieldKeys?.stop()
+    fieldKeys = null
 }
+
+// What hs.hotkey calls these keys.
+const HOTKEY_NAMES = { enter: "return", backspace: "delete" }
 
 // A chord in the kernel's spelling, as hs.hotkey takes it.
 function hotkeyOf(chord, pressed, released = null) {
     const parts = chord === "+" ? ["+"] : chord.endsWith("++") ? [...chord.slice(0, -2).split("+"), "+"] : chord.split("+")
     const key = parts.pop()
-    return hs.hotkey.create(parts, key === "enter" ? "return" : key, pressed, released)
+    return hs.hotkey.create(parts, HOTKEY_NAMES[key] ?? key, pressed, released)
 }
 
 function bind() {
     unbind()
     const chords = kernel.chords()
+    sharedKeys = chords.field
     for (const chord of chords.global) {
         const key = hotkeyOf(chord, () => {
             kernel.press(chord)
@@ -301,7 +313,7 @@ function bind() {
         // An arrow key is the list's own, but when the kernel says that it takes it.
         if (key && ["up", "down"].includes(chord)) listKeys.set(chord, key)
         else if (key) openKeys.push(key)
-        else host.log("error", `the key ${chord} could not be bound`)
+        else host.alert(`Command Layer: the key ${chord} could not be bound`)
     }
     if (!chords.taps.length) return
     // It is known once the modifier is let go, so its command hears that at once.

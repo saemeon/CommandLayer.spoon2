@@ -75,4 +75,9 @@ module.exports = [
             globals: globals.node,
         },
     },
+    // What the pages of the website run in the browser
+    {
+        files: ["tools/site/**/*.js"],
+        languageOptions: { globals: globals.browser },
+    },
 ]

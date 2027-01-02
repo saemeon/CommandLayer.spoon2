@@ -1,5 +1,5 @@
 /**
- * `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too.
+ * `cmd+p` finds files by name. `notes.md:12` opens the file in your editor at line 12. A path that starts with `/` or `~/` shows what is in that folder, in the first list too. `tab` completes the path.
  *
  * ```launcher
  * # Files are found by name
@@ -18,15 +18,17 @@
  * type files
  * press return
  * type report
- * press tab
- * press tab
+ * press cmd+shift+s
+ * press return
+ * press down
+ * press return
  * press cmd+k
  * ```
  *
  * These work on the files selected in Finder, and with `cmd+k` on any file:
  * - `Quick Look` shows a file without opening it.
  * - `Rename…` takes the new name. A name without an ending keeps the old ending. It never replaces another file.
- * - `Compress` makes a zip file beside the files. Several files become `Archive.zip`.
+ * - `Compress` makes a zip file beside the files. Several files become `Archive.zip`, and have to be in the same folder.
  *
  * ## New files and folders
  *
@@ -63,6 +65,10 @@
  *
  * ## Changelog
  *
+ * - 0.2.3 (2027-01-02): Copying says "Copied".
+ * - 0.2.2 (2027-01-02): When Spotlight cannot search, a row says why.
+ * - 0.2.1 (2027-01-02): Rename replaces no other file whose name differs in its capitals only.
+ * - 0.2.0 (2027-01-02): `tab` completes a path.
  * - 0.1.2 (2027-01-02): The row for a folder that macOS guards runs `system.allowAccess`.
  * - 0.1.1 (2027-01-02): A folder that macOS does not let Hammerspoon read says so and opens the setting. It looked empty before.
  *
@@ -70,7 +76,10 @@
  *
  * - Kinds of rows: `file`, `folder` (with `path`; `paths` when several), `template`.
  * - Context keys: `finderSelection`, `finderFolder` (Finder's front window), `openDocument` (the file in the window in front, not in Finder), `currentFile` (the first of `finderSelection` and `openDocument`, for a command that leaves the file as it is).
- * - `files.open`, `files.quickLook`, `files.rename` with `{ target, name }`, `files.compress`, `files.newFolder` and `files.newFile` with `{ folder, name }`, `files.newFileFromTemplate` with `{ template, folder, name }` (an item or the name of a file in the folder of templates), `files.openTemplates`, `files.showNewest` with `{ folder }` (opens the list `files.newest`), `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.moveTo` with `{ target, folder }`, `files.openLatestDownload`.
+ * - With `{ target }`, a file or a folder: `files.open`, `files.quickLook`, `files.revealInFinder`, `files.copy`, `files.copyPath`, `files.compress`.
+ * - `files.rename` with `{ target, name }`, `files.moveTo` with `{ target, folder }`, `files.newFolder` and `files.newFile` with `{ folder, name }`.
+ * - `files.newFileFromTemplate` with `{ template, folder, name }`, where `template` is an item or the name of a file in the folder of templates.
+ * - `files.showNewest` with `{ folder }` opens the list `files.newest`. `files.openTemplates` and `files.openLatestDownload` take nothing.
  */
 
 // Recent files and file search through Spotlight, and what can be done with a file, a
@@ -81,6 +90,7 @@
 const { fillWhole } = require("../lib/fill.js")
 const { nameOf, parentOf, pathsOf, withoutSlash } = require("../lib/paths.js")
 const { parseRecent } = require("../lib/spotlight.js")
+const { failedRow } = require("../lib/failed.js")
 
 // The folders that macOS has a switch for, by app. What else it guards needs Full Disk Access.
 const ASKED_FOR = ["~/Desktop", "~/Documents", "~/Downloads", "~/Library/Mobile Documents", "~/Library/CloudStorage", "/Volumes"]
@@ -289,7 +299,9 @@ function plugin(cl) {
         const given = typed.trim()
         const name = extension && /[^.]/.test(given) && !/\.[^./\s]+$/.test(given) ? given + extension : given
         // macOS finds a file under its name in other capital letters too, and may still rename it so.
-        const isSame = name !== old && name.toLowerCase() === old.toLowerCase()
+        // A disk that tells capitals apart can have both, and then the other one is not this file.
+        const isThere = cl.host.fs.list(folder).some((each) => each.normalize("NFC") === name.normalize("NFC"))
+        const isSame = name !== old && !isThere && name.toLowerCase() === old.toLowerCase()
         const mistake = isSame ? undefined : mistakeInName(name, folder)
         if (mistake) { cl.alert(mistake); return }
         const result = await cl.exec("/bin/mv", [...(isSame ? [] : ["-n"]), path, `${folder}/${name}`])
@@ -392,7 +404,8 @@ function plugin(cl) {
         if (name.length < 2 || isPath(name)) return []
         const args = searchArgs(name, cl.host.expand(cl.setting("searchRoot")))
         const result = await cl.exec("/usr/bin/mdfind", args, { signal })
-        if (signal?.aborted || result.code !== 0) return []
+        if (signal?.aborted) return []
+        if (result.code !== 0) return [failedRow("The files could not be searched", result)]
         return result.stdout.split("\n").filter(Boolean).slice(0, cl.setting("searchLimit"))
             .map((path) => rowAt(path, line))
     }
@@ -403,7 +416,8 @@ function plugin(cl) {
         if (name.length < 2) return []
         const predicate = `kMDItemContentType == "public.folder" && ${namePredicate(name.split(/\s+/))}`
         const result = await cl.exec("/usr/bin/mdfind", ["-onlyin", cl.host.expand(cl.setting("searchRoot")), predicate], { signal })
-        if (signal?.aborted || result.code !== 0) return []
+        if (signal?.aborted) return []
+        if (result.code !== 0) return [failedRow("The folders could not be searched", result)]
         return nearestFirst(result.stdout.split("\n").filter(Boolean), name).slice(0, cl.setting("searchLimit")).map((path) => row(path, "folder"))
     }
 
@@ -425,15 +439,17 @@ function plugin(cl) {
         const start = typed.slice(folder.length)
         const fits = (each) => each.toLowerCase().startsWith(start.toLowerCase()) && (start.startsWith(".") || !each.startsWith("."))
         const exactFirst = (a, b) => Number(b === start) - Number(a === start)
+        // The path as it was typed, so that ~ stays. A folder ends in a slash, as what is in it comes next.
+        const completed = (found) => start ? { ...found, completion: `${name.slice(0, name.length - start.length)}${nameOf(found.path)}${found.kind === "folder" ? "/" : ""}` } : found
         const limit = cl.setting("searchLimit")
         if (order === "name" && !onlyFolders) {
             const names = cl.host.fs.list(folder)
             if (!names.length) return refusedRows(withoutSlash(folder), signal)
-            return names.filter(fits).sort((a, b) => exactFirst(a, b) || a.localeCompare(b)).slice(0, limit).map((each) => rowAt(folder + each, line))
+            return names.filter(fits).sort((a, b) => exactFirst(a, b) || a.localeCompare(b)).slice(0, limit).map((each) => completed(rowAt(folder + each, line)))
         }
         return listed(folder, signal).then((entries) => !entries.length && !signal?.aborted ? refusedRows(withoutSlash(folder), signal) : entries.filter((each) => fits(each.name) && (!onlyFolders || each.kind === "folder"))
             .sort((a, b) => exactFirst(a.name, b.name) || (order === "name" ? a.name.localeCompare(b.name) : 0))
-            .slice(0, limit).map((each) => each.kind === "folder" ? row(folder + each.name, "folder") : rowAt(folder + each.name, line)))
+            .slice(0, limit).map((each) => completed(each.kind === "folder" ? row(folder + each.name, "folder") : rowAt(folder + each.name, line))))
     }
 
     function showNewest({ folder }) {
@@ -489,7 +505,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.1.2",
+        name: "files", displayName: "Files", version: "0.2.3",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },
@@ -515,7 +531,7 @@ function plugin(cl) {
                 run: ({ target: item }) => cl.executeCommand("terminal.open", { target: item.kind === "file" ? parentOf(item.path) : item.path }),
             },
             command("revealInFinder", "Reveal in Finder", (items) => cl.executeCommand("system.reveal", { target: pathsOf(items) }), readTargets),
-            command("copy", "Copy", (items) => { if (!cl.host.clipboard.writeFiles(pathsOf(items))) cl.alert(`Could not copy ${pathsOf(items).map(nameOf).join(", ")}`) }, readTargets),
+            command("copy", "Copy", (items) => cl.executeCommand("system.copy", { paths: pathsOf(items) }), readTargets),
             { ...command("quickLook", "Quick Look", showQuickLook, readTargets), keywords: ["preview", "show"] },
             {
                 ...command("rename", "Rename…", undefined), run: rename,

@@ -16,6 +16,36 @@ You can add your own links, texts, command lines and scripts without writing a p
 
 ![The text papers bees is typed, and the lines that a shell command prints are rows](https://saemeon.github.io/CommandLayer.spoon2/example-shell-1.svg)
 
+## A command of your own
+
+`Open User Tasks` makes the file `tasks.json` and opens it. This task counts the lines of a file:
+
+```jsonc
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Count Lines", "type": "shell", "command": "wc -l ${file}", "presentation": { "reveal": "never" } }
+  ]
+}
+```
+
+It is now the command `Count Lines`. As it has `${file}`, it is also under `cmd+k` on every file. With `"reveal": "never"` no terminal opens, and the last line of the answer is shown for a moment. The page [Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) has the other types, questions, and tasks in order.
+
+## A text to paste
+
+`Configure Snippets` makes a file in the folder `snippets/` and opens it. A file of your own there has the ending `.code-snippets`:
+
+```jsonc
+{
+  "Reply": {
+    "prefix": "reply",
+    "body": ["Dear ${1:name},", "", "$0", "", "Kind regards", "Ada"]
+  }
+}
+```
+
+Type `reply` in the launcher and press `return`. It asks for the name, pastes the text into the app in front, and puts the cursor at `$0`. Each text in `body` is a line. The page [Snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) has the variables and how to expand a prefix with a key.
+
 ## Placeholders
 
 They work in links, [templates for new files](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#settings-for-new-files), shell commands, [lists from a command line](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) and AppleScripts. [Your own tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) and [snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) have those of VS Code. In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
@@ -24,7 +54,7 @@ If a placeholder has no value, such as `${selectedText}` with nothing selected, 
 
 | Placeholder | What it becomes |
 |---|---|
-| `${query}` | The text you type. Only in links and in [`spoons.methods`](https://saemeon.github.io/CommandLayer.spoon2/plugin-spoons.html) |
+| `${query}` | The text you type. Only in links, in the `cmd` of a [list from a command line](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) and in [`spoons.methods`](https://saemeon.github.io/CommandLayer.spoon2/plugin-spoons.html) |
 | `${selectedText}` | The selected text |
 | `${clipboard}` | The text you copied. A copy from a password manager is left out |
 | `${url}`, `${pageTitle}` | The page in front, in a browser |
@@ -55,3 +85,6 @@ Steps are in `y`, `M`, `w`, `d`, `h` and `m`: years, months, weeks, days, hours 
 - `${selectedText:/upcase}`, `/downcase`, and `/capitalize` for the first letter.
 - `${clipboard:/trim}` without spaces at its start and end.
 - Several, one after the other: `${clipboard:/trim:/downcase}`.
+- `${clipboard:/raw}` in a link takes the text as it is. Without it, signs such as `/` and `?` are encoded, so that the text stays one part of the address. With `owner/repo` copied, `https://github.com/${clipboard:/raw}` opens `https://github.com/owner/repo`.
+
+**With `/raw` the text can change where a link leads and what it asks the website for.** Use it only after the name of the website and a `/`, and only for a text that you know.

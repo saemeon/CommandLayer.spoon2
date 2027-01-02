@@ -7,6 +7,11 @@
  * press down
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.2 (2027-01-02): When git or gh cannot list the branches, the stashes or the repositories, a row says why.
+ * - 0.1.1 (2027-01-02): `Clone…` takes no text that begins with `-`, which git would read as an option.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `branch`, `stash`.
@@ -17,6 +22,8 @@
 // Git commands on a repository: pull and push in the terminal, the rest in a task, and clone.
 
 "use strict"
+
+const { failedRow } = require("../lib/failed.js")
 
 // How long the list of your own repositories is kept, in seconds.
 const OWN_REPOSITORIES_SECONDS = 300
@@ -96,23 +103,30 @@ function plugin(cl) {
     /** @type {{ rows: any[], at: number } | null} */
     let own = null
 
+    const noRepositories = (result) => failedRow("The repositories of GitHub could not be read", result)
+
     async function ownRepositories() {
-        if (own && cl.host.now() - own.at < OWN_REPOSITORIES_SECONDS * 1000) return own.rows
+        if (own && cl.host.now() - own.at < OWN_REPOSITORIES_SECONDS * 1000) return { rows: own.rows }
         const result = await cl.exec("gh", ["repo", "list", "--limit", String(cl.setting("searchLimit")), "--json", "nameWithOwner,description"])
-        if (result.code !== 0) return []
+        if (result.code !== 0) return { rows: [], failed: result }
         own = { rows: parseRepositories(result.stdout), at: cl.host.now() }
-        return own.rows
+        return { rows: own.rows }
     }
 
     // Your own repositories that hold every typed word, then what GitHub finds.
     async function searchRepositories(query, ctx, signal) {
         const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-        const mine = (await ownRepositories()).filter((row) => words.every((word) => row.label.toLowerCase().includes(word)))
-        if (words.length === 0 || signal?.aborted) return mine
+        const { rows, failed } = await ownRepositories()
+        if (signal?.aborted) return []
+        // The search needs the same program and account.
+        if (failed) return [noRepositories(failed)]
+        const mine = rows.filter((row) => words.every((word) => row.label.toLowerCase().includes(word)))
+        if (words.length === 0) return mine
         const result = await cl.exec("gh", ["search", "repos", query.trim(), "--limit", String(cl.setting("searchLimit")), "--json", "fullName,description"], { signal })
+        if (signal?.aborted) return []
+        if (result.code !== 0) return [...mine, noRepositories(result)]
         const known = new Set(mine.map((row) => row.value.toLowerCase()))
-        const found = result.code === 0 ? parseRepositories(result.stdout).filter((row) => !known.has(row.value.toLowerCase())) : []
-        return [...mine, ...found]
+        return [...mine, ...parseRepositories(result.stdout).filter((row) => !known.has(row.value.toLowerCase()))]
     }
 
     // The rows of a question after the repository's: `given` holds the repository picked before.
@@ -120,21 +134,25 @@ function plugin(cl) {
         const path = given.repository?.path
         if (!path) return []
         const result = await cl.exec("git", ["-C", path, "branch", "--all", "--sort=-committerdate", `--format=${BRANCH_FORMAT}`], { signal })
-        const branches = result.code === 0 ? parseBranches(result.stdout) : []
-        return branches.filter((branch) => !localOnly || !branch.remote).filter((branch) => !localOnly || !branch.current)
+        if (signal?.aborted) return []
+        if (result.code !== 0) return [failedRow("The branches could not be read", result)]
+        return parseBranches(result.stdout).filter((branch) => !localOnly || !branch.remote).filter((branch) => !localOnly || !branch.current)
             .map((branch) => ({ kind: "branch", id: `${path}:${branch.name}`, label: branch.name, description: branch.description, value: full ? branch.full : branch.name }))
     }
     async function stashRows(query, ctx, signal, given) {
         const path = given.repository?.path
         if (!path) return []
         const result = await cl.exec("git", ["-C", path, "stash", "list", "--format=%gd%x09%gs"], { signal })
-        const stashes = result.code === 0 ? parseStashes(result.stdout) : []
-        return stashes.map((stash) => ({ kind: "stash", id: `${path}:${stash.ref}`, label: stash.description || stash.ref, description: stash.ref, value: stash.ref }))
+        if (signal?.aborted) return []
+        if (result.code !== 0) return [failedRow("The stashes could not be read", result)]
+        return parseStashes(result.stdout).map((stash) => ({ kind: "stash", id: `${path}:${stash.ref}`, label: stash.description || stash.ref, description: stash.ref, value: stash.ref }))
     }
 
     async function clone({ repository, into }) {
         const parent = cl.host.expand(String(into)).replace(/\/+$/, "")
         const github = parseRepository(repository)
+        // Git and gh would read it as an option, and one of those runs a program.
+        if (repository.startsWith("-")) { cl.alert("A repository does not begin with -"); return undefined }
         const name = repositoryName(github ?? repository)
         const target = `${parent}/${name}`
         if (cl.host.fs.exists(target)) {
@@ -202,7 +220,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "git", displayName: "Git", version: "0.1.0",
+        name: "git", displayName: "Git", version: "0.1.2",
         description: "Runs git on a repository you pick: clone, pull, push and sync, and the work with branches and stashes. Asks before it pushes or deletes.",
         categories: ["Developer Tools"],
         privacy: "Clone, pull, push and sync talk to the server of the repository.",

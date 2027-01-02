@@ -2297,3 +2297,239 @@ Each read all pages, and a quarter of the texts of the plugins. About 160 findin
 
 ## [2027-01-02] done | The checks start without `hs2` too
 Where `hs2` does not answer, `npm run test:app` and `test:keys` give a line to paste into the console of Hammerspoon 2, and wait for the result. So nothing else needs control over Hammerspoon for them.
+
+## [2027-01-02] decision | Our own Spoons name their author on the website, plugins do not (owner)
+A Spoon is a package of its own, with an author in its `spoon.json`. The plugins are parts of the launcher, so the same name on each would be noise.
+
+## [2027-01-02] done | The window: a hint line in every layout, the right arrow, space, and Tab's completion (0.173.0)
+Owner: "do all of the ideas".
+- `richchooser.footer` puts the line into layouts without one, such as `large`. On by default; Like Alfred and Like Spotlight have it off.
+- `space`, `backspace`, `left` and `right` can have a command. Each press is looked at with an event tap (`host/fieldkeys.js`), which reads the cursor of the field, and the kernel says whether the field needs the key (`pressInField()`). So the earlier "not possible" is wrong, and RichChooser needed no change for it. A hotkey would take the key from an input method too, such as the space that picks a Japanese candidate.
+- A key that is held goes on where it went first: holding the right arrow to reach the end of the text does not open the actions.
+- Tab completes only a path, and the prefix of a list or a command. To complete each name, as Spotlight draws it, would take Tab from selecting rows nearly always, and gains nothing.
+- RichChooser 0.26.0 has `takesTab: false`, as the launcher has Tab itself. With an older one Tab completes too, but nothing is drawn.
+- `cmd+k` stays the key that is shown for the actions, as it works everywhere in the text.
+
+## [2027-01-02] decision | Several rows are selected in a mode with checkboxes, and no longer with Tab (0.174.0)
+Owner: "maybe not with tab selects, but rather with that one can maybe change into like a selection mode, and then there's like a checkbox or so per row", then "yes build it".
+- `cmd+shift+s` or "Select Several" begins it, return and a click tick, `cmd+k` shows the actions for all, escape ends it. Tab only completes now.
+- A question with several answers is in this mode from the start, and `cmd+return` is the answer. So one answer takes `cmd+return` too, where return was enough before. The line below the rows says so, and the placeholder where there is no such line.
+- The button for escape says "Cancel" and not "Done", as the ticks are forgotten.
+- The checkbox is RichChooser's (0.27.0), as any list can use it; what is ticked is the kernel's. Return leaves the list open through `onInvalid` of Hammerspoon's chooser.
+- A panel of keys takes one answer, as it has no key to end with.
+
+## [2027-01-02] done | cmd+0 for the tenth row, and commands of your own in the line below the rows (0.175.0)
+Owner: "we could make it an option also in RichChooser ?", then "Build it"; "Make the words and keys in the hint line a setting too? -> yes".
+- RichChooser 0.28.0 has `rowKeys` for a chooser of your own. The launcher keeps `quickOpen.showRowKeys`, as its keys are in `keybindings.json`.
+- `quickOpen.footerCommands` belongs to the launcher and not to RichChooser, as it names commands, and the keys come from `keybindings.json`. So a changed key is right in the line too, and nobody writes a key twice.
+- A command that does not take the highlighted row is left out. A question and the selection mode keep their own line, since it says how to end them.
+- A click on a button now goes the way of a key (`perform()`), so each command of the launcher works there.
+
+## [2027-01-02] done | The picture in the settings window is an SVG, and the page Look shows the themes (0.176.0)
+Owner: "should the settings preview of the theme and style switch to SVG?", "maybe even drop the picture", then "Build it".
+- `picture()` of the presenter keeps its name and gives the address of an SVG, with the Mac's icons and the shadow. Measured in Hammerspoon: about 1 ms for a change, against about 40 ms for the PNG. With RichChooser before 0.29 there is no picture.
+- Looked at in a WKWebView with the content rules of the settings page, not yet in the window itself.
+- The page Look has each theme in light and dark and each layout: `drawLooks()` in `tools/lib/examples.js`, drawn at each build of the website from the example of the workbench. About 5 to 8 KB each.
+- Themes of VS Code are not in the gallery: the website is also built where VS Code is not installed.
+
+## [2027-01-02] decision | An example can end with a picture of its result, and a Spoon declares its pictures (owner)
+Owner: "in the screen effects, there we should maybe also have like an example of the launcher, so kind of show the workflow", and a Spoon needs "a way to declare kind of like images they want in the documentation". Of `show`, `result` and `preview` the step is `result`: the preview is the pane beside the list.
+- The launcher is still played by the real code, with the real list of what the Spoon exports. Only the last picture is a file, and it is in the SVG, as an SVG in a page may load nothing.
+- Pictures are Markdown in the Spoon's text, with a path in its folder, as the pages of Spoons by others had already. An example of those is not drawn, as it would run their code.
+- Not built yet: one command that makes such pictures again in Hammerspoon, from functions that a Spoon exports; moving effects, whose size is not measured; the alert of a command as its result.
+
+## [2027-01-02] done | The themes as pictures in the settings window (0.177.0)
+Owner: "Maybe now we should also have a theme gallery in the settings.?".
+- A setting with `enum` can have `enumPicture(choice, appearance)`. The window names no plugin: it shows the pictures of any setting that has them. The menu stays above them, for the keyboard.
+- Each picture is asked for by itself, one after the other, as the first use of a theme reads its file: about 5 ms each in Node for the 22 themes on this Mac. Not measured in Hammerspoon.
+- Six are shown at first, with the chosen one always among them. They keep their place until Show All, so that the settings below stay near.
+- The light theme has only its menu: the same pictures twice would make the page long.
+
+## [2027-01-02] done | The layouts as pictures too (0.177.0)
+Owner: "does it also show the layout gallery ?", then "yes build it".
+- Each is 360 points wide and 250 high, in the sizes of the layout itself, so that they can be compared. The large preview shows the true width.
+- They are in the chosen theme, so after each change the page asks for all pictures again, and shows the old ones until the new ones are there.
+
+## [2027-01-02] done | The themes and the grid in the README are SVGs
+Owner: "should we also in the readme switch to a generated svg", then "maybe keep the gif, since it shows the confetty / but switch the stati ones".
+- `npm run pictures` draws them in the running Hammerspoon, as only there RichChooser has the icons of the Mac. The rows come from the real launcher on the fake host, as for the examples of the website (`tools/lib/pictures.js`).
+- macOS gives icons of 256 pixels, which made the grid 994 KB. `sips` makes them twice the size they are drawn with: 181 KB, against 607 KB for the PNG. The themes are 34 KB, against 196 KB.
+- A test compares the texts in the files with what the launcher shows now. A change of colours or sizes alone is not noticed.
+- `launcher.gif` stays as it is. It was made with `picture()`, which RichChooser no longer has, so a new one needs another way.
+- `settings.png` is the page itself in Chrome, with the plugins on the fake host, default settings and pictures drawn in Hammerspoon.
+
+## [2027-01-02] done | The examples on the website show cmd+k as a panel over the list
+Owner: "yes add the cmd+k panel". Nine examples drew the commands on a row as a whole list, which is not what a person sees. The kernel says in `view.over` which list is below, and `svg()` of RichChooser 0.31 draws both. An older clone of Spoons2 refuses the option, so Spoons2 has to be pushed first.
+
+## [2027-01-02] revisit | The rows show ⌘1 to ⌘0 by default (owner, 0.178.0)
+Owner, after trying the keys: "please make the hints default". `quickOpen.showRowKeys` was off at first, as the numbers take the place of the commands' own keys on the first ten rows. That is still so.
+- Only a presenter with `drawsKeys` shows them: another one would have them as text in the description of every row.
+- The profiles like Raycast, Spotlight and VS Code have them off, as these tools show none.
+
+## [2027-01-02] done | Twelve reviews, and their points on data, secrets and trust (0.178.1)
+Owner asked for reviews by several models, and then "fix a1 to a5" and all of part A. The list with all points is outside this repository, in the shared notes of the sessions. Owner on the size of a fix: it is in proportion to the fault, "sometimes worse is better".
+- A question with facts that a person has to read shows them as rows below Yes and No (`lib/textrows.js`). `confirm` is one line in the field, which cuts a long text off. Used for a project's task and for the import of a profile.
+- `fs.exists` decides whether the name of a profile is free, as the disk has its own rules for "ü" and for capitals. macOS keeps "ü" in two forms.
+- `Copy Link` has a list of the commands that run what their arguments say (`RUN_ARGUMENTS`). A new command of this kind has to be added there. A field in the declaration was not worth a change of the contract.
+- Only a sentence in the documentation: a placeholder in the code for `python3 -c`, `osascript -e` or `ssh`, the name of a used secret in `state.json`, Bitwarden's key in a variable, and links to VS Code's extension.
+- Left as it is: a value in a `case` inside `"$(…)"` of a task can run as code. A person has to write such a task first, and the fix was longer than the risk is large.
+- Not tried in Terminal.app: that a control character runs the rest of a line. It does in zsh.
+- Each point of the reviews, and its result:
+  - A1, `New Profile…` overwrites a profile whose name has an umlaut: fixed
+  - A2, An exported profile can contain tokens: fixed for settings; for the variables of tasks the text and a message tell you
+  - A3, The question before a project's task runs hides a part: fixed: all that runs is listed below Yes and No
+  - A4, `Copy Link` can open `shell.run` to every web page: fixed: refused, with the advice to make a task
+  - A5, A failure in the middle leaves half a profile: fixed
+  - A6, Import of a profile lists no command lines: fixed: listed below Yes and No
+  - A7, Invisible control characters in a file name could run a command in Terminal.app: fixed: refused with a message
+  - A8, Values are not quoted in scripts that are not `sh -c`: a sentence in the documentation
+  - A9, A value can run as code in a `case` inside `"$(…)"`: left as it is: very unlikely, and the fix was too large
+  - A10, The history keeps the service and account name of a secret: a sentence in the documentation
+  - A11, A copied secret stays on the clipboard: fixed: after 90 seconds
+  - A12, Bitwarden's session key is a variable: a sentence in the documentation
+  - A13, The VS Code extension for our bridge runs any command from any `vscode://` link: a warning in the documentation
+  - A14, A rename that changes only capitals can overwrite another file: fixed
+  - A15, `Git: Clone…` reads a text such as `--upload-pack=…` as an option: fixed
+  - A16, Small copies of your screenshots stay in a temporary folder: fixed
+
+## [2027-01-02] done | Search and the order of rows after the review (owner: yes to all, 0.179.0)
+- Matching: both sides are prepared by `plainOf`, in every script, with the place of each letter kept. ß, æ and œ are two letters. й, ブ and 한 stay whole.
+- A title counts by its own match, or by 0.6 of the match with the hidden words, whichever is better. Before, a better place in the hidden words took the match away from the title. With the real titles `vsc` now gives the commands "VS Code: …" first and Visual Studio Code after them (place 15 of 438 rows, before place 3): fzf gives three letters that start words, two of them side by side, more than three far apart.
+- Equal matches: the earlier place in the title, then the shorter title, then the order given. Lists with `order: "given"` or sections keep their order, as the reference says, and so do rows that only their hidden words find. Use decides before all of this.
+- The one line proposed for slow searches was not enough: the ranking, not the list, is the cost. The ranked rows of a text are now kept while searches answer.
+- Old rows of a search stay 0.5 s after the source is asked. In that time they can still be picked.
+- Of several command prefixes the longest wins. A list's prefix still comes before a command's, as documented.
+- Built and taken out again, as each cost more than its fault (owner: "the fixes should be in proportion to the thing they fix"): a second search with fzf's signs as letters, a time limit of 10 s for a source, and a line in the log for rows with the same label and no id. A sentence in the documentation says what to do in each case.
+- Time for a key in Node with 10,000 rows and the ranker (median of 7, before and after): `r` 69 and 76 ms, `re` 28 and 39, `rep` 25 and 38, `repo` 23 and 28. Each answer of a search: 20 to 33 ms before, 0 to 2 ms after.
+- Each point of the reviews, and its result:
+  - B1, Hidden search words push a title down: fixed. `vsc` now has the "VS Code: …" commands before the app, until you pick the app once
+  - B2, The default search does not find titles in some scripts: fixed
+  - B3, `strasse` does not find "Straße": fixed
+  - B4, Nothing decides between equal matches: fixed
+  - B5, Every answer of a slow search sorts the whole list again: fixed: 0 to 2 ms for each answer
+  - B6, Rows of the last search stay if the new one does not answer: fixed: old rows go after half a second
+  - B7, One list that never answers switches the search for typing mistakes off: a sentence for authors in the documentation
+  - B8, `us$`, `!important` and `^caret` find nothing: a sentence in the documentation
+  - B9, Of two prefixes of commands the first one wins: fixed
+  - B10, Two rows with the same title and no id become one: a sentence in the documentation
+
+## [2027-01-02] decision | The findings of the twelve reviews are in `devdocs/`
+Owner: "bring this document into devdocs. i.e. integrate it there". The points are in `devdocs/reviews-2027-01-02.md`; the three batches and the open questions are an item of the roadmap, as todos live only there.
+- The full reports of the reviewers stay out of the repository: they are working notes, and the page has all their points.
+- Decided with the batches: N1, N2, N4, N8, N10, N11 and N15, listed on the page.
+
+## [2027-01-02] decision | The six open questions of the reviews (owner)
+- Tasks replace `shell.commands` (N3), with a message that shows the new form of an old entry. One way to write a command line, and it is VS Code's.
+- A command counts as used only when it ran (N5): "only what ran. but make it configurable if cheap".
+- `shift+cmd+k` stays (N6).
+- Files learn from use, as a setting (N14). It is an exception to the rule that a search keeps its order.
+- "What a command requires" and "How it works" move to less prominent places (N9).
+- No settings for one Mac only (N12).
+
+## [2027-01-02] decision | Four smaller questions (owner)
+- "Follow desktop" means a choice of the screen that the launcher opens on.
+- In a question for several answers with selected rows, a click on another row answers with the selected ones. That is fine for now: RichChooser reports a click and return in the same way.
+- `CLAUDE.md` keeps only what `AGENTS.md`, which it includes, does not say.
+- Projects gets all recent folders of VS Code. Finding: VS Code 1.151 keeps 40 folders in `~/.vscode-shared/sharedStorage/state.vscdb`, and its menu, which the plugin reads, has ten. `globalStorage/state.vscdb` no longer has the list.
+
+## [2027-01-02] done | The engine at its edges, and return answers a question for several answers
+From the review of 2 January (C1 to C5, C7, C8, C10, C12 to C15, D10), and N2, which the owner accepted.
+- In a question for several answers return answers at once, with the selected rows or the highlighted one. This changes the decision of 0.174.0: one answer took `cmd+return` there. `cmd+shift+s` selects the highlighted row itself and goes on to the next, as return can no longer do it. The checkboxes appear with the first selected row. The line below the rows says "Choose", or "Done" once something is selected.
+- A return with a modifier is no longer special in such a question. If it is the key of a command, it does nothing there, as in every other question.
+- Questions take turns. The command that asks has the turn until it has all its answers, and another one waits. What is opened inside a question has the turn of that question, or its commands could not ask.
+- A command that is started by a call (a link, the voice, another command) while a question is open waits too. Before, it closed that question.
+- Closing the launcher while a picked command still works out what it needs ends that command.
+- The text of the first list comes back unless it was used, which is decided when the launcher closes. So a question that was left keeps the text too.
+- Each point of the reviews, and its result:
+  - C1: Escape or a click elsewhere closes the launcher while a picked command works out a value or its question. That command then does not run. Typed text is kept in the list
+  - C2: A row that cannot be picked is no answer. With rows selected, return answers with them, also on such a row
+  - C3: The key of a command does not take a disabled row, and says so where the command is for that kind
+  - C4: Questions take turns (`takeTurn()`), in one launcher or in one that a command opened for itself. Questions nested in a question still work
+  - C5: The selection is emptied when a command got the selected rows. The selection mode stays on. Kept if the command is left at a question, or takes no row
+  - C7: One text as `keywords` counts as a list of one
+  - C8: The command is left out, with a problem that names it and its argument
+  - C10: One helper, `messageOf()`. An option without a title is left out, with the command in the log
+  - C12: `hidePresenter()`: a plugin's presenter that fails is dropped with a problem; the launcher's own is a log line
+  - C13: The session knows all its levels and ends the sources of each
+  - C14: The list opens
+  - C15: Decided when the launcher closes: the text comes back unless a command ran with it
+  - D10: The empty text is a choice only while no plugin brings a default, so it is not offered for a presenter in the shipped set-up
+  - N2: See the log entry
+
+## [2027-01-02] done | Mistakes in keys, settings and conditions are shown with what to write
+- An entry of `keybindings.json` with an unknown field is left out as a whole: without its condition a key would work everywhere. `systemWide` gets a message and is no second name for `global`, as one thing has one name and VS Code's ignores `when`.
+- The names of keys are a fixed list from Hammerspoon 2.0.1 (`NAMES` in `lib/chord.js`). Single characters are not checked, as they depend on the keyboard layout; one that cannot be bound is an alert.
+- Names in conditions are checked for global keys only, and not when the condition asks for the launcher or a row: the fields of a row are not known when the files are read.
+- A removal that removes nothing is reported, but not for a plugin that is off.
+- `enter` alone is refused with a message, until return can be chosen for a type of row.
+- hs.hotkey calls the backspace key `delete`. `backspace` is translated now; before, `cmd+backspace` was never bound.
+- `===` and `!==` are read as `==` and `!=`, and `<` and `>` compare texts that are numbers by size, as in VS Code.
+- Each point of the reviews, and its result:
+  - D1: An entry with an unknown field is left out as a whole, and the message says so. Without its condition a key would work everywhere, so no key is safer. `systemWide` "is called "global" here". The same rule holds for the keys of plugins
+  - D2: A name that hs.hotkey does not know is reported, with the likely name (`pagdown`, `[Slash]`, `numpad1`). The list `NAMES` in `lib/chord.js` comes from `hs.keycodes.map` in the types and `KeyboardLayout.swift` of Hammerspoon 2.0.1. Single characters are not refused, as they depend on the layout: a key that Hammerspoon cannot bind is now an alert also for the open launcher, where it was a log line
+  - D3: The condition of a global key that names no known context key or setting is reported, with the likely name, or with the plugin that is off. A condition that asks for the launcher or a row (`viewItem`, `hasQuery` ...) is not looked at, as the fields of a row are not known
+  - D4: `enter` alone is refused, also with `global`. For G3, take out the one `if (!removal && chord === "enter")` in `readKeybindings`, its test, and the words in the `key` row of `docs/configure/keys.md`
+  - D5: A removal that removes nothing is reported, but not for a plugin that is off. `args` must be an object, `global` true or false
+  - D9: `Object.hasOwn` in `resolveSettings` and twice in `checks.js`
+  - D12: `""` and `-` say how to take a key away. `cmd+k cmd+s` says what can follow the first key
+  - H10: `===` and `!==`; `<` and `>` read texts that are numbers as numbers
+
+## [2027-01-02] done | Extensions say why they failed, and lists and tasks can do more
+From the review of 2 January (E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2).
+- A list whose program failed has a grey row with the reason, in place of an empty list.
+- "Copied" is said by `system.copy` only, so that there is one message, also for a secret, whose text it never shows.
+- The calculator follows the region: with a decimal comma, `1.000` is a thousand.
+- Rows of `shell.lists` can be JSON with Alfred's names. What a row runs comes from the settings only, as a program can pass on what comes from the web.
+- A list that needs the row of another is opened from there only. Its row is `${from}`, as `${line}` is the row that was picked in the list itself.
+- An input of a task can ask with a command in the person's own file only. In a project's file it would run before the task does, and the question whether to trust the file does not show it.
+- The answer of such an input is quoted, unlike a typed one: it can come from elsewhere.
+- Each point of the reviews, and its result:
+  - E1: `lib/failed.js`: a grey row says what could not be read, with the last line of the error. Used for the sessions of Claude, branches, stashes and repositories, files and folders, screenshots, and lists of `shell.lists`
+  - E2: A profile of Alfred's web searches starts from the shipped searches, which it replaced before
+  - E3: `Add Search Words…` is offered on a row only
+  - E4: `${query:/raw}` in a link leaves the text as it is. In a command line or a script it is refused. `docs/configure/entries.md` says what it risks
+  - E5: "Failed: name", and below it the last line of the error, 120 characters at most
+  - C6: The right arrow adds the grey letters, as Tab does
+  - D7, D11: A type with wrong capitals is named with the right one. `${pick:…}` in a task is a mistake that points to `pickString`
+  - F3: `Paste` under `cmd+k` on a sum, a unit, a date and a colour
+  - F4: `system.copy` says "Copied", in one place. No setting
+  - F6: `1,000 + 5`, `1'000`, `20k`, `2pi`, `0xff`, `255 to hex`, × and ÷. Numbers are read and written with the decimal sign of the region. Left out: the result back in the field, which was not in the task
+  - H2: An input `"type": "command"`. With `quickOpen` and `"args": { "picker": "git.branches" }` it asks with a list
+  - G1: Rows from JSON with Alfred's names, `${query}`, and a second list with `${from}`
+  - D6: `${line}` in the `cmd` of a list is a problem that says what to write
+
+## [2027-01-02] done | The website has a search, a page for problems and one for AI agents
+- The search is a script and an index of our own, made by the build: pages, chapters, and rows of tables with a name. A chapter that more than five pages have, such as Changelog, is left out, as it leads nowhere in particular. The index is a script and not JSON, so that it can be read when the site is opened as files.
+- "Something does not work" goes by what a user sees, not by part of the launcher.
+- "For AI agents" is short and at the start of `llms.txt`, as an agent reads that first. It lists the entries that run code, which an agent has to show before it writes them.
+- The foot of each page names the version that the site describes, as the site follows `main` and an installed launcher may be older.
+- The three password managers among the sources of secrets are called experimental until each was used once with a real account.
+- `devdocs/design.md` has only reasons that still hold; what the code or the reference says is gone from it.
+- `AGENTS.md` and the skill for Spoons differ from the template: this repository is one Spoon with plugins, and the template's text led agents wrong.
+- Finding: the seven fields that seemed to be missing for `quickOpen.style` are old names that moved to `chooser.*`.
+- Each point of the reviews, and its result:
+  - K1: The example of Profiles names the list `tabs`. A test checks each name of a list in the examples
+  - K2, K3, K4, K8, K9, K11, K12, K13, K15, K19, K20, K21: Corrected on their pages and in the comments of `codicons`, `uv`, `files`, `workbench`. New tests: the plugin examples load, and the ids under "For keys and plugins of your own" exist
+  - K5: `devdocs/design.md` has only reasons: 2778 words became 1608. The heading "From a text to what runs" stays, as ROADMAP names it
+  - K6, K7: `docs/write/reference.md`
+  - K10: not a fault. The seven "missing" fields of `quickOpen.style` are old names that moved to `chooser.*` (`MOVED` in `core/style.js`). `look.md` has a sentence that leads to the settings in use
+  - K14: The README names Tasks, Snippets, Secrets and Profiles
+  - K16: Chapter "Profiles" in `settings.md`
+  - K17: "A command of your own" and "A text to paste" in `entries.md`. A test loads both examples
+  - K18: "A command that opens a list" in `plugin.md`
+  - K22: Chapter "Unlike in VS Code" in `reference.md`
+  - K23: done elsewhere. The line on Reset Ranking is already gone from ROADMAP on `main`
+  - L1: Copy buttons; a foot with edit, Markdown and report; a description and picture for shared links. The picture is `assets/settings.png`, as shared links show no SVG
+  - L2: One search in the header of every page, no library. `tools/site/site.js` (browser) and `searchIndex` in `generate-site.js`. The index is 85 KB (25 KB zipped) and loads with the first use. `cmd+k` on every page, `/` too, but on Extensions `/` stays with the search there
+  - L3: `docs/start/problems.md`, seven symptoms
+  - L11: The foot names the version in `spoon.json` when the site was built
+  - L12: Proton Pass, 1Password and Bitwarden are marked as experimental in the comment of `secrets`
+  - M2: `docs/automate/agents.md`, and `llms.txt` begins with it. A new `settings.json` has one line that leads there
+  - M3: Chapter "What runs code" on that page, from `RUN_ARGUMENTS` in `urlhandler.js`
+  - M6: `AGENTS.md` and the skill say what holds here. They differ from the template on purpose (owner)
+  - M9: Each page names its Markdown copy, and links in Markdown stay in Markdown
+  - M10: "Off by default." in the Markdown list of extensions. "Off at first." was there already
+
+## [2027-01-02] revisit | The prefix of Recent is `<` (owner, 0.181.0)
+
+It was `recent `. `<` looks like an arrow back and is the counterpart of `>`. No other list used it. As with `>`, no space is needed after it.

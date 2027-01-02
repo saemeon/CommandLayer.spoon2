@@ -115,7 +115,7 @@ describe("snippets of the person's own", () => {
         await made.wait()
         assert.deepEqual(made.keys, ["cmd+v"])
         assert.deepEqual(await made.kernel.executeCommand("snippets.insert", { snippet: "Gone" }), { code: 1 })
-        assert.deepEqual(made.host.alerts, ['There is no snippet "Gone"'])
+        assert.deepEqual(made.host.alerts, ["Copied", 'There is no snippet "Gone"'])
     })
 
     it("are for a file when they name one, and only for the files of include", async () => {
@@ -126,6 +126,7 @@ describe("snippets of the person's own", () => {
             return made.host.labels()
         }
         assert.deepEqual(await labels("/x/a.js"), ["No snippet for this file"])
+        await made.host.escape()
         assert.deepEqual(await labels("/x/a b.md"), ["Link"])
         await made.host.pick("Link")
         await made.wait()

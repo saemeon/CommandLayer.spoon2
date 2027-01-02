@@ -2,6 +2,7 @@
 A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. First release: v0.31.0 (2026-12-28).
 
 ## In progress
+- [ ] [The findings of the reviews](#the-findings-of-the-reviews)
 - [ ] [Settings window](#settings-window)
 ## Todo
 - [ ] [README and documentation after the recent changes](#readme-and-documentation-after-the-recent-changes)
@@ -27,7 +28,6 @@ A keyboard launcher for Hammerspoon 2, inspired by VS Code's command palette. Fi
 - Highlighting of matched letters: needs styled row text in Hammerspoon 2's chooser, an upstream change. The view already carries the positions.
 - Beside a row: tags. Presenter work; the preview is built (`quickOpen.preview`). A web page as presenter opened in about twice the time (`devdocs/log.md`).
 - A presenter on `hs_menu-gt` (dmgerman/hammer2spoons): a grid of tiles with a letter under each, and the same menu on a Stream Deck through `hs_streamdeckMenus-gt`. It has no typed search, so it fits views only; a picker can name its presenter now. `hs_interactive-gt` is a command registry: its `commands()` as rows, run with `callInteractively`, fits a `{ list, pick }` entry of `spoons.methods`. Read from their code and readme, not run (`devdocs/log.md`).
-- More under `cmd+k` for a command, as Raycast has (owner, 2026-12-29, by voice): Reset Ranking. The others are built.
 - From Raycast's settings pages (screenshots of the owner, 2026-12-29, "for completeness", to be discussed): suggested keybindings.
 - From Raycast's built-in extensions, left out: contacts (no `hs.*` call), Focus, notes, typing practice, widgets, AI, MCP.
 - Icon themes beyond codicons: each is a table in a plugin like `plugins/codicons.js`. The four window corners have no codicon and keep their SF Symbol.
@@ -73,12 +73,27 @@ Decided with the owner (`devdocs/log.md`, 2026-12-29).
 - [x] the look shown at once, as a sketch beside the settings (2026-12-29)
 - [x] the settings as VS Code shows them: search, groups, name, description and control (2026-12-29)
 - [x] names and descriptions come from the settings' keys and declarations, no labels of the window's own (2026-12-29)
-- Q: What does "follow desktop" do as a setting?
-  - why: neither launcher has a setting or a text of that name. The launcher opens on the screen with the focused window
-  - options: the screen to open on (focused window, mouse, main screen) | the settings window moves to the Space you are on | light and dark after macOS
-  - proposed: the screen to open on
+- [ ] a setting for the screen that the launcher opens on: the one with the focused window (default), the one with the mouse, or the main screen (owner, 2027-01-02). In job 2b
 - [x] a key for the highlighted row, set from the launcher: Set Keybinding… (2026-12-29)
 - [x] a list leaves out a source that a plugin puts into it: `without` (2026-12-29)
+
+#### The findings of the reviews
+done when: the jobs of the three batches are on `main`, and each of their points is in `devdocs/log.md` and no longer in [devdocs/reviews-2027-01-02.md](devdocs/reviews-2027-01-02.md)
+The letters and numbers are those of that page. The owner said yes to the three batches (2027-01-02). The jobs of a batch run at the same time, each in a session with a branch, and the next batch starts from the joined state. Owner: "the fixes should be in proportion to the thing they fix".
+- [x] A1 to A16, B1 to B10: data, secrets, trust and search (0.179.0)
+- [x] 1a, the engine: C1 to C5, C7, C8, C10, C12 to C15, D10, N2
+- [x] 1b, mistakes in a person's files are shown: D1 to D5, D9, D12, H10
+- [x] 1c, extensions: E1 to E5, C6, D6, D7, D11, F3, F4, F6, G1, H2
+- [x] 1d, documentation and website: K1 to K23, L1 to L3, L11, L12, M2, M3, M6, M9, M10
+- [ ] 2a, the engine: G2, G3, G6, H1, H4, H5, F2, M1, N5
+- [ ] 2b, daily use: F1, F5, F7, F8, F9, F10, N3; the screen to open on; all recent folders of VS Code in Projects, from `~/.vscode-shared/sharedStorage/state.vscdb`, with its menu as the fallback
+- [ ] 2c, in place of Raycast: I6 with L6, I7, I8
+- [ ] 2d, website: L4, L5, L7, L8, L17, M4, M5
+- [ ] 3a, a simpler core: J1 to J4, J6, J9. It comes after 1a and 2a, as it moves the code that they change
+- [ ] 3b, helpers of the extensions in place of copies: J10
+- [ ] 3c, home page and a launcher to try in the browser: L18, L9
+- [ ] 3d, a check without Hammerspoon: M7, M8 with J11 and H8
+- Not planned: C9, C11, C18 to C24, D8, E6 to E9 and B11 are rare, or only a wrong extension causes them: fix one when it happens. C16: look on screen first. C17 and C25 go away with J4 and J2. Also N7, N13, H6 and all that the page marks as later.
 
 #### One page for each plugin
 done when: each plugin that a person uses has a generated page, and the pages in `docs/` hold nothing that belongs to one plugin
@@ -165,6 +180,21 @@ From outside (`docs/automate/events.md`):
 - [ ] "Create Apple Shortcut" on a command opens Shortcuts, and after Add the shortcut runs the command
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
 
+After batch 1 of the reviews (0.180.0):
+- [ ] `Quit` from the list of commands: return on an app asks to quit that one. `cmd+shift+s` on two apps gives checkboxes and "2 selected", and return asks for both
+- [ ] Close two tabs with `shift+return` under `cmd+k`, then `escape`: the line says "0 selected"
+- [ ] Escape while a picked command still asks the Mac for something: the launcher closes, and nothing opens later
+- [ ] an entry with `"wehn"` in `keybindings.json` shows an alert that names the field, and its key does nothing
+- [ ] `cmd+backspace` on a command, set in the settings window, runs it in the open launcher
+- [ ] "Copied" appears once after `cmd+c`-like commands: on a sum, a file, a row of Maccy and a menu path
+- [ ] `Paste` on a sum writes it into the app that was in front
+- [ ] The right arrow adds the grey letters when the cursor is at the end, and moves the cursor when there are none
+- [ ] A list with `${query}` in `shell.lists`: the rows follow the typing without a flicker, and the icon of a row with an image is sharp
+- [ ] A list that leads to another: the second opens in the same window, and `escape` closes it
+- [ ] A branch list with git missing or a broken repository shows the grey row with the reason
+- [ ] with a new profile, `Open Settings (JSON)` makes a file whose second line leads to the page for AI agents
+- [ ] after the next publication: `cmd+k` on the website finds a setting, and a copy button copies, in the owner's browser
+
 After the review of all plugins:
 - [ ] the page of a plugin in the settings window reads well with its new text
 
@@ -206,7 +236,7 @@ Text, sound and calculation:
 
 Your own tasks, and what is filled in (2027-01-02):
 - [ ] Add to the Right-Click Menu, then a right-click on selected text and on a file in Finder opens `context `, with the text or the file still found
-- [ ] Set Keybinding… on a row opens the settings window at that row, and the next key pressed there is taken
+- [x] Set Keybinding… on a row opens the settings window at that row, and the next key pressed there is taken
 - [ ] Run Project Task… on a project runs in the terminal
 - [ ] a task of the type `open` with `dependsOn` a terminal task does not open after ctrl+c there or a closed window
 
@@ -216,10 +246,17 @@ Profiles (2027-01-02):
 - [ ] New Profile… with "Like" Raycast, Alfred, Spotlight and VS Code, each over a copy of Default: does it look and feel like the tool?
 - [ ] the icons in Switch Profile… are drawn
 - [ ] Delete Profile… on a test profile: it is in the Trash, and Default is active
+- [ ] Import Profile…, and Run Project Task… in a project with a new `tasks.json`: below Yes and No is what can run, and it reads well
+- [ ] Copy Secret…: after 90 seconds `cmd+v` pastes nothing
 
 The window (2027-01-02):
-- [ ] the line below the rows in the layouts `standard` and `compact`: its look, and a click on Actions and on the action of return
-- [ ] `quickOpen.showRowKeys`: ⌘1 to ⌘9 on the rows, and a key picks the row with its number
+- [ ] the line below the rows, in `large` and the other layouts: its look, and a click on Commands and on what return does
+- [x] grey letters after `~/Doc`, in line with the text, and `tab` adds them; no message about tab in the console
+- [x] the right arrow with a real keyboard: at the end of the text it opens the commands on the row, and the text stays in the list behind the panel (RichChooser 0.31.1)
+- [x] the selection mode with a real keyboard and RichChooser 0.27: `cmd+shift+s`, return and a click tick without a flicker, typing in between, `cmd+k`, escape
+- [ ] "Quit" asks with checkboxes and `cmd+return` is the answer
+- [ ] the numbers ⌘1 to ⌘0 on the rows, on since 0.178.0 (the keys: seen 2027-01-02); also in a chooser of your own with `rowKeys` (RichChooser 0.28), where a key ticks a checkbox
+- [ ] `quickOpen.footerCommands` with two commands and a title: the line, a click, and the setting in the settings window
 
 Secrets (2027-01-02):
 - [ ] the Keychain: macOS asks before it gives an entry; after Allow it is copied, and Maccy does not have it
@@ -247,6 +284,11 @@ Search and ranking (2026-12-30):
 - [ ] Send by Email: two files selected in Finder become the attachments of one new message
 - [ ] Send with AirDrop: a file, a page and a selected text reach the phone; the window opens in front, and closing it says nothing
 - [ ] **Displays**: a resolution that is kept, one that goes back by itself; the brightness of both displays; Make Main Display and back
+
+Search after the review (2027-01-02, 0.179.0):
+- [ ] the first rows for texts you type often are the ones you expect; `vsc` has the commands of VS Code before the app, until you pick the app once
+- [ ] `strasse` finds a title with Straße, with ß highlighted
+- [ ] **Search Text in Files** and Notion: while you type, the old rows do not flicker, and they go when an answer takes long
 
 Everyday commands (2026-12-29):
 - [ ] Sleep, Start Screen Saver, Toggle Dark Mode; Empty Trash asks first; Restart, Shut Down and Log Out ask first
@@ -305,9 +347,7 @@ Rewriting, translating and small text tools (2027-01-01):
 Your own files:
 - [ ] a command with `when: "!online"` shows after Wi-Fi is turned off, and one with `when: "clipboard"` stays away after a copy from the password manager
 
-- Q: Will you allow Hammerspoon 2 to control Terminal when macOS asks?
-  - why: `terminal.run` in Terminal.app goes through AppleScript. macOS's prompt takes the focus and closes the launcher once. Finder and Brave are allowed already
-  - options: done | later | drop
+- [ ] `terminal.run` in Terminal.app: macOS asks once if Hammerspoon 2 may control Terminal, which closes the launcher once. Click Allow (owner said yes, 2027-01-02)
 
 ### Plugins
 One item per plugin that is not built yet. The rules are in `docs/write/contributing.md` and `docs/write/reference.md`. If the contract does not fit, write a `Q!:` on the item with a proposal and stop.
@@ -333,7 +373,8 @@ done when: used for some days, and the owner says whether it becomes the default
 - [x] tried with real keys: open, type, arrows, `cmd+k`, escape, the text from last time (2026-12-31)
 - [ ] it looks right with your colours, in light and dark, and in the layout you like
 - [ ] a theme for VS Code, and another for light mode, look right in the list
-- [ ] the settings window shows the list on Appearance, and the picture follows each change
+- [ ] the settings window shows the list on Appearance, and the picture follows each change. It is an SVG since 0.176.0 (RichChooser 0.29): real icons, the shadow, sharp in a wide window
+- [ ] the layouts and themes as pictures on Appearance (0.177.0, RichChooser 0.30): they come quickly after a reload, a click chooses one and the page stays where it is, Show All, Show Light Mode changes them too, and the layouts follow the theme
 - [ ] the preview is beside it, and the list is on the right screen with two screens
 - [ ] the mouse, the wheel, and a click on another app
 

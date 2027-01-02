@@ -1,7 +1,7 @@
 /**
  * ```launcher
  * # The keyboard layout is changed from a list
- * type keyboard layout
+ * type change keyboard
  * press return
  * press down
  * ```

@@ -8,9 +8,12 @@
  * type git
  * ```
  *
- * - **Proton Pass** needs its command line tool, which comes with a paid plan: `brew install proton-pass-cli`. The list then has a row to sign in, in the terminal and your browser. An entry with several secrets, such as a password and a hidden field, asks which one.
- * - **1Password** needs its app and its command line tool: `brew install 1password-cli`. In the app, turn on **Integrate with 1Password CLI** under Settings, Developer, and Touch ID under Settings, Security. The app then asks you, and not the launcher.
- * - **Bitwarden** needs its command line tool: `brew install bitwarden-cli`. The list has a row to sign in, in the terminal, and a row to unlock. It unlocks with Touch ID if Bitwarden's app allows that, and else asks for the master password. The tool shows what it last fetched, which it does after each unlock.
+ * > [!NOTE]
+ * > Proton Pass, 1Password and Bitwarden are experimental: nobody has used them yet with a real account. Please [report](https://github.com/saemeon/CommandLayer.spoon2/issues) what does not work.
+ *
+ * - **Proton Pass** (experimental) needs its command line tool, which comes with a paid plan: `brew install proton-pass-cli`. The list then has a row to sign in, in the terminal and your browser. An entry with several secrets, such as a password and a hidden field, asks which one.
+ * - **1Password** (experimental) needs its app and its command line tool: `brew install 1password-cli`. In the app, turn on **Integrate with 1Password CLI** under Settings, Developer, and Touch ID under Settings, Security. The app then asks you, and not the launcher.
+ * - **Bitwarden** (experimental) needs its command line tool: `brew install bitwarden-cli`. The list has a row to sign in, in the terminal, and a row to unlock. It unlocks with Touch ID if Bitwarden's app allows that, and else asks for the master password. The tool shows what it last fetched, which it does after each unlock.
  * - **Keychain** has the passwords of the login keychain, as the app Keychain Access shows them. What apps made for themselves is left out. macOS asks before it gives one. Choose Allow: after "Always Allow", every program can read that one without a question. The passwords of Apple's app Passwords are not there, as Apple has no way for other programs to ask for them.
  * - **GitHub** has the token that [GitHub's command line tool](https://cli.github.com) signed in with.
  *
@@ -18,15 +21,16 @@
  *
  * ## What is private
  *
- * - A secret is read when you pick it, and then only that entry. The launcher writes it nowhere, and keeps only which row you picked. Proton Pass and Bitwarden give the values together with the names; the launcher drops them at once.
- * - A copy is marked as private, as password managers do it, so a clipboard history such as Maccy leaves it out. It stays on the clipboard until you copy something else.
+ * - A secret is read when you pick it, and then only that entry. The launcher writes it nowhere. To put what you use first, it keeps which row you picked, with the name of the entry or its account, in `state.json`. Proton Pass and Bitwarden give the values together with the names; the launcher drops them at once.
+ * - A copy is marked as private, as password managers do it, so a clipboard history such as Maccy leaves it out. After 90 seconds it is taken off the clipboard, unless you copied something else or the launcher loaded again meanwhile.
  * - Insert puts back what you had copied before. It cannot paste into a password field, as macOS keeps other programs out of it: the secret is then copied, and you press `cmd+v`.
  * - Show Value shows it for ten seconds, to anyone who sees your screen.
  * - While Proton Pass's tool is signed in, other programs of yours can ask it too. `pass-cli session create-lock` locks it after some minutes without use, and `pass-cli logout` signs out.
- * - Bitwarden's tool gives a key that opens the vault. The launcher keeps it in memory only, and forgets it after 15 minutes without use and when it loads again. The master password goes to that tool and is kept nowhere. An entry with "Master password re-prompt" asks for it each time.
+ * - Bitwarden's tool gives a key that opens the vault. The launcher keeps it in memory only, and forgets it after 15 minutes without use and when it loads again. The tool takes the key as a variable, which other programs of yours could read while the tool runs. The master password goes to that tool and is kept nowhere. An entry with "Master password re-prompt" asks for it each time.
  *
  * ## Changelog
  *
+ * - 0.2.2 (2027-01-02): A copied secret is taken off the clipboard after 90 seconds.
  * - 0.2.1 (2027-01-02): Lists the secrets of the Keychain, Proton Pass, 1Password and Bitwarden; only GitHub's token was there.
  * - 0.2.0 (2027-01-02): Has 1Password and Bitwarden.
  * - 0.1.0 (2027-01-02): Copies, inserts and shows secrets of Proton Pass, the Keychain and GitHub's tool.
@@ -53,6 +57,7 @@ const BITWARDEN_SECONDS = 15 * 60
 const KEYCHAIN = "~/Library/Keychains/login.keychain-db"
 const SECURITY = "/usr/bin/security"
 const SHOWN_SECONDS = 10
+const COPIED_SECONDS = 90
 // An app takes a pasted text a moment after the key.
 const PASTE_SECONDS = 0.6
 
@@ -242,7 +247,7 @@ module.exports = (cl) => {
     async function copy({ secret }) {
         const value = await read(secret)
         if (value === undefined) return FAILED
-        cl.host.clipboard.writePrivate(value)
+        cl.host.after(COPIED_SECONDS, cl.host.clipboard.lend(value, { isPutBack: false }))
         cl.alert("Copied")
         return undefined
     }
@@ -269,7 +274,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run) => ({ id: `secrets.${id}`, title, description, category: "Secrets", keywords: ["token", "password", "key"], icon: { symbol }, args: { secret: SECRET }, run })
 
     return {
-        name: "secrets", displayName: "Secrets", version: "0.2.1",
+        name: "secrets", displayName: "Secrets", version: "0.2.2",
         description: "Copies or pastes a token or a password from Proton Pass, 1Password, Bitwarden or the Keychain, or the token of GitHub's command line tool. The list has only their names.",
         categories: ["Text", "Developer Tools"],
         permissions: { "Control of Other Apps": "to paste" },

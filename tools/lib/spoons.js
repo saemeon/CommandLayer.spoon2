@@ -68,10 +68,13 @@ function ownSpoons(used) {
             spoons[name] = require(path.join(folder, "init.js"))
             if (!spoons[name].commandLayer && !spoons[name].bindings && !used.includes(name)) return []
             const service = require("../../CommandLayer.spoon2/host/services/spoons.js")().spoons
-            const { plugins } = read(service.withPlugin().filter((each) => each.name === name).map((each) => each.plugin), { spoons: service, after: () => () => {} })
+            const brings = service.withPlugin().filter((each) => each.name === name).map((each) => each.plugin)
+            const { plugins } = read(brings, { spoons: service, after: () => () => {} })
             const analysis = analyseSource(fs.readFileSync(path.join(folder, "init.js"), "utf8"))
             const text = launcherText(folder)
             return [[name, {
+                // For its examples: what the launcher lists of it, which runs nothing.
+                folder, brings, listed: service.list().filter((each) => each.name === name),
                 version, author, description, plugins, load: loadOf(name, analysis), setup: addSourceToExample(text.setup, name, OWN),
                 // What it says to everyone, unless it has a text for the launcher.
                 use: text.use || `## What it does\n\n${splitOverview(analysis.header?.description ?? "").summary}`,

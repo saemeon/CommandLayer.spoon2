@@ -16,11 +16,14 @@ npm run typecheck   # the Spoon against Hammerspoon 2's API
 npm run build       # the Spoon's init.d.ts
 npm run versions    # notes the version of each plugin, and refuses changed code without a new one
 npm run docs        # the website in _site/, with a page for each plugin and Spoon
+npm run pictures    # the pictures of the themes and the grid in the README, drawn in the running Hammerspoon 2
 ```
 
 The tests load the Spoons of [Spoons2](https://github.com/saemeon/Spoons2) into the launcher when they find a clone of it beside this one, or in the folder that `SPOONS2` names. Without one, they skip that part, and the website you build has no pages of the Spoons and no pictures of the examples.
 
 `npm run test:app` starts a launcher inside Hammerspoon 2 that has no window: the programs and files are real, the screen is not. It leaves your own launcher, your files and the keyboard alone. The command line tool `hs2` starts the checks, but it [gives programs much control](../automate/command-line.md#the-full-way). Without `hs2` you get a line to paste into the console of Hammerspoon 2, which starts them too.
+
+`npm run pictures` needs Hammerspoon 2 for the icons of the Mac, and a clone of Spoons2 for RichChooser. It opens nothing. Run it when a test says that a picture of the README no longer shows what the launcher does, and after a change to the look.
 
 To run a clone in Hammerspoon 2, give its folder as `path` in place of `source`:
 
@@ -51,6 +54,7 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 |---|---|
 | [`README.md`](../../README.md) | what the launcher is, for someone who sees it for the first time, and the shortest way to install it |
 | [`start/install.md`](../start/install.md) | how to install the launcher, the permissions of macOS, and missing programs |
+| [`start/problems.md`](../start/problems.md) | what to check when something does not work, by what you see. At most eight, and a new one only after someone had the problem |
 | [`use/search.md`](../use/search.md) | how typing, lists and the keys of the open launcher behave |
 | [`use/actions.md`](../use/actions.md) | what can be done with rows and texts |
 | [`use/how-it-works.md`](../use/how-it-works.md) | the words, the parts of the core and its rules |
@@ -64,6 +68,7 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 | [`configure/requirements.md`](../configure/requirements.md) | `requires` and context keys of your own |
 | [`automate/events.md`](../automate/events.md) | addresses of commands, events and widgets |
 | [`automate/command-line.md`](../automate/command-line.md) | scripts and agents that run commands |
+| [`automate/agents.md`](../automate/agents.md) | what an agent has to know to change the files of a user or to write a plugin, in short, with links. `llms.txt` begins with it |
 | [`write/plugin.md`](plugin.md) | how a plugin is written, step by step |
 | [`write/more.md`](more.md) | what a plugin can also do, one chapter for each |
 | [`write/spoon.md`](spoon.md) | how a Spoon joins the launcher |
@@ -94,9 +99,11 @@ type 84 * 1.19 + 12
 
 - The line with `#` says what the picture shows.
 - `type <text>` types letter by letter. `press <key>` takes `return`, `down`, `up`, `escape` or a key of the launcher such as `cmd+k`. The picture shows the key below the launcher.
+- `result <picture>` can be the last step. The launcher has to be closed by then, and the picture shows what is on the screen now: `result pictures/effects/confetti.jpg`, as on the page of [ScreenEffects](https://saemeon.github.io/CommandLayer.spoon2/spoon-ScreenEffects.html). The picture is a JPEG, PNG or WebP file. Its path starts in the folder of the Spoon, and for a plugin in the folder of this repository. Leave everything private out of it.
 - The real launcher plays it, without a Mac. So an example that no longer works is a failing test, and no picture is stored.
 - The website keeps the picture as `example-<plugin>-<number>.svg`. So another page, also on GitHub, can show it like any picture.
 - What the plugin reads from the Mac is made up, in `tools/examples/<plugin>.js`. [The one of Git](../../tools/examples/git.js) shows how.
+- A Spoon of [Spoons2](https://github.com/saemeon/Spoons2) has its examples in the comment of its `commandlayer.js`. Its own commands are in the list, and the example runs none of them.
 
 ## Tests
 
@@ -125,6 +132,16 @@ it("says how many lines there are", async () => {
 - What the user does: `kernel.enter({ query })`, `await tick()`, `await host.type(text)`, `await host.pick(label)`, `host.highlight(label)`, `kernel.press("cmd+k")`, `await host.escape()`. In a question, `host.escape()` goes back one level, and `kernel.enter()` after it does not start afresh.
 - What is on the screen: `host.labels()` and `host.view`.
 - Expected values come from hand calculation or a known output, never from the code under test. See each new test fail once on broken code.
+
+### A plugin of your own
+
+A plugin that is not in this repository needs the clone for its test, and not Hammerspoon. `plugin("…")` finds only the shipped ones, so load your file with `require`:
+
+```js
+const { kernel, host, problems } = setup([plugin("workbench"), require("/Users/me/.config/Hammerspoon2/commandlayer/plugins/journal.js")])
+```
+
+Save the test in the folder `tests/` of the clone, and run it alone: `node --test tests/journal.test.js`.
 
 ### Checks on the real Mac
 

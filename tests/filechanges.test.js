@@ -31,7 +31,7 @@ function world(files, answers = {}, options = {}) {
         settings: options.settings,
         services: {
             home: root, expand: (each) => each, userDir: () => path.join(folder, ".own"), open: async (target, how) => { opened.push(`${how?.text ? "text " : ""}${target}`); return { code: 0 } },
-            fs: { exists: fs.existsSync, isDirectory: (each) => fs.existsSync(each) && fs.statSync(each).isDirectory(), list: (each) => fs.existsSync(each) ? fs.readdirSync(each) : [], read: (each) => fs.readFileSync(each, "utf8"), modified: () => 0 },
+            fs: { exists: fs.existsSync, isDirectory: (each) => fs.existsSync(each) && fs.statSync(each).isDirectory(), list: options.list ?? ((each) => fs.existsSync(each) ? fs.readdirSync(each) : []), read: (each) => fs.readFileSync(each, "utf8"), modified: () => 0 },
         },
     })
     const alerts = []
@@ -71,6 +71,14 @@ describe("changing files", () => {
         const made = world(["readme.txt"])
         await made.run("files.rename", { target: made.item("readme.txt"), name: "README.txt" })
         assert.deepEqual(made.there(), ["README.txt"])
+    })
+
+    // The disk of this test does not tell capitals apart, so only the list of the folder is made up.
+    it("replaces no other file whose name differs in its capitals only", async () => {
+        const made = world(["readme.txt"], {}, { list: () => ["README.txt", "readme.txt"] })
+        await made.run("files.rename", { target: made.item("readme.txt"), name: "README.txt" })
+        assert.deepEqual(made.there(), ["readme.txt"])
+        assert.match(made.alerts[0], /has README\.txt already$/)
     })
 
     it("compresses one file and several, and replaces no archive", async () => {

@@ -74,9 +74,10 @@ The words are those of JSON Schema with VS Code's additions. Only `type` is need
 |---|---|
 | `type: "boolean"` | a switch |
 | `type: "string"` | a text field; with `editPresentation: "multilineText"` a larger one |
+| `type: ["string", "array"]` with `isLines: true` | a text field, where a text with several lines is written as a list with one text for each |
 | `type: "string"` with `secret: true` | whether it is set, with buttons to set and remove it. See [Secret settings](#secret-settings) |
 | `type: "number"` or `"integer"` | a number field; with `null` in a list of types it can be empty |
-| `enum` | a menu; `enumItemLabels` name the choices, `enumDescriptions` say what each does |
+| `enum` | a menu; `enumItemLabels` name the choices, `enumDescriptions` say what each does. With `enumPicture(choice, appearance)` the settings window shows each as a picture: return the address of an image for `"light"` or `"dark"`, or `null` |
 | `format: "color-hex"` | a colour field with its opacity |
 | `format: "command"` | a search for a command; the value is its id |
 | `format: "when"` | a text field, with a menu of the context keys |
@@ -138,11 +139,11 @@ How the window works: the plugin `settingswindow` collects what is declared and 
 | `cl.invalidate(source)` | The source's rows changed; an open picker that shows it asks again. Without a name, every source of the plugin. |
 | `cl.executeCommand(id, args)` | Runs a command; resolves with what `run` returned. |
 | `cl.alert(text)`, `cl.log(level, text)` | An alert on screen; a line in the console (`"error"` or `"info"`), with the plugin's name before the text. |
-| `cl.setContext(key, value)` | Sets a context key that has no getter. |
+| `cl.setContext(key, value)` | Sets a context key that has no getter. Set its first value when the plugin loads: a condition of a global key that names an unknown context key is shown as a mistake. |
 | `cl.contextValue(ctx, key)` | A promise of a context key's value, for a `run` that reads a key whose getter takes time. `ctx[key]` gives `undefined` while it is pending. |
 | `cl.theme()` | The theme of the launcher, `{ extends, colors }`: what the plugin with `theme` says, `Amber` without one, and over it the colours of `quickOpen.style` in the words of a theme (`core/theme.js`). It is the same as `view.theme`, so whoever follows it has the colours of the list. Read it when something opens. |
 | `cl.problem(message)` | Reports a mistake in a user's file; shown with the others. |
-| `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getPluginSource()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the user's settings applied. `getPluginSource(name)` gives the text of a plugin's file, or `""`. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (a list of `{ title, hint, met, optional }` for its instant keys, looked up at the call) and the names and titles of its `pickers`, also when the plugin or a picker is off. |
+| `cl.getCommands()`, `cl.getPickers()`, `cl.getSources()`, `cl.getPlugins()`, `cl.getPluginSource()`, `cl.getKeybindings()`, `cl.getRemovedKeybindings()`, `cl.getProblems()`, `cl.isOpen()` | What is registered now. `getCommands` and `getPickers` give the whole declarations (a command's `prefix`, `title`, `when`, `icon`), pickers with the user's settings applied. `getPluginSource(name)` gives the text of a plugin's file, or `""`. `getPlugins` gives each plugin's `name`, `displayName`, `description`, `links`, `requires` (a list of `{ title, hint, met, optional }` for its instant keys, looked up at the call) its `pickers` as `{ name, prefix, title, description }`, and its `categories`, `permissions`, `privacy`, `author`, `version`, `presets` and `files` as declared, also when the plugin or a picker is off. |
 | `cl.getStates()`, `cl.readStates()`, `cl.ensure(clauses)` | Experimental. The context keys with a `command` or a `hint`: `{ key, title, command, args, hint, value, isChanging }`, where `value` is what was read last; reads them all; and makes conditions true, resolving with whether they are. |
 | `cl.getConfiguration()` | Every setting by key, those of plugins that are off too: `{ key, value, modified, type, default, enum, description }`. `modified`: `settings.json` sets it. |
 | `cl.getPresenters()` | What can draw a list: `{ name, plugin, isActive, picture(appearance) }`, `picture` only where the presenter has it. |
@@ -164,8 +165,12 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.exec`, `host.alert`, `host.log`, `host.now()` | As on `cl`. |
 | `host.home`, `host.expand(path)` | The home folder; `~` expanded. |
 | `host.version` | The version of the Spoon. |
+| `host.entryKeys()` | The keys that `init.js` gives the launcher, as a list. It is empty if the key is in the keybindings. |
+| `host.presenter`, `host.presenters` | The chooser of Hammerspoon, and by name what else can draw a list: `richChooser`, `grid` and `keyPanel`. The plugins of the same names bring them as [presenters](#presenter). |
 | `host.fs.read(path)`, `.exists`, `.isDirectory`, `.list`, `.modified` | Files, synchronous. `read` gives `null` for a missing file. A symbolic link is followed. |
 | `host.userDir()`, `host.readUserFile(name)`, `host.writeUserFile(name, text)`, `host.userPath(name)` | The user's folder. `settings.json`, `keybindings.json`, `tasks.json` and `snippets/` are those of the active profile; `userPath` gives the full path. With `""` as a last argument, `readUserFile` and `writeUserFile` use the default profile. |
+| `host.userName(name, profile)` | Where a file is, from the user's folder: `profiles/Work/settings.json`, or `settings.json` if the profile has none of its own. Without `profile` it is the active one. |
+| `host.profiles.list()`, `.current()`, `.has(name, part)`, `.about(name)`, `.set(name)`, `.exists(name)`, `.write(name, file, text)`, `.trash(name)` | The profiles by name; `""` is the default one. `has` says whether one has a file such as `tasks.json` of its own, and `about` gives its `profile.json` as `{ value, error }`. `set` takes effect at the next load. |
 | `host.open(target, { bundle, application, reveal, text })` | `/usr/bin/open`; `target` is a path, a URL or a list. Resolves with `{ code, stdout, stderr }`. |
 | `host.hasProgram(name)` | Whether a program of this name is there, also in Homebrew's folders. It answers at once, so it fits a context key with `instant: true`. |
 | `host.calendar.events(from, to)`, `.remind(title, due)`, `.reminders()`, `.complete(id)` | Events and reminders. Times are in milliseconds. All throw without the permission. |
@@ -181,6 +186,7 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.env(name)`, `host.keyStroke(modifiers, key)`, `host.lockScreen()` | An environment variable of the app; a key pressed in the app that has focus; the lock. |
 | `host.windows.list(source)`, `.focused()` | `{ id, title, app, appId, minimized, frame, screen, display }`; `screen` is the usable area of the window's screen, and `display` its `{ id, name }`. The source `recent` (default) has minimised windows and other Spaces, last used first. `focused` is null for Finder's desktop. |
 | `host.windows.get(id)` | The same for one window as it is now, `null` when it is gone. |
+| `host.windows.isFullScreen(id)` | Whether a window is in full screen. |
 | `host.windows.displays()` | The connected displays as `{ id, name, screen }`. |
 | `host.windows.remember(id, place)`, `.remembered(id)` | Where a window was, for Restore: the last 200, in memory, kept over a reload of the files. |
 | `host.windows.observe()`, `.unobserve()` | Lets `recent` know who gets focus. |
@@ -188,8 +194,8 @@ checks every `hs.*` call against `types/hammerspoon.d.ts`, and gives the tests a
 | `host.heldModifiers()` | The modifier keys that are down now. |
 | `host.windows.focus(id)`, `.close`, `.minimize`, `.unminimize`, `.toggleFullScreen`, `.setFrame(id, frame, seconds)`, `.moveToNextScreen` | By window id. |
 | `host.menus.items(id)`, `.activate(id)`, `.select(id, path)` | An app's menu tree as `{ title, enabled, shortcut, items }`, without separators; `items` blocks while the app answers. |
-| `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. `.texts(name, property)` gives the texts a Spoon holds by name as `{ name, text }`, without `text` for one that a function gives; `.text(name, property, key)` answers like `call` and calls that function. |
-| `host.permissions.list()`, `.request(id)` | What macOS lets Hammerspoon do, as `{ id, title, description, granted }`; no `granted` where macOS does not tell. The title of `accessibility` is the name that this version of macOS gives it. |
+| `host.spoons.list()`, `.run(name, action)`, `.call(name, method, args)` | The loaded Spoons as `{ name, actions: [{ name, message }] }`; `run` and `call` answer `{ found, value, error }`. `.texts(name, property)` gives the texts a Spoon holds by name as `{ name, text }`, without `text` for one that a function gives; `.text(name, property, key)` answers like `call` and calls that function. `.properties()` gives the texts, numbers and switches of each Spoon, and `.setProperty(name, property, value)` changes one. |
+| `host.permissions.list()`, `.granted(id)`, `.request(id)` | What macOS lets Hammerspoon do, as `{ id, title, description, granted }`; no `granted` where macOS does not tell. `granted(id)` answers for one, with `undefined` there. The title of `accessibility` is the name that this version of macOS gives it. |
 | `host.settingsWindow`, `host.welcomeWindow`, `host.formWindow` | A window with a page of `pages/`: `connect(handler)`, `disconnect(handler)`, `open(closed)`, `close()`. The page sends JSON to the handler. |
 | `host.secrets.get(key)`, `.keys()`, `.ask(key, title, description)`, `.askOnce(title, description)`, `.delete(key)` | Secret settings by `<plugin>.<key>`. `get` is a promise, `keys` names those that are set, `ask` shows the dialog and resolves with whether one was saved. `askOnce` shows it for something that is kept nowhere, and resolves with what was typed, or `null`. A plugin uses `cl.secrets`; this is for the kernel and the settings window. |
 | `host.openers(target)` | The apps that open a path or URL as `{ path, name, isDefault }`. |
@@ -222,14 +228,18 @@ Every row is an item. `label` is required.
 | Field | Meaning |
 |---|---|
 | `label`, `description` | The two lines of the row. |
-| `kind`, `id` | What the item is and which one. History is kept under `kind:id`; `key` replaces that. |
+| `kind`, `id` | What the item is and which one. History is kept under `kind:id`; `key` replaces that. Rows without both are told apart by their label, so two with the same label are shown as one. |
 | `command`, `args` | What picking the row runs. The row itself is given to the first argument of the command that takes its kind. |
 | `picker` | A picker that picking the row opens, with the row as its item. |
 | `keywords` | Texts matched beside the label (the first 400 characters in all). The description is never matched. |
 | `icon` | `{ app: bundleId }`, `{ file: path }`, `{ fileType: uti }`, `{ symbol: sfSymbolName }`, `{ path: imageFile }` or `{ font: name, glyph: text }`. |
 | `alwaysShow` | Kept whatever is typed, after the matching rows. |
+| `completion` | What the text typed for its source can be completed to, such as `~/Documents/` for `~/Doc`. Tab does it, if the text begins the same. |
 | `first` | On a row of a `search` source: above the matching rows, for a row the user asked for by its prefix. |
-| `enabled: false` | Shown faded; picking it does nothing. |
+| `enabled: false` | Shown faded; picking it does nothing, and the key of a command does not take it. |
+| `after` | In place of the `after` of its command, for this row. |
+| `mnemonic`, `repeat` | For a presenter with keys: the letter that picks the row, and `true` if a held key picks it again. |
+| `keys` | The first keys of a [key sequence](../configure/keys.md#key-sequences). Picking the row shows what can follow them. |
 | `when` | The row is shown only while the clause holds. |
 | `section` | A heading for this row and those after it with the same one. The sections keep the order the source gives them, and the ranker orders the rows inside one. Ordered by what is typed, the rows have none. A picker's `sections` set it too. The chooser draws no headings and names the section on its first row; another presenter can draw them. |
 | `value` | In a question: the answer, in place of the row. |
@@ -285,9 +295,9 @@ command alone. `plugins/brew.js` is the model.
 | `when` | A clause over the item: `viewItem` is its kind, its fields are keys, item context keys are computed for it. |
 | `pick` | Where the question's rows come from: a source name, a picker name, or a list. Without it, an item argument asks every source whose `kinds` it takes. |
 | `options` | Choices: values, rows, or `(values, ctx) => rows` or a promise of them. `values` holds the answers given before. Use `pick` when a source already has the rows. Rows with the same label and no `key` or `id` are one row, so give rows that can share a name a `key`. |
-| `text: true` | Takes typed text. `validate(text, values)` returns a reason to refuse it. |
+| `text: true` | Takes typed text. `validate(text, values)` returns a reason to refuse it. It has to answer at once: a promise counts as a reason. |
 | `current`, `preferCurrent` | `current` names a context key holding an item or a value. It answers when the command runs by id (a key, a call); with `preferCurrent` also when picked from a list. It marks no row: to mark the option in use, give that row a `description`. |
-| `optional` | Not asked when nothing gives it. |
+| `optional` | Not asked when nothing gives it. So a command picked from a list never asks for a text that is `optional`; `run` gets `undefined`. |
 | `canPickMany` | Takes several items or answers, as in VS Code's quick pick. `run`, `confirm` and the questions after it always get a list, also for one; an `optional` one that is left out stays `undefined`. Without it, the command is not offered for several. An item with `paths`, such as a selection in Finder, is one item of the list: `lib/paths.js` gives all paths. |
 | `title`, `placeholder`, `empty` | The question's prompt, and the text when it has no rows. |
 
@@ -296,12 +306,12 @@ command alone. `plugins/brew.js` is the model.
 | Field | Meaning |
 |---|---|
 | `mode` | `"list"`: asked once for each level with `""`, filtered by the kernel. `"search"`: asked on each keystroke with the text; its rows are shown as given, after the list rows. `"actions"`: asked for the actions of `given.item`, only of the `kinds` it names if it names any; it returns an array, joins no list, and a row may have a `when`. |
-| `rows(query, ctx, signal, given)` | `given` is what is known where the rows are asked for: in a question, the answers before it by name (`given.repository`); in a picker a row opened, that row as `given.item`; else `{}`. Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
+| `rows(query, ctx, signal, given)` | `given` is what is known where the rows are asked for: in a question, the answers before it by name (`given.repository`); in a picker a row opened, that row as `given.item`; else `{}`. Returns rows or a promise of rows. Return an array at once when you can: a promise shows `Searching…` first. Give a call that may hang a time limit of its own: until every source has answered, the list does not look for typing mistakes. `signal.aborted` and `signal.addEventListener("abort", fn)` say the call was cancelled. |
 | `kinds` | The item kinds its rows carry, so a question for that kind asks this source. |
 | `pickers` | The pickers it joins, by name. |
 | `inFirstList` | `true`: it joins the list that the plugins set as `quickOpen.defaultPicker`, whatever its name. |
 | `uses` | Context keys it reads, when it reads them after an `await`. Keys read before are tracked. |
-| `delay` | For `"search"`: the seconds without a keystroke before it is asked. Without it, each keystroke asks and the call before is cancelled through `signal`. |
+| `delay` | For `"search"`: the seconds without a keystroke before it is asked. Without it, each keystroke asks and the call before is cancelled through `signal`. The rows of the text before stay for half a second after it is asked, and go at once when the field is empty. |
 
 ## Picker
 
@@ -311,7 +321,7 @@ The fields a user can set are declared once, in `core/pickers.js`: the schema of
 |---|---|
 | `name`, `title`, `placeholder`, `empty` | Its name, and what the field shows. |
 | `description` | One sentence on what it shows, for the settings window. |
-| `prefix` | Typing it in the first list switches to this picker; a word carries its space (`"recent "`). Shipped plugins declare none but `>`, `?`, `recent ` and `context `: a word takes searches away from the first list, so it is the user's choice. |
+| `prefix` | Typing it in the first list switches to this picker; a word carries its space (`"context "`). Shipped plugins declare none but `>`, `?`, `<` and `context `: a word takes searches away from the first list, so it is the user's choice. |
 | `replaces` | `true` when it takes the place of another plugin's picker with the same name on purpose. |
 | `keywords` | Other words that find the picker in the first list and in the help. |
 | `palette: false` | Only a command opens it: it is in neither the first list nor the help. |
@@ -321,9 +331,9 @@ The fields a user can set are declared once, in `core/pickers.js`: the schema of
 | `without` | What the list leaves out, by name: a source, also one that names this list itself, a command, or a picker its rows lead to. The command keeps its keys and stays in other lists. |
 | `sections` | `[{ source, limit, title, when }]`: with nothing typed, the first rows of each source, then the rest. A section whose `when` does not hold is left out, and its rows are among the rest. |
 | `textCommands: "fallback"` | When nothing matches, offer the commands that take text. |
-| `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
+| `order: "given"` | With nothing typed the rows keep the order the sources give, and use does not move them. Typed text filters and orders by match, and equal matches keep the order given. Without it rows are ordered by match and by use. A question that takes its rows from a picker (`pick`) does not take its `order`. |
 
-`plugins/workbench.js` ships `root` (the default), `commands` (`>`), `recent` (`recent `) and `home`
+`plugins/workbench.js` ships `root` (the default), `commands` (`>`), `recent` (`<`) and `home`
 (a list whose rows lead to other pickers, opened by `workbench.showHome`). A source of things the user used names `recent` in its `pickers`.
 
 A level that is shown again (after a command that stays, after the commands on a row, after a picker
@@ -333,15 +343,19 @@ invalidated or a context key it read resolved meanwhile.
 A picked row runs its `command` or opens its `picker`. A row with neither opens the commands on it,
 when a command takes its kind; otherwise the pick does nothing.
 
-Rows that were selected with `quickOpen.toggleSelection` belong to the level and go with it. They stay while the text changes, and
-they stand in the place of the highlighted row for `quickOpen.showActions`, for a key and for a pick, which then opens the
-commands on them. A command has to take each of them, by its `when` too. A source with the mode `actions` is for one item and is not asked.
+`quickOpen.toggleSelectionMode` begins the selection mode of a list, or ends it and forgets what was selected. In it a pick selects the row or takes it out, and runs nothing. `escape` ends it too.
+In a question with `canPickMany`, it selects the highlighted row and goes on to the next, as `quickOpen.toggleSelection` does. A pick is the answer there: what was selected, or the picked row. A question that takes a `text` has one answer.
+`quickOpen.toggleSelection` selects the highlighted row, goes on to the next, and begins the mode. The context key `isSelecting` is true in it. A presenter with `keysOnly` has no such mode, and a question in it takes one answer.
+
+Selected rows belong to the level and go with it. They stay while the text changes, until a command got them, and
+they stand in the place of the highlighted row for `quickOpen.showActions`, for a key and for return with a modifier, which opens the
+commands on them if it has no command of its own. A command has to take each of them, by its `when` too. A source with the mode `actions` is for one item and is not asked.
 A row can be selected when a command takes several of it, or when the question does. In a command with `current`, several items that
 it cannot take are refused as one is.
 
 The picker's own controls are commands, for keybindings and for rows: `quickOpen` (with `{ picker, query }`),
-`quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.sendText`, `quickOpen.toggleSelection`, `quickOpen.selectNext`,
-`quickOpen.selectPrevious`, `quickOpen.accept` (with `{ index }` the row at that place, counted from 0), `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.showPreviousInput` and
+`quickOpen.back`, `quickOpen.hide`, `quickOpen.showActions`, `quickOpen.sendText`, `quickOpen.toggleSelectionMode`, `quickOpen.toggleSelection`, `quickOpen.selectNext`,
+`quickOpen.selectPrevious`, `quickOpen.accept` (with `{ index }` the row at that place, counted from 0), `quickOpen.acceptInBackground` (picks the row, and the launcher stays), `quickOpen.acceptWithoutHistory` (picks it, and neither the ranker nor `picked` is told), `quickOpen.showRows`, `quickOpen.complete` (Tab's completion), `quickOpen.showPreviousInput` and
 `quickOpen.clearInputHistory`, `quickOpen.resetRanking`. An arrow key bound to one of them is taken from the list only while its `when`
 applies: the kernel names those keys to `host.onListKeys`. While the launcher is open, an entry
 without `global` wins over a `global` entry of the same key. Those that act on the open list work only as a key or from a row: as a step of
@@ -362,8 +376,11 @@ without `global` wins over a `global` entry of the same key. Those that act on t
 | `displayName`, `keysOnly` | Optional: its name for a user, and whether it draws keys only, so it cannot be the launcher's own. |
 | `listsOnly` | Optional: it draws only the lists that name it. Their questions go to the launcher's own presenter, and it is no choice for `quickOpen.presenter`. |
 | `drawsKeys` | Optional: `true` when it draws the key of a row itself, from `keybinding`. |
+| `drawsChecks` | Optional: `true` when it draws a checkbox for each row that has `picked`, and stays open when such a row is picked. Any other one closes itself for a pick, as always, and is shown again. |
+| `drawsHint` | Optional: `true` when it can draw how the text goes on, and then the view has `hint`. |
+| `ownsArrows` | Optional: `true` when the left and right arrow keys go through its rows, so the launcher does not take them. |
 | `drawsFooter`, `onButton(id, index)` | Optional: `true` when it has a line below the rows, and then the view has `footer`. The kernel sets `onButton`; call it with the `id` of a clicked button and the highlighted row. |
-| `picture(style, appearance, theme)` | Optional: how it looks with this style and theme in `"light"` or `"dark"`, as the address of an image. It opens nothing. The settings window shows it on Appearance and on the page of its plugin. |
+| `picture(style, appearance, theme)` | Optional: how it looks with this style and theme in `"light"` or `"dark"`, as the address of an image, such as an SVG. It opens nothing. The settings window shows it on Appearance and on the page of its plugin. |
 | `isAvailable()` | Optional: whether it can draw now, asked before each list. While it says no, the launcher's own presenter draws. |
 | `style()` | Optional: its own settings, put over `quickOpen.style` in the view. |
 
@@ -377,6 +394,7 @@ without `global` wins over a `global` entry of the same key. Those that act on t
 | `screen` | The setting `quickOpen.screen`, when it is not the default. |
 | `style` | The setting `quickOpen.style` without its mistakes, when it says something: colours as `#RRGGBB` or `#RRGGBBAA`, sizes in points (`core/style.js`). A presenter draws what it can of it. |
 | `delay` | Draw after so many seconds, but take the keys at once. |
+| `hint(index)` | For a presenter with `drawsHint`: the whole text that `tab` makes of the one in the field while that row is highlighted, or `null`. |
 | `footer(index)` | `{ text, buttons: [{ id, label, keys }] }` for the line below the rows while that row is highlighted: the name of the list or how many rows are selected, what `return` does, and the key for the commands on the row. The keys are only to be drawn, as the kernel has them already. |
 | `over` | For the commands on a row: the view they belong to, with that row in `selected`. A presenter that can leaves it on the screen and draws the commands small above it. It is still a level of its own: `escape` goes back to the list through `show`. |
 
@@ -388,7 +406,7 @@ A row of a view has these fields:
 | `kind`, `id` | When the row has them. |
 | `section` | Its heading, drawn where it changes. |
 | `positions` | The places in `label` of the letters that the text matched. |
-| `picked` | `true` for a selected row, which has a ✓ in its description too. |
+| `picked` | Only in the selection mode: `true` for a selected row, `false` for another. Without `drawsChecks` a selected row has a ✓ in its description. |
 | `keybinding` | The signs of its key, such as `["⇧", "⌘", "P"]`, for a presenter with `drawsKeys`. For another one the key is in the description. |
 | `mnemonic`, `repeat` | The letter that picks the row, and whether a held key picks it again. For a presenter with keys. |
 | `next` | What a pick does when it does not close the launcher: `"level"` leads to more rows, `"stay"` keeps these. |
@@ -431,7 +449,7 @@ fails is shown as a problem. It is not asked about an untyped list with `order: 
 A getter is `(ctx) => value` or a promise of one, computed at most once per open and only
 when read. With `when`, it is computed only while the clause holds. With `item: true` the
 getter is `(ctx, item) => value`, computed per item for a clause about a row. Keys the kernel
-sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `isCompact`, `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
+sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `hasCompletion` (Tab can complete the text), `isCompact`, `isActions` (the list is the actions of a row), `isSelecting` (each row has a checkbox), `config.<plugin>.<key>`. Keys of `plugins/apps.js`:
 `frontmostApp` (an app item), `frontmostAppID`, `frontmostAppName`, and the item key `appRunning`.
 
 A getter that returns a promise gives `undefined` to another getter that reads it through
@@ -459,7 +477,7 @@ and the value could run. `fillWhole` is for a text that is of no use half filled
 each; a question that is left runs nothing. A plugin asks in the middle of its work the same way:
 `cl.executeCommand("quickOpen.input", { placeholder, options, value })` resolves with the answer, or
 with undefined. `options` may be a function that gives them later. Without `options` it takes a text, and `value` is the one that stands in the field at first. Asked while a list stays open (`after: "stay"`, `shift+return`), it stands over the
-list, and the list comes back.
+list, and the list comes back. While another command asks, it waits until that one has its answers.
 
 ### Several commands
 
@@ -534,6 +552,15 @@ Live rows, in one place:
 `lib/panel.js` can be called too, by a plugin that changes what comes out:
 `panel(cl, { name, ...the fields above })` returns `{ commands, sources, pickers, changed }`, and
 `panel.toggle({ … })` and its like write the `type`.
+
+## Unlike in VS Code
+
+Most names are those of VS Code and mean the same. These differ:
+
+- `when` on a command decides only whether it is offered. A key or a call still runs it. In VS Code this is `enablement`, and it stops a key too.
+- `description` of a row is its second line. In VS Code that is `detail`, and `description` stands beside the label.
+- `validate` has to answer at once. `validateInput` of VS Code may return a promise.
+- `quickOpen.preserveInput` is a number of seconds. In VS Code it is on or off.
 
 ## Tests
 

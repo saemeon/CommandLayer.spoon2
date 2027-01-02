@@ -17,6 +17,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.2 (2027-01-02): Copying says "Copied".
  * - 0.1.1 (2027-01-02): When macOS does not allow it, a row in Tabs, Bookmarks or History opens the right page of System Settings.
  *
  * ## For keys and plugins of your own
@@ -468,7 +469,7 @@ function plugin(cl) {
     const page = { kind: ["tab", "url"], pick: ["browser.tabs", "browser.bookmarks"], current: "activeTab", preferCurrent: true, canPickMany: true, placeholder: "Which page" }
 
     return {
-        name: "browser", displayName: "Browser", version: "0.1.1",
+        name: "browser", displayName: "Browser", version: "0.1.2",
         description: "Finds open tabs, bookmarks and history, opens web addresses you type and searches the web. Tabs: Safari and Chromium browsers, such as Chrome, Edge and Arc. Bookmarks and history: Chromium browsers only, and Hammerspoon needs Full Disk Access.",
         categories: ["Web"],
         permissions: { Automation: "of the browser, for its tabs", "Full Disk Access": "for bookmarks and history" },
@@ -501,10 +502,10 @@ function plugin(cl) {
                 },
             },
             { id: "browser.open", title: "Open in Browser", category: "Browser", icon: { symbol: "globe" }, args: { page: { ...page, current: undefined, preferCurrent: false } }, run: async ({ page: pages, ...more }) => { for (const page of pages) await openPage({ ...more, page }) } },
-            { id: "browser.copyUrl", title: "Copy URL", category: "Browser", icon: { symbol: "link" }, args: { page }, run: ({ page: pages }) => cl.host.clipboard.write(pages.map(({ url }) => url).join("\n")) },
+            { id: "browser.copyUrl", title: "Copy URL", category: "Browser", icon: { symbol: "link" }, args: { page }, run: ({ page: pages }) => cl.executeCommand("system.copy", { text: pages.map(({ url }) => url).join("\n") }) },
             {
                 id: "browser.copyMarkdownLink", title: "Copy as Markdown Link", category: "Browser", icon: { symbol: "link" }, args: { page },
-                run: ({ page: pages }) => cl.host.clipboard.write(pages.map(({ label, url }) => `[${label.replace(/[[\]]/g, "\\$&")}](${url})`).join("\n")),
+                run: ({ page: pages }) => cl.executeCommand("system.copy", { text: pages.map(({ label, url }) => `[${label.replace(/[[\]]/g, "\\$&")}](${url})`).join("\n") }),
             },
             {
                 id: "browser.searchWeb", title: "Search the Web for ${query}", category: "Browser", icon: { symbol: "magnifyingglass" }, args: { query: { text: true, placeholder: "Search the web" } },

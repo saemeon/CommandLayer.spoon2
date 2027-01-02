@@ -40,9 +40,9 @@ module.exports = (host) => ({
         write: (text) => hs.pasteboard.writeString(text),
         // With the marker of nspasteboard.org that password managers set, so that clipboard histories leave it out.
         writePrivate: (text) => hs.pasteboard.writeObjects({ "public.utf8-plain-text": text, "org.nspasteboard.ConcealedType": "" }),
-        // A private text for one paste. Gives what puts the copy from before back, unless something else was copied since.
-        lend(text) {
-            const before = hs.pasteboard.readItems()
+        // A private text for a while. Gives what ends it, unless something else was copied since: the copy from before is back, or nothing is there.
+        lend(text, { isPutBack = true } = {}) {
+            const before = isPutBack ? hs.pasteboard.readItems() : []
             hs.pasteboard.writeObjects({ "public.utf8-plain-text": text, "org.nspasteboard.ConcealedType": "" })
             const count = hs.pasteboard.changeCount
             return () => {

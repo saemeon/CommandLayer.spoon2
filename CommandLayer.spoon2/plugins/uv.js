@@ -8,7 +8,7 @@
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `uvTool`, `uvPython`, `pythonPackage`.
- * - `uv.upgradeTool`, `uv.uninstallTool` with `{ tool }`, `uv.upgradeAllTools`, `uv.installTool`, `uv.uninstallPython`, `uv.showPackages` with `{ place }` (a project, a folder or a Python).
+ * - `uv.upgradeTool` and `uv.uninstallTool` with `{ tool }`, `uv.installTool` with `{ query }`, `uv.uninstallPython` with `{ python }`, `uv.showPackages` with `{ place }` (a project, a folder or a Python), and `uv.upgradeAllTools`.
  */
 
 // The tools and Pythons that uv keeps, and the packages of a Python environment. What changes

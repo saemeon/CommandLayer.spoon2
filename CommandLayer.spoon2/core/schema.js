@@ -13,6 +13,7 @@ const when = require("./when.js")
  * @property {any[]} [enum]
  * @property {string[]} [enumItemLabels] A name for each choice
  * @property {string[]} [enumDescriptions] What each choice does
+ * @property {(choice: any, appearance: "light" | "dark") => string | null} [enumPicture] How a choice looks, as the address of an image, for the settings window. Null when there is none
  * @property {string} [format]
  * @property {string} [pattern]
  * @property {string} [patternErrorMessage]

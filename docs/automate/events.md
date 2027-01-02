@@ -1,6 +1,6 @@
 # Events and scripts
 
-You can run a command of the launcher from Apple's Shortcuts, a script or another Spoon, or when something happens on your Mac. For a terminal or a coding agent, see [Command line and agents](command-line.md).
+You can run a command of the launcher from Apple's Shortcuts, a script or another Spoon, or when something happens on your Mac. For a terminal or a coding agent, see [Command line](command-line.md).
 
 ## Before you start
 
@@ -27,7 +27,7 @@ The arguments are `{"arrangement":"Desk"}`, encoded as an address needs it.
 Only the commands in the list `urlhandler.commands` run. To allow one:
 
 1. Switch on the plugin URL Handler, which is [off by default](../extensions/spoons.md#switch-a-plugin-on-or-off).
-2. Press `cmd+k` on a command and pick `Copy Link`. If the command is not allowed yet, the launcher asks, and adds it to the list `urlhandler.commands`.
+2. Press `cmd+k` on a command and pick `Copy Link`. If the command is not allowed yet, the launcher asks, and adds it to the list `urlhandler.commands`. For a command that runs what its arguments say there is no link: make a [task](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) of it, and copy the link of the task.
 
 ## Commands on an event
 

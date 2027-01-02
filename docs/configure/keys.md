@@ -11,13 +11,15 @@ You can also write keys into `keybindings.json`. `Open Keyboard Shortcuts (JSON)
 
 | Field | What it is |
 |---|---|
-| `key` | The key, such as `ctrl+alt+w`. The return key is `enter` |
+| `key` | The key, such as `ctrl+alt+w`. The return key is `enter`; alone it runs the highlighted row, so it needs a modifier |
 | `command` | The id of the command. The page Keybindings of the settings window shows it. A `-` before it takes a default key away |
 | `args` | What the command needs to know, such as which list to open |
 | `global` | `true`: the key works in every app. Without it, only while the launcher is open |
 | `when` | A condition. The key runs the command only while it is true |
 
 Spotlight also uses `cmd+space`. Switch off "Show Spotlight search" first, in System Settings, Keyboard, Keyboard Shortcuts.
+
+An entry with a mistake, such as a field that is not in this table, is left out, and a message says what is wrong. `systemWide` of VS Code is called `global` here.
 
 If several entries have the same key, the last one whose condition is true runs.
 
@@ -34,7 +36,7 @@ The first key opens the list of windows. The second opens your tabs, and only wo
 
 A global key is taken from every app, also where its condition is false. It does nothing there, so choose one that no other app needs.
 
-A condition compares **context keys**: facts that the launcher knows, such as `frontmostAppName`, the name of the app in front. Other common ones are `frontmostAppID`, `viewItem` (the kind of the highlighted row) and `hasQuery` (something is typed). `Inspect Context Keys` lists them all with their value now. Conditions are written as in VS Code, with `==`, `!=`, `=~ /pattern/`, `<`, `>`, `in`, `!`, `&&`, `||` and parentheses.
+A condition compares [**context keys**](../use/how-it-works.md#the-parts): facts that the launcher knows, such as `frontmostAppName`, the name of the app in front. Other common ones are `frontmostAppID`, `viewItem` (the [kind](../use/how-it-works.md#the-parts) of the highlighted row, such as `app` or `file`) and `hasQuery` (something is typed). `Inspect Context Keys` lists them all with their value now. Conditions are written as in VS Code, with `==`, `!=`, `=~ /pattern/`, `<`, `>`, `in`, `!`, `&&`, `||` and parentheses. `===` and `!==` mean the same as `==` and `!=`.
 
 ## Keys in the open launcher
 
@@ -47,11 +49,27 @@ While the launcher is open, a key gives its command the highlighted row. If the 
 { "key": "shift+enter", "command": "-quickOpen.acceptInBackground" }
 ```
 
-`cmd+1` to `cmd+9` run one of the first nine rows, counted from the top of the list. `"quickOpen.showRowKeys": true` shows these keys on the rows. To give one of them another use, bind it in your file. This runs the tenth row with `cmd+0`:
+`cmd+1` to `cmd+9`, and `cmd+0`, pick one of the first ten rows, counted from the top of the list. The rows show these keys; `"quickOpen.showRowKeys": false` hides them. To give one of them another use, bind it in your file. This lists files with `cmd+0`:
 
 ```json
-{ "key": "cmd+0", "command": "quickOpen.accept", "args": { "index": 9 } }
+{ "key": "cmd+0", "command": "quickOpen", "args": { "picker": "files" } }
 ```
+
+Most keys that edit your text, such as `delete`, stay with the search field. Four can also have a command, which they run only when the field has no use for them:
+
+| Key | Runs its command |
+|---|---|
+| `space`, `backspace` | In the empty field |
+| `right` | With the cursor at the end of the text |
+| `left` | With the cursor at the start of the text |
+
+This lists files with a space, as Alfred does:
+
+```json
+{ "key": "space", "command": "quickOpen", "args": { "picker": "files" }, "when": "activePicker == 'root'" }
+```
+
+These four need [the permission to control other apps](../start/install.md#permissions). They cannot have `"global": true`. If grey letters follow your text, the right arrow adds them, as `tab` does. To get it back for the text only, write `{ "key": "right", "command": "-quickOpen.showActions" }`.
 
 `quickOpen.acceptWithoutHistory` runs the row without remembering that you used it. It has no key by default.
 
@@ -101,13 +119,13 @@ This key copies the path of the file in the window in front, and in Finder the p
 
 ## Key sequences
 
-A key in `keybindings.json` can be followed by letters or digits. It needs `"global": true`. After the first key, tiles show the keys that can follow. They need the Spoon [KeyPanel](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html):
+A key in `keybindings.json` can be followed by single letters or digits, without modifiers. It needs `"global": true`. After the first key, tiles show the keys that can follow. They need the Spoon [KeyPanel](https://saemeon.github.io/CommandLayer.spoon2/plugin-keypanel.html):
 
 ```json
 { "key": "ctrl+alt+k h", "command": "workbench.showHome", "global": true },
 { "key": "ctrl+alt+k m p", "command": "media.playPause", "global": true },
 { "key": "ctrl+alt+k m n", "command": "media.nextTrack", "global": true },
-{ "key": "ctrl+alt+k r", "command": "quickOpen", "args": { "query": "recent " }, "global": true }
+{ "key": "ctrl+alt+k r", "command": "quickOpen", "args": { "query": "<" }, "global": true }
 ```
 
 The tiles appear after 0.2 seconds (`quickOpen.guideDelay`); the keys work before that. A group of keys gets a name in `settings.json`:

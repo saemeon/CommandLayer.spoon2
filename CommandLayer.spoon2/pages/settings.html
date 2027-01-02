@@ -63,7 +63,8 @@ table.presets td, table.presets th { padding-left: 6px; padding-right: 6px; }
 table.presets td:not(:first-child) { color: var(--soft); }
 details { margin: 10px 0 14px; }
 summary { cursor: default; padding-left: 17px; }
-details > p, details > pre { padding-left: 17px; }
+details > p, details > pre, .changelog { padding-left: 17px; }
+.changelog { max-width: 650px; margin-bottom: 24px; }
 nav { overflow: auto; border-right: 1px solid var(--line); padding: 8px; }
 nav button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 6px 10px; border-radius: 6px; text-align: left; }
 nav button[aria-current=true] { background: var(--accent); color: white; }
@@ -135,6 +136,13 @@ body:has(aside:not([hidden])) header { grid-column: 1 / 4; }
     aside img { max-height: 30vh; }
     body:has(aside:not([hidden])) main { grid-area: 3 / 2; }
 }
+/* The choices of a setting as pictures. */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+.gallery button { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 2px solid transparent; border-radius: 9px; background: none; color: inherit; font-size: 12px; text-align: center; cursor: pointer; }
+.gallery button:hover { border-color: var(--line); }
+.gallery button[aria-pressed=true] { border-color: var(--accent); font-weight: 600; }
+.gallery img { display: block; width: 100%; aspect-ratio: 302 / 144; object-fit: contain; }
+.gallery + button { margin-top: 8px; }
 .inset { margin: 14px 14px 0 17px; max-width: 650px; }
 .title label { display: flex; gap: 6px; }
 p.about { margin: 0 0 12px; font-size: 14px; }
@@ -194,6 +202,15 @@ let searched = ""
 const pictures = {}
 let drawnPictures = new Set()
 let pictureFor = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+
+// The pictures of choices, such as themes. The one from before stays until the new one is there, as it can depend on another setting.
+const choicePictures = {}
+let drawnChoices = new Set()
+// The form of each picture, so that the page does not jump while they load.
+const choiceForms = {}
+let drawnChoice = Promise.resolve()
+const FEW = 6
+const openGalleries = new Set()
 
 // Every text comes in as text, never as HTML: titles come from plugins and files.
 function el(tag, props = {}, ...children) {
@@ -270,6 +287,7 @@ window.refresh = async function refresh() {
     found = {}
     read = new Set()
     drawnPictures = new Set()
+    drawnChoices = new Set()
     say(unreadable())
     openAsked()
     draw()
@@ -358,6 +376,43 @@ function pictureOf(presenter) {
     const other = pictureFor === "dark" ? "light" : "dark"
     return [el("img", { src: pictures[id], alt: `The launcher in ${pictureFor} mode` }),
         el("button", { className: "plain", onclick: () => { pictureFor = other; draw() } }, `Show ${words(other)} Mode`)]
+}
+
+// Puts the picture of a choice into its place, one after the other, since the first one of a theme reads its file.
+function paintChoice(image, key, choice) {
+    const id = JSON.stringify([key, choice, pictureFor])
+    const show = () => { if (choicePictures[id] && image.src !== choicePictures[id]) image.src = choicePictures[id]; image.hidden = !choicePictures[id] }
+    if (choiceForms[id]) image.style.aspectRatio = choiceForms[id]
+    image.onload = () => { image.style.aspectRatio = choiceForms[id] = `${image.naturalWidth} / ${image.naturalHeight}` }
+    if (id in choicePictures) show()
+    if (drawnChoices.has(id)) return
+    const appearance = pictureFor
+    drawnChoice = drawnChoice.then(async () => {
+        // The page was drawn anew meanwhile, and has asked again.
+        if (!image.isConnected) return
+        const drawn = drawnChoices
+        if (!drawn.has(id)) {
+            choicePictures[id] = (await ask({ do: "choice", key, choice, appearance })).picture
+            drawn.add(id)
+        }
+        show()
+    }).catch(() => {})
+}
+
+/** The choices that are shown at first: the first ones, and always the chosen one. */
+const fewOf = (values, value) => { const first = values.slice(0, FEW); return first.includes(value) || !values.includes(value) ? first : [...first.slice(0, -1), value] }
+
+// The choices of a setting as pictures; a click chooses one.
+function galleryOf({ key, value, enum: values, enumItemLabels: labels, enumDescriptions: about }, set) {
+    const isOpen = openGalleries.has(key) || values.length <= FEW
+    const tiles = (isOpen ? values : fewOf(values, value)).map((choice) => {
+        const at = values.indexOf(choice)
+        const image = el("img", { alt: "", hidden: true })
+        paintChoice(image, key, choice)
+        return el("button", { ariaPressed: String(choice === value), title: about?.[at] ?? "", ariaLabel: `${key}: ${choice}`, onclick: () => set(choice) }, image, labels?.[at] || String(choice))
+    })
+    return [el("div", { className: "gallery" }, ...tiles),
+        isOpen ? null : el("button", { className: "plain", onclick: () => { openGalleries.add(key); draw() } }, `Show All ${values.length}`)]
 }
 
 const row = (label, note, ...controls) => el("div", { className: "row" }, el("div", { className: "grow" }, label, note ? el("small", {}, note) : null), ...controls)
@@ -722,6 +777,7 @@ function controlOf(setting, set) {
     if (setting.secret) return secretControl(setting)
     if (setting.isReadOnly) return inFile(setting)
     if (setting.type === "boolean") return el("input", { type: "checkbox", checked: setting.value, onchange: (event) => set(event.target.checked), ...label })
+    if (setting.hasPictures) return el("div", {}, choiceControl(setting, set, label), ...galleryOf(setting, set))
     if (setting.enum) return choiceControl(setting, set, label)
     if (setting.format === "color-hex") return colorControl(setting, set)
     if (isNumber(setting)) return el("input", { type: "number", step: setting.multipleOf ?? ([setting.type].flat().includes("integer") ? 1 : "any"), min: setting.minimum ?? setting.exclusiveMinimum ?? "", placeholder: setting.default ?? "", value: setting.value ?? "", onchange: (event) => set(event.target.value === "" ? null : Number(event.target.value)), ...label })
@@ -942,13 +998,12 @@ function markdown(plugin, text) {
     })
 }
 const openTexts = new Set()
-function textsOf(plugin) {
+function setupOf(plugin) {
     loadText(plugin)
-    return Object.entries({ "Before You Start": texts[plugin]?.setup, Changelog: texts[plugin]?.changelog }).filter(([, text]) => text).map(([title, text]) => {
-        const id = `${plugin} ${title}`
-        return el("details", { open: openTexts.has(id), ontoggle: (event) => { openTexts[event.target.open ? "add" : "delete"](id) } }, el("summary", {}, title), ...markdown(plugin, text))
-    })
+    const text = texts[plugin]?.setup
+    return text ? [el("details", { open: openTexts.has(plugin), ontoggle: (event) => { openTexts[event.target.open ? "add" : "delete"](plugin) } }, el("summary", {}, "Before You Start"), ...markdown(plugin, text))] : []
 }
+const changelogOf = (plugin) => texts[plugin]?.changelog ? [el("h3", {}, "Changelog"), el("div", { className: "changelog" }, ...markdown(plugin, texts[plugin].changelog))] : []
 
 // Both are texts that the plugin may leave out.
 const versionOf = (about) => [about?.version && `Version ${about.version}`, about?.author && `by ${about.author}`].filter(Boolean).join(" · ")
@@ -962,12 +1017,13 @@ function pluginPage(group) {
         ...(versionOf(about) ? [el("p", { className: "about" }, versionOf(about))] : []),
         ...(about?.requires ?? []).map((each) => requirement(about, each)),
         ...Object.entries(about?.permissions ?? {}).map(([name, what]) => el("p", { className: "about" }, "Needs ", el("b", {}, name), ` ${what}`)),
-        ...(about?.privacy ? [el("p", { className: "about" }, el("b", {}, "What leaves this Mac: "), about.privacy.replace(/`/g, ""))] : []), ...(about ? textsOf(about.name) : [])),
+        ...(about?.privacy ? [el("p", { className: "about" }, el("b", {}, "What leaves this Mac: "), about.privacy.replace(/`/g, ""))] : []), ...(about ? setupOf(about.name) : [])),
         ...group.items.filter((item) => item.key !== toggle?.key && item.key !== THINGS[group.id]?.off).map(settingItem),
         ...(lists.length ? [el("h3", {}, "Lists"), el("div", { className: "card" }, ...lists.map((list) => row(list.title || list.name, list.description,
             ...(list.keys ?? []).filter((key) => !key.removed).map((key) => el("kbd", {}, key.key)), el("button", { className: "plain", ariaLabel: `Configure ${list.name}`, onclick: () => show(`list:${list.name}`) }, "Configure…"), listSwitch(list))))] : []),
         ...commandsOf(state.keybindings.filter((each) => each.plugin === group.id && each.what.command && !(THINGS[group.id] && each.what.args))),
-        ...(THINGS[group.id] && !group.off ? thingsOf(THINGS[group.id]) : []), ...presetsFor(group)]
+        ...(THINGS[group.id] && !group.off ? thingsOf(THINGS[group.id]) : []), ...presetsFor(group),
+        ...(about ? changelogOf(about.name) : [])]
 }
 // Few people set these, so they are folded above the keys.
 let guideOpen = false

@@ -41,7 +41,7 @@ Keys while the launcher is open, most of them as in VS Code:
 - `cmd+p`: files
 - `cmd+r`: what is recent
 - `cmd+k`: what you can do with the highlighted row
-- `tab`: select several rows
+- `cmd+shift+s`: select several rows
 - `?`: all lists. Type the name of a list and press `return` to open it, such as `tabs`.
 
 [All keys of the open launcher](docs/use/search.md#keys)
@@ -69,7 +69,8 @@ Keys while the launcher is open, most of them as in VS Code:
 - [Rewrite](https://saemeon.github.io/CommandLayer.spoon2/plugin-rewrite.html) and [Translate](https://saemeon.github.io/CommandLayer.spoon2/plugin-translate.html): the selected text, on this Mac
 - [Git](https://saemeon.github.io/CommandLayer.spoon2/plugin-git.html), [GitHub](https://saemeon.github.io/CommandLayer.spoon2/plugin-github.html) and [VS Code](https://saemeon.github.io/CommandLayer.spoon2/plugin-vscode.html): branches, pull requests, projects
 - [AI](https://saemeon.github.io/CommandLayer.spoon2/plugin-ai.html): ask Claude, ChatGPT, Gemini or Perplexity about a text
-- [Shell Commands](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html) and [Quicklinks](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html): your own command lines and links
+- [Tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html), [Snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) and [Quicklinks](https://saemeon.github.io/CommandLayer.spoon2/plugin-quicklinks.html): your own commands, texts and links
+- [Secrets](https://saemeon.github.io/CommandLayer.spoon2/plugin-secrets.html): copy a password or a token from the Keychain or your password manager
 
 [All plugins, by topic](https://saemeon.github.io/CommandLayer.spoon2/extensions.html). Some need their tool, an account or [a Spoon](docs/extensions/spoons.md#load-a-spoon), and say so. A few are off by default. You can switch each one on or off.
 
@@ -85,20 +86,22 @@ Keys while the launcher is open, most of them as in VS Code:
 <details>
 <summary><b>Configure</b> its look, the order of the rows, the keys and every list.</summary>
 
-- **Settings**: change everything in a window (`Open Settings`), or directly in the files (`settings.json`, `keybindings.json`). Both are the same settings, and the files fit into your dotfiles.
+- **Settings**: change everything in a window (`Open Settings`), or directly in the files (`settings.json`, `keybindings.json`). Both are the same settings, and the files fit into your dotfiles. [Profiles](docs/configure/settings.md#profiles) keep several sets, such as one for work.
 - **Look**: choose a [layout and a theme](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), also one of VS Code, and set your own colours.
 - **Order**: rank the rows by [how well they match, and by what you used last or most](docs/configure/search.md). A plugin can bring its own ranking.
 - **Keys and lists**: give any command [a key](docs/configure/keys.md), and choose [what each list shows](docs/configure/lists.md) and its prefix.
 
-![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](assets/settings.png)
+![The settings window: the pages at the left, the layouts of the list as pictures, and the launcher as it is set now at the right](assets/settings.png)
 
 </details>
 
-![The same list in two themes: Amber in dark, and Violet in light](assets/themes.png)
+| Amber, dark | Violet, light |
+|---|---|
+| <img src="assets/theme-amber.svg" alt="A list of projects and tabs in the theme Amber in dark mode, with an orange highlight"> | <img src="assets/theme-violet.svg" alt="The same list in the theme Violet in light mode, with a violet highlight"> |
 
 A list can also be [a grid](docs/configure/lists.md#a-grid), for what you find by its picture. It needs the Spoon RichChooser:
 
-<img src="assets/grid.png" alt="The list of icons as a grid: tiles with an icon and its name, six in a row, below the search field" width="560">
+<img src="assets/grid.svg" alt="The list of icons as a grid: tiles with an icon and its name, six in a row, below the search field" width="560">
 
 [Spoons2](https://github.com/saemeon/Spoons2) has Spoons that go well with the launcher: a list with themes, voice input, timers, screen effects and more. Each works without the launcher too.
 
@@ -134,13 +137,13 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 
 ## Documentation
 
-The [website](https://saemeon.github.io/CommandLayer.spoon2/) has all of it, with a search for extensions. The same pages on GitHub:
+The [website](https://saemeon.github.io/CommandLayer.spoon2/) has all of it, with a search. The same pages on GitHub:
 
-- **Get started:** [install and permissions](docs/start/install.md)
+- **Get started:** [install and permissions](docs/start/install.md), [something does not work](docs/start/problems.md)
 - **Use:** [search and lists](docs/use/search.md), [commands on a row](docs/use/actions.md), [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html), [how it works](docs/use/how-it-works.md)
 - **Extensions:** [all extensions](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), [add extensions](docs/extensions/spoons.md)
 - **Configure:** [settings window and files](docs/configure/settings.md), [keys](docs/configure/keys.md), [lists](docs/configure/lists.md), [search and ranking](docs/configure/search.md), [look](docs/configure/look.md), [your own entries](docs/configure/entries.md), [what a command requires](docs/configure/requirements.md)
-- **Automate:** [events and scripts](docs/automate/events.md), [command line and agents](docs/automate/command-line.md)
+- **Automate:** [events and scripts](docs/automate/events.md), [command line and agents](docs/automate/command-line.md), [for AI agents](docs/automate/agents.md)
 - **Write your own:** [a plugin](docs/write/plugin.md), [more for your plugin](docs/write/more.md), [a Spoon](docs/write/spoon.md), [every field](docs/write/reference.md), [contributing](docs/write/contributing.md)
 - **Reference:** [the settings of the launcher](https://saemeon.github.io/CommandLayer.spoon2/reference.html), each with its default
 

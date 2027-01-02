@@ -6,6 +6,10 @@
  * press down
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): When Claude Code cannot list its sessions, a row says why.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `claudeSession` (with `path`, `app`).
@@ -19,6 +23,7 @@
 "use strict"
 
 const { askCommand } = require("../lib/ask.js")
+const { failedRow } = require("../lib/failed.js")
 
 // Of a link's text the app keeps this many characters.
 const LINK_MAX = 14000
@@ -64,9 +69,12 @@ function plugin(cl) {
 
     async function sessionRows() {
         const [listed, processes] = await Promise.all([cl.exec("claude", ["agents", "--json"]), cl.exec("/bin/ps", ["-axo", "pid=,ppid=,comm="])])
-        if (listed.code !== 0) return []
+        if (listed.code !== 0) return [failedRow("The sessions could not be read", listed)]
         const order = Object.keys(STATES)
-        const sessions = JSON.parse(listed.stdout).filter((session) => typeof session?.sessionId === "string")
+        let all
+        // An older version prints no JSON, and runs something else.
+        try { all = JSON.parse(listed.stdout) } catch { return [failedRow("The sessions could not be read", listed)] }
+        const sessions = all.filter((session) => typeof session?.sessionId === "string")
         const apps = appsOf(processes.stdout, sessions.map((session) => session.pid))
         const rank = ({ status }) => order.indexOf(status) === -1 ? 0 : order.indexOf(status)
         return sessions.sort((a, b) => rank(a) - rank(b) || (b.startedAt ?? 0) - (a.startedAt ?? 0)).map(({ sessionId, name, cwd = "", status, pid, kind }) => {
@@ -89,7 +97,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "claude", displayName: "Claude", version: "0.1.0",
+        name: "claude", displayName: "Claude", version: "0.1.1",
         description: "Asks Claude what you type, or what AI asks about a selected text: the question opens in Claude's app, or in a terminal with Claude Code. Lists the running sessions of Claude Code and goes to one, or starts a new one in a folder.",
         categories: ["AI"],
         privacy: "Your question goes to Anthropic, through Claude's app or Claude Code.",

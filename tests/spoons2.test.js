@@ -146,10 +146,74 @@ describe("the Spoons of Spoons2 in the launcher", { skip }, () => {
 
     it("has the methods that the launcher calls by name", () => {
         const voice = fs.readFileSync(path.join(__dirname, "..", "CommandLayer.spoon2", "plugins", "voice.js"), "utf8")
-        const called = { KeyPanel: ["create"], RichChooser: ["create", "themes", "picture"], VoiceInput: [...new Set([...voice.matchAll(/\bask\("(\w+)"/g)].map(([, method]) => method))] }
+        const called = { KeyPanel: ["create"], RichChooser: ["create", "themes", "svg"], VoiceInput: [...new Set([...voice.matchAll(/\bask\("(\w+)"/g)].map(([, method]) => method))] }
         assert.ok(called.VoiceInput.includes("listen"))
         for (const [name, methods] of Object.entries(called)) for (const method of methods) assert.equal(typeof spoons[name][method], "function", `${name}.${method}()`)
         // It throws for a colour in the layout and a size in the theme.
         for (const theme of ["Amber", "Violet", "Graphite"]) spoons.KeyPanel.create({ rows: [], layout: { extends: "tiles", borderWidth: 4, radius: 20 }, theme: themeOf({ dark: theme, light: "Amber" }, COLORS) })
+    })
+})
+
+const FAKE = path.join(FOLDER, "tests/richchooser/fake-hs.js")
+
+describe("the list of the real RichChooser", { skip: skip || (fs.existsSync(FAKE) ? false : `no ${FAKE}`) }, () => {
+    it("draws a small picture of each of its own themes, in light and dark, and of each layout", () => {
+        require(FAKE).install()
+        try {
+            const spoon = require(path.join(FOLDER, "RichChooser.spoon2/init.js"))
+            const { version } = JSON.parse(fs.readFileSync(path.join(FOLDER, "RichChooser.spoon2/spoon.json"), "utf8"))
+            Object.assign(/** @type {any} */ (globalThis).hs, { spoons: { RichChooser: Object.assign(spoon, { version }) } })
+            const presenter = require("../CommandLayer.spoon2/host/richchooser.js").create({ imageOf: () => null, createPane: () => ({ show() {} }) })
+            const pictures = ["Amber", "Violet", "Graphite"].flatMap((theme) => ["light", "dark"].map((appearance) => decodeURIComponent(presenter.pictureOfTheme(theme, appearance))))
+            assert.equal(new Set(pictures).size, 6)
+            assert.ok(pictures.every((svg) => svg.includes(">afari<") && svg.includes('viewBox="0 0 302 144"') && !svg.includes('class="caret"')), pictures[0])
+            // The icons of the Mac are seen in Hammerspoon only.
+            const { svg } = spoon
+            spoon.svg = (options) => svg({ ...options, realIcons: false })
+            const layouts = presenter.layouts().map((name) => decodeURIComponent(presenter.pictureOfLayout(name, "dark", "Amber")))
+            assert.equal(new Set(layouts).size, Object.keys(spoon.layouts).length)
+            assert.ok(layouts.length >= 5 && layouts.every((svg) => svg.includes("afari") && !svg.includes('class="caret"')))
+            spoon.svg = svg
+        } finally { delete /** @type {any} */ (globalThis).hs }
+    })
+
+    it("ticks rows with return and stays open, in a list, and in a question with a key, where return answers", async () => {
+        const world = require(FAKE).install()
+        world.modifiers = []
+        try {
+            const spoon = require(path.join(FOLDER, "RichChooser.spoon2/init.js"))
+            // Hammerspoon reads it from the same file.
+            const { version } = JSON.parse(fs.readFileSync(path.join(FOLDER, "RichChooser.spoon2/spoon.json"), "utf8"))
+            Object.assign(/** @type {any} */ (globalThis).hs, { spoons: { RichChooser: Object.assign(spoon, { version }) } })
+            Object.assign(/** @type {any} */ (globalThis).hs.application, { frontmost: () => ({ pid: 1 }) })
+            const presenter = require("../CommandLayer.spoon2/host/richchooser.js").create({ imageOf: () => null, createPane: () => ({ show() {} }) })
+            const ran = []
+            const files = ["a", "b", "c"].map((id) => ({ kind: "file", id, label: `File ${id}` }))
+            const { kernel, problems } = setup([plugin("workbench"), () => ({
+                name: "s", commands: [{ id: "s.copy", title: "Copy", args: { target: { kind: "file", canPickMany: true } }, run: ({ target }) => { ran.push(target.map(({ id }) => id)) } }],
+                sources: { "s.files": { mode: "list", kinds: ["file"], pickers: ["files"], rows: () => files } }, pickers: [{ name: "files" }],
+            })], { services: { presenter } })
+            const press = async (key) => { world.native.press(key); await tick() }
+            const ticks = () => world.canvas.elements.filter(({ type }) => type === "segments").length
+            kernel.enter({ picker: "files" })
+            await tick()
+            kernel.press("shift+cmd+s")
+            await press("return")
+            await press("down")
+            await press("return")
+            assert.deepEqual([ticks(), world.native.isVisible], [2, true])
+            await press("escape")
+            assert.deepEqual([ticks(), world.native.isVisible], [0, true])
+            kernel.hide()
+            kernel.executeCommand("s.copy")
+            await tick()
+            await press("down")
+            kernel.press("shift+cmd+s")
+            await tick()
+            assert.deepEqual([ticks(), world.native.isVisible], [1, true])
+            await press("return")
+            assert.deepEqual([ran, kernel.isOpen(), problems, world.errors], [[["b"]], false, [], []])
+            spoon.shutdown()
+        } finally { world.remove() }
     })
 })

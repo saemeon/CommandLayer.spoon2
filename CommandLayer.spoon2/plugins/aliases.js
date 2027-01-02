@@ -6,6 +6,10 @@
  * type ff
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): `Add Search Words…` is no longer offered for a text that finds nothing.
+ *
  * ## For keys and plugins of your own
  *
  * - The setting `aliases.commands`, `[{ alias, command, args }]`.
@@ -43,7 +47,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "aliases", displayName: "Aliases", version: "0.1.0",
+        name: "aliases", displayName: "Aliases", version: "0.1.1",
         description: "Gives an app or a command a short name of yours, such as ff for Firefox. Type it, and that row comes first. You can also add more words that a row is found by.",
         categories: ["The Launcher"],
         configuration: {
@@ -61,6 +65,8 @@ module.exports = (cl) => {
         },
         commands: [{
             id: "aliases.addSearchWords", title: "Add Search Words…", description: "Adds words that a row is found by, beside its name.", category: "Search", icon: { symbol: "text.magnifyingglass" }, palette: false,
+            // For the command too: a text that finds nothing is offered to the commands that take one, and this one needs a row.
+            when: "hasTitle",
             args: { row: { when: "hasTitle" }, words: { text: true, placeholder: "Words that find it, such as task manager, cpu" } }, run: addWords,
         }],
         context: { hasTitle: { item: true, get: (ctx, item) => typeof item.label === "string" && item.label !== "" && Boolean(item.command || item.picker) } },

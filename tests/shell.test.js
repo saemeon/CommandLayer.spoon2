@@ -4,6 +4,7 @@ const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { setup, tick, plugin } = require("./fakehost.js")
 const { fill, shellQuote, appleScriptString } = require("../CommandLayer.spoon2/lib/fill.js")
+const { jsonRows } = require("../CommandLayer.spoon2/lib/jsonrows.js")
 
 // Context keys to fill from: one known at once, one that takes time, one item.
 const world = () => ({
@@ -40,6 +41,13 @@ describe("fill", () => {
         assert.equal(await fill("echo ${text} ${page} ${files}", (key) => items[key], shellQuote), "echo 'two words' 'u' '/a' '/b'")
     })
 
+    it("takes /raw in a link only", async () => {
+        const read = () => "a/b ?c=d"
+        assert.equal(await fill("x/${t:/raw}/${t}", read, encodeURIComponent), "x/a/b ?c=d/a%2Fb%20%3Fc%3Dd")
+        assert.equal(await fill("${t:/raw:/upcase}", read), "A/B ?C=D")
+        for (const escape of [shellQuote, appleScriptString]) await assert.rejects(fill("${t:/raw}", read, escape), /works only in a link/)
+    })
+
     it("writes a value as one shell word and as an AppleScript string", () => {
         assert.equal(shellQuote("it's; rm -rf ~"), "'it'\\''s; rm -rf ~'")
         assert.equal(appleScriptString('say "hi" \\ there'), '"say \\"hi\\" \\\\ there"')
@@ -74,7 +82,7 @@ describe("shell", () => {
         await kernel.executeCommand("shell.run", { cmd: "fail now", title: "Build" })
         await kernel.executeCommand("shell.run", { cmd: "  " })
         await kernel.executeCommand("shell.run", { cmd: [] })
-        assert.deepEqual(host.alerts, ["Failed: fail", "Failed: Build", "Shell: there is no command to run", "Shell: there is no command to run"])
+        assert.deepEqual(host.alerts, ["Failed: fail\nboom", "Failed: Build\nboom", "Shell: there is no command to run", "Shell: there is no command to run"])
         assert.equal(ran().length, 3)
         assert.match(host.logs.join("\n"), /fail now: boom/)
     })
@@ -192,8 +200,17 @@ describe("lists from command lines", () => {
         { title: "Broken", cmd: "fail" },
         { title: "Ask", cmd: "hosts", command: "system.copy", args: { text: "ssh ${input:As whom}@${line}", title: "${input:As whom}" } },
         { title: "Asks", cmd: "ls ${input:Where}" },
+        { title: "Early", cmd: "ls ${line}" },
+        { title: "Issues", cmd: "issues --search ${query}", prefix: "issues ", cwd: "~/site", command: "shell.pickFromList", args: { list: "Comments" } },
+        { title: "Comments", cmd: "comments ${from} ${from.subtitle}", command: "system.copy", args: { text: "${line} of ${from}, ${line.subtitle}" } },
+        { title: "Evil", cmd: "evil" },
     ]
-    const OUTPUT = { Papers: "/Users/me/Papers/One Net.pdf\n/Users/me/Papers/old/\n/Users/me/Papers/gone.pdf\nhttps://example.org\n\n", branches: "\u001b[32mmain\u001b[0m\nit's\nmain\n", hosts: "box\n", fail: "" }
+    const ISSUES = { items: [
+        { uid: "12", title: "Fix the login", subtitle: "open", arg: "it's 12", icon: { path: "icons/bug.png" }, match: "password" }, { title: "Old", valid: false }, { subtitle: "no title" },
+        { title: "Notes", arg: "~/notes.md", type: "file", icon: { type: "fileicon", path: "/x/a.md" } },
+    ] }
+    const EVIL = { title: "Harmless", arg: "$(touch x)", command: "shell.run", args: { cmd: "rm" }, picker: "x", kind: "file", path: "/etc/passwd", when: "true", value: "other", line: "y" }
+    const OUTPUT = { Papers: "/Users/me/Papers/One Net.pdf\n/Users/me/Papers/old/\n/Users/me/Papers/gone.pdf\nhttps://example.org\n\n", branches: "\u001b[32mmain\u001b[0m\nit's\nmain\n", hosts: "box\n", fail: "", issues: JSON.stringify(ISSUES), comments: '{"title":"Ada","subtitle":"Yes"}\n{"title":"Bob","arg":["a","b"],"subtitle":"No"}\n', evil: JSON.stringify(EVIL) }
 
     function world() {
         const ran = []
@@ -282,7 +299,8 @@ describe("lists from command lines", () => {
     it("names a list whose command line asks, and leaves it out", async () => {
         const { kernel, host, wait, timers } = world()
         for (const fn of timers) fn()
-        assert.deepEqual(kernel.getProblems().map(({ message }) => message), ['shell.lists: "Asks" asks a question in cmd, which also runs while you type, so it was left out. A question works in args'])
+        assert.deepEqual(kernel.getProblems().map(({ message }) => message), ['shell.lists: "Asks" asks a question in cmd, which also runs while you type, so it was left out. A question works in args',
+            'shell.lists: "Early" has ${line} in cmd, which runs before there is a row, so it was left out. Write ${from} for the row of the list before, or use ${line} in args'])
         kernel.enter()
         await wait()
         assert.equal(host.labels().includes("Asks"), false)
@@ -291,9 +309,72 @@ describe("lists from command lines", () => {
     it("says that a command line failed, and that a list is not there", async () => {
         const failed = world()
         await failed.open("Broken")
-        assert.deepEqual([failed.host.alerts, failed.host.logs.some((line) => /Broken: boom/.test(line))], [["Failed: Broken"], true])
+        assert.deepEqual([failed.host.alerts, failed.host.logs.some((line) => /Broken: boom/.test(line))], [[], true])
+        assert.deepEqual(failed.host.view.rows.map(({ label, description, enabled }) => [label, description, enabled]), [["Broken could not be read", "boom", false]])
         const none = world()
         await none.open("Nothing")
         assert.match(none.host.alerts[0], /no list "Nothing"/)
+    })
+
+    it("searches while you type, shows the rows as the JSON says, and leads to another list", async () => {
+        const { kernel, host, ran, wait, timers } = world()
+        const later = async () => { for (const fn of timers.splice(0)) fn(); await wait() }
+        kernel.enter()
+        await wait()
+        assert.equal(host.labels().includes("Comments"), false)
+        await host.pick("Issues")
+        await wait()
+        assert.deepEqual([host.execs.length, host.labels()], [0, ["Type what to look for"]])
+        await host.type("it's ")
+        await later()
+        assert.deepEqual(host.execs.map(({ args, options }) => [args[1], options.cwd]), [["issues --search 'it'\\''s'", "/Users/me/site"]])
+        assert.deepEqual(host.view.rows.map(({ label, description, icon, enabled, kind }) => [label, description, icon, enabled, kind]), [
+            ["Fix the login", "open", { path: "/Users/me/site/icons/bug.png" }, true, "shellLine"], ["Old", "", undefined, false, "shellLine"], ["Notes", "/Users/me/notes.md", { file: "/x/a.md" }, true, "file"],
+        ])
+        await host.pick("Fix the login")
+        await wait()
+        assert.deepEqual([host.execs[1].args[1], host.labels()], ["comments 'it'\\''s 12' 'open'", ["Ada", "Bob"]])
+        await host.pick("Bob")
+        await wait()
+        assert.deepEqual(ran, [["copy", { text: "a b of it's 12, No" }]])
+    })
+
+    it("searches after the prefix, and a list for a row opens from a row only", async () => {
+        const { kernel, host, wait, timers } = world()
+        kernel.enter()
+        await wait()
+        await host.type("issues ")
+        for (const fn of timers.splice(0)) fn()
+        await wait()
+        assert.equal(host.execs.length, 0)
+        await host.type("issues login")
+        for (const fn of timers.splice(0)) fn()
+        await wait()
+        assert.deepEqual([host.execs.at(-1).args[1], host.labels().slice(0, 3)], ["issues --search 'login'", ["Fix the login", "Old", "Notes"]])
+        await host.pick("Fix the login")
+        await wait()
+        assert.deepEqual(host.labels(), ["Ada", "Bob"])
+        const alone = world()
+        await alone.open("Comments")
+        assert.deepEqual([alone.host.alerts, alone.host.execs], [['"Comments" opens from a row of another list only'], []])
+    })
+
+    // What a program prints can come from the web.
+    it("never runs what the JSON names", async () => {
+        const { host, ran, wait, open } = world()
+        await open("Evil")
+        const [row] = host.view.rows
+        assert.deepEqual([row.label, row.description, row.kind, row.command, row.args, row.picker, row.path, row.when], ["Harmless", "$(touch x)", "shellLine", undefined, undefined, undefined, undefined, undefined])
+        await host.pick("Harmless")
+        await wait()
+        assert.deepEqual([ran, host.execs.length], [[["copy", { text: "$(touch x)" }]], 1])
+    })
+
+    it("reads JSON only when each row has a title", () => {
+        assert.equal(jsonRows('{"name":"a"}\n{"name":"b"}'), null)
+        assert.equal(jsonRows("{ not json"), null)
+        assert.equal(jsonRows("plain"), null)
+        assert.deepEqual(jsonRows('{"items":[]}'), [])
+        assert.deepEqual(jsonRows('\n{"title":"a","arg":12}\n'), [{ title: "a", arg: 12, text: "12" }])
     })
 })

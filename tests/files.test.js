@@ -145,8 +145,26 @@ describe("files", () => {
         await host.type("files ~/Downloads/a")
         await tick()
         assert.deepEqual(host.labels(), ["a report.pdf"])
+        kernel.press("tab")
+        await tick()
+        await tick()
+        assert.equal(host.view.query, "files ~/Downloads/a report.pdf")
+        await host.type("files ~/Downloads/pa")
+        await tick()
+        kernel.press("tab")
+        await tick()
+        await tick()
+        assert.equal(host.view.query, "files ~/Downloads/Papers/")
+        await host.type("files ~/Downloads/a")
+        await tick()
         await host.pick("a report.pdf")
         assert.deepEqual(calls, [["system.open", { target: ["/Users/me/Downloads/a report.pdf"] }]])
+        kernel.enter({ query: "files ~/Downloads/" })
+        await tick()
+        await tick()
+        kernel.press("tab")
+        await tick()
+        assert.equal(host.view.query, "files ~/Downloads/", "nothing is begun, so there is nothing to complete")
     })
 
     it("shows the newest of one folder, whatever the setting says", async () => {
@@ -235,7 +253,7 @@ describe("files", () => {
         host.highlight("wiki")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History", "Show Newest in Folder"])
+        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History", "Select Several", "Show Newest in Folder"])
         await host.pick("Open in Terminal")
         assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/Git/wiki" }]])
     })
@@ -275,7 +293,7 @@ describe("files", () => {
         await tick()
         assert.equal(host.execs.some((call) => call.command === "/usr/bin/osascript"), false)
         assert.equal(host.visible, true)
-        await host.pick("mid.md")
+        await host.pick("mid.md", ["cmd"])
         assert.deepEqual(calls, [["system.copy", { text: "/Users/me/mid.md" }]])
     })
 
@@ -400,12 +418,12 @@ describe("files", () => {
 
     it("copies the files themselves", async () => {
         const copied = []
-        const { kernel } = setup([plugin("workbench"), plugin("apps"), plugin("files")], { services: {
+        const { kernel, host } = setup([plugin("workbench"), plugin("apps"), plugin("files"), plugin("system")], { services: {
             home: "/me", expand: (path) => path, clipboard: { writeFiles: (paths) => { copied.push(paths); return true } }, applications: { running: () => [], frontmost: () => ({ id: "x", name: "X" }) },
         } })
         await kernel.executeCommand("files.copy", { target: { kind: "file", path: "/a", paths: ["/a", "/b"] } })
         // Rows that were selected in the launcher, one of them a selection in Finder.
         await kernel.executeCommand("files.copy", { target: [{ kind: "file", path: "/c" }, { kind: "file", path: "/a", paths: ["/a", "/b"] }] })
-        assert.deepEqual(copied, [["/a", "/b"], ["/c", "/a", "/b"]])
+        assert.deepEqual([copied, host.alerts], [[["/a", "/b"], ["/c", "/a", "/b"]], ["Copied", "Copied"]])
     })
 })

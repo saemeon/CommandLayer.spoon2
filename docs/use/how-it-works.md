@@ -111,6 +111,8 @@ Plugins load in this order:
 
 Then your settings are checked, and your keys come after those of the plugins.
 
+The active [profile](../configure/settings.md#profiles) decides which files are read: its own `settings.json`, `keybindings.json`, `tasks.json` and `snippets/`. What it does not have comes from the profile Default. Your plugins are the same in every profile.
+
 - The ids of commands and the names of sources start with the name of their plugin, so two plugins do not clash.
 - If two plugins have the same name, the first counts and you see a problem. The same holds for context keys and the theme.
 - If two lists, rankers or presenters have the same name, the last one counts and you see a problem. A plugin that replaces one on purpose says `replaces: true`, and then you see no problem.
@@ -129,9 +131,9 @@ All of this happens again when you save one of your JSON files. A changed plugin
 ```
 
 - The launcher opens with the first list, which is `quickOpen.defaultPicker`.
-- In the first list, a text that starts with a prefix shows the list of that prefix. If several lists fit, the longest prefix wins. A command can have a prefix too. It counts only if no list fits.
+- In the first list, a text that starts with a prefix shows the list of that prefix. If several lists fit, the longest prefix wins. A command can have a prefix too. It counts only if no list fits, and the longest wins there too.
 - A list that an item opens, the commands on an item and a question are each one level. `escape` goes back one level. A click on another app closes everything.
-- If you close the first list without a pick, your text is there again for 90 seconds (`quickOpen.preserveInput`).
+- If you close the first list without a pick, your text is there again for 90 seconds (`quickOpen.preserveInput`). This is also so if you click on another app from the commands on an item.
 - While the launcher is open, it keeps what it knows about your Mac. It reads a context key when it first needs it, and again only when a command changes or requires it. It reads a fact about an item for each item.
 
 ## Finding
@@ -171,7 +173,7 @@ The settings are under [Search and ranking](../configure/search.md).
 
 - `shift+return` does the same and keeps the launcher open.
 - `cmd+k` shows the commands on the item: those for this kind of item first, then those for any item.
-- `tab` selects several items. `return` then shows the commands that take several.
+- `cmd+shift+s` gives each item a checkbox, which `return` selects. `cmd+k` then shows the commands that take all of them.
 - `cmd+shift+k` shows the commands that take the text you typed.
 - The pick is remembered for the order at once, also if you then leave the question. `Run without History` remembers nothing.
 
@@ -208,7 +210,9 @@ flowchart TD
 
 **The launcher closes before the command runs.** A command or an item can keep it open with `after`: `stay`, or `back` for one level up.
 
-**If something fails**, while it asks or while it runs, you read why in an alert. Closing the launcher does not stop a command that runs or waits.
+**If something fails**, while it asks or while it runs, you read why in an alert. Closing the launcher does not stop a command that runs or waits. A command that still finds out what it works on, or what to ask you, does not run then.
+
+**If two commands ask at the same time**, the second question comes after the first is answered or left.
 
 A command can run others. `runCommands` runs several, one after the other, and stops at the first that fails. An item that one gives back, such as a new file, goes to the next one if that takes such an item. If the next one cannot use it, the sequence stops.
 

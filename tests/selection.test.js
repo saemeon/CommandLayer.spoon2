@@ -41,7 +41,7 @@ describe("selection", () => {
     })
 
     it("copies the text as it was selected", async () => {
-        assert.deepEqual(await run("  two\nlines ", "selection.copy"), did({ copied: ["  two\nlines "] }))
+        assert.deepEqual(await run("  two\nlines ", "selection.copy"), did({ copied: ["  two\nlines "], alerts: ["Copied"] }))
     })
 
     it("says so when nothing is selected, and does nothing else", async () => {
@@ -53,7 +53,7 @@ describe("selection", () => {
     })
 
     it("copies a long text whole, and says when one is too long to search for or to copy", async () => {
-        assert.deepEqual(await run("x".repeat(1001), "selection.copy"), did({ copied: ["x".repeat(1001)] }))
+        assert.deepEqual(await run("x".repeat(1001), "selection.copy"), did({ copied: ["x".repeat(1001)], alerts: ["Copied"] }))
         assert.deepEqual(await run("x".repeat(1001), "selection.searchWeb"), did({ alerts: ["The selected text is too long"] }))
         assert.deepEqual(await run("x".repeat(50001), "selection.copy"), did({ alerts: ["The selected text is too long"] }))
     })
@@ -129,7 +129,7 @@ describe("selection", () => {
 
     it("works on a text item that is given, not on the selection", async () => {
         const item = { kind: "text", label: "Other", text: "given" }
-        assert.deepEqual(await run("selected", "selection.copy", { item }), did({ copied: ["given"] }))
+        assert.deepEqual(await run("selected", "selection.copy", { item }), did({ copied: ["given"], alerts: ["Copied"] }))
     })
 
     it("writes the text to no log and to no history", async () => {
@@ -177,7 +177,8 @@ describe("Append to Clipboard", () => {
     it("adds one text after the other, with a blank line between, by a key and without the launcher", async () => {
         const { copied, alerts, kept } = await append({ times: 2 })
         assert.deepEqual(copied, ["first\n\nsecond", "first\n\nsecond\n\nsecond"])
-        assert.deepEqual(alerts, ["Added to the clipboard", "Added to the clipboard"])
+        // The later message takes the place of the one of `system.copy`.
+        assert.deepEqual(alerts, ["Copied", "Added to the clipboard", "Copied", "Added to the clipboard"])
         assert.ok(!/first|second/.test(kept))
     })
 

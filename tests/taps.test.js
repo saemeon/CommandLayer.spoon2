@@ -78,7 +78,7 @@ describe("a tap in keybindings.json", () => {
     it("is no hotkey, and runs its command", async () => {
         const { kernel, ran, problems } = world([{ key: "shift shift", command: "s.one", global: true }, { key: "rightcmd", command: "s.one" }])
         assert.deepEqual(problems, [])
-        assert.deepEqual(kernel.chords(), { global: [], open: [], taps: ["shift shift", "rightcmd"] })
+        assert.deepEqual(kernel.chords(), { global: [], open: [], taps: ["shift shift", "rightcmd"], field: [] })
         assert.equal(kernel.press("shift shift"), true)
         await tick()
         kernel.release("shift shift")

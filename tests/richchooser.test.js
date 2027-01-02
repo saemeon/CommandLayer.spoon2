@@ -71,16 +71,32 @@ describe("the list drawn by RichChooser", () => {
     })
     afterEach(() => { delete /** @type {any} */ (globalThis).hs })
 
+    it("has checkboxes with a Spoon from 0.27 on, which reports a tick and stays open", () => {
+        const heard = []
+        const ticked = view([row("Alpha", { picked: true }), row("Beta", { picked: false })])
+        presenter.onPick = (...given) => heard.push(given)
+        for (const [version, has] of [["0.26.0", false], ["0.27.0", true], ["1.0.0", true]]) {
+            spoons.RichChooser.version = version
+            assert.equal(presenter.drawsChecks, has, version)
+            presenter.show(ticked)
+            const { options, rows } = made.at(-1)
+            assert.deepEqual([rows.map(({ checked }) => checked), rows.map(({ picked }) => picked), "onCheck" in options], has ? [[true, false], [undefined, undefined], true] : [[undefined, undefined], [true, false], false], version)
+        }
+        made.at(-1).options.onCheck(made.at(-1).rows[1], true)
+        assert.deepEqual(heard, [[1, []]])
+        assert.equal(made.at(-1).isVisible, true)
+    })
+
     it("draws a grid with the layout of that name, and a list over it", () => {
         const grid = create({ imageOf: () => null, createPane: () => ({ show() {} }) }, "grid")
         assert.equal(grid.isAvailable(), false, "a Spoon without the layout")
         spoons.RichChooser.layouts.grid = {}
         assert.equal(grid.isAvailable(), true)
-        const tiles = view([row("Alpha", { picked: true }), row("Beta")], { style: { layout: "compact", width: 700 } })
+        const tiles = view([row("Alpha", { picked: true }), row("Beta")], { style: { layout: "compact", footer: true, width: 700 } })
         grid.show(tiles)
         assert.deepEqual(made[0].options.layout, { extends: "grid", width: 700 })
         assert.deepEqual(made[0].rows.map(({ picked }) => picked), [true, undefined])
-        grid.show(view([row("Copy")], { over: tiles, style: { layout: "compact", width: 700 } }))
+        grid.show(view([row("Copy")], { over: tiles, style: { layout: "compact", footer: true, width: 700 } }))
         assert.deepEqual([made.length, made[1].options.over === undefined, made[1].options.layout], [2, false, { extends: "compact", width: 700 }])
         grid.show(tiles)
         assert.equal(made.at(-1).options.layout.extends, "grid")
@@ -116,6 +132,27 @@ describe("the list drawn by RichChooser", () => {
         onButton("more", made[0].rows[1])
         onButton("more", null)
         assert.deepEqual([heard, presenter.drawsFooter], [[["more", 1]], true])
+    })
+
+    it("draws the line below the rows in every layout, and in none when a person wants it so", () => {
+        spoons.RichChooser.layouts = { standard: {}, large: { footerHeight: 0, layers: ["rows"] }, mine: { extends: "large", width: 5 }, own: { extends: "large", footerHeight: 50, layers: ["rows", "footer"] }, loop: { extends: "loop" } }
+        const line = (layout) => { const { footerHeight, layers } = /** @type {any} */ (layoutOf({ layout, footer: true })); return [footerHeight, layers] }
+        assert.deepEqual(["standard", "large", "mine", "own", "loop", "gone"].map(line), [[undefined, undefined], [36, ["rows", "footer"]], [36, ["rows", "footer"]], [undefined, undefined], [undefined, undefined], [undefined, undefined]])
+        assert.equal("layers" in layoutOf({ layout: "large", footer: false }), false)
+        const footer = () => ({ text: "Drinks", buttons: [] })
+        presenter.show(view([row("Tea")], { style: { footer: false }, footer }))
+        assert.equal(made[0].options.footer(made[0].rows[0]), null)
+    })
+
+    it("shows the rest of a word, and leaves Tab to the launcher; a Spoon that cannot do that shows none", () => {
+        const more = { hint: (index) => index ? null : "teapot" }
+        presenter.show(view([row("Tea"), row("Call")], more))
+        const { takesTab, hint } = made[0].options
+        assert.deepEqual([takesTab, hint("tea", made[0].rows[0]), hint("tea", made[0].rows[1]), hint("tea", null)], [false, "teapot", "", ""])
+        const { create: real } = spoons.RichChooser
+        spoons.RichChooser.create = function (options) { if ("takesTab" in options) throw new Error("RichChooser: there is no option"); return real.call(this, options) }
+        presenter.show(view([row("Tea")], more))
+        assert.deepEqual([made.at(-1).isVisible, "hint" in made.at(-1).options], [true, false])
     })
 
     it("asks the kernel once for each letter, and draws its answer once", () => {
@@ -191,10 +228,34 @@ describe("the list drawn by RichChooser", () => {
 
     it("gives a picture of the list for the settings, and opens nothing for it", () => {
         const given = []
-        spoons.RichChooser.picture = ({ layout, theme, appearance, title }) => { given.push([layout, theme, appearance, title]); return { size: { w: 700, h: 500 }, toDataURL(type) { return `data:${type} ${this.size.w}x${this.size.h}` } } }
-        /** @type {any} */ (globalThis).HSSize = class { constructor(w, h) { Object.assign(this, { w, h }) } }
-        assert.equal(presenter.picture({ layout: "compact", borderWidth: 3 }, "dark", { extends: "Amber" }), "data:png 420x300")
-        assert.deepEqual([given, made.length], [[[{ extends: "compact", borderWidth: 3 }, { extends: "Amber" }, "dark", ""]], 0])
+        spoons.RichChooser.svg = ({ layout, theme, appearance, title, realIcons, shadow }) => { given.push([layout, theme, appearance, title, realIcons, shadow]); return "<svg id=\"#1\"/>" }
+        spoons.RichChooser.version = "0.28.0"
+        assert.equal(presenter.picture({ layout: "compact" }, "dark", { extends: "Amber" }), null, "an older one has no icons in it")
+        spoons.RichChooser.version = "0.29.0"
+        const address = presenter.picture({ layout: "compact", borderWidth: 3 }, "dark", { extends: "Amber" })
+        assert.deepEqual([address.startsWith("data:image/svg+xml,"), address.includes("#"), decodeURIComponent(address.split(",")[1])], [true, false, "<svg id=\"#1\"/>"])
+        assert.deepEqual([given, made.length], [[[{ extends: "compact", borderWidth: 3 }, { extends: "Amber" }, "dark", "", true, true]], 0])
+    })
+
+    it("gives a small picture of a theme, without a caret", () => {
+        const given = []
+        spoons.RichChooser.svg = ({ theme, appearance, caret }) => { given.push([theme, appearance, caret]); return "<svg/>" }
+        spoons.RichChooser.version = "0.29.0"
+        assert.equal(presenter.pictureOfTheme("Violet", "light"), null, "an older one does not know the option caret")
+        spoons.RichChooser.version = "0.30.0"
+        assert.equal(presenter.pictureOfTheme("Violet", "light"), "data:image/svg+xml,%3Csvg%2F%3E")
+        assert.deepEqual([given, made.length], [[["Violet", "light", false]], 0])
+    })
+
+    it("gives a small picture of a layout in the chosen theme, each of the same height", () => {
+        const given = []
+        spoons.RichChooser.layouts = { standard: {}, compact: { fieldHeight: 38 }, mine: { extends: "compact" } }
+        spoons.RichChooser.svg = ({ layout, theme, appearance, caret }) => { given.push([layout.extends, layout.listHeight, theme, appearance, caret]); return "<svg/>" }
+        spoons.RichChooser.version = "0.29.0"
+        assert.equal(presenter.pictureOfLayout("compact", "dark", "Violet"), null)
+        spoons.RichChooser.version = "0.30.0"
+        for (const name of ["standard", "compact", "mine"]) presenter.pictureOfLayout(name, "dark", "Violet")
+        assert.deepEqual([given, made.length], [[["standard", 196, "Violet", "dark", false], ["compact", 212, "Violet", "dark", false], ["mine", 212, "Violet", "dark", false]], 0])
     })
 
     it("tells a pick with the keys held, and which row is highlighted", () => {
@@ -248,17 +309,18 @@ describe("the setting for what draws the list", () => {
     const presenterFor = (isLoaded) => ({ displayName: "RichChooser", shows: 0, isAvailable: () => isLoaded, layouts: () => isLoaded ? ["large", "compact", "grid"] : [], themes: () => isLoaded ? [{ name: "Amber", type: "both" }, { name: "Dark Modern", type: "dark" }, { name: "Quiet Light", type: "light" }] : [], show(given) { this.shows++; this.view = given }, update() {}, hide() {}, highlighted: () => 0 })
     async function open(isLoaded, settings = {}) {
         const richChooser = presenterFor(isLoaded)
+        let getConfiguration
         // @ts-ignore
-        const made = setup([plugin("workbench"), plugin("richchooser")], { services: { presenters: { richChooser } }, settings: JSON.stringify({ "quickOpen.presenter": "richChooser", ...settings }) })
+        const made = setup([plugin("workbench"), plugin("richchooser"), (cl) => { getConfiguration = cl.getConfiguration; return { name: "reader" } }], { services: { presenters: { richChooser } }, settings: JSON.stringify({ "quickOpen.presenter": "richChooser", ...settings }) })
         made.kernel.enter({ query: "" })
         await tick()
-        return { ...made, richChooser }
+        return { ...made, richChooser, getConfiguration }
     }
 
     it("offers it, and gives it its own settings", async () => {
         const { kernel, problems, richChooser, host } = await open(true, { "richchooser.layout": "compact", "richchooser.width": 700 })
         assert.deepEqual([problems, richChooser.shows > 0, host.visible], [[], true, false])
-        assert.deepEqual(richChooser.view.style, { layout: "compact", width: 700 })
+        assert.deepEqual(richChooser.view.style, { layout: "compact", footer: true, width: 700 })
         assert.ok(JSON.stringify(kernel.settingsSchema().properties["quickOpen.presenter"]).includes("richChooser"))
     })
 
@@ -277,12 +339,20 @@ describe("the setting for what draws the list", () => {
     })
 
     it("offers the themes that are on this Mac, and the light ones for light mode", async () => {
-        const { kernel, problems, richChooser } = await open(true, { "richchooser.theme": "Dark Modern" })
+        const { kernel, problems, richChooser, getConfiguration } = await open(true, { "richchooser.theme": "Dark Modern" })
         const { properties } = kernel.settingsSchema()
         assert.deepEqual(problems, [])
         assert.deepEqual(properties["richchooser.theme"].enum, ["Amber", "Dark Modern", "Quiet Light"])
         assert.deepEqual(properties["richchooser.lightTheme"].enum, ["", "Amber", "Quiet Light"])
         assert.deepEqual(properties["richchooser.theme"].enumDescriptions, ["Orange and gold. Light and dark.", "Dark.", "Light."])
+        // Each theme has a picture, which an older Spoon does not draw.
+        const { enumPicture } = getConfiguration().find(({ key }) => key === "richchooser.theme")
+        assert.equal(enumPicture("Amber", "dark"), null)
+        Object.assign(richChooser, { pictureOfTheme: (theme, appearance) => `data:${theme} ${appearance}` })
+        assert.equal(enumPicture("Amber", "dark"), "data:Amber dark")
+        // That of a layout is in the theme that is chosen.
+        Object.assign(richChooser, { pictureOfLayout: (layout, appearance, theme) => `data:${layout} ${appearance} ${theme}` })
+        assert.equal(getConfiguration().find(({ key }) => key === "richchooser.layout").enumPicture("compact", "light"), "data:compact light Dark Modern")
         // Each layout says what it is like, and comes before the colours.
         assert.deepEqual(properties["richchooser.layout"].enumDescriptions.map((text) => text.split(" ")[0]), ["Rows", "Small"])
         assert.ok(properties["richchooser.layout"].order < properties["richchooser.theme"].order)

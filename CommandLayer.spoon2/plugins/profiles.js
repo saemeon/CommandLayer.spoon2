@@ -17,12 +17,12 @@
  * | | Opens with | Looks | Its keys and words |
  * |---|---|---|---|
  * | Raycast | `alt+space` | One line for each row | `cmd+return` Reveal in Finder, `ctrl+n` and `ctrl+p` down and up, `cmd+f` Add to Favorites, `shift+cmd+up` and `shift+cmd+down` move a favorite, `cmd+w` closes, `cmd+,` Settings |
- * | Alfred | `alt+space` | Only a large search field until you type, then `cmd+1` to `cmd+9` on the rows | `cmd+return` Reveal in Finder, `cmd+y` Quick Look, `alt+cmd+c` Clipboard, `cmd+,` Settings. The words `open`, `google`, `wiki`, `amazon`, `maps`, `lock`, `sleep`, `sleepdisplays`, `screensaver`, `restart`, `shutdown`, `logout`, `emptytrash`, `eject`, `quitall`, `volup`, `voldown`, `mute` and `snip` |
+ * | Alfred | `alt+space` | Only a large search field until you type, then `cmd+1` to `cmd+9` on the rows | A space in the empty field finds files, `right` shows the commands on a row, `cmd+return` Reveal in Finder, `cmd+y` Quick Look, `alt+cmd+c` Clipboard, `cmd+,` Settings. The words `open`, `google`, `wiki`, `amazon`, `maps`, `lock`, `sleep`, `sleepdisplays`, `screensaver`, `restart`, `shutdown`, `logout`, `emptytrash`, `eject`, `quitall`, `volup`, `voldown`, `mute` and `snip` |
  * | Spotlight | `cmd+space` | Only a large search field until you type | `cmd+1` Applications, `cmd+2` Files, `cmd+3` Commands, `cmd+4` Clipboard, `cmd+r` Reveal in Finder |
  * | VS Code | Your key | Small rows | `ctrl+r` Projects, `ctrl+w` Windows, `cmd+,` Settings |
  *
  * - **Ranking.** Raycast: what you use often and lately comes first, and while you type the better match wins. VS Code: what you used last comes first, also while you type, and the letters match as in its command palette. Alfred and Spotlight do not say how they order, so the ranking stays that of the profile you start from.
- * - It comes close and is not the same. In Alfred, a space finds files and the right arrow shows the commands on a row. Here the word `open` finds files, and `cmd+k` shows the commands.
+ * - It comes close and is not the same.
  * - The looks need the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html), and the clipboard needs the app [Maccy](https://maccy.app).
  * - The other tool has to be closed or have another key, or both take the same one. For `cmd+space`, switch off "Show Spotlight search" in System Settings, Keyboard, Keyboard Shortcuts.
  * - It is a start: everything is in the files of the profile, where you can change it.
@@ -30,8 +30,8 @@
  * ## Give a profile away
  *
  * - **Export Profile…** asks for the profile, for a folder and for the parts that go along. The file is `Work.commandlayer-profile`. What the profile takes from Default is in it too.
- * - **Look through the file before you give it away.** Any editor opens it. Your links, folders, addresses and commands are in it as they are. Comments, passwords, tokens and what you used are not.
- * - **Import Profile…** finds the file by its name. It is also under `cmd+k` on the file. First it says what is in the profile. A profile can run programs, so take one only from someone you trust.
+ * - **Look through the file before you give it away.** Any editor opens it. Your links, folders, addresses and commands are in it as they are, and so are the variables of your tasks (`options.env`). If you wrote a password or a token into one of them, take it out first. Those that a command such as `Set Token…` asked you for are not in the file, nor are comments and what you used.
+ * - **Import Profile…** finds the file by its name. It is also under `cmd+k` on the file. First it says what is in the profile, and lists each command line and script that it can run, and the commands that web pages could run with a link. Take a profile only from someone you trust.
  * - The new profile is not active at once, so you can read its files in `profiles/` first. If you have one of that name, it is called Work 2. A part that is not in the file comes from your Default.
  * - Plugins of your own, in `plugins/`, do not go along. Settings of a plugin that the other Mac does not have are shown there as problems.
  * - VS Code's exported profiles are another kind of file, and cannot be imported.
@@ -51,12 +51,15 @@
  *
  * ```json
  * { "key": "ctrl+alt+w", "command": "profiles.switchProfile", "args": { "profile": "Work" }, "global": true },
- * { "key": "ctrl+alt+m", "command": "quickOpen", "args": { "picker": "browser.tabs" }, "when": "currentProfile == 'Work'", "global": true }
+ * { "key": "ctrl+alt+m", "command": "quickOpen", "args": { "picker": "tabs" }, "when": "currentProfile == 'Work'", "global": true }
  * ```
  *
  * ## Changelog
  *
- * - 0.4.1 (2027-01-02): Like Alfred shows `cmd+1` to `cmd+9` on the rows.
+ * - 0.4.4 (2027-01-02): Like Alfred keeps the web searches that the launcher comes with.
+ * - 0.4.3 (2027-01-02): The question before an import lists the command lines and scripts of the profile, and the commands that links may run.
+ * - 0.4.2 (2027-01-02): Writes over no profile whose name has an umlaut or an accent, and leaves no half profile when a file cannot be written. An exported file has no token that stands in the settings.
+ * - 0.4.1 (2027-01-02): Like Alfred shows `cmd+1` to `cmd+9` on the rows, and a space finds files.
  * - 0.4.0 (2027-01-02): Exports a profile into one file, and imports it.
  * - 0.3.1 (2027-01-02): The choice of another tool is called Like.
  * - 0.3.0 (2027-01-02): A profile can have an icon, and a history of its own.
@@ -80,6 +83,8 @@ const jsonc = require("../lib/jsonc.js")
 const jsoncedit = require("../lib/jsoncedit.js")
 const { TOOLS, laidOver, has } = require("../lib/liketools.js")
 const profilefile = require("../lib/profilefile.js")
+const { readTasks, factsOf } = require("../lib/tasks.js")
+const { textRows } = require("../lib/textrows.js")
 const { FOR_ALL, withShared } = require("../core/settings.js")
 
 const DEFAULT = "Default"
@@ -107,6 +112,9 @@ const PARTS = {
 
 const INCLUDE = "Include"
 const LEAVE_OUT = "Leave out"
+// The fields of settings and keys that hold something to run, and the setting with the commands for links.
+const RUNS = ["cmd", "script", "check"]
+const LINKS = "urlhandler.commands"
 // `-C` refuses a file that is there already.
 const WRITE_NEW = 'set -C; cat > "$1"'
 
@@ -132,11 +140,21 @@ module.exports = (cl) => {
     const FAILED = { code: 1 }
     const fail = (message) => { cl.alert(message); return FAILED }
 
+    // As in the names of the folders: a person or a file can give "ü" in another form.
+    const asNamed = (name) => String(name).trim().normalize("NFC")
+
     // What is wrong with a name for a folder, or nothing.
-    function mistakeIn(name) {
-        if (!name || /^\.|[/:\\]/.test(name)) return "A profile needs a name without / or :, which does not begin with a dot"
-        // The disk of a Mac sees no difference between capitals and small letters.
-        return [DEFAULT, ...names()].some((each) => each.toLowerCase() === name.toLowerCase()) ? `There is a profile "${name}" already` : null
+    const mistakeIn = (name) => !name || /^\.|[/:\\]/.test(name) ? "A profile needs a name without / or :, which does not begin with a dot" : null
+    // The disk of a Mac sees no difference between capitals and small letters, and has its own rules for
+    // other letters. So it is asked too.
+    const isTaken = (name) => [DEFAULT, ...names()].some((each) => each.toLowerCase() === name.toLowerCase()) || profiles().exists(name)
+
+    /** Writes the files of a new profile, or leaves nothing of it. @returns {Promise<boolean>} */
+    async function write(name, files, { hasSnippets = false } = {}) {
+        if ((!hasSnippets || profiles().write(name, SNIPPETS) !== false) && Object.entries(files).every(([file, text]) => profiles().write(name, file, text) !== false)) return true
+        const isGone = !profiles().exists(name) || (await profiles().trash(name)).code === 0
+        cl.alert(`The profile "${name}" could not be written${isGone ? "" : `. A part of it is in profiles/${name}`}`)
+        return false
     }
 
     function change(profile) {
@@ -146,7 +164,8 @@ module.exports = (cl) => {
         cl.host.restart()
     }
 
-    function switchProfile({ profile }) {
+    function switchProfile(given) {
+        const profile = asNamed(given.profile)
         if (profile !== DEFAULT && !names().includes(profile)) return fail(`There is no profile "${profile}"`)
         change(profile === DEFAULT ? "" : profile)
         return undefined
@@ -160,7 +179,8 @@ module.exports = (cl) => {
         for (const [key, over] of Object.entries(changed)) {
             if (made.error) throw new Error(`${part}: ${made.error}`)
             if (Array.isArray(changed)) { if (!has(value ?? [], over)) made = jsoncedit.set(made.text, [-1], over) }
-            else made = jsoncedit.set(made.text, [key], laidOver(value?.[key], over))
+            // A list in the file takes the place of the shipped one, so that one is its start.
+            else made = jsoncedit.set(made.text, [key], laidOver(value?.[key] ?? (Array.isArray(over) ? cl.getConfiguration().find((each) => each.key === key)?.default : undefined), over))
         }
         if (made.error) throw new Error(`${part}: ${made.error}`)
         return made.text
@@ -190,8 +210,8 @@ module.exports = (cl) => {
             { name: "history", placeholder: "History", options: [`From ${DEFAULT}`, `${OWN}, empty at first`] },
         ])
         if (!answers) return FAILED
-        const name = String(answers.name).trim()
-        const mistake = mistakeIn(name)
+        const name = asNamed(answers.name)
+        const mistake = mistakeIn(name) ?? (isTaken(name) ? `There is a profile "${name}" already` : null)
         if (mistake) return fail(mistake)
         const tool = Object.hasOwn(TOOLS, answers.tool) ? answers.tool : undefined
         // What another tool changes is a file of the profile's own, and then begins as the one of Default.
@@ -208,13 +228,13 @@ module.exports = (cl) => {
         } catch (error) {
             return fail(error.message)
         }
-        const isWritten = (!own.includes(SNIPPETS) || profiles().write(name, SNIPPETS) !== false) && Object.entries(files).every(([file, text]) => profiles().write(name, file, text) !== false)
-        if (!isWritten) return fail(`The profile "${name}" could not be written`)
+        if (!await write(name, files, { hasSnippets: own.includes(SNIPPETS) })) return FAILED
         change(name)
         return undefined
     }
 
-    function setIcon({ profile, icon }) {
+    function setIcon({ profile: given, icon }) {
+        const profile = asNamed(given)
         if (!names().includes(profile)) return fail(`There is no profile "${profile}"`)
         const file = `profiles/${profile}/${ABOUT}`
         const { text, error } = jsoncedit.set(cl.host.readUserFile(file), ["icon"], icon || undefined)
@@ -245,12 +265,15 @@ module.exports = (cl) => {
         if (made.settings) {
             if (profiles().has(source, "settings.json")) made.settings = withShared(made.settings, valueOf("settings.json", "") ?? {})
             delete made.settings[FOR_ALL]
+            // A token that a person wrote there by mistake.
+            for (const { key, secret } of cl.getConfiguration()) if (secret) delete made.settings[key]
         }
         const files = parts.includes(SNIPPETS) ? Object.keys(filesOf(SNIPPETS, source)).map((file) => [file.slice(SNIPPETS.length + 1), valueOf(file, source)]) : []
         return { ...made, ...(files.length ? { snippets: Object.fromEntries(files) } : {}) }
     }
 
-    async function exportProfile({ profile, folder }) {
+    async function exportProfile({ profile: given, folder }) {
+        const profile = asNamed(given)
         if (profile !== DEFAULT && !names().includes(profile)) return fail(`There is no profile "${profile}"`)
         const answers = await asker(cl, `Export ${profile}`)(Object.entries(PARTS).map(([part, { title }]) => ({ name: part, placeholder: title, options: [INCLUDE, LEAVE_OUT] })))
         if (!answers) return FAILED
@@ -269,44 +292,62 @@ module.exports = (cl) => {
         const { code } = await cl.exec("/bin/sh", ["-c", WRITE_NEW, "sh", path], { input: text })
         if (code !== 0) return fail(`${path} could not be written`)
         await cl.executeCommand("system.reveal", { target: path })
-        cl.alert("Look through the file before you give it away: your links, folders and commands are in it")
+        cl.alert("Look through the file before you give it away: your links, folders, commands and the variables of your tasks are in it")
         return undefined
     }
 
     const readFrom = (file) => profilefile.read(cl.host.fs.read(cl.host.expand(file.path ?? file)))
 
-    // A profile of someone else can run programs, so the person hears what is in it first.
-    function questionOf({ file }) {
-        let found
-        // `importProfile` says what is wrong with the file.
-        try { found = readFrom(file) } catch { return null }
+    // What a profile can run: each command line and script, wherever it stands, and what links may run.
+    function whatItRuns({ settings = {}, keybindings = [], tasks }) {
+        const textsIn = (value, about) => typeof value !== "object" || value === null ? [] : Object.entries(value).flatMap(([key, each]) =>
+            RUNS.includes(key) && (typeof each === "string" || Array.isArray(each)) ? [{ text: [each].flat().join(" "), about }] : textsIn(each, about))
+        return textRows([
+            ...readTasks(tasks, { isOwn: true }).tasks.flatMap((entry) => entry.wrong ? [] : factsOf({ ...entry, label: `Task ${entry.label}` })),
+            ...Object.entries(settings).flatMap(([key, value]) => textsIn(value, key)),
+            ...keybindings.flatMap((entry) => textsIn(entry, `The key ${entry?.key}`)),
+            ...[settings[LINKS] ?? []].flat().map((id) => ({ text: String(id), about: "Any web page can run it with a link" })),
+        ])
+    }
+
+    /** A profile of someone else can run programs, so the person sees first what is in it. */
+    async function isWanted(found) {
         const count = (number, one, many = `${one}s`) => number ? [`${number} ${number === 1 ? one : many}`] : []
         const has = [
             ...count(Object.keys(found.settings ?? {}).filter((key) => key !== "$schema").length, "setting"), ...count(found.keybindings?.length, "key"),
             ...count(found.tasks?.tasks?.length, "task"), ...count(Object.values(found.snippets ?? {}).flatMap(Object.keys).length, "snippet"),
         ]
-        return `Import "${found.name}" with ${has.join(", ") || "nothing in it"}? A profile can run programs on this Mac, so take one only from someone you trust.`
+        const runs = whatItRuns(found)
+        return await cl.executeCommand("quickOpen.input", {
+            placeholder: `Import "${found.name}" with ${has.join(", ") || "nothing in it"}?`,
+            options: [
+                { label: "Yes", value: true, description: `A profile can run programs, so take one only from someone you trust.${runs.length ? " Below is what this one can run" : ""}` }, { label: "No", value: false },
+                ...runs,
+            ],
+        }) === true
     }
 
     // It is not made active, so that the person can read its files before anything in them counts.
-    function importProfile({ file }) {
+    async function importProfile({ file }) {
         let found
         try { found = readFrom(file) } catch (error) { return fail(`The profile was not imported: ${error.message}`) }
-        const wanted = found.name.trim()
-        const mistake = [DEFAULT, ...names()].some((name) => name.toLowerCase() === wanted.toLowerCase()) ? null : mistakeIn(wanted)
+        const wanted = asNamed(found.name)
+        const mistake = mistakeIn(wanted)
         if (mistake) return fail(mistake)
-        const name = freeName(wanted, (tried) => !mistakeIn(tried))
+        if (!await isWanted(found)) return FAILED
+        const name = freeName(wanted, (tried) => !isTaken(tried))
         const files = {
             ...(symbolFor(found.icon) ? { [ABOUT]: { icon: found.icon } } : {}),
             ...Object.fromEntries(Object.entries(profilefile.PARTS).filter(([part]) => found[part] !== undefined).map(([part, own]) => [own, found[part]])),
             ...Object.fromEntries(Object.entries(found.snippets ?? {}).map(([own, value]) => [`${SNIPPETS}/${own}`, value])),
         }
-        for (const [own, value] of Object.entries(files)) if (profiles().write(name, own, `${JSON.stringify(value, null, 2)}\n`) === false) return fail(`The profile "${name}" could not be written`)
+        if (!await write(name, Object.fromEntries(Object.entries(files).map(([own, value]) => [own, `${JSON.stringify(value, null, 2)}\n`])))) return FAILED
         cl.alert(`Imported the profile "${name}". It counts once you pick it in Switch Profile…`)
         return undefined
     }
 
-    async function deleteProfile({ profile }) {
+    async function deleteProfile(given) {
+        const profile = asNamed(given.profile)
         if (!names().includes(profile)) return fail(`There is no profile "${profile}"`)
         const wasActive = profiles().current() === profile
         const { code } = await profiles().trash(profile)
@@ -319,7 +360,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run, more = {}) => ({ id: `profiles.${id}`, title, description, category: "Profiles", icon: { symbol }, run, ...more })
 
     return {
-        name: "profiles", displayName: "Profiles", version: "0.4.1",
+        name: "profiles", displayName: "Profiles", version: "0.4.4",
         description: "Sets of settings, keys, tasks and snippets with a name, such as Work and Private, and commands to change between them, as in VS Code.",
         categories: ["The Launcher"],
         links: { "VS Code": "https://code.visualstudio.com/docs/configure/profiles" },
@@ -342,7 +383,6 @@ module.exports = (cl) => {
             }),
             command("importProfile", "Import Profile…", "Makes a profile from a file that Export Profile wrote.", "square.and.arrow.down", importProfile, {
                 args: { file: { kind: "file", when: "isProfileFile", pick: "files", placeholder: `Type the name of the file, which ends in ${profilefile.EXTENSION}` } },
-                confirm: questionOf,
             }),
             command("deleteProfile", "Delete Profile…", "Puts its files in the Trash.", "trash", deleteProfile, {
                 when: "hasProfiles", args: { profile: { options: () => optionsOf(names()), placeholder: "Delete which profile" } },

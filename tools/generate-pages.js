@@ -11,12 +11,14 @@ const path = require("node:path")
 const { ROOT, prose, code, table, settingsTable, shipped } = require("./lib/plugin-facts.js")
 const { sourceOf } = require("./lib/plugin-source.js")
 const { ownSpoons } = require("./lib/spoons.js")
+const { docsURL } = require("./lib/discover")
 const { made } = require("./generate-reference.js")
 
 const PLUGINS = "docs/plugins"
 const SPOONS = "docs/spoons"
 const INDEX = `${PLUGINS}/README.md`
 const REPOSITORY = "https://github.com/saemeon/CommandLayer.spoon2"
+const SITE = docsURL("saemeon/CommandLayer.spoon2") ?? ""
 const COLLECTION = "https://github.com/saemeon/Spoons2"
 // In plugin-versions.js.
 const VERSIONS = path.join(ROOT, "tools", "plugin-versions.json")
@@ -40,7 +42,7 @@ const PERMISSIONS = ["Control of Other Apps", "Automation", "Full Disk Access", 
 
 // The first sentence, and the next one too when it is a short one.
 const summary = (text) => /^.{30,}?[.!?](?=\s+[A-Z“"]|$)/s.exec(text)?.[0] ?? text
-// An author is named only when it is someone else than the launcher's.
+// A plugin names its author only when it is someone else than the launcher's. A Spoon always does.
 const OWN_AUTHOR = JSON.parse(fs.readFileSync(path.join(ROOT, "CommandLayer.spoon2", "spoon.json"), "utf8")).author
 const byOther = (author) => author && author !== OWN_AUTHOR ? `by ${author}` : ""
 const anchor = (title) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-")
@@ -98,24 +100,27 @@ function pluginPage(each, all, spoons) {
         // Else it would stand under the heading above.
         (before.length || setup) && use && !use.startsWith("## ") && "## How to use it", use,
         ...partsOf(each),
-        changes.length && "## Changelog",
-        changes.length && changes.map(({ version, date, text }) => `- ${version} (${date}): ${text}`).join("\n"),
         similar.length && "## More like this",
         similar.length && similar.map((other) => `[${other.displayName}](${other.name}.md)`).join(" · "),
         others && "## For keys and plugins of your own", others,
+        changes.length && "## Changelog",
+        changes.length && changes.map(({ version, date, text }) => `- ${version} (${date}): ${text}`).join("\n"),
     ])]
 }
+
+/** A Spoon names its pictures as files in its folder. The website has a copy of them. */
+const withPictures = (name, text) => text.replace(/(!\[[^\]]*\]\()(?![a-z]+:|\/|\.\.)([^)\s]+\))/gi, `$1${SITE}spoon-${name}/$2`)
 
 function spoonPage(name, facts, plugins) {
     const uses = plugins.find((each) => each.requires.some(({ title }) => spoonIn(title) === name))
     return [`${SPOONS}/${name}.md`, page([
         `# ${name}`, prose(facts.description),
-        [`Version ${facts.version}`, byOther(facts.author), `[Source and documentation](${COLLECTION}#${name.toLowerCase()})`].filter(Boolean).join(" · "),
+        [`Version ${facts.version}`, facts.author && `by ${facts.author}`, `[Source and documentation](${COLLECTION}#${name.toLowerCase()})`].filter(Boolean).join(" · "),
         "## Before you start",
         uses && `The plugin [${uses.displayName}](../plugins/${uses.name}.md) uses this Spoon, and its page says how.`,
         !facts.setup.includes("hs.spoons.use(") && `- This is a [Spoon of its own](../extensions/spoons.md#load-a-spoon). Load it in your \`init.js\`, and reload Hammerspoon:\n\n${["```js", ...facts.load.split("\n"), "```"].map((line) => line && `    ${line}`).join("\n")}`,
         facts.setup,
-        facts.use && !facts.use.startsWith("## ") && "## How to use it", facts.use,
+        facts.use && !facts.use.startsWith("## ") && "## How to use it", withPictures(name, facts.use),
         facts.actions.length && `## ${facts.plugins.some(({ commands }) => commands.length) ? "More commands" : "Commands"}`,
         facts.actions.length && `They are in the first list, as \`${name}: ${facts.actions[0]}\`. ${facts.actions.length > 1 ? `The others: ${facts.actions.slice(1).map(prose).join(", ")}.` : ""}`.trim(),
         ...facts.plugins.flatMap((each) => facts.plugins.length > 1 ? [`## ${each.displayName}`, prose(each.description), ...partsOf(each, "###")] : partsOf(each)),
@@ -150,7 +155,7 @@ const entriesOf = (plugins, spoons) => [
     })),
     ...Object.entries(spoons).map(([name, facts]) => ({
         title: name, file: `${SPOONS}/${name}.md`, text: facts.description, categories: [], commands: [...facts.actions, ...facts.plugins.flatMap((each) => each.commands.map(({ title }) => title))],
-        by: byOther(facts.author), version: facts.version, isOff: false, isSpoon: true, needs: [],
+        by: facts.author ? `by ${facts.author}` : "", version: facts.version, isOff: false, isSpoon: true, needs: [],
     })),
 ].sort((a, b) => a.title.localeCompare(b.title, "en"))
 
@@ -165,7 +170,7 @@ ${names.map((name) => `- [${name}](#${anchor(name)}): ${CATEGORIES[name]}`).join
 
 The [Spoons](#spoons) at the end are programs of their own. All lists in one place are in [All lists and prefixes](../lists.md).
 
-${names.map((name) => `## ${name}\n\n${table(["Plugin", "What it does"], entries.filter((each) => each.categories.includes(name)).map((each) => [`[${each.title}](${path.posix.relative(PLUGINS, each.file)})`, `${prose(summary(each.text))}${each.isOff ? " Off at first." : ""}`]))}`).join("\n\n")}
+${names.map((name) => `## ${name}\n\n${table(["Plugin", "What it does"], entries.filter((each) => each.categories.includes(name)).map((each) => [`[${each.title}](${path.posix.relative(PLUGINS, each.file)})`, `${prose(summary(each.text))}${each.isOff ? " Off by default." : ""}`]))}`).join("\n\n")}
 
 ## Spoons
 

@@ -36,10 +36,11 @@ const PAGES = [
     { id: 3, url: "https://example.org/old", title: "Old page", visited: 10 },
 ]
 
-function launcher({ settings, defaultBrowser = "com.brave.browser", frontmost = BRAVE, running = [BRAVE], answer = {}, modified = { [FILE]: 5 } } = {}) {
+function launcher({ settings, defaultBrowser = "com.brave.browser", frontmost = BRAVE, running = [BRAVE], answer = {}, modified = { [FILE]: 5 }, opened } = {}) {
     const calls = []
     const state = { tabs: TABS, reads: 0, modified, history: { [HISTORY]: { stdout: JSON.stringify(PAGES) } } }
-    const made = setup([plugin("workbench"), plugin("apps"), plugin("browser")], {
+    const system = () => ({ name: "system", commands: [{ id: "system.copy", run: ({ text }) => { calls.push(["copy", text]) } }, ...opened ? [{ id: "system.open", run: (args) => { opened.push(args) } }] : []] })
+    const made = setup([plugin("workbench"), plugin("apps"), plugin("browser"), system], {
         settings,
         services: {
             expand: (path) => path, defaultBrowser: () => defaultBrowser,
@@ -47,7 +48,6 @@ function launcher({ settings, defaultBrowser = "com.brave.browser", frontmost = 
             applications: { running: () => running.map((id) => ({ id })), frontmost: () => ({ id: frontmost, name: "Front" }) },
             fs: { modified: (path) => state.modified[path] ?? 0, read: () => { state.reads++; return state.unreadable ? null : BOOKMARKS } },
             open: async (target, options) => { calls.push(["open", target, options]); return { code: 0 } },
-            clipboard: { write: (text) => calls.push(["copy", text]) },
         },
     })
     made.host.answers = (command, args) => {
@@ -223,10 +223,8 @@ describe("browser", () => {
 
     it("looks in the browser that pages open in first, and in no other for a page with an app of its own", async () => {
         const CHROME = "com.google.Chrome"
-        const made = launcher({ running: [BRAVE, CHROME, "com.apple.Safari"], frontmost: "com.apple.finder", defaultBrowser: "com.google.chrome" })
         const opened = []
-        made.kernel.use(() => ({ name: "system", commands: [{ id: "system.open", run: (args) => { opened.push(args) } }] }))
-        made.kernel.start({})
+        const made = launcher({ running: [BRAVE, CHROME, "com.apple.Safari"], frontmost: "com.apple.finder", defaultBrowser: "com.google.chrome", opened })
         const ask = (args) => made.kernel.executeCommand("browser.open", { page: { url: "https://news.example.net/" }, revealIfOpen: true, ...args })
         await ask({})
         assert.deepEqual(made.scripts().map((script) => /application id "([^"]+)"/.exec(script)[1]), [CHROME, CHROME])
@@ -272,7 +270,7 @@ describe("browser", () => {
         await tick()
         assert.equal(made.host.visible, true)
         assert.equal(made.scripts().some((script) => script.includes("active tab of front window")), false)
-        await made.host.pick("Wiki")
+        await made.host.pick("Wiki", ["cmd"])
         assert.deepEqual(made.calls, [["copy", "https://wiki.example.org/"]])
     })
 
@@ -456,7 +454,7 @@ describe("browser", () => {
         await made.host.pick("Old page")
         assert.equal(made.host.saved !== null, true)
         assert.doesNotMatch(JSON.stringify(made.host.saved), /example\.org/)
-        for (const query of ["", "recent "]) {
+        for (const query of ["", "<"]) {
             await open(made, query)
             await made.host.type(`${query}Old page`)
             assert.equal(made.host.labels().includes("Old page"), false)

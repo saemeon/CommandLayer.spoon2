@@ -18,10 +18,10 @@ function started(config, spoons = {}) {
     const [init, kernel, host] = FILES
     const stub = (file, exports) => { require.cache[file] = /** @type {any} */ ({ id: file, filename: file, loaded: true, exports }) }
     delete require.cache[init]
-    stub(kernel, { create: (host, options) => (Object.assign(given, { host, options }), { use: (factory) => given.push(factory), start: ({ plugins, ...files }) => { given.loads.push(plugins); given.files = files; return given.loads.length === 1 ? config.mistakes ?? [] : [] }, isOpen: () => false, enter: () => {}, stop: () => {}, chords: () => ({ global: [], open: [], taps: [] }), settingsSchema: () => ({}), fileSchemas: () => [] }) })
+    stub(kernel, { create: (host, options) => (Object.assign(given, { host, options }), { use: (factory) => given.push(factory), start: ({ plugins, ...files }) => { given.loads.push(plugins); given.files = files; return given.loads.length === 1 ? config.mistakes ?? [] : [] }, isOpen: () => false, enter: () => {}, stop: () => {}, chords: () => config.chords ?? { global: [], open: [], taps: [], field: [] }, settingsSchema: () => ({}), fileSchemas: () => [] }) })
     stub(host, { create: () => ({ ...spoonsService(), fs: { list: () => [] }, userDir: () => "/user", userName: (name) => name, userFiles: () => "", readUserFile: () => null, writeUserFile: () => {}, ...config.host, alert: (text) => given.alerts.push(text), log: () => {} }) })
     const quiet = { enable: () => true, disable() {}, destroy() {}, start() {}, stop() {}, setCallback() {} }
-    globalThis.hs = /** @type {any} */ ({ spoons, timer: { doAfter: (seconds, run) => { timers.push(run); return quiet } }, fs: { isDirectory: () => true, createPathWatcher: () => quiet }, hotkey: { create: () => quiet } })
+    globalThis.hs = /** @type {any} */ ({ spoons, timer: { doAfter: (seconds, run) => { timers.push(run); return quiet } }, fs: { isDirectory: () => true, createPathWatcher: () => quiet }, hotkey: { create: (mods, key) => config.keys?.(mods, key) === null ? null : quiet } })
     given.spoon = Object.assign(require(init), config).start()
     return given
 }
@@ -148,6 +148,16 @@ describe("the plugin of another Spoon", () => {
         spoons.Lamp = { commandLayer: lamp }
         later()
         assert.equal(loads.length, 1)
+    })
+})
+
+describe("the keys", () => {
+    it("have the names of hs.hotkey, and one that the keyboard does not have is shown", () => {
+        const bound = []
+        const keys = (mods, key) => { bound.push([...mods, key].join("+")); return key === "?" ? null : undefined }
+        const { alerts } = started({ keys, chords: { global: ["ctrl+enter"], open: ["cmd+backspace", "cmd+?"], field: [], taps: [] } })
+        assert.deepEqual(bound, ["ctrl+return", "cmd+delete", "cmd+?", "escape"])
+        assert.deepEqual(alerts, ["Command Layer: the key cmd+? could not be bound"])
     })
 })
 

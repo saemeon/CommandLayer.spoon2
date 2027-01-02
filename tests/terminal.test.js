@@ -55,6 +55,22 @@ describe("terminal", () => {
             'tell application "Terminal"\n  activate\n  do script "cd \'/r\' && \'git\' \'pull\'"\nend tell']]])
     })
 
+    // In zsh ctrl+c and ctrl+u throw away the line so far with its quotes, and what follows runs.
+    it("types nothing with a control character into Terminal, and gives it to another terminal as it is", async () => {
+        for (const sign of ["\u0003", "\u0015", "\u001b", "\r", "\u007f", "\u0085"]) for (const args of [{ cmd: ["cat", `a${sign}date`], target: "/r" }, { cmd: "ls", target: `/r${sign}date` }]) {
+            const { kernel, host, calls } = launcher()
+            assert.deepEqual(await kernel.executeCommand("terminal.run", args), { code: 1 })
+            assert.deepEqual(calls(), [])
+            assert.match(host.alerts.at(-1), /control character/)
+        }
+        const other = launcher({ settings: '{ "terminal.application": "wezterm" }', running: ["com.github.wez.wezterm"] })
+        await other.kernel.executeCommand("terminal.run", { cmd: ["cat", "a\u0003b"], target: "/r" })
+        assert.equal(other.calls().length, 1)
+        const several = launcher()
+        await several.kernel.executeCommand("terminal.run", { cmd: "one\n\ttwo", target: "/r" })
+        assert.equal(several.calls().length, 1)
+    })
+
     it("says how to allow it when macOS refuses control of Terminal", async () => {
         const { kernel, host } = launcher()
         host.answers = () => ({ code: 1, stderr: "execution error: Not authorized to send Apple events to Terminal. (-1743)" })

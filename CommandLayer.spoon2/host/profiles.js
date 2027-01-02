@@ -15,11 +15,12 @@ const PARTS = ["settings.json", "keybindings.json", "tasks.json", "snippets"]
 
 module.exports = (host) => {
     const folderOf = (profile) => `${host.userDir()}/${FOLDER}/${profile}`
-    const list = () => host.fs.list(`${host.userDir()}/${FOLDER}`).filter((name) => !name.startsWith(".") && host.fs.isDirectory(folderOf(name))).sort()
+    // macOS can give "ü" as "u" and a sign, where a person types one letter. Both lead to the same folder.
+    const list = () => host.fs.list(`${host.userDir()}/${FOLDER}`).filter((name) => !name.startsWith(".") && host.fs.isDirectory(folderOf(name))).map((name) => name.normalize("NFC")).sort()
     // One that was deleted or is not on this Mac is not active. "" is the default profile.
     const current = () => {
         const name = host.activeProfile.get()
-        return typeof name === "string" && name !== "" && host.fs.isDirectory(folderOf(name)) ? name : ""
+        return typeof name === "string" && name !== "" && host.fs.isDirectory(folderOf(name)) ? name.normalize("NFC") : ""
     }
     /** What `profile.json` says of a profile, and what is wrong with the file. */
     function about(profile) {
@@ -47,6 +48,8 @@ module.exports = (host) => {
         profiles: {
             list, current, has, about,
             set: (name) => { host.activeProfile.set(name) },
+            /** Whether anything has this name in the folder, as the disk compares names. */
+            exists: (name) => host.fs.exists(folderOf(name)),
             /** Writes a file of a profile, or makes its folder when there is no text. */
             write(profile, name, text) {
                 const path = `${FOLDER}/${profile}/${name}`

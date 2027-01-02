@@ -16,7 +16,7 @@ const ranking = (usage, whenTyped, learn, unused = "given") => ({ "quickOpen.ran
 /** @type {Record<string, { settings: Record<string, any>, keybindings: { key: string, command: string, args?: object, when?: string, global?: boolean }[] }>} */
 const TOOLS = {
     Raycast: {
-        settings: { "richchooser.layout": "standard", "richchooser.theme": "Graphite", "quickOpen.compact": false, ...ranking("frecency", "tiebreak", true) },
+        settings: { "quickOpen.showRowKeys": false, "richchooser.layout": "standard", "richchooser.theme": "Graphite", "quickOpen.compact": false, ...ranking("frecency", "tiebreak", true) },
         keybindings: [
             ALT_SPACE, OPEN_SETTINGS, ...reveal("cmd+enter"),
             { key: "ctrl+n", command: "quickOpen.selectNext" }, { key: "ctrl+p", command: "quickOpen.selectPrevious" },
@@ -26,7 +26,7 @@ const TOOLS = {
     },
     Alfred: {
         settings: {
-            "richchooser.layout": "spacious", "richchooser.theme": "Graphite", "quickOpen.compact": true, "quickOpen.showRowKeys": true,
+            "richchooser.layout": "spacious", "richchooser.footer": false, "richchooser.theme": "Graphite", "quickOpen.compact": true, "quickOpen.showRowKeys": true,
             pickers: { files: { prefix: "open " } },
             "aliases.commands": [
                 alias("lock", "system.lockScreen"), alias("sleep", "system.sleep"), alias("sleepdisplays", "system.sleepDisplays"), alias("screensaver", "system.startScreenSaver"),
@@ -42,13 +42,15 @@ const TOOLS = {
         },
         keybindings: [
             ALT_SPACE, OPEN_SETTINGS, ...reveal("cmd+enter"),
+            { key: "space", command: "quickOpen", args: { picker: "files" }, when: "activePicker == 'root'" },
             { key: "cmd+y", command: "files.quickLook", when: isFile },
             { key: "alt+cmd+c", command: "quickOpen", args: { picker: "maccy.history" }, global: true },
         ],
     },
     Spotlight: {
         settings: {
-            "richchooser.layout": "spacious", "richchooser.theme": "Graphite", "quickOpen.compact": true,
+            "quickOpen.showRowKeys": false,
+            "richchooser.layout": "spacious", "richchooser.footer": false, "richchooser.theme": "Graphite", "quickOpen.compact": true,
             pickers: { applications: { title: "Applications", sources: ["apps"] } },
         },
         keybindings: [
@@ -59,7 +61,7 @@ const TOOLS = {
     },
     // Its keys cmd+p and cmd+shift+p are there without this.
     "VS Code": {
-        settings: { "richchooser.layout": "compact", "quickOpen.compact": false, "quickOpen.matchType": "words", "quickOpen.preserveInput": 0, ...ranking("recency", "first", false, "alphabetical") },
+        settings: { "quickOpen.showRowKeys": false, "richchooser.layout": "compact", "quickOpen.compact": false, "quickOpen.matchType": "words", "quickOpen.preserveInput": 0, ...ranking("recency", "first", false, "alphabetical") },
         keybindings: [OPEN_SETTINGS, { key: "ctrl+r", command: "quickOpen", args: { picker: "projects" } }, { key: "ctrl+w", command: "quickOpen", args: { picker: "windows" } }],
     },
 }

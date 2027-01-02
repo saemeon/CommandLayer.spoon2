@@ -17,7 +17,7 @@ The launcher runs in Hammerspoon 2, a free app that automates macOS with JavaScr
 3. Quit Hammerspoon 2 and open it again. This loads the file. After a later change, run `Hammerspoon: Reload` in the launcher.
 4. Press `alt+space`, type a few letters, and press `return`.
 
-If nothing happens, click Hammerspoon's icon in the Dock. Its console says what went wrong. Another app may also use `alt+space`: [give the launcher another key](../configure/keys.md).
+If nothing happens, click Hammerspoon's icon in the Dock. Its console says what went wrong. Another app may also use `alt+space`: [give the launcher another key](../configure/keys.md). [Something does not work](problems.md) has more to check.
 
 The launcher needs nothing else. We recommend three other Spoons with it. A Spoon is a package for Hammerspoon. These add a list with themes, voice and screen effects:
 

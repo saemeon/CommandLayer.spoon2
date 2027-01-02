@@ -113,6 +113,9 @@ function checked(declaration, report) {
         // Without its conditions it could run when it must not.
         if (command.requires !== undefined && !(Array.isArray(command.requires) && command.requires.every((clause) => typeof clause === "string"))) { report(`${id}: requires: must be a list of conditions, such as ["online"]`); return false }
         if (typeof command.run !== "function") { report(`the command "${id}" has no function "run"`); return false }
+        // A question that cannot be read would stop the lists that look at each command.
+        const noObject = Object.entries(command.args ?? {}).find(([, spec]) => !isObject(spec))
+        if (noObject) { report(`${id}, argument ${noObject[0]}: must be an object`); return false }
         known("command", command, `${id}: `)
         for (const [argument, spec] of Object.entries(command.args ?? {})) known("argument", spec, `${id}, argument ${argument}: `)
         return true

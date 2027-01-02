@@ -55,7 +55,7 @@ function launcher({ form } = /** @type {any} */ ({})) {
     const own = Object.fromEntries(["userDir", "userName", "userPath", "readUserFile", "writeUserFile", "fs"].map((name) => [name, real[name]]))
     const asked = []
     const formPlugin = () => ({ name: "form", commands: [{ id: "form.open", run: (args) => { asked.push(args); return form } }] })
-    const made = setup([...["workbench", "ranking", "profiles", "settingswindow", "tasks", "snippets", "quicklinks"].map(plugin), formPlugin], { state: stateNow(), services: {
+    const made = setup([...["workbench", "ranking", "profiles", "settingswindow", "tasks", "snippets", "quicklinks", "todoist"].map(plugin), formPlugin], { state: stateNow(), services: {
         saveState: real.saveState, ...own, expand: (file) => file.replace(/^~/, "/Users/me"), home: "/Users/me", after: (_seconds, run) => { timers.push(run) }, restart: () => load(),
         profiles: { ...real.profiles, trash: async (name) => { trashed.push(name); fs.renameSync(path.join(dir, "profiles", name), path.join(dir, `trashed-${name}`)); return { code: 0 } } },
         open: async (file) => { opened.push(path.relative(dir, file)); return { code: 0 } },
@@ -187,6 +187,38 @@ describe("the commands for profiles", () => {
         }
     })
 
+    // macOS can keep "ü" as "u" and a sign, which looks the same and is another text.
+    it("know a name with an umlaut in both of its forms, and write over no profile", async () => {
+        put(`profiles/${"Büro".normalize("NFD")}/settings.json`, "mine")
+        const made = launcher({ form: { ...OWN, name: "büro", source: "Empty" } })
+        assert.deepEqual(realHost().profiles.list(), ["Büro".normalize("NFC")])
+        assert.deepEqual(await made.run("newProfile"), { code: 1 })
+        assert.match(made.host.alerts.at(-1), /There is a profile "büro" already/)
+        assert.equal(text("profiles/Büro/settings.json"), "mine")
+        assert.equal(await made.run("switchProfile", { profile: "Büro".normalize("NFD") }), undefined)
+        assert.equal(remembered, "Büro".normalize("NFC"))
+    })
+
+    it("write over nothing that is in the folder, also when it is no profile", async () => {
+        put("profiles/Work", "a file of the person")
+        const made = launcher({ form: { ...OWN, name: "Work", source: "Empty" } })
+        assert.deepEqual(await made.run("newProfile"), { code: 1 })
+        assert.equal(text("profiles/Work"), "a file of the person")
+    })
+
+    it("leave no half profile when a file could not be written", async () => {
+        const write = globalThis.hs.fs.write
+        const made = launcher({ form: { ...OWN, name: "Work", source: "Empty" } })
+        globalThis.hs.fs.write = (file, content) => file.endsWith("keybindings.json") ? false : write(file, content)
+        assert.deepEqual(await made.run("newProfile"), { code: 1 })
+        assert.deepEqual([made.trashed, fs.existsSync(path.join(dir, "profiles/Work")), remembered], [["Work"], false, null])
+        assert.match(made.host.alerts.at(-1), /"Work" could not be written/)
+        // So the name is free for the next try.
+        globalThis.hs.fs.write = write
+        fs.rmSync(path.join(dir, "trashed-Work"), { recursive: true })
+        assert.equal(await made.run("newProfile"), undefined)
+    })
+
     it("switch, from a list or with a key, and say when there is none of that name", async () => {
         put("keybindings.json", [{ key: "ctrl+alt+j", command: "quickOpen", when: "currentProfile == 'Default'", global: true }])
         put("profiles/Work/keybindings.json", [])
@@ -207,7 +239,7 @@ describe("the commands for profiles", () => {
         const made = launcher()
         made.kernel.enter({ query: ">profile" })
         await made.settle()
-        assert.deepEqual(made.host.labels().filter((label) => /^Profiles/.test(label)), ["Profiles: Export Profile…", "Profiles: Import Profile…", "Profiles: New Profile…"])
+        assert.deepEqual(made.host.labels().filter((label) => /^Profiles/.test(label)), ["Profiles: New Profile…", "Profiles: Export Profile…", "Profiles: Import Profile…"])
     })
 
     it("put one in the Trash after a question, and go back to Default", async () => {
@@ -283,6 +315,17 @@ describe("a profile like another tool", () => {
         // Made twice, nothing is there twice.
         await launcher({ form: { name: "B", source: "Copy of A", tool: "Alfred", ...OWN } }).run("newProfile")
         assert.deepEqual([json("profiles/B/settings.json"), json("profiles/B/keybindings.json")], [settings, keys])
+    })
+
+    it("keeps the web searches that the launcher comes with, when the person has none of their own", async () => {
+        for (const source of ["Copy of Default", "Empty"]) {
+            await launcher({ form: { name: source, source, tool: "Alfred", ...OWN } }).run("newProfile")
+            const titles = json(`profiles/${source}/settings.json`)["quicklinks.links"].map(({ title }) => title)
+            assert.deepEqual([titles.length, titles[0], titles.at(-1)], [10, "Search Google Scholar", "Search Google Maps"])
+        }
+        put("settings.json", { "quicklinks.links": [] })
+        await launcher({ form: { name: "None", source: "Copy of Default", tool: "Alfred", ...OWN } }).run("newProfile")
+        assert.equal(json("profiles/None/settings.json")["quicklinks.links"].length, 4)
     })
 
     it("has settings and keys of its own even when Default's were chosen, and begins with those", async () => {
@@ -416,6 +459,16 @@ describe("an exported profile", () => {
         assert.match(made.host.alerts.at(-1), /^Look through the file/)
     })
 
+    it("leaves out a token that a person wrote into the settings", async () => {
+        put("settings.json", { "quickOpen.compact": true, "todoist.token": "abc" })
+        put("profiles/Work/settings.json", { "todoist.token": "def", [ALL]: [] })
+        const made = launcher({ form: ALL_PARTS })
+        for (const profile of ["Default", "Work"]) {
+            await made.run("exportProfile", { profile, folder: dir })
+            assert.doesNotMatch(made.host.execs.at(-1).options.input, /token|abc|def/)
+        }
+    })
+
     it("leaves out what was not asked for, and is not written for nothing or with a mistake in a file", async () => {
         put("settings.json", { "quickOpen.compact": true, [ALL]: ["quickOpen.compact"] })
         put("keybindings.json", "[ {")
@@ -442,7 +495,7 @@ describe("an exported profile", () => {
         put("profiles/work/settings.json", "{}")
         const made = launcher()
         const { question } = await settled(made, made.run("importProfile", { file: FIXTURE }))
-        assert.match(question, /Import .*Work.* with 2 settings, 1 key, 1 task, 1 snippet\? A profile can run programs/)
+        assert.match(question, /Import .*Work.* with 2 settings, 1 key, 1 task, 1 snippet\?.*A profile can run programs/)
         const given = JSON.parse(fs.readFileSync(FIXTURE, "utf8"))
         assert.deepEqual(["settings.json", "keybindings.json", "tasks.json", "snippets/work.code-snippets", "profile.json"].map((name) => json(`profiles/Work 2/${name}`)), [
             given.settings, given.keybindings, given.tasks, given.snippets["work.code-snippets"], { icon: "briefcase" },
@@ -450,6 +503,38 @@ describe("an exported profile", () => {
         assert.equal(remembered, null)
         assert.deepEqual(await made.run("switchProfile", { profile: "Work 2" }), undefined)
         assert.deepEqual(made.kernel.getProblems(), [])
+    })
+
+    it("is imported beside a profile with the same umlaut, and leaves nothing when it fails", async () => {
+        put(`profiles/${"Büro".normalize("NFD")}/settings.json`, "mine")
+        put("a.commandlayer-profile", { version: 1, name: "Büro".normalize("NFC"), settings: {}, keybindings: [] })
+        const made = launcher()
+        const file = path.join(dir, "a.commandlayer-profile")
+        const write = globalThis.hs.fs.write
+        globalThis.hs.fs.write = (to, content) => to.endsWith("keybindings.json") ? false : write(to, content)
+        assert.deepEqual((await settled(made, made.run("importProfile", { file }))).result, { code: 1 })
+        assert.deepEqual(realHost().profiles.list(), ["Büro"])
+        globalThis.hs.fs.write = write
+        assert.equal((await settled(made, made.run("importProfile", { file }))).result, undefined)
+        assert.deepEqual([text("profiles/Büro/settings.json"), json("profiles/Büro 2/settings.json")], ["mine", {}])
+    })
+
+    it("is shown before the import with all that it can run", async () => {
+        put("a.commandlayer-profile", {
+            version: 1, name: "A",
+            settings: { "shell.commands": [{ title: "Flush", cmd: "dscacheutil -flushcache" }], "applescript.scripts": [{ title: "Say", script: "say 1" }], contextKeys: { vpn: { check: ["scutil", "--nc"] } }, "urlhandler.commands": ["system.sleep"] },
+            keybindings: [{ key: "cmd+j", command: "shell.run", args: { cmd: "rm -r x" } }],
+            tasks: { version: "2.0.0", tasks: [{ label: "Test", type: "shell", command: "npm test", options: { env: { PATH: "./evil" } } }] },
+        })
+        const made = launcher()
+        const running = made.run("importProfile", { file: path.join(dir, "a.commandlayer-profile") })
+        await made.settle()
+        assert.deepEqual(made.host.view.rows.slice(2).map(({ label, description, enabled }) => [label, description, enabled]), [
+            ["npm test", "Task Test", false], ["PATH=./evil", "Task Test, a variable", false], ["dscacheutil -flushcache", "shell.commands", false], ["say 1", "applescript.scripts", false],
+            ["scutil --nc", "contextKeys", false], ["rm -r x", "The key cmd+j", false], ["system.sleep", "Any web page can run it with a link", false],
+        ])
+        await made.host.pick("No")
+        assert.deepEqual([await running, realHost().profiles.list()], [{ code: 1 }, []])
     })
 
     it("is refused when it is none, is newer, or has a file name that leads elsewhere", () => {
@@ -468,7 +553,6 @@ describe("an exported profile", () => {
             const made = launcher()
             const running = made.run("importProfile", { file: path.join(dir, "a.commandlayer-profile") })
             await made.settle()
-            if (given !== "no") { await made.host.pick(made.host.view.rows.find(({ enabled }) => enabled !== false).label); await made.settle() }
             assert.deepEqual(await running, { code: 1 })
             assert.deepEqual([made.host.alerts.length, fs.existsSync(path.join(dir, "profiles"))], [1, false])
         }

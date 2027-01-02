@@ -408,7 +408,7 @@ module.exports = {
             run()
             if (asks) {
                 await row("Yes")
-                equal([host.view.placeholder.includes(`echo ${word}`), mac.fs.exists(`${folder}/made.txt`)], [true, false])
+                equal([host.labels().includes(`echo ${word} > made.txt`), mac.fs.exists(`${folder}/made.txt`)], [true, false])
                 await host.pick("Yes")
             }
             await until("the file", () => mac.fs.exists(`${folder}/made.txt`) && mac.fs.read(`${folder}/made.txt`) === `${word}\n`)
@@ -466,6 +466,18 @@ module.exports = {
         await host.escape()
         await kernel.executeCommand("files.showNewest", { folder: itemOf(`${files}/dated`, "folder") })
         await until("the order in Newest", () => host.view.placeholder !== "Search files by name" && JSON.stringify(host.labels()) === JSON.stringify(wanted))
+    },
+
+    "richchooser: the picture for the settings has the Mac's icons, and a change takes little time": async ({ needs, mac, root }) => {
+        const file = `${root}/RichChooser.spoon2/init.js`
+        needs("the repository Spoons2", mac.fs.exists(file))
+        const spoon = require(file)
+        const draw = (theme) => spoon.svg({ theme, text: "s", appearance: "dark", realIcons: true, shadow: true })
+        const first = draw("Amber")
+        if (!/<image [^>]*href="data:image\/png;base64,iVBOR/.test(first) || !first.includes("feGaussianBlur")) fail(`no icons or no shadow in ${first.slice(0, 300)}`)
+        const started = Date.now()
+        for (let i = 0; i < 10; i++) draw(i % 2 ? "Violet" : "Graphite")
+        if (Date.now() - started > 200) fail(`ten pictures took ${Date.now() - started} ms`)
     },
 
     "files: the preview of a text, a picture and a folder": async ({ launch, until, needs, mac, files }) => {
@@ -764,7 +776,7 @@ module.exports = {
         // No real token: what the tool would print is made up.
         host.exec = async (command, ...more) => command === "gh" ? { code: 0, stdout: "made-up-token\n", stderr: "" } : exec(command, ...more)
         const written = []
-        host.clipboard = { ...host.clipboard, writePrivate: (text) => { written.push(text) } }
+        host.clipboard = { ...host.clipboard, lend: (text) => { written.push(text); return () => {} } }
         kernel.enter({ picker: "secrets" })
         await until("the token", () => host.labels().includes("GitHub Token"))
         equal(JSON.stringify(host.view).includes("made-up-token"), false)

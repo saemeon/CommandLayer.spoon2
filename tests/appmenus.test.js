@@ -30,7 +30,7 @@ function launcher({ settings, frontmost = { id: "com.apple.finder", name: "Finde
     const calls = []
     const timers = []
     const state = { menus: MENUS }
-    const made = setup([plugin("workbench"), plugin("apps"), plugin("appmenus"), () => ({ name: "system", commands: [{ id: "system.open", run: (args) => { calls.push(["open", args.bundle]) } }] })], {
+    const made = setup([plugin("workbench"), plugin("apps"), plugin("appmenus"), () => ({ name: "system", commands: [{ id: "system.open", run: (args) => { calls.push(["open", args.bundle]) } }, { id: "system.copy", run: ({ text }) => { calls.push(["copy", text]) } }] })], {
         settings,
         services: {
             expand: (path) => path,
@@ -40,7 +40,6 @@ function launcher({ settings, frontmost = { id: "com.apple.finder", name: "Finde
                 activate: (app) => { calls.push(["activate", app]); return running },
                 select: (app, path) => { calls.push(["select", app, path]); return typeof selects === "function" ? selects() : selects },
             },
-            clipboard: { write: (text) => calls.push(["copy", text]) },
             after: (seconds, fn) => timers.push([seconds, fn]),
         },
     })

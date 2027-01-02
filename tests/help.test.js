@@ -59,7 +59,7 @@ describe("help", () => {
             ["Birds", "type 'birds '"],
             ["Commands", "type '>'"],
             ["Nests", "Where they live"],
-            ["Recent", "type 'recent '"],
+            ["Recent", "type '<'"],
             ["Search trees", "type '#'"],
             ["bare", "type 'bare '"],
         ])
@@ -68,12 +68,12 @@ describe("help", () => {
     it("lists a picker as settings.json changed it", async () => {
         const settings = '{ "pickers": { "birds": { "prefix": "b " }, "trees": { "enabled": false }, "bare": { "prefix": "" }, "mine": { "title": "Mine", "prefix": "my ", "sources": ["birds"] } } }'
         const { host } = await open("?", [birds, trees], { settings })
-        assert.deepEqual(shown(host), [["Birds", "type 'b '"], ["Commands", "type '>'"], ["Mine", "type 'my '"], ["Nests", "Where they live"], ["Recent", "type 'recent '"], ["bare", undefined]])
+        assert.deepEqual(shown(host), [["Birds", "type 'b '"], ["Commands", "type '>'"], ["Mine", "type 'my '"], ["Nests", "Where they live"], ["Recent", "type '<'"], ["bare", undefined]])
     })
 
     it("lists a command with a prefix, unless it has no title or its clause does not hold", async () => {
         const { host } = await open("?", [words])
-        assert.deepEqual(shown(host), [["Commands", "type '>'"], ["Recent", "type 'recent '"], ["Words: Define …", "type 'define '"]])
+        assert.deepEqual(shown(host), [["Commands", "type '>'"], ["Recent", "type '<'"], ["Words: Define …", "type 'define '"]])
     })
 
     it("switches to the picked picker, with its prefix typed", async () => {
@@ -172,7 +172,7 @@ describe("the shipped lists", () => {
     it("take no word from a search but recent and context", () => {
         const { kernel } = all()
         const prefixes = [...kernel.getPickers(), ...kernel.getCommands()].map(({ prefix }) => prefix).filter(Boolean)
-        assert.deepEqual(prefixes.sort(), [">", "?", "context ", "recent "])
+        assert.deepEqual(prefixes.sort(), ["<", ">", "?", "context "])
     })
 
     it("are found by the words that were their prefixes", async () => {

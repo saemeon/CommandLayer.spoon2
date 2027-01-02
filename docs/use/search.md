@@ -13,7 +13,10 @@ These work while the launcher is open:
 | `return` | Opens or runs the highlighted row |
 | `shift+return` | The same, and keeps the launcher open |
 | `cmd+k` | Shows the [commands on the row](actions.md) |
-| `tab` | Selects the row, to act on several |
+| `right`, at the end of the text | Adds the grey letters, if there are some. Otherwise the same as `cmd+k`. `left` goes back from the commands |
+| `cmd+1` to `cmd+9`, `cmd+0` | Picks one of the first ten rows |
+| `cmd+shift+s` | Gives each row a checkbox, to [select several](actions.md#several-rows-at-once) |
+| `tab` | Adds the grey letters that follow your text |
 | `escape` | Goes back one step, and closes the launcher from the first list |
 | `up`, in the empty field | Brings back a text from before |
 | `cmd+shift+p`, `cmd+o` | Lists the commands |
@@ -30,7 +33,11 @@ When you open the launcher, you see the first list. It searches apps, commands a
 
 ![A question mark is typed, and the launcher lists its lists with their prefixes](https://saemeon.github.io/CommandLayer.spoon2/example-help-1.svg)
 
-Four lists open as soon as you type their prefix: `>` the commands, `?` the help, `recent ` what you used last, and `context ` what is in front. For the last two, type the space too. The other lists have no prefix by default, so a text such as `color pick` is an ordinary search. You can [give a list a prefix](../configure/lists.md#a-prefix-of-your-own).
+Four lists open as soon as you type their prefix: `>` the commands, `?` the help, `<` what you used last, and `context ` what is in front. For `context `, type the space too. The other lists have no prefix by default, so a text such as `color pick` is an ordinary search. You can [give a list a prefix](../configure/lists.md#a-prefix-of-your-own).
+
+## Grey letters after your text
+
+With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.26 or newer, grey letters show how your text could go on. `tab` adds them, and so does `right` at the end of the text. They come for a path, such as `~/Doc` for `~/Documents/`, and for a list or a command that has a prefix. Without that Spoon `tab` does the same, and you do not see it before.
 
 ## Your last text
 

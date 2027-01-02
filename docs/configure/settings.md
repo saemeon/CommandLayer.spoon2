@@ -4,7 +4,7 @@ Change everything in a window, or in the files that it writes. Both are the same
 
 ## Settings window
 
-![The settings window: the pages at the left, and the settings of the plugin Quicklinks with its links as rows](../../assets/settings.png)
+![The settings window: the pages at the left, the layouts of the list as pictures, and the launcher as it is set now at the right](../../assets/settings.png)
 
 `Preferences: Open Settings`, in the launcher, opens it. So does `Open Settings` in the menu bar.
 
@@ -15,7 +15,7 @@ Change everything in a window, or in the files that it writes. Both are the same
 | Voice | Everything on [voice](https://saemeon.github.io/CommandLayer.spoon2/plugin-voice.html): its switch, settings and keys. The plugin Voice has the same page. Here only while VoiceInput is loaded |
 | Keybindings | Every key, with what it runs and when it works. Click a row to add or remove its keys. The settings for key sequences are folded on top |
 | Lists | For each list: its keys, sources, prefix, order and what comes first. New lists are made here. The lists of a plugin that is off are not shown |
-| Plugins | For each plugin, under its topic: what it needs and which permissions, its switch, its settings, its lists and its commands. A command has an alias, its keybindings and a switch, and so has each app on the page Applications |
+| Extensions | For each plugin, under its topic: what it needs and which permissions, its switch, its settings, its lists and its commands. A command has an alias, its keybindings and a switch, and so has each app on the page Applications |
 | About | The version, and links to the changelog, the code and the documentation |
 
 - The search covers settings, keys, lists and plugins. A blue bar marks what you changed; Reset puts the default back.
@@ -58,7 +58,7 @@ hs.spoons.use("CommandLayer", {
 - `snippets/`: [your snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html), in VS Code's format.
 - `sites/*.jsonc`: [commands for one web page](https://saemeon.github.io/CommandLayer.spoon2/plugin-sites.html).
 - `templates/`: files to [start a new file from](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#settings-for-new-files).
-- `profiles/`: [more sets](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) of settings, keys, tasks and snippets, such as one for work, as in VS Code. `New Profile…` makes one.
+- `profiles/`: your [profiles](#profiles), one folder each.
 - `plugins/`: your own plugins, one file each. A small one can also be [in your `init.js`](../write/plugin.md#in-your-initjs).
 
 The two commands make the file if it is not there. The examples in this documentation are parts of these files:
@@ -68,6 +68,16 @@ The two commands make the file if it is not there. The examples in this document
 - Write each setting only once. If `"pickers"` is there already, add only what is inside it. If a setting is there twice, the last one counts, and no message says so.
 
 The launcher reloads the files when they are saved and shows mistakes in one alert. If one value is wrong, only that value is ignored. If a whole file cannot be read, for example because a comma is missing, the launcher uses the defaults in its place until you correct it. `Show Problems` lists every mistake. A change to a plugin needs `Hammerspoon: Reload`.
+
+## Profiles
+
+A profile is a set of settings, keys, tasks and snippets with a name, such as Work, as in VS Code. What you have at the start is the profile Default.
+
+- `New Profile…` makes one and changes to it. It asks what to start from, and can make the launcher more like Raycast, Alfred, Spotlight or VS Code: its look, its keys and its order of the rows.
+- `Switch Profile…` changes to another one. You can also give a profile [a key](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html#more-about-profiles).
+- The files of Work are in `profiles/Work/`. While it is active, the settings window and `Open Settings (JSON)` change those.
+
+The page [Profiles](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) has the rest, such as how to give a profile away.
 
 ## Several Macs
 

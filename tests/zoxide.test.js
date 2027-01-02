@@ -83,7 +83,8 @@ describe("zoxide", () => {
     it("counts each folder that a command for several gets", async () => {
         const { host, kernel, open, asked } = launcher()
         await open()
-        for (const label of ["notes", "app"]) { host.highlight(label); kernel.press("tab") }
+        kernel.press("cmd+shift+s")
+        for (const label of ["notes", "app"]) await host.pick(label)
         kernel.press("cmd+k")
         await tick()
         await host.pick("Copy Path")
@@ -114,7 +115,7 @@ describe("zoxide", () => {
         host.highlight("notes")
         kernel.press("cmd+k")
         await tick()
-        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History", "Show Newest in Folder"])
+        assert.deepEqual(host.labels().sort(), ["Compress", "Copy", "Copy Path", "Move to…", "New File from Template…", "New File…", "New Folder…", "Open", "Open in Editor", "Open in Terminal", "Quick Look", "Rename…", "Reveal in Finder", "Run without History", "Select Several", "Show Newest in Folder"])
         await host.pick("Open in Terminal")
         assert.deepEqual(calls, [["terminal.open", { target: "/Users/me/work/notes" }]])
     })

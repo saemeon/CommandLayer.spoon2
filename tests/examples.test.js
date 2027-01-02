@@ -1,8 +1,11 @@
 "use strict"
 
+const fs = require("node:fs")
+const path = require("node:path")
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
-const { parse, examplesIn, play, svgOf, writer, shippedExamples } = require("../tools/lib/examples.js")
+const { parse, examplesIn, play, svgOf, writer, shippedExamples, spoonExamples } = require("../tools/lib/examples.js")
+const { pictures, textsOf } = require("../tools/lib/pictures.js")
 const { drawExamples, site } = require("../tools/generate-site.js")
 
 const noWriter = !writer() && "the repository Spoons2 is not beside this one, nor in SPOONS2"
@@ -14,6 +17,7 @@ describe("the examples of the plugins", () => {
             [{ title: "A sum", steps: [{ does: "type", what: "1 + 1" }, { does: "press", what: "return" }] }])
         assert.throws(() => parse("click here"), /"click here" in an example must be/)
         assert.throws(() => parse("# Only a title"), /needs a step/)
+        assert.throws(() => parse("result a.jpg\ntype a"), /is its last step/)
     })
 
     it("each end with a list that has rows", async () => {
@@ -34,7 +38,7 @@ describe("the examples of the plugins", () => {
     })
 
     it("say what is wrong with a step", async () => {
-        await assert.rejects(play("git", parse("press cmd+0")), /the key "cmd\+0" does nothing here/)
+        await assert.rejects(play("git", parse("press cmd+j")), /the key "cmd\+j" does nothing here/)
         await assert.rejects(play("emoji", parse("type emoji & sym\npress return\ntype a")), /the launcher is closed/)
     })
 
@@ -48,9 +52,61 @@ describe("the examples of the plugins", () => {
         assert.match(site()["plugin-git.html"], /type checkout/)
     })
 
+    it("show the commands on a row as a panel over the list", { skip: noWriter }, async () => {
+        const views = await play("docker", parse("type docker containers\npress return\npress down\npress cmd+k"))
+        // The second container has no page for a browser, so its logs come first.
+        const { over, rows } = views.at(-1)
+        assert.deepEqual([over.rows.map(({ label }) => label), over.selected, rows[0].label], [["website", "database", "cache", "old-website"], 1, "Show Logs"])
+        assert.equal(views.at(-2).over, undefined)
+        const svg = svgOf(views.slice(-1), "")
+        assert.ok([">old-website</text>", ">Show Logs</text>"].every((text) => svg.includes(text)))
+    })
+
+    it("end with a picture of the result, once the launcher has closed", { skip: noWriter }, async () => {
+        const run = (text) => play("apps", parse(text), { folder: "/pictures", services: { apps: { list: () => [{ name: "Notes", path: "/Applications/Notes.app" }] } } })
+        await assert.rejects(run("type qu\nresult a.jpg"), /the launcher is still open/)
+        const { ScreenEffects: [confetti] } = spoonExamples()
+        const views = await play("spoons", confetti, confetti.made)
+        assert.deepEqual(views.at(-2).rows[0].label, "ScreenEffects: Confetti")
+        assert.deepEqual([views.at(-2).press, views.at(-1).seconds], ["↩ return", 3])
+        assert.match(views.at(-1).result, /ScreenEffects\.spoon2\/pictures\/effects\/confetti\.jpg$/)
+        const svg = svgOf(views, "Confetti")
+        const step = views.length - 1
+        assert.match(svg, new RegExp(`<g class="s${step}"><image width="[\\d.]+" height="[\\d.]+" href="data:image/jpeg;base64,[\\w+/=]+"/></g>\\n</svg>\\n$`))
+        assert.ok(svg.includes(`.light>.s${step},.dark>.s${step}{display:none}`) && svg.includes(`@keyframes s${step}{`) && !svg.includes(`@keyframes s${step + 1}{`))
+        assert.throws(() => svgOf([...views.slice(0, -1), { result: "/a.txt" }], ""), /must be a picture/)
+    })
+
+    it("and the pictures of a Spoon are on its page", { skip: noWriter }, async () => {
+        const files = site(await drawExamples())
+        const page = files["spoon-ScreenEffects.html"]
+        assert.match(page, /<img src="example-spoon-ScreenEffects-1\.svg" alt="Confetti flies over the screen">/)
+        const pictures = [...page.matchAll(/<img src="(spoon-ScreenEffects\/[^"]+)"/g)].map(([, name]) => name)
+        assert.equal(pictures.length, 6)
+        for (const name of pictures) assert.ok(Buffer.isBuffer(files[name]) && files[name].length > 1000, name)
+    })
+
     it("have the warnings of GitHub as warnings", () => {
         const page = site()["automate-events.html"]
         assert.match(page, /<blockquote class="warning">\s*<p><strong>Warning<\/strong><\/p>/)
         assert.ok(!page.includes("[!WARNING]"))
+    })
+})
+
+describe("the pictures of the README", () => {
+    it("show what the launcher shows, or `npm run pictures` draws them again", { skip: noWriter }, async () => {
+        const all = await pictures()
+        for (const [name, { options }] of Object.entries(all)) {
+            const kept = fs.readFileSync(path.join(__dirname, "..", "assets", name), "utf8")
+            assert.deepEqual(textsOf(kept), textsOf(/** @type {any} */ (writer()).draw(options)), name)
+            assert.ok(kept.includes("data:image/png;base64,"), `${name} has the icons of the Mac`)
+        }
+        assert.ok(textsOf(fs.readFileSync(path.join(__dirname, "..", "assets/theme-amber.svg"), "utf8")).includes("weather-app"))
+    })
+
+    it("are each in the README", () => {
+        const readme = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8")
+        const used = [...readme.matchAll(/assets\/([\w-]+\.\w+)/g)].map(([, name]) => name)
+        assert.deepEqual([...new Set(used)].sort(), fs.readdirSync(path.join(__dirname, "..", "assets")).filter((name) => !name.startsWith(".")).sort())
     })
 })

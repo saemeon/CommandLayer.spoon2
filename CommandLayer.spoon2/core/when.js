@@ -2,6 +2,7 @@
 //
 //   ==  !=  =~ /regex/flags  !  &&  ||  ( )  in  not in  <  <=  >  >=  a bare key
 //
+// `===` and `!==` are read as `==` and `!=`, as there.
 // A clause is parsed once and kept by its text. A clause that does not parse is false, and
 // the mistake is returned by `check()` so it can be shown as a problem.
 
@@ -27,6 +28,7 @@ function tokenize(text) {
         if (["==", "!=", "=~", "&&", "||", "<=", ">="].includes(two)) {
             tokens.push({ type: two, at: i })
             i += 2
+            if ((two === "==" || two === "!=") && text[i] === "=") i++
             // A regular expression follows `=~` directly.
             if (two === "=~") {
                 while (/\s/.test(text[i] ?? "")) i++
@@ -156,6 +158,9 @@ function parse(text) {
     return entry
 }
 
+// A text that is a number counts as one where size is compared.
+const numberOf = (value) => typeof value === "string" && value.trim() !== "" ? Number(value) : value
+
 const isSet = (value) => value !== undefined && value !== null && value !== false && value !== ""
 
 /**
@@ -192,8 +197,8 @@ function test(node, lookup) {
             return false
         }
         case "compare": {
-            const left = valueOf(node.left, lookup)
-            const right = valueOf(node.right, lookup)
+            let left = valueOf(node.left, lookup)
+            let right = valueOf(node.right, lookup)
             if (node.op === "==" || node.op === "!=") {
                 // `key == true` and `key == false` ask whether the key is set.
                 const same = typeof right === "boolean" ? isSet(left) === right
@@ -201,6 +206,8 @@ function test(node, lookup) {
                     : String(left ?? "") === String(right ?? "")
                 return node.op === "==" ? same : !same
             }
+            left = numberOf(left)
+            right = numberOf(right)
             if (typeof left !== "number" || typeof right !== "number") return false
             if (node.op === "<") return left < right
             if (node.op === "<=") return left <= right

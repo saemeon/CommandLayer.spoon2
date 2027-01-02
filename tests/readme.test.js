@@ -93,10 +93,52 @@ describe("the second plugin in the documentation", () => {
     })
 })
 
+describe("the third plugin in the documentation", () => {
+    it("asks for a text, and opens a list with what it finds", async () => {
+        const code = /## A command that opens a list[\s\S]*?```js\n([\s\S]*?)```/.exec(read("docs/write/plugin.md"))?.[1]
+        const made = { exports: /** @type {any} */ ({}) }
+        new Function("module", code)(made)
+        const { kernel, host, problems } = setup([plugin("workbench"), plugin("system"), made.exports])
+        host.answers = (command, args) => ({ stdout: command === "/usr/bin/look" && args[0] === "confi" ? "confide\nconfident\n" : "" })
+        assert.deepEqual(problems, [])
+        kernel.enter()
+        await host.type("find words")
+        await host.pick("Words: Find Words…")
+        await settle()
+        assert.equal(host.view.placeholder, "How does the word begin")
+        await host.type("confi")
+        await host.pick(host.labels()[0])
+        await settle()
+        assert.deepEqual([host.view.query, host.labels()], ["confi", ["confide", "confident"]])
+    })
+})
+
 describe("the prefixes in the documentation", () => {
     it("opens no list by a prefix that is not shipped", () => {
         const shipped = setup(fs.readdirSync(path.join(__dirname, "../CommandLayer.spoon2/plugins")).map((file) => plugin(file.replace(/\.js$/, "")))).kernel.getPickers().map(({ prefix }) => prefix)
         for (const page of PAGES) for (const [, query] of read(page).matchAll(/"?query"?: "([^"]* )"/g)) assert.ok(shipped.includes(query), `${page}: ${query}`)
+    })
+})
+
+describe("the names in the documentation", () => {
+    const names = fs.readdirSync(path.join(__dirname, "../CommandLayer.spoon2/plugins")).map((file) => file.replace(/\.js$/, ""))
+    const { kernel } = setup(names.map(plugin), { settings: JSON.stringify(Object.fromEntries(names.map((name) => [`${name}.enabled`, true]))) })
+    const lists = kernel.getPickers().map(({ name }) => name)
+
+    it("opens only lists that are shipped, or that the page makes itself", () => {
+        for (const page of PAGES) {
+            const text = read(page)
+            const own = [...text.matchAll(/"([\w.]+)": \{\n\s+"title"|\bname: "([\w.]+)"/g)].map(([, inSettings, inPlugin]) => inSettings ?? inPlugin)
+            // An input of a task asks with any source, as a question does.
+            const sources = /"type": "command"/.test(text) ? kernel.getSources().map(({ name }) => name) : []
+            for (const [, name] of text.matchAll(/"?\bpicker"?: "([^"]+)"/g)) assert.ok([...lists, ...own, ...sources].includes(name), `${page}: ${name}`)
+        }
+    })
+
+    it("names only what is there, for keys and plugins of one's own", () => {
+        const known = new Set([...kernel.getCommands().map(({ id }) => id), ...kernel.getSources().map(({ name }) => name), ...lists, ...Object.keys(kernel.settingsSchema().properties)])
+        const { sourceOf } = require("../tools/lib/plugin-source.js")
+        for (const name of names) for (const [, id] of sourceOf(name).others.matchAll(/`([a-z0-9]+\.[a-zA-Z.]+)`/g)) if (id.startsWith(`${name}.`)) assert.ok(known.has(id), `plugins/${name}.js: ${id}`)
     })
 })
 
@@ -197,24 +239,35 @@ describe("the documentation", () => {
         }
     })
 
+    it("has sets of keys like those of other tools that are read without a mistake", () => {
+        for (const [tool, { settings, keybindings }] of Object.entries(require("../CommandLayer.spoon2/lib/liketools.js").TOOLS)) {
+            const { problems } = setup(names.map(plugin), { settings: JSON.stringify(settings), keybindings: JSON.stringify(keybindings) })
+            assert.deepEqual(problems, [], tool)
+        }
+    })
+
     it("has tasks that are read without a mistake", () => {
-        const [, text] = /```jsonc\n(\{\n {2}"version"[\s\S]*?)```/.exec(read("docs/plugins/tasks.md")) ?? []
-        const { problems, kernel } = setup(names.map(plugin), { services: { readUserFile: (name) => name === "tasks.json" ? text : null } })
-        assert.deepEqual(problems, [])
-        assert.ok(kernel.getCommands().some(({ id }) => id === "tasks.countLines"))
+        for (const page of ["docs/plugins/tasks.md", "docs/configure/entries.md"]) {
+            const [, text] = /```jsonc\n(\{\n {2}"version"[\s\S]*?)```/.exec(read(page)) ?? []
+            const { problems, kernel } = setup(names.map(plugin), { services: { readUserFile: (name) => name === "tasks.json" ? text : null } })
+            assert.deepEqual(problems, [])
+            assert.ok(kernel.getCommands().some(({ id }) => id === "tasks.countLines"), page)
+        }
     })
 
     it("has snippets that are read without a mistake", () => {
-        const [, text] = /```jsonc\n(\{\n {2}"Reply"[\s\S]*?)```/.exec(read("docs/plugins/snippets.md")) ?? []
-        const { value, error } = require("../CommandLayer.spoon2/lib/jsonc.js").parse(text)
-        const { snippets } = require("../CommandLayer.spoon2/lib/snippets.js").readSnippets(value)
-        assert.deepEqual([error, snippets.map(({ name, wrong, unused }) => [name, wrong, unused])], [null, [["Reply", null, []], ["Quote", null, []], ["Name and Path", null, []]]])
+        for (const [page, known] of [["docs/plugins/snippets.md", ["Reply", "Quote", "Name and Path"]], ["docs/configure/entries.md", ["Reply"]]]) {
+            const [, text] = /```jsonc\n(\{\n {2}"Reply"[\s\S]*?)```/.exec(read(page)) ?? []
+            const { value, error } = require("../CommandLayer.spoon2/lib/jsonc.js").parse(text)
+            const { snippets } = require("../CommandLayer.spoon2/lib/snippets.js").readSnippets(value)
+            assert.deepEqual([error, snippets.map(({ name, wrong, unused }) => [name, wrong, unused])], [null, known.map((name) => [name, null, []])], page)
+        }
     })
 
     it("links only to files and headings that exist", () => {
         const headings = (text) => [...text.matchAll(/^#+ (.*)$/gm)].map(([, title]) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-"))
         for (const page of [...WRITTEN, "CONTRIBUTING.md"]) {
-            for (const [, target] of read(page).matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
+            for (const [, target] of read(page).replace(/`[^`\n]*`/g, "").matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
                 const [file, anchor] = target.split("#")
                 const at = file ? path.join(path.dirname(page), file) : page
                 assert.ok(fs.existsSync(path.join(__dirname, "..", at)), `${page}: ${target}`)
@@ -261,6 +314,9 @@ describe("the documentation", () => {
         assert.equal(page("CanvasElements"), undefined, "it shows nothing in the launcher")
         assert.match(page("WiiM"), /hs\.spoons\.use\("WiiM", \{ source: "saemeon\/Spoons2" \}\)[\s\S]*## How to use it\n\n`wiim ` lists/)
         // It has to be started, which its own example says, and nothing for the launcher.
+        // A Spoon names its author. A plugin of the launcher does not.
+        assert.match(page("WiiM"), /^Version [\d.]+ · by Simon Niederberger · /m)
+        assert.ok(!Object.entries(MADE).some(([file, text]) => file.startsWith("docs/plugins/") && text.includes("by Simon Niederberger")))
         assert.match(page("AutoQuit"), /source: "saemeon\/Spoons2",\n.*apps[\s\S]*start: true/)
         assert.equal(page("Timers").split("hs.spoons.use(").length, 2)
     })
@@ -283,7 +339,7 @@ describe("the documentation", () => {
         const { site } = require("../tools/generate-site.js")
         const files = site()
         // The pictures are not drawn here, but each has its example.
-        const drawn = new Set(Object.entries(require("../tools/lib/examples.js").shippedExamples()).flatMap(([name, examples]) => examples.map((_, index) => `example-${name}-${index + 1}.svg`)))
+        const drawn = new Set(Object.entries(require("../tools/lib/examples.js").shippedExamples()).flatMap(([name, examples]) => examples.map((_, index) => `example-${name}-${index + 1}.svg`)).concat(Object.keys(require("../tools/lib/examples.js").LOOKS)))
         const isThere = (target) => target in files || drawn.has(target) || noSpoons && target.startsWith("spoon-")
         // A written page names the address of one that only the website has.
         for (const page of [...WRITTEN, "CONTRIBUTING.md"]) for (const [, target] of read(page).matchAll(/\]\(([^)]+)\)/g)) {
@@ -304,7 +360,10 @@ describe("the documentation", () => {
         // The overview for a coding agent links every page and the contract, and stays short.
         const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\((.+?)\): /gm)].map(([, file, address]) => { assert.equal(address, SITE + file); assert.ok(file in files, file); return file })
         assert.deepEqual(linked.sort(), [...WRITTEN, INDEX, "docs/lists.md", "docs/reference.md"].sort())
-        assert.equal([...files["extensions.html"].matchAll(/class="card"/g)].length, Object.keys(files).filter((name) => /^(plugin|spoon)-(?!reference)/.test(name)).length, "a card for each page")
+        // It begins with the page for agents, whose links are addresses there.
+        assert.ok(files["llms.txt"].includes("## What runs code"))
+        assert.deepEqual([...files["llms.txt"].matchAll(/\]\((?!https:\/\/)([^)]+)\)/g)], [])
+        assert.equal([...files["extensions.html"].matchAll(/class="card"/g)].length, Object.keys(files).filter((name) => /^(plugin|spoon)-(?!reference).*\.html$/.test(name)).length, "a card for each page")
         // A page that is gone leads to the one that has the chapter now.
         const leads = (old, hash) => {
             const location = { hash, replace: (to) => { location.to = to } }
@@ -319,9 +378,64 @@ describe("the documentation", () => {
         const start = /Good to start with<\/h2>([\s\S]*?)<\/section>/.exec(files["extensions.html"])?.[1] ?? ""
         assert.equal([...start.matchAll(/class="card"/g)].length, noSpoons ? 5 : 6)
         assert.match(start, /^\s*<div class="cards">\s*<a class="card" href="plugin-windows\.html"/)
+        assert.match(start, /<small>Built in · v[\d.]+ · <time>changed [\d-]+<\/time> · <abbr title="\d+ commands">⌘ \d+<\/abbr>/)
+        // The cards can also be a list, which their script makes.
+        assert.match(files["extensions.html"], /data-view="cards" aria-pressed="true">Cards<[\s\S]*data-view="list" aria-pressed="false">List</)
+        // One menu has the kinds and the topics, and a link to one of them opens it.
+        assert.equal([...files["extensions.html"].matchAll(/<select/g)].length, 1)
+        assert.match(files["extensions.html"], /<option id="spoons">Spoons<\/option>/)
         for (const id of ["spoons", "built-in", "work-with-others"]) assert.ok(files["extensions.html"].includes(`id="${id}"`), id)
-        assert.ok(files["llms.txt"].split(/\s+/).length < 420)
+        assert.ok(files["llms.txt"].split(/\s+/).length < 1300)
+        // The Markdown of a page leads to Markdown, and each page names its own.
+        for (const [name, text] of Object.entries(files)) if (name.endsWith(".md")) {
+            for (const [, target] of text.replace(/^( *)(`{3,})[\s\S]*?^\1\2$/gm, "").replace(/`[^`\n]*`/g, "").matchAll(/\]\(([^)\s]+)\)/g)) {
+                const [file, anchor] = target.split("#")
+                if (target.startsWith(SITE)) assert.ok(!file.endsWith(".html") || file === `${SITE}CommandLayer.html`, `${name}: ${target}`)
+                else if (!/^([a-z]+:|#)/.test(target)) {
+                    const at = path.posix.join(path.posix.dirname(name), file)
+                    assert.ok(at in files || noSpoons && at.startsWith("docs/spoons/") || at.startsWith("assets/"), `${name}: ${target}`)
+                    if (anchor && at in files) assert.ok([...files[at].matchAll(/^#+ (.*)$/gm)].some(([, title]) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-") === anchor), `${name}: ${target}`)
+                }
+            }
+        }
+        assert.match(files["plugin-git.html"], /<link rel="alternate" type="text\/markdown" href="docs\/plugins\/git\.md">/)
+        assert.match(files["configure-keys.html"], /<meta name="description" content="The quickest way to give something a key[^"<]+">/)
+        const { version } = JSON.parse(read("CommandLayer.spoon2/spoon.json"))
+        for (const [name, source] of [["configure-keys.html", "docs/configure/keys.md"], ["plugin-git.html", "CommandLayer.spoon2/plugins/git.js"], ["lists.html", null]]) {
+            assert.equal(/href="[^"]+\/edit\/main\/([^"]+)">Edit this page/.exec(files[name])?.[1] ?? null, source, name)
+            assert.ok(files[name].includes(`describes version ${version} of`), name)
+        }
         assert.ok(!files["index.html"].includes("flowchart"))
+    })
+})
+
+describe("the search of the website", () => {
+    const { site } = require("../tools/generate-site.js")
+    const files = site()
+    const scope = /** @type {any} */ ({})
+    new Function("globalThis", files["search-index.js"])(scope)
+    const { pages: shown, entries } = scope.SEARCH
+
+    it("knows each page, its chapters, and the settings, commands and lists on it", () => {
+        const where = (name) => entries.filter(([each]) => each === name).map(([, page, chapter]) => `${shown[page][0]}#${chapter}`)
+        assert.ok(where("Keys").includes("configure-keys.html#"))
+        assert.ok(where("Key sequences").includes("configure-keys.html#key-sequences"))
+        assert.ok(where("quickOpen.screen").includes("reference.html#"))
+        assert.ok(where("files.recentLimit").includes("plugin-files.html#settings"))
+        assert.deepEqual(entries.find(([name, , , more]) => name === "Lock Screen" && more)?.[3], "system.lockScreen")
+        assert.deepEqual(where("Changelog"), [], "a chapter that every page has")
+    })
+
+    it("ends the page of each plugin with its changelog", () => {
+        for (const [name, html] of Object.entries(files).filter(([name]) => /^plugin-.*\.html$/.test(name))) {
+            const chapters = [...html.matchAll(/<h2 id="([^"]+)"/g)].map(([, id]) => id)
+            if (chapters.includes("changelog")) assert.equal(chapters.at(-1), "changelog", name)
+        }
+        assert.match(files["plugin-workbench.html"], /<h2 id="changelog"/)
+    })
+
+    it("leads only to chapters that are there", () => {
+        for (const [name, page, chapter] of entries) assert.ok(!chapter || files[shown[page][0]].includes(`id="${chapter}"`), `${name}: ${shown[page][0]}#${chapter}`)
     })
 })
 

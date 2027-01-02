@@ -22,6 +22,7 @@
  *
  * ## Changelog
  *
+ * - 0.1.4 (2027-01-02): Copying says "Copied".
  * - 0.1.3 (2027-01-02): When macOS does not allow it, the list offers Maccy's own window and the page Full Disk Access.
  * - 0.1.2 (2027-01-02): When macOS does not allow it, the row in the list restarts Hammerspoon 2, so that macOS asks again.
  * - 0.1.1 (2027-01-02): When macOS does not allow it, the row in the list opens System Settings.
@@ -284,7 +285,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "maccy", displayName: "Maccy", version: "0.1.3",
+        name: "maccy", displayName: "Maccy", version: "0.1.4",
         description: "Lists what you copied before, and pastes it again. The app Maccy keeps the copies, and the launcher only reads them: macOS asks whether Hammerspoon may read Maccy's data. Opens Maccy's own window too.",
         categories: ["Text"],
         permissions: { "Control of Other Apps": "to paste", "Data from Other Apps": "to read what Maccy keeps" },
@@ -304,7 +305,7 @@ function plugin(cl) {
                 run: () => { cl.host.after(0.1, open) },
             },
             { id: "maccy.paste", run: async ({ copy }) => { if (await put(copy ?? {})) await cl.executeCommand("system.paste", { copied: true }) } },
-            { id: "maccy.copy", run: async ({ copy }) => { await put(copy ?? {}) } },
+            { id: "maccy.copy", run: async ({ copy }) => { if (await put(copy ?? {})) await cl.executeCommand("system.copy", { copied: true }) } },
         ],
         // Searches, not lists: `cl.getRows` and the questions of other commands do not get at their rows.
         sources: {

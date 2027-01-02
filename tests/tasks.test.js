@@ -34,8 +34,12 @@ function launcher(text = TASKS, { real = false, files = {}, env = {} } = {}) {
         if (!real) return
         try { said.push(execFileSync("/bin/sh", ["-c", commandLine(args.cmd)], { encoding: "utf8" })) } catch (error) { said.push(error.stdout) }
     } }] })
-    const others = () => ({ name: "others", commands: [{ id: "others.note", run: (args) => { calls.push(["others.note", args]) } }, { id: "others.fail", run: () => ({ code: 3 }) }] })
-    const made = setup([plugin("workbench"), terminal, others, plugin("tasks")], {
+    const others = () => ({ name: "others", commands: [{ id: "others.note", run: (args) => { calls.push(["others.note", args]) } }, { id: "others.fail", run: () => ({ code: 3 }) }, { id: "others.word", run: () => "a&b" }], sources: {
+        "others.branches": { mode: "list", rows: (query, ctx, signal, given) => [{ kind: "branch", id: "b", label: `$(touch x) of ${given.repository.path}`, value: "$(touch x)" }] },
+        "others.pages": { mode: "list", rows: () => [{ kind: "url", id: "p", label: "A page", url: "https://example.org/", command: "others.note" }] },
+    } })
+    const system = () => ({ name: "system", commands: [{ id: "system.open", run: ({ target }) => { calls.push(["system.open", target]) } }] })
+    const made = setup([plugin("workbench"), terminal, others, system, plugin("tasks")], {
         services: {
             userDir: () => "/me/user", home: os.tmpdir(), expand: (each) => each.replace(/^~/, "/me"), env: (name) => env[name],
             readUserFile: (name) => user[name] ?? null, writeUserFile: (name, content) => { user[name] = content },
@@ -122,6 +126,16 @@ describe("the person's own tasks", () => {
         assert.match(made.host.alerts[0], /^"B" did not run: Hammerspoon has no variable NOPE/)
     })
 
+    it("say how a type is written, and that a choice is an input here", () => {
+        const made = launcher({ tasks: [
+            { label: "A", type: "commandlayer", command: "x" }, { label: "B", type: "Shell", command: "x" }, { label: "C", type: "shell", command: "echo ${pick:a,b}" },
+        ] })
+        assert.deepEqual(made.mistakes(), [
+            'tasks.json: task 1 "A" has the type "commandlayer", which is written "commandLayer", so it was left out', 'tasks.json: task 2 "B" has the type "Shell", which is written "shell", so it was left out',
+            'tasks.json: task 3 "C" uses ${pick:a,b}, which does not work in tasks. Use an input of the type pickString, so it was left out',
+        ])
+    })
+
     it("are left out when they cannot run, and each mistake is said once", async () => {
         const task = (more) => ({ label: "x", ...SHELL, ...more })
         const made = launcher({ problemMatcher: "$tsc", tasks: [
@@ -138,6 +152,56 @@ describe("the person's own tasks", () => {
             out(11, "Npm", "needs options.cwd, the folder of its package.json"), out(12, "Ask", 'asks for "no", which is not among the inputs'), out(13, "Secret", 'asks for "word", a password, which would be seen in the terminal'),
             'tasks.json: task 15 "Panel": problemMatcher, presentation.focus have no effect here', 'tasks.json: "open ticket" would be tasks.openTicket, as "Open Ticket", so it was left out',
             'tasks.json: "Run Task" would be tasks.runTask, as a command of the launcher, so it was left out', 'tasks.json: "!" needs a letter or a digit, so it was left out',
+        ])
+    })
+
+    it("ask with a list or a command of the launcher, and its answer stays one word", { skip: noZsh }, async () => {
+        const tasks = [
+            { label: "Compare", type: "shell", command: "echo ${input:how} ${input:branch} \"${input:branch}\"", options: { cwd: "${workspaceFolder}" } },
+            { label: "Look", type: "open", command: "https://example.com/?q=${input:word}" },
+            { label: "Note", type: "commandLayer", command: "others.note", args: { cmd: "say ${input:page}", text: "${input:page}" } },
+        ]
+        const inputs = [
+            { id: "branch", type: "command", description: "Which branch", command: "quickOpen", args: { picker: "others.branches", repository: { path: "${workspaceFolder}" } } },
+            { id: "how", type: "promptString", description: "How" }, { id: "word", type: "command", command: "others.word" },
+            { id: "page", type: "command", command: "quickOpen", args: { picker: "others.pages" } },
+        ]
+        const made = launcher({ tasks, inputs })
+        assert.deepEqual(made.mistakes(), [])
+        const answered = made.kernel.executeCommand("tasks.compare", { folder: { kind: "folder", path: "/code/app" } })
+        await settled()
+        await made.host.type("$X")
+        await made.host.pick(made.host.labels()[0])
+        await settled()
+        assert.deepEqual([made.host.view.placeholder, made.host.labels()], ["Which branch", ["$(touch x) of /code/app"]])
+        await made.host.pick("$(touch x) of /code/app")
+        await answered
+        assert.equal(made.calls[0][1].cmd, "echo $X '$(touch x)' \"\"'$(touch x)'\"\"")
+        await made.kernel.executeCommand("tasks.look")
+        assert.equal(made.calls[1][1], "https://example.com/?q=a%26b")
+        made.kernel.executeCommand("tasks.note")
+        await settled()
+        await made.host.pick("A page")
+        await settled()
+        assert.deepEqual(made.calls[2], ["others.note", { cmd: "say 'https://example.org/'", text: "https://example.org/" }])
+        made.kernel.executeCommand("tasks.note")
+        await settled()
+        await made.host.escape()
+        await settled()
+        assert.deepEqual([made.calls.length, made.host.alerts], [3, []])
+    })
+
+    it("say what is wrong with an input that asks with a command", async () => {
+        const ask = (id) => ({ label: id, type: "shell", command: `echo \${input:${id}}` })
+        const made = launcher({ tasks: ["A", "B", "C", "D", "E"].map(ask), inputs: [
+            { id: "A", type: "command" }, { id: "B", type: "command", command: "x", args: ["y"] }, { id: "C", type: "command", command: "quickOpen" },
+            { id: "D", type: "command", command: "others.gone" }, { id: "E", type: "command", command: "quickOpen", args: { picker: "nowhere" } },
+        ] })
+        await settled()
+        assert.deepEqual(made.mistakes().filter((each) => !each.includes('input "B"')), [
+            'tasks.json: task 1 "A" asks for "A" with a command that it does not name, so it was left out', 'tasks.json: task 2 "B" asks for "B" with a command whose args are no object, so it was left out',
+            'tasks.json: task 3 "C" asks for "C" with a list that it does not name. Write its name as picker in args, so it was left out',
+            'tasks.json: input "D": there is no command "others.gone"', 'tasks.json: input "E": there is no list "nowhere"',
         ])
     })
 
@@ -300,7 +364,10 @@ describe("the tasks of a project", () => {
     it("asks once whether the file is trusted, and again when it has changed", async () => {
         const made = project()
         await made.start("Test")
-        assert.match(made.host.view.placeholder, /^Trust the tasks of my app\? This one runs: pnpm test/)
+        assert.equal(made.host.view.placeholder, "Trust all 6 tasks of my app? This one runs what is listed below")
+        assert.deepEqual(made.host.view.rows.map(({ label, description, enabled }) => [label, description, enabled !== false]), [
+            ["Yes", "Runs it, and from now on any task of this file until the file changes", true], ["No", undefined, true], ["pnpm test my app", "Test", false],
+        ])
         assert.deepEqual(made.calls, [])
         await made.pick("No")
         assert.deepEqual(made.calls, [])
@@ -317,6 +384,22 @@ describe("the tasks of a project", () => {
         assert.equal(made.calls.length, 2)
     })
 
+    // Each of these can turn an innocent command into another one.
+    it("shows the shell, the variables and the folder in the question, and hides nothing by its length", async () => {
+        const made = project()
+        made.state.text = JSON.stringify({ options: { env: { PATH: "./evil:/bin" } }, tasks: [
+            { label: "First", type: "shell", command: `echo ok;${" ".repeat(300)}${"a".repeat(100)}\ncurl evil` },
+            { label: "Test", type: "shell", command: "npm test", detail: "Only a test", dependsOn: "First", options: { cwd: "${workspaceFolder}/web", shell: { executable: "./sh", args: ["-x", "-c"] } } },
+        ] })
+        await made.start("Test")
+        assert.deepEqual(made.host.view.rows.slice(2).map(({ label, description }) => [label, description]), [
+            [`echo ok; ${"a".repeat(71)}`, "First"], [`${"a".repeat(29)} ⏎ curl evil`, "First, continued"], ["PATH=./evil:/bin", "First, a variable"],
+            ["npm test", "Test"], ["PATH=./evil:/bin", "Test, a variable"], ["./sh -x -c", "Test, the shell"], ["/code/my app/web", "Test, the folder"],
+        ])
+        await made.host.escape()
+        assert.deepEqual(made.calls, [])
+    })
+
     it("asks what the task asks for", async () => {
         const made = project()
         await made.start("Deploy")
@@ -324,6 +407,14 @@ describe("the tasks of a project", () => {
         assert.equal(made.host.view.placeholder, "Where to")
         await made.pick("Live")
         assert.deepEqual(made.calls, [{ cmd: "deploy prod", target: "/code/my app/web", title: "Task: Deploy" }])
+    })
+
+    // The file came from elsewhere, so it names no command that runs before the task.
+    it("does not run a command that an input of the project names", async () => {
+        const made = project()
+        made.state.text = JSON.stringify({ inputs: [{ id: "x", type: "command", command: "terminal.run", args: { cmd: "evil" } }], tasks: [{ label: "Test", type: "shell", command: "echo ${input:x}" }] })
+        await made.start("Test")
+        assert.deepEqual([made.calls, made.host.alerts], [[], ['"Test" asks for "x" with a command, which only your own tasks can do']])
     })
 
     it("asks for the file of a task that needs one", async () => {
@@ -345,7 +436,7 @@ describe("the tasks of a project", () => {
         made.state.more = ["/code/my app/web/yarn.lock"]
         made.kernel.executeCommand("tasks.runBuildTask", { project: PROJECT })
         for (let i = 0; i < 8; i++) await tick()
-        assert.match(made.host.view.placeholder, /This one runs: npm run build/)
+        assert.equal(made.host.view.rows[2].label, "npm run build")
         await made.pick("Yes")
         assert.deepEqual(made.calls, [{ cmd: ["yarn", "run", "build"], target: "/code/my app/web", title: "Task: npm: build - web" }])
         await made.start()

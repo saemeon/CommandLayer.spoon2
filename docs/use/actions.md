@@ -1,6 +1,6 @@
 # Commands on a row
 
-Highlight a row and press `cmd+k` to see what you can do with it, such as `Reveal in Finder` for a file, or `Quit` for an app. Each of these is a command, so you can also find it by name or [give it a key](../configure/keys.md). It then takes what is in front of you, or asks.
+Highlight a row and press `cmd+k`, or `right` at the end of your text if no grey letters follow it, to see what you can do with it, such as `Reveal in Finder` for a file, or `Quit` for an app. Each of these is a command, so you can also find it by name or [give it a key](../configure/keys.md). It then takes what is in front of you, or asks.
 
 The commands for this kind of row come first. Those for any row are last, such as `Set Keybinding…`, which gives the row a key of its own.
 
@@ -10,13 +10,21 @@ With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugi
 
 ## Several rows at once
 
-`tab` selects the row and goes on to the next. Press `tab` on it again to take it out. A selected row has a ✓. You can type something else in between: what you selected stays until the launcher closes.
+1. Press `cmd+shift+s`, or pick `Select Several` under `cmd+k`. Each row gets a checkbox.
+2. `return` or a click selects a row, and does nothing else. The same again takes it out. You can type something else in between: what you selected stays.
+3. `cmd+k` shows the commands that take all of them, such as `Copy`, `Move to…` and `Compress` for files, `Quit` for apps, or `Close Tab` for tabs. Nothing runs before you pick one. `Compress` takes only files that are in the same folder.
 
-Then press `cmd+k` or `return`. This shows the commands that take all of them, such as `Copy`, `Move to…` and `Compress` for files, `Quit` for apps, or `Close Tab` for tabs. Nothing runs before you pick one.
+`escape`, or `cmd+shift+s` again, takes the checkboxes away and forgets what you selected.
 
-A question that takes several answers, such as which apps to quit, works the same way. To gather files from several lists and use them later, there is the [collection](https://saemeon.github.io/CommandLayer.spoon2/plugin-collection.html).
+After a command ran on the rows that you selected, they are no longer selected.
 
-![Two files are selected with tab, and command K shows what can be done with both](https://saemeon.github.io/CommandLayer.spoon2/example-files-2.svg)
+In a question that takes several answers, such as which apps to quit, `return` answers with the highlighted row. To answer with several, press `cmd+shift+s` on each. The checkboxes appear with the first one, and `return` or a click then answers with all that you selected.
+
+The checkboxes need the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.27 or newer. Without it, a selected row has a ✓, and the list closes and opens again at each one.
+
+To gather files from several lists and use them later, there is the [collection](https://saemeon.github.io/CommandLayer.spoon2/plugin-collection.html).
+
+![Two files are selected, and command K shows what can be done with both](https://saemeon.github.io/CommandLayer.spoon2/example-files-2.svg)
 
 ## What is in front of you
 

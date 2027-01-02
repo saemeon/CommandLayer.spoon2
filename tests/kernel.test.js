@@ -98,7 +98,7 @@ describe("the keywords of a command", () => {
     })
 })
 
-describe("the keys cmd+1 to cmd+9", () => {
+describe("the keys cmd+1 to cmd+0", () => {
     const ran = []
     const list = () => ({
         name: "list", commands: [{ id: "list.go", title: "Go To…", args: { place: { kind: "place" } }, run: ({ place }) => { ran.push(place.label) } }, { id: "list.mark", title: "Mark", args: { place: { kind: "place", canPickMany: true } }, run: () => {} }],
@@ -126,23 +126,42 @@ describe("the keys cmd+1 to cmd+9", () => {
         kernel.press("cmd+9")
         await tick()
         assert.deepEqual([host.visible, ran], [false, ["Place 09"]])
+        kernel.enter({ picker: "places" })
+        await tick()
+        kernel.press("cmd+0")
+        await tick()
+        assert.deepEqual([host.visible, ran], [false, ["Place 09", "Place 10"]])
     })
 
-    it("are shown on the rows when a person wants it, without one that has another use", async () => {
+    it("are shown on the rows, without one that has another use, until a person switches them off", async () => {
         const keys = ({ host }) => host.view.rows.map(({ keybinding }) => keybinding?.join(""))
-        assert.deepEqual(keys(await opened()), Array(11).fill(undefined))
-        const mine = JSON.stringify([{ key: "cmd+2", command: "list.mark" }, { key: "cmd+0", command: "quickOpen.accept", args: { index: 9 } }])
-        assert.deepEqual(keys(await opened({ "quickOpen.showRowKeys": true }, mine)), ["⌘1", undefined, "⌘3", "⌘4", "⌘5", "⌘6", "⌘7", "⌘8", "⌘9", "⌘0", undefined])
+        assert.deepEqual(keys(await opened({ "quickOpen.showRowKeys": false })), Array(11).fill(undefined))
+        const mine = JSON.stringify([{ key: "cmd+2", command: "list.mark" }])
+        assert.deepEqual(keys(await opened({}, mine)), ["⌘1", undefined, "⌘3", "⌘4", "⌘5", "⌘6", "⌘7", "⌘8", "⌘9", "⌘0", undefined])
+        // One that draws no keys would have them in the description of every row.
+        assert.ok((await opened({}, "[]", { drawsKeys: false })).host.view.rows.every(({ keybinding, description = "" }) => !keybinding && !description.includes("⌘")))
+    })
+
+    it("are shown on the line below the rows as a key that is on the keyboard, and as F19 when there is no other", async () => {
+        const commands = async (keys) => (await opened({}, JSON.stringify(keys), { drawsFooter: true })).host.view.footer(0).buttons[1].keys.join("")
+        const remote = { key: "f19", command: "quickOpen.showActions" }
+        assert.equal(await commands([remote]), "⌘K")
+        assert.equal(await commands([remote, { key: "cmd+j", command: "quickOpen.showActions" }, { key: "shift+f13", command: "quickOpen.showActions" }]), "⌘J")
+        assert.equal(await commands([remote, { key: "cmd+k", command: "-quickOpen.showActions" }, { key: "right", command: "-quickOpen.showActions" }]), "F19")
     })
 
     it("leave the line below the rows to say what return does, and the key for more", async () => {
         const { host, kernel } = await opened({}, "[]", { drawsFooter: true })
         const said = (index = host.selected) => { const { text, buttons } = host.view.footer(index); return [text, ...buttons.map(({ label, keys }) => `${label} ${keys.join("")}`)] }
         assert.deepEqual([said(0), said(3)], [["Places", "Go To ↩", "Commands ⌘K"], ["Places"]])
-        kernel.press("tab")
+        kernel.press("shift+cmd+s")
+        assert.deepEqual(said(), ["0 selected", "Select ↩", "Commands ⌘K", "Cancel esc"])
+        host.presenter.onButton("quickOpen.accept", 0)
         await tick()
-        assert.equal(said()[0], "1 selected")
-        kernel.press("tab")
+        assert.deepEqual(said(0), ["1 selected", "Deselect ↩", "Commands ⌘K", "Cancel esc"])
+        host.presenter.onButton("quickOpen.back", 0)
+        await tick()
+        assert.deepEqual(said(0), ["Places", "Go To ↩", "Commands ⌘K"])
         host.presenter.onButton("quickOpen.showActions", 1)
         await tick()
         assert.ok(host.labels().includes("Mark"))
@@ -150,6 +169,146 @@ describe("the keys cmd+1 to cmd+9", () => {
         host.presenter.onButton("quickOpen.accept", 0)
         await tick()
         assert.equal(host.visible, false)
+    })
+})
+
+describe("the setting quickOpen.footerCommands", () => {
+    const ran = []
+    const list = () => ({
+        name: "list", commands: [
+            { id: "list.go", title: "Go To…", args: { place: { kind: "place" } }, run: ({ place }) => { ran.push(place.label) } },
+            { id: "list.mark", title: "Mark…", args: { place: { kind: "place", when: "label != 'Rome'" } }, run: ({ place }) => { ran.push(`mark ${place.label}`) } },
+            { id: "list.say", title: "Say", args: { word: {} }, run: ({ word }) => { ran.push(word) } },
+            { id: "list.never", title: "Never", when: "config.list.x", run: () => {} },
+        ],
+        sources: { "list.places": { mode: "list", kinds: ["place"], rows: () => ["Oslo", "Rome"].map((label) => ({ kind: "place", id: label, label, command: "list.go", enabled: true })) } },
+        pickers: [{ name: "places", title: "Places", sources: ["list.places"] }],
+    })
+    const opened = async (footer, keybindings = []) => {
+        ran.length = 0
+        const made = setup([plugin("workbench"), list], { settings: JSON.stringify({ "quickOpen.footerCommands": footer }), keybindings: JSON.stringify(keybindings) })
+        made.host.presenter.drawsFooter = true
+        made.kernel.enter({ picker: "places" })
+        await tick()
+        return { ...made, said: (index = 0) => made.host.view.footer(index).buttons.map(({ label, keys }) => [label, ...keys].join(" ")) }
+    }
+
+    it("gives the commands, their titles and the keys they have now", async () => {
+        const { said, problems } = await opened(["quickOpen.accept", { command: "list.mark" }, { command: "list.say", title: "Hi", args: { word: "hi" } }, { command: "quickOpen.showActions", title: "More" }],
+            [{ key: "cmd+m", command: "list.mark" }, { key: "cmd+j", command: "list.say", args: { word: "hi" } }, { key: "cmd+i", command: "list.say", args: { word: "no" } }])
+        assert.deepEqual([said(), problems], [["Go To ↩", "Mark ⌘ M", "Hi ⌘ J", "More ⌘ K"], []])
+    })
+    it("leaves out what cannot be used on the row or now", async () => {
+        const { said } = await opened(["quickOpen.accept", "list.mark", "list.never"])
+        assert.deepEqual([said(0), said(1)], [["Go To ↩", "Mark"], ["Go To ↩"]])
+    })
+    it("runs the command of a clicked button, with its arguments or for the row", async () => {
+        const { host, kernel, said } = await opened([{ command: "quickOpen.accept", title: "Travel" }, "list.mark", { command: "list.say", args: { word: "hi" } }, "quickOpen.selectNext", "quickOpen.showActions"])
+        const click = async (place) => { host.presenter.onButton(host.view.footer(0).buttons[place].id, 0); await tick() }
+        assert.equal(said()[0], "Travel ↩")
+        await click(3)
+        assert.equal(host.selected, 1, "a control of the launcher works too")
+        for (const place of [0, 1, 2]) {
+            await click(place)
+            if (!host.visible) { kernel.enter({ picker: "places" }); await tick() }
+        }
+        assert.deepEqual(ran, ["Oslo", "mark Oslo", "hi"])
+        await click(4)
+        assert.ok(!said().some((label) => label.startsWith("Commands")), "the commands on a row have none of their own here")
+    })
+    it("keeps the line of the selection mode, which says how to end it", async () => {
+        const { said, kernel } = await opened(["list.mark"])
+        kernel.press("shift+cmd+s")
+        assert.deepEqual(said(), ["Select ↩", "Commands ⌘ K", "Cancel esc"])
+    })
+    it("names a command that does not exist, and leaves it out", async () => {
+        const { said, problems } = await opened(["quickOpen.accept", { command: "list.gone", title: "Gone" }])
+        assert.deepEqual(said(), ["Go To ↩"])
+        assert.deepEqual(problems.map(({ message }) => message), ['quickOpen.footerCommands, entry 2: there is no command "list.gone"'])
+    })
+})
+
+describe("a key that the search field has too", () => {
+    const things = () => ({
+        name: "things", commands: [{ id: "things.open", title: "Open", args: { thing: { kind: "thing" } }, run: () => {} }],
+        sources: { "things.all": { mode: "list", kinds: ["thing"], pickers: ["root", "things"], rows: () => [{ kind: "thing", id: "1", label: "Apple", command: "things.open" }, { label: "No kind", value: 1 }] } },
+        pickers: [{ name: "things", title: "Things" }],
+    })
+    const KEYS = JSON.stringify([{ key: "space", command: "quickOpen", args: { picker: "things" }, when: "activePicker == 'root'" }, { key: "backspace", command: "quickOpen.hide" }])
+    const at = (text, from = text.length, length = 0) => ({ text, from, length })
+    const opened = async (query = "") => {
+        const made = setup([plugin("workbench"), things], { keybindings: KEYS })
+        made.kernel.enter({ query })
+        await tick()
+        return made
+    }
+
+    it("is the launcher's only where the field has no use for it", async () => {
+        const { kernel, host, problems } = await opened()
+        assert.deepEqual([problems, kernel.chords().field.sort(), kernel.chords().open.filter((chord) => ["space", "left", "right", "backspace"].includes(chord))], [[], ["backspace", "left", "right", "space"], []])
+        await host.type("app")
+        const refused = [["space", at("app")], ["backspace", at("app")], ["right", at("app", 1)], ["right", at("app", 0, 3)], ["left", at("app", 0)], ["right", at("appl")], ["right", at("か")]]
+        for (const [key, field] of refused) assert.equal(kernel.pressInField(key, field), false, `${key} ${JSON.stringify(field)}`)
+        assert.equal(kernel.pressInField("right", at("app")), true)
+        await tick()
+        assert.deepEqual([host.view.placeholder, kernel.pressInField("right", at(""))], ["Commands for Apple", false])
+        await host.type("op")
+        assert.deepEqual([kernel.pressInField("left", at("op")), kernel.pressInField("left", at("op", 0))], [false, true])
+        await tick()
+        assert.equal(host.view.query, "app")
+        await host.type("")
+        assert.equal(kernel.pressInField("space", at("", 0)), true)
+        await tick()
+        assert.deepEqual([host.labels(), kernel.pressInField("space", at("", 0)), kernel.pressInField("backspace", at("", 0))], [["Apple", "No kind"], false, true])
+        await tick()
+        assert.equal(host.visible, false)
+        assert.equal(kernel.pressInField("space", at("", 0)), false, "the launcher is closed")
+    })
+
+    it("stays with a list that is walked through sideways, and with one of keys only", async () => {
+        for (const flag of ["ownsArrows", "keysOnly"]) {
+            const { kernel, host } = await opened("app")
+            host.presenter[flag] = true
+            assert.equal(kernel.pressInField("right", at("app")), false, flag)
+        }
+    })
+
+    it("cannot work everywhere, and a letter never", () => {
+        const { problems } = setup([plugin("workbench")], { keybindings: JSON.stringify([{ key: "space", command: "quickOpen", global: true }, { key: "a", command: "quickOpen.hide" }] ) })
+        assert.equal(problems.length, 2)
+        for (const { message } of problems) assert.match(message, /is a key the search field needs/)
+    })
+})
+
+describe("what Tab completes", () => {
+    const lists = () => ({
+        name: "lists", commands: [{ id: "lists.say", title: "Say Aloud", prefix: "say ", args: { text: { text: true } }, run: () => {} }],
+        sources: { "lists.paths": { mode: "search", kinds: ["path"], pickers: ["paths"], rows: () => [{ kind: "path", id: "1", label: "Documents", completion: "~/Documents/" }] }, "lists.ways": { mode: "list", pickers: ["root"], rows: () => [{ label: "Path List", picker: "paths" }, { label: "Zoo", command: "quickOpen", args: { query: "zoo " } }] } },
+        pickers: [{ name: "paths", title: "Path List", prefix: "paths " }],
+    })
+    const completed = async (query) => {
+        const { kernel, host } = setup([plugin("workbench"), lists])
+        Object.assign(host.presenter, { drawsHint: true })
+        kernel.enter({ query: "" })
+        await tick()
+        await host.type(query)
+        await tick()
+        const hint = host.view.hint(host.selected)
+        kernel.press("tab")
+        await tick()
+        return [hint, host.view.query]
+    }
+
+    it("is the word of a list or a command, and the rest of a path after that word", async () => {
+        assert.deepEqual(await completed("PAT"), ["paths ", "paths "])
+        assert.deepEqual(await completed("zo"), ["zoo ", "zoo "])
+        assert.deepEqual(await completed("sa"), ["say ", "say "])
+        assert.deepEqual(await completed("paths ~/do"), ["paths ~/Documents/", "paths ~/Documents/"])
+    })
+
+    it("is nothing when the text is another one or complete, and Tab then does nothing", async () => {
+        for (const query of ["aloud", "paths ~/Documents/", "paths other"]) assert.deepEqual(await completed(query), [null, query])
+        assert.equal((await completed("path l"))[0], null, "found by its title, which begins otherwise")
     })
 })
 
@@ -251,7 +410,7 @@ describe("plugins", () => {
         assert.deepEqual(kernel.getSources().map((s) => s.name), ["commands"])
         assert.deepEqual(kernel.getPickers(), [])
         assert.deepEqual(kernel.getKeybindings(), [])
-        assert.deepEqual(kernel.chords(), { global: [], open: [], taps: [] })
+        assert.deepEqual(kernel.chords(), { global: [], open: [], taps: [], field: [] })
         assert.deepEqual(problems, [])
     })
 
@@ -344,7 +503,7 @@ describe("settings", () => {
 describe("keybindings", () => {
     it("reads entries in one spelling and lists the chords to bind", () => {
         const { kernel } = setup([demo()])
-        assert.deepEqual(kernel.chords(), { global: ["alt+space"], open: ["shift+cmd+p", "cmd+k", "cmd+q"], taps: [] })
+        assert.deepEqual(kernel.chords(), { global: ["alt+space"], open: ["shift+cmd+p", "cmd+k", "cmd+q"], taps: [], field: [] })
     })
 
     it("appends a person's entries, and a - entry removes earlier ones", () => {
@@ -424,13 +583,73 @@ describe("keybindings", () => {
             ]`,
         })
         assert.deepEqual(problems.filter((p) => p.source === "keybindings.json").map((p) => p.message), [
-            'entry 1 (demo.open): the key "cmd+" does not read',
+            'entry 1 (demo.open): the key "cmd+" does not read: write one key, with ctrl, alt, shift or cmd before it, such as "shift+cmd+p"',
             "entry 2 (demo.open): a is a key the search field needs",
             "entry 3 (demo.open): when: a parenthesis is not closed",
             "entry 4 has no command",
             'cmd+l: there is no command "demo.nothing"',
         ])
         assert.ok(!kernel.chords().open.includes("cmd+b"))
+    })
+
+    // What is said of these entries, and how many keys they give the command.
+    const said = (...entries) => {
+        const { kernel, problems } = setup([demo()], { keybindings: JSON.stringify(entries) })
+        return [problems.filter((p) => p.source === "keybindings.json").map((p) => p.message), kernel.getKeybindings().filter((entry) => entry.source === "keybindings.json").length]
+    }
+
+    it("leaves out an entry with a field that there is not, so that a key never loses its condition", () => {
+        const entry = { key: "ctrl+alt+u", command: "demo.open", global: true }
+        const fields = "; an entry can have key, command, args, when and global"
+        assert.deepEqual(said({ ...entry, wehn: "online" }), [[`entry 1 (demo.open) is left out: there is no field "wehn"${fields}`], 0])
+        assert.deepEqual(said({ key: "ctrl+alt+u", command: "demo.open", systemWide: true }), [['entry 1 (demo.open) is left out: "systemWide" is called "global" here'], 0])
+        assert.deepEqual(said({ ...entry, global: "yes" }), [['entry 1 (demo.open) is left out: "global" must be true or false'], 0])
+        for (const args of ["text", ["a"], null]) assert.deepEqual(said({ ...entry, args }), [['entry 1 (demo.open) is left out: "args" must be an object, such as { "picker": "files" }'], 0])
+        assert.deepEqual(said({ ...entry, a: 1, global: 1 })[0].length, 2)
+        assert.deepEqual(said({ ...entry, args: {}, when: "screenCount" })[1], 1)
+    })
+
+    it("says which key there is not, and what to write", () => {
+        const of = (key) => said({ key, command: "demo.open" })
+        const wrong = (text) => [[`entry 1 (demo.open): ${text}`], 0]
+        assert.deepEqual(of("cmd+bananas"), wrong('there is no key "bananas"'))
+        assert.deepEqual(of("cmd+pagdown"), wrong('there is no key "pagdown"; did you mean "pagedown"?'))
+        assert.deepEqual(of("cmd+[Slash]"), wrong('there is no key "[slash]"; write "slash"'))
+        assert.deepEqual(of("cmd+[KeyA]"), wrong('there is no key "[keya]"; write "a"'))
+        assert.deepEqual(of("cmd+numpad1"), wrong('there is no key "numpad1"; write "pad1"'))
+        assert.deepEqual(of("cmd+k cmd+s"), wrong('the key "cmd+k cmd+s" does not read: after the first key only single letters or digits can follow, such as "cmd+k s"'))
+        assert.deepEqual(of(undefined), wrong('there is no "key"'))
+        assert.deepEqual(of(5), wrong("the key 5 does not read: it must be text"))
+        for (const key of ["enter", "Return"]) assert.deepEqual(of(key), wrong("enter alone runs the highlighted row; add a modifier, such as cmd+enter"))
+        for (const key of ["cmd+enter", "cmd+backspace", "cmd+forwarddelete", "cmd+pad1", "f20", "cmd+comma", "cmd+é", "cmd+لا", "cmd+§", "cmd++", "hyper+volup"]) assert.deepEqual(of(key), [[], 1], key)
+    })
+
+    it("says what a command without a name means", () => {
+        for (const command of ["", "-"]) assert.deepEqual(said({ key: "cmd+j", command }), [[`entry 1: the command "${command}" names nothing; to take a key away, write "-" and the id of its command, such as "-quickOpen"`], 0])
+    })
+
+    it("says when a removal removes nothing, but for a plugin that is off", () => {
+        assert.deepEqual(said({ key: "cmd+j", command: "-demo.oepn" })[0], ['cmd+j: there is no command "demo.oepn", so nothing is removed'])
+        assert.deepEqual(said({ key: "cmd+j", command: "-demo.open" })[0], ['cmd+j: "demo.open" has no such key, so nothing is removed'])
+        assert.deepEqual(said({ command: "-demo.open" })[0], ['"demo.open" has no key, so nothing is removed'])
+        const { problems } = setup([demo()], { settings: '{ "demo.enabled": false }', keybindings: '[{ "key": "cmd+k", "command": "-demo.open" }]' })
+        assert.deepEqual(problems.filter((p) => p.source === "keybindings.json"), [])
+    })
+
+    it("names what the condition of a global key asks for and nothing has", () => {
+        const context = () => ({ name: "context", displayName: "Context", configuration: { size: { type: "number", default: 1 } }, context: { frontmostAppName: () => "Mail", isBig: { item: true, get: () => true } } })
+        const of = (when, global = true, settings = undefined) => setup([demo(), context], { settings, keybindings: JSON.stringify([{ key: "ctrl+alt+u", command: "demo.open", when, global }]) }).problems.filter((p) => p.source === "keybindings.json").map((p) => p.message)
+        assert.deepEqual(of("frontmostAppNam == 'Safari'"), ['ctrl+alt+u: when: there is no context key "frontmostAppNam"; did you mean "frontmostAppName"?'])
+        assert.deepEqual(of("config.context.siz == 2"), ['ctrl+alt+u: when: there is no setting "context.siz"; did you mean "context.size"?'])
+        assert.deepEqual(of("frontmostAppName == 'Safari'", true, '{ "context.enabled": false }'), ['ctrl+alt+u: when: the plugin Context, with the context key "frontmostAppName", is off'])
+        // What a row has is not known here.
+        for (const clause of ["frontmostAppName == Safari && config.context.size", "viewItem == 'file' && path", "isBig && size", "hasQuery"]) assert.deepEqual(of(clause), [], clause)
+        assert.deepEqual(of("frontmostAppNam", false), [])
+    })
+
+    it("takes no name of JavaScript's own for a setting", () => {
+        const { problems } = setup([demo()], { settings: '{ "constructor": 1, "toString": 2, "workbench.settings.applyToAllProfiles": ["valueOf"] }' })
+        assert.deepEqual(problems.filter((p) => p.source === "settings.json").map((p) => p.message), ['"constructor" is not a setting', '"toString" is not a setting', 'workbench.settings.applyToAllProfiles: "valueOf" is not a setting'])
     })
 
     it("reports a keybindings file that does not parse", () => {
@@ -670,6 +889,26 @@ describe("pickers", () => {
         assert.deepEqual(log, ["install ripgrep"])
     })
 
+    it("takes the longest prefix of several commands, whichever comes first", async () => {
+        const log = []
+        const command = (id, prefix) => ({ id, title: id + " ${query}", prefix, args: { query: { text: true } }, run: ({ query }) => { log.push(`${id} ${query}`) } })
+        for (const order of [["g ", "g h "], ["g h ", "g "]]) {
+            const { kernel, host } = setup([() => ({
+                name: "g", configurationDefaults: { "quickOpen.defaultPicker": "p" }, pickers: [{ name: "p" }],
+                commands: order.map((prefix) => command(prefix === "g " ? "g.web" : "g.hub", prefix)),
+            })])
+            kernel.enter()
+            await tick()
+            await host.type("g h foo")
+            await host.pick(0)
+            kernel.enter()
+            await tick()
+            await host.type("g foo")
+            await host.pick(0)
+        }
+        assert.deepEqual(log, ["g.hub foo", "g.web foo", "g.hub foo", "g.web foo"])
+    })
+
     it("says so when a picker has no rows", async () => {
         const { kernel, host } = setup([demo()])
         kernel.enter({ query: "menu x" })
@@ -762,6 +1001,68 @@ describe("sources", () => {
         await tick()
         await tick()
         assert.deepEqual(host.labels(), ["me/all"])
+    })
+
+    it("ranks the list once for a text, and not again for each answer of a search", async () => {
+        const ranked = []
+        let given = 0
+        const mixed = () => ({
+            name: "mixed", configurationDefaults: { "quickOpen.defaultPicker": "p", "quickOpen.ranker": "counting" },
+            rankers: { counting: { rank: (found, text) => { ranked.push(text); return found.map((entry) => ({ ...entry, section: "Ranked" })) } } },
+            sources: {
+                "mixed.list": { mode: "list", pickers: ["p"], rows: () => [{ label: "foo one" }, { label: "other" }] },
+                "mixed.search": { mode: "search", pickers: ["p"], rows: async (query) => { await tick(); return query ? [{ label: `found ${query}` }] : [] } },
+                "mixed.late": { mode: "list", pickers: ["p"], rows: async () => { await tick(); await tick(); given++; return [{ label: "foo late" }] } },
+            },
+            pickers: [{ name: "p" }],
+        })
+        const { kernel, host } = setup([mixed])
+        kernel.enter()
+        for (let i = 0; i < 4; i++) await tick()
+        ranked.length = 0
+        host.presenter.onQuery("foo")
+        for (let i = 0; i < 4; i++) await tick()
+        assert.deepEqual(host.labels(), ["foo one", "foo late", "found foo"])
+        assert.deepEqual(host.view.rows.map(({ section, positions }) => [section, positions]), [["Ranked", [0, 1, 2]], ["Ranked", [0, 1, 2]], [undefined, undefined]])
+        assert.deepEqual([ranked, given], [["foo"], 1])
+        // A list that lands is ranked.
+        await host.escape()
+        kernel.enter({ query: "foo" })
+        ranked.length = 0
+        for (let i = 0; i < 6; i++) await tick()
+        assert.deepEqual(host.labels(), ["foo one", "foo late", "found foo"])
+        assert.ok(ranked.includes("foo"))
+    })
+
+    it("takes the rows of the last text away when the search for the next one does not answer", async () => {
+        const timers = []
+        const answers = {}
+        const slow = () => ({
+            name: "slow", configurationDefaults: { "quickOpen.defaultPicker": "p" }, pickers: [{ name: "p" }],
+            sources: { "slow.search": { mode: "search", pickers: ["p"], rows: (query) => new Promise((resolve) => { answers[query] = (label) => resolve([{ label }]) }) } },
+        })
+        const { kernel, host } = setup([slow], { services: { after: (seconds, fn) => { timers.push([seconds, fn]) } } })
+        const wait = async (most) => { for (const [seconds, fn] of timers.splice(0)) if (seconds <= most) fn(); await tick() }
+        kernel.enter()
+        await host.type("foo")
+        answers.foo("Delete foo")
+        await tick()
+        await host.type("zzz")
+        // For a moment they stay, so that the list does not flicker.
+        assert.deepEqual(host.labels(), ["Delete foo"])
+        await wait(1)
+        assert.deepEqual(host.labels(), ["Searching…"])
+        answers.zzz("zzz")
+        await tick()
+        assert.deepEqual(host.labels(), ["zzz"])
+        // An answer in time is not taken away, and no text has no old rows.
+        await host.type("a")
+        answers.a("a")
+        await tick()
+        await wait(1)
+        assert.deepEqual(host.labels(), ["a"])
+        await host.type("")
+        assert.deepEqual(host.labels(), ["Searching…"])
     })
 
     it("shows a list source's late rows when they land", async () => {
@@ -1757,7 +2058,7 @@ describe("presenters", () => {
         missing.kernel.enter()
         await tick()
         assert.equal(missing.host.visible, true)
-        assert.match(missing.kernel.getProblems()[0].message, /^quickOpen.presenter: must be one of "plain"/)
+        assert.match(missing.kernel.getProblems()[0].message, /^quickOpen.presenter: must be one of "", "plain"/)
 
         const broken = setup([plugin(second({}, true))], { settings: '{ "quickOpen.presenter": "plain" }' })
         broken.kernel.enter()
@@ -1997,7 +2298,7 @@ describe("a key made of several keys", () => {
     ]
     function guide(entries = KEYS, settings = {}) {
         const log = []
-        const made = setup([(cl) => ({
+        const made = setup([(cl) => (cl.setContext("on", false), {
             name: "m", configurationDefaults: { "quickOpen.guidePresenter": "keyPanel" },
             commands: [
                 { id: "m.play", title: "Play/Pause", icon: { symbol: "play" }, run: () => { log.push("play") } },
@@ -2017,7 +2318,7 @@ describe("a key made of several keys", () => {
     it("binds the first key, and shows what can follow it, by name", async () => {
         const { kernel, host, labels, panel, problems } = guide()
         assert.deepEqual(problems, [])
-        assert.deepEqual(kernel.chords(), { global: ["ctrl+alt+k"], open: [], taps: [] })
+        assert.deepEqual(kernel.chords(), { global: ["ctrl+alt+k"], open: [], taps: [], field: [] })
         assert.equal(kernel.press("ctrl+alt+k"), true)
         await tick()
         assert.equal(host.visible, false)
@@ -2058,13 +2359,13 @@ describe("a key made of several keys", () => {
     it("reads only letters and digits after the first key, and only for every app", () => {
         const { problems, kernel } = guide([
             { key: "ctrl+k cmd+p", command: "m.play", global: true }, { key: "ctrl+k p", command: "m.play" }, { key: "k p", command: "m.play", global: true },
-            { key: "ctrl+j", command: "m.next", global: true }, { key: "ctrl+j p", command: "m.play", global: true }, { key: "ctrl+jj p", command: "m.play", global: true },
+            { key: "ctrl+f", command: "m.next", global: true }, { key: "ctrl+f p", command: "m.play", global: true }, { key: "ctrl+f1 p", command: "m.play", global: true },
         ])
         assert.deepEqual(problems.map((entry) => entry.message), [
-            'entry 1 (m.play): the key "ctrl+k cmd+p" does not read',
+            'entry 1 (m.play): the key "ctrl+k cmd+p" does not read: after the first key only single letters or digits can follow, such as "ctrl+k s"',
             'entry 2 (m.play): several keys in a row need "global": true',
             "entry 3 (m.play): k is a key the search field needs",
-            "ctrl+j p: ctrl+j already runs m.next",
+            "ctrl+f p: ctrl+f already runs m.next",
         ])
         assert.equal(kernel.press("ctrl+k"), false)
     })
@@ -2439,7 +2740,9 @@ describe("selecting several rows", () => {
                 { id: "s.print", title: "Print", args: { target: { ...many, kind: "file" } }, run: take("print") },
                 { id: "s.whole", title: "Whole", when: "!broken", args: { target: many }, run: take("whole") },
                 { id: "s.move", title: "Move", args: { target: many, to: { options: ["x", "y"] } }, confirm: ({ target }) => `Move ${target.length}?`, run: take("move") },
-                { id: "s.tag", title: "Tag", args: { target: { ...many, current: "here" }, tags: { options: ["red", "blue", "green"], canPickMany: true } }, run: take("tag") },
+                { id: "s.tag", title: "Tag", args: { target: { ...many, current: "here" }, tags: { options: ["red", "blue", "green"], canPickMany: true, empty: "None" } }, run: take("tag") },
+                { id: "s.stay", after: "stay", args: { target: many }, run: take("stay") },
+                { id: "s.ping", after: "stay", run: take("ping") },
                 { id: "s.maybe", title: "Maybe", args: { target: { ...many, optional: true } }, run: take("maybe") },
             ],
             sources: { "s.rows": { mode: "list", pickers: ["root"], kinds: ["file", "folder"], rows: () => [
@@ -2452,18 +2755,94 @@ describe("selecting several rows", () => {
         assert.deepEqual(made.problems, [])
         made.kernel.enter()
         await tick()
-        const mark = async (...labels) => { for (const label of labels) { made.host.highlight(label); made.kernel.press("tab"); await tick() } }
+        // As a person does it: into the mode if one is not in it yet, and return on each row.
+        const mark = async (...labels) => {
+            if (!made.host.view.rows.some(({ picked }) => picked !== undefined)) made.kernel.press("shift+cmd+s")
+            for (const label of labels) await made.host.pick(label)
+        }
         const press = async (key) => { made.kernel.press(key); await tick() }
         const marked = () => made.host.view.rows.filter((row) => row.picked).map((row) => row.label)
         return { ...made, ran, mark, press, marked }
     }
 
-    it("marks the row, goes on to the next, and takes the mark off again", async () => {
-        const { host, mark, press, marked } = await world()
+    it("gives each row a checkbox, which return ticks and clears, and escape ends it", async () => {
+        const { host, ran, mark, press, marked, kernel } = await world()
+        const boxes = () => host.view.rows.map(({ picked }) => picked)
+        assert.ok(boxes().every((box) => box === undefined))
+        await press("shift+cmd+s")
+        assert.ok(boxes().every((box) => box === false))
+        await host.type("alp")
+        await host.pick("Alpha")
+        assert.deepEqual([marked(), host.labels()[host.selected], host.view.query, host.visible, ran], [["Alpha"], "Alpha", "alp", true, []])
+        await mark("Alpha")
+        assert.deepEqual(marked(), [])
+        await mark("Alpha")
+        await host.escape()
+        assert.deepEqual([boxes().every((box) => box === undefined), host.view.query, kernel.isOpen()], [true, "alp", true])
+        await press("shift+cmd+s")
+        assert.deepEqual(marked(), [], "what was selected is forgotten")
+        await press("shift+cmd+s")
+        assert.ok(boxes().every((box) => box === undefined), "the same key ends it")
+        await host.pick("Alpha")
+        assert.deepEqual(ran, [["open", { target: "a" }]])
+    })
+
+    it("ends with the launcher when one clicks elsewhere", async () => {
+        const { host, mark, kernel } = await world()
+        await mark("Alpha")
+        await host.away()
+        assert.equal(kernel.isOpen(), false)
+    })
+
+    it("begins from the actions of a row, where one can select it, and not in a list of actions", async () => {
+        const { host, press, marked, kernel } = await world()
+        host.highlight("Epsilon")
+        await press("cmd+k")
+        assert.ok(!host.labels().includes("Select Several"))
+        await host.escape()
+        host.highlight("Beta")
+        await press("cmd+k")
+        await host.pick("Select Several")
+        assert.deepEqual([host.labels()[host.selected], marked(), host.view.rows[0].picked], ["Beta", [], false])
+        await press("cmd+k")
+        assert.ok(!host.labels().includes("Select Several"), "it is on already")
+        await press("shift+cmd+s")
+        assert.deepEqual([kernel.isOpen(), host.view.rows[0].picked], [true, undefined])
+    })
+
+    it("lets a presenter with checkboxes stay open, and gives it no ✓", async () => {
+        const { host, mark, press } = await world()
+        await press("shift+cmd+s")
+        Object.assign(host.presenter, { drawsChecks: true })
+        const { shows } = host
+        await mark("Beta")
+        const beta = host.view.rows.find((row) => row.label === "Beta")
+        assert.deepEqual([host.shows, beta.picked, beta.description], [shows, true, "old"])
+    })
+
+    it("runs the key of return with a modifier on all of them", async () => {
+        const { host, ran, mark } = await world({ keybindings: [{ key: "cmd+enter", command: "s.copy" }] })
+        await mark("Alpha", "Beta")
+        await host.pick("Gamma", ["cmd"])
+        assert.deepEqual(ran, [["copy", { target: ["a", "b"] }]])
+    })
+
+    it("says in when clauses that it is on", async () => {
+        const { host, ran, press } = await world({ keybindings: [{ key: "ctrl+c", command: "s.copy", when: "isSelecting" }] })
+        host.highlight("Alpha")
+        await press("ctrl+c")
+        assert.deepEqual(ran, [])
+        await press("shift+cmd+s")
+        await press("ctrl+c")
+        assert.deepEqual(ran, [["copy", { target: ["a"] }]])
+    })
+
+    it("has a command that selects the row and goes on to the next, and begins the mode", async () => {
+        const { host, mark, press, marked } = await world({ keybindings: [{ key: "ctrl+m", command: "quickOpen.toggleSelection" }] })
         const alpha = () => host.view.rows.find((row) => row.label === "Alpha")
         host.highlight("Alpha")
         const next = host.labels()[host.selected + 1]
-        await press("tab")
+        await press("ctrl+m")
         assert.deepEqual([marked(), host.labels()[host.selected]], [["Alpha"], next])
         assert.equal(alpha().description, "✓")
         await mark("Alpha")
@@ -2472,9 +2851,11 @@ describe("selecting several rows", () => {
     })
 
     it("stays on the last row, and keeps the description beside the mark", async () => {
-        const { host, mark } = await world()
+        const { host, mark, press } = await world({ keybindings: [{ key: "ctrl+m", command: "quickOpen.toggleSelection" }] })
         const last = host.labels().at(-1)
-        await mark(last)
+        await press("shift+cmd+s")
+        host.highlight(last)
+        await press("ctrl+m")
         assert.equal(host.labels()[host.selected], last)
         await mark("Beta")
         assert.equal(host.view.rows.find((row) => row.label === "Beta").description, "✓  old")
@@ -2498,14 +2879,14 @@ describe("selecting several rows", () => {
         assert.deepEqual(host.labels().sort(), ["Copy", "Maybe", "Move", "Print", "Tag"])
     })
 
-    it("keeps them while one types, and return opens the actions and runs nothing", async () => {
+    it("keeps them while one types, and return with a modifier opens the actions and runs nothing", async () => {
         const { host, ran, mark, marked } = await world()
         await mark("Alpha")
         await host.type("bet")
         await mark("Beta")
         await host.type("")
         assert.deepEqual(marked().sort(), ["Alpha", "Beta"])
-        await host.pick("Gamma")
+        await host.pick("Gamma", ["cmd"])
         assert.deepEqual([host.view.placeholder, ran], ["Commands for 2 items", []])
         await host.escape()
         assert.deepEqual(marked().sort(), ["Alpha", "Beta"])
@@ -2543,15 +2924,17 @@ describe("selecting several rows", () => {
         await mark("Alpha", "Beta")
         await press("cmd+k")
         await host.pick("Move")
-        // This question takes one answer, so tab does nothing in it.
-        await mark("x")
+        // This question takes one answer, so it has no checkboxes.
+        await press("shift+cmd+s")
+        assert.ok(host.view.rows.every(({ picked }) => picked === undefined))
         await host.pick("y")
         assert.equal(host.view.placeholder, "Move 2?")
         await host.pick("Yes")
         assert.deepEqual(ran, [["move", { target: ["a", "b"], to: "y" }]])
         kernel.executeCommand("s.tag")
         await tick()
-        await mark("green", "red")
+        assert.ok(host.view.placeholder.endsWith("⇧⌘S selects several"))
+        for (const label of ["green", "red"]) { host.highlight(label); await press("shift+cmd+s") }
         await host.pick("blue")
         assert.deepEqual(ran[1], ["tag", { target: ["here"], tags: ["green", "red"] }])
     })
@@ -2566,13 +2949,120 @@ describe("selecting several rows", () => {
     })
 
     it("has a key that a person can change", async () => {
-        const { host, press, marked } = await world({ keybindings: [{ key: "tab", command: "-quickOpen.toggleSelection" }, { key: "ctrl+space", command: "quickOpen.toggleSelection" }] })
-        host.highlight("Alpha")
-        await press("tab")
-        assert.deepEqual(marked(), [])
-        host.highlight("Alpha")
+        const { host, press } = await world({ keybindings: [{ key: "shift+cmd+s", command: "-quickOpen.toggleSelectionMode" }, { key: "ctrl+space", command: "quickOpen.toggleSelectionMode" }] })
+        await press("shift+cmd+s")
+        assert.equal(host.view.rows[0].picked, undefined)
         await press("ctrl+space")
-        assert.deepEqual(marked(), ["Alpha"])
+        assert.equal(host.view.rows[0].picked, false)
+    })
+
+    it("leaves a question for several answers with escape at once", async () => {
+        const { host, kernel, press, marked } = await world()
+        kernel.hide()
+        kernel.executeCommand("s.tag")
+        await tick()
+        await press("shift+cmd+s")
+        assert.equal(marked().length, 1)
+        await host.escape()
+        assert.equal(kernel.isOpen(), false)
+    })
+
+    it("takes one answer in a question for several with return at once, and has no checkboxes before one is selected", async () => {
+        const { host, ran, kernel } = await world()
+        for (const modifiers of [[], ["cmd"]]) {
+            kernel.executeCommand("s.tag")
+            await tick()
+            assert.ok(host.view.rows.every(({ picked }) => picked === undefined))
+            await host.pick("blue", modifiers)
+            assert.deepEqual(ran.splice(0), [["tag", { target: ["here"], tags: ["blue"] }]])
+        }
+    })
+
+    it("selects in a question with the key, goes on to the next row, and takes a row out with it again", async () => {
+        const { host, ran, kernel, press, marked } = await world()
+        kernel.executeCommand("s.tag")
+        await tick()
+        const [first, second, third] = host.labels()
+        for (let i = 0; i < 2; i++) await press("shift+cmd+s")
+        assert.deepEqual([marked(), host.labels()[host.selected]], [[first, second], third])
+        host.highlight(first)
+        await press("shift+cmd+s")
+        assert.deepEqual(marked(), [second])
+        // What is selected is the answer, also where nothing is found.
+        await host.type("zzz")
+        await host.pick("None")
+        assert.deepEqual(ran, [["tag", { target: ["here"], tags: [second] }]])
+    })
+
+    it("takes no row that says why there is none as an answer", async () => {
+        const { host, ran, kernel } = await world()
+        kernel.executeCommand("s.tag")
+        await tick()
+        await host.type("zzz")
+        for (const modifiers of [[], ["cmd"], ["shift"]]) await host.pick("None", modifiers)
+        assert.deepEqual([ran, kernel.isOpen(), host.view.placeholder.startsWith("Tag")], [[], true, true])
+    })
+
+    it("forgets what was selected once a command got it, and keeps it when the command is left or does something else", async () => {
+        const { host, ran, mark, marked, press } = await world({ keybindings: [{ key: "ctrl+c", command: "s.stay" }, { key: "ctrl+p", command: "s.ping" }] })
+        await mark("Alpha", "Beta")
+        await press("cmd+k")
+        await host.pick("Move")
+        await host.escape()
+        await host.escape()
+        assert.deepEqual(marked().sort(), ["Alpha", "Beta"])
+        await press("ctrl+p")
+        assert.deepEqual(marked().sort(), ["Alpha", "Beta"])
+        await press("cmd+k")
+        await host.pick("Copy", ["shift"])
+        await host.escape()
+        assert.deepEqual(marked(), [])
+        await mark("Gamma")
+        await press("ctrl+c")
+        assert.deepEqual([marked(), ran], [[], [["ping", {}], ["copy", { target: ["a", "b"] }], ["stay", { target: ["c"] }]]])
+    })
+
+    it("has no checkboxes in a question for a text, nor in a panel of keys", async () => {
+        const got = []
+        const ask = { canPickMany: true }
+        const { kernel, host } = setup([plugin("workbench"), () => ({
+            name: "q", commands: [
+                { id: "q.text", title: "Text", args: { words: { ...ask, text: true } }, run: ({ words }) => { got.push(words) } },
+                { id: "q.keys", title: "Keys", args: { one: { ...ask, options: ["a", "b"] } }, run: ({ one }) => { got.push(one) } },
+            ],
+            pickers: [{ name: "panel", presenter: "keyPanel", commands: ["q.keys"] }],
+        })])
+        kernel.executeCommand("q.text")
+        await tick()
+        await host.type("hello")
+        await host.pick("hello")
+        kernel.enter({ picker: "panel" })
+        await tick()
+        const { keyPanel } = host.presenters
+        keyPanel.onPick(0, [])
+        await tick()
+        assert.deepEqual(keyPanel.view.rows.map(({ label, picked }) => [label, picked]), [["a", undefined], ["b", undefined]])
+        keyPanel.onPick(1, [])
+        await tick()
+        assert.deepEqual(got, [["hello"], ["b"]])
+    })
+
+    it("says below a question what return and the key do, and its buttons do the same", async () => {
+        const { host, ran, kernel } = await world()
+        Object.assign(host.presenter, { drawsFooter: true })
+        kernel.executeCommand("s.tag")
+        await tick()
+        const buttons = (index) => host.view.footer(index).buttons.map(({ label, keys }) => `${label} ${keys.join("")}`)
+        assert.deepEqual(buttons(0), ["Choose ↩", "Select ⇧⌘S"])
+        assert.ok(!host.view.placeholder.includes("selects several"), "the line below the rows says it")
+        const label = host.labels()[1]
+        host.highlight(label)
+        host.presenter.onButton("quickOpen.toggleSelectionMode", 1)
+        await tick()
+        assert.deepEqual([host.view.footer(1).text, buttons(1), buttons(0)], ["1 selected", ["Done ↩", "Deselect ⇧⌘S"], ["Done ↩", "Select ⇧⌘S"]])
+        host.presenter.onButton("quickOpen.accept", 0)
+        await tick()
+        assert.deepEqual(ran, [["tag", { target: ["here"], tags: [label] }]])
     })
 })
 

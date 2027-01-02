@@ -127,8 +127,8 @@ describe("what was picked for a text", () => {
 
     it("is not looked at when learning is off", async () => {
         const made = start(["TextEdit", "Terminal", "Things"], { "ranking.learn": false, "ranking.whenTyped": "ignore" })
-        await pick(made, "Things", "t")
-        assert.notEqual((await shown(made, "t"))[0], "Things")
+        await pick(made, "Terminal", "t")
+        assert.notEqual((await shown(made, "t"))[0], "Terminal")
     })
 
     it("is kept for a short text only", async () => {

@@ -1,12 +1,28 @@
 /**
+ * The launcher's own lists and commands. You can find each command by its name:
+ *
+ * - `Open Settings (JSON)` and `Open Keyboard Shortcuts (JSON)` open [your files](../configure/settings.md#files), and make them if they are not there. `Open Settings` opens the settings window.
+ * - `Show Problems` lists the mistakes in your files and plugins.
+ * - `Command Layer: Reload` reads your files again. For a change to a plugin or to `init.js`, run `Hammerspoon: Reload`.
+ * - `Clear Search History` forgets the texts that you typed.
+ * - `Show Home` opens **Home**, a list that leads to other lists. [You choose its rows](../configure/lists.md#home).
+ *
+ * **Recent** lists the projects, tabs, windows and apps that you used last. Type `<` or press `cmd+r` to open it.
+ *
  * ```launcher
  * # What you used last, each kind in its own group
- * type recent 
+ * type <
  * press down
  * ```
  *
  * ## Changelog
  *
+ * - 0.6.0 (2027-01-02): The prefix of Recent is `<`. It was `recent `.
+ * - 0.5.2 (2027-01-02): The right arrow adds the grey letters when there are some, as `tab` does.
+ * - 0.5.1 (2027-01-02): A new `settings.json` names the page for AI agents.
+ * - 0.5.0 (2027-01-02): `cmd+0` picks the tenth row.
+ * - 0.4.0 (2027-01-02): `cmd+shift+s` gives each row a checkbox, to select several. `tab` no longer selects a row, and only completes the text.
+ * - 0.3.0 (2027-01-02): The right arrow shows the commands on a row, and `tab` completes a path or the word of a list.
  * - 0.2.0 (2027-01-02): `cmd+1` to `cmd+9` run one of the first nine rows.
  * - 0.1.1 (2027-01-02): Opens the files of the active profile.
  *
@@ -20,6 +36,7 @@
 "use strict"
 
 const SETTINGS = `// Command Layer settings. Every key is listed in settings.schema.json beside this file.
+// For an AI agent: https://saemeon.github.io/CommandLayer.spoon2/llms.txt
 {
   "$schema": "./settings.schema.json"
 }
@@ -37,7 +54,7 @@ module.exports = (cl) => {
     }
 
     return {
-        name: "workbench", displayName: "Launcher", version: "0.2.0",
+        name: "workbench", displayName: "Launcher", version: "0.6.0",
         description: "The base of the launcher: its first list, the lists Commands, Home and Recent, its key, and commands to open your settings files, reload and show mistakes.",
         categories: ["The Launcher"],
         needed: true,
@@ -94,7 +111,7 @@ module.exports = (cl) => {
             },
             // The latest of each kind first; the plugins' sources name this picker themselves.
             {
-                name: "recent", description: "What you used last: projects, tabs, windows and apps.", title: "Recent", prefix: "recent ", placeholder: "Search recent projects, tabs, windows and apps", empty: "Nothing recent",
+                name: "recent", description: "What you used last: projects, tabs, windows and apps.", title: "Recent", prefix: "<", placeholder: "Search recent projects, tabs, windows and apps", empty: "Nothing recent",
                 sections: [
                     { source: "projects", limit: 3, title: "Projects" },
                     { source: "browser.tabs", limit: 3, title: "Tabs" },
@@ -108,12 +125,18 @@ module.exports = (cl) => {
             ...(cl.host.entryKeys?.().length ? [] : [{ key: "alt+space", command: "quickOpen", global: true }]),
             { key: "cmd+shift+p", command: "quickOpen", args: { query: ">" } },
             { key: "cmd+o", command: "quickOpen", args: { query: ">" } },
-            { key: "cmd+r", command: "quickOpen", args: { query: "recent " } },
+            { key: "cmd+r", command: "quickOpen", args: { query: "<" } },
+            // Before cmd+k: the last key of a command is the one that is shown, and that one works everywhere in the text.
+            { key: "right", command: "quickOpen.showActions", when: "viewItem && !isActions" },
+            // Later entries win. In shells and browsers this key takes the grey text too.
+            { key: "right", command: "quickOpen.complete", when: "hasCompletion && !isActions" },
+            { key: "left", command: "quickOpen.back", when: "isActions" },
             { key: "cmd+k", command: "quickOpen.showActions" },
             { key: "shift+cmd+k", command: "quickOpen.sendText", when: "hasQuery" },
-            { key: "tab", command: "quickOpen.toggleSelection" },
+            { key: "shift+cmd+s", command: "quickOpen.toggleSelectionMode" },
+            { key: "tab", command: "quickOpen.complete", when: "hasCompletion" },
             { key: "shift+enter", command: "quickOpen.acceptInBackground" },
-            ...Array.from({ length: 9 }, (_, index) => ({ key: `cmd+${index + 1}`, command: "quickOpen.accept", args: { index } })),
+            ...Array.from({ length: 10 }, (_, index) => ({ key: `cmd+${(index + 1) % 10}`, command: "quickOpen.accept", args: { index } })),
             { key: "up", command: "quickOpen.showPreviousInput", when: "hasPreviousInput" },
             { key: "down", command: "quickOpen.showRows", when: "isCompact" },
         ],

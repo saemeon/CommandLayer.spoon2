@@ -42,7 +42,12 @@ function handsAt({ host, kernel }, sleep, until) {
             if (chord === "escape") await host.escape()
             else if (key === "return") await host.pick(host.selected, parts)
             else if (step && !taken.includes(chord)) host.selected = Math.min(Math.max(host.selected + step, 0), host.view.rows.length - 1)
-            else kernel.press(chord)
+            // These four edit the text, unless the launcher has a use for them.
+            else if (["space", "backspace", "left", "right"].includes(chord)) {
+                const text = host.view.query
+                const isTaken = kernel.pressInField(chord, { text, from: text.length, length: isSelected ? text.length : 0 })
+                if (!isTaken && chord === "space") await host.type(`${isSelected ? "" : text} `)
+            } else kernel.press(chord)
             await sleep(0)
         },
         /** Answers the questions of a command, by what each asks. Without a window they come one after the other. */

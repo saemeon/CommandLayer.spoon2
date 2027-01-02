@@ -11,22 +11,63 @@ function loaded() {
     return spoon?.layouts ? spoon : undefined
 }
 
+/** Whether the Spoon is at least 0.`wanted`. */
+const isAtLeast = (wanted) => {
+    const [major, minor] = String(loaded()?.version ?? "0.0").split(".").map(Number)
+    return major > 0 || minor >= wanted
+}
+const hasChecks = () => isAtLeast(27)
+
+/** An SVG as the address of an image. */
+const addressOf = (svg) => `data:image/svg+xml,${encodeURIComponent(svg)}`
+
 const LAYOUT = "large"
 // The Spoon draws rows of its own into a picture. What the launcher does not have is left out.
 const PICTURE = { text: "s", title: "", hint: undefined, chips: undefined, footer: undefined, actions: undefined }
-// A picture is shown small, and most of its time goes into its pixels.
-const PICTURE_SCALE = 0.6
+const PICTURE_FOOTER = { text: "", buttons: [{ id: "open", label: "Open", keys: ["↩"] }, { id: "actions", label: "Commands", keys: ["⌘K"] }] }
+// A theme among others: the field, three rows and a key, small. It needs no icons, and a caret in each would be too much.
+const SAMPLE = {
+    text: "s", title: "", hint: undefined, chips: undefined, footer: null, actions: undefined, fieldButtons: [], caret: false,
+    layout: { extends: "standard", width: 300, headerHeight: 0, footerHeight: 0, headingHeight: 0, fieldHeight: 40, fieldSize: 16, rowHeight: 30, iconSize: 0, rowPadding: 14, listPadding: 6, radius: 10, borderWidth: 1, layers: ["panel", "fieldSlots", "divider", "rows"] },
+    rows: [{ label: "Safari", description: "App", positions: [0], keys: ["⌘S"] }, { label: "Notes", description: "App", positions: [4] }, { label: "Lock Screen", description: "System", positions: [5] }],
+}
+// A layout among others, each as wide and as high, so that the sizes can be compared.
+const LAYOUT_SAMPLE = { width: 360, height: 250 }
+// That of a layout that says nothing about it.
+const FIELD_HEIGHT = 54
+// For a layout that has no line below its rows.
+const FOOTER_HEIGHT = 36
 // The Spoon puts the caret behind a text it opens with, by a key it sends. This comes after it.
 const SELECT_SECONDS = 0.06
 
 const given = (values) => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined))
 
+/** What a layout of the Spoon says about this, or the one that it extends. Nothing when that is as in all layouts. */
+function partOf(layouts, name, part) {
+    const seen = new Set()
+    for (let layout = layouts[name]; layout && !seen.has(layout); layout = layouts[layout.extends]) {
+        seen.add(layout)
+        if (layout[part] !== undefined) return layout[part]
+    }
+    return undefined
+}
+
+/** What gives a layout the line below the rows, if it has none. */
+function withFooter(name) {
+    const layouts = loaded()?.layouts ?? {}
+    const layers = partOf(layouts, name, "layers")
+    return given({
+        footerHeight: partOf(layouts, name, "footerHeight") === 0 ? FOOTER_HEIGHT : undefined,
+        layers: layers && !layers.includes("footer") ? [...layers, "footer"] : undefined,
+    })
+}
+
 /**
  * The Spoon's layout for the person's style. What is not set stays as the layout has it.
  * @param {Record<string, any>} [style] `quickOpen.style` with the plugin's own settings
  */
-const layoutOf = ({ layout = LAYOUT, width, textSize, borderWidth, cornerRadius } = {}) =>
-    ({ extends: layout, ...given({ width, labelSize: textSize, borderWidth, radius: cornerRadius }) })
+const layoutOf = ({ layout = LAYOUT, footer = false, width, textSize, borderWidth, cornerRadius } = {}) =>
+    ({ extends: layout, ...(footer ? withFooter(layout) : {}), ...given({ width, labelSize: textSize, borderWidth, radius: cornerRadius }) })
 
 /**
  * A theme that the person added to the Spoon, in place of its name, as another Spoon does not know
@@ -92,17 +133,29 @@ function create({ imageOf, createPane }, fixed = undefined) {
         onButton: null,
         drawsKeys: true,
         drawsFooter: true,
+        drawsHint: true,
+        get drawsChecks() { return hasChecks() },
+        ownsArrows: Boolean(fixed),
         isAvailable: () => Boolean(fixed ? loaded()?.layouts[fixed] : loaded()),
         /** The names of the layouts, also those that a person added; none while the Spoon is not loaded. */
         layouts: () => Object.keys(loaded()?.layouts ?? {}),
         /** Its themes and those of VS Code on this Mac: `{ name, type }`. The type is dark, light or both. */
         themes: () => loaded()?.themes?.() ?? [],
+        /** A small picture of a layout in this theme, as the address of an image. Null while the Spoon is not loaded or older than 0.30. */
+        pictureOfLayout(/** @type {string} */ name, /** @type {"light" | "dark"} */ appearance, /** @type {any} */ theme) {
+            if (!isAtLeast(30)) return null
+            const { width, height } = LAYOUT_SAMPLE
+            const layout = { extends: name, width, listHeight: height - (partOf(loaded().layouts, name, "fieldHeight") ?? FIELD_HEIGHT) }
+            return addressOf(loaded().svg({ ...PICTURE, footer: null, layout, theme, appearance, realIcons: true, caret: false }))
+        },
+        /** A small picture of a theme, as the address of an image. Null while the Spoon is not loaded or older than 0.30. */
+        pictureOfTheme: (/** @type {string} */ theme, /** @type {"light" | "dark"} */ appearance) => isAtLeast(30) ? addressOf(loaded().svg({ ...SAMPLE, theme, appearance })) : null,
         resolved, show, update, hide, escape, preview, picture, highlighted: () => list?.selected?.index ?? 0,
     }
 
     const rowsOf = (view) => view.rows.map((row, index) => ({
         index, id: `${row.kind ?? ""} ${row.id ?? row.label}`, label: row.label, description: row.description, section: row.section,
-        positions: row.positions, keys: row.keybinding, enabled: row.enabled, picked: row.picked,
+        positions: row.positions, keys: row.keybinding, enabled: row.enabled, ...(hasChecks() ? { checked: row.picked } : { picked: row.picked }),
         // Asked for when the row is drawn: a list can have thousands, and an icon takes some milliseconds.
         get icon() { return iconOf(imageOf, row.icon) },
     }))
@@ -156,20 +209,28 @@ function create({ imageOf, createPane }, fixed = undefined) {
             layout: layoutOf(styleFor(view.style, more.over)), theme: view.theme, ...more, placeholder: view.placeholder, rows: rowsFor, screen: () => screen,
             // The kernel has a row that says so. Without rows there is only the field.
             empty: "",
-            // The layout decides whether it is drawn.
             footer: (row) => {
-                const said = row && shown?.footer?.(row.index)
+                const said = view.style?.footer !== false && row && shown?.footer?.(row.index)
                 if (!said) return null
                 // The launcher has the keys itself. As one sign they are only drawn, where several would be taken a second time.
                 return { text: said.text, buttons: said.buttons.map((button) => ({ ...button, keys: [button.keys.join("")] })) }
             },
             onButton: (id, row) => { if (row && list === mine) presenter.onButton?.(id, row.index) },
             onPick: (row, modifiers) => { if (row && list === mine) presenter.onPick?.(row.index, modifiers) },
+            ...(hasChecks() ? { onCheck: (row) => { if (list === mine) presenter.onPick?.(row.index, []) } } : {}),
             onHighlight: (row) => { if (list === mine) presenter.onHighlight?.(row?.index ?? 0) },
             // It reports escape and a click elsewhere the same way. After escape the app is still in front.
             onDismiss: () => { if (list === mine) presenter.onDismiss?.(frontmost() === frontAtShow ? "escape" : "away") },
         }
-        const mine = loaded().create(options)
+        // The launcher has Tab as a key of its own. A Spoon before 0.26 cannot leave it, so it gets no hint.
+        const create = () => {
+            try {
+                return loaded().create({ ...options, takesTab: false, hint: (_, row) => (row && shown?.hint?.(row.index)) || "" })
+            } catch {
+                return loaded().create(options)
+            }
+        }
+        const mine = create()
         list = mine
         shown = view
         rows = rowsOf(view)
@@ -208,10 +269,9 @@ function create({ imageOf, createPane }, fixed = undefined) {
 
     // It opens nothing.
     function picture(style, appearance, theme) {
-        const image = loaded()?.picture({ ...PICTURE, layout: layoutOf(styleFor(style)), theme, appearance })
-        if (!image) return null
-        image.size = new HSSize(image.size.w * PICTURE_SCALE, image.size.h * PICTURE_SCALE)
-        return image.toDataURL("png")
+        // An older Spoon has no icons in its SVG.
+        if (!isAtLeast(29)) return null
+        return addressOf(loaded().svg({ ...PICTURE, footer: style?.footer === false ? undefined : PICTURE_FOOTER, layout: layoutOf(styleFor(style)), theme, appearance, realIcons: true, shadow: true }))
     }
 
     function hide() {

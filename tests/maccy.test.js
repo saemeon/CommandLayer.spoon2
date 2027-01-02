@@ -216,7 +216,7 @@ describe("maccy's history", () => {
         made.kernel.press("cmd+k")
         await made.settle()
         await made.pick("Copy")
-        assert.deepEqual(made.done, [["data", "iVBORw0K", "public.png"]])
+        assert.deepEqual([made.done, made.host.alerts], [[["data", "iVBORw0K", "public.png"]], ["Copied"]])
     })
 
     it("keeps nothing of a copy, nor of what was typed to find it", async () => {
@@ -246,7 +246,7 @@ describe("maccy's history", () => {
 
     it("is not in the first list, in recent or in a question, and does not read for them", async () => {
         const made = withHistory()
-        for (const query of ["hunter2", "recent hunter2"]) {
+        for (const query of ["hunter2", "< hunter2"]) {
             await made.open("")
             await made.host.type(query)
             await made.settle()

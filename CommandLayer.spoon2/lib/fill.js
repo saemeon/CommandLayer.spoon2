@@ -19,6 +19,8 @@ const MODIFIERS = {
     downcase: (text) => text.toLowerCase(),
     capitalize: (text) => text.charAt(0).toUpperCase() + text.slice(1),
     trim: (text) => text.trim(),
+    // For a link: `fill` leaves the value as it is there, which can change where the link leads.
+    raw: (text) => text,
 }
 
 /** @typedef {{ hole: string, modifiers: string[], path?: string, question?: string, type?: string, words?: string, offset?: string, format?: string, mistake?: string }} Hole */
@@ -113,7 +115,7 @@ class Left extends Error {}
  * opens the launcher and changes what is in front.
  * @param {string} text
  * @param {(key: string) => any} read Gives the value of a key, or a promise of it
- * @param {(value: string) => string} [escape] How a value is written into the text
+ * @param {(value: string) => string} [escape] How a value is written into the text. `/raw` undoes only that of a link
  * @param {(questions: { name: string, placeholder: string, options?: string[] }[]) => Promise<Record<string, any> | undefined>} [ask]
  * @returns {Promise<string>} A modifier changes a value before `escape`. A key with no value leaves nothing, written with `escape` too; the
  *   parts of a list are written one by one, with a space between
@@ -121,8 +123,9 @@ class Left extends Error {}
 async function fill(text, read, escape = String, ask) {
     const now = new Date()
     const values = new Map()
-    for (const { path, mistake } of holesOf(text)) {
+    for (const { hole, modifiers, path, mistake } of holesOf(text)) {
         if (mistake) throw new Error(mistake)
+        if (modifiers.includes("raw") && ![String, encodeURIComponent].includes(escape)) throw new Error(`/raw works only in a link, and not in ${hole} of a command line or a script`)
         const key = path?.split(".")[0]
         if (key && !values.has(key)) values.set(key, await read(key))
     }
@@ -143,7 +146,8 @@ async function fill(text, read, escape = String, ask) {
         const hole = parseHole(inside)
         if (!hole) return whole
         // Changed first and escaped last, so that no modifier can undo what the escape did.
-        const written = (each) => escape(hole.modifiers.reduce((changed, name) => MODIFIERS[name](changed), String(textOf(each) ?? "")))
+        const write = hole.modifiers.includes("raw") ? String : escape
+        const written = (each) => write(hole.modifiers.reduce((changed, name) => MODIFIERS[name](changed), String(textOf(each) ?? "")))
         const value = valueOf(hole)
         return Array.isArray(value) ? value.map(written).join(" ") : written(value)
     })

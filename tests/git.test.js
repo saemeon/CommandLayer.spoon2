@@ -48,7 +48,7 @@ function launcher({ settings, existing = [] } = {}) {
     made.host.answers = (command, args) => {
         if (command === "gh" && args[1] === "list") return { stdout: OWN }
         if (command === "gh" && args[0] === "search") return { stdout: FOUND }
-        if (command === "git" && args.includes("--all") && args.includes("branch")) return { code: args[1] === "/r/repo" ? 0 : 128, stdout: BRANCHES }
+        if (command === "git" && args.includes("--all") && args.includes("branch")) return { stdout: args[1] === "/r/repo" ? BRANCHES : "" }
         if (command === "git" && args.includes("list")) return { stdout: "stash@{0}\tWIP on main: 1a2b3c4 Fix\nstash@{1}\tOn feature: half done\n" }
         if (command === "git" && args.includes("fetch")) return { stdout: "", stderr: "" }
         if (command === "git" && args.includes("stash")) return { stdout: "Saved working directory\n\nand index state WIP on main\n" }
@@ -206,6 +206,12 @@ describe("git", () => {
         await kernel.executeCommand("git.clone", { repository: "https://github.com/me/x.git", into: "~/Git" })
         assert.deepEqual(ran(), [["git", "clone", "https://gitlab.com/a/b.git", "/Users/me/Git/b"],
             ["gh", "repo", "clone", "me/x", "/Users/me/Git/x"]])
+    })
+
+    it("takes no option for a repository", async () => {
+        const { kernel, host, ran } = launcher()
+        await kernel.executeCommand("git.clone", { repository: "--upload-pack=touch x://", into: "~/Git" })
+        assert.deepEqual([ran(), host.alerts], [[], ["A repository does not begin with -"]])
     })
 
     it("opens a repository that is already there and clones nothing", async () => {

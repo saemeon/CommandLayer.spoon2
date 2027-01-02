@@ -1,6 +1,9 @@
 /**
  * ## Changelog
  *
+ * - 0.5.2 (2027-01-02): The changelog is a section of its own, no longer folded.
+ * - 0.5.1 (2027-01-02): The changelog is at the bottom of the page of a plugin.
+ * - 0.5.0 (2027-01-02): Shows a picture of each theme and layout, and a click chooses it.
  * - 0.4.1 (2027-01-02): The section Plugins is called Extensions, and `Configure Plugin` is `Configure Extension`. Its id stays.
  * - 0.4.0 (2027-01-02): Shows the active profile, and writes your changes into it.
  * - 0.3.0 (2027-01-02): Shows and changes what a plugin keeps in a file of its own, such as your tasks and snippets.
@@ -250,7 +253,7 @@ function plugin(cl) {
                 id: command.id, plugin: command.plugin, title: command.title?.replace("${query}", "…"), label: command.title ? titleOf(command) : command.id, icon: Boolean(command.icon), keys: keysFor({ command: command.id }),
             })).sort((a, b) => a.label.localeCompare(b.label)),
             keybindings: keyTable(),
-            settings: [...withSecrets(cl.getConfiguration().filter(({ key }) => key !== "pickers")), ...fileSettings()],
+            settings: [...withSecrets(cl.getConfiguration().filter(({ key }) => key !== "pickers").map((setting) => setting.enumPicture ? { ...setting, hasPictures: true } : setting)), ...fileSettings()],
             problems: cl.getProblems().map((problem) => `${problem.source}: ${problem.message}`),
             unreadable: Object.keys(FILES).filter((file) => readFile(file).error).map((file) => FILES[file]),
         }
@@ -430,6 +433,10 @@ function plugin(cl) {
                 return { text: JSON.stringify({ setup: supported(sections, "setup"), changelog: supported(sections, "changelog") }) }
             }
             if (message?.do === "picture") return { picture: cl.getPresenters().find(({ name }) => name === message.presenter)?.picture?.(message.appearance) ?? null }
+            if (message?.do === "choice") {
+                const { enum: choices = [], enumPicture } = cl.getConfiguration().find(({ key }) => key === message.key) ?? {}
+                return { picture: choices.includes(message.choice) ? enumPicture?.(message.choice, message.appearance) ?? null : null }
+            }
             if (message?.do === "icons") {
                 const things = list(message.ids).filter((id) => thingIcons.get(id)).map((id) => [id, cl.host.iconUrl(thingIcons.get(id))])
                 const icons = cl.getCommands().filter((command) => command.icon && list(message.ids).includes(command.id)).map((command) => [command.id, cl.host.iconUrl(command.icon)])
@@ -476,7 +483,7 @@ function plugin(cl) {
     })
 
     return {
-        name: "settingswindow", displayName: "Settings Window", version: "0.4.1",
+        name: "settingswindow", displayName: "Settings Window", version: "0.5.2",
         description: "A window with every setting, list and key. It writes your changes to your files, such as settings.json. Its page About leads to the Changelog, to GitHub and to the Documentation.",
         categories: ["The Launcher"],
         needed: true,

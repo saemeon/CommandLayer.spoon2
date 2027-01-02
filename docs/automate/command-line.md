@@ -1,4 +1,4 @@
-# Command line and agents
+# Command line
 
 A terminal, a script or a coding agent such as Claude Code can run the commands of the launcher. There are two ways:
 
@@ -9,7 +9,7 @@ A terminal, a script or a coding agent such as Claude Code can run the commands 
 
 Neither way tells the caller if the command worked.
 
-Use the address, above all for an agent. **The list limits an agent only while `hs2` is off, and only if the agent cannot write your `settings.json`**, where the list is.
+Use the address, above all for an agent. **The list limits an agent only while `hs2` is off, and only if the agent cannot write your files.** The list is in `settings.json`, and [other entries run code too](agents.md#what-runs-code): a task, a shell command or a plugin that an agent writes does what the agent wants. So read what it changed there.
 
 ## The limited way
 
@@ -64,7 +64,9 @@ Put this into the `CLAUDE.md` of your project, or into `~/.claude/CLAUDE.md` for
 - Nothing comes back. Do not say that it worked; say what you sent.
 ```
 
-An agent can still ignore this. It is only a request. What holds an agent back is the list in `urlhandler.commands`, within [the limits above](#command-line-and-agents).
+If an agent should change your settings or write a plugin, give it the page [For AI agents](agents.md).
+
+An agent can still ignore this. It is only a request. What holds an agent back is the list in `urlhandler.commands`, within [the limits above](#command-line).
 
 ## A question from a script
 

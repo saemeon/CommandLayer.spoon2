@@ -4,7 +4,7 @@ You can give a list a prefix, change what it shows, and make lists of your own. 
 
 ## A prefix of your own
 
-Only the commands (`>`), the help (`?`), `recent ` and `context ` have a prefix by default. Give one to the lists that you open most, in the settings window or here. The names are in the last column of [All lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html):
+Only the commands (`>`), the help (`?`), Recent (`<`) and `context ` have a prefix by default. Give one to the lists that you open most, in the settings window or here. The names are in the last column of [All lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html):
 
 ```json
 "pickers": {

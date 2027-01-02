@@ -13,7 +13,7 @@
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `icon`.
- * - The icon theme `codicons`, the **Icons** picker, `codicons.copyName`, `codicons.showTable` (writes one HTML page of every icon through `host.pages.write(name, text)` and opens it).
+ * - The icon theme `codicons`, the list `icons`, and `codicons.copyName` with `{ icon }`.
  */
 
 // An icon theme: VS Code's codicons in place of SF Symbols, where a symbol has a codicon.
