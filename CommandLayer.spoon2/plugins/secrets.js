@@ -27,6 +27,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.1 (2027-01-02): Lists the secrets of the Keychain, Proton Pass, 1Password and Bitwarden; only GitHub's token was there.
  * - 0.2.0 (2027-01-02): Has 1Password and Bitwarden.
  * - 0.1.0 (2027-01-02): Copies, inserts and shows secrets of Proton Pass, the Keychain and GitHub's tool.
  *
@@ -211,7 +212,7 @@ module.exports = (cl) => {
         }
     }
 
-    async function rows(ctx, signal) {
+    async function rows(query, ctx, signal) {
         const wanted = cl.setting("sources").filter((name) => SOURCES[name].isThere())
         const found = (await Promise.all(wanted.map((name) => rowsOf(name, signal)))).flat()
         return found.length ? found : [notice("No secrets found", wanted.length ? "" : "None of the sources in secrets.sources is there")]
@@ -268,7 +269,7 @@ module.exports = (cl) => {
     const command = (id, title, description, symbol, run) => ({ id: `secrets.${id}`, title, description, category: "Secrets", keywords: ["token", "password", "key"], icon: { symbol }, args: { secret: SECRET }, run })
 
     return {
-        name: "secrets", displayName: "Secrets", version: "0.2.0",
+        name: "secrets", displayName: "Secrets", version: "0.2.1",
         description: "Copies or pastes a token or a password from Proton Pass, 1Password, Bitwarden or the Keychain, or the token of GitHub's command line tool. The list has only their names.",
         categories: ["Text", "Developer Tools"],
         permissions: { "Control of Other Apps": "to paste" },

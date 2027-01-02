@@ -18,7 +18,7 @@ module.exports = (host) => {
     const list = () => host.fs.list(`${host.userDir()}/${FOLDER}`).filter((name) => !name.startsWith(".") && host.fs.isDirectory(folderOf(name))).sort()
     // One that was deleted or is not on this Mac is not active. "" is the default profile.
     const current = () => {
-        const name = hs.userdefaults.get(KEPT)
+        const name = host.activeProfile.get()
         return typeof name === "string" && name !== "" && host.fs.isDirectory(folderOf(name)) ? name : ""
     }
     /** What `profile.json` says of a profile, and what is wrong with the file. */
@@ -40,11 +40,13 @@ module.exports = (host) => {
     }
 
     return {
+        // Apart, so that a check has a place of its own and leaves the person's profile as it is.
+        activeProfile: { get: () => hs.userdefaults.get(KEPT), set: (name) => { hs.userdefaults.set(KEPT, name) } },
         userName,
         userPath: (name) => `${host.userDir()}/${userName(name)}`,
         profiles: {
             list, current, has, about,
-            set: (name) => { hs.userdefaults.set(KEPT, name) },
+            set: (name) => { host.activeProfile.set(name) },
             /** Writes a file of a profile, or makes its folder when there is no text. */
             write(profile, name, text) {
                 const path = `${FOLDER}/${profile}/${name}`

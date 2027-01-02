@@ -22,6 +22,8 @@ function createHost(services = {}) {
         log: (level, text) => host.logs.push(`${level}: ${text}`),
         exec: async (command, args, options) => {
             host.execs.push({ command, args, options })
+            // As in Hammerspoon, where anything else ends the call.
+            if (options?.signal !== undefined && !(options.signal instanceof AbortSignal)) throw new Error(`${command} was given something that is no signal`)
             // A program never answers in the turn it was started in.
             await tick()
             const answer = await host.answers?.(command, args, options)
