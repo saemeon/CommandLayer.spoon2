@@ -214,7 +214,7 @@ describe("the documentation", () => {
     it("links only to files and headings that exist", () => {
         const headings = (text) => [...text.matchAll(/^#+ (.*)$/gm)].map(([, title]) => title.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-"))
         for (const page of [...WRITTEN, "CONTRIBUTING.md"]) {
-            for (const [, target] of read(page).matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
+            for (const [, target] of read(page).replace(/`[^`\n]*`/g, "").matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
                 const [file, anchor] = target.split("#")
                 const at = file ? path.join(path.dirname(page), file) : page
                 assert.ok(fs.existsSync(path.join(__dirname, "..", at)), `${page}: ${target}`)
@@ -307,7 +307,7 @@ describe("the documentation", () => {
         // The overview for a coding agent links every page and the contract, and stays short.
         const linked = [...files["llms.txt"].matchAll(/^- \[(.+?)\]\((.+?)\): /gm)].map(([, file, address]) => { assert.equal(address, SITE + file); assert.ok(file in files, file); return file })
         assert.deepEqual(linked.sort(), [...WRITTEN, INDEX, "docs/lists.md", "docs/reference.md"].sort())
-        assert.equal([...files["extensions.html"].matchAll(/class="card"/g)].length, Object.keys(files).filter((name) => /^(plugin|spoon)-(?!reference)/.test(name)).length, "a card for each page")
+        assert.equal([...files["extensions.html"].matchAll(/class="card"/g)].length, Object.keys(files).filter((name) => /^(plugin|spoon)-(?!reference).*\.html$/.test(name)).length, "a card for each page")
         // A page that is gone leads to the one that has the chapter now.
         const leads = (old, hash) => {
             const location = { hash, replace: (to) => { location.to = to } }
