@@ -67,7 +67,7 @@ The two commands make the file if it is not there. The examples in this document
 - Put a comma between two entries.
 - Write each setting only once. If `"pickers"` is there already, add only what is inside it. If a setting is there twice, the last one counts, and no message says so.
 
-The launcher reloads the files when they are saved and shows mistakes in one alert. If one value is wrong, only that value is ignored. If a whole file cannot be read, for example because a comma is missing, the launcher uses the defaults in its place until you correct it. `Show Problems` lists every mistake. A change to a plugin needs `Hammerspoon: Reload`.
+The launcher reloads the files when they are saved and shows mistakes in one alert. If one value is wrong, only that value is ignored. If a whole file cannot be read, for example because a comma is missing, the launcher uses the defaults in its place until you correct it. `Show Problems` lists every mistake. To check the files without the launcher, for example in a repository of dotfiles, run [`check.js`](../automate/agents.md#without-the-launcher). A change to a plugin needs `Hammerspoon: Reload`.
 
 ## Profiles
 
