@@ -10,6 +10,8 @@ const REPOSITORY = "saemeon/CommandLayer.spoon2"
 // How far back it goes: no new day begins once so many changes are shown, and none is older than so many days.
 const CHANGES = 100
 const DAYS = 90
+// A change of the code alone is in the changelog of its plugin, and would only hide the others here.
+const FOR_NOBODY = /^No change for you\b/
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 const dayName = (date) => { const [year, month, day] = date.split("-").map(Number); return `${day} ${MONTHS[month - 1]} ${year}` }
 
@@ -23,7 +25,7 @@ const firstOf = (body) => prose(body.trim().split(/\r?\n\s*\r?\n/)[0].replace(/\
  * @param {{ version: string, date: string, url: string, body: string }[]} [releases]
  */
 function news(plugins, releases = []) {
-    const changes = plugins.flatMap((each) => each.source.changes.map((change) => ({ ...change, each })))
+    const changes = plugins.flatMap((each) => each.source.changes.filter(({ text }) => !FOR_NOBODY.test(text)).map((change) => ({ ...change, each })))
     const days = [...new Set([...changes, ...releases].map(({ date }) => date))].sort().reverse()
     const oldest = days.length ? new Date(Date.parse(days[0]) - DAYS * 86_400_000).toISOString().slice(0, 10) : ""
     const shown = []

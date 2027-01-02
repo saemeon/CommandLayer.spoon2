@@ -83,7 +83,7 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 
 ## The page of a shipped plugin
 
-[The page of a plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) is made from [the comment at the top of its file](plugin.md#describe-it-in-the-file) when the website is built. Write links as on a page in `docs/plugins/`, a folder that only the website has, such as `windows.md` or `../configure/keys.md`, and a line of the changelog has the form `- 0.2.0 (2027-01-31): What is new.`. `npm run versions` refuses changed code without a new version.
+[The page of a plugin](https://saemeon.github.io/CommandLayer.spoon2/extensions.html) is made from [the comment at the top of its file](plugin.md#describe-it-in-the-file) when the website is built. Write links as on a page in `docs/plugins/`, a folder that only the website has, such as `windows.md` or `../configure/keys.md`, and a line of the changelog has the form `- 0.2.0 (2027-01-31): What is new.`. `npm run versions` refuses changed code without a new version. If no user notices the change, write `No change for you: shared code.`. A line that begins with `No change for you` is not on the page What's new.
 
 ### An example that is drawn
 
