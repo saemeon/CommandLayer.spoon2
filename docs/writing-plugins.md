@@ -100,7 +100,7 @@ type 84 * 1.19 + 12
 ````
 
 - The line with `#` says what the picture shows.
-- `type <text>` types letter by letter. `press <key>` takes `return`, `down`, `up`, `escape` or a key of the launcher such as `cmd+k`.
+- `type <text>` types letter by letter. `press <key>` takes `return`, `down`, `up`, `escape` or a key of the launcher such as `cmd+k`. The picture shows the key below the launcher.
 - The real launcher plays it, without a Mac. So an example that no longer works is a failing test, and no picture is stored.
 - What the plugin reads from the Mac is made up, in `tools/examples/<plugin>.js`. [The one of Git](../tools/examples/git.js) shows how.
 

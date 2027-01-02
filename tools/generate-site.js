@@ -134,7 +134,8 @@ const CARD_STYLE = `
 .card i { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: hsl(var(--hue) 55% 45%); color: white; font-style: normal; font-size: .9em; }
 .card span { flex: 1; opacity: .8; font-size: .92em; line-height: 1.45; }
 .card small { opacity: .65; }
-.example { margin: 20px 0; }
+.example { margin: 24px 0; }
+.example img { border-radius: 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .28)); }
 .example figcaption { margin-top: 6px; font-size: .88em; opacity: .7; }
 `
 

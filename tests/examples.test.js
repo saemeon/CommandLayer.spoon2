@@ -29,6 +29,7 @@ describe("the examples of the plugins", () => {
     it("show what the launcher shows", async () => {
         assert.deepEqual((await last("git", "type checkout\npress return\npress return\npress down")).rows.map(({ label }) => label), ["main", "new-search", "dark-mode", "fix-links"])
         const emoji = await last("emoji", "type emoji\npress return\ntype congrats")
+        assert.deepEqual((await play("git", parse("type checkout\npress return\npress down"))).slice(-3).map(({ press }) => press), ["↩ return", "↓", undefined])
         assert.deepEqual([emoji.layout, emoji.text, emoji.rows.map(({ icon }) => icon.glyph).sort()], ["grid", "congrats", ["🎉", "🏆", "🥳"].sort()])
     })
 

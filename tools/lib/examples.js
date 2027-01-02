@@ -22,6 +22,10 @@ const LETTER = 0.12
 const PAUSE = 1
 const END = 3
 
+// A key as it is printed: cmd+k is ⌘K.
+const SIGNS = { return: "↩ return", down: "↓", up: "↑", escape: "esc", cmd: "⌘", shift: "⇧", alt: "⌥", ctrl: "⌃" }
+const signs = (key) => key.split("+").map((part) => SIGNS[part] ?? part.toUpperCase()).join("")
+
 /** @param {string} text @returns {{ title: string, steps: { does: string, what: string }[] }} */
 function parse(text) {
     const lines = text.split("\n").filter((line) => line.trim())
@@ -92,6 +96,7 @@ async function play(name, { steps }) {
     if (steps[0].does !== "type") look(PAUSE)
     for (const { does, what } of steps) {
         if (does === "press") {
+            if (views.length) Object.assign(views[views.length - 1], { press: signs(what), seconds: PAUSE })
             if (keys[what]) keys[what]()
             else if (!kernel.press(what)) throw new Error(`the key "${what}" does nothing here`)
             await wait()
@@ -117,9 +122,11 @@ async function play(name, { steps }) {
 /** The drawing of an icon: an emoji as it is, a symbol as its codicon. */
 function drawing(icon) {
     if (icon.glyph) return { text: icon.glyph }
-    const name = CODICONS[icon.symbol]?.[0]
+    const name = icon.file && !icon.file.endsWith(".app") ? "file" : CODICONS[icon.symbol]?.[0]
     return name && paths[name] ? { path: paths[name], size } : undefined
 }
+// About five rows, or two of tiles, so that the picture of a long list does not fill the page.
+const LAYOUTS = { large: { extends: "large", listHeight: 276 }, grid: { extends: "grid", listHeight: 240 } }
 // The Spoon takes icons of its own kinds only, and hands them to `drawing` as they are.
 const simple = (icon) => icon && (icon.symbol || icon.glyph || !icon.fallback ? icon : simple(icon.fallback))
 
@@ -132,7 +139,7 @@ function writer() {
 /** @param {any[]} views @param {string} label */
 const svgOf = (views, label) => /** @type {any} */ (writer()).draw({
     label, drawing, empty: "",
-    steps: views.map((view) => ({ ...view, rows: view.rows.map((row) => ({ ...row, icon: simple(row.icon) })) })),
+    steps: views.map((view) => ({ ...view, layout: LAYOUTS[view.layout], rows: view.rows.map((row) => ({ ...row, icon: simple(row.icon) })) })),
 })
 
 /** The examples of each shipped plugin that has one, by the plugin's name. */
