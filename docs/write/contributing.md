@@ -57,6 +57,7 @@ The [style guide](style.md) says how we write. Each page has one topic and cover
 | [`start/problems.md`](../start/problems.md) | what to check when something does not work, by what you see. At most eight, and a new one only after someone had the problem |
 | [`use/search.md`](../use/search.md) | how typing, lists and the keys of the open launcher behave |
 | [`use/actions.md`](../use/actions.md) | what can be done with rows and texts |
+| [`use/recipes.md`](../use/recipes.md) | entries to copy, by goal. At most twelve: the goal, the whole entry, what happens. `tests/recipes.test.js` loads each |
 | [`use/how-it-works.md`](../use/how-it-works.md) | the words, the parts of the core and its rules |
 | [`extensions/spoons.md`](../extensions/spoons.md) | how to switch on a plugin and load a Spoon, and the apps that plugins use |
 | [`configure/settings.md`](../configure/settings.md) | the settings window, the files and where they are |

@@ -221,7 +221,8 @@ describe("the documentation", () => {
 
     it("has examples that load with the shipped plugins, each alone", () => {
         // A Spoon's settings are known only while it is loaded.
-        const blocks = PAGES.filter((page) => !page.startsWith("docs/spoons/")).flatMap((page) => [...read(page).matchAll(/```json\n([\s\S]*?)```/g)].map(([, text]) => text))
+        // The entries of a recipe belong together, and recipes.test.js loads them so.
+        const blocks = PAGES.filter((page) => !page.startsWith("docs/spoons/") && page !== "docs/use/recipes.md").flatMap((page) => [...read(page).matchAll(/```json\n([\s\S]*?)```/g)].map(([, text]) => text))
         assert.ok(blocks.length >= 40, `only ${blocks.length} examples`)
         // Two examples go on from another one: a key for the list "sound", and a name for some keys.
         const sound = JSON.parse(`{ ${blocks.find((text) => text.includes('"sound": {'))} }`)

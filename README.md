@@ -140,7 +140,7 @@ The launcher stays a launcher. It has no AI chat, clipboard history or notes of 
 The [website](https://saemeon.github.io/CommandLayer.spoon2/) has all of it, with a search. The same pages on GitHub:
 
 - **Get started:** [install and permissions](docs/start/install.md), [something does not work](docs/start/problems.md)
-- **Use:** [search and lists](docs/use/search.md), [commands on a row](docs/use/actions.md), [how it works](docs/use/how-it-works.md)
+- **Use:** [search and lists](docs/use/search.md), [commands on a row](docs/use/actions.md), [recipes](docs/use/recipes.md), [how it works](docs/use/how-it-works.md)
 - **Extensions:** [all extensions](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), [add extensions](docs/extensions/spoons.md)
 - **Configure:** [settings window and files](docs/configure/settings.md), [keys](docs/configure/keys.md), [lists](docs/configure/lists.md), [search and ranking](docs/configure/search.md), [look](docs/configure/look.md), [your own entries](docs/configure/entries.md)
 - **Automate:** [events and scripts](docs/automate/events.md), [command line and agents](docs/automate/command-line.md), [for AI agents](docs/automate/agents.md)

@@ -39,6 +39,7 @@ const GROUPS = {
     "Use": [
         { file: "docs/use/search.md", to: "use-search.html", title: "Search and lists", about: "keys, lists, prefixes and the order of the rows" },
         { file: "docs/use/actions.md", to: "use-actions.html", title: "Commands on a row", about: "what `cmd+k` offers for a row, for several, or for a text" },
+        { file: "docs/use/recipes.md", to: "use-recipes.html", title: "Recipes", about: "entries to copy, by goal: one key for several apps, a search of a website, a key for a selected text" },
         { file: "docs/use/how-it-works.md", to: "use-how-it-works.html", title: "How it works", about: "the model: the parts, the way of a command, `when` and `requires`" },
     ],
     "Extensions": [
