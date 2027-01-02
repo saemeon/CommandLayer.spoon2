@@ -261,6 +261,9 @@ describe("the documentation", () => {
         assert.equal(page("CanvasElements"), undefined, "it shows nothing in the launcher")
         assert.match(page("WiiM"), /hs\.spoons\.use\("WiiM", \{ source: "saemeon\/Spoons2" \}\)[\s\S]*## How to use it\n\n`wiim ` lists/)
         // It has to be started, which its own example says, and nothing for the launcher.
+        // A Spoon names its author. A plugin of the launcher does not.
+        assert.match(page("WiiM"), /^Version [\d.]+ · by Simon Niederberger · /m)
+        assert.ok(!Object.entries(MADE).some(([file, text]) => file.startsWith("docs/plugins/") && text.includes("by Simon Niederberger")))
         assert.match(page("AutoQuit"), /source: "saemeon\/Spoons2",\n.*apps[\s\S]*start: true/)
         assert.equal(page("Timers").split("hs.spoons.use(").length, 2)
     })
