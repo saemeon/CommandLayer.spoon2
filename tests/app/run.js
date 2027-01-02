@@ -12,7 +12,8 @@ const os = require("node:os")
 const path = require("node:path")
 const { execFileSync, spawn, spawnSync } = require("node:child_process")
 
-const LONGEST = 60_000
+// A check that fails waits five seconds first, and there are more than forty.
+const LONGEST = 240_000
 
 // The files that the checks read.
 const FILES = {

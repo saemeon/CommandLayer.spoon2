@@ -130,9 +130,10 @@ done when: the README and the documentation describe the launcher as it is now, 
 
 #### Checks by script in place of by eye
 done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
-The helpers and 27 checks are built (`npm run test:app`, `docs/plugin-reference.md`, "Tests"), and the open checks are sorted. What a
+The helpers and 43 checks are built (`npm run test:app`, `docs/plugin-reference.md`, "Tests"), and the open checks are sorted. What a
 script or a Node test shows is out of the lists below. What a script can do with real keys in the real window ends with "(keys)".
-The rest needs a person: a device, an account, a voice, a question of macOS, or an eye.
+The rest needs a person: a device, an account, a voice, a question of macOS, or an eye. Since 2027-01-02 the checks have hands and a
+voice without a keyboard or a microphone (`tests/app/hands.js`, `giveVoice` in `tests/person.js`), so "(keys)" is only what the window shows.
 - [ ] the checks marked "(keys)", at a time that the owner chooses
 - [ ] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
@@ -162,26 +163,25 @@ done when: seen on screen: each line below is ticked, or its fault is an item of
 
 From outside (`docs/events.md`):
 - [ ] the script with "Which branch" shows the list and prints the choice
-- [ ] lists without a prefix: `tabs`, `files` and `projects` and return open the list from the first list; `?` shows all lists; `cmd+p` opens Files with an empty field; `color pick` finds ColorPicker's action (keys)
+- [ ] `color pick` finds ColorPicker's action (keys)
 - [ ] "Create Apple Shortcut" on a command opens Shortcuts, and after Add the shortcut runs the command
 - [ ] a shortcut in the widget of Shortcuts on the desktop runs a command with a click
 
 After the review of all plugins:
-- [ ] Copy with more than 1,000 selected characters copies all of it (keys)
 - [ ] the page of a plugin in the settings window reads well with its new text
 
 Files, projects and git:
 - [ ] **Icons** and **Screenshots** with RichChooser 0.24: the list turns into a grid while you type the prefix and no letter is lost, deleting the prefix brings the list back, the screenshots have their small pictures, and `cmd+k` opens a list over the grid (keys)
 - [ ] a list of apps with `presenter: "grid"`: the icons of the apps are sharp; the tiles of KeyPanel have their icons as before
-- [ ] **Files**, then `tab` on three rows: each gets a ✓ and the next row is highlighted, `cmd+k` and Copy copies all three, and `tab` does not leave the field, in RichChooser and in the built-in list (keys)
-- [ ] `berlin` and `shift+cmd+k`: the panel lies over the list, its field is empty, and a pick of Translate and of a quicklink gets `berlin`; escape shows `berlin` again (keys)
+- [ ] **Files**, then `tab` on three rows: each has a ✓ that can be seen, and `tab` does not leave the field, in RichChooser and in the built-in list (keys)
+- [ ] `berlin` and `shift+cmd+k`: the panel lies over the list (keys)
 - [ ] `shift shift` as a global key for `quickOpen` opens and closes the launcher; `shift+a`, shift with a click and fast typing of capitals do not (keys)
 - [ ] `rightcmd` as a global key runs on one tap of that side only, and typing is not slower while it is set (keys)
 - [ ] the key of `docs/configuration.md` with `sips.resize` and `share.airdrop`: AirDrop opens with the smaller picture
 - [ ] an entry of `share.mails` opens an email with the files selected in Finder, its address and its subject
 - [ ] **States** lists Tailscale and the Plex server with On or Off, and `watch ` starts Tailscale when it is off
 - [ ] The start page and the page of a plugin in the settings window say what a missing program is and how to install it
-- [ ] Speak a Command with a word that fits several rows: the search opens, and "two" runs the second row; with your own voice
+- [ ] Speak a Command with your own voice, also "two" for the second row
 - [ ] Speak a Command shows its display in the theme of the list, light and dark (VoiceInput 0.2)
 - [ ] "command layer project" shows the projects with that name, and a number opens one; "Reddit tab" goes to the tab
 - [ ] **States**: a pick on WiiM Source changes the source of the speaker
@@ -252,12 +252,10 @@ Everyday commands (2026-12-29):
 - [x] **Emoji**: the grid opens fast, `lol` finds 😂, and a pick lands in the text field; typing stays quick
 - [ ] Emoji & Symbols opens in the browser, VS Code and Notes, and a pick lands in the text field
 - [ ] the settings window, a plugin's page: icons, an alias typed there, a command switched off and on
-- [ ] close the launcher with a text and open it again: the text is there and selected; arrow up in the empty field brings back earlier texts, and moves in the list as before elsewhere (keys)
-- [ ] cmd+k on Displays and on a list, Add to Favorites: it is on top of the empty launcher with its icon, and opens (keys)
+- [ ] close the launcher with a text and open it again: the text is seen as selected, and arrow up moves in the list as before when the field is not empty (keys)
+- [ ] cmd+k on Displays and on a list, Add to Favorites: both have their icon on top of the empty launcher (keys)
 - [ ] the page Applications in the settings window: an alias, a keybinding and the switch of an app
-- [ ] `quickOpen.compact`: the empty launcher is only the field, arrow down shows the list, typing does too (keys)
 - [ ] `quickOpen.screen` as `mouse`, with two screens
-- [ ] an alias; Add to Favorites with `cmd+k` on an app, then it is first in the first list (keys)
 - [ ] **Calendar** asks for access once and lists events, Show in Calendar goes to the day; Join Next Meeting; `remind tea in 20 min`
 
 The command line tools (2026-12-29), each once its program is installed:
@@ -292,14 +290,13 @@ Apps, windows, dates and links (2027-01-01):
 - [ ] with Raycast as provider: a fourth, a sixth, Maximise Width and Restore
 - [ ] **Reminders** asks for access by a pick only, then lists; Complete Reminder on a test reminder, and on one that repeats
 - [ ] an event in the next 15 minutes is on top of the empty launcher, which opens as fast as before; return joins the call
-- [ ] a snippet of your own pastes into the app in front, also after a question; `${selectedText}` in it reads that app (keys)
+- [ ] a snippet of your own pastes into a real app in front, also after a question (keys)
 - [ ] `revealIfOpen` goes to the open tab in Brave and in Safari; a link with `application` opens in that app
 
 Files, PDFs and links to commands (2027-01-01):
 - [ ] the commands of the plugin Screenshots: the four pictures and the toolbar, as before in System
 - [ ] Paste Latest Screenshot in Mail, Slack, a browser and a text editor; a new screenshot is found soon after its thumbnail is gone
 - [ ] Split into Pages, Extract Text and Make Smaller, on PDFs selected in Finder, also on the Desktop
-- [ ] Add to Collection goes back to the list; "All N Items" in **Collection** opens the actions, and one runs on all (keys)
 - [ ] with `"filedialog.enabled": true`: Go to Folder in Dialog in an Open and a Save dialog, as a window and as a sheet, also in TextEdit
 - [ ] with URL Handler on: Copy Link on a command, its question is readable in full, and the copied link runs the command with its arguments
 - [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Plugin on a command and on a list
@@ -326,7 +323,7 @@ done when: seen on screen (owner)
 - [ ] a key on `voice.dictate`: the words are in the app in front, held and tapped
 - [ ] Dictate with `voice.words`, `voice.replace`, `voice.cleanUp` and `voice.mute`, with your own voice: the word is written right, the filler words are gone, the sound is off while it listens and comes back after
 - [ ] **Downloads**: Copy and then `cmd+v` in Finder gives the file; Move to… moves it
-- [ ] Change Case… and Format JSON replace the selected text in an editor and in a browser (keys)
+- [ ] Change Case… replaces the selected text in an editor and in a browser (keys)
 
 #### Accounts with a token, on screen
 done when: seen on screen (owner)
@@ -350,7 +347,7 @@ done when: seen on screen (owner)
 - [ ] "Quick Look" on a file selected in Finder: the panel is in front, and closes with escape or its button
 - [ ] "Rename…", "Compress" and "New Folder…" on files selected in Finder
 - [ ] "Paste as Plain Text" and, with pandoc, "Paste as Markdown" of a part of a web page (keys)
-- [ ] "Encode or Decode…" replaces the selected text; "Paste UUID" and "Copy Hash…" (keys)
+- [ ] "Copy Hash…" of a selected text (keys)
 - [ ] "Eject…" lists a stick or a disk image and ejects it, and says why when a file on it is open
 - [ ] "Show in Large Type" and "Show … in Large Type": a short and a long text fill the screen, and a click or escape takes them away (keys)
 

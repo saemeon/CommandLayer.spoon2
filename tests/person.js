@@ -47,4 +47,39 @@ function seat(host, tick) {
     })
 }
 
-module.exports = { seat }
+/**
+ * Puts a person who speaks in front of a host, in place of the Spoon VoiceInput and the microphone.
+ * @param {Record<string, any>} host
+ * @param {() => Promise<void>} tick Lets what is ready run
+ */
+function giveVoice(host, tick) {
+    const real = host.spoons
+    const methods = {
+        isBuilt: () => true,
+        build: async () => {},
+        listen(options) {
+            const over = (what) => { if (host.listening === options) { host.listening = null; what() } }
+            host.listening = options
+            return { finish: () => over(() => options.onResult({ text: "" })), cancel: () => over(() => options.onCancel()) }
+        },
+    }
+    return Object.assign(host, {
+        /** @type {any} What the launcher asked the listener for, while it listens */
+        listening: null,
+        spoons: {
+            ...real,
+            list: () => [...real.list().filter(({ name }) => name !== "VoiceInput"), { name: "VoiceInput", actions: [] }],
+            call: (name, method, args) => name === "VoiceInput" ? { found: true, value: methods[method](...args) } : real.call(name, method, args),
+        },
+        /** Says a sentence to what listens now. `guesses` are other readings of it. */
+        async say(text, guesses = [text]) {
+            if (!host.listening) throw new Error(`nothing listens to "${text}"`)
+            const { onResult } = host.listening
+            host.listening = null
+            onResult({ text, guesses })
+            await tick()
+        },
+    })
+}
+
+module.exports = { seat, giveVoice }

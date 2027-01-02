@@ -512,3 +512,10 @@ while its plugin is not loaded. A check gets no secrets. It may change only the 
 `run.js`. `needs(what, isThere)` skips a check where a program or a permission is missing. Titles of the person's own
 items stay out of its messages. Sources do run, so a check names only plugins whose lists read. `row(label)` and
 `until(what, read)` wait for an answer; there are no fixed pauses.
+
+`launch` also gives hands: `await open(request)`, `await type(text)`, `await press("cmd+k")` and `field()`, the text in
+the field. They press no real key; `tests/app/keys.js` has the checks that are about keys. `editor` stands for the app in
+front: `editor.write(text, [from, to])` selects a part of a text, `system.paste` replaces it, and `editor.read()` gives the
+result. With the plugin `voice` loaded, `host.say("open Safari")` is what the Spoon VoiceInput would have heard, and
+`host.listening` has the options it was given, or null while nothing listens. `files` in the options of `launch` writes
+files of the person, such as a snippet, and `load()` reads the settings again after a check has changed them.

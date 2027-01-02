@@ -2140,3 +2140,9 @@ Asked by the owner. VS Code's word, for the website only: in the guides, the set
 - One search, with a filter for the kind (built in, Spoons) and for the topic. The topics are ours; `TOPICS` in `tools/generate-site.js` puts each of awesome-hs2 under one of them, and an unknown one is under Other.
 - Only Spoons that add something to the launcher are listed. The page says how many others awesome-hs2 has.
 - `plugins.html` and `spoons.html` lead to it, with the topic.
+
+## [2027-01-02] done | Hands and a voice for the checks
+The owner asked for more helpers, such as "some dummy speak input". `giveVoice` takes the place of VoiceInput and the microphone,
+and `hands.js` types and presses without a real key. 13 checks on keys and 3 on voice are new; each was seen failing on a broken copy.
+They show what the launcher does with a key or a sentence, not that macOS brings the key, how the window looks, or that speech is
+heard right. Four lines left the on-screen list and nine are shorter. Checks with real keys wait for the owner's word.

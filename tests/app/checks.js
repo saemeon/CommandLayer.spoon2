@@ -10,6 +10,8 @@ const equal = (got, wanted) => {
 const fail = (text) => { throw new Error(text) }
 const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 const itemOf = (path, kind = "file") => ({ kind, id: path, path, label: nameOf(path) })
+// To speak a command: the rest of what is said is only noted.
+const SPEAKS = ["voice.search", "voice.matchName", "voice.matchList", "voice.matchPrefix"]
 const copied = (host) => host.picked.filter(({ id }) => id === "system.copy").at(-1)?.args.text
 
 module.exports = {
@@ -85,6 +87,40 @@ module.exports = {
             await host.type(text)
             await until(`${wanted} near the top for "${text}"`, () => host.labels().slice(0, 3).some((label) => label.includes(wanted)))
         }
+    },
+
+    "voice: a spoken sentence opens an app or runs a command": async ({ launch, until }) => {
+        const { host, kernel } = launch(["workbench", "apps", "system", "voice"], { runs: SPEAKS })
+        for (const [said, id, name] of [["Open the Calculator, please.", "apps.open", /calculator/i], ["Toggle dark mode.", "system.toggleDarkMode", /./]]) {
+            host.picked = []
+            kernel.executeCommand("voice.search")
+            await until("the listener", () => host.listening)
+            await host.say(said)
+            await until(`what "${said}" runs`, () => host.picked.length)
+            equal([host.picked[0].id, name.test(JSON.stringify(host.picked[0]))], [id, true])
+        }
+    },
+
+    "voice: a word that fits several rows opens the search, and the number of a row runs it": async ({ launch, until }) => {
+        const { host, kernel } = launch(["workbench", "apps", "system", "systemsettings", "voice"], { runs: SPEAKS })
+        kernel.executeCommand("voice.search")
+        await until("the listener", () => host.listening)
+        await host.say("screen")
+        await until("the search", () => host.visible && host.view.query === "screen" && host.view.rows.length > 2)
+        await until("the listener for an answer", () => host.listening)
+        const second = host.view.rows[1]
+        await host.say("two")
+        await until(`a pick of "${second.label}"`, () => host.picked.length)
+        if (!JSON.stringify(host.picked[0]).includes(second.id)) fail(`picked ${JSON.stringify(host.picked[0])}`)
+    },
+
+    "voice: what is dictated is pasted": async ({ launch, until }) => {
+        const { host, kernel } = launch(["workbench", "voice"], { runs: ["voice.dictate"], settings: { "voice.words": ["Zotero"], "voice.mute": true } })
+        kernel.executeCommand("voice.dictate")
+        const { words, mute } = await until("the listener", () => host.listening)
+        equal([words, mute], [["Zotero"], true])
+        await host.say("Two words. And a second sentence.")
+        equal(host.picked, [{ id: "system.paste", args: { text: "Two words. And a second sentence." } }])
     },
 
     "toggles: On or Off as macOS has it": async ({ launch, until, mac }) => {
